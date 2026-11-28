@@ -11,6 +11,9 @@ public abstract class CartridgeLoaderBoundUserInterface : BoundUserInterface
     [ViewVariables]
     private EntityUid? _activeProgram;
 
+    // WOLFGATE(PdaUi): expose the hosted cartridge to the PDA shell
+    protected EntityUid? ActiveProgram => _activeProgram;
+
     [ViewVariables]
     private UIFragment? _activeCartridgeUI;
 
@@ -39,6 +42,12 @@ public abstract class CartridgeLoaderBoundUserInterface : BoundUserInterface
         UpdateAvailablePrograms(programs);
 
         var activeUI = _entManager.GetEntity(loaderUiState.ActiveUI);
+
+        // WOLFGATE(PdaUi) START: setting the same program up again built a fresh fragment the screen never showed, so
+        // its updates went to a detached copy (ColoTalk showing #0000 and no chats)
+        if (activeUI != null && activeUI == _activeProgram && _activeUiFragment != null)
+            return;
+        // WOLFGATE END
 
         _activeProgram = activeUI;
 

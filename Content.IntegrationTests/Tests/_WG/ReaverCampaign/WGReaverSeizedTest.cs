@@ -8,6 +8,12 @@ using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.ReaverCampaign.Components;
 using Content.Server._WG.ReaverCampaign.Systems;
+using Content.Server.Power.Components;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
+using Content.Shared._Mono.FireControl;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Access.Components;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._WG.ReaverCampaign;
@@ -17,8 +23,8 @@ namespace Content.IntegrationTests.Tests._WG.ReaverCampaign;
 public sealed class WGReaverSeizedTest : WGReaverTestBase
 {
     /// <summary>
-    /// A reinforcement that lost its crew to a boarder is seized at once, hunted wherever it goes, flagged to its own side as an
-    /// attacker before it fires a shot, and its fire is no longer let pass.
+    /// A reinforcement that lost its crew to a boarder is seized once he takes its helm, hunted wherever it goes, flagged to its
+    /// own side as an attacker before it fires a shot, and its fire is no longer let pass.
     /// </summary>
     [Test]
     public async Task CrewlessHullWithABoarderIsSeizedAndHunted()
@@ -53,7 +59,16 @@ public sealed class WGReaverSeizedTest : WGReaverTestBase
 
             KillCrew(inbound, "lead");
             seizure.Check();
-            Assert.That(seizure.IsSeized(taken), Is.True, "With its crew down, the boarder holds it at once.");
+            Assert.That(seizure.IsSeized(taken), Is.False, "Boarding a wreck whose crew is down doesn't take it.");
+
+            var helm = SEntMan.EntityQuery<ShuttleConsoleComponent>()
+                .First(console => SEntMan.GetComponent<TransformComponent>(console.Owner).GridUid == taken);
+            var player = SEntMan.GetEntity(Player);
+            Server.System<SharedTransformSystem>().SetCoordinates(player, SEntMan.GetComponent<TransformComponent>(helm.Owner).Coordinates);
+            SEntMan.EnsureComponent<PilotComponent>(player);
+            Server.System<ShuttleConsoleSystem>().AddPilot(helm.Owner, player, helm);
+            seizure.Check();
+            Assert.That(seizure.IsSeized(taken), Is.True, "With its crew down, the boarder at its helm holds it at once.");
             Assert.That(alerts.IsAttacker(hub, taken), Is.True, "Its own side takes it for an attacker before it fires.");
             Assert.That(Server.System<WGEncounterZoneSystem>().JustSeized(taken), Is.True, "The zones hold their fire while it is hailed.");
             Assert.That(SEntMan.GetComponent<WGReaverPatrolComponent>(patrol).Intercepting, Is.EqualTo(taken),
@@ -106,6 +121,52 @@ public sealed class WGReaverSeizedTest : WGReaverTestBase
             SEntMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
             Assert.That(patrol.Recalled, Is.True, "The patrol is called home.");
             Assert.That(SEntMan.GetComponent<WGReaverStrongholdComponent>(stronghold).Recalled, Is.True);
+        });
+    }
+
+    /// <summary>
+    /// A player who opens a gunnery console of a campaign hull, its crew alive and never turned on him, seizes it: the
+    /// patrol out is turned on it, its fire is an attack on the hub and it has no leave to dock.
+    /// </summary>
+    [Test]
+    public async Task StrangerAtTheGunsSeizesTheHull()
+    {
+        await StartCampaign();
+        await Server.WaitAssertion(() =>
+        {
+            var campaign = Server.System<WGReaverCampaignSystem>();
+            var alerts = Server.System<WGCrewAlertSystem>();
+            var seizure = Server.System<WGEncounterSeizureSystem>();
+            var stronghold = FoundAt(Home);
+            campaign.SetTier(1);
+            Assert.That(campaign.TryReinforce(stronghold), Is.True);
+            Assert.That(campaign.TryLaunchPatrol(stronghold), Is.True);
+            var patrol = campaign.Patrols().Single().Owner;
+            var inbound = SEntMan.GetComponent<WGReaverStrongholdComponent>(stronghold).Inbound!.Value;
+            var lead = SEntMan.GetComponent<WGEncounterComponent>(stronghold).Ships["lead"];
+            var hub = lead.Grid;
+            var hubCrew = SEntMan.EntityQuery<WGCrewComponent>().First(crew => crew.Group == lead.Group).Owner;
+            var taken = SEntMan.GetComponent<WGEncounterComponent>(inbound).Ships["lead"].Grid;
+            SEntMan.EnsureComponent<WGCrewShipProfileComponent>(hub).Profile = "WGCrewProfilePirate";
+            SEntMan.EnsureComponent<WGCrewShipProfileComponent>(taken).Profile = "WGCrewProfilePirate";
+            Assert.That(alerts.ReportIncomingFire(hub, lead.Group, taken), Is.False, "Precondition: in its crew's hands its fire is let pass.");
+
+            // The helm stands on deck: the player and a gunnery console go there.
+            var deck = SEntMan.GetComponent<TransformComponent>(SEntMan.EntityQuery<ShuttleConsoleComponent>()
+                .First(console => SEntMan.GetComponent<TransformComponent>(console.Owner).GridUid == taken).Owner).Coordinates;
+            var player = SEntMan.GetEntity(Player);
+            Server.System<SharedTransformSystem>().SetCoordinates(player, deck);
+            var guns = SEntMan.SpawnAtPosition("ComputerGunneryConsole", deck);
+            SEntMan.RemoveComponent<AccessReaderComponent>(guns);
+            SEntMan.GetComponent<ApcPowerReceiverComponent>(guns).Powered = true;
+            var ui = Server.System<SharedUserInterfaceSystem>();
+            ui.OpenUi(guns, FireControlConsoleUiKey.Key, player);
+            Assert.That(ui.IsUiOpen(guns, FireControlConsoleUiKey.Key, player), Is.True, "Precondition: he works the gunnery console.");
+            seizure.Check();
+            Assert.That(seizure.IsSeized(taken), Is.True, "At its guns without the crew's leave, he holds it.");
+            Assert.That(SEntMan.GetComponent<WGReaverPatrolComponent>(patrol).Intercepting, Is.EqualTo(taken), "The patrol out is turned on it.");
+            Assert.That(alerts.ReportIncomingFire(hub, lead.Group, taken), Is.True, "Its fire is an attack now.");
+            Assert.That(Server.System<WGCrewSecuritySystem>().IsAuthorized(hubCrew, taken), Is.False, "It has no leave to dock.");
         });
     }
 }

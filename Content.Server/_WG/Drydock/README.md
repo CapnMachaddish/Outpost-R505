@@ -90,6 +90,21 @@ with nothing skipped. A repair then brings each owned line back to tier, rebuilt
 for cost `refitRepairShare` (20%) of their tiers, and units past that coverage, such as machines added later, pay in
 full. Refit costs sit outside the repair cap. The ship repair tool rebuilds machines stock.
 
+Admins can bring any ship's refit line to a tier, free, with `shiprefit <grid | here> <refit> <tier>` (ShipAdmin), the
+console form of Shipmaster's refit.
+
+## Ship modules
+
+Every drydock that sells refits also fits ship modules (ShipModules module) into a ship's three module slots
+(`WGDrydockSystem.Modules.cs`). The refits panel ends in a Ship modules row with a key per slot, showing what is
+fitted; a slot's key opens a drawer beside the column that lists every `wgShipModule` with its icon, name,
+description and price, and a key to fit it to that slot. A fitting is a refit-kind crane job worked at the ship's
+helm: its work order travels the console, terminal and booking paths as a refit id built by `WGShipModuleFitting`
+(`wg-module:<slot>:<module>`), it is priced at the module's `price` (or billed its `materials` at a mobile drydock)
+times the yard's service price, and the module goes in when the item is done. A slot must be empty to be fitted, and a
+ship carries one module of each kind. The drawer's free Empty slot key, at a berth console or terminal
+only, takes a module out at once; on a ship with a deed, only the deed holder may.
+
 ## Console
 
 The console window is an instrument deck in the cockpit style (CombatConsole's instrument kit). A live berth plot
@@ -129,10 +144,9 @@ lying there; the last tile of the hull prints whatever is left. An abort or a de
 and pays no more. The console shows the payout before the break. The payout covers the fittings too, so a chop shop
 hands out no stripped boards, parts or guns.
 
-A faction's ship (its `CompanyComponent`, from the voucher or the buyer's ID, or the faction a player company's flag
-hides) can't be broken by a member of that faction, at a chop shop or a mobile drydock, so a faction can't strip its own
-hulls for their plastitanium (`FactionBreakRefusal`). Other factions and factionless breakers can break it, as with any
-captured ship.
+A faction's ship (its `CompanyComponent`, from the voucher or the buyer's ID) can't be broken by a member of that
+faction, at a chop shop or a mobile drydock, so a faction can't strip its own hulls for their plastitanium
+(`FactionBreakRefusal`). Other factions and factionless breakers can break it, as with any captured ship.
 
 Breaking lawful property puts a warrant (`warrantReward`, 15,000) on the breaker, posted on the bounty board's warrant
 list (`WGShipbreakerWarrantSystem`). Lawful property is a ship registered to another player (`ShipOwnershipComponent`; an unregistered deed goes by
@@ -257,6 +271,7 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Job.cs`](WGDrydockSystem.Job.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Linking.cs`](WGDrydockSystem.Linking.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Materials.cs`](WGDrydockSystem.Materials.cs)
+- [`Content.Server/_WG/Drydock/WGDrydockSystem.Modules.cs`](WGDrydockSystem.Modules.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Refits.cs`](WGDrydockSystem.Refits.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Supplies.cs`](WGDrydockSystem.Supplies.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockSystem.Terminal.cs`](WGDrydockSystem.Terminal.cs)
@@ -299,6 +314,7 @@ bought at a bargain less its discount, as a shipyard does.
 
 - [`Content.Client/_WG/Drydock/WGDrydockBerthPlot.cs`](../../../Content.Client/_WG/Drydock/WGDrydockBerthPlot.cs)
 - [`Content.Client/_WG/Drydock/WGDrydockConsoleBoundUserInterface.cs`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleBoundUserInterface.cs)
+- [`Content.Client/_WG/Drydock/WGDrydockConsoleWindow.Modules.cs`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleWindow.Modules.cs)
 - [`Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml)
 - [`Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml.cs`](../../../Content.Client/_WG/Drydock/WGDrydockConsoleWindow.xaml.cs)
 - [`Content.Client/_WG/Drydock/WGDrydockCraneVisualSystem.cs`](../../../Content.Client/_WG/Drydock/WGDrydockCraneVisualSystem.cs)
@@ -372,9 +388,7 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Content.Server/_Crescent/Hardpoint/HardpointSystem.cs`](../../_Crescent/Hardpoint/HardpointSystem.cs): a queued grid with no fire control (a station, debris) returned instead of skipping,
 - [`Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs`](../../../Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs): a destroyed gun leaves a dead entry behind, which blocked rebuilt guns
 - [`Content.Shared/Construction/SharedFlatpackSystem.cs`](../../../Content.Shared/Construction/SharedFlatpackSystem.cs): salvaged hardware unpacks damaged
-- [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml)
-  - single use, so a drydock repair undercuts printing another card
-  - single use; the renewable parent would give 12
+- [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml): single use, so a drydock repair undercuts printing another card
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml): a drydock or repair tool rebuilds a destroyed LAPC like any APC
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml): build cost the drydock prices the reactor's rebuild and salvage from
 - [`Resources/Prototypes/Catalog/Cargo/cargo_engines.yml`](../../../Resources/Prototypes/Catalog/Cargo/cargo_engines.yml): above the ~10k a drydock break pays for the controller, mostly its fissile; was 6000

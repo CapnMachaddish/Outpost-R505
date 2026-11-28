@@ -26,7 +26,9 @@ A character gets an augment three ways:
   anything else that pays by appraised price buys it as loot; inside the body it is worth no more than any part,
   so a corpse has to be cut open first. Whoever's body holds the marked part when it is saved instead owns the
   augment as paid for. Either way the character it was taken from loses the unlock and the pick, online or not,
-  and is told in chat: when the part is sold or destroyed during the round, or when the taker's body is saved.
+  and is told in chat: when the part is sold or destroyed during the round (`wg-augments-destroyed`), or when the
+  taker's body is saved (`wg-augments-stolen`). A part severed from the body it was counted in warns its owner at
+  once (`wg-augments-severed`) to reattach or recover it before the shift ends.
   A purchase has one mark: a printed or cloned copy has none, is priced like any part and ends with the round; selling
   in the creator removes the mark from the part still in the body; and a character can't sell a part that has left
   its body. A body left behind by `ghostrespawn` keeps its marks for whoever loots it.
@@ -61,7 +63,11 @@ Wolfgate's own cyberware is in `implants.yml`. The tool arm and the finger light
 an action that folds the implant's item into that side's hand and back, and an EMP folds it in and locks it. The tool
 arm lists six tools, so its action opens a wheel under the mouse instead (`WGDeployableWheel`, sent and answered by
 network events): picking a tool folds it out in place of the one that was out, and picking that one folds it back in.
-A tool is spawned as it folds out and deleted as it folds in, so the welder comes out full each time. The
+A tool is spawned as it folds out and deleted as it folds in, so the welder comes out full each time. Pressing drop (Q) with a
+deployable's item or a mantis blade in the active hand folds it back in (`WGAugmentDropRetractSystem`, bound ahead of
+the hands system's drop, through the implant's own retract); anything else drops as usual. A mantis blade hits for
+Slash 17 + Piercing 9 at 1.5 a second, and its pair strikes along at two thirds (Goob `Multihit`), so one blade is
+well under an energy sword and a pair a little over it. The
 smartlink (`WGSmartlinkSystem`) is recoil control for a gun held in its hand: the camera kick is cut to about a third,
 projectiles fly a fifth faster, the spread each shot adds is halved and it settles half again as fast. The gun's
 tightest and widest spread stay its own (scaling those let a wielded rifle's flat wield bonus floor it at zero), so on
@@ -89,8 +95,10 @@ two bursts as charges and a spent one comes back every three minutes; the button
 the wait for the next charge when it is empty. `Tools/_WG/Augments/build_halo_sprites.py` draws the shield and orb.
 
 Three implants bring back the combat traits Monolith removed (#5023), paid for and losable: the adrenal booster
-adds Monolith's `Vigor`, the threat-sense sole its `TrapAvoider`, and the pain editor (`WGPainEditorSystem`) scales pain
-gain down in place of Tenacity, whose crit threshold Wolfmed doesn't read. The booster also gives a second wind
+gives Monolith's `Vigor` stamina bonus, the threat-sense sole its `TrapAvoider`, and the pain editor
+(`WGPainEditorSystem`) scales pain gain down in place of Tenacity, whose crit threshold Wolfmed doesn't read. The
+booster doesn't stack with the trait it overlaps: it holds its stamina bonus off a body with Lethargy, as Vigor was
+exclusive with it. The booster also gives a second wind
 (`WGAdrenalBoosterSystem`): a knockdown that lands while stamina is at or over its threshold ends after 1.5 s with
 stamina restored, then the booster rests two minutes; slips and pain shocks don't spend it. A pain shock's Wolfmed
 adrenaline lasts twice as long on its body, so the pain inhibitor keeps you up and the booster gets you back up.
@@ -139,9 +147,11 @@ Three more look after the body, each a component the autosurgeon puts on it. The
 still worth eating. The reviver (`WGReviverSystem`) is a defibrillator of its own: when the heart stops it charges
 for ten seconds and shocks through `WolfmedRevivalSystem`, so it is refused for what a medic's paddles are refused
 for and restarts the heart on their odds, and it heals no wound. While it charges it holds every bleed the way a
-stasis weave does (`WolfmedStasisHoldComponent`, until a minute after the shock) and runs up to 60u of blood in,
-towards Wolfmed's post-shock target, so a body that bled out is over the paddles' blood line when the charge is up
-and over the arrest line after it. It doesn't charge for a destroyed heart. It has three shocks, fifteen seconds
+stasis weave does (`WolfmedStasisHoldComponent`, until three minutes after the shock) and runs its 60u of blood in,
+towards Wolfmed's brain-safe line, so a body that bled out at the arrest line comes back at half its blood: awake,
+Downed, and with the hold's three minutes to dress its wounds before they bleed again. A hemophage gets that blood
+only with a wound that bleeds (dressed or held ones count), so the reviver never feeds a tumor that starved its host.
+It doesn't charge for a destroyed heart. It has three shocks, fifteen seconds
 apart, then recharges for ten minutes; an EMP knocks the charge out and locks it for two. The iatric monitor
 (`WGIatricMonitorSystem`) gives an action that opens the health analyzer's window on its own body; the action entity
 is the analyzer, and being held by the body is what keeps the window in range.
@@ -179,7 +189,7 @@ it stays as picked between rounds. The one shipped is the Kiras chest chassis (`
 third chest implant; implants that need flesh, like the adrenal booster, no longer fit. Head plating and missing
 limbs have no content yet; the integration tests use test-only prototypes for them.
 
-Traits that fit their own limbs at spawn (Prybar Prosthetics, Bionic Legs) claim those slots in `trait_slots.yml`.
+Traits that fit their own limbs at spawn (Prybar Prosthetics) claim those slots in `trait_slots.yml`.
 A character with one can't take augments there: validation drops them and the tab names the trait instead. A new
 limb trait needs an entry there. The trait systems swap their limbs the way augments are swapped, then call
 `WGAugmentSystem.StyleTraitLimbs`, which draws them in the EE Bishop style fitted to the species, so an Avali's
@@ -227,7 +237,9 @@ scratch, so an unpicked augment comes off it.
 
 - [`Content.Server/_WG/Augments/HealthAnalyzerSystem.Augments.cs`](HealthAnalyzerSystem.Augments.cs)
 - [`Content.Server/_WG/Augments/ServerPreferencesManager.Augments.cs`](ServerPreferencesManager.Augments.cs)
+- [`Content.Server/_WG/Augments/SolutionInjectOnCollideSystem.HandShield.cs`](SolutionInjectOnCollideSystem.HandShield.cs)
 - [`Content.Server/_WG/Augments/WGAdrenalBoosterSystem.cs`](WGAdrenalBoosterSystem.cs)
+- [`Content.Server/_WG/Augments/WGAugmentDropRetractSystem.cs`](WGAugmentDropRetractSystem.cs)
 - [`Content.Server/_WG/Augments/WGAugmentPaidComponent.cs`](WGAugmentPaidComponent.cs)
 - [`Content.Server/_WG/Augments/WGAugmentScavengeSpawnerComponent.cs`](WGAugmentScavengeSpawnerComponent.cs)
 - [`Content.Server/_WG/Augments/WGAugmentSystem.cs`](WGAugmentSystem.cs)
@@ -314,6 +326,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentClothedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentClothedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentCombatImplantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentCombatImplantsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentCyberChestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentCyberChestTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentDropRetractTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentDropRetractTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHaloBurstTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHaloBurstTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs)
@@ -324,9 +337,11 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentReflexBoosterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentRespawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentRespawnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentRulesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentSeveredTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentSeveredTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentSpeciesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentSpeciesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentThermalEyesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentThermalEyesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitLimbsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitLimbsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitOverlapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentTraitOverlapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentVitalImplantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentVitalImplantsTest.cs)
 
 ### Prototypes
@@ -410,6 +425,7 @@ scratch, so an unpicked augment comes off it.
   - drawn to the species' own arm shape
   - cut the old arm loose like an augment swap, so the body keeps its arm markings
 - [`Content.Server/_NF/Commands/GhostRespawnCommand.cs`](../../_NF/Commands/GhostRespawnCommand.cs): respawning instead of cryo loses the character's augments
+- [`Content.Server/Chemistry/EntitySystems/SolutionInjectOnEventSystem.cs`](../../Chemistry/EntitySystems/SolutionInjectOnEventSystem.cs): a raised hand shield stops what a blocked bite injects
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): the cyberware in the body
 - [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
@@ -424,6 +440,9 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs): swaps in the augmented parts and draws their styles
 - [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): the cyberware in the body, for the organs tab
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): augments the species can't take are dropped
+- [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml)
+  - was 14; one blade stays under an energy sword's DPS, a pair beats it
+  - was 7
 - [`Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml`](../../../Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml): scavenged cyberware, the dearer the rarer
 
 <!-- WOLFGATE-GENERATED END -->

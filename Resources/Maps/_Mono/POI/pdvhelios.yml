@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/25/2026 02:40:37
-  entityCount: 8656
+  entityCount: 8659
 maps: []
 grids:
 - 1
@@ -29137,6 +29137,18 @@ entities:
     - type: Transform
       parent: 1
       pos: -4.5,51.5
+- proto: WGSpawnPointPdvArtificer
+  entities:
+  - uid: 8658
+    components:
+    - type: Transform
+      parent: 1
+      pos: -7.5,63.5
+  - uid: 8659
+    components:
+    - type: Transform
+      parent: 1
+      pos: -7.5,64.5
 - proto: WGSpawnPointPdvJarrah
   entities:
   - uid: 8656
@@ -29149,18 +29161,25 @@ entities:
     - type: Transform
       parent: 1
       pos: -5.5,64.5
+- proto: WGSpecialistVendorPDV
+  entities:
+  - uid: 8660
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,64.5
 - proto: WGVendingMachinePdvOutfitter
   entities:
   - uid: 8654
     components:
     - type: Transform
       parent: 1
-      pos: -8.5,64.5
+      pos: -7.5,65.5
   - uid: 8655
     components:
     - type: Transform
       parent: 1
-      pos: -2.5,64.5
+      pos: -1.5,65.5
 - proto: filingCabinetDrawerRandom
   entities:
   - uid: 4355
@@ -43802,7 +43821,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
+      rot: -1.5707963267948966 rad
       pos: -6.5,59.5
     - type: DeltaPressure
       gridUid: 1
