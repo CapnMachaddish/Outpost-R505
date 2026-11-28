@@ -59,14 +59,16 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_WG/Shipyard/brute.yml`](../../../Resources/Prototypes/_WG/Shipyard/brute.yml)
 - [`Resources/Prototypes/_WG/Shipyard/bucket.yml`](../../../Resources/Prototypes/_WG/Shipyard/bucket.yml)
 - [`Resources/Prototypes/_WG/Shipyard/carabela.yml`](../../../Resources/Prototypes/_WG/Shipyard/carabela.yml)
-- [`Resources/Prototypes/_WG/Shipyard/Carrier/vox_skipjack.yml`](../../../Resources/Prototypes/_WG/Shipyard/Carrier/vox_skipjack.yml)
 - [`Resources/Prototypes/_WG/Shipyard/dread.yml`](../../../Resources/Prototypes/_WG/Shipyard/dread.yml)
-- [`Resources/Prototypes/_WG/Shipyard/dredger.yml`](../../../Resources/Prototypes/_WG/Shipyard/dredger.yml)
 - [`Resources/Prototypes/_WG/Shipyard/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_WG/Shipyard/Entities/Objects/Devices/ship_vouchers.yml)
+- [`Resources/Prototypes/_WG/Shipyard/excelsior.yml`](../../../Resources/Prototypes/_WG/Shipyard/excelsior.yml)
 - [`Resources/Prototypes/_WG/Shipyard/foxtrot_ii.yml`](../../../Resources/Prototypes/_WG/Shipyard/foxtrot_ii.yml)
 - [`Resources/Prototypes/_WG/Shipyard/hammerhead.yml`](../../../Resources/Prototypes/_WG/Shipyard/hammerhead.yml)
 - [`Resources/Prototypes/_WG/Shipyard/hermes.yml`](../../../Resources/Prototypes/_WG/Shipyard/hermes.yml)
 - [`Resources/Prototypes/_WG/Shipyard/lathe_recipes.yml`](../../../Resources/Prototypes/_WG/Shipyard/lathe_recipes.yml)
+- [`Resources/Prototypes/_WG/Shipyard/lurker.yml`](../../../Resources/Prototypes/_WG/Shipyard/lurker.yml)
+- [`Resources/Prototypes/_WG/Shipyard/Mieyo/dredger.yml`](../../../Resources/Prototypes/_WG/Shipyard/Mieyo/dredger.yml)
+- [`Resources/Prototypes/_WG/Shipyard/Mieyo/tetsukuzu.yml`](../../../Resources/Prototypes/_WG/Shipyard/Mieyo/tetsukuzu.yml)
 - [`Resources/Prototypes/_WG/Shipyard/reach.yml`](../../../Resources/Prototypes/_WG/Shipyard/reach.yml)
 - [`Resources/Prototypes/_WG/Shipyard/Reaver/despot.yml`](../../../Resources/Prototypes/_WG/Shipyard/Reaver/despot.yml)
 - [`Resources/Prototypes/_WG/Shipyard/Reaver/huolian.yml`](../../../Resources/Prototypes/_WG/Shipyard/Reaver/huolian.yml)
@@ -81,10 +83,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_WG/Shipyard/srashakri.yml`](../../../Resources/Prototypes/_WG/Shipyard/srashakri.yml)
 - [`Resources/Prototypes/_WG/Shipyard/sunrise.yml`](../../../Resources/Prototypes/_WG/Shipyard/sunrise.yml)
 - [`Resources/Prototypes/_WG/Shipyard/TSF/welder.yml`](../../../Resources/Prototypes/_WG/Shipyard/TSF/welder.yml)
-- [`Resources/Prototypes/_WG/Shipyard/ubm_excelsior.yml`](../../../Resources/Prototypes/_WG/Shipyard/ubm_excelsior.yml)
-- [`Resources/Prototypes/_WG/Shipyard/ubm_lurker.yml`](../../../Resources/Prototypes/_WG/Shipyard/ubm_lurker.yml)
 - [`Resources/Prototypes/_WG/Shipyard/viscount.yml`](../../../Resources/Prototypes/_WG/Shipyard/viscount.yml)
-- [`Resources/Prototypes/_WG/Shipyard/vox_vrakritatat.yml`](../../../Resources/Prototypes/_WG/Shipyard/vox_vrakritatat.yml)
 - [`Resources/Prototypes/_WG/Shipyard/vrakritatat.yml`](../../../Resources/Prototypes/_WG/Shipyard/vrakritatat.yml)
 
 ### Localization
@@ -101,12 +100,14 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/brute.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/brute.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/bucket.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/bucket.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/carabela.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/carabela.yml)
-- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Carrier/vox_skipjack.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Carrier/vox_skipjack.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/dread.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/dread.yml)
-- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/dredger.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/dredger.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/excelsior.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/excelsior.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/foxtrot_ii.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/foxtrot_ii.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/hammerhead.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/hammerhead.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/hermes.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/hermes.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/lurker.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/lurker.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/dredger.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/tetsukuzu.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Mieyo/tetsukuzu.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/reach.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/reach.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Reaver/despot.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Reaver/despot.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/Reaver/huolian.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/Reaver/huolian.yml)
@@ -121,10 +122,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/srashakri.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/srashakri.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/sunrise.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/sunrise.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/welder.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/welder.yml)
-- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/ubm_excelsior.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/ubm_excelsior.yml)
-- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/ubm_lurker.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/ubm_lurker.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/viscount.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/viscount.yml)
-- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/vox_vrakritatat.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/vox_vrakritatat.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml)
 
 ## Non-modular edits
@@ -152,11 +150,16 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/phaethon_dynasty.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/phaethon_dynasty.yml): Foxtrot-II voucher
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Medical/medic.yml): free Triage or Stubby
 - [`Resources/Prototypes/_Mono/Roles/Jobs/ViperGroup/commander.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/ViperGroup/commander.yml): VG commanders start with a voucher for their Wolf
+- [`Resources/Prototypes/_Mono/Shipyard/Civilian/guppy.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/guppy.yml): price includes its single mining laser
 - [`Resources/Prototypes/_NF/Entities/Objects/Devices/Misc/ship_vouchers.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Devices/Misc/ship_vouchers.yml)
   - Mono vouchers only list their vessels, access alone offers nothing
   - the mail ship, not the janitor's
   - Judges can redeem Roswell with the standard station guard voucher
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_shipyard.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_shipyard.yml): cash in a destroyed console drops instead of being deleted
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/guppy.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/guppy.yml): Saved with its air filled in; the starter ship spawned as vacuum.
+- [`Resources/SharedMaps/_Mono/Shuttles/VG/keelback.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/keelback.yml): VG shipyard shuttle map with crew spawns for its listed jobs.
+- [`Resources/SharedMaps/_Mono/Shuttles/VG/lancehead.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/lancehead.yml): VG shipyard shuttle map with restored job-specific crew spawns.
+- [`Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/leviathan.yml): VG shipyard shuttle map for its shipyard listing.
+- [`Resources/SharedMaps/_Mono/Shuttles/VG/venom.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/VG/venom.yml): VG shipyard shuttle map with restored job-specific crew spawns.
 
 <!-- WOLFGATE-GENERATED END -->
