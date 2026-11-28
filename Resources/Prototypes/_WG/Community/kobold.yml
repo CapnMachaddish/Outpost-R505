@@ -20,7 +20,7 @@
 - type: gameMap
   id: Kobold
   mapName: 'Kobold'
-  mapPath: /SharedMaps/_Mono/Shuttles/CivilianExp/kobold.yml
+  mapPath: /SharedMaps/_WG/Community/kobold.yml
   minPlayers: 0
   stations:
     Kobold:
