@@ -9722,3 +9722,12 @@ Entries:
   id: 100616
   time: '2026-11-28T19:35:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/884
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Safety deposit boxes no longer accept nuclear delivery beacons, warhead
+        keys or dead-man switches.
+  id: 100617
+  time: '2026-11-28T20:34:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/886
