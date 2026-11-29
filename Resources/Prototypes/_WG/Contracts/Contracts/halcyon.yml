@@ -350,7 +350,7 @@
   tier: 2
   title: wg-contract-halcyon-planet-recorder
   briefing: wg-contract-halcyon-planet-recorder-brief
-  reward: 28000, 36400
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.2

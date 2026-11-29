@@ -1433,7 +1433,7 @@
   tier: 3
   title: wg-contract-tsf-faction-planet-dens
   briefing: wg-contract-tsf-faction-planet-dens-brief
-  reward: 70000, 84000
+  reward: 100000, 120000
   deposit: 2500
   minutes: 80
   weight: 1.0
@@ -1456,7 +1456,7 @@
   tier: 2
   title: wg-contract-tsf-faction-planet-core
   briefing: wg-contract-tsf-faction-planet-core-brief
-  reward: 33600, 42000
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.1
@@ -1473,10 +1473,10 @@
   id: WGContractUSSPFactionPlanetClaim
   contractor: WGContractorUSSPCommissariat
   category: Salvage
-  tier: 1
+  tier: 2
   title: wg-contract-ussp-faction-planet-claim
   briefing: wg-contract-ussp-faction-planet-claim-brief
-  reward: 14000, 19600
+  reward: 60000, 65000
   minutes: 70
   weight: 1.4
   objective: !type:WGContractConstruct
@@ -1493,7 +1493,7 @@
   tier: 2
   title: wg-contract-ussp-faction-planet-survey
   briefing: wg-contract-ussp-faction-planet-survey-brief
-  reward: 25200, 30800
+  reward: 53000, 64500
   deposit: 1000
   minutes: 75
   weight: 1.2
@@ -1512,7 +1512,7 @@
   tier: 2
   title: wg-contract-pdv-faction-planet-cache
   briefing: wg-contract-pdv-faction-planet-cache-brief
-  reward: 30800, 39200
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.1
@@ -1530,7 +1530,7 @@
   tier: 3
   title: wg-contract-pdv-faction-planet-download
   briefing: wg-contract-pdv-faction-planet-download-brief
-  reward: 63000, 77000
+  reward: 100000, 120000
   deposit: 2500
   minutes: 80
   weight: 0.9
@@ -1703,7 +1703,7 @@
   tier: 2
   title: wg-contract-tsf-faction-planet-recorder
   briefing: wg-contract-tsf-faction-planet-recorder-brief
-  reward: 30800, 39200
+  reward: 60000, 70000
   minutes: 70
   weight: 1.1
   deposit: 1000
@@ -1766,7 +1766,7 @@
   tier: 2
   title: wg-contract-ussp-faction-planet-records
   briefing: wg-contract-ussp-faction-planet-records-brief
-  reward: 30800, 39200
+  reward: 60000, 70000
   minutes: 70
   weight: 1.1
   deposit: 1000
@@ -1819,7 +1819,7 @@
   tier: 2
   title: wg-contract-pdv-faction-planet-stash
   briefing: wg-contract-pdv-faction-planet-stash-brief
-  reward: 30800, 39200
+  reward: 60000, 70000
   minutes: 70
   weight: 1.1
   deposit: 1000

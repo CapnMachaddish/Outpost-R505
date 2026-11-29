@@ -448,7 +448,7 @@
   tier: 2
   title: wg-contract-mmc-planet-rig
   briefing: wg-contract-mmc-planet-rig-brief
-  reward: 28000, 36400
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.1
@@ -464,7 +464,7 @@
   tier: 2
   title: wg-contract-mmc-planet-claim
   briefing: wg-contract-mmc-planet-claim-brief
-  reward: 30800, 39200
+  reward: 65000, 75000
   deposit: 1000
   minutes: 70
   weight: 1.2
