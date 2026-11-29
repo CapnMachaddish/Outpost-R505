@@ -3172,3 +3172,15 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/Dungeons/lancelot.yml
     module: null
     reason: The plasma miner trickles 2 mol/s, down from 400, and refills its chamber to the 6,500 kPa it starts at.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/mmc_combat.rsi/
+    module: null
+    reason: Vulpkanin helmet for MMC combat suit.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/mmc_mining.rsi/
+    module: null
+    reason: Vulpkanin helmet for MMC mining suit.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/scaf_pirate.rsi/
+    module: null
+    reason: Vulpkanin helmet for PDV SCAF suit.
+  - path: Resources/Textures/_NF/Clothing/Head/Hardsuits/scaf.rsi/
+    module: null
+    reason: Vulpkanin helmet for mercenary SCAF suit.
