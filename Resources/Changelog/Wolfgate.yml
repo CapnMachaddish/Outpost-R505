@@ -9787,3 +9787,30 @@ Entries:
   id: 100622
   time: '2026-11-29T21:17:31.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/899
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Spin your character in the lobby by dragging it, with momentum. New
+        buttons under it hide clothing and turn it slowly.
+    - type: Tweak
+      message: >-
+        The lobby character's details have a shadow behind them and no longer
+        list their age.
+    - type: Tweak
+      message: >-
+        The lobby menu buttons stay in place; only the active crews list
+        scrolls, and its scrollbar fades when not in use.
+    - type: Fix
+      message: >-
+        Shadekin no longer show up smaller than other species in the species
+        picker.
+    - type: Fix
+      message: >-
+        Long hair, facial hair and marking names wrap onto two lines instead of
+        being cut off on both sides.
+    - type: Tweak
+      message: New Canine description in the species picker.
+  id: 100623
+  time: '2026-11-29T21:29:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/890
