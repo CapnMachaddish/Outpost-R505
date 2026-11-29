@@ -9766,3 +9766,15 @@ Entries:
   id: 100620
   time: '2026-11-29T16:18:58.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/896
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The Anomalous Lab and Sevastopol now jump into the sector partway
+        through the shift, between 15 and 45 minutes in, with an announcement
+        saying where.
+    - type: Remove
+      message: Sevastopol's vault is no longer behind a 30-minute timed seal.
+  id: 100621
+  time: '2026-11-29T20:19:13.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/864
