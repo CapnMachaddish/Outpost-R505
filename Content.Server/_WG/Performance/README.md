@@ -41,6 +41,18 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   Console nav states share one walk of the docks for up to half a
   second, or until something docks or undocks (`ShuttleConsoleSystem.WGDocks`). The server answers one player's blip
   requests at most `wg.radar.max_request_hz` times a second (10); lower it under load.
+- Per-tick costs from the 2026-11-29 v295 peak profile (117-128 players), in ms of main thread a second:
+  - Radar blip sort, 11.6: after the first walk, a sort re-checks the filed blips and moves only those that left their
+    square; the paused are held back as the query did, and a queue of 4096 new blips with nobody reading forces a walk.
+  - `ShipStatusSystem.GatherDamage`, 10.1: each swept grid keeps its tile and structure dictionaries instead of growing
+    new ones every second.
+  - `WolfmedWoundOverlaySystem.Refresh`, 12.9: one walk of the body's parts (the set `GetBodyChildren` gives) and one
+    read of each part's wounds per refresh, into reused lists.
+  - `WGOreMagnetSystem.Scan`, 14.7: the storage whitelist turns non-ore away first, and the lookup is approximate with
+    the same centre-distance cut the sight check makes.
+  - `ShipShieldsSystem.FollowWolfgateShieldGrid`, 13.3: reads a map-parented hull's pose directly. Most of the cost is
+    the broadphase refresh of the perimeter's 64+ edges on every hull move, which this leaves.
+  - `IgnitionSourceSystem`, 10.2: lit sources expose their tiles once per atmos step (`AtmosTime`), not every tick.
 - Radar consoles ask for blips at `wg.radar.request_hz` (15 a second) instead of twice a second, so a turning missile
   stops lurching between straight-line guesses, and the console finds each blip's grid from its own coordinates instead
   of a spatial query per blip per frame. `ShuttleNavControl`'s radar interval was zero, which divided by zero and drew
@@ -282,6 +294,7 @@ showed these.
 - [`Content.Server/_WG/Performance/FireControlSystem.WGFireUi.cs`](FireControlSystem.WGFireUi.cs)
 - [`Content.Server/_WG/Performance/GCQueuePrototype.WGMinAge.cs`](GCQueuePrototype.WGMinAge.cs)
 - [`Content.Server/_WG/Performance/GCQueueSystem.WGMinAge.cs`](GCQueueSystem.WGMinAge.cs)
+- [`Content.Server/_WG/Performance/IgnitionSourceSystem.WGExposeRate.cs`](IgnitionSourceSystem.WGExposeRate.cs)
 - [`Content.Server/_WG/Performance/IgnitionSourceSystem.WGLit.cs`](IgnitionSourceSystem.WGLit.cs)
 - [`Content.Server/_WG/Performance/LocalityLoaderSystem.WGDespawn.cs`](LocalityLoaderSystem.WGDespawn.cs)
 - [`Content.Server/_WG/Performance/MetabolizerSystem.WGDueQueue.cs`](MetabolizerSystem.WGDueQueue.cs)
@@ -363,6 +376,7 @@ showed these.
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGridDeleteWatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGridDeleteWatchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGridFileReaderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGridFileReaderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGroundSampleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGroundSampleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionExposeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionExposeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs)
@@ -588,7 +602,9 @@ showed these.
   - each drain takes its own tick of the second, not all on one
   - a dry drain searches less often
 - [`Content.Server/GameTicking/Rules/GameRuleSystem.Utility.cs`](../../GameTicking/Rules/GameRuleSystem.Utility.cs): wizden#41390, was IsTileAirBlocked
-- [`Content.Server/IgnitionSource/IgnitionSourceSystem.cs`](../../IgnitionSource/IgnitionSourceSystem.cs): walk a copy of the lit list; a fire this starts can light another source
+- [`Content.Server/IgnitionSource/IgnitionSourceSystem.cs`](../../IgnitionSource/IgnitionSourceSystem.cs)
+  - expose once per atmos step; repeats between steps change nothing
+  - walk a copy of the lit list; a fire this starts can light another source
 - [`Content.Server/Medical/SuitSensors/SuitSensorSystem.cs`](../../Medical/SuitSensors/SuitSensorSystem.cs)
   - finding what's due walks every sensor; NextUpdate keeps the rate
   - the status is built below, once a server is known to be there to take it.
