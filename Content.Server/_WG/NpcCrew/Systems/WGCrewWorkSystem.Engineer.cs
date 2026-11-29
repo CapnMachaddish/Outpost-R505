@@ -237,8 +237,9 @@ public sealed partial class WGCrewWorkSystem
     {
         if (TryComp<SolidFuelGeneratorAdapterComponent>(generator, out var solid))
         {
-            var stacks = EntityQueryEnumerator<PhysicalCompositionComponent, StackComponent, TransformComponent>();
-            while (stacks.MoveNext(out var uid, out var composition, out _, out var xform))
+            // Walk the stacks, not everything made of a material.
+            var stacks = EntityQueryEnumerator<StackComponent, PhysicalCompositionComponent, TransformComponent>();
+            while (stacks.MoveNext(out var uid, out _, out var composition, out var xform))
             {
                 if (xform.GridUid == grid && composition.MaterialComposition.ContainsKey(solid.FuelMaterial) && Loose(uid, engineer))
                     return uid;

@@ -511,8 +511,12 @@ public sealed partial class MoverController : SharedMoverController
     private void HandleShuttleMovement(float frameTime)
     {
         _shuttlePropulsion.Clear(); // WOLFGATE(TractorBeam)
-        var shuttleQuery = EntityQueryEnumerator<ShuttleComponent, PilotedShuttleComponent, PhysicsComponent>();
-        while (shuttleQuery.MoveNext(out var uid, out var shuttle, out var piloted, out var body))
+        // WOLFGATE(Performance) START: walk the piloted shuttles, not every grid's shuttle component, each physics step
+        // var shuttleQuery = EntityQueryEnumerator<ShuttleComponent, PilotedShuttleComponent, PhysicsComponent>();
+        // while (shuttleQuery.MoveNext(out var uid, out var shuttle, out var piloted, out var body))
+        var shuttleQuery = EntityQueryEnumerator<PilotedShuttleComponent, ShuttleComponent, PhysicsComponent>();
+        while (shuttleQuery.MoveNext(out var uid, out var piloted, out var shuttle, out var body))
+        // WOLFGATE END
         {
             // WOLFGATE(Performance) START: two lists were allocated per shuttle per tick
             // var inputs = new List<ShuttleInput>();
