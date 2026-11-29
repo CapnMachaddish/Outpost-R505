@@ -9757,3 +9757,12 @@ Entries:
   id: 100619
   time: '2026-11-29T14:03:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/893
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Failed faction ship launches no longer leave dozens of abandoned ships
+        floating around Caelestinus.
+  id: 100620
+  time: '2026-11-29T16:18:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/896
