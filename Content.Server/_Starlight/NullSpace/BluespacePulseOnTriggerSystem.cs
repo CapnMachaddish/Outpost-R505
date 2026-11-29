@@ -23,6 +23,7 @@ public sealed class BluespacePulseOnTriggerSystem : EntitySystem
 
     private void OnAnchorChanged(Entity<BluespacePulseOnTriggerComponent> ent, ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (args.Anchored && ent.Comp.CurrentDome is null)
         {
             var newDome = SpawnAttachedTo(ent.Comp.Dome, Transform(ent).Coordinates);

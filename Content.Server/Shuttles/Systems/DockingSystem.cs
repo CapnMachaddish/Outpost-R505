@@ -195,6 +195,7 @@ namespace Content.Server.Shuttles.Systems
 
         private void OnAnchorChange(Entity<DockingComponent> entity, ref AnchorStateChangedEvent args)
         {
+            if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(entity)) return; // WOLFGATE(EngineCompat): a grid split re-anchors it; OnDockingMove redocks instead
             if (!args.Anchored)
             {
                 Undock(entity);

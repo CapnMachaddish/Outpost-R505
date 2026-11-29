@@ -80,7 +80,7 @@ public sealed partial class AutomationSystem : EntitySystem
     {
         // force collision events so machines can react to objects getting unanchored
         // should get reset after a tick due to collision wake
-        if (!args.Anchored)
+        if (!args.Anchored && !EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent)) // WOLFGATE(EngineCompat): don't wake every body a grid split re-anchors
             _physics.WakeBody(ent);
     }
 
