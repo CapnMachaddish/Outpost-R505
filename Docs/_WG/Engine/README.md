@@ -60,9 +60,9 @@ Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRange
 
 - The Wolfgate submodule gitlink must point at a commit on `wolfgate/v295`, and there is one line: a patch for the
   live server goes on that branch, not on a side branch the gitlink follows.
-- Engine bump: fetch upstream tags, `git rebase --onto vNEW v295.0.3 wolfgate/v295` onto a new `wolfgate/vNEW`
-  branch, fix conflicts, push it, and let Lupine's Build & Test run on it (the PVS and physics namespaces are
-  `Server.GameStates` and `Shared.Physics`). Then move the gitlink and `.gitmodules`' branch in a content PR and run
+- Engine bump: fetch upstream tags, `git switch -c wolfgate/vNEW wolfgate/v295`, then
+  `git rebase --onto vNEW v295.0.3`, so `wolfgate/v295` stays as it was. Fix conflicts, push `wolfgate/vNEW` and let
+  Lupine's Build & Test run on it (the PVS and physics namespaces are `Server.GameStates` and `Shared.Physics`). Then move the gitlink and `.gitmodules`' branch in a content PR and run
   `git submodule sync --recursive` in content checkouts.
 - Generic fixes (the performance items in the engine docket) go upstream as PRs to space-wizards and are picked up at
   the next bump; only Wolfgate-specific or urgent fixes join the stack.

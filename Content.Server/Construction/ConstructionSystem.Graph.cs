@@ -371,6 +371,9 @@ namespace Content.Server.Construction
             TransformSystem.SetLocalRotationNoLerp(newUid, transform.LocalRotation);
 
             // Prefer anchoring directly. If anchoring fails, attach to the grid or map only as a fallback.
+            // A replacement that spawns anchored is unanchored to match an unanchored source, as the setter did.
+            if (!transform.Anchored && newTransform.Anchored)
+                TransformSystem.Unanchor(newUid, newTransform);
             if (!transform.Anchored || !TransformSystem.AnchorEntity((newUid, newTransform, null)))
                 TransformSystem.AttachToGridOrMap(newUid, newTransform);
             // WOLFGATE END
