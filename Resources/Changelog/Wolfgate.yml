@@ -9828,3 +9828,41 @@ Entries:
   id: 100624
   time: '2026-11-29T23:18:42.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/906
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A grappling gun whose hook is lost in flight, for example by despawning
+        before it hits anything, gets its hook back instead of staying empty
+        until cycled.
+    - type: Fix
+      message: >-
+        Buying a ship at a market outpost's shipyard console no longer trips a
+        station records error.
+    - type: Fix
+      message: >-
+        A melee hit that destroys its target no longer tries to flash the
+        destroyed object red.
+    - type: Fix
+      message: >-
+        Strangers no longer throw an error when hit by a shot whose shooter has
+        already been deleted.
+    - type: Fix
+      message: >-
+        Creatures without hands, such as wreck zombies, no longer try to drop
+        held items when they collapse in cardiac arrest.
+    - type: Fix
+      message: >-
+        Admin explosion alerts whose cause has already been deleted now arrive
+        without a broken follow link.
+    - type: Fix
+      message: >-
+        NPCs give up an interaction whose target was eaten or deleted before
+        they reached it, instead of erroring.
+    - type: Fix
+      message: >-
+        Revolvers holding a round that was deleted in its chamber no longer spam
+        network errors.
+  id: 100625
+  time: '2026-11-29T23:19:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/907
