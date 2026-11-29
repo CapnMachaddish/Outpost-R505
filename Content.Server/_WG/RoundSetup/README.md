@@ -124,6 +124,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.Client/_WG/RoundSetup/WGCrewHudSystem.cs`](../../../Content.Client/_WG/RoundSetup/WGCrewHudSystem.cs)
 - [`Content.Client/_WG/RoundSetup/WGCrewLocatorHud.cs`](../../../Content.Client/_WG/RoundSetup/WGCrewLocatorHud.cs)
 - [`Content.Client/_WG/RoundSetup/WGCrewPostingCardSystem.cs`](../../../Content.Client/_WG/RoundSetup/WGCrewPostingCardSystem.cs)
+- [`Content.Client/_WG/RoundSetup/WGFadingScrollContainer.cs`](../../../Content.Client/_WG/RoundSetup/WGFadingScrollContainer.cs)
 - [`Content.Client/_WG/RoundSetup/WGLobbyLayout.cs`](../../../Content.Client/_WG/RoundSetup/WGLobbyLayout.cs)
 - [`Content.Client/_WG/RoundSetup/WGRecruitingGlow.cs`](../../../Content.Client/_WG/RoundSetup/WGRecruitingGlow.cs)
 - [`Content.Client/_WG/RoundSetup/WGRoundJoinChoiceWindow.cs`](../../../Content.Client/_WG/RoundSetup/WGRoundJoinChoiceWindow.cs)
