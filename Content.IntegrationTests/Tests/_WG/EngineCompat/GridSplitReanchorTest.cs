@@ -1,6 +1,10 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Numerics;
+using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Drydock;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Singularity.EntitySystems;
 using Content.Shared.Kitchen.Components;
 using Content.Shared._Crescent.Hardpoints;
@@ -82,5 +86,104 @@ public sealed class GridSplitReanchorTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BrokenOffSectionKeepsItsDockAndRedocksFromTheNewGrid()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid hull = default, port = default, partner = default, partnerGrid = default;
+
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(CVars.GridSplitting, true);
+            (hull, port, partnerGrid, partner) = SpawnDockedPair(pair, map.MapId, map.Tile.Tile);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            maps.SetTile(hull, em.GetComponent<MapGridComponent>(hull), new Vector2i(2, 0), Tile.Empty);
+
+            var portXform = em.GetComponent<TransformComponent>(port);
+            var section = portXform.GridUid;
+            Assert.That(section, Is.Not.EqualTo(hull), "Cutting tile 2 did not split tiles 0 and 1 off.");
+
+            var dock = em.GetComponent<DockingComponent>(port);
+            Assert.Multiple(() =>
+            {
+                Assert.That(portXform.Anchored, Is.True, "The port fell off the broken-off section.");
+                Assert.That(dock.DockedWith, Is.EqualTo(partner), "The port undocked.");
+                Assert.That(em.GetComponent<DockingComponent>(partner).DockedWith, Is.EqualTo(port));
+                Assert.That(dock.DockJoint, Is.Not.Null, "The dock has no joint.");
+                Assert.That(new[] { dock.DockJoint!.BodyAUid, dock.DockJoint.BodyBUid },
+                    Is.EquivalentTo(new[] { section!.Value, partnerGrid }),
+                    "The joint still holds the old grid instead of the broken-off section.");
+                Assert.That(server.System<SharedWGReanchorSystem>().IsReanchoring(port), Is.False);
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task UnanchoringADockedPortUndocksIt()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid port = default, partner = default;
+
+        await server.WaitPost(() =>
+        {
+            (_, port, _, partner) = SpawnDockedPair(pair, map.MapId, map.Tile.Tile);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<SharedTransformSystem>().Unanchor(port);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(em.GetComponent<DockingComponent>(port).DockedWith, Is.Null, "The unanchored port stayed docked.");
+                Assert.That(em.GetComponent<DockingComponent>(partner).DockedWith, Is.Null);
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A seven-tile hull with a port on tile 0, docked to a port on a one-tile grid two tiles off.</summary>
+    private static (EntityUid Hull, EntityUid Port, EntityUid PartnerGrid, EntityUid Partner) SpawnDockedPair(
+        TestPair pair, MapId mapId, Tile tile)
+    {
+        var server = pair.Server;
+        var em = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+
+        var hull = maps.CreateGridEntity(mapId);
+        var tiles = new List<(Vector2i, Tile)>();
+        for (var x = 0; x < 7; x++)
+        {
+            tiles.Add((new Vector2i(x, 0), tile));
+        }
+
+        maps.SetTiles(hull.Owner, hull.Comp, tiles);
+
+        var other = maps.CreateGridEntity(mapId);
+        maps.SetTile(other.Owner, other.Comp, Vector2i.Zero, tile);
+        server.System<SharedTransformSystem>().SetLocalPosition(other.Owner, new Vector2(-2f, 0f));
+
+        var port = DrydockTest.SpawnAnchored(pair, hull.Owner, "AirlockShuttle", Vector2i.Zero);
+        var partner = DrydockTest.SpawnAnchored(pair, other.Owner, "AirlockShuttle", Vector2i.Zero);
+        server.System<DockingSystem>().Dock((port, em.GetComponent<DockingComponent>(port)),
+            (partner, em.GetComponent<DockingComponent>(partner)));
+
+        Assert.That(em.GetComponent<DockingComponent>(port).DockedWith, Is.EqualTo(partner), "Precondition: the ports docked.");
+        return (hull.Owner, port, other.Owner, partner);
     }
 }
