@@ -232,6 +232,14 @@ showed these.
   over 100 ms in the profile. A sampled price is kept for 5 minutes per prototype (`SpawnItemsOnUseSystem.WGPriceCache`)
   and dropped when entity prototypes reload.
 
+### Metabolizers come off a queue (2026-11-29 peak profile)
+
+- `MetabolizerSystem` walked every metabolizing organ in the world each tick to find the few that were due:
+  22.9 ms/s at peak, of which only 3.2 was metabolising. Metabolizers now wait in a queue ordered by
+  `NextUpdate` (`MetabolizerSystem.WGDueQueue`), so a tick takes off only the due ones and puts them back at their new
+  time. They join at component startup (entities loaded already map-initialised get no map init), map init and
+  unpause. A removed, deleted or paused one is dropped when it comes due; unpausing queues it again. One pushed later
+  since it was queued goes back at its new time. Each still updates at most once a tick, as before.
 ### The crew manifest (2026-11-29 traces)
 
 - Live traces of two trader purchases at Caelestinus Central put 589 of 596 ms and 596 of 620 ms of the purchase in
@@ -276,6 +284,7 @@ showed these.
 - [`Content.Server/_WG/Performance/GCQueueSystem.WGMinAge.cs`](GCQueueSystem.WGMinAge.cs)
 - [`Content.Server/_WG/Performance/IgnitionSourceSystem.WGLit.cs`](IgnitionSourceSystem.WGLit.cs)
 - [`Content.Server/_WG/Performance/LocalityLoaderSystem.WGDespawn.cs`](LocalityLoaderSystem.WGDespawn.cs)
+- [`Content.Server/_WG/Performance/MetabolizerSystem.WGDueQueue.cs`](MetabolizerSystem.WGDueQueue.cs)
 - [`Content.Server/_WG/Performance/MoverController.WGParking.cs`](MoverController.WGParking.cs)
 - [`Content.Server/_WG/Performance/NavMapSystem.WGPlanetLayers.cs`](NavMapSystem.WGPlanetLayers.cs)
 - [`Content.Server/_WG/Performance/NavMapSystem.WGRemoved.cs`](NavMapSystem.WGRemoved.cs)
@@ -356,6 +365,7 @@ showed these.
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGroundSampleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGroundSampleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGMoverParkingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGMoverParkingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGNavMapDeltaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGNavMapDeltaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGNavMapTrimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGNavMapTrimTest.cs)
@@ -553,6 +563,11 @@ showed these.
   - burning can destroy things and spawn flammable debris, which broke the live query
 - [`Content.Server/Atmos/EntitySystems/GasTileOverlaySystem.cs`](../../Atmos/EntitySystems/GasTileOverlaySystem.cs): don't send empty chunk lists
 - [`Content.Server/Atmos/EntitySystems/HeatExchangerSystem.cs`](../../Atmos/EntitySystems/HeatExchangerSystem.cs): wizden#41390, was IsTileAirBlocked
+- [`Content.Server/Body/Systems/MetabolizerSystem.cs`](../../Body/Systems/MetabolizerSystem.cs)
+  - queued by its next update
+  - a paused metabolizer left the queue
+  - only the due metabolizers come off the queue, instead of a walk of every organ
+  - back in the queue at the new times
 - [`Content.Server/Chunking/ChunkingSystem.cs`](../../Chunking/ChunkingSystem.cs): mining rocks never hold decals or gas, and are only sent to players near them
 - [`Content.Server/CrewManifest/CrewManifestSystem.cs`](../../CrewManifest/CrewManifestSystem.cs)
   - the rebuilt manifest was thrown away; the next viewer builds it
