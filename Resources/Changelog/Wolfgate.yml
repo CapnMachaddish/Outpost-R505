@@ -9778,3 +9778,12 @@ Entries:
   id: 100621
   time: '2026-11-29T20:19:13.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/864
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server spends less time each tick on self-refilling guns, piloted
+        shuttles and pricing filled boxes.
+  id: 100622
+  time: '2026-11-29T21:17:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/899
