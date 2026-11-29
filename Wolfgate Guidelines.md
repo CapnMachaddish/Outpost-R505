@@ -102,9 +102,11 @@ CI fails if the docs are stale or an edit outside `_WG` has no marker, and it pr
 
 Before building something, grep for it. Upstream SS14 or one of the fork layers (`_NF`, `_Mono`, `_DV`, `_CE`, `_Goobstation`) might already have it. If you're porting from another fork, check the systems it depends on exist here too. HardLight especially has renames that will bite you.
 
+Porting also means checking the license. Code under MIT, MPL-2.0, AGPL, GPL-3.0 or GPL-2.0-or-later, or the Starlight License, is fine. Code under GPL-2.0-only, a non-commercial license or no license at all isn't, so ask first. Name the original author, the source PR and the license in the module README, keep each asset's `license` and `copyright` in its `meta.json`, and add a `Co-authored-by:` line for the original author. Never strip an existing SPDX header or copyright line. AGENTS.md has the full list.
+
 ## 5. Code style
 
-- No license headers in `_WG` files.
+- No license headers in `_WG` files. They're AGPL-3.0 unless their module README says otherwise.
 - Short comments. A one line `/// <summary>` on types and public stuff, and a `//` only where it isn't obvious.
 - `[Dependency] private X _x = default!;` with no `readonly`.
 - No hard-coded player text. Everything goes through Fluent in `Resources/Locale/en-US/_WG`.

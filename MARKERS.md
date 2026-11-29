@@ -1,5 +1,9 @@
 ﻿# A quick summary of how to mark code files in this repository
 
+<!-- WOLFGATE: point Wolfgate contributors at AGENTS.md instead of Frontier's markers -->
+> This is Frontier's convention. Wolfgate uses its own `WOLFGATE` markers and no license headers in `_WG`; see
+> `AGENTS.md`.
+
 ## CSharp
 
 All C# code contributed after 1 July, 2024 23:00:00 UTC should contain the following header:
