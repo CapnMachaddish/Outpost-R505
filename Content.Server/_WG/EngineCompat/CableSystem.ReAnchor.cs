@@ -36,7 +36,8 @@ public sealed partial class CableSystem
 
         foreach (var uid in _wgPendingCut)
         {
-            if (TerminatingOrDeleted(uid) || !TryComp(uid, out CableComponent? cable))
+            // A cable cut outright later in the tick (its new tile destroyed, wirecutters) already dropped its coil.
+            if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) || !TryComp(uid, out CableComponent? cable))
                 continue;
 
             var xform = Transform(uid);
