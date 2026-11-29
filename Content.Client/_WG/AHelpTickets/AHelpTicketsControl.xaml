@@ -1,0 +1,72 @@
+<Control xmlns="https://spacestation14.io"
+         xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls">
+    <PanelContainer StyleClasses="BackgroundDark">
+        <SplitContainer Orientation="Horizontal" VerticalExpand="True">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="1" MinWidth="260">
+                <LineEdit Name="SearchBox" Access="Public" HorizontalExpand="True"
+                          PlaceHolder="{Loc 'wg-ahelp-tickets-search-placeholder'}" />
+                <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                    <Button Name="FilterMine" ToggleMode="True" Text="{Loc 'wg-ahelp-tickets-filter-mine'}" StyleClasses="OpenRight" />
+                    <Button Name="FilterOnline" ToggleMode="True" Text="{Loc 'wg-ahelp-tickets-filter-online'}" StyleClasses="OpenBoth" />
+                    <Button Name="FilterNotes" ToggleMode="True" Text="{Loc 'wg-ahelp-tickets-filter-notes'}" StyleClasses="OpenBoth" />
+                    <Button Name="FilterClosed" ToggleMode="True" Pressed="True" Text="{Loc 'wg-ahelp-tickets-filter-closed'}" StyleClasses="OpenLeft" />
+                </BoxContainer>
+                <ui:ListContainer Name="TicketList" Access="Public" Toggle="True" Group="True" VerticalExpand="True" />
+                <Label Name="EmptyLabel" Text="{Loc 'wg-ahelp-tickets-empty'}" StyleClasses="LabelSubText" Visible="False" />
+            </BoxContainer>
+            <SplitContainer Orientation="Horizontal" VerticalExpand="True" HorizontalExpand="True" SizeFlagsStretchRatio="3">
+                <!-- The chat, with the ticket and player column on its right. -->
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="2" Margin="4 0" MinWidth="360">
+                    <Label Name="Placeholder" Text="{Loc 'wg-ahelp-tickets-none-selected'}" StyleClasses="LabelSubText" VerticalExpand="True" VAlign="Center" Align="Center" />
+                    <BoxContainer Name="BwoinkArea" Access="Public" VerticalExpand="True" />
+                    <Label Name="Collision" Visible="False" FontColorOverride="#ffb347" />
+                    <BoxContainer Name="MacroConfirm" Orientation="Horizontal" HorizontalExpand="True" Visible="False">
+                        <Label Name="MacroConfirmLabel" HorizontalExpand="True" ClipText="True" MouseFilter="Stop" />
+                        <Button Name="MacroSend" Text="{Loc 'wg-ahelp-macro-send'}" StyleClasses="OpenRight" />
+                        <Button Name="MacroCancel" Text="{Loc 'wg-ahelp-macro-cancel'}" StyleClasses="OpenLeft" />
+                    </BoxContainer>
+                    <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                        <CheckBox Name="AdminOnly" Access="Public" Text="{Loc 'wg-ahelp-tickets-admin-only'}" />
+                        <Control MinWidth="8" />
+                        <CheckBox Name="PlaySound" Access="Public" Text="{Loc 'wg-ahelp-tickets-play-sound'}" Pressed="True" />
+                        <Control HorizontalExpand="True" />
+                        <Button Name="GuideButton" Text="{Loc 'wg-ahelp-guide-button'}" ToolTip="{Loc 'wg-ahelp-guide-button-tooltip'}" StyleClasses="OpenRight" />
+                        <Button Name="SettingButton" Text="{Loc 'wg-ahelp-setting-button'}" ToolTip="{Loc 'wg-ahelp-setting-button-tooltip'}" StyleClasses="OpenBoth" />
+                        <OptionButton Name="Macros" StyleClasses="OpenLeft" />
+                    </BoxContainer>
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal" SizeFlagsStretchRatio="1" VerticalExpand="True">
+                <!-- The scrollbar's room is kept, and every line is a single label, so nothing re-wraps under the buttons. -->
+                <ScrollContainer HScrollEnabled="False" ReserveScrollbarSpace="True" MinWidth="310" HorizontalExpand="True">
+                    <BoxContainer Name="InfoColumn" Orientation="Vertical" HorizontalExpand="True" Margin="4 0 4 4" SeparationOverride="2">
+                        <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+                            <Label Text="{Loc 'wg-ahelp-tickets-section-ticket'}" StyleClasses="LabelHeading" HorizontalExpand="True" />
+                            <Button Name="CaseToggle" ToggleMode="True" Text="{Loc 'wg-ahelp-tickets-case-file'}" ToolTip="{Loc 'wg-ahelp-tickets-case-file-tooltip'}" Visible="False" />
+                        </BoxContainer>
+                        <Label Name="HeaderTitle" ClipText="True" MouseFilter="Stop" HorizontalExpand="True" />
+                        <Label Name="HeaderName" ClipText="True" MouseFilter="Stop" HorizontalExpand="True" StyleClasses="LabelSubText" />
+                        <GridContainer Columns="2" HorizontalExpand="True" Margin="0 2 0 0">
+                            <Button Name="ClaimButton" Text="{Loc 'wg-ahelp-tickets-claim'}" ToolTip="{Loc 'wg-ahelp-tickets-claim-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="UnclaimButton" Text="{Loc 'wg-ahelp-tickets-unclaim'}" ToolTip="{Loc 'wg-ahelp-tickets-unclaim-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="ResolveButton" Text="{Loc 'wg-ahelp-tickets-resolve'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="RejectButton" Text="{Loc 'wg-ahelp-tickets-reject'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="IcButton" Text="{Loc 'wg-ahelp-tickets-ic'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="ReopenButton" Text="{Loc 'wg-ahelp-tickets-reopen'}" ToolTip="{Loc 'wg-ahelp-tickets-reopen-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="AssistButton" Text="{Loc 'wg-ahelp-tickets-assist'}" ToolTip="{Loc 'wg-ahelp-tickets-assist-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                            <Button Name="ExportButton" Text="{Loc 'wg-ahelp-tickets-export'}" ToolTip="{Loc 'wg-ahelp-tickets-export-tooltip'}" StyleClasses="OpenBoth" HorizontalExpand="True" ClipText="True" />
+                        </GridContainer>
+                        <Label Text="{Loc 'wg-ahelp-tickets-section-player'}" StyleClasses="LabelHeading" Margin="0 8 0 0" />
+                        <BoxContainer Name="Card" Orientation="Vertical" HorizontalExpand="True" />
+                        <GridContainer Name="InfoActions" Columns="2" HorizontalExpand="True" Margin="0 2 0 0" />
+                        <Label Name="ActionsHeading" Text="{Loc 'wg-ahelp-tickets-section-actions'}" StyleClasses="LabelHeading" Margin="0 8 0 0" />
+                        <GridContainer Name="Actions" Columns="2" HorizontalExpand="True" />
+                        <Label Name="ShipsHeading" Text="{Loc 'wg-ahelp-tickets-section-ships'}" StyleClasses="LabelHeading" Margin="0 8 0 0" Visible="False" />
+                        <BoxContainer Name="Ships" Orientation="Vertical" HorizontalExpand="True" />
+                    </BoxContainer>
+                </ScrollContainer>
+                <BoxContainer Name="CaseColumn" Orientation="Vertical" Visible="False" MinWidth="320" Margin="6 0 0 4" />
+                </BoxContainer>
+            </SplitContainer>
+        </SplitContainer>
+    </PanelContainer>
+</Control>

@@ -99,9 +99,30 @@ reason; `--check` fails until both are filled in.
 - When porting from another fork, check that the systems and components it depends on exist here. HardLight
   in particular has renames and systems Wolfgate lacks.
 
+## Licensing and ports
+
+Wolfgate as a whole is AGPL-3.0. `LEGAL.md` and the README's License section list the parts under MIT, MPL-2.0,
+the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies to every port.
+
+- Before porting, read each source file's license: its SPDX header, else the source repository's `REUSE.toml`,
+  `LEGAL.md` or README, including any cutoff commit where that fork changed license. Report what you found.
+- Code under MIT, MPL-2.0, AGPL-3.0, GPL-3.0 or GPL-2.0-or-later, or the Starlight License, can come in. Code under
+  GPL-2.0-only, a non-commercial or custom license, or no stated license can't. Stop and ask the owner.
+- Assets under CC0, CC-BY or CC-BY-SA can come in. A CC-BY-NC-SA asset has to be removed for any commercial use, so
+  name each one in the PR.
+- Credit every port in its module README: the source PR or commit, its author, and the license of its code and its
+  assets. MIT code keeps its original copyright line there, and Starlight code names the Starlight project. Give
+  the port commit a `Co-authored-by:` trailer for each original author, using their GitHub noreply address.
+- Keep each asset's `license` and `copyright` in its `meta.json` or `attributions.yml`. Name the original author
+  and source, not Wolfgate.
+- Never remove or change an existing SPDX header or copyright line, upstream or ported.
+- MPL-2.0 is per file. A marked edit to an MPL-2.0 file is MPL-2.0 too. Don't move MPL code into `_WG` or into a
+  file under another license. Don't paste AGPL code into an MIT or MPL-2.0 file; put it in a `_WG` system instead.
+- `_WG` files take no license header. They are AGPL-3.0 unless their module README says otherwise. `MARKERS.md` is
+  the upstream Frontier convention and doesn't apply here.
+
 ## Code style
 
-- No license header in `_WG` files. (`MARKERS.md` is the upstream Frontier convention and doesn't apply here.)
 - Comments are short and precise: a one-line `/// <summary>` on types, public members and non-trivial methods;
   a brief `//` only where the intent isn't obvious. No narrative or restating comments.
 - Dependencies: `[Dependency] private X _x = default!;`, without `readonly`.

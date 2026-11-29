@@ -6,7 +6,9 @@ using Content.Shared.Item.ItemToggle;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
 
@@ -28,6 +30,10 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
     [Dependency] private SharedStackSystem _stack = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+
+    /// <summary>How far past its range the sight check in <see cref="ExamineSystemShared"/> still counts as in range.</summary>
+    private const float RangeSlack = 0.01f;
 
     private readonly List<EntityUid> _done = new();
     private readonly HashSet<Entity<ItemComponent>> _nearby = new();
@@ -84,6 +90,10 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
         bool checkSight)
     {
         var (uid, magnet, storage, xform) = ent;
+        if (magnet.Pulling.Count == 0)
+            return;
+
+        var origin = _transform.GetMapCoordinates(uid, xform);
         _done.Clear();
         foreach (var ore in magnet.Pulling)
         {
@@ -96,7 +106,7 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
             }
 
             var due = now >= pulled.End;
-            if ((due || checkSight) && !CanSee(uid, magnet, ore))
+            if ((due || checkSight) && !CanSee(uid, origin, magnet.Range, ore, _transform.GetMapCoordinates(ore)))
             {
                 _done.Add(ore);
                 continue;
@@ -149,18 +159,29 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
             return;
 
         var origin = _transform.GetMapCoordinates(uid, xform);
+        var maxDistanceSquared = (magnet.Range + RangeSlack) * (magnet.Range + RangeSlack);
         // The smallest ore that found no slot this scan; ore as big skips the storage grid search, which is costly.
         var noRoom = int.MaxValue;
         _nearby.Clear();
         _fits.Clear();
-        _lookup.GetEntitiesInRange(xform.Coordinates, magnet.Range, _nearby, LookupFlags.Dynamic | LookupFlags.Sundries);
+        // Approximate skips the exact shape test per item; the centre distance check below is what sight checks anyway.
+        _lookup.GetEntitiesInRange(xform.Coordinates, magnet.Range, _nearby,
+            LookupFlags.Dynamic | LookupFlags.Sundries | LookupFlags.Approximate);
         foreach (var (ore, item) in _nearby)
         {
             if (magnet.Pulling.Count >= magnet.MaxPulls || (free <= 0 && _openStacks.Count == 0))
                 break;
 
+            // Most items in range aren't ore, so the storage whitelist goes first. CanInsert checks it again below.
+            if (_whitelist.IsWhitelistFail(storage.Whitelist, ore) || _whitelist.IsBlacklistPass(storage.Blacklist, ore))
+                continue;
+
             if (HasComp<WGOreMagnetPulledComponent>(ore) ||
                 !TryComp<PhysicsComponent>(ore, out var physics) || physics.BodyStatus != BodyStatus.OnGround)
+                continue;
+
+            var orePos = _transform.GetMapCoordinates(ore);
+            if ((orePos.Position - origin.Position).LengthSquared() > maxDistanceSquared)
                 continue;
 
             // Cheapest first: the space it needs, then whether storage takes it, then the sight raycast.
@@ -177,11 +198,11 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
                 continue;
             }
 
-            if (!CanSee(uid, magnet, ore))
+            if (!CanSee(uid, origin, magnet.Range, ore, orePos))
                 continue;
 
             free -= size;
-            var distance = (_transform.GetMapCoordinates(ore).Position - origin.Position).Length();
+            var distance = (orePos.Position - origin.Position).Length();
             var pulled = EnsureComp<WGOreMagnetPulledComponent>(ore);
             pulled.Magnet = uid;
             pulled.Start = now;
@@ -205,10 +226,11 @@ public sealed partial class WGOreMagnetSystem : EntitySystem
     }
 
     /// <summary>Whether the ore is in range and nothing that blocks sight, such as a wall, stands between them.</summary>
-    private bool CanSee(EntityUid magnet, WGOreMagnetComponent comp, EntityUid ore)
+    private bool CanSee(EntityUid magnet, MapCoordinates magnetPos, float range, EntityUid ore, MapCoordinates orePos)
     {
-        return _examine.InRangeUnOccluded(_transform.GetMapCoordinates(magnet), _transform.GetMapCoordinates(ore), comp.Range,
-            e => e == magnet || e == ore);
+        // The state overload with a static lambda avoids allocating a closure per raycast.
+        return _examine.InRangeUnOccluded(magnetPos, orePos, range, (Magnet: magnet, Ore: ore),
+            static (e, s) => e == s.Magnet || e == s.Ore);
     }
 
     /// <summary>Whether a stack of the same kind in storage has room for more, so the ore needs no new slot.</summary>

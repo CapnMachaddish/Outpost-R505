@@ -449,6 +449,78 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
         });
     }
 
+    /// <summary>
+    /// Wounds made on three parts in one tick wait for the queue, and the next tick's single refresh puts all three on
+    /// the body, the same overlays a direct refresh computes.
+    /// </summary>
+    [Test]
+    public async Task QueuedRefreshTest()
+    {
+        var map = await CreateTestMap();
+        EntityUid body = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            var wounds = SEntMan.System<WoundSystem>();
+            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(wounds.CreateOrMergeWound(Part(body, BodyPartType.Arm, BodyPartSymmetry.Left), "SlashWound", FixedPoint2.New(20)),
+                Is.Not.Null);
+            Assert.That(wounds.CreateOrMergeWound(Part(body, BodyPartType.Arm, BodyPartSymmetry.Right), "SlashWound", FixedPoint2.New(20)),
+                Is.Not.Null);
+            Assert.That(wounds.CreateOrMergeWound(Part(body, BodyPartType.Torso), "SlashWound", FixedPoint2.New(60)), Is.Not.Null);
+            Assert.That(SEntMan.GetComponent<PartDamageVisualsComponent>(body).Wounds, Is.Empty,
+                "the overlays were refreshed before the queue ran.");
+        });
+
+        await Pair.RunTicksSync(1);
+        await Server.WaitAssertion(() =>
+        {
+            var queued = new Dictionary<HumanoidVisualLayers, WolfmedWoundOverlay>(
+                SEntMan.GetComponent<PartDamageVisualsComponent>(body).Wounds);
+            Assert.Multiple(() =>
+            {
+                Assert.That(queued.GetValueOrDefault(HumanoidVisualLayers.LArm), Is.EqualTo(WolfmedWoundOverlay.Drip));
+                Assert.That(queued.GetValueOrDefault(HumanoidVisualLayers.RArm), Is.EqualTo(WolfmedWoundOverlay.Drip));
+                Assert.That(queued.GetValueOrDefault(HumanoidVisualLayers.Chest), Is.EqualTo(WolfmedWoundOverlay.Stream));
+            });
+            Assert.That(Refresh(body).Wounds, Is.EquivalentTo(queued), "the queued refresh differs from a direct one.");
+        });
+    }
+
+    /// <summary>
+    /// The overlay's own body walk finds the same parts as <c>SharedBodySystem.GetBodyChildren</c>: on a whole
+    /// body, with a hand off, with an arm off, and on a machine.
+    /// </summary>
+    [Test]
+    public async Task PartWalkMatchesBodyChildrenTest()
+    {
+        var map = await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var overlays = SEntMan.System<WolfmedWoundOverlaySystem>();
+            var bodies = SEntMan.System<SharedBodySystem>();
+            var amputation = SEntMan.System<AmputationSystem>();
+            var parts = new List<Entity<BodyPartComponent>>();
+
+            void Check(EntityUid who, string when)
+            {
+                overlays.GetParts(who, parts);
+                Assert.That(parts.Select(part => part.Owner), Is.EquivalentTo(bodies.GetBodyChildren(who).Select(part => part.Id)),
+                    $"the walk missed or added a part {when}.");
+            }
+
+            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            Check(body, "on a whole body");
+            Assert.That(parts, Has.Count.GreaterThan(1), "the walk stopped at the root.");
+            Assert.That(amputation.TryAmputate(body, Part(body, BodyPartType.Hand, BodyPartSymmetry.Right)), Is.True);
+            Check(body, "with a hand off");
+            Assert.That(amputation.TryAmputate(body, Part(body, BodyPartType.Arm, BodyPartSymmetry.Left)), Is.True);
+            Check(body, "with an arm off");
+            Check(SEntMan.SpawnEntity("MobIPC", map.GridCoords), "on a machine");
+        });
+    }
+
     /// <summary>Every state the overlays can select exists in its RSI, and the offset table names only real species.</summary>
     [Test]
     public async Task OverlayArtCoversEveryLayerTest()

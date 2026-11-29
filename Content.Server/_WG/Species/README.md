@@ -93,6 +93,7 @@ it back up to Okay after any drain, a Kelotane overdose included, before their d
 - [`Content.IntegrationTests/Tests/_WG/Species/MismatchedPartsBodyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/MismatchedPartsBodyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/MismatchedPartsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/MismatchedPartsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/OptionalDefaultMarkingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/OptionalDefaultMarkingsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Species/ProtogenFaceMarkingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ProtogenFaceMarkingsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/ReptilianColdSlowdownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ReptilianColdSlowdownTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/ShadekinNightVisionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/ShadekinNightVisionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Species/SpeciesLoadoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Species/SpeciesLoadoutTest.cs)
@@ -288,6 +289,7 @@ it back up to Okay after any drain, a Kelotane overdose included, before their d
 - [`Content.Shared/_Impstation/Thaven/ThavenMoodPrototype.cs`](../../../Content.Shared/_Impstation/Thaven/ThavenMoodPrototype.cs): Thaven moods, ported from HardLight
 - [`Content.Shared/_Impstation/Thaven/ThavenMoodsBoundComponent.cs`](../../../Content.Shared/_Impstation/Thaven/ThavenMoodsBoundComponent.cs): Thaven moods, ported from HardLight
 - [`Content.Shared/_Impstation/Thaven/ThavenMoodsEuiState.cs`](../../../Content.Shared/_Impstation/Thaven/ThavenMoodsEuiState.cs): Thaven moods, ported from HardLight
+- [`Content.Shared/_Mono/Claws/ClawsSystem.NailClippers.cs`](../../../Content.Shared/_Mono/Claws/ClawsSystem.NailClippers.cs): using a multi-tool in hand switches its mode instead of clipping your own claws
 - [`Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.PartAppearance.cs`](../../../Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.PartAppearance.cs): chassis parts sit in their own category
 - [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs): Avali stasis, ported from HardLight
 - [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs): Avali stasis, ported from HardLight
@@ -457,6 +459,9 @@ it back up to Okay after any drain, a Kelotane overdose included, before their d
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/feroxi.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/feroxi.yml)
   - was 0.2; Feroxi never get thirsty, so they never dry out either
   - no drain, a Kelotane overdose included, makes a Feroxi thirsty
+- [`Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml)
+  - moved above Hair, as on the in-game harpy
+  - horns draw over hair in the character editor
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/rodentia.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/rodentia.yml): HardLight balance, squeeze instead of walking under tables
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/skrell.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/skrell.yml)
   - psionic components (InnatePsionicPowers, PsionicBonusChance) dropped - Wolfgate has no psionics system.
@@ -530,8 +535,12 @@ it back up to Okay after any drain, a Kelotane overdose included, before their d
   - chassis part, was a Head, Chest, Arms or Legs marking
 - [`Resources/Prototypes/_EinsteinEngines/Voice/speech_emotes.yml`](../../../Resources/Prototypes/_EinsteinEngines/Voice/speech_emotes.yml): was the default scream icon
 - [`Resources/Prototypes/_FarHorizons/Entities/Mobs/Customization/protogen.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Mobs/Customization/protogen.yml)
+  - face markings (LED faces, visors, snouts) belong to the Head and use layering to draw at the RHand, RFoot or LFoot layer.
   - ported from HardLight
   - shaped for this species; was the Proto subspecies' own
+  - head-owned face marking drawn at the LFoot layer, so a replaced foot keeps it
+  - head-owned face marking drawn at the RHand layer, so a replaced hand keeps it
+  - head-owned face marking drawn at the RFoot layer, so a replaced foot keeps it
 - [`Resources/Prototypes/_FarHorizons/radio_channels.yml`](../../../Resources/Prototypes/_FarHorizons/radio_channels.yml): ported from HardLight
 - [`Resources/Prototypes/_FarHorizons/SoundCollections/disease.yml`](../../../Resources/Prototypes/_FarHorizons/SoundCollections/disease.yml): Protogen subspecies, ported from HardLight
 - [`Resources/Prototypes/_FarHorizons/SoundCollections/emotes.yml`](../../../Resources/Prototypes/_FarHorizons/SoundCollections/emotes.yml): Protogen subspecies, ported from HardLight

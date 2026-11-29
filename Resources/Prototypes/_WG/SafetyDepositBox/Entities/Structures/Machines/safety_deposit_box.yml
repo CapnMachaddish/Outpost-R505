@@ -149,6 +149,13 @@
       - WeaponLauncherPanzero
       - WeaponLauncherMyoko
       - GunAttachmentQLG20 # under-barrel grenade launchers
+    - name: safety-deposit-refused-viper-hardsuits
+      prototypes:
+      # Viper Group suits carry no contraband tier; only the BROOD mk.I counts as tier 1.
+      - ClothingOuterHardsuitViperGroupStandard
+      - ClothingOuterHardsuitViperGroupMedic
+      - ClothingOuterHardsuitViperGroupJuggernaut
+      - ClothingOuterHardsuitViperGroupShield
     - name: safety-deposit-refused-bluespace-storage
       prototypes:
       - ClothingBackpackHolding # the messenger variant included
@@ -176,6 +183,11 @@
       - ModsuitDeviceResinMister
       - ModsuitDeviceTether
       - VehicleAPCM56FPWPortGunBase
+    - name: safety-deposit-refused-nuclear-ordnance
+      prototypes:
+      - WGOrdnanceBeaconTactical # nuclear delivery beacon
+      - WGNukeKey # its warhead's key
+      - WGDeadManSwitch
     - name: safety-deposit-refused-mech-parts
       prototypes:
       - BaseMechPart # mech chassis, limbs and harnesses

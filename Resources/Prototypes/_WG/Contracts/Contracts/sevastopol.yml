@@ -306,7 +306,7 @@
   tier: 2
   title: wg-contract-sev-planet-archive
   briefing: wg-contract-sev-planet-archive-brief
-  reward: 36400, 44800
+  reward: 65000, 75000
   deposit: 1500
   minutes: 75
   weight: 1.1

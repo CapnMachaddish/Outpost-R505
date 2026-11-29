@@ -334,7 +334,7 @@
   tier: 2
   title: wg-contract-lab-planet-survey
   briefing: wg-contract-lab-planet-survey-brief
-  reward: 22400, 28000
+  reward: 53000, 64500
   deposit: 1000
   minutes: 75
   weight: 1.2
@@ -350,10 +350,10 @@
   id: WGContractLabPlanetSample
   contractor: WGContractorAnomalousLab
   category: Science
-  tier: 1
+  tier: 2
   title: wg-contract-lab-planet-sample
   briefing: wg-contract-lab-planet-sample-brief
-  reward: 12600, 16800
+  reward: 60000, 65000
   minutes: 70
   weight: 1.2
   objective: !type:WGContractRecovery
