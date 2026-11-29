@@ -102,6 +102,28 @@ public sealed partial class SecondChanceSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// The Player Panel's Second Chance: offers it through whatever the player is attached to, or their mind's body
+    /// when they have none, and tells the admin how it went.
+    /// </summary>
+    public void OfferFromPanel(ICommonSession admin, NetUserId target)
+    {
+        EntityUid? through = _players.TryGetSessionById(target, out var session) ? session.AttachedEntity : null;
+        if (through == null && _mind.TryGetMind(target, out _, out var mind))
+            through = mind.OwnedEntity ?? mind.LastMob;
+
+        // A remembered body may have been taken over since; the offer is only ever for the player picked.
+        string message;
+        if (through == null)
+            message = Loc.GetString("wg-second-chance-error-no-body");
+        else if (TryResolve(through.Value, out var resolved, out _) && resolved.UserId != target)
+            message = Loc.GetString("wg-second-chance-error-occupied", ("entity", ToPrettyString(through.Value)));
+        else
+            TryOffer(through.Value, admin, out message);
+
+        _chat.DispatchServerMessage(admin, message);
+    }
+
     private void OnAnswer(SecondChanceAnswerEvent ev, EntitySessionEventArgs args)
     {
         var player = args.SenderSession;
