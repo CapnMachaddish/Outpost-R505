@@ -12,6 +12,8 @@ Module containing ships made by the Wolfgate community
 - [`Resources/Prototypes/_WG/Community/bonita.yml`](../../../Resources/Prototypes/_WG/Community/bonita.yml)
 - [`Resources/Prototypes/_WG/Community/commuter.yml`](../../../Resources/Prototypes/_WG/Community/commuter.yml)
 - [`Resources/Prototypes/_WG/Community/executive.yml`](../../../Resources/Prototypes/_WG/Community/executive.yml)
+- [`Resources/Prototypes/_WG/Community/ppu_akula.yml`](../../../Resources/Prototypes/_WG/Community/ppu_akula.yml)
+- [`Resources/Prototypes/_WG/Community/ship_vouchers.yml`](../../../Resources/Prototypes/_WG/Community/ship_vouchers.yml)
 - [`Resources/Prototypes/_WG/Community/snake_eater.yml`](../../../Resources/Prototypes/_WG/Community/snake_eater.yml)
 - [`Resources/Prototypes/_WG/Community/ssy_echidna.yml`](../../../Resources/Prototypes/_WG/Community/ssy_echidna.yml)
 
@@ -20,11 +22,13 @@ Module containing ships made by the Wolfgate community
 - [`Resources/SharedMaps/_WG/Community/bonita.yml`](../../../Resources/SharedMaps/_WG/Community/bonita.yml)
 - [`Resources/SharedMaps/_WG/Community/commuter.yml`](../../../Resources/SharedMaps/_WG/Community/commuter.yml)
 - [`Resources/SharedMaps/_WG/Community/executive.yml`](../../../Resources/SharedMaps/_WG/Community/executive.yml)
+- [`Resources/SharedMaps/_WG/Community/ppu_akula.yml`](../../../Resources/SharedMaps/_WG/Community/ppu_akula.yml)
 - [`Resources/SharedMaps/_WG/Community/snake_eater.yml`](../../../Resources/SharedMaps/_WG/Community/snake_eater.yml)
 - [`Resources/SharedMaps/_WG/Community/ssy_echidna.yml`](../../../Resources/SharedMaps/_WG/Community/ssy_echidna.yml)
 
 ## Non-modular edits
 
-None.
+- [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/ussp.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Factions/ussp.yml): USSP T2 LPC for the PPU Akula
+- [`Resources/Prototypes/_Mono/Research/USSP/ussp_ships.yml`](../../../Resources/Prototypes/_Mono/Research/USSP/ussp_ships.yml): USSP T2 LPC for the PPU Akula
 
 <!-- WOLFGATE-GENERATED END -->

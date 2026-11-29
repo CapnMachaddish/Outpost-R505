@@ -1,0 +1,43 @@
+# Ship LPCs and lathe recipes for community ships.
+
+# USSP
+- type: entity
+  parent: BaseShipLPCRenewable
+  id: ShipVoucherWGPPUAkula
+  name: USSP Akula LPC [T2]
+  description: A small card that contains the data for the procurement of an Akula-class long range harasser.
+  components:
+  - type: Sprite
+    sprite: _Mono/Objects/Misc/lpcnew.rsi
+    layers:
+    - state: icon_capital
+    - state: screen
+      color: "#b40505"
+    - state: screen6
+      color: "#b40505"
+      shader: unshaded
+  - type: ShipyardVoucher
+    destroyOnEmpty: false
+    cooldown: 3600 # one hour
+    companyName: USSP
+    vessels:
+    - WGPPUAkula
+  - type: StaticPrice
+    vendPrice: 325000
+
+- type: latheRecipe
+  parent: BaseVoucherRecipe
+  id: ShipVoucherUsspWGPPUAkula
+  result: ShipVoucherWGPPUAkula
+  completetime: 25
+  materials:
+    Steel: 10000
+    Copper: 10000
+    Plasteel: 5000
+    Lithium: 10000
+    Glass: 5000
+    Plasma: 5000
+    Gold: 5000
+    Silver: 5000
+    UraniumDepleted: 1000
+    UraniumFissile: 250
