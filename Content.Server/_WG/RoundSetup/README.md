@@ -162,6 +162,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.Refresh.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/RoundSetupUiTest.Refresh.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Departure.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Departure.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Expeditions.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Expeditions.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Payments.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Payments.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Sales.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/ShipScenarioTest.Sales.cs)
