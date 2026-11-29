@@ -9814,3 +9814,17 @@ Entries:
   id: 100623
   time: '2026-11-29T21:29:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/890
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server does less work every tick for radar consoles, so busy shifts
+        with many ships and shells in flight should lag less.
+    - type: Tweak
+      message: >-
+        Ship status displays, wound overlays on bodies, ore magnets, ship
+        shields following their hull, and burning objects heating their tiles
+        all cost the server less each tick.
+  id: 100624
+  time: '2026-11-29T23:18:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/906
