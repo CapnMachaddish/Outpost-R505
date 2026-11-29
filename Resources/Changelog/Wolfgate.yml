@@ -9574,3 +9574,10 @@ Entries:
   id: 100614
   time: '2026-11-28T18:11:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/878
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Round restarts and round starts stall the server for less time.
+  id: 100615
+  time: '2026-11-29T23:46:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/909
