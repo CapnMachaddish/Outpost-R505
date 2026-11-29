@@ -9731,3 +9731,16 @@ Entries:
   id: 100617
   time: '2026-11-28T20:34:50.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/886
+- author: SpotsDots16
+  changes:
+    - type: Tweak
+      message: >-
+        Increased monetary rewards for planetary contracts to better reflect
+        their difficulty and time requirements.
+    - type: Tweak
+      message: >-
+        Changed existing T1 planetary contracts to T2 to reflect their potential
+        difficulty.
+  id: 100618
+  time: '2026-11-29T13:27:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/892
