@@ -9744,3 +9744,16 @@ Entries:
   id: 100618
   time: '2026-11-29T13:27:44.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/892
+- author: antanananat
+  changes:
+    - type: Tweak
+      message: >-
+        The hospital on Verda has fallen into disrepair after being taken over
+        by a gang of ne'er-do-wells. 
+    - type: Tweak
+      message: >-
+        Reavers can only afford so many turrets, so the amount of turrets on RVR
+        Minerva is decreased by a bit.
+  id: 100619
+  time: '2026-11-29T14:03:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/893
