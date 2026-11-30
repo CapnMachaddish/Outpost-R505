@@ -303,7 +303,7 @@ public sealed partial class ThrusterSystem : EntitySystem
         ent.Comp.NextFire = _timing.CurTime + ent.Comp.FireCooldown;
     }
 
-    private void OnThrusterShutdown(EntityUid uid, ThrusterComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnThrusterShutdown(EntityUid uid, ThrusterComponent component, ComponentShutdown args)
     {
         DisableThruster(uid, component);
     }

@@ -42,7 +42,7 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
             _overlayMan.AddOverlay(_overlay);
     }
 
-    private void OnDrowsinessShutdown(EntityUid uid, DrowsinessComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnDrowsinessShutdown(EntityUid uid, DrowsinessComponent component, ComponentShutdown args)
     {
         if (_player.LocalEntity == uid)
         {

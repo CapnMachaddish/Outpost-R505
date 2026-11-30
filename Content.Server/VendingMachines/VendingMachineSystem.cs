@@ -217,7 +217,7 @@ namespace Content.Server.VendingMachines
             QueueDel(args.Used);
         }
 
-        private void OnVendorShutdown(EntityUid uid, VendingMachineComponent component, ref ComponentShutdown args)
+        private void OnVendorShutdown(EntityUid uid, VendingMachineComponent component, ComponentShutdown args)
         {
             _pendingColors.Remove(uid);
             _pendingReturnItems.Remove(uid);

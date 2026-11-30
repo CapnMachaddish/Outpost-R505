@@ -15,7 +15,7 @@ public sealed partial class WGHaloArmingSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGHaloArmingComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<WGHaloArmingComponent, ComponentShutdown>((Entity<WGHaloArmingComponent> ent, ref ComponentShutdown _) => _blocker.UpdateCanMove(ent));
+        SubscribeLocalEvent<WGHaloArmingComponent, ComponentShutdown>((uid, _, _) => _blocker.UpdateCanMove(uid));
         SubscribeLocalEvent<WGHaloArmingComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
     }
 

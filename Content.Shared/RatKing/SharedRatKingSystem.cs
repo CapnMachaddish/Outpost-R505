@@ -55,7 +55,7 @@ public abstract partial class SharedRatKingSystem : EntitySystem
         UpdateActions(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, RatKingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, RatKingComponent component, ComponentShutdown args)
     {
         foreach (var servant in component.Servants)
         {
@@ -88,7 +88,7 @@ public abstract partial class SharedRatKingSystem : EntitySystem
         UpdateAllServants(uid, component);
     }
 
-    private void OnServantShutdown(EntityUid uid, RatKingServantComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnServantShutdown(EntityUid uid, RatKingServantComponent component, ComponentShutdown args)
     {
         if (TryComp(component.King, out RatKingComponent? ratKingComponent))
             ratKingComponent.Servants.Remove(uid);

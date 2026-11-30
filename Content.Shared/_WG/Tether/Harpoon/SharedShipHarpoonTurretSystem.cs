@@ -187,9 +187,9 @@ public abstract partial class SharedShipHarpoonTurretSystem : EntitySystem
 
     private static double Wrap(double theta)
     {
-        theta = (theta + Math.PI) % MathF.Tau;
+        theta = (theta + Math.PI) % MathHelper.TwoPi;
         if (theta < 0)
-            theta += MathF.Tau;
+            theta += MathHelper.TwoPi;
 
         return theta - Math.PI;
     }

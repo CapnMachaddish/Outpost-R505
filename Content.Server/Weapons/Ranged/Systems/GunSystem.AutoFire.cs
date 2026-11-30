@@ -180,7 +180,7 @@ public sealed partial class GunSystem
             EnableGun(uid, component);
     }
 
-    private void OnGunShutdown(EntityUid uid, AutoShootGunComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnGunShutdown(EntityUid uid, AutoShootGunComponent component, ComponentShutdown args)
     {
         DisableGun(uid, component);
     }

@@ -139,7 +139,7 @@ public abstract partial class SwitchableOverlaySystem<TComp, TEvent> : EntitySys
             args.AddAction(ref ent.Comp.ToggleActionEntity, ent.Comp.ToggleAction);
     }
 
-    private void OnShutdown(EntityUid uid, TComp component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, TComp component, ComponentShutdown args)
     {
         if (!component.IsEquipment)
             _actions.RemoveAction(uid, component.ToggleActionEntity);

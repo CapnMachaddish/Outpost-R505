@@ -122,7 +122,7 @@ public sealed partial class DiskConsoleSystem : EntitySystem
         _ui.SetUiState(uid, DiskConsoleUiKey.Key, state);
     }
 
-    private void OnShutdown(EntityUid uid, DiskConsolePrintingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, DiskConsolePrintingComponent component, ComponentShutdown args)
     {
         UpdateUserInterface(uid);
     }

@@ -85,13 +85,13 @@ public abstract partial class SharedActionsSystem : EntitySystem
         Dirty(uid, component);
     }
 
-    private void OnActionShutdown(EntityUid uid, BaseActionComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnActionShutdown(EntityUid uid, BaseActionComponent component, ComponentShutdown args)
     {
         if (component.AttachedEntity != null && !TerminatingOrDeleted(component.AttachedEntity.Value))
             RemoveAction(component.AttachedEntity.Value, uid, action: component);
     }
 
-    private void OnShutdown(EntityUid uid, ActionsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, ActionsComponent component, ComponentShutdown args)
     {
         foreach (var act in component.Actions)
         {

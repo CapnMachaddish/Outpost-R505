@@ -101,7 +101,7 @@ namespace Content.Client.IconSmoothing
         }
         // End Frontier: set layer function to remove redundancy
 
-        private void OnShutdown(EntityUid uid, IconSmoothComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        private void OnShutdown(EntityUid uid, IconSmoothComponent component, ComponentShutdown args)
         {
             _dirtyEntities.Enqueue(uid);
             DirtyNeighbours(uid, component);

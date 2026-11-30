@@ -24,7 +24,6 @@ namespace Content.Client.Administration.UI.CustomControls
 
         protected override void EnteredTree()
         {
-            base.EnteredTree(); // WOLFGATE(EngineCompat): engine v296 requires the base call
             if (!CanPress())
             {
                 Visible = false;

@@ -268,7 +268,7 @@ public abstract partial class AlertsSystem : EntitySystem
         }
     }
 
-    protected virtual void HandleComponentShutdown(EntityUid uid, AlertsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    protected virtual void HandleComponentShutdown(EntityUid uid, AlertsComponent component, ComponentShutdown args)
     {
         RaiseLocalEvent(uid, new AlertSyncEvent(uid), true);
     }

@@ -105,7 +105,7 @@ public sealed partial class AmbientSoundSystem : SharedAmbientSoundSystem
         SubscribeLocalEvent<AmbientSoundComponent, ComponentShutdown>(OnShutdown);
     }
 
-    private void OnShutdown(EntityUid uid, AmbientSoundComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, AmbientSoundComponent component, ComponentShutdown args)
     {
         if (!_playingSounds.Remove((uid, component), out var sound))
             return;

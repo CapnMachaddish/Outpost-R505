@@ -64,7 +64,7 @@ public sealed partial class GatewayGeneratorSystem : EntitySystem
         SubscribeLocalEvent<GatewayGeneratorDestinationComponent, GatewayOpenEvent>(OnGeneratorOpen);
     }
 
-    private void OnGeneratorShutdown(EntityUid uid, GatewayGeneratorComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnGeneratorShutdown(EntityUid uid, GatewayGeneratorComponent component, ComponentShutdown args)
     {
         foreach (var genUid in component.Generated)
         {

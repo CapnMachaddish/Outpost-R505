@@ -69,7 +69,7 @@ public sealed partial class RadarBlipSystem : EntitySystem
         _paletteIndex.Clear();
     }
 
-    private void OnBlipShutdown(EntityUid blipUid, RadarBlipComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnBlipShutdown(EntityUid blipUid, RadarBlipComponent component, ComponentShutdown args)
     {
         var netBlipUid = GetNetEntity(blipUid);
         // WOLFGATE(Performance) START: send removals only to recent radar users, none during round cleanup

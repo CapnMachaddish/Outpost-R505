@@ -180,8 +180,7 @@ public sealed class PlanetBoundsTest
                 $"A hull far outside the circle on the ground was left there: on {strayXform.MapUid} (ground {layers[0]}), "
                 + $"{strayBody.BodyType}, at {xforms.GetWorldPosition(strayXform)}.");
             var velocity = entMan.GetComponent<Robust.Shared.Physics.Components.PhysicsComponent>(air).LinearVelocity;
-            // Engine v297 (#6992) turns angles into vectors with Math.SinCos, which leaves about 1e-16 on the outward axis.
-            Assert.That(velocity.X, Is.LessThanOrEqualTo(1e-6f), "The hull is still flying outward past the edge.");
+            Assert.That(velocity.X, Is.LessThanOrEqualTo(0f), "The hull is still flying outward past the edge.");
             Assert.That(xforms.GetWorldPosition(air).X, Is.LessThan(start + 12f), "The hull got well past the edge.");
         });
 

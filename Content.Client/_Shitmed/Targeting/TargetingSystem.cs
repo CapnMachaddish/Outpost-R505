@@ -70,7 +70,7 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
         PartStatusStartup?.Invoke(component);
     }
 
-    private void OnTargetingShutdown(EntityUid uid, TargetingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnTargetingShutdown(EntityUid uid, TargetingComponent component, ComponentShutdown args)
     {
         if (_playerManager.LocalEntity != uid)
             return;

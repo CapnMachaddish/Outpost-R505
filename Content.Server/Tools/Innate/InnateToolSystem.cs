@@ -62,7 +62,7 @@ public sealed partial class InnateToolSystem : EntitySystem
         component.ToolUids.Add(item);
     }
 
-    private void OnShutdown(EntityUid uid, InnateToolComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, InnateToolComponent component, ComponentShutdown args)
     {
         foreach (var tool in component.ToolUids)
         {

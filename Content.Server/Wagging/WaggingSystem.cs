@@ -33,7 +33,7 @@ public sealed partial class WaggingSystem : EntitySystem
         _actions.AddAction(uid, ref component.ActionEntity, component.Action, uid);
     }
 
-    private void OnWaggingShutdown(EntityUid uid, WaggingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnWaggingShutdown(EntityUid uid, WaggingComponent component, ComponentShutdown args)
     {
         _actions.RemoveAction(uid, component.ActionEntity);
     }

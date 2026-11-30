@@ -52,7 +52,7 @@ public partial class SharedInteractionSystem
         _actionBlockerSystem.UpdateCanMove(uid);
     }
 
-    private void OnBlockingShutdown(EntityUid uid, BlockMovementComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnBlockingShutdown(EntityUid uid, BlockMovementComponent component, ComponentShutdown args)
     {
         _actionBlockerSystem.UpdateCanMove(uid);
     }

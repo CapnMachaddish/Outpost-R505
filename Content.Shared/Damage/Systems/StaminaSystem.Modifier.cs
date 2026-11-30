@@ -18,7 +18,7 @@ public sealed partial class StaminaSystem
         stamina.CritThreshold *= comp.Modifier;
     }
 
-    private void OnModifierShutdown(EntityUid uid, StaminaModifierComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnModifierShutdown(EntityUid uid, StaminaModifierComponent comp, ComponentShutdown args)
     {
         if (!TryComp<StaminaComponent>(uid, out var stamina))
             return;

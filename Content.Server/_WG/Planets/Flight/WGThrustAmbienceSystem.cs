@@ -104,7 +104,7 @@ public sealed partial class WGThrustAmbienceSystem : EntitySystem
                && thruster.Type == ThrusterType.Linear && thruster.Enabled && thruster.IsOn && thruster.Firing;
     }
 
-    private void OnAmbienceShutdown(EntityUid uid, WGThrustAmbienceComponent component, ref ComponentShutdown args)
+    private void OnAmbienceShutdown(EntityUid uid, WGThrustAmbienceComponent component, ComponentShutdown args)
     {
         component.Stream = _audio.Stop(component.Stream);
     }

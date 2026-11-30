@@ -50,7 +50,7 @@ public sealed partial class ConveyorController : SharedConveyorController
         }
     }
 
-    private void OnConveyorShutdown(EntityUid uid, ConveyorComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnConveyorShutdown(EntityUid uid, ConveyorComponent component, ComponentShutdown args)
     {
         if (MetaData(uid).EntityLifeStage >= EntityLifeStage.Terminating)
             return;

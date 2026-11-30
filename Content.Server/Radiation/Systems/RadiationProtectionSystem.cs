@@ -25,7 +25,7 @@ public sealed partial class RadiationProtectionSystem : EntitySystem
             buffComp.Modifiers.Add(component.RadiationProtectionModifierSetId, modifier);
     }
 
-    private void OnShutdown(EntityUid uid, RadiationProtectionComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, RadiationProtectionComponent component, ComponentShutdown args)
     {
         if (!TryComp<DamageProtectionBuffComponent>(uid, out var buffComp))
             return;

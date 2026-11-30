@@ -51,9 +51,9 @@ namespace Content.Client.Shuttles.Systems
             _input.Contexts.Remove("shuttle");
         }
 
-        protected override void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        protected override void HandlePilotShutdown(EntityUid uid, PilotComponent component, ComponentShutdown args)
         {
-            base.HandlePilotShutdown(uid, component, ref args); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+            base.HandlePilotShutdown(uid, component, args);
             if (_playerManager.LocalEntity != uid) return;
 
             _input.Contexts.SetActiveContext("human");

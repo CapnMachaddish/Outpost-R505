@@ -16,7 +16,7 @@ internal sealed partial class GoliathTentacleSystem : EntitySystem
         _actionsSystem.AddAction(uid, ref component.ActionEntity, component.Action);
     }
 
-    private void OnShutdown(EntityUid uid, GoliathTentacleComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, GoliathTentacleComponent component, ComponentShutdown args)
     {
         _actionsSystem.RemoveAction(uid, component.ActionEntity);
     }

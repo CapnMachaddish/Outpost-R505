@@ -109,7 +109,7 @@ public sealed partial class CEIconSmoothSystem : EntitySystem
         _sprite.LayerSetVisible(sprite, alt, false);
     }
 
-    private void OnShutdown(EntityUid uid, CEIconSmoothComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, CEIconSmoothComponent component, ComponentShutdown args)
     {
         _dirtyEntities.Enqueue(uid);
         DirtyNeighbours(uid, component);

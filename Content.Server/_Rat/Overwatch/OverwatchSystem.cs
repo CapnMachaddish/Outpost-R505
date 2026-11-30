@@ -131,7 +131,7 @@ public sealed class OverwatchSystem : EntitySystem
     /// <summary>
     /// Инвалидация кэша при удалении компонента фракции.
     /// </summary>
-    private void OnFactionComponentShutdown(EntityUid uid, CompanyComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnFactionComponentShutdown(EntityUid uid, CompanyComponent component, ComponentShutdown args)
     {
         _factionMembersCache.Clear();
         _memberDataCache.Remove(uid);
@@ -148,7 +148,7 @@ public sealed class OverwatchSystem : EntitySystem
     /// <summary>
     /// Инвалидация кэша при удалении компонента отряда.
     /// </summary>
-    private void OnSquadComponentShutdown(EntityUid uid, SquadComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnSquadComponentShutdown(EntityUid uid, SquadComponent component, ComponentShutdown args)
     {
         _factionMembersCache.Clear();
         _memberDataCache.Remove(uid);

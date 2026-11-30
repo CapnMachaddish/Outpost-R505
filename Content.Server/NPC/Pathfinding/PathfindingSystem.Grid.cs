@@ -65,7 +65,7 @@ public sealed partial class PathfindingSystem
     }
 
 
-    private void OnGridPathShutdown(EntityUid uid, GridPathfindingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnGridPathShutdown(EntityUid uid, GridPathfindingComponent component, ComponentShutdown args)
     {
         foreach (var chunk in component.Chunks)
         {

@@ -216,7 +216,7 @@ namespace Content.Server.Ghost
             Dirty(uid, component); // Frontier
         }
 
-        private void OnGhostShutdown(EntityUid uid, GhostComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        private void OnGhostShutdown(EntityUid uid, GhostComponent component, ComponentShutdown args)
         {
             // Perf: If the entity is deleting itself, no reason to change these back.
             if (Terminating(uid))

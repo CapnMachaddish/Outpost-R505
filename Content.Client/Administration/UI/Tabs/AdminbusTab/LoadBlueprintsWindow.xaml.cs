@@ -21,7 +21,6 @@ namespace Content.Client.Administration.UI.Tabs.AdminbusTab
 
         protected override void EnteredTree()
         {
-            base.EnteredTree(); // WOLFGATE(EngineCompat): engine v296 requires the base call
             var mapManager = IoCManager.Resolve<IEntityManager>().System<SharedMapSystem>();
 
             foreach (var mapId in mapManager.GetAllMapIds())

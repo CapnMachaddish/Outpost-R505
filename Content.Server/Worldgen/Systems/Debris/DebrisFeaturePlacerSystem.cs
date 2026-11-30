@@ -98,7 +98,7 @@ public sealed partial class DebrisFeaturePlacerSystem : BaseWorldSystem
     /// <summary>
     ///     Handles debris shutdown/detach.
     /// </summary>
-    private void OnDebrisShutdown(EntityUid uid, OwnedDebrisComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnDebrisShutdown(EntityUid uid, OwnedDebrisComponent component, ComponentShutdown args)
     {
         if (!TryComp<DebrisFeaturePlacerControllerComponent>(component.OwningController, out var placer))
             return;

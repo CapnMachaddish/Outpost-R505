@@ -159,7 +159,7 @@ public sealed partial class JukeboxSystem : SharedJukeboxSystem
         }
     }
 
-    private void OnComponentShutdown(EntityUid uid, JukeboxComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnComponentShutdown(EntityUid uid, JukeboxComponent component, ComponentShutdown args)
     {
         component.AudioStream = Audio.Stop(component.AudioStream);
     }

@@ -22,7 +22,7 @@ public sealed partial class WGBeingDrainedSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGBeingDrainedComponent, ComponentStartup>((uid, _, _) => _blocker.UpdateCanMove(uid));
-        SubscribeLocalEvent<WGBeingDrainedComponent, ComponentShutdown>((Entity<WGBeingDrainedComponent> ent, ref ComponentShutdown _) => _blocker.UpdateCanMove(ent));
+        SubscribeLocalEvent<WGBeingDrainedComponent, ComponentShutdown>((uid, _, _) => _blocker.UpdateCanMove(uid));
         SubscribeLocalEvent<WGBeingDrainedComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<WGBeingDrainedComponent, InteractionAttemptEvent>(OnInteractionAttempt);
         SubscribeLocalEvent<WGBeingDrainedComponent, AttackAttemptEvent>(OnAttackAttempt);

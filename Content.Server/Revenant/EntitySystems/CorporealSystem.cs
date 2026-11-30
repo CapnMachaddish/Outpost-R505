@@ -23,9 +23,9 @@ public sealed partial class CorporealSystem : SharedCorporealSystem
         }
     }
 
-    public override void OnShutdown(EntityUid uid, CorporealComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    public override void OnShutdown(EntityUid uid, CorporealComponent component, ComponentShutdown args)
     {
-        base.OnShutdown(uid, component, ref args); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        base.OnShutdown(uid, component, args);
 
         if (TryComp<VisibilityComponent>(uid, out var visibility) && _ticker.RunLevel != GameRunLevel.PostRound)
         {

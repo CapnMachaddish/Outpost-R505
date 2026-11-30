@@ -22,7 +22,7 @@ public sealed class HeadstandSystem : EntitySystem
         }
     }
 
-    private void OnHeadstandRemoved(EntityUid uid, HeadstandComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnHeadstandRemoved(EntityUid uid, HeadstandComponent component, ComponentShutdown args)
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;

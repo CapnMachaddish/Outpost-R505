@@ -84,7 +84,7 @@ public sealed partial class FireControlSystem : EntitySystem
             Disconnect(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, FireControlServerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, FireControlServerComponent component, ComponentShutdown args)
     {
         Disconnect(uid, component);
     }
@@ -117,7 +117,7 @@ public sealed partial class FireControlSystem : EntitySystem
             Unregister(uid, component);
     }
 
-    private void OnControllableShutdown(EntityUid uid, FireControllableComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnControllableShutdown(EntityUid uid, FireControllableComponent component, ComponentShutdown args)
     {
         if (component.ControllingServer != null && TryComp<FireControlServerComponent>(component.ControllingServer, out var server))
         {

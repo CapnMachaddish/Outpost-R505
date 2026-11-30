@@ -16,7 +16,7 @@
     reoccurrenceDelay: 15
   - type: BluespaceErrorRule
     groups:
-      grid: !type:BluespaceGridSpawnGroup # WOLFGATE(EngineCompat): engine v297 matches !type tags by exact name
+      grid: !type:GridSpawnGroup
         nameLoc:
         - mono-monolithic-event-name-MonolithicFragment
         minCount: 1

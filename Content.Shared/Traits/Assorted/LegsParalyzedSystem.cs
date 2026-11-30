@@ -30,7 +30,7 @@ public sealed partial class LegsParalyzedSystem : EntitySystem
         _movementSpeedModifierSystem.ChangeBaseSpeed(uid, 0, 0, 20);
     }
 
-    private void OnShutdown(EntityUid uid, LegsParalyzedComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, LegsParalyzedComponent component, ComponentShutdown args)
     {
         _standingSystem.Stand(uid);
         _bodySystem.UpdateMovementSpeed(uid);

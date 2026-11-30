@@ -93,7 +93,7 @@ public sealed partial class ResearchSystem
         }
     }
 
-    private void OnClientShutdown(EntityUid uid, ResearchClientComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnClientShutdown(EntityUid uid, ResearchClientComponent component, ComponentShutdown args)
     {
         UnregisterClient(uid, component);
     }

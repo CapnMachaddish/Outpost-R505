@@ -49,7 +49,7 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
         component.NextSound = Timing.CurTime;
     }
 
-    private void OnShutdown(EntityUid uid, MaterialReclaimerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, MaterialReclaimerComponent component, ComponentShutdown args)
     {
         _audio.Stop(component.Stream);
     }

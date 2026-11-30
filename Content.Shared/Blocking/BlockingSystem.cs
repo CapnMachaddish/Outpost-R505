@@ -179,7 +179,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         args.Handled = true;
     }
 
-    private void OnShutdown(EntityUid uid, BlockingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, BlockingComponent component, ComponentShutdown args)
     {
         //In theory the user should not be null when this fires off
         if (component.User is { } user) // Mono - better nullable check

@@ -26,7 +26,6 @@ namespace Content.Client.Administration.UI.Tabs.AtmosTab
 
         protected override void EnteredTree()
         {
-            base.EnteredTree(); // WOLFGATE(EngineCompat): engine v296 requires the base call
             _data.Clear();
 
             var player = _players.LocalEntity;

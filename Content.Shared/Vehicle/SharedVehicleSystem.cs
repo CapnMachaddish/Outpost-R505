@@ -391,7 +391,7 @@ public abstract partial class SharedVehicleSystem : EntitySystem
     }
 
     /// Horn-only functions
-    private void OnVehicleHornShutdown(EntityUid uid, VehicleHornComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnVehicleHornShutdown(EntityUid uid, VehicleHornComponent component, ComponentShutdown args)
     {
         // Perf: If the entity is deleting itself, no reason to change these back.
         if (Terminating(uid))

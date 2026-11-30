@@ -41,7 +41,7 @@ public sealed partial class ShadekinSystem : EntitySystem
         _eye.RefreshVisibilityMask(uid);
     }
 
-    private void OnShutdown(EntityUid uid, BrighteyeComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, BrighteyeComponent component, ComponentShutdown args) // WOLFGATE(EngineCompat): by-value again, the engine is back on v295 (v297 rolled back)
     {
         RemComp<NullPhaseComponent>(uid);
         _actionsSystem.RemoveAction(uid, component.PortalAction);

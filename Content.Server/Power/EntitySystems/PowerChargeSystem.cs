@@ -61,7 +61,7 @@ public sealed partial class PowerChargeSystem : EntitySystem
             args.Cancel();
     }
 
-    private void OnComponentShutdown(EntityUid uid, PowerChargeComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnComponentShutdown(EntityUid uid, PowerChargeComponent component, ComponentShutdown args)
     {
         if (!component.Active)
             return;

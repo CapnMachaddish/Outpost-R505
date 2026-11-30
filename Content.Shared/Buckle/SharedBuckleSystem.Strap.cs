@@ -31,7 +31,7 @@ public abstract partial class SharedBuckleSystem
         Appearance.SetData(uid, StrapVisuals.State, component.BuckledEntities.Count != 0);
     }
 
-    private void OnStrapShutdown(EntityUid uid, StrapComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnStrapShutdown(EntityUid uid, StrapComponent component, ComponentShutdown args)
     {
         if (!TerminatingOrDeleted(uid))
             StrapRemoveAll(uid, component);

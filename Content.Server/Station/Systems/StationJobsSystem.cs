@@ -77,7 +77,7 @@ public sealed partial class StationJobsSystem : EntitySystem
         }
     }
 
-    private void OnStationDeletion(EntityUid uid, StationJobsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnStationDeletion(EntityUid uid, StationJobsComponent component, ComponentShutdown args)
     {
         UpdateJobsAvailable(); // we no longer exist so the jobs list is changed.
     }

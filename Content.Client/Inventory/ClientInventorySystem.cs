@@ -90,7 +90,7 @@ namespace Content.Client.Inventory
             OnSpriteUpdate?.Invoke(update);
         }
 
-        private void OnShutdown(EntityUid uid, InventoryComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        private void OnShutdown(EntityUid uid, InventoryComponent component, ComponentShutdown args)
         {
             if (uid == _playerManager.LocalEntity)
                 OnUnlinkInventory?.Invoke();

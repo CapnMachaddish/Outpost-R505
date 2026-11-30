@@ -40,7 +40,7 @@ public sealed partial class ThrownItemVisualizerSystem : EntitySystem
         _anim.Play((uid, animationPlayer), anim, AnimationKey);
     }
 
-    private void OnShutdown(EntityUid uid, ThrownItemComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, ThrownItemComponent component, ComponentShutdown args)
     {
         if (!_anim.HasRunningAnimation(uid, AnimationKey))
             return;

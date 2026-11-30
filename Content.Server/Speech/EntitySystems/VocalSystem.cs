@@ -38,7 +38,7 @@ public sealed partial class VocalSystem : EntitySystem
         LoadSounds(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, VocalComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, VocalComponent component, ComponentShutdown args)
     {
         // remove scream action when component removed
         // WOLFGATE START: only while it is still ours; a detached skull's action has already gone, which logged an error

@@ -95,7 +95,7 @@ namespace Content.Shared.SubFloor
             EntityManager.EnsureComponent<CollideOnAnchorComponent>(uid);
         }
 
-        private void OnSubFloorTerminating(EntityUid uid, SubFloorHideComponent component, ref ComponentShutdown _) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        private void OnSubFloorTerminating(EntityUid uid, SubFloorHideComponent component, ComponentShutdown _)
         {
             // If component is being deleted don't need to worry about updating any component stuff because it won't matter very shortly.
             if (EntityManager.GetComponent<MetaDataComponent>(uid).EntityLifeStage >= EntityLifeStage.Terminating)

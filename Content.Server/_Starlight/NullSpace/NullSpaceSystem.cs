@@ -128,7 +128,7 @@ public sealed partial class NullSpaceSystem : SharedNullSpaceSystem
         }
     }
 
-    public void OnShutdown(EntityUid uid, NullSpaceComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    public void OnShutdown(EntityUid uid, NullSpaceComponent component, ComponentShutdown args)
     {
         if (TryComp<VisibilityComponent>(uid, out var visibility))
         {

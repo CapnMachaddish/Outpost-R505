@@ -120,7 +120,7 @@ public sealed partial class NetworkConfiguratorSystem : SharedNetworkConfigurato
             args.Result = BoundUserInterfaceRangeResult.Fail;
     }
 
-    private void OnShutdown(EntityUid uid, NetworkConfiguratorComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, NetworkConfiguratorComponent component, ComponentShutdown args)
     {
         ClearDevices(uid, component);
 

@@ -43,7 +43,7 @@ public sealed partial class TriggerSystem
         }
     }
 
-    private void OnProximityShutdown(EntityUid uid, TriggerOnProximityComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnProximityShutdown(EntityUid uid, TriggerOnProximityComponent component, ComponentShutdown args)
     {
         component.Colliding.Clear();
     }

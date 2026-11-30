@@ -67,7 +67,7 @@ public sealed partial class TractorBeamSystem : VirtualController
         UpdateUi(uid, comp);
     }
 
-    private void OnShutdown(EntityUid uid, TractorBeamEmitterComponent comp, ref ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, TractorBeamEmitterComponent comp, ComponentShutdown args)
     {
         Release(uid, comp);
     }

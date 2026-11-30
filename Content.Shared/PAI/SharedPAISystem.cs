@@ -29,7 +29,7 @@ namespace Content.Shared.PAI
             _actionsSystem.AddAction(uid, ref component.MapAction, component.MapActionId);
         }
 
-        private void OnShutdown(EntityUid uid, PAIComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        private void OnShutdown(EntityUid uid, PAIComponent component, ComponentShutdown args)
         {
             _actionsSystem.RemoveAction(uid, component.MidiAction);
             _actionsSystem.RemoveAction(uid, component.MapAction);

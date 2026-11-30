@@ -248,7 +248,7 @@ public sealed partial class AirAlarmSystem : EntitySystem
         _deviceLink.SendSignal(uid, GetPort(comp), true);
     }
 
-    private void OnShutdown(EntityUid uid, AirAlarmComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+    private void OnShutdown(EntityUid uid, AirAlarmComponent component, ComponentShutdown args)
     {
         _activeUserInterfaces.Remove(uid);
     }

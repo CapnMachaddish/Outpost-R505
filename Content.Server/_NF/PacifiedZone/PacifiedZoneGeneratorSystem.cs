@@ -35,7 +35,7 @@ namespace Content.Server._NF.PacifiedZone
             UpdatePacifiedState(uid, component);
         }
 
-        private void OnComponentShutdown(EntityUid uid, PacifiedZoneGeneratorComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        private void OnComponentShutdown(EntityUid uid, PacifiedZoneGeneratorComponent component, ComponentShutdown args)
         {
             foreach (var entity in component.TrackedEntities)
             {
