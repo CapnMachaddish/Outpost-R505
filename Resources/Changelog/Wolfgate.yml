@@ -9890,3 +9890,12 @@ Entries:
   id: 100627
   time: '2026-11-30T00:24:12.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/816
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Walls, machines and objects no longer go missing on ships and stations
+        after you visit a planet and come back.
+  id: 100628
+  time: '2026-11-30T01:04:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/863
