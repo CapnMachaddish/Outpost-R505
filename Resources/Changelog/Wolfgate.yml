@@ -9952,3 +9952,10 @@ Entries:
   id: 100633
   time: '2026-11-30T15:33:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/915
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: Colorable Conductor Cap for Vagrants
+  id: 100634
+  time: '2026-11-30T15:43:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/904
