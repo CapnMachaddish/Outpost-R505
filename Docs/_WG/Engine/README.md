@@ -27,10 +27,10 @@ rubber-banded through open firelocks, external and shuttle airlocks, and predict
 client treated those doors as solid while the server didn't. Relogging fixed the doors that were in view at login but
 not the ones that came into view later, so the stale state is on the v297 client. The likely cause is upstream #6807
 (v297), which re-applies only changed components when an entity comes back into view; upstream SS14 was still on
-v295 then, and #7250 fixed a sibling case after v297. The engine is pinned at `c3bfa3409` again, the commit that ran
-without the problem the night before; that also leaves out Lupine#5 (ordered raises) and Lupine#6 (ack lock), which never
-ran live. Before moving past v295 again, reproduce a door that re-enters a client's view and check that its collision
-matches the server's.
+v295 then, and #7250 fixed a sibling case after v297. The engine went back to `c3bfa3409`, the commit that ran
+without the problem the night before, leaving out Lupine#5 (ordered raises) and Lupine#6 (ack lock, since closed). The
+Toolshed fix (Lupine#8) moved it to the `wolfgate/v295` tip the same night, which brings Lupine#5 in. Before moving past
+v295 again, reproduce a door that re-enters a client's view and check that its collision matches the server's.
 
 ## Patch stack (branch `wolfgate/v295`, base `v295.0.3`)
 
@@ -60,13 +60,17 @@ of the first and fourth patches are gone.
 | `pvs: evict what a client holds under a range-limited root along with it` | PVS | Leaving a map-scoped grid's system and coming back showed its floor but none of its walls or objects until the player reconnected. The stock client moves a deleted entity's children to nullspace without marking them out of view, and it had reached only 75 of their departures a tick when the grid's deletion arrived, so the rest were never restored on return. Everything a client holds under an evicted range-limited root is now evicted with it, on the main thread before the next state, and sent as new when a viewer comes back. Picked from Lupine#4 (`wolfgate/v291`) on 2026-11-28. |
 | `grid split and merge: walk a copy of each tile's anchored entities` | Map | Since v292 a split or merge moves an anchored entity with an unanchor and an anchor, so its handlers run mid-move. Both loops walked the tile's live anchored list by index, and a handler that took a second entity off the tile ran the index off the end: `ArgumentOutOfRangeException`, with the split or merge left half done. Content's hull-section reattach hit it in `CrashReattachTest`. Both now walk a copy, and an entity a handler already moved goes with the loose-entity pass. Upstream master has the same loops. |
 | `grid split and merge: tell server content which entity is being re-anchored` | Map | Content handlers took a split's unanchor for a real one: guns dropped off hardpoints, docks undocked, armed devices disarmed, machines switched off. `GridFixtureSystem.IsReanchoring(uid)` (Robust.Server, so the stock client never needs it) is true through both legs of the move; content's `SharedWGReanchorSystem` reads it. Upstream's `AnchorStateChangedEvent.Reanchoring` (#7226) replaces it once a release has it. `ReAnchor` also keeps the body static instead of flipping it to dynamic and back. |
+| `events: ordered raises collect into a pooled buffer` | Entities | Each ordered raise (`RaiseLocalOrdered`) built a new list and a closure per directed handler; it was the top allocation in round-restart teardown (11.7 s) and round-start grid loads. The buffer is sized once and rented from an array pool, one per raise so nested raises can't share it. Handler order is unchanged. Lupine#5. |
+| `toolshed: a reconnecting player's context never runs as the console` | Console | A player's cached Toolshed context lost its shell on disconnect and got it back only at InGame, while commands are accepted from connect; content reads a missing session as the server console, so every Toolshed check passed in that window. Upstream #7257 (cherry-picked) reattaches the live session and refuses a player context without one. Lupine also binds the console context, shared by the host and every `sudo` caller, to the calling shell, so output stops going to its first caller. Lupine#8. |
 | `ci: build and test the wolfgate branches` | CI | Upstream's Build & Test only ran for `master`; it now runs for `wolfgate/**` pushes and pull requests too. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,
 `NetTrafficStatsTest.cs`, `Robust.Server.IntegrationTests/Network/TransferFallbackTest.cs`,
 `Robust.Shared.IntegrationTests/Physics/FarOriginPrecision_Test.cs`, `FarGridPrecision_Test.cs`, `AwakeContacts_Test.cs`,
 `IslandListPool_Test.cs`, `PausedBodySleep_Test.cs`, `BodilessMovedGrid_Test.cs`, `Robust.Shared.IntegrationTests/Map/GridReAnchorEvents_Tests.cs`,
-`Robust.Shared.IntegrationTests/EntitySerialization/StagedGridLoadTest.cs`.
+`Robust.Shared.IntegrationTests/EntitySerialization/StagedGridLoadTest.cs`,
+`Robust.Shared.IntegrationTests/GameObjects/EntityEventBusTests.OrderedDispatchBuffer.cs`,
+`Robust.Shared.IntegrationTests/Toolshed/ToolshedSessionTest.cs`.
 
 ## Working on Lupine
 
