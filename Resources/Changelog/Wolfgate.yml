@@ -9959,3 +9959,12 @@ Entries:
   id: 100634
   time: '2026-11-30T15:43:01.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/904
+- author: Balls2zawall
+  changes:
+    - type: Remove
+      message: >-
+        Removed a large bulk of the classic ship roster, we're in a new age and
+        these classic whips gotta go.
+  id: 100635
+  time: '2026-11-30T18:40:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/845
