@@ -9968,3 +9968,12 @@ Entries:
   id: 100635
   time: '2026-11-30T18:40:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/845
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players rubber-banding through open firelocks and airlocks, and
+        shots stopping at open airlocks.
+  id: 100636
+  time: '2026-11-30T21:22:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/924
