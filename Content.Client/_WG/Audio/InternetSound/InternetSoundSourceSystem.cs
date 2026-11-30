@@ -40,7 +40,7 @@ public sealed partial class InternetSoundSourceSystem : EntitySystem
 
         SubscribeNetworkEvent<InternetSoundStopEvent>(ev => Release(ev.Id));
         SubscribeNetworkEvent<InternetSoundReleaseEvent>(ev => Release(ev.Id));
-        SubscribeLocalEvent<InternetSoundSourceComponent, ComponentShutdown>((uid, _, _) => StopVoice(uid));
+        SubscribeLocalEvent<InternetSoundSourceComponent, ComponentShutdown>((Entity<InternetSoundSourceComponent> ent, ref ComponentShutdown _) => StopVoice(ent));
     }
 
     public override void Shutdown()

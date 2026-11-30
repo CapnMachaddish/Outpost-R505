@@ -75,7 +75,7 @@ public sealed partial class FireControlSystem : EntitySystem
             UnregisterConsole(uid, component);
     }
 
-    private void OnComponentShutdown(EntityUid uid, FireControlConsoleComponent component, ComponentShutdown args)
+    private void OnComponentShutdown(EntityUid uid, FireControlConsoleComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         UnregisterConsole(uid, component);
         WGForgetConsole(uid); // WOLFGATE(Performance): drop the console's fire-message throttle

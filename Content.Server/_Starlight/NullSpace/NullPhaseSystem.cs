@@ -59,7 +59,7 @@ public sealed class NullSpacePhaseSystem : EntitySystem
         Toggle(uid, component, true);
     }
 
-    public void OnShutdown(EntityUid uid, NullPhaseComponent component, ComponentShutdown args)
+    public void OnShutdown(EntityUid uid, NullPhaseComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         Toggle(uid, component, false);
     }

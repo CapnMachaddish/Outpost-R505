@@ -34,7 +34,7 @@ public sealed partial class DogVisionSystem : EntitySystem
             _overlayMan.AddOverlay(_overlay);
     }
 
-    private void OnDogVisionShutdown(EntityUid uid, DogVisionComponent component, ComponentShutdown args)
+    private void OnDogVisionShutdown(EntityUid uid, DogVisionComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (uid == _playerMan.LocalEntity)
             _overlayMan.RemoveOverlay(_overlay);

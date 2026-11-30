@@ -56,7 +56,7 @@ public sealed class StasisSystem : SharedStasisSystem
     /// <summary>
     /// Takeths away the action to preform stasis from the entity.
     /// </summary>
-    protected override void OnCompRemove(EntityUid uid, StasisComponent comp, ComponentShutdown args)
+    protected override void OnCompRemove(EntityUid uid, StasisComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _actionsSystem.RemoveAction(uid, comp.EnterStasisActionEntity);
         _actionsSystem.RemoveAction(uid, comp.ExitStasisActionEntity);

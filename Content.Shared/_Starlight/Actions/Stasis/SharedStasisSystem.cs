@@ -29,7 +29,7 @@ public abstract class SharedStasisSystem : EntitySystem
     /// <summary>
     /// Takeths away the action to preform stasis from the entity.
     /// </summary>
-    protected virtual void OnCompRemove(EntityUid uid, StasisComponent comp, ComponentShutdown args)
+    protected virtual void OnCompRemove(EntityUid uid, StasisComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
     }
 

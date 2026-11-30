@@ -77,6 +77,7 @@ public sealed partial class MenuButton : ContainerButton
 
     protected override void EnteredTree()
     {
+        base.EnteredTree(); // WOLFGATE(EngineCompat): engine v296 requires the base call
         _inputManager.OnKeyBindingAdded += OnKeyBindingChanged;
         _inputManager.OnKeyBindingRemoved += OnKeyBindingChanged;
         _inputManager.OnInputModeChanged += OnKeyBindingChanged;
@@ -84,6 +85,7 @@ public sealed partial class MenuButton : ContainerButton
 
     protected override void ExitedTree()
     {
+        base.ExitedTree(); // WOLFGATE(EngineCompat): engine v296 requires the base call
         _inputManager.OnKeyBindingAdded -= OnKeyBindingChanged;
         _inputManager.OnKeyBindingRemoved -= OnKeyBindingChanged;
         _inputManager.OnInputModeChanged -= OnKeyBindingChanged;

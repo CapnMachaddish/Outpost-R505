@@ -50,7 +50,7 @@ public sealed partial class GridGodModeSystem : EntitySystem
         }
     }
 
-    private void OnGridGodModeShutdown(EntityUid uid, GridGodModeComponent component, ComponentShutdown args)
+    private void OnGridGodModeShutdown(EntityUid uid, GridGodModeComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // When the component is removed, remove GodMode from all protected entities
         foreach (var entity in component.ProtectedEntities.ToList())

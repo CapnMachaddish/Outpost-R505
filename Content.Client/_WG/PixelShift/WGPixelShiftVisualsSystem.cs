@@ -45,7 +45,7 @@ public sealed class WGPixelShiftVisualsSystem : EntitySystem
 
         _shiftQuery = GetEntityQuery<WGPixelShiftComponent>();
 
-        SubscribeLocalEvent<WGPixelShiftComponent, ComponentShutdown>((uid, comp, _) => Remove((uid, comp)));
+        SubscribeLocalEvent<WGPixelShiftComponent, ComponentShutdown>((Entity<WGPixelShiftComponent> ent, ref ComponentShutdown _) => Remove(ent));
     }
 
     public override void FrameUpdate(float frameTime)

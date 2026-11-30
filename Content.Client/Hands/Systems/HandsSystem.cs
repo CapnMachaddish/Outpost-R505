@@ -424,7 +424,7 @@ namespace Content.Client.Hands.Systems
                 OnPlayerHandsAdded?.Invoke(component);
         }
 
-        private void OnHandsShutdown(EntityUid uid, HandsComponent component, ComponentShutdown args)
+        private void OnHandsShutdown(EntityUid uid, HandsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             if (_playerManager.LocalEntity == uid)
                 OnPlayerHandsRemoved?.Invoke();

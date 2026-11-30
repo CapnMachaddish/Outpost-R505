@@ -8,8 +8,9 @@ engine.
 ## Rule: the client stays stock
 
 Players connect with the standard SS14 launcher, which installs engines only from space-wizards' build manifest by
-the version string the server reports. Lupine never changes that string (`Tools/publish_*.py` reads it from the
-nearest upstream tag, `v295.0.3`), so clients run the unpatched upstream engine of the same version. Every patch must
+the version string the server reports. Lupine never changes that string (the publish workflow reads it from
+`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `297.0.0`), so clients run the unpatched upstream engine of the
+same version. Every patch must
 therefore satisfy one of:
 
 - it only runs on the server (`Robust.Server`, server-only paths in `Robust.Shared`), or
@@ -20,11 +21,18 @@ engine, so a client-side reference to a Lupine-only member fails at load. A patc
 side of the far-distance jitter, for example) needs a forked launcher and engine CDN first; that is a separate
 decision.
 
-## Patch stack (branch `wolfgate/v295`, base `v295.0.3`)
+## Patch stack (branch `wolfgate/v297`, base `v297.0.0`)
 
-Rebased from `wolfgate/v291` (base `v291.0.4`) on 2026-11-23, which also folded in the `netstats`, duplicate-pair and
-`cold-storage` lines. Upstream v292.0.0 took over the PVS ack locks and removed the island partition, so those halves
-of the first and fourth patches are gone.
+Rebased from `wolfgate/v295` (base `v295.0.3`, at `2e4515099`, Lupine#5 included) on 2026-11-30. Only the far-grid
+precision patch needed a hand fix: its physics shutdown handler takes v297's by-ref `ComponentShutdown`. Upstream's
+v296/v297 client changes to PVS re-entry (#6807, only dirty and structural components re-applied) and implicit states
+(#7105, skipped where the server sent a full state) are covered by the stack's eviction rule: an evicted entity comes
+back as new, with every component. The minimal tree capacities (#7206) leave the broadphase margin patch as it was.
+The two commits of Lupine#6 (PVS acks without the lock) were cherry-picked on top, unchanged.
+
+`wolfgate/v295` was rebased from `wolfgate/v291` (base `v291.0.4`) on 2026-11-23, which also folded in the `netstats`,
+duplicate-pair and `cold-storage` lines. Upstream v292.0.0 took over the PVS ack locks and removed the island
+partition, so those halves of the first and fourth patches are gone.
 
 | Patch | Area | Why |
 |---|---|---|
@@ -50,6 +58,8 @@ of the first and fourth patches are gone.
 | `grid split and merge: tell server content which entity is being re-anchored` | Map | Content handlers took a split's unanchor for a real one: guns dropped off hardpoints, docks undocked, armed devices disarmed, machines switched off. `GridFixtureSystem.IsReanchoring(uid)` (Robust.Server, so the stock client never needs it) is true through both legs of the move; content's `SharedWGReanchorSystem` reads it. Upstream's `AnchorStateChangedEvent.Reanchoring` (#7226) replaces it once a release has it. `ReAnchor` also keeps the body static instead of flipping it to dynamic and back. |
 | `events: ordered raises collect into a pooled buffer` | Entities | Every ordered directed raise built a new list and a closure per handler; on the live server that was the top leaf of round-restart teardown (11.7 s of move events during the reset's deletes) and of round-start grid loads. The buffer is now sized from the subscriber counts, a local for one handler or an array from the shared pool otherwise, and each nested raise rents its own. Handler order, ties included, is unchanged. |
 | `ci: build and test the wolfgate branches` | CI | Upstream's Build & Test only ran for `master`; it now runs for `wolfgate/**` pushes and pull requests too. |
+| `pvs: client acks take no lock against the send job` | PVS | Client acks took the `PendingAcks` lock on the game thread while the previous tick's async send job took it on workers after every reliable send (about 37 ms/s live in `Monitor.Enter`). The send job now records its reliable tick per session and `ProcessQueuedAcks` folds it in once the job has been waited for; the result matches the lock. Carried from Lupine#6 (`wolfgate/v295`). |
+| `net: say why net.parallel_decrypt stays off` | Network | Documents on the cvar that parallel decrypt waits behind the async PVS send's pool items (4 to 9 ms per batch against 0.1 to 0.8 ms serially), so it stays off. Carried from Lupine#6. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,
 `NetTrafficStatsTest.cs`, `Robust.Server.IntegrationTests/Network/TransferFallbackTest.cs`,
@@ -60,10 +70,10 @@ Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRange
 
 ## Working on Lupine
 
-- The Wolfgate submodule gitlink must point at a commit on `wolfgate/v295`, and there is one line: a patch for the
+- The Wolfgate submodule gitlink must point at a commit on `wolfgate/v297`, and there is one line: a patch for the
   live server goes on that branch, not on a side branch the gitlink follows.
-- Engine bump: fetch upstream tags, `git switch -c wolfgate/vNEW wolfgate/v295`, then
-  `git rebase --onto vNEW v295.0.3`, so `wolfgate/v295` stays as it was. Fix conflicts, push `wolfgate/vNEW` and let
+- Engine bump: fetch upstream tags, `git switch -c wolfgate/vNEW wolfgate/v297`, then
+  `git rebase --onto vNEW v297.0.0`, so `wolfgate/v297` stays as it was. Fix conflicts, push `wolfgate/vNEW` and let
   Lupine's Build & Test run on it (the PVS and physics namespaces are `Server.GameStates` and `Shared.Physics`). Then move the gitlink and `.gitmodules`' branch in a content PR and run
   `git submodule sync --recursive` in content checkouts.
 - Generic fixes (the performance items in the engine docket) go upstream as PRs to space-wizards and are picked up at
@@ -80,7 +90,7 @@ None.
 ## Non-modular edits
 
 - [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml): fails while the engine gitlink is not a commit on the Lupine branch .gitmodules names
-- [`.gitmodules`](../../../.gitmodules): The engine submodule points at the Lupine fork (branch wolfgate/v295) instead of space-wizards.
+- [`.gitmodules`](../../../.gitmodules): The engine submodule points at the Lupine fork (branch wolfgate/v297) instead of space-wizards.
 - [`BuildChecker/git_helper.py`](../../../BuildChecker/git_helper.py): pick up the Lupine URL in clones made before the submodule moved off space-wizards
 
 <!-- WOLFGATE-GENERATED END -->
