@@ -1041,6 +1041,7 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoEvolutionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoEvolutionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFirePatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFirePatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFireTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFireTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFruitPlanterGoneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFruitPlanterGoneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoGhostMenuTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoGhostMenuTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveBootstrapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveBootstrapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveFixesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveFixesTest.cs)

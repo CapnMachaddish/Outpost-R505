@@ -56,7 +56,8 @@ inside one leaves a gap in its wall. Every road world has them.
 
 A table's `wrecks` (`WGPlanetPoiSystem.Wrecks`, themes in `wrecks.yml`) crash a few vessels off the roads, torn open
 and reclaimed by the world, with its wildlife and what's left of the crew inside: spacers dressed for that world who
-rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). About half the wrecks still have something in the hold
+rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). A hull torn down to no open deck is dropped and
+another vessel drawn, up to four in all. About half the wrecks still have something in the hold
 (`wreck_loot.yml`): a crate with a ship gun flatpack and the hardpoint it mounts on, or a crate of gunnery co-processor
 chips (`_WG/GunneryChips`).
 

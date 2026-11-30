@@ -20,6 +20,18 @@ engine, so a client-side reference to a Lupine-only member fails at load. A patc
 side of the far-distance jitter, for example) needs a forked launcher and engine CDN first; that is a separate
 decision.
 
+## v297 rolled back (2026-11-30)
+
+The move to Lupine `wolfgate/v297` (#913) went live on 2026-11-30 and was rolled back the same evening: players
+rubber-banded through open firelocks, external and shuttle airlocks, and predicted shots stopped at open airlocks. The
+client treated those doors as solid while the server didn't. Relogging fixed the doors that were in view at login but
+not the ones that came into view later, so the stale state is on the v297 client. The likely cause is upstream #6807
+(v297), which re-applies only changed components when an entity comes back into view; upstream SS14 was still on
+v295 then, and #7250 fixed a sibling case after v297. The engine is pinned at `c3bfa3409` again, the commit that ran
+without the problem the night before; that also leaves out Lupine#5 (ordered raises) and Lupine#6 (ack lock), which never
+ran live. Before moving past v295 again, reproduce a door that re-enters a client's view and check that its collision
+matches the server's.
+
 ## Patch stack (branch `wolfgate/v295`, base `v295.0.3`)
 
 Rebased from `wolfgate/v291` (base `v291.0.4`) on 2026-11-23, which also folded in the `netstats`, duplicate-pair and
@@ -48,15 +60,13 @@ of the first and fourth patches are gone.
 | `pvs: evict what a client holds under a range-limited root along with it` | PVS | Leaving a map-scoped grid's system and coming back showed its floor but none of its walls or objects until the player reconnected. The stock client moves a deleted entity's children to nullspace without marking them out of view, and it had reached only 75 of their departures a tick when the grid's deletion arrived, so the rest were never restored on return. Everything a client holds under an evicted range-limited root is now evicted with it, on the main thread before the next state, and sent as new when a viewer comes back. Picked from Lupine#4 (`wolfgate/v291`) on 2026-11-28. |
 | `grid split and merge: walk a copy of each tile's anchored entities` | Map | Since v292 a split or merge moves an anchored entity with an unanchor and an anchor, so its handlers run mid-move. Both loops walked the tile's live anchored list by index, and a handler that took a second entity off the tile ran the index off the end: `ArgumentOutOfRangeException`, with the split or merge left half done. Content's hull-section reattach hit it in `CrashReattachTest`. Both now walk a copy, and an entity a handler already moved goes with the loose-entity pass. Upstream master has the same loops. |
 | `grid split and merge: tell server content which entity is being re-anchored` | Map | Content handlers took a split's unanchor for a real one: guns dropped off hardpoints, docks undocked, armed devices disarmed, machines switched off. `GridFixtureSystem.IsReanchoring(uid)` (Robust.Server, so the stock client never needs it) is true through both legs of the move; content's `SharedWGReanchorSystem` reads it. Upstream's `AnchorStateChangedEvent.Reanchoring` (#7226) replaces it once a release has it. `ReAnchor` also keeps the body static instead of flipping it to dynamic and back. |
-| `events: ordered raises collect into a pooled buffer` | Entities | Every ordered directed raise built a new list and a closure per handler; on the live server that was the top leaf of round-restart teardown (11.7 s of move events during the reset's deletes) and of round-start grid loads. The buffer is now sized from the subscriber counts, a local for one handler or an array from the shared pool otherwise, and each nested raise rents its own. Handler order, ties included, is unchanged. |
 | `ci: build and test the wolfgate branches` | CI | Upstream's Build & Test only ran for `master`; it now runs for `wolfgate/**` pushes and pull requests too. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,
 `NetTrafficStatsTest.cs`, `Robust.Server.IntegrationTests/Network/TransferFallbackTest.cs`,
 `Robust.Shared.IntegrationTests/Physics/FarOriginPrecision_Test.cs`, `FarGridPrecision_Test.cs`, `AwakeContacts_Test.cs`,
 `IslandListPool_Test.cs`, `PausedBodySleep_Test.cs`, `BodilessMovedGrid_Test.cs`, `Robust.Shared.IntegrationTests/Map/GridReAnchorEvents_Tests.cs`,
-`Robust.Shared.IntegrationTests/EntitySerialization/StagedGridLoadTest.cs`,
-`Robust.Shared.IntegrationTests/GameObjects/EntityEventBusTests.OrderedDispatchBuffer.cs`.
+`Robust.Shared.IntegrationTests/EntitySerialization/StagedGridLoadTest.cs`.
 
 ## Working on Lupine
 

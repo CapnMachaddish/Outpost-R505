@@ -39,7 +39,7 @@ public sealed partial class WGCompanySystem
     private void SyncRecordRank(EntityUid card)
     {
         if (!TryComp<StationRecordKeyStorageComponent>(card, out var storage) || storage.Key is not { } key ||
-            !_records.TryGetRecord<GeneralStationRecord>(key, out var record))
+            TerminatingOrDeleted(key.OriginStation) || !_records.TryGetRecord<GeneralStationRecord>(key, out var record))
             return;
         var rank = CompOrNull<WGCompanyRankIconComponent>(card)?.RankId ?? 0;
         // A card retitled since spawning, by an ID console or a crew role, keeps that title.

@@ -190,6 +190,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/_Funkystation/EntityEffects/Effects/AddReagentToBlood.cs`](../../_Funkystation/EntityEffects/Effects/AddReagentToBlood.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_Goobstation/MobCaller/MobCallerSystem.cs`](../../_Goobstation/MobCaller/MobCallerSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_Goobstation/Teleportation/Systems/TeleportSystem.cs`](../../_Goobstation/Teleportation/Systems/TeleportSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_Impstation/Thaven/ThavenMoodSystem.cs`](../../_Impstation/Thaven/ThavenMoodSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
 - [`Content.Server/_Mono/Cleanup/CleanupHelperSystem.cs`](../../_Mono/Cleanup/CleanupHelperSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_Mono/Cleanup/SpaceCleanupSystem.cs`](../../_Mono/Cleanup/SpaceCleanupSystem.cs)
   - reflection doesn't fill v291's optional ignoreShapeSkin
@@ -226,8 +227,11 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/_NF/StationEvents/Events/BluespaceErrorRule.cs`](../../_NF/StationEvents/Events/BluespaceErrorRule.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_NF/Storage/AnchorableStorageSystem.cs`](../../_NF/Storage/AnchorableStorageSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/_NF/Traits/Assorted/FriedTraitComponent.cs`](../../_NF/Traits/Assorted/FriedTraitComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/_Starlight/Actions/Stasis/StasisSystem.cs`](../../_Starlight/Actions/Stasis/StasisSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
 - [`Content.Server/_Starlight/NullSpace/BluespacePulseOnTriggerSystem.cs`](../../_Starlight/NullSpace/BluespacePulseOnTriggerSystem.cs): ignore a grid split's re-anchor, as before engine v292
+- [`Content.Server/_Starlight/NullSpace/NullPhaseSystem.cs`](../../_Starlight/NullSpace/NullPhaseSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
 - [`Content.Server/_Starlight/NullSpace/NullSpaceSystem.cs`](../../_Starlight/NullSpace/NullSpaceSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_Starlight/Shadekin/ShadekinSystem.Brighteye.cs`](../../_Starlight/Shadekin/ShadekinSystem.Brighteye.cs): by-value again, the engine is back on v295 (v297 rolled back)
 - [`Content.Server/_Starlight/Shadekin/ShadekinSystem.cs`](../../_Starlight/Shadekin/ShadekinSystem.cs): Engine v291 replaced PointLight mask paths with lightMask prototypes.
 - [`Content.Server/Abilities/Mime/MimePowersComponent.cs`](../../Abilities/Mime/MimePowersComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Abilities/Mime/MimePowersSystem.cs`](../../Abilities/Mime/MimePowersSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -522,6 +526,8 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/_Shitmed/Body/Organ/MarkingContainerComponent.cs`](../../../Content.Shared/_Shitmed/Body/Organ/MarkingContainerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs`](../../../Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs): Engine v278 ComponentRegistryEntry is a struct without equality.
 - [`Content.Shared/_Shitmed/Surgery/Tools/ISurgeryToolComponent.cs`](../../../Content.Shared/_Shitmed/Surgery/Tools/ISurgeryToolComponent.cs): Engine v282 forbids [DataField] outside data definitions; interface members.
+- [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
+- [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
 - [`Content.Shared/Access/Components/AccessComponent.cs`](../../../Content.Shared/Access/Components/AccessComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Access/Components/AccessReaderComponent.cs`](../../../Content.Shared/Access/Components/AccessReaderComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Atmos/Prototypes/GasPrototype.cs`](../../../Content.Shared/Atmos/Prototypes/GasPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.

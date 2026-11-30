@@ -174,6 +174,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Comms.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Comms.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Cyborg.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Cyborg.cs)
+- [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.FactionPay.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.FactionPay.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Factions.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Factions.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Live.cs)
 - [`Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs`](../../../Content.IntegrationTests/Tests/_WG/RoundSetup/WGRoundSetupLobbyTest.Payments.cs)

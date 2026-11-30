@@ -9899,3 +9899,81 @@ Entries:
   id: 100628
   time: '2026-11-30T01:04:22.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/863
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Lifting off into orbit beneath a ship parked there no longer blows up
+        both ships and their crews; the climbing ship arrives beside it.
+    - type: Fix
+      message: >-
+        A ship that breaks apart in a planet crash no longer leaves wreckage
+        jostling forever and lagging the server; the pieces come to rest.
+  id: 100629
+  time: '2026-11-30T04:46:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/914
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Window and chat edges are much easier to grab for resizing, including
+        just outside the frame.
+  id: 100630
+  time: '2026-11-30T04:47:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/902
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Xeno fruit planted by a gardener who has since been deleted no longer
+        spam network errors.
+    - type: Fix
+      message: >-
+        Selling a ship no longer loses parts of its resale copy when something
+        aboard is deleted while it is being copied.
+  id: 100631
+  time: '2026-11-30T06:20:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/910
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The game engine is updated to v297, which lowers the server's memory use
+        and lets your client catch up faster when things come back into view.
+  id: 100632
+  time: '2026-11-30T13:45:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/913
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Faction Crew members are now paid their faction job's salary, as the
+        on-duty message promises.
+  id: 100633
+  time: '2026-11-30T15:33:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/915
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: Colorable Conductor Cap for Vagrants
+  id: 100634
+  time: '2026-11-30T15:43:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/904
+- author: Balls2zawall
+  changes:
+    - type: Remove
+      message: >-
+        Removed a large bulk of the classic ship roster, we're in a new age and
+        these classic whips gotta go.
+  id: 100635
+  time: '2026-11-30T18:40:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/845
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players rubber-banding through open firelocks and airlocks, and
+        shots stopping at open airlocks.
+  id: 100636
+  time: '2026-11-30T21:22:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/924

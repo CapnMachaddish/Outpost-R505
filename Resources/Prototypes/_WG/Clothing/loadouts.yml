@@ -1,0 +1,5 @@
+- type: loadout
+  id: WGLoadoutClothingHeadConductorCap
+  price: 0
+  equipment:
+    head: WGClothingHeadConductorCap

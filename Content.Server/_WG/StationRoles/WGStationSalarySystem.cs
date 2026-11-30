@@ -90,7 +90,7 @@ public sealed partial class WGStationSalarySystem : EntitySystem
         {
             var session = actor.PlayerSession;
             if (session.UserId != role.User || session.Status != SessionStatus.InGame || state.CurrentState == MobState.Dead ||
-                _afk.IsAfk(session) || _crews.IsInCrew(role.User) ||
+                _afk.IsAfk(session) || _crews.IsInCrew(role.User) && !_crews.IsInFactionCrew(role.User) ||
                 !_prototypes.TryIndex<WGStationSalaryPrototype>(role.Job, out var salary))
                 continue;
             role.UnpaidSeconds += seconds;

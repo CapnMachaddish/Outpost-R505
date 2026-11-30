@@ -16,5 +16,6 @@ public abstract partial class CESharedZLevelsSystem
     {
         _previousGridPosition.Remove(ev.EntityUid);
         _wallsNearGrid.Remove(ev.EntityUid);
+        WGForgetWallRegion(ev.EntityUid); // WOLFGATE(Performance): a removed grid's wall region goes with it
     }
 }
