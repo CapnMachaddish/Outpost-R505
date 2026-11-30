@@ -19,8 +19,8 @@
     jumpsuit: ClothingUniformJumpsuitDeathSquad
     back: ClothingBackpackDeathSquad
     mask: ClothingMaskGasDeathSquad
-    eyes: ClothingEyesHudSecurity
-    ears: ClothingHeadsetAltCentCom
+    eyes: ClothingEyesGlassesDeathsquad # OUTPOST R505 - this existed in the code, why didn't the outfit use it?
+    ears: ClothingHeadsetDeathsquad # OUTPOST R505 - this existed in the code, why didn't the outfit use it?
     gloves: ClothingHandsGlovesCombat
     outerClothing: ClothingOuterHardsuitDeathsquad
     shoes: ClothingShoesBootsMagAdv
