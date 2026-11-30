@@ -9943,3 +9943,12 @@ Entries:
   id: 100632
   time: '2026-11-30T13:45:44.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/913
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Faction Crew members are now paid their faction job's salary, as the
+        on-duty message promises.
+  id: 100633
+  time: '2026-11-30T15:33:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/915
