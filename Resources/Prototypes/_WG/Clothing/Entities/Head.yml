@@ -1,0 +1,23 @@
+- type: entity
+  parent: ClothingHeadBase
+  id: WGClothingHeadConductorCap
+  components:
+  - type: Sprite
+    sprite: _WG/Clothing/Head/conductor_cap.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#424242"
+    - state: icon-2-c2
+      color: "#ffbc89"
+  - type: Clothing
+    sprite: _WG/Clothing/Head/conductor_cap.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET-1-c1
+        color: "#424242"
+      - state: equipped-HELMET-2-c2
+        color: "#ffbc89"
+  - type: WGGags
+    colors:
+    - "#424242"
+    - "#ffbc89"

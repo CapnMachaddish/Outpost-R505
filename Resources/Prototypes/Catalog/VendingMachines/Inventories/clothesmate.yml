@@ -694,6 +694,7 @@
     WGMeridianClothingUnderTachawaiianPurple: 2
     WGMeridianClothingUnderTexas: 2
     # WOLFGATE END
+    WGClothingHeadConductorCap: 2 #WOLFGATE: Adds colorable station rep cap for vagrants
   contrabandInventory:
     ClothingMaskNeckGaiter: 2
     ClothingUniformJumpsuitTacticool: 1
