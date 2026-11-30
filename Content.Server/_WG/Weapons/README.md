@@ -14,6 +14,16 @@ cell-fed Svalinn win a shot back every 4 to 6 seconds once they've been idle for
 wounds (`BurnWound` pain 1.2 a point of severity, in Wolfmed's markers). The standard pulse rifle hits a little harder:
 `RiflePulse`, which the mech pulse gun shares, deals Heat 29.
 
+Ship guns sold or dropped as flatpacks can be unwrenched again: the Rubicon (`WeaponTurretM220`) and the M381 Charon
+reload variant (`WeaponTurretCharonReload`) inherit the anchorable artillery bases (30 s to wrench) instead of
+upstream's unanchorable ones, so a gun unpacked onto a hardpoint isn't stuck there. With those bases both now count
+for pirate `ShipWeapon` bounties and can be pulled, and the Charon also turns (`Rotatable`) while unanchored. The
+Rubicon's own components sit on the abstract `WGWeaponTurretM220Base`; the raiders' ion disruptor (`WGIonDisruptor`)
+builds on it with the unanchorable base, so it has no `Anchorable`, isn't pullable or a bounty item, and keeps
+`RequiresGrid`, so it's destroyed once it drifts off a grid. Capital and station guns that are only built into maps
+stay unanchorable. In the same change asteroid rocks moved to the `StructuralInorganic` damage container
+(AsteroidMining), so they also take the Structural part of ship-collision damage and break up sooner when rammed.
+
 Entry points: the `GunSystem.Prediction` partials (shared, client and server), `impacts.yml` with the sounds under
 `Resources/Audio/_WG/Weapons`, and `WGContractorMosinLoadout`. `WGGunPredictionTest` covers prediction.
 
@@ -123,6 +133,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGHullImpactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGHullImpactTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGHullTunnelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGHullTunnelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGLoaderAutoFeedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGLoaderAutoFeedTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunAnchoringTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGShipGunAnchoringTest.cs)
 
 ### Prototypes
 
@@ -308,7 +319,11 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Projectiles/hitscan.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Projectiles/hitscan.yml): was 25; the pulse rifle hits a little harder
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/registered_loadout_cases.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/registered_loadout_cases.yml): Extra guns for Vagrants, from libertyvend.
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/SMGs/nt.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/SMGs/nt.yml): a full-auto SMG is no sidearm, so the revolver base's shield exemption is switched off
-- [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/charon_launcher.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/charon_launcher.yml): refill from linked ammo loaders after each shot
+- [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Energy/launcher.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Energy/launcher.yml): sold and dropped as a flatpack, so it must unwrench; upstream #4041 made it unanchorable
+- [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/charon_launcher.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/charon_launcher.yml)
+  - sold and dropped as a flatpack (M381Flatpack), so it must unwrench
+  - a spinal gun takes as long to wrench as the other heavy guns, not the cartridge base's 10 s
+  - refill from linked ammo loaders after each shot
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml): the wide circle is for rounds and things adrift, not for people behind a hull
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/standardlarge_kinetic.yml): refill from linked ammo loaders after each shot
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml): give judges attachments
