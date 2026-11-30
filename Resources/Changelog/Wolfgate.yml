@@ -9912,3 +9912,12 @@ Entries:
   id: 100629
   time: '2026-11-30T04:46:40.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/914
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Window and chat edges are much easier to grab for resizing, including
+        just outside the frame.
+  id: 100630
+  time: '2026-11-30T04:47:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/902
