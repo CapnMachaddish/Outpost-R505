@@ -9921,3 +9921,16 @@ Entries:
   id: 100630
   time: '2026-11-30T04:47:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/902
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Xeno fruit planted by a gardener who has since been deleted no longer
+        spam network errors.
+    - type: Fix
+      message: >-
+        Selling a ship no longer loses parts of its resale copy when something
+        aboard is deleted while it is being copied.
+  id: 100631
+  time: '2026-11-30T06:20:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/910
