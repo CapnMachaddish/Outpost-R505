@@ -9934,3 +9934,12 @@ Entries:
   id: 100631
   time: '2026-11-30T06:20:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/910
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The game engine is updated to v297, which lowers the server's memory use
+        and lets your client catch up faster when things come back into view.
+  id: 100632
+  time: '2026-11-30T13:45:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/913
