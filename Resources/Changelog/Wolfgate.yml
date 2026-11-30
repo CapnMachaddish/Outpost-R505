@@ -9873,3 +9873,20 @@ Entries:
   id: 100626
   time: '2026-11-29T23:46:07.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/909
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server runs a newer engine (v295.0.3) with faster physics, which
+        should mean fewer slow ticks in busy rounds.
+    - type: Fix
+      message: >-
+        When a hull breaks apart, guns stay on their hardpoints and machines
+        keep running on the broken-off part.
+    - type: Fix
+      message: >-
+        Large piles of colliding objects (debris, crowds, docked clusters) no
+        longer lose or double impulses at random.
+  id: 100627
+  time: '2026-11-30T00:24:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/816
