@@ -1,5 +1,6 @@
 using Content.Server.NodeContainer;
 using Content.Server.NodeContainer.EntitySystems;
+using Content.Shared._WG.EngineCompat;
 using Content.Shared._WG.Tether;
 using Content.Shared._WG.Tether.PowerCord;
 using Content.Shared.Examine;
@@ -215,7 +216,8 @@ public sealed partial class PowerCordSystem : EntitySystem
     /// <summary>Unbolting a clamp cuts it out of the net even though the cord may still hang there.</summary>
     private void OnAnchorChanged(Entity<PowerCordClampComponent> ent, ref AnchorStateChangedEvent args)
     {
-        if (args.Anchored)
+        // A grid split moves the clamp with an unanchor and an anchor; its cord stays on.
+        if (args.Anchored || EntityManager.System<SharedWGReanchorSystem>().IsReanchoring(ent))
             return;
 
         ClearLink(ent);
