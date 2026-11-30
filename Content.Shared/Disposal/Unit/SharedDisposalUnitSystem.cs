@@ -262,6 +262,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
 
     private void OnAnchorChanged(EntityUid uid, DisposalUnitComponent component, ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (Terminating(uid))
             return;
 

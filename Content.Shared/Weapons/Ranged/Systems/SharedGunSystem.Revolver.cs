@@ -203,7 +203,8 @@ public partial class SharedGunSystem
         args.State = new RevolverAmmoProviderComponentState
         {
             CurrentIndex = component.CurrentIndex,
-            AmmoSlots = GetNetEntityList(component.AmmoSlots),
+            // AmmoSlots = GetNetEntityList(component.AmmoSlots),
+            AmmoSlots = WGNetAmmoSlots(component.AmmoSlots), // WOLFGATE(LiveFixes): a round deleted in its slot goes out as empty instead of failing to resolve
             Chambers = component.Chambers,
         };
     }

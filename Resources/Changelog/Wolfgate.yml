@@ -9744,3 +9744,158 @@ Entries:
   id: 100618
   time: '2026-11-29T13:27:44.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/892
+- author: antanananat
+  changes:
+    - type: Tweak
+      message: >-
+        The hospital on Verda has fallen into disrepair after being taken over
+        by a gang of ne'er-do-wells. 
+    - type: Tweak
+      message: >-
+        Reavers can only afford so many turrets, so the amount of turrets on RVR
+        Minerva is decreased by a bit.
+  id: 100619
+  time: '2026-11-29T14:03:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/893
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Failed faction ship launches no longer leave dozens of abandoned ships
+        floating around Caelestinus.
+  id: 100620
+  time: '2026-11-29T16:18:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/896
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The Anomalous Lab and Sevastopol now jump into the sector partway
+        through the shift, between 15 and 45 minutes in, with an announcement
+        saying where.
+    - type: Remove
+      message: Sevastopol's vault is no longer behind a 30-minute timed seal.
+  id: 100621
+  time: '2026-11-29T20:19:13.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/864
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server spends less time each tick on self-refilling guns, piloted
+        shuttles and pricing filled boxes.
+  id: 100622
+  time: '2026-11-29T21:17:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/899
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Spin your character in the lobby by dragging it, with momentum. New
+        buttons under it hide clothing and turn it slowly.
+    - type: Tweak
+      message: >-
+        The lobby character's details have a shadow behind them and no longer
+        list their age.
+    - type: Tweak
+      message: >-
+        The lobby menu buttons stay in place; only the active crews list
+        scrolls, and its scrollbar fades when not in use.
+    - type: Fix
+      message: >-
+        Shadekin no longer show up smaller than other species in the species
+        picker.
+    - type: Fix
+      message: >-
+        Long hair, facial hair and marking names wrap onto two lines instead of
+        being cut off on both sides.
+    - type: Tweak
+      message: New Canine description in the species picker.
+  id: 100623
+  time: '2026-11-29T21:29:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/890
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server does less work every tick for radar consoles, so busy shifts
+        with many ships and shells in flight should lag less.
+    - type: Tweak
+      message: >-
+        Ship status displays, wound overlays on bodies, ore magnets, ship
+        shields following their hull, and burning objects heating their tiles
+        all cost the server less each tick.
+  id: 100624
+  time: '2026-11-29T23:18:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/906
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A grappling gun whose hook is lost in flight, for example by despawning
+        before it hits anything, gets its hook back instead of staying empty
+        until cycled.
+    - type: Fix
+      message: >-
+        Buying a ship at a market outpost's shipyard console no longer trips a
+        station records error.
+    - type: Fix
+      message: >-
+        A melee hit that destroys its target no longer tries to flash the
+        destroyed object red.
+    - type: Fix
+      message: >-
+        Strangers no longer throw an error when hit by a shot whose shooter has
+        already been deleted.
+    - type: Fix
+      message: >-
+        Creatures without hands, such as wreck zombies, no longer try to drop
+        held items when they collapse in cardiac arrest.
+    - type: Fix
+      message: >-
+        Admin explosion alerts whose cause has already been deleted now arrive
+        without a broken follow link.
+    - type: Fix
+      message: >-
+        NPCs give up an interaction whose target was eaten or deleted before
+        they reached it, instead of erroring.
+    - type: Fix
+      message: >-
+        Revolvers holding a round that was deleted in its chamber no longer spam
+        network errors.
+  id: 100625
+  time: '2026-11-29T23:19:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/907
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Round restarts and round starts stall the server for less time.
+  id: 100626
+  time: '2026-11-29T23:46:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/909
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server runs a newer engine (v295.0.3) with faster physics, which
+        should mean fewer slow ticks in busy rounds.
+    - type: Fix
+      message: >-
+        When a hull breaks apart, guns stay on their hardpoints and machines
+        keep running on the broken-off part.
+    - type: Fix
+      message: >-
+        Large piles of colliding objects (debris, crowds, docked clusters) no
+        longer lose or double impulses at random.
+  id: 100627
+  time: '2026-11-30T00:24:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/816
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Walls, machines and objects no longer go missing on ships and stations
+        after you visit a planet and come back.
+  id: 100628
+  time: '2026-11-30T01:04:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/863

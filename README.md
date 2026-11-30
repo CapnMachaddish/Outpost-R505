@@ -67,7 +67,7 @@ The scripts below make the job easier.
 ## License
 
 <!-- WOLFGATE(Branding) START: reworded license section for Wolfgate branding -->
-See the REUSE headers for detailed licensing information for each file. The work as a whole is licensed under the GNU Affero General Public License version 3.0.
+Files that carry a REUSE (SPDX) header give their own license. Wolfgate's files under `_WG` carry none and are under the AGPL-3.0 unless their module README says otherwise. The work as a whole is licensed under the GNU Affero General Public License version 3.0.
 
 Licensing inherited from Monolith and Frontier:
 

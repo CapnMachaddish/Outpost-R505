@@ -1,5 +1,9 @@
 using Content.Client._WG.Options;
+using Content.Client.Options.UI.Tabs;
+using Content.Client.Stylesheets;
 using Robust.Client.Graphics;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Options.UI;
 
@@ -40,6 +44,131 @@ public sealed partial class OptionsMenu
         WgClearSearch();
         WgMaster.CurrentTab = WgWolfgatePage;
         WolfgateTabs.CurrentTab = tab;
+    }
+
+    /// <summary>Every named setting in the window, in the order shown, for links to them.</summary>
+    public List<WGOptionsSetting> WgSettings()
+    {
+        var found = new List<WGOptionsSetting>();
+        WgCollectTabs(WgMaster, string.Empty, string.Empty, found);
+        return found;
+    }
+
+    /// <summary>Shows one setting: its tab, with the search narrowed to its text. False if there is no such setting.</summary>
+    public bool WgShowSetting(string key)
+    {
+        WGOptionsSetting? setting = null;
+        foreach (var candidate in WgSettings())
+        {
+            if (candidate.Key != key)
+                continue;
+
+            setting = candidate;
+            break;
+        }
+
+        if (setting is not { } shown)
+            return false;
+
+        WgSearchBar.Text = shown.Label;
+        WgFilter(shown.Label);
+
+        // The search turns to the first tab with a match, which may not be the setting's own.
+        TabContainer tabs = WgMaster;
+        foreach (var name in key.Split('.'))
+        {
+            var index = WgTabIndex(tabs, name);
+            if (index < 0)
+                return false;
+
+            tabs.CurrentTab = index;
+            if (tabs.GetChild(index) is not TabContainer inner)
+                break;
+
+            tabs = inner;
+        }
+
+        return true;
+    }
+
+    private void WgCollectTabs(TabContainer tabs, string key, string path, List<WGOptionsSetting> found)
+    {
+        for (var i = 0; i < tabs.ChildCount; i++)
+        {
+            var tab = tabs.GetChild(i);
+
+            // Skips tabs the window hides itself, such as the admin tab for players, but not those the search hides.
+            if (string.IsNullOrEmpty(tab.Name) || tab is KeyRebindTab
+                || !tabs.GetTabVisible(i) && !_wgSearch.HiddenBySearch(tab))
+                continue;
+
+            var tabKey = WgJoinKey(key, tab.Name);
+            var tabPath = WgJoinPath(path, tabs.GetActualTabTitle(i));
+            if (tab is TabContainer inner)
+            {
+                WgCollectTabs(inner, tabKey, tabPath, found);
+                continue;
+            }
+
+            string? section = null;
+            WgCollectSettings(tab, tabKey, tabPath, ref section, found);
+        }
+    }
+
+    /// <summary>Settings under a tab, depth first; a section header names the settings after it.</summary>
+    private static void WgCollectSettings(Control control, string key, string path, ref string? section, List<WGOptionsSetting> found)
+    {
+        foreach (var child in control.Children)
+        {
+            if (child is Label header && header.HasStyleClass(StyleNano.StyleClassLabelKeyText))
+            {
+                section = header.Text;
+                continue;
+            }
+
+            var text = child switch
+            {
+                CheckBox box => box.Text,
+                OptionSlider slider => slider.Title,
+                OptionDropDown dropDown => dropDown.Title,
+                OptionColorSlider color => color.Title,
+                _ => null,
+            };
+
+            if (text == null)
+            {
+                if (child is not OptionsTabControlRow)
+                    WgCollectSettings(child, key, path, ref section, found);
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(child.Name) && !string.IsNullOrWhiteSpace(text))
+                found.Add(new WGOptionsSetting(WgJoinKey(key, child.Name), section == null ? path : WgJoinPath(path, section), text));
+        }
+    }
+
+    private static int WgTabIndex(TabContainer tabs, string name)
+    {
+        for (var i = 0; i < tabs.ChildCount; i++)
+        {
+            if (tabs.GetChild(i).Name == name)
+                return i;
+        }
+
+        return -1;
+    }
+
+    private static string WgJoinKey(string key, string name)
+    {
+        return key.Length == 0 ? name : $"{key}.{name}";
+    }
+
+    private static string WgJoinPath(string path, string? title)
+    {
+        if (string.IsNullOrEmpty(title))
+            return path;
+
+        return path.Length == 0 ? title : Loc.GetString("wg-options-setting-path", ("path", path), ("title", title));
     }
 
     private void WgFilter(string query)

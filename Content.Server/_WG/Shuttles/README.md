@@ -152,6 +152,7 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/RadarDisplaySettingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/RadarDisplaySettingsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShipFuelTelemetryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShipFuelTelemetryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShipHullConstructionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShipHullConstructionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/ShipStatusSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShipStatusSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShipStatusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShipStatusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleCameraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleCameraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleConsoleClearPilotsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/ShuttleConsoleClearPilotsTest.cs)

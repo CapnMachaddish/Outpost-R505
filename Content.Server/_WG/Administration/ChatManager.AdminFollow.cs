@@ -17,6 +17,9 @@ internal sealed partial class ChatManager
         var wrappedMessage = Loc.GetString("chat-manager-send-admin-announcement-wrap-message",
             ("adminChannelName", Loc.GetString("chat-manager-admin-channel-name")), ("message", FormattedMessage.EscapeText(message)));
 
+        // An explosion's cause can be deleted before the alert goes out; it then goes without a follow link.
+        if (!_entityManager.EntityExists(source))
+            source = EntityUid.Invalid;
         ChatMessageToMany(ChatChannel.AdminAlert, message, wrappedMessage, source, false, true, clients);
     }
 }

@@ -173,9 +173,19 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
             Del(hull);
             return false;
         }
-        var positioned = location == WGShipStartLocation.RandomSpace
-            ? FindClearPosition(hull, loaded.Value.Comp, mapEntity.Value, mapId)
-            : TryStartAtStation(hull, loaded.Value.Comp, mapEntity.Value, mapId, faction);
+        bool positioned;
+        try
+        {
+            positioned = location == WGShipStartLocation.RandomSpace
+                ? FindClearPosition(hull, loaded.Value.Comp, mapEntity.Value, mapId)
+                : TryStartAtStation(hull, loaded.Value.Comp, mapEntity.Value, mapId, faction);
+        }
+        catch
+        {
+            // A throw here would otherwise strand the loaded hull in space with no station or owner.
+            Del(hull);
+            throw;
+        }
         if (!positioned)
         {
             reason = location == WGShipStartLocation.RandomSpace ? reason : "wg-round-setup-ship-no-station-space";

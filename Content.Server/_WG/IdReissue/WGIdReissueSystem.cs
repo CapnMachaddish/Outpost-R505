@@ -238,6 +238,92 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         return new ReissueResult(printed, voided, moved, quote.Distant);
     }
 
+    /// <summary>
+    /// Staff's Provide ID/PDA: finds the character's own card wherever it is, puts it back in a PDA (the one it is in,
+    /// an empty one of theirs, or a new one like the one it last sat in) and puts that in their hands. With no card left
+    /// at all, prints a new pair as a reissue does, without its fee or cooldown.
+    /// </summary>
+    /// <param name="result">What happened, for the staffer.</param>
+    public bool Provide(EntityUid user, out string result)
+    {
+        if (!TryComp<ActorComponent>(user, out var actor))
+        {
+            result = Loc.GetString("wg-id-provide-no-player");
+            return false;
+        }
+
+        var userId = actor.PlayerSession.UserId;
+        var name = Name(user);
+        var owned = CardsOf(userId, name);
+        if (owned.Count == 0)
+        {
+            // Nothing left to return: reprint, moving the deeds of ships docked where the player stands.
+            // The dealer's refusals are in character; staff get it plainly.
+            if (!TryQuote(user, user, 0f, TimeSpan.Zero, out var quote, out _))
+            {
+                result = Loc.GetString("wg-id-provide-no-record");
+                return false;
+            }
+
+            var printed = Reissue(user, quote);
+            result = Loc.GetString("wg-id-provide-printed", ("moved", printed.Moved.Count));
+            return true;
+        }
+
+        var template = _templates.GetValueOrDefault((userId, name));
+        var card = owned
+            .OrderByDescending(c => template?.ChatNumber is { } chat && CompOrNull<NanoChatCardComponent>(c)?.Number == chat)
+            .ThenByDescending(c => CompOrNull<StationRecordKeyStorageComponent>(c)?.Key != null)
+            .First();
+
+        var coordinates = Transform(user).Coordinates;
+        EntityUid? pda = _container.TryGetContainingContainer(card, out var container) && HasComp<PdaComponent>(container.Owner)
+            ? container.Owner
+            : EmptyPdaOf(name);
+        var newPda = false;
+        if (pda == null && Read(card, template)?.Pda is { } pdaProto && _proto.HasIndex(pdaProto))
+        {
+            pda = Spawn(pdaProto, coordinates);
+            var spawned = Comp<PdaComponent>(pda.Value);
+            if (spawned.IdSlot.Item is { } stock)
+                Del(stock);
+            _pda.SetOwner(pda.Value, spawned, user, name);
+            newPda = true;
+        }
+
+        if (pda is { } holder && TryComp<PdaComponent>(holder, out var pdaComp) && pdaComp.IdSlot.Item != card)
+        {
+            _container.TryRemoveFromContainer(card, force: true);
+            _itemSlots.TryInsert(holder, pdaComp.IdSlot, card, null);
+        }
+
+        var item = pda ?? card;
+        if (!Carries(user, item))
+        {
+            _container.TryRemoveFromContainer(item, force: true);
+            _transform.SetCoordinates(item, coordinates);
+            _hands.PickupOrDrop(user, item);
+        }
+
+        _adminLog.Add(LogType.Identity, LogImpact.Medium,
+            $"{ToPrettyString(user):player} was given their ID back by staff ({(newPda ? "new PDA" : pda != null ? "their PDA" : "card only")})");
+        result = Loc.GetString(newPda ? "wg-id-provide-new-pda" : "wg-id-provide-returned");
+        return true;
+    }
+
+    /// <summary>A PDA made out to this character with no card in it.</summary>
+    private EntityUid? EmptyPdaOf(string name)
+    {
+        var query = EntityQueryEnumerator<PdaComponent>();
+        while (query.MoveNext(out var uid, out var pda))
+        {
+            if (pda.OwnerName == name && pda.IdSlot.Item == null && !TerminatingOrDeleted(uid))
+                return uid;
+        }
+
+        return null;
+    }
+
     /// <summary>Every ID card issued to this character.</summary>
     private List<EntityUid> CardsOf(NetUserId user, string name)
     {

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client._WG.Stylesheets;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
 
@@ -26,13 +27,10 @@ public sealed class WolfgateMarkingTile : ContainerButton
 
         _icon = new WolfgateMarkingIcon(sprites, direction);
 
-        var label = new Label
+        // Two lines for every tile, so a long name wraps instead of clipping and the grid stays even.
+        var label = new WolfgateTileCaption(name, StyleWolfgate.StyleClassCreatorFieldLabel)
         {
-            Text = name,
-            ClipText = true,
-            Align = Label.AlignMode.Center,
             HorizontalAlignment = HAlignment.Stretch,
-            StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel },
         };
         AddChild(new BoxContainer
         {

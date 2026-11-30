@@ -144,12 +144,12 @@ public sealed partial class WolfgateSpeciesPicker : BoxContainer
     {
         var view = new SpriteView
         {
-            // Fit scales the sprite down to the box using its rotated bounding box, so the drawn sprite is
-            // about 0.7 of the box. Scale only has to be large enough for that clamp to bite.
-            Scale = new Vector2(3, 3),
+            // One scale for every species. Fit would shrink a species with a wide RSI (Shadekin's 64 px tail)
+            // below the others; this way the spare width is clipped by the box instead.
+            Scale = new Vector2(WolfgateSpeciesCard.PreviewScale),
             OverrideDirection = Direction.South,
             SetSize = WolfgateSpeciesCard.PreviewBox,
-            Stretch = SpriteView.StretchMode.Fit,
+            Stretch = SpriteView.StretchMode.None,
             VerticalAlignment = VAlignment.Center,
         };
 

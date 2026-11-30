@@ -132,10 +132,15 @@ public sealed class WGCrewTidySystem : EntitySystem
         var here = _transform.GetWorldPosition(mob);
         EntityUid? best = null;
         var distance = Range * Range;
-        var tagged = EntityQueryEnumerator<TagComponent, TransformComponent>();
-        while (tagged.MoveNext(out var uid, out var tags, out var xform))
+        // Rubbish lying loose is parented to the grid, so walk the grid's children, not every tagged entity in the world.
+        var children = Transform(home).ChildEnumerator;
+        while (children.MoveNext(out var uid))
         {
-            if (xform.ParentUid != home || xform.Anchored || !_tags.HasTag(tags, Trash)
+            if (!TryComp<TagComponent>(uid, out var tags))
+                continue;
+
+            var xform = Transform(uid);
+            if (xform.Anchored || !_tags.HasTag(tags, Trash)
                 || _skipped.TryGetValue(uid, out var until) && now < until || Claimed(uid))
                 continue;
             var squared = (_transform.GetWorldPosition(xform) - here).LengthSquared();
