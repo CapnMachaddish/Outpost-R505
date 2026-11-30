@@ -9899,3 +9899,16 @@ Entries:
   id: 100628
   time: '2026-11-30T01:04:22.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/863
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Lifting off into orbit beneath a ship parked there no longer blows up
+        both ships and their crews; the climbing ship arrives beside it.
+    - type: Fix
+      message: >-
+        A ship that breaks apart in a planet crash no longer leaves wreckage
+        jostling forever and lagging the server; the pieces come to rest.
+  id: 100629
+  time: '2026-11-30T04:46:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/914
