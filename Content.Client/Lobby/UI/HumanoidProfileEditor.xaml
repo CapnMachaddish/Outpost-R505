@@ -280,7 +280,7 @@
                                     <Label Text="{Loc 'wg-creator-body'}" StyleClasses="CreatorHeading" />
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'humanoid-profile-editor-height-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
-                                        <Slider Name="HeightSlider" MinValue="0.8" MaxValue="1.2" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
+                                        <Slider Name="HeightSlider" MinValue="0.5" MaxValue="2.0" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
                                         <!-- typed percentage beside the slider (HumanoidProfileEditor.SizePercent.cs) -->
                                         <LineEdit Name="HeightPercent" MinWidth="44" VerticalAlignment="Center" />
                                         <Label Text="%" VAlign="Center" />
@@ -288,7 +288,7 @@
                                     </BoxContainer>
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'humanoid-profile-editor-width-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
-                                        <Slider Name="WidthSlider" MinValue="0.8" MaxValue="1.2" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
+                                        <Slider Name="WidthSlider" MinValue="0.5" MaxValue="2.0" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
                                         <!-- typed percentage beside the slider (HumanoidProfileEditor.SizePercent.cs) -->
                                         <LineEdit Name="WidthPercent" MinWidth="44" VerticalAlignment="Center" />
                                         <Label Text="%" VAlign="Center" />
