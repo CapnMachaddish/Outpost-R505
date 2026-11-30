@@ -25,6 +25,11 @@ Errors from the first day of the v295 live logs (2026-11-29):
   (`AltInteractOperator`).
 - A revolver round deleted while in its slot is sent to clients as an empty slot (`SharedGunSystem.WGRevolverState`)
   instead of failing to resolve in every state.
+- `WGOrphanSolutionSweepSystem` deletes, once a minute, solution entities whose owner is gone. A solution is deleted
+  with its owner while it sits in the owner's container; one taken out of it outlived the owner and failed to resolve it
+  in every state.
+- A gardener deleted before its fruit no longer leaves them pointing at it (`SharedXenoFruitSystem`), and a sold hull's
+  copy starts over when something aboard is deleted mid-copy (`WGHullRetireSystem`).
 
 The `PendingAcks` race and transfer socket fixes that used to sit here as a patch file are now the first commit of the
 Lupine engine fork; see `Docs/_WG/Engine/README.md`.
@@ -38,6 +43,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 - [`Content.Server/_WG/LiveFixes/WGColdDamage.cs`](WGColdDamage.cs)
 - [`Content.Server/_WG/LiveFixes/WGGrapplingHookCleanupSystem.cs`](WGGrapplingHookCleanupSystem.cs)
+- [`Content.Server/_WG/LiveFixes/WGOrphanSolutionSweepSystem.cs`](WGOrphanSolutionSweepSystem.cs)
 - [`Content.Server/_WG/LiveFixes/WGProfileRows.cs`](WGProfileRows.cs)
 
 ### Shared
@@ -49,6 +55,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
 
 ### Unit tests
 
