@@ -10055,3 +10055,22 @@ Entries:
   id: 100642
   time: '2026-12-01T16:37:42.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/917
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Chat filters. Click the funnel beside the chat box and tick your name,
+        job, faction, company or ship, or add your own words, to highlight
+        messages that mention them. Old highlight keywords are kept.
+    - type: Add
+      message: >-
+        Chat window options under Options, Wolfgate, Chat: opacity, fading the
+        background when your cursor is away, and fading the whole window except
+        messages that match your filters.
+    - type: Remove
+      message: >-
+        The "Automatically fill highlights" option. The name and job filters
+        replace it.
+  id: 100643
+  time: '2026-12-01T16:43:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/936
