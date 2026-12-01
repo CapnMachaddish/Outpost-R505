@@ -10074,3 +10074,14 @@ Entries:
   id: 100643
   time: '2026-12-01T16:43:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/936
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Admins can call an emergency shift end. Everyone gets a panel to sell
+        their ship and vehicles from anywhere, bank their cash and tickets,
+        collect contract pay, use their deposit boxes and go to cryo before the
+        round ends.
+  id: 100644
+  time: '2026-12-01T21:16:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/934
