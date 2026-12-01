@@ -39,6 +39,12 @@ namespace Content.Server.Chat.Managers
 
         bool MessageCharacterLimit(ICommonSession player, string message);
 
+        // WOLFGATE(ChatLimits) START: a channel's own length limit, and a size budget beside the message count
+        bool MessageCharacterLimit(ICommonSession? player, string message, int limit);
+
+        RateLimitStatus WgHandleCharRateLimit(ICommonSession player, int chars);
+        // WOLFGATE END
+
         void DeleteMessagesBy(NetUserId uid);
 
         [return: NotNullIfNotNull(nameof(author))]

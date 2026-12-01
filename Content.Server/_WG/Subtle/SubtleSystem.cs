@@ -3,6 +3,8 @@ using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Shared._WG.AdminObserver;
+using Content.Shared._WG.ChatLimits;
+using Robust.Shared.Configuration;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.Database;
@@ -25,6 +27,7 @@ namespace Content.Server._WG.Subtle;
 public sealed partial class SubtleSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
@@ -36,8 +39,8 @@ public sealed partial class SubtleSystem : EntitySystem
     /// <summary>How far a subtle emote carries: the eight tiles around the sender.</summary>
     public const float Range = 1.5f;
 
-    /// <summary>The longest subtle emote a player may send, in characters.</summary>
-    public const int MaxLength = 5000;
+    /// <summary>The longest subtle emote a player may send, in characters: the in-character chat limit.</summary>
+    public int MaxLength => _cfg.GetCVar(WGChatLimitCVars.IcMaxMessageLength);
 
     public override void Initialize()
     {
@@ -78,6 +81,7 @@ public sealed partial class SubtleSystem : EntitySystem
         {
             if (player.AttachedEntity != source
                 || _chatManager.HandleRateLimit(player) != RateLimitStatus.Allowed
+                || _chatManager.WgHandleCharRateLimit(player, message.Length) != RateLimitStatus.Allowed
                 || IsOverLength(player, message))
                 return false;
         }

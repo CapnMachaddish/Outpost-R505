@@ -7,6 +7,7 @@ using Content.Server.Administration.Managers;
 using Content.Server._WG.ChatWebhook; // WOLFGATE(ChatWebhook)
 using Content.Shared._WG.AdminObserver; // WOLFGATE(AdminObserver)
 using Content.Shared._WG.ChatFont; // WOLFGATE(ChatFont)
+using Content.Shared._WG.ChatLimits; // WOLFGATE(ChatLimits)
 using Content.Server.Chat.Managers;
 using Content.Server.Discord.DiscordLink;
 using Content.Server.GameTicking;
@@ -205,13 +206,16 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (player != null && _chatManager.HandleRateLimit(player) != RateLimitStatus.Allowed)
             return;
 
+        if (player != null && _chatManager.WgHandleCharRateLimit(player, message.Length) != RateLimitStatus.Allowed) // WOLFGATE(ChatLimits): long messages count by size too
+            return;
+
         // Sus
         if (player?.AttachedEntity is { Valid: true } entity && source != entity)
         {
             return;
         }
 
-        if (!CanSendInGame(message, shell, player))
+        if (!CanSendInGame(message, shell, player, _configurationManager.GetCVar(WGChatLimitCVars.IcMaxMessageLength))) // WOLFGATE(ChatLimits): in-character length limit
             return;
 
         ignoreActionBlocker = CheckIgnoreSpeechBlocker(source, ignoreActionBlocker);
@@ -327,10 +331,14 @@ public sealed partial class ChatSystem : SharedChatSystem
         ICommonSession? player = null
         )
     {
-        if (!CanSendInGame(message, shell, player))
+        // WOLFGATE(ChatLimits): LOOC takes the in-character length limit; dead chat keeps the OOC one
+        if (!CanSendInGame(message, shell, player, type == InGameOOCChatType.Looc ? _configurationManager.GetCVar(WGChatLimitCVars.IcMaxMessageLength) : null))
             return;
 
         if (player != null && _chatManager.HandleRateLimit(player) != RateLimitStatus.Allowed)
+            return;
+
+        if (player != null && _chatManager.WgHandleCharRateLimit(player, message.Length) != RateLimitStatus.Allowed) // WOLFGATE(ChatLimits): long messages count by size too
             return;
 
         // It doesn't make any sense for a non-player to send in-game OOC messages, whereas non-players may be sending
@@ -1044,7 +1052,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     /// <summary>
     ///     Returns true if the given player is 'allowed' to send the given message, false otherwise.
     /// </summary>
-    private bool CanSendInGame(string message, IConsoleShell? shell = null, ICommonSession? player = null)
+    private bool CanSendInGame(string message, IConsoleShell? shell = null, ICommonSession? player = null, int? limit = null) // WOLFGATE(ChatLimits): the channel's own length limit
     {
         // Non-players don't have to worry about these restrictions.
         if (player == null)
@@ -1064,7 +1072,12 @@ public sealed partial class ChatSystem : SharedChatSystem
             return false;
         }
 
-        return !_chatManager.MessageCharacterLimit(player, message);
+        // WOLFGATE(ChatLimits) START: the channel's own length limit, when the caller names one
+        // return !_chatManager.MessageCharacterLimit(player, message);
+        return limit is { } max
+            ? !_chatManager.MessageCharacterLimit(player, message, max)
+            : !_chatManager.MessageCharacterLimit(player, message);
+        // WOLFGATE END
     }
 
     // ReSharper disable once InconsistentNaming
