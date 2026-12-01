@@ -79,7 +79,7 @@ namespace Content.Client.Light
                 if (!sprite.LayerMapTryGet(key, out var index) || sprite[index] is not Layer layer)
                     continue;
 
-                if (layer.ShaderPrototype == "unshaded")
+                if (layer.ShaderPrototype == "unshaded" || layer.ShaderPrototype == "WGMarkingGlowDisplaced") // WOLFGATE: wizden#34876, unshaded layers on displaced wearers
                     rgb.HolderLayers.Add(key);
             }
         }
@@ -97,7 +97,7 @@ namespace Content.Client.Light
                 if (!sprite.LayerMapTryGet(key, out var index) || sprite[index] is not Layer layer)
                     continue;
 
-                if (layer.ShaderPrototype == "unshaded")
+                if (layer.ShaderPrototype == "unshaded" || layer.ShaderPrototype == "WGMarkingGlowDisplaced") // WOLFGATE: wizden#34876, unshaded layers on displaced wearers
                     rgb.HolderLayers.Add(key);
             }
         }

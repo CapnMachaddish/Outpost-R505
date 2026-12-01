@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Client.Inventory;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Shared._WG.LegStyle;
 using Content.Shared._WG.RolledSleeves;
+using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
+using Content.Shared.Preferences;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 
@@ -104,6 +107,48 @@ public sealed class WGRolledSleevesTest : InteractionTest
         });
         await RunTicks(5);
         await AssertMasked(target, "sleeves");
+    }
+
+    /// <summary>A glowing layer of a restyled suit stays unshaded, whether or not the wearer's legs displace it.</summary>
+    [TestCase(LegStance.Plantigrade, "WGRolledSleeves")]
+    [TestCase(LegStance.Digitigrade, "WGRolledSleevesDisplaced")]
+    public async Task UnshadedLayersStayUnshaded(LegStance stance, string shader)
+    {
+        var target = await SpawnTarget("MobHuman");
+        await Server.WaitAssertion(() =>
+        {
+            var mob = ToServer(target);
+            SEntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob,
+                HumanoidCharacterProfile.DefaultWithSpecies("Human").WithSex(Sex.Male).WithLegStance(stance));
+            var suit = SEntMan.SpawnEntity("WGAsfClothingUniformStarfleetJumpskirt", SEntMan.GetCoordinates(TargetCoords));
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, suit, "jumpsuit", force: true), Is.True);
+            var comp = SEntMan.GetComponent<WGRolledSleevesComponent>(suit);
+            SEntMan.System<WGRolledSleevesSystem>().SetStyle((suit, comp), WGJumpsuitStyle.SleevesRolled, mob);
+        });
+        await RunTicks(5);
+
+        await Client.WaitAssertion(() =>
+        {
+            var spriteUid = ToClient(target);
+            var sprites = CEntMan.System<SpriteSystem>();
+            var sprite = CEntMan.GetComponent<SpriteComponent>(spriteUid);
+            var shaders = new Dictionary<string, string?>();
+
+            foreach (var key in CEntMan.GetComponent<InventorySlotsComponent>(spriteUid).VisualLayerKeys["jumpsuit"])
+            {
+                if (sprites.LayerMapTryGet((spriteUid, sprite), key, out var index, false)
+                    && sprite[index] is SpriteComponent.Layer { CopyToShaderParameters: null, State.Name: { } state } layer)
+                {
+                    shaders[state] = layer.ShaderPrototype?.Id;
+                }
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(shaders.GetValueOrDefault("equipped-INNERCLOTHING-accent"), Is.EqualTo(shader + "Unshaded"), "the unshaded layer");
+                Assert.That(shaders.GetValueOrDefault("equipped-INNERCLOTHING"), Is.EqualTo(shader), "the lit layer");
+            });
+        });
     }
 
     /// <summary>Every playable species gets the sleeve cut on a plain jumpsuit.</summary>

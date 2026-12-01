@@ -107,7 +107,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
         // Remove shading from all layers (except displacement maps)
         for (int i = 0; i < hologramSprite.AllLayers.Count(); i++)
         {
-            if (hologramSprite.TryGetLayer(i, out var layer) && layer.ShaderPrototype != "DisplacedDraw") // WOLFGATE: wizden#38042
+            if (hologramSprite.TryGetLayer(i, out var layer) && layer.ShaderPrototype != "DisplacedDraw" && layer.ShaderPrototype != "WGMarkingGlowDisplaced") // WOLFGATE: wizden#38042 and #34876, both displacement shaders
                 hologramSprite.LayerSetShader(i, "unshaded");
         }
 

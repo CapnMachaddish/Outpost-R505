@@ -10,18 +10,34 @@ Clothing made for Wolfgate by contributors
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Clothing/Entities/Head.yml`](../../../Resources/Prototypes/_WG/Clothing/Entities/Head.yml)
+- [`Resources/Prototypes/_WG/Clothing/Entities/OuterClothing.yml`](../../../Resources/Prototypes/_WG/Clothing/Entities/OuterClothing.yml)
+- [`Resources/Prototypes/_WG/Clothing/Entities/Uniforms.yml`](../../../Resources/Prototypes/_WG/Clothing/Entities/Uniforms.yml)
 - [`Resources/Prototypes/_WG/Clothing/loadouts.yml`](../../../Resources/Prototypes/_WG/Clothing/loadouts.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Clothing/head.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/head.ftl)
+- [`Resources/Locale/en-US/_WG/Clothing/outerclothing.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/outerclothing.ftl)
+- [`Resources/Locale/en-US/_WG/Clothing/uniforms.ftl`](../../../Resources/Locale/en-US/_WG/Clothing/uniforms.ftl)
 
 ### Textures
 
 - [`Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/conductor_cap.rsi/)
+- [`Resources/Textures/_WG/Clothing/Head/peakedcap.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/peakedcap.rsi/)
+- [`Resources/Textures/_WG/Clothing/Head/tacticalmaid.rsi/`](../../../Resources/Textures/_WG/Clothing/Head/tacticalmaid.rsi/)
+- [`Resources/Textures/_WG/Clothing/OuterClothing/armoredlabcoat.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/armoredlabcoat.rsi/)
+- [`Resources/Textures/_WG/Clothing/OuterClothing/customarmorvest.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/customarmorvest.rsi/)
+- [`Resources/Textures/_WG/Clothing/OuterClothing/tacticalmaid.rsi/`](../../../Resources/Textures/_WG/Clothing/OuterClothing/tacticalmaid.rsi/)
+- [`Resources/Textures/_WG/Clothing/Uniforms/tacticalmaid.rsi/`](../../../Resources/Textures/_WG/Clothing/Uniforms/tacticalmaid.rsi/)
 
 ## Non-modular edits
 
-None.
+- [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
+  - Adding tactical maid clothes for vagrants
+  - Adds colorable peaked cap for vagrants
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/clothesmate.yml)
+  - Adds colorable peaked cap for vagrants
+  - Adds custom armor vest and armored labcoat for vagrants
+  - Adding tactical maid clothes for vagrants
 
 <!-- WOLFGATE-GENERATED END -->
