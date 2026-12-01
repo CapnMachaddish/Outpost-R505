@@ -6,7 +6,7 @@
   parent: BaseVessel
   name: 'KSD Mayweather'
   description: 'The Type-M-82 Cargo Tug, nicknamed the "Mayweather," is an aging line of cargo haulers. A small vessel without cargo capacity of its own, its two, widely-spaced thrusters and cargo clamps at the stern allow this vessel to haul a line of cargo trailers behind it.'
-  price: 57000 # appraised at 43869
+  price: 90000 # appraised at 74932, just over 20% markup
   category: Large # 564 tiles
   group: Shipyard
   shuttlePath: /SharedMaps/_WG/Community/mayweather.yml
@@ -19,7 +19,7 @@
 
 - type: gameMap
   id: WGMayweather
-  mapName: 'Mayweather'
+  mapName: 'KSD Mayweather'
   mapPath: /SharedMaps/_WG/Community/mayweather.yml
   minPlayers: 0
   stations:
