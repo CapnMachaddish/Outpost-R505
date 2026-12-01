@@ -1,0 +1,41 @@
+using System.Linq;
+using Content.Shared.Inventory;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
+
+namespace Content.Client.UserInterface.Systems.Chat;
+
+public sealed partial class ChatUIController
+{
+    /// <summary>
+    /// The radio channels the local player can speak on, with a key: those of the headset in their ears slot, and a
+    /// borg's built-in radio. Sorted by name.
+    /// </summary>
+    public List<RadioChannelPrototype> WgRadioChannels()
+    {
+        var channels = new List<RadioChannelPrototype>();
+        if (_player.LocalEntity is not { } body)
+            return channels;
+
+        var ids = new HashSet<string>();
+        if (_ent.System<InventorySystem>().TryGetSlotEntity(body, "ears", out var headset) &&
+            _ent.TryGetComponent<EncryptionKeyHolderComponent>(headset, out var holder))
+            ids.UnionWith(holder.Channels);
+
+        if (_ent.TryGetComponent<IntrinsicRadioTransmitterComponent>(body, out var intrinsic))
+        {
+            foreach (var channel in intrinsic.Channels)
+            {
+                ids.Add(channel);
+            }
+        }
+
+        foreach (var id in ids)
+        {
+            if (_prototypeManager.TryIndex<RadioChannelPrototype>(id, out var proto) && proto.KeyCode != default)
+                channels.Add(proto);
+        }
+
+        return channels.OrderBy(c => Loc.GetString(c.Name)).ToList();
+    }
+}

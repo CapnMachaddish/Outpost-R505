@@ -837,7 +837,7 @@ public sealed partial class ChatUIController : UIController
         else if (channel == ChatSelectChannel.Radio)
         {
             // radio must have prefix as it goes through the say command.
-            text = $";{text}";
+            text = box.ChatInput.ChannelSelector.WgRadioPrefix() + text; // WOLFGATE(ChatInput): the radio channel picked under Radio, else ";"
         }
 
         text = WgFoldNewlines(prefixChannel == 0 ? channel : prefixChannel, text); // WOLFGATE(ChatInput): new lines only where a message may span them

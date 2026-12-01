@@ -33,3 +33,21 @@ wg-chat-compose-preview = As others will see it
 wg-chat-compose-preview-empty = Your message shows here as it will look in chat.
 wg-chat-compose-send = Send
 wg-chat-compose-remaining = { $remaining } characters left
+
+wg-chat-selector-radio-row = { "  " }:{ $key }  { $name }
+wg-chat-selector-radio-row-tooltip = Send on { $name } until you pick another channel.
+wg-chat-selector-override = → { $name }
+wg-chat-selector-override-tooltip = A prefix in your message sends it here instead of { $selected }.
+
+wg-chat-channel-desc-Local = Speak aloud to everyone who can hear you.
+wg-chat-channel-desc-Whisper = Speak quietly; only those right next to you hear it clearly.
+wg-chat-channel-desc-Emotes = Describe what your character does.
+wg-chat-channel-desc-Subtle = An emote only the people right next to you see.
+wg-chat-channel-desc-Radio = Talk over your headset. Pick a channel below, or start with its key.
+wg-chat-channel-desc-CollectiveMind = Speak to your collective mind.
+wg-chat-channel-desc-LOOC = Out-of-character talk with players nearby.
+wg-chat-channel-desc-SubtleOOC = Out-of-character talk with the players right next to you, and admins.
+wg-chat-channel-desc-OOC = Out-of-character talk with every player.
+wg-chat-channel-desc-Dead = Talk with other ghosts.
+wg-chat-channel-desc-Admin = Talk with the other admins.
+wg-chat-channel-desc-Event = Talk with event staff.

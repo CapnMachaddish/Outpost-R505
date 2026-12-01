@@ -4,7 +4,7 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.UserInterface.Systems.Chat.Controls;
 
-public sealed class ChannelSelectorPopup : Popup
+public sealed partial class ChannelSelectorPopup : Popup // WOLFGATE(ChatInput): partial, for the radio channel rows
 {
     // order in which the channels show up in the channel selector
     public static readonly ChatSelectChannel[] ChannelSelectorOrder =
@@ -14,6 +14,7 @@ public sealed class ChannelSelectorPopup : Popup
         ChatSelectChannel.Emotes,
         ChatSelectChannel.Subtle, // WOLFGATE(Subtle)
         ChatSelectChannel.Radio,
+        ChatSelectChannel.CollectiveMind, // WOLFGATE(ChatInput): shown when the body has a collective mind
         ChatSelectChannel.LOOC,
         ChatSelectChannel.SubtleOOC, // WOLFGATE(Subtle)
         ChatSelectChannel.OOC,
@@ -34,7 +35,11 @@ public sealed class ChannelSelectorPopup : Popup
     {
         _channelSelectorHBox = new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            // WOLFGATE(ChatInput) START: a list down the screen, with room for descriptions and radio channels
+            // Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            MinWidth = 180,
+            // WOLFGATE END
             SeparationOverride = 1
         };
 
@@ -43,6 +48,7 @@ public sealed class ChannelSelectorPopup : Popup
         SetChannels(_chatUIController.SelectableChannels);
 
         AddChild(_channelSelectorHBox);
+        OnVisibilityChanged += _ => WgRefreshRadioRows(); // WOLFGATE(ChatInput): the radio channels the headset has now
     }
 
     public ChatSelectChannel? FirstChannel
@@ -94,6 +100,7 @@ public sealed class ChannelSelectorPopup : Popup
             }
         }
 
+        WgRefreshRadioRows(); // WOLFGATE(ChatInput): radio channel rows under Radio
         var isPreferredAvailable = IsPreferredAvailable();
         if (!wasPreferredAvailable && isPreferredAvailable)
         {
