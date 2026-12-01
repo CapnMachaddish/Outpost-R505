@@ -10,7 +10,7 @@
   parent: BaseVessel
   name: TSF-SKR Argent
   description: A retired frigate gutted out and refurbished for cargo transport.
-  purchasable: false
+  purchasable: false # Disabled for normal play, replaced by the Mayweather in civilian shipyards.
   price: 97903
   category: Medium
   group: Custom
