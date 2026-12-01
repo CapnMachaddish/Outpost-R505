@@ -10092,3 +10092,14 @@ Entries:
   id: 100645
   time: '2026-12-01T22:16:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/772
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The Subtle composer now opens with the minus key by default.
+    - type: Tweak
+      message: >-
+        NPC pilots and gunners now sit and buckle in at their consoles, so rams
+        and explosions no longer knock them over.
+  id: 100646
+  time: '2026-12-01T23:37:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/938
