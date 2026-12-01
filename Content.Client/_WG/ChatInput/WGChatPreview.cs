@@ -1,5 +1,6 @@
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._WG.ChatFormatting;
+using Content.Shared._WG.EmoteSpeech;
 using Content.Shared.Chat;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Speech;
@@ -56,6 +57,20 @@ public static class WGChatPreview
     public static string Markup(ChatSelectChannel channel, string body, IEntityManager entities, IPlayerManager player, IPrototypeManager prototypes)
     {
         body = ChatUIController.WgFoldNewlines(channel, body).Trim();
+
+        // An action typed before speech takes the verb's place; in an emote, the words after it are quoted.
+        string? actionVerb = null;
+        if (channel is ChatSelectChannel.Local or ChatSelectChannel.Radio
+            && WGSpeechAction.TrySplit(body, out var action, out var speech))
+        {
+            body = WGSpeechAction.Capitalize(speech);
+            actionVerb = $"[italic]{WGChatEmphasis.Safe(FormattedMessage.RemoveMarkupPermissive(action), italic: true)}[/italic]";
+        }
+        else if (channel == ChatSelectChannel.Emotes && !body.Contains('"') && WGSpeechAction.TrySplit(body, out var emote, out var said))
+        {
+            body = $"{emote}, \"{said}\"";
+        }
+
         var message = TakesEmphasis(channel)
             ? WGChatEmphasis.Safe(FormattedMessage.RemoveMarkupPermissive(body), WrapIsItalic(channel))
             : FormattedMessage.EscapeText(body);
@@ -86,14 +101,17 @@ public static class WGChatPreview
 
             case ChatSelectChannel.Local:
             case ChatSelectChannel.Whisper:
-                return Speech(channel, uid, name, message, entities, prototypes);
+                return Speech(channel, uid, name, message, actionVerb, entities, prototypes);
+
+            case ChatSelectChannel.Radio when actionVerb != null:
+                return $"{actionVerb}, \"{message}\"";
 
             default:
                 return message;
         }
     }
 
-    private static string Speech(ChatSelectChannel channel, EntityUid uid, string name, string message, IEntityManager entities, IPrototypeManager prototypes)
+    private static string Speech(ChatSelectChannel channel, EntityUid uid, string name, string message, string? actionVerb, IEntityManager entities, IPrototypeManager prototypes)
     {
         var verbId = entities.TryGetComponent(uid, out SpeechComponent? speech) ? speech.SpeechVerb : DefaultVerb;
         if (!prototypes.TryIndex(verbId, out var verb))
@@ -114,7 +132,7 @@ public static class WGChatPreview
         return Loc.GetString(verb.Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message",
             ("color", SpeakColor),
             ("entityName", name),
-            ("verb", Loc.GetString(verb.SpeechVerbStrings[0])),
+            ("verb", actionVerb ?? Loc.GetString(verb.SpeechVerbStrings[0])),
             ("fontType", verb.FontId),
             ("fontSize", verb.FontSize),
             ("message", message));

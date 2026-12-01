@@ -442,7 +442,9 @@ public sealed partial class ChatUIController : UIController
     private void OnAttachedChanged(EntityUid uid)
     {
         UpdateChannelPermissions();
-        UpdateAutoFillHighlights();
+        // WOLFGATE(ChatFilters) START: the chat filters read the character themselves; the keyword auto-fill is off
+        // UpdateAutoFillHighlights();
+        // WOLFGATE END
     }
 
     private void AddSpeechBubble(ChatMessage msg, SpeechBubble.SpeechType speechType)
@@ -932,10 +934,13 @@ public sealed partial class ChatUIController : UIController
         }
 
         var wgBeforeHighlights = msg.WrappedMessage; // WOLFGATE(Notifications): tells whether a highlight matched
-        foreach (var highlight in _highlights)
-        {
-            msg.WrappedMessage = SharedChatSystem.InjectTagAroundString(msg, highlight, "color", _highlightsColor);
-        }
+        // WOLFGATE(ChatFilters) START: the chat filters colour the words, in place of the highlight keywords
+        // foreach (var highlight in _highlights)
+        // {
+        //     msg.WrappedMessage = SharedChatSystem.InjectTagAroundString(msg, highlight, "color", _highlightsColor);
+        // }
+        WgApplyFilters(msg);
+        // WOLFGATE END
         WgOnHighlights(msg, wgBeforeHighlights); // WOLFGATE(Notifications): sound and window flash on a highlight
 
         // Log all incoming chat to repopulate when filter is un-toggled

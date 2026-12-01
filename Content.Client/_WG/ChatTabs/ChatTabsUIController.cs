@@ -53,6 +53,7 @@ public sealed partial class ChatTabsUIController : UIController
         _chat = UIManager.GetUIController<ChatUIController>();
         _chat.MessageAdded += OnMessageAdded;
         Load(_cfg.GetCVar(WolfgateCVars.ChatTabs));
+        InitializeCollapse();
     }
 
     /// <summary>
@@ -237,12 +238,9 @@ public sealed partial class ChatTabsUIController : UIController
 
     private void OnFilterChanged()
     {
-        // Everything on the selected tab's channels is on show now.
-        foreach (var channel in ChannelFilterPopup.WgChannels)
-        {
-            if ((SelectedTab.Channels & channel) != 0)
-                _unseen.Remove(channel);
-        }
+        // Everything on the selected tab's channels is on show now, unless the log is collapsed.
+        if (!LogHidden())
+            ClearSelectedUnseen();
 
         FilterChanged?.Invoke();
         UnreadChanged?.Invoke();
@@ -257,7 +255,10 @@ public sealed partial class ChatTabsUIController : UIController
     private void OnMessageAdded(ChatMessage msg)
     {
         var channel = msg.Channel & ChatTab.KnownChannels;
-        if (channel == 0 || (SelectedTab.Channels & channel) != 0)
+        var onSelected = (SelectedTab.Channels & channel) != 0;
+
+        // A collapsed log hides the selected tab's messages too, so they count as unseen until it opens.
+        if (channel == 0 || onSelected && !LogHidden())
             return;
 
         _unseen[channel] = _unseen.GetValueOrDefault(channel) + 1;
@@ -275,7 +276,8 @@ public sealed partial class ChatTabsUIController : UIController
 
         // The selected tab hides this message, so no chat box plays its sound cue. Another tab shows it, so play
         // the cue now; chat boxes mark it read when a tab first shows it.
-        if (msg is { Read: false, AudioPath: { } path } && _chat.Chats.Count > 0)
+        // A collapsed chat box still takes the selected tab's messages, and plays their cues itself.
+        if (!onSelected && msg is { Read: false, AudioPath: { } path } && _chat.Chats.Count > 0)
         {
             _audio?.PlayGlobal(new SoundPathSpecifier(path), Filter.Local(), false,
                 AudioParams.Default.WithVolume(msg.AudioVolume));

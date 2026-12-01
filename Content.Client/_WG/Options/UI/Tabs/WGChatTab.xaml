@@ -10,6 +10,10 @@
                 <CheckBox Name="ShowMyTypingCheckBox" Text="{Loc 'ui-options-wg-show-my-typing'}" />
                 <ui:OptionSlider Name="ChatTextSizeSlider" Title="{Loc 'ui-options-wg-chat-text-size'}" />
                 <ui:OptionSlider Name="ChatLineSpacingSlider" Title="{Loc 'ui-options-wg-chat-line-spacing'}" />
+                <Label Text="{Loc 'wg-options-section-chat-window'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionSlider Name="ChatWindowOpacitySlider" Title="{Loc 'ui-options-chat-window-opacity'}" />
+                <CheckBox Name="ChatFadeBackgroundCheckBox" Text="{Loc 'ui-options-wg-chat-fade-background'}" ToolTip="{Loc 'ui-options-wg-chat-fade-background-tooltip'}" />
+                <CheckBox Name="ChatFadeAllCheckBox" Text="{Loc 'ui-options-wg-chat-fade-all'}" ToolTip="{Loc 'ui-options-wg-chat-fade-all-tooltip'}" />
                 <Label Text="{Loc 'wg-options-section-speech-bubbles'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="SpeechBubblesCheckBox" Text="{Loc 'ui-options-wg-speech-bubbles'}" />
                 <CheckBox Name="SpeechBubblesNonMobsCheckBox" Text="{Loc 'ui-options-wg-speech-bubbles-non-mobs'}" />

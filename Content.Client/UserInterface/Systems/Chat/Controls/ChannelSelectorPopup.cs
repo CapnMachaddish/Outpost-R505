@@ -44,7 +44,7 @@ public sealed partial class ChannelSelectorPopup : Popup // WOLFGATE(ChatInput):
         SetChannels(_chatUIController.SelectableChannels);
 
         AddChild(_channelSelectorHBox);
-        WgBuildColumns(); // WOLFGATE(ChatInput): the row holds columns of channels, slightly see-through
+        WgBuildColumns(); // WOLFGATE(ChatInput): the row holds columns of channels
     }
 
     public ChatSelectChannel? FirstChannel

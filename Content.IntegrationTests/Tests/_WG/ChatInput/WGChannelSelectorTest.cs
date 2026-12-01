@@ -10,6 +10,7 @@ using Content.Shared.Radio;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.ChatInput;
 
@@ -107,8 +108,8 @@ public sealed class WGChannelSelectorTest
                     .Select(r => loc.GetString("wg-chat-selector-radio-row", ("key", r.KeyCode), ("name", loc.GetString(r.Name))))));
                 Assert.That(popup.WgRadioRows.All(r => r.Parent == popup.WgColumns[1]), Is.True);
 
-                // Slightly see-through, and sized by what it holds.
-                Assert.That(popup.WgColumns[0].Parent!.Modulate.A, Is.EqualTo(ChannelSelectorPopup.WgOpacity).Within(0.001f));
+                // Solid, and sized by what it holds.
+                Assert.That(popup.WgColumns[0].Parent!.Modulate.A, Is.EqualTo(1f));
                 Assert.That(popup.WgContentSize().Y, Is.GreaterThan(0));
 
                 // A channel that goes away leaves the list, and the others keep their order.
@@ -123,15 +124,23 @@ public sealed class WGChannelSelectorTest
                 chat.WgRadioChannelsOverride = null;
             }
 
-            // The list opens below the button, above it when there's no room below, and never off the screen.
+            // The list opens beside the chat window, left of it first, with its foot level with the button's. Without
+            // room there it opens below the button, or above it, and never off the screen.
             var screen = new Vector2(1280, 720);
             var size = new Vector2(400, 300);
+            var topRight = new UIBox2(800, 0, 1280, 400);
+            var topLeft = new UIBox2(0, 0, 480, 400);
+            var wide = new UIBox2(0, 0, 1280, 400);
             Assert.Multiple(() =>
             {
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 100), 30, size, screen), Is.EqualTo(new Vector2(100, 130)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 650), 30, size, screen), Is.EqualTo(new Vector2(100, 350)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(1100, 100), 30, size, screen), Is.EqualTo(new Vector2(880, 130)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 200), 30, new Vector2(400, 900), screen), Is.EqualTo(new Vector2(100, 0)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(810, 370), 30, topRight, size, screen), Is.EqualTo(new Vector2(396, 100)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(10, 370), 30, topLeft, size, screen), Is.EqualTo(new Vector2(484, 100)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(810, 100), 30, topRight, size, screen), Is.EqualTo(new Vector2(396, 0)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(10, 370), 30, wide, size, screen), Is.EqualTo(new Vector2(10, 400)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 100), 30, null, size, screen), Is.EqualTo(new Vector2(100, 130)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 650), 30, null, size, screen), Is.EqualTo(new Vector2(100, 350)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(1100, 100), 30, null, size, screen), Is.EqualTo(new Vector2(880, 130)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 200), 30, null, new Vector2(400, 900), screen), Is.EqualTo(new Vector2(100, 0)));
             });
         });
 

@@ -41,9 +41,30 @@ public sealed class WGChatEmphasisTest
     }
 
     [Test]
+    [TestCase("+a |b+ c|", "[bold]a [bolditalic]b[/bolditalic][/bold][italic] c[/italic]", "bold ends inside italic")]
+    [TestCase("|a +b| c+", "[italic]a [bolditalic]b[/bolditalic][/italic][bold] c[/bold]", "italic ends inside bold")]
+    [TestCase("a^b+c|d^e+f|g",
+        "a[font size=8]b[bold size=8]c[bolditalic size=8]d[/bolditalic][/bold][/font][bold][bolditalic]e[/bolditalic][/bold][italic]f[/italic]g",
+        "three that cross, each closing after the next opens")]
+    public void CrossingEmphasisClosesAndReopens(string input, string expected, string reason)
+    {
+        Assert.That(WGChatEmphasis.Convert(input), Is.EqualTo(expected), reason);
+    }
+
+    [Test]
+    [TestCase("C++ and C++", "C++ and C++", "two together hold nothing")]
+    [TestCase("+++loud+++", "++[bold]loud[/bold]++", "a pair inside doubled delimiters")]
+    [TestCase("|+|+", "|+|+", "pairs that hold only each other")]    [TestCase("2 + 2", "2 + 2", "a lone delimiter")]
+    [TestCase("|a ~| b|", "[italic]a | b[/italic]", "an escaped delimiter")]
+    public void UnpairedDelimitersShowAsTyped(string input, string expected, string reason)
+    {
+        Assert.That(WGChatEmphasis.Convert(input), Is.EqualTo(expected), reason);
+    }
+
+    [Test]
     public void EveryResultParsesAsMarkup()
     {
-        foreach (var input in new[] { "+a |b ^c^ d| e+", "^a +b+^", "|+x+| ~+ +y", "+[bold]typed[/bold] |x|+" })
+        foreach (var input in new[] { "+a |b ^c^ d| e+", "^a +b+^", "|+x+| ~+ +y", "+[bold]typed[/bold] |x|+", "a^b+c|d^e+f|g", "|+^|+^|+^" })
         {
             foreach (var italic in new[] { false, true })
             {

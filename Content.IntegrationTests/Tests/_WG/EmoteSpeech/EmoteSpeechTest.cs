@@ -52,4 +52,49 @@ public sealed class EmoteSpeechTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>
+    /// An action typed before speech takes the verb's place, and is never part of what is said; an emote typed the
+    /// same way speaks the words after the asterisk.
+    /// </summary>
+    [Test]
+    public async Task AnActionBeforeSpeechTakesTheVerbsPlace()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var player = await GenitalConsentTestHelpers.AttachToNewBody(pair);
+        var chat = pair.Server.System<ChatSystem>();
+
+        await pair.Server.WaitPost(() =>
+        {
+            chat.TrySendInGameICMessage(player.Body, "Sighs loudly*hey so, where is everyone?", InGameICChatType.Speak,
+                ChatTransmitRange.Normal, player: player.Session);
+            chat.TrySendInGameICMessage(player.Body, "waves*Over here", InGameICChatType.Emote,
+                ChatTransmitRange.Normal, player: player.Session);
+            Assert.That(chat.WgSpeechActionVerb(player.Body), Is.Null, "The action outlived its message.");
+        });
+        await pair.RunTicksSync(15);
+
+        await pair.Client.WaitAssertion(() =>
+        {
+            var history = pair.Client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>().History
+                .Select(h => h.Msg).ToList();
+            var said = history.FirstOrDefault(m => m.Channel == ChatChannel.Local && m.WrappedMessage.Contains("everyone"));
+            var waved = history.FirstOrDefault(m => m.Channel == ChatChannel.Emotes && m.WrappedMessage.Contains("Over here"));
+            Assert.That(said, Is.Not.Null, "The speech didn't reach the client.");
+            Assert.That(waved, Is.Not.Null, "The emote didn't reach the client.");
+
+            Assert.Multiple(() =>
+            {
+                Assert.DoesNotThrow(() => FormattedMessage.FromMarkupOrThrow(said!.WrappedMessage), "The line doesn't parse.");
+                Assert.That(said!.WrappedMessage, Does.Contain("[italic]sighs loudly[/italic]"), "The action should stand where the verb was.");
+                Assert.That(said.WrappedMessage, Does.Not.Contain("*"), "The asterisk should be gone.");
+                Assert.That(said.Message, Does.StartWith("Hey so"), "Only the words are said, capitalised.");
+                Assert.That(said.Message, Does.Not.Contain("sighs"));
+                Assert.That(waved!.WrappedMessage, Does.Match("\\[color=#[0-9A-Fa-f]+\\]\"Over here\\.?\"\\[/color\\]"),
+                    "The emote should speak the words after the asterisk.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

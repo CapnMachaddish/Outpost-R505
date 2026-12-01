@@ -1,7 +1,7 @@
 wg-chat-input-compose-button = ✎
 wg-chat-input-compose-tooltip = Open a bigger editor for long messages. Click again to close it.
 wg-chat-input-help-tooltip = Prefixes, keys and formatting.
-wg-chat-input-filter-tooltip = Choose which channels this tab shows.
+wg-chat-input-filter-tooltip = Choose which channels this tab shows, and which words get a message highlighted.
 
 wg-chat-help-prefix-line = [bold]{ $prefix }[/bold]  { $channel }
 wg-chat-help-text =
@@ -19,6 +19,10 @@ wg-chat-help-text =
     { "" }[bold]Speaking in an emote[/bold]
     { "" }*leans in. "Over here." She waves.
     { "" }[color=#a0a0a0]Words in quotes are said aloud, in your language and accent. People who don't know the language hear them garbled.[/color]
+
+    { "" }[bold]Acting while you speak[/bold]
+    { "" }sighs over the frequency*Hey, where is everyone?
+    { "" }[color=#a0a0a0]In Local or on the radio, what comes before the * takes the place of "says": Name sighs over the frequency, "Hey, where is everyone?"[/color]
 
 wg-chat-compose-title = Compose message
 wg-chat-compose-placeholder = Write your message here. Pick its channel at the top right. A prefix at the start of the message overrides that.

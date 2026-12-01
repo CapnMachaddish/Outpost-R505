@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using System.Text;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._WG.ChatFormatting;
@@ -11,9 +11,16 @@ public readonly record struct WGEmphasisSpan(int Open, int Close, char Delimiter
 /// the client uses it to preview a message before sending.
 /// </summary>
 /// <remarks>
+/// <para>
+/// Each delimiter pairs with the next one like it. A pair with no text between, as in <c>C++</c>, and a delimiter left
+/// without a pair show as typed. Stretches of different emphasis may cross, as in <c>+a |b+ c|</c>: the tags are closed and
+/// opened again where they cross, so the markup always nests.
+/// </para>
+/// <para>
 /// A rich-text tag swaps the whole font, so a tag inside another replaces its style instead of adding to it. Every
 /// tag written here therefore names all the emphasis in force where it opens: bold inside italic is
 /// <c>[bolditalic]</c>, and small keeps the style around it as <c>[bold size=8]</c>.
+/// </para>
 /// </remarks>
 public static class WGChatEmphasis
 {
@@ -24,6 +31,8 @@ public static class WGChatEmphasis
     /// <summary>The font size of ^small^ text.</summary>
     public const int SmallSize = 8;
 
+    private const char Escape = '~';
+
     [Flags]
     private enum Style : byte
     {
@@ -32,15 +41,6 @@ public static class WGChatEmphasis
         Italic = 2,
         Small = 4,
     }
-
-    // The atomic group gives every character one reading: "~" before a delimiter is an escape, anything else is
-    // itself. Without it a run of tildes after an unclosed opener backtracks exponentially, and muffled whispers
-    // are mostly tildes.
-    private static readonly Regex Pattern = new(
-        @"~([|+^])|([|+^])((?>~[|+^]|(?!\2).)+?)\2",
-        RegexOptions.Singleline,
-        // Player input on the game thread: one message must never hold the tick.
-        TimeSpan.FromMilliseconds(100));
 
     /// <summary>
     /// A player's words made safe to put in a chat wrap: any markup they typed is escaped, so it shows as text, and
@@ -52,73 +52,152 @@ public static class WGChatEmphasis
         return Convert(FormattedMessage.EscapeText(message), italic);
     }
 
-    /// <summary>
-    /// Converts |italic|, +bold+ and ^small^ to BBCode; an input that times out comes back unchanged.
-    /// <paramref name="italic"/> is as in <see cref="Safe"/>.
-    /// </summary>
+    /// <summary>Converts |italic|, +bold+ and ^small^ to BBCode. <paramref name="italic"/> is as in <see cref="Safe"/>.</summary>
     public static string Convert(string message, bool italic = false)
     {
-        try
+        var partners = Pair(message);
+        var outer = italic ? Style.Italic : Style.None;
+        var result = new StringBuilder(message.Length + 32);
+
+        // The delimiters open here, outermost first, and how many of them have had their tag written. A tag is only
+        // written before text, so a stretch closed and opened again where two cross leaves no empty pair of tags.
+        var open = new List<char>(3);
+        var written = 0;
+
+        for (var i = 0; i < message.Length; i++)
         {
-            return Parse(message, italic ? Style.Italic : Style.None);
+            if (IsEscape(message, i))
+                continue;
+
+            var partner = partners[i];
+            if (partner > i)
+            {
+                open.Add(message[i]);
+                continue;
+            }
+
+            if (partner >= 0)
+            {
+                // Whatever opened inside this stretch is closed with it, and opens again after it.
+                var at = open.LastIndexOf(message[i]);
+                for (var level = written - 1; level >= at; level--)
+                {
+                    result.Append("[/").Append(Tag(StyleAt(open, level, outer))).Append(']');
+                }
+
+                written = Math.Min(written, at);
+                open.RemoveAt(at);
+                continue;
+            }
+
+            for (; written < open.Count; written++)
+            {
+                var style = StyleAt(open, written, outer);
+                result.Append('[').Append(Tag(style));
+                if ((style & Style.Small) != 0)
+                    result.Append(" size=").Append(SmallSize);
+                result.Append(']');
+            }
+
+            result.Append(message[i]);
         }
-        catch (RegexMatchTimeoutException)
-        {
-            return message;
-        }
+
+        return result.ToString();
     }
 
-    /// <summary>
-    /// The emphasised stretches of <paramref name="message"/> as <see cref="Convert"/> reads them, outer ones before
-    /// the ones inside them. Empty when the input times out.
-    /// </summary>
+    /// <summary>The emphasised stretches of <paramref name="message"/> as <see cref="Convert"/> reads them, in the order they open.</summary>
     public static List<WGEmphasisSpan> Spans(string message)
     {
+        var partners = Pair(message);
         var spans = new List<WGEmphasisSpan>();
-        try
+        for (var i = 0; i < message.Length; i++)
         {
-            AddSpans(message, 0, spans);
-        }
-        catch (RegexMatchTimeoutException)
-        {
-            spans.Clear();
+            if (partners[i] > i)
+                spans.Add(new WGEmphasisSpan(i, partners[i], message[i]));
         }
 
         return spans;
     }
 
-    private static void AddSpans(string input, int offset, List<WGEmphasisSpan> spans)
+    /// <summary>For each character, the index of the delimiter it pairs with, or -1.</summary>
+    private static int[] Pair(string message)
     {
-        foreach (Match match in Pattern.Matches(input))
-        {
-            if (!match.Groups[2].Success)
-                continue;
+        var partners = new int[message.Length];
+        Array.Fill(partners, -1);
 
-            var open = offset + match.Index;
-            spans.Add(new WGEmphasisSpan(open, open + match.Length - 1, match.Groups[2].Value[0]));
-            AddSpans(match.Groups[3].Value, offset + match.Groups[3].Index, spans);
+        // The last delimiter of each kind still waiting for its pair: italic, bold, small. With each, how much text came
+        // before it, so a pair that would hold nothing but other delimiters is seen.
+        var waiting = new[] { -1, -1, -1 };
+        var textBefore = new[] { 0, 0, 0 };
+        var text = 0;
+        for (var i = 0; i < message.Length; i++)
+        {
+            if (!IsDelimiter(message[i]) || IsEscaped(message, i))
+            {
+                if (!IsEscape(message, i))
+                    text++;
+                continue;
+            }
+
+            var kind = message[i] switch
+            {
+                ItalicDelimiter => 0,
+                BoldDelimiter => 1,
+                _ => 2,
+            };
+
+            var opener = waiting[kind];
+            if (opener < 0)
+            {
+                waiting[kind] = i;
+                textBefore[kind] = text;
+                continue;
+            }
+
+            // A pair with no text between, as in "C++" or "|+|", holds nothing, and both stay as typed.
+            if (text > textBefore[kind])
+            {
+                partners[opener] = i;
+                partners[i] = opener;
+            }
+
+            waiting[kind] = -1;
         }
+
+        return partners;
     }
 
-    private static string Parse(string input, Style outer)
+    private static bool IsDelimiter(char character)
     {
-        return Pattern.Replace(input, m =>
-        {
-            // An escaped delimiter like ~+ becomes the bare character.
-            if (m.Groups[1].Success)
-                return m.Groups[1].Value;
+        return character is ItalicDelimiter or BoldDelimiter or SmallDelimiter;
+    }
 
-            var style = outer | m.Groups[2].Value[0] switch
+    /// <summary>Whether the character at <paramref name="index"/> is a ~ that makes the delimiter after it plain text.</summary>
+    private static bool IsEscape(string message, int index)
+    {
+        return message[index] == Escape && index + 1 < message.Length && IsDelimiter(message[index + 1]);
+    }
+
+    private static bool IsEscaped(string message, int index)
+    {
+        return index > 0 && message[index - 1] == Escape;
+    }
+
+    /// <summary>The emphasis in force at a level of the open delimiters: that one's and every one outside it.</summary>
+    private static Style StyleAt(List<char> open, int level, Style outer)
+    {
+        var style = outer;
+        for (var i = 0; i <= level; i++)
+        {
+            style |= open[i] switch
             {
                 ItalicDelimiter => Style.Italic,
                 BoldDelimiter => Style.Bold,
                 _ => Style.Small,
             };
+        }
 
-            var tag = Tag(style);
-            var open = (style & Style.Small) != 0 ? $"[{tag} size={SmallSize}]" : $"[{tag}]";
-            return $"{open}{Parse(m.Groups[3].Value, style)}[/{tag}]";
-        });
+        return style;
     }
 
     /// <summary>The one tag that draws every emphasis in <paramref name="style"/>; small is its size attribute.</summary>

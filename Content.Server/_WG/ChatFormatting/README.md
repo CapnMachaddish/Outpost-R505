@@ -10,6 +10,10 @@ only the inner one; `WGChatEmphasis` instead writes each tag with every style in
 italic is `[bolditalic]`, and small keeps the style around it as a size (`[bold size=8]`). Emotes and subtle emotes
 sit in an italic wrap, so their callers pass `italic: true` and bold in them is bold italic.
 
+Each delimiter pairs with the next one like it, read in one pass without a regular expression. Stretches of different
+emphasis may cross (`+a |b+ c|`): the tags are closed and opened again where they cross, so the markup always nests.
+A pair with no text between (`C++`, `|+|`) and a delimiter left without a pair show as typed; `~` before a delimiter makes it text.
+
 Any other markup a player types is escaped first, so `[color=red]` or `[font size=40]` in speech shows as text rather
 than styling other players' chat. `ChatSystem.WgSafeSpeech` escapes the words and then converts emphasis; speech,
 whispers, collective mind, emotes and the deaf path run player text through it before wrapping, and emphasis never

@@ -10,9 +10,6 @@ namespace Content.Client.UserInterface.Systems.Chat.Controls;
 
 public sealed partial class ChannelSelectorPopup
 {
-    /// <summary>How solid the list is drawn: enough to read easily, with the game showing faintly through.</summary>
-    public const float WgOpacity = 0.88f;
-
     private const float WgColumnWidth = 180;
     private const float WgGroupGap = 6;
 
@@ -32,7 +29,6 @@ public sealed partial class ChannelSelectorPopup
     {
         _channelSelectorHBox.SeparationOverride = 4;
         _channelSelectorHBox.VerticalAlignment = VAlignment.Top;
-        _channelSelectorHBox.Modulate = Color.White.WithAlpha(WgOpacity);
     }
 
     /// <summary>The room the columns take as they stand now.</summary>

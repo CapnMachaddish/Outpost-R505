@@ -73,6 +73,7 @@ public sealed class ChatTabsTest : InteractionTest
             if (_box.WgLogPoppedOut)
                 _popout.Toggle(_box);
 
+            _tabs.SetCollapsed(false);
             _chat.History.Clear();
             _cfg.SetCVar(WolfgateCVars.ChatTabs, string.Empty);
             _tabs.Load(string.Empty);
@@ -284,22 +285,26 @@ public sealed class ChatTabsTest : InteractionTest
         });
         await RunTicks(5);
 
-        var scroll = Descendants(_box.WgTabBar).OfType<ScrollContainer>().Single();
-        var buttons = scroll.Children.OfType<BoxContainer>().Single();
+        var strip = Descendants(_box.WgTabBar).OfType<ChatTabStrip>().Single();
+        var buttons = strip.Children.OfType<BoxContainer>().Single();
 
         void AssertSelectedInView()
         {
             var button = buttons.GetChild(_tabs.Selected);
-            Assert.That(button.Position.X, Is.GreaterThanOrEqualTo(scroll.HScrollTarget - 0.5f));
+            Assert.That(button.Position.X, Is.GreaterThanOrEqualTo(strip.Offset - 0.5f));
             Assert.That(button.Position.X + button.Size.X,
-                Is.LessThanOrEqualTo(scroll.HScrollTarget + scroll.Size.X + 0.5f));
+                Is.LessThanOrEqualTo(strip.Offset + strip.Size.X + 0.5f));
+
+            // The row is drawn where it is scrolled to, not only told to go there.
+            Assert.That(buttons.Position.X, Is.EqualTo(-MathF.Round(strip.Offset)).Within(1f));
         }
 
         await Client.WaitAssertion(() =>
         {
-            Assert.That(buttons.Size.X, Is.GreaterThan(scroll.Size.X), "the tabs don't fit");
+            Assert.That(strip.Overflows, "the tabs don't fit");
             Assert.That(_tabs.Selected, Is.EqualTo(ChatTab.MaxTabs - 1));
-            Assert.That(scroll.HScrollTarget, Is.GreaterThan(0));
+            Assert.That(strip.Offset, Is.GreaterThan(0));
+            Assert.That(strip.MoreLeft, "the cue shows tabs past the left edge");
             AssertSelectedInView();
         });
 
@@ -307,8 +312,82 @@ public sealed class ChatTabsTest : InteractionTest
         await RunTicks(5);
         await Client.WaitAssertion(() =>
         {
-            Assert.That(scroll.HScrollTarget, Is.Zero);
+            Assert.That(strip.Offset, Is.Zero);
+            Assert.That(strip.MoreLeft, Is.False);
+            Assert.That(strip.MoreRight, "the cue shows tabs past the right edge");
             AssertSelectedInView();
+        });
+    }
+
+    /// <summary>The tab row stands as tall as its tabs, and every tab is laid out level with the first from the start.</summary>
+    [Test]
+    public async Task TabRowIsLevelFromTheStart()
+    {
+        await Prepare();
+        await RunTicks(3);
+
+        await Client.WaitAssertion(() =>
+        {
+            var strip = Descendants(_box.WgTabBar).OfType<ChatTabStrip>().Single();
+            var buttons = strip.Children.OfType<BoxContainer>().Single().Children.ToList();
+            Assert.That(buttons, Has.Count.EqualTo(_tabs.Tabs.Count));
+            Assert.That(strip.Size.Y, Is.GreaterThanOrEqualTo(buttons.Max(b => b.DesiredSize.Y)), "the row clips its tabs");
+            foreach (var button in buttons)
+            {
+                Assert.That(button.Position.Y, Is.Zero.Within(0.5f));
+                Assert.That(button.Size.Y, Is.EqualTo(strip.Size.Y).Within(0.5f));
+                Assert.That(button.Size.X, Is.EqualTo(button.DesiredSize.X).Within(0.5f), "a tab was laid out at a stale width");
+            }
+        });
+    }
+
+    /// <summary>
+    /// The collapse button hides the log and shrinks the floating chat box to its tabs and input line. Lines on the
+    /// selected tab count as unread until it opens again.
+    /// </summary>
+    [Test]
+    public async Task CollapseHidesTheLogAndCountsUnread()
+    {
+        await Prepare();
+        await RunTicks(3);
+
+        if (!_box.WgCanCollapse)
+        {
+            Assert.That(_box.WgTabBar.CollapseButton.Visible, Is.False, "only the floating chat box collapses");
+            return;
+        }
+
+        var minSize = _box.MinSize;
+        var marginBottom = _box.GetValue<float>(LayoutContainer.MarginBottomProperty);
+        Assert.That(_box.WgTabBar.CollapseButton.Visible);
+
+        await ClickControl(_box.WgTabBar.CollapseButton);
+        await RunTicks(3);
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_tabs.Collapsed);
+            Assert.That(_box.WgCollapsed);
+            Assert.That(_log.Visible, Is.False);
+            Assert.That(_box.WgTabBar.Visible, "the tabs stay, with their unread counts");
+            Assert.That(_box.Size.Y, Is.LessThan(120), "the floating chat box shrinks to its tabs and input line");
+            Assert.That(_box.Size.Y, Is.GreaterThan(20));
+
+            Say(ChatChannel.Local, "unseen");
+            Assert.That(_tabs.Unread(_tabs.SelectedTab), Is.GreaterThanOrEqualTo(1), "a line on the selected tab went unseen");
+        });
+
+        // As the key does.
+        await Client.WaitPost(() => _tabs.ToggleCollapsed());
+        await RunTicks(3);
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_box.WgCollapsed, Is.False);
+            Assert.That(_log.Visible);
+            Assert.That(_tabs.Unread(_tabs.SelectedTab), Is.Zero, "opened, the selected tab's lines are on show");
+            Assert.That(_box.MinSize, Is.EqualTo(minSize));
+            Assert.That(_box.GetValue<float>(LayoutContainer.MarginBottomProperty), Is.EqualTo(marginBottom));
         });
     }
 

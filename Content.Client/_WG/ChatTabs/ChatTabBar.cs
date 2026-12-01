@@ -16,12 +16,18 @@ public sealed class ChatTabBar : BoxContainer
 
     private readonly ChatTabsUIController _tabs;
     private readonly BoxContainer _buttons;
-    private readonly ScrollContainer _scroll;
+    private readonly ChatTabStrip _strip;
     private readonly Button _addButton;
+    private readonly ChatTabChevron _collapseIcon;
     private readonly ChatTabPopup _settings = new();
 
     private int _shownSelected = -1;
     private bool _scrollToSelected;
+
+    /// <summary>
+    /// Collapses the chat window to its tabs and input line, or opens it again. Only the floating chat box shows it.
+    /// </summary>
+    public readonly ContainerButton CollapseButton;
 
     /// <summary>
     /// Pops the chat log out into its own window, or docks it back.
@@ -41,22 +47,32 @@ public sealed class ChatTabBar : BoxContainer
         SeparationOverride = 4;
         Margin = new Thickness(8, 6, 8, 0);
 
+        // Square, so the tabs don't shift when the chevron turns.
+        _collapseIcon = new ChatTabChevron
+        {
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+        };
+        // A ContainerButton lacks the button class a Button has, which the stylesheet tints it by.
+        CollapseButton = new ContainerButton
+        {
+            StyleClasses = { ContainerButton.StyleClassButton, StyleClassChatTab },
+            Visible = false,
+            Children = { _collapseIcon },
+        };
+        CollapseButton.OnPressed += _ => _tabs.ToggleCollapsed();
+        AddChild(CollapseButton);
+        ShowCollapsed(false);
+
         _buttons = new BoxContainer
         {
             Orientation = LayoutOrientation.Horizontal,
             SeparationOverride = 2,
         };
 
-        // Scrolls sideways when the tabs don't fit; the add button gives the row its height.
-        _scroll = new ScrollContainer
-        {
-            HorizontalExpand = true,
-            HScrollEnabled = true,
-            VScrollEnabled = false,
-            HScrollBarHidden = true,
-            Children = { _buttons },
-        };
-        AddChild(_scroll);
+        // Clips the tabs and scrolls them sideways when they don't fit.
+        _strip = new ChatTabStrip(_buttons) { HorizontalExpand = true };
+        AddChild(_strip);
 
         _addButton = new Button
         {
@@ -111,6 +127,10 @@ public sealed class ChatTabBar : BoxContainer
 
             button.OnPressed += _ =>
             {
+                // The selected tab clicked again opens a collapsed chat.
+                if (index == _tabs.Selected && _tabs.Collapsed && CollapseButton.Visible)
+                    _tabs.SetCollapsed(false);
+
                 _tabs.Select(index);
                 Refresh();
             };
@@ -156,17 +176,20 @@ public sealed class ChatTabBar : BoxContainer
 
         // A new button has no size until the next layout.
         var button = _buttons.GetChild(_tabs.Selected);
-        if (button.Size.X <= 0)
+        if (button.Size.X <= 0 || _strip.Size.X <= 0)
             return;
 
         _scrollToSelected = false;
+        _strip.ScrollIntoView(button.Position.X, button.Position.X + button.Size.X);
+    }
 
-        var left = button.Position.X;
-        var right = left + button.Size.X;
-        if (left < _scroll.HScrollTarget)
-            _scroll.HScrollTarget = left;
-        else if (right > _scroll.HScrollTarget + _scroll.Size.X)
-            _scroll.HScrollTarget = right - _scroll.Size.X;
+    /// <summary>
+    /// Shows the collapse button as open, pointing up to roll the log up, or as collapsed, pointing down to let it down.
+    /// </summary>
+    public void ShowCollapsed(bool collapsed)
+    {
+        _collapseIcon.Direction = collapsed ? ChatTabChevronDirection.Down : ChatTabChevronDirection.Up;
+        CollapseButton.ToolTip = Loc.GetString(collapsed ? "wg-chat-tabs-expand" : "wg-chat-tabs-collapse");
     }
 
     private void AddTab()

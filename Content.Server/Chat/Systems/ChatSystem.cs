@@ -573,6 +573,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
+        WgBeginSpeechAction(source, ref originalMessage, hideLog); // WOLFGATE(EmoteSpeech): an action typed before the words takes the verb's place
+
         // The Original Message [-] Einstein Engines - Language
         var message = TransformSpeech(source, originalMessage, language);
 
@@ -630,6 +632,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var ev = new EntitySpokeEvent(source, message, null, false, language); // Einstein Engines - Language
         RaiseLocalEvent(source, ev, true);
+        WgEndSpeechAction(); // WOLFGATE(EmoteSpeech): the action was for this message only
 
         // To avoid logging any messages sent by entities that are not players, like vendors, cloning, etc.
         // Also doesn't log if hideLog is true.
@@ -670,6 +673,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var prefix = _language.GetLanguageFromPrefix(source, ref originalMessage, out var parsed, true); // Starlight: Language prefixes
         language = parsed && _language.CanSpeak(source, prefix) ? prefix : language;
+        WgBeginSpeechAction(source, ref originalMessage, hideLog); // WOLFGATE(EmoteSpeech): an action before the words takes the radio verb's place
 
         // WOLFGATE(Speech): permissive, so a stray [ in a whisper no longer throws and drops the message
         // var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage), language); // Einstein Engines - Language
@@ -753,6 +757,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var ev = new EntitySpokeEvent(source, message, channel, true, language); // Einstein Engines - Languages
         RaiseLocalEvent(source, ev, true);
+        WgEndSpeechAction(); // WOLFGATE(EmoteSpeech): the action was for this message only
         if (!hideLog)
             if (originalMessage == message)
             {
@@ -1230,7 +1235,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         return Loc.GetString(wrapId,
             ("color", color),
             ("entityName", namestring),
-            ("verb", Loc.GetString(verbId)),
+            ("verb", WgSpeechActionVerb(source) ?? Loc.GetString(verbId)), // WOLFGATE(EmoteSpeech): an action typed before the words takes the verb's place
             ("fontType", languageFont ?? chatFont?.Font ?? speech.FontId), // WOLFGATE(ChatFont): the character's picked font, under a language's own
             ("fontSize", WGChatFontRules.ScaleSize(language.SpeechOverride.FontSize ?? speech.FontSize, chatFont)), // WOLFGATE(ChatFont): the picked font's size scale
             ("message", message));

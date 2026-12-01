@@ -28,6 +28,7 @@ public sealed partial class ChatSystem
     private bool WgTrySendEmoteSpeech(EntityUid source, string name, EntityUid identity, string action,
         ChatTransmitRange range, NetUserId? author, LanguagePrototype language, bool hideLog)
     {
+        action = WgQuoteEmoteAction(action);
         var segments = WGEmoteSpeechParser.Split(FormattedMessage.RemoveMarkupPermissive(action));
         if (!WGEmoteSpeechParser.HasSpeech(segments) || !_actionBlocker.CanSpeak(source))
             return false;

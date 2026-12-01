@@ -76,9 +76,10 @@ The channel selector opens a list in columns, each channel with its prefix and a
 (`wg-chat-channel-desc-*`). The first column is Local, Whisper, Emotes and Subtle, then LOOC and SOOC, then OOC, Dead,
 Admin and Event. Beside it stands Radio with the player's own radio channels, read from the headset in their ears slot
 and a borg's built-in radio (`ChatUIController.WgRadioChannels`, sorted by name), and Collective Mind when the body has
-one. More than twelve rows of radio start another column. The list is drawn slightly see-through
-(`ChannelSelectorPopup.WgOpacity`) and opens below the button, or above it, moved as far as it takes to stay on the
-screen (`ChannelSelectorButton.WgPopupOrigin`).
+one. More than twelve rows of radio start another column. The list opens beside the chat window so it covers none of
+the chat: left of it, or right of it when the left has no room, with its foot level with the button. With no room
+either side it opens below the button, or above it, and it is always moved as far as it takes to stay on the screen
+(`ChannelSelectorButton.WgPopupOrigin`).
 
 `WGChatChannelOrder` (Shared) is the one order for this list and the composer's: it turns the usable channels and
 radio channels into rows with a column and group. The upstream `ChannelSelectorOrder` is still what the cycle-channel
@@ -147,7 +148,7 @@ button shows "→ channel" with a tooltip saying so.
 - [`Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorButton.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorButton.cs)
   - partial, for the remembered radio channel
   - a radio channel picked under Radio
-  - the list is as tall as its channels, below the button or above it if that's off screen
+  - the list is as tall as its channels and opens beside the chat window, not over it
   - Subtle picked from the list opens its composer
   - leaving Radio forgets its picked channel
   - Radio shows its picked channel, and a typed prefix that overrides the selection says so
@@ -155,7 +156,7 @@ button shows "→ channel" with a tooltip saying so.
 - [`Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorPopup.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorPopup.cs)
   - partial, for the radio channel rows
   - shown when the body has a collective mind
-  - the row holds columns of channels, slightly see-through
+  - the row holds columns of channels
   - the channels come out of their columns to be counted again
   - the channels go into columns, radio channels under Radio
 - [`Content.Client/UserInterface/Systems/Chat/Controls/ChatInputBox.xaml.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChatInputBox.xaml.cs)
