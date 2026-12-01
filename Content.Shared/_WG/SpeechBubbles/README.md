@@ -8,8 +8,14 @@ behaviour:
 - dead chat as bubbles while a ghost (`wg.speech_bubbles_ghosts`);
 - emotes as bubbles (`wg.speech_bubbles_emotes`).
 
-A length slider (`wg.speech_bubble_max_length`, 0 for the whole message, at least 20 otherwise) cuts long bubbles with
-an ellipsis. LOOC bubbles keep their existing toggle.
+A length slider (`wg.speech_bubble_max_length`, at least 20) cuts long bubbles with an ellipsis. At 0, the "Long
+messages in bubbles" choice (`wg.speech_bubble_long_mode`) decides:
+- `truncate`, the default, cuts the bubble at 200 characters (`WGBubbleLength.LongLength`);
+- `full` shows the whole message in a bubble capped at about eight lines, whose text scrolls up over its life
+  (`SpeechBubble.WgFitLongBubble` / `WgScrollLongBubble`).
+
+Past 100 characters a bubble stays up a second longer for every 50 more, up to 10 s when cut or 15 s when whole. LOOC
+bubbles keep their existing toggle.
 
 Entry points: `ChatUIController.WgShowSpeechBubble`, called from `AddSpeechBubble` by a marked edit, and
 `WGBubbleLength.Truncate`, called from `SpeechBubble.FormatSpeech`. It cuts the parsed message's text nodes and closes
@@ -27,6 +33,7 @@ any tags left open, so the markup stays valid.
 ### Client
 
 - [`Content.Client/_WG/SpeechBubbles/ChatUIController.SpeechBubbles.cs`](../../../Content.Client/_WG/SpeechBubbles/ChatUIController.SpeechBubbles.cs)
+- [`Content.Client/_WG/SpeechBubbles/SpeechBubble.Long.cs`](../../../Content.Client/_WG/SpeechBubbles/SpeechBubble.Long.cs)
 - [`Content.Client/_WG/SpeechBubbles/WGBubbleLength.cs`](../../../Content.Client/_WG/SpeechBubbles/WGBubbleLength.cs)
 
 ### Integration tests
@@ -43,7 +50,11 @@ any tags left open, so the markup stays valid.
 
 ## Non-modular edits
 
-- [`Content.Client/Chat/UI/SpeechBubble.cs`](../../../Content.Client/Chat/UI/SpeechBubble.cs): the player's maximum bubble length
+- [`Content.Client/Chat/UI/SpeechBubble.cs`](../../../Content.Client/Chat/UI/SpeechBubble.cs)
+  - a long bubble shown whole is capped in height and scrolls
+  - a long message stays up longer
+  - scrolls a capped long bubble through its text
+  - the player's maximum bubble length
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): the player's speech bubble toggles
 
 <!-- WOLFGATE-GENERATED END -->

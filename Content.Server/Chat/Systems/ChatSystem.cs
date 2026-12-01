@@ -871,6 +871,14 @@ public sealed partial class ChatSystem : SharedChatSystem
             action = ResolveTypedEmote(source, action);
         // WOLFGATE END
 
+        // WOLFGATE(EmoteSpeech) START: words in quotes in a typed emote are spoken aloud
+        if (checkEmote && WgTrySendEmoteSpeech(source, name, ent, action, range, author, language, hideLog))
+        {
+            TryEmoteChatInput(source, typedAction);
+            return;
+        }
+        // WOLFGATE END
+
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
         // WOLFGATE(ChatFormatting) START: markup stripped without throwing, what's left escaped, then emphasis converted
         // var cleanAction = FormattedMessage.RemoveMarkupOrThrow(action);

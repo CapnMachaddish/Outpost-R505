@@ -16,6 +16,10 @@ wg-chat-help-text =
     |italic|  +bold+  ^small^
     { "" }[color=#a0a0a0]Put ~ before a symbol to type it plainly, like ~+.[/color]
 
+    { "" }[bold]Speaking in an emote[/bold]
+    { "" }*leans in. "Over here." She waves.
+    { "" }[color=#a0a0a0]Words in quotes in an emote are spoken: heard in your language and accent, garbled for those who don't share it.[/color]
+
 wg-chat-compose-title = Compose message
 wg-chat-compose-placeholder = Write a long message. The channel follows your chat box, or a prefix at the start.
 wg-chat-compose-hint = Ctrl+Enter sends. Closing keeps your draft.
@@ -41,7 +45,7 @@ wg-chat-selector-override-tooltip = A prefix in your message sends it here inste
 
 wg-chat-channel-desc-Local = Speak aloud to everyone who can hear you.
 wg-chat-channel-desc-Whisper = Speak quietly; only those right next to you hear it clearly.
-wg-chat-channel-desc-Emotes = Describe what your character does.
+wg-chat-channel-desc-Emotes = Describe what your character does. Words in "quotes" are spoken.
 wg-chat-channel-desc-Subtle = An emote only the people right next to you see.
 wg-chat-channel-desc-Radio = Talk over your headset. Pick a channel below, or start with its key.
 wg-chat-channel-desc-CollectiveMind = Speak to your collective mind.
