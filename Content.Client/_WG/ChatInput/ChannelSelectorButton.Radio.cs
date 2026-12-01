@@ -10,8 +10,8 @@ public sealed partial class ChannelSelectorButton
     /// <summary>The radio channel picked under Radio; messages on Radio go to it until another channel is chosen.</summary>
     public RadioChannelPrototype? WgSelectedRadio { get; private set; }
 
-    /// <summary>Selects Radio, sending on <paramref name="channel"/>.</summary>
-    public void WgSelectRadio(RadioChannelPrototype channel)
+    /// <summary>Selects Radio, sending on <paramref name="channel"/>, or on the headset's main channel for null.</summary>
+    public void WgSelectRadio(RadioChannelPrototype? channel)
     {
         WgSelectedRadio = channel;
         if (SelectedChannel == ChatSelectChannel.Radio)
@@ -28,33 +28,57 @@ public sealed partial class ChannelSelectorButton
     /// <summary>The key to put before a message sent on Radio with no prefix: the picked channel's, or the headset's main one.</summary>
     public string WgRadioPrefix()
     {
-        return WgSelectedRadio is { } picked ? $":{picked.KeyCode} " : ";";
+        return WgRadioPrefix(WgSelectedRadio);
     }
 
-    /// <summary>Marks the button when what's typed goes somewhere other than the selected channel.</summary>
+    /// <summary>The key that sends a message on <paramref name="picked"/>, or on the headset's main channel for null.</summary>
+    public static string WgRadioPrefix(RadioChannelPrototype? picked)
+    {
+        return picked != null ? $":{picked.KeyCode} " : ";";
+    }
+
+    /// <summary>
+    /// Marks the button when what's typed goes somewhere other than the selected channel, then keeps what it shows so
+    /// the count of characters left can take its place while there is text; see <see cref="WgSetRemaining"/>.
+    /// </summary>
     private void WgMarkOverride(ChatSelectChannel channel, RadioChannelPrototype? radio)
     {
         var overridden = channel != SelectedChannel || radio != null && WgSelectedRadio != null && radio != WgSelectedRadio;
-        if (!overridden)
+        if (overridden)
+        {
+            Text = Loc.GetString("wg-chat-selector-override", ("name", Text ?? string.Empty));
+            ToolTip = Loc.GetString("wg-chat-selector-override-tooltip", ("selected", ChannelSelectorName(SelectedChannel)));
+        }
+        else
         {
             ToolTip = null;
-            return;
         }
 
-        Text = Loc.GetString("wg-chat-selector-override", ("name", Text ?? string.Empty));
-        ToolTip = Loc.GetString("wg-chat-selector-override-tooltip", ("selected", ChannelSelectorName(SelectedChannel)));
+        WgKeepLabel();
     }
 
-    /// <summary>Below the button, as tall as the list, or above it when that would run off the screen.</summary>
+    /// <summary>
+    /// Below the button and as large as the list, or above it when that would run off the screen, and moved left or
+    /// down as far as it takes to stay on it.
+    /// </summary>
     private UIBox2 WgPopupBox()
     {
-        Popup.Measure(new Vector2(float.PositiveInfinity, float.PositiveInfinity));
-        var size = new Vector2(Math.Max(SizeBox.Width, Popup.DesiredSize.X), Popup.DesiredSize.Y);
-        var below = new Vector2(GlobalPosition.X, GlobalPosition.Y + Height);
+        // The headset may have changed since the list was last open.
+        Popup.WgLayoutColumns();
+        var size = Popup.WgContentSize();
         var screen = UserInterfaceManager.RootControl.Size;
-        if (below.Y + size.Y > screen.Y)
-            below.Y = GlobalPosition.Y - size.Y;
+        return UIBox2.FromDimensions(WgPopupOrigin(GlobalPosition, Height, size, screen), size);
+    }
 
-        return UIBox2.FromDimensions(below, size);
+    /// <summary>Where a list of <paramref name="size"/> opens for a button at <paramref name="button"/>, kept on the screen.</summary>
+    public static Vector2 WgPopupOrigin(Vector2 button, float buttonHeight, Vector2 size, Vector2 screen)
+    {
+        var origin = new Vector2(button.X, button.Y + buttonHeight);
+        if (origin.Y + size.Y > screen.Y)
+            origin.Y = button.Y - size.Y;
+
+        origin.X = MathF.Max(0, MathF.Min(origin.X, screen.X - size.X));
+        origin.Y = MathF.Max(0, MathF.Min(origin.Y, screen.Y - size.Y));
+        return origin;
     }
 }

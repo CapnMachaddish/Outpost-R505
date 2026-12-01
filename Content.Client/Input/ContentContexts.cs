@@ -17,6 +17,7 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.WGChatNewline); // WOLFGATE(ChatInput): Shift+Enter starts a new line in the chat input
             common.AddFunction(ContentKeyFunctions.FocusLocalChat);
             common.AddFunction(ContentKeyFunctions.FocusEmote);
+            common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
             common.AddFunction(ContentKeyFunctions.FocusWhisperChat);
             common.AddFunction(ContentKeyFunctions.FocusRadio);
             common.AddFunction(ContentKeyFunctions.FocusLOOC);

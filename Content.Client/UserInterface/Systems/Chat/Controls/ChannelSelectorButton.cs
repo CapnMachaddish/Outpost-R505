@@ -39,6 +39,9 @@ public sealed partial class ChannelSelectorButton : ChatPopupButton<ChannelSelec
 
     private void OnChannelSelected(ChatSelectChannel channel)
     {
+        if (WgTakeSubtle(channel)) // WOLFGATE(ChatInput): Subtle picked from the list opens its composer
+            return;
+
         Select(channel);
     }
 

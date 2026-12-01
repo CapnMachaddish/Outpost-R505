@@ -176,6 +176,11 @@ binds:
   type: State
   mod1: Shift
   key: Apostrophe
+# WOLFGATE(Subtle) START: opens a new Subtle composer
+- function: WGOpenSubtle
+  type: State
+  key: U
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma

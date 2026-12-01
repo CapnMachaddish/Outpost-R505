@@ -5,6 +5,11 @@ Player chat emphasis delimiters (`|text|`, `+text+`, `^text^`) convert to BBCode
 whispers, and subtle emotes. The conversion runs on the server after sanitization and obfuscation,
 so the client renders the BBCode natively — no client-side changes are needed.
 
+Emphasis inside emphasis adds up. A rich-text tag swaps the whole font, so nested `[bold]` and `[italic]` would show
+only the inner one; `WGChatEmphasis` instead writes each tag with every style in force where it opens: bold inside
+italic is `[bolditalic]`, and small keeps the style around it as a size (`[bold size=8]`). Emotes and subtle emotes
+sit in an italic wrap, so their callers pass `italic: true` and bold in them is bold italic.
+
 Any other markup a player types is escaped first, so `[color=red]` or `[font size=40]` in speech shows as text rather
 than styling other players' chat. `ChatSystem.WgSafeSpeech` escapes the words and then converts emphasis; speech,
 whispers, collective mind, emotes and the deaf path run player text through it before wrapping, and emphasis never
@@ -35,6 +40,10 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/ChatFormatting/WGChatEmphasisTest.cs`](../../../Content.Tests/_WG/ChatFormatting/WGChatEmphasisTest.cs)
 
 ## Non-modular edits
 

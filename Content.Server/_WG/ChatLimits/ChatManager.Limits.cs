@@ -21,6 +21,7 @@ internal sealed partial class ChatManager
             return false;
 
         DispatchServerMessage(player, Loc.GetString("chat-manager-max-message-length-exceeded-message", ("limit", limit)));
+        WgRefuse(player);
         return true;
     }
 
@@ -49,6 +50,7 @@ internal sealed partial class ChatManager
             return RateLimitStatus.Allowed;
 
         DispatchServerMessage(player, Loc.GetString("chat-manager-rate-limited"), suppressLog: true);
+        WgRefuse(player);
         return RateLimitStatus.Blocked;
     }
 

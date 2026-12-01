@@ -35,11 +35,7 @@ public sealed partial class ChannelSelectorPopup : Popup // WOLFGATE(ChatInput):
     {
         _channelSelectorHBox = new BoxContainer
         {
-            // WOLFGATE(ChatInput) START: a list down the screen, with room for descriptions and radio channels
-            // Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            MinWidth = 180,
-            // WOLFGATE END
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
             SeparationOverride = 1
         };
 
@@ -48,7 +44,7 @@ public sealed partial class ChannelSelectorPopup : Popup // WOLFGATE(ChatInput):
         SetChannels(_chatUIController.SelectableChannels);
 
         AddChild(_channelSelectorHBox);
-        OnVisibilityChanged += _ => WgRefreshRadioRows(); // WOLFGATE(ChatInput): the radio channels the headset has now
+        WgBuildColumns(); // WOLFGATE(ChatInput): the row holds columns of channels, slightly see-through
     }
 
     public ChatSelectChannel? FirstChannel
@@ -76,6 +72,7 @@ public sealed partial class ChannelSelectorPopup : Popup // WOLFGATE(ChatInput):
     {
         var wasPreferredAvailable = IsPreferredAvailable();
 
+        WgTakeFromColumns(); // WOLFGATE(ChatInput): the channels come out of their columns to be counted again
         _channelSelectorHBox.RemoveAllChildren();
 
         foreach (var channel in ChannelSelectorOrder)
@@ -100,7 +97,7 @@ public sealed partial class ChannelSelectorPopup : Popup // WOLFGATE(ChatInput):
             }
         }
 
-        WgRefreshRadioRows(); // WOLFGATE(ChatInput): radio channel rows under Radio
+        WgLayoutColumns(); // WOLFGATE(ChatInput): the channels go into columns, radio channels under Radio
         var isPreferredAvailable = IsPreferredAvailable();
         if (!wasPreferredAvailable && isPreferredAvailable)
         {

@@ -1,47 +1,58 @@
 using System.Numerics;
 using Content.Client._WG.ChatInput;
+using Content.Client.Resources;
 using Content.Client.Stylesheets;
+using Content.Shared._WG.ChatInput;
 using Content.Shared._WG.ChatLimits;
 using Content.Shared.Chat;
+using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Timing;
 
 namespace Content.Client.UserInterface.Systems.Chat.Controls;
 
 public partial class ChatInputBox
 {
-    /// <summary>The counter shows once a message passes this share of its channel's limit.</summary>
-    private const float WgCounterShowShare = 0.5f;
+    /// <summary>The room between an icon and the edge of its button, to each side.</summary>
+    private const float WgIconMargin = 5;
 
-    /// <summary>Within this many characters of the limit, the counter turns to a warning.</summary>
-    private const int WgCounterWarnRemaining = 200;
+    /// <summary>What the whole row is tinted towards when a message is refused.</summary>
+    private static readonly Color WgRefusedTint = Color.FromHex("#ff5a5a");
 
-    private Label _wgCounter = default!;
     private Button[] _wgIconButtons = default!;
     private WGChatComposeWindow? _wgComposer;
 
     /// <summary>The size the icon buttons share; its height is the selector's and a one-line input's too.</summary>
     private Vector2 _wgIconSize;
 
+    /// <summary>Seconds since a refused message began its flash; negative while there is none.</summary>
+    private float _wgFlash = -1;
+
     /// <summary>The formatting and prefix help.</summary>
     public WGChatHelpButton WgHelpButton { get; private set; } = default!;
 
+    /// <summary>The ✎ button: it opens the composer, shows as pressed while one is open, and closes it when pressed again.</summary>
+    public Button WgComposeButton { get; private set; } = default!;
+
+    /// <summary>The ✎, ? and filter buttons, joined into one strip at the end of the row.</summary>
+    public BoxContainer WgButtons { get; private set; } = default!;
+
+    /// <summary>The composer, while it is open.</summary>
+    public WGChatComposeWindow? WgComposer => _wgComposer;
+
+    /// <summary>Whether the box is flashing at a refused message.</summary>
+    public bool WgFlashing => _wgFlash >= 0;
+
     /// <summary>
-    /// Adds the remaining-length counter, the composer button and the formatting help button, and lines the row up:
-    /// everything beside the input sits at the bottom, so the buttons stay where they are while the input grows upwards.
+    /// Adds the composer button and the formatting help button, joins them and the filter button into one strip, and
+    /// lines the row up: everything beside the input sits at the bottom, so the buttons stay where they are while the
+    /// input grows upwards.
     /// </summary>
     private void WgBuildInputExtras()
     {
-        _wgCounter = new Label
-        {
-            Name = "WGChatCounter",
-            Visible = false,
-            VAlign = Label.VAlignMode.Center,
-            MouseFilter = MouseFilterMode.Pass,
-            ToolTip = Loc.GetString("wg-chat-input-counter-tooltip"),
-        };
-
         // The composer and help buttons take the filter button's look, so the three read as one set.
         var compose = new Button
         {
@@ -49,8 +60,12 @@ public partial class ChatInputBox
             Text = Loc.GetString("wg-chat-input-compose-button"),
             ToolTip = Loc.GetString("wg-chat-input-compose-tooltip"),
             StyleClasses = { StyleNano.StyleClassChatFilterOptionButton },
+            // Held down while a composer is open.
+            ToggleMode = true,
         };
-        compose.OnPressed += _ => WgOpenComposer();
+        compose.OnPressed += _ => WgToggleComposer();
+        WgComposeButton = compose;
+        FilterButton.ToolTip = Loc.GetString("wg-chat-input-filter-tooltip");
 
         WgHelpButton = new WGChatHelpButton
         {
@@ -58,18 +73,29 @@ public partial class ChatInputBox
             StyleClasses = { StyleNano.StyleClassChatFilterOptionButton },
         };
 
-        // Between the input and the filter button.
-        var at = FilterButton.GetPositionInParent();
-        Container.AddChild(_wgCounter);
-        _wgCounter.SetPositionInParent(at);
-        Container.AddChild(compose);
-        compose.SetPositionInParent(at + 1);
-        Container.AddChild(WgHelpButton);
-        WgHelpButton.SetPositionInParent(at + 2);
+        // One strip with no gaps, where the filter button stood: the row's own spacing stays between the strip and
+        // the input.
+        WgButtons = new BoxContainer
+        {
+            Name = "WGChatButtons",
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            SeparationOverride = 0,
+            VerticalAlignment = VAlignment.Bottom,
+        };
+        FilterButton.Orphan();
+        WgButtons.AddChild(compose);
+        WgButtons.AddChild(WgHelpButton);
+        WgButtons.AddChild(FilterButton);
+        Container.AddChild(WgButtons);
+
+        // Each button is its icon and a small margin, drawn as a piece of one bar: only the ends are rounded.
+        var texture = IoCManager.Resolve<IResourceCache>().GetTexture("/Textures/Interface/Nano/button.svg.96dpi.png");
+        compose.StyleBoxOverride = WgStripBox(texture, false, true);
+        WgHelpButton.StyleBoxOverride = WgStripBox(texture, true, true);
+        FilterButton.StyleBoxOverride = WgStripBox(texture, true, false);
 
         _wgIconButtons = new Button[] { compose, WgHelpButton, FilterButton };
         ChannelSelector.VerticalAlignment = VAlignment.Bottom;
-        _wgCounter.VerticalAlignment = VAlignment.Bottom;
         foreach (var button in _wgIconButtons)
         {
             button.VerticalAlignment = VAlignment.Bottom;
@@ -77,6 +103,33 @@ public partial class ChatInputBox
 
         Input.OnTextChanged += _ => WgUpdateCounter();
         ChannelSelector.OnChannelSelect += _ => WgUpdateCounter();
+        ChannelSelector.WgSubtleRequested += () => WgOpenComposer(subtle: true);
+    }
+
+    /// <summary>
+    /// A piece of the button bar, cut from the stock button as the stylesheet cuts its joined buttons: an open side
+    /// has no rounded end and no border of its own.
+    /// </summary>
+    private static StyleBoxTexture WgStripBox(Texture button, bool openLeft, bool openRight)
+    {
+        Texture slice = (openLeft, openRight) switch
+        {
+            (false, true) => new AtlasTexture(button, UIBox2.FromDimensions(new Vector2(0, 0), new Vector2(14, 24))),
+            (true, false) => new AtlasTexture(button, UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(14, 24))),
+            (true, true) => new AtlasTexture(button, UIBox2.FromDimensions(new Vector2(10, 0), new Vector2(3, 24))),
+            _ => button,
+        };
+
+        var box = new StyleBoxTexture { Texture = slice };
+        box.SetPatchMargin(StyleBox.Margin.All, 10);
+        if (openLeft)
+            box.SetPatchMargin(StyleBox.Margin.Left, 0);
+        if (openRight)
+            box.SetPatchMargin(StyleBox.Margin.Right, 0);
+
+        box.SetContentMarginOverride(StyleBox.Margin.Horizontal, WgIconMargin);
+        box.SetContentMarginOverride(StyleBox.Margin.Vertical, 2);
+        return box;
     }
 
     protected override Vector2 MeasureOverride(Vector2 availableSize)
@@ -95,9 +148,37 @@ public partial class ChatInputBox
             WgSetRowSize(Vector2.Zero);
     }
 
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+
+        if (_wgFlash < 0)
+            return;
+
+        _wgFlash += args.DeltaSeconds;
+        var strength = WGChatFlash.Strength(_wgFlash);
+        if (strength <= 0)
+        {
+            _wgFlash = -1;
+            Modulate = Color.White;
+            Input.Shake = 0;
+            return;
+        }
+
+        Modulate = Color.InterpolateBetween(Color.White, WgRefusedTint, strength);
+        Input.Shake = WGChatFlash.Offset(_wgFlash);
+    }
+
+    /// <summary>Flashes the row red and shakes the text for a moment: the message wasn't sent, and is still here.</summary>
+    public void WgFlashRefused()
+    {
+        _wgFlash = 0;
+        Modulate = WgRefusedTint;
+    }
+
     /// <summary>
-    /// Gives the icon buttons the size of the largest of them, and the selector, the counter and a one-line input the
-    /// same height. The sizes come from the buttons as styled, so this holds under any stylesheet.
+    /// Gives the icon buttons the size of the largest of them, and the selector and a one-line input the same height.
+    /// The sizes come from the buttons as styled, so this holds under any stylesheet.
     /// </summary>
     private void WgEvenRow()
     {
@@ -121,7 +202,6 @@ public partial class ChatInputBox
         }
 
         ChannelSelector.MinHeight = size.Y;
-        _wgCounter.MinHeight = size.Y;
         Input.RowHeight = size.Y;
     }
 
@@ -141,34 +221,59 @@ public partial class ChatInputBox
         return WGChatLimits.MaxFor(IoCManager.Resolve<IConfigurationManager>(), channel) - body.Length;
     }
 
-    /// <summary>Shows how many characters are left once a message is past half its channel's limit.</summary>
+    /// <summary>
+    /// While there is text in the box, the channel selector shows how many characters are left for the channel the
+    /// message will go to, in place of the channel's name; the name comes back when the box is empty.
+    /// </summary>
     public void WgUpdateCounter()
     {
-        var channel = WgEffectiveChannel(Input.Text, out var body);
-        var limit = WGChatLimits.MaxFor(IoCManager.Resolve<IConfigurationManager>(), channel);
-        var remaining = limit - body.Length;
-
-        _wgCounter.Visible = body.Length >= limit * WgCounterShowShare;
-        if (!_wgCounter.Visible)
-            return;
-
-        _wgCounter.Text = remaining.ToString();
-        _wgCounter.FontColorOverride = remaining < 0
-            ? StyleNano.DangerousRedFore
-            : remaining <= WgCounterWarnRemaining ? StyleNano.ConcerningOrangeFore : Color.Gray;
+        ChannelSelector.WgSetRemaining(Input.TextLength == 0 ? null : WgRemaining(Input.Text));
     }
 
-    /// <summary>Opens the composer on the current draft; what it sends or keeps comes back to the input.</summary>
-    private void WgOpenComposer()
+    /// <summary>
+    /// Opens the composer, or brings the open one forward. It takes the box's draft, or <paramref name="text"/> when
+    /// given; <paramref name="subtle"/> opens it for a subtle emote, with the target list where the channel list is.
+    /// <paramref name="draft"/> sets it as it was when it sent a message that is now <paramref name="refused"/>.
+    /// </summary>
+    public void WgOpenComposer(bool subtle = false, string? text = null, WGComposeDraft? draft = null, bool refused = false)
     {
         if (_wgComposer != null)
         {
             _wgComposer.MoveToFront();
-            return;
+            _wgComposer.Adopt(subtle, text);
+        }
+        else
+        {
+            var composer = new WGChatComposeWindow(this, subtle, text, draft);
+            _wgComposer = composer;
+            composer.OnClose += () =>
+            {
+                // A refused message may have opened another by now.
+                if (_wgComposer == composer)
+                    _wgComposer = null;
+
+                WgComposeButton.Pressed = _wgComposer != null;
+            };
+            composer.OpenCentered();
         }
 
-        _wgComposer = new WGChatComposeWindow(this);
-        _wgComposer.OnClose += () => _wgComposer = null;
-        _wgComposer.OpenCentered();
+        WgComposeButton.Pressed = true;
+        if (refused)
+            _wgComposer.FlashRefused();
+    }
+
+    /// <summary>
+    /// What the ✎ button does: opens the composer, or closes the open one, which keeps its draft as closing it any
+    /// other way does.
+    /// </summary>
+    public void WgToggleComposer()
+    {
+        if (_wgComposer != null)
+            _wgComposer.Close();
+        else
+            WgOpenComposer();
+
+        // The click toggled the button itself; it shows whether a composer is open, whatever the click did.
+        WgComposeButton.Pressed = _wgComposer != null;
     }
 }

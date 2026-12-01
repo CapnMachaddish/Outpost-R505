@@ -1,3 +1,4 @@
+using System.Text;
 using Content.Shared.Input;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -30,7 +31,13 @@ public sealed class WGChatInputEdit : Control
     /// <summary>The least room around one line of text, split above and below it.</summary>
     private const float MinPadding = 6;
 
+    /// <summary>Pixels kept free after a placeholder, so rounding never wraps it.</summary>
+    private const int PlaceholderSlack = 4;
+
+    private const string Ellipsis = "…";
+
     private readonly TextEdit _edit;
+    private readonly VScrollBar? _scrollBar;
     private readonly List<string> _history = new();
 
     /// <summary>Where Up/Down are in the history; the history's count means the unsent draft.</summary>
@@ -40,6 +47,13 @@ public sealed class WGChatInputEdit : Control
     private bool _hadFocus;
     private int _shownLines;
     private float _rowHeight;
+    private float _topMargin;
+    private float _shake;
+
+    /// <summary>The placeholder as given, and the width and scale it was last cut to fit.</summary>
+    private string? _placeholder;
+    private int _placeholderWidth = -1;
+    private float _placeholderScale;
 
     private readonly IGameTiming _timing;
 
@@ -72,6 +86,17 @@ public sealed class WGChatInputEdit : Control
         };
         AddChild(_edit);
 
+        // The text box always draws its scroll bar, so it is found here and shown only when there is more to scroll to.
+        foreach (var child in _edit.Children)
+        {
+            if (child is not VScrollBar bar)
+                continue;
+
+            _scrollBar = bar;
+            bar.Visible = false;
+            break;
+        }
+
         _edit.OnKeyBindDown += EditKeyBindDown;
         _edit.OnTextChanged += _ => TextChangedInner();
     }
@@ -96,6 +121,26 @@ public sealed class WGChatInputEdit : Control
         }
     }
 
+    /// <summary>The lines the box is showing: the typed text's, capped at <see cref="MaxVisibleLines"/>.</summary>
+    public int ShownLines => _shownLines;
+
+    /// <summary>Whether the scroll bar is on show, which it is only once the text runs past the last visible line.</summary>
+    public bool ScrollBarShown => _scrollBar is { Visible: true };
+
+    /// <summary>How far the text sits to the right of its place, in pixels, while the box shakes at a refused message.</summary>
+    public float Shake
+    {
+        get => _shake;
+        set
+        {
+            if (MathHelper.CloseTo(_shake, value))
+                return;
+
+            _shake = value;
+            ApplyMargin();
+        }
+    }
+
     /// <summary>The typed text. Setting it puts the cursor at the end and raises <see cref="OnTextChanged"/>.</summary>
     public string Text
     {
@@ -105,9 +150,16 @@ public sealed class WGChatInputEdit : Control
 
     public int TextLength => _edit.TextLength;
 
+    /// <summary>The hint shown while the box is empty. It is cut short to fit one line of the box.</summary>
     public string? PlaceHolder
     {
-        set => _edit.Placeholder = value == null ? null : new Rope.Leaf(value);
+        get => _placeholder;
+        set
+        {
+            _placeholder = value;
+            _placeholderWidth = -1;
+            _edit.Placeholder = value == null ? null : new Rope.Leaf(value);
+        }
     }
 
     public int CursorPosition
@@ -169,6 +221,15 @@ public sealed class WGChatInputEdit : Control
         return _edit.HasKeyboardFocus();
     }
 
+    /// <summary>
+    /// The lines the typed text takes. The text box counts its placeholder's lines while it is empty, and an empty box
+    /// is one line whatever its hint does.
+    /// </summary>
+    private int TextLines()
+    {
+        return _edit.TextLength == 0 ? 1 : _edit.GetLineCount();
+    }
+
     private void Submit()
     {
         var text = Text;
@@ -208,7 +269,7 @@ public sealed class WGChatInputEdit : Control
         }
 
         // History only while the text is one line, so Up and Down still move between lines of a long message.
-        if (_edit.GetLineCount() <= 1)
+        if (TextLines() <= 1)
         {
             if (args.Function == EngineKeyFunctions.TextHistoryPrev || args.Function == EngineKeyFunctions.TextCursorUp)
             {
@@ -275,19 +336,84 @@ public sealed class WGChatInputEdit : Control
                 OnFocusExit?.Invoke(focusArgs);
         }
 
+        FitPlaceholder();
+
         // Line breaks are worked out as the text box lays out, so the height follows a frame behind.
-        var lines = Math.Clamp(_edit.GetLineCount(), 1, MaxVisibleLines);
+        var textLines = TextLines();
+        if (_scrollBar != null)
+            _scrollBar.Visible = textLines > MaxVisibleLines;
+
+        var lines = Math.Clamp(textLines, 1, MaxVisibleLines);
         if (lines == _shownLines)
             return;
 
         _shownLines = lines;
-        var font = _edit.TryGetStyleProperty<Font>("font", out var styled) ? styled : UserInterfaceManager.ThemeDefaults.DefaultFont;
-        var lineHeight = font.GetLineHeight(UIScale) / UIScale;
+        var lineHeight = StyledFont().GetLineHeight(UIScale) / UIScale;
         var oneLine = MathF.Max(_rowHeight, lineHeight + MinPadding);
         // The text starts where a single line is centred, so the last line stays level with the buttons below it.
-        _edit.Margin = new Thickness(0, MathF.Floor((oneLine - lineHeight) / 2), 0, 0);
+        _topMargin = MathF.Floor((oneLine - lineHeight) / 2);
+        ApplyMargin();
         MinHeight = oneLine + (lines - 1) * lineHeight;
         SetHeight = MinHeight;
+    }
+
+    /// <summary>The text keeps its width while it shakes: what the left margin adds, the right one takes back.</summary>
+    private void ApplyMargin()
+    {
+        _edit.Margin = new Thickness(_shake, _topMargin, -_shake, 0);
+    }
+
+    /// <summary>
+    /// Cuts the placeholder to what fits on one line of the box, ending it with an ellipsis, so a narrow chat box
+    /// shows a short hint instead of a wrapped one. Redone only when the box's width changes.
+    /// </summary>
+    private void FitPlaceholder()
+    {
+        var width = _edit.PixelWidth;
+        if (_placeholder == null || width <= 0 || width == _placeholderWidth && MathHelper.CloseTo(UIScale, _placeholderScale))
+            return;
+
+        _placeholderWidth = width;
+        _placeholderScale = UIScale;
+        _edit.Placeholder = new Rope.Leaf(Fit(_placeholder, StyledFont(), UIScale, width - PlaceholderSlack));
+    }
+
+    private Font StyledFont()
+    {
+        return _edit.TryGetStyleProperty<Font>("font", out var styled) ? styled : UserInterfaceManager.ThemeDefaults.DefaultFont;
+    }
+
+    private static string Fit(string text, Font font, float scale, int width)
+    {
+        if (Measure(text, font, scale) <= width)
+            return text;
+
+        var room = width - Measure(Ellipsis, font, scale);
+        var used = 0;
+        var fitted = new StringBuilder();
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var advance = font.TryGetCharMetrics(rune, scale, out var metrics) ? metrics.Advance : 0;
+            if (used + advance > room)
+                break;
+
+            used += advance;
+            fitted.Append(rune.ToString());
+        }
+
+        return fitted.ToString().TrimEnd() + Ellipsis;
+    }
+
+    private static int Measure(string text, Font font, float scale)
+    {
+        var width = 0;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            if (font.TryGetCharMetrics(rune, scale, out var metrics))
+                width += metrics.Advance;
+        }
+
+        return width;
     }
 
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)

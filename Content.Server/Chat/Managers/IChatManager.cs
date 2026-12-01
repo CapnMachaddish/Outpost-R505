@@ -45,6 +45,8 @@ namespace Content.Server.Chat.Managers
         RateLimitStatus WgHandleCharRateLimit(ICommonSession player, int chars);
         // WOLFGATE END
 
+        void WgRefuse(ICommonSession? player); // WOLFGATE(ChatInput): tells the sender's client its message was refused
+
         void DeleteMessagesBy(NetUserId uid);
 
         [return: NotNullIfNotNull(nameof(author))]

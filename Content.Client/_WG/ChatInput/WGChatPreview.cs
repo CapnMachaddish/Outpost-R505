@@ -34,6 +34,12 @@ public static class WGChatPreview
             or ChatSelectChannel.Subtle;
     }
 
+    /// <summary>Whether the channel's wrap sets the whole message in italics, so bold in it is bold italic.</summary>
+    public static bool WrapIsItalic(ChatSelectChannel channel)
+    {
+        return channel is ChatSelectChannel.Emotes or ChatSelectChannel.Subtle;
+    }
+
     /// <summary>Whether a message on the channel keeps its new lines when sent.</summary>
     public static bool KeepsNewlines(ChatSelectChannel channel)
     {
@@ -51,7 +57,7 @@ public static class WGChatPreview
     {
         body = ChatUIController.WgFoldNewlines(channel, body).Trim();
         var message = TakesEmphasis(channel)
-            ? WGChatEmphasis.Safe(FormattedMessage.RemoveMarkupPermissive(body))
+            ? WGChatEmphasis.Safe(FormattedMessage.RemoveMarkupPermissive(body), WrapIsItalic(channel))
             : FormattedMessage.EscapeText(body);
 
         if (channel == ChatSelectChannel.OOC && player.LocalSession is { } session)

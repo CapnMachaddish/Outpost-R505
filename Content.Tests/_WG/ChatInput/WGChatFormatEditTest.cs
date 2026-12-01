@@ -85,7 +85,69 @@ public sealed class WGChatFormatEditTest
         Assert.Multiple(() =>
         {
             Assert.That(result.Text, Is.EqualTo("a +|soft|+ word"));
-            Assert.That(WGChatEmphasis.Safe(result.Text), Is.EqualTo("a [bold][italic]soft[/italic][/bold] word"));
+            Assert.That(WGChatEmphasis.Safe(result.Text), Is.EqualTo("a [bold][bolditalic]soft[/bolditalic][/bold] word"));
+        });
+    }
+
+    [Test]
+    public void OtherEmphasisNestsInsideAStretch()
+    {
+        var result = WGChatFormatEdit.Toggle("+a soft word+", 3, 7, WGChatFormatEdit.Italic);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Text, Is.EqualTo("+a |soft| word+"));
+            Assert.That(result.Text[result.SelectionStart..result.SelectionEnd], Is.EqualTo("soft"));
+            Assert.That(WGChatEmphasis.Safe(result.Text), Is.EqualTo("[bold]a [bolditalic]soft[/bolditalic] word[/bold]"));
+        });
+    }
+
+    [Test]
+    public void TheSameEmphasisInsideAStretchIsTakenOut()
+    {
+        var middle = WGChatFormatEdit.Toggle("+a soft word+", 3, 7, WGChatFormatEdit.Bold);
+        var first = WGChatFormatEdit.Toggle("+soft word+", 1, 5, WGChatFormatEdit.Bold);
+        var last = WGChatFormatEdit.Toggle("+a soft+", 3, 7, WGChatFormatEdit.Bold);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(middle.Text, Is.EqualTo("+a+ soft +word+"));
+            Assert.That(middle.Text[middle.SelectionStart..middle.SelectionEnd], Is.EqualTo("soft"));
+            Assert.That(WGChatEmphasis.Safe(middle.Text), Is.EqualTo("[bold]a[/bold] soft [bold]word[/bold]"));
+            Assert.That(first.Text, Is.EqualTo("soft +word+"));
+            Assert.That(last.Text, Is.EqualTo("+a+ soft"));
+        });
+    }
+
+    [Test]
+    public void ASelectionCuttingThroughAStretchTakesAllOfIt()
+    {
+        // "b| c" would leave the italics cut in two by a bold delimiter.
+        var result = WGChatFormatEdit.Toggle("a |b| c", 3, 7, WGChatFormatEdit.Bold);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Text, Is.EqualTo("a +|b| c+"));
+            Assert.That(WGChatEmphasis.Safe(result.Text), Is.EqualTo("a [bold][bolditalic]b[/bolditalic] c[/bold]"));
+        });
+    }
+
+    [Test]
+    public void TheSameEmphasisInsideTheSelectionIsAbsorbed()
+    {
+        Assert.That(WGChatFormatEdit.Toggle("a +b+ c and d", 0, 13, WGChatFormatEdit.Bold).Text, Is.EqualTo("+a b c and d+"));
+    }
+
+    [Test]
+    public void InsideAnotherEmphasisInsideTheSameOneIsLeftAlone()
+    {
+        // Taking the bold off "b" alone would mean rewriting the italics around it too.
+        var result = WGChatFormatEdit.Toggle("+a |b c| d+", 4, 5, WGChatFormatEdit.Bold);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Text, Is.EqualTo("+a |b c| d+"));
+            Assert.That(result.Text[result.SelectionStart..result.SelectionEnd], Is.EqualTo("b"));
         });
     }
 

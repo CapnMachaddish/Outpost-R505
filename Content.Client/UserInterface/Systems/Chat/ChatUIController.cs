@@ -824,8 +824,12 @@ public sealed partial class ChatUIController : UIController
             var locWarning = Loc.GetString("chat-manager-max-message-length",
                 ("maxMessageLength", limit));
             box.AddLine(locWarning, Color.Orange);
+            box.ChatInput.WgFlashRefused(); // WOLFGATE(ChatInput): a message that isn't sent flashes the box
             return;
         }
+
+        if (WgHoldSend(box, prefixChannel != ChatSelectChannel.None ? prefixChannel : channel, text)) // WOLFGATE(ChatInput): a Subtle goes to the composer, an unusable channel keeps the text
+            return;
 
         box.ChatInput.Input.Clear();
         box.ChatInput.Input.ReleaseKeyboardFocus();

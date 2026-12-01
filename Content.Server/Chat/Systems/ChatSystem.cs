@@ -570,7 +570,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool ignoreActionBlocker = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
+        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
         // The Original Message [-] Einstein Engines - Language
@@ -665,7 +665,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool ignoreActionBlocker = false
         )
     {
-        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
+        if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
         var prefix = _language.GetLanguageFromPrefix(source, ref originalMessage, out var parsed, true); // Starlight: Language prefixes
@@ -858,7 +858,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         NetUserId? author = null
         )
     {
-        if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker)
+        if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker && WgRefuseSpeech(source)) // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
 
         // get the entity's apparent name (if no override provided).
@@ -883,7 +883,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         // WOLFGATE(ChatFormatting) START: markup stripped without throwing, what's left escaped, then emphasis converted
         // var cleanAction = FormattedMessage.RemoveMarkupOrThrow(action);
         // cleanAction = ConvertCustomEmphasisToBBCode(cleanAction);
-        var cleanAction = WgSafeSpeech(FormattedMessage.RemoveMarkupPermissive(action));
+        // The wrap is italic, so bold in an emote is bold italic.
+        var cleanAction = WgSafeSpeech(FormattedMessage.RemoveMarkupPermissive(action), italic: true);
         // WOLFGATE END
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
             ("entityName", name),

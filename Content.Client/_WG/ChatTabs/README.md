@@ -7,6 +7,10 @@ add one (up to 10). The filter button beside the input line edits the selected t
 messages it holds that the selected tab hides. Tabs are the same in every chat box and are saved in the client CVar
 `wg.chat_tabs`; an empty value gives the defaults (All, Local, Radio, OOC).
 
+The default All tab shows every channel but OOC, saved as `*,-OOC`; OOC has its own tab, and All counts nothing unread
+for it. Tabs saved before that change which were still on every channel (`*`) lose OOC once
+(`wg.chat_tabs_all_ooc_removed`); a player who ticks OOC on a tab again keeps it.
+
 The pop-out button at the end of the tab row moves the tabs and the log into their own OS window, for another monitor.
 The input line stays in the game window, because the engine only delivers typed text to the OS window that has focus.
 The floating chat box shrinks to that line; docked chat boxes (separated layout, lobby, the cockpit) show a notice

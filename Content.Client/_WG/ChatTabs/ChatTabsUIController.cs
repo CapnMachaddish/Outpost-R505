@@ -101,9 +101,28 @@ public sealed partial class ChatTabsUIController : UIController
                 _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
         }
 
+        // The All tab stopped showing OOC by default. A saved tab still on every channel is taken for that default and
+        // loses OOC, once: a player who then puts OOC back on it keeps it.
+        if (!_cfg.GetCVar(WolfgateCVars.ChatTabsAllOocRemoved))
+        {
+            var removed = false;
+            foreach (var tab in _tabs)
+            {
+                if (tab.Channels != ChatTab.AllChannels)
+                    continue;
+
+                tab.Channels = ChatTab.DefaultAllChannels;
+                removed = true;
+            }
+
+            _cfg.SetCVar(WolfgateCVars.ChatTabsAllOocRemoved, true);
+            if (removed)
+                _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
+        }
+
         if (_tabs.Count == 0)
         {
-            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-all"), ChatTab.AllChannels));
+            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-all"), ChatTab.DefaultAllChannels));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-local"),
                 ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Emotes | ChatChannel.Subtle));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-radio"), ChatChannel.Radio));

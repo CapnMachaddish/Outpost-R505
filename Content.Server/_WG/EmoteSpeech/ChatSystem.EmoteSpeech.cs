@@ -98,7 +98,7 @@ public sealed partial class ChatSystem
         {
             if (!segments[i].Spoken)
             {
-                text.Append(WgSafeSpeech(segments[i].Text));
+                text.Append(WgSafeSpeech(segments[i].Text, italic: true));
                 continue;
             }
 
@@ -109,7 +109,7 @@ public sealed partial class ChatSystem
             }
 
             var words = heard == WgHeard.Clear ? spoken[i] : foreign[i];
-            text.Append($"[color={color.ToHex()}]\"{WgSafeSpeech(words)}\"[/color]");
+            text.Append($"[color={color.ToHex()}]\"{WgSafeSpeech(words, italic: true)}\"[/color]");
         }
 
         return text.ToString();

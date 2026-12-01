@@ -42,7 +42,8 @@ public sealed class ChatTabsTest : InteractionTest
     private ChatBox _box = default!;
     private OutputPanel _log = default!;
 
-    private async Task Prepare()
+    /// <summary>Loads the default tabs. The All tab is put back on every channel unless <paramref name="defaultAll"/>.</summary>
+    private async Task Prepare(bool defaultAll = false)
     {
         _ui = Client.ResolveDependency<IUserInterfaceManager>();
         _cfg = Client.ResolveDependency<IConfigurationManager>();
@@ -57,6 +58,10 @@ public sealed class ChatTabsTest : InteractionTest
 
             _chat.History.Clear();
             _tabs.Load(string.Empty);
+
+            // The default All tab leaves OOC out; most tests here count every line the log holds.
+            if (!defaultAll)
+                _tabs.SetChannels(All, ChatTab.AllChannels);
         });
     }
 
@@ -151,6 +156,35 @@ public sealed class ChatTabsTest : InteractionTest
             _tabs.Select(All);
             Assert.That(_log.EntryCount, Is.EqualTo(5));
             Assert.That(_tabs.Unread(_tabs.Tabs[All]), Is.Zero);
+        });
+    }
+
+    /// <summary>The default All tab leaves OOC to its own tab, and a saved tab on every channel loses OOC once.</summary>
+    [Test]
+    public async Task AllTabLeavesOocOutByDefault()
+    {
+        await Prepare(defaultAll: true);
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_tabs.Tabs[All].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
+
+            Say(ChatChannel.OOC, "ooc");
+            Say(ChatChannel.Local, "local");
+            AssertLogShowsSelectedTab(new[] { "local" }, new[] { "ooc" });
+            Assert.That(_tabs.Unread(_tabs.Tabs[All]), Is.Zero, "the All tab doesn't count OOC");
+            Assert.That(_tabs.Unread(_tabs.Tabs[Ooc]), Is.GreaterThanOrEqualTo(1));
+
+            // Tabs saved before the change: one still on every channel loses OOC, once.
+            _cfg.SetCVar(WolfgateCVars.ChatTabsAllOocRemoved, false);
+            _tabs.Load("All=*|Mine=OOC");
+            Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
+            Assert.That(_tabs.Tabs[1].Channels, Is.EqualTo(ChatChannel.OOC));
+            Assert.That(_cfg.GetCVar(WolfgateCVars.ChatTabs), Is.EqualTo("All=*,-OOC|Mine=OOC"));
+
+            // After that, a tab put back on every channel stays there.
+            _tabs.Load("All=*|Mine=OOC");
+            Assert.That(_tabs.Tabs[0].Channels, Is.EqualTo(ChatTab.AllChannels));
         });
     }
 

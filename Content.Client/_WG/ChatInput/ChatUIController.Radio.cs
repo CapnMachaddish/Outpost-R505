@@ -7,12 +7,18 @@ namespace Content.Client.UserInterface.Systems.Chat;
 
 public sealed partial class ChatUIController
 {
+    /// <summary>Stands in for the player's own radio channels while set, so tests need no headset.</summary>
+    public List<RadioChannelPrototype>? WgRadioChannelsOverride;
+
     /// <summary>
     /// The radio channels the local player can speak on, with a key: those of the headset in their ears slot, and a
-    /// borg's built-in radio. Sorted by name.
+    /// borg's built-in radio. Sorted by name; the channel selector and the composer both list them in this order.
     /// </summary>
     public List<RadioChannelPrototype> WgRadioChannels()
     {
+        if (WgRadioChannelsOverride != null)
+            return WgRadioChannelsOverride.OrderBy(c => Loc.GetString(c.Name)).ToList();
+
         var channels = new List<RadioChannelPrototype>();
         if (_player.LocalEntity is not { } body)
             return channels;
