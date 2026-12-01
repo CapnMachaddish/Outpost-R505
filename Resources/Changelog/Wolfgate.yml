@@ -10035,3 +10035,10 @@ Entries:
   id: 100640
   time: '2026-12-01T11:18:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/922
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: Armored Labcoat, Custom Armor Vest, Pilot Cap for Vagrants
+  id: 100641
+  time: '2026-12-01T12:28:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/925
