@@ -9997,3 +9997,18 @@ Entries:
   id: 100638
   time: '2026-12-01T01:02:41.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/933
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Glowing parts of clothing and held items now glow on characters with
+        digitigrade legs and other reshaped bodies.
+    - type: Fix
+      message: >-
+        Jumpsuits keep their glowing parts when the sleeves are rolled up or the
+        top is rolled down.
+    - type: Fix
+      message: Glowing leg markings now fit digitigrade legs.
+  id: 100639
+  time: '2026-12-01T11:17:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/928
