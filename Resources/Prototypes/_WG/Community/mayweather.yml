@@ -1,8 +1,5 @@
-# Vessel prototype made in mapping mode from "Type-MW Cargo Tug with 3 trailers". Check every field before it goes in the game.
-# Grid: put Type-MW Cargo Tug with 3 trailers.yml at Resources/SharedMaps/_WG/Community/mayweather.yml
-# Prototype: put this file, Type-MW Cargo Tug with 3 trailers.vessel.yml, at Resources/Prototypes/_WG/Community/mayweather.yml
-# Guessed from the grid (564 tiles), not set by the mapper: category, engine. Check them.
-# Set by the mapper in the export wizard: name, description, price, class, group, access, requireCrew.
+# Author Info
+# Kepteyn (Github, Discord)
 
 - type: vessel
   id: WGMayweather
