@@ -10085,3 +10085,10 @@ Entries:
   id: 100644
   time: '2026-12-01T21:16:29.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/934
+- author: Kepteyn
+  changes:
+    - type: Add
+      message: Added the Mayweather Cargo Tug cargo ship. replaces the Argent.
+  id: 100645
+  time: '2026-12-01T22:16:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/772
