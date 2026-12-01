@@ -10,12 +10,13 @@
   parent: BaseVessel
   name: TSF-SKR Argent
   description: A retired frigate gutted out and refurbished for cargo transport.
-  purchaseable: false
+  purchasable: false
   price: 97903
   category: Medium
   group: Custom
   shuttlePath: /SharedMaps/_WG/OldVessels/argent.yml
   tags:
+  - WGAdminOnlyVessel
   - WGClassicVessel
   guidebookPage: Null # its guidebook page was removed upstream
   class:
