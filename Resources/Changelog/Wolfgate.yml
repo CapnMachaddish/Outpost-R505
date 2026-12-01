@@ -10012,3 +10012,26 @@ Entries:
   id: 100639
   time: '2026-12-01T11:17:43.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/928
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Trade goods and cargo trading crates can be strapped onto luggage
+        trolleys.
+    - type: Add
+      message: >-
+        Click a luggage trolley while holding or dragging a crate to strap it
+        on.
+    - type: Add
+      message: >-
+        Click a luggage tug or its last trolley while dragging a trolley to
+        couple it.
+    - type: Add
+      message: Alt-click a strapped crate to take it off.
+    - type: Tweak
+      message: Crates sit on top of luggage trolleys instead of covering them.
+    - type: Fix
+      message: Trade goods no longer turn sideways on a towed trolley.
+  id: 100640
+  time: '2026-12-01T11:18:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/922
