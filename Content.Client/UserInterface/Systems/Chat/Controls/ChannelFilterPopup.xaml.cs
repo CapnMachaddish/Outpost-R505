@@ -41,6 +41,7 @@ public sealed partial class ChannelFilterPopup : Popup
         RobustXamlLoader.Load(this);
         HighlightButton.OnPressed += HighlightsEntered;
         HighlightEdit.Placeholder = new Rope.Leaf(Loc.GetString("hud-chatbox-highlights-placeholder"));
+        WgBuildFilters(); // WOLFGATE(ChatFilters): the chat filters, in place of the keyword box
     }
 
     public bool IsActive(ChatChannel channel)

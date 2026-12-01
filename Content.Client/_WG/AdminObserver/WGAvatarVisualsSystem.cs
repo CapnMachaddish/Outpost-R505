@@ -26,8 +26,9 @@ public sealed partial class WGAvatarVisualsSystem : EntitySystem
     [Dependency] private HandsSystem _hands = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
-    /// <summary>Layers with this shader are displacement maps, which must keep it to work.</summary>
+    /// <summary>Layers with these shaders are displacement maps, which must keep it to work.</summary>
     private const string DisplacementShader = "DisplacedDraw";
+    private const string UnshadedDisplacementShader = "WGMarkingGlowDisplaced";
 
     /// <summary>How often a character avatar's sprite is copied from its body again.</summary>
     private static readonly TimeSpan BodyRefresh = TimeSpan.FromSeconds(0.5);
@@ -111,7 +112,7 @@ public sealed partial class WGAvatarVisualsSystem : EntitySystem
     {
         for (var i = 0; ent.Comp.TryGetLayer(i, out var layer); i++)
         {
-            if (layer.ShaderPrototype != DisplacementShader)
+            if (layer.ShaderPrototype != DisplacementShader && layer.ShaderPrototype != UnshadedDisplacementShader)
                 ent.Comp.LayerSetShader(i, "unshaded");
         }
     }

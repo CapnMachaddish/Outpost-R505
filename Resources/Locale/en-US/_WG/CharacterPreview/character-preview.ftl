@@ -8,3 +8,7 @@ wg-preview-background-5 = Wood
 wg-preview-background-6 = Linoleum
 wg-preview-background-7 = Cafeteria
 wg-preview-background-8 = Grass
+
+wg-lobby-preview-summary = This is {$name}.
+wg-lobby-preview-clothes = Show clothing
+wg-lobby-preview-spin = Turn slowly

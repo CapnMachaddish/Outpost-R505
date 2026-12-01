@@ -283,7 +283,7 @@
   tier: 2
   title: wg-contract-colony-planet-homestead
   briefing: wg-contract-colony-planet-homestead-brief
-  reward: 28000, 36400
+  reward: 65000, 75000
   deposit: 1000
   minutes: 75
   weight: 1.3
@@ -303,7 +303,7 @@
   tier: 2
   title: wg-contract-colony-planet-dens
   briefing: wg-contract-colony-planet-dens-brief
-  reward: 30800, 39200
+  reward: 65000, 75000
   deposit: 1000
   minutes: 70
   weight: 1.2
@@ -340,7 +340,7 @@
   tier: 2
   title: wg-contract-colony-planet-recorder
   briefing: wg-contract-colony-planet-recorder-brief
-  reward: 28000, 36400
+  reward: 60000, 70000
   minutes: 70
   weight: 1.1
   deposit: 1000

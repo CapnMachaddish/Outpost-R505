@@ -328,7 +328,7 @@
   tier: 2
   title: wg-contract-camelot-planet-cache
   briefing: wg-contract-camelot-planet-cache-brief
-  reward: 28000, 36400
+  reward: 60000, 70000
   deposit: 1000
   minutes: 70
   weight: 1.1

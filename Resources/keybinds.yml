@@ -176,6 +176,11 @@ binds:
   type: State
   mod1: Shift
   key: Apostrophe
+# WOLFGATE(Subtle) START: opens a new Subtle composer
+- function: WGOpenSubtle
+  type: State
+  key: U
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma
@@ -495,6 +500,18 @@ binds:
 - function: TextSubmit
   type: State
   key: NumpadEnter
+# WOLFGATE(ChatInput) START: Shift+Enter starts a new line in the chat input
+- function: WGChatNewline
+  type: State
+  key: Return
+  mod1: Shift
+  canRepeat: true
+- function: WGChatNewline
+  type: State
+  key: NumpadEnter
+  mod1: Shift
+  canRepeat: true
+# WOLFGATE END
 - function: MultilineTextSubmit
   type: State
   key: Return

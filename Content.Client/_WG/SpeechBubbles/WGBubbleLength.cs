@@ -7,12 +7,22 @@ namespace Content.Client._WG.SpeechBubbles;
 /// <summary>Cuts speech bubble text to the player's maximum length without breaking its markup.</summary>
 public static class WGBubbleLength
 {
-    /// <summary>Returns <paramref name="msg"/> cut to the configured length, or unchanged if it fits.</summary>
+    /// <summary>
+    /// Returns <paramref name="msg"/> cut to the player's length, or, with none set, to <see cref="LongLength"/> unless
+    /// long bubbles show in full.
+    /// </summary>
     public static FormattedMessage Truncate(FormattedMessage msg)
     {
-        var max = IoCManager.Resolve<IConfigurationManager>().GetCVar(SpeechBubbleCVars.MaxLength);
-        return max > 0 ? Truncate(msg, Math.Max(max, MinLength)) : msg;
+        var cfg = IoCManager.Resolve<IConfigurationManager>();
+        var max = cfg.GetCVar(SpeechBubbleCVars.MaxLength);
+        if (max > 0)
+            return Truncate(msg, Math.Max(max, MinLength));
+
+        return cfg.GetCVar(SpeechBubbleCVars.LongMode) == SpeechBubbleCVars.LongModeFull ? msg : Truncate(msg, LongLength);
     }
+
+    /// <summary>Where a long message's bubble is cut when long bubbles are truncated and no length is set.</summary>
+    public const int LongLength = 200;
 
     /// <summary>The shortest a bubble is cut to, so a low setting still leaves something readable.</summary>
     public const int MinLength = 20;

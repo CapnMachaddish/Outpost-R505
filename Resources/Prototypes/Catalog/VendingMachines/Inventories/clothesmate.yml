@@ -694,6 +694,14 @@
     WGMeridianClothingUnderTachawaiianPurple: 2
     WGMeridianClothingUnderTexas: 2
     # WOLFGATE END
+    WGClothingHeadConductorCap: 2 #WOLFGATE: Adds colorable station rep cap for vagrants
+    WGClothingHeadPilotCap: 2 #WOLFGATE(Clothing): Adds colorable peaked cap for vagrants
+    WGClothingSuitArmorCustom: 2 #WOLFGATE(Clothing): Adds custom armor vest and armored labcoat for vagrants
+    WGClothingSuitArmorLabCoat: 2 #WOLFGATE(Clothing): Adds custom armor vest and armored labcoat for vagrants
+    WGClothingHeadTacticalMaidHeadband: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+    WGClothingUnderTacticalMaid: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+    WGClothingSuitTacticalMaidApron: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+
   contrabandInventory:
     ClothingMaskNeckGaiter: 2
     ClothingUniformJumpsuitTacticool: 1

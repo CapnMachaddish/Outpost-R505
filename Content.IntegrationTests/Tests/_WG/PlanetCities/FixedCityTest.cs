@@ -6,6 +6,7 @@ using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.PlanetPois;
 using Content.IntegrationTests.Tests._WG.Planets;
 using Content.Server._WG.Caverns;
 using Content.Server._WG.PlanetCities;
@@ -14,9 +15,7 @@ using Content.Server._WG.Planets;
 using Content.Server._WG.Planets.Bounds;
 using Content.Server.NPC.HTN;
 using Content.Server.Spawners.Components;
-using Content.Server.Parallax;
 using Content.Server.Station.Components;
-using Content.Shared.Parallax.Biomes;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._WG.Caverns;
 using Content.Shared._WG.CCVar;
@@ -48,6 +47,65 @@ public sealed class FixedCityTest
 {
     private const int Radius = 384;
 
+    private const string BasementHousePath = "/Maps/_WG/PlanetPois/atalis_house.yml";
+
+    /// <summary>Verda's roads with the kinds of site the test needs, so Verda's own table can hold whatever its mappers like.</summary>
+    [TestPrototypes]
+    private const string Prototypes = @"
+- type: wgPlanetPoiTable
+  id: WGPoisFixedCityTest
+  roads:
+    trailLength: 480
+    tile: RMCPlanetHybrisaAsphalt
+    width: 5
+    shoulderTile: RMCPlanetHybrisaSidewalk
+    shoulderWidth: 1
+  minCount: 5
+  maxCount: 5
+  entries:
+  - mapPath: /Maps/_WG/PlanetPois/Tests/through_service.yml
+    name: wg-poi-roadside-inn
+    expeditions: false
+    footprint: 0,0,16,12
+    minCount: 2
+    maxCount: 2
+    connection: Through
+    sockets:
+    - offset: 0,6
+      direction: West
+    - offset: 15,6
+      direction: East
+    rotate: true
+  - mapPath: /Maps/_WG/PlanetPois/atalis_house.yml
+    name: wg-poi-atalis-house
+    expeditions: false
+    footprint: -16,2,1,15
+    minCount: 1
+    maxCount: 1
+    connection: Isolated
+    trail: true
+    sockets:
+    - offset: -10,4
+      direction: South
+    rotate: true
+    below: /Maps/_WG/PlanetPois/atalis_house_below.yml
+  - mapPath: /Maps/_WG/PlanetPois/verda_corner_house.yml
+    name: wg-poi-verda-corner-house
+    expeditions: false
+    footprint: -3,-8,6,2
+    minCount: 2
+    maxCount: 2
+    connection: Isolated
+    trail: true
+    sockets:
+    - offset: -1,-8
+      direction: South
+    rotate: true
+  spacing: 96
+  edgeMargin: 96
+  centreClear: 96
+";
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task CrocusStandsOnAsclepiuWithItsStation(bool caverns)
@@ -57,7 +115,8 @@ public sealed class FixedCityTest
         var entMan = server.EntMan;
         await PlanetFixture.EnableFeature(pair);
 
-        var (layers, lower, holds) = await BuildCrocus(pair, caverns);
+        var (layers, lower, holds) = await BuildCrocus(pair, caverns,
+            () => server.CfgMan.SetCVar(PlanetCVars.PoiTable, "WGPoisFixedCityTest"));
 
         await server.WaitAssertion(() =>
         {
@@ -66,34 +125,21 @@ public sealed class FixedCityTest
             Assert.That(record.GenerationError, Is.Null);
             Assert.That(holds.All(hold => hold.IsCompletedSuccessfully), Is.True);
 
-            var gasStation = record.Sites.SingleOrDefault(placed => placed.MapPath == "/Maps/_WG/PlanetPois/verda_gas_station.yml");
-            Assert.That(gasStation, Is.Not.Null, "The gas station was not placed.");
-            Assert.That(gasStation!.Connection, Is.EqualTo(WGPlanetPoiConnection.Through), "The gas station is off the roads.");
-            var house = record.Sites.SingleOrDefault(placed => placed.MapPath == "/Maps/_WG/PlanetPois/verda_house_1.yml");
-            Assert.That(house, Is.Not.Null, "The house was not placed.");
-            Assert.That(house!.Connection, Is.EqualTo(WGPlanetPoiConnection.Through), "The house is off the roads.");
+            foreach (var entry in server.ProtoMan.Index<WGPlanetPoiTablePrototype>("WGPoisFixedCityTest").Entries)
+            {
+                var placed = record.Sites.Where(site => site.MapPath == entry.MapPath).ToList();
+                Assert.That(placed, Has.Count.EqualTo(entry.MinCount), $"{entry.MapPath} was not placed.");
+                Assert.That(placed.All(site => site.Connection == entry.Connection), Is.True, $"{entry.MapPath} is off the roads.");
+            }
 
             // No authored site leaves its open ground pinned empty, a hole down to nothing.
             var groundGrid = entMan.GetComponent<MapGridComponent>(ground);
-            var groundBiome = (ground, entMan.GetComponent<BiomeComponent>(ground));
-            var biomes = server.System<BiomeSystem>();
             var mapSystem = server.System<SharedMapSystem>();
-            foreach (var authored in record.Sites.Where(placed => placed.MapPath != null && placed.Name != "wg-city-crocus"))
-            {
-                var holes = 0;
-                for (var x = authored.Bounds.Left; x < authored.Bounds.Right; x++)
-                for (var y = authored.Bounds.Bottom; y < authored.Bounds.Top; y++)
-                {
-                    var index = new Vector2i(x, y);
-                    if (biomes.WgIsPinned(groundBiome, index) && mapSystem.GetTileRef(ground, groundGrid, index).Tile.IsEmpty && !authored.Shafts.Contains(index))
-                        holes++;
-                }
-                Assert.That(holes, Is.Zero, $"{authored.MapPath} left {holes} empty tiles in its footprint.");
-            }
+            PlanetPoiContentTest.AssertNoHoles(server, ground, record);
 
             // The house with a basement: the basement on the level under, under the house and turned with it, and the
             // floor open over its stairs. Crocus gives the world a level under even with caverns off.
-            var basementHouse = record.Sites.SingleOrDefault(placed => placed.MapPath == "/Maps/_WG/PlanetPois/atalis_house.yml");
+            var basementHouse = record.Sites.SingleOrDefault(placed => placed.MapPath == BasementHousePath);
             Assert.That(basementHouse, Is.Not.Null, "The house with a basement was not placed.");
             Assert.That(basementHouse!.Shafts, Has.Count.EqualTo(1), "The house's floor isn't open over its stairs.");
             var shaft = basementHouse.Shafts.Single();
@@ -121,8 +167,7 @@ public sealed class FixedCityTest
             }
 
             // The off-road sites stand off the roads, each on a footpath that runs from its door to one.
-            foreach (var offRoad in new[] { "verda_corner_house", "verda_small_house", "abandoned_bandit_hideout" })
-                Assert.That(record.Sites.Any(placed => placed.MapPath == $"/Maps/_WG/PlanetPois/{offRoad}.yml"), Is.True, $"No {offRoad} was placed.");
+            Assert.That(record.Sites.Count(placed => placed.TrailStart != null), Is.EqualTo(3), "An off-road site was not placed.");
             // A path may join another's, which can run across that site's own floor.
             var floors = record.Sites.Where(placed => placed.TrailStart != null).SelectMany(placed => placed.Tiles).ToHashSet();
             Assert.That(record.Sites.Count(placed => placed.TrailLaid), Is.GreaterThanOrEqualTo(record.Sites.Count(placed => placed.TrailStart != null) - 1),

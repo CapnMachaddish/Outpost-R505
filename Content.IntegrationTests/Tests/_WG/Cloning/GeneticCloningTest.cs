@@ -48,8 +48,6 @@ public sealed class GeneticCloningTest
         "/Maps/_Mono/ShuttleEvent/asakim_small.yml",
         "/Maps/centcomm.yml",
         "/SharedMaps/_WG/OldVessels/BlackMarket/ganymede.yml",
-        "/SharedMaps/_WG/OldVessels/dervi.yml",
-        "/SharedMaps/_WG/OldVessels/tzipora.yml",
         "/SharedMaps/_WG/AdminVessels/lupercal.yml",
     };
 

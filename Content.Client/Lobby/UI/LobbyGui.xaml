@@ -175,29 +175,36 @@
                                     Text="{Loc 'wg-feedback-button'}" StyleClasses="LobbyNavPrimary ButtonColorGreen" />
                         </BoxContainer>
                         <Control MinHeight="12" />
-                        <ScrollContainer Name="LobbyMenuScroll" HScrollEnabled="False" VerticalExpand="True" HorizontalExpand="True">
+                        <!-- Menu entries stay put and only the active crews scroll, while the window is tall enough.
+                             A shorter one scrolls this whole page instead, so the crew list keeps its minimum height. -->
+                        <roundSetup:WGFadingScrollContainer Name="LobbyMenuPage" VerticalExpand="True" HorizontalExpand="True">
                             <BoxContainer Orientation="Vertical" SeparationOverride="0">
-                                <Button Name="CustomizeButton" Access="Public" TextAlign="Left"
-                                        Text="{Loc 'ui-lobby-customize-nav-button'}" StyleClasses="LobbyNav" />
-                                <cc:UICommandButton Command="observe" Name="ObserveButton" Access="Public" TextAlign="Left"
-                                                    Text="{Loc 'ui-lobby-observe-button'}" StyleClasses="LobbyNav"
-                                                    WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
-                                <vote:VoteCallMenuButton Name="CallVoteButton" TextAlign="Left" StyleClasses="LobbyNav" />
-                                <Button Name="OptionsButton" Access="Public" TextAlign="Left"
-                                        Text="{Loc 'ui-lobby-options-button'}" StyleClasses="LobbyNav" />
-                                <!-- WOLFGATE(LoreBook): lore book entry in the lobby menu -->
-                                <Button Name="LoreBookButton" Access="Public" TextAlign="Left"
-                                        Text="{Loc 'wg-lore-book-button'}" StyleClasses="LobbyNav" />
-                                <Button Name="AHelpButton" Access="Public" TextAlign="Left"
-                                        Text="{Loc 'ui-lobby-ahelp-nav-button'}" StyleClasses="LobbyNav" />
-                                <Button Name="LeaveButton" Access="Public" TextAlign="Left"
-                                        Text="{Loc 'ui-lobby-leave-nav-button'}" StyleClasses="LobbyNav" />
-                                <roundSetup:WGRoundSetupLobbyPanel Name="ActiveCrews" Margin="0 12 0 0" VerticalExpand="True" />
+                                <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                    <Button Name="CustomizeButton" Access="Public" TextAlign="Left"
+                                            Text="{Loc 'ui-lobby-customize-nav-button'}" StyleClasses="LobbyNav" />
+                                    <cc:UICommandButton Command="observe" Name="ObserveButton" Access="Public" TextAlign="Left"
+                                                        Text="{Loc 'ui-lobby-observe-button'}" StyleClasses="LobbyNav"
+                                                        WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
+                                    <vote:VoteCallMenuButton Name="CallVoteButton" TextAlign="Left" StyleClasses="LobbyNav" />
+                                    <Button Name="OptionsButton" Access="Public" TextAlign="Left"
+                                            Text="{Loc 'ui-lobby-options-button'}" StyleClasses="LobbyNav" />
+                                    <!-- WOLFGATE(LoreBook): lore book entry in the lobby menu -->
+                                    <Button Name="LoreBookButton" Access="Public" TextAlign="Left"
+                                            Text="{Loc 'wg-lore-book-button'}" StyleClasses="LobbyNav" />
+                                    <Button Name="AHelpButton" Access="Public" TextAlign="Left"
+                                            Text="{Loc 'ui-lobby-ahelp-nav-button'}" StyleClasses="LobbyNav" />
+                                    <Button Name="LeaveButton" Access="Public" TextAlign="Left"
+                                            Text="{Loc 'ui-lobby-leave-nav-button'}" StyleClasses="LobbyNav" />
+                                </BoxContainer>
+                                <roundSetup:WGFadingScrollContainer Name="LobbyMenuScroll" VerticalExpand="True" HorizontalExpand="True"
+                                                                    MinHeight="120" Margin="0 12 0 0">
+                                    <roundSetup:WGRoundSetupLobbyPanel Name="ActiveCrews" VerticalExpand="True" />
+                                </roundSetup:WGFadingScrollContainer>
+                                <ScrollContainer HScrollEnabled="False" ReturnMeasure="True" MaxHeight="120" Margin="0 12 0 0">
+                                    <info:ServerInfo Name="ServerInfo" Access="Public" StyleClasses="LobbyInfo" />
+                                </ScrollContainer>
                             </BoxContainer>
-                        </ScrollContainer>
-                        <ScrollContainer HScrollEnabled="False" ReturnMeasure="True" MaxHeight="120" Margin="0 12 0 0">
-                            <info:ServerInfo Name="ServerInfo" Access="Public" StyleClasses="LobbyInfo" />
-                        </ScrollContainer>
+                        </roundSetup:WGFadingScrollContainer>
                     </BoxContainer>
                     <BoxContainer Name="CharacterHero" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Margin="0 16" SeparationOverride="8">
                         <!-- WOLFGATE(Symphony): the notice staff set from the SSymphony panel; hidden when there is none -->

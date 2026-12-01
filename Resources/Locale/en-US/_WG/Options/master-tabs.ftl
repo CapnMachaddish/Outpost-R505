@@ -9,4 +9,5 @@ wg-options-tab-interface = Interface
 wg-options-tab-chat = Chat
 wg-options-section-ships = Ships
 wg-options-section-chat = Chat
+wg-options-section-chat-window = Chat window
 wg-options-section-speech-bubbles = Speech bubbles

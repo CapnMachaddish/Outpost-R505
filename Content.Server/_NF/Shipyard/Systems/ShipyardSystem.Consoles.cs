@@ -432,7 +432,9 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             }
         }
         _records.Synchronize(shuttleStation!.Value);
-        _records.Synchronize(station);
+        // WOLFGATE(LiveFixes): a market outpost's console sells ships but keeps no records
+        // _records.Synchronize(station);
+        if (HasComp<StationRecordsComponent>(station)) _records.Synchronize(station);
 
         EntityManager.AddComponents(shuttleUid, vessel.AddComponents);
 

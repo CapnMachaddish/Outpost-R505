@@ -504,6 +504,21 @@ public sealed partial class RoundSetupUiTest
             Assert.That(screen.ServerInfo.GlobalPosition.Y, Is.GreaterThan(screen.RoundSetupButton.GlobalPosition.Y));
             Assert.That(Named<Control>(screen, "ActiveCrews").GlobalPosition.Y,
                 Is.GreaterThanOrEqualTo(screen.LeaveButton.GlobalPosition.Y + screen.LeaveButton.Height));
+            // The crew list keeps a usable height; a short window scrolls the whole menu page to reach the rest.
+            var page = Named<ScrollContainer>(screen, "LobbyMenuPage");
+            var pageBottom = page.GlobalPosition.Y + page.Height;
+            Assert.That(Named<Control>(screen, "LobbyMenuScroll").Height, Is.GreaterThanOrEqualTo(120));
+            Assert.That(pageBottom, Is.LessThanOrEqualTo(height + 1));
+            foreach (var control in new[] { screen.LeaveButton, screen.ServerInfo.Parent! })
+            {
+                // Scroll the page to the control, as far as it goes, and expect all of it in view.
+                page.SetScrollValue(new Vector2(0, control.GlobalPosition.Y - page.GlobalPosition.Y));
+                page.Arrange(UIBox2.FromDimensions(page.Position, page.Size));
+                Assert.That(control.GlobalPosition.Y, Is.GreaterThanOrEqualTo(page.GlobalPosition.Y - 1), control.Name);
+                Assert.That(control.GlobalPosition.Y + control.Height, Is.LessThanOrEqualTo(pageBottom + 1), control.Name);
+                page.SetScrollValue(Vector2.Zero);
+                page.Arrange(UIBox2.FromDimensions(page.Position, page.Size));
+            }
             Assert.That(screen.ServerInfo.GlobalPosition.X, Is.LessThan(screen.Chat.GlobalPosition.X));
             foreach (var button in new[] { screen.ReadyButton, screen.RoundSetupButton, screen.CustomizeButton })
                 Assert.That(button.Label.Align, Is.EqualTo(Label.AlignMode.Left));

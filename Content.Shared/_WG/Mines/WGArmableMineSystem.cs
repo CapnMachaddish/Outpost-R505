@@ -202,6 +202,10 @@ public sealed partial class WGArmableMineSystem : EntitySystem
         if (_net.IsClient || args.Anchored || args.Detaching || ent.Comp.State == WGMineState.Safe || TerminatingOrDeleted(ent))
             return;
 
+        // A grid split moves it with an unanchor and an anchor; it stays set.
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent))
+            return;
+
         SetState(ent, WGMineState.Safe);
     }
 

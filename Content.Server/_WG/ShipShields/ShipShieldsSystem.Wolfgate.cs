@@ -44,8 +44,7 @@ public sealed partial class ShipShieldsSystem
 
     private void OnWolfgateShieldGridMove(EntityUid uid, ShipShieldedComponent component, ref MoveEvent args)
     {
-        if (!TerminatingOrDeleted(uid) && !TerminatingOrDeleted(component.Shield))
-            FollowWolfgateShieldGrid(component.Shield, uid);
+        FollowWolfgateShieldGrid(component.Shield, uid, args.Component);
     }
 
     private void OnWolfgateShieldGridTerminating(EntityUid uid, ShipShieldedComponent component, ref EntityTerminatingEvent args)
@@ -92,27 +91,38 @@ public sealed partial class ShipShieldsSystem
     }
 
     /// <summary>Keeps the perimeter in the map broadphase beyond the grid tile bounds.</summary>
-    private void FollowWolfgateShieldGrid(EntityUid shield, EntityUid grid)
+    private void FollowWolfgateShieldGrid(EntityUid shield, EntityUid grid, TransformComponent? gridTransform = null)
     {
-        if (TerminatingOrDeleted(shield) || TerminatingOrDeleted(grid) ||
-            !TryComp(grid, out TransformComponent? gridTransform))
+        if (TerminatingOrDeleted(shield) || TerminatingOrDeleted(grid) || !Resolve(grid, ref gridTransform, false))
             return;
-        if (gridTransform.MapUid == null || gridTransform.MapID == MapId.Nullspace)
+        var shieldTransform = Transform(shield);
+        if (gridTransform.MapUid is not { } map || gridTransform.MapID == MapId.Nullspace)
         {
-            _transformSystem.DetachEntity(shield);
+            if (shieldTransform.ParentUid.IsValid())
+                _transformSystem.DetachEntity(shield, shieldTransform);
             return;
         }
-        var origin = _transformSystem.ToMapCoordinates(new EntityCoordinates(grid, Vector2.Zero));
-        // One call, so a ship's move costs the shield one move event and one lookup update rather than two.
-        var coordinates = _transformSystem.ToCoordinates(origin);
-        var rotation = _transformSystem.GetWorldRotation(grid) - _transformSystem.GetWorldRotation(coordinates.EntityId);
-        var shieldTransform = Transform(shield);
+        // Runs on every move of a moving hull, so a grid on its map reads its local pose instead of walking matrices.
+        Vector2 position;
+        Angle rotation;
+        if (gridTransform.ParentUid == map)
+        {
+            position = gridTransform.LocalPosition;
+            rotation = gridTransform.LocalRotation;
+        }
+        else
+        {
+            var origin = _transformSystem.ToMapCoordinates(new EntityCoordinates(grid, Vector2.Zero));
+            position = Vector2.Transform(origin.Position, _transformSystem.GetInvWorldMatrix(map));
+            rotation = _transformSystem.GetWorldRotation(gridTransform) - _transformSystem.GetWorldRotation(map);
+        }
         // Moving the shield reinserts every perimeter fixture; a drift this small isn't worth it, and the gap never grows past it.
-        if (shieldTransform.ParentUid == coordinates.EntityId &&
-            (shieldTransform.LocalPosition - coordinates.Position).LengthSquared() < ShieldFollowSlack * ShieldFollowSlack &&
+        if (shieldTransform.ParentUid == map &&
+            (shieldTransform.LocalPosition - position).LengthSquared() < ShieldFollowSlack * ShieldFollowSlack &&
             Math.Abs(Angle.ShortestDistance(shieldTransform.LocalRotation, rotation).Theta) < ShieldFollowSlackRadians)
             return;
-        _transformSystem.SetCoordinates(shield, shieldTransform, coordinates, rotation);
+        // One call, so a ship's move costs the shield one move event and one lookup update rather than two.
+        _transformSystem.SetCoordinates(shield, shieldTransform, new EntityCoordinates(map, position), rotation);
     }
 
     /// <summary>Passes shots from the protected ship, other protected autonomous fire and rounds a deflector already slowed.</summary>

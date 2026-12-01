@@ -1,5 +1,6 @@
 using Content.Shared._EinsteinEngines.Language;
 using Content.Shared._WG.RMCCore.Deafness;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Chat.Systems;
 
@@ -17,7 +18,8 @@ public sealed partial class ChatSystem
     /// <summary>What a deaf listener makes of nearby speech: a few letters of it, and that wrapped with the speaker's name.</summary>
     private (string Message, string Wrapped) WgDeafHeard(EntityUid source, string name, string perceived, LanguagePrototype language, Robust.Shared.Prototypes.ProtoId<Content.Shared.Speech.SpeechVerbPrototype>? speechVerb)
     {
-        var heard = ObfuscateMessageReadability(perceived, WgDeafReadability);
-        return (heard, WrapPublicMessage(source, name, heard, language, speechVerb: speechVerb));
+        // The perceived words may arrive escaped with emphasis tags; the deaf catch letters of the words alone.
+        var heard = ObfuscateMessageReadability(FormattedMessage.RemoveMarkupPermissive(perceived), WgDeafReadability);
+        return (heard, WrapPublicMessage(source, name, WgSafeSpeech(heard), language, speechVerb: speechVerb));
     }
 }

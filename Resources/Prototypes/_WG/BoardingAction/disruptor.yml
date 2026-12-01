@@ -30,7 +30,8 @@
 
 - type: entity
   id: WGIonDisruptor
-  parent: WeaponTurretM220
+  # The Rubicon's gun on the grid-bound base: it never unwrenches, can't be pulled and isn't a pirate bounty.
+  parent: [ WGWeaponTurretM220Base, BallisticArtilleryUnanchorable, BallisticArtilleryTier2HP ]
   suffix: Small, Raider
   components:
   - type: Gun

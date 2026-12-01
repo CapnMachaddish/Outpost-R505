@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Drydock;
+using Content.Server._WG.AsteroidMining;
 using Content.Server.Power.Components;
 using Content.Shared._WG.AsteroidMining;
 using Content.Shared.Item.ItemToggle;
@@ -148,6 +150,51 @@ public sealed class OreMagnetTest
         {
             Assert.That(Stored(em, magnet, ore), Is.True,
                 "Ore that tops up a stored stack should be pulled in, even with no free slot.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task MagnetTakesOnlyOreWithinItsRange()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        EntityUid magnet = default, ore = default, near = default, far = default;
+        var sheets = new List<EntityUid>();
+        await server.WaitAssertion(() =>
+        {
+            (magnet, ore) = SetUp(pair, map.MapId, wall: false);
+            var range = em.GetComponent<WGOreMagnetComponent>(magnet).Range;
+            var at = server.System<SharedTransformSystem>().GetWorldPosition(magnet);
+            near = em.SpawnEntity("SteelOre1", new MapCoordinates(at + new Vector2(range - 1f, 0f), map.MapId));
+            far = em.SpawnEntity("SteelOre1", new MapCoordinates(at + new Vector2(-range - 1f, 0f), map.MapId));
+            // Items the storage whitelist refuses, lying beside the ore.
+            for (var i = 0; i < 5; i++)
+            {
+                sheets.Add(em.SpawnEntity("SheetSteel1",
+                    new EntityCoordinates(em.GetComponent<TransformComponent>(ore).ParentUid, 6.5f, 2.5f + i)));
+            }
+        });
+        bool Taken(EntityUid uid) => em.HasComponent<WGOreMagnetPulledComponent>(uid) || Stored(em, magnet, uid);
+        await DrydockTest.RunUntil(pair, 40, 1, () => Taken(ore) && Taken(near));
+        // At least one more scan, so the far ore has had its chance.
+        await server.WaitRunTicks(60);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Taken(ore), Is.True, "The magnet should lock onto ore on its own ship.");
+            Assert.That(Taken(near), Is.True, "The magnet should lock onto ore just inside its range.");
+            Assert.That(em.HasComponent<WGOreMagnetPulledComponent>(far), Is.False,
+                "The magnet should ignore ore just outside its range.");
+            foreach (var sheet in sheets)
+            {
+                Assert.That(em.HasComponent<WGOreMagnetPulledComponent>(sheet), Is.False,
+                    "The magnet should ignore items its storage won't take.");
+            }
         });
 
         await pair.CleanReturnAsync();

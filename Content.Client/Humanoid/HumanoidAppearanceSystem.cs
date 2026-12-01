@@ -397,7 +397,13 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 			if (markingPrototype.Shader != null)
 			{
 			// use spriteComponent's layersetshader function to set the layer's shader to that which is specified.
-				sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				// WOLFGATE(MarkingGlow) START: an unshaded marking that was reshaped keeps its shape, as one the player made glow does
+				// sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				if (markingPrototype.Shader == SpriteSystem.UnshadedId.Id)
+					ApplyMarkingGlow(sprite, layerId);
+				else
+					sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				// WOLFGATE END
 			}
 			// impstation edit end
             // WOLFGATE(MarkingGlow): a marking the player made glow

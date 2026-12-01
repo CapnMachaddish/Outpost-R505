@@ -884,6 +884,7 @@ public sealed partial class NuclearReactorSystem : SharedNuclearReactorSystem
     #region Anchoring
     private void OnAnchorChanged(EntityUid uid, NuclearReactorComponent comp, ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (!args.Anchored)
         {
             CleanUp(comp);

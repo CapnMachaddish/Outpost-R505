@@ -1,7 +1,9 @@
+<!-- WOLFGATE(CharacterPreview): the wgcp xmlns on the root tag below is for the spinning preview and its toggles. -->
 <Control
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls">
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:wgcp="clr-namespace:Content.Client._WG.CharacterPreview">
     <!-- WOLFGATE(Stylesheets) START: hero layout for the game-menu lobby; control names unchanged -->
     <!-- Replaced flat ViewBox/VSpacer/Button list:
     <BoxContainer Name="ViewBox" Orientation="Horizontal" HorizontalAlignment="Center">
@@ -17,9 +19,16 @@
         <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False" HorizontalAlignment="Center"
                       SeparationOverride="2" SetWidth="300">
             <PanelContainer StyleClasses="LobbyHero" HorizontalAlignment="Center">
-                <BoxContainer Name="ViewBox" Orientation="Horizontal" HorizontalAlignment="Center" Margin="28 20" />
+                <!-- WOLFGATE(CharacterPreview): drag to spin with momentum, or turn on its own -->
+                <wgcp:WGLobbySpinner Name="ViewBox" HorizontalAlignment="Center" Margin="28 20" />
             </PanelContainer>
-            <RichTextLabel Name="Summary" HorizontalAlignment="Center" StyleClasses="LobbyHeroName" Margin="0 12 0 0" />
+            <!-- WOLFGATE(CharacterPreview): clothes and auto-turn toggles under the character -->
+            <wgcp:WGLobbyPreviewButtons HorizontalAlignment="Center" Margin="0 6 0 0" />
+            <!-- WOLFGATE(CharacterPreview): soft shadow behind the character's details -->
+            <wgcp:WGSoftShadow HorizontalAlignment="Center" Margin="0 12 0 0">
+            <!-- WOLFGATE(CharacterPreview): holds the details inside the shadow -->
+            <BoxContainer Orientation="Vertical" SeparationOverride="2">
+            <RichTextLabel Name="Summary" HorizontalAlignment="Center" StyleClasses="LobbyHeroName" />
             <!-- Frontier -->
             <Label Name="BankBalance" HorizontalAlignment="Center" StyleClasses="LobbyHeroText" />
             <!-- Company Display -->
@@ -27,6 +36,9 @@
             <!-- End Frontier -->
             <!-- MonoCoins Display -->
             <Label Name="MonoCoins" HorizontalAlignment="Center" StyleClasses="LobbyHeroText" />
+            <!-- WOLFGATE(CharacterPreview): closes the shadow -->
+            </BoxContainer>
+            </wgcp:WGSoftShadow>
             <Button Name="CharacterSetup" Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
                     HorizontalAlignment="Center" Margin="0 12 0 0" />
         </BoxContainer>

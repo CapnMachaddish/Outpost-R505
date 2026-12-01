@@ -12,6 +12,10 @@ wg-second-chance-error-occupied = {$entity} is being played by someone else.
 wg-second-chance-accepted = {$player} accepted their second chance.
 wg-second-chance-declined = {$player} declined their second chance.
 wg-second-chance-failed = {$player} accepted their second chance, but the body is gone or taken.
+wg-second-chance-error-no-body = That player has no body or ghost to offer a second chance through.
+
+## Player Panel
+wg-player-panel-second-chance = Second Chance
 
 ## Player prompt
 wg-second-chance-prompt-title = Second Chance

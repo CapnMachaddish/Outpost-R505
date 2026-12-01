@@ -104,8 +104,11 @@ namespace Content.Client.Chat.UI
 
             bubble.Measure(Vector2Helpers.Infinity);
             ContentSize = bubble.DesiredSize;
+            WgFitLongBubble(bubble); // WOLFGATE(SpeechBubbles): a long bubble shown whole is capped in height and scrolls
             _verticalOffsetAchieved = -ContentSize.Y;
-            _deathTime = _timing.RealTime + TotalTime;
+            // WOLFGATE(SpeechBubbles): a long message stays up longer
+            // _deathTime = _timing.RealTime + TotalTime;
+            _deathTime = _timing.RealTime + WgLifetime(message);
         }
 
         protected abstract Control BuildBubble(ChatMessage message, string speechStyleClass, Color? fontColor = null);
@@ -121,6 +124,8 @@ namespace Content.Client.Chat.UI
                 Timer.Spawn(0, Die);
                 return;
             }
+
+            WgScrollLongBubble(timeLeft); // WOLFGATE(SpeechBubbles): scrolls a capped long bubble through its text
 
             // Lerp to our new vertical offset if it's been modified.
             if (MathHelper.CloseToPercent(_verticalOffsetAchieved - VerticalOffset, 0, 0.1))
