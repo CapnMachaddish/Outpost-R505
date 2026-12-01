@@ -21,3 +21,72 @@
     colors:
     - "#424242"
     - "#ffbc89"
+
+- type: entity
+  parent: ClothingHeadBase
+  id: WGClothingHeadPilotCap
+  components:
+  - type: Sprite
+    sprite: _WG/Clothing/Head/peakedcap.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#4A77A1"
+    - state: icon-2-c2
+      color: "#252525"
+    - state: icon-3-c3
+      color: "#ffbc89"
+  - type: Clothing
+    sprite: _WG/Clothing/Head/peakedcap.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET-1-c1
+        color: "#4A77A1"
+      - state: equipped-HELMET-2-c2
+        color: "#252525"
+      - state: equipped-HELMET-3-c3
+        color: "#ffbc89"
+  - type: WGGags
+    colors:
+    - "#4A77A1"
+    - "#252525"
+    - "#ffbc89"
+
+- type: entity
+  parent: ClothingHeadBase
+  id: WGClothingHeadTacticalMaidHeadband
+  components:
+  - type: Sprite
+    sprite: _WG/Clothing/Head/tacticalmaid.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#EEEEEE"
+    - state: icon-2-c2
+      color: "#4A77A1"
+      shader: unshaded
+  - type: Clothing
+    sprite: _WG/Clothing/Head/tacticalmaid.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET-1-c1
+        color: "#EEEEEE"
+      - state: equipped-HELMET-2-c2
+        color: "#4A77A1"
+        shader: unshaded
+  - type: Item
+    inhandVisuals:
+      left:
+        - state: inhand-left-1-c1
+          color: "#EEEEEE"
+        - state: inhand-left-2-c2
+          color: "#4A77A1"
+          shader: unshaded
+      right:
+        - state: inhand-right-1-c1
+          color: "#EEEEEE"
+        - state: inhand-right-2-c2
+          color: "#4A77A1"
+          shader: unshaded
+  - type: WGGags
+    colors:
+    - "#EEEEEE"
+    - "#4A77A1"
