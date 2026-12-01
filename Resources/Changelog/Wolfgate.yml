@@ -9986,3 +9986,14 @@ Entries:
   id: 100637
   time: '2026-11-30T23:58:39.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/931
+- author: antanananat
+  changes:
+    - type: Fix
+      message: CSEC Lightning's repair snapshot is correct now
+    - type: Fix
+      message: >-
+        VOX Vraktritaat? Varkreetat...Vraaa...the VOX ship. If you choose a crew
+        spawn it doesn't throw you into space anymore.
+  id: 100638
+  time: '2026-12-01T01:02:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/933
