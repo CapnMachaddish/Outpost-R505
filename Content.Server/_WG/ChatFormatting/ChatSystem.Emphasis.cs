@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Chat.Systems;
 
@@ -12,6 +13,15 @@ public partial class ChatSystem
         RegexOptions.Compiled | RegexOptions.Singleline,
         // Player input on the game thread: one message must never hold the tick.
         TimeSpan.FromMilliseconds(100));
+
+    /// <summary>
+    /// A player's words made safe to put in a chat wrap: any markup they typed is escaped, so it shows as text, and
+    /// only the emphasis delimiters become tags.
+    /// </summary>
+    public static string WgSafeSpeech(string message)
+    {
+        return ConvertCustomEmphasisToBBCode(FormattedMessage.EscapeText(message));
+    }
 
     /// <summary>Converts |italic|, +bold+ and ^small^ to BBCode; an input that times out comes back unchanged.</summary>
     public static string ConvertCustomEmphasisToBBCode(string message)

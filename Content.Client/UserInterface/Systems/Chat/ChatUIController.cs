@@ -800,12 +800,18 @@ public sealed partial class ChatUIController : UIController
         _typingIndicator?.ClientSubmittedChatText();
 
         var text = box.ChatInput.Input.Text;
-        box.ChatInput.Input.Clear();
-        box.ChatInput.Input.ReleaseKeyboardFocus();
-        UpdateSelectedChannel(box);
+        // WOLFGATE(ChatFormatting) START: the length is checked before the input is cleared, so a long message isn't lost
+        // box.ChatInput.Input.Clear();
+        // box.ChatInput.Input.ReleaseKeyboardFocus();
+        // UpdateSelectedChannel(box);
 
         if (string.IsNullOrWhiteSpace(text))
+        {
+            box.ChatInput.Input.Clear();
+            box.ChatInput.Input.ReleaseKeyboardFocus();
+            UpdateSelectedChannel(box);
             return;
+        }
 
         (var prefixChannel, text, var _, var _) = SplitInputContents(text); // Goobstation - Starlight collective mind port
 
@@ -817,6 +823,11 @@ public sealed partial class ChatUIController : UIController
             box.AddLine(locWarning, Color.Orange);
             return;
         }
+
+        box.ChatInput.Input.Clear();
+        box.ChatInput.Input.ReleaseKeyboardFocus();
+        UpdateSelectedChannel(box);
+        // WOLFGATE END
 
         if (prefixChannel != ChatSelectChannel.None)
             channel = prefixChannel;

@@ -93,13 +93,13 @@ public sealed partial class SubtleSystem : EntitySystem
         if (string.IsNullOrWhiteSpace(message))
             return false;
 
-        // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode
-        message = ChatSystem.ConvertCustomEmphasisToBBCode(message);
+        // Stripping markup un-escapes it, so what's left is escaped again before emphasis converts.
+        message = ChatSystem.WgSafeSpeech(message);
 
         // Emotes use the identity name, as it doesn't involve the voice.
         var identity = Identity.Entity(source, EntityManager);
         var name = FormattedMessage.EscapeText(Name(identity));
-        // WOLFGATE(ChatFormatting): message may contain BBCode from emphasis conversion; pass through unescaped
+        // The message is escaped with emphasis tags only, so it goes into the wrap as it is.
         var wrapped = Loc.GetString("wg-subtle-wrap-message",
             ("entityName", name),
             ("entity", identity),

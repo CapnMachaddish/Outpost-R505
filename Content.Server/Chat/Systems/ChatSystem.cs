@@ -503,6 +503,8 @@ public sealed partial class ChatSystem : SharedChatSystem
         var admins = _adminManager.ActiveAdmins
             .Select(p => p.Channel);
 
+        message = WgSafeSpeech(FormattedMessage.RemoveMarkupPermissive(message)); // WOLFGATE(ChatFormatting): typed markup escaped before the wraps take it
+
         string messageWrap = Loc.GetString("collective-mind-chat-wrap-message",
             ("message", message),
             ("channel", collectiveMind.LocalizedName),
@@ -602,17 +604,17 @@ public sealed partial class ChatSystem : SharedChatSystem
         // The chat message wrapped in a "x says y" string.
 
         // The chat message wrapped in a "x says y" string.
-        var wrappedMessage = WrapPublicMessage(source, name, message, language: language, speechVerb: speechVerb); // WOLFGATE: speech style
+        var wrappedMessage = WrapPublicMessage(source, name, WgSafeSpeech(message), language: language, speechVerb: speechVerb); // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis; with the speech style
         // The chat message obfuscated via language obfuscation.
         var obfuscated = SanitizeInGameICMessage(source, _language.ObfuscateSpeech(message, language), out var emoteStr, true, _configurationManager.GetCVar(CCVars.ChatPunctuation),
             (!CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Parent.Name == "en")
             || (CultureInfo.CurrentCulture.IsNeutralCulture && CultureInfo.CurrentCulture.Name == "en"));
-        // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation (so ~ replacement doesn't corrupt tags)
-        obfuscated = ConvertCustomEmphasisToBBCode(obfuscated);
+        // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation (so ~ replacement doesn't corrupt tags)
+        obfuscated = WgSafeSpeech(obfuscated);
         // The language-obfuscated message wrapped in a "x says y" string.
         var wrappedObfuscated = WrapPublicMessage(source, name, obfuscated, language: language, obfuscated: true, speechVerb: speechVerb); // WOLFGATE: speech style
-        // WOLFGATE(ChatFormatting): also convert the non-obfuscated wrap so listeners who understand the language get BBCode
-        wrappedMessage = ConvertCustomEmphasisToBBCode(wrappedMessage);
+        // WOLFGATE(ChatFormatting): emphasis now goes on the escaped words above, never on the whole wrap
+        // wrappedMessage = ConvertCustomEmphasisToBBCode(wrappedMessage);
         // Einstein Engines - Language end
 
         // WOLFGATE: the speech style reaches a deaf listener's wrap too
@@ -713,31 +715,31 @@ public sealed partial class ChatSystem : SharedChatSystem
             {
                 // Scenario 1: the listener can clearly understand the message
                 result = perceivedMessage;
-                // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation
-                result = ConvertCustomEmphasisToBBCode(result);
+                // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation
+                result = WgSafeSpeech(result);
                 wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, result, language, speechVerb: speechVerb); // WOLFGATE: speech style
             }
             else if (_examineSystem.InRangeUnOccluded(source, listener, WhisperMuffledRange)) // UNEDIT FROM Einstein Engines - Language // They are out of date, this has been reverted to current ChatSystem
             {
                 // Scenario 2: if the listener is too far, they only hear fragments of the message
                 result = ObfuscateMessageReadability(perceivedMessage);
-                // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation
-                result = ConvertCustomEmphasisToBBCode(result);
+                // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation
+                result = WgSafeSpeech(result);
                 wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", nameIdentity, result, language, speechVerb: speechVerb); // WOLFGATE: speech style
             }
             else
             {
                 // Scenario 3: If listener is too far and has no line of sight, they can't identify the whisperer's identity
                 result = ObfuscateMessageReadability(perceivedMessage);
-                // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation
-                result = ConvertCustomEmphasisToBBCode(result);
+                // WOLFGATE(ChatFormatting): typed markup escaped, then emphasis converted, after obfuscation
+                result = WgSafeSpeech(result);
                 wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-unknown-wrap-message", string.Empty, result, language, speechVerb: speechVerb); // WOLFGATE: speech style
             }
 
             _chatManager.ChatMessageToOne(ChatChannel.Whisper, result, wrappedMessage, source, false, session.Channel);
         }
 
-        var replayWrap = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, message, language, speechVerb: speechVerb); // WOLFGATE: speech style
+        var replayWrap = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, WgSafeSpeech(message), language, speechVerb: speechVerb); // WOLFGATE(ChatFormatting): typed markup escaped; with the speech style
         _replay.RecordServerMessage(new ChatMessage(ChatChannel.Whisper, message, replayWrap, GetNetEntity(source), null, MessageRangeHideChatForReplay(range)));
         // Einstein Engines - Languages end
 
@@ -772,7 +774,9 @@ public sealed partial class ChatSystem : SharedChatSystem
         bool hideLog = false,
         bool ignoreActionBlocker = false)
     {
-        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage), language);
+        // WOLFGATE(ChatFormatting): permissive, so a stray [ no longer throws and drops the message
+        // var message = TransformSpeech(source, FormattedMessage.RemoveMarkupOrThrow(originalMessage), language);
+        var message = TransformSpeech(source, FormattedMessage.RemoveMarkupPermissive(originalMessage), language);
         if (message.Length == 0)
             return;
 
@@ -811,7 +815,7 @@ public sealed partial class ChatSystem : SharedChatSystem
                 !HasComp<GhostComponent>(listener))
                 continue;
 
-            var wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, perceivedMessage, language, speechVerb: speechVerb); // WOLFGATE: speech style
+            var wrappedMessage = WrapWhisperMessage(source, "chat-manager-entity-whisper-wrap-message", name, WgSafeSpeech(perceivedMessage), language, speechVerb: speechVerb); // WOLFGATE(ChatFormatting): typed markup escaped; with the speech style
             _chatManager.ChatMessageToOne(ChatChannel.CollectiveMind, message, wrappedMessage, source, false, session.Channel);
         }
 
@@ -860,9 +864,11 @@ public sealed partial class ChatSystem : SharedChatSystem
         // WOLFGATE END
 
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
-        var cleanAction = FormattedMessage.RemoveMarkupOrThrow(action);
-        // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode
-        cleanAction = ConvertCustomEmphasisToBBCode(cleanAction);
+        // WOLFGATE(ChatFormatting) START: markup stripped without throwing, what's left escaped, then emphasis converted
+        // var cleanAction = FormattedMessage.RemoveMarkupOrThrow(action);
+        // cleanAction = ConvertCustomEmphasisToBBCode(cleanAction);
+        var cleanAction = WgSafeSpeech(FormattedMessage.RemoveMarkupPermissive(action));
+        // WOLFGATE END
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
             ("entityName", name),
             ("entity", ent),
@@ -1150,7 +1156,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     public string WrapPublicMessage(EntityUid source, string name, string message, LanguagePrototype? language = null, bool? obfuscated = false, ProtoId<SpeechVerbPrototype>? speechVerb = null) // WOLFGATE: speech style
     {
         // WOLFGATE: a speech style decides the bold too
-        var wrapId = (_prototypeManager.TryIndex(speechVerb, out var style) ? style : GetSpeechVerb(source, message)).Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message";
+        var wrapId = (_prototypeManager.TryIndex(speechVerb, out var style) ? style : GetSpeechVerb(source, FormattedMessage.RemoveMarkupPermissive(message))).Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message"; // WOLFGATE(ChatFormatting): the verb reads the words, not their emphasis tags
         return WrapMessage(wrapId, InGameICChatType.Speak, source, name, message, language, obfuscated, speechVerb); // WOLFGATE: speech style
     }
 
@@ -1171,7 +1177,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (language.SpeechOverride.MessageWrapOverrides.TryGetValue(chatType, out var wrapOverride))
             wrapId = wrapOverride;
 
-        var speech = GetSpeechVerb(source, message);
+        var speech = GetSpeechVerb(source, FormattedMessage.RemoveMarkupPermissive(message)); // WOLFGATE(ChatFormatting): the verb reads the words, not their emphasis tags
         // WOLFGATE START: a voice mask's speech style wins, as it did before the language port dropped it here
         var masked = _prototypeManager.TryIndex(speechVerb, out var style);
         if (masked)
@@ -1198,7 +1204,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         var chatFont = languageFont == null ? CompOrNull<WGChatFontComponent>(source) : null;
         // WOLFGATE END
 
-        // WOLFGATE(ChatFormatting): message may contain BBCode from emphasis conversion; pass through unescaped
+        // WOLFGATE(ChatFormatting): callers pass player text through WgSafeSpeech first, so its only tags are emphasis
         return Loc.GetString(wrapId,
             ("color", color),
             ("entityName", namestring),
