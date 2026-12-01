@@ -10042,3 +10042,16 @@ Entries:
   id: 100641
   time: '2026-12-01T12:28:06.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/925
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Text typed in square brackets in speech, whispers and emotes now shows
+        as typed instead of changing how the message looks for everyone else.
+    - type: Fix
+      message: >-
+        A chat message that's too long is no longer erased; it stays in the box
+        so you can shorten it.
+  id: 100642
+  time: '2026-12-01T16:37:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/917
