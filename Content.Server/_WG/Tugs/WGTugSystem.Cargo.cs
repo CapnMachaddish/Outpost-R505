@@ -1,7 +1,10 @@
 using Content.Server.Storage.Components;
+using Content.Shared._WG.RMCCore.Inventory;
 using Content.Shared._WG.Tugs;
 using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory.VirtualItem;
+using Content.Shared.Item;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
@@ -19,6 +22,104 @@ public sealed partial class WGTugSystem
     private void OnTrolleyInit(Entity<WGTugTrolleyComponent> ent, ref ComponentInit args)
     {
         ent.Comp.Cargo = _containers.EnsureContainer<ContainerSlot>(ent, ent.Comp.ContainerId);
+    }
+
+    private void OnTrolleyInteractUsing(Entity<WGTugTrolleyComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled || !IsCargo(ent, args.Used))
+            return;
+
+        args.Handled = true;
+        StartLoadFromClick(ent, args.User, args.Used);
+    }
+
+    /// <summary>A click on a trolley or tug with the hand pulling something goes to the pulled entity, not to its virtual item.</summary>
+    private void OnPulledShouldHandle(Entity<PullableComponent> ent, ref ShouldHandleVirtualItemInteractEvent args)
+    {
+        if (ent.Comp.Puller != args.Event.User || args.Event.Target is not { } target || target == ent.Owner)
+            return;
+
+        if (HasComp<WGTugTrolleyComponent>(target) || HasComp<WGTugTrolleyComponent>(ent) && HasComp<WGTugComponent>(target))
+            args.Handle = true;
+    }
+
+    /// <summary>Clicking a trolley or tug with the hand pulling a trolley couples it on; pulling a crate, straps the crate onto a trolley.</summary>
+    private void OnPulledBeforeRangedInteract(Entity<PullableComponent> ent, ref BeforeRangedInteractEvent args)
+    {
+        // A held crate is the used entity itself and goes through the trolley's interact-using instead.
+        if (args.Handled || !args.CanReach || ent.Comp.Puller != args.User ||
+            args.Target is not { } target || target == ent.Owner)
+        {
+            return;
+        }
+
+        if (TryComp(ent, out WGTugTrolleyComponent? pulledTrolley))
+        {
+            if (!HasComp<WGTugComponent>(target) && !HasComp<WGTugTrolleyComponent>(target))
+                return;
+
+            args.Handled = true;
+            CoupleFromClick((ent, pulledTrolley), target, args.User);
+            return;
+        }
+
+        if (!TryComp(target, out WGTugTrolleyComponent? trolley))
+            return;
+
+        args.Handled = true;
+        StartLoadFromClick((target, trolley), args.User, ent);
+    }
+
+    private void StartLoadFromClick(Entity<WGTugTrolleyComponent> trolley, EntityUid user, EntityUid crate)
+    {
+        if (!IsCargo(trolley, crate))
+            Popup(trolley, user, "wg-trolley-load-not-cargo");
+        else if (trolley.Comp.Cargo?.ContainedEntity != null)
+            Popup(trolley, user, "wg-trolley-load-full");
+        else if (IsTrainMoving(trolley))
+            Popup(trolley, user, "wg-trolley-moving");
+        else if (!IsNear(crate, trolley))
+            Popup(trolley, user, "wg-trolley-load-far");
+        else
+            StartCargoDoAfter(trolley, user, crate);
+    }
+
+    private void OnCargoInserted(Entity<WGTugTrolleyComponent> ent, ref EntInsertedIntoContainerMessage args)
+    {
+        if (args.Container.ID == ent.Comp.ContainerId)
+            EnsureComp<WGTrolleyCargoComponent>(args.Entity).Trolley = ent;
+    }
+
+    private void OnCargoRemoved(Entity<WGTugTrolleyComponent> ent, ref EntRemovedFromContainerMessage args)
+    {
+        if (args.Container.ID == ent.Comp.ContainerId && !TerminatingOrDeleted(args.Entity))
+            RemComp<WGTrolleyCargoComponent>(args.Entity);
+    }
+
+    private void OnCargoGetVerbs(Entity<WGTrolleyCargoComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        // A contained crate is never accessible, so reach is checked against the trolley.
+        if (!args.CanInteract || !TryComp(ent.Comp.Trolley, out WGTugTrolleyComponent? comp) ||
+            comp.Cargo?.ContainedEntity != ent.Owner || !IsNear(args.User, ent.Comp.Trolley))
+        {
+            return;
+        }
+
+        Entity<WGTugTrolleyComponent> trolley = (ent.Comp.Trolley, comp);
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("wg-trolley-verb-unload"),
+            // Above the crate's own verbs, so alt-click picks this one.
+            Priority = 10,
+            Act = () =>
+            {
+                if (IsTrainMoving(trolley))
+                    Popup(trolley, user, "wg-trolley-moving");
+                else
+                    StartCargoDoAfter(trolley, user, null);
+            },
+        });
     }
 
     private void AddCargoVerbs(Entity<WGTugTrolleyComponent> ent, EntityUid user, GetVerbsEvent<AlternativeVerb> args)
@@ -77,7 +178,7 @@ public sealed partial class WGTugSystem
         if (!CanLoad(ent, args.User, crate))
             return;
 
-        TryLoad(ent, crate);
+        TryLoad(ent, crate, args.User);
     }
 
     private void OnUnloadDoAfter(Entity<WGTugTrolleyComponent> ent, ref WGTrolleyUnloadDoAfterEvent args)
@@ -91,14 +192,17 @@ public sealed partial class WGTugSystem
 
         // Not the user's own coordinates: a user buckled to a seat is parented to it.
         var offset = _random.NextAngle().ToWorldVec() * 0.8f;
-        TryUnload(ent, _transform.GetMoverCoordinates(args.User).Offset(offset));
+        TryUnload(ent, _transform.GetMoverCoordinates(args.User).Offset(offset), args.User);
     }
 
-    /// <summary>Straps a crate to the trolley's bed.</summary>
-    public bool TryLoad(Entity<WGTugTrolleyComponent> trolley, EntityUid crate)
+    /// <summary>Straps a crate to the trolley's bed, out of the user's hands if they hold it.</summary>
+    public bool TryLoad(Entity<WGTugTrolleyComponent> trolley, EntityUid crate, EntityUid? user = null)
     {
         if (trolley.Comp.Cargo is not { ContainedEntity: null } slot || !IsCargo(trolley, crate))
             return false;
+
+        if (user is { } holder && _hands.IsHolding(holder, crate))
+            return _hands.TryDropIntoContainer(holder, crate, slot, checkActionBlocker: false);
 
         if (TryComp(crate, out PullableComponent? pullable) && pullable.BeingPulled)
             _pulling.TryStopPull(crate, pullable);
@@ -106,13 +210,17 @@ public sealed partial class WGTugSystem
         return _containers.Insert(crate, slot);
     }
 
-    /// <summary>Takes the trolley's crate off and sets it down at the given place.</summary>
-    public bool TryUnload(Entity<WGTugTrolleyComponent> trolley, EntityCoordinates coordinates)
+    /// <summary>Takes the trolley's crate off into the user's hands if they can hold it, else sets it down at the given place.</summary>
+    public bool TryUnload(Entity<WGTugTrolleyComponent> trolley, EntityCoordinates coordinates, EntityUid? user = null)
     {
         if (trolley.Comp.Cargo?.ContainedEntity is not { } crate || !_containers.Remove(crate, trolley.Comp.Cargo))
             return false;
 
         _transform.SetCoordinates(crate, coordinates);
+        // MultiHandedItem refuses the pickup unless both hands are free, leaving the crate on the floor.
+        if (user is { } holder && HasComp<ItemComponent>(crate))
+            _hands.TryPickupAnyHand(holder, crate);
+
         return true;
     }
 
@@ -120,6 +228,7 @@ public sealed partial class WGTugSystem
     {
         return trolley.Comp.Cargo is { ContainedEntity: null } slot &&
                !TerminatingOrDeleted(crate) &&
+               (!_containers.IsEntityInContainer(crate) || _hands.IsHolding(user, crate)) &&
                IsCargo(trolley, crate) &&
                !IsTrainMoving(trolley) &&
                IsNear(user, trolley) &&
@@ -132,11 +241,11 @@ public sealed partial class WGTugSystem
         return trolley.Comp.Cargo?.ContainedEntity != null && !IsTrainMoving(trolley) && IsNear(user, trolley);
     }
 
-    /// <summary>Cargo is a closed, loose crate: an entity storage whose prototype is, or inherits from, one of the trolley's crate parents.</summary>
+    /// <summary>Cargo is a loose crate, closed if it opens, whose prototype is, or inherits from, one of the trolley's crate parents.</summary>
     private bool IsCargo(Entity<WGTugTrolleyComponent> trolley, EntityUid uid)
     {
         if (Transform(uid).Anchored ||
-            !TryComp(uid, out EntityStorageComponent? storage) || storage.Open ||
+            TryComp(uid, out EntityStorageComponent? storage) && storage.Open ||
             !TryComp(uid, out MetaDataComponent? meta) || meta.EntityPrototype is not { } prototype)
         {
             return false;

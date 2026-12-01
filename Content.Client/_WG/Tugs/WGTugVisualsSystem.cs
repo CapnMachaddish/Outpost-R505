@@ -35,14 +35,13 @@ public sealed class WGTugVisualsSystem : EntitySystem
         // The cars are offset from the lerped positions the renderer will use, so this runs after they are set.
         UpdatesAfter.Add(typeof(TransformSystem));
 
-        SubscribeLocalEvent<WGTugTrolleyComponent, AfterAutoHandleStateEvent>(OnTrolleyState);
+        SubscribeLocalEvent<WGTugTrolleyComponent, EntRemovedFromContainerMessage>(OnCargoRemoved);
     }
 
-    /// <summary>A trolley let go draws where it is again.</summary>
-    private void OnTrolleyState(Entity<WGTugTrolleyComponent> ent, ref AfterAutoHandleStateEvent args)
+    private void OnCargoRemoved(Entity<WGTugTrolleyComponent> ent, ref EntRemovedFromContainerMessage args)
     {
-        if (ent.Comp.Tug == null)
-            OffsetCar(ent, Vector2.Zero);
+        if (args.Container.ID == ent.Comp.ContainerId && _sprites.TryComp(args.Entity, out var sprite))
+            _sprite.SetOffset((args.Entity, sprite), Vector2.Zero);
     }
 
     public override void FrameUpdate(float frameTime)
@@ -62,6 +61,14 @@ public sealed class WGTugVisualsSystem : EntitySystem
                 _sprite.SetDrawDepth((uid, sprite), depth);
 
             UpdateTrain((uid, tug), xform);
+        }
+
+        // Also clears the towing offset of a trolley just uncoupled.
+        var trolleys = EntityQueryEnumerator<WGTugTrolleyComponent>();
+        while (trolleys.MoveNext(out var uid, out var trolley))
+        {
+            if (trolley.Tug == null)
+                OffsetCar(uid, Vector2.Zero);
         }
     }
 
@@ -124,16 +131,17 @@ public sealed class WGTugVisualsSystem : EntitySystem
         WGTugTrail.Trim(trail, pos, WGTugTrail.Distance(tug.Comp, count - 1) + WGTugTrail.Slack, ref tug.Comp.TailForward);
     }
 
-    /// <summary>Shifts a car's sprite, and its crate's, by a world-space offset.</summary>
+    /// <summary>Shifts a car's sprite, and its crate's, by a world-space offset; the crate also sits up on the bed.</summary>
     private void OffsetCar(EntityUid car, Vector2 world)
     {
         OffsetSprite(car, world);
         if (_trolleys.TryComp(car, out var trolley) &&
             _containers.TryGetContainer(car, trolley.ContainerId, out var container))
         {
+            var screenUpLift = (-_eye.CurrentEye.Rotation).RotateVec(new Vector2(0f, trolley.CargoLift));
             foreach (var cargo in container.ContainedEntities)
             {
-                OffsetSprite(cargo, world);
+                OffsetSprite(cargo, world + screenUpLift);
             }
         }
     }
