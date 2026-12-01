@@ -971,7 +971,7 @@ public sealed class WGCockpitTest : InteractionTest
                     {
                         var context = $"round {round}";
                         chat.Focus();
-                        Assert.That(ui.KeyboardFocused, Is.SameAs(input), context);
+                        Assert.That(ui.KeyboardFocused, Is.SameAs(input.Edit), context); // the text box inside the chat input
                         Assert.That(controller.Enter(window), Is.True, context);
                         Assert.That(input.IsInsideTree, $"{context}: the chat input takes text in the cockpit");
                         Say($"in the cockpit {round}");
@@ -984,7 +984,7 @@ public sealed class WGCockpitTest : InteractionTest
                         Assert.That(screen.GetWidget<ResizableChatBox>(), Is.SameAs(chat), $"{context}: the screen knows its chat box again");
                         Assert.That(log.EntryCount, Is.EqualTo(4 + round), $"{context}: the refill shows every line");
                         chat.Focus();
-                        Assert.That(ui.KeyboardFocused, Is.SameAs(input), $"{context}: the chat takes focus after the cockpit");
+                        Assert.That(ui.KeyboardFocused, Is.SameAs(input.Edit), $"{context}: the chat takes focus after the cockpit");
                     }
                 }
                 finally

@@ -38,6 +38,13 @@ internal sealed partial class ChatManager
             return RateLimitStatus.Allowed;
         // WOLFGATE END
 
-        return _rateLimitManager.CountAction(player, RateLimitKey);
+        // WOLFGATE(ChatInput) START: the sender's client is told, so it puts the text back
+        // return _rateLimitManager.CountAction(player, RateLimitKey);
+        var wgStatus = _rateLimitManager.CountAction(player, RateLimitKey);
+        if (wgStatus != RateLimitStatus.Allowed)
+            WgRefuse(player);
+
+        return wgStatus;
+        // WOLFGATE END
     }
 }

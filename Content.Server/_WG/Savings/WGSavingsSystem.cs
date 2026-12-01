@@ -60,27 +60,40 @@ public sealed class WGSavingsSystem : EntitySystem
 
     private void OnTransfer(EntityUid uid, BankATMComponent component, WGSavingsTransferMessage args)
     {
-        if (args.Actor is not { Valid: true } player || !_players.TryGetSessionByEntity(player, out var session))
+        if (args.Actor is { Valid: true } player)
+            Transfer((uid, component), player, args.Amount, args.ToSavings, args.UiKey);
+    }
+
+    /// <summary>Moves money between the player's bank and savings without an ATM, as the shift-end panel does.</summary>
+    public void RemoteTransfer(EntityUid player, int amount, bool toSavings, Action? done = null)
+    {
+        Transfer(null, player, amount, toSavings, null, done);
+    }
+
+    private void Transfer(Entity<BankATMComponent>? atm, EntityUid player, int amount, bool toSavings, Enum? uiKey,
+        Action? done = null)
+    {
+        if (!_players.TryGetSessionByEntity(player, out var session))
             return;
 
         if (HasComp<IronmanComponent>(player))
         {
-            Deny(uid, component, player, "wg-savings-error-ironman");
+            Deny(atm, player, "wg-savings-error-ironman");
             return;
         }
 
-        if (args.Amount <= 0)
+        if (amount <= 0)
         {
-            Deny(uid, component, player, "wg-savings-error-amount");
+            Deny(atm, player, "wg-savings-error-amount");
             return;
         }
 
         if (_pending.Add(session.UserId))
-            TransferAsync(uid, component, player, session.UserId, args.Amount, args.ToSavings, args.UiKey);
+            TransferAsync(atm, player, session.UserId, amount, toSavings, uiKey, done);
     }
 
-    private async void TransferAsync(EntityUid atm, BankATMComponent component, EntityUid player, NetUserId user,
-        int amount, bool toSavings, Enum uiKey)
+    private async void TransferAsync(Entity<BankATMComponent>? atm, EntityUid player, NetUserId user,
+        int amount, bool toSavings, Enum? uiKey, Action? done)
     {
         try
         {
@@ -89,19 +102,26 @@ public sealed class WGSavingsSystem : EntitySystem
 
             if (Deleted(player) || !TryComp<BankAccountComponent>(player, out var bank))
             {
-                Deny(atm, component, player, "bank-atm-menu-no-bank");
+                Deny(atm, player, "bank-atm-menu-no-bank");
+                return;
+            }
+
+            // The bank side follows whoever plays the body now; if that changed while savings were read, stop.
+            if (!_players.TryGetSessionByEntity(player, out var playing) || playing.UserId != user)
+            {
+                Deny(atm, player, "bank-atm-menu-transaction-denied");
                 return;
             }
 
             if (toSavings ? bank.Balance < amount : savings < amount)
             {
-                Deny(atm, component, player, "bank-insufficient-funds");
+                Deny(atm, player, "bank-insufficient-funds");
                 return;
             }
 
             if (!toSavings && amount > int.MaxValue - bank.Balance)
             {
-                Deny(atm, component, player, "wg-savings-error-bank-full");
+                Deny(atm, player, "wg-savings-error-bank-full");
                 return;
             }
 
@@ -111,7 +131,8 @@ public sealed class WGSavingsSystem : EntitySystem
                 _popup.PopupEntity(Loc.GetString("wg-savings-error-full",
                     ("max", BankSystemExtensions.ToSpesoString(limits.MaxBalance)),
                     ("room", BankSystemExtensions.ToSpesoString(limits.Room(savings)))), player, player);
-                _audio.PlayPvs(component.ErrorSound, atm);
+                if (atm is { } full)
+                    _audio.PlayPvs(full.Comp.ErrorSound, full);
                 return;
             }
 
@@ -120,7 +141,7 @@ public sealed class WGSavingsSystem : EntitySystem
             {
                 if (!_bank.TryBankWithdraw(player, amount))
                 {
-                    Deny(atm, component, player, "bank-atm-menu-transaction-denied");
+                    Deny(atm, player, "bank-atm-menu-transaction-denied");
                     return;
                 }
 
@@ -135,16 +156,17 @@ public sealed class WGSavingsSystem : EntitySystem
                 {
                     await saved;
                     await _coins.AddMonoCoinsAsync(user, amount);
-                    Deny(atm, component, player, "bank-atm-menu-transaction-denied");
+                    Deny(atm, player, "bank-atm-menu-transaction-denied");
                     return;
                 }
             }
 
             _popup.PopupEntity(Loc.GetString(toSavings ? "wg-savings-moved-to-savings" : "wg-savings-moved-to-bank",
                 ("amount", BankSystemExtensions.ToSpesoString(amount))), player, player);
-            _audio.PlayPvs(component.ConfirmSound, atm);
+            if (atm is { } used)
+                _audio.PlayPvs(used.Comp.ConfirmSound, used);
             _adminLog.Add(LogType.ATMUsage, LogImpact.Low,
-                $"{ToPrettyString(player):actor} moved {amount} {(toSavings ? "from bank to savings" : "from savings to bank")} at {ToPrettyString(atm)}");
+                $"{ToPrettyString(player):actor} moved {amount} {(toSavings ? "from bank to savings" : "from savings to bank")} at {(atm is { } at ? ToPrettyString(at.Owner).ToString() : "the shift-end panel")}");
 
             await saved;
         }
@@ -155,15 +177,17 @@ public sealed class WGSavingsSystem : EntitySystem
         finally
         {
             _pending.Remove(user);
-            if (!Deleted(atm) && !Deleted(player))
-                _bank.UpdateAtmUi(atm, component, player, uiKey);
+            if (atm is { } shown && uiKey != null && !Deleted(shown) && !Deleted(player))
+                _bank.UpdateAtmUi(shown, shown.Comp, player, uiKey);
+            done?.Invoke();
         }
     }
 
-    private void Deny(EntityUid atm, BankATMComponent component, EntityUid player, LocId message)
+    private void Deny(Entity<BankATMComponent>? atm, EntityUid player, LocId message)
     {
         _popup.PopupEntity(Loc.GetString(message), player, player);
-        _audio.PlayPvs(component.ErrorSound, atm);
+        if (atm is { } at)
+            _audio.PlayPvs(at.Comp.ErrorSound, at);
     }
 
     private void OnSpawned(PlayerSpawnCompleteEvent ev)

@@ -10042,3 +10042,53 @@ Entries:
   id: 100641
   time: '2026-12-01T12:28:06.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/925
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Text typed in square brackets in speech, whispers and emotes now shows
+        as typed instead of changing how the message looks for everyone else.
+    - type: Fix
+      message: >-
+        A chat message that's too long is no longer erased; it stays in the box
+        so you can shorten it.
+  id: 100642
+  time: '2026-12-01T16:37:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/917
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Chat filters. Click the funnel beside the chat box and tick your name,
+        job, faction, company or ship, or add your own words, to highlight
+        messages that mention them. Old highlight keywords are kept.
+    - type: Add
+      message: >-
+        Chat window options under Options, Wolfgate, Chat: opacity, fading the
+        background when your cursor is away, and fading the whole window except
+        messages that match your filters.
+    - type: Remove
+      message: >-
+        The "Automatically fill highlights" option. The name and job filters
+        replace it.
+  id: 100643
+  time: '2026-12-01T16:43:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/936
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Admins can call an emergency shift end. Everyone gets a panel to sell
+        their ship and vehicles from anywhere, bank their cash and tickets,
+        collect contract pay, use their deposit boxes and go to cryo before the
+        round ends.
+  id: 100644
+  time: '2026-12-01T21:16:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/934
+- author: Kepteyn
+  changes:
+    - type: Add
+      message: Added the Mayweather Cargo Tug cargo ship. replaces the Argent.
+  id: 100645
+  time: '2026-12-01T22:16:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/772
