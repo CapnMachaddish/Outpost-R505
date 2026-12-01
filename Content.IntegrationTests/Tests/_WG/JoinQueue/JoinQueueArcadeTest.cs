@@ -43,10 +43,13 @@ public sealed class JoinQueueArcadeTest
         await client.WaitAssertion(() => Assert.That(states.CurrentState, Is.TypeOf<JoinQueueState>()));
 
         await client.WaitPost(() => client.System<WGGameHubSystem>().RequestManifest(WGGameHubSystem.DoomGame));
-        // The server reads the data's size and version on a worker thread.
-        for (var i = 0; i < 20 && data.GetStatus(WGGameHubSystem.DoomGame) == WGGameDataStatus.Unknown; i++)
+        // The server hashes the whole data file on a worker thread, which takes wall-clock time that ticks don't measure;
+        // a busy CI runner can need several seconds.
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (data.GetStatus(WGGameHubSystem.DoomGame) == WGGameDataStatus.Unknown && waited.Elapsed < TimeSpan.FromSeconds(30))
         {
             await pair.RunTicksSync(10);
+            await Task.Delay(50);
         }
 
         Assert.That(data.GetStatus(WGGameHubSystem.DoomGame), Is.Not.EqualTo(WGGameDataStatus.Unknown),

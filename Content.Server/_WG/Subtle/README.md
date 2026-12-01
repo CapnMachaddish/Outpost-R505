@@ -2,7 +2,7 @@
 
 Subtle emotes, as in SS13 (after Meridian Rift's `subtle.dm`): emotes for the people right next to you. They are
 written in the chat composer, which opens in its Subtle mode from the **Subtle emote** verb on yourself, the Subtle key
-(`WGOpenSubtle`, U by default), **Subtle** in the channel list, or a line sent on the Subtle channel or with `%`. There
+(`WGOpenSubtle`, `-` by default), **Subtle** in the channel list, or a line sent on the Subtle channel or with `%`. There
 the target list stands where the channel list is, and picks between:
 
 - **Subtle**: every body within 1.5 tiles with an unblocked view (the eight tiles around), and the ghosts who hear the

@@ -34,8 +34,9 @@ public sealed class EmoteSpeechTest
         {
             var emotes = pair.Client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>().History
                 .Select(h => h.Msg).Where(m => m.Channel == ChatChannel.Emotes).ToList();
-            var spoken = emotes.FirstOrDefault(m => m.WrappedMessage.Contains("Over here"));
-            var plain = emotes.FirstOrDefault(m => m.WrappedMessage.Contains("shrugs"));
+            // The pooled client keeps its chat history from earlier tests, so each test matches its own words, newest first.
+            var spoken = emotes.LastOrDefault(m => m.WrappedMessage.Contains("Over here"));
+            var plain = emotes.LastOrDefault(m => m.WrappedMessage.Contains("shrugs"));
             Assert.That(spoken, Is.Not.Null, "The emote with speech didn't reach the client.");
             Assert.That(plain, Is.Not.Null, "The plain emote didn't reach the client.");
 
@@ -68,7 +69,7 @@ public sealed class EmoteSpeechTest
         {
             chat.TrySendInGameICMessage(player.Body, "Sighs loudly*hey so, where is everyone?", InGameICChatType.Speak,
                 ChatTransmitRange.Normal, player: player.Session);
-            chat.TrySendInGameICMessage(player.Body, "waves*Over here", InGameICChatType.Emote,
+            chat.TrySendInGameICMessage(player.Body, "waves*Down here", InGameICChatType.Emote,
                 ChatTransmitRange.Normal, player: player.Session);
             Assert.That(chat.WgSpeechActionVerb(player.Body), Is.Null, "The action outlived its message.");
         });
@@ -78,8 +79,9 @@ public sealed class EmoteSpeechTest
         {
             var history = pair.Client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>().History
                 .Select(h => h.Msg).ToList();
-            var said = history.FirstOrDefault(m => m.Channel == ChatChannel.Local && m.WrappedMessage.Contains("everyone"));
-            var waved = history.FirstOrDefault(m => m.Channel == ChatChannel.Emotes && m.WrappedMessage.Contains("Over here"));
+            // The pooled client keeps its chat history from earlier tests, so each test matches its own words, newest first.
+            var said = history.LastOrDefault(m => m.Channel == ChatChannel.Local && m.WrappedMessage.Contains("everyone"));
+            var waved = history.LastOrDefault(m => m.Channel == ChatChannel.Emotes && m.WrappedMessage.Contains("Down here"));
             Assert.That(said, Is.Not.Null, "The speech didn't reach the client.");
             Assert.That(waved, Is.Not.Null, "The emote didn't reach the client.");
 
@@ -90,7 +92,7 @@ public sealed class EmoteSpeechTest
                 Assert.That(said.WrappedMessage, Does.Not.Contain("*"), "The asterisk should be gone.");
                 Assert.That(said.Message, Does.StartWith("Hey so"), "Only the words are said, capitalised.");
                 Assert.That(said.Message, Does.Not.Contain("sighs"));
-                Assert.That(waved!.WrappedMessage, Does.Match("\\[color=#[0-9A-Fa-f]+\\]\"Over here\\.?\"\\[/color\\]"),
+                Assert.That(waved!.WrappedMessage, Does.Match("\\[color=#[0-9A-Fa-f]+\\]\"Down here\\.?\"\\[/color\\]"),
                     "The emote should speak the words after the asterisk.");
             });
         });
