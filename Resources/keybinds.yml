@@ -495,6 +495,18 @@ binds:
 - function: TextSubmit
   type: State
   key: NumpadEnter
+# WOLFGATE(ChatInput) START: Shift+Enter starts a new line in the chat input
+- function: WGChatNewline
+  type: State
+  key: Return
+  mod1: Shift
+  canRepeat: true
+- function: WGChatNewline
+  type: State
+  key: NumpadEnter
+  mod1: Shift
+  canRepeat: true
+# WOLFGATE END
 - function: MultilineTextSubmit
   type: State
   key: Return

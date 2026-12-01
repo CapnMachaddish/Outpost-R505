@@ -1,10 +1,10 @@
+using Content.Client._WG.ChatInput;
 using Content.Client._WG.ChatTabs;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared.Chat;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
-using static Robust.Client.UserInterface.Controls.LineEdit;
 
 namespace Content.Client.UserInterface.Systems.Chat.Widgets;
 
@@ -172,13 +172,13 @@ public partial class ChatBox
         _wgTabs.SetChannels(_wgTabs.Selected, active ? channels | channel : channels & ~channel);
     }
 
-    private void WgOnInputFocusEnter(LineEditEventArgs args)
+    private void WgOnInputFocusEnter(WGChatInputEventArgs args)
     {
         if (WgLogPoppedOut)
             _wgPopout.SetTextInput(true);
     }
 
-    private void WgOnInputFocusExit(LineEditEventArgs args)
+    private void WgOnInputFocusExit(WGChatInputEventArgs args)
     {
         if (WgLogPoppedOut)
             _wgPopout.SetTextInput(false);

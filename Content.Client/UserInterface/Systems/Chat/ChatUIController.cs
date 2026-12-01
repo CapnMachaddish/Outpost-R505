@@ -840,6 +840,7 @@ public sealed partial class ChatUIController : UIController
             text = $";{text}";
         }
 
+        text = WgFoldNewlines(prefixChannel == 0 ? channel : prefixChannel, text); // WOLFGATE(ChatInput): new lines only where a message may span them
         _manager.SendMessage(text, prefixChannel == 0 ? channel : prefixChannel);
     }
 
