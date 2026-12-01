@@ -17,6 +17,9 @@ a per-ship scorecard that measured it against the ships that sell now:
 - Carrier craft sell from their carrier's console. The consoles of the Ledokol and M-Class
   are restored with a `WG` prefix (`Entities/carrier_consoles.yml`), because `Resources/mono_migration.yml`
   deletes the old IDs on load. The Ledokol's rams need a `ShipVoucherLedokolAttachment`.
+- Nine stay admin only (`WGAdminOnlyVessel`, `group: Custom`, the old group kept as a comment and as
+  `mapchecker_group_override`): Argent, Kortik-EM, Zephyr, Jaguar and Pacem live on in current ships, Hunter, Hydra
+  and Infiltrator have no Syndicate yard, and no carrier sells the Veska. The spawner lists them under Admin only.
 - Seven stay admin only (`WGAdminOnlyVessel`, `group: Custom`, the old group kept as a comment and as
   `mapchecker_group_override`): Kortik-EM, Zephyr, Jaguar and Pacem live on in current ships, Hunter, Hydra and
   Infiltrator have no Syndicate yard. The spawner lists them under Admin only.
