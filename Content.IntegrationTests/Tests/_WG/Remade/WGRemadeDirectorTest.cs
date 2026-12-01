@@ -30,6 +30,9 @@ public sealed class WGRemadeDirectorTest
 {
     private const int DeckRadius = 22;
 
+    /// <summary>The one Remade the wave test can afford: the cheapest at Growth, and a melee hunter.</summary>
+    private const string WaveMob = "WGRemadeHopper";
+
     /// <summary>Lays a square of plating round the test grid's origin.</summary>
     internal static void LayDeck(TestPair pair, TestMapData map)
     {
@@ -184,6 +187,16 @@ public sealed class WGRemadeDirectorTest
         {
             var director = entMan.GetComponent<WGRemadeDirectorComponent>(scion);
             Assert.That(director.Biomass, Is.GreaterThanOrEqualTo(director.FirstGrowthBiomass), "biomass wasn't paid out at Growth.");
+
+            // The wave is bought by weight, and a wave of Spitters shoots the crewman dead from where it lands; with no
+            // living player near, the NPCs sleep and nothing comes. Biomass for one Hopper makes the wave one melee hunter.
+            var hopper = server.ProtoMan.Index<WGRemadeMobPrototype>(WaveMob);
+            var cheaper = server.ProtoMan.EnumeratePrototypes<WGRemadeMobPrototype>()
+                .Where(mob => mob.ID != hopper.ID && mob.SpawnWeight > 0f && mob.MinStage <= WGMonolithStage.Growth && mob.Cost < hopper.Cost + 5f)
+                .Select(mob => mob.ID);
+            Assert.That(cheaper, Is.Empty, $"another Growth Remade costs about what a {WaveMob} does, so the wave isn't pinned to it.");
+            director.Biomass = hopper.Cost;
+
             director.Phase = WGRemadeDirectorPhase.Stalk;
             director.PhaseEnd = server.ResolveDependency<IGameTiming>().CurTime;
         });
@@ -196,7 +209,7 @@ public sealed class WGRemadeDirectorTest
         await server.WaitAssertion(() =>
         {
             Assert.That(director.Horde, Is.Not.Empty, "no wave came.");
-            Assert.That(director.Horde.Count, Is.LessThanOrEqualTo(WGRemadeDirectorSystem.HordeCap(WGMonolithStage.Growth)));
+            Assert.That(director.Horde.Select(remade => entMan.GetComponent<MetaDataComponent>(remade).EntityPrototype?.ID), Is.EqualTo(new[] { WaveMob }));
             startDistance = Nearest();
             Assert.That(startDistance, Is.GreaterThan(14f), "the wave came in where the crewman could see it.");
         });
@@ -205,10 +218,8 @@ public sealed class WGRemadeDirectorTest
 
         await server.WaitAssertion(() =>
         {
-            var states = director.Horde.Select(remade =>
-                (entMan.TryGetComponent<NPCSteeringComponent>(remade, out var steering) ? steering.Status.ToString() : "no steering")
-                + (entMan.HasComponent<ActiveNPCComponent>(remade) ? " awake" : " asleep"));
-            Assert.That(Nearest(), Is.LessThan(startDistance - 3f), $"the wave didn't hunt the crewman: {string.Join(", ", states)}.");
+            var states = director.Horde.Select(remade => Describe(pair, remade));
+            Assert.That(Nearest(), Is.LessThan(startDistance - 3f), $"the wave didn't hunt the crewman: {string.Join("; ", states)}.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
         });

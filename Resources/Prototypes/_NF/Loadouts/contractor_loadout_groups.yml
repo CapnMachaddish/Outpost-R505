@@ -207,6 +207,7 @@
   - ContractorClothingUniformJumpskirtYellowTurtleneckDress
   - ContractorClothingUniformJumpskirtYellowOldDress
   - ContractorClothingUniformJabroni
+  - WGLoadoutClothingUnderTacticalMaid #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
   # WOLFGATE(ClownCosmetics) START
   - WGContractorClothingUniformCircusClown
   - WGContractorClothingUniformJokester
@@ -381,6 +382,9 @@
   - ContractorClothingOuterWinterHydro
   - ContractorClothingOuterWinterBar
   - ContractorClothingOuterWinterChef
+  - WGLoadoutClothingSuitArmorCustom #WOLFGATE: Adds custom armor vest and armored labcoat for vagrants
+  - WGLoadoutClothingSuitArmorLabCoat #WOLFGATE: Adds custom armor vest and armored labcoat for vagrants
+  - WGLoadoutClothingSuitTacticalMaidApron #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronOveralls
   - WGMeridianLoadoutClothingSuitApronOverallsLoneskirt
@@ -712,7 +716,6 @@
   - WGContractorClothingShoesJokester
   - WGContractorClothingShoesJesterEvilJanglers
   - WGContractorClothingShoesMimeBoots
-  - WGContractorClothingUnderSocksMime
   - WGContractorClothingShoesFurBootsMime
   - WGContractorClothingShoesClownSandals
   - WGContractorClothingShoesHarlequin
@@ -769,6 +772,9 @@
   - ContractorClothingHeadHatSurgcapPurple
   - ContractorClothingHeadHatFedoraGrey
   - ContractorClothingHeadHatFedoraBrown
+  - WGLoadoutClothingHeadConductorCap #WOLFGATE: Adds colorable station rep cap for vagrants
+  - WGLoadoutClothingHeadPilotCap #WOLFGATE(Clothing): Adds colorable peaked cap for vagrants
+  - WGLoadoutClothingHeadTacticalMaidHeadband #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingHeadBeanie
   - WGMeridianLoadoutClothingHeadBeretEngi
@@ -1508,12 +1514,10 @@
   id: ContractorCartridge
   name: loadout-group-contractor-cartridge
   minLimit: 0
-  maxLimit: 5
+  # WOLFGATE(PdaStorage): one preloaded software disk instead of loose cartridges
+  maxLimit: 1
   loadouts:
-  - ContractorAppraisalCartridge
-  - ContractorMedTekCartridge
-  - ContractorNetProbeCartridge
-  - ContractorLogProbeCartridge
+  - ContractorSoftwareDisk
 
 - type: loadoutGroup
   id: ContractorImplanter

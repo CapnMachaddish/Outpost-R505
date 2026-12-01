@@ -8,7 +8,8 @@ Rolled down, a suit uses Meridian Rift's drawn `_d` sprite where we share the su
 `Textures/_WG/RolledSleeves/Meridian/<original rsi path>` by `Tools/_WG/RolledSleeves/import_meridian_rolldowns.py`,
 which matches our worn sprites to Meridian's by pixels and skips `_d` sprites that only roll the sleeves. Every other suit, and rolled sleeves on all of them, is
 restyled at draw time: `WGRolledSleevesVisualsSystem` gives the worn layers the `WGRolledSleeves` shader (or
-`WGRolledSleevesDisplaced` where the species or body type displaces the suit) and feeds it a state of
+`WGRolledSleevesDisplaced` where the species or body type displaces the suit, each with an unshaded twin for layers
+that glow) and feeds it a state of
 `Textures/_WG/RolledSleeves/sleeve_mask.rsi`. A mask pixel can cut the suit, shade it, or sample it from elsewhere:
 `sleeves` cuts below the elbow with a one-pixel rolled cuff, as Meridian draws it; `down` cuts above the belt and draws the tied sleeves from the
 suit's own chest colours. `Tools/_WG/RolledSleeves/generate_sleeve_mask.py` builds both from the human body
@@ -79,6 +80,8 @@ sprite, or shader and mask).
 - [`Resources/Textures/_WG/RolledSleeves/Meridian/Clothing/Uniforms/Jumpsuit/security_grey.rsi/`](../../../Resources/Textures/_WG/RolledSleeves/Meridian/Clothing/Uniforms/Jumpsuit/security_grey.rsi/)
 - [`Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves.swsl`](../../../Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves.swsl)
 - [`Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_displaced.swsl`](../../../Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_displaced.swsl)
+- [`Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_displaced_unshaded.swsl`](../../../Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_displaced_unshaded.swsl)
+- [`Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_unshaded.swsl`](../../../Resources/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_unshaded.swsl)
 - [`Resources/Textures/_WG/RolledSleeves/sleeve_mask.rsi/`](../../../Resources/Textures/_WG/RolledSleeves/sleeve_mask.rsi/)
 
 ### Tools

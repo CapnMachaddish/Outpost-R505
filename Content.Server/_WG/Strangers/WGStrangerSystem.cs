@@ -129,7 +129,10 @@ public sealed partial class WGStrangerSystem : EntitySystem
         {
             if (HasComp<MobStateComponent>(current) || HasComp<VehicleInteriorComponent>(current))
                 return current;
-            current = Transform(current).ParentUid;
+            // A shot's origin can be deleted by the time its damage lands.
+            if (!TryComp(current, out TransformComponent? xform))
+                return null;
+            current = xform.ParentUid;
         }
         return null;
     }

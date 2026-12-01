@@ -470,8 +470,15 @@ public sealed partial class StyleWolfgate
                 .Prop(PanelContainer.StylePropertyPanel, chatPanel),
             Element<Button>().Class(StyleNano.StyleClassChatChannelSelectorButton)
                 .Prop(Button.StylePropertyStyleBox, pill),
-            Element<Button>().Class(ChatTabBar.StyleClassChatTab)
-                .Prop(Button.StylePropertyStyleBox, chatTab),
+            // The tabs, and the collapse button beside them, which holds an icon rather than a label
+            Element<ContainerButton>().Class(ChatTabBar.StyleClassChatTab)
+                .Prop(ContainerButton.StylePropertyStyleBox, chatTab),
+            Element<ChatTabChevron>()
+                .Prop(ChatTabChevron.StylePropertyColor, Text),
+            // The shade and arrow over an edge of the tab row with more tabs past it
+            Element<ChatTabStrip>()
+                .Prop(ChatTabChevron.StylePropertyColor, Text)
+                .Prop(ChatTabChevron.StylePropertyShade, ChatBackground.WithAlpha(0.9f)),
             Element<ContainerButton>().Class(StyleNano.StyleClassChatFilterOptionButton)
                 .Prop(ContainerButton.StylePropertyStyleBox, pillBordered),
             Element<ContainerButton>().Class(StyleNano.StyleClassChatFilterOptionButton).Pseudo(ContainerButton.StylePseudoClassNormal)
@@ -582,6 +589,6 @@ public sealed partial class StyleWolfgate
                 .Prop(Control.StylePropertyModulateSelf, ContextPressed),
         };
 
-        return rules.Concat(RoundSetupRules()).Concat(LobbyRules()).Concat(CreatorRules()).Concat(LoadoutRules()).ToArray();
+        return rules.Concat(RoundSetupRules()).Concat(LobbyRules()).Concat(CreatorRules()).Concat(LoadoutRules()).Concat(OptionsRules()).Concat(PdaUiRules()).ToArray(); // WOLFGATE(PdaUi): program view rules
     }
 }

@@ -1,3 +1,4 @@
+using Content.Server._WG.ShipTiers;
 using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.ShipRepair;
@@ -56,6 +57,7 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
     [Dependency] private WGShipAccessServerSystem _access = default!;
     [Dependency] private WGShipAccessSystem _credentials = default!;
     [Dependency] private WGSafeSpawnSystem _safeSpawn = default!;
+    [Dependency] private WGShipTierSystem _shipTiers = default!;
 
     private readonly Dictionary<int, Scenario> _scenarios = new();
 
@@ -162,7 +164,7 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
         }
         var vessel = _prototypes.Index<VesselPrototype>(vesselId!);
         reason = "wg-round-setup-ship-load-failed";
-        if (!_loader.TryLoadGrid(mapId, vessel.ShuttlePath, out var loaded, offset: _random.NextVector2(1500f, 6000f)))
+        if (!LoadHull(mapId, vessel.ShuttlePath, _random.NextVector2(1500f, 6000f), out var loaded))
             return false;
         var hull = loaded.Value.Owner;
         EntityManager.AddComponents(hull, vessel.AddComponents);
@@ -171,9 +173,19 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
             Del(hull);
             return false;
         }
-        var positioned = location == WGShipStartLocation.RandomSpace
-            ? FindClearPosition(hull, loaded.Value.Comp, mapEntity.Value, mapId)
-            : TryStartAtStation(hull, loaded.Value.Comp, mapEntity.Value, mapId, faction);
+        bool positioned;
+        try
+        {
+            positioned = location == WGShipStartLocation.RandomSpace
+                ? FindClearPosition(hull, loaded.Value.Comp, mapEntity.Value, mapId)
+                : TryStartAtStation(hull, loaded.Value.Comp, mapEntity.Value, mapId, faction);
+        }
+        catch
+        {
+            // A throw here would otherwise strand the loaded hull in space with no station or owner.
+            Del(hull);
+            throw;
+        }
         if (!positioned)
         {
             reason = location == WGShipStartLocation.RandomSpace ? reason : "wg-round-setup-ship-no-station-space";
@@ -192,7 +204,7 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
         return true;
     }
 
-    /// <summary>The numbered name a shipyard purchase of the vessel gets, such as "HT Sagittarius EXP14-123".</summary>
+    /// <summary>The numbered name a shipyard purchase of the vessel gets, such as "BT-Y Metis EXP14-123".</summary>
     private string VesselStationName(VesselPrototype vessel)
     {
         if (_prototypes.TryIndex<GameMapPrototype>(vessel.ID, out var gameMap) &&

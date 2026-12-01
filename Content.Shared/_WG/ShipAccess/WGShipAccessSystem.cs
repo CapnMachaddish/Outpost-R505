@@ -78,10 +78,14 @@ public sealed partial class WGShipAccessSystem : EntitySystem
         return _borgCards.TryGetCard(user, out card);
     }
 
-    /// <summary>The crew record key a card carries. False for a card without a crew record, which no reader can be given.</summary>
+    /// <summary>
+    /// The crew record key a card carries. False for a card without a crew record, or whose record's station is gone
+    /// (a sold or scrapped ship), which no reader can be given.
+    /// </summary>
     public bool TryGetKey(EntityUid card, out WGShipAccessKey key)
     {
-        if (TryComp<StationRecordKeyStorageComponent>(card, out var storage) && storage.Key is { } recordKey)
+        if (TryComp<StationRecordKeyStorageComponent>(card, out var storage) && storage.Key is { } recordKey &&
+            !TerminatingOrDeleted(recordKey.OriginStation))
         {
             key = ToKey(recordKey);
             return true;

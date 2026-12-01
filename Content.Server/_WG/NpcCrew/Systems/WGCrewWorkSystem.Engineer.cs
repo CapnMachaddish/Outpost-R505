@@ -237,8 +237,9 @@ public sealed partial class WGCrewWorkSystem
     {
         if (TryComp<SolidFuelGeneratorAdapterComponent>(generator, out var solid))
         {
-            var stacks = EntityQueryEnumerator<PhysicalCompositionComponent, StackComponent, TransformComponent>();
-            while (stacks.MoveNext(out var uid, out var composition, out _, out var xform))
+            // Walk the stacks, not everything made of a material.
+            var stacks = EntityQueryEnumerator<StackComponent, PhysicalCompositionComponent, TransformComponent>();
+            while (stacks.MoveNext(out var uid, out _, out var composition, out var xform))
             {
                 if (xform.GridUid == grid && composition.MaterialComposition.ContainsKey(solid.FuelMaterial) && Loose(uid, engineer))
                     return uid;
@@ -435,6 +436,21 @@ public sealed partial class WGCrewWorkSystem
         }
 
         return false;
+    }
+
+    /// <summary>Whether a grid's whole plant is out: it has one, every generator and antimatter engine is empty and no reactor stands.</summary>
+    public bool PlantOut(EntityUid grid)
+    {
+        var any = false;
+        foreach (var machine in Plant(grid))
+        {
+            if (!(HasComp<FuelGeneratorComponent>(machine) && _generators.GetFuel(machine) <= 0f
+                  || TryComp<AmeControllerComponent>(machine, out var controller) && Antimatter(controller) <= 0))
+                return false;
+            any = true;
+        }
+
+        return any;
     }
 
     /// <summary>Whether a grid has a plant an engineer could tend: a fuel generator, an antimatter engine or a fission reactor.</summary>

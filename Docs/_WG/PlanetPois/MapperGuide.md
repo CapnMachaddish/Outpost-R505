@@ -42,6 +42,16 @@ the site's floor, and save both levels. `Tools/_WG/PlanetPois/roadside_map.py <s
 turned with the site, and the floor is opened over its stairs. A world with no level under its ground (caverns off and no
 city) gets the house without the basement, its floor whole.
 
+### Which sites a world gets
+
+`minCount` is how many of a site are guaranteed; `maxCount` caps it. A table draws between its own `minCount` and
+`maxCount` sites: the guaranteed ones first, then the rest by weight. Guaranteed sites that add up to the table's
+`maxCount` leave no room for any optional one, so keep the sum well under it.
+
+The tests don't require any particular site on a world except the comms outpost. They check what the table lists: every
+map loads inside its footprint with its road entrances clear to the road's full width and shoulder, guaranteed sites
+are placed, and the roads join up.
+
 ## Content roadmap
 
 What the worlds could use next, for mappers to build by hand.

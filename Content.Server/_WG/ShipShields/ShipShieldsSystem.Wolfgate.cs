@@ -20,6 +20,12 @@ public sealed partial class ShipShieldsSystem
     // The surface covers one tick of travel below the default projectile raycast cutoff.
     private const float ShieldSurfaceRadius = 0.65f;
 
+    /// <summary>How far, in metres, a shield may trail its ship before it is moved.</summary>
+    private const float ShieldFollowSlack = 0.01f;
+
+    /// <summary>How far a shield may trail its ship's turn before it is moved: about 1 cm at a 100 m hull edge.</summary>
+    private const double ShieldFollowSlackRadians = 0.0001;
+
     [Dependency] private SharedMapSystem _wgShieldMap = default!;
     private readonly HashSet<EntityUid> _wgChangedShieldHulls = new();
     private float _wgHullAccumulator;
@@ -33,12 +39,12 @@ public sealed partial class ShipShieldsSystem
         SubscribeLocalEvent<ShipShieldedComponent, MoveEvent>(OnWolfgateShieldGridMove);
         SubscribeLocalEvent<ShipShieldedComponent, EntityTerminatingEvent>(OnWolfgateShieldGridTerminating);
         InitializeWolfgateDeflectors();
+        InitializeWolfgateShieldCosts();
     }
 
     private void OnWolfgateShieldGridMove(EntityUid uid, ShipShieldedComponent component, ref MoveEvent args)
     {
-        if (!TerminatingOrDeleted(uid) && !TerminatingOrDeleted(component.Shield))
-            FollowWolfgateShieldGrid(component.Shield, uid);
+        FollowWolfgateShieldGrid(component.Shield, uid, args.Component);
     }
 
     private void OnWolfgateShieldGridTerminating(EntityUid uid, ShipShieldedComponent component, ref EntityTerminatingEvent args)
@@ -48,8 +54,13 @@ public sealed partial class ShipShieldsSystem
     }
     private void OnWolfgateShieldTileChanged(ref TileChangedEvent args)
     {
-        if (HasComp<ShipShieldedComponent>(args.Entity) && args.Changes.Any(c => c.OldTile.IsEmpty != c.NewTile.IsEmpty))
+        if (!args.Changes.Any(c => c.OldTile.IsEmpty != c.NewTile.IsEmpty))
+            return;
+        if (HasComp<ShipShieldedComponent>(args.Entity))
             _wgChangedShieldHulls.Add(args.Entity);
+        // A hull's own heat capacity follows its size.
+        if (TryComp<WGShipHeatComponent>(args.Entity, out var hull))
+            hull.Sized = false;
     }
 
     /// <summary>Refreshes changing hulls and emitter health.</summary>
@@ -58,6 +69,9 @@ public sealed partial class ShipShieldsSystem
         UpdateWolfgateFtlShields();
         UpdateWolfgateShieldTails();
         UpdateWolfgateShieldPvs(frameTime);
+        UpdateWolfgateHullHeat(frameTime);
+        UpdateWolfgateVents();
+        UpdateWolfgateRadarMarks(frameTime);
         var query = EntityQueryEnumerator<WGShipShieldVisualsComponent, ShipShieldComponent>();
         while (query.MoveNext(out var uid, out var visuals, out var shield))
             UpdateWolfgateShieldHealth(uid, visuals, shield.Source);
@@ -77,21 +91,38 @@ public sealed partial class ShipShieldsSystem
     }
 
     /// <summary>Keeps the perimeter in the map broadphase beyond the grid tile bounds.</summary>
-    private void FollowWolfgateShieldGrid(EntityUid shield, EntityUid grid)
+    private void FollowWolfgateShieldGrid(EntityUid shield, EntityUid grid, TransformComponent? gridTransform = null)
     {
-        if (TerminatingOrDeleted(shield) || TerminatingOrDeleted(grid) ||
-            !TryComp(grid, out TransformComponent? gridTransform))
+        if (TerminatingOrDeleted(shield) || TerminatingOrDeleted(grid) || !Resolve(grid, ref gridTransform, false))
             return;
-        if (gridTransform.MapUid == null || gridTransform.MapID == MapId.Nullspace)
+        var shieldTransform = Transform(shield);
+        if (gridTransform.MapUid is not { } map || gridTransform.MapID == MapId.Nullspace)
         {
-            _transformSystem.DetachEntity(shield);
+            if (shieldTransform.ParentUid.IsValid())
+                _transformSystem.DetachEntity(shield, shieldTransform);
             return;
         }
-        var origin = _transformSystem.ToMapCoordinates(new EntityCoordinates(grid, Vector2.Zero));
+        // Runs on every move of a moving hull, so a grid on its map reads its local pose instead of walking matrices.
+        Vector2 position;
+        Angle rotation;
+        if (gridTransform.ParentUid == map)
+        {
+            position = gridTransform.LocalPosition;
+            rotation = gridTransform.LocalRotation;
+        }
+        else
+        {
+            var origin = _transformSystem.ToMapCoordinates(new EntityCoordinates(grid, Vector2.Zero));
+            position = Vector2.Transform(origin.Position, _transformSystem.GetInvWorldMatrix(map));
+            rotation = _transformSystem.GetWorldRotation(gridTransform) - _transformSystem.GetWorldRotation(map);
+        }
+        // Moving the shield reinserts every perimeter fixture; a drift this small isn't worth it, and the gap never grows past it.
+        if (shieldTransform.ParentUid == map &&
+            (shieldTransform.LocalPosition - position).LengthSquared() < ShieldFollowSlack * ShieldFollowSlack &&
+            Math.Abs(Angle.ShortestDistance(shieldTransform.LocalRotation, rotation).Theta) < ShieldFollowSlackRadians)
+            return;
         // One call, so a ship's move costs the shield one move event and one lookup update rather than two.
-        var coordinates = _transformSystem.ToCoordinates(origin);
-        var rotation = _transformSystem.GetWorldRotation(grid) - _transformSystem.GetWorldRotation(coordinates.EntityId);
-        _transformSystem.SetCoordinates(shield, Transform(shield), coordinates, rotation);
+        _transformSystem.SetCoordinates(shield, shieldTransform, new EntityCoordinates(map, position), rotation);
     }
 
     /// <summary>Passes shots from the protected ship, other protected autonomous fire and rounds a deflector already slowed.</summary>
@@ -231,8 +262,11 @@ public sealed partial class ShipShieldsSystem
             var previousDamage = emitter.Damage;
             var ev = new ShieldDeflectedEvent(args.ProjUid, projectile);
             RaiseLocalEvent(source, ref ev);
-            emitter.Damage = previousDamage + (emitter.Damage - previousDamage) / strength;
-            ReportWolfgateShieldAttack(component, emitter.Damage - previousDamage, launchGrid, projectile.Weapon, projectile.Shooter);
+            var hit = emitter.Damage - previousDamage;
+            var absorbed = hit / strength;
+            // The generator is charged its share of the hit; the hull's own capacity takes the rest.
+            emitter.Damage = previousDamage + WolfgateHitCharge(source, emitter, absorbed, hit);
+            ReportWolfgateShieldAttack(component, absorbed, launchGrid, projectile.Weapon, projectile.Shooter);
             var impactStrength = WGShipShieldEffects.ImpactStrength(emitter.Damage - previousDamage,
                 WGShipShieldEffects.EffectiveCapacity(emitter.DamageLimit, emitter.MaxDraw, emitter.PowerModifier, emitter.DamageExp));
             WolfgateShieldImpact(uid, impactPosition, impactStrength);

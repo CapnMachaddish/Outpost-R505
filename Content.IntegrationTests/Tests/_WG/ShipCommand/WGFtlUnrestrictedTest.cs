@@ -16,7 +16,7 @@ namespace Content.IntegrationTests.Tests._WG.ShipCommand;
 [TestFixture]
 public sealed class WGFtlUnrestrictedTest
 {
-    private static readonly ResPath Hull = new("/SharedMaps/_WG/OldVessels/balor.yml");
+    private static readonly ResPath Hull = new("/SharedMaps/_WG/OldVessels/BlackMarket/bastion.yml");
 
     [Test]
     public async Task MassLimitDoesNotHoldAnUnrestrictedGrid()

@@ -35,8 +35,11 @@ carries its deed (`deed`, `WGEncounterShipDeed` by default; null for none) and d
 encounter, cancels its crew's orders, frees its passengers, opens its clamps and makes it immune to cleanup, so it
 never despawns. It gives no ownership; the encounter completes once it has no ships left.
 
-`WGEncounterSeizureSystem` marks a ship boarders hold (`WGCrewSeizedHullComponent`): at once when its whole crew is down
-with a stranger aboard, or when its crew is fighting a stranger at its helm. Every other encounter ship of its own side
+`WGEncounterSeizureSystem` marks a ship boarders hold (`WGCrewSeizedHullComponent`) when a stranger pilots it or has a
+gunnery console of it open: at once when its whole crew is down (boarding or looting a dead-crew wreck alone doesn't
+seize it), or when its crew is fighting him or gives him no leave (`WGCrewSecuritySystem.IsAuthorized`): a friend handed the helm is no boarder, and doesn't
+cover for another stranger at the guns. Cockpit gunnery counts as being at the guns. A crew that hadn't turned on the
+hijacker answers him as an attacker once the ship is seized. Every other encounter ship of its own side
 (same crew profile or company family) within 15 km that is not a derelict or seized itself, and its escort formation,
 then takes it for an attacker that has opened fire and a declared threat,
 reported again every 5 s while it stays seized, so its colours excuse nothing and an interrogating zone asks it nothing.
@@ -166,7 +169,7 @@ with nobody left aboard they are its crew and stay on it. Extorters share what t
 leaving alone, has as its mark or is boarding is not gone for by another. Extorter encounters are
 `lifetime: Persistent`: no clock, no jump out, no share of the budget, and the scheduler's one-of-a-kind rule keeps at
 most one of each prototype alive. `extorters.yml` has three tiers flying as the Reavers with a warrant on the crew: light
-(Hazel, Green, 25000 toll, 15000 base), medium (Metis or Mudskipper, Regular, 60000 toll, 40000 base) and heavy (Kalisto
+(Tick, Green, 25000 toll, 15000 base), medium (Metis or Mudskipper, Regular, 60000 toll, 40000 base) and heavy (Kalisto
 or Scallywag, Veteran, four guards, 150000 toll, 90000 base). The admin window and `wg_encounter list` show what each
 extorter is doing (roaming, closing on a ship, hailing with the attempt, waiting for an answer, boarding) and what any
 warrant pays now.

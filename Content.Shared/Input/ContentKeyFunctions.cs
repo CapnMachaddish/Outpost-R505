@@ -13,6 +13,7 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction WGOfferItem = "WGOfferItem"; // WOLFGATE(ExtraInteractions): hold out the active item
         public static readonly BoundKeyFunction ExamineEntity = "ExamineEntity";
         public static readonly BoundKeyFunction FocusChat = "FocusChatInputWindow";
+        public static readonly BoundKeyFunction WGChatNewline = "WGChatNewline"; // WOLFGATE(ChatInput): Shift+Enter starts a new line in the chat input
         public static readonly BoundKeyFunction FocusLocalChat = "FocusLocalChatWindow";
         public static readonly BoundKeyFunction FocusEmote = "FocusEmote";
         public static readonly BoundKeyFunction FocusWhisperChat = "FocusWhisperChatWindow";

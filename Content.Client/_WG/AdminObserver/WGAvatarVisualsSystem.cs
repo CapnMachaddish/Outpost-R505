@@ -2,6 +2,7 @@ using Content.Client.Clothing;
 using Content.Client.Hands.Systems;
 using Content.Client.Inventory;
 using Content.Shared._WG.AdminObserver;
+using Content.Shared.Ghost;
 using Content.Shared.Hands.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
@@ -25,8 +26,9 @@ public sealed partial class WGAvatarVisualsSystem : EntitySystem
     [Dependency] private HandsSystem _hands = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
-    /// <summary>Layers with this shader are displacement maps, which must keep it to work.</summary>
+    /// <summary>Layers with these shaders are displacement maps, which must keep it to work.</summary>
     private const string DisplacementShader = "DisplacedDraw";
+    private const string UnshadedDisplacementShader = "WGMarkingGlowDisplaced";
 
     /// <summary>How often a character avatar's sprite is copied from its body again.</summary>
     private static readonly TimeSpan BodyRefresh = TimeSpan.FromSeconds(0.5);
@@ -110,7 +112,7 @@ public sealed partial class WGAvatarVisualsSystem : EntitySystem
     {
         for (var i = 0; ent.Comp.TryGetLayer(i, out var layer); i++)
         {
-            if (layer.ShaderPrototype != DisplacementShader)
+            if (layer.ShaderPrototype != DisplacementShader && layer.ShaderPrototype != UnshadedDisplacementShader)
                 ent.Comp.LayerSetShader(i, "unshaded");
         }
     }
@@ -125,6 +127,10 @@ public sealed partial class WGAvatarVisualsSystem : EntitySystem
         _sprite.CopySprite((EntityUid.Invalid, own), (ent.Owner, ent.Comp));
         if (TryComp<AppearanceComponent>(ent, out var appearance))
             _appearance.QueueUpdate(ent, appearance);
+
+        // The prototype's sprite is untinted; the ghost system only tints on a state change, which hiding doesn't send.
+        if (TryComp<GhostComponent>(ent, out var ghost))
+            _sprite.LayerSetColor((ent.Owner, ent.Comp), 0, ghost.Color);
 
         // Its own sprite shows what it wears and holds again.
         if (TryComp<InventoryComponent>(ent, out var inventory))
