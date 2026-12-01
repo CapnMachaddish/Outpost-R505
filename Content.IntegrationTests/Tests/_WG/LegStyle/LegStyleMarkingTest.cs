@@ -89,4 +89,29 @@ public sealed class LegStyleMarkingTest : InteractionTest
                 && shader == "WGMarkingGlowLegDisplaced", Is.True, "The glowing leg marking lost the cutting shader.");
         });
     }
+
+    /// <summary>A marking whose prototype is unshaded keeps its shape on digitigrade legs, and is plainly unshaded on others.</summary>
+    [TestCase(LegStance.Digitigrade, "WGMarkingGlowLegDisplaced")]
+    [TestCase(LegStance.Plantigrade, "unshaded")]
+    public async Task UnshadedMarkingTest(LegStance stance, string expected)
+    {
+        const string marking = "DwarfConstellationLLeg";
+        const string layer = "DwarfConstellationLLeg-dwarfconstellationlleg";
+        var target = await SpawnTarget("MobDwarf");
+        var profile = HumanoidCharacterProfile.DefaultWithSpecies("Dwarf");
+        profile = profile.WithCharacterAppearance(profile.Appearance.WithMarkings(new List<Marking> { new(marking, 1) }));
+
+        await Server.WaitPost(() => SEntMan.System<SharedHumanoidAppearanceSystem>()
+            .LoadProfile(ToServer(target), profile.WithLegStance(stance)));
+        await RunTicks(5);
+
+        await Client.WaitAssertion(() =>
+        {
+            var spriteUid = ToClient(target);
+            var sprites = CEntMan.System<SpriteSystem>();
+            var sprite = CEntMan.GetComponent<SpriteComponent>(spriteUid);
+            Assert.That(sprites.LayerMapTryGet((spriteUid, sprite), layer, out var index, false), Is.True, "The marking isn't drawn.");
+            Assert.That(((SpriteComponent.Layer) sprite[index]).ShaderPrototype?.Id, Is.EqualTo(expected));
+        });
+    }
 }
