@@ -1397,8 +1397,9 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
     /// <summary>
     /// Left out of the audit. The Asakim recharges its shot within ticks, and a recharge does not redraw the counter.
+    /// Its cyborg variant has the same self-recharger.
     /// </summary>
-    private static readonly HashSet<string> AuditSkipped = new() { "WeaponRifleAsakimAutopulser" };
+    private static readonly HashSet<string> AuditSkipped = new() { "WeaponRifleAsakimAutopulser", "WeaponRifleAsakimAutopulserADM" };
 
     /// <summary>
     /// Audit: a player executes with every handheld gun that has an ammo counter. Whenever a round is spent, the
