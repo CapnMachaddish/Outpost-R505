@@ -47,7 +47,8 @@ Implants (`kind: Upgrade`) are a set of their own (`AugmentImplants`), not slot 
 part it goes in, matching its autosurgeon's target. A part holds `implantSlots` of them (a J.W.L arm or S.P.E.E.D leg
 two, other limbs and natural parts one, the torso two or three under a cyber chest, a missing limb none), and `host`
 says whether that part must be synthetic: a cybernetic or trait limb, plating, or a natural part not built of flesh (an
-IPC's). Mantis blades need one. A
+IPC's). Mantis blades need one. When a round ends, the character's own implants are fitted to their parts first, so one
+put in by a kit can't push a paid-for one out. A
 hand or foot with no pick of its own counts as its limb's (`WGAugmentRules.LimbAbove`). An
 implant that no longer fits after a limb changes is dropped. They are stored in the augments column as `Implant:`
 entries; the old one-per-slot entries (`LeftArmImplant`, `Dermal`, ...) still load.
@@ -83,6 +84,9 @@ others are night vision with the quad-tube goggles' settings, minus the tubes, e
 plays the goggles' click under a raised scanner chirp and a quarter-second glitch (`WGThermalGlitchOverlay`) in the new
 band's colour, with no text. The wash isn't in the thermal vision's network state, so `WGThermalTintsVisualsSystem`
 copies it from the band on every state. They keep eye protection but not flash immunity.
+
+The cybernetic security and diagnostic eyes carry their HUD in `WGHudEyesComponent`: an action (`WGHudEyesSystem`)
+takes the HUD's components off the body and puts them back. It starts on, and comes back on after an EMP.
 
 The TSF KR-30 and KR-31 "Corona" frag and concussion charges (`WGAugmentHaloBurst`, `WGAugmentHaloStun`,
 `WGBurstLauncherSystem`) are chest upgrades that throw a ring of eight amber orbs
@@ -133,7 +137,8 @@ Four combat implants:
 - **KG-9 "Kasumi" optical camouflage** (`WGOpticalCamoSystem`). An action that puts the implant's `Stealth` and
   `StealthOnMove` on the body for 20 seconds: gone at once and while still, fading back in on the move, like the MOD
   cloaking module but settling faster and giving less away per step. Attacking, shooting, firing the cannon, being hurt by someone else or an
-  EMP drops it early, and then the action cools down. It won't stack with stealth from anything else.
+  EMP drops it early, and then the action cools down. It won't stack with stealth from anything else. Stripping
+  someone while it is on shows them no alert, particle or name, only a small line saying they feel something.
 - **KR-40 "Grom" shoulder cannon** (`WGShoulderCannonSystem`). A chest upgrade whose one action raises the cannon over
   the shoulder or folds it away. While it is up, the body carries `WGShoulderCannonDeployedComponent` and
   `WGShoulderCannonVisualsSystem` draws it on the body; the worn states are placed like tgstation's MOD flamethrower
@@ -251,6 +256,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_WG/Augments/WGDeployableImplantSystem.cs`](WGDeployableImplantSystem.cs)
 - [`Content.Server/_WG/Augments/WGHandShieldSystem.cs`](WGHandShieldSystem.cs)
 - [`Content.Server/_WG/Augments/WGHoloProjectorSystem.cs`](WGHoloProjectorSystem.cs)
+- [`Content.Server/_WG/Augments/WGHudEyesSystem.cs`](WGHudEyesSystem.cs)
 - [`Content.Server/_WG/Augments/WGIatricMonitorSystem.cs`](WGIatricMonitorSystem.cs)
 - [`Content.Server/_WG/Augments/WGNutrimentPumpSystem.cs`](WGNutrimentPumpSystem.cs)
 - [`Content.Server/_WG/Augments/WGOpticalCamoSystem.cs`](WGOpticalCamoSystem.cs)
@@ -281,6 +287,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Shared/_WG/Augments/WGHaloArmingSystem.cs`](../../../Content.Shared/_WG/Augments/WGHaloArmingSystem.cs)
 - [`Content.Shared/_WG/Augments/WGHandShieldComponent.cs`](../../../Content.Shared/_WG/Augments/WGHandShieldComponent.cs)
 - [`Content.Shared/_WG/Augments/WGHoloProjectorComponent.cs`](../../../Content.Shared/_WG/Augments/WGHoloProjectorComponent.cs)
+- [`Content.Shared/_WG/Augments/WGHudEyesComponent.cs`](../../../Content.Shared/_WG/Augments/WGHudEyesComponent.cs)
 - [`Content.Shared/_WG/Augments/WGIatricMonitorComponent.cs`](../../../Content.Shared/_WG/Augments/WGIatricMonitorComponent.cs)
 - [`Content.Shared/_WG/Augments/WGNutrimentPumpComponent.cs`](../../../Content.Shared/_WG/Augments/WGNutrimentPumpComponent.cs)
 - [`Content.Shared/_WG/Augments/WGOpticalCamoComponent.cs`](../../../Content.Shared/_WG/Augments/WGOpticalCamoComponent.cs)
@@ -330,6 +337,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentEditorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHaloBurstTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHaloBurstTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentImplantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentImplantsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs)
@@ -444,5 +452,6 @@ scratch, so an unpicked augment comes off it.
   - was 14; one blade stays under an energy sword's DPS, a pair beats it
   - was 7
 - [`Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml`](../../../Resources/Prototypes/_NF/Entities/World/Debris/wrecks.yml): scavenged cyberware, the dearer the rarer
+- [`Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml`](../../../Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml): the HUD can be switched off with an action
 
 <!-- WOLFGATE-GENERATED END -->

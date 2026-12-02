@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.NPC.HTN;
+using Content.Server._WG.BoardingAction;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.Cockpit;
 using Content.Server._WG.NpcCrew.HTN;
@@ -28,6 +29,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 public sealed partial class WGGunnerDutySystem : EntitySystem
 {
     [Dependency] private WGCrewAlertSystem _alerts = default!;
+    [Dependency] private WGHackHarpoonSystem _hack = default!;
     [Dependency] private WGCrewSparedSystem _spared = default!;
     [Dependency] private Robust.Shared.Random.IRobustRandom _skillRandom = default!;
     [Dependency] private WGCrewObjectiveSystem _objectives = default!;
@@ -414,6 +416,9 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
             return null;
         // A cloaked ship is not seen, even one the crew was sent after.
         if (EntityManager.System<WGCrewStealthSystem>().ShipUnseen(ship))
+            return null;
+        // A hacking dart's lockdown keeps the guns off the ship it came from.
+        if (_hack.IsLockedOut(grid, ship))
             return null;
         if (_spared.HoldsFireOn(grid, ship))
             return null;
