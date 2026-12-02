@@ -149,7 +149,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     private void OnWeedsAnchorChanged(Entity<XenoWeedsComponent> weeds, ref AnchorStateChangedEvent args)
     {
-        if (_net.IsServer && !args.Anchored)
+        // A grid split moves the weeds with an unanchor and an anchor.
+        if (_net.IsServer && !args.Anchored && !EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(weeds))
             QueueDel(weeds);
     }
 
@@ -254,7 +255,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     private void OnWeedableAnchorStateChanged(Entity<XenoWeedableComponent> weedable, ref AnchorStateChangedEvent args)
     {
-        if (_net.IsServer && !args.Anchored)
+        if (_net.IsServer && !args.Anchored && !EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(weedable))
             QueueDel(weedable.Comp.Entity);
     }
 

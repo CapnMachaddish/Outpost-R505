@@ -272,15 +272,10 @@ public sealed partial class WGAugmentSystem
         // Implants changed in the creator since the spawn are kept as picked; else the body's are, with the ones
         // that never went in.
         var carried = ReadImplants(body);
-        var implants = WGAugmentRules.ValidateImplants(profile.Species,
-            augments,
-            profile.AugmentImplants.SetEquals(played.SpawnedImplants)
-                ? carried.Concat(played.SpawnedImplants.Where(played.Unfitted.Contains))
-                : profile.AugmentImplants,
-            profile.TraitPreferences,
-            _proto,
-            _factory,
-            profile.Biotype);
+        var candidates = profile.AugmentImplants.SetEquals(played.SpawnedImplants)
+            ? carried.Concat(played.SpawnedImplants.Where(played.Unfitted.Contains)).ToHashSet()
+            : profile.AugmentImplants.ToHashSet();
+        var implants = FitImplants(body, profile, played, augments, candidates);
 
         // What the body carried and the character keeps is owned now; what it spawned with and lost is not.
         var owned = profile.AugmentUnlocks.Concat(installed.Values.Select(c => c.Augment)).Concat(carried).ToHashSet();
@@ -302,13 +297,7 @@ public sealed partial class WGAugmentSystem
         bool Kept(ProtoId<WGAugmentPrototype> id) => unlocks.Contains(id) || _proto.TryIndex(id, out var a) && a.Price == 0;
         foreach (var slot in augments.Where(a => !Kept(a.Value.Augment)).Select(a => a.Key).ToList())
             augments.Remove(slot);
-        implants = WGAugmentRules.ValidateImplants(profile.Species,
-            augments,
-            implants.Where(Kept).ToHashSet(),
-            profile.TraitPreferences,
-            _proto,
-            _factory,
-            profile.Biotype);
+        implants = FitImplants(body, profile, played, augments, implants.Where(Kept).ToHashSet());
 
         if (augments.Count == profile.Augments.Count
             && augments.All(a => profile.Augments.TryGetValue(a.Key, out var c) && c == a.Value)
@@ -321,6 +310,50 @@ public sealed partial class WGAugmentSystem
             .WithAugmentImplants(implants)
             .WithAugmentUnlocks(unlocks)
             .WithAugmentFound(new HashSet<ProtoId<WGAugmentPrototype>>());
+    }
+
+    /// <summary>
+    /// The implants that fit the parts the choices leave. The character's own come first and what the round put in
+    /// unpaid comes last, so a kit's autosurgeon never takes the place of an implant that was paid for.
+    /// </summary>
+    private HashSet<ProtoId<WGAugmentPrototype>> FitImplants(EntityUid body,
+        HumanoidCharacterProfile profile,
+        PlayedCharacter played,
+        Dictionary<WGAugmentSlot, WGAugmentChoice> augments,
+        HashSet<ProtoId<WGAugmentPrototype>> candidates)
+    {
+        HashSet<ProtoId<WGAugmentPrototype>> Valid(IEnumerable<ProtoId<WGAugmentPrototype>> implants)
+        {
+            return WGAugmentRules.ValidateImplants(profile.Species,
+                augments,
+                implants,
+                profile.TraitPreferences,
+                _proto,
+                _factory,
+                profile.Biotype);
+        }
+
+        bool Marked(ProtoId<WGAugmentPrototype> id)
+        {
+            return _proto.TryIndex(id, out var augment)
+                   && TryComp<WGAugmentPaidComponent>(Holder(body, augment), out var paid)
+                   && paid.Augments.ContainsKey(id);
+        }
+
+        bool Own(ProtoId<WGAugmentPrototype> id)
+        {
+            return played.SpawnedImplants.Contains(id) || profile.AugmentImplants.Contains(id);
+        }
+
+        var fitted = Valid(candidates.Where(Own));
+        foreach (var id in candidates.Where(c => !Own(c)).OrderByDescending(Marked).ThenBy(c => c.Id).ToList())
+        {
+            var grown = Valid(fitted.Append(id));
+            if (grown.Count > fitted.Count)
+                fitted = grown;
+        }
+
+        return fitted;
     }
 
     /// <summary>

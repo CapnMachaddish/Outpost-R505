@@ -356,9 +356,9 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             }
         }
 
-        var dummy = LoadProfileEntity(humanoid, null, true);
+        var dummy = LoadProfileEntity(humanoid, null, WGLobbyPreviewClothes); // WOLFGATE(CharacterPreview): clothes toggle under the preview
         PreviewPanel.SetSprite(dummy);
-        PreviewPanel.SetSummaryText(humanoid.Summary);
+        PreviewPanel.SetSummaryText(Loc.GetString("wg-lobby-preview-summary", ("name", humanoid.Name))); // WOLFGATE(CharacterPreview): name only, no age
         PreviewPanel.SetBankBalanceText(humanoid.BankBalanceText); // Frontier
 
         // Company Display
@@ -551,6 +551,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         _characterSetup.DeleteCharacter += args =>
         {
             _preferencesManager.DeleteCharacter(args);
+            EntityManager.System<Content.Client._WG.CustomMarkings.CustomMarkingSystem>().ReleaseSlot(args); // WOLFGATE(CustomMarkings): its own markings go to every character
 
             // Reload everything
             if (EditedSlot == args)

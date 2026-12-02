@@ -1,20 +1,27 @@
 # Tugs
 
 Airport-style luggage tugs. `WGLuggageTug` is a sit-on vehicle that uses the CMU grid mover (`RMCVehicle` +
-`GridVehicleMover`) without an interior: buckling into it makes the rider the operator, and unbuckling hands it back.
-It tows up to five `WGLuggageTrolley`s, and each trolley carries one crate strapped to its bed.
+`GridVehicleMover`) without an interior: buckling into it makes the rider the operator, and unbuckling hands it back. It
+tows up to five `WGLuggageTrolley`s, and each trolley carries one crate strapped to its bed: a closed crate, a cargo
+trading crate or a hand-carried trade good.
 
-Players pull a trolley right behind the tug (or the last trolley) and use its "Couple to tug" alt-verb; "Uncouple"
-drops that trolley and every car behind it. To strap on a crate, pull it next to a trolley and use "Strap crate on";
-"Take crate off" sets it down again. All of these need the tug stopped. A strapped crate stays visible on the bed but
-can't be opened until it is taken off. Admins spawn both by ID.
+Players couple a trolley by clicking the tug (with no trolleys yet) or the last trolley with the hand dragging it, which
+puts it on the hitch behind; or they pull it right behind and use its "Couple to tug" alt-verb. "Uncouple" drops that
+trolley and every car behind it. To strap on a crate, click the trolley with the hand dragging or holding it, or pull it
+next to the trolley and use "Strap crate on"; alt-clicking the crate, or the trolley with an empty hand, takes it off
+again, into the user's hands if it is a trade good and both are free. All of these need the tug stopped. A strapped
+crate stays visible on the bed but can't be opened until it is taken off. Admins spawn both by ID.
 
 `WGTugSeatSystem` (shared) does the seat: the rider becomes the operator, and the tug never shoves its own rider off.
 `WGTugSystem` (server) does the coupling and the cargo. The tug lays a trail of its positions in its grid's
 frame; each tick every towed trolley is placed on that trail at its distance behind the tug, facing along it, so the
 cars go where the tug went. Backing up runs the trail backwards, and past the end of the trail the cars run straight
-on. Towed trolleys are kinematic and don't collide; each one costs the tug some top speed and acceleration. A tug that
-leaves its grid (falls, jumps, drives onto another ship) leaves its train behind.
+on. Towed trolleys are kinematic and don't collide; each one costs the tug some top speed and acceleration. A car whose
+place on the trail is inside a wall (or over no floor) holds where it is until the way is clear, so it is never put
+inside a wall. A tug that drives onto a grid docked to its own (through a docking airlock) takes its train along: the
+trail is re-laid in the new grid's frame, and each car changes grid as its place on the trail crosses onto the new
+deck. A tug that leaves its grid any other way (falls, jumps, drives onto a ship it isn't docked to) leaves its train
+behind, and a car still on a grid that undocks mid-crossing drops off with the cars behind it.
 
 The tug is tgstation's ATV and the trolley is DS13's cargo trolley (Daedalus Dock art), both four-directional. The tug is
 drawn over its rider when it faces up or down the screen, the way the ride-on ATV is (client `WGTugVisualsSystem`).
@@ -29,6 +36,7 @@ the rider on free floor beside the tug.
 
 ### Server
 
+- [`Content.Server/_WG/Tugs/WGTrolleyCargoComponent.cs`](WGTrolleyCargoComponent.cs)
 - [`Content.Server/_WG/Tugs/WGTugSystem.Cargo.cs`](WGTugSystem.Cargo.cs)
 - [`Content.Server/_WG/Tugs/WGTugSystem.cs`](WGTugSystem.cs)
 
@@ -69,6 +77,6 @@ the rider on free floor beside the tug.
 
 ## Non-modular edits
 
-None.
+- [`Resources/Prototypes/_Crescent/Entities/Objects/Misc/trade.yml`](../../../Resources/Prototypes/_Crescent/Entities/Objects/Misc/trade.yml): drawn upright like other crates, not turned sideways on a towed trolley
 
 <!-- WOLFGATE-GENERATED END -->

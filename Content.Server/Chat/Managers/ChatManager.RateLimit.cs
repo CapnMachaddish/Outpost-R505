@@ -33,6 +33,18 @@ internal sealed partial class ChatManager
 
     public RateLimitStatus HandleRateLimit(ICommonSession player)
     {
-        return _rateLimitManager.CountAction(player, RateLimitKey);
+        // WOLFGATE START: admins aren't chat rate limited
+        if (_adminManager.IsAdmin(player))
+            return RateLimitStatus.Allowed;
+        // WOLFGATE END
+
+        // WOLFGATE(ChatInput) START: the sender's client is told, so it puts the text back
+        // return _rateLimitManager.CountAction(player, RateLimitKey);
+        var wgStatus = _rateLimitManager.CountAction(player, RateLimitKey);
+        if (wgStatus != RateLimitStatus.Allowed)
+            WgRefuse(player);
+
+        return wgStatus;
+        // WOLFGATE END
     }
 }

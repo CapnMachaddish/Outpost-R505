@@ -18,9 +18,15 @@ public sealed class ChatTab
     /// </summary>
     public const ChatChannel AllChannels = (ChatChannel) uint.MaxValue;
 
+    /// <summary>
+    /// What the default All tab shows: every channel but OOC. Saved as <c>*,-OOC</c>.
+    /// </summary>
+    public const ChatChannel DefaultAllChannels = AllChannels & ~ChatChannel.OOC;
+
     private const char TabSeparator = '|';
     private const char NameSeparator = '=';
     private const char ChannelSeparator = ',';
+    private const char ExcludePrefix = '-';
     private const string AllChannelsToken = "*";
 
     public string Name;
@@ -99,15 +105,29 @@ public sealed class ChatTab
 
     private static ChatChannel ParseChannels(string value)
     {
-        if (value.Trim() == AllChannelsToken)
-            return AllChannels;
-
         ChatChannel channels = 0;
-        foreach (var name in value.Split(ChannelSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var entry in value.Split(ChannelSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
+            var name = entry.Trim();
+            if (name == AllChannelsToken)
+            {
+                channels = AllChannels;
+                continue;
+            }
+
+            // After *, a channel with a minus is left out.
+            var exclude = name.Length > 1 && name[0] == ExcludePrefix;
+            if (exclude)
+                name = name[1..];
+
             foreach (var channel in ChannelFilterPopup.WgChannels)
             {
-                if (channel.ToString() == name.Trim())
+                if (channel.ToString() != name)
+                    continue;
+
+                if (exclude)
+                    channels &= ~channel;
+                else
                     channels |= channel;
             }
         }
@@ -117,8 +137,18 @@ public sealed class ChatTab
 
     private static string FormatChannels(ChatChannel channels)
     {
-        if (channels == AllChannels)
-            return AllChannelsToken;
+        // Every channel but a few is saved as * less those, so it still shows channels added later.
+        if ((channels | KnownChannels) == AllChannels)
+        {
+            var saved = new StringBuilder(AllChannelsToken);
+            foreach (var channel in ChannelFilterPopup.WgChannels)
+            {
+                if ((channels & channel) == 0)
+                    saved.Append(ChannelSeparator).Append(ExcludePrefix).Append(channel.ToString());
+            }
+
+            return saved.ToString();
+        }
 
         return string.Join(ChannelSeparator, ChannelFilterPopup.WgChannels.Where(c => (channels & c) != 0));
     }

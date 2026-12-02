@@ -11,18 +11,25 @@ public sealed partial class WGTakeGunneryOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     private WGGunnerDutySystem _gunners = default!;
+    private WGCrewSeatSystem _seats = default!;
 
     public override void Initialize(IEntitySystemManager sysManager)
     {
         base.Initialize(sysManager);
         _gunners = sysManager.GetEntitySystem<WGGunnerDutySystem>();
+        _seats = sysManager.GetEntitySystem<WGCrewSeatSystem>();
     }
 
     public override void Startup(NPCBlackboard blackboard)
     {
         base.Startup(blackboard);
-        if (blackboard.TryGetValue<EntityUid>(WGGunnerDutySystem.ConsoleKey, out var console, _entities))
-            _gunners.TryTakeConsole(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner), console);
+        if (!blackboard.TryGetValue<EntityUid>(WGGunnerDutySystem.ConsoleKey, out var console, _entities))
+            return;
+
+        // Into the chair first: buckling moves him onto it, and the console is checked for reach from there.
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        _seats.TrySeat(owner, console);
+        _gunners.TryTakeConsole(owner, console);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)

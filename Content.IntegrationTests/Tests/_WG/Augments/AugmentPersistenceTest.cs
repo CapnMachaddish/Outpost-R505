@@ -230,6 +230,65 @@ public sealed class AugmentPersistenceTest
     }
 
     /// <summary>
+    /// A kit's implant in a chest already full of paid-for ones ends with the round and takes neither of them with it,
+    /// whatever order they sort in; nor does it keep out a found one that has room.
+    /// </summary>
+    [TestCase(new[] { "WGAugmentOpticalCamo", "WGAugmentHaloStun" }, "WGAugmentHaloBurst", null)]
+    [TestCase(new[] { "WGAugmentOpticalCamo", "WGAugmentHaloBurst" }, "WGAugmentHaloStun", null)]
+    [TestCase(new[] { "WGAugmentOpticalCamo" }, "WGAugmentHaloBurst", "WGAugmentHaloStun")]
+    public async Task KitImplantTest(string[] own, string kit, string? found)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var db = server.ResolveDependency<IServerDbManager>();
+        var augments = server.System<WGAugmentSystem>();
+        var surgeons = server.System<AutoSurgeonSystem>();
+        var map = await pair.CreateTestMap();
+        var userId = new NetUserId(Guid.NewGuid());
+        const int slot = 0;
+
+        var none = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
+        var implants = own.Select(i => new ProtoId<WGAugmentPrototype>(i)).ToHashSet();
+        var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
+            .WithAugmentImplants(implants)
+            .WithAugmentUnlocks(implants);
+        await db.InitPrefsAsync(userId, profile, default);
+
+        EntityUid mob = default;
+        Task? save = null;
+        await server.WaitPost(() =>
+        {
+            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            Apply(entities, mob, none, implants);
+            augments.MarkPaid(mob, profile, new WGAugmentOwner(userId, slot));
+            foreach (var id in new[] { kit, found }.OfType<string>())
+            {
+                var surgeon = entities.SpawnEntity(server.ProtoMan.Index<WGAugmentPrototype>(id).Autosurgeon, map.GridCoords);
+                Assert.That(surgeons.WgApplyUpgrade(mob, entities.GetComponent<AutoSurgeonComponent>(surgeon)));
+                if (id == found)
+                {
+                    Assert.That(augments.MarkLoot(surgeon));
+                    augments.PassMark((surgeon, entities.GetComponent<WGAugmentPaidComponent>(surgeon)), mob);
+                }
+            }
+
+            save = augments.SaveBody(userId, new WGAugmentSystem.PlayedCharacter(slot, EntityUid.Invalid, mob, none, implants), mob);
+        });
+
+        if (save != null)
+            await PoolManager.WaitUntil(server, () => save.IsCompleted, maxTicks: 300);
+
+        var kept = (found == null ? own : own.Append(found)).ToArray();
+        var stored = (HumanoidCharacterProfile) (await db.GetPlayerPreferencesAsync(userId, default))!.Characters[slot];
+        Assert.That(stored.AugmentImplants.Select(i => i.Id), Is.EquivalentTo(kept));
+        Assert.That(stored.AugmentUnlocks.Select(i => i.Id), Is.EquivalentTo(kept));
+
+        await server.WaitPost(() => entities.DeleteEntity(mob));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
     /// A paid-for heart the body had no slot for never reached it, so neither a save nor a forfeit takes it or its
     /// unlock; the eyes that did go in are saved as before.
     /// </summary>

@@ -32,6 +32,18 @@ public sealed class ChatTabFormatTest
         }
     }
 
+    /// <summary>Every channel but a few is saved as * less those, and reads back the same.</summary>
+    [Test]
+    public void AllButSomeRoundTrips()
+    {
+        var saved = ChatTab.Format(new[] { new ChatTab("All", ChatTab.DefaultAllChannels) });
+        Assert.That(saved, Is.EqualTo("All=*,-OOC"));
+        Assert.That(ChatTab.Parse(saved)[0].Channels, Is.EqualTo(ChatTab.DefaultAllChannels));
+
+        var read = ChatTab.Parse("Most=* , -OOC , -LOOC, -Bogus");
+        Assert.That(read[0].Channels, Is.EqualTo(ChatTab.AllChannels & ~(ChatChannel.OOC | ChatChannel.LOOC)));
+    }
+
     /// <summary>A hand-edited or outdated value loses only the parts that can't be read.</summary>
     [Test]
     public void BadEntriesAreSkipped()

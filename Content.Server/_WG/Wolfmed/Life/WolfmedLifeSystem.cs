@@ -23,6 +23,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Electrocution;
 using Content.Shared.FixedPoint;
+using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs;
@@ -760,6 +761,10 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         if (temperature.ParentColdDamageThreshold == null && _temperature.GetCore(body) is { } core)
             kelvin = MathF.Max(kelvin, core);
 
+        // Read against the species' own normal, or an Avali at 261 K is always cryo-cold.
+        if (TryComp(body, out ThermalRegulatorComponent? regulator) && regulator.NormalBodyTemperature > 0f)
+            kelvin += brain.Comp.ColdStepsNormal - regulator.NormalBodyTemperature;
+
         var factor = 1f;
         foreach (var step in brain.Comp.ColdSteps)
         {
@@ -1312,7 +1317,8 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
 
         var worse = (share - CollapseNumb) / (1f - CollapseNumb);
         _jitter.DoJitter(body, TimeSpan.FromSeconds(2), true, 2f + 8f * worse, 4f + 4f * worse);
-        if (_random.Prob(Math.Clamp(CollapseDropChance * worse * seconds, 0f, 1f)))
+        // A body with no hands (a borg, an animal) has nothing to drop.
+        if (HasComp<HandsComponent>(body) && _random.Prob(Math.Clamp(CollapseDropChance * worse * seconds, 0f, 1f)))
             _hands.TryDrop(body, checkActionBlocker: false);
     }
 

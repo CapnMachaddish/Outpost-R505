@@ -4,7 +4,7 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 
 namespace Content.Client.UserInterface.Systems.Chat.Controls;
 
-public sealed class ChannelSelectorPopup : Popup
+public sealed partial class ChannelSelectorPopup : Popup // WOLFGATE(ChatInput): partial, for the radio channel rows
 {
     // order in which the channels show up in the channel selector
     public static readonly ChatSelectChannel[] ChannelSelectorOrder =
@@ -14,6 +14,7 @@ public sealed class ChannelSelectorPopup : Popup
         ChatSelectChannel.Emotes,
         ChatSelectChannel.Subtle, // WOLFGATE(Subtle)
         ChatSelectChannel.Radio,
+        ChatSelectChannel.CollectiveMind, // WOLFGATE(ChatInput): shown when the body has a collective mind
         ChatSelectChannel.LOOC,
         ChatSelectChannel.SubtleOOC, // WOLFGATE(Subtle)
         ChatSelectChannel.OOC,
@@ -43,6 +44,7 @@ public sealed class ChannelSelectorPopup : Popup
         SetChannels(_chatUIController.SelectableChannels);
 
         AddChild(_channelSelectorHBox);
+        WgBuildColumns(); // WOLFGATE(ChatInput): the row holds columns of channels
     }
 
     public ChatSelectChannel? FirstChannel
@@ -70,6 +72,7 @@ public sealed class ChannelSelectorPopup : Popup
     {
         var wasPreferredAvailable = IsPreferredAvailable();
 
+        WgTakeFromColumns(); // WOLFGATE(ChatInput): the channels come out of their columns to be counted again
         _channelSelectorHBox.RemoveAllChildren();
 
         foreach (var channel in ChannelSelectorOrder)
@@ -94,6 +97,7 @@ public sealed class ChannelSelectorPopup : Popup
             }
         }
 
+        WgLayoutColumns(); // WOLFGATE(ChatInput): the channels go into columns, radio channels under Radio
         var isPreferredAvailable = IsPreferredAvailable();
         if (!wasPreferredAvailable && isPreferredAvailable)
         {

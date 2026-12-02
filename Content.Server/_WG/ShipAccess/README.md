@@ -195,6 +195,7 @@ shut out of a helm that ended up on a broken-off section.
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessAiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessAiTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCodeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCodeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCrewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessCrewTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDeadStationKeyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDeadStationKeyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDoorRuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessDoorRuleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessOwnerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessOwnerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipAccess/ShipAccessTest.cs)

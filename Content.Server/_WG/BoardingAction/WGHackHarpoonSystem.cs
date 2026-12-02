@@ -3,10 +3,12 @@ using Content.Server._Mono.FireControl;
 using Content.Server._Mono.Projectiles.TargetGuided;
 using Content.Server._Mono.Projectiles.TargetSeeking;
 using Content.Server._WG.BoardingAction.Components;
+using Content.Server._WG.ShipMissiles;
 using Content.Server._WG.Tether;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
+using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._WG.BoardingAction;
 using Content.Shared._WG.Tether;
 using Content.Shared._WG.Tether.Harpoon;
@@ -14,8 +16,11 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Hitscan.Components;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Server.Audio;
+using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -30,11 +35,14 @@ namespace Content.Server._WG.BoardingAction;
 /// </summary>
 public sealed partial class WGHackHarpoonSystem : EntitySystem
 {
+    [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _protos = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private GunSystem _guns = default!;
+    [Dependency] private PhysicsSystem _physics = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private RopeSystem _rope = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -68,6 +76,7 @@ public sealed partial class WGHackHarpoonSystem : EntitySystem
         SubscribeLocalEvent<WGHackHarpoonGunComponent, RopeDetachedEvent>(OnCableGone);
         SubscribeLocalEvent<WGHackHarpoonGunComponent, ComponentShutdown>(OnGunShutdown);
         SubscribeLocalEvent<FireControllableComponent, ShotAttemptedEvent>(OnShipGunShot);
+        InitializeShields();
     }
 
     /// <summary>The hack itself starts on the next tick, with the rope finished and the dart settled in the hull.</summary>
@@ -112,11 +121,35 @@ public sealed partial class WGHackHarpoonSystem : EntitySystem
         var to = _transform.ToMapCoordinates(target).Position;
         foreach (var ship in hacked.LockedOut)
         {
-            if (CrossesHull(from, to, ship))
+            if (CrossesHull(from, to - from, ship) ||
+                LedShot(gun, from, to, ship) is { } led && CrossesHull(from, led, ship))
                 return "wg-boarding-gunner-lockout";
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The way a gun's shell travels as seen from a ship, or null for rounds that don't coast: a shot led ahead of a
+    /// moving ship passes wide of where it is now and still hits it.
+    /// </summary>
+    private Vector2? LedShot(EntityUid gun, Vector2 from, Vector2 to, EntityUid ship)
+    {
+        if (!TryComp<GunComponent>(gun, out var comp) || !_guns.TryNextShootPrototype((gun, comp), out var proto) ||
+            proto.TryComp<HitscanAmmoComponent>(out _, _factory))
+            return null;
+
+        var bullet = _guns.GetBulletPrototype(proto);
+        if (bullet.TryComp<TargetSeekingComponent>(out _, _factory) || bullet.TryComp<WGMissileFlightComponent>(out _, _factory))
+            return null;
+
+        var aim = to - from;
+        var distance = aim.Length();
+        if (distance < 0.001f)
+            return null;
+
+        return aim / distance * comp.ProjectileSpeedModified + _physics.GetMapLinearVelocity(gun) -
+               _physics.GetMapLinearVelocity(ship);
     }
 
     /// <summary>Tells a gunner why the guns they just fired stay silent, and returns whether it did.</summary>
@@ -157,13 +190,12 @@ public sealed partial class WGHackHarpoonSystem : EntitySystem
         }
     }
 
-    /// <summary>Whether a shot from one point through another runs into a ship's bounds.</summary>
-    private bool CrossesHull(Vector2 from, Vector2 through, EntityUid ship)
+    /// <summary>Whether a shot from a point along a line runs into a ship's bounds.</summary>
+    private bool CrossesHull(Vector2 from, Vector2 delta, EntityUid ship)
     {
         if (!TryComp<MapGridComponent>(ship, out var grid))
             return false;
 
-        var delta = through - from;
         var length = delta.Length();
         if (length < 0.001f)
             return false;

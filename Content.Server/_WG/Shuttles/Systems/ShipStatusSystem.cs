@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Runtime.InteropServices;
 using Content.Server.Atmos.Components;
 using Content.Server.Destructible;
 using Content.Server.Power.Components;
@@ -60,9 +61,13 @@ public sealed partial class ShipStatusSystem : EntitySystem
     private readonly Dictionary<EntityUid, Dictionary<EntityUid, (ShipOverlays Overlays, bool HullOnly)>> _listeners = new();
 
     /// <summary>
-    /// Rebuilt each sweep: the tiles being reported, keyed by grid then tile.
+    /// Refilled each sweep: the tiles being reported, keyed by grid then tile. A swept grid keeps its
+    /// dictionary between sweeps so it isn't regrown from empty every second.
     /// </summary>
     private readonly Dictionary<EntityUid, Dictionary<Vector2i, ShipTileStatus>> _gridTiles = new();
+
+    /// <summary>Scratch list for dropping the buffers of grids no longer swept.</summary>
+    private readonly List<EntityUid> _staleSweepGrids = new();
 
     /// <summary>Starts part way through the second, off the tick other one-second systems run on.</summary>
     private TimeSpan _nextUpdate = TimeSpan.FromSeconds(0.4);
@@ -136,7 +141,10 @@ public sealed partial class ShipStatusSystem : EntitySystem
             _lastSent.Remove(console);
 
         if (_listeners.Count == 0)
+        {
+            ReleaseSweepBuffers(null);
             return;
+        }
 
         // One sweep covers every listening console, so having several open costs no more than one.
         var grids = new Dictionary<EntityUid, List<EntityUid>>();
@@ -149,6 +157,7 @@ public sealed partial class ShipStatusSystem : EntitySystem
             grids.GetOrNew(grid).Add(console);
         }
 
+        ReleaseSweepBuffers(grids);
         if (grids.Count == 0)
             return;
 
@@ -240,16 +249,39 @@ public sealed partial class ShipStatusSystem : EntitySystem
         return xform.GridUid;
     }
 
+    /// <summary>Drops the per-grid sweep buffers of grids the periodic sweep no longer covers.</summary>
+    private void ReleaseSweepBuffers(Dictionary<EntityUid, List<EntityUid>>? swept)
+    {
+        foreach (var grid in _gridTiles.Keys)
+        {
+            if (swept == null || !swept.ContainsKey(grid))
+                _staleSweepGrids.Add(grid);
+        }
+
+        foreach (var grid in _staleSweepGrids)
+        {
+            _gridTiles.Remove(grid);
+            _hullStructures.Remove(grid);
+        }
+        _staleSweepGrids.Clear();
+    }
+
     private void GatherTiles(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool fuel = true)
     {
-        _gridTiles.Clear();
-        _hullStructures.Clear();
         _hullIntegrity.Clear();
 
+        // Clearing keeps each grid's capacity; only grids in this sweep are read afterwards.
         foreach (var grid in grids)
         {
-            _gridTiles[grid] = new Dictionary<Vector2i, ShipTileStatus>();
-            _hullStructures[grid] = new Dictionary<Vector2i, (float Capacity, float Remaining)>();
+            if (_gridTiles.TryGetValue(grid, out var tiles))
+                tiles.Clear();
+            else
+                _gridTiles[grid] = new Dictionary<Vector2i, ShipTileStatus>();
+
+            if (_hullStructures.TryGetValue(grid, out var structures))
+                structures.Clear();
+            else
+                _hullStructures[grid] = new Dictionary<Vector2i, (float Capacity, float Remaining)>();
         }
 
         GatherDamage(grids, detailed);
@@ -321,15 +353,16 @@ public sealed partial class ShipStatusSystem : EntitySystem
                 {
                     if (!surveyed || known.Index != index)
                         ObserveHullStructure(uid, grid, index, capacity);
-                    var structure = structures.GetValueOrDefault(index);
-                    structures[index] = (structure.Capacity + capacity, structure.Remaining + remaining);
+                    // One hash per structure instead of a read and a write.
+                    ref var structure = ref CollectionsMarshal.GetValueRefOrAddDefault(structures, index, out _);
+                    structure = (structure.Capacity + capacity, structure.Remaining + remaining);
                 }
                 var integrity = remaining / capacity;
 
                 if (!showDamage || integrity > DamageReportThreshold)
                     continue;
 
-                var status = tiles.GetValueOrDefault(index);
+                ref var status = ref CollectionsMarshal.GetValueRefOrAddDefault(tiles, index, out _);
 
                 // The worst structure on a tile is the one worth showing.
                 if ((status.Flags & ShipTileFlags.Damaged) == 0 || integrity < status.Integrity / 255f)
@@ -337,7 +370,6 @@ public sealed partial class ShipStatusSystem : EntitySystem
 
                 status.Index = index;
                 status.Flags |= ShipTileFlags.Damaged;
-                tiles[index] = status;
             }
         }
     }

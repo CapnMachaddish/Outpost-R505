@@ -56,9 +56,14 @@ inside one leaves a gap in its wall. Every road world has them.
 
 A table's `wrecks` (`WGPlanetPoiSystem.Wrecks`, themes in `wrecks.yml`) crash a few vessels off the roads, torn open
 and reclaimed by the world, with its wildlife and what's left of the crew inside: spacers dressed for that world who
-rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). About half the wrecks still have something in the hold
+rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). A hull torn down to no open deck is dropped and
+another vessel drawn, up to four in all. About half the wrecks still have something in the hold
 (`wreck_loot.yml`): a crate with a ship gun flatpack and the hardpoint it mounts on, or a crate of gunnery co-processor
 chips (`_WG/GunneryChips`).
+
+A placed wreck or camp hull is settled into the ground (`SettleWreck`): a city grid and z-level anchor with a static
+body, inherent gravity and a roof over every tile, and no shuttle. If one leaves its world's layers however it got out,
+`WGPlanetWreckReleaseSystem` undoes all of that, so it is a vessel again in space and its engines join its banks.
 
 A table's `camps` (`WGPlanetPoiSystem.Camps`, `camps.yml`) set a ship down intact and square to the world beside a
 road, just off the shoulder of a straight stretch and nose to it, where whoever drives by sees it (out in the open
@@ -117,6 +122,7 @@ payment, sells a few, and eats whoever is left dead in his inn.
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Loading.cs`](WGPlanetPoiSystem.Loading.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.MergeSlices.cs`](WGPlanetPoiSystem.MergeSlices.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Network.cs`](WGPlanetPoiSystem.Network.cs)
+- [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Operations.cs`](WGPlanetPoiSystem.Operations.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Roamers.cs`](WGPlanetPoiSystem.Roamers.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Rotation.cs`](WGPlanetPoiSystem.Rotation.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Trails.cs`](WGPlanetPoiSystem.Trails.cs)
@@ -125,6 +131,7 @@ payment, sells a few, and eats whoever is left dead in his inn.
 - [`Content.Server/_WG/PlanetPois/WGPlanetPoiSystem.Wrecks.cs`](WGPlanetPoiSystem.Wrecks.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetRoadPlanner.cs`](WGPlanetRoadPlanner.cs)
 - [`Content.Server/_WG/PlanetPois/WGPlanetTrailPlanner.cs`](WGPlanetTrailPlanner.cs)
+- [`Content.Server/_WG/PlanetPois/WGPlanetWreckReleaseSystem.cs`](WGPlanetWreckReleaseSystem.cs)
 - [`Content.Server/_WG/PlanetPois/WGRoadDressingPlanner.cs`](WGRoadDressingPlanner.cs)
 - [`Content.Server/_WG/PlanetPois/WGZombifyOnSpawnSystem.cs`](WGZombifyOnSpawnSystem.cs)
 
@@ -158,6 +165,7 @@ payment, sells a few, and eats whoever is left dead in his inn.
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetRoadPlannerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetRoadPlannerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetTrailPlannerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetTrailPlannerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetVehicleSpawnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetVehicleSpawnTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckReleaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckReleaseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetWreckTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/RoadsideSitesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/RoadsideSitesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/SettledHullLiftoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/SettledHullLiftoffTest.cs)

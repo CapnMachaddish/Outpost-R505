@@ -16,6 +16,7 @@ using Content.Shared.Stacks;
 using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -170,17 +171,39 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
             return;
         }
 
-        // An Ironman's account is frozen: the money comes out as cash.
-        var banked = !HasComp<IronmanComponent>(args.User) && _bank.TryBankDeposit(args.User, ticket.Prize, false);
-        if (!banked)
-            _stack.Spawn(ticket.Prize, CashStack, Transform(ent).Coordinates);
-
+        var banked = Redeem((args.Used, ticket), args.User, Transform(ent).Coordinates, ToPrettyString(ent.Owner).ToString());
         _popup.PopupEntity(Loc.GetString(banked ? "wg-scratch-ticket-atm-paid" : "wg-scratch-ticket-atm-paid-cash",
             ("amount", BankSystemExtensions.ToSpesoString(ticket.Prize))), ent, args.User);
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
+    }
+
+    /// <summary>Whether a ticket is a scratched winner not yet paid out.</summary>
+    public bool IsUnpaidWinner(Entity<WGScratchTicketComponent> ticket)
+    {
+        return ticket.Comp.Scratched && ticket.Comp.Prize > 0
+            && !EntityManager.IsQueuedForDeletion(ticket) && !TerminatingOrDeleted(ticket);
+    }
+
+    /// <summary>
+    /// Pays a scratched winner out and deletes it: into the bank, or as cash at <paramref name="cashAt"/> for an Ironman,
+    /// handed to the user when <paramref name="hand"/> is set. True when it went into the bank.
+    /// </summary>
+    public bool Redeem(Entity<WGScratchTicketComponent> ticket, EntityUid user, EntityCoordinates cashAt, string where,
+        bool hand = false)
+    {
+        // An Ironman's account is frozen: the money comes out as cash.
+        var banked = !HasComp<IronmanComponent>(user) && _bank.TryBankDeposit(user, ticket.Comp.Prize, false);
+        if (!banked)
+        {
+            var cash = _stack.Spawn(ticket.Comp.Prize, CashStack, cashAt);
+            if (hand)
+                _hands.PickupOrDrop(user, cash);
+        }
+
         _adminLog.Add(LogType.ATMUsage, LogImpact.Low,
-            $"{ToPrettyString(args.User):actor} redeemed {ToPrettyString(args.Used)} for {ticket.Prize} at {ToPrettyString(ent)}");
-        QueueDel(args.Used);
+            $"{ToPrettyString(user):actor} redeemed {ToPrettyString(ticket.Owner)} for {ticket.Comp.Prize} at {where}");
+        QueueDel(ticket);
+        return banked;
     }
 
     private void UpdateUi(Entity<WGScratchTicketComponent> ent)
