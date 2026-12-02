@@ -10160,3 +10160,14 @@ Entries:
   id: 100649
   time: '2026-12-02T10:08:55.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/941
+- author: Balls2zawall
+  changes:
+    - type: Add
+      message: >-
+        Small, anomalous creatures known as 'Elves' appear to have snuck on to
+        several stations around the sector, putting up holiday decorations. They
+        are brightly colored in red or green and are diminutive in nature.
+        Please alert your local relevant authority if you see one.
+  id: 100650
+  time: '2026-12-02T17:42:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/947
