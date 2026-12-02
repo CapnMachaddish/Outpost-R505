@@ -39,12 +39,9 @@ public sealed partial class SubtleOocSystem : EntitySystem
             || _chatManager.HandleRateLimit(player) != RateLimitStatus.Allowed)
             return false;
 
-        if (message.Length > SubtleSystem.MaxLength)
-        {
-            _chatManager.DispatchServerMessage(player,
-                Loc.GetString("chat-manager-max-message-length-exceeded-message", ("limit", SubtleSystem.MaxLength)));
+        if (_chatManager.WgHandleCharRateLimit(player, message.Length) != RateLimitStatus.Allowed
+            || _chatManager.MessageCharacterLimit(player, message, _subtle.MaxLength))
             return false;
-        }
 
         message = message.Trim();
         if (string.IsNullOrWhiteSpace(message))

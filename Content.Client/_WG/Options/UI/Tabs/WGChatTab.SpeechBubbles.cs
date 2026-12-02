@@ -22,5 +22,13 @@ public sealed partial class WGChatTab
                 ? Loc.GetString("ui-options-wg-speech-bubble-max-length-off")
                 : Loc.GetString("ui-options-wg-speech-bubble-max-length-value",
                     ("length", Math.Max(value, WGBubbleLength.MinLength))));
+        Control.AddOptionDropDown(
+            SpeechBubbleCVars.LongMode,
+            SpeechBubbleLongModeDropDown,
+            new List<OptionDropDownCVar<string>.ValueOption>
+            {
+                new(SpeechBubbleCVars.LongModeTruncate, Loc.GetString("ui-options-wg-speech-bubble-long-mode-truncate")),
+                new(SpeechBubbleCVars.LongModeFull, Loc.GetString("ui-options-wg-speech-bubble-long-mode-full")),
+            });
     }
 }

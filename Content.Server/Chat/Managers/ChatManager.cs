@@ -270,6 +270,7 @@ internal sealed partial class ChatManager : IChatManager
         if (message.Length > MaxMessageLength)
         {
             DispatchServerMessage(player, Loc.GetString("chat-manager-max-message-length-exceeded-message", ("limit", MaxMessageLength)));
+            WgRefuse(player); // WOLFGATE(ChatInput): the sender's client puts the text back
             return;
         }
 
@@ -455,6 +456,7 @@ internal sealed partial class ChatManager : IChatManager
             var feedback = Loc.GetString("chat-manager-max-message-length-exceeded-message", ("limit", MaxMessageLength));
 
             DispatchServerMessage(player, feedback);
+            WgRefuse(player); // WOLFGATE(ChatInput): the sender's client puts the text back
 
             isOverLength = true;
         }

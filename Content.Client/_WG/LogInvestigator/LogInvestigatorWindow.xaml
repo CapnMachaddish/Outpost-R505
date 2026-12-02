@@ -1,0 +1,122 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:li="clr-namespace:Content.Client._WG.LogInvestigator"
+               Title="{Loc 'wg-log-investigator-title'}"
+               MinSize="1200 640"
+               SetSize="1600 900">
+    <BoxContainer Name="Root" Orientation="Horizontal" VerticalExpand="True">
+    <!-- The detail pane keeps the width its bar is dragged to; a wider window widens the logs. -->
+    <li:SidePaneSplit VerticalExpand="True" HorizontalExpand="True" SideWidth="400" SideMinWidth="300" LeftMinWidth="600">
+        <!-- Query and results, with a split of their own. -->
+        <SplitContainer Orientation="Horizontal" VerticalExpand="True" HorizontalExpand="True">
+        <BoxContainer Orientation="Vertical" MinWidth="280" SizeFlagsStretchRatio="1">
+            <BoxContainer Orientation="Horizontal">
+                <Button Name="SearchButton" Text="{Loc 'wg-log-investigator-search'}" HorizontalExpand="True" StyleClasses="OpenRight" />
+                <Button Name="ResetButton" Text="{Loc 'wg-log-investigator-reset'}" ToolTip="{Loc 'wg-log-investigator-reset-tooltip'}" StyleClasses="OpenBoth" />
+                <Button Name="PopOutButton" Text="{Loc 'wg-log-investigator-pop-out'}" ToolTip="{Loc 'wg-log-investigator-pop-out-tooltip'}" StyleClasses="OpenLeft" />
+            </BoxContainer>
+            <Label Name="QueryError" Visible="False" FontColorOverride="#ff9f43" />
+            <BoxContainer Orientation="Horizontal">
+                <Label Text="{Loc 'wg-log-investigator-round'}" />
+                <SpinBox Name="RoundBox" MinWidth="130" />
+                <Button Name="CurrentRoundButton" Text="{Loc 'wg-log-investigator-current'}" StyleClasses="OpenLeft" />
+            </BoxContainer>
+            <BoxContainer Orientation="Horizontal">
+                <Label Text="{Loc 'wg-log-investigator-from'}" />
+                <LineEdit Name="FromEdit" HorizontalExpand="True" PlaceHolder="0:00:00" ToolTip="{Loc 'wg-log-investigator-time-tooltip'}" />
+                <Label Text="{Loc 'wg-log-investigator-to'}" />
+                <LineEdit Name="ToEdit" HorizontalExpand="True" PlaceHolder="{Loc 'wg-log-investigator-end'}" ToolTip="{Loc 'wg-log-investigator-time-tooltip'}" />
+            </BoxContainer>
+            <BoxContainer Name="RecentButtons" Orientation="Horizontal" />
+            <Label Text="{Loc 'wg-log-investigator-players'}" StyleClasses="LabelSubText" />
+            <!-- ReturnMeasure: a scroll container reports no height of its own, which hid every chosen player. -->
+            <ScrollContainer MaxHeight="96" HScrollEnabled="False" ReturnMeasure="True">
+                <BoxContainer Name="PlayerChips" Orientation="Vertical" />
+            </ScrollContainer>
+            <Label Name="PrefillNotes" StyleClasses="LabelSubText" Visible="False" ClipText="True" MouseFilter="Stop" />
+            <LineEdit Name="PlayerSearch" PlaceHolder="{Loc 'wg-log-investigator-player-search'}" />
+            <ScrollContainer MinHeight="90" MaxHeight="150" HScrollEnabled="False">
+                <BoxContainer Name="PlayerMatches" Orientation="Vertical" />
+            </ScrollContainer>
+            <CheckBox Name="AllPlayersBox" Text="{Loc 'wg-log-investigator-all-players'}" ToolTip="{Loc 'wg-log-investigator-all-players-tooltip'}" />
+            <BoxContainer Name="EntityChips" Orientation="Vertical" />
+            <LineEdit Name="TextBox" PlaceHolder="{Loc 'wg-log-investigator-text'}" />
+            <BoxContainer Name="ImpactButtons" Orientation="Horizontal" />
+            <CheckBox Name="NonPlayersBox" Text="{Loc 'wg-log-investigator-non-players'}" Pressed="True" />
+            <CheckBox Name="OldestFirstBox" Text="{Loc 'wg-log-investigator-oldest-first'}" />
+            <CheckBox Name="NearBox" Text="{Loc 'wg-log-investigator-near'}" ToolTip="{Loc 'wg-log-investigator-near-tooltip'}" />
+            <Button Name="MoreFiltersButton" Text="{Loc 'wg-log-investigator-more-filters'}" ToggleMode="True" StyleClasses="OpenBoth" />
+            <BoxContainer Name="MoreFilters" Orientation="Vertical" Visible="False" Margin="8 0 0 0">
+                <BoxContainer Orientation="Horizontal">
+                    <Label Text="{Loc 'wg-log-investigator-role'}" />
+                    <OptionButton Name="RoleBox" HorizontalExpand="True" />
+                </BoxContainer>
+                <LineEdit Name="ExcludeTextBox" PlaceHolder="{Loc 'wg-log-investigator-exclude-text'}" />
+                <LineEdit Name="PrototypeBox" PlaceHolder="{Loc 'wg-log-investigator-prototype'}" ToolTip="{Loc 'wg-log-investigator-prototype-tooltip'}" />
+                <LineEdit Name="MinDamageBox" PlaceHolder="{Loc 'wg-log-investigator-min-damage'}" />
+                <CheckBox Name="AdminInvolvedBox" Text="{Loc 'wg-log-investigator-admin-involved'}" />
+            </BoxContainer>
+            <BoxContainer Orientation="Horizontal">
+                <Label Text="{Loc 'wg-log-investigator-categories'}" StyleClasses="LabelSubText" />
+                <LineEdit Name="TypeSearch" HorizontalExpand="True" PlaceHolder="{Loc 'wg-log-investigator-type-search'}" />
+            </BoxContainer>
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="CategoryTree" Orientation="Vertical" />
+            </ScrollContainer>
+            <GridContainer Name="Presets" Columns="2" />
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SizeFlagsStretchRatio="2" Margin="4 0">
+            <LineEdit Name="FindBox" PlaceHolder="{Loc 'wg-log-investigator-find'}" ToolTip="{Loc 'wg-log-investigator-find-tooltip'}" />
+            <Button Name="NewLogsButton" Visible="False" StyleClasses="OpenBoth" />
+            <Label Name="EmptyResults" Visible="False" StyleClasses="LabelSubText" />
+            <ScrollContainer Name="ResultsScroll" VerticalExpand="True" HScrollEnabled="False" ReserveScrollbarSpace="True">
+                <BoxContainer Name="Results" Orientation="Vertical" HorizontalExpand="True" />
+            </ScrollContainer>
+            <BoxContainer Orientation="Horizontal">
+                <Label Name="CountLabel" HorizontalExpand="True" ClipText="True" MouseFilter="Stop" />
+                <CheckBox Name="LiveBox" Text="{Loc 'wg-log-investigator-live'}" ToolTip="{Loc 'wg-log-investigator-live-tooltip'}" Pressed="True" />
+                <Control MinWidth="8" />
+                <CheckBox Name="CollapseBox" Text="{Loc 'wg-log-investigator-collapse'}" Pressed="True" />
+                <Button Name="MoreButton" Text="{Loc 'wg-log-investigator-more'}" Disabled="True" StyleClasses="OpenRight" />
+                <Button Name="CopyButton" Text="{Loc 'wg-log-investigator-copy'}" ToolTip="{Loc 'wg-log-investigator-copy-tooltip'}" StyleClasses="OpenLeft" />
+            </BoxContainer>
+        </BoxContainer>
+        </SplitContainer>
+        <BoxContainer Orientation="Vertical" Margin="2 0 0 0">
+            <ScrollContainer MaxHeight="220" HScrollEnabled="False" ReturnMeasure="True">
+                <RichTextLabel Name="Detail" HorizontalExpand="True" />
+            </ScrollContainer>
+            <!-- Buttons take their text's width and wrap when the pane is narrow. -->
+            <WrapContainer Name="DetailActions" Visible="False" SeparationOverride="2" CrossSeparationOverride="2">
+                <Button Name="ContextButton" Text="{Loc 'wg-log-investigator-context'}" ToolTip="{Loc 'wg-log-investigator-context-tooltip'}" StyleClasses="OpenBoth" />
+                <Button Name="CopyRowButton" Text="{Loc 'wg-log-investigator-copy-row'}" StyleClasses="OpenBoth" />
+                <Button Name="DeselectButton" Text="{Loc 'wg-log-investigator-deselect'}" ToolTip="{Loc 'wg-log-investigator-deselect-tooltip'}" StyleClasses="OpenBoth" />
+            </WrapContainer>
+            <BoxContainer Name="RefActions" Orientation="Vertical" />
+            <WrapContainer SeparationOverride="2" CrossSeparationOverride="2" Margin="0 4 0 0">
+                <Button Name="AddLogButton" Text="{Loc 'wg-log-investigator-add-log'}" ToolTip="{Loc 'wg-log-investigator-add-log-tooltip'}" StyleClasses="OpenBoth" />
+                <Button Name="CaseToggle" ToggleMode="True" Text="{Loc 'wg-log-investigator-case-file'}" ToolTip="{Loc 'wg-log-investigator-case-file-tooltip'}" StyleClasses="OpenBoth" />
+            </WrapContainer>
+            <WrapContainer SeparationOverride="2" CrossSeparationOverride="2" Margin="0 2 0 0">
+                <Button Name="EncounterButton" Text="{Loc 'wg-log-investigator-encounter'}" ToolTip="{Loc 'wg-log-investigator-encounter-tooltip'}" StyleClasses="OpenBoth" />
+                <Button Name="TimelineButton" Text="{Loc 'wg-log-investigator-timeline'}" ToolTip="{Loc 'wg-log-investigator-timeline-tooltip'}" StyleClasses="OpenBoth" />
+                <Button Name="DeathsButton" Text="{Loc 'wg-log-investigator-deaths'}" ToolTip="{Loc 'wg-log-investigator-deaths-tooltip'}" StyleClasses="OpenBoth" />
+                <Button Name="BetweenButton" Text="{Loc 'wg-log-investigator-between'}" ToolTip="{Loc 'wg-log-investigator-between-tooltip'}" StyleClasses="OpenBoth" />
+            </WrapContainer>
+            <BoxContainer Orientation="Horizontal">
+                <Label Text="{Loc 'wg-log-investigator-radius'}" ToolTip="{Loc 'wg-log-investigator-radius-tooltip'}" MouseFilter="Stop" />
+                <LineEdit Name="RadiusEdit" Text="15" MinWidth="40" ToolTip="{Loc 'wg-log-investigator-radius-tooltip'}" Margin="4 0 0 0" />
+            </BoxContainer>
+            <Label Name="ReportTitle" StyleClasses="LabelHeading" ClipText="True" MouseFilter="Stop" />
+            <WrapContainer SeparationOverride="2" CrossSeparationOverride="2">
+                <Button Name="ReportFilterButton" Text="{Loc 'wg-log-investigator-report-filter'}" Visible="False" StyleClasses="OpenBoth" />
+                <Button Name="AddReportButton" Text="{Loc 'wg-log-investigator-add-report'}" ToolTip="{Loc 'wg-log-investigator-add-report-tooltip'}" Visible="False" StyleClasses="OpenBoth" />
+                <Button Name="CopyReportButton" Text="{Loc 'wg-log-investigator-copy-report'}" Visible="False" StyleClasses="OpenBoth" />
+            </WrapContainer>
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False" ReserveScrollbarSpace="True">
+                <BoxContainer Name="Report" Orientation="Vertical" HorizontalExpand="True" />
+            </ScrollContainer>
+        </BoxContainer>
+    </li:SidePaneSplit>
+    <BoxContainer Name="CaseColumn" Orientation="Vertical" Visible="False" MinWidth="320" Margin="6 0 0 0" />
+    </BoxContainer>
+</DefaultWindow>

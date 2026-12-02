@@ -59,7 +59,8 @@ asteroids instead: plain rock with no ore, but the same gas deposits, anomaly ro
   rocks one by one is slower than chewing through tile asteroids was. Holding the rock past the red line (heat 85%) for 2 s blows it up: 35% of the mass survives, the blast grows
   with plasma, and the lasers can't fire for 10 s. Weapons and explosions shatter a rock for a tenth of its mass once
   it has taken its `shatterDamage` (about 530 per vein), so an Apollo or M25 can break a rock in a pinch, but slowly and for
-  far less ore than a mining laser. Past 60% crack progress the rock shakes; when it breaks, `WGAsteroidCrackEffect` draws a
+  far less ore than a mining laser. Rocks are `StructuralInorganic` with `Metallic` resistances, so a ship gun's
+  Structural damage counts at half: an M25 shot does about 180, a small rock takes about 44 of them. Past 60% crack progress the rock shakes; when it breaks, `WGAsteroidCrackEffect` draws a
   flash, a shockwave, small tumbling shards and a dust cloud, and fragments fly apart before the grids' damping
   settles them. Anything else on a cracked asteroid's grid, players included, is left floating where it was.
 - **Hand mining:** `WGAsteroidBoulder` is a pullable chunk of 2-4 veins. Pull it aboard and break it with a pickaxe,
@@ -155,6 +156,7 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
 - [`Content.IntegrationTests/Tests/_WG/AsteroidMining/AsteroidMiningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/AsteroidMiningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AsteroidMining/CockpitMiningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/CockpitMiningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AsteroidMining/OreMagnetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/OreMagnetTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/AsteroidMining/WGAsteroidRockDamageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AsteroidMining/WGAsteroidRockDamageTest.cs)
 
 ### Prototypes
 
@@ -230,7 +232,6 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/caracara.yml): Its Apollo mining laser is swapped for the M40 Prospector, the heavy asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/noble.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/noble.yml): Its M25 mining pulsars are swapped for M12 Prospectors, the light asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/Civilian/peregrine.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/peregrine.yml): Its M25 mining pulsars are swapped for M12 Prospectors, the light asteroid mining laser.
-- [`Resources/SharedMaps/_Mono/Shuttles/Civilian/rosetta.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/Civilian/rosetta.yml): Its Apollo mining laser is swapped for the M40 Prospector, the heavy asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/CivilianExp/pelican.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/CivilianExp/pelican.yml): Its M25 mining pulsar is swapped for the M12 Prospector, the light asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/MMC/akasono.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/MMC/akasono.yml): Its M25 mining pulsar is swapped for the M12 Prospector, the light asteroid mining laser.
 - [`Resources/SharedMaps/_Mono/Shuttles/MMC/kami.yml`](../../../Resources/SharedMaps/_Mono/Shuttles/MMC/kami.yml): Its M25 mining pulsars are swapped for M12 Prospectors, the light asteroid mining laser.

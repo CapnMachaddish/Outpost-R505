@@ -224,6 +224,7 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
     private void OnMachineAnchorChanged(Entity<MultipartMachineComponent> ent,
         ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (args.Anchored)
             Rescan(ent);
         else
@@ -268,6 +269,7 @@ public sealed class MultipartMachineSystem : SharedMultipartMachineSystem
     /// <param name="args">Args for this event, notably the anchor status.</param>
     private void OnPartAnchorChanged(Entity<MultipartMachinePartComponent> ent, ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (!args.Anchored)
         {
             if (!TryComp<MultipartMachinePartComponent>(ent.Owner, out var part) || !part.Master.HasValue)

@@ -12,6 +12,9 @@ using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared._WG.Vehicles.Core;
 using Content.Shared.Damage;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Stunnable;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
@@ -671,6 +674,11 @@ public sealed class LuggageTugTest
                 Assert.That(tugs.TryLoad(trolley, mob), Is.False, "A mob was strapped on as cargo.");
                 Assert.That(tugs.TryLoad(trolley, locker), Is.False, "A locker was strapped on as cargo.");
                 Assert.That(tugs.TryLoad(trolley, crate), Is.True, "The crate did not strap on.");
+                foreach (var (proto, i) in new[] { ("TradeGoodSupplies", 1), ("CrateTradeSecureNormal", 2), ("CrateTradeContrabandSecureUnderground", 3) })
+                {
+                    var trade = entMan.SpawnEntity(proto, new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1, StartY + 1 + i));
+                    Assert.That(tugs.TryLoad(Trolley(pair, rig.Trolleys[i]), trade), Is.True, $"A {proto} did not strap on.");
+                }
                 Assert.That(trolley.Comp.Cargo!.ContainedEntity, Is.EqualTo(crate));
                 Assert.That(entMan.GetComponent<TransformComponent>(crate).ParentUid, Is.EqualTo(trolley.Owner));
             }
@@ -685,5 +693,385 @@ public sealed class LuggageTugTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Clicking a trolley with a held trade good straps it on and frees both hands; other held items stay in hand.</summary>
+    [Test]
+    public async Task ClickingATrolleyWithAHeldCrateStrapsItOn()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var hands = server.System<SharedHandsSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+        var grid = rig.Map.Grid.Owner;
+        EntityUid user = default, held = default, tool = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            held = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            tool = entMan.SpawnEntity("Crowbar", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hands.TryPickup(user, held), Is.True, "Test setup: the user could not pick up the trade good.");
+            Click(pair, user, rig.Trolleys[0], held);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.EqualTo(held), "Clicking with the held trade good did not strap it on.");
+            Assert.That(hands.EnumerateHeld(user).ToList(), Is.Empty, "Strapping on the trade good left something in the user's hands.");
+
+            xforms.SetCoordinates(user, new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            Assert.That(hands.TryPickup(user, tool), Is.True, "Test setup: the user could not pick up the crowbar.");
+            Click(pair, user, rig.Trolleys[1], tool);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[1]).Comp.Cargo!.ContainedEntity, Is.Null, "A crowbar was strapped on as cargo.");
+            Assert.That(hands.IsHolding(user, tool), Is.True, "Clicking the trolley took the crowbar.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Clicking a trolley that already carries a crate, or one in a moving train, with a held trade good leaves it in hand.</summary>
+    [Test]
+    public async Task ClickingAFullOrMovingTrolleyLeavesTheHeldCrateInHand()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var hands = server.System<SharedHandsSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+        var tugs = server.System<WGTugSystem>();
+        var grid = rig.Map.Grid.Owner;
+        EntityUid user = default, held = default, loaded = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            held = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            loaded = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(grid, StartX + 1f, StartY + 3f));
+            Assert.That(tugs.TryLoad(Trolley(pair, rig.Trolleys[1]), loaded), Is.True, "Test setup: the crate did not strap on.");
+            Assert.That(tugs.TryCouple(Tug(pair, rig), Trolley(pair, rig.Trolleys[0])), Is.True, "Test setup: the trolley did not couple.");
+            Assert.That(hands.TryPickup(user, held), Is.True, "Test setup: the user could not pick up the trade good.");
+            Click(pair, user, rig.Trolleys[1], held);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[1]).Comp.Cargo!.ContainedEntity, Is.EqualTo(loaded), "Clicking a full trolley replaced its crate.");
+            Assert.That(hands.IsHolding(user, held), Is.True, "Clicking a full trolley took the trade good.");
+
+            xforms.SetCoordinates(user, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            entMan.GetComponent<GridVehicleMoverComponent>(rig.Tug).CurrentSpeed = 1f;
+            Click(pair, user, rig.Trolleys[0], held);
+            entMan.GetComponent<GridVehicleMoverComponent>(rig.Tug).CurrentSpeed = 0f;
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.Null, "Clicking a trolley in a moving train strapped the trade good on.");
+            Assert.That(hands.IsHolding(user, held), Is.True, "Clicking a trolley in a moving train took the trade good.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A trade good handed to someone else before the strapping finishes stays in their hands.</summary>
+    [Test]
+    public async Task HandingOffACrateMidStrapLeavesItWithTheNewHolder()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var hands = server.System<SharedHandsSystem>();
+        var grid = rig.Map.Grid.Owner;
+        EntityUid user = default, other = default, held = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            other = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            held = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(hands.TryPickup(user, held), Is.True, "Test setup: the user could not pick up the trade good.");
+            Click(pair, user, rig.Trolleys[0], held);
+            Assert.That(hands.TryDrop(user, held), Is.True, "Test setup: the user could not drop the trade good.");
+            Assert.That(hands.TryPickup(other, held), Is.True, "Test setup: the other mob could not pick up the trade good.");
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.Null, "The trade good was strapped on out of someone else's hands.");
+            Assert.That(hands.IsHolding(other, held), Is.True, "The new holder lost the trade good.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Clicking a trolley with the hand dragging a crate or a trade good straps it on and ends the pull.</summary>
+    [Test]
+    public async Task ClickingATrolleyWithTheDraggingHandStrapsTheCrateOn()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var xforms = server.System<SharedTransformSystem>();
+        var pulling = server.System<PullingSystem>();
+        var grid = rig.Map.Grid.Owner;
+        EntityUid user = default, crate = default, good = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            crate = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            good = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1.5f, StartY + 3.5f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(pulling.TryStartPull(user, crate), Is.True, "Test setup: the user could not pull the crate.");
+            Click(pair, user, rig.Trolleys[0], crate);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.EqualTo(crate), "Clicking with the pulled crate did not strap it on.");
+            Assert.That(entMan.GetComponent<PullerComponent>(user).Pulling, Is.Null, "The strapped crate is still pulled.");
+
+            xforms.SetCoordinates(user, new EntityCoordinates(grid, StartX + 1f, StartY + 3f));
+            Assert.That(pulling.TryStartPull(user, good), Is.True, "Test setup: the user could not pull the trade good.");
+            Click(pair, user, rig.Trolleys[2], good);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[2]).Comp.Cargo!.ContainedEntity, Is.EqualTo(good), "Clicking with the pulled trade good did not strap it on.");
+            Assert.That(entMan.GetComponent<PullerComponent>(user).Pulling, Is.Null, "The strapped trade good is still pulled.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Clicking a trolley with the hand dragging something that isn't cargo straps nothing on and keeps the drag.</summary>
+    [Test]
+    public async Task ClickingATrolleyWhileDraggingNonCargoStrapsNothing()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var grid = rig.Map.Grid.Owner;
+        EntityUid user = default, dragged = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            dragged = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<PullingSystem>().TryStartPull(user, dragged), Is.True, "Test setup: the user could not pull the mob.");
+            Click(pair, user, rig.Trolleys[0], dragged);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.Null, "A dragged mob was strapped on as cargo.");
+            Assert.That(entMan.GetComponent<PullerComponent>(user).Pulling, Is.EqualTo(dragged), "Clicking the trolley ended the drag.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Clicking a trolley in reach while the dragged crate trails more than the cargo reach from it straps nothing on.</summary>
+    [Test]
+    public async Task ClickingATrolleyWithADraggedCrateTooFarFromItStrapsNothing()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var grid = rig.Map.Grid.Owner;
+        EntityUid user = default, crate = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            crate = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(grid, StartX + 2f, StartY + 1f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<PullingSystem>().TryStartPull(user, crate), Is.True, "Test setup: the user could not pull the crate.");
+            server.System<SharedTransformSystem>().SetCoordinates(crate, new EntityCoordinates(grid, StartX + 3.5f, StartY + 1f));
+            Click(pair, user, rig.Trolleys[0], crate);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.Null, "A crate more than the cargo reach from the trolley was strapped on.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Clicking the end of a train with the hand dragging a trolley couples it on the hitch; anywhere else in a train, or a loose trolley, refuses.</summary>
+    [Test]
+    public async Task ClickingTheEndOfATrainWithADraggedTrolleyCouplesIt()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var xforms = server.System<SharedTransformSystem>();
+        var pulling = server.System<PullingSystem>();
+        var grid = rig.Map.Grid.Owner;
+        var t = rig.Trolleys;
+        EntityUid user = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var tug = Tug(pair, rig);
+
+            // Off the tug's line, too far askew for the verb to couple it.
+            xforms.SetCoordinates(user, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            xforms.SetCoordinates(t[0], new EntityCoordinates(grid, StartX + 1.5f, StartY + 2f));
+            Assert.That(pulling.TryStartPull(user, t[0]), Is.True, "Test setup: the user could not pull the first trolley.");
+            Click(pair, user, rig.Tug, t[0]);
+            Assert.That(tug.Comp.Trolleys, Is.EqualTo(new[] { t[0] }), "Clicking the tug with a dragged trolley did not couple it.");
+            Assert.That(entMan.GetComponent<PullableComponent>(t[0]).BeingPulled, Is.False, "The coupled trolley is still pulled.");
+
+            xforms.SetCoordinates(t[1], new EntityCoordinates(grid, StartX + 1.5f, StartY + 2.5f));
+            Assert.That(pulling.TryStartPull(user, t[1]), Is.True, "Test setup: the user could not pull the second trolley.");
+            Click(pair, user, rig.Tug, t[1]);
+            Assert.That(tug.Comp.Trolleys, Is.EqualTo(new[] { t[0] }), "A second trolley coupled straight to a tug that already tows one.");
+
+            Click(pair, user, t[0], t[1]);
+            Assert.That(tug.Comp.Trolleys, Is.EqualTo(new[] { t[0], t[1] }), "Clicking the last trolley with a dragged trolley did not couple it.");
+
+            xforms.SetCoordinates(user, new EntityCoordinates(grid, StartX + 0.8f, StartY + 1.8f));
+            xforms.SetCoordinates(t[2], new EntityCoordinates(grid, StartX + 1.5f, StartY + 3f));
+            Assert.That(pulling.TryStartPull(user, t[2]), Is.True, "Test setup: the user could not pull the third trolley.");
+            Click(pair, user, t[0], t[2]);
+            Assert.That(tug.Comp.Trolleys, Is.EqualTo(new[] { t[0], t[1] }), "A trolley coupled behind one that already has a car behind it.");
+
+            xforms.SetCoordinates(user, new EntityCoordinates(grid, StartX + 1f, StartY + 3.5f));
+            Click(pair, user, t[3], t[2]);
+            Assert.That(Trolley(pair, t[3]).Comp.Tug, Is.Null, "A loose trolley was coupled to.");
+            Assert.That(Trolley(pair, t[2]).Comp.Tug, Is.Null, "A trolley coupled through a loose one.");
+
+            xforms.SetCoordinates(user, new EntityCoordinates(grid, StartX + 0.8f, StartY + 2.2f));
+            Click(pair, user, t[1], t[2]);
+            Assert.That(tug.Comp.Trolleys, Is.EqualTo(new[] { t[0], t[1], t[2] }), "The dragged trolley did not couple behind the new last trolley.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Alt-clicking a strapped trade good takes it off into both hands if they are free, else onto the floor.</summary>
+    [Test]
+    public async Task AltClickingAStrappedCrateTakesItOff()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Build(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var hands = server.System<SharedHandsSystem>();
+        var tugs = server.System<WGTugSystem>();
+        var grid = rig.Map.Grid.Owner;
+        EntityUid user = default, crate = default, tool = default;
+
+        await server.WaitAssertion(() =>
+        {
+            user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            crate = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            tool = entMan.SpawnEntity("Crowbar", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            Assert.That(tugs.TryLoad(Trolley(pair, rig.Trolleys[0]), crate), Is.True, "Test setup: the trade good did not strap on.");
+        });
+        await server.WaitRunTicks(2);
+
+        await server.WaitAssertion(() =>
+        {
+            server.System<SharedInteractionSystem>().UserInteraction(user, entMan.GetComponent<TransformComponent>(crate).Coordinates, crate, altInteract: true);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.Null, "Alt-clicking the crate did not take it off.");
+            Assert.That(entMan.HasComponent<WGTrolleyCargoComponent>(crate), Is.False, "The crate taken off is still marked as strapped.");
+            Assert.That(hands.IsHolding(user, crate), Is.True, "With both hands free, the trade good taken off did not go into them.");
+
+            Assert.That(tugs.TryLoad(Trolley(pair, rig.Trolleys[0]), crate, user), Is.True, "Test setup: the trade good did not strap back on.");
+            Assert.That(hands.TryPickup(user, tool), Is.True, "Test setup: the user could not pick up the crowbar.");
+            server.System<SharedInteractionSystem>().UserInteraction(user, entMan.GetComponent<TransformComponent>(crate).Coordinates, crate, altInteract: true);
+        });
+        await server.WaitRunTicks(Ticks(pair, 2.5));
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(Trolley(pair, rig.Trolleys[0]).Comp.Cargo!.ContainedEntity, Is.Null, "Alt-clicking the crate with one hand busy did not take it off.");
+            Assert.That(hands.IsHolding(user, crate), Is.False, "The two-handed trade good went into a single free hand.");
+            Assert.That(entMan.GetComponent<TransformComponent>(crate).ParentUid, Is.EqualTo(grid), "The trade good taken off is not on the floor.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static EntityUid SpawnHolder(TestPair pair, EntityCoordinates coordinates)
+    {
+        var entMan = pair.Server.EntMan;
+        var mob = entMan.SpawnEntity("MobHuman", coordinates);
+        entMan.RemoveComponent<Content.Server.Atmos.Components.BarotraumaComponent>(mob);
+        entMan.RemoveComponent<Content.Server.Body.Components.RespiratorComponent>(mob);
+        return mob;
+    }
+
+    /// <summary>Makes the hand holding <paramref name="item"/>, or the virtual item pulling it, active and clicks the target with it.</summary>
+    private static void Click(TestPair pair, EntityUid user, EntityUid target, EntityUid item)
+    {
+        var entMan = pair.Server.EntMan;
+        var hands = pair.Server.System<SharedHandsSystem>();
+        var hand = hands.EnumerateHands(user).FirstOrDefault(h =>
+            h.HeldEntity == item ||
+            h.HeldEntity is { } heldUid && entMan.TryGetComponent(heldUid, out VirtualItemComponent? virt) && virt.BlockingEntity == item);
+        Assert.That(hand, Is.Not.Null, "Test setup: no hand holds or pulls the item.");
+        hands.SetActiveHand(user, hand);
+        pair.Server.System<SharedInteractionSystem>().UserInteraction(user, entMan.GetComponent<TransformComponent>(target).Coordinates, target);
     }
 }

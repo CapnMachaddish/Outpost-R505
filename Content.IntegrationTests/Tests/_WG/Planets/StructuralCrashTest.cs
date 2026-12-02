@@ -15,8 +15,10 @@ using Robust.Shared.Audio.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using static Content.IntegrationTests.Tests._WG.Planets.PlanetFixture;
 
@@ -183,6 +185,69 @@ public sealed class StructuralCrashTest
             Assert.That(velocities.Any(v => Vector2.Distance(v, velocities[0]) > 0.1f), Is.True, "Sections need different velocities to separate.");
             Assert.That(latticeTiles, Is.GreaterThan(0), "The tear must retain exposed lattice on a detached section.");
             Assert.That(remaining, Is.EqualTo(originalTiles), "Seam tiles should remain as lattice, not vanish between sections.");
+        });
+        await Teardown(pair, layers);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Crash sections still moving well after the crash are wedged against each other (a live crash's pieces logged
+    /// about a thousand impacts in 30 s); they are settled as static wreckage, and the main hull keeps sliding.
+    /// </summary>
+    [Test]
+    public async Task WedgedDebrisSettlesAsStaticWreckage()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        await EnableFeature(pair);
+        var layers = await BuildStandalone(pair);
+        var ground = layers[0];
+        await LayTiles(pair, ground, new Vector2i(-32, -32), new Vector2i(64, 64));
+        var hull = await BuildHull(pair, em.GetComponent<MapComponent>(ground).MapId);
+        await MapInitHull(pair, hull);
+        var debris = new List<EntityUid>();
+        await server.WaitAssertion(() =>
+        {
+            server.System<SharedPhysicsSystem>().SetLinearVelocity(hull, new Vector2(3f, 0));
+            server.System<WGFlightSystem>().StructuralCrash((hull, em.GetComponent<MapGridComponent>(hull)), 1f);
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            // The main hull is aged and moving too, so only its not being debris keeps it sliding.
+            em.EnsureComponent<WGSkidComponent>(hull);
+            var query = em.EntityQueryEnumerator<WGSkidComponent>();
+            while (query.MoveNext(out var uid, out var skid))
+            {
+                if (!skid.Debris && uid != hull || em.GetComponent<TransformComponent>(uid).MapUid != ground)
+                    continue;
+                if (skid.Debris)
+                    debris.Add(uid);
+                // As if they had jostled this long without stopping.
+                skid.Started = server.ResolveDependency<IGameTiming>().CurTime - WGFlightSystem.DebrisSettleTime - System.TimeSpan.FromSeconds(1);
+                server.System<SharedPhysicsSystem>().SetLinearVelocity(uid, new Vector2(2f, 0));
+            }
+
+            Assert.That(debris, Is.Not.Empty, "The breakup should leave debris sections.");
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            foreach (var uid in debris)
+            {
+                if (em.Deleted(uid))
+                    continue;
+                Assert.That(em.HasComponent<WGSkidComponent>(uid), Is.False, "A wedged section kept skidding.");
+                var body = em.GetComponent<PhysicsComponent>(uid);
+                Assert.That(body.BodyType, Is.EqualTo(BodyType.Static), "A wedged section should settle as static wreckage.");
+                Assert.That(body.LinearVelocity, Is.EqualTo(Vector2.Zero));
+            }
+
+            Assert.That(em.GetComponent<PhysicsComponent>(hull).BodyType, Is.Not.EqualTo(BodyType.Static),
+                "The main hull isn't debris and stays dynamic.");
+            Assert.That(em.GetComponent<PhysicsComponent>(hull).LinearVelocity, Is.Not.EqualTo(Vector2.Zero),
+                "The main hull isn't debris and keeps sliding.");
         });
         await Teardown(pair, layers);
         await pair.CleanReturnAsync();

@@ -10,3 +10,16 @@
   path: "/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_displaced.swsl"
   params:
     displacementSize: 127
+
+# Unshaded twins, for layers that glow.
+- type: shader
+  id: WGRolledSleevesUnshaded
+  kind: source
+  path: "/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_unshaded.swsl"
+
+- type: shader
+  id: WGRolledSleevesDisplacedUnshaded
+  kind: source
+  path: "/Textures/_WG/RolledSleeves/Shaders/rolled_sleeves_displaced_unshaded.swsl"
+  params:
+    displacementSize: 127

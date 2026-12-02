@@ -89,6 +89,26 @@ public sealed class WGRadarRebuildTest
 
             var inReach = radar.WGBlipsInReach(map.MapId, sources).Select(b => b.Uid).ToList();
             Assert.That(inReach, Is.EquivalentTo(fullWalk));
+
+            // A later sort re-checks the filed blips instead of walking them all: a paused blip leaves the squares.
+            entMan.System<MetaDataSystem>().SetEntityPaused(kept, true);
+            xform.SetWorldPosition(moved, new Vector2(-1500, 0));
+        });
+        await pair.RunTicksSync(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var uids = radar.WGBlipsInReach(map.MapId, sources).Select(b => b.Uid).ToList();
+            Assert.That(uids, Does.Not.Contain(kept), "A paused blip is left out at the next sort, as a query would.");
+            Assert.That(uids, Does.Contain(moved), "A blip that crossed into another square is filed there.");
+            entMan.System<MetaDataSystem>().SetEntityPaused(kept, false);
+        });
+        await pair.RunTicksSync(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(radar.WGBlipsInReach(map.MapId, sources).Select(b => b.Uid), Does.Contain(kept),
+                "An unpaused blip is filed again.");
         });
 
         await server.WaitPost(() =>

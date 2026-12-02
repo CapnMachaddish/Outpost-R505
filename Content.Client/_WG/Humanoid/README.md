@@ -29,6 +29,7 @@ and under the uniform, one per character. Each species that can wear them maps t
 - [`Content.Client/_WG/Humanoid/WolfgateSlotMarkingPicker.cs`](WolfgateSlotMarkingPicker.cs)
 - [`Content.Client/_WG/Humanoid/WolfgateSpeciesCard.cs`](WolfgateSpeciesCard.cs)
 - [`Content.Client/_WG/Humanoid/WolfgateSpeciesPicker.cs`](WolfgateSpeciesPicker.cs)
+- [`Content.Client/_WG/Humanoid/WolfgateTileCaption.cs`](WolfgateTileCaption.cs)
 
 ### Integration tests
 
@@ -39,6 +40,10 @@ and under the uniform, one per character. Each species that can wear them maps t
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerChassisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerChassisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingTileTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingTileTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/Humanoid/WolfgateTileCaptionTest.cs`](../../../Content.Tests/_WG/Humanoid/WolfgateTileCaptionTest.cs)
 
 ### Prototypes
 

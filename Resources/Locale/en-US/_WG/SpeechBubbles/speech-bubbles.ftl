@@ -5,3 +5,6 @@ ui-options-wg-speech-bubbles-emotes = Show emotes as speech bubbles
 ui-options-wg-speech-bubble-max-length = Speech bubble length
 ui-options-wg-speech-bubble-max-length-off = Whole message
 ui-options-wg-speech-bubble-max-length-value = { $length } characters
+ui-options-wg-speech-bubble-long-mode = Long messages in bubbles
+ui-options-wg-speech-bubble-long-mode-truncate = Cut short, shown a little longer
+ui-options-wg-speech-bubble-long-mode-full = Whole message, scrolling

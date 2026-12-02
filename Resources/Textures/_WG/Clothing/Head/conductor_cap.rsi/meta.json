@@ -1,0 +1,25 @@
+{
+    "version": 1,
+    "license": "CC-BY-NC-SA-4.0",
+    "copyright": "Created by GentleButter for Frontier Station, made greyscale and colorable by KC (Sushiburger on github)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+      "name": "equipped-HELMET-1-c1",
+      "directions": 4
+        },
+        {
+      "name": "equipped-HELMET-2-c2",
+      "directions": 4
+        },
+        {
+      "name": "icon-1-c1"
+        },
+        {
+      "name": "icon-2-c2"
+        }
+    ]
+}

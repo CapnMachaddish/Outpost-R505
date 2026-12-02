@@ -100,6 +100,12 @@ public sealed class OptionsSearch
         return firstMatch >= 0;
     }
 
+    /// <summary>Whether a tab is hidden only because the current search has no match in it.</summary>
+    public bool HiddenBySearch(Control tab)
+    {
+        return _hiddenTabs.Contains(tab);
+    }
+
     private void Restore()
     {
         foreach (var control in _hidden)

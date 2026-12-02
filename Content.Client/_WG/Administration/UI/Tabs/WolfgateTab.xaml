@@ -9,6 +9,7 @@
     xmlns:vehiclecrew="clr-namespace:Content.Client._WG.NpcVehicleCrew"
     xmlns:encounters="clr-namespace:Content.Client._WG.Encounters"
     xmlns:planets="clr-namespace:Content.Client._WG.Planets.Administration"
+    xmlns:shiftend="clr-namespace:Content.Client._WG.ShiftEnd"
     Margin="4"
     MinSize="50 50">
     <!-- The menu sizes itself for its first tab. This one grows it to fit (see the code-behind) and scrolls if it can't. -->
@@ -27,6 +28,7 @@
             <cc:CommandButton Command="nukedesigner" Text="{Loc wg-nuke-designer-button}" />
             <cc:CommandButton Command="shipmaster" Text="{Loc wg-ship-admin-button}" />
             <cc:CommandButton Command="observerpanel" Text="{Loc wg-admin-tab-observer-panel}" />
+            <cc:UICommandButton Command="wg_shiftend" Text="{Loc wg-shift-end-admin-button}" WindowType="{x:Type shiftend:WGShiftEndAdminWindow}" />
         </GridContainer>
     </ScrollContainer>
 </Control>

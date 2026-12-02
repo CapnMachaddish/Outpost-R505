@@ -24,7 +24,9 @@ using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
 using Robust.Shared.Physics;
+using Robust.Shared.Player;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 
@@ -54,6 +56,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private ISharedPlayerManager _players = default!;
 
     private const string CashStack = "Credit";
 
@@ -156,6 +159,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         var vehicle = Spawn(listing.Vehicle, Transform(deliverTo).Coordinates);
         _shipServices.MarkBargainGoods(vehicle, listing.Price, price);
         _transform.SetLocalRotation(vehicle, Angle.Zero);
+        MarkBuyer(vehicle, user, ent);
 
         // The buyer gets the vehicle's key; without one it can't be started.
         var key = Spawn(VehicleKey, Transform(user).Coordinates);
@@ -442,6 +446,97 @@ public sealed class WGVehicleShopSystem : EntitySystem
 
         var cost = _pricing.GetUndiscountedPrice(vehicle) * ent.Comp.RepairFraction * (missing / max);
         return Math.Max(MinRepairPrice, (int) Math.Ceiling(cost));
+    }
+
+    /// <summary>Notes who bought a delivered vehicle and where, so it can be sold back from afar.</summary>
+    private void MarkBuyer(EntityUid vehicle, EntityUid user, EntityUid terminal)
+    {
+        if (!_players.TryGetSessionByEntity(user, out var session))
+            return;
+
+        var buyer = EnsureComp<WGVehicleBuyerComponent>(vehicle);
+        buyer.Buyer = session.UserId;
+        buyer.Terminal = terminal;
+    }
+
+    /// <summary>Every vehicle still in the world that a player bought at a terminal.</summary>
+    public List<EntityUid> VehiclesBoughtBy(NetUserId user)
+    {
+        var found = new List<EntityUid>();
+        var query = EntityQueryEnumerator<WGVehicleBuyerComponent>();
+        while (query.MoveNext(out var uid, out var buyer))
+        {
+            if (buyer.Buyer == user && !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid))
+                found.Add(uid);
+        }
+
+        return found;
+    }
+
+    /// <summary>The terminal that prices a vehicle sold back from afar: the one it came from, or any other.</summary>
+    private Entity<WGVehicleShopComponent>? PricingTerminal(EntityUid vehicle)
+    {
+        if (TryComp<WGVehicleBuyerComponent>(vehicle, out var buyer)
+            && buyer.Terminal is { } terminal
+            && TryComp<WGVehicleShopComponent>(terminal, out var shop))
+        {
+            return new Entity<WGVehicleShopComponent>(terminal, shop);
+        }
+
+        var query = EntityQueryEnumerator<WGVehicleShopComponent>();
+        if (query.MoveNext(out var any, out var anyShop))
+            return new Entity<WGVehicleShopComponent>(any, anyShop);
+
+        return null;
+    }
+
+    /// <summary>What selling a vehicle back from afar would pay, or null when nothing can price it.</summary>
+    public int? RemoteSellPrice(EntityUid vehicle)
+    {
+        return PricingTerminal(vehicle) is { } terminal ? SellPrice(terminal, vehicle) : null;
+    }
+
+    /// <summary>
+    /// Sells a vehicle the user bought back at a terminal's rate without bringing it to the pad, as the shift-end panel
+    /// does. Refused while anyone is inside. The money goes to the bank, or into the user's hands as cash.
+    /// </summary>
+    public bool TryRemoteSell(EntityUid user, EntityUid vehicle, out string? refusal)
+    {
+        refusal = null;
+        if (!_players.TryGetSessionByEntity(user, out var session)
+            || !TryComp<WGVehicleBuyerComponent>(vehicle, out var buyer)
+            || buyer.Buyer != session.UserId
+            || TerminatingOrDeleted(vehicle)
+            || EntityManager.IsQueuedForDeletion(vehicle))
+        {
+            refusal = Loc.GetString("wg-vehicle-shop-remote-not-yours");
+            return false;
+        }
+
+        if (IsOccupied(vehicle))
+        {
+            refusal = Loc.GetString("wg-vehicle-shop-occupied");
+            return false;
+        }
+
+        if (PricingTerminal(vehicle) is not { } terminal)
+        {
+            refusal = Loc.GetString("wg-vehicle-shop-remote-no-terminal");
+            return false;
+        }
+
+        var price = SellPrice(terminal, vehicle);
+        var name = Name(vehicle);
+        _adminLog.Add(LogType.ShipYardUsage, LogImpact.Low,
+            $"{ToPrettyString(user):actor} sold {ToPrettyString(vehicle)} for {price} from afar");
+        QueueDel(vehicle);
+
+        // An Ironman's account is frozen: the money comes out as cash.
+        if (price > 0 && (HasComp<IronmanComponent>(user) || !_bank.TryBankDeposit(user, price)))
+            _hands.PickupOrDrop(user, _stack.Spawn(price, CashStack, Transform(user).Coordinates));
+
+        _popup.PopupEntity(Loc.GetString("wg-vehicle-shop-sold", ("vehicle", name), ("price", price)), user, user);
+        return true;
     }
 
     /// <summary>Whether anyone, or anything dragged in, is still inside the vehicle.</summary>

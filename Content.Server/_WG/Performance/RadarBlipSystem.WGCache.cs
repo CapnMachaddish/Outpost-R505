@@ -36,6 +36,7 @@ public sealed partial class RadarBlipSystem
     private sealed class WGCell
     {
         public MapId Map;
+        public Vector2i Square;
         public Box2 Bounds;
         public float MaxRange;
         public readonly List<WGEntry> Blips = new();
@@ -49,6 +50,18 @@ public sealed partial class RadarBlipSystem
     private readonly List<Entity<RadarBlipComponent>> _wgNew = new();
     private readonly List<Vector2> _wgSourcePositions = new();
     private GameTick _wgBlipsTick = GameTick.Zero;
+
+    /// <summary>Whether the squares hold every started blip, so a sort only moves the ones that changed square.</summary>
+    private bool _wgIndexBuilt;
+
+    /// <summary>Blips that left their square at this sort, filed again once every square is walked.</summary>
+    private readonly List<WGEntry> _wgMoved = new();
+
+    /// <summary>Paused blips, kept out of the squares as a query would, and filed again once unpaused.</summary>
+    private readonly List<Entity<RadarBlipComponent>> _wgHeld = new();
+
+    /// <summary>New blips queued with nobody reading the squares; past this the index is dropped and walked anew.</summary>
+    private const int WGMaxQueued = 4096;
 
     /// <summary>Blips put in the report being built, so missile arcs go only with missiles the radar is sent.</summary>
     private readonly HashSet<EntityUid> _wgReported = new();
@@ -71,7 +84,8 @@ public sealed partial class RadarBlipSystem
 
     /// <summary>
     /// Sorts every blip into squares every <see cref="WGRadarCVars.RebuildTicks"/> ticks. The squares only say roughly
-    /// where to look: readers re-check each blip and take its position live (<see cref="WGTryLive"/>).
+    /// where to look: readers re-check each blip and take its position live (<see cref="WGTryLive"/>). The first sort
+    /// walks every blip; later ones re-check the filed blips and move only those that left their square.
     /// </summary>
     private void WGRefreshBlips()
     {
@@ -81,8 +95,17 @@ public sealed partial class RadarBlipSystem
             return;
         }
 
-        _wgNew.Clear();
         _wgBlipsTick = _wgTiming.CurTick;
+        if (_wgIndexBuilt)
+        {
+            WGRefile();
+            WGFileNew();
+            return;
+        }
+
+        _wgNew.Clear();
+        _wgHeld.Clear();
+        _wgIndexBuilt = true;
         _wgCellIndex.Clear();
         for (var i = 0; i < _wgCellsUsed; i++)
         {
@@ -93,10 +116,16 @@ public sealed partial class RadarBlipSystem
 
         // Disabled blips are kept, so one switched on shows up without waiting for the next sort. One not yet started
         // is left to WGOnBlipStartup, so it isn't filed twice.
-        var query = EntityQueryEnumerator<RadarBlipComponent, TransformComponent, PhysicsComponent>();
+        // Paused blips are held back rather than skipped, so they are filed once unpaused without another full walk.
+        var query = AllEntityQuery<RadarBlipComponent, TransformComponent, PhysicsComponent>();
         while (query.MoveNext(out var uid, out var blip, out var xform, out var physics))
         {
-            if (blip.LifeStage >= ComponentLifeStage.Starting)
+            if (blip.LifeStage < ComponentLifeStage.Starting)
+                continue;
+
+            if (Paused(uid))
+                _wgHeld.Add((uid, blip));
+            else
                 WGFile(uid, blip, xform, physics);
         }
     }
@@ -106,11 +135,88 @@ public sealed partial class RadarBlipSystem
         return Math.Clamp(_wgCfg.GetCVar(WGRadarCVars.RebuildTicks), 1, 30);
     }
 
+    private static Vector2i WGSquareOf(Vector2 position)
+    {
+        return new Vector2i((int) MathF.Floor(position.X / WGCellSize), (int) MathF.Floor(position.Y / WGCellSize));
+    }
+
+    /// <summary>
+    /// Re-checks every filed blip: drops the gone, holds back the paused, updates the rest in place and moves those that
+    /// left their square. Equivalent to walking every blip again, without the query and the re-filing of each one.
+    /// </summary>
+    private void WGRefile()
+    {
+        var now = _wgTiming.CurTick;
+        for (var i = _wgHeld.Count - 1; i >= 0; i--)
+        {
+            var (uid, blip) = _wgHeld[i];
+            if (blip.LifeStage < ComponentLifeStage.Stopping && Paused(uid))
+                continue;
+
+            _wgHeld[i] = _wgHeld[^1];
+            _wgHeld.RemoveAt(_wgHeld.Count - 1);
+            if (blip.LifeStage < ComponentLifeStage.Stopping)
+                _wgNew.Add((uid, blip));
+        }
+
+        _wgMoved.Clear();
+        for (var c = _wgCellsUsed - 1; c >= 0; c--)
+        {
+            var cell = _wgCells[c];
+            var blips = cell.Blips;
+            var maxRange = 0f;
+            for (var i = blips.Count - 1; i >= 0; i--)
+            {
+                var entry = blips[i];
+                var gone = entry.Blip.LifeStage >= ComponentLifeStage.Stopping || entry.Physics.Deleted;
+                var paused = !gone && Paused(entry.Uid);
+                var position = gone || paused ? default : _xform.GetWorldPosition(entry.Xform);
+                if (gone || paused || entry.Xform.MapID != cell.Map || WGSquareOf(position) != cell.Square)
+                {
+                    blips[i] = blips[^1];
+                    blips.RemoveAt(blips.Count - 1);
+                    if (paused)
+                        _wgHeld.Add((entry.Uid, entry.Blip));
+                    else if (!gone)
+                        _wgMoved.Add(entry);
+                    continue;
+                }
+
+                entry.Position = position;
+                entry.At = now;
+                blips[i] = entry;
+                maxRange = MathF.Max(maxRange, entry.Blip.MaxDistance);
+            }
+
+            cell.MaxRange = maxRange;
+            if (blips.Count == 0)
+                WGFreeCell(c);
+        }
+
+        foreach (var entry in _wgMoved)
+        {
+            WGFile(entry.Uid, entry.Blip, entry.Xform, entry.Physics);
+        }
+
+        _wgMoved.Clear();
+    }
+
+    /// <summary>Takes an empty square out of the index, swapping the last used square into its slot.</summary>
+    private void WGFreeCell(int index)
+    {
+        var cell = _wgCells[index];
+        _wgCellIndex.Remove((cell.Map, cell.Square));
+        var last = _wgCellsUsed - 1;
+        _wgCells[index] = _wgCells[last];
+        _wgCells[last] = cell;
+        _wgCellsUsed = last;
+    }
+
     /// <summary>Puts a blip in the square it is in now.</summary>
     private void WGFile(EntityUid uid, RadarBlipComponent blip, TransformComponent xform, PhysicsComponent physics)
     {
         var position = _xform.GetWorldPosition(xform);
-        var square = new Vector2i((int) MathF.Floor(position.X / WGCellSize), (int) MathF.Floor(position.Y / WGCellSize));
+        var square = WGSquareOf(position);
         if (!_wgCellIndex.TryGetValue((xform.MapID, square), out var cell))
         {
             if (_wgCellsUsed == _wgCells.Count)
@@ -118,6 +224,7 @@ public sealed partial class RadarBlipSystem
 
             cell = _wgCells[_wgCellsUsed++];
             cell.Map = xform.MapID;
+            cell.Square = square;
             var corner = new Vector2(square.X, square.Y) * WGCellSize;
             cell.Bounds = new Box2(corner, corner + new Vector2(WGCellSize, WGCellSize));
             cell.MaxRange = 0f;
@@ -134,9 +241,19 @@ public sealed partial class RadarBlipSystem
     /// </summary>
     private void WGOnBlipStartup(Entity<RadarBlipComponent> ent, ref ComponentStartup args)
     {
-        // A stale index is rebuilt by the next reader anyway; queueing for it would only pile up entries.
-        if (WGIndexFresh())
-            _wgNew.Add(ent);
+        // Before the first walk there is nothing to add to. With nobody reading for long, the queue would only pile up
+        // shells long gone, so the index is dropped and the next reader walks every blip again.
+        if (!_wgIndexBuilt)
+            return;
+
+        if (_wgNew.Count >= WGMaxQueued)
+        {
+            _wgIndexBuilt = false;
+            _wgNew.Clear();
+            return;
+        }
+
+        _wgNew.Add(ent);
     }
 
     /// <summary>Files the blips started since the last read, unless removed again.</summary>

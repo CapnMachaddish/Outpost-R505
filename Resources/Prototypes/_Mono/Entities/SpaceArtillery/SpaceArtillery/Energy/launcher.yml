@@ -265,12 +265,24 @@
 
 # RUBICON
 
+# WOLFGATE(Weapons) START: sold and dropped as a flatpack, so it must unwrench; upstream #4041 made it unanchorable
+# The gun moves to the abstract WGWeaponTurretM220Base, so the raiders' WGIonDisruptor can keep the unanchorable base.
 - type: entity
   id: WeaponTurretM220
-  name: M220 RUBICON EMP launcher
   parent:
-  - BallisticArtilleryUnanchorable
+  - WGWeaponTurretM220Base
+  - BallisticArtillery
   - BallisticArtilleryTier2HP
+
+- type: entity
+  # id: WeaponTurretM220
+  id: WGWeaponTurretM220Base
+  abstract: true
+  name: M220 RUBICON EMP launcher
+  # parent:
+  # - BallisticArtilleryUnanchorable
+  # - BallisticArtilleryTier2HP
+  # WOLFGATE END
   suffix: Medium, T2
   description: Launches EMP projectiles at ships, disabling systems with powerful electromagnetic pulses. Ideal for non-lethal engagements and can be remotely activated or linked to a GCS.
   components:

@@ -822,6 +822,8 @@ public sealed partial class CEZLevelsSystem
             plans.Add((convoyMap, destination, destZMap.Depth));
         }
 
+        if (up) WgClearOrbitArrival(plans); // WOLFGATE(Planets): a climb into orbit arrives clear of parked grids instead of exploding into them
+
         foreach (var (convoyMap, destination, depth) in plans)
         {
             var movedGrids = CollectGridsOnMap(convoyMap);

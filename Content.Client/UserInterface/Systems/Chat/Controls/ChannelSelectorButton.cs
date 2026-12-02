@@ -4,7 +4,7 @@ using Content.Shared.Chat;
 
 namespace Content.Client.UserInterface.Systems.Chat.Controls;
 
-public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup>
+public sealed partial class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup> // WOLFGATE(ChatInput): partial, for the remembered radio channel
 {
     public event Action<ChatSelectChannel>? OnChannelSelect;
 
@@ -17,6 +17,7 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
         Name = "ChannelSelector";
 
         Popup.Selected += OnChannelSelected;
+        Popup.WgRadioSelected += WgSelectRadio; // WOLFGATE(ChatInput): a radio channel picked under Radio
 
         if (Popup.FirstChannel is { } firstSelector)
         {
@@ -26,15 +27,21 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
 
     protected override UIBox2 GetPopupPosition()
     {
-        var globalLeft = GlobalPosition.X;
-        var globalBot = GlobalPosition.Y + Height;
-        return UIBox2.FromDimensions(
-            new Vector2(globalLeft, globalBot),
-            new Vector2(SizeBox.Width, SelectorDropdownOffset));
+        // WOLFGATE(ChatInput) START: the list is as tall as its channels and opens beside the chat window, not over it
+        // var globalLeft = GlobalPosition.X;
+        // var globalBot = GlobalPosition.Y + Height;
+        // return UIBox2.FromDimensions(
+        //     new Vector2(globalLeft, globalBot),
+        //     new Vector2(SizeBox.Width, SelectorDropdownOffset));
+        return WgPopupBox();
+        // WOLFGATE END
     }
 
     private void OnChannelSelected(ChatSelectChannel channel)
     {
+        if (WgTakeSubtle(channel)) // WOLFGATE(ChatInput): Subtle picked from the list opens its composer
+            return;
+
         Select(channel);
     }
 
@@ -44,6 +51,9 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
         {
             Popup.Close();
         }
+
+        if (channel != ChatSelectChannel.Radio) // WOLFGATE(ChatInput): leaving Radio forgets its picked channel
+            WgSelectedRadio = null;
 
         if (SelectedChannel == channel)
             return;
@@ -85,10 +95,24 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
             Text = Loc.GetString(collectiveMind.Name);
             Modulate = collectiveMind.Color;
         }
+        // WOLFGATE(ChatInput) START: Radio shows its picked channel, and a typed prefix that overrides the selection says so
+        // else
+        // {
+        //     Text = ChannelSelectorName(channel);
+        //     Modulate = ChannelSelectColor(channel);
+        // }
+        else if (channel == ChatSelectChannel.Radio && WgSelectedRadio is { } picked)
+        {
+            Text = Loc.GetString(picked.Name);
+            Modulate = picked.Color;
+        }
         else
         {
             Text = ChannelSelectorName(channel);
             Modulate = ChannelSelectColor(channel);
         }
+
+        WgMarkOverride(channel, radio);
+        // WOLFGATE END
     }
 }

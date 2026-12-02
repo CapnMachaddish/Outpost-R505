@@ -9757,3 +9757,358 @@ Entries:
   id: 100619
   time: '2026-11-29T14:03:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/893
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Failed faction ship launches no longer leave dozens of abandoned ships
+        floating around Caelestinus.
+  id: 100620
+  time: '2026-11-29T16:18:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/896
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The Anomalous Lab and Sevastopol now jump into the sector partway
+        through the shift, between 15 and 45 minutes in, with an announcement
+        saying where.
+    - type: Remove
+      message: Sevastopol's vault is no longer behind a 30-minute timed seal.
+  id: 100621
+  time: '2026-11-29T20:19:13.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/864
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server spends less time each tick on self-refilling guns, piloted
+        shuttles and pricing filled boxes.
+  id: 100622
+  time: '2026-11-29T21:17:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/899
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Spin your character in the lobby by dragging it, with momentum. New
+        buttons under it hide clothing and turn it slowly.
+    - type: Tweak
+      message: >-
+        The lobby character's details have a shadow behind them and no longer
+        list their age.
+    - type: Tweak
+      message: >-
+        The lobby menu buttons stay in place; only the active crews list
+        scrolls, and its scrollbar fades when not in use.
+    - type: Fix
+      message: >-
+        Shadekin no longer show up smaller than other species in the species
+        picker.
+    - type: Fix
+      message: >-
+        Long hair, facial hair and marking names wrap onto two lines instead of
+        being cut off on both sides.
+    - type: Tweak
+      message: New Canine description in the species picker.
+  id: 100623
+  time: '2026-11-29T21:29:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/890
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server does less work every tick for radar consoles, so busy shifts
+        with many ships and shells in flight should lag less.
+    - type: Tweak
+      message: >-
+        Ship status displays, wound overlays on bodies, ore magnets, ship
+        shields following their hull, and burning objects heating their tiles
+        all cost the server less each tick.
+  id: 100624
+  time: '2026-11-29T23:18:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/906
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A grappling gun whose hook is lost in flight, for example by despawning
+        before it hits anything, gets its hook back instead of staying empty
+        until cycled.
+    - type: Fix
+      message: >-
+        Buying a ship at a market outpost's shipyard console no longer trips a
+        station records error.
+    - type: Fix
+      message: >-
+        A melee hit that destroys its target no longer tries to flash the
+        destroyed object red.
+    - type: Fix
+      message: >-
+        Strangers no longer throw an error when hit by a shot whose shooter has
+        already been deleted.
+    - type: Fix
+      message: >-
+        Creatures without hands, such as wreck zombies, no longer try to drop
+        held items when they collapse in cardiac arrest.
+    - type: Fix
+      message: >-
+        Admin explosion alerts whose cause has already been deleted now arrive
+        without a broken follow link.
+    - type: Fix
+      message: >-
+        NPCs give up an interaction whose target was eaten or deleted before
+        they reached it, instead of erroring.
+    - type: Fix
+      message: >-
+        Revolvers holding a round that was deleted in its chamber no longer spam
+        network errors.
+  id: 100625
+  time: '2026-11-29T23:19:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/907
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: Round restarts and round starts stall the server for less time.
+  id: 100626
+  time: '2026-11-29T23:46:07.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/909
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The server runs a newer engine (v295.0.3) with faster physics, which
+        should mean fewer slow ticks in busy rounds.
+    - type: Fix
+      message: >-
+        When a hull breaks apart, guns stay on their hardpoints and machines
+        keep running on the broken-off part.
+    - type: Fix
+      message: >-
+        Large piles of colliding objects (debris, crowds, docked clusters) no
+        longer lose or double impulses at random.
+  id: 100627
+  time: '2026-11-30T00:24:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/816
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Walls, machines and objects no longer go missing on ships and stations
+        after you visit a planet and come back.
+  id: 100628
+  time: '2026-11-30T01:04:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/863
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Lifting off into orbit beneath a ship parked there no longer blows up
+        both ships and their crews; the climbing ship arrives beside it.
+    - type: Fix
+      message: >-
+        A ship that breaks apart in a planet crash no longer leaves wreckage
+        jostling forever and lagging the server; the pieces come to rest.
+  id: 100629
+  time: '2026-11-30T04:46:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/914
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Window and chat edges are much easier to grab for resizing, including
+        just outside the frame.
+  id: 100630
+  time: '2026-11-30T04:47:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/902
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Xeno fruit planted by a gardener who has since been deleted no longer
+        spam network errors.
+    - type: Fix
+      message: >-
+        Selling a ship no longer loses parts of its resale copy when something
+        aboard is deleted while it is being copied.
+  id: 100631
+  time: '2026-11-30T06:20:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/910
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The game engine is updated to v297, which lowers the server's memory use
+        and lets your client catch up faster when things come back into view.
+  id: 100632
+  time: '2026-11-30T13:45:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/913
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Faction Crew members are now paid their faction job's salary, as the
+        on-duty message promises.
+  id: 100633
+  time: '2026-11-30T15:33:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/915
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: Colorable Conductor Cap for Vagrants
+  id: 100634
+  time: '2026-11-30T15:43:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/904
+- author: Balls2zawall
+  changes:
+    - type: Remove
+      message: >-
+        Removed a large bulk of the classic ship roster, we're in a new age and
+        these classic whips gotta go.
+  id: 100635
+  time: '2026-11-30T18:40:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/845
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players rubber-banding through open firelocks and airlocks, and
+        shots stopping at open airlocks.
+  id: 100636
+  time: '2026-11-30T21:22:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/924
+- author: antanananat
+  changes:
+    - type: Tweak
+      message: >-
+        The SSY Echidna has been tweaked in a few ways, fixing some thrusters,
+        removing 57mm Dravons, making the Charon unlinkable, and others
+  id: 100637
+  time: '2026-11-30T23:58:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/931
+- author: antanananat
+  changes:
+    - type: Fix
+      message: CSEC Lightning's repair snapshot is correct now
+    - type: Fix
+      message: >-
+        VOX Vraktritaat? Varkreetat...Vraaa...the VOX ship. If you choose a crew
+        spawn it doesn't throw you into space anymore.
+  id: 100638
+  time: '2026-12-01T01:02:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/933
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Glowing parts of clothing and held items now glow on characters with
+        digitigrade legs and other reshaped bodies.
+    - type: Fix
+      message: >-
+        Jumpsuits keep their glowing parts when the sleeves are rolled up or the
+        top is rolled down.
+    - type: Fix
+      message: Glowing leg markings now fit digitigrade legs.
+  id: 100639
+  time: '2026-12-01T11:17:43.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/928
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Trade goods and cargo trading crates can be strapped onto luggage
+        trolleys.
+    - type: Add
+      message: >-
+        Click a luggage trolley while holding or dragging a crate to strap it
+        on.
+    - type: Add
+      message: >-
+        Click a luggage tug or its last trolley while dragging a trolley to
+        couple it.
+    - type: Add
+      message: Alt-click a strapped crate to take it off.
+    - type: Tweak
+      message: Crates sit on top of luggage trolleys instead of covering them.
+    - type: Fix
+      message: Trade goods no longer turn sideways on a towed trolley.
+  id: 100640
+  time: '2026-12-01T11:18:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/922
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: Armored Labcoat, Custom Armor Vest, Pilot Cap for Vagrants
+  id: 100641
+  time: '2026-12-01T12:28:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/925
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Text typed in square brackets in speech, whispers and emotes now shows
+        as typed instead of changing how the message looks for everyone else.
+    - type: Fix
+      message: >-
+        A chat message that's too long is no longer erased; it stays in the box
+        so you can shorten it.
+  id: 100642
+  time: '2026-12-01T16:37:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/917
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Chat filters. Click the funnel beside the chat box and tick your name,
+        job, faction, company or ship, or add your own words, to highlight
+        messages that mention them. Old highlight keywords are kept.
+    - type: Add
+      message: >-
+        Chat window options under Options, Wolfgate, Chat: opacity, fading the
+        background when your cursor is away, and fading the whole window except
+        messages that match your filters.
+    - type: Remove
+      message: >-
+        The "Automatically fill highlights" option. The name and job filters
+        replace it.
+  id: 100643
+  time: '2026-12-01T16:43:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/936
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Admins can call an emergency shift end. Everyone gets a panel to sell
+        their ship and vehicles from anywhere, bank their cash and tickets,
+        collect contract pay, use their deposit boxes and go to cryo before the
+        round ends.
+  id: 100644
+  time: '2026-12-01T21:16:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/934
+- author: Kepteyn
+  changes:
+    - type: Add
+      message: Added the Mayweather Cargo Tug cargo ship. replaces the Argent.
+  id: 100645
+  time: '2026-12-01T22:16:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/772
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: The Subtle composer now opens with the minus key by default.
+    - type: Tweak
+      message: >-
+        NPC pilots and gunners now sit and buckle in at their consoles, so rams
+        and explosions no longer knock them over.
+  id: 100646
+  time: '2026-12-01T23:37:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/938
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Characters of every species, IPCs included, are now at least 18 years
+        old.
+  id: 100647
+  time: '2026-12-02T00:15:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/923

@@ -164,6 +164,9 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
     /// <summary>Whether the player belongs to a crew.</summary>
     public bool IsInCrew(NetUserId user) => FindLobby(user) != null;
 
+    /// <summary>Whether the player belongs to a Faction Crew, whose members hold their faction station's jobs.</summary>
+    public bool IsInFactionCrew(NetUserId user) => FindLobby(user)?.Scenario == WGRoundScenario.FactionShip;
+
     /// <summary>Requires loaded lobby status and the global permission to enter the round.</summary>
     private bool CanEnter(ICommonSession session) =>
         session.Status == SessionStatus.InGame &&

@@ -4,10 +4,18 @@ Planets you can fly to, land on and crash into. Each world of the sector's star 
 a stack of CE z-levels: an orbit layer, air layers and the ground. Ships hop into orbit from the sector with the
 shuttle console's orbit button (an unsanctioned world asks first), descend through the atmosphere on landing
 thrusters, lift off again, and land hard, skid, break up or crash when lift is lost. Hulls that stop keeping station
-fall out of orbit, and a world's gravity well pulls adrift hulls in from the sector.
+fall out of orbit, and a world's gravity well pulls adrift hulls in from the sector. A crash section still skidding
+8 s after the breakup (`WGFlightSystem.DebrisSettleTime`) is wedged against the others; it is stopped and made static
+wreckage, since pinned sections never slowed below the skid stop speed and bumped each other every tick. A hull
+climbing into orbit keeps its x and y, and the CE exit explodes whatever it arrives inside, so a climb under a grid
+parked in orbit is moved aside first (`CEZLevelsSystem.WgClearOrbitArrival`). It searches rings of the set's own size,
+starting toward the planet's centre, for an offset that leaves every layer of the convoy inside its circle and 8 tiles
+clear of every grid; a layer's own ground grid doesn't count. Failing that, it takes one that clears orbit and whose
+hulls overlap no lower-layer grid they don't already overlap in place. If no sampled offset passes, the convoy arrives
+where it is.
 
-With `wg.planet_pvs_range_limited` on (off by default: a client returning to a layer it left saw its walls and
-objects missing until the engine re-sends a returning layer whole), every layer but orbit is range-limited in PVS
+With `wg.planet_pvs_range_limited` on (off by default; it was turned off because a client returning to a layer it
+left saw its walls and objects missing, which Lupine#4 fixes), every layer but orbit is range-limited in PVS
 (`WGPlanetPvsSystem`): a client gets a
 layer's map and terrain only while a viewer is on or near it, instead of every planet tile on every join. The orbit
 layer stays sent to everyone, so radar, the FTL target and parked hulls work from anywhere; the ground is deleted on
@@ -281,6 +289,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLandingRefusal.cs`](Flight/CEZLevelsSystem.WGLandingRefusal.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLiftAdvice.cs`](Flight/CEZLevelsSystem.WGLiftAdvice.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGLiftoff.cs`](Flight/CEZLevelsSystem.WGLiftoff.cs)
+- [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGOrbitArrival.cs`](Flight/CEZLevelsSystem.WGOrbitArrival.cs)
 - [`Content.Server/_WG/Planets/Flight/CEZLevelsSystem.WGVirtualMass.cs`](Flight/CEZLevelsSystem.WGVirtualMass.cs)
 - [`Content.Server/_WG/Planets/Flight/MoverController.WGAtmosphere.cs`](Flight/MoverController.WGAtmosphere.cs)
 - [`Content.Server/_WG/Planets/Flight/ShuttleSystem.WGSetDown.cs`](Flight/ShuttleSystem.WGSetDown.cs)
@@ -479,6 +488,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitalMobFallTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitalMobFallTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitArrivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitBeaconPinTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitBeaconPinTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/OrbitClimbArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitClimbArrivalTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitDecayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitDecayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.Hop.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitEntryTest.Hop.cs)
@@ -781,6 +791,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
   - hulls never descend below a planet's ground.
   - a held climb pops out into a planet's orbit layer instead of pinning under it.
   - a descending convoy lands on the ground instead of hopping below it.
+  - a climb into orbit arrives clear of parked grids instead of exploding into them
   - a hull that sets down breaks the trees and rocks it would rest against
   - whatever else the hull came down wedged on goes too, however it got there
 - [`Content.Server/_CE/ZLevels/Core/CEZLevelsSystem.View.cs`](../../_CE/ZLevels/Core/CEZLevelsSystem.View.cs): a planet's lower layers are drawn smaller, so their eyes see wider

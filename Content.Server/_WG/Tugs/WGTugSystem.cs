@@ -1,10 +1,13 @@
 using System.Numerics;
 using Content.Server._WG.Performance;
 using Content.Server.Shuttles.Components;
+using Content.Shared._WG.RMCCore.Inventory;
 using Content.Shared._WG.Tugs;
 using Content.Shared._WG.Vehicles.Grid.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Movement.Pulling.Components;
@@ -37,6 +40,7 @@ public sealed partial class WGTugSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private WGDockIndexSystem _dockIndex = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public override void Initialize()
     {
@@ -52,6 +56,12 @@ public sealed partial class WGTugSystem : EntitySystem
         SubscribeLocalEvent<WGTugTrolleyComponent, ExaminedEvent>(OnTrolleyExamined);
         SubscribeLocalEvent<WGTugTrolleyComponent, WGTrolleyLoadDoAfterEvent>(OnLoadDoAfter);
         SubscribeLocalEvent<WGTugTrolleyComponent, WGTrolleyUnloadDoAfterEvent>(OnUnloadDoAfter);
+        SubscribeLocalEvent<WGTugTrolleyComponent, InteractUsingEvent>(OnTrolleyInteractUsing);
+        SubscribeLocalEvent<WGTugTrolleyComponent, EntInsertedIntoContainerMessage>(OnCargoInserted);
+        SubscribeLocalEvent<WGTugTrolleyComponent, EntRemovedFromContainerMessage>(OnCargoRemoved);
+        SubscribeLocalEvent<WGTrolleyCargoComponent, GetVerbsEvent<AlternativeVerb>>(OnCargoGetVerbs);
+        SubscribeLocalEvent<PullableComponent, ShouldHandleVirtualItemInteractEvent>(OnPulledShouldHandle);
+        SubscribeLocalEvent<PullableComponent, BeforeRangedInteractEvent>(OnPulledBeforeRangedInteract);
     }
 
     private void OnTugMapInit(Entity<WGTugComponent> ent, ref MapInitEvent args)
@@ -176,6 +186,65 @@ public sealed partial class WGTugSystem : EntitySystem
         RefreshSpeed(tug);
         Popup(trolley, user, "wg-trolley-coupled");
         return true;
+    }
+
+    /// <summary>Couples a dragged trolley behind the clicked end of a train: a tug with no trolleys, or the last trolley.</summary>
+    private void CoupleFromClick(Entity<WGTugTrolleyComponent> trolley, EntityUid target, EntityUid user)
+    {
+        Entity<WGTugComponent> tug;
+        if (TryComp(target, out WGTugComponent? targetTug))
+        {
+            tug = (target, targetTug);
+            if (tug.Comp.Trolleys.Count > 0)
+            {
+                Popup(trolley, user, "wg-trolley-couple-taken");
+                return;
+            }
+        }
+        else if (TryComp(target, out WGTugTrolleyComponent? targetTrolley) &&
+                 targetTrolley.Tug is { } towing && TryComp(towing, out WGTugComponent? towingTug))
+        {
+            tug = (towing, towingTug);
+            if (tug.Comp.Trolleys.Count == 0 || tug.Comp.Trolleys[^1] != target)
+            {
+                Popup(trolley, user, "wg-trolley-couple-taken");
+                return;
+            }
+        }
+        else
+        {
+            Popup(trolley, user, "wg-trolley-couple-loose");
+            return;
+        }
+
+        if (tug.Comp.Trolleys.Count < tug.Comp.MaxTrolleys && !IsMoving(tug))
+            SnapToHitch(tug, trolley);
+
+        TryCouple(tug, trolley, user);
+    }
+
+    /// <summary>Puts a trolley within reach of the back of the train on the hitch spot behind it, if that tile is free.</summary>
+    private void SnapToHitch(Entity<WGTugComponent> tug, EntityUid trolley)
+    {
+        var back = tug.Comp.Trolleys.Count > 0 ? tug.Comp.Trolleys[^1] : tug.Owner;
+        var backXform = Transform(back);
+        if (backXform.ParentUid != Transform(trolley).ParentUid ||
+            !TryComp(backXform.ParentUid, out MapGridComponent? gridComp) ||
+            (Transform(trolley).LocalPosition - backXform.LocalPosition).Length() > tug.Comp.CoupleRange + 1f)
+        {
+            return;
+        }
+
+        var spacing = tug.Comp.Trolleys.Count > 0 ? tug.Comp.TrolleySpacing : tug.Comp.HitchDistance;
+        var spot = new EntityCoordinates(backXform.ParentUid, backXform.LocalPosition - backXform.LocalRotation.ToWorldVec() * spacing);
+        var tile = _maps.TileIndicesFor(backXform.ParentUid, gridComp, spot);
+        if (_maps.GetTileRef(backXform.ParentUid, gridComp, tile).Tile.IsEmpty ||
+            _turf.IsTileBlocked(backXform.ParentUid, tile, CollisionGroup.Impassable, gridComp))
+        {
+            return;
+        }
+
+        _transform.SetCoordinates(trolley, spot);
     }
 
     /// <summary>Unhitches a trolley, and every car behind it, from its tug.</summary>
