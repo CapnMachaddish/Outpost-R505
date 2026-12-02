@@ -26477,6 +26477,11 @@ entities:
       powerLoad: 5
     - type: Battery
       startingCharge: 0
+    - type: DeviceLinkSource
+      linkedPorts:
+        2845:
+        - - MedicalScannerSender
+          - MedicalScannerReceiver
 - proto: ComputerBroken
   entities:
   - uid: 3162
@@ -26556,6 +26561,11 @@ entities:
     - type: Transform
       parent: 1
       pos: -23.5,49.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        4992:
+        - - CloningPodSender
+          - CloningPodReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
     - type: Battery
@@ -65895,6 +65905,8 @@ entities:
           ent: 10895
           showEnts: False
           occludes: True
+    missingComponents:
+    - EntityTableContainerFill
 - proto: VoreTableRackGlamour
   entities:
   - uid: 388
