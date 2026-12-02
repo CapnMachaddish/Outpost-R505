@@ -243,6 +243,7 @@ public sealed partial class WolfmedExecutionSystem
             return false;
         }
 
+        _gun.RefreshUnpredictedAmmo(gun, user);
         var (round, shootable) = take.Ammo[0];
         strength = MeasureRound(gun, round);
         if (!strength.Lethal)

@@ -240,6 +240,8 @@ public sealed partial class ExecutionSystem : EntitySystem
             return;
         }
 
+        _gunSystem.RefreshUnpredictedAmmo(weapon, attacker); // WOLFGATE(Weapons): redraw the executor's ammo counter after this unpredicted shot
+
         // Information about the ammo like damage
         DamageSpecifier damage = new DamageSpecifier();
         var shotSound = component.SoundGunshot;

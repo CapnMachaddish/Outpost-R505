@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Client._WG.Wolfmed.Life;
 using Content.Client.ContextMenu.UI;
+using Content.Client.Items;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
@@ -39,6 +40,7 @@ using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
 using NUnit.Framework;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -1337,6 +1339,256 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
                 Assert.That(Wounds(head), Does.Contain(Gunshot), "no gunshot wound in the head.");
             });
         });
+    }
+
+    /// <summary>
+    /// A player's gun Execute spends a round, and the executor's ammo counter shows it. The shot is never predicted,
+    /// so without a word from the server the counter kept the old count (bug report 1743).
+    /// </summary>
+    [TestCase("WeaponPistolMk58")]
+    [TestCase("WeaponLaserPistolNF")]
+    public async Task GunExecutionUpdatesAmmoCounterTest(string gunProto)
+    {
+        await Pin();
+        var map = await CreateTestMap();
+        var s = new WolfmedScenario(SEntMan);
+        var execution = SEntMan.System<WolfmedExecutionSystem>();
+        var mobState = SEntMan.System<MobStateSystem>();
+        await Server.WaitPost(() => s.SetAir(map.MapUid, true));
+
+        var (executor, gun, _) = await PossessArmed(s, map, gunProto);
+        EntityUid victim = default;
+        await Server.WaitPost(() => victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await RunSeconds(2);
+        await Server.WaitPost(() => s.Consciousness.SetExternalPressure(victim, "test", 1f));
+        await RunSeconds(1);
+
+        // The pooled client has no hands HUD: collect the gun's status control by hand, as the HUD would.
+        Control? counter = null;
+        await Client.WaitPost(() =>
+        {
+            var collect = new ItemStatusCollectMessage();
+            CEntMan.EventBus.RaiseLocalEvent(CEntMan.GetEntity(SEntMan.GetNetEntity(gun)), collect, true);
+            counter = collect.Controls.FirstOrDefault();
+        });
+        Assert.That(counter, Is.Not.Null, $"{gunProto} has no ammo counter.");
+        var shown = CounterCount(counter!);
+
+        var loaded = 0;
+        await Server.WaitAssertion(() =>
+        {
+            loaded = RoundsLeft(gun);
+            Invoke(victim, executor);
+            Assert.That(execution.Confirm(executor), Is.True, "a yes to the execution was refused.");
+        });
+
+        // Read the counter as soon as the shot lands: a laser that idles wins its charge back a few seconds later.
+        for (var i = 0; i < 300 && !mobState.IsDead(victim); i++)
+            await RunTicksSync(1);
+        await RunTicksSync(10);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(mobState.IsDead(victim), Is.True, "the execution did not kill.");
+            Assert.That(RoundsLeft(gun), Is.EqualTo(loaded - 1), "the execution did not spend a round.");
+        });
+        Assert.That(CounterCount(counter!), Is.EqualTo(shown - 1), "the executor's ammo counter still shows the spent round.");
+    }
+
+    /// <summary>
+    /// Left out of the audit. The Asakim recharges its shot within ticks, and a recharge does not redraw the counter.
+    /// </summary>
+    private static readonly HashSet<string> AuditSkipped = new() { "WeaponRifleAsakimAutopulser" };
+
+    /// <summary>
+    /// Audit: a player executes with every handheld gun that has an ammo counter. Whenever a round is spent, the
+    /// counter on screen must match one built fresh from the gun's state.
+    /// </summary>
+    [Test]
+    public async Task GunExecutionAmmoCounterAuditTest()
+    {
+        await Pin();
+        var map = await CreateTestMap();
+        var s = new WolfmedScenario(SEntMan);
+        var execution = SEntMan.System<WolfmedExecutionSystem>();
+        var hands = SEntMan.System<SharedHandsSystem>();
+        var wieldable = SEntMan.System<SharedWieldableSystem>();
+        await Server.WaitPost(() => s.SetAir(map.MapUid, true));
+
+        var guns = SEntMan.System<SharedGunSystem>();
+        var protos = Server.ResolveDependency<IPrototypeManager>().EnumeratePrototypes<EntityPrototype>()
+            .Where(p => !p.Abstract && p.Components.ContainsKey("Gun") && p.Components.ContainsKey("Item") &&
+                        p.Components.ContainsKey("AmmoCounter") && !AuditSkipped.Contains(p.ID))
+            .Select(p => p.ID)
+            .OrderBy(id => id)
+            .ToList();
+
+        var executor = await Possess("MobHuman", map);
+        var results = new List<(string Gun, string Provider, string Outcome)>();
+
+        foreach (var proto in protos)
+        {
+            EntityUid gun = default, victim = default;
+            string? outcome = null;
+            var provider = "";
+            await Server.WaitPost(() =>
+            {
+                gun = SEntMan.SpawnEntity(proto, map.GridCoords);
+                victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                provider = string.Join("+", SEntMan.GetComponents(gun).Select(c => c.GetType().Name)
+                    .Where(n => n.EndsWith("AmmoProviderComponent")).Select(n => n.Replace("AmmoProviderComponent", "")));
+                s.Consciousness.SetExternalPressure(victim, "test", 1f);
+                if (!hands.TryPickupAnyHand(executor, gun))
+                {
+                    outcome = "setup: could not pick up";
+                    return;
+                }
+
+                if (SEntMan.TryGetComponent(gun, out ChamberMagazineAmmoProviderComponent? chamber))
+                    guns.SetBoltClosed(gun, chamber, true);
+                if (SEntMan.TryGetComponent(gun, out WieldableComponent? wield) && !wieldable.TryWield(gun, wield, executor))
+                    outcome = "setup: would not wield";
+            });
+            await RunSeconds(3);
+
+            Control? counter = null;
+            var before = "";
+            if (outcome == null)
+            {
+                await Client.WaitPost(() =>
+                {
+                    counter = CollectCounter(gun);
+                    before = counter == null ? "" : Fingerprint(counter);
+                });
+                if (counter == null)
+                    outcome = "no counter control";
+            }
+
+            var loaded = 0;
+            var confirmed = false;
+            if (outcome == null)
+            {
+                await Server.WaitPost(() =>
+                {
+                    loaded = RoundsLeft(gun);
+                    var verb = ExecuteVerb(victim, executor);
+                    if (verb?.Act == null)
+                    {
+                        outcome = loaded == 0 ? "no verb (spawns empty)" : "no verb";
+                        return;
+                    }
+
+                    verb.Act.Invoke();
+                    confirmed = execution.Confirm(executor);
+                    if (!confirmed)
+                        outcome = "refused (does not kill)";
+                });
+            }
+
+            if (confirmed)
+            {
+                // A revolver or pump keeps its spent casing, so wait for the shot, not for the count to drop.
+                var dead = false;
+                var mobState = SEntMan.System<MobStateSystem>();
+                for (var i = 0; i < 600 && !dead; i++)
+                {
+                    await RunTicksSync(1);
+                    await Server.WaitPost(() => dead = mobState.IsDead(victim));
+                }
+                await RunTicksSync(10);
+
+                if (!dead)
+                    outcome = "execution did not finish";
+                else
+                {
+                    var after = "";
+                    var fresh = "";
+                    await Client.WaitPost(() =>
+                    {
+                        after = Fingerprint(counter!);
+                        fresh = CollectCounter(gun) is { } rebuilt ? Fingerprint(rebuilt) : "";
+                    });
+
+                    if (after != fresh)
+                        outcome = $"STALE: shows [{after}], gun holds [{fresh}]";
+                    else if (after == before)
+                        outcome = $"ok (counter shows no change: [{after}])";
+                    else
+                        outcome = "ok";
+                }
+            }
+
+            results.Add((proto, provider, outcome ?? "?"));
+            await Server.WaitPost(() =>
+            {
+                execution.Decline(executor);
+                // Unwield and drop first: deleting a wielded gun with attachments trips an assert in ES attachments.
+                if (SEntMan.TryGetComponent(gun, out WieldableComponent? wielded) && wielded.Wielded)
+                    wieldable.TryUnwield(gun, wielded, executor);
+                hands.TryDrop(executor, gun);
+                SEntMan.DeleteEntity(gun);
+                SEntMan.DeleteEntity(victim);
+            });
+            await RunTicksSync(5);
+        }
+
+        foreach (var (gun, provider, outcome) in results)
+            TestContext.Out.WriteLine($"AUDIT\t{gun}\t{provider}\t{outcome}");
+
+        var stale = results.Where(r => r.Outcome.StartsWith("STALE")).Select(r => r.Gun).ToList();
+        Assert.That(stale, Is.Empty, "these guns' ammo counters were left stale by an execution.");
+    }
+
+    /// <summary>Client: builds the gun's item status control, as the hands HUD would.</summary>
+    private Control? CollectCounter(EntityUid serverGun)
+    {
+        if (!CEntMan.TryGetEntity(SEntMan.GetNetEntity(serverGun), out var clientGun))
+            return null;
+
+        var collect = new ItemStatusCollectMessage();
+        CEntMan.EventBus.RaiseLocalEvent(clientGun.Value, collect, true);
+        return collect.Controls.FirstOrDefault();
+    }
+
+    /// <summary>What an ammo counter shows: its labels, bullet rows and chamber or cylinder marks.</summary>
+    private static string Fingerprint(Control control)
+    {
+        var parts = new List<string>();
+        foreach (var child in Descendants(control))
+        {
+            switch (child)
+            {
+                case Label { Visible: true } label:
+                    parts.Add($"L{label.Text}");
+                    break;
+                case Content.Client.Weapons.Ranged.ItemStatus.BaseBulletRenderer bullets:
+                    parts.Add($"B{bullets.Count}/{bullets.Capacity}");
+                    break;
+                case TextureRect { Visible: true } rect:
+                    parts.Add($"T{rect.ModulateSelfOverride?.ToHex()}");
+                    break;
+            }
+        }
+
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>The count an ammo counter shows in its "x07" label.</summary>
+    private static int CounterCount(Control control)
+    {
+        var label = Descendants(control).OfType<Label>().FirstOrDefault(l => l.Text is { Length: > 1 } text && text[0] == 'x');
+        Assert.That(label, Is.Not.Null, "the ammo counter has no count label.");
+        return int.Parse(label!.Text![1..]);
+    }
+
+    private static IEnumerable<Control> Descendants(Control control)
+    {
+        foreach (var child in control.Children)
+        {
+            yield return child;
+            foreach (var nested in Descendants(child))
+                yield return nested;
+        }
     }
 
     /// <summary>
