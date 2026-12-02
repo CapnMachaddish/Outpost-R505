@@ -10187,3 +10187,39 @@ Entries:
   id: 100652
   time: '2026-12-02T20:53:41.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/951
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        The Moyo, a playable species from an abyssal ocean world. Read its
+        guidebook page before your first shift: it does not work like anything
+        else.
+    - type: Add
+      message: 'Deep-blue packs in the NanoMed: the only transfusion a Moyo can take.'
+    - type: Add
+      message: The Abyss clothing, offered to Moyo in every loadout.
+    - type: Fix
+      message: >-
+        A brain put back into a body that had lost its brain now brings it back;
+        the defibrillator no longer reports the organ missing.
+    - type: Fix
+      message: >-
+        The defibrillator's return-to-body prompt only appears when the shock
+        actually restarted the heart.
+    - type: Fix
+      message: >-
+        Healing chemicals no longer pile heat damage on the health analyzer's
+        body doll with nothing on the wounds tab.
+    - type: Add
+      message: >-
+        Treating a Moyo, a page under Medical in the guidebook. Examining a Moyo
+        or a deep-blue pack opens it.
+    - type: Add
+      message: The medical biofabricator grows Moyo organs and a hollow Moyo head.
+    - type: Fix
+      message: >-
+        A replacement Moyo head now has the antennae, markings and eyes of the
+        one that was lost.
+  id: 100653
+  time: '2026-12-02T22:06:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/885
