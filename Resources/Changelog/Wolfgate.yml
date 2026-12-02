@@ -10171,3 +10171,12 @@ Entries:
   id: 100650
   time: '2026-12-02T17:42:10.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/947
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        The outpost's cloning console and body scanner console are linked to
+        their machines again.
+  id: 100651
+  time: '2026-12-02T20:49:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/950
