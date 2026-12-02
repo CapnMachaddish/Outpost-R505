@@ -26,6 +26,7 @@ public sealed partial class CrayonSystem : SharedCrayonSystem
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private Content.Server._WG.Crayons.WGCrayonRotationSystem _wgRotation = default!; // WOLFGATE(Crayons)
 
     public override void Initialize()
     {
@@ -67,7 +68,7 @@ public sealed partial class CrayonSystem : SharedCrayonSystem
             return;
         }
 
-        if (!_decals.TryAddDecal(component.SelectedState, args.ClickLocation.Offset(new Vector2(-0.5f, -0.5f)), out _, component.Color, cleanable: true))
+        if (!_decals.TryAddDecal(component.SelectedState, args.ClickLocation.Offset(new Vector2(-0.5f, -0.5f)), out _, component.Color, _wgRotation.GetRotation(uid), cleanable: true)) // WOLFGATE(Crayons): drawn at the crayon's rotation
             return;
 
         if (component.UseSound != null)

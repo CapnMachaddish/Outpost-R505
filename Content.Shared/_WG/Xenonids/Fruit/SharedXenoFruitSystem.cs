@@ -124,6 +124,7 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
         SubscribeLocalEvent<XenoFruitComponent, DestructionEventArgs>(OnXenoFruitDestruction);
         SubscribeLocalEvent<XenoFruitComponent, ComponentShutdown>(OnXenoFruitShutdown);
         SubscribeLocalEvent<XenoFruitComponent, EntityTerminatingEvent>(OnXenoFruitTerminating);
+        SubscribeLocalEvent<XenoFruitPlanterComponent, EntityTerminatingEvent>(OnPlanterTerminating);
         // Fruit selection UI
         Subs.BuiEvents<XenoFruitPlanterComponent>(XenoFruitChooseUI.Key, subs =>
         {
@@ -1043,6 +1044,24 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
     private void OnXenoFruitTerminating(Entity<XenoFruitComponent> fruit, ref EntityTerminatingEvent args)
     {
         XenoFruitRemoved(fruit);
+    }
+
+    /// <summary>
+    /// A planter deleted before its fruit (gibbed, or cleaned up) leaves them pointing at it, and every fruit state then
+    /// fails to resolve the planter. Its fruit forget it.
+    /// </summary>
+    private void OnPlanterTerminating(Entity<XenoFruitPlanterComponent> planter, ref EntityTerminatingEvent args)
+    {
+        foreach (var uid in planter.Comp.PlantedFruit)
+        {
+            if (!TryComp(uid, out XenoFruitComponent? fruit) || fruit.Planter != planter.Owner)
+                continue;
+
+            fruit.Planter = null;
+            Dirty(uid, fruit);
+        }
+
+        planter.Comp.PlantedFruit.Clear();
     }
 
     private void OnXenoFruitAfterState(Entity<XenoFruitComponent> fruit, ref AfterAutoHandleStateEvent args)

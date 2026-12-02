@@ -596,6 +596,28 @@
     event: !type:WGToggleOpticalCamoEvent
 
 - type: entity
+  id: WGActionToggleSecHudEyes
+  name: Toggle SecHUD
+  description: Switch your eyes' security overlay on or off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Clothing/Eyes/Hud/sec.rsi, state: icon }
+    itemIconStyle: NoItem
+    event: !type:WGToggleHudEyesEvent
+
+- type: entity
+  id: WGActionToggleMedHudEyes
+  name: Toggle MedHUD
+  description: Switch your eyes' medical overlay on or off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Clothing/Eyes/Hud/med.rsi, state: icon }
+    itemIconStyle: NoItem
+    event: !type:WGToggleHudEyesEvent
+
+- type: entity
   id: WGActionDeployShoulderCannon
   name: Shoulder Cannon
   description: Swing the cannon up over your shoulder, or fold it away again. While it's up, middle-click to fire at a spot.
@@ -714,7 +736,6 @@
   - type: AutoSurgeon
     targetBodyPart: Torso
     componentsToUser:
-    - type: Vigor
     - type: WGAdrenalBooster
 
 - type: entity

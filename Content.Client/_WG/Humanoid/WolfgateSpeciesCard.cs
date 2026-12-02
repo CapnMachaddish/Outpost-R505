@@ -83,6 +83,12 @@ public sealed class WolfgateSpeciesCard : ContainerButton
         });
     }
 
-    /// <summary>Box the preview sprite is drawn into. Sprites are fitted, so nothing clips.</summary>
+    /// <summary>Box the preview sprite is drawn into; a sprite larger than the box is clipped.</summary>
     public static Vector2 PreviewBox => new(PreviewSize, PreviewSize);
+
+    /// <summary>
+    /// Pixel scale of every preview: the size a fitted 32 px sprite used to get (its rotated bounding box, 32√2,
+    /// fitted to the box), about 0.7 of the box.
+    /// </summary>
+    public static float PreviewScale => PreviewSize / (32f * MathF.Sqrt(2f));
 }

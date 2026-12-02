@@ -74,16 +74,65 @@ binds:
 - function: ShuttleBrake
   type: State
   key: Space
+# WOLFGATE(ShipFacing): hold to turn the ship toward the cursor
+- function: WGShuttleFaceCursor
+  type: State
+  key: Shift
+# WOLFGATE(ShipShields) START: shield and vent hotkeys while piloting
+# They only exist at the helm, so F and V on foot are unchanged.
+- function: WGToggleShipShields
+  type: State
+  key: F
+- function: WGVentShipHeat
+  type: State
+  key: V
+# WOLFGATE END
 - function: ShuttleAscend
   type: State
   key: R
+# WOLFGATE(ShipShields) START: Descend moves from F to G, since F raises the shields at the helm
+#- function: ShuttleDescend
+#  type: State
+#  key: F
+# Below crafting's G on foot, so it only takes G at the helm.
 - function: ShuttleDescend
   type: State
-  key: F
+  key: G
+  priority: -1
+# WOLFGATE END
 # WOLFGATE(LandingGuide): landing guide toggle while piloting
 - function: WGToggleLandingGuide
   type: State
   key: J
+# WOLFGATE(ShipModules) START: ship module hotkeys while piloting
+- function: WGShipModuleFirst
+  type: State
+  key: Z
+- function: WGShipModuleSecond
+  type: State
+  key: X
+- function: WGShipModuleThird
+  type: State
+  key: C
+# WOLFGATE END
+# WOLFGATE(Cockpit) START: cockpit fire-group hotkeys while piloting
+- function: WGCockpitWeaponGroup1
+  type: State
+  key: Num1
+  mod1: Shift
+- function: WGCockpitWeaponGroup2
+  type: State
+  key: Num2
+  mod1: Shift
+- function: WGCockpitWeaponGroup3
+  type: State
+  key: Num3
+  mod1: Shift
+- function: WGCockpitWeaponGroup4
+  type: State
+  key: Num4
+  mod1: Shift
+# WOLFGATE END
 - function: CameraRotateLeft
   type: State
   key: NumpadNum7
@@ -127,6 +176,11 @@ binds:
   type: State
   mod1: Shift
   key: Apostrophe
+# WOLFGATE(Subtle) START: opens a new Subtle composer
+- function: WGOpenSubtle
+  type: State
+  key: Minus
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma
@@ -446,6 +500,18 @@ binds:
 - function: TextSubmit
   type: State
   key: NumpadEnter
+# WOLFGATE(ChatInput) START: Shift+Enter starts a new line in the chat input
+- function: WGChatNewline
+  type: State
+  key: Return
+  mod1: Shift
+  canRepeat: true
+- function: WGChatNewline
+  type: State
+  key: NumpadEnter
+  mod1: Shift
+  canRepeat: true
+# WOLFGATE END
 - function: MultilineTextSubmit
   type: State
   key: Return

@@ -3,7 +3,8 @@
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls"
     Title="{Loc ban-panel-title}" MinSize="300 300">
-    <BoxContainer Orientation="Vertical">
+    <!-- WOLFGATE(AHelpTickets): Margin and SeparationOverride on this BoxContainer keep the text off the window edge -->
+    <BoxContainer Orientation="Vertical" Margin="10 6" SeparationOverride="4">
         <BoxContainer Orientation="Horizontal">
         <Label Name="PlayerName"/>
         <Button Name="UsernameCopyButton" Text="{Loc player-panel-copy-username}"/>
@@ -29,7 +30,8 @@
             <Button Name="LogsButton" Text="{Loc player-panel-logs}" Disabled="True"/>
             <Button Name="FreezeAndMuteToggleButton" Text="{Loc player-panel-freeze-and-mute}" Disabled="True"/>
             <Button Name="BanButton" Text="{Loc player-panel-ban}" Disabled="True"/>
-            <controls:ConfirmButton Name="RejuvenateButton" Text="{Loc player-panel-rejuvenate}" Disabled="True"/>
+            <!-- WOLFGATE(Administration): Rejuvenate is now Second Chance -->
+            <controls:ConfirmButton Name="RejuvenateButton" Text="{Loc wg-player-panel-second-chance}" Disabled="True"/>
             <Button Name="CameraButton" Text="{Loc player-panel-camera}" Disabled="True"/>
            </GridContainer>
            <Button Name="JobWhitelistsButton" Text="{Loc player-panel-job-whitelists}" SetWidth="136" SetHeight="27" Disabled="True"/> <!-- DeltaV: Job whitelists -->

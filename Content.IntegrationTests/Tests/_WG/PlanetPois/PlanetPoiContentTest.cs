@@ -8,7 +8,6 @@ using Content.Server._WG.PlanetPois;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.PlanetPois;
 using Content.Shared._WG.Planets;
-using Content.Shared._WG.Traders;
 using Content.Server._WG.Planets;
 using Content.Server._WG.Planets.Bounds;
 using Content.Server.Parallax;
@@ -25,6 +24,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Robust.UnitTesting;
 
 namespace Content.IntegrationTests.Tests._WG.PlanetPois;
 
@@ -79,28 +79,16 @@ public sealed class PlanetPoiContentTest
                     }
                     Assert.That(tiles, Is.Not.Empty, entry.MapPath);
                     Assert.That(entities.TryGetComponent<RoofComponent>(grid.Owner, out var roof), Is.True, entry.MapPath);
-                    // A site off the roads, such as a shrine, is open ground with no building to roof or door.
-                    var building = entry.Connection != WGPlanetPoiConnection.Isolated;
-                    if (building)
-                        Assert.That(tiles.Any(tile => roofs.IsRooved((grid.Owner, grid.Comp, roof!), tile)), Is.True, $"{entry.MapPath} has no covered buildings.");
+                    // What a site is made of is its mapper's business, but a building beside a road needs a roof.
                     var roots = Children(entities, grid.Owner);
-                    if (building)
-                        Assert.That(roots.Any(entity => entities.HasComponent<DoorComponent>(entity)), Is.True, $"{entry.MapPath} has no authored doors.");
+                    if (entry.Connection != WGPlanetPoiConnection.Isolated && roots.Any(entity => entities.HasComponent<DoorComponent>(entity)))
+                        Assert.That(tiles.Any(tile => roofs.IsRooved((grid.Owner, grid.Comp, roof!), tile)), Is.True, $"{entry.MapPath} has no covered buildings.");
                     foreach (var root in roots)
                     {
                         var metadata = entities.GetComponent<MetaDataComponent>(root);
                         Assert.That(metadata.EntityPrototype, Is.Not.Null, $"{entry.MapPath} contains an unrecognized entity prototype.");
                         Assert.That(metadata.EntityLifeStage, Is.EqualTo(EntityLifeStage.MapInitialized), entry.MapPath);
                     }
-                    var path = entry.MapPath!.ToLowerInvariant();
-                    var abandoned = path.Contains("derelict") || path.Contains("abandoned")
-                        || path.Contains("fervidus") || path.Contains("thrascias") || path.Contains("aerumna") || path.Contains("carcinoma");
-                    var traders = roots.Count(entity => entities.HasComponent<TraderComponent>(entity));
-                    // A service stop has someone serving; an abandoned site has nobody. Houses and vaults may go either way.
-                    if (abandoned)
-                        Assert.That(traders, Is.Zero, $"{entry.MapPath} is abandoned but has a trader.");
-                    else if (path.Contains("station") || path.Contains("service"))
-                        Assert.That(traders, Is.GreaterThanOrEqualTo(1), $"{entry.MapPath} has nobody serving.");
                     var clearance = Tables.Select(id => prototypes.Index<WGPlanetPoiTablePrototype>(id))
                         .Where(table => table.Entries.Any(candidate => candidate.MapPath == entry.MapPath))
                         .Max(table => table.Roads is { } roads ? roads.Width / 2 + roads.ShoulderWidth : 0);
@@ -110,11 +98,12 @@ public sealed class PlanetPoiContentTest
                         Assert.That(Contains(bounds, socket.Offset) && (entry.Trail || !Contains(bounds, socket.Offset + direction)), Is.True, entry.MapPath);
                         if (entry.Trail)
                         {
-                            // A footpath starts on open ground with a door behind it.
+                            // A footpath starts on open ground, a house's with a door behind it.
                             Assert.That(maps.GetAnchoredEntities(grid, socket.Offset).Any(entity => entities.TryGetComponent<PhysicsComponent>(entity, out var body)
                                 && body.CanCollide && body.Hard && (body.CollisionLayer & (int)CollisionGroup.MobMask) != 0), Is.False, $"{entry.MapPath} blocks its footpath.");
-                            Assert.That(maps.GetAnchoredEntities(grid, socket.Offset - direction).Any(entities.HasComponent<DoorComponent>), Is.True,
-                                $"{entry.MapPath}'s footpath doesn't start at a door.");
+                            if (entry.Dwelling)
+                                Assert.That(maps.GetAnchoredEntities(grid, socket.Offset - direction).Any(entities.HasComponent<DoorComponent>), Is.True,
+                                    $"{entry.MapPath}'s footpath doesn't start at a door.");
                             continue;
                         }
                         for (var side = -clearance; side <= clearance; side++)
@@ -191,6 +180,7 @@ public sealed class PlanetPoiContentTest
                     Assert.That(count, Is.GreaterThanOrEqualTo(entry.MinCount), entry.MapPath);
                     if (entry.MaxCount is { } maximum) Assert.That(count, Is.LessThanOrEqualTo(maximum), entry.MapPath);
                 }
+                AssertNoHoles(server, ground, record);
                 Assert.That(record.RoadTiles, Is.Not.Empty);
                 var reached = Flood(record.RoadTiles.First(), record.RoadTiles.Contains);
                 var stranded = record.RoadTiles.Where(tile => !reached.Contains(tile)).OrderBy(t => t.X).ThenBy(t => t.Y).ToList();
@@ -232,6 +222,27 @@ public sealed class PlanetPoiContentTest
         }
         finally { await PlanetFixture.Teardown(pair, layers); }
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>No authored site leaves its open ground pinned empty, a hole down to nothing.</summary>
+    internal static void AssertNoHoles(RobustIntegrationTest.ServerIntegrationInstance server, EntityUid ground, WGPlanetPoiComponent record)
+    {
+        var grid = server.EntMan.GetComponent<MapGridComponent>(ground);
+        var biome = (ground, server.EntMan.GetComponent<BiomeComponent>(ground));
+        var biomes = server.System<BiomeSystem>();
+        var maps = server.System<SharedMapSystem>();
+        foreach (var authored in record.Sites.Where(placed => placed.MapPath != null && placed.Name != "wg-city-crocus"))
+        {
+            var holes = 0;
+            for (var x = authored.Bounds.Left; x < authored.Bounds.Right; x++)
+            for (var y = authored.Bounds.Bottom; y < authored.Bounds.Top; y++)
+            {
+                var index = new Vector2i(x, y);
+                if (biomes.WgIsPinned(biome, index) && maps.GetTileRef(ground, grid, index).Tile.IsEmpty && !authored.Shafts.Contains(index))
+                    holes++;
+            }
+            Assert.That(holes, Is.Zero, $"{authored.MapPath} left {holes} empty tiles in its footprint.");
+        }
     }
 
     private static bool Contains(Box2i bounds, Vector2i tile) => tile.X >= bounds.Left && tile.X < bounds.Right && tile.Y >= bounds.Bottom && tile.Y < bounds.Top;

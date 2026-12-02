@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Server._Mono.FireControl;
 using Content.Server._WG.BoardingAction;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
@@ -14,6 +15,7 @@ using Content.Shared._WG.Encounters;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Encounters;
@@ -29,7 +31,7 @@ public sealed partial class WGEncounterTest
   start: Manual
   ships:
   - key: raider
-    vessel: Hazel
+    vessel: Tick
     side: pirates
     captain: false
     deckhands: 1
@@ -149,11 +151,14 @@ public sealed partial class WGEncounterTest
         EntityUid target = default;
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.GetComponent<WGShipDisablerComponent>(ship.Grid).Guns, Has.Count.EqualTo(2));
+            var guns = SEntMan.GetComponent<WGShipDisablerComponent>(ship.Grid).Guns;
+            Assert.That(guns, Has.Count.EqualTo(2));
             var path = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>(VictoriaProto).ShuttlePath;
             var raiderAt = Server.System<SharedTransformSystem>().GetWorldPosition(ship.Grid);
+            var bearing = ClearBearing(guns);
+            Assert.That(bearing, Is.Not.Null, "No bearing clears the raider's own hull for both of its guns.");
             Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(MapData.MapId, path, out var loaded,
-                offset: raiderAt + new Vector2(120f, 0f)), Is.True);
+                offset: raiderAt + bearing!.Value * 120f), Is.True);
             target = loaded!.Value.Owner;
             Server.System<WGShipDisablerSystem>().SetTarget(ship.Grid, target);
         });
@@ -178,5 +183,41 @@ public sealed partial class WGEncounterTest
             Assert.That(hacks.CableTarget(ship.Grid), Is.Null, "Cleared, it lets go of the cable.");
             Server.System<WGEncounterSystem>().End(encounter);
         });
+    }
+
+    /// <summary>
+    /// The middle of the widest arc every gun can fire across without its own hull in the way: a gun never shoots
+    /// through its own ship, and the test raider doesn't turn to bring them to bear.
+    /// </summary>
+    private Vector2? ClearBearing(List<EntityUid> guns)
+    {
+        const int rays = 72;
+        var fireControl = Server.System<FireControlSystem>();
+        var clear = new bool[rays];
+        System.Array.Fill(clear, true);
+        foreach (var gun in guns)
+        {
+            var directions = fireControl.CheckAllDirections(gun, rayCount: rays).Values.ToArray();
+            for (var i = 0; i < rays; i++)
+                clear[i] &= directions[i];
+        }
+
+        int? best = null;
+        var widest = 0;
+        for (var start = 0; start < rays; start++)
+        {
+            if (!clear[start] || clear[(start + rays - 1) % rays] && clear.Any(open => !open))
+                continue;
+            var width = 0;
+            while (width < rays && clear[(start + width) % rays])
+                width++;
+            if (width > widest)
+            {
+                widest = width;
+                best = (start + width / 2) % rays;
+            }
+        }
+
+        return best is { } ray ? new Angle(ray * System.MathF.Tau / rays).ToVec() : null;
     }
 }

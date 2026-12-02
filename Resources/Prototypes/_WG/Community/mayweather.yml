@@ -1,0 +1,36 @@
+# Author Info
+# Kepteyn (Github, Discord)
+
+- type: vessel
+  id: WGMayweather
+  parent: BaseVessel
+  name: 'KSD Mayweather'
+  description: 'The Type-M-82 Cargo Tug, nicknamed the "Mayweather," is an aging line of cargo haulers. A small vessel without cargo capacity of its own, its two, widely-spaced thrusters and cargo clamps at the stern allow this vessel to haul a line of cargo trailers behind it.'
+  price: 90000 # appraised at 74932, just over 20% markup
+  category: Large # 564 tiles
+  group: Shipyard
+  shuttlePath: /SharedMaps/_WG/Community/mayweather.yml
+  guidebookPage: null
+  class:
+  - Cargo
+  - Civilian
+  engine:
+  - Plasma
+
+- type: gameMap
+  id: WGMayweather
+  mapName: 'KSD Mayweather'
+  mapPath: /SharedMaps/_WG/Community/mayweather.yml
+  minPlayers: 0
+  stations:
+    WGMayweather:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Mayweather CIV-{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ 0, 0 ]

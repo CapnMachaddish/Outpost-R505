@@ -29,6 +29,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mind;
 using Content.Shared.Players;
 using Content.Shared.Stacks;
+using Robust.Shared;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -1133,6 +1134,74 @@ public sealed class DrydockTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// On a wreck the hull is laid outward from what is left of it. With grid splitting on, a tile laid clear of the
+    /// hull would break straight off, and the parts meant for it would spawn over space.
+    /// </summary>
+    [Test]
+    public async Task WreckHullGrowsFromWhatIsLeft()
+    {
+        const int WreckSize = 9;
+
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var maps = server.System<SharedMapSystem>();
+        var drydock = server.System<WGDrydockSystem>();
+        var plating = Plating(pair);
+        var splitting = server.CfgMan.GetCVar(CVars.GridSplitting);
+
+        EntityUid console = default, ship = default;
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(CVars.GridSplitting, true);
+            (_, console, _) = LoadDrydock(pair, map.MapId);
+            ship = CreateShip(pair, map.MapId, BerthAHull - new Vector2(WreckSize / 2f));
+            SetFloor(pair, ship, WreckSize);
+            server.System<ShipRepairSystem>().GenerateRepairData(ship);
+
+            // All that is left is an L along two edges. Its bounds are the whole hull, so the cranes start over the
+            // empty middle, clear of it.
+            var cut = new List<(Vector2i, Tile)>();
+            for (var x = 0; x < WreckSize; x++)
+            for (var y = 0; y < WreckSize; y++)
+            {
+                if (x != 0 && y != 0)
+                    cut.Add((new Vector2i(x, y), Tile.Empty));
+            }
+
+            maps.SetTiles(ship, em.GetComponent<MapGridComponent>(ship), cut);
+
+            var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
+            var items = drydock.BuildRepairItems(ship, comp);
+            Assert.That(items, Has.Count.EqualTo((WreckSize - 1) * (WreckSize - 1)), "Every cut tile should need work.");
+            drydock.StartJob(console, comp, ship, null, items, 0);
+        });
+
+        var skipped = await RunJob(pair, console, 600);
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(CVars.GridSplitting, splitting);
+            Assert.That(em.HasComponent<WGDrydockJobComponent>(console), Is.False, "The job should finish.");
+            Assert.That(skipped, Is.EqualTo(0), "Cranes should reach every tile.");
+            var grid = em.GetComponent<MapGridComponent>(ship);
+            Assert.Multiple(() =>
+            {
+                for (var x = 0; x < WreckSize; x++)
+                for (var y = 0; y < WreckSize; y++)
+                {
+                    Assert.That(maps.GetTileRef(ship, grid, new Vector2i(x, y)).Tile.TypeId, Is.EqualTo(plating),
+                        $"Tile ({x}, {y}) is not on the ship: it was laid clear of the hull and broke off.");
+                }
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A refit far longer than its cap is paced to finish within MaxRefitDuration, deploy and travel included.</summary>
     [Test]
     public async Task RefitFinishesWithinMaxRefitDuration()
@@ -1589,6 +1658,66 @@ public sealed class DrydockTest
                 Assert.That(em.HasComponent<WGDrydockJobComponent>(console), Is.False, "The stalled job should abort.");
                 Assert.That(maps.GetTileRef(ship, grid, HoleTile).Tile.IsEmpty, Is.True, "No work should be applied without power.");
             });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// #1390: a repair's ship stays berthed only while some of its own tiles are in the berth, on the berth's map, so a
+    /// ship passing through doesn't matter and a ship that left, or jumped away, does.
+    /// </summary>
+    [Test]
+    public async Task RepairBerthNeedsOwnTilesOnTheMap()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var other = await pair.CreateTestMap();
+        var drydock = server.System<WGDrydockSystem>();
+        var xforms = server.System<SharedTransformSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var yard = SpawnShipyard(pair, map.MapId);
+            var comp = em.GetComponent<WGDrydockConsoleComponent>(yard.Console);
+            Assert.That(drydock.TryGetBerth(yard.Console, comp, out var berth), "The host's crane should make a berth.");
+
+            var ship = CreateDamagedShip(pair, map.MapId);
+            PlaceOver(pair, ship, yard.Grid, berth.Area.Center);
+            Assert.That(drydock.HasTilesInBerth(yard.Console, comp, ship), Is.True, "A ship over the berth should be in it.");
+
+            var at = xforms.GetWorldPosition(ship);
+            xforms.SetCoordinates(ship, new EntityCoordinates(other.MapUid, at));
+            Assert.That(drydock.HasTilesInBerth(yard.Console, comp, ship), Is.False,
+                "A ship on another map at the same coordinates should not be in the berth.");
+
+            xforms.SetCoordinates(ship, new EntityCoordinates(map.MapUid, at + new Vector2(200f, 0f)));
+            Assert.That(drydock.HasTilesInBerth(yard.Console, comp, ship), Is.False, "A ship that left should not be in the berth.");
+
+            // A hull that rings the berth: its bounds hold the berth, but none of its tiles lie in it.
+            var maps = server.System<SharedMapSystem>();
+            var berthWorld = xforms.GetWorldMatrix(berth.Grid).TransformBox(berth.Area);
+            var ring = maps.CreateGridEntity(map.MapId);
+            var (left, bottom) = ((int) MathF.Floor(berthWorld.Left) - 2, (int) MathF.Floor(berthWorld.Bottom) - 2);
+            var (right, top) = ((int) MathF.Ceiling(berthWorld.Right) + 2, (int) MathF.Ceiling(berthWorld.Top) + 2);
+            var frame = new List<(Vector2i, Tile)>();
+            for (var x = left; x <= right; x++)
+            {
+                frame.Add((new Vector2i(x, bottom), new Tile(Plating(pair))));
+                frame.Add((new Vector2i(x, top), new Tile(Plating(pair))));
+            }
+            for (var y = bottom + 1; y < top; y++)
+            {
+                frame.Add((new Vector2i(left, y), new Tile(Plating(pair))));
+                frame.Add((new Vector2i(right, y), new Tile(Plating(pair))));
+            }
+            maps.SetTiles(ring.Owner, ring.Comp, frame);
+            Assert.That(xforms.GetWorldMatrix(ring.Owner).TransformBox(ring.Comp.LocalAABB).Contains(berthWorld.Center), Is.True,
+                "The ring's bounds should hold the berth.");
+            Assert.That(drydock.HasTilesInBerth(yard.Console, comp, ring.Owner), Is.False,
+                "A ship whose bounds hold the berth but whose tiles don't should not be in it.");
         });
 
         await pair.CleanReturnAsync();

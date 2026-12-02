@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server._Mono.Cleanup;
+using Content.Shared._WG.EngineCompat;
 using Content.Server._WG.Defcon;
 using Content.Server._WG.ShipShields;
 using Content.Server.Chat.Systems;
@@ -208,6 +209,10 @@ public sealed partial class WGLatticeSystem
     /// <summary>A primary core knocked loose, as when the deck under it is blown out, is lost too.</summary>
     private void OnAnchorUnbolted(Entity<WGLatticeAnchorComponent> ent, ref AnchorStateChangedEvent args)
     {
+        // A grid split moves it with an unanchor and an anchor; that is not an unbolting.
+        if (EntityManager.System<SharedWGReanchorSystem>().IsReanchoring(ent))
+            return;
+
         if (args.Anchored || TerminatingOrDeleted(ent.Owner) || Transform(ent.Owner).MapUid is not { } map || TerminatingOrDeleted(map))
             return;
 

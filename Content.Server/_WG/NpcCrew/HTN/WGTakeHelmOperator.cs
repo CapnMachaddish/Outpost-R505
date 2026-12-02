@@ -15,19 +15,26 @@ public sealed partial class WGTakeHelmOperator : HTNOperator
     [Dependency] private IEntityManager _entManager = default!;
 
     private WGPilotDutySystem _pilot = default!;
+    private WGCrewSeatSystem _seats = default!;
 
     public override void Initialize(IEntitySystemManager sysManager)
     {
         base.Initialize(sysManager);
         _pilot = sysManager.GetEntitySystem<WGPilotDutySystem>();
+        _seats = sysManager.GetEntitySystem<WGCrewSeatSystem>();
     }
 
     public override void Startup(NPCBlackboard blackboard)
     {
         base.Startup(blackboard);
 
-        if (blackboard.TryGetValue<EntityUid>(WGPilotDutySystem.HelmKey, out var helm, _entManager))
-            _pilot.TryTakeHelm(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner), helm);
+        if (!blackboard.TryGetValue<EntityUid>(WGPilotDutySystem.HelmKey, out var helm, _entManager))
+            return;
+
+        // Into the chair first: buckling moves him onto it, and the helm is checked for reach from there.
+        var owner = blackboard.GetValue<EntityUid>(NPCBlackboard.Owner);
+        _seats.TrySeat(owner, helm);
+        _pilot.TryTakeHelm(owner, helm);
     }
 
     public override HTNOperatorStatus Update(NPCBlackboard blackboard, float frameTime)
