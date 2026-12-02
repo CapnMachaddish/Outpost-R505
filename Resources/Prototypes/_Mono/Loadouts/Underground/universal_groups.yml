@@ -154,6 +154,10 @@
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: GodfatherPDA
@@ -316,6 +320,9 @@
   - WGMeridianLoadoutClothingUnderTachawaiianGreen
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup

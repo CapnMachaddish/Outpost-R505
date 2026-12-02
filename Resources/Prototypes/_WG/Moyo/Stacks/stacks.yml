@@ -1,0 +1,7 @@
+# The deep-blue pack stacks as the blood pack does.
+- type: stack
+  id: WGDeepBluePack
+  name: deep-blue pack
+  icon: { sprite: "/Textures/_DV/Objects/Specific/medical.rsi", state: bloodpack-blue }
+  spawn: WGDeepBluePack
+  maxCount: 15

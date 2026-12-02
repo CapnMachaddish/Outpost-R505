@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Moyo antennae and tail commissioned for Wolfgate; first added to Equinox SS13 in commit 04319fcc63f414e0b0986b4b70827f534feeeffc (PR #155) by GitHub user Michiyamenotehifunana. Converted from .dmi by Tools/_WG/Moyo/dmi_to_rsi.py, which also splits each tail state's south frame into a BEHIND state for the TailBehind layer.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "tail_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "tail_inner_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "tail_tips_FRONT",
+      "directions": 4
+    },
+    {
+      "name": "tail_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "tail_inner_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "tail_tips_BEHIND",
+      "directions": 4
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+# Moyo names follow the Roman pattern of the lore (Favonia Vitalis, Praetextatus, Tuditanus).
+- type: dataset
+  id: WGMoyoNamesMale
+  values:
+  - Aulus
+  - Caius
+  - Decimus
+  - Faustus
+  - Gnaeus
+  - Lucius
+  - Marcus
+  - Numerius
+  - Octavius
+  - Publius
+  - Quintus
+  - Servius
+  - Sextus
+  - Spurius
+  - Tiberius
+  - Titus
+  - Vibius
+  - Cassius
+  - Severus
+  - Albinus
+
+- type: dataset
+  id: WGMoyoNamesFemale
+  values:
+  - Aemilia
+  - Antonia
+  - Caecilia
+  - Cassia
+  - Claudia
+  - Cornelia
+  - Favonia
+  - Flavia
+  - Julia
+  - Livia
+  - Lucilla
+  - Marcia
+  - Octavia
+  - Portia
+  - Sabina
+  - Tullia
+  - Valeria
+  - Verania
+  - Vibia
+  - Vitalia
+
+- type: dataset
+  id: WGMoyoNamesLast
+  values:
+  - Vitalis
+  - Praetextatus
+  - Tuditanus
+  - Abyssus
+  - Profundus
+  - Caerulus
+  - Marinus
+  - Nocturnus
+  - Tenebris
+  - Fundanus
+  - Aquilius
+  - Umbratilis
+  - Lucernus
+  - Pharianus
+  - Glacialis
+  - Rutilus
+  - Serenus
+  - Vespertinus
+  - Imbrius
+  - Nereius

@@ -5,7 +5,7 @@
 - type: genitalPreset
   id: WGGenitalPresetDefault
   fallback: true
-  explicitFallback: [ Human, Dwarf, Goblin, Oni, Diona, SlimePerson, Synth, IPC, Protogen, Thaven, Shadekin ]
+  explicitFallback: [ Human, Dwarf, Goblin, Oni, Diona, SlimePerson, Synth, IPC, Protogen, Thaven, Shadekin, WGMoyo ]
   male:
     penis: { shape: WGGenitalShapePenisHuman, lengthCm: 15 }
     testicles: { type: External, size: 2 }

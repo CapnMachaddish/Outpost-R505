@@ -1,0 +1,12 @@
+# What a butchered Moyo leaves. The slimeball's art until Moyo food sprites exist.
+- type: entity
+  parent: FoodMeatSlime
+  id: WGFoodMeatMoyo
+  name: moyo meat
+  description: A quivering, translucent slab cut from a Moyo. The deep-blue in it never quite settles.
+  components:
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: WGDeepBlue
+        Quantity: 10

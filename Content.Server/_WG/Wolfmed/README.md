@@ -179,6 +179,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Autodoc/WolfmedAutodocBloodComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Autodoc/WolfmedAutodocBloodComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Autodoc/WolfmedAutodocOccupantComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Autodoc/WolfmedAutodocOccupantComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Body/WGKidneysComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Body/WGKidneysComponent.cs)
+- [`Content.Shared/_WG/Wolfmed/Body/WolfmedBioSyntheticComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Body/WolfmedBioSyntheticComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Body/WolfmedBodyPartComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Body/WolfmedBodyPartComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Body/WolfmedBodyPartSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Body/WolfmedBodyPartSystem.cs)
 - [`Content.Shared/_WG/Wolfmed/Body/WolfmedOrganComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Body/WolfmedOrganComponent.cs)
@@ -1229,6 +1230,9 @@ Skipped ("dirty-disposed").
   - GUARD E3
   - GUARD E3, sole write path for Wolfmed's WoundBleedingSystem once wounds own bleeding.
   - GUARD E3. This also silently no-ops the passive-decay call in Update(); that is deliberate.
+- [`Content.Server/Body/Systems/BrainSystem.cs`](../../Body/Systems/BrainSystem.cs)
+  - a fresh brain must not count as the other brain on its own insertion
+  - the brain being inserted is not another brain
 - [`Content.Server/Body/Systems/MetabolizerSystem.cs`](../../Body/Systems/MetabolizerSystem.cs)
   - reused due list
   - reuse one list and buffer only the metabolizers that are due.
@@ -1297,6 +1301,7 @@ Skipped ("dirty-disposed").
   - M1a: the refusal carries the patient's numbers (blood %, units to transfuse).
   - M1a
   - HOOK 12, revival has to agree with whatever decides death (HOOK 11).
+  - no return prompt for a shock that did not restart a Wolfmed heart
 - [`Content.Server/Medical/HealingSystem.cs`](../../Medical/HealingSystem.cs)
   - ordering before CableSystem
   - HOOK 8, wound-host call sites below
@@ -1951,11 +1956,13 @@ Skipped ("dirty-disposed").
   - playtest 4: the missing limb keeps hurting until the stump is treated, its severity
   - playtest 1: halved with wolfmed.bleed_rate, which this bleed does not read
 - [`Resources/Prototypes/_Shitmed/Body/Organs/Animal/animal.yml`](../../../Resources/Prototypes/_Shitmed/Body/Organs/Animal/animal.yml): Wolfmed eyes data, so the organ can be hurt, scanned and treated
+- [`Resources/Prototypes/_Shitmed/Body/Organs/generic.yml`](../../../Resources/Prototypes/_Shitmed/Body/Organs/generic.yml): bio-synthetic tissue adapts to any host; a species that rejects foreign flesh spares it
 - [`Resources/Prototypes/_Shitmed/Body/Parts/base.yml`](../../../Resources/Prototypes/_Shitmed/Body/Parts/base.yml): WP7, D8: adds Wolfmed fracture/maxDamage data
 - [`Resources/Prototypes/_Shitmed/Body/Parts/cybernetic.yml`](../../../Resources/Prototypes/_Shitmed/Body/Parts/cybernetic.yml)
   - P5-1: cybernetic wound + frame-fracture profile; WGWolfmedPartCybernetic must stay FIRST (RT first-parent-wins)
   - P5-2/P5-D20, U13'b: restores Cold and Caustic, which Onyx's SiliconIpc supports and
   - P5-D8b, U15a: CyberneticPartBase declared no Destructible, so every concrete limb took its
+- [`Resources/Prototypes/_Shitmed/Body/Parts/generic.yml`](../../../Resources/Prototypes/_Shitmed/Body/Parts/generic.yml): bio-synthetic tissue adapts to any host; a species that rejects foreign flesh spares it
 - [`Resources/Prototypes/_Shitmed/Entities/Surgery/surgeries.yml`](../../../Resources/Prototypes/_Shitmed/Entities/Surgery/surgeries.yml)
   - PROTO F, P4-D19: deep wounds get WGSurgeryTendWoundsBruteDeep instead
   - PROTO F, P4-D19: GetGroupSeverity must read the Burn group here

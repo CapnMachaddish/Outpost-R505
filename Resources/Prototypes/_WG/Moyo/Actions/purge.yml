@@ -1,0 +1,63 @@
+# The vent's Purge (WGMoyoPurgeSystem). Starts disabled; the system enables it past the radiation or toxin
+# threshold. The cooldown only runs when the purge went ahead.
+- type: entity
+  id: WGActionMoyoPurge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    enabled: false
+    useDelay: 60
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Moyo/Interface/Actions/purge.rsi
+      state: purge
+    event: !type:WGMoyoPurgeActionEvent
+
+# Feel (WGMoyoSensesSystem): pressure and temperature around the body, and an artifact beside it.
+- type: entity
+  id: WGActionMoyoSense
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 2
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Moyo/Interface/Actions/sense.rsi
+      state: sense
+    event: !type:WGMoyoSenseActionEvent
+
+# Still Antennae (WGMoyoSensesSystem): a toggle; on while the antennae keep quiet about the radiation they feel. The
+# alert shows either way.
+- type: entity
+  id: WGActionMoyoAntennae
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    checkCanInteract: false
+    icon:
+      sprite: _WG/Moyo/Interface/Actions/antennae.rsi
+      state: antennae
+    iconOn:
+      sprite: _WG/Moyo/Interface/Actions/antennae.rsi
+      state: antennae-off
+    event: !type:WGMoyoAntennaeActionEvent
+
+# Open Core (WGMoyoCoreChargeSystem): a toggle; on while the deep-core is charging what the hand holds.
+- type: entity
+  id: WGActionMoyoCharge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon:
+      sprite: _WG/Moyo/Interface/Actions/charge.rsi
+      state: charge
+    iconOn:
+      sprite: _WG/Moyo/Interface/Actions/charge.rsi
+      state: charge-on
+    event: !type:WGMoyoChargeActionEvent

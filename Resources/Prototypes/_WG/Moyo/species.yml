@@ -1,0 +1,166 @@
+# Moyo. Abyssal deep-sea people on their own body art (Textures/_WG/Moyo/Mobs/Species/moyo_parts.rsi): ten greyscale
+# parts on the human female outline without ears, tinted by the skin colour, the same states for every sex; the
+# antennae and tail are the commissioned Equinox art. The body parts and wounds are their own (Body/parts.yml,
+# Wounds/wounds.yml). Everything mechanical is on WGMobMoyo (Entities/Mobs/Species/moyo.yml).
+- type: species
+  id: WGMoyo
+  name: species-name-wg-moyo
+  roundStart: true
+  prototype: WGMobMoyo
+  sprites: WGMobMoyoSprites
+  defaultSkinTone: "#3d6fd6"
+  markingLimits: WGMobMoyoMarkingLimits
+  dollPrototype: WGMobMoyoDummy
+  skinColoration: AnyColour
+  maleFirstNames: WGMoyoNamesMale
+  femaleFirstNames: WGMoyoNamesFemale
+  lastNames: WGMoyoNamesLast
+  minAge: 18
+  youngAge: 30
+  oldAge: 120
+  maxAge: 200
+
+- type: speciesBaseSprites
+  id: WGMobMoyoSprites
+  sprites:
+    Head: WGMobMoyoHead
+    Hair: MobHumanoidAnyMarking
+    FacialHair: MobHumanoidAnyMarking
+    Snout: MobHumanoidAnyMarking
+    HeadSide: MobHumanoidAnyMarking
+    HeadTop: MobHumanoidAnyMarking
+    Tail: MobHumanoidAnyMarking
+    TailBehind: MobHumanoidAnyMarking
+    TailOversuit: MobHumanoidAnyMarking
+    Chest: WGMobMoyoTorso
+    UndergarmentTop: MobHumanoidAnyMarking
+    UndergarmentBottom: MobHumanoidAnyMarking
+    UndergarmentSocks: MobHumanoidAnyMarking
+    Genital: MobHumanoidAnyMarking
+    Penis: MobHumanoidAnyMarking
+    Breasts: MobHumanoidAnyMarking
+    Eyes: MobHumanoidEyes
+    LArm: WGMobMoyoLArm
+    RArm: WGMobMoyoRArm
+    LHand: WGMobMoyoLHand
+    RHand: WGMobMoyoRHand
+    LLeg: WGMobMoyoLLeg
+    RLeg: WGMobMoyoRLeg
+    LFoot: WGMobMoyoLFoot
+    RFoot: WGMobMoyoRFoot
+
+# The body art. Head and Chest look up a Male/Female variant by name (HumanoidVisualLayersExtension.GetSexMorph), with
+# no fallback, so those exist and point at the same states: a Moyo looks the same whatever sex the profile says.
+- type: humanoidBaseSprite
+  id: WGMobMoyoHead
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: head_f
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoHeadMale
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: head_f
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoHeadFemale
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: head_f
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoTorso
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: torso_f
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoTorsoMale
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: torso_f
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoTorsoFemale
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: torso_f
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoLArm
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: l_arm
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoRArm
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: r_arm
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoLHand
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: l_hand
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoRHand
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: r_hand
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoLLeg
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: l_leg
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoRLeg
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: r_leg
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoLFoot
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: l_foot
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoRFoot
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: r_foot
+
+- type: markingPoints
+  id: WGMobMoyoMarkingLimits
+  points:
+    Hair:
+      points: 1
+      required: false
+    FacialHair:
+      points: 1
+      required: false
+    HeadTop:
+      points: 1
+      required: true
+      defaultMarkings: [ WGMoyoAntennae ]
+    Tail:
+      points: 1
+      required: false # the default tail can be taken off, as for every species (OptionalDefaultMarkingsTest)
+      defaultMarkings: [ WGMoyoTail ]
+    Head:
+      points: 4
+      required: false
+    Chest:
+      points: 8
+      required: false
+    Legs:
+      points: 16
+      required: false
+    Arms:
+      points: 16
+      required: false

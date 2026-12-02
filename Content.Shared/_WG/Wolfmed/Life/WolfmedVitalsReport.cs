@@ -189,6 +189,9 @@ public sealed class WolfmedVitalsReport
     /// <summary>M4 (OD16): a species built with no heart. Its arrest reads as circulatory collapse.</summary>
     public bool Heartless;
 
+    /// <summary>The species' own medical words, if it has any: WolfmedConsciousnessComponent.Words.</summary>
+    public string? Words;
+
     /// <summary>A body that needs lungs and has none in it. An arrest's own breathing source hides this.</summary>
     public bool Lungless;
 
@@ -205,6 +208,12 @@ public sealed class WolfmedVitalsReport
 
     public WolfmedToxinBand ToxinBand;
     public WolfmedLiverState Liver;
+
+    /// <summary>
+    /// M5: with no clearing organ in the body, the slot its prototype keeps for one ("liver"; the Moyo's "vent"), so
+    /// a species can word the missing line itself. Null when the prototype names none.
+    /// </summary>
+    public string? ClearanceSlot;
 
     /// <summary>M5 (plan §3.9): systemic radiation, -1 when there is none.</summary>
     public float Radiation = -1f;
@@ -242,9 +251,11 @@ public enum WolfmedRestartVerdict : byte
     Refused = 7,
 }
 
-/// <summary>M3: one organ the analyzer names, by its body slot, and how it is doing.</summary>
+/// <summary>
+/// M3: one organ the analyzer names, by its body slot or by the name key its Wolfmed data carries, and how it is doing.
+/// </summary>
 [Serializable, NetSerializable]
-public readonly record struct WolfmedOrganReading(string Slot, WolfmedOrganBand Band);
+public readonly record struct WolfmedOrganReading(string Slot, WolfmedOrganBand Band, string? Name = null);
 
 /// <summary>
 /// The words for <see cref="WolfmedVitalsReport"/>. One place, so the analyzer panel, the pod and the tests
@@ -256,6 +267,23 @@ public readonly record struct WolfmedOrganReading(string Slot, WolfmedOrganBand 
 /// </remarks>
 public static class WolfmedVitalsText
 {
+    /// <summary>
+    /// The string under <paramref name="key"/>, or the species' own under "{key}-{words}" where the body's
+    /// consciousness names its words and that string exists and is not empty (the Moyo: "deep-blue starved" for
+    /// "no oxygen"). The analyzer and the explanation card both read through this.
+    /// </summary>
+    public static string Worded(string key, string? words, params (string, object)[] args)
+    {
+        if (words != null && IoCManager.Resolve<ILocalizationManager>().TryGetString($"{key}-{words}", out var own, args) && own.Length > 0)
+            return own;
+
+        return Loc.GetString(key, args);
+    }
+
+    /// <summary>Whether the species left its own string under this key empty on purpose: the line is not for its body.</summary>
+    public static bool Silenced(string key, string? words) =>
+        words != null && IoCManager.Resolve<ILocalizationManager>().TryGetString($"{key}-{words}", out var own) && own.Length == 0;
+
     /// <summary>Every line the block shows, top to bottom.</summary>
     public static List<string> Lines(WolfmedVitalsReport report)
     {
@@ -330,7 +358,7 @@ public static class WolfmedVitalsText
                 ("band", Loc.GetString($"wolfmed-vitals-toxin-band-{report.ToxinBand.ToString().ToLowerInvariant()}"))));
 
             if (report.Liver == WolfmedLiverState.None)
-                items.Add(Loc.GetString("wolfmed-vitals-item-liver-missing"));
+                items.Add(MissingClearanceItem(report));
         }
 
         if (report.Radiation > 0f)
@@ -381,6 +409,7 @@ public static class WolfmedVitalsText
     /// <summary>Only when the chest is not working normally: "Breathing laboured", "Not breathing: no air".</summary>
     private static string? BreathingItem(WolfmedVitalsReport report)
     {
+        var none = $"wolfmed-vitals-breathing-none-{report.BreathingSource.ToString().ToLowerInvariant()}";
         return report.Breathing switch
         {
             WolfmedBreathing.Depressed => Loc.GetString("wolfmed-vitals-breathing-depressed",
@@ -390,20 +419,34 @@ public static class WolfmedVitalsText
             // A machine is doing the breathing; the source is why the chest cannot.
             WolfmedBreathing.Ventilated => Loc.GetString(
                 $"wolfmed-vitals-breathing-ventilated-{report.BreathingSource.ToString().ToLowerInvariant()}"),
-            // An arrest (or M4's circulatory collapse) is on the state line already: plain "Not breathing".
-            WolfmedBreathing.None => Loc.GetString(
-                $"wolfmed-vitals-breathing-none-{report.BreathingSource.ToString().ToLowerInvariant()}"),
+            // An arrest (or M4's circulatory collapse) is on the state line already: plain "Not breathing". A species
+            // that never breathed leaves its own line empty, and the item out.
+            WolfmedBreathing.None => Silenced(none, report.Words) ? null : Worded(none, report.Words),
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// "No liver", or the species' own line for the slot its clearing organ belongs in
+    /// (wolfmed-vitals-item-clearance-missing-{slot}; the Moyo: "No filtration organ").
+    /// </summary>
+    private static string MissingClearanceItem(WolfmedVitalsReport report)
+    {
+        if (report.ClearanceSlot is { } slot && IoCManager.Resolve<ILocalizationManager>()
+                .TryGetString($"wolfmed-vitals-item-clearance-missing-{slot.ToLowerInvariant()}", out var named))
+            return named;
+
+        return Loc.GetString("wolfmed-vitals-item-liver-missing");
     }
 
     /// <summary>M3 (plan §8): "Lungs impaired", "Heart failed", in the organ tab's reading order. No effects here.</summary>
     private static void AddOrgans(WolfmedVitalsReport report, List<string> items)
     {
-        foreach (var (slot, band) in report.Organs)
+        foreach (var (slot, band, nameKey) in report.Organs)
         {
             var key = slot.ToLowerInvariant();
-            var name = IoCManager.Resolve<ILocalizationManager>().TryGetString($"wolfmed-vitals-organ-{key}", out var named) ? named : slot;
+            var name = nameKey is { } own ? Loc.GetString(own)
+                : IoCManager.Resolve<ILocalizationManager>().TryGetString($"wolfmed-vitals-organ-{key}", out var named) ? named : slot;
             items.Add(Loc.GetString($"wolfmed-vitals-organ-band-{band.ToString().ToLowerInvariant()}", ("organ", name)));
         }
     }
@@ -435,9 +478,9 @@ public static class WolfmedVitalsText
                 continue;
 
             var aid = circulation && refill
-                ? Loc.GetString(report.Mechanical ? "wolfmed-vitals-aid-refill" : "wolfmed-vitals-aid-transfuse",
+                ? Worded(report.Mechanical ? "wolfmed-vitals-aid-refill" : "wolfmed-vitals-aid-transfuse", report.Words,
                     ("units", Units(report.UnitsToLine)))
-                : LunglessAid(route, report) ?? Aid(route, report.Mechanical, report.SepticShock);
+                : LunglessAid(route, report) ?? Aid(route, report.Mechanical, report.SepticShock, report.Words);
 
             if (!aids.Contains(aid))
                 aids.Add(aid);
@@ -480,13 +523,13 @@ public static class WolfmedVitalsText
     /// A route's first aid, a few words: "lung surgery", "antibiotics". A chassis's own words where it has them;
     /// INFECTION: the sepsis routes' septic shock words while <paramref name="shock"/>.
     /// </summary>
-    public static string Aid(WolfmedRoutes route, bool mechanical, bool shock = false)
+    public static string Aid(WolfmedRoutes route, bool mechanical, bool shock = false, string? words = null)
     {
         var key = $"wolfmed-vitals-aid-{route.ToString().ToLowerInvariant()}";
         if (shock && IoCManager.Resolve<ILocalizationManager>().TryGetString(key + "-shock", out var shocked))
             return shocked;
 
-        return mechanical && IoCManager.Resolve<ILocalizationManager>().TryGetString(key + "-mechanical", out var machine) ? machine : Loc.GetString(key);
+        return mechanical && IoCManager.Resolve<ILocalizationManager>().TryGetString(key + "-mechanical", out var machine) ? machine : Worded(key, words);
     }
 
     /// <summary>
@@ -498,7 +541,7 @@ public static class WolfmedVitalsText
         if (report.RestartCause == WolfmedCauseSource.None)
             return null;
 
-        var cause = SourceName(report.RestartCause);
+        var cause = SourceName(report.RestartCause, report.Words);
         if (!report.RestartPresent || report.RestartUnits < 0f)
         {
             return Loc.GetString("wolfmed-vitals-restart", ("cause", cause),
@@ -526,7 +569,7 @@ public static class WolfmedVitalsText
         {
             // M4 (OD16): a heartless species' arrest.
             WolfmedVitalsState.Arrest when report.Heartless => Loc.GetString("wolfmed-vitals-state-collapse",
-                ("cause", CauseName(report.Cause, report.Source, report.Mechanical))),
+                ("cause", CauseName(report.Cause, report.Source, report.Mechanical, report.Words))),
             WolfmedVitalsState.Up when report.LowPower => Loc.GetString("wolfmed-vitals-state-low-power"),
             WolfmedVitalsState.Up => Loc.GetString(report.Mechanical
                 ? "wolfmed-vitals-state-up-mechanical"
@@ -535,7 +578,7 @@ public static class WolfmedVitalsText
                 : report.BrainDestroyed ? "wolfmed-vitals-state-dead-brain"
                 : "wolfmed-vitals-state-dead"),
             _ => Loc.GetString($"wolfmed-vitals-state-{report.State.ToString().ToLowerInvariant()}",
-                ("cause", CauseName(report.Cause, report.Source, report.Mechanical))),
+                ("cause", CauseName(report.Cause, report.Source, report.Mechanical, report.Words))),
         };
 
         if (report.Blockers == WolfmedCauseFlags.None || report.State is WolfmedVitalsState.Up or WolfmedVitalsState.Dead)
@@ -543,7 +586,7 @@ public static class WolfmedVitalsText
             // Playtest 2: a faint that nothing else holds says when it ends; a blocked one names the blocker instead.
             return report.State == WolfmedVitalsState.Faint && report.FaintSeconds >= 0
                 ? Loc.GetString("wolfmed-vitals-state-faint-timed",
-                    ("cause", CauseName(report.Cause, report.Source, report.Mechanical)),
+                    ("cause", CauseName(report.Cause, report.Source, report.Mechanical, report.Words)),
                     ("seconds", Number(report.FaintSeconds)))
                 : state;
         }
@@ -555,7 +598,7 @@ public static class WolfmedVitalsText
 
         var blockers = new List<string>();
         foreach (var cause in WolfmedCauses.Each(shown))
-            blockers.Add(CauseName(cause, WolfmedCauseSource.None, report.Mechanical));
+            blockers.Add(CauseName(cause, WolfmedCauseSource.None, report.Mechanical, report.Words));
 
         return Loc.GetString("wolfmed-vitals-blockers", ("state", state), ("blockers", string.Join(", ", blockers)));
     }
@@ -575,22 +618,22 @@ public static class WolfmedVitalsText
     /// The medic's short name for a cause. Arrest and shutdown name only what is behind them ("blood",
     /// "no power"); hypoxia adds its source.
     /// </summary>
-    public static string CauseName(WolfmedCause cause, WolfmedCauseSource source, bool mechanical)
+    public static string CauseName(WolfmedCause cause, WolfmedCauseSource source, bool mechanical, string? words = null)
     {
         if (cause is WolfmedCause.Arrest or WolfmedCause.Shutdown && source != WolfmedCauseSource.None)
-            return SourceName(source);
+            return SourceName(source, words);
 
         var key = $"wolfmed-vitals-cause-{cause.ToString().ToLowerInvariant()}";
         var name = mechanical && IoCManager.Resolve<ILocalizationManager>().TryGetString(key + "-mechanical", out var machine)
             ? machine
-            : Loc.GetString(key);
+            : Worded(key, words);
         return cause == WolfmedCause.Hypoxia && source != WolfmedCauseSource.None
-            ? Loc.GetString("wolfmed-vitals-cause-with-source", ("cause", name), ("source", SourceName(source)))
+            ? Loc.GetString("wolfmed-vitals-cause-with-source", ("cause", name), ("source", SourceName(source, words)))
             : name;
     }
 
-    private static string SourceName(WolfmedCauseSource source) =>
-        Loc.GetString($"wolfmed-vitals-source-{source.ToString().ToLowerInvariant()}");
+    private static string SourceName(WolfmedCauseSource source, string? words = null) =>
+        Worded($"wolfmed-vitals-source-{source.ToString().ToLowerInvariant()}", words);
 
     /// <summary>"Defib: shock indicated", or the refusal with what to do first. Null while hidden.</summary>
     public static string? VerdictLine(WolfmedVitalsReport report)
@@ -598,7 +641,7 @@ public static class WolfmedVitalsText
         return report.Verdict switch
         {
             WolfmedDefibVerdict.Hidden => null,
-            WolfmedDefibVerdict.NoBlood => Loc.GetString("wolfmed-vitals-verdict-noblood",
+            WolfmedDefibVerdict.NoBlood => Worded("wolfmed-vitals-verdict-noblood", report.Words,
                 ("percent", Whole(MathF.Max(0f, report.Blood) * 100f)),
                 ("units", Units(report.VerdictUnits)),
                 ("safe", Units(report.VerdictSafeUnits)),

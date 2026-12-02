@@ -15,6 +15,8 @@ bodies only.
 Halfway from normal to the line where Wolfmed harms the body (`wg.warmth.warning_share`), the warning signs start:
 shivering or sweating messages, a visible shiver emote or sweat popup, a 10% (cold) or 5% (heat) slowdown and a frost
 or heat-shimmer screen effect that grows toward the harm line. The skin nearing its own damage threshold warns too.
+The messages and the sweat popup are `WGWarmthComponent` fields, so a species that does not sweat (the Moyo) gives
+its own.
 
 Rain and snow soak a body standing in the open (heavy rain in a minute, a blizzard in two); it dries over ten minutes
 in the open, faster under cover and much faster by a fire. Wet clothes lose up to 50% more heat, and wind on an open

@@ -122,6 +122,13 @@
   - WGSynthAvaliLeftFoot
   - WGSynthAvaliRightFoot
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: Moyo organs and a hollow Moyo head
+  - WGGrownMoyoMacrochondria
+  - WGGrownMoyoVent
+  - WGGrownMoyoStomach
+  - WGGrownMoyoEyes
+  - WGGrownMoyoHeadHollow
+  # WOLFGATE END
 
 # Shitmed
 - type: latheRecipePack

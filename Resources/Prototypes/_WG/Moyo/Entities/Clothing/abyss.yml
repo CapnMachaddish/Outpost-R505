@@ -1,0 +1,77 @@
+# The Abyss wardrobe: Crumpaloo's commissioned sprites, converted from the Equinox .dmi files.
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformAbyssSuit
+  name: abyss suit
+  description: Sleek and mobile, a skin-tight suit for all your slippery needs. Made in the Abyss.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Uniforms/abyss_suit.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Uniforms/abyss_suit.rsi
+
+- type: entity
+  parent: ClothingHandsBase
+  id: WGClothingHandsAbyssGloves
+  name: abyss gloves
+  description: Sleek and skin-tight, the staple work gloves of Moyo everywhere. About as insulating as a wetsuit. Made in the Abyss.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Hands/abyss_gloves.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Hands/abyss_gloves.rsi
+
+- type: entity
+  parent: ClothingShoesBase
+  id: WGClothingShoesAbyssThighhighs
+  name: abyss thigh-highs
+  description: A pair of sleek thigh-highs designed for deep ocean use. Made in the Abyss.
+  # No NoSlip here: the grip is the Moyo's own (NoSlip on the mob, "Born at crushing depth"), and shoes that carried it
+  # would be free no-slip boots for whoever a Moyo handed them to.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi
+
+- type: entity
+  parent: ClothingOuterStorageBase
+  id: WGClothingOuterAbyssFormal
+  name: abyss formal dress
+  description: A light, open robe of the same sleek material Moyo usually wear, cut darker and more fanciful. Worthy of nobility.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi
+
+- type: entity
+  parent: ClothingOuterArmorBase
+  id: WGClothingOuterArmorAbyssScout
+  name: abyssal scout armour
+  description: Scout armour that trades protection for mobility, cut for a Moyo and not intended for other species. Do not get shot in this. Made in the Abyss.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
+  # Faster than any stock armour, so only the body it was cut for wears it (WGSpeciesWearSystem).
+  - type: WGSpeciesWear
+    species: [ WGMoyo ]
+  - type: Armor
+    coverage: [ Torso, Leg ]
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.95
+        Heat: 0.95
+  - type: ClothingSpeedModifier
+    walkModifier: 1.1
+    sprintModifier: 1.1
+  # Light armour recycles as cloth and a little steel, without the vest's plasteel plates, so it never scraps for more
+  # than its protection sells for (MaterialArbitrageTest).
+  - type: PhysicalComposition
+    materialComposition:
+      Durathread: 300
+      Steel: 100
