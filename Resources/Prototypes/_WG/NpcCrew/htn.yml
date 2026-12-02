@@ -198,10 +198,23 @@
     - !type:HTNCompoundTask
       task: WGCrewMeleeCompound
 
-# Gunnery: walk to an available console and operate it until interrupted.
+# Gunnery: walk to an available console and operate it until interrupted, from a chair at it when there is one free
+# (WGCrewSeatSystem), so a ram or a hit doesn't knock him over. A chair he can't reach is passed over for a while and
+# he walks straight to the console.
 - type: htnCompound
   id: WGCrewGunneryCompound
   branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:WGPickGunneryOperator
+        seat: true
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: WGCrewGunneryCoordinates
+        rangeKey: MeleeRange
+        removeKeyOnFinish: false
+    - !type:HTNPrimitiveTask
+      operator: !type:WGTakeGunneryOperator
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:WGPickGunneryOperator
@@ -313,11 +326,23 @@
     - !type:HTNCompoundTask
       task: WGCrewGuardCompound
 
-# Pilot: walk to the helm and take it; WGPilotDutySystem flies the orders from there. No usable helm: idle, and take
+# Pilot: walk to the helm and take it; WGPilotDutySystem flies the orders from there. A free chair at the helm is walked
+# to first and sat in (WGCrewSeatSystem); one he can't reach is passed over for a while. No usable helm: idle, and take
 # one as soon as the planner finds it.
 - type: htnCompound
   id: WGCrewPilotCompound
   branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:WGPickHelmOperator
+        seat: true
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: WGCrewHelmCoords
+        rangeKey: MeleeRange
+        removeKeyOnFinish: false
+    - !type:HTNPrimitiveTask
+      operator: !type:WGTakeHelmOperator
   - tasks:
     - !type:HTNPrimitiveTask
       operator: !type:WGPickHelmOperator

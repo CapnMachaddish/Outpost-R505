@@ -99,6 +99,10 @@ on whoever has fired on a ship docked to them (`WGCrewAlertSystem.Docked.cs`). P
 facing toward occupied consoles.
 Pilots, gunners, captains and radio officers defend themselves only against personal attackers, even when their
 engagement rule is On Sight. They actively return after displacement or combat; pilots retain their assigned helm.
+Pilots and gunners walk to a free chair within reach of their console first and buckle in while they hold it, so rams
+and hull hits don't knock them down, and unbuckle when they leave the post (`WGCrewSeatSystem`). A chair they can't
+reach is passed over for 30 s and they walk straight to the console; with no chair free they stand, as before. A
+pilot outranks a gunner for a chair both could use: when no other is free, the gunner gets up and works standing.
 A pilot leaves the controls to a player the crew authorize who works a helm of the ship, and his orders, dock timers
 and waypoints included, wait until 3 s after they stop; a boarder at the helm only shares the input with him.
 Injury and casualty reports require a witness or working headset reception on the same ship.
@@ -453,6 +457,7 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewPropertyComponent.cs`](Components/WGCrewPropertyComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewRadioComponent.cs`](Components/WGCrewRadioComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewRepairComponent.cs`](Components/WGCrewRepairComponent.cs)
+- [`Content.Server/_WG/NpcCrew/Components/WGCrewSeatComponent.cs`](Components/WGCrewSeatComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSecurityComponent.cs`](Components/WGCrewSecurityComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSeizedHullComponent.cs`](Components/WGCrewSeizedHullComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewShipFireComponent.cs`](Components/WGCrewShipFireComponent.cs)
@@ -547,6 +552,7 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 - [`Content.Server/_WG/NpcCrew/Systems/WGCrewRammingSystem.cs`](Systems/WGCrewRammingSystem.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGCrewReadinessSystem.cs`](Systems/WGCrewReadinessSystem.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGCrewRoutineSystem.cs`](Systems/WGCrewRoutineSystem.cs)
+- [`Content.Server/_WG/NpcCrew/Systems/WGCrewSeatSystem.cs`](Systems/WGCrewSeatSystem.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGCrewSecuritySystem.Challenge.cs`](Systems/WGCrewSecuritySystem.Challenge.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGCrewSecuritySystem.cs`](Systems/WGCrewSecuritySystem.cs)
 - [`Content.Server/_WG/NpcCrew/Systems/WGCrewSetupSystem.cs`](Systems/WGCrewSetupSystem.cs)
@@ -631,6 +637,7 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Circle.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Circle.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.CombatFixes.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.CombatFixes.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Command.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Command.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ConsoleSeats.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ConsoleSeats.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.CrewFixes.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.CrewFixes.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Doors.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Doors.cs)

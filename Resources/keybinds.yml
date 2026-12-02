@@ -179,7 +179,7 @@ binds:
 # WOLFGATE(Subtle) START: opens a new Subtle composer
 - function: WGOpenSubtle
   type: State
-  key: U
+  key: Minus
 # WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
