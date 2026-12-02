@@ -10151,3 +10151,12 @@ Entries:
   id: 100648
   time: '2026-12-02T10:07:34.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/942
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Admins can manifest as a hardlight holo-fox, and lie it down with the
+        rest key.
+  id: 100649
+  time: '2026-12-02T10:08:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/941
