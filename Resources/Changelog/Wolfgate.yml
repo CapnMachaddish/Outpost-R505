@@ -10112,3 +10112,42 @@ Entries:
   id: 100647
   time: '2026-12-02T00:15:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/923
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        TSFMC and PDV portable uplinks only work on a grid with your faction's
+        requisition station.
+    - type: Fix
+      message: >-
+        A ship you hack with a hacking dart, NPC ships included, can no longer
+        fire on you, even by leading its shots.
+    - type: Fix
+      message: >-
+        Using a kit's autosurgeon no longer makes you lose a paid-for implant at
+        the end of the round.
+    - type: Tweak
+      message: >-
+        Stripping someone while under optical camouflage only gives them a
+        small, nameless message.
+    - type: Add
+      message: >-
+        Security and diagnostic cybernetic eyes have an action to switch their
+        HUD off and on.
+    - type: Tweak
+      message: Photos in a photo album no longer burn or get destroyed by explosions.
+    - type: Tweak
+      message: CPR heals a little more suffocation damage.
+    - type: Add
+      message: >-
+        Synthetic repair kits and hydraulic fluid packs are sold on the TSF and
+        PDV uplinks and the MMC kiosk.
+    - type: Remove
+      message: >-
+        Removed the unused :l Letoferol radio channel; chimeras use the +
+        hivemind.
+    - type: Add
+      message: Crayons can rotate what they draw.
+  id: 100648
+  time: '2026-12-02T10:07:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/942
