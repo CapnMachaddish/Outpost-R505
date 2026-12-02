@@ -10180,3 +10180,10 @@ Entries:
   id: 100651
   time: '2026-12-02T20:49:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/950
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: Executing someone with a gun now updates your ammo counter.
+  id: 100652
+  time: '2026-12-02T20:53:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/951
