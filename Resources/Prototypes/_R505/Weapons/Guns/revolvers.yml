@@ -1,0 +1,19 @@
+- type: entity
+  name: Marian Messenger (.357 magnum)
+  parent: BaseWeaponRevolver
+  id: R505WeaponRevolverMarian
+  description: A flashy, expensive, heavy-frame revolver produced by the Marian Arms Corporation, chambered for .357 magnum rounds and sporting a chromium-plated finish. Despite its ornamental appearance and antiquated cased ammunition, the fabrication quality is superb and it hits like a truck.
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Revolvers/marian.rsi
+  - type: Clothing
+    sprite: _R505/Weapons/Guns/Revolvers/marian.rsi
+  - type: RevolverAmmoProvider
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
+  - type: Gun
+    fireRate: 0.75
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
+    damageModifier: 2
