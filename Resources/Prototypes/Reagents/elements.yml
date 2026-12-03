@@ -73,6 +73,11 @@
         - !type:OrganType
           type: Arachnid
           shouldHave: false
+        # WOLFGATE(Moyo) START: copper is what a Moyo builds deep-blue from, and no poison to one
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         damage:
           types:
             Poison: 0.1
@@ -84,6 +89,13 @@
           type: Arachnid
           shouldHave: true
         amount: 0.4
+      # WOLFGATE(Moyo) START: copper rebuilds a living Moyo's deep-blue, at the rate it rebuilds an arachnid's blood
+      - !type:WGMoyoDeepBlueRefill
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+        amount: 0.4
+      # WOLFGATE END
 
 - type: reagent
   id: Fluorine
@@ -385,7 +397,19 @@
   metabolisms:
     Poison:
       effects:
+      # WOLFGATE(Moyo) START: uranium is food to a Moyo, and does not irradiate one; Radium inherits this
+      - !type:SatiateHunger
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+      # WOLFGATE END
       - !type:HealthChange
+        # WOLFGATE(Moyo) START: uranium does not irradiate a Moyo
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         damage:
           types:
             Radiation: 2

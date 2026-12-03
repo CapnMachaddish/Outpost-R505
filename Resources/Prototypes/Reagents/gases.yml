@@ -110,11 +110,23 @@
   metabolisms:
     Poison:
       effects:
+      # WOLFGATE(Moyo) START: plasma is food to a Moyo
+      - !type:SatiateHunger
+        factor: 1.5
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+      # WOLFGATE END
       - !type:HealthChange
         conditions:
         - !type:OrganType # Goobstation - Yowie
           type: Yowie
           shouldHave: false
+        # WOLFGATE(Moyo) START: plasma does not poison a Moyo
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         damage:
           types:
             Poison: 3
@@ -123,6 +135,13 @@
         amount: -2.0
     Gas:
       effects:
+      # WOLFGATE(Moyo) START: the vent's share of plasma feeds a Moyo, as the macrochondria's share does
+      - !type:SatiateHunger
+        factor: 1.5
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+      # WOLFGATE END
       - !type:Oxygenate # Mono - Hydrakin
         conditions:
         - !type:OrganType
@@ -151,6 +170,11 @@
         - !type:OrganType
           type: Thaven
           shouldHave: false
+        # WOLFGATE(Moyo) START: plasma does not poison a Moyo through the vent either
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        # WOLFGATE END
         scaleByQuantity: true
         ignoreResistances: true
         damage:
@@ -167,6 +191,11 @@
           - !type:OrganType
             type: Thaven
             shouldHave: false
+          # WOLFGATE(Moyo) START: plasma is food to a Moyo, so the vent raises no toxin alert
+          - !type:OrganType
+            type: WGMoyo
+            shouldHave: false
+          # WOLFGATE END
         clear: True
         time: 5
       - !type:HealthChange # Mono

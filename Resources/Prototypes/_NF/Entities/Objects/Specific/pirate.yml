@@ -85,6 +85,9 @@
   - type: Tag
     tags:
     - PirateUplink
+  # WOLFGATE(PortableUplinks): only opens on a grid with a PDV requisition station
+  - type: WGPortableUplink
+    company: PDV
 
 - type: entity
   parent: BasePirateUplink

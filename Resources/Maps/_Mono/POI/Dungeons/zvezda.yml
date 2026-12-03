@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 291.0.0
-  forkId: ""
-  forkVersion: ""
-  time: 11/04/2026 21:47:45
-  entityCount: 11110
+  engineVersion: 291.0.4
+  forkId: wolfgate-mapping
+  forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
+  time: 12/02/2026 10:39:26
+  entityCount: 11121
 maps: []
 grids:
 - 1
@@ -90,6 +90,7 @@ entities:
       name: Zvezda Orbital Habitat
     - type: Transform
       parent: invalid
+      pos: -25,0
     - type: MapGrid
       chunks:
         -1,-1:
@@ -3736,7 +3737,7 @@ entities:
           1,-10:
             2: 32784
           2,-10:
-            0: 256
+            1: 256
           -4,-6:
             1: 4096
             2: 8192
@@ -6327,6 +6328,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -6.4504194,-11.439122
+    - type: Physics
+      canCollide: False
 - proto: AmmoBox9x19mmBigFMJ
   entities:
   - uid: 229
@@ -6334,6 +6337,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -7.3582473,-13.429863
+    - type: Physics
+      canCollide: False
 - proto: APCBasic
   entities:
   - uid: 230
@@ -6464,6 +6469,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -8.37351,-7.033543
+    - type: Physics
+      canCollide: False
 - proto: AtmosDeviceFanDirectional
   entities:
   - uid: 252
@@ -10922,11 +10929,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.5,21.5
+    - type: Physics
+      canCollide: False
   - uid: 1118
     components:
     - type: Transform
       parent: 1
       pos: 5.5,23.5
+    - type: Physics
+      canCollide: False
 - proto: BenchSteelLeft
   entities:
   - uid: 1119
@@ -10958,23 +10969,12 @@ entities:
     - type: Transform
       parent: 1
       pos: 55.5,3.5
-  - uid: 1124
-    components:
-    - type: Transform
-      parent: 1
-      pos: 55.5,0.5
   - uid: 1125
     components:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 56.5,1.5
-  - uid: 1126
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 56.5,-1.5
   - uid: 1127
     components:
     - type: Transform
@@ -11050,17 +11050,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 56.5,3.5
-  - uid: 1139
-    components:
-    - type: Transform
-      parent: 1
-      pos: 56.5,0.5
-  - uid: 1140
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: 55.5,-1.5
   - uid: 1141
     components:
     - type: Transform
@@ -11239,11 +11228,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.530245,8.42226
+    - type: Physics
+      canCollide: False
   - uid: 1170
     components:
     - type: Transform
       parent: 1
       pos: 10.54414,8.727816
+    - type: Physics
+      canCollide: False
 - proto: BoxFolderBlack
   entities:
   - uid: 1171
@@ -11251,11 +11244,15 @@ entities:
     - type: Transform
       parent: 1
       pos: -14.549511,-9.301734
+    - type: Physics
+      canCollide: False
   - uid: 1172
     components:
     - type: Transform
       parent: 1
       pos: -14.896894,-9.468401
+    - type: Physics
+      canCollide: False
 - proto: BoxFolderClipboard
   entities:
   - uid: 1173
@@ -11263,11 +11260,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 11.532393,27.572803
+    - type: Physics
+      canCollide: False
   - uid: 1174
     components:
     - type: Transform
       parent: 1
       pos: -15.313753,-8.510067
+    - type: Physics
+      canCollide: False
 - proto: BoxingBell
   entities:
   - uid: 1175
@@ -11283,6 +11284,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -7.6732078,-11.457641
+    - type: Physics
+      canCollide: False
 - proto: BoxMagazine9x19mmSubMachineGunFMJ
   entities:
   - uid: 1177
@@ -11290,6 +11293,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -7.4601455,-13.402085
+    - type: Physics
+      canCollide: False
 - proto: Bucket
   entities:
   - uid: 1178
@@ -11297,11 +11302,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 26.515934,11.83111
+    - type: Physics
+      canCollide: False
   - uid: 1179
     components:
     - type: Transform
       parent: 1
       pos: 26.479677,11.628174
+    - type: Physics
+      canCollide: False
 - proto: BunkBottom
   entities:
   - uid: 1180
@@ -20907,11 +20916,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 46.511326,-13.5492115
+    - type: Physics
+      canCollide: False
   - uid: 3094
     components:
     - type: Transform
       parent: 1
       pos: 46.261208,-14.076988
+    - type: Physics
+      canCollide: False
 - proto: CargoChuteZvezda
   entities:
   - uid: 3095
@@ -21010,6 +21023,53 @@ entities:
     - type: Transform
       parent: 1
       pos: 9.5,27.5
+- proto: CarpetBlack
+  entities:
+  - uid: 1124
+    components:
+    - type: Transform
+      parent: 1
+      pos: 56.5,-1.5
+  - uid: 1126
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.5,-1.5
+  - uid: 1140
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.5,-0.5
+  - uid: 4269
+    components:
+    - type: Transform
+      parent: 1
+      pos: 54.5,-1.5
+  - uid: 8036
+    components:
+    - type: Transform
+      parent: 1
+      pos: 56.5,-0.5
+  - uid: 8037
+    components:
+    - type: Transform
+      parent: 1
+      pos: 56.5,0.5
+  - uid: 11111
+    components:
+    - type: Transform
+      parent: 1
+      pos: 54.5,-0.5
+  - uid: 11112
+    components:
+    - type: Transform
+      parent: 1
+      pos: 54.5,0.5
+  - uid: 11113
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.5,0.5
 - proto: CarpetOrange
   entities:
   - uid: 3113
@@ -24921,11 +24981,15 @@ entities:
     - type: Transform
       parent: 1
       pos: -8.620237,-7.1230497
+    - type: Physics
+      canCollide: False
   - uid: 3887
     components:
     - type: Transform
       parent: 1
       pos: -8.527603,-7.2063828
+    - type: Physics
+      canCollide: False
 - proto: CigaretteSpent
   entities:
   - uid: 3888
@@ -24933,6 +24997,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -8.685082,-7.4100866
+    - type: Physics
+      canCollide: False
 - proto: CircuitImprinter
   entities:
   - uid: 3889
@@ -24954,11 +25020,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 26.472427,12.57763
+    - type: Physics
+      canCollide: False
   - uid: 3892
     components:
     - type: Transform
       parent: 1
       pos: 26.617449,12.439922
+    - type: Physics
+      canCollide: False
 - proto: ClosetChefFilled
   entities:
   - uid: 3893
@@ -25009,11 +25079,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5230746,10.653784
+    - type: Physics
+      canCollide: False
   - uid: 3901
     components:
     - type: Transform
       parent: 1
       pos: 1.3316276,10.487118
+    - type: Physics
+      canCollide: False
 - proto: ClothingBeltSecurityWebbingFilled
   entities:
   - uid: 3902
@@ -25021,11 +25095,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.4942856,10.746376
+    - type: Physics
+      canCollide: False
   - uid: 3903
     components:
     - type: Transform
       parent: 1
       pos: 1.4942856,10.573537
+    - type: Physics
+      canCollide: False
 - proto: ClothingHandsGlovesBoxingBlue
   entities:
   - uid: 3904
@@ -25033,6 +25111,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.395752,22.681639
+    - type: Physics
+      canCollide: False
 - proto: ClothingHandsGlovesBoxingGreen
   entities:
   - uid: 3905
@@ -25040,6 +25120,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.631971,22.709417
+    - type: Physics
+      canCollide: False
 - proto: ClothingHandsGlovesBoxingRed
   entities:
   - uid: 3906
@@ -25047,6 +25129,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.354065,22.320528
+    - type: Physics
+      canCollide: False
 - proto: ClothingHandsGlovesBoxingYellow
   entities:
   - uid: 3907
@@ -25054,6 +25138,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.618076,22.431639
+    - type: Physics
+      canCollide: False
 - proto: ClothingHeadHatBeretSecurity
   entities:
   - uid: 3908
@@ -25061,11 +25147,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.424263,11.548845
+    - type: Physics
+      canCollide: False
   - uid: 3909
     components:
     - type: Transform
       parent: 1
       pos: 1.5786557,11.715512
+    - type: Physics
+      canCollide: False
 - proto: ClothingOuterSuitRad
   entities:
   - uid: 3910
@@ -25073,6 +25163,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -14.847734,-8.731587
+    - type: Physics
+      canCollide: False
     - type: GroupExamine
       group:
       - title: null
@@ -25422,6 +25514,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 22.637135,10.662897
+    - type: Physics
+      canCollide: False
 - proto: Cobweb1
   entities:
   - uid: 3967
@@ -25928,6 +26022,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -2.6296473,25.665272
+    - type: Physics
+      canCollide: False
 - proto: DarkCatwalkMono
   entities:
   - uid: 4028
@@ -27139,11 +27235,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 50.5,4.5
-  - uid: 4269
-    components:
-    - type: Transform
-      parent: 1
-      pos: 56.5,-1.5
   - uid: 4270
     components:
     - type: Transform
@@ -29867,13 +29958,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 15.5,5.5
-- proto: WGVendingMachineTraderZvezda
-  entities:
-  - uid: 11110
-    components:
-    - type: Transform
-      parent: 1
-      pos: 45.5,-21.5
 - proto: filingCabinetDrawerRandom
   entities:
   - uid: 4760
@@ -30410,11 +30494,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 15.530061,17.67202
+    - type: Physics
+      canCollide: False
   - uid: 4811
     components:
     - type: Transform
       parent: 1
       pos: 15.305275,17.79523
+    - type: Physics
+      canCollide: False
 - proto: Firelock
   entities:
   - uid: 4812
@@ -31381,6 +31469,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 21.405369,11.508643
+- proto: FloraTreeChristmas03
+  entities:
+  - uid: 1139
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.96614,-1.4291054
 - proto: FolderSpawner
   entities:
   - uid: 4901
@@ -46544,6 +46639,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 14.369244,17.621284
+    - type: Physics
+      canCollide: False
 - proto: InflatableDoor
   entities:
   - uid: 7005
@@ -46591,11 +46688,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 45.73319,-13.618656
+    - type: Physics
+      canCollide: False
   - uid: 7013
     components:
     - type: Transform
       parent: 1
       pos: 45.830456,-13.771433
+    - type: Physics
+      canCollide: False
 - proto: JanitorialTrolley
   entities:
   - uid: 7014
@@ -46611,6 +46712,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 34.50859,2.455495
+    - type: Physics
+      canCollide: False
 - proto: JukeboxWallmount
   entities:
   - uid: 7016
@@ -47075,16 +47178,22 @@ entities:
     - type: Transform
       parent: 1
       pos: 14.549446,17.614037
+    - type: Physics
+      canCollide: False
   - uid: 7088
     components:
     - type: Transform
       parent: 1
       pos: 5.391771,-13.333073
+    - type: Physics
+      canCollide: False
   - uid: 7089
     components:
     - type: Transform
       parent: 1
       pos: 5.7017565,-13.54507
+    - type: Physics
+      canCollide: False
 - proto: MachineArtifactAnalyzer
   entities:
   - uid: 7090
@@ -47123,11 +47232,15 @@ entities:
     - type: Transform
       parent: 1
       pos: -10.3657,-12.457641
+    - type: Physics
+      canCollide: False
   - uid: 7096
     components:
     - type: Transform
       parent: 1
       pos: -10.560234,-12.550234
+    - type: Physics
+      canCollide: False
 - proto: MedicalBed
   entities:
   - uid: 7097
@@ -47147,21 +47260,29 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.4601884,10.393353
+    - type: Physics
+      canCollide: False
   - uid: 7100
     components:
     - type: Transform
       parent: 1
       pos: 5.4601884,10.235946
+    - type: Physics
+      canCollide: False
   - uid: 7101
     components:
     - type: Transform
       parent: 1
       pos: 5.469454,10.587798
+    - type: Physics
+      canCollide: False
   - uid: 7102
     components:
     - type: Transform
       parent: 1
       pos: 5.469454,10.735946
+    - type: Physics
+      canCollide: False
 - proto: MonoMaintenanceWeaponSpawner
   entities:
   - uid: 7103
@@ -47181,6 +47302,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 25.888214,11.647819
+    - type: Physics
+      canCollide: False
 - proto: NFAshtray
   entities:
   - uid: 7106
@@ -47188,6 +47311,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -8.240433,-7.4656425
+    - type: Physics
+      canCollide: False
 - proto: NFBedrollAlt
   entities:
   - uid: 7107
@@ -47195,6 +47320,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 35.54076,4.8437424
+    - type: Physics
+      canCollide: False
 - proto: NFBedrollStained
   entities:
   - uid: 7108
@@ -47202,6 +47329,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 35.57164,5.62152
+    - type: Physics
+      canCollide: False
 - proto: NFMagnetBoxRubbish
   entities:
   - uid: 7109
@@ -47356,6 +47485,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.7477,10.357342
+    - type: Physics
+      canCollide: False
 - proto: PlasmaCanister
   entities:
   - uid: 7133
@@ -49083,6 +49214,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 15.738525,17.79523
+    - type: Physics
+      canCollide: False
 - proto: Rack
   entities:
   - uid: 7434
@@ -51695,6 +51828,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -19.554338,-9.920933
+    - type: Physics
+      canCollide: False
 - proto: ScrapFirelock2
   entities:
   - uid: 7867
@@ -51702,6 +51837,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -19.585588,-10.493849
+    - type: Physics
+      canCollide: False
 - proto: ScrapFirelock3
   entities:
   - uid: 7868
@@ -51710,6 +51847,8 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -18.981422,-10.420933
+    - type: Physics
+      canCollide: False
 - proto: SheetGlass
   entities:
   - uid: 7869
@@ -51717,6 +51856,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.196077,-10.287026
+    - type: Physics
+      canCollide: False
 - proto: SheetPlasteel10
   entities:
   - uid: 7870
@@ -51724,11 +51865,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.659254,-9.484557
+    - type: Physics
+      canCollide: False
   - uid: 7871
     components:
     - type: Transform
       parent: 1
       pos: 8.523389,-9.299372
+    - type: Physics
+      canCollide: False
 - proto: SheetPlastic
   entities:
   - uid: 7872
@@ -51736,6 +51881,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.653079,-10.27468
+    - type: Physics
+      canCollide: False
 - proto: SheetSteel
   entities:
   - uid: 7873
@@ -51743,11 +51890,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.695845,-10.348754
+    - type: Physics
+      canCollide: False
   - uid: 7874
     components:
     - type: Transform
       parent: 1
       pos: 7.4735203,-10.324063
+    - type: Physics
+      canCollide: False
 - proto: ShellShotgun23x75mmFlashbang
   entities:
   - uid: 7875
@@ -51755,12 +51906,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 26.948704,20.175068
+    - type: Physics
+      canCollide: False
   - uid: 7876
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 26.80287,20.602448
+    - type: Physics
+      canCollide: False
   - uid: 7878
     components:
     - type: Transform
@@ -52235,6 +52390,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -14.49046,-8.306857
+    - type: Physics
+      canCollide: False
 - proto: SodaDispenser
   entities:
   - uid: 7928
@@ -52644,6 +52801,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 22.4426,10.801786
+    - type: Physics
+      canCollide: False
 - proto: StimkitFilled
   entities:
   - uid: 8000
@@ -52651,6 +52810,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 5.5185957,11.6225815
+    - type: Physics
+      canCollide: False
 - proto: StoolBar
   entities:
   - uid: 8001
@@ -52851,16 +53012,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 55.5,2.5
-  - uid: 8036
-    components:
-    - type: Transform
-      parent: 1
-      pos: 55.5,-0.5
-  - uid: 8037
-    components:
-    - type: Transform
-      parent: 1
-      pos: 56.5,-0.5
   - uid: 8038
     components:
     - type: Transform
@@ -53300,6 +53451,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 45.5,1.5
+- proto: TableWood
+  entities:
+  - uid: 11120
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 55.5,0.5
 - proto: TableWoodReinforced
   entities:
   - uid: 8123
@@ -53430,21 +53589,29 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.326275,21.459415
+    - type: Physics
+      canCollide: False
   - uid: 8138
     components:
     - type: Transform
       parent: 1
       pos: 20.618076,21.751083
+    - type: Physics
+      canCollide: False
   - uid: 8139
     components:
     - type: Transform
       parent: 1
       pos: 20.576391,21.473305
+    - type: Physics
+      canCollide: False
   - uid: 8140
     components:
     - type: Transform
       parent: 1
       pos: 20.34017,21.598305
+    - type: Physics
+      canCollide: False
 - proto: VendingMachineAstroVendPOI
   entities:
   - uid: 8141
@@ -53527,6 +53694,20 @@ entities:
     - type: Transform
       parent: 1
       pos: 22.5,-18.5
+- proto: VinylDiskPink
+  entities:
+  - uid: 11117
+    components:
+    - type: Transform
+      parent: 1
+      pos: 51.35334,6.3133135
+- proto: VinylPlayer
+  entities:
+  - uid: 11121
+    components:
+    - type: Transform
+      parent: 1
+      pos: 51.5,6.5
 - proto: WallmountTelevision
   entities:
   - uid: 8153
@@ -67773,6 +67954,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -10.013685,-12.374308
+    - type: Physics
+      canCollide: False
 - proto: WeaponRifleAK410
   entities:
   - uid: 10983
@@ -67780,11 +67963,15 @@ entities:
     - type: Transform
       parent: 1
       pos: -7.0528107,-11.295604
+    - type: Physics
+      canCollide: False
   - uid: 10984
     components:
     - type: Transform
       parent: 1
       pos: -6.8304844,-11.503937
+    - type: Physics
+      canCollide: False
 - proto: WeaponShotgunBigLeady
   entities:
   - uid: 10985
@@ -67792,6 +67979,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -20.475212,20.451283
+    - type: Physics
+      canCollide: False
 - proto: WeaponSubMachineGunAK220
   entities:
   - uid: 10986
@@ -67799,16 +67988,22 @@ entities:
     - type: Transform
       parent: 1
       pos: -6.60816,-13.573381
+    - type: Physics
+      canCollide: False
   - uid: 10987
     components:
     - type: Transform
       parent: 1
       pos: -6.4136257,-13.378938
+    - type: Physics
+      canCollide: False
   - uid: 10988
     components:
     - type: Transform
       parent: 1
       pos: 1.4650791,12.542295
+    - type: Physics
+      canCollide: False
 - proto: WeaponTurretDravon
   entities:
   - uid: 10989
@@ -67999,6 +68194,35 @@ entities:
     - type: Transform
       parent: 1
       pos: 17.5,6.5
+- proto: WGMeridianClothingHeadCostumeNovaChristmas
+  entities:
+  - uid: 11115
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.537033,0.39527467
+  - uid: 11116
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.547455,0.67652476
+  - uid: 11118
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.234955,0.32235798
+  - uid: 11119
+    components:
+    - type: Transform
+      parent: 1
+      pos: 55.21412,0.68694127
+- proto: WGVendingMachineTraderZvezda
+  entities:
+  - uid: 11110
+    components:
+    - type: Transform
+      parent: 1
+      pos: 45.5,-21.5
 - proto: WhiteCatwalkMono
   entities:
   - uid: 11022
@@ -68515,4 +68739,11 @@ entities:
       pos: 55.5,3.5
     - type: DeltaPressure
       gridUid: 1
+- proto: WoodenKegRootBeer
+  entities:
+  - uid: 11114
+    components:
+    - type: Transform
+      parent: 1
+      pos: 56.5,0.5
 ...

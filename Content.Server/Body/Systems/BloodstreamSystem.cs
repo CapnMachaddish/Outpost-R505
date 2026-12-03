@@ -409,6 +409,11 @@ public sealed partial class BloodstreamSystem : EntitySystem
             return false;
         }
 
+        // WOLFGATE(Moyo) START: a Moyo makes its own deep-blue at a flat rate (WGMoyoDeepBlueSystem) and takes none from outside
+        if (amount > 0 && HasComp<Content.Server._WG.Moyo.WGMoyoDeepBlueComponent>(uid))
+            return false;
+        // WOLFGATE END
+
         if (amount >= 0)
             return _solutionContainerSystem.TryAddReagent(component.BloodSolution.Value, component.BloodReagent, amount, null, GetEntityBloodData(uid));
 

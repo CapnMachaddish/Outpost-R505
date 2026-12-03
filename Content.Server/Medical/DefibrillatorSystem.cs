@@ -251,7 +251,11 @@ public sealed partial class DefibrillatorSystem : EntitySystem
             {
                 session = playerSession;
                 // notify them they're being revived.
-                if (mind.CurrentEntity != target)
+                // WOLFGATE(Wolfmed) START: no return prompt for a shock that did not restart a Wolfmed heart
+                // The ghost would come back to the same arrest card it left; the prompt comes with the shock that lands.
+                // if (mind.CurrentEntity != target)
+                if (mind.CurrentEntity != target && (!dead || !_wolfmedRevival.OwnsRevival(target)))
+                // WOLFGATE END
                 {
                     _euiManager.OpenEui(new ReturnToBodyEui(mind, _mind, _player), session);
                 }

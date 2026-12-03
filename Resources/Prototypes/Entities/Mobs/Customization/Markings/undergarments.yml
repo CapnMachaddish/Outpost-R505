@@ -5,7 +5,8 @@
   id: UndergarmentBottomBoxers
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin, WGMoyo] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
   coloring:
     default:
       type: null
@@ -18,7 +19,8 @@
   id: UndergarmentBottomBriefs
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin, WGMoyo] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
   coloring:
     default:
       type: null
@@ -31,7 +33,8 @@
   id: UndergarmentBottomSatin
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin, WGMoyo] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
   coloring:
     default:
       type: null
@@ -44,7 +47,8 @@
   id: UndergarmentTopBra
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin, WGMoyo] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
   coloring:
     default:
       type: null
@@ -57,7 +61,8 @@
   id: UndergarmentTopSportsbra
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin, WGMoyo] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
   coloring:
     default:
       type: null
@@ -70,7 +75,8 @@
   id: UndergarmentTopBinder
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin, WGMoyo] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
   coloring:
     default:
       type: null
@@ -83,7 +89,8 @@
   id: UndergarmentTopTanktop
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, Synth, WGCanine, Protogen, Hydrakin, WGMoyo] # Frontier: added Goblin and afterwards, # HardLight: added Synth, # WOLFGATE(Genitals): added Protogen and afterwards, so every anatomy-eligible body except Resomi has undergarments
   coloring:
     default:
       type: null
@@ -96,7 +103,8 @@
   id: UndergarmentBottomBoxersVox # Voxers.
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox, WGMoyo] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
   coloring:
     default:
       type: null
@@ -109,7 +117,8 @@
   id: UndergarmentBottomBriefsVox
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox, WGMoyo] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
   coloring:
     default:
       type: null
@@ -122,7 +131,8 @@
   id: UndergarmentBottomSatinVox
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox, WGMoyo] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
   coloring:
     default:
       type: null
@@ -135,7 +145,8 @@
   id: UndergarmentTopBraVox
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox, WGMoyo] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
   coloring:
     default:
       type: null
@@ -148,7 +159,8 @@
   id: UndergarmentTopSportsbraVox
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox, WGMoyo] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
   coloring:
     default:
       type: null
@@ -161,7 +173,8 @@
   id: UndergarmentTopBinderVox
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox, WGMoyo] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
   coloring:
     default:
       type: null
@@ -174,7 +187,8 @@
   id: UndergarmentTopTanktopVox
   bodyPart: UndergarmentTop
   markingCategory: UndergarmentTop
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, Vox, WGMoyo] # Frontier: added Goblin and afterwards, # WOLFGATE(Genitals): Vox restored, these are the Vox-shaped states
   coloring:
     default:
       type: null
@@ -187,7 +201,8 @@
   id: UndergarmentBottomBoxersReptilian
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine] # Frontier: added Goblin and afterwards
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, WGMoyo] # Frontier: added Goblin and afterwards
   coloring:
     default:
       type: null
@@ -200,7 +215,8 @@
   id: UndergarmentBottomBriefsReptilian
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine] # Frontier: added Goblin and afterwards
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, WGMoyo] # Frontier: added Goblin and afterwards
   coloring:
     default:
       type: null
@@ -213,7 +229,8 @@
   id: UndergarmentBottomSatinReptilian
   bodyPart: UndergarmentBottom
   markingCategory: UndergarmentBottom
-  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine] # Frontier: added Goblin and afterwards
+  # WOLFGATE(Moyo): a Moyo wears every undergarment a human can
+  speciesRestriction: [Tajaran, Skrell, Thaven, Dwarf, Diona, Human, Felionoid, SlimePerson, Felinid, Oni, Harpy, Reptilian, Vulpkanin, Rodentia, Goblin, Sheleg, IPC, Feroxi, Moth, Arachnid, Kitsune, Chitinid, Shadekin, WGCanine, WGMoyo] # Frontier: added Goblin and afterwards
   coloring:
     default:
       type: null

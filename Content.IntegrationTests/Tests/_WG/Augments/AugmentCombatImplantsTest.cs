@@ -118,12 +118,20 @@ public sealed class AugmentCombatImplantsTest
             Assert.That(entities.HasComponent<StealthOnMoveComponent>(mob));
             Assert.That(cloak.EndsAt, Is.Not.Null);
 
+            // Hidden, it strips people without the alert; they only feel it.
+            var strip = server.System<Content.Shared.Strip.SharedStrippableSystem>();
+            Assert.That(strip.GetStripTimeModifiers(mob, attacker, null, TimeSpan.FromSeconds(1)).Stealth, "Camouflage left the strip alert on.");
+            Assert.That(cloak.StripFelt);
+
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 1), origin: mob);
             Assert.That(entities.HasComponent<StealthComponent>(mob), "Hurting itself dropped the camouflage.");
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 1), origin: attacker);
             Assert.That(entities.HasComponent<StealthComponent>(mob), Is.False, "A hit didn't drop the camouflage.");
             Assert.That(entities.HasComponent<StealthOnMoveComponent>(mob), Is.False);
             Assert.That(cloak.EndsAt, Is.Null);
+            Assert.That(strip.GetStripTimeModifiers(mob, attacker, null, TimeSpan.FromSeconds(1)).Stealth, Is.False,
+                "Stripping stays hidden after the camouflage drops.");
+            Assert.That(cloak.StripFelt, Is.False);
             Assert.That(entities.GetComponent<InstantActionComponent>(cloak.ActionEntity!.Value).Cooldown, Is.Not.Null,
                 "The camouflage came off without a cooldown.");
 

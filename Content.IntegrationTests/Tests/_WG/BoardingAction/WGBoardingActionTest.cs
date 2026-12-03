@@ -5,6 +5,7 @@ using Content.Client._WG.BoardingAction;
 using Content.Client._WG.Cockpit;
 using Content.IntegrationTests.Tests._WG.CargoLoad;
 using Content.Server._Mono.FireControl;
+using Content.Server._Mono.NPC.HTN;
 using Content.Server._Mono.Projectiles.TargetGuided;
 using Content.Server._Mono.Projectiles.TargetSeeking;
 using Content.Server._Crescent.ShipShields;
@@ -61,6 +62,28 @@ public sealed class WGBoardingActionTest
   components:
   - type: Gun
   - type: FireControllable
+
+- type: entity
+  id: WGTestLoadedShipGun
+  parent: WGTestShipGun
+  components:
+  - type: Transform
+    anchored: true
+  - type: Gun
+    projectileSpeed: 20
+  - type: BasicEntityAmmoProvider
+    proto: WGTestSlowBullet
+
+- type: entity
+  id: WGTestSlowBullet
+  parent: BaseBullet
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 1
+  - type: TimedDespawn
+    lifetime: 8
 ";
 
     private const string Wall = "WallSolid";
@@ -850,6 +873,77 @@ public sealed class WGBoardingActionTest
             Assert.That(guided.TargetPosition, Is.Null, "It can't be steered back.");
             guidance.SetTargetPosition(missile, transform.ToCoordinates(awayFromUs), guided);
             Assert.That(guided.TargetPosition, Is.Not.Null, "It still steers anywhere else.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Guns lead a moving target, so the lockdown can't only look at where the hacker is now.</summary>
+    [Test]
+    public async Task LockdownStopsLedShotsAndNpcGunners()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+        var maps = entities.System<SharedMapSystem>();
+
+        EntityUid ours = default, theirs = default, harpoon = default, theirGun = default, pilot = default;
+        await server.WaitPost(() =>
+        {
+            entities.DeleteEntity(map.Grid);
+            ours = MakeShip(entities, maps, map.MapId, Vector2.Zero);
+            theirs = MakeShip(entities, maps, map.MapId, new Vector2(30f, 0f));
+            entities.SpawnEntity(Wall, new EntityCoordinates(theirs, new Vector2(0.5f, 1.5f)));
+            harpoon = entities.SpawnEntity("WGTestHackGun", new EntityCoordinates(ours, new Vector2(2.5f, 1.5f)));
+            theirGun = entities.SpawnEntity("WGTestLoadedShipGun", new EntityCoordinates(theirs, new Vector2(2.5f, 0.5f)));
+            pilot = entities.SpawnEntity(null, new EntityCoordinates(theirs, new Vector2(1.5f, 0.5f)));
+        });
+
+        await server.WaitRunTicks(5);
+        await server.WaitPost(() => Fire(entities, harpoon, new MapCoordinates(new Vector2(30.5f, 1.5f), map.MapId)));
+        await server.WaitRunTicks(15);
+
+        var ahead = new MapCoordinates(new Vector2(1.5f, 17f), map.MapId);
+        void Drive()
+        {
+            entities.System<SharedPhysicsSystem>().SetLinearVelocity(ours, new Vector2(0f, 10f));
+        }
+
+        void Still()
+        {
+            entities.System<SharedPhysicsSystem>().SetLinearVelocity(ours, Vector2.Zero);
+            entities.System<SharedPhysicsSystem>().SetLinearVelocity(theirs, Vector2.Zero);
+            entities.RemoveComponent<AutoShootGunComponent>(theirGun);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            entities.System<ShipTargetingSystem>().Target(pilot, new EntityCoordinates(ours, new Vector2(1.5f, 0.5f)));
+        });
+        await server.WaitRunTicks(4);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.HasComponent<AutoShootGunComponent>(theirGun), Is.True, "The NPC must be firing for this to prove anything.");
+            entities.System<ShipTargetingSystem>().Stop(pilot);
+        });
+
+        await server.WaitRunTicks(40);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.GetComponent<WGHackHarpoonGunComponent>(harpoon).Lockdown, Is.True);
+            Still();
+            Assert.That(Refused(entities, theirGun, ahead), Is.False, "A shot past a ship at rest misses it.");
+            Drive();
+            Assert.That(Refused(entities, theirGun, ahead), Is.True, "The same shot hits a ship flying into it.");
+            Still();
+            entities.System<ShipTargetingSystem>().Target(pilot, new EntityCoordinates(ours, new Vector2(1.5f, 0.5f)));
+        });
+
+        await server.WaitRunTicks(6);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entities.HasComponent<AutoShootGunComponent>(theirGun), Is.False, "A locked-out NPC keeps firing.");
         });
 
         await pair.CleanReturnAsync();

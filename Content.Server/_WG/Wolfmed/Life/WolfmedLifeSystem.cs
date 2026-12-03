@@ -725,7 +725,8 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
             source = WolfmedCauseSource.Toxin;
         }
 
-        var heat = _temperature.DrainRate(body);
+        // A brain that heat stroke cooks rather than starves (HeatStrokeDrains off) runs no clock: UpdateBrainDamage.
+        var heat = brain.Comp.HeatStrokeDrains ? _temperature.DrainRate(body) : 0f;
         if (heat > worst)
         {
             worst = heat;
@@ -801,6 +802,12 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
             if (rate > 0f)
                 _organs.ChangeHealth((brain.Owner, organ), FixedPoint2.New(-rate * seconds));
         }
+
+        // A brain heat stroke cooks rather than starves (WolfmedBrainComponent.HeatStrokeDrains off): the tissue goes at
+        // its own flat rate for as long as the core is past the line, and cooling stops it where it is.
+        if (!brain.Comp.HeatStrokeDrains && brain.Comp.HeatStrokeDamageRate > 0f && organ.Health > FixedPoint2.Zero &&
+            _temperature.InHeatStroke(body))
+            _organs.ChangeHealth((brain.Owner, organ), FixedPoint2.New(-brain.Comp.HeatStrokeDamageRate * seconds));
 
         RefreshConcussion(body, brain, organ);
     }
@@ -1583,23 +1590,34 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         var rate = DrainRate(body, brain);
         var threshold = _brainDamageOxygenation;
         var damageRate = _brainDamageRate * ColdFactor(brain, body); // M2 (P24)
-        if (rate <= 0f || threshold <= 0f || damageRate <= 0f)
-            return null;
+        var starving = rate > 0f && threshold > 0f && damageRate > 0f;
+
+        // A brain heat stroke cooks (HeatStrokeDrains off) loses tissue at a flat rate, clock or no clock.
+        var cooking = !brain.Comp.HeatStrokeDrains && _temperature.InHeatStroke(body)
+            ? MathF.Max(0f, brain.Comp.HeatStrokeDamageRate)
+            : 0f;
 
         // Playtest 5: under compressions the brain holds at wolfmed.brain_cpr_floor; at or over the damage line there
         // is no death coming, and the analyzer's estimate says so by saying nothing.
         var floor = InCpr(body) && InArrest(body) ? MathF.Max(0f, _brainCprFloor) : 0f;
         if (floor >= threshold)
+            starving = false;
+
+        if (!starving && cooking <= 0f)
             return null;
 
         var oxygen = brain.Comp.Oxygenation;
         var health = organ.Health.Float();
         for (var second = 0; second < 3600; second++)
         {
-            oxygen = MathF.Max(floor, oxygen - rate);
-            if (oxygen < threshold)
-                health -= damageRate * Math.Clamp((threshold - oxygen) / threshold, 0f, 1f);
+            if (starving)
+            {
+                oxygen = MathF.Max(floor, oxygen - rate);
+                if (oxygen < threshold)
+                    health -= damageRate * Math.Clamp((threshold - oxygen) / threshold, 0f, 1f);
+            }
 
+            health -= cooking;
             if (health <= 0f)
                 return second + 1;
         }

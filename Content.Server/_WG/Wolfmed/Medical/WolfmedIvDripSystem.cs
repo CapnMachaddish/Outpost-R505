@@ -59,6 +59,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     private static readonly ProtoId<ReagentPrototype> PackColourReagent = "Blood";
 
     [Dependency] private Content.Server._WG.MeridianTraits.Hemophage.WGHemophageSystem _wgHemophage = default!;
+    [Dependency] private Content.Server._WG.Moyo.WGMoyoDeepBlueSystem _wgDeepBlue = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -366,7 +367,8 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
                     : FixedPoint2.Zero);
             var fits = FixedPoint2.Min(room, own.Volume);
             if (fits > FixedPoint2.Zero &&
-                (_wgHemophage.TryGiveBlood(patient, fits) || _bloodstream.TryModifyBloodLevel(patient, fits, bloodstream)))
+                (_wgHemophage.TryGiveBlood(patient, fits) || _bloodstream.TryModifyBloodLevel(patient, fits, bloodstream) ||
+                 _wgDeepBlue.TryGive(patient, fits))) // Moyo: deep-blue is the one blood a Moyo takes, and the bloodstream refuses it
                 own.SplitSolution(fits);
             leftover.AddSolution(own, _protos);
         }

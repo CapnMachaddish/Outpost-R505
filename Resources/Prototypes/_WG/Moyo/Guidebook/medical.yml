@@ -1,0 +1,7 @@
+# What a medic needs to know about a Moyo: a child of the Medical guide (Resources/Prototypes/Guidebook/medical.yml),
+# as the synthetic repair guide is. The species page (species.yml) is for the player of one. Examining a Moyo or a
+# deep-blue pack offers this page (GuideHelp on WGBaseMobMoyo and WGDeepBluePack).
+- type: guideEntry
+  id: WGMoyoMedical
+  name: guide-entry-wg-moyo-medical
+  text: "/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml"

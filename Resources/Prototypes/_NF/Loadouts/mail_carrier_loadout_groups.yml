@@ -38,6 +38,9 @@
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirt
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirtAlt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
   fallbacks:
   - MailCarrierClothingUniformJumpsuitMailCarrier
   - MailCarrierClothingUniformJumpskirtMailCarrier
@@ -55,6 +58,10 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatCargo
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup

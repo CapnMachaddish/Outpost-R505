@@ -243,6 +243,9 @@
   - WGContractorClothingUniformJumpskirtBlueshieldOfficer
   - WGContractorClothingUniformJumpsuitBlueshieldShirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
   fallbacks:
   - ContractorClothingUniformJumpsuitColorGrey
@@ -535,6 +538,10 @@
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 # - ContractorClothingOuterWinterCap # Mono: remove captain gear from contractor
   - ContractorClothingOuterWinterMusician
   - ContractorClothingOuterWinterCargo
@@ -699,6 +706,9 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesCookflops
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 #  - ContractorClothingShoesBootsWinterCMO # Temp removed for MOM. Will return if replaced.
   - ContractorClothingShoesBootsWinterQM
@@ -970,6 +980,9 @@
   - WGMeridianLoadoutClothingGlovesCargoGauntlet
   - WGMeridianLoadoutClothingGlovesColorPlasmamanCargo
   - WGMeridianLoadoutClothingGlovesColorPlasmamanExplorer
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 # - ContractorClothingHandsGlovesCaptain
   - ContractorClothingHandsGlovesColorWhite
@@ -1481,11 +1494,13 @@
   - ContractorBoxSurvivalNFNitrogenExtended
   - ContractorBoxSurvivalNFVaporExtended
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
   fallbacks:
   - ContractorBoxSurvivalNFOxygenExtended
   - ContractorBoxSurvivalNFNitrogenExtended
   - ContractorBoxSurvivalNFVaporExtended
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: ContractorEncryptionKey

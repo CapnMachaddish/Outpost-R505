@@ -77,10 +77,12 @@ public static class WolfmedExplanationCard
         // Playtest 3: what the analyzer would say about the breath and the blood, in words the patient can feel.
         if (!mechanical)
         {
-            if (consciousness.Breathing != WolfmedBreathing.Normal)
+            // A species that never breathed leaves its own breathing string empty, and the row out.
+            var breathing = $"wolfmed-card-breathing-{consciousness.Breathing.ToString().ToLowerInvariant()}";
+            if (consciousness.Breathing != WolfmedBreathing.Normal && !WolfmedVitalsText.Silenced(breathing, consciousness.Words))
             {
                 rows.Add(new WolfmedCardRow(WolfmedCardRowKind.State,
-                    Loc.GetString($"wolfmed-card-breathing-{consciousness.Breathing.ToString().ToLowerInvariant()}")));
+                    WolfmedVitalsText.Worded(breathing, consciousness.Words)));
             }
 
             if (consciousness.BloodBand is WolfmedBloodBand.Low or WolfmedBloodBand.Weak or WolfmedBloodBand.Critical)
@@ -184,16 +186,17 @@ public static class WolfmedExplanationCard
         if (proto == null)
             return Loc.GetString("wolfmed-condition-title-out", ("cause", Loc.GetString("wolfmed-condition-cause-unknown")));
 
-        var name = Loc.GetString(proto.BlockerName);
+        // In the species' own words where it has them (the Moyo: "deep-blue starved" for "no oxygen").
+        var name = WolfmedVitalsText.Worded(proto.BlockerName, consciousness.Words);
         var source = proto.Sources.TryGetValue(consciousness.CauseSource, out var sourceName)
-            ? Loc.GetString(sourceName)
+            ? WolfmedVitalsText.Worded(sourceName, consciousness.Words)
             : Loc.GetString("wolfmed-condition-source-unknown");
 
         if (proto.TitleOut is { } title)
             return Loc.GetString(title, ("cause", name), ("source", source));
 
         var named = proto.Sources.TryGetValue(consciousness.CauseSource, out var sub)
-            ? Loc.GetString("wolfmed-condition-cause-with-source", ("cause", name), ("source", Loc.GetString(sub)))
+            ? Loc.GetString("wolfmed-condition-cause-with-source", ("cause", name), ("source", WolfmedVitalsText.Worded(sub, consciousness.Words)))
             : name;
         return Loc.GetString("wolfmed-condition-title-out", ("cause", named));
     }

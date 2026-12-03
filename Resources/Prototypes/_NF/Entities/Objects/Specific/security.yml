@@ -81,6 +81,9 @@
   - type: Tag
     tags:
     - SecurityUplink
+  # WOLFGATE(PortableUplinks): only opens on a grid with a TSFMC requisition station
+  - type: WGPortableUplink
+    company: TSF
 
 - type: entity
   parent: BaseSecurityUplinkRadio

@@ -152,6 +152,7 @@ public sealed class WolfmedTreatmentRestrictionTest : WolfmedGameTest
                          {
                              "BluntWound", "SlashWound", "PiercingWound", "BurnWound", "ElectricalWound",
                              "SlimeBluntWound", "SlimeSlashWound", "SlimePiercingWound", "SlimeBurnWound",
+                             "WGMoyoBluntWound", "WGMoyoSlashWound", "WGMoyoPiercingWound", "WGMoyoBurnWound",
                              "PlantBluntWound", "PlantSlashWound", "PlantPiercingWound", "PlantBurnWound",
                          })
                 {

@@ -89,6 +89,7 @@ wg-shoulder-cannon-cooling = The cannon is still cooling down.
 wg-hand-shield-collapse = Your shield flickers out!
 wg-hand-shield-recharging = Your shield is still recharging.
 wg-hand-shield-other = Your other shield is already up.
+wg-optical-camo-strip = You feel something brush against your belongings.
 wg-optical-camo-off = You shimmer back into view.
 wg-optical-camo-blocked = Your camouflage won't start while something else is hiding you.
 wg-augment-adrenal-booster = TSF KR-14 "Ryvok" adrenal booster

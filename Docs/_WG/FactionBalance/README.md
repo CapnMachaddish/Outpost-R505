@@ -11,7 +11,7 @@ Balance Rework doc.
   their uplink listings are gone. T1 to T4 vouchers are single-use with no cooldown, so each ship costs a card.
 - **Uplinks.** `uplink.yml` adds the TSF lathe weapons, ammo, medkits, Mono's armor plates, gunnery chips and mines
   to the TSF uplink, and plates, chips, mines, tools, field medicine, a holoprojector, a portable recharger and a gas
-  mask to the PDV's. Hardsuits stop at the entry tier, one bullet-leaning and one heat-leaning per side at 10 (TSF
+  mask to the PDV's. `supplies.yml` sells synthetic repair kits and hydraulic fluid packs on both and on the MMC kiosk. Hardsuits stop at the entry tier, one bullet-leaning and one heat-leaning per side at 10 (TSF
   M82c and M82b, PDV CV-32 and SCAF); the M86, M92-X, CV-53 and CV-82 are lathe-only. Neither uplink sells cash.
 - **Jobs.** On the standard Halcyon and Helios: TSF Captain 2, Fireteam Leader 6, Corpsman 5, Engineer 4, Borg 3; PDV
   Asvaran 2, Denasvar 6, Jarrah 5, Artificer 4, Borg 3. MARSOC and the Tarkhan stay event roles.

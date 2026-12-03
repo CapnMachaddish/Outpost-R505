@@ -122,6 +122,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: GroupEVATank
@@ -219,6 +220,9 @@
   - WGMeridianLoadoutClothingUnderTrekCommandNext
   - WGMeridianLoadoutClothingUnderTrekCommandVoy
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: CaptainNeck
@@ -251,6 +255,10 @@
   - CaptainWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitNovaBridgeOfficerGoth
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -327,6 +335,9 @@
   - WGMeridianLoadoutClothingUnderTrekCommandNext
   - WGMeridianLoadoutClothingUnderTrekCommandVoy
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: HoPNeck
@@ -359,6 +370,10 @@
   - HoPWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitNovaBridgeOfficerGoth
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 # Civilian
@@ -508,6 +523,9 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: PassengerFace
@@ -583,6 +601,9 @@
   - WGMeridianLoadoutClothingGlovesTacklerRocket
   - WGMeridianLoadoutClothingGlovesTheSleepingCarp
   - WGMeridianLoadoutClothingGlovesTinkerer
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -866,6 +887,10 @@
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: PassengerShoes
@@ -934,6 +959,9 @@
   - WGMeridianLoadoutClothingShoesWrapsRed
   - WGMeridianLoadoutClothingShoesWrapsSilver
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: BartenderHead
@@ -959,6 +987,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCookjorts
   - WGMeridianLoadoutClothingUnderSuitWaiter
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: BartenderOuterClothing
@@ -970,6 +1001,10 @@
   - BartenderWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaBartender
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1000,6 +1035,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCookBunnysuit
   - WGMeridianLoadoutClothingUnderRankCivilianCookjorts
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ChefOuterClothing
@@ -1014,6 +1052,10 @@
   - WGMeridianLoadoutClothingSuitApronChefColorableApron
   - WGMeridianLoadoutClothingSuitJacketTailcoatCook
   - WGMeridianLoadoutClothingSuitToggleChef
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1030,6 +1072,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCuratorBunnysuitTeal
   - WGMeridianLoadoutClothingUnderRankCivilianCuratorSkirt
   - WGMeridianLoadoutClothingUnderRankCivilianCuratorTreasureHunter
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1061,6 +1106,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianLawyerPurpsuitSkirt
   - WGMeridianLoadoutClothingUnderRankCivilianLawyerRed
   - WGMeridianLoadoutClothingUnderRankCivilianLawyerRedSkirt
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1117,6 +1165,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianChaplainBunnysuit
   - WGMeridianLoadoutClothingUnderRankCivilianChaplainDivineArcher
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ChaplainOuterClothing
@@ -1136,6 +1187,10 @@
   - WGMeridianLoadoutClothingSuitHoodedChaplainHoodieLeader
   - WGMeridianLoadoutClothingSuitHoodedChaplainsuitMonkhabit
   - WGMeridianLoadoutClothingSuitJacketTailcoatChaplain
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1177,6 +1232,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianJanitor
   - WGMeridianLoadoutClothingUnderRankCivilianJanitorBunnysuit
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: JanitorGloves
@@ -1189,6 +1247,9 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingGlovesMaidArmCovers
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: JanitorOuterClothing
@@ -1199,6 +1260,10 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitHoodedWintercoatJanitor
   - WGMeridianLoadoutClothingSuitJacketTailcoatJanitor
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1230,6 +1295,9 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingUnderRankCivilianHydroponicsBunnysuit
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: BotanistBackpack
@@ -1248,6 +1316,10 @@
   - BotanistWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitJacketTailcoatBotanist
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1284,6 +1356,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianMime
   - WGMeridianLoadoutClothingUnderRankCivilianMimeSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ClownBackpack
@@ -1315,6 +1390,9 @@
   - WGMeridianLoadoutClothingShoesClownShoesMoffers
   - WGMeridianLoadoutClothingShoesClownShoesPink
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: SurvivalClown
@@ -1327,6 +1405,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: MimeHead
@@ -1369,6 +1448,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianMime
   - WGMeridianLoadoutClothingUnderRankCivilianMimeSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: MimeBackpack
@@ -1403,6 +1485,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: MusicianJumpsuit
@@ -1548,6 +1631,9 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: MusicianOuterClothing
@@ -1683,6 +1769,10 @@
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: Instruments
@@ -1776,6 +1866,9 @@
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirt
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirtAlt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: QuartermasterNeck
@@ -1805,6 +1898,10 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: QuartermasterShoes
@@ -1814,6 +1911,9 @@
   - CargoWinterBoots
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1868,6 +1968,9 @@
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirt
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirtAlt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: CargoTechnicianBackpack
@@ -1890,6 +1993,10 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: CargoTechnicianShoes
@@ -1899,6 +2006,9 @@
   - CargoWinterBoots
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -1922,6 +2032,10 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: SalvageSpecialistShoes
@@ -1931,6 +2045,9 @@
   - CargoWinterBoots
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
 # Engineering
@@ -1973,6 +2090,9 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ChiefEngineerNeck
@@ -2001,6 +2121,10 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitJacketTailcoatEngineer
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ChiefEngineerShoes
@@ -2027,6 +2151,9 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtility
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2071,6 +2198,9 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: StationEngineerBackpack
@@ -2089,6 +2219,10 @@
   - StationEngineerWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitJacketTailcoatEngineer
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2127,6 +2261,9 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: AtmosphericTechnicianOuterClothing
@@ -2138,6 +2275,10 @@
   - WGMeridianLoadoutClothingSuitAtmosOveralls
   - WGMeridianLoadoutClothingSuitJacketTailcoatEngineer
   - WGMeridianLoadoutClothingSuitUtilityFireAtmosTechTailcoat
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2166,6 +2307,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 # Science
 - type: loadoutGroup
@@ -2209,6 +2351,9 @@
   - WGMeridianLoadoutClothingUnderRankRndScientistNovaHlscience
   - WGMeridianLoadoutClothingUnderRankRndScientistNovaUtility
   - WGMeridianLoadoutClothingUnderRankRndScientistSkirt
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2279,6 +2424,9 @@
   - WGMeridianLoadoutClothingUnderRankRndScientistRoboticistBunnysuit
   - WGMeridianLoadoutClothingUnderRankRndScientistSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ScientistBackpack
@@ -2319,6 +2467,9 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingGlovesColorPlasmamanResearchDirector
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ScientistPDA
@@ -2344,6 +2495,9 @@
   - WGMeridianLoadoutClothingUnderRankRndScientistNovaHlscience
   - WGMeridianLoadoutClothingUnderRankRndScientistNovaUtility
   - WGMeridianLoadoutClothingUnderRankRndScientistSkirt
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 # Security
@@ -2430,6 +2584,9 @@
   - WGMeridianLoadoutClothingUnderRankSecurityHeadOfSecurityNovaFormal
   - WGMeridianLoadoutClothingUnderRankSecurityHeadOfSecurityNovaFormalBlue
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: HeadofSecurityNeck
@@ -2468,6 +2625,10 @@
   - WGMeridianLoadoutClothingSuitJacketWardenBlue
   - WGMeridianLoadoutClothingSuitJacketWardenTan
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSecurityMedicDoctorTailcoat
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2528,6 +2689,9 @@
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: WardenOuterClothing
@@ -2544,6 +2708,10 @@
   - WGMeridianLoadoutClothingSuitJacketWardenBlue
   - WGMeridianLoadoutClothingSuitJacketWardenTan
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSecurityMedicDoctorTailcoat
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2611,6 +2779,9 @@
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: SecurityBackpack
@@ -2644,6 +2815,10 @@
   - WGMeridianLoadoutClothingSuitJacketWardenTan
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSecurityMedicDoctorTailcoat
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: SecurityShoes
@@ -2653,6 +2828,9 @@
   - SecurityWinterBoots
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesJackbootsPeacekeeper
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2697,6 +2875,9 @@
   - WGMeridianLoadoutClothingUnderRankSecurityDetectiveDisco
   - WGMeridianLoadoutClothingUnderRankSecurityDetectiveKim
   - WGMeridianLoadoutClothingUnderRankSecurityDetectiveRunner
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2751,6 +2932,9 @@
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: SurvivalSecurity
@@ -2763,6 +2947,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: SecurityStar
@@ -2826,6 +3011,9 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ChiefMedicalOfficerOuterClothing
@@ -2857,6 +3045,10 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirectorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -2944,6 +3136,9 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: MedicalDoctorOuterClothing
@@ -2977,6 +3172,10 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: MedicalBackpack
@@ -3009,6 +3208,9 @@
   - NitrileGloves
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingGlovesLatexCoroner
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -3050,6 +3252,9 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ChemistJumpsuit
@@ -3082,6 +3287,9 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsGreen
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -3116,6 +3324,10 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirectorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -3177,6 +3389,9 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ParamedicOuterClothing
@@ -3209,6 +3424,10 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: ParamedicShoes
@@ -3228,6 +3447,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 # Wildcards
 - type: loadoutGroup
@@ -3374,6 +3594,9 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: PsychologistJumpsuit
@@ -3403,6 +3626,9 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsGreen
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
 - type: loadoutGroup
@@ -3549,6 +3775,9 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
 
 - type: loadoutGroup
   id: BoxerGloves
@@ -3597,6 +3826,9 @@
   - WGMeridianLoadoutClothingGlovesTheSleepingCarp
   - WGMeridianLoadoutClothingGlovesTinkerer
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
+  # WOLFGATE END
 
 # Other
 - type: loadoutGroup
@@ -3610,6 +3842,7 @@
   - LoadoutSpeciesVoxNitrogen
   - WGLoadoutSpeciesAvaliAutoInjector # WOLFGATE(Species): Avali auto-injector, like the Vox tank
   - WGEmergencySynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGEmergencyMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: GroupSpeciesBreathTool

@@ -878,7 +878,8 @@ public sealed class WolfmedCVars
 
     /// <summary>
     /// Wound severity a metabolising reagent closes per unit of damage it heals, on the worst open wounds of the healed
-    /// types. 0 leaves wounds to the 0.15 that removed damage takes off them.
+    /// types, and the most stored damage its parts' wounds no longer account for that comes off them in the same tick.
+    /// 0 leaves wounds to the 0.15 that removed damage takes off them.
     /// </summary>
     public static readonly CVarDef<float> ReagentWoundMend =
         CVarDef.Create("wolfmed.reagent_wound_mend", 1f, CVar.SERVERONLY);

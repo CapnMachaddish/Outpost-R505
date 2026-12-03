@@ -317,6 +317,32 @@
       tags:
       - SecurityUplink
 
+- type: listing
+  id: WGUplinkTsfSupplySyntheticKit
+  productEntity: WGMedkitSyntheticFilled
+  cost:
+    FederationMilitaryCredit: 5
+  categories:
+  - WGUplinkSecuritySupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - SecurityUplink
+
+- type: listing
+  id: WGUplinkTsfSupplyHydraulicFluid
+  productEntity: WGWolfmedHydraulicFluidPack
+  cost:
+    FederationMilitaryCredit: 2
+  categories:
+  - WGUplinkSecuritySupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - SecurityUplink
+
 # PDV supplies
 
 - type: listing
@@ -591,6 +617,60 @@
     whitelist:
       tags:
       - PirateUplink
+
+- type: listing
+  id: WGUplinkPdvSupplySyntheticKit
+  productEntity: WGMedkitSyntheticFilled
+  cost:
+    Doubloon: 5
+  categories:
+  - WGUplinkPdvSupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+- type: listing
+  id: WGUplinkPdvSupplyHydraulicFluid
+  productEntity: WGWolfmedHydraulicFluidPack
+  cost:
+    Doubloon: 2
+  categories:
+  - WGUplinkPdvSupplies
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - PirateUplink
+
+# MMC: its kiosk has no supplies tab
+
+- type: listing
+  id: WGUplinkMmcSupplySyntheticKit
+  productEntity: WGMedkitSyntheticFilled
+  cost:
+    MMCIndustrialCredit: 5
+  categories:
+  - UplinkMmcGear
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
+
+- type: listing
+  id: WGUplinkMmcSupplyHydraulicFluid
+  productEntity: WGWolfmedHydraulicFluidPack
+  cost:
+    MMCIndustrialCredit: 2
+  categories:
+  - UplinkMmcGear
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - MMCUplink
 
 # TSF gaps beside the PDV uplink
 

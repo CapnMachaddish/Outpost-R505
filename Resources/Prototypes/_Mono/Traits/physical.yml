@@ -406,6 +406,10 @@
   - WGHemophagia
   - WGHemophagiaMasquerade
 # WOLFGATE END
+# WOLFGATE(Moyo) START: a Moyo's membrane knits itself (WGMoyoRegenerationSystem) and cannot take this on top
+  speciesBlacklist:
+  - WGMoyo
+# WOLFGATE END
 # WOLFGATE(Biotype): synthetic bodies can't take this, whatever the species
   biotypeBlacklist:
   - Synthetic

@@ -15,6 +15,10 @@
   - WGMeridianLoadoutClothingSuitJacketWardenTan
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSecurityMedicDoctorTailcoat
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
+  # WOLFGATE END
   fallbacks:
   - MonoSecurityGuardVestSlim
 
@@ -118,6 +122,9 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesJackbootsPeacekeeper
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
+  # WOLFGATE END
   fallbacks:
   - MonoSecurityGuardJackboots
 
@@ -170,6 +177,9 @@
   - WGMeridianLoadoutClothingUnderRankSecurityWardenNovaSuitBlue
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
   # WOLFGATE(Judges) START: additional security jumpsuits for judges
   - WGMeridianLoadoutClothingUnderRankSecurityHeadOfSecurityBunnysuit
