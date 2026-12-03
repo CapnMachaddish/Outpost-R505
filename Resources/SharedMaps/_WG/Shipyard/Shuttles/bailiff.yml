@@ -1849,8 +1849,6 @@ entities:
       deviceLists:
       - 5
       - 6
-      configurators:
-      - invalid
   - uid: 250
     components:
     - type: Transform
@@ -1871,10 +1869,6 @@ entities:
     - type: GasMixer
       inletTwoConcentration: 0.79
       inletOneConcentration: 0.21
-    - type: UserInterface
-      actors:
-        enum.GasMixerUiKey.Key:
-        - invalid
     - type: AtmosPipeColor
       color: '#0055CCFF'
     - type: ActiveUserInterface
