@@ -10272,3 +10272,10 @@ Entries:
   id: 100655
   time: '2026-12-04T09:38:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/957
+- author: Balls2zawall
+  changes:
+    - type: Fix
+      message: Fixed the Viscount's missing power on the port side thrusters
+  id: 100656
+  time: '2026-12-04T09:45:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/962
