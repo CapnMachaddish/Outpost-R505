@@ -11,6 +11,7 @@ using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Chat;
+using Content.Server.Power.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
@@ -1396,14 +1397,10 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
     }
 
     /// <summary>
-    /// Left out of the audit. The Asakim recharges its shot within ticks, and a recharge does not redraw the counter.
-    /// Its cyborg variant has the same self-recharger.
-    /// </summary>
-    private static readonly HashSet<string> AuditSkipped = new() { "WeaponRifleAsakimAutopulser", "WeaponRifleAsakimAutopulserADM" };
-
-    /// <summary>
     /// Audit: a player executes with every handheld gun that has an ammo counter. Whenever a round is spent, the
-    /// counter on screen must match one built fresh from the gun's state.
+    /// counter on screen must match one built fresh from the gun's state. A self-recharging battery is held still: it
+    /// wins the shot back within ticks, a recharge does not redraw the counter, and whether it lands before the
+    /// counter is read is a race.
     /// </summary>
     [Test]
     public async Task GunExecutionAmmoCounterAuditTest()
@@ -1419,7 +1416,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         var guns = SEntMan.System<SharedGunSystem>();
         var protos = Server.ResolveDependency<IPrototypeManager>().EnumeratePrototypes<EntityPrototype>()
             .Where(p => !p.Abstract && p.Components.ContainsKey("Gun") && p.Components.ContainsKey("Item") &&
-                        p.Components.ContainsKey("AmmoCounter") && !AuditSkipped.Contains(p.ID))
+                        p.Components.ContainsKey("AmmoCounter"))
             .Select(p => p.ID)
             .OrderBy(id => id)
             .ToList();
@@ -1435,6 +1432,8 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
             await Server.WaitPost(() =>
             {
                 gun = SEntMan.SpawnEntity(proto, map.GridCoords);
+                if (SEntMan.TryGetComponent(gun, out BatterySelfRechargerComponent? recharger))
+                    recharger.AutoRecharge = false;
                 victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
                 provider = string.Join("+", SEntMan.GetComponents(gun).Select(c => c.GetType().Name)
                     .Where(n => n.EndsWith("AmmoProviderComponent")).Select(n => n.Replace("AmmoProviderComponent", "")));
