@@ -21,6 +21,29 @@ public sealed class CustomMarkingArtTest
     private static readonly Rgba32 Red = new(255, 0, 0, 255);
     private static readonly Rgba32 Blue = new(0, 0, 255, 128);
 
+    /// <summary>Fading scales the opacity of every drawn pixel, in every facing and frame, and loses none of them.</summary>
+    [Test]
+    public void FadeTest()
+    {
+        var art = new CustomMarkingArt();
+        art.SetPixel(0, CustomMarkingArt.South, 3, 5, Red);
+        art.SetGlow(0, CustomMarkingArt.South, 3, 5, true);
+        var second = art.AddFrame(0);
+        art.SetPixel(second, CustomMarkingArt.West, 7, 1, new Rgba32(0, 0, 255, 2));
+
+        var faded = art.Faded(0.4f);
+        Assert.Multiple(() =>
+        {
+            Assert.That(faded.GetPixel(0, CustomMarkingArt.South, 3, 5), Is.EqualTo(new Rgba32(255, 0, 0, 102)));
+            Assert.That(faded.GetPixel(second, CustomMarkingArt.West, 7, 1).A, Is.EqualTo(1), "a faint pixel stays drawn");
+            Assert.That(faded.GetPixel(0, CustomMarkingArt.North, 3, 5).A, Is.Zero, "nothing is drawn where nothing was");
+            Assert.That(faded.IsGlowing(0, CustomMarkingArt.South, 3, 5), Is.True);
+            Assert.That(art.GetPixel(0, CustomMarkingArt.South, 3, 5), Is.EqualTo(Red), "the art faded is left as it was");
+            Assert.That(art.Faded(1f).Same(art), Is.True);
+            Assert.That(CustomMarkingArt.MaxAlpha(faded.Pixels), Is.EqualTo(102));
+        });
+    }
+
     /// <summary>Facings sit on the sheet the way an RSI state lays out its four directions.</summary>
     [TestCase(CustomMarkingArt.South, 0, 0)]
     [TestCase(CustomMarkingArt.North, Frame, 0)]

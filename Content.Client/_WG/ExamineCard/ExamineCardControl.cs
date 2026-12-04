@@ -1,6 +1,7 @@
 using System.Linq;
 using Robust.Shared.Timing;
 using System.Numerics;
+using Content.Client._WG.BodyRig;
 using Content.Client.Resources;
 using Content.Shared._WG.ExamineCard;
 using Content.Shared.Mobs;
@@ -150,7 +151,7 @@ public sealed class ExamineCardControl : PanelContainer
             RectClipContent = true,
             VerticalAlignment = VAlignment.Top,
         };
-        _photoSprite = new SpriteView
+        _photoSprite = new BodyRigSpriteView
         {
             OverrideDirection = Direction.South,
             Scale = new Vector2(2, 2),

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Server._WG.BodyRig;
 using Content.Shared._Shitmed.Humanoid.Events;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals;
@@ -58,6 +59,7 @@ public sealed partial class GenitalOrganSystem : EntitySystem
         // Shitmed owns (BodyComponent, ProfileLoadFinishedEvent); this pair is ours alone.
         SubscribeLocalEvent<HumanoidAppearanceComponent, ProfileLoadFinishedEvent>(OnProfileLoadFinished);
         SubscribeLocalEvent<GenitalOrganComponent, OrganAddedToBodyEvent>(OnOrganAdded);
+        SubscribeLocalEvent<GenitalsComponent, BodyRigPresentEvent>(OnBodyRigPresent);
         SubscribeLocalEvent<GenitalOrganComponent, OrganRemovedFromBodyEvent>(OnOrganRemoved);
         SubscribeLocalEvent<GenitalConsentChangedEvent>(OnConsentChanged);
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, OnAnatomyEnabledChanged);
@@ -366,6 +368,7 @@ public sealed partial class GenitalOrganSystem : EntitySystem
             changed = true;
         }
 
+        UpdateLost(body, comp);
         if (!changed)
             return;
 

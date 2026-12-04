@@ -4,7 +4,6 @@ using Content.Server._WG.Remade.Director;
 using Content.Shared._WG.Remade.Structures;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Components;
-using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -281,14 +280,14 @@ public sealed partial class WGMawSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("wg-remade-maw-bite", ("target", victim)), victim, victim, PopupType.MediumCaution);
     }
 
-    /// <summary>Tears an arm or a leg off a body and eats it. False if there are none left.</summary>
+    /// <summary>Tears a limb off a body and eats it. False if there are none left.</summary>
     private bool TakeLimb(Entity<WGMawComponent, StrapComponent, WGGrowthComponent> ent, EntityUid victim)
     {
         if (!TryComp<BodyComponent>(victim, out var body))
             return false;
 
-        var limbs = _body.GetBodyChildrenOfType(victim, BodyPartType.Arm, body)
-            .Concat(_body.GetBodyChildrenOfType(victim, BodyPartType.Leg, body))
+        var limbs = _body.WgLimbs((victim, body))
+            .Where(part => _wolfmedBody.MayDetach(part.Id))
             .ToList();
 
         if (limbs.Count == 0)

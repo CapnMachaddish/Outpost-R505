@@ -122,6 +122,10 @@
   - WGSynthAvaliLeftFoot
   - WGSynthAvaliRightFoot
   # WOLFGATE END
+  # WOLFGATE(BodyRig) START: limbs only custom bodies have
+  - WGSynthTail
+  - WGSynthSegment
+  # WOLFGATE END
   # WOLFGATE(Moyo) START: Moyo organs and a hollow Moyo head
   - WGGrownMoyoMacrochondria
   - WGGrownMoyoVent

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.BodyRig;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._EinsteinEngines.Silicon.Components;
 using Content.Shared._HL.Silicons.Synths.Battery;
@@ -84,6 +85,7 @@ public sealed partial class WGChassisPanelSystem
     private static readonly SoundSpecifier SparkSound = new SoundCollectionSpecifier("sparks");
 
     [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!;
     [Dependency] private BatterySystem _battery = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -152,12 +154,19 @@ public sealed partial class WGChassisPanelSystem
         if (CompOrNull<BodyPartComponent>(part) is not { } bodyPart || bodyPart.Body != body)
             return false;
 
-        // A cut arm or hand drops its hand, and the cuffs with it.
+        // What holds things drops its hand when cut, and the cuffs with it.
         if (isolate
-            && bodyPart.PartType is BodyPartType.Arm or BodyPartType.Hand
+            && (bodyPart.PartType is BodyPartType.Arm or BodyPartType.Hand
+                || _body.GetBodyPartChildren(part, bodyPart).Any(limb => _bodyRig.HandOf(body, limb.Id) != null))
             && CompOrNull<CuffableComponent>(body)?.CuffedHandCount > 0)
         {
             _popup.PopupEntity(Loc.GetString("wg-chassis-isolate-refuse-cuffed"), body, user);
+            return false;
+        }
+
+        if (!isolate && _isolation.IsolatedCarrier(part) is { } carrier)
+        {
+            _popup.PopupEntity(Loc.GetString("wg-chassis-restore-refuse-carrier", ("part", carrier)), body, user);
             return false;
         }
 
@@ -180,7 +189,7 @@ public sealed partial class WGChassisPanelSystem
     public bool TryDetach(EntityUid body, EntityUid part, EntityUid user)
     {
         if (!TryComp(part, out BodyPartComponent? bodyPart) || bodyPart.Body != body ||
-            !WGChassisIsolationSystem.CanIsolate(bodyPart))
+            !WGChassisIsolationSystem.CanIsolate(bodyPart) || !_wolfmedBody.MayDetach(part))
         {
             _popup.PopupEntity(Loc.GetString("wg-chassis-detach-refuse"), body, user);
             return false;
@@ -365,7 +374,7 @@ public sealed partial class WGChassisPanelSystem
         }
     }
 
-    /// <summary>One overclock tick: extra drain on the cell, heat in the legs and torso, and what the heat does.</summary>
+    /// <summary>One overclock tick: extra drain on the cell, heat in the torso and what carries the body, and what the heat does.</summary>
     private void Strain(EntityUid body)
     {
         if (TryGetCell(body, out var cell))
@@ -378,9 +387,10 @@ public sealed partial class WGChassisPanelSystem
             _battery.ChangeCharge(cell.Value.Owner, -drain, cell.Value.Comp);
         }
 
+        var carriers = _body.WgCarriers(body);
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
-            if (bodyPart.PartType is BodyPartType.Leg or BodyPartType.Torso)
+            if (bodyPart.PartType == BodyPartType.Torso || carriers.Exists(carrier => carrier.Id == part))
                 _wounds.CreateOrMergeWound(part, OverheatingWound, OverclockHeat);
         }
 

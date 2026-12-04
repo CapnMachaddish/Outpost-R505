@@ -128,7 +128,7 @@ public sealed partial class AutodocSystem
 
     private bool StillPlannable(Entity<AutodocComponent> ent, EntityUid body, AutodocQueued queued)
     {
-        return ResolvePart(body, queued.Part) is { } part &&
+        return ResolvePart(body, queued) is { } part &&
                _surgery.WolfmedSurgeryValid(body, part, queued.Surgery) &&
                !ent.Comp.FailedProcedures.Contains((queued.Surgery.Id, queued.Part)) &&
                !(queued.IgnorePodWounds && PodWoundsOnly(body, queued.Part)) &&

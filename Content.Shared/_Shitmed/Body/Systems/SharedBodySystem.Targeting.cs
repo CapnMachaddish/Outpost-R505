@@ -359,6 +359,9 @@ public partial class SharedBodySystem
 
                 Dirty(partEnt.Comp.Body.Value, targeting);
             }
+
+            WgShowZones(partEnt, targeting, severed); // WOLFGATE(LimbTargeting): the worst of the limbs sharing a zone
+
             // Revival events are handled by the server, so we end up being locked to a network event.
             // I hope you like the _net.IsServer, Remuchi :)
             if (_net.IsServer)
@@ -391,6 +394,7 @@ public partial class SharedBodySystem
 
         // Hardcoded shitcode for Groin :)
         result[TargetBodyPart.Groin] = result[TargetBodyPart.Torso];
+        WgShareZones(entityUid, result); // WOLFGATE(LimbTargeting): the worst of the limbs sharing a zone
 
         return result;
     }

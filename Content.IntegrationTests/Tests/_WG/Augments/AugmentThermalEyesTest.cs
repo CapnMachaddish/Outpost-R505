@@ -38,7 +38,7 @@ public sealed class AugmentThermalEyesTest
             body = entities.SpawnEntity("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(
-                new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new("WGAugmentThermalTintEyes", null) });
+                new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new("WGAugmentThermalTintEyes", null) });
             var ev = new WGApplyAugmentsEvent(profile);
             entities.EventBus.RaiseLocalEvent(body, ref ev);
 

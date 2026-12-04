@@ -284,7 +284,11 @@ public abstract partial class SharedSurgerySystem
             }
         }
 
-        if (_inventory.TryGetContainerSlotEnumerator(args.Body, out var containerSlotEnumerator, args.TargetSlots))
+        // WOLFGATE(BodyRig) START: nothing is worn on a tail or a segment, and no slots at all can't be asked for
+        // if (_inventory.TryGetContainerSlotEnumerator(args.Body, out var containerSlotEnumerator, args.TargetSlots))
+        if (args.TargetSlots != SlotFlags.NONE
+            && _inventory.TryGetContainerSlotEnumerator(args.Body, out var containerSlotEnumerator, args.TargetSlots))
+        // WOLFGATE END
         {
             while (containerSlotEnumerator.MoveNext(out var containerSlot))
             {
@@ -471,7 +475,10 @@ public abstract partial class SharedSurgerySystem
                     ? $"{removedComp.Symmetry?.ToString().ToLower()} {removedComp.Part.ToString().ToLower()}"
                     : removedComp.Part.ToString().ToLower();
                 _body.TryCreatePartSlot(args.Part, slotName, partComp.PartType, out var _);
-                _body.AttachPart(args.Part, slotName, tool);
+                // WOLFGATE(BodyRig) START: a limb's own hand or foot goes on a custom body only where it lacks one
+                // _body.AttachPart(args.Part, slotName, tool);
+                WgAttach(args.Body, args.Part, slotName, tool);
+                // WOLFGATE END
                 EnsureComp<BodyPartReattachedComponent>(tool);
                 var ev = new BodyPartAttachedEvent((tool, partComp));
                 RaiseLocalEvent(args.Body, ref ev);
@@ -484,7 +491,12 @@ public abstract partial class SharedSurgerySystem
         if (!TryComp(args.Surgery, out SurgeryPartRemovedConditionComponent? removedComp))
             return;
 
-        var targetPart = _body.GetBodyChildrenOfType(args.Body, removedComp.Part, symmetry: removedComp.Symmetry).FirstOrDefault();
+        // WOLFGATE(LimbTargeting) START: of several limbs of the type, the one just reattached
+        // var targetPart = _body.GetBodyChildrenOfType(args.Body, removedComp.Part, symmetry: removedComp.Symmetry).FirstOrDefault();
+        var targetPart = _body.GetBodyChildrenOfType(args.Body, removedComp.Part, symmetry: removedComp.Symmetry)
+            .OrderByDescending(limb => HasComp<BodyPartReattachedComponent>(limb.Id))
+            .FirstOrDefault();
+        // WOLFGATE END
 
         if (targetPart != default)
         {

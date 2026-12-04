@@ -672,7 +672,8 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
 
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body, comp))
         {
-            if (bodyPart.PartType != BodyPartType.Leg)
+            // A custom body may walk on parts that aren't legs.
+            if (bodyPart.PartType != BodyPartType.Leg && !SharedBodySystem.WgIsMover(comp, part))
                 continue;
 
             if (bodyPart.Enabled && CompOrNull<BodyPartFunctionalityComponent>(part)?.State !=

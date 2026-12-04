@@ -1,10 +1,12 @@
 using System.Linq;
 using System.Numerics;
 using System.Text;
+using Content.Client._WG.BodyRig;
 using Content.Client._WG.Stylesheets;
 using Content.Client.Humanoid;
 using Content.Shared._NF.Bank;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.BodyRig;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
@@ -12,6 +14,7 @@ using Content.Shared.Traits;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -20,16 +23,18 @@ namespace Content.Client._WG.Augments.UI;
 
 /// <summary>
 /// The creator's Augments tab: the character as a doll whose parts are clicked to pick their limb, organs and implants,
-/// each a card with its icon and price, with the loadout and what confirming it costs or pays back beside it.
+/// each a card with its icon and price, with the loadout and what confirming it costs or pays back beside it. A custom
+/// body is shown as it is drawn, with a list of its limbs for those that others cover.
 /// </summary>
 public sealed partial class WGAugmentEditor : BoxContainer
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
-    /// <summary>Raised with the new slot choices and implants when the player changes one.</summary>
-    public event Action<Dictionary<WGAugmentSlot, WGAugmentChoice>, HashSet<ProtoId<WGAugmentPrototype>>>? OnAugmentsChanged;
+    /// <summary>Raised with the new choices and implants when the player changes one.</summary>
+    public event Action<Dictionary<WGAugmentPlace, WGAugmentChoice>, HashSet<WGAugmentPick>>? OnAugmentsChanged;
 
     /// <summary>Raised when the player confirms the purchase, which saves the profile.</summary>
     public event Action? OnConfirm;
@@ -47,6 +52,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
     private readonly WGAugmentBackdrop _dollBlock;
     private readonly PanelContainer _partPanel;
     private readonly WGAugmentDoll _doll;
+    private readonly OptionButton _limbs;
+    private readonly List<WGAugmentPlace> _listed = new();
     private readonly Label _hint;
     private readonly Label _partTitle;
     private readonly ScrollContainer _partScroll;
@@ -62,12 +69,17 @@ public sealed partial class WGAugmentEditor : BoxContainer
     private readonly Button _confirm;
 
     private HumanoidCharacterProfile? _profile;
-    private Dictionary<WGAugmentSlot, WGAugmentChoice> _choices = new();
-    private HashSet<ProtoId<WGAugmentPrototype>> _implants = new();
+    private Dictionary<WGAugmentPlace, WGAugmentChoice> _choices = new();
+    private HashSet<WGAugmentPick> _implants = new();
     private Dictionary<WGAugmentSlot, ProtoId<TraitPrototype>> _claimed = new();
     private EntityUid _dollEntity;
     private string? _dollSpecies;
-    private WGAugmentRegion? _shownRegion;
+    private WGAugmentPlace? _shownRegion;
+
+    /// <summary>The character's custom body, once it is here.</summary>
+    private WGAugmentBodyShape? _body;
+
+    private BodyRigSystem? _bodies;
     private bool _wide;
 
     public WGAugmentEditor()
@@ -124,7 +136,19 @@ public sealed partial class WGAugmentEditor : BoxContainer
         _hint.HorizontalAlignment = HAlignment.Center;
         _hint.VerticalAlignment = VAlignment.Bottom;
         _hint.Margin = new Thickness(0, 0, 0, 8);
-        _dollBlock = new WGAugmentBackdrop(_theme) { VerticalExpand = true, Children = { _doll, _hint } };
+        _limbs = new OptionButton
+        {
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Top,
+            Margin = new Thickness(0, 8, 0, 0),
+            Visible = false,
+        };
+        _limbs.OnItemSelected += args =>
+        {
+            _doll.Selected = _listed[args.Id - 1];
+            RebuildPart();
+        };
+        _dollBlock = new WGAugmentBackdrop(_theme) { VerticalExpand = true, Children = { _doll, _hint, _limbs } };
 
         var part = new BoxContainer { Orientation = LayoutOrientation.Vertical, SeparationOverride = 4 };
         _partTitle = Title(string.Empty);
@@ -200,26 +224,106 @@ public sealed partial class WGAugmentEditor : BoxContainer
     public void SetProfile(HumanoidCharacterProfile profile)
     {
         _profile = profile;
-        _choices = new Dictionary<WGAugmentSlot, WGAugmentChoice>(profile.Augments);
-        _implants = new HashSet<ProtoId<WGAugmentPrototype>>(profile.AugmentImplants);
+        _choices = new Dictionary<WGAugmentPlace, WGAugmentChoice>(profile.Augments);
+        _implants = new HashSet<WGAugmentPick>(profile.AugmentImplants);
         _claimed = WGAugmentRules.ClaimedSlots(profile.TraitPreferences, _proto);
 
+        UpdateBody();
         UpdateDoll();
         RebuildLoadout();
         RebuildPart();
-        UpdateHint();
     }
 
     protected override void EnteredTree()
     {
         base.EnteredTree();
-        UpdateDoll();
+        if (_entities.TrySystem(out _bodies))
+            _bodies.BodyLoaded += OnBodyLoaded;
+
+        if (_profile != null)
+            SetProfile(_profile);
     }
 
     protected override void ExitedTree()
     {
         base.ExitedTree();
+        if (_bodies != null)
+            _bodies.BodyLoaded -= OnBodyLoaded;
+
+        _bodies = null;
         DeleteDoll();
+    }
+
+    private void OnBodyLoaded(string hash)
+    {
+        if (_profile?.BodyRig == hash)
+            SetProfile(_profile);
+    }
+
+    /// <summary>Takes the layout of the character's custom body if it is here, else that of a humanoid.</summary>
+    private void UpdateBody()
+    {
+        if (!IsInsideTree)
+            return;
+
+        if (_profile?.BodyRig is not { } key || _bodies == null || !_bodies.TryGetBody(key, out var rig))
+            _body = null;
+        else if (_body?.Rig != rig)
+            _body = new WGAugmentBodyShape(rig);
+
+        _doll.SetBody(_body);
+        if (_doll.Selected is { } selected && !Has(selected) && !Places().Contains(selected))
+            _doll.Selected = null;
+    }
+
+    /// <summary>Whether the character's body has a region.</summary>
+    private bool Has(WGAugmentPlace region)
+    {
+        return _body?.Parts.ContainsKey(region) ?? WGAugmentRegions.IsHumanoid(region);
+    }
+
+    /// <summary>Whether the character's body is known to lack a region. A custom body has to be here to tell.</summary>
+    private bool Lacks(WGAugmentPlace region)
+    {
+        return !Has(region) && (_body != null || _profile?.BodyRig == null);
+    }
+
+    /// <summary>The regions augments are picked for.</summary>
+    private IEnumerable<WGAugmentPlace> Places()
+    {
+        foreach (var place in _choices.Keys)
+        {
+            yield return WGAugmentRegions.Of(place);
+        }
+
+        foreach (var pick in _implants)
+        {
+            if (_proto.TryIndex(pick.Augment, out var implant))
+                yield return WGAugmentRegions.Of(new WGAugmentPlace(implant.Slot, pick.Index));
+        }
+    }
+
+    /// <summary>Lists a custom body's limbs to pick from, and those it lacks that augments are picked for.</summary>
+    private void UpdateLimbs()
+    {
+        _listed.Clear();
+        _limbs.Clear();
+        var lacking = Places().Where(place => !Has(place)).Distinct().ToList();
+        _limbs.Visible = _body != null || lacking.Count > 0;
+        _doll.Margin = new Thickness(10, _limbs.Visible ? 44 : 10, 10, 30);
+        if (!_limbs.Visible)
+            return;
+
+        IEnumerable<WGAugmentPlace> regions = _body != null ? _body.Parts.Keys : WGAugmentRegions.HitOrder;
+        _listed.AddRange(regions.Concat(lacking).OrderBy(WGAugmentRegions.Order).ThenBy(region => region.Index));
+        _limbs.AddItem(Loc.GetString("wg-augments-pick-limb"), 0);
+        _limbs.SetItemDisabled(0, true);
+        for (var i = 0; i < _listed.Count; i++)
+        {
+            _limbs.AddItem(Where(_listed[i]), i + 1);
+        }
+
+        _limbs.SelectId(_doll.Selected is { } selected ? _listed.IndexOf(selected) + 1 : 0);
     }
 
     /// <summary>Spawns the species' doll if it changed, and dresses it in the profile with no clothes on.</summary>
@@ -259,8 +363,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
 
     private void Changed()
     {
-        OnAugmentsChanged?.Invoke(new Dictionary<WGAugmentSlot, WGAugmentChoice>(_choices),
-            new HashSet<ProtoId<WGAugmentPrototype>>(_implants));
+        OnAugmentsChanged?.Invoke(new Dictionary<WGAugmentPlace, WGAugmentChoice>(_choices),
+            new HashSet<WGAugmentPick>(_implants));
     }
 
     #region Loadout
@@ -272,29 +376,28 @@ public sealed partial class WGAugmentEditor : BoxContainer
             return;
 
         var any = false;
-        foreach (var (slot, choice) in _choices.OrderBy(c => WGAugmentRegions.Of(c.Key)).ThenBy(c => c.Key))
+        foreach (var (place, choice) in _choices.OrderBy(c => WGAugmentRegions.Order(WGAugmentRegions.Of(c.Key))).ThenBy(c => c.Key))
         {
             if (_proto.TryIndex(choice.Augment, out var augment))
             {
-                _loadout.AddChild(LoadoutRow(slot, augment));
+                _loadout.AddChild(LoadoutRow(place, augment));
                 any = true;
             }
         }
 
-        foreach (var id in _implants.OrderBy(i => i.Id))
+        foreach (var pick in _implants.OrderBy(i => i.Augment.Id).ThenBy(i => i.Index))
         {
-            if (_proto.TryIndex(id, out var implant))
+            if (_proto.TryIndex(pick.Augment, out var implant))
             {
-                _loadout.AddChild(LoadoutRow(implant.Slot, implant));
+                _loadout.AddChild(LoadoutRow(new WGAugmentPlace(implant.Slot, pick.Index), implant));
                 any = true;
             }
         }
 
         var given = WGAugmentRules.Sold(_profile, _proto);
-        foreach (var sold in given)
+        foreach (var (sold, back) in given)
         {
             // One kept from a round was never paid for, so it is scrapped for nothing.
-            var back = WGAugmentRules.Refund(_profile, sold);
             _loadout.AddChild(new PanelContainer
             {
                 PanelOverride = _theme.Row,
@@ -315,7 +418,7 @@ public sealed partial class WGAugmentEditor : BoxContainer
             _loadout.AddChild(_theme.Label(Loc.GetString("wg-augments-loadout-empty"), _theme.Faint));
 
         var due = WGAugmentRules.Due(_profile, _proto);
-        var refund = given.Sum(sold => WGAugmentRules.Refund(_profile, sold));
+        var refund = given.Sum(sold => sold.Refund);
         var net = due - refund;
         var after = _profile.BankBalance - net;
         _buying.Text = BankSystemExtensions.ToSpesoString(due);
@@ -331,14 +434,14 @@ public sealed partial class WGAugmentEditor : BoxContainer
     }
 
     /// <summary>An augment in the loadout; clicking it opens its part.</summary>
-    private Control LoadoutRow(WGAugmentSlot slot, WGAugmentPrototype augment)
+    private Control LoadoutRow(WGAugmentPlace place, WGAugmentPrototype augment)
     {
-        var (price, color) = PriceText(augment);
+        var (price, color) = PriceText(augment, place.Index);
         var row = new WGAugmentRowButton(_theme.Row, _theme.RowHover, _theme.RowHover, _theme.Row);
-        row.AddChild(LoadoutEntry(_icons.Of(augment), false, Named(augment), SlotName(slot), price, color));
+        row.AddChild(LoadoutEntry(_icons.Of(augment), false, Named(augment), Where(place), price, color));
         row.OnPressed += _ =>
         {
-            _doll.Selected = WGAugmentRegions.Of(slot);
+            _doll.Selected = WGAugmentRegions.Of(place);
             RebuildPart();
         };
         return row;
@@ -387,6 +490,7 @@ public sealed partial class WGAugmentEditor : BoxContainer
     {
         _part.RemoveAllChildren();
         UpdateHint();
+        UpdateLimbs();
         if (_shownRegion != _doll.Selected)
         {
             _shownRegion = _doll.Selected;
@@ -401,12 +505,20 @@ public sealed partial class WGAugmentEditor : BoxContainer
         }
 
         _partTitle.Text = RegionName(region);
+        if (Lacks(region))
+        {
+            AddLeftBehind(region);
+            return;
+        }
+
         var any = false;
         var slots = WGAugmentRegions.Slots(region);
+        var custom = _profile.BodyRig != null;
         foreach (var slot in slots)
         {
-            var claimed = _claimed.TryGetValue(slot, out var trait);
-            var augments = WGAugmentRules.AugmentsFor(_profile.Species, slot, _proto, _factory, _profile.Biotype);
+            var place = new WGAugmentPlace(slot, region.Index);
+            var claimed = WGAugmentRules.Claims(_claimed, place);
+            var augments = WGAugmentRules.AugmentsFor(_profile.Species, slot, _proto, _factory, _profile.Biotype, custom);
             if (!claimed && augments.Count == 0)
                 continue;
 
@@ -417,41 +529,72 @@ public sealed partial class WGAugmentEditor : BoxContainer
 
             if (claimed)
             {
+                var trait = _claimed[slot];
                 var name = _proto.TryIndex(trait, out var traitProto) ? Loc.GetString(traitProto.Name) : trait.Id;
                 _part.AddChild(_theme.Label(Loc.GetString("wg-augments-claimed", ("trait", name)), _theme.Faint));
                 continue;
             }
 
-            AddSlotOptions(slot, augments);
+            AddSlotOptions(place, augments);
         }
 
-        var host = WGAugmentRegions.Host(region);
-        var implants = WGAugmentRules.ImplantsFor(_profile.Species, host, _proto, _factory, _profile.Biotype);
+        var implants = WGAugmentRules.ImplantsFor(_profile.Species, region.Slot, _proto, _factory, _profile.Biotype, custom);
         if (implants.Count > 0)
         {
             any = true;
-            AddImplants(host, implants);
+            AddImplants(region, implants);
         }
 
         if (!any)
             _part.AddChild(_theme.Label(Loc.GetString("wg-augments-nothing"), _theme.Faint));
     }
 
-    private void AddSlotOptions(WGAugmentSlot slot, List<WGAugmentPrototype> augments)
+    /// <summary>Lists what is picked for a limb this body lacks, to be taken off and picked elsewhere or sold.</summary>
+    private void AddLeftBehind(WGAugmentPlace region)
     {
-        _choices.TryGetValue(slot, out var current);
+        _part.AddChild(_theme.Wrapped(Loc.GetString("wg-augments-not-on-body"), _theme.Bad));
+        var slots = WGAugmentRegions.Slots(region);
+        foreach (var slot in slots)
+        {
+            var place = new WGAugmentPlace(slot, region.Index);
+            if (_choices.TryGetValue(place, out var choice) && _proto.TryIndex(choice.Augment, out var picked))
+                Add(picked, () => _choices.Remove(place));
+        }
+
+        foreach (var pick in _implants.Where(pick => pick.Index == region.Index).ToList())
+        {
+            if (_proto.TryIndex(pick.Augment, out var implant) && slots.Contains(implant.Slot))
+                Add(implant, () => _implants.Remove(pick));
+        }
+
+        void Add(WGAugmentPrototype augment, Action remove)
+        {
+            var (price, color) = PriceText(augment, region.Index);
+            var info = new WGAugmentCardInfo(_icons.Of(augment), Named(augment), WGAugmentRules.Description(augment, _proto), null, price, color);
+            _part.AddChild(WGAugmentCard.Create(_theme, info, true, false, () =>
+            {
+                remove();
+                Changed();
+            }));
+        }
+    }
+
+    private void AddSlotOptions(WGAugmentPlace place, List<WGAugmentPrototype> augments)
+    {
+        var slot = place.Slot;
+        _choices.TryGetValue(place, out var current);
         var picked = augments.FirstOrDefault(a => a.ID == current.Augment.Id);
 
         var natural = new WGAugmentCardInfo(_icons.Natural(_profile!, slot), Loc.GetString("wg-augments-none"), null, null, string.Empty, _theme.Muted);
         _part.AddChild(WGAugmentCard.Create(_theme, natural, picked == null, false, () =>
         {
-            _choices.Remove(slot);
+            _choices.Remove(place);
             Changed();
         }));
 
         foreach (var augment in augments)
         {
-            var (price, color) = PriceText(augment);
+            var (price, color) = PriceText(augment, place.Index, augment == picked);
             var info = new WGAugmentCardInfo(_icons.Of(augment),
                 Named(augment),
                 WGAugmentRules.Description(augment, _proto),
@@ -460,12 +603,13 @@ public sealed partial class WGAugmentEditor : BoxContainer
                 color);
             _part.AddChild(WGAugmentCard.Create(_theme, info, augment == picked, false, () =>
             {
-                _choices[slot] = new WGAugmentChoice(augment.ID, current.Style);
+                _choices[place] = new WGAugmentChoice(augment.ID, current.Style);
                 Changed();
             }));
         }
 
-        if (picked is not { Styled: true })
+        // A custom body's art is all its own: styles don't show on it.
+        if (picked is not { Styled: true } || _body != null)
             return;
 
         var styles = WGAugmentRules.StylesFor(slot, _proto);
@@ -482,7 +626,7 @@ public sealed partial class WGAugmentEditor : BoxContainer
         var picker = new WGAugmentStylePicker(_theme, entries, styles.FindIndex(s => s.ID == current.Style?.Id));
         picker.OnPicked += index =>
         {
-            _choices[slot] = new WGAugmentChoice(picked.ID, styles[index].ID);
+            _choices[place] = new WGAugmentChoice(picked.ID, styles[index].ID);
             Changed();
         };
         row.AddChild(picker);
@@ -490,25 +634,40 @@ public sealed partial class WGAugmentEditor : BoxContainer
     }
 
     /// <summary>The part's implants, each toggled on or off, greyed when the part can't take it.</summary>
-    private void AddImplants(WGAugmentSlot host, List<WGAugmentPrototype> implants)
+    private void AddImplants(WGAugmentPlace host, List<WGAugmentPrototype> implants)
     {
-        var slots = WGAugmentRules.ImplantSlots(host, _choices, _claimed, _proto);
-        var synthetic = WGAugmentRules.Synthetic(_profile!.Species, host, _choices, _claimed, _proto, _factory, _profile.Biotype);
-        var used = implants.Count(i => _implants.Contains(i.ID));
+        WGAugmentPlace? above = _body == null ? null : WGAugmentLayout.Above(_body.Rig, _body.Parts, host);
+        var spareHands = _body != null && _cfg.GetCVar(BodyRigCVars.ShapeStats) ? WGAugmentLayout.SpareHands(_body.Rig) : 0;
+        var slots = WGAugmentRules.ImplantSlots(host, _choices, _claimed, _proto, _body != null, above, spareHands);
+        var synthetic = WGAugmentRules.Synthetic(_profile!.Species,
+            host,
+            _choices,
+            _claimed,
+            _proto,
+            _factory,
+            _profile.Biotype,
+            _body != null,
+            above);
+        var used = implants.Count(i => _implants.Contains(new WGAugmentPick(i.ID, host.Index)));
         _part.AddChild(_theme.Section(Loc.GetString("wg-augments-implants", ("used", used), ("slots", slots)), new Pips(used, slots, _theme.Accent, _theme.Faint)));
+        if (spareHands > 0 && host.Slot == WGAugmentSlot.Chest)
+            _part.AddChild(_theme.Wrapped(Loc.GetString("wg-augments-spare-hands"), _theme.Muted));
+        if (used > slots)
+            _part.AddChild(_theme.Wrapped(Loc.GetString("wg-augments-over-room", ("count", used - slots)), _theme.Bad));
 
         foreach (var implant in implants)
         {
-            var installed = _implants.Contains(implant.ID);
+            var pick = new WGAugmentPick(implant.ID, host.Index);
+            var installed = _implants.Contains(pick);
             string? blocked = null;
             if (!WGAugmentRules.HostFits(implant, synthetic))
                 blocked = Loc.GetString(implant.Host == WGAugmentHost.Synthetic ? "wg-augments-needs-synthetic" : "wg-augments-needs-organic");
             else if (!installed && used >= slots)
                 blocked = Loc.GetString("wg-augments-no-room");
-            else if (!installed && ExclusiveTaken(implant))
+            else if (!installed && ExclusiveTaken(pick, implant))
                 blocked = Loc.GetString("wg-augments-exclusive");
 
-            var (price, color) = PriceText(implant);
+            var (price, color) = PriceText(implant, host.Index, installed);
             var info = new WGAugmentCardInfo(_icons.Of(implant),
                 Named(implant),
                 WGAugmentRules.Description(implant, _proto),
@@ -517,18 +676,18 @@ public sealed partial class WGAugmentEditor : BoxContainer
                 color);
             _part.AddChild(WGAugmentCard.Create(_theme, info, installed, blocked != null && !installed, () =>
             {
-                if (!_implants.Remove(implant.ID))
-                    _implants.Add(implant.ID);
+                if (!_implants.Remove(pick))
+                    _implants.Add(pick);
                 Changed();
             }));
         }
     }
 
     /// <summary>Whether another implant of the same exclusive group is already fitted anywhere on the body.</summary>
-    private bool ExclusiveTaken(WGAugmentPrototype implant)
+    private bool ExclusiveTaken(WGAugmentPick pick, WGAugmentPrototype implant)
     {
         return implant.Exclusive is { } group
-            && _implants.Any(id => id != implant.ID && _proto.TryIndex(id, out var other) && other.Exclusive == group);
+            && _implants.Any(taken => taken != pick && _proto.TryIndex(taken.Augment, out var other) && other.Exclusive == group);
     }
 
     /// <summary>A square for each implant slot of a part, filled for the ones in use.</summary>
@@ -571,12 +730,19 @@ public sealed partial class WGAugmentEditor : BoxContainer
 
     #region Text
 
-    /// <summary>What an augment costs this character: free, owned, or its price.</summary>
-    private (string Text, Color Color) PriceText(WGAugmentPrototype augment)
+    /// <summary>
+    /// What an augment costs this character: free, owned, or its price. Each copy it owns covers one it picked, the
+    /// first limbs first; the next is for one not picked yet.
+    /// </summary>
+    private (string Text, Color Color) PriceText(WGAugmentPrototype augment, byte index, bool picked = true)
     {
         if (augment.Price <= 0)
             return (Loc.GetString("wg-augments-free"), _theme.Muted);
-        if (_profile != null && _profile.AugmentUnlocks.Contains(augment.ID))
+
+        var copies = _choices.Where(c => c.Value.Augment == augment.ID).Select(c => c.Key.Index)
+            .Concat(_implants.Where(i => i.Augment == augment.ID).Select(i => i.Index));
+        var before = picked ? copies.Count(i => i < index) : copies.Count();
+        if (_profile != null && before < _profile.AugmentUnlocks.Count(u => u == augment.ID))
             return (Loc.GetString("wg-augments-owned"), _theme.Good);
         return (BankSystemExtensions.ToSpesoString(augment.Price), _theme.Price);
     }
@@ -598,11 +764,32 @@ public sealed partial class WGAugmentEditor : BoxContainer
         return amount < 0 ? Negative(-amount) : BankSystemExtensions.ToSpesoString(amount);
     }
 
-    private static string RegionName(WGAugmentRegion region)
+    private string RegionName(WGAugmentPlace region)
     {
-        return region == WGAugmentRegion.Torso
-            ? Loc.GetString("wg-augments-torso")
-            : SlotName(WGAugmentRegions.Host(region));
+        return region.Slot == WGAugmentSlot.Chest ? Loc.GetString("wg-augments-torso") : PlaceName(region);
+    }
+
+    /// <summary>A place's name: that of the part a custom body has there if no other limb has it, else its slot's and number.</summary>
+    private string PlaceName(WGAugmentPlace place)
+    {
+        if (_body != null
+            && WGAugmentLayout.IsLimb(place.Slot)
+            && _body.Parts.TryGetValue(place, out var part)
+            && _body.Rig.Parts[part].Name is { Length: > 0 } name
+            && _body.Parts.Values.Count(other => _body.Rig.Parts[other].Name == name) == 1)
+            return name;
+
+        var several = place.Index > 0 || _body != null && _body.Parts.ContainsKey(new WGAugmentPlace(place.Slot, 1));
+        return several
+            ? Loc.GetString("wg-augments-limb", ("limb", SlotName(place.Slot)), ("number", place.Index + 1))
+            : SlotName(place.Slot);
+    }
+
+    /// <summary>A place's name in a list, with a note if this body has no such limb.</summary>
+    private string Where(WGAugmentPlace place)
+    {
+        var name = PlaceName(place);
+        return Lacks(WGAugmentRegions.Of(place)) ? Loc.GetString("wg-augments-limb-missing", ("limb", name)) : name;
     }
 
     /// <summary>The slot's name as players read it.</summary>

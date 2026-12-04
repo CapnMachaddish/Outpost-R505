@@ -32,6 +32,7 @@ public enum SlotFlags
     ARMBANDLEFT = 1 << 19,
     HELMETCOVER = 1 << 20,
     HELMETATTACHMENT = 1 << 21, //Mono end
+    MOUNT = 1 << 22, // WOLFGATE(GearMounts): gear mounts of custom bodies
     All = ~NONE,
 
     WITHOUT_POCKET = All & ~POCKET

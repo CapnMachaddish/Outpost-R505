@@ -376,6 +376,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - worn check for magboots
   - only worn magboots apply, so boots toggled in hand leave no alert behind
 - [`Content.Shared/Construction/Steps/ArbitraryInsertConstructionGraphStep.cs`](../../Content.Shared/Construction/Steps/ArbitraryInsertConstructionGraphStep.cs): step names may be loc keys or plain text
+- [`Content.Shared/Cuffs/SharedCuffableSystem.cs`](../../Content.Shared/Cuffs/SharedCuffableSystem.cs): cuffs that fell off along with the last hand don't bind any more
 - [`Content.Shared/Damage/Systems/DamageableSystem.cs`](../../Content.Shared/Damage/Systems/DamageableSystem.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/DisplacementMap/DisplacementData.cs`](../../Content.Shared/DisplacementMap/DisplacementData.cs)
   - wizden#38042, the stencil one draws nothing in UI sprite views

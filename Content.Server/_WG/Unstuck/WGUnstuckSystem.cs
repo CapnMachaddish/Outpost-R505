@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Atmos.EntitySystems;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Unstuck;
 using Content.Shared._WG.Vehicles.Core;
 using Content.Shared.ActionBlocker;
@@ -33,6 +34,7 @@ namespace Content.Server._WG.Unstuck;
 public sealed class WGUnstuckSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IAdminManager _admin = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -230,7 +232,7 @@ public sealed class WGUnstuckSystem : EntitySystem
     /// <summary>Whether the body sits inside a static structure it would collide with, and the first one found.</summary>
     private bool IsEmbedded(EntityUid user, int mask, TransformComponent xform, out EntityUid blocker)
     {
-        var aabb = _lookup.GetWorldAABB(user, xform);
+        var aabb = _shape.Bounds(user, _lookup.GetWorldAABB(user, xform));
         var size = Vector2.Max(aabb.Size - new Vector2(EmbedDepth * 2), new Vector2(0.01f));
         var core = Box2.CenteredAround(aabb.Center, size);
 
@@ -257,7 +259,7 @@ public sealed class WGUnstuckSystem : EntitySystem
         var origin = new Vector2i((int) MathF.Floor(local.X / grid.Comp.TileSize), (int) MathF.Floor(local.Y / grid.Comp.TileSize));
         // The whole body must fit at the destination; only a contact's worth is allowed, so a body exactly a corridor
         // wide still fits.
-        var body = _lookup.GetWorldAABB(user, xform).Size - new Vector2(ContactSlop * 2);
+        var body = _shape.Bounds(user, _lookup.GetWorldAABB(user, xform)).Size - new Vector2(ContactSlop * 2);
         var footprint = Vector2.Max(body, new Vector2(0.01f));
         var map = xform.MapUid ?? grid.Owner;
 

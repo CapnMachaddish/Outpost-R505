@@ -42,7 +42,7 @@ namespace Content.IntegrationTests.Tests._WG.Augments;
 [TestOf(typeof(WGHandShieldSystem))]
 public sealed class AugmentCombatImplantsTest
 {
-    private static readonly ProtoId<WGAugmentPrototype>[] Implants =
+    private static readonly WGAugmentPick[] Implants =
     [
         "WGAugmentRightArmLaser", "WGAugmentLeftHandShield", "WGAugmentRightHandShield", "WGAugmentOpticalCamo",
         "WGAugmentShoulderCannon",
@@ -84,7 +84,7 @@ public sealed class AugmentCombatImplantsTest
         await server.WaitAssertion(() =>
         {
             var noTraits = new ProtoId<TraitPrototype>[0];
-            var cyber = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var cyber = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleCyborg"),
@@ -92,10 +92,10 @@ public sealed class AugmentCombatImplantsTest
             };
 
             // Flesh only takes the camouflage; a cybernetic body takes the rest, but only one of the two shields.
-            Assert.That(WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentSlot, WGAugmentChoice>(), Implants,
-                noTraits, proto, factory).Select(i => i.Id), Is.EquivalentTo(new[] { "WGAugmentOpticalCamo" }));
+            Assert.That(WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>(), Implants,
+                noTraits, proto, factory).Select(i => i.Augment.Id), Is.EquivalentTo(new[] { "WGAugmentOpticalCamo" }));
             var fitted = WGAugmentRules.ValidateImplants("Human", cyber, Implants, noTraits, proto, factory);
-            Assert.That(fitted.Select(i => i.Id), Is.EquivalentTo(new[]
+            Assert.That(fitted.Select(i => i.Augment.Id), Is.EquivalentTo(new[]
             {
                 "WGAugmentRightArmLaser", "WGAugmentLeftHandShield", "WGAugmentOpticalCamo", "WGAugmentShoulderCannon",
             }));
@@ -287,7 +287,7 @@ public sealed class AugmentCombatImplantsTest
 
         await server.WaitAssertion(() =>
         {
-            var cyber = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var cyber = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleCyborg"),
@@ -295,7 +295,7 @@ public sealed class AugmentCombatImplantsTest
             mob = entities.SpawnEntity("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob, HumanoidCharacterProfile
                 .DefaultWithSpecies("Human").WithAugments(cyber)
-                .WithAugmentImplants(new ProtoId<WGAugmentPrototype>[] { "WGAugmentLeftArmLaser", "WGAugmentRightArmLaser" }));
+                .WithAugmentImplants(new WGAugmentPick[] { "WGAugmentLeftArmLaser", "WGAugmentRightArmLaser" }));
 
             Toggle(Laser(BodyPartSymmetry.Right).ActionEntity);
             right = Held(HandLocation.Right);

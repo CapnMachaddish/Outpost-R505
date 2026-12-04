@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
@@ -21,6 +22,7 @@ public sealed partial class BodyRejuvenateSystem : EntitySystem
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!; // WOLFGATE(BodyRig)
 
     public override void Initialize()
     {
@@ -269,7 +271,7 @@ public sealed partial class BodyRejuvenateSystem : EntitySystem
                     // Restore missing organs on this existing part
                     RestoreMissingOrgans(existingPart.Value, connectionSlot.Organs);
                 }
-                else if (connectionSlot.Part != null)
+                else if (connectionSlot.Part is { } missing && _bodyRig.Restores(bodyEntity, missing)) // WOLFGATE(BodyRig): a custom body fits its own limbs
                 {
                     // Part is missing, spawn and attach it
                     var newPart = SpawnAndAttachPart(currentEntity, connectionSlotId, connectionSlot.Part);

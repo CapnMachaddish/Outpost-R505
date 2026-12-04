@@ -173,6 +173,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.CustomMarkings = new(sourceHumanoid.CustomMarkings); // WOLFGATE(CustomMarkings): copies wear the same custom markings
         targetHumanoid.MarkingGlow = new(sourceHumanoid.MarkingGlow); // WOLFGATE(MarkingGlow): copies glow alike
         targetHumanoid.LegStyle = sourceHumanoid.LegStyle; // WOLFGATE(LegStyle): copies keep the clothing fit of the copied legs
+        targetHumanoid.BodyRig = sourceHumanoid.BodyRig; // WOLFGATE(BodyRig): copies have the same custom body
 
         targetHumanoid.Gender = sourceHumanoid.Gender;
         if (TryComp<GrammarComponent>(target, out var grammar))
@@ -475,6 +476,8 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 
         EnsureDefaultMarkings(uid, humanoid);
         humanoid.CustomMarkings = ProfileCustomMarkings(profile); // WOLFGATE(CustomMarkings): the profile's custom markings
+        humanoid.BodyRig = ProfileBodyRig(profile); // WOLFGATE(BodyRig): the profile's custom body
+        humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig): a loaded body has all its parts
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): what the profile makes glow
         humanoid.HiddenCustomMarkings.Clear(); // WOLFGATE(MarkingToggles): a loaded character shows all its markings
 
@@ -498,6 +501,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 
         ApplyLegStyle(profile, humanoid); // WOLFGATE(LegStyle): the picked legs replace the species' leg layers
         _biotype.Apply(uid, profile, humanoid); // WOLFGATE(Biotype): converts the body before the profile-load handlers see it
+        ApplyBodyRig(uid, profile); // WOLFGATE(BodyRig): fits the limbs to the custom body before anything goes in them
         ApplyAugments(uid, profile, humanoid); // WOLFGATE(Augments): swaps in the augmented parts and draws their styles
         RaiseLocalEvent(uid, new ProfileLoadFinishedEvent { Profile = profile }); // Shitmed Change, WOLFGATE(Genitals): pass profile
         Dirty(uid, humanoid);

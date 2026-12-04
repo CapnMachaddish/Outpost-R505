@@ -1,0 +1,2927 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Reflection;
+using Content.Client._WG.BodyRig.Admin;
+using Content.Client._WG.BodyRig.UI;
+using Content.Client._WG.CharacterStudio;
+using Content.Client._WG.CharacterStudio.UI;
+using Content.Client._WG.CustomMarkings.UI;
+using Content.Client._WG.UserInterface.Controls;
+using Content.Client.Inventory;
+using Content.IntegrationTests.Tests._WG.Genitals;
+using Content.IntegrationTests.Tests.Interaction;
+using Content.Server.EUI;
+using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Modsuits.Components;
+using Content.Shared._WG.GearMounts;
+using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
+using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Inventory;
+using Content.Shared.Preferences;
+using Robust.Client.GameObjects;
+using Robust.Client.Input;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
+using Robust.Shared.Utility;
+using ClientBodyRigSystem = Content.Client._WG.BodyRig.BodyRigSystem;
+using CustomMarkingSystem = Content.Client._WG.CustomMarkings.CustomMarkingSystem;
+using ServerBodyRigAdminEui = Content.Server._WG.BodyRig.BodyRigAdminEui;
+using ServerBodyRigSystem = Content.Server._WG.BodyRig.BodyRigSystem;
+
+namespace Content.IntegrationTests.Tests._WG.CharacterStudio;
+
+/// <summary>The character studio as a player uses it, through its own controls.</summary>
+[TestOf(typeof(CharacterStudioWindow))]
+public sealed class CharacterStudioTest : InteractionTest
+{
+    private HumanoidCharacterProfile _profile = default!;
+    private CharacterStudioWindow _window = default!;
+
+    public override async Task Setup()
+    {
+        await base.Setup();
+        _profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
+        await Client.WaitPost(() => _window = Open());
+        await RunTicks(10);
+    }
+
+    // Not an override of TearDown(), which runs once the pair is back in the pool; this runs before it is returned.
+    [TearDown]
+    public async Task CloseStudio()
+    {
+        await Client.WaitPost(() => CloseStudio(_window));
+        await RunTicks(5);
+    }
+
+    /// <summary>Closes the studio without its question about unsaved edits.</summary>
+    internal static void CloseStudio(CharacterStudioWindow window)
+    {
+        typeof(CharacterStudioWindow).GetField("_closeConfirmed", Private)!.SetValue(window, true);
+        window.Close();
+    }
+
+    private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    private StudioDocument Doc => _window.Document;
+
+    /// <summary>Opens the studio on the test's character, which wears what it is told to.</summary>
+    private CharacterStudioWindow Open(int? slot = null)
+    {
+        var window = new CharacterStudioWindow(() => _profile, slot)
+        {
+            OnBodyChanged = hash => _profile = _profile.WithBodyRig(hash),
+            OnWornChanged = worn => _profile = _profile.WithCustomMarkings(worn),
+        };
+        window.OpenCentered();
+        return window;
+    }
+
+    private EntityUid?[] Dolls => (EntityUid?[]) Value("_dolls")!;
+
+    private T Control<T>(string field) where T : Control
+    {
+        return GetControlFromField<T>(field, _window);
+    }
+
+    private async Task Click(string field)
+    {
+        var control = Control<BaseButton>(field);
+        Assert.That(control.Disabled, Is.False, $"{field} is disabled: {control.ToolTip}");
+        await ClickControl(control);
+    }
+
+    private async Task Pick(StudioPick pick)
+    {
+        await Client.WaitPost(() => _window.Pick(pick));
+        await RunTicks(1);
+    }
+
+    /// <summary>Drags a part's row onto another row.</summary>
+    private async Task Drag(int part, StudioPick onto)
+    {
+        await Client.WaitPost(() =>
+        {
+            var tree = Control<StudioLayerTree>("_tree");
+            var row = tree.Rows.Single(r => r.Layer == onto);
+            var at = row.GlobalPosition + new Vector2(10, row.Height / 2);
+            tree.Drag(part, at, false);
+            tree.Drag(part, at, true);
+        });
+        await RunTicks(1);
+    }
+
+    /// <summary>How many of a part's pixels are drawn.</summary>
+    private static int Opaque(BodyRigPart part)
+    {
+        return Enumerable.Range(0, part.Pixels.Length / 4).Count(i => part.Pixels[i * 4 + 3] != 0);
+    }
+
+    private static IEnumerable<Control> Descendants(Control control)
+    {
+        foreach (var child in control.Children)
+        {
+            yield return child;
+            foreach (var deeper in Descendants(child))
+            {
+                yield return deeper;
+            }
+        }
+    }
+
+    private async Task WaitFor(Func<bool> done, int tries = 80)
+    {
+        for (var i = 0; i < tries && !done(); i++)
+        {
+            await RunTicks(5);
+        }
+    }
+
+    /// <summary>The wheel zooms the canvas in around a point of it. It can be moved about but not away, and zooms out to fit again.</summary>
+    [Test]
+    public async Task CanvasZooms([Values] bool large)
+    {
+        await Click("_customButton");
+        if (large)
+        {
+            await Client.WaitPost(() => Doc.EditBody(body => StudioBody.Resize(body, BodyRigRules.MaxCanvas)));
+            await Pick(StudioPick.Part(0));
+        }
+
+        await RunTicks(10);
+        var canvas = Control<CustomMarkingCanvas>("_canvas");
+        var host = Control<StudioCanvasHost>("_canvasHost");
+        var whole = canvas.PixelSize.X;
+        Vector2 at = host.PixelSize / 3;
+        Assert.That(canvas.Size, Is.EqualTo(large ? BodyRigRules.MaxCanvas : CustomMarkingRules.FrameSize));
+        // As the game sends it, to whatever is under the cursor.
+        var wheel = UiMan.GetType().GetMethod("MouseWheel", new[] { typeof(MouseWheelEventArgs) })!;
+
+        // Within the rounding of one screen pixel.
+        Vector2 ArtAt() => (at - canvas.PixelPosition) * canvas.Size / canvas.PixelSize.X;
+        async Task Zoom(bool closer, int steps)
+        {
+            for (var i = 0; i < steps; i++)
+            {
+                await Client.WaitPost(() =>
+                {
+                    var point = new ScreenCoordinates(host.GlobalPixelPosition + at, host.Window?.Id ?? default);
+                    wheel.Invoke(UiMan, new object[] { new MouseWheelEventArgs(new Vector2(0, closer ? 1 : -1), point) });
+                });
+                await RunTicks(1);
+            }
+        }
+
+        void Covers()
+        {
+            Assert.That(canvas.PixelPosition.X, Is.LessThanOrEqualTo(0));
+            Assert.That(canvas.PixelPosition.Y, Is.LessThanOrEqualTo(0));
+            Assert.That(canvas.PixelPosition.X + canvas.PixelSize.X, Is.GreaterThanOrEqualTo(host.PixelSize.X - 1));
+            Assert.That(canvas.PixelPosition.Y + canvas.PixelSize.Y, Is.GreaterThanOrEqualTo(host.PixelSize.Y - 1));
+        }
+
+        // Until it covers the view it stays in the middle of it.
+        await Zoom(true, 1);
+        Assert.That(canvas.PixelSize.X, Is.GreaterThan(whole));
+        for (var i = 0; i < 20 && canvas.PixelSize.X < host.PixelSize.X * 1.5f; i++)
+        {
+            await Zoom(true, 1);
+        }
+
+        var before = ArtAt();
+        await Zoom(true, 1);
+        Assert.That(canvas.PixelSize.X % canvas.Size, Is.Zero, "Art pixels differ in size.");
+        Assert.That(ArtAt().X, Is.EqualTo(before.X).Within(0.5f));
+        Assert.That(ArtAt().Y, Is.EqualTo(before.Y).Within(0.5f));
+        Covers();
+
+        await Zoom(true, 50);
+        var closest = canvas.PixelSize.X;
+        await Client.WaitPost(() => host.Pan(new Vector2(100000, 100000)));
+        await RunTicks(1);
+        Covers();
+        Assert.That(canvas.PixelPosition, Is.EqualTo(Vector2i.Zero));
+        await Client.WaitPost(() => host.Pan(new Vector2(-100000, -100000)));
+        await RunTicks(1);
+        Covers();
+        Assert.That(canvas.PixelSize.X, Is.EqualTo(closest));
+
+        await Zoom(false, 60);
+        Assert.That(canvas.PixelSize.X, Is.EqualTo(whole));
+        Assert.That(canvas.PixelPosition.X, Is.EqualTo((host.PixelSize.X - whole) / 2).Within(1));
+    }
+
+    [Test]
+    public async Task BuildDrawSaveAndWear()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        var server = SEntMan.System<ServerBodyRigSystem>();
+
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Doc.Body, Is.Null, "A character opens with its species' body.");
+            Assert.That(Dolls, Has.All.Not.Null, "A preview doll is missing.");
+            Assert.That(Control<Control>("_speciesPanel").Visible, Is.True);
+        });
+
+        await Click("_customButton");
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Doc.Body?.Parts, Has.Count.GreaterThanOrEqualTo(BodyRigHuman.Parts), "The body starts as the species' parts.");
+            Assert.That(Dolls.All(d => bodies.IsWorn(d!.Value)), Is.True, "The dolls wear the body.");
+            Assert.That(Control<Control>("_partPanel").Visible, Is.True, "Its first part is picked.");
+        });
+
+        var start = Doc.Body!.Parts.Count;
+
+        // Draw on a part: the torso, in the middle of the canvas.
+        var before = Doc.Body!.Parts[0].Pixels;
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        var drawn = Doc.Body!.Parts[0].Pixels;
+        Assert.That(drawn, Is.Not.SameAs(before));
+        Assert.That(drawn, Is.Not.EqualTo(before), "The pencil drew on the part.");
+
+        await Click("_undoButton");
+        Assert.That(Doc.Body!.Parts[0].Pixels, Is.EqualTo(before), "Undo takes it back.");
+        await Click("_redoButton");
+        Assert.That(Doc.Body!.Parts[0].Pixels, Is.EqualTo(drawn), "Redo brings it back.");
+
+        // A new part, drawn from nothing, given a kind and what it does.
+        await Click("_addPart");
+        var tail = Doc.Body!.Parts.Count - 1;
+        Assert.That(_window.Picked, Is.EqualTo(StudioPick.Part(tail)));
+        Assert.That(Opaque(Doc.Body.Parts[tail]), Is.Zero);
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        Assert.That(Opaque(Doc.Body!.Parts[tail]), Is.Positive, "An empty part can be drawn on.");
+
+        Assert.That(Control<CheckBox>("_holds").Disabled, Is.True, "Decoration can't hold.");
+        await Client.WaitPost(() =>
+        {
+            Doc.EditBody(body => StudioBody.SetKind(body, tail, BodyRigKind.Tail));
+            _window.Pick(StudioPick.Part(tail));
+        });
+        await RunTicks(1);
+        await Click("_holds");
+        await Click("_moves");
+        Assert.Multiple(() =>
+        {
+            Assert.That(BodyRigRules.Can(Doc.Body!.Parts[tail], BodyRigAbility.Holds), Is.True);
+            Assert.That(BodyRigRules.Can(Doc.Body.Parts[tail], BodyRigAbility.Moves), Is.True);
+            Assert.That(Control<Label>("_summary").Text, Does.Contain("3 hands"));
+        });
+
+        // Attached by dragging its row, but never to what hangs from it.
+        Assert.That(Doc.Body!.Parts[tail].Parent, Is.EqualTo(0), "It hangs from the part that was picked.");
+        await Drag(tail, StudioPick.Part(1));
+        Assert.That(Doc.Body!.Parts[tail].Parent, Is.EqualTo(1));
+        await Drag(1, StudioPick.Part(tail));
+        Assert.That(Doc.Body!.Parts[1].Parent, Is.Not.EqualTo(tail), "A loop is refused.");
+
+        // A marking on it, in the same studio.
+        await Click("_addMarking");
+        Assert.That(Doc.Markings, Has.Count.EqualTo(1));
+        var key = Doc.Markings[0].Key;
+        Assert.That(_window.Picked, Is.EqualTo(StudioPick.Marking(key)));
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        Assert.That(Doc.Marking(key)!.Art!.IsBlank(), Is.False, "The marking was drawn on.");
+        await RunTicks(10);
+        Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+
+        await Click("_wearButton");
+        await WaitFor(() => _profile.BodyRig != null && _profile.CustomMarkings.Count > 0);
+        Assert.That(_profile.BodyRig, Is.Not.Null, $"Not worn: {Control<Label>("_status").Text}");
+        Assert.That(_profile.CustomMarkings, Has.Count.EqualTo(1));
+        Assert.That(Doc.BodyUnsaved, Is.False);
+        Assert.That(Doc.Markings[0].Unsaved, Is.False);
+
+        Task<byte[]> loading = default!;
+        await Server.WaitPost(() => loading = server.GetData(_profile.BodyRig!));
+        await WaitFor(() => loading.IsCompleted);
+        var stored = BodyRigCodec.Decode(await loading, Content.Server._WG.BodyRig.BodyRigPixels.Read);
+        Assert.That(stored, Is.Not.Null, "The server can't load the saved body.");
+        Assert.Multiple(() =>
+        {
+            Assert.That(stored!.Parts, Has.Count.EqualTo(start + 1));
+            Assert.That(stored.Parts[tail].Parent, Is.EqualTo(1));
+            Assert.That(BodyRigRules.Can(stored.Parts[tail], BodyRigAbility.Moves), Is.True);
+            Assert.That(stored.Parts[0].Pixels, Is.EqualTo(Doc.Body!.Parts[0].Pixels));
+            Assert.That(ServerBodyRigSystem.Hash(stored), Is.EqualTo(_profile.BodyRig), "The stored body hashes differently.");
+        });
+
+        // Everything is saved, so it closes without asking and takes its dolls along.
+        var dolls = Dolls.Select(d => d!.Value).ToList();
+        await Client.WaitPost(() => _window.Close());
+        await RunTicks(2);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_window.IsOpen, Is.False, "A saved studio closes without asking.");
+            Assert.That(dolls.Any(d => CEntMan.EntityExists(d)), Is.False, "A preview doll outlived the studio.");
+        });
+
+        // Opened again, the character is as it was left.
+        await Client.WaitPost(() => _window = Open());
+        await WaitFor(() => Doc.Body != null && Doc.Markings.All(m => m.Art != null));
+        Assert.That(Doc.Body?.Parts, Has.Count.EqualTo(start + 1), "The worn body opens with the studio.");
+        Assert.That(Doc.Markings, Has.Count.EqualTo(1));
+        Assert.That(Doc.CanUndo, Is.False, "Opening what is worn is no edit.");
+        Assert.That(Doc.BodyUnsaved, Is.False);
+    }
+
+    /// <summary>
+    /// Leaving the name box renames the part, which lists the layers again: the row under the cursor has to still be
+    /// there for the click that did it.
+    /// </summary>
+    [Test]
+    public async Task RenamingKeepsTheClickedRow()
+    {
+        await Click("_customButton");
+        var name = Control<LineEdit>("_partName");
+        var tree = Control<StudioLayerTree>("_tree");
+        StudioLayerRow row = default!;
+        await Client.WaitPost(() =>
+        {
+            row = tree.Rows.Single(r => r.Layer == StudioPick.Part(2));
+            name.GrabKeyboardFocus();
+            name.Text = "Renamed";
+            name.ReleaseKeyboardFocus();
+        });
+        await RunTicks(1);
+        Assert.That(Doc.Body!.Parts[0].Name, Is.EqualTo("Renamed"));
+        Assert.That(tree.Rows.Single(r => r.Layer == StudioPick.Part(2)), Is.SameAs(row));
+        await ClickControl(row);
+        Assert.That(_window.Picked, Is.EqualTo(StudioPick.Part(2)));
+        Assert.That(tree.Rows.Where(r => r.Pressed).Select(r => r.Layer), Is.EqualTo(new[] { StudioPick.Part(2) }));
+    }
+
+    /// <summary>Making the body custom, then editing it, can all be undone, down to the species' own body.</summary>
+    [Test]
+    public async Task BodyStepsUndo()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        var start = Doc.Body!.Parts.Count;
+        await Pick(StudioPick.Part(3));
+        await Click("_copyPart");
+        var added = StudioBody.Subtree(Doc.Body!, 3).Count;
+        Assert.That(Doc.Body!.Parts, Has.Count.EqualTo(start + added), "A copy takes along what hangs from the part.");
+        await Click("_removePart");
+        await Click("_removePart");
+        Assert.That(Doc.Body!.Parts, Has.Count.EqualTo(start + added - 2));
+        for (var i = 0; i < 3; i++)
+        {
+            await Click("_undoButton");
+        }
+
+        Assert.That(Doc.Body!.Parts, Has.Count.EqualTo(start));
+        await Click("_undoButton");
+        await RunTicks(10);
+        Assert.That(Doc.Body, Is.Null);
+        Assert.That(Doc.CanUndo, Is.False);
+        Assert.That(Dolls.Any(d => CEntMan.System<ClientBodyRigSystem>().IsWorn(d!.Value)), Is.False, "The dolls are back in the species' body.");
+    }
+
+    /// <summary>
+    /// Clothing mode dresses a limb with its hand or foot, in all garments or one by one: the dolls get an outfit, the
+    /// other limbs keep what they wear, and a kind's and side's own clothing follows them until it is changed.
+    /// </summary>
+    [Test]
+    public async Task ClothingModeDressesLimbs()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        var leg = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Leg && p.Side == BodyRigSide.Left);
+        await Pick(StudioPick.Part(leg));
+        Assert.That(Control<Control>("_clothingPanel").Visible, Is.False);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Clothing));
+        await RunTicks(10);
+        Assert.That(Control<Control>("_clothingPanel").Visible, Is.True);
+        Assert.That(Control<OptionButton>("_outfit").SelectedId, Is.Not.Zero, "The dolls are dressed, so what is set is seen.");
+        Assert.That(StudioBody.Dressing(Doc.Body!, leg, 0), Is.EqualTo(StudioDressing.Worn));
+        Assert.That(StudioBody.Dressing(Doc.Body!, leg, 2), Is.EqualTo(StudioDressing.Uncovered), "Gloves have no legs.");
+
+        // A limb is dressed in everything at once, and the foot on it with it.
+        var foot = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Foot && p.Side == BodyRigSide.Left);
+        Assert.That(StudioBody.DressedAs(Doc.Body!, leg), Is.EqualTo(BodyRigWear.LLeg));
+        await Click("_clothingBare");
+        Assert.That(Doc.Body!.Parts[leg].Wears, Has.All.EqualTo(BodyRigWear.None));
+        Assert.That(Doc.Body!.Parts[foot].Wears, Has.All.EqualTo(BodyRigWear.None));
+        Assert.That(Control<Button>("_clothingBare").Pressed, Is.True);
+        await Client.WaitPost(() => _window.SetWear(BodyRigWear.RLeg));
+        await RunTicks(5);
+        Assert.That(Doc.Body!.Parts[leg].Wears, Has.All.EqualTo(BodyRigWear.RLeg));
+        Assert.That(Doc.Body!.Parts[foot].Wears, Has.All.EqualTo(BodyRigWear.RFoot));
+        Assert.That(StudioBody.Dressing(Doc.Body!, leg, 0), Is.EqualTo(StudioDressing.Shared), "The other leg wears it as well.");
+        await Click("_clothingWrap");
+        Assert.That(StudioBody.Dressing(Doc.Body!, leg, 0), Is.EqualTo(StudioDressing.Wrapped));
+        Assert.That(Doc.Body!.Parts[foot].Wears, Has.All.EqualTo(BodyRigWear.RFoot), "A foot doesn't wrap with the leg.");
+        await Click("_clothingAuto");
+        Assert.That(Doc.Body!.Parts[leg].Wears, Has.All.EqualTo(BodyRigWear.LLeg));
+        Assert.That(Doc.Body!.Parts[foot].Wears, Has.All.EqualTo(BodyRigWear.LFoot));
+
+        // With none picked, all of them are, but for decoration.
+        await Click("_clothingBare");
+        var eyes = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.None);
+        await Pick(StudioPick.Body);
+        await Click("_clothingAuto");
+        Assert.That(Doc.Body!.Parts[leg].Wears, Has.All.EqualTo(BodyRigWear.LLeg));
+        Assert.That(Doc.Body!.Parts[eyes].Wears, Has.All.EqualTo(BodyRigWear.Under));
+        await Pick(StudioPick.Part(leg));
+
+        // Garment by garment, only the one worked on changes.
+        Assert.That(Control<Control>("_garments").Visible, Is.False);
+        await Client.WaitPost(() => _window.SetPerGarment(true));
+        await RunTicks(5);
+        Assert.That(Control<Control>("_garments").Visible, Is.True);
+        await Click("_clothingBare");
+        Assert.That(Doc.Body!.Parts[leg].Wears, Is.EqualTo(new[] { BodyRigWear.None, BodyRigWear.LLeg, BodyRigWear.LLeg, BodyRigWear.LLeg }));
+        Assert.That(StudioBody.Dressing(Doc.Body!, leg, 0), Is.EqualTo(StudioDressing.Bare));
+        Assert.That(StudioBody.DressedAs(Doc.Body!, leg), Is.Null);
+        await Client.WaitPost(() => _window.SetWear(BodyRigWear.RLeg));
+        await RunTicks(5);
+        await Click("_clothingAuto");
+        Assert.That(Doc.Body!.Parts[leg].Wears, Has.All.EqualTo(BodyRigWear.LLeg));
+        await Click("_undoButton");
+        Assert.That(Doc.Body!.Parts[leg].Wears[0], Is.EqualTo(BodyRigWear.RLeg));
+        await Client.WaitPost(() => _window.SetGarment(3));
+        await RunTicks(5);
+        Assert.That(Control<Button>("_clothingWrap").Disabled, Is.True, "Shoes don't wrap.");
+
+        // Wrapping the uniform wraps the suit that would hide it, and what differs is said, with the fold closed too.
+        await Click("_clothingAuto");
+        await Client.WaitPost(() => _window.SetGarment(0));
+        await RunTicks(5);
+        await Click("_clothingWrap");
+        Assert.That(Doc.Body!.Parts[leg].Wears, Is.EqualTo(new[] { BodyRigWear.Wrap, BodyRigWear.Wrap, BodyRigWear.LLeg, BodyRigWear.LLeg }));
+        await Client.WaitPost(() => _window.SetGarment(1));
+        await RunTicks(5);
+        await Click("_clothingBare");
+        Assert.That(Doc.Body!.Parts[leg].Wears[0], Is.EqualTo(BodyRigWear.Wrap), "Only wrapping goes for both.");
+        foreach (var each in new[] { true, false })
+        {
+            await Client.WaitPost(() => _window.SetPerGarment(each));
+            await RunTicks(5);
+            Assert.That(Control<RichTextLabel>("_clothingMixed").Visible, Is.True);
+            Assert.That(Control<RichTextLabel>("_clothingMixed").GetMessage(), Does.Contain("Uniform: Wrapped, Suit: Bare, Shoes: left leg"));
+        }
+
+        await Click("_clothingAuto");
+        Assert.That(Control<RichTextLabel>("_clothingMixed").Visible, Is.False);
+        await Client.WaitAssertion(() =>
+        {
+            var part = StudioDocument.Copy(Doc.Body!).Parts[leg];
+            part.Kind = BodyRigKind.Segment;
+            part.WearAll(BodyRigWear.None);
+            StudioBody.DressGarment(part, 1, BodyRigRules.DefaultWear(part.Kind, part.Side));
+            Assert.That(part.Wears, Is.EqualTo(new[] { BodyRigWear.Wrap, BodyRigWear.Wrap, BodyRigWear.None, BodyRigWear.None }));
+            Assert.That(StudioBody.MixedGarments(part), Is.Empty, "Gloves and shoes have nothing for it.");
+            part.Wears[1] = BodyRigWear.None;
+            Assert.That(StudioBody.MixedGarments(part), Is.EqualTo(new[] { 0, 1 }));
+            part.WearAll(BodyRigWear.None);
+            Assert.That(StudioBody.MixedGarments(part), Is.Empty);
+        });
+        await Client.WaitPost(() =>
+        {
+            _window.SetPerGarment(true);
+            _window.SetGarment(0);
+            _window.SetWear(BodyRigWear.RLeg);
+        });
+        await RunTicks(5);
+
+        // Dolls in other outfits stand by, in the body, until the mode is left.
+        var others = (EntityUid?[]) Value("_outfitDolls")!;
+        Assert.That(others.All(d => d != null && CEntMan.System<ClientBodyRigSystem>().IsWorn(d.Value)), Is.True);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        Assert.That(others.All(d => d == null), Is.True);
+
+        await Client.WaitAssertion(() =>
+        {
+            var body = StudioDocument.Copy(Doc.Body!);
+            StudioBody.SetKind(body, leg, BodyRigKind.Arm);
+            StudioBody.SetSide(body, leg, BodyRigSide.Right);
+            Assert.That(body.Parts[leg].Wears, Is.EqualTo(new[] { BodyRigWear.RLeg, BodyRigWear.RArm, BodyRigWear.RArm, BodyRigWear.RArm }),
+                "What was set by hand stays.");
+            Assert.That(Doc.Body!.Parts[leg].Wears[1], Is.EqualTo(BodyRigWear.LLeg), "A copy doesn't share what it wears.");
+
+            body.Parts[leg].Depth = new[] { BodyRigDepth.Front, BodyRigDepth.Front, BodyRigDepth.Behind, BodyRigDepth.Front };
+            Assert.That(StudioBody.Dressing(body, leg, 1), Is.EqualTo(StudioDressing.Unreachable));
+        });
+    }
+
+    /// <summary>A uniform and a hardsuit are wrapped around a segment, and a coat ends where it begins.</summary>
+    [Test]
+    public async Task LongGarmentsWrapSegments()
+    {
+        await Click("_customButton");
+        await Pick(StudioPick.Part(0));
+        await Click("_addPart");
+        var segment = Doc.Body!.Parts.Count - 1;
+        await Client.WaitPost(() =>
+        {
+            Invoke("EditBody", (Action<BodyRigData>) (body => StudioBody.SetKind(body, segment, BodyRigKind.Segment)));
+            _window.SetMode(StudioMode.Clothing);
+        });
+        await RunTicks(15);
+        Assert.That(Doc.Body!.Parts[segment].Wears, Has.All.EqualTo(BodyRigWear.Wrap), "A segment is wrapped unless told otherwise.");
+
+        var others = (EntityUid?[]) Value("_outfitDolls")!;
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Map(0, "jumpsuit"), Is.EqualTo("jumpsuit"), "uniform");
+            Assert.That(Map(1, "outerClothing"), Is.EqualTo("outerClothing-short"), "armor");
+            Assert.That(Map(2, "outerClothing"), Is.EqualTo("outerClothing"), "hardsuit");
+            Assert.That(Map(3, "outerClothing"), Is.EqualTo("outerClothing-short"), "coat");
+            Assert.That(Map(0, "shoes"), Is.EqualTo("shoes"));
+
+            // What is wrapped has a map of the garment's own, and the rest the body's.
+            Assert.That(Layer(2, "outerClothing").ActualRsi, Is.Not.EqualTo(Layer(0, "shoes").ActualRsi));
+            Assert.That(Layer(2, "outerClothing").ActualRsi, Is.Not.EqualTo(Layer(0, "jumpsuit").ActualRsi));
+            Assert.That(Layer(3, "outerClothing").ActualRsi, Is.EqualTo(Layer(0, "shoes").ActualRsi));
+            Assert.That(Layer(0, "jumpsuit").ActualRsi, Is.Not.EqualTo(Layer(0, "shoes").ActualRsi));
+            Assert.That(Layer(0, "jumpsuit").ActualRsi!.Size, Is.EqualTo(Layer(0, "shoes").ActualRsi!.Size));
+        });
+
+        string Map(int doll, string slot)
+        {
+            return Layer(doll, slot).State.Name;
+        }
+
+        SpriteComponent.Layer Layer(int doll, string slot)
+        {
+            var sprite = CEntMan.GetComponent<SpriteComponent>(others[doll]!.Value);
+            var keys = CEntMan.GetComponent<InventorySlotsComponent>(others[doll]!.Value).VisualLayerKeys[slot];
+            return (SpriteComponent.Layer) sprite[sprite.LayerMapGet(keys.First(key => key.EndsWith("-displacement")))];
+        }
+    }
+
+    /// <summary>Helmet up puts a suit's helmet on the dolls instead of a hat, and takes it off again with the suit.</summary>
+    [Test]
+    public async Task HelmetsGoUp()
+    {
+        await Click("_customButton");
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Clothing));
+        await RunTicks(10);
+        var others = (EntityUid?[]) Value("_outfitDolls")!;
+        Assert.That(await Head(2), Is.Null, "It starts down.");
+
+        await Click("_hat");
+        await Click("_raised");
+        await RunTicks(10);
+        Assert.That(Control<CheckBox>("_hat").Pressed, Is.True, "The helmet goes where the hat is.");
+        Assert.That(await Head(2), Is.EqualTo("ClothingHeadHelmetHardsuitEngineering"));
+        Assert.That(await Head(0), Is.Null, "A uniform has no helmet.");
+        await Client.WaitAssertion(() =>
+        {
+            var doll = others[2]!.Value;
+            var sprite = CEntMan.GetComponent<SpriteComponent>(doll);
+            var keys = CEntMan.GetComponent<InventorySlotsComponent>(doll).VisualLayerKeys["head"];
+            Assert.That(keys, Is.Not.Empty, "It is drawn.");
+            Assert.That(keys.All(key => sprite.LayerMapTryGet(key, out _)), Is.True);
+        });
+
+        await Client.WaitAssertion(() =>
+        {
+            // A modsuit is on the back, and a hat makes way for its helmet.
+            var raise = typeof(CharacterStudioWindow).GetMethod("Raise", Private)!;
+            var inventory = CEntMan.System<InventorySystem>();
+            foreach (var (item, slot) in new[] { ("ClothingOuterHardsuitM86", "outerClothing"), ("ClothingModsuitRogue", "back") })
+            {
+                var doll = others[0]!.Value;
+                inventory.TryUnequip(doll, "head", silent: true, force: true, reparent: false);
+                var hat = CEntMan.SpawnEntity("ClothingHeadHatBeret", Robust.Shared.Map.MapCoordinates.Nullspace);
+                Assert.That(inventory.TryEquip(doll, hat, "head", true, true), Is.True);
+                Assert.That(inventory.TryEquip(doll, CEntMan.SpawnEntity(item, Robust.Shared.Map.MapCoordinates.Nullspace), slot, true, true), Is.True, item);
+                raise.Invoke(_window, new object[] { doll, null });
+                Assert.That(CEntMan.Deleted(hat), Is.True, item);
+                Assert.That(inventory.TryGetSlotEntity(doll, "head", out _), Is.True, item);
+                if (slot == "back")
+                {
+                    foreach (var part in new[] { "head", "gloves", "shoes", "outerClothing" })
+                    {
+                        Assert.That(inventory.TryGetSlotEntity(doll, part, out var worn), Is.True, part);
+                        Assert.That(CEntMan.HasComponent<ModPartComponent>(worn), Is.True, part);
+                        var keys = CEntMan.GetComponent<InventorySlotsComponent>(doll).VisualLayerKeys[part];
+                        Assert.That(keys.Any(key => key.Contains("sealed")), Is.True, $"{part} is drawn sealed");
+                    }
+                }
+
+                inventory.TryUnequip(doll, slot, silent: true, force: true, reparent: false);
+            }
+        });
+
+        await Click("_raised");
+        await RunTicks(10);
+        Assert.That(await Head(2), Is.Null);
+
+        async Task<string> Head(int doll)
+        {
+            string worn = null;
+            await Client.WaitPost(() =>
+            {
+                if (CEntMan.System<InventorySystem>().TryGetSlotEntity(others[doll]!.Value, "head", out var item))
+                    worn = CEntMan.GetComponent<MetaDataComponent>(item.Value).EntityPrototype?.ID;
+            });
+            return worn;
+        }
+    }
+
+    /// <summary>What the preview lists doesn't overlap, and a layer's name is shown before the notes on it.</summary>
+    [Test]
+    public async Task TextIsNotCovered([Values] bool frames)
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        if (frames)
+            await FillFrames();
+
+        await Client.WaitAssertion(() =>
+        {
+            var rows = Control<Label>("_summary").Parent!.Children.Where(c => c.Visible).ToList();
+            var bottom = float.MinValue;
+            foreach (var row in rows)
+            {
+                Assert.That(row.Position.Y, Is.GreaterThanOrEqualTo(bottom), $"{row} is covered by what is above it.");
+                // What is in it may reach below it.
+                bottom = row.Children.Select(c => row.Position.Y + c.Position.Y + c.Height).Append(row.Position.Y + row.Height).Max() - 1;
+            }
+
+            var texts = Descendants(_window).OfType<StudioRowText>().ToList();
+            Assert.That(texts, Has.Count.GreaterThan(10));
+            foreach (var text in texts)
+            {
+                var name = (Label) text.GetChild(0);
+                Assert.That(name.Width, Is.GreaterThanOrEqualTo(Math.Min(name.DesiredSize.X, text.Width) - 1), name.Text);
+            }
+        });
+    }
+
+    /// <summary>A gear mount starts in the middle of its part, dressed dolls wear gear on it, and the body's cap is kept.</summary>
+    [Test]
+    public async Task PartsHaveGearMounts()
+    {
+        const string type = "WGGearMountPack";
+        await Click("_customButton");
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Clothing));
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        await RunTicks(10);
+
+        async Task Give(int part, string mount)
+        {
+            await Pick(StudioPick.Part(part));
+            await Client.WaitPost(() => _window.SetMount(mount));
+            await RunTicks(30);
+        }
+
+        var leg = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Leg);
+        var mount = Control<OptionButton>("_mount");
+        await Give(leg, type);
+        var slot = WGGearMount.SlotName(leg, type);
+        await Client.WaitAssertion(() =>
+        {
+            var inventory = CEntMan.System<InventorySystem>();
+            Assert.Multiple(() =>
+            {
+                Assert.That(mount.SelectedId, Is.Not.Zero);
+                Assert.That(Control<Button>("_placeMount").Visible, Is.True);
+                Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Mount, leg)!.Y, Has.All.GreaterThan(0), "A leg is below the middle.");
+                Assert.That(Control<Button>("_errorButton").Visible, Is.False);
+                Assert.That(inventory.TryGetSlotEntity(Dolls[0]!.Value, slot, out _), Is.True, "The doll shows the gear.");
+            });
+        });
+
+        await Click("_placeMount");
+        Assert.That(Control<OptionButton>("_anchorSlot").ItemCount, Is.GreaterThan(1));
+
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        await Give(0, "WGGearMountBand");
+        await Pick(StudioPick.Part(1));
+        Assert.That(mount.Disabled, Is.True, "The body has all the mounts it may.");
+
+        await Give(leg, "");
+        Assert.Multiple(() =>
+        {
+            Assert.That(mount.Disabled, Is.False);
+            Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Mount, leg), Is.Null, "The anchor goes with the mount.");
+        });
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CEntMan.System<InventorySystem>().HasSlot(Dolls[0]!.Value, slot), Is.False);
+        });
+    }
+
+    /// <summary>
+    /// The window's parts stay inside it, and it fits a 1280x720 screen, whatever is picked. Every layout settles
+    /// instead of asking for another one each frame.
+    /// </summary>
+    [Test]
+    public async Task FitsTheScreen([Values] bool frames)
+    {
+        await Click("_customButton");
+        await RunTicks(5);
+        await Click("_addMarking");
+        if (frames)
+            await FillFrames();
+
+        var marking = StudioPick.Marking(Doc.Markings[0].Key);
+        foreach (var (pick, mode) in new[]
+                 {
+                     (StudioPick.Body, StudioMode.Draw), (StudioPick.Part(0), StudioMode.Draw), (StudioPick.Part(5), StudioMode.Draw),
+                     (marking, StudioMode.Draw), (StudioPick.Part(5), StudioMode.Clothing), (StudioPick.Part(5), StudioMode.Arrange),
+                     (StudioPick.Part(5), StudioMode.Anchors),
+                 })
+        {
+            await Pick(pick);
+            await Client.WaitPost(() =>
+            {
+                if (frames)
+                    _window.PickPose(mode == StudioMode.Clothing ? -1 : 3);
+
+                _window.SetMode(mode);
+            });
+            await RunTicks(1);
+            await Client.WaitAssertion(() =>
+            {
+                _window.SetSize = new Vector2(1240, 690);
+                _window.Measure(new Vector2(1240, 690));
+                _window.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(1240, 690)));
+                var canvas = Control<Control>("_canvas");
+                var host = canvas.Parent!;
+                Assert.That(canvas.Size.X, Is.EqualTo(canvas.Size.Y), "The canvas is square.");
+                Assert.That(canvas.Size.X, Is.LessThanOrEqualTo(host.Size.X));
+                Assert.That(canvas.Size.Y, Is.LessThanOrEqualTo(host.Size.Y));
+                Assert.That(canvas.Size.X, Is.GreaterThanOrEqualTo(256), $"The canvas has room to draw in, in {mode} with {pick} picked: {host.Size}.");
+                var views = _window.Contents.Children.SelectMany(Descendants).OfType<StudioDollView>().Where(v => v.VisibleInTree).ToList();
+                var dolls = (StudioDollView[]) Value("_views")!;
+                Assert.That(dolls.Select(v => v.Parent!.Size.Y), Has.All.GreaterThanOrEqualTo(128), "The dolls are shown whole.");
+                Assert.That(dolls, Is.SubsetOf(views));
+                foreach (var view in views)
+                {
+                    Assert.That(view.Parent!.Size.Y, Is.GreaterThanOrEqualTo(view.MinSize.Y), "The outfits are shown whole.");
+                }
+
+                if (frames && pick != marking && mode != StudioMode.Clothing)
+                {
+                    var panel = Control<Control>("_posePanel");
+                    Assert.That(panel.VisibleInTree, Is.True, $"{mode} {pick}");
+                    var scroll = panel.Parent!;
+                    while (scroll is not ScrollContainer)
+                    {
+                        scroll = scroll.Parent!;
+                    }
+
+                    Assert.That(Control<Control>("_resetPose").VisibleInTree, Is.True);
+                    foreach (var control in Descendants(panel).Concat(Descendants(Control<Control>("_anchorPanel"))).Where(c => c.VisibleInTree))
+                    {
+                        var right = control.GlobalPosition.X - scroll.GlobalPosition.X + control.Size.X;
+                        Assert.That(right, Is.LessThanOrEqualTo(scroll.Size.X + 0.5f), $"{control} {control.ToolTip} is cut off.");
+                        Assert.That(control.Size.X, Is.GreaterThanOrEqualTo(control.DesiredSize.X - 1), $"{control} {control.ToolTip} is squeezed.");
+                    }
+                }
+
+                var rules = Descendants(_window).OfType<Label>().Single(l => l.Text == Loc.GetString("wg-character-studio-rules"));
+                Assert.That(rules.ClipText, Is.True);
+                rules.ClipText = false;
+                rules.Measure(Vector2Helpers.Infinity);
+                Assert.That(rules.Width, Is.GreaterThanOrEqualTo(rules.DesiredSize.X), "The rules are cut off.");
+                rules.ClipText = true;
+                _window.Measure(new Vector2(1240, 690));
+                _window.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(1240, 690)));
+
+                foreach (var field in new[] { "_undoButton", "_wearButton", "_addMarking", "_errorButton", "_status", "_partName", "_colour" })
+                {
+                    var control = Control<Control>(field);
+                    if (!control.VisibleInTree)
+                        continue;
+
+                    var at = control.GlobalPosition - _window.GlobalPosition + control.Size;
+                    Assert.That(at.X, Is.LessThanOrEqualTo(1240), $"{field} fits horizontally with {pick} picked");
+                    Assert.That(at.Y, Is.LessThanOrEqualTo(690), $"{field} fits vertically with {pick} picked");
+                }
+            });
+            await RunTicks(3);
+            await Client.WaitAssertion(() =>
+                Assert.That(Control<CustomMarkingCanvas>("_canvas").Parent!.IsMeasureValid, Is.True, "The canvas lays out again every frame."));
+        }
+    }
+
+    /// <summary>Saving one thing after another waits out the server's cooldowns instead of failing on them.</summary>
+    [Test]
+    public async Task SavesOneAfterAnother()
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            await Click("_addMarking");
+            await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        }
+
+        Assert.That(Doc.Markings, Has.Count.EqualTo(2));
+        await Client.WaitPost(() => _window.Save(true, false));
+        for (var i = 0; i < 60 && Doc.Markings.Any(m => m.Unsaved); i++)
+        {
+            await RunTicks(5);
+            await Task.Delay(50);
+        }
+
+        Assert.That(Doc.Markings.Any(m => m.Unsaved), Is.False, Control<Label>("_status").Text);
+        await RunTicks(5);
+        // Both are drawn alike, so the character wears the one drawing once.
+        Assert.That(_profile.CustomMarkings, Has.Count.EqualTo(1));
+        Assert.That(_profile.BodyRig, Is.Null, "Drawing markings alone leaves the species' body.");
+    }
+
+    /// <summary>Once the creator moved on to another character, saving no longer puts anything on one.</summary>
+    [Test]
+    public async Task ReleasedSavesToTheLibraryOnly()
+    {
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() => _window.Release());
+        Assert.That(Control<Button>("_wearButton").Disabled, Is.True);
+        await Click("_saveButton");
+        await WaitFor(() => !Doc.Markings[0].Unsaved);
+        Assert.That(Doc.Markings[0].Entry, Is.Not.Null, Control<Label>("_status").Text);
+        Assert.That(_profile.CustomMarkings, Is.Empty);
+    }
+
+    /// <summary>
+    /// A body saved for one character is the one another character goes on with, and is listed there while shared;
+    /// what is saved new once the creator moved on is every character's.
+    /// </summary>
+    [Test]
+    public async Task BodiesOfOtherCharactersAreReached()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        await Client.WaitPost(() =>
+        {
+            CloseStudio(_window);
+            _window = Open(0);
+        });
+        await RunTicks(10);
+        await Click("_customButton");
+        await Client.WaitPost(() => _window.Save(true, false));
+        await WaitFor(() => !Doc.BodyUnsaved && Value("_saving") is false, 400);
+        var first = Doc.BodyEntry;
+        Assert.That(first, Is.Not.Zero, Control<Label>("_status").Text);
+        Assume.That(bodies.Library!.Single(e => e.Id == first).Slot, Is.Zero, "The test player has no character in slot 0.");
+
+        await Client.WaitPost(() =>
+        {
+            CloseStudio(_window);
+            _window = Open(1);
+        });
+        await WaitFor(() => Doc.BodyEntry != 0, 200);
+        Assert.That(Doc.BodyEntry, Is.EqualTo(first), "Saving would make a copy rather than go over it.");
+
+        await Client.WaitPost(() => bodies.Publish(first, true));
+        await WaitFor(() => bodies.Library!.Single(e => e.Id == first).Published, 200);
+        Assert.That(bodies.Library!.Single(e => e.Id == first).ListedFor(1), Is.True, "Shared, it can be stopped from here.");
+        await Client.WaitPost(() => bodies.Publish(first, false));
+
+        await Client.WaitPost(() => _window.Release());
+        await Click("_saveNewButton");
+        await WaitFor(() => Value("_saving") is false && Doc.BodyEntry != first, 400);
+        var copy = bodies.Library!.SingleOrDefault(e => e.Id == Doc.BodyEntry);
+        Assert.That(copy, Is.Not.Null, Control<Label>("_status").Text);
+        Assert.That(copy!.Slot, Is.Null, "Saved after moving on, it is for every character.");
+
+        await Client.WaitPost(() =>
+        {
+            bodies.Delete(first);
+            bodies.Delete(copy.Id);
+        });
+        await RunTicks(10);
+    }
+
+    private async Task AssertStatus(string loc)
+    {
+        await Client.WaitAssertion(() => Assert.That(Control<Label>("_status").Text, Is.EqualTo(Loc.GetString(loc))));
+    }
+
+    /// <summary>A body that the server doesn't have neither holds up what is made in its place, nor comes off unasked.</summary>
+    [Test]
+    public async Task MissingBodiesHoldUpNothing()
+    {
+        var lost = new string('e', BodyRigRules.HashLength);
+        await Client.WaitPost(() =>
+        {
+            CloseStudio(_window);
+            _profile = _profile.WithBodyRig(lost);
+            _window = Open();
+        });
+        Assert.That(Value("_loading"), Is.Not.Null);
+        await WaitFor(() => Value("_loading") == null);
+        await RunTicks(5);
+        await AssertStatus("wg-body-rig-error-missing");
+
+        await Click("_wearButton");
+        await RunTicks(5);
+        Assert.That(_profile.BodyRig, Is.EqualTo(lost), "It was taken off, though nobody chose so.");
+
+        await Click("_customButton");
+        await Click("_wearButton");
+        await WaitFor(() => !Doc.BodyUnsaved && Value("_saving") is false, 400);
+        Assert.That(_profile.BodyRig, Is.EqualTo(Doc.BodyHash).And.Not.EqualTo(lost), Control<Label>("_status").Text);
+        await AssertStatus("wg-character-studio-worn");
+        await Client.WaitPost(() => CEntMan.System<ClientBodyRigSystem>().Delete(Doc.BodyEntry));
+        await RunTicks(10);
+    }
+
+    /// <summary>What is put on only once the server has it isn't said to be worn when the creator has moved on meanwhile.</summary>
+    [Test]
+    public async Task LeftBehindIsNotWorn()
+    {
+        await Click("_customButton");
+        await Client.WaitPost(() =>
+        {
+            _window.Save(true, false);
+            _window.Release();
+        });
+        await WaitFor(() => Value("_saving") is false, 400);
+        Assert.That(_profile.BodyRig, Is.Null);
+        await AssertStatus("wg-character-studio-saved");
+        await Client.WaitPost(() => CEntMan.System<ClientBodyRigSystem>().Delete(Doc.BodyEntry));
+        await RunTicks(10);
+    }
+
+    /// <summary>Anchors stay within the canvas, however far off they are typed, so that the draft can be opened again.</summary>
+    [Test]
+    public async Task TypedNumbersStayInBounds()
+    {
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            _window.SetMode(StudioMode.Anchors);
+            foreach (var field in new[] { "_anchorX", "_anchorY" })
+            {
+                Control<SpinBox>(field).Value = BodyRigRules.MaxCanvas;
+                Control<SpinBox>(field).Value = -BodyRigRules.MaxCanvas - 1;
+            }
+
+            var anchor = Doc.Body!.Anchors.Single();
+            Assert.That((anchor.X[0], anchor.Y[0]), Is.EqualTo((Doc.Body.Canvas, Doc.Body.Canvas)));
+
+            _window.SetMode(StudioMode.Draw);
+            _window.Pick(StudioPick.Part(1));
+            var order = Doc.Body.Parts[1].Order[0];
+            var box = ((SpinBox[]) Value("_order")!)[0];
+            foreach (var value in new[] { -1, 256, 1000 })
+            {
+                box.Value = value;
+            }
+
+            Assert.That(Doc.Body.Parts[1].Order[0], Is.EqualTo(order));
+            Assert.That(BodyRigRules.Validate(StudioDocument.Copy(Doc.Body), BodyRigRules.Limits.Default), Is.Null);
+            Assert.That(StudioDraft.Decode(StudioDraft.Of(Doc, "").Encode())?.Body, Is.Not.Null);
+        });
+    }
+
+    /// <summary>A drawing taken back to what it was before it was saved isn't saved as it is, and is open only once.</summary>
+    [Test]
+    public async Task UndoneSavesAreUnsaved()
+    {
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() => Doc.UpdateMarking(Doc.Markings[0].Key, m => m with { Name = "Undone" }));
+        await Click("_saveButton");
+        await WaitFor(() => Value("_saving") is false && !Doc.Markings[0].Unsaved, 400);
+        var entry = Doc.Markings[0].Entry!.Value;
+        await Client.WaitAssertion(() =>
+        {
+            // Drawn on, and saved over what it was.
+            var key = Doc.Markings[0].Key;
+            var later = entry with { Hash = new string('a', CustomMarkingRules.HashLength) };
+            var art = Doc.Markings[0].Art!.Clone();
+            Doc.EditMarking(key, m => m with { Art = art, Hash = later.Hash });
+            Doc.UpdateMarking(key, m => m with { Entry = later });
+            Assert.That(Doc.Markings[0].Unsaved, Is.False);
+            Doc.Undo();
+            Assert.That(Doc.Markings[0].Hash, Is.EqualTo(entry.Hash));
+            Assert.That(Doc.Markings[0].Unsaved, Is.True, "The library has the later drawing.");
+            Doc.UpdateMarking(key, m => m with { Entry = entry });
+
+            // Drawn on since, it is open all the same.
+            Doc.EditMarking(key, m => m with { Art = art, Hash = null, Worn = null });
+            _window.OpenMarking(entry, art, "Again");
+            Assert.That(Doc.Markings, Has.Count.EqualTo(1));
+            Assert.That(_window.Picked, Is.EqualTo(StudioPick.Marking(key)));
+        });
+        await Client.WaitPost(() => CEntMan.System<CustomMarkingSystem>().Delete(entry.Id));
+        await RunTicks(10);
+    }
+
+    /// <summary>A body saved as new leaves the one it was opened from in the library as it was.</summary>
+    [Test]
+    public async Task SavesAsNew()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        await Click("_customButton");
+        await Client.WaitPost(() => Doc.BodyName = "Kept");
+        await Click("_saveButton");
+        await WaitFor(() => Value("_saving") is false, 400);
+        var (first, hash) = (Doc.BodyEntry, Doc.BodyHash);
+        Assert.That(first, Is.Not.Zero, Control<Label>("_status").Text);
+
+        await Client.WaitPost(() =>
+        {
+            Doc.EditBody(body => body.Parts[1].Name = "Changed");
+            Press(Control<Button>("_saveNewButton"));
+        });
+        await WaitFor(() => Value("_saving") is false && Doc.BodyEntry != first, 1500);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Doc.BodyEntry, Is.Not.EqualTo(first).And.Not.Zero, Control<Label>("_status").Text);
+            Assert.That(Doc.BodyUnsaved, Is.False);
+            var kept = bodies.Library!.Single(entry => entry.Id == first);
+            var made = bodies.Library!.Single(entry => entry.Id == Doc.BodyEntry);
+            Assert.That((kept.Name, kept.Hash), Is.EqualTo(("Kept", hash)));
+            Assert.That(made.Name, Is.Not.EqualTo("Kept"));
+            Assert.That(made.Hash, Is.EqualTo(Doc.BodyHash).And.Not.EqualTo(hash));
+            bodies.Delete(first);
+            bodies.Delete(Doc.BodyEntry);
+        });
+        await RunTicks(10);
+    }
+
+    /// <summary>A copy that the server refuses doesn't rename what it was to be a copy of.</summary>
+    [Test]
+    public async Task RefusedCopiesRenameNothing()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        var limit = Server.CfgMan.GetCVar(BodyRigCVars.LibraryLimit);
+        await Click("_customButton");
+        await Client.WaitPost(() => Doc.BodyName = "Copied");
+        await Click("_saveButton");
+        await WaitFor(() => Value("_saving") is false, 400);
+        Assert.That(Doc.BodyEntry, Is.Not.Zero, Control<Label>("_status").Text);
+        try
+        {
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(BodyRigCVars.LibraryLimit, 1));
+            await RunTicks(5);
+            await Client.WaitPost(() => Press(Control<Button>("_saveNewButton")));
+            await WaitFor(() => Value("_saving") is false, 1500);
+            Assert.That(Doc.BodyName, Is.EqualTo("Copied"));
+            Assert.That(Doc.BodyUnsaved, Is.False);
+            await AssertStatus("wg-body-rig-error-full");
+        }
+        finally
+        {
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(BodyRigCVars.LibraryLimit, limit));
+            await Client.WaitPost(() => bodies.Delete(Doc.BodyEntry));
+            await RunTicks(10);
+        }
+    }
+
+    /// <summary>A marking put on in the creator while it is open here is swapped for what it is saved as.</summary>
+    [Test]
+    public async Task SavesWhatWasPutOnSince()
+    {
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Click("_saveButton");
+        await WaitFor(() => Value("_saving") is false && !Doc.Markings[0].Unsaved, 400);
+        var entry = Doc.Markings[0].Entry!.Value;
+        await Client.WaitPost(() =>
+        {
+            _profile = _profile.WithCustomMarkings(new List<CustomMarking> { new(entry.Hash, entry.Placement) });
+            Doc.EditMarking(Doc.Markings[0].Key, m => m with { Placement = CustomMarkingPlacement.Front });
+            _window.Save(true, false);
+        });
+        await WaitFor(() => Value("_saving") is false, 1500);
+        Assert.That(_profile.CustomMarkings, Is.EqualTo(new[] { new CustomMarking(entry.Hash, CustomMarkingPlacement.Front) }));
+        await Client.WaitPost(() => CEntMan.System<CustomMarkingSystem>().Delete(entry.Id));
+        await RunTicks(10);
+    }
+
+    /// <summary>A save that is refused goes to the part at fault, and errors give this server's limits.</summary>
+    [Test]
+    public async Task RefusedSavesGoToTheFault()
+    {
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            var torso = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Torso);
+            Doc.EditBody(body =>
+            {
+                body.Parts[torso].Tint = BodyRigTint.Skin;
+                for (var i = 0; i < 3; i++)
+                {
+                    var tail = StudioBody.Add(body, torso, $"Tail {i}");
+                    Assert.That(body.Parts[tail].Tint, Is.EqualTo(BodyRigTint.Skin), "A new part is of the skin it grows out of.");
+                    body.Parts[tail].Pixels = (byte[]) body.Parts[torso].Pixels.Clone();
+                    StudioBody.SetKind(body, tail, BodyRigKind.Tail);
+                    StudioBody.SetAbility(body, tail, BodyRigAbility.Holds, true);
+                }
+            });
+            _window.Pick(StudioPick.Body);
+            _window.Save(false, false);
+            Assert.That(Value("_saving"), Is.False);
+            Assert.That(_window.Picked, Is.EqualTo(StudioPick.Part(Doc.Body!.Parts.Count - 1)));
+            Assert.That(Control<Label>("_status").Text, Does.Contain("Tail 2").And.Contain("4"));
+            Assert.That(Control<Label>("_summary").Text, Does.Contain($"{Doc.Body.Parts.Count} of 24"));
+
+            var bodies = CEntMan.System<ClientBodyRigSystem>();
+            foreach (var error in new[] { "parts", "holders", "segments", "movers", "budget", "crowded", "small", "small-core",
+                         "small-frame", "total-frames", "total-loop-frames", "loop-sheets", "small-loop", "redrawn", "size" })
+            {
+                Assert.That(bodies.ErrorText($"wg-body-rig-error-{error}"), Does.Not.Contain("{").And.Not.Contain("wg-body-rig"), error);
+            }
+        });
+    }
+
+    /// <summary>A part fades as a marking does, in the frames that draw it again too, and a drag of the slider is one step.</summary>
+    [Test]
+    public async Task PartsFade()
+    {
+        await Click("_customButton");
+        var part = Doc.Body!.Parts.FindIndex(p => Opaque(p) > 0);
+        var before = Doc.Body.Parts[part].Pixels;
+        var solid = Enumerable.Range(0, before.Length / 4).First(i => before[i * 4 + 3] == 255) * 4 + 3;
+        await Client.WaitPost(() => Doc.EditBody(body => body.Animations.Add(new BodyRigAnimation
+        {
+            Frames = { new BodyRigFrame { Parts = { new BodyRigFramePart { Part = part, Pixels = body.Parts[part].Pixels } } } },
+        })));
+        await Pick(StudioPick.Part(part));
+
+        var slider = Descendants(_window).OfType<Slider>().Single(control => control.Name == "PartFade");
+        Assert.That(slider.VisibleInTree, Is.True);
+        await Client.WaitPost(() =>
+        {
+            foreach (var percent in new[] { 80, 40 })
+            {
+                slider.Value = percent;
+                Invoke("FlushFade");
+            }
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Doc.Body!.Parts[part].Pixels[solid], Is.EqualTo(102));
+            Assert.That(Doc.Body.Frames(BodyRigTrigger.Walk)![0].Get(part)!.Pixels![solid], Is.EqualTo(102), "the frame is faded too");
+            Assert.That(before[solid], Is.EqualTo(255), "the art it was faded from is left as it was");
+        });
+
+        // The slider says how opaque the part is, so after another edit and another pick it is where it was left, and
+        // can go back up.
+        await Client.WaitPost(() => Doc.EditBody(_ => { }));
+        await Pick(StudioPick.Body);
+        await Pick(StudioPick.Part(part));
+        Assert.That(slider.Value, Is.EqualTo(40));
+        await Client.WaitPost(() =>
+        {
+            slider.Value = 100;
+            Invoke("FlushFade");
+        });
+        Assert.That(Doc.Body!.Parts[part].Pixels[solid], Is.EqualTo(255));
+
+        await Client.WaitPost(() =>
+        {
+            Doc.Undo();
+            Doc.Undo();
+            Doc.Undo();
+        });
+        Assert.That(Doc.Body!.Parts[part].Pixels, Is.SameAs(before), "each fading of a part is one step");
+    }
+
+    /// <summary>A part has a colour of its own on the dolls too, and colours picked in a row are one step.</summary>
+    [Test]
+    public async Task PartsHaveTheirOwnColour()
+    {
+        await Click("_customButton");
+        await Pick(StudioPick.Part(0));
+        Assert.That(Control<Control>("_tintColourRow").VisibleInTree, Is.False);
+        await Client.WaitPost(() => Doc.EditBody(body => body.Parts[0].Tint = BodyRigTint.Custom));
+        await Pick(StudioPick.Part(0));
+        Assert.That(Control<Control>("_tintColourRow").VisibleInTree, Is.True);
+
+        var picker = Control<WolfgateColorPicker>("_tintColour");
+        await Client.WaitPost(() =>
+        {
+            foreach (var colour in new[] { Color.Lime, Color.Blue, Color.Red })
+            {
+                picker.OnColorChanged!.Invoke(colour);
+                Invoke("FlushColour");
+            }
+        });
+
+        Assert.That(Doc.Body!.Parts[0].Colour, Is.EqualTo(0xFF0000));
+        Assert.That(picker.Color, Is.EqualTo(Color.Red));
+        Assert.That(Control<CustomMarkingCanvas>("_canvas").ArtTint, Is.EqualTo(Color.Red));
+
+        // The dolls are drawn with it: no green is left in what only this part shows.
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        await WaitFor(() => Value("_localBody") == Doc.Body);
+        await Client.WaitAssertion(() =>
+        {
+            var alone = Doc.Body!.Clone();
+            alone.Parts.RemoveRange(1, alone.Parts.Count - 1);
+            alone.Anchors.Clear();
+            alone.Animations.Clear();
+            alone.Parts[0].Parent = -1;
+            var before = BodyRigRules.Tint(alone, Color.White, Color.White).Parts[0].Pixels;
+            Assert.That(Enumerable.Range(0, before.Length / 4).All(i => before[i * 4 + 1] == 0));
+            Assert.That(Enumerable.Range(0, before.Length / 4).Any(i => before[i * 4] > 0));
+            Assert.That(bodies.TryGetVariant((string) Value("_localKey")!, ulong.MaxValue, Color.White, Color.White, out var variant));
+            Assert.That(variant!.Rig.Parts[0].Pixels.Where((_, i) => i % 4 == 1), Has.All.Zero);
+        });
+
+        await Click("_undoButton");
+        Assert.That(Doc.Body!.Parts[0].Colour, Is.EqualTo(BodyRigRules.White));
+        Assert.That(Doc.Body.Parts[0].Tint, Is.EqualTo(BodyRigTint.Custom));
+        await Click("_redoButton");
+        Assert.That(Doc.Body!.Parts[0].Colour, Is.EqualTo(0xFF0000));
+
+        // One dragged about is taken after a moment, or at once by whatever else is done.
+        await Client.WaitPost(() => picker.OnColorChanged!.Invoke(Color.Lime));
+        await Pick(StudioPick.Body);
+        Assert.That(Doc.Body!.Parts[0].Colour, Is.EqualTo(0x00FF00));
+        Assert.That(StudioBody.Add(StudioDocument.Copy(Doc.Body), 0, "Part"), Is.EqualTo(Doc.Body.Parts.Count));
+        var kept = StudioBody.Extract(Doc.Body, 0);
+        Assert.That(kept.Parts[0].Colour, Is.EqualTo(0x00FF00), "A part takes its colour along.");
+    }
+
+    /// <summary>Saving the creator loads its character again, which the studio open on it outlives; another character doesn't keep it.</summary>
+    [Test]
+    public async Task StudioOutlivesTheCreatorsSave()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var controller = Client.ResolveDependency<IUserInterfaceManager>().GetUIController<CharacterStudioUIController>();
+            controller.OpenBody(() => _profile, _ => { }, _ => { }, 0);
+            Assert.That(controller.IsOn(0), Is.True);
+            Assert.That(controller.IsOn(1), Is.False);
+            Assert.That(controller.IsOn(null), Is.False);
+            controller.Studio!.Release();
+            Assert.That(controller.IsOn(0), Is.False);
+            controller.Close();
+            Assert.That(controller.Studio, Is.Null);
+        });
+    }
+
+    /// <summary>Whatever the species, a new custom body is what the character looked like, and nothing is left to do on it.</summary>
+    [Test]
+    public async Task TemplateKeepsLooks()
+    {
+        var limits = CEntMan.System<ClientBodyRigSystem>().Limits;
+        var eyed = 0;
+        await Client.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var species in Client.ProtoMan.EnumeratePrototypes<SpeciesPrototype>().Where(s => s.RoundStart))
+                {
+                    _profile = HumanoidCharacterProfile.DefaultWithSpecies(species.ID);
+                    var body = (BodyRigData) Invoke("MakeTemplate");
+                    Assert.That(body, Is.Not.Null, $"{species.ID} has no body to start from.");
+                    if (body == null)
+                        continue;
+
+                    var tasks = StudioChecklist.Of(body, limits)
+                        .ConvertAll(task => $"{task.Loc} on {(task.Part < 0 ? "the body" : body.Parts[task.Part].Name)}");
+                    Assert.That(tasks, Is.Empty, $"{species.ID}: a new body has something left to do.");
+                    Assert.That(BodyRigRules.Validate(StudioDocument.Copy(body), limits), Is.Null, species.ID);
+                    if (EyesLayer(species.ID) is not { } eyes)
+                        continue;
+
+                    eyed++;
+                    var part = body.Parts.Find(p => p.Tint == BodyRigTint.Eyes);
+                    Assert.That(part, Is.Not.Null, $"{species.ID}: the eyes ({eyes}) are gone.");
+                    Assert.That(part == null || Opaque(part) > 0, Is.True, $"{species.ID}: the eyes ({eyes}) are blank.");
+                    Assert.That(part == null || part.Wears.All(wear => wear == BodyRigWear.Under), Is.True,
+                        $"{species.ID}: clothing isn't drawn over the eyes.");
+                }
+            });
+        });
+        Assert.That(eyed, Is.GreaterThan(5), "Hardly a species has eyes to check.");
+        _profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
+    }
+
+    /// <summary>The state a species' eyes are drawn with, or null when it has none.</summary>
+    private string EyesLayer(string species)
+    {
+        var sprites = Client.ProtoMan.Index<SpeciesPrototype>(species).SpriteSet;
+        var layers = Client.ProtoMan.Index<HumanoidSpeciesBaseSpritesPrototype>(sprites).Sprites;
+        return layers.TryGetValue(HumanoidVisualLayers.Eyes, out var id)
+            ? (Client.ProtoMan.Index<HumanoidSpeciesSpriteLayer>(id).BaseSprite as SpriteSpecifier.Rsi)?.RsiState
+            : null;
+    }
+
+    /// <summary>A species marking stays on the new body, where and how it was drawn.</summary>
+    [Test]
+    public async Task TemplateKeepsMarkings()
+    {
+        var plain = HumanoidCharacterProfile.DefaultWithSpecies("Reptilian");
+        await Reopen(plain.WithCharacterAppearance(plain.Appearance.WithMarkings(new List<Marking>())));
+        await Click("_customButton");
+        var without = Doc.Body!;
+
+        var tail = Client.ProtoMan.EnumeratePrototypes<MarkingPrototype>()
+            .First(m => m.BodyPart == HumanoidVisualLayers.Tail && m.SpeciesRestrictions?.Contains("Reptilian") == true);
+        var marking = new Marking(tail.ID, Enumerable.Repeat(Color.Red, tail.Sprites.Count).ToList());
+        await Reopen(plain.WithCharacterAppearance(plain.Appearance.WithMarkings(new List<Marking> { marking })));
+        await Click("_customButton");
+        var with = Doc.Body!;
+        Assert.That(with.Parts, Has.Count.GreaterThan(without.Parts.Count), "The tail is gone.");
+        var name = with.Parts.Select(p => p.Name).Except(without.Parts.Select(p => p.Name)).First();
+        var part = with.Parts.Find(p => p.Name == name)!;
+        Assert.Multiple(() =>
+        {
+            Assert.That(Opaque(part), Is.Positive);
+            Assert.That(part.Kind, Is.EqualTo(BodyRigKind.None), "A marking is decoration.");
+            Assert.That(part.Tint, Is.EqualTo(BodyRigTint.None), "It has the marking's own colour.");
+            var red = Enumerable.Range(0, part.Pixels.Length / 4).Where(i => part.Pixels[i * 4 + 3] != 0);
+            Assert.That(red.All(i => part.Pixels[i * 4 + 1] == 0 && part.Pixels[i * 4 + 2] == 0), Is.True, "It is drawn in red.");
+        });
+    }
+
+    /// <summary>A custom body shows no species markings, so the studio adds one as decoration where its limb is.</summary>
+    [Test]
+    public async Task RegularMarkingsBecomeParts()
+    {
+        var tail = Client.ProtoMan.EnumeratePrototypes<MarkingPrototype>()
+            .First(m => m.BodyPart == HumanoidVisualLayers.Tail && m.SpeciesRestrictions?.Contains("Reptilian") == true);
+        var plain = HumanoidCharacterProfile.DefaultWithSpecies("Reptilian");
+        var none = plain.WithCharacterAppearance(plain.Appearance.WithMarkings(new List<Marking>()));
+        var tailed = plain.WithCharacterAppearance(plain.Appearance.WithMarkings(new List<Marking>
+        {
+            new(tail.ID, Enumerable.Repeat(Color.Red, tail.Sprites.Count).ToList()),
+        }));
+
+        async Task Add()
+        {
+            await Client.WaitPost(() => Invoke("AddRegular", tail));
+            await RunTicks(5);
+        }
+
+        await Reopen(tailed);
+        await Click("_customButton");
+        var template = Doc.Body!;
+
+        await Reopen(none);
+        Assert.That(Control<OptionButton>("_regular").Visible, Is.False, "A species' body shows them already.");
+        await Click("_customButton");
+        var bare = Doc.Body!;
+        Assert.That(Control<OptionButton>("_regular").Visible, Is.True);
+        Assert.That(Control<OptionButton>("_regular").Disabled, Is.True, "There are none to add.");
+
+        _profile = tailed;
+        await RunTicks(5);
+        Assert.That(Control<OptionButton>("_regular").Disabled, Is.False, "The character was given one while the studio is open.");
+        Assert.That(Control<OptionButton>("_regular").ItemCount, Is.EqualTo(2));
+
+        await Add();
+        var body = Doc.Body!;
+        var part = body.Parts[^1];
+        var name = template.Parts.Select(p => p.Name).Except(bare.Parts.Select(p => p.Name)).First();
+        var like = template.Parts.FindLast(p => p.Name == name)!;
+        Assert.Multiple(() =>
+        {
+            Assert.That(BodyRigRules.Validate(StudioDocument.Copy(body), Client.System<ClientBodyRigSystem>().Limits), Is.Null);
+            Assert.That(body.Parts, Has.Count.EqualTo(template.Parts.Count));
+            Assert.That(body.Parts[part.Parent].Kind, Is.EqualTo(BodyRigKind.Torso), "A tail is on the torso.");
+            Assert.That(part.Name, Is.EqualTo(name));
+            Assert.That(part.Kind, Is.EqualTo(BodyRigKind.None));
+            Assert.That(part.Tint, Is.EqualTo(like.Tint));
+            Assert.That(part.Wears, Is.EqualTo(like.Wears));
+            Assert.That(part.Depth, Is.EqualTo(like.Depth));
+            Assert.That(body.Canvas, Is.EqualTo(template.Canvas));
+            Assert.That(part.Pixels, Is.EqualTo(like.Pixels), "It looks as it does on the species' body.");
+        });
+
+        await Click("_undoButton");
+        Assert.That(Doc.Body!.Parts, Has.Count.EqualTo(bare.Parts.Count));
+        await Client.WaitPost(() => Invoke("EditBody", (Action<BodyRigData>) (edited =>
+        {
+            StudioBody.Resize(edited, BodyRigRules.MaxCanvas);
+            StudioBody.Move(edited, new List<int> { 0 }, Enumerable.Repeat(new Vector2i(0, -3), BodyRigRules.Facings).ToArray());
+        })));
+        await RunTicks(5);
+        var torso = Doc.Body!;
+        await Add();
+        for (var f = 0; f < BodyRigRules.Facings; f++)
+        {
+            if (StudioBody.Centre(body, body.Parts.Count - 1, f) is not { } was)
+                continue;
+
+            var frame = new Vector2(torso.FrameX - body.FrameX, torso.FrameY - body.FrameY);
+            var now = StudioBody.Centre(Doc.Body!, Doc.Body!.Parts.Count - 1, f);
+            Assert.That((now!.Value - was - frame - new Vector2(0, -3)).Length(), Is.LessThan(0.01f), $"It moved with the torso, facing {f}.");
+        }
+    }
+
+    /// <summary>Closes the studio and opens it on another character.</summary>
+    private async Task Reopen(HumanoidCharacterProfile profile)
+    {
+        await CloseStudio();
+        _profile = profile;
+        await Client.WaitPost(() => _window = Open());
+        await RunTicks(10);
+    }
+
+    /// <summary>Moving art moves the other facings as they would see it, with what hangs from the part, as one step.</summary>
+    [Test]
+    public async Task ArrangeMovesEveryFacing()
+    {
+        await Click("_customButton");
+        var arm = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Arm && p.Side == BodyRigSide.Right);
+        var hand = Doc.Body!.Parts.FindIndex(p => p.Parent == arm && p.Kind == BodyRigKind.Hand);
+        await Pick(StudioPick.Part(arm));
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Arrange));
+        await RunTicks(5);
+        Assert.That(Control<Control>("_arrangePanel").Visible, Is.True);
+        var before = Doc.Body!;
+
+        await Call("Arrow", -1, 0);
+        await Call("Arrow", 0, -1);
+        foreach (var part in new[] { arm, hand })
+        {
+            for (var f = 0; f < BodyRigRules.Facings; f++)
+            {
+                var moved = StudioBody.Centre(Doc.Body!, part, f);
+                var was = StudioBody.Centre(before, part, f);
+                Assert.That(moved == null, Is.EqualTo(was == null));
+                if (was is not { } from)
+                    continue;
+
+                var by = f switch { 0 => new Vector2(-1, -1), 1 => new Vector2(1, -1), _ => new Vector2(0, -1) };
+                Assert.That((moved!.Value - from - by).Length(), Is.LessThan(0.01f), $"Part {part}, facing {f}");
+            }
+        }
+
+        await Click("_undoButton");
+        await Click("_undoButton");
+        Assert.That(Doc.Body!.Parts[hand].Pixels, Is.EqualTo(before.Parts[hand].Pixels));
+
+        await Client.WaitPost(() => Control<CheckBox>("_allFacings").Pressed = false);
+        await Client.WaitPost(() => Control<CheckBox>("_withAttached").Pressed = false);
+        await Call("Arrow", 0, -1);
+        Assert.That(StudioBody.Centre(Doc.Body!, arm, 0)!.Value.Y, Is.EqualTo(StudioBody.Centre(before, arm, 0)!.Value.Y - 1).Within(0.01f));
+        Assert.That(StudioBody.Centre(Doc.Body!, arm, 1), Is.EqualTo(StudioBody.Centre(before, arm, 1)));
+        Assert.That(StudioBody.Centre(Doc.Body!, hand, 0), Is.EqualTo(StudioBody.Centre(before, hand, 0)));
+    }
+
+    /// <summary>Gives the body a pose with as many frames as it may have, and picks one of them.</summary>
+    private async Task FillFrames()
+    {
+        await Click("_newPose");
+        for (var i = 1; i < BodyRigRules.MaxFramesCap; i++)
+        {
+            await Client.WaitPost(() => Invoke("AddPose"));
+        }
+
+        await Client.WaitPost(() => _window.PickPose(3));
+        await RunTicks(10);
+        Assert.That(Doc.Body!.Frames(BodyRigTrigger.Pose), Has.Count.EqualTo(BodyRigRules.MaxFramesCap));
+    }
+
+    /// <summary>A player makes a walking animation: frames with parts moved and drawn anew, which the dolls show and play.</summary>
+    [Test]
+    public async Task MakesAWalk()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        Assert.That(Control<Control>("_posePanel").Visible, Is.False, "A species' body has none.");
+        await Click("_customButton");
+        await RunTicks(10);
+        var leg = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Leg && p.Side == BodyRigSide.Right);
+        var foot = Doc.Body!.Parts.FindIndex(p => p.Parent == leg && p.Kind == BodyRigKind.Foot);
+        await Pick(StudioPick.Part(leg));
+        Assert.That(Control<Control>("_poseControls").Visible, Is.False);
+        var still = Doc.Body!;
+        await Click("_makeMotion");
+        await Click("_addPose");
+        Assert.That(Frames(), Has.Count.EqualTo(2));
+        Assert.That(Picked(), Is.EqualTo(1));
+
+        List<BodyRigFrame> Frames() => Doc.Body!.Frames(BodyRigTrigger.Walk)!;
+        int Picked() => (int) Value("_pose")!;
+        byte[] Canvas() => ((CustomMarkingArt) typeof(CharacterStudioWindow).GetProperty("Art", Private)!.GetValue(_window)!).Pixels;
+
+        // Arranged in a frame, the leg takes the foot along there and nowhere else.
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Arrange));
+        await Call("Arrow", 0, -1);
+        await Call("Arrow", 1, 0);
+        var moves = BodyRigPose.Moves(Doc.Body!, Frames()[1]);
+        Assert.Multiple(() =>
+        {
+            Assert.That(moves[foot][0], Is.EqualTo(new Vector2i(1, -1)));
+            Assert.That(moves[foot][1], Is.EqualTo(new Vector2i(-1, -1)), "Seen from the back.");
+            Assert.That(moves[foot][2], Is.EqualTo(new Vector2i(0, -1)));
+            Assert.That(Frames()[0].Parts, Is.Empty);
+            Assert.That(Doc.Body!.Parts[leg].Pixels, Is.EqualTo(still.Parts[leg].Pixels), "The body stands as it did.");
+            Assert.That(Canvas(), Is.EqualTo(BodyRigPose.Apply(Doc.Body, Frames()[1]).Parts[leg].Pixels), "The canvas shows the frame.");
+        });
+
+        // The modes that set what all frames share aren't open in one.
+        Assert.That(Control<Button>("_makeMotion").Visible, Is.False);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Clothing));
+        Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Arrange));
+
+        // Drawn on in a frame, a part gets art of its own there.
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        await RunTicks(2);
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        Assert.That(Frames()[1].Get(leg)!.Pixels, Is.Not.Null);
+        Assert.That(Frames()[1].Get(leg)!.Pixels, Is.EqualTo(Canvas()));
+        Assert.That(Doc.Body!.Parts[leg].Pixels, Is.EqualTo(still.Parts[leg].Pixels));
+        await Click("_undoButton");
+        Assert.That(Frames()[1].Get(leg)!.Pixels, Is.Null);
+        Assert.That(Picked(), Is.EqualTo(1));
+        await Click("_redoButton");
+        await Call("Nudge", 0, -1);
+        Assert.That(Frames()[1].Get(leg)!.Y[0], Is.EqualTo(-2), "A nudge is a move too.");
+        await Click("_undoButton");
+        await Click("_resetPose");
+        Assert.That(Frames()[1].Parts, Is.Empty);
+        await Click("_undoButton");
+
+        // The dolls show the frame picked, and play all of them when told to.
+        await RunTicks(40);
+        await Client.WaitAssertion(() =>
+        {
+            foreach (var doll in Dolls)
+            {
+                Assert.That(bodies.PoseOf(doll!.Value)?.Index, Is.EqualTo(1));
+            }
+        });
+        await Click("_playMotion");
+        var seen = new HashSet<int>();
+        for (var i = 0; i < 60; i++)
+        {
+            await RunTicks(1);
+            await Client.WaitPost(() => seen.Add(bodies.PoseOf(Dolls[0]!.Value)?.Index ?? -1));
+        }
+
+        Assert.That(seen, Does.Contain(0).And.Contain(1));
+
+        // Moved off the canvas, the leg can be moved back, where it isn't drawn again.
+        await Client.WaitPost(() => _window.PickPose(0));
+        var kept = (byte[]) Canvas().Clone();
+        await Call("ArrangeBy", new Vector2i(0, 32));
+        Assert.That(Canvas(), Has.All.Zero);
+        await Call("ArrangeBy", new Vector2i(0, -32));
+        Assert.That(Canvas(), Is.EqualTo(kept));
+        await Client.WaitPost(() => _window.PickPose(1));
+
+        // Standing again, and with the frames moved about and taken out.
+        await Click("_poseEarlier");
+        Assert.That(Picked(), Is.Zero);
+        Assert.That(Frames()[0].Parts, Is.Not.Empty);
+        await Client.WaitPost(() => Control<FloatSpinBox>("_poseTime").Value = 0.2f);
+        await Call("EditFrame", (Action<BodyRigData, BodyRigFrame>) ((_, frame) => frame.Time = 200));
+        await Click("_poseTimeAll");
+        Assert.That(Frames().All(frame => frame.Time == 200), Is.True);
+        await Client.WaitPost(() => _window.PickPose(-1));
+        await RunTicks(40);
+        await Client.WaitAssertion(() => Assert.That(bodies.PoseOf(Dolls[0]!.Value), Is.Null));
+        Assert.That(Canvas(), Is.EqualTo(still.Parts[leg].Pixels));
+        Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+
+        // Kept as unsaved work and as a file, the frames come back.
+        var draft = StudioDraft.Decode(StudioDraft.Of(Doc, "Walker").Encode());
+        Assert.That(draft?.Body?.Frames(BodyRigTrigger.Walk), Has.Count.EqualTo(2));
+        await Client.WaitPost(() => _window.PickPose(0));
+        await Click("_removePose");
+        await Click("_removePose");
+        Assert.That(Doc.Body!.Animations, Is.Empty);
+        Assert.That(Picked(), Is.EqualTo(-1));
+        Assert.That(Control<Control>("_poseControls").Visible, Is.False);
+    }
+
+    /// <summary>A player turns an item about its middle and hides it in one facing, and does more to it in a frame.</summary>
+    [Test]
+    public async Task TurnsItems()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        await Pick(StudioPick.Body);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Anchors));
+        await Call("PickAnchor", (BodyRigAnchorSlot.Back, -1));
+        var pin = Pin();
+        foreach (var degrees in new[] { 90, 180, 10, 33, 77, -120, 0 })
+        {
+            await Call("TurnAnchor", degrees);
+            Assert.That((Pin() - pin).Length(), Is.LessThan(0.72f), $"Its middle stays at {degrees}.");
+        }
+
+        Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Back)!.IsEmpty, Is.True, "Turned back it is where it was.");
+        await Call("TurnAnchor", -90);
+        var standing = Doc.Body!.GetAnchor(BodyRigAnchorSlot.Back)!;
+        Assert.That(standing.Turn, Is.EqualTo(new[] { 270, 0, 0, 0 }));
+        Assert.That(Control<SpinBox>("_anchorTurn").Value, Is.EqualTo(-90));
+        Assert.That(Control<Button>("_anchorReset").Visible, Is.False);
+
+        // What a frame does comes on top, in that frame only.
+        await Click("_newPose");
+        Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Anchors), "Items are placed in frames too.");
+        Assert.That(Control<Control>("_posePanel").Visible, Is.True);
+        Assert.That(Control<SpinBox>("_anchorTurn").Value, Is.Zero);
+        pin = Pin();
+        await Call("TurnAnchor", 45);
+        Assert.That((Pin() - pin).Length(), Is.LessThan(0.72f));
+        await Call("Arrow", 3, -2);
+        await Call("EditAnchor", (Action<BodyRigAnchor>) (anchor => anchor.Hides[1] = true));
+        var added = Frame().GetAnchor(BodyRigAnchorSlot.Back)!;
+        Assert.That(added.Turn[0], Is.EqualTo(45));
+        Assert.That(added.Hides, Is.EqualTo(new[] { false, true, false, false }));
+        Assert.That((Pin() - pin - new Vector2(3, -2)).Length(), Is.LessThan(0.72f));
+        Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Back)!.Turn, Is.EqualTo(standing.Turn));
+
+        // It moves along with its part besides, and a copied frame keeps it.
+        var before = Pin();
+        var torso = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Torso);
+        await Call("EditFrame", (Action<BodyRigData, BodyRigFrame>) ((_, frame) => frame.Ensure(torso).Y[0] = 4));
+        Assert.That(Pin() - before, Is.EqualTo(new Vector2(0, 4)));
+        await Click("_addPose");
+        Assert.That(Frame().GetAnchor(BodyRigAnchorSlot.Back)!.Turn[0], Is.EqualTo(45));
+        Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+        Assert.That(BodyRigRules.Validate(StudioDocument.Copy(Doc.Body!), BodyRigRules.Limits.Default), Is.Null);
+        var draft = StudioDraft.Decode(StudioDraft.Of(Doc, "Turner").Encode());
+        Assert.That(draft?.Body?.Frames(BodyRigTrigger.Pose)?[0].GetAnchor(BodyRigAnchorSlot.Back)?.Turn[0], Is.EqualTo(45));
+        await Call("EditFrame", (Action<BodyRigData, BodyRigFrame>) ((_, frame) => frame.Anchors.Clear()));
+        Assert.That(Frame().Anchors, Is.Empty);
+
+        BodyRigFrame Frame() => Doc.Body!.Frames(BodyRigTrigger.Pose)![(int) Value("_pose")!];
+        Vector2 Pin() => (Vector2) Invoke("PinOf", Doc.Body!, BodyRigAnchorSlot.Back, -1)!;
+    }
+
+    /// <summary>A player places the anatomy their character has, and only with adult content on.</summary>
+    [Test]
+    public async Task PlacesAnatomy()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        await Pick(StudioPick.Body);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Anchors));
+        Assert.That(Slots(), Has.None.EqualTo(BodyRigAnchorSlot.Penis));
+
+        _profile = _profile.WithAge(30).WithGenitals(GenitalTestHelpers.FullProfile().WithVagina(null));
+        await Rebuild();
+        Assert.That(Slots(), Has.None.EqualTo(BodyRigAnchorSlot.Penis), "Adult content is off.");
+        await GenitalConsentTestHelpers.SetPlayerConsent(Pair, GenitalTestHelpers.MasterToggle);
+        await Rebuild();
+        Assert.That(Slots(), Does.Contain(BodyRigAnchorSlot.Penis).And.Contain(BodyRigAnchorSlot.Breasts));
+        Assert.That(Slots(), Has.None.EqualTo(BodyRigAnchorSlot.Vagina), "The character has none.");
+
+        await Call("PickAnchor", (BodyRigAnchorSlot.Back, -1));
+        Assert.That(Control<Control>("_anatomy").Visible, Is.False);
+        await Call("PickAnchor", (BodyRigAnchorSlot.Penis, -1));
+        Assert.That(Control<Control>("_anatomy").Visible, Is.True);
+        Assert.That(Control<Button>("_anchorOwn").Disabled, Is.True);
+        var own = BodyRigAnatomy.Default(Doc.Body!, BodyRigAnchorSlot.Penis);
+        Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Penis), Is.Null);
+
+        // Seen from another side or flipped, its middle stays.
+        var pin = Pin();
+        foreach (var view in new[] { 3, 4, 1 })
+        {
+            await Call("Repivot", (Action<BodyRigAnchor>) (anchor => anchor.View[0] = view));
+            Assert.That((Pin() - pin).Length(), Is.LessThan(1.5f), $"From side {view}.");
+        }
+
+        await Call("Repivot", (Action<BodyRigAnchor>) (anchor => anchor.Flips[0] = true));
+        Assert.That((Pin() - pin).Length(), Is.LessThan(1.5f));
+        Assert.That(Control<CheckBox>("_anchorFlips").Pressed, Is.True);
+        Assert.That(Control<OptionButton>("_anchorView").SelectedId, Is.EqualTo(1));
+        var anchor = Doc.Body!.GetAnchor(BodyRigAnchorSlot.Penis)!;
+        Assert.That((anchor.Part, anchor.X[2], anchor.Y[2]), Is.EqualTo((own.Part, own.X[2], own.Y[2])), "It starts from where it was.");
+        await Call("EditAnchor", (Action<BodyRigAnchor>) (edited => edited.Part = 1));
+        Assert.That(Control<OptionButton>("_anchorPart").SelectedId, Is.EqualTo(1));
+        Assert.That(BodyRigRules.Validate(StudioDocument.Copy(Doc.Body!), BodyRigRules.Limits.Default), Is.Null);
+        var draft = StudioDraft.Decode(StudioDraft.Of(Doc, "Placer").Encode());
+        Assert.That(draft?.Body?.GetAnchor(BodyRigAnchorSlot.Penis)?.Part, Is.EqualTo(1));
+
+        // It moves with its part, when that is arranged and in a frame.
+        pin = Pin();
+        await Call("EditBody", (Action<BodyRigData>) (body =>
+            StudioBody.Move(body, new List<int> { 1 }, new[] { new Vector2i(2, 1), default, default, default })));
+        Assert.That(Pin() - pin, Is.EqualTo(new Vector2(2, 1)));
+        await Click("_newPose");
+        Assert.That(Control<OptionButton>("_anchorPart").Disabled, Is.True);
+        Assert.That(Control<Button>("_anchorOwn").Visible, Is.False);
+        pin = Pin();
+        await Call("EditFrame", (Action<BodyRigData, BodyRigFrame>) ((_, frame) => frame.Ensure(1).Y[0] = 4));
+        await Call("Arrow", 3, 0);
+        Assert.That(Pin() - pin, Is.EqualTo(new Vector2(3, 4)));
+
+        IEnumerable<BodyRigAnchorSlot> Slots() => ((List<(BodyRigAnchorSlot Slot, int Part)>) Value("_anchorChoices")!).Select(choice => choice.Slot);
+        Vector2 Pin() => (Vector2) Invoke("PinOf", Doc.Body!, BodyRigAnchorSlot.Penis, -1)!;
+
+        async Task Rebuild()
+        {
+            await Client.WaitPost(() => Invoke("RebuildDolls"));
+            await RunTicks(5);
+        }
+    }
+
+    /// <summary>Items aren't placed on the standing body by a player who has a marking picked while a frame is worked on.</summary>
+    [Test]
+    public async Task ItemsArePlacedInTheFrameAfterAMarking()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        await Pick(StudioPick.Body);
+        await Click("_newPose");
+        await Click("_addMarking");
+        await RunTicks(5);
+        var marking = StudioPick.Marking(Doc.Markings[0].Key);
+        Assert.That(_window.Picked, Is.EqualTo(marking));
+
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Anchors));
+        await RunTicks(2);
+        Assert.That(_window.Picked, Is.EqualTo(StudioPick.Body));
+        Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Anchors));
+        Assert.That(Control<Control>("_posePanel").Visible, Is.True);
+        var standing = Doc.Body!.GetAnchor(BodyRigAnchorSlot.Hair)?.X[0] ?? 0;
+        await Client.WaitPost(() =>
+        {
+            Invoke("PickAnchor", (BodyRigAnchorSlot.Hair, -1));
+            Invoke("Arrow", 3, 0);
+        });
+        await RunTicks(2);
+        Assert.That(Doc.Body!.Frames(BodyRigTrigger.Pose)![0].GetAnchor(BodyRigAnchorSlot.Hair)?.X[0], Is.EqualTo(3));
+        Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Hair)?.X[0] ?? 0, Is.EqualTo(standing));
+
+        // A marking picked meanwhile is drawn on.
+        await Pick(marking);
+        Assert.That(_window.Picked, Is.EqualTo(marking));
+        Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Draw));
+
+        // The body is still in the frame that was picked.
+        await Pick(StudioPick.Body);
+        Assert.That((int) Value("_pose")!, Is.Zero);
+    }
+
+    /// <summary>What a frame does to an item a part carries goes along when parts are copied, mirrored, moved and taken away.</summary>
+    [Test]
+    public async Task FrameAnchorsFollowTheirParts()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            var body = StudioDocument.Copy(Doc.Body!);
+            var hand = body.Parts.FindIndex(p => p.Kind == BodyRigKind.Hand && p.Side == BodyRigSide.Right);
+            var frame = new BodyRigFrame();
+            frame.EnsureAnchor(BodyRigAnchorSlot.Hand, hand).Turn[2] = 30;
+            body.Animations.Add(new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = "Wave", Frames = { frame } });
+
+            var twin = StudioBody.Mirror(body, hand, name => name + " 2");
+            Assert.That(frame.GetAnchor(BodyRigAnchorSlot.Hand, twin)!.Turn, Is.EqualTo(new[] { 0, 0, 0, 330 }));
+            var moved = StudioBody.Reorder(body, twin, 0);
+            Assert.That(frame.GetAnchor(BodyRigAnchorSlot.Hand, moved)!.Turn[3], Is.EqualTo(330));
+            StudioBody.Remove(body, moved);
+            Assert.That(frame.Anchors, Has.Count.EqualTo(1));
+            Assert.That(frame.Anchors[0].Part, Is.EqualTo(hand));
+            StudioBody.SetKind(body, hand, BodyRigKind.None);
+            Assert.That(frame.Anchors, Is.Empty, "It holds nothing any more.");
+        });
+    }
+
+    /// <summary>A player gives a part a loop: frames that change nothing but that part, played when they want.</summary>
+    [Test]
+    public async Task MakesLoops()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        await Click("_customButton");
+        await RunTicks(10);
+        var head = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Head);
+        var eyes = Doc.Body!.Parts.FindIndex(p => p.Tint == BodyRigTint.Eyes);
+        Assert.That(eyes, Is.GreaterThanOrEqualTo(0));
+        await Pick(StudioPick.Body);
+        Assert.That(Control<Button>("_newLoop").Disabled, Is.True, "No part is picked.");
+        await Pick(StudioPick.Part(head));
+        Assert.That(Control<Button>("_newLoop").Disabled, Is.True, "The head wears clothing.");
+        Assert.That(Control<Button>("_newLoop").ToolTip, Does.Contain("clothing"));
+        await Pick(StudioPick.Part(eyes));
+        Assert.That(Control<Button>("_newLoop").Disabled, Is.False);
+        await Click("_newLoop");
+
+        BodyRigAnimation Loop() => Doc.Body!.Animation(BodyRigTrigger.Loop)!;
+
+        Assert.That(Loop().Part, Is.EqualTo(eyes));
+        Assert.That(Loop().Name, Is.Not.Empty);
+        Assert.That(Control<OptionButton>("_motionPick").SelectedId, Is.EqualTo(100));
+        Assert.That(Control<Control>("_loopRow").VisibleInTree, Is.True);
+
+        // Nothing of the panel is covered or cut off, with the most settings a loop has and its frames shown.
+        await Call("EditPose", (Action<BodyRigAnimation>) (loop => loop.When = BodyRigWhen.Button));
+        await Client.WaitAssertion(() =>
+        {
+            _window.SetSize = new Vector2(1240, 690);
+            _window.Measure(new Vector2(1240, 690));
+            _window.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(1240, 690)));
+            var panel = Control<Control>("_posePanel");
+            var bottom = float.MinValue;
+            foreach (var row in panel.Children.Where(c => c.Visible).SelectMany(c => c.Children).Where(c => c.VisibleInTree))
+            {
+                Assert.That(row.Position.X + row.Width, Is.LessThanOrEqualTo(panel.Width + 1), $"{row} is cut off.");
+                bottom = MathF.Max(bottom, row.Height);
+            }
+
+            Assert.That(bottom, Is.GreaterThan(0));
+            Assert.That(Control<Control>("_canvas").Size.X, Is.GreaterThanOrEqualTo(256), "The canvas has room to draw in.");
+        });
+        await Call("EditPose", (Action<BodyRigAnimation>) (loop => loop.When = BodyRigWhen.Always));
+        Assert.That(Control<CheckBox>("_poseStays").Visible, Is.False);
+        Assert.That(Control<Control>("_poseEnd").Visible, Is.False, "It always plays.");
+        await Call("EditPose", (Action<BodyRigAnimation>) (loop => loop.When = BodyRigWhen.Button));
+        Assert.That(Control<Control>("_poseEnd").Visible, Is.True);
+        await Call("EditPose", (Action<BodyRigAnimation>) (loop => loop.When = BodyRigWhen.Always));
+
+        // The eyes move, and nothing else can be changed in its frames.
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Arrange));
+        await Call("Arrow", 0, 1);
+        Assert.That(Loop().Frames[0].Get(eyes)!.Y[0], Is.EqualTo(1));
+        await Pick(StudioPick.Part(head));
+        var before = BodyRigCodec.Encode(Doc.Body!, false);
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Call("Arrow", 0, 1);
+        await Call("Nudge", 1, 0);
+        Assert.That(BodyRigCodec.Encode(Doc.Body!, false), Is.EqualTo(before));
+        await Client.WaitPost(() => _window.PickMotion(BodyRigTrigger.Loop, 0));
+        Assert.That(Control<Button>("_newLoop").Disabled, Is.False, "Picking a loop picks its part, which may have another.");
+        await Click("_addPose");
+        await Call("EditFrame", (Action<BodyRigData, BodyRigFrame>) ((_, frame) => frame.Get(eyes)!.Y = new[] { 2, 2, 2, 2 }));
+        Assert.That(Loop().Frames.ConvertAll(frame => frame.Get(eyes)!.Y[0]), Is.EqualTo(new[] { 1, 2 }));
+        Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+
+        // The dolls show the frame picked, rest while the body stands, and play.
+        await RunTicks(40);
+        await Client.WaitAssertion(() => Assert.That(bodies.StepOf(Dolls[0]!.Value, 0), Is.EqualTo(2)));
+        await Client.WaitPost(() => _window.PickPose(-1));
+        await RunTicks(5);
+        await Client.WaitAssertion(() => Assert.That(bodies.StepOf(Dolls[0]!.Value, 0), Is.Zero));
+        await Click("_playMotion");
+        var seen = new HashSet<int>();
+        for (var i = 0; i < 60; i++)
+        {
+            await RunTicks(1);
+            await Client.WaitPost(() => seen.Add(bodies.StepOf(Dolls[0]!.Value, 0)));
+        }
+
+        Assert.That(seen, Is.SupersetOf(new[] { 1, 2 }));
+        Assert.That(seen.Max(), Is.EqualTo(2));
+        Assert.That(StudioDraft.Decode(StudioDraft.Of(Doc, "Blinker").Encode())?.Body?.Animation(BodyRigTrigger.Loop)?.Part, Is.EqualTo(eyes));
+
+        // Clothing given to the part afterwards is a fault that is told and doesn't stop the work.
+        await Call("EditBody", (Action<BodyRigData>) (body => body.Parts[eyes].WearAll(BodyRigWear.Head)));
+        await RunTicks(10);
+        Assert.That(Control<Button>("_errorButton").Visible, Is.True);
+        Assert.That(StudioDraft.Decode(StudioDraft.Of(Doc, "Blinker").Encode()), Is.Not.Null);
+        await Click("_undoButton");
+        Assert.That(Control<Button>("_errorButton").Visible, Is.False);
+
+        await Client.WaitPost(() => _window.PickMotion(BodyRigTrigger.Loop, 0));
+        while (Doc.Body!.Count(BodyRigTrigger.Loop) < BodyRigRules.MaxLoopsCap)
+        {
+            await Call("NewLoop");
+        }
+
+        Assert.That(Control<Button>("_newLoop").Disabled, Is.True);
+        await Call("NewLoop");
+        Assert.That(Doc.Body!.Count(BodyRigTrigger.Loop), Is.EqualTo(BodyRigRules.MaxLoopsCap));
+        await Click("_dropPose");
+        Assert.That(Doc.Body!.Count(BodyRigTrigger.Loop), Is.EqualTo(BodyRigRules.MaxLoopsCap - 1));
+        Assert.That(Control<OptionButton>("_motionPick").SelectedId, Is.EqualTo(100 + BodyRigRules.MaxLoopsCap - 2));
+    }
+
+    /// <summary>A player makes poses of their own: named, with frames, and with what comes after the last of them.</summary>
+    [Test]
+    public async Task MakesPoses()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        await Click("_customButton");
+        await RunTicks(10);
+        var leg = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Leg && p.Side == BodyRigSide.Right);
+        await Pick(StudioPick.Part(leg));
+        Assert.That(Control<Control>("_poseSettings").Visible, Is.False, "The walk has no name.");
+        await Click("_newPose");
+        await Click("_newPose");
+        Assert.That(Doc.Body!.Count(BodyRigTrigger.Pose), Is.EqualTo(2));
+        Assert.That(Doc.Body!.Animation(BodyRigTrigger.Pose, 1)!.Name, Is.Not.EqualTo(Doc.Body!.Animation(BodyRigTrigger.Pose)!.Name));
+        Assert.That(Control<OptionButton>("_motionPick").ItemCount, Is.EqualTo(4), "The walk, the talk and both poses.");
+        Assert.That(Control<OptionButton>("_motionPick").SelectedId, Is.EqualTo(2));
+        Assert.That(Control<Control>("_poseSettings").VisibleInTree, Is.True);
+
+        async Task Rename(string name)
+        {
+            await Client.WaitPost(() => Control<LineEdit>("_poseName").Text = name);
+            await Call("RenamePose");
+        }
+
+        BodyRigAnimation Pose(int number) => Doc.Body!.Animation(BodyRigTrigger.Pose, number)!;
+
+        await Rename("Bow");
+        Assert.That(Pose(1).Name, Is.EqualTo("Bow"));
+        await Rename(" ");
+        Assert.That(Pose(1).Name, Is.EqualTo("Bow"));
+        await Rename(Pose(0).Name.ToUpperInvariant());
+        Assert.That(Pose(1).Name, Is.EqualTo("Bow"), "Another pose has that name.");
+        Assert.That(Control<LineEdit>("_poseName").Text, Is.EqualTo("Bow"));
+        await Click("_poseStays");
+        Assert.That(Pose(1).Stays, Is.True);
+        Assert.That(Pose(0).Stays, Is.False);
+        await Call("EditPose", (Action<BodyRigAnimation>) (pose => pose.Play = BodyRigPlay.Once));
+
+        // What is moved in one pose moves in no other and not in the standing body.
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Arrange));
+        await Call("Arrow", 0, -1);
+        Assert.That(BodyRigPose.Moves(Doc.Body!, Pose(1).Frames[0])[leg][0], Is.EqualTo(new Vector2i(0, -1)));
+        Assert.That(Pose(0).Frames[0].Parts, Is.Empty);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        await RunTicks(2);
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        Assert.That(Pose(1).Frames[0].Get(leg)!.Pixels, Is.Not.Null);
+        await Click("_addPose");
+        Assert.That(Pose(1).Frames, Has.Count.EqualTo(2));
+        Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+
+        // The dolls show the pose picked; played, one that ends is played again.
+        await RunTicks(40);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(bodies.PoseOf(Dolls[0]!.Value)?.Number, Is.EqualTo(1));
+            Assert.That(bodies.PoseOf(Dolls[0]!.Value)?.Index, Is.EqualTo(1));
+        });
+        await Click("_playMotion");
+        var seen = new HashSet<int>();
+        for (var i = 0; i < 120; i++)
+        {
+            await RunTicks(1);
+            await Client.WaitPost(() => seen.Add(bodies.PoseOf(Dolls[0]!.Value)?.Index ?? -1));
+        }
+
+        Assert.That(seen, Is.EquivalentTo(new[] { 0, 1, -1 }));
+
+        // Kept as unsaved work, poses come back; undone, they go.
+        var draft = StudioDraft.Decode(StudioDraft.Of(Doc, "Poser").Encode());
+        Assert.That(draft?.Body?.Animation(BodyRigTrigger.Pose, 1)?.Name, Is.EqualTo("Bow"));
+        await Client.WaitPost(() => _window.PickMotion(BodyRigTrigger.Walk, 0));
+        Assert.That(Control<Control>("_makeMotion").Visible, Is.True);
+        await Client.WaitPost(() => _window.PickMotion(BodyRigTrigger.Pose, 1));
+        await Click("_dropPose");
+        Assert.That(Doc.Body!.Count(BodyRigTrigger.Pose), Is.EqualTo(1));
+        Assert.That(Control<OptionButton>("_motionPick").SelectedId, Is.EqualTo(1));
+        await Click("_dropPose");
+        Assert.That(Doc.Body!.Animations, Is.Empty);
+        Assert.That(Control<OptionButton>("_motionPick").SelectedId, Is.Zero);
+        await Click("_undoButton");
+        await Click("_undoButton");
+        Assert.That(Pose(1).Name, Is.EqualTo("Bow"));
+        while (Doc.Body!.Count(BodyRigTrigger.Pose) < BodyRigRules.MaxPosesCap)
+        {
+            await Call("NewPose");
+        }
+
+        Assert.That(Control<Button>("_newPose").Disabled, Is.True);
+        await Call("NewPose");
+        Assert.That(Doc.Body!.Count(BodyRigTrigger.Pose), Is.EqualTo(BodyRigRules.MaxPosesCap));
+        Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
+    }
+
+    /// <summary>A part taken out of a body, added to another and mirrored there keeps its art, tree and order.</summary>
+    [Test]
+    public async Task PartsMoveBetweenBodies()
+    {
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            var body = Doc.Body!;
+            var arm = body.Parts.FindIndex(p => p.Kind == BodyRigKind.Arm && p.Side == BodyRigSide.Left);
+            var limits = CEntMan.System<ClientBodyRigSystem>().Limits;
+            var loose = StudioBody.Extract(body, arm);
+            Assert.That(loose.Parts.Select(p => p.Kind), Is.EqualTo(new[] { BodyRigKind.Arm, BodyRigKind.Hand }));
+            Assert.That(BodyRigRules.Validate(StudioDocument.Copy(loose), limits), Is.Not.Null, "It isn't a body.");
+            Assert.That(BodyRigRules.Validate(StudioDocument.Copy(loose), limits with { Loose = true }), Is.Null, "It is a part.");
+
+            var copy = StudioDocument.Copy(body);
+            var first = StudioBody.Graft(copy, loose, 0);
+            Assert.That(first, Is.EqualTo(body.Parts.Count));
+            Assert.That(copy.Parts[first].Parent, Is.Zero);
+            Assert.That(copy.Parts[first + 1].Parent, Is.EqualTo(first));
+            Assert.That(copy.Parts[first].Pixels, Is.EqualTo(body.Parts[arm].Pixels));
+            Assert.That(Doc.Body!.Parts, Has.Count.EqualTo(body.Parts.Count), "The body it came from is as it was.");
+            Assert.That(BodyRigRules.Validate(copy, limits), Is.Null);
+
+            // Mirrored twice, it lies where it was.
+            var twins = StudioDocument.Copy(body);
+            var twin = StudioBody.Mirror(twins, arm, name => name);
+            Assert.That(twins.Parts[twin].Side, Is.EqualTo(BodyRigSide.Right));
+            var back = StudioBody.Mirror(twins, twin, name => name);
+            Assert.That(twins.Parts[back].Pixels, Is.EqualTo(body.Parts[arm].Pixels));
+
+            // A copy shows: it isn't under what it copies in every pixel.
+            var doubled = StudioDocument.Copy(body);
+            var second = StudioBody.Duplicate(doubled, arm, name => name);
+            Assert.That(doubled.Parts[second].Pixels, Is.Not.EqualTo(body.Parts[arm].Pixels));
+            Assert.That(doubled.Parts[second].Parent, Is.EqualTo(body.Parts[arm].Parent));
+
+            var large = StudioDocument.Copy(body);
+            StudioBody.Resize(large, BodyRigRules.MaxCanvas);
+            Assert.That(StudioBody.Outgrows(body, large), Is.False, "Its art lies inside the frame.");
+            var torso = large.Parts[0].Pixels = (byte[]) large.Parts[0].Pixels.Clone();
+            torso[BodyRigRules.PixelIndex(large.Canvas, 0, 0, 0) + 3] = 255;
+            Assert.That(StudioBody.Outgrows(body, large), Is.True);
+        });
+    }
+
+    /// <summary>A part is kept, added to another body, and shared with and kept by other players, like a body.</summary>
+    [Test]
+    public async Task PartsAreKeptAndShared()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        await Click("_customButton");
+        var arm = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Arm && p.Side == BodyRigSide.Left);
+        await Client.WaitPost(() =>
+        {
+            // Its own name, as other tests leave entries behind.
+            Doc.EditBody(body => body.Parts[arm].Name = "Kept arm");
+            _window.Pick(StudioPick.Part(arm));
+        });
+        await Click("_keepPart");
+        await WaitFor(() => bodies.Library?.Any(e => e.Part && e.Name == "Kept arm") == true);
+        var entry = bodies.Library!.FirstOrDefault(e => e.Part && e.Name == "Kept arm");
+        Assert.That(entry, Is.Not.Null, Control<Label>("_status").Text);
+        Assert.That(Control<OptionButton>("_library").ItemCount, Is.EqualTo(bodies.Library!.Count(e => !e.Part && e.ListedFor(null))
+            + CEntMan.System<CustomMarkingSystem>().Library!.Count(m => m.OfferedTo(null))),
+            "A part isn't a body to open.");
+
+        // A profile can't wear a part.
+        var server = SEntMan.System<ServerBodyRigSystem>();
+        Task<BodyRigData> loading = default!;
+        await Server.WaitPost(() => loading = server.GetBody(entry!.Hash));
+        await WaitFor(() => loading.IsCompleted);
+        Assert.That(await loading, Is.Null, "A part is no body.");
+
+        await Client.WaitPost(() => _window.OpenBrowser());
+        await RunTicks(5);
+        var browser = _window.Browser!;
+        await Client.WaitPost(() => browser.Show(StudioLibraryTab.MyParts));
+        await RunTicks(10);
+        Assert.That(browser.Count, Is.Positive);
+        var count = Doc.Body!.Parts.Count;
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(bodies.TryGetLoose(entry!.Hash, out var loose), Is.True);
+            _window.AddLoose(loose!, entry.Name);
+        });
+        Assert.That(Doc.Body!.Parts, Has.Count.EqualTo(count + 2));
+        Assert.That(Doc.Body!.Parts[^1].Parent, Is.EqualTo(count));
+
+        await Client.WaitPost(() => bodies.Publish(entry!.Id, true));
+        await WaitFor(() => bodies.Library!.Any(e => e.Id == entry!.Id && e.Published));
+        BodyRigSharedEvent shared = null;
+        void OnShared(BodyRigSharedEvent ev) => shared = ev;
+        await Client.WaitPost(() =>
+        {
+            bodies.SharedReceived += OnShared;
+            bodies.RequestShared(true, "KEPT", 0);
+        });
+        await WaitFor(() => shared != null);
+        Assert.That(shared!.Entries.Select(e => e.Hash), Does.Contain(entry!.Hash), "The search ignores case.");
+        Assert.That(shared.Entries[0].Author, Is.EqualTo(ServerSession.Name));
+
+        shared = null;
+        await Client.WaitPost(() => bodies.RequestShared(false, "KEPT", 0));
+        await WaitFor(() => shared != null);
+        Assert.That(shared!.Entries, Is.Empty, "A part isn't listed with the bodies.");
+
+        // Other players' parts show in the window, and an admin's block takes them off the list.
+        await Client.WaitPost(() => browser.Show(StudioLibraryTab.Parts));
+        await WaitFor(() => browser.Count > 0);
+        Assert.That(browser.Count, Is.Positive);
+        var block = Descendants(browser).OfType<Content.Client.UserInterface.Controls.ConfirmButton>()
+            .Where(b => b.Text == Client.ResolveDependency<ILocalizationManager>().GetString("wg-character-studio-browser-block")).ToList();
+        Assert.That(block, Has.Count.EqualTo(browser.Count), "Blocking asks to be sure.");
+        Task<bool> blocking = default!;
+        await Server.WaitPost(() => blocking = server.SetBlocked(entry.Hash, true, "test"));
+        await WaitFor(() => blocking.IsCompleted);
+        shared = null;
+        await Client.WaitPost(() => bodies.RequestShared(true, "KEPT", 0));
+        await WaitFor(() => shared != null);
+        Assert.That(shared!.Entries, Is.Empty);
+        await Server.WaitPost(() => blocking = server.SetBlocked(entry.Hash, false, "test"));
+        await WaitFor(() => blocking.IsCompleted);
+        await Client.WaitPost(() =>
+        {
+            bodies.SharedReceived -= OnShared;
+            bodies.Delete(entry.Id);
+        });
+        await RunTicks(10);
+        await Client.WaitAssertion(() => Assert.That(browser.IsOpen, Is.True));
+    }
+
+    /// <summary>The checklist goes to the body as it stands, as a frame has neither the modes nor the art a task is about.</summary>
+    [Test]
+    public async Task TasksLeaveTheFrame()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        var leg = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Leg);
+        await Pick(StudioPick.Part(leg));
+        await Click("_makeMotion");
+        foreach (var mode in new[] { StudioMode.Draw, StudioMode.Clothing, StudioMode.Anchors })
+        {
+            await Client.WaitAssertion(() =>
+            {
+                _window.PickPose(0);
+                _window.SetMode(StudioMode.Arrange);
+                Assert.That(Value("_pose"), Is.Zero);
+                Invoke("GoTo", new StudioTask("wg-character-studio-task-empty", false, leg, 0, mode));
+                Assert.That(Value("_pose"), Is.EqualTo(-1));
+                Assert.That(Value("_mode"), Is.EqualTo(mode));
+            });
+            await RunTicks(2);
+        }
+    }
+
+    /// <summary>What a part's panel leads to isn't offered in a frame, so it goes to the standing body for it.</summary>
+    [Test]
+    public async Task ButtonsLeaveTheFrame([Values] bool mount)
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        var part = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Leg);
+        if (mount)
+            await Client.WaitPost(() => Doc.EditBody(body => body.Parts[part].Mount = "WGGearMountPack"));
+
+        await Pick(StudioPick.Part(part));
+        await Click("_makeMotion");
+        await Client.WaitPost(() => _window.PickPose(0));
+        await RunTicks(2);
+        var text = Client.ResolveDependency<ILocalizationManager>()
+            .GetString(mount ? "wg-character-studio-mount-place" : "wg-character-studio-clothing-open");
+        await Client.WaitAssertion(() =>
+        {
+            Press(Descendants(Control<Control>("_partPanel")).OfType<Button>().Single(b => b.Text == text));
+            Assert.That(Value("_pose"), Is.EqualTo(-1));
+            Assert.That(Value("_mode"), Is.EqualTo(mount ? StudioMode.Anchors : StudioMode.Clothing));
+        });
+    }
+
+    /// <summary>An animation that plays stops when the panel it is stopped with goes.</summary>
+    [Test]
+    public async Task PlayingStopsWithItsPanel()
+    {
+        await Click("_customButton");
+        await RunTicks(10);
+        await Click("_makeMotion");
+        await Client.WaitAssertion(() =>
+        {
+            Invoke("SetPlayingMotion", true);
+            Assert.That(Value("_playingMotion"), Is.True);
+            _window.PickPose(-1);
+            Invoke("SetPlayingMotion", true);
+            _window.SetMode(StudioMode.Clothing);
+        });
+        await RunTicks(5);
+        Assert.That(Control<Control>("_posePanel").Visible, Is.False);
+        Assert.That(Value("_playingMotion"), Is.False);
+    }
+
+    /// <summary>What doesn't go on a doll isn't kept, nor are drawings that nothing wears any more.</summary>
+    [Test]
+    public async Task NothingIsLeftBehind()
+    {
+        var drafts = (HashSet<string>) typeof(CustomMarkingSystem).GetField("_drafts", Private)!
+            .GetValue(CEntMan.System<CustomMarkingSystem>())!;
+        var before = drafts.Count;
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await RunTicks(30);
+        Assert.That(drafts, Has.Count.GreaterThan(before));
+        await Client.WaitAssertion(() =>
+        {
+            var item = CEntMan.SpawnEntity("Crowbar", Robust.Shared.Map.MapCoordinates.Nullspace);
+            Invoke("Equip", CEntMan.System<InventorySystem>(), Dolls[0]!.Value, item, "nowhere");
+            Assert.That(CEntMan.Deleted(item), Is.True);
+
+            // Drawn on since the preview was last made.
+            var old = (List<string>) Value("_oldDrafts")!;
+            var art = new CustomMarkingArt();
+            art.SetPixel(0, 0, 0, 0, new SixLabors.ImageSharp.PixelFormats.Rgba32(255, 0, 0, 255));
+            old.Add(CEntMan.System<CustomMarkingSystem>().RegisterDraft(art)!);
+            CloseStudio(_window);
+            Assert.That(drafts, Has.Count.EqualTo(before));
+        });
+    }
+
+    /// <summary>A marking opened from the library can be taken back, and stays through the steps made before it.</summary>
+    [Test]
+    public async Task LoadedMarkingsAreSteps()
+    {
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() => Doc.UpdateMarking(Doc.Markings[0].Key, m => m with { Name = "Loaded" }));
+        await Click("_saveButton");
+        await WaitFor(() => !Doc.Markings[0].Unsaved);
+        var entry = Doc.Markings[0].Entry!.Value;
+        await Client.WaitAssertion(() =>
+        {
+            CloseStudio(_window);
+            _window = Open();
+        });
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Doc.Markings, Is.Empty);
+            Assert.That(Doc.CanUndo, Is.False);
+            var items = (System.Collections.IList) Value("_items")!;
+            var library = Control<OptionButton>("_library");
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i]!.GetType().GetProperty("Marking")!.GetValue(items[i]) is CustomMarkingEntry marking && marking.Hash == entry.Hash)
+                    library.SelectId(i);
+            }
+
+            Invoke("LoadSelected");
+            Assert.That(Doc.Markings.Select(m => m.Hash), Is.EqualTo(new[] { entry.Hash }));
+            Assert.That(Doc.CanUndo, Is.True);
+            Doc.Undo();
+            Assert.That(Doc.Markings, Is.Empty);
+            Doc.Redo();
+            Assert.That(Doc.Markings.Select(m => m.Name), Is.EqualTo(new[] { "Loaded" }));
+        });
+    }
+
+    private object Value(string field)
+    {
+        return typeof(CharacterStudioWindow).GetField(field, Private)!.GetValue(_window);
+    }
+
+    private object Invoke(string method, params object[] arguments)
+    {
+        var types = arguments.Select(argument => argument.GetType()).ToArray();
+        return typeof(CharacterStudioWindow).GetMethod(method, Private, types)!.Invoke(_window, arguments);
+    }
+
+    private async Task Call(string method, params object[] arguments)
+    {
+        await Client.WaitPost(() => Invoke(method, arguments));
+        await RunTicks(2);
+    }
+
+    /// <summary>Presses a button that may be scrolled out of sight.</summary>
+    private static void Press(BaseButton button)
+    {
+        Assert.That(button.Disabled, Is.False);
+        Assert.That(button.VisibleInTree, Is.True);
+        var args = new BaseButton.ButtonEventArgs(button, new GUIBoundKeyEventArgs(Robust.Shared.Input.EngineKeyFunctions.UIClick,
+            Robust.Shared.Input.BoundKeyState.Down, default, false, Vector2.Zero, Vector2.Zero));
+        var pressed = (Action<BaseButton.ButtonEventArgs>) typeof(BaseButton).GetField("OnPressed", Private)!.GetValue(button);
+        pressed!.Invoke(args);
+    }
+
+    /// <summary>A body goes to a file and back.</summary>
+    [Test]
+    public async Task BodiesAreFiles()
+    {
+        await Click("_customButton");
+        var body = Doc.Body!;
+        var arm = StudioBody.Extract(body, 2);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_window.ReadFile(BodyRigCodec.Encode(body, true)), Is.True);
+            Assert.That(Doc.Body, Is.Not.SameAs(body));
+            Assert.That(Doc.BodyEntry, Is.Zero);
+            Assert.That(Doc.Body!.Parts.Select(p => p.Pixels), Is.EqualTo(body.Parts.Select(p => p.Pixels)));
+            var count = Doc.Body!.Parts.Count;
+            Assert.That(_window.ReadFile(BodyRigCodec.Encode(arm, true)), Is.True);
+            Assert.That(Doc.Body!.Parts, Has.Count.EqualTo(count + arm.Parts.Count), "A part is added to the body.");
+            Assert.That(_window.ReadFile(new byte[] { 1, 2, 3 }), Is.False);
+            Assert.That(_window.ReadFile(Array.Empty<byte>()), Is.False);
+        });
+    }
+
+    /// <summary>Answers that the body with unsaved work may be replaced.</summary>
+    private void Replace()
+    {
+        var prompt = Windows<StudioReplaceWindow>().Single();
+        var text = Loc.GetString("wg-character-studio-replace-open");
+        Press(Descendants(prompt).OfType<Button>().Single(b => b.Text == text));
+        Assert.That(Windows<StudioReplaceWindow>(), Is.Empty);
+    }
+
+    /// <summary>No other body takes the place of one with unsaved work unasked.</summary>
+    [Test]
+    public async Task UnsavedBodiesAreNotReplaced()
+    {
+        await Click("_customButton");
+        var file = BodyRigCodec.Encode(Doc.Body!, true);
+        await Client.WaitAssertion(() =>
+        {
+            Doc.EditBody(body => body.Parts[0].Name = "Worked on");
+            var body = Doc.Body!;
+            Assert.That(_window.ReadFile(file), Is.True);
+            Assert.That(Doc.Body, Is.SameAs(body), "It was replaced unasked.");
+            Windows<StudioReplaceWindow>().Single().Close();
+            Assert.That(Doc.Body, Is.SameAs(body));
+
+            Assert.That(_window.ReadFile(file), Is.True);
+            Replace();
+            Assert.That(Doc.Body!.Parts[0].Name, Is.Not.EqualTo("Worked on"));
+            var opened = Doc.Body;
+            Assert.That(_window.ReadFile(file), Is.True);
+            Assert.That(Windows<StudioReplaceWindow>(), Is.Empty, "Nothing was done to this one.");
+            Assert.That(Doc.Body, Is.Not.SameAs(opened));
+
+            Doc.Undo();
+            Doc.Undo();
+            Assert.That(Doc.Body, Is.SameAs(body), "It can still be undone.");
+            Invoke("MakeSpecies");
+            Assert.That(Doc.Body, Is.SameAs(body));
+        });
+        var window = _window;
+        await Client.WaitPost(() => CloseStudio(window));
+        Assert.That(Windows<StudioReplaceWindow>(), Is.Empty, "The prompt outlived the studio.");
+        await Client.WaitPost(() => _window = Open());
+    }
+
+    /// <summary>One item the server refuses is named, and the rest is saved and worn all the same.</summary>
+    [Test]
+    public async Task RefusedMarkingsHoldUpNothing()
+    {
+        await Click("_customButton");
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() => Doc.UpdateMarking(Doc.Markings[0].Key, m => m with { Name = "Refused" }));
+        await Server.WaitPost(() => Server.CfgMan.SetCVar(CustomMarkingCVars.Enabled, false));
+        try
+        {
+            // Asked directly, as the studio has no reason of its own to leave it out.
+            await Client.WaitPost(() => _window.Save(true, true));
+            await WaitFor(() => Value("_saving") is false, 1500);
+            Assert.Multiple(() =>
+            {
+                Assert.That(Doc.BodyUnsaved, Is.False, Control<Label>("_status").Text);
+                Assert.That(_profile.BodyRig, Is.EqualTo(Doc.BodyHash));
+                Assert.That(Doc.Markings[0].Unsaved, Is.True);
+                Assert.That(Control<Label>("_status").Text, Does.Contain("Refused"));
+                Assert.That(_window.IsOpen, Is.True, "It closed over what isn't saved.");
+            });
+        }
+        finally
+        {
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(CustomMarkingCVars.Enabled, true));
+            await Client.WaitPost(() => CEntMan.System<ClientBodyRigSystem>().Delete(Doc.BodyEntry));
+            await RunTicks(10);
+        }
+    }
+
+    /// <summary>A saved marking erased to nothing is named before anything is sent, and stays on the character.</summary>
+    [Test]
+    public async Task BlankMarkingsAreNamed()
+    {
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() => Doc.UpdateMarking(Doc.Markings[0].Key, m => m with { Name = "Blank" }));
+        await Client.WaitPost(() => _window.Save(true, false));
+        await WaitFor(() => Value("_saving") is false && !Doc.Markings[0].Unsaved, 400);
+        var entry = Doc.Markings[0].Entry!.Value;
+        await Client.WaitPost(() =>
+        {
+            Doc.EditMarking(Doc.Markings[0].Key, m => m with { Art = new CustomMarkingArt(), Hash = null });
+            _window.Pick(StudioPick.Body);
+            _window.Save(true, true);
+        });
+        Assert.Multiple(() =>
+        {
+            Assert.That(Value("_saving"), Is.False);
+            Assert.That(_window.IsOpen, Is.True);
+            Assert.That(Control<Label>("_status").Text, Does.Contain("Blank"));
+            Assert.That(Value("_pick"), Is.EqualTo(StudioPick.Marking(Doc.Markings[0].Key)));
+            Assert.That(_profile.CustomMarkings.Select(m => m.Hash), Is.EqualTo(new[] { entry.Hash }));
+        });
+        await Client.WaitPost(() => CEntMan.System<CustomMarkingSystem>().Delete(entry.Id));
+        await RunTicks(10);
+    }
+
+    /// <summary>The stats follow the body, and on a small screen give the inspector its place back once something is picked.</summary>
+    [Test]
+    public async Task StatsFollowTheBody()
+    {
+        var panel = Control<BodyRigStatsPanel>("_stats");
+        Assert.That(Value("_statsBeside"), Is.False, "The test's screen has no room for it.");
+        Assert.That(panel.VisibleInTree, Is.False);
+        await Click("_statsButton");
+        Assert.Multiple(() =>
+        {
+            Assert.That(panel.VisibleInTree, Is.True);
+            Assert.That(Control<Control>("_inspector").Visible, Is.False);
+            Assert.That(panel.Stats, Is.Empty, "The species' body has none.");
+        });
+
+        await Client.WaitPost(() =>
+        {
+            Invoke("MakeCustom");
+            Invoke("ShowStats", true);
+        });
+        await RunTicks(10);
+        Assert.That(panel.Stats, Is.Not.Empty);
+        Assert.That(panel.Stats.Any(s => s.Id == "no-helmet"), Is.False);
+        await Client.WaitPost(() =>
+        {
+            var head = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Head);
+            Doc.EditBody(body => body.Parts[head].Kind = BodyRigKind.None);
+            Invoke("FillStats");
+        });
+        Assert.That(panel.Stats.Any(s => s.Id == "no-helmet"), Is.True);
+        await Client.WaitAssertion(() =>
+        {
+            _window.SetSize = new Vector2(1240, 690);
+            _window.Measure(new Vector2(1240, 690));
+            _window.Arrange(UIBox2.FromDimensions(Vector2.Zero, new Vector2(1240, 690)));
+            var canvas = Control<Control>("_canvas");
+            Assert.That(canvas.Size.X, Is.GreaterThanOrEqualTo(256));
+            foreach (var label in Descendants(panel).OfType<Label>())
+            {
+                Assert.That(label.Text, Does.Not.Contain("wg-body-rig"), "It has no text.");
+            }
+        });
+
+        await Pick(StudioPick.Part(0));
+        Assert.That(panel.VisibleInTree, Is.False);
+        Assert.That(Control<Control>("_inspector").Visible, Is.True);
+        Assert.That(Control<Button>("_statsButton").Pressed, Is.False);
+    }
+
+    /// <summary>What was open when the game went away is offered, and opens as it was.</summary>
+    [Test]
+    public async Task UnsavedWorkIsRecovered()
+    {
+        await Click("_customButton");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Draw));
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() =>
+        {
+            // Unfinished work is kept too.
+            Doc.EditBody(body =>
+            {
+                body.Parts[0].Kind = BodyRigKind.None;
+                StudioBody.Add(body, 0, "Empty");
+            });
+            _window.KeepDraft();
+        });
+        var body = Doc.Body!;
+        var art = Doc.Markings[0].Art!;
+
+        // The studio of before is still there, as nothing closed it.
+        var before = _window;
+        await Client.WaitPost(() => _window = Open());
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(_window.Recoverable, Is.Not.Null);
+            Assert.That(Doc.Body, Is.Null, "It is only offered.");
+            Assert.That(_window.Recoverable!.Character, Is.EqualTo(_profile.Name));
+            _window.Recover();
+            Assert.That(Doc.Body!.Parts.Select(p => p.Pixels), Is.EqualTo(body.Parts.Select(p => p.Pixels)));
+            Assert.That(Doc.Body!.Parts.Select(p => p.Name), Is.EqualTo(body.Parts.Select(p => p.Name)));
+            Assert.That(Doc.Markings, Has.Count.EqualTo(1));
+            Assert.That(Doc.Markings[0].Art!.Pixels, Is.EqualTo(art.Pixels));
+            Assert.That(Doc.BodyUnsaved, Is.True);
+            Assert.That(Doc.CanUndo, Is.True);
+        });
+        await RunTicks(10);
+
+        var cut = StudioDraft.Of(Doc, "").Encode();
+        await Client.WaitAssertion(() =>
+        {
+            for (var length = 0; length < cut.Length; length += 997)
+            {
+                Assert.That(StudioDraft.Decode(cut[..length]), Is.Null, "Half a draft is none.");
+            }
+        });
+
+        // Discarded, it isn't offered again.
+        await Client.WaitPost(() =>
+        {
+            CloseStudio(before);
+            CloseStudio(_window);
+            _window = Open();
+        });
+        Assert.That(_window.Recoverable, Is.Null);
+    }
+
+    /// <summary>Work that waits to be recovered outlives what is drawn meanwhile, and a lost connection keeps what is open.</summary>
+    [Test]
+    public async Task DraftsAreNotLost()
+    {
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            Doc.BodyName = "First";
+            // More mounts than a body may have are a fault to put right, not a reason to lose it.
+            Doc.EditBody(body =>
+            {
+                for (var i = 0; i < 6; i++)
+                {
+                    body.Parts[i].Mount = "A";
+                }
+            });
+            // Nor are more segments.
+            var many = StudioDocument.Copy(Doc.Body!);
+            for (var i = 0; i <= BodyRigRules.MaxSegments; i++)
+            {
+                many.Parts.Add(new BodyRigPart { Kind = BodyRigKind.Segment, Parent = 0, Pixels = (byte[]) many.Parts[0].Pixels.Clone() });
+            }
+
+            Assert.That(BodyRigRules.Validate(StudioDocument.Copy(many), BodyRigRules.Limits.Widest), Is.EqualTo("wg-body-rig-error-segments"));
+            var before = Doc.Body!;
+            Doc.EditBody(body => body.Parts.AddRange(many.Parts.Skip(before.Parts.Count)));
+            Assert.That(StudioDraft.Decode(StudioDraft.Of(Doc, "").Encode())?.Body?.Parts, Has.Count.EqualTo(many.Parts.Count));
+            Doc.Undo();
+
+            // Nor is more new art.
+            var torso = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Torso);
+            Doc.EditBody(body =>
+            {
+                body.Parts.ForEach(part => part.Mount = string.Empty);
+                var walk = new BodyRigAnimation();
+                for (var i = 0; i < BodyRigRules.MaxRedrawn / 7 + 1; i++)
+                {
+                    var frame = new BodyRigFrame();
+                    for (var part = 0; part < 7; part++)
+                    {
+                        frame.Parts.Add(new BodyRigFramePart { Part = part, Pixels = (byte[]) body.Parts[part].Pixels.Clone() });
+                    }
+
+                    walk.Frames.Add(frame);
+                }
+
+                body.Animations.Add(walk);
+            });
+            Assert.That(BodyRigRules.Validate(StudioDocument.Copy(Doc.Body!), BodyRigRules.Limits.Widest), Is.EqualTo("wg-body-rig-error-redrawn"));
+            Assert.That(StudioDraft.Decode(StudioDraft.Of(Doc, "").Encode())?.Body?.Animations, Has.Count.EqualTo(1));
+            Doc.Undo();
+            _window.Abandon();
+            _window = Open();
+            Assert.That(_window.Recoverable, Is.Not.Null, "A lost connection took the work along.");
+            Assert.That(_window.Recoverable!.BodyName, Is.EqualTo("First"));
+        });
+        await RunTicks(10);
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            Doc.BodyName = "Second";
+            _window.KeepDraft();
+            Assert.That(_window.Recoverable?.BodyName, Is.EqualTo("First"));
+            _window.Abandon();
+            _window = Open();
+            Assert.That(_window.Recoverable?.BodyName, Is.EqualTo("Second"), "The newest is offered first.");
+            _window.Recover();
+            Assert.That(Doc.BodyName, Is.EqualTo("Second"));
+            Assert.That(Doc.BodyUnsaved, Is.True);
+
+            void Discard()
+            {
+                CloseStudio(_window);
+                _window = Open();
+            }
+
+            Discard();
+            Assert.That(_window.Recoverable?.BodyName, Is.EqualTo("First"), "What waited was written over.");
+            _window.Recover();
+            Discard();
+            Assert.That(_window.Recoverable, Is.Null);
+        });
+    }
+
+    /// <summary>What a server's settings let players save, it also lets them wear.</summary>
+    [Test]
+    public async Task RaisedLimitsHoldForSavedBodies()
+    {
+        var server = SEntMan.System<ServerBodyRigSystem>();
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        var mounts = Server.CfgMan.GetCVar(BodyRigCVars.MaxMounts);
+        var holders = Server.CfgMan.GetCVar(BodyRigCVars.MaxHolders);
+        try
+        {
+            await Server.WaitPost(() =>
+            {
+                Server.CfgMan.SetCVar(BodyRigCVars.MaxMounts, 4);
+                Server.CfgMan.SetCVar(BodyRigCVars.MaxHolders, 6);
+            });
+            await RunTicks(10);
+            await Click("_customButton");
+            await Client.WaitPost(() =>
+            {
+                Doc.BodyName = "Raised";
+                Doc.EditBody(body =>
+                {
+                    for (var i = 0; i < 4; i++)
+                    {
+                        body.Parts[i].Mount = "WGGearMountPack";
+                        body.Parts.Add(new BodyRigPart
+                        {
+                            Kind = BodyRigKind.Tail, Parent = 0, Abilities = BodyRigAbility.Holds, Pixels = (byte[]) body.Parts[0].Pixels.Clone(),
+                        });
+                    }
+                });
+                _window.Save(false, false);
+            });
+            await WaitFor(() => bodies.Library?.Any(e => e.Name == "Raised") == true);
+            var entry = bodies.Library!.Single(e => e.Name == "Raised");
+            Task<BodyRigData> read = default!;
+            await Server.WaitPost(() => read = server.GetBody(entry.Hash));
+            await WaitFor(() => read.IsCompleted);
+            Assert.That((await read)?.Parts.Count(p => p.Mount.Length > 0), Is.EqualTo(4));
+            await Client.WaitAssertion(() =>
+            {
+                var keep = typeof(ClientBodyRigSystem).GetMethod("Keep", Private)!;
+                Assert.That(keep.Invoke(bodies, new object[] { entry.Hash, StudioDocument.Copy(Doc.Body!) }), Is.True);
+                Assert.That(bodies.TryGetBody(entry.Hash, out _), Is.True);
+            });
+
+            // Nor does it hold up saving other things once the limits are lower.
+            await WaitFor(() => Value("_saving") is false, 400);
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(BodyRigCVars.MaxMounts, 1));
+            await RunTicks(10);
+            await Client.WaitPost(() => _window.Save(false, false));
+            await AssertStatus("wg-character-studio-saved");
+            await Client.WaitPost(() => bodies.Delete(entry.Id));
+            await RunTicks(10);
+        }
+        finally
+        {
+            await Server.WaitPost(() =>
+            {
+                Server.CfgMan.SetCVar(BodyRigCVars.MaxMounts, mounts);
+                Server.CfgMan.SetCVar(BodyRigCVars.MaxHolders, holders);
+            });
+        }
+    }
+
+    /// <summary>Moving a part that shows nothing in this facing moves what hangs from it, and nothing to move is no step.</summary>
+    [Test]
+    public async Task ArrangeMovesWhatHangsFromAnEmptyPart()
+    {
+        await Click("_customButton");
+        var arm = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Arm && p.Side == BodyRigSide.Right);
+        var hand = Doc.Body!.Parts.FindIndex(p => p.Parent == arm && p.Kind == BodyRigKind.Hand);
+        await Client.WaitPost(() => Doc.EditBody(body => body.Parts[arm].Pixels = new byte[body.Parts[arm].Pixels.Length]));
+        await Pick(StudioPick.Part(arm));
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Arrange));
+        var before = StudioBody.Centre(Doc.Body!, hand, 0)!.Value;
+
+        await Call("Arrow", -1, 0);
+        Assert.That(StudioBody.Centre(Doc.Body!, hand, 0)!.Value.X, Is.EqualTo(before.X - 1).Within(0.01f));
+        await Client.WaitPost(() => Control<CheckBox>("_withAttached").Pressed = false);
+        var body = Doc.Body;
+        await Call("Arrow", -1, 0);
+        Assert.That(Doc.Body, Is.SameAs(body), "Nothing moved, and it is a step all the same.");
+    }
+
+    /// <summary>The inspector follows when the mode can't be kept, and the modes and layers say what they can't do.</summary>
+    [Test]
+    public async Task ModesFollowWhatIsPicked()
+    {
+        await Click("_addMarking");
+        await Client.WaitPost(() => Doc.UpdateMarking(Doc.Markings[0].Key, m => m with { Art = new CustomMarkingArt(BodyRigRules.MaxCanvas) }));
+        await Pick(StudioPick.Marking(Doc.Markings[0].Key));
+        var layers = (System.Collections.IDictionary) Value("_layerButtons")!;
+        Button Erase() => layers.Keys.Cast<object>().Where(k => k.ToString() == "Erase").Select(k => (Button) layers[k]!).Single();
+        Assert.That(Erase().Disabled, Is.True, "Masks are for 32 pixel markings.");
+        await Client.WaitPost(() => Doc.UpdateMarking(Doc.Markings[0].Key, m => m with { Art = new CustomMarkingArt() }));
+        await Pick(StudioPick.Marking(Doc.Markings[0].Key));
+        Assert.That(Erase().Disabled, Is.False);
+
+        await Client.WaitPost(() => _window.Pick(StudioPick.Body));
+        await Click("_customButton");
+        await Client.WaitPost(() =>
+        {
+            Doc.EditBody(body => StudioBody.Resize(body, BodyRigRules.MaxCanvas));
+            _window.Pick(StudioPick.Part(0));
+            _window.SetMode(StudioMode.Frame);
+        });
+        var modes = (Dictionary<StudioMode, Button>) Value("_modeButtons")!;
+        Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Frame));
+        await Pick(StudioPick.Marking(Doc.Markings[0].Key));
+        Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Draw), "The frame can't be told from the small marking's canvas.");
+        Assert.That(modes[StudioMode.Frame].Disabled, Is.True);
+
+        // Clothing is for the standing body, so a new frame leaves it, and all that shows of it.
+        await Pick(StudioPick.Part(0));
+        await Click("_newPose");
+        await Client.WaitPost(() =>
+        {
+            _window.Pick(StudioPick.Marking(Doc.Markings[0].Key));
+            _window.SetMode(StudioMode.Clothing);
+            _window.Pick(StudioPick.Part(0));
+        });
+        Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Clothing), "The frame picked before the marking ends it.");
+        await Client.WaitPost(() =>
+        {
+            _window.PickPose(-1);
+            _window.SetMode(StudioMode.Clothing);
+        });
+        Assert.That(Control<Control>("_clothingPanel").Visible, Is.True);
+        Assert.That(((EntityUid?[]) Value("_outfitDolls")!)[0], Is.Not.Null);
+        await Client.WaitPost(() => Invoke("AddPose"));
+        Assert.Multiple(() =>
+        {
+            Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Draw));
+            Assert.That(Control<Control>("_clothingPanel").Visible, Is.False);
+            Assert.That(Control<Control>("_partPanel").Visible, Is.True);
+            Assert.That((EntityUid?[]) Value("_outfitDolls")!, Has.All.Null);
+        });
+
+        await Client.WaitPost(() => _window.PickPose(-1));
+        await Pick(StudioPick.Body);
+        await Client.WaitPost(() => _window.SetMode(StudioMode.Anchors));
+        Assert.That(Control<Control>("_anchorPanel").Visible, Is.True);
+        await Client.WaitPost(() =>
+        {
+            Invoke("MakeSpecies");
+            Replace();
+        });
+        Assert.Multiple(() =>
+        {
+            Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Draw));
+            Assert.That(Control<Control>("_anchorPanel").Visible, Is.False);
+            Assert.That(Control<Control>("_speciesPanel").Visible, Is.True);
+            Assert.That(Value("_localKey"), Is.Null, "The body nobody wears is kept.");
+        });
+    }
+
+    /// <summary>Dolls made while the body couldn't be drawn are turned once it can be.</summary>
+    [Test]
+    public async Task DollsTurnOnceTheBodyCanBeDrawn()
+    {
+        await Click("_customButton");
+        await Client.WaitPost(() =>
+        {
+            Doc.EditBody(body => body.Parts[0].Kind = BodyRigKind.None);
+            _window.KeepDraft();
+        });
+        var before = _window;
+        await Client.WaitPost(() =>
+        {
+            _window = Open();
+            _window.Recover();
+        });
+        await RunTicks(10);
+        await Client.WaitPost(() =>
+        {
+            Doc.EditBody(body => body.Parts[0].Kind = BodyRigKind.Torso);
+            _window.Pick(StudioPick.Part(0));
+            Invoke("RefreshPreview");
+            Assert.That(Dolls.Select(d => CEntMan.GetComponent<SpriteComponent>(d!.Value).DirectionOverride),
+                Is.EqualTo(new[] { Direction.South, Direction.North, Direction.East, Direction.West }));
+            CloseStudio(before);
+        });
+    }
+
+    /// <summary>A marking whose drawing isn't here is renamed without it, and one that needs it isn't saved without.</summary>
+    [Test]
+    public async Task MarkingsSaveWithoutTheirArt()
+    {
+        await Click("_addMarking");
+        await ClickControl(Control<CustomMarkingCanvas>("_canvas"));
+        await Client.WaitPost(() => Doc.UpdateMarking(Doc.Markings[0].Key, m => m with { Name = "Without art" }));
+        await Click("_saveButton");
+        await WaitFor(() => !Doc.Markings[0].Unsaved);
+        var key = Doc.Markings[0].Key;
+        var hash = Doc.Markings[0].Hash;
+        Assert.That(hash, Is.Not.Null);
+
+        await Client.WaitPost(() => Doc.UpdateMarking(key, m => m with { Art = null, Name = "Renamed" }));
+        await Click("_saveButton");
+        // The wait between two saves is in real time, which ticks here outrun.
+        await WaitFor(() => !Doc.Markings[0].Unsaved && Value("_saving") is false, 1500);
+        Assert.Multiple(() =>
+        {
+            Assert.That(Doc.Markings[0].Entry?.Name, Is.EqualTo("Renamed"), Control<Label>("_status").Text);
+            Assert.That(Doc.Markings[0].Hash, Is.EqualTo(hash));
+        });
+
+        await Client.WaitPost(() =>
+        {
+            Doc.UpdateMarking(key, m => m with { Hash = null, Art = null });
+            _window.Save(false, true);
+        });
+        Assert.That(_window.IsOpen, Is.True);
+        Assert.That(Value("_saving"), Is.False);
+        Assert.That(Control<Label>("_status").Text, Does.Contain("Renamed"));
+        await Client.WaitPost(() => CEntMan.System<CustomMarkingSystem>().Delete(Doc.Markings[0].Entry!.Value.Id));
+        await RunTicks(10);
+    }
+
+    /// <summary>The dolls and the colours to draw in follow the character as the creator changes it.</summary>
+    [Test]
+    public async Task DollsFollowTheCharacter()
+    {
+        await RunTicks(5);
+        var doll = Dolls[0];
+        var skin = new Color(0.3f, 0.2f, 0.1f);
+        await Client.WaitPost(() => _profile = _profile.WithCharacterAppearance(_profile.Appearance.WithSkinColor(skin)));
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(Dolls[0], Is.Not.EqualTo(doll));
+            Assert.That(CEntMan.GetComponent<HumanoidAppearanceComponent>(Dolls[0]!.Value).SkinColor, Is.EqualTo(_profile.Appearance.SkinColor));
+        });
+    }
+
+    /// <summary>A save that is answered after another body was opened is about the body it was sent for.</summary>
+    [Test]
+    public async Task SavesWhatWasOpen()
+    {
+        await Click("_customButton");
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        var first = Doc.Body!;
+        await Client.WaitPost(() =>
+        {
+            Doc.BodyName = "Saved first";
+            _window.Save(false, false);
+            var second = StudioDocument.Copy(first);
+            second.Parts[0].Name = "Second";
+            Doc.NewBody(second, "Opened since");
+        });
+        await WaitFor(() => bodies.Library?.Any(e => e.Name == "Saved first") == true);
+        await RunTicks(10);
+        await Client.WaitAssertion(() =>
+        {
+            var entry = bodies.Library!.Single(e => e.Name == "Saved first");
+            Assert.That(Doc.BodyEntry, Is.Zero, "The body opened since would be saved over the first.");
+            Assert.That(Doc.BodyName, Is.EqualTo("Opened since"));
+            Assert.That(Doc.BodyUnsaved, Is.True);
+            Doc.Undo();
+            Assert.That(Doc.Body, Is.SameAs(first));
+            Assert.That(Doc.BodyEntry, Is.EqualTo(entry.Id));
+            Assert.That(Doc.BodyChanged, Is.False);
+            bodies.Delete(entry.Id);
+        });
+        await RunTicks(10);
+    }
+
+    /// <summary>The admin library shows what players share, from all sides and part by part, and takes it out.</summary>
+    [Test]
+    public async Task AdminLibraryTakesOut()
+    {
+        var bodies = CEntMan.System<ClientBodyRigSystem>();
+        await Click("_customButton");
+        var arm = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Arm && p.Side == BodyRigSide.Left);
+        await Client.WaitPost(() =>
+        {
+            Doc.EditBody(body => body.Parts[arm].Name = "Listed arm");
+            _window.Pick(StudioPick.Part(arm));
+        });
+        await Click("_keepPart");
+        await WaitFor(() => bodies.Library?.Any(e => e.Name == "Listed arm") == true);
+        var entry = bodies.Library!.Single(e => e.Name == "Listed arm");
+        await Client.WaitPost(() => bodies.Publish(entry.Id, true));
+        await WaitFor(() => bodies.Library!.Single(e => e.Id == entry.Id).Published);
+
+        ServerBodyRigAdminEui eui = default!;
+        await Server.WaitPost(() =>
+        {
+            eui = new ServerBodyRigAdminEui();
+            Server.ResolveDependency<EuiManager>().OpenEui(eui, ServerSession);
+        });
+        BodyRigAdminWindow window = null;
+        await WaitFor(() => (window = Windows<BodyRigAdminWindow>().FirstOrDefault())?.Count > 0);
+        Assert.That(window, Is.Not.Null);
+        Assert.That(window!.Count, Is.Positive);
+        var state = (BodyRigAdminEuiState) eui.GetNewState();
+        var row = state.Rows.Single(r => r.Hash == entry.Hash);
+        Assert.That(row.OwnerName, Is.EqualTo(ServerSession.Name));
+        await Client.WaitAssertion(() =>
+        {
+            window.Pick(row);
+            // The arm with its hand, the arm and the hand.
+            var pictures = Descendants(window).OfType<TextureRect>().Count(t => t.Texture != null && t.SetSize.Y > 100);
+            Assert.That(pictures, Is.EqualTo(3));
+        });
+        await RunTicks(5);
+        var unlist = Client.ResolveDependency<ILocalizationManager>().GetString("wg-body-rig-admin-unlist");
+        await ClickControl(Descendants(window).OfType<Button>().Single(b => b.Text == unlist));
+        await WaitFor(() => !bodies.Library!.Single(e => e.Id == entry.Id).Published);
+        Assert.That(bodies.Library!.Single(e => e.Id == entry.Id).Published, Is.False, "It is still shared.");
+        await WaitFor(() => !((BodyRigAdminEuiState) eui.GetNewState()).Rows.Any(r => r.Hash == entry.Hash));
+        Assert.That(((BodyRigAdminEuiState) eui.GetNewState()).Rows.Any(r => r.Hash == entry.Hash), Is.False);
+
+        // Its owner can't share it again.
+        await Client.WaitPost(() => bodies.Publish(entry.Id, true));
+        await RunTicks(20);
+        Assert.That(bodies.Library!.Single(e => e.Id == entry.Id).Published, Is.False);
+
+        await Server.WaitPost(() => Server.ResolveDependency<EuiManager>().CloseEui(eui));
+        await RunTicks(5);
+        Assert.That(window.IsOpen, Is.False);
+        await Client.WaitPost(() => bodies.Delete(entry.Id));
+        await RunTicks(10);
+    }
+
+    private IEnumerable<T> Windows<T>() where T : Control
+    {
+        return UiMan.WindowRoot.Children.OfType<T>().ToList();
+    }
+}

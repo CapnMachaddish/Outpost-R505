@@ -199,6 +199,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Compat/WolfmedBedHealMarkerComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Compat/WolfmedBedHealMarkerComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Compat/WolfmedBodySystem.cs`](../../../Content.Shared/_WG/Wolfmed/Compat/WolfmedBodySystem.cs)
 - [`Content.Shared/_WG/Wolfmed/Compat/WolfmedDamageableSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Compat/WolfmedDamageableSystem.cs)
+- [`Content.Shared/_WG/Wolfmed/Compat/WolfmedDetachAttemptEvent.cs`](../../../Content.Shared/_WG/Wolfmed/Compat/WolfmedDetachAttemptEvent.cs)
 - [`Content.Shared/_WG/Wolfmed/Consciousness/PainSystem.Numbness.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/PainSystem.Numbness.cs)
 - [`Content.Shared/_WG/Wolfmed/Consciousness/SharedWolfmedConsciousnessSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/SharedWolfmedConsciousnessSystem.cs)
 - [`Content.Shared/_WG/Wolfmed/Consciousness/WolfmedBodyPainSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/WolfmedBodyPainSystem.cs)
@@ -1406,6 +1407,7 @@ Skipped ("dirty-disposed").
   - revival pass, a capped part's overflow counts
   - revival pass, a capped part's overflow keeps it severable
   - Shitmed has no BodyPartComponent.Parent.
+  - which of the parent's stumps it leaves
   - compat shim
   - V124: the one damage-driven detach path, so the dismemberment feedback hangs here
   - D8/P3-D15; explosion for blast liners.

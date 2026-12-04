@@ -11,6 +11,7 @@ using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Medical;
+using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chat;
@@ -77,6 +78,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private WoundTargetResolver _targets = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
@@ -190,9 +192,10 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     private void RipOut(Entity<WolfmedIvDripComponent> ent, EntityUid patient)
     {
         var arms = new List<(EntityUid Part, TargetBodyPart Target)>();
-        foreach (var (id, part) in _body.GetBodyChildrenOfType(patient, BodyPartType.Arm))
+        foreach (var (id, part) in _body.WgLimbs(patient))
         {
-            if (_body.GetTargetBodyPart(part.PartType, part.Symmetry) is { } target)
+            // What the body holds with, which a custom one may have no arm for.
+            if (_body.WgHolds(patient, id) && _targets.GetZone(part) is { } target)
                 arms.Add((id, target));
         }
 
@@ -213,7 +216,16 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
                 : new Dictionary<EntityUid, FixedPoint2>();
 
             var damage = new DamageSpecifier { DamageDict = { [Piercing] = FixedPoint2.New(_ripDamage) } };
-            _damageable.TryChangeDamage(patient, damage, origin: ent.Owner, targetPart: where, canSever: false);
+            // The limb picked, not another of its zone.
+            _targets.Exact = hitPart.IsValid() ? hitPart : null;
+            try
+            {
+                _damageable.TryChangeDamage(patient, damage, origin: ent.Owner, targetPart: where, canSever: false);
+            }
+            finally
+            {
+                _targets.Exact = null;
+            }
 
             // The wound the needle tore: new on the part, or grown by the hit.
             if (hitPart.IsValid() && _ripSeverity > 0f)

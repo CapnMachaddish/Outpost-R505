@@ -41,6 +41,7 @@ public sealed partial class WolfmedStumpTagSystem : EntitySystem
         var tag = EnsureComp<WolfmedStumpComponent>(stump);
         tag.PartType = part.PartType;
         tag.Symmetry = part.Symmetry;
+        tag.Slot = args.Slot;
     }
 
     /// <summary>
@@ -50,20 +51,20 @@ public sealed partial class WolfmedStumpTagSystem : EntitySystem
     /// </summary>
     public int CloseStumps(EntityUid body, EntityUid part)
     {
-        if (!TryComp(part, out BodyPartComponent? attached) || _body.GetParentPartOrNull(part) is not { } parent)
+        if (!TryComp(part, out BodyPartComponent? attached) || _body.GetParentPartAndSlotOrNull(part) is not { } at)
             return 0;
 
-        var closed = 0;
-        foreach (var wound in _wounds.GetWounds(parent).ToArray())
-        {
-            if (!TryComp(wound, out WolfmedStumpComponent? stump) ||
-                stump.PartType != attached.PartType || stump.Symmetry != attached.Symmetry)
-                continue;
+        var stumps = _wounds.GetWounds(at.Parent)
+            .Select(wound => (Wound: wound.Owner, Stump: CompOrNull<WolfmedStumpComponent>(wound)))
+            .Where(wound => wound.Stump?.PartType == attached.PartType && wound.Stump.Symmetry == attached.Symmetry)
+            .ToList();
 
-            if (_wounds.RemoveWound(wound.Owner))
-                closed++;
-        }
+        // Those of the place it was put in, or else one of a place that the parent no longer has, after it was reshaped.
+        var slots = CompOrNull<BodyPartComponent>(at.Parent)?.Children;
+        var own = stumps.Where(wound => wound.Stump?.Slot is not { } slot || slot == at.Slot).ToList();
+        if (own.Count == 0)
+            own = stumps.Where(wound => slots?.ContainsKey(wound.Stump!.Slot!) != true).Take(1).ToList();
 
-        return closed;
+        return own.Count(wound => _wounds.RemoveWound(wound.Wound));
     }
 }

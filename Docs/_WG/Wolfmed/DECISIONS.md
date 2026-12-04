@@ -3364,6 +3364,7 @@ gains its `PainComponent`, from `wolfmed.part_pain_cap_arm` (80), `_hand` (50), 
 torso keep 135. One arm tops out at 80, so it can never Down anyone by itself; an arm and a leg (170 summed, 135
 effective) still Down; four limbs at their caps (270) still faint. Existing tests put at most 50 pain on a limb.
 The line is read once at init, so a changed CVar applies to bodies made after it (`WolfmedPartPainCapTest`).
+A tail takes the arm's cap and a body segment the leg's; until 2026-11-30 they kept 135, so one could Down its owner.
 
 ## The Wolfmed range (playtest 4, 2026-09-26)
 

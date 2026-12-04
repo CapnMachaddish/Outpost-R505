@@ -163,6 +163,7 @@ public sealed partial class AmputationSystem : EntitySystem
             return false;
 
         var parent = _body.GetParentPartOrNull(part) ?? part; // WOLFGATE(Wolfmed): Shitmed has no BodyPartComponent.Parent.
+        var slot = _body.GetParentPartAndSlotOrNull(part)?.Slot; // WOLFGATE(Wolfmed): which of the parent's stumps it leaves
         if (!_wgBody.TryDetachPart(part)) // WOLFGATE(Wolfmed): compat shim
             return false;
 
@@ -174,7 +175,7 @@ public sealed partial class AmputationSystem : EntitySystem
             pushbackRatio: 0f, doSpin: true);
         // WOLFGATE(Wolfmed): V124: the one damage-driven detach path, so the dismemberment feedback hangs here
         // rather than on TryDetachPart, which surgery also uses.
-        var amputated = new WolfmedPartAmputatedEvent(body, part, parent);
+        var amputated = new WolfmedPartAmputatedEvent(body, part, parent, slot);
         RaiseLocalEvent(ref amputated);
         return true;
     }

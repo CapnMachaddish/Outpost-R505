@@ -1,3 +1,4 @@
+using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.CustomMarkings.UI;
 using Content.Shared._WG.CustomMarkings;
 
@@ -17,14 +18,21 @@ public sealed partial class HumanoidProfileEditor
         CustomMarkingsButton.OnPressed += _ => OpenCustomMarkings();
         _customMarkingList = new CustomMarkingQuickList { Profile = () => Profile, Slot = () => CharacterSlot };
         _customMarkingList.OnWornChanged += SetCustomMarkings;
+        _customMarkingList.OnBodyChanged += SetBodyRig;
         CustomMarkingsBody.AddChild(_customMarkingList);
         UpdateCustomMarkings();
     }
 
-    /// <summary>Syncs the button with the loaded profile and closes a library or editor opened for the previous one.</summary>
+    /// <summary>Syncs the button with the loaded profile and closes a library or studio opened for the previous one.</summary>
     private void UpdateCustomMarkings()
     {
-        CloseCustomMarkings();
+        // Saving the creator loads the character again, which the studio open on it can go on with.
+        var studio = UserInterfaceManager.GetUIController<CharacterStudioUIController>();
+        if (studio.IsOn(CharacterSlot) && Profile != null && SavedProfile() is { } saved && Profile.MemberwiseEquals(saved))
+            CloseCustomMarkingLibrary();
+        else
+            CloseCustomMarkings();
+
         CustomMarkingsCard.Visible = _cfgManager.GetCVar(CustomMarkingCVars.Enabled);
         UpdateCustomMarkingsButton();
         _customMarkingList?.SetWorn(Profile?.CustomMarkings ?? new List<CustomMarking>());
@@ -43,13 +51,14 @@ public sealed partial class HumanoidProfileEditor
 
     private void OpenCustomMarkings()
     {
-        CloseCustomMarkings();
+        CloseCustomMarkingLibrary();
         if (Profile == null)
             return;
 
         _customMarkingWindow = new CustomMarkingLibraryWindow(() => Profile, () => CharacterSlot);
         _customMarkingWindow.SetWorn(Profile.CustomMarkings);
         _customMarkingWindow.OnWornChanged += SetCustomMarkings;
+        _customMarkingWindow.OnBodyChanged += SetBodyRig;
         _customMarkingWindow.OnClose += () => _customMarkingWindow = null;
         _customMarkingWindow.OpenCentered();
     }
@@ -69,7 +78,12 @@ public sealed partial class HumanoidProfileEditor
 
     private void CloseCustomMarkings()
     {
-        UserInterfaceManager.GetUIController<CustomMarkingUIController>().CloseEditor();
+        UserInterfaceManager.GetUIController<CharacterStudioUIController>().Close();
+        CloseCustomMarkingLibrary();
+    }
+
+    private void CloseCustomMarkingLibrary()
+    {
         _customMarkingWindow?.Close();
         _customMarkingWindow = null;
     }

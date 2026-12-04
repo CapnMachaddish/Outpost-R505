@@ -9,6 +9,8 @@
     ClothingBackpackSatchelLeather: 2
     ClothingWalletLeatherBrown: 5 # Frontier
     ClothingWalletLeatherBlack: 5 # Frontier
+    WGClothingMountSaddlebags: 4 # WOLFGATE(GearMounts): gear for the mounts of custom bodies
+    WGClothingMountBand: 6 # WOLFGATE(GearMounts): gear for the mounts of custom bodies
     # ClothingRandomSpawner: 8 # Frontier
     # ClothingSkirtRandomSpawner: 8 # Frontier
     ClothingUniformRandomArmless: 6 # Frontier

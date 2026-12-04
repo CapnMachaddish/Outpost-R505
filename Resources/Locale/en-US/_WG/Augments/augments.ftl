@@ -8,11 +8,20 @@ wg-augments-claimed = Set by the {$trait} trait
 wg-augments-torso = Torso
 wg-augments-cyberware = Cyberware
 wg-augments-pick = Click a part of the body to see what fits there.
+wg-augments-pick-limb = Select a limb
+wg-augments-limb = { $limb } { $number }
+wg-augments-limb-missing = { $limb } (not on this body)
+wg-augments-not-on-body = This body does not have this limb. Your character keeps these augments, but does not start with them. To move an augment at no cost, click it to remove it. Then select it on a different limb. If you only remove it, you sell it when you confirm.
 wg-augments-nothing = Nothing fits here for this species.
 wg-augments-implants = Implants ({$used}/{$slots})
 wg-augments-needs-synthetic = Needs a cybernetic limb.
 wg-augments-needs-organic = Needs a flesh limb.
 wg-augments-no-room = No free implant slot.
+wg-augments-spare-hands = Each hand after the second uses one implant slot of the torso.
+wg-augments-over-room = { $count ->
+    [one] 1 implant does not fit in this body. Your character keeps the implant, but does not start with it.
+   *[other] { $count } implants do not fit in this body. Your character keeps the implants, but does not start with them.
+}
 wg-augments-exclusive = You can only have one of these.
 wg-augments-loadout = Loadout
 wg-augments-loadout-empty = No cyberware.
@@ -47,6 +56,8 @@ wg-augment-slot-left-hand = Left hand
 wg-augment-slot-right-hand = Right hand
 wg-augment-slot-left-foot = Left foot
 wg-augment-slot-right-foot = Right foot
+wg-augment-slot-tail = Tail
+wg-augment-slot-segment = Body segment
 
 wg-augment-cyber-arm = Cybernetic arm
 wg-augment-cyber-arm-desc = A plain cybernetic arm and hand. Works like the real thing, and patches up with a welder and some cable. Doesn't like EMPs.
@@ -75,6 +86,7 @@ wg-augment-thermal-tint-eyes = PD-VI OV-40 "Tapetum" ocular suite
 wg-augment-thermal-tint-eyes-desc = Vanguard scout optics. One button runs through thermal, which picks out body heat through walls, then green, cyan and white night vision. They block welding glare, but a flash still blinds you.
 wg-augment-finger-lighter = MMC HB-2 "Hibana" finger lighter
 wg-augment-finger-lighter-desc = A lighter in your fingertip, for people who never have one on them. An EMP snuffs it out for a while.
+wg-augment-no-hand = This limb has no hand.
 wg-augment-deployable-emp = The implant doesn't respond.
 wg-augment-deployable-stow = Stow the {$item}
 wg-augment-arm-laser = MMC HT-6 "Hotaru" arm laser

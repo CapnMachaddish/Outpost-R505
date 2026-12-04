@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.BodyRig;
 using Content.Shared._WG.Ghost;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -45,7 +46,7 @@ public sealed class GhostNoticeChip : PanelContainer
         SpriteView icon;
         if (entities.TryGetEntity(notice.Source, out var live) && entities.EntityExists(live))
         {
-            icon = new SpriteView();
+            icon = new BodyRigSpriteView();
             icon.SetEntity(live);
         }
         else

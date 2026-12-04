@@ -6,33 +6,33 @@ namespace Content.Shared.Preferences;
 
 public sealed partial class HumanoidCharacterProfile
 {
-    /// <summary>The augment picked for each slot; a slot left out keeps the species' own part.</summary>
+    /// <summary>The augment picked for each place; a place left out keeps the body's own part.</summary>
     [DataField]
-    public Dictionary<WGAugmentSlot, WGAugmentChoice> Augments { get; set; } = new();
+    public Dictionary<WGAugmentPlace, WGAugmentChoice> Augments { get; set; } = new();
 
-    /// <summary>Implants picked for the parts their slots name, up to what each part holds.</summary>
+    /// <summary>Implants picked for the limbs their slots name, up to what each part holds.</summary>
     [DataField]
-    public HashSet<ProtoId<WGAugmentPrototype>> AugmentImplants { get; set; } = new();
+    public HashSet<WGAugmentPick> AugmentImplants { get; set; } = new();
 
     /// <summary>
-    /// Priced augments this character owns: paid for, or kept from a round. Only the server adds to it; one the
-    /// character no longer picks is sold back on the next creator save.
+    /// The copies of priced augments this character owns: paid for, or kept from a round. Only the server adds to it;
+    /// one the character no longer picks is sold back on the next creator save.
     /// </summary>
     [DataField]
-    public HashSet<ProtoId<WGAugmentPrototype>> AugmentUnlocks { get; set; } = new();
+    public List<ProtoId<WGAugmentPrototype>> AugmentUnlocks { get; set; } = new();
 
     /// <summary>The unlocks kept from a round instead of paid for, which sell back for nothing. Only the server adds to it.</summary>
     [DataField]
-    public HashSet<ProtoId<WGAugmentPrototype>> AugmentFound { get; set; } = new();
+    public List<ProtoId<WGAugmentPrototype>> AugmentFound { get; set; } = new();
 
     /// <summary>Copy of this profile with the given augment choices.</summary>
-    public HumanoidCharacterProfile WithAugments(Dictionary<WGAugmentSlot, WGAugmentChoice> augments)
+    public HumanoidCharacterProfile WithAugments(IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> augments)
     {
         return new(this) { Augments = new(augments) };
     }
 
     /// <summary>Copy of this profile with the given implants.</summary>
-    public HumanoidCharacterProfile WithAugmentImplants(IEnumerable<ProtoId<WGAugmentPrototype>> implants)
+    public HumanoidCharacterProfile WithAugmentImplants(IEnumerable<WGAugmentPick> implants)
     {
         return new(this) { AugmentImplants = new(implants) };
     }
@@ -40,14 +40,22 @@ public sealed partial class HumanoidCharacterProfile
     /// <summary>Copy of this profile with the given unlocks; found ones no longer among them are dropped.</summary>
     public HumanoidCharacterProfile WithAugmentUnlocks(IEnumerable<ProtoId<WGAugmentPrototype>> unlocks)
     {
-        var kept = new HashSet<ProtoId<WGAugmentPrototype>>(unlocks);
-        return new(this) { AugmentUnlocks = kept, AugmentFound = new(AugmentFound.Where(kept.Contains)) };
+        var kept = unlocks.ToList();
+        return new(this) { AugmentUnlocks = kept, AugmentFound = Among(AugmentFound, kept) };
     }
 
     /// <summary>Copy of this profile with those of its unlocks marked as found, not paid for.</summary>
     public HumanoidCharacterProfile WithAugmentFound(IEnumerable<ProtoId<WGAugmentPrototype>> found)
     {
-        return new(this) { AugmentFound = new(found.Where(AugmentUnlocks.Contains)) };
+        return new(this) { AugmentFound = Among(found, AugmentUnlocks) };
+    }
+
+    /// <summary>Those of the copies that the others have one for.</summary>
+    private static List<ProtoId<WGAugmentPrototype>> Among(IEnumerable<ProtoId<WGAugmentPrototype>> copies,
+        List<ProtoId<WGAugmentPrototype>> others)
+    {
+        var left = others.ToList();
+        return copies.Where(left.Remove).ToList();
     }
 
     private bool AugmentsEqual(HumanoidCharacterProfile other)
@@ -55,16 +63,16 @@ public sealed partial class HumanoidCharacterProfile
         return Augments.Count == other.Augments.Count
                && Augments.All(a => other.Augments.TryGetValue(a.Key, out var o) && o == a.Value)
                && AugmentImplants.SetEquals(other.AugmentImplants)
-               && AugmentUnlocks.SetEquals(other.AugmentUnlocks)
-               && AugmentFound.SetEquals(other.AugmentFound);
+               && WGAugmentRules.SameCopies(AugmentUnlocks, other.AugmentUnlocks)
+               && WGAugmentRules.SameCopies(AugmentFound, other.AugmentFound);
     }
 
     private void EnsureAugmentsValid(IPrototypeManager proto, IComponentFactory factory)
     {
         // Crafted network data can deliver null.
-        Augments = WGAugmentRules.Validate(Species, Augments, TraitPreferences, proto, factory, Biotype);
-        AugmentImplants = WGAugmentRules.ValidateImplants(Species, Augments, AugmentImplants, TraitPreferences, proto, factory, Biotype);
-        AugmentUnlocks = new((AugmentUnlocks ?? new()).Where(u => proto.HasIndex(u)));
-        AugmentFound = new((AugmentFound ?? new()).Where(AugmentUnlocks.Contains));
+        Augments = WGAugmentRules.Validate(Species, Augments, TraitPreferences, proto, factory, Biotype, BodyRig != null);
+        AugmentImplants = WGAugmentRules.ValidateImplants(Species, Augments, AugmentImplants, TraitPreferences, proto, factory, Biotype, BodyRig != null);
+        AugmentUnlocks = (AugmentUnlocks ?? new()).Take(WGAugmentRules.MaxCopies).Where(u => proto.HasIndex(u)).ToList();
+        AugmentFound = Among((AugmentFound ?? new()).Take(WGAugmentRules.MaxCopies), AugmentUnlocks);
     }
 }

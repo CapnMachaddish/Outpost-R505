@@ -1,4 +1,6 @@
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Modsuits.Components;
+using Content.Shared._WG.Modsuits.Modules;
 using Content.Shared.Power;
 using Content.Shared.Power.Components;
 using Content.Shared.PowerCell.Components;
@@ -11,6 +13,8 @@ namespace Content.Shared._WG.Modsuits.Systems;
 
 public sealed partial class ModSuitSystem
 {
+    [Dependency] private BodyRigShapeSystem _shape = default!;
+
     private static readonly TimeSpan PowerAlertInterval = TimeSpan.FromSeconds(1);
 
     /// <summary>
@@ -143,7 +147,7 @@ public sealed partial class ModSuitSystem
 
             drain += moduleComp.IdlePower;
             if (moduleComp.Active)
-                drain += moduleComp.ActivePower;
+                drain += moduleComp.ActivePower * (HasComp<ModJetpackModuleComponent>(module) ? _shape.Needs(ent.Comp.Wearer) : 1f);
         }
 
         return drain * PowerDrainScale;
