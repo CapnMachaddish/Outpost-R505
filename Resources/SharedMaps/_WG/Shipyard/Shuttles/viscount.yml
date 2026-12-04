@@ -4,8 +4,8 @@ meta:
   engineVersion: 291.0.4
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
-  time: 12/03/2026 18:31:17
-  entityCount: 267
+  time: 12/04/2026 03:33:48
+  entityCount: 271
 maps: []
 grids:
 - 2
@@ -307,7 +307,7 @@ entities:
       pos: -0.5,-9.5
 - proto: AmmoLoader
   entities:
-  - uid: 91
+  - uid: 127
     components:
     - type: Transform
       parent: 2
@@ -367,6 +367,11 @@ entities:
     - type: Transform
       parent: 2
       pos: -0.5,-7.5
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 2
+      pos: -2.5,-3.5
   - uid: 40
     components:
     - type: Transform
@@ -446,7 +451,7 @@ entities:
     components:
     - type: Transform
       parent: 2
-      pos: -3.5,-3.5
+      pos: -2.5,-2.5
   - uid: 111
     components:
     - type: Transform
@@ -482,6 +487,11 @@ entities:
     - type: Transform
       parent: 2
       pos: 1.5,-7.5
+  - uid: 220
+    components:
+    - type: Transform
+      parent: 2
+      pos: -3.5,-2.5
 - proto: CableHV
   entities:
   - uid: 85
@@ -489,17 +499,17 @@ entities:
     - type: Transform
       parent: 2
       pos: -3.5,-3.5
-  - uid: 127
-    components:
-    - type: Transform
-      parent: 2
-      pos: -2.5,-5.5
   - uid: 128
     components:
     - type: Transform
       parent: 2
+      pos: -2.5,-5.5
+  - uid: 132
+    components:
+    - type: Transform
+      parent: 2
       pos: -2.5,-4.5
-  - uid: 163
+  - uid: 167
     components:
     - type: Transform
       parent: 2
@@ -521,34 +531,34 @@ entities:
     - type: Transform
       parent: 2
       pos: 1.5,-2.5
-  - uid: 132
-    components:
-    - type: Transform
-      parent: 2
-      pos: -2.5,-5.5
   - uid: 136
     components:
     - type: Transform
       parent: 2
+      pos: -2.5,-5.5
+  - uid: 144
+    components:
+    - type: Transform
+      parent: 2
       pos: -2.5,-3.5
-  - uid: 154
+  - uid: 163
     components:
     - type: Transform
       parent: 2
       pos: -2.5,-4.5
-  - uid: 170
+  - uid: 171
     components:
     - type: Transform
       parent: 2
       pos: -1.5,-3.5
-  - uid: 171
+  - uid: 173
     components:
     - type: Transform
       parent: 2
       pos: -0.5,-3.5
 - proto: CableTerminal
   entities:
-  - uid: 167
+  - uid: 170
     components:
     - type: Transform
       parent: 2
@@ -616,7 +626,7 @@ entities:
       startingCharge: 0
 - proto: CrateAmmoBoxVanyk
   entities:
-  - uid: 173
+  - uid: 174
     components:
     - type: Transform
       parent: 2
@@ -986,7 +996,7 @@ entities:
       pos: -3.5,1.5
 - proto: HardpointMissileLight
   entities:
-  - uid: 144
+  - uid: 147
     components:
     - type: Transform
       parent: 2
@@ -1020,7 +1030,7 @@ entities:
       pos: -3.5,-2.5
 - proto: MachineFTLDrive
   entities:
-  - uid: 147
+  - uid: 148
     components:
     - type: Transform
       parent: 2
@@ -1374,7 +1384,7 @@ entities:
       pos: 1.5,-5.5
 - proto: SMESAdvanced
   entities:
-  - uid: 23
+  - uid: 91
     components:
     - type: Transform
       parent: 2
@@ -1397,7 +1407,7 @@ entities:
       pos: -0.5,-2.5
 - proto: SubstationBasic
   entities:
-  - uid: 148
+  - uid: 154
     components:
     - type: Transform
       parent: 2
@@ -2013,6 +2023,22 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -1.5,-8.5
+    - type: DeltaPressure
+      gridUid: 2
+  - uid: 194
+    components:
+    - type: Transform
+      parent: 2
+      rot: -1.5707963267948966 rad
+      pos: 0.5,-9.5
+    - type: DeltaPressure
+      gridUid: 2
+  - uid: 199
+    components:
+    - type: Transform
+      parent: 2
+      rot: 1.5707963267948966 rad
+      pos: -1.5,-9.5
     - type: DeltaPressure
       gridUid: 2
 ...
