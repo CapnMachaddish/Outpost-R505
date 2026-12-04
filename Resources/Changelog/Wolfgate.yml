@@ -10223,3 +10223,37 @@ Entries:
   id: 100653
   time: '2026-12-02T22:06:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/885
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Build your own body! Press Custom body in the character creator to draw
+        its parts, from extra arms and tails to a centaur's barrel. Human
+        clothing fits it.
+    - type: Add
+      message: >-
+        Custom bodies can have walking animations, poses on action buttons, and
+        parts that move by themselves.
+    - type: Add
+      message: >-
+        Save bodies and parts to a library, share them with the server, or
+        export them to a file.
+    - type: Add
+      message: >-
+        Gear mounts for custom bodies, with saddlebags and a tail band in the
+        ClothesMate.
+    - type: Add
+      message: The Reattach limb surgery puts back any limb a custom body lost.
+    - type: Add
+      message: Click a targeted body zone again to pick between several limbs there.
+    - type: Tweak
+      message: >-
+        Markings are now drawn in the character studio, with mouse wheel zoom
+        and a 64 pixel canvas for large bodies.
+    - type: Add
+      message: >-
+        The bodyriglibrary command and verbs to remove, unshare or block custom
+        bodies for admins.
+  id: 100654
+  time: '2026-12-04T09:36:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/932
