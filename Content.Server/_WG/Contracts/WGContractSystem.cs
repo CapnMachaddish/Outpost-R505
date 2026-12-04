@@ -288,6 +288,8 @@ public sealed partial class WGContractSystem : EntitySystem
         contract.Deadline = now + contract.Duration;
         if (!TryStart(contract, board))
         {
+            Log.Warning($"Contract #{contract.Id} {contract.Prototype} could not start for {ToPrettyString(mob)} on map {Transform(mob).MapID}: "
+                        + $"world {contract.PlanetWorld ?? "none"}, held site {contract.PreferredSite?.ToString() ?? "none"}.");
             if (contract.Deposit > 0)
                 _bank.TryBankDeposit(mob, contract.Deposit);
 

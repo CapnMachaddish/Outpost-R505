@@ -9,6 +9,7 @@
     size: Small
     sprite: _DV/Objects/Specific/medical.rsi # DeltaV - Resprited some medical items
     heldPrefix: ointment
+  - type: WolfmedKitItem # WOLFGATE(Wolfmed): healing items and medical patches go in a first aid kit
   # Inherited
   - type: StaticPrice
     price: 0

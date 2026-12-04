@@ -34,6 +34,8 @@ carry no markers; check them on an upstream merge:
   vests, hardsuits and backpacks fit. Storage refuses a bag that holds items as big as its own limit, so the medium and
   large boxes' storage takes Ginormous and the allow list's `maxItemSize` keeps single items to Huge. A box's item size
   matches its storage (`StorageSizeArbitrageTest`), so those two are Ginormous.
+- Hardsuits are Huge (4x4) where upstream's base made them Ginormous (6x6), which no box's grid or allow list took;
+  the RD hardsuit lost its 5x5 shape for the same reason. They now also fit any bag that takes Huge items.
 - `SafetyDepositAllowListComponent` and `SafetyDepositAllowListSystem` are Wolfgate's own. The storage blacklist
   no longer refuses storage, containers or solutions, so bags, boxes, guns, powered tools, food and drink go in.
   Currency, contraband and machine parts moved to the box's `restricted` list, which refuses them unless the allow
@@ -114,6 +116,8 @@ carry no markers; check them on an upstream merge:
 ## Non-modular edits
 
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): the Godfather's exclusive sidearm can't be banked
+- [`Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml): was Ginormous; a hardsuit fits a medium or large deposit box
+- [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): the default 4x4 Huge shape, so the suit fits a deposit box like the rest
 - [`Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.xml`](../../../Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.xml)
   - boxes hold three times as much; medium and large take suits and armour
   - what a box refuses is read from the box prototype, not hand-listed

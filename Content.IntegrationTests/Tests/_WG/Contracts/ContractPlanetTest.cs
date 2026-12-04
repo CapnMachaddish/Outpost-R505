@@ -145,6 +145,22 @@ public sealed class ContractPlanetTest
                 Assert.That(dens.Spawned, Is.Empty);
             });
 
+            // Taken while standing on the world: a player there loads the ground round them.
+            await server.WaitPost(() =>
+            {
+                var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
+                xforms.SetCoordinates(mob, new EntityCoordinates(ground, middle + new Vector2(0f, 40f)));
+            });
+            await pair.RunTicksSync(60);
+            await server.WaitAssertion(() =>
+            {
+                var onWorld = Take(contracts, mob, board, "WGContractMarshalsPlanetDens");
+                Assert.That(onWorld.PlanetSite, Is.EqualTo(0), "A contract taken on its world did not claim the site.");
+                Assert.That(contracts.TryAbandon(holder, onWorld.Id), Is.True);
+                xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            });
+            await pair.RunTicksSync(5);
+
             // Construction, as a chain's first link: kits unfold on the site and the next link keeps the same site.
             WGContract claim = default!;
             await server.WaitAssertion(() =>
