@@ -1,0 +1,41 @@
+- type: entity
+  name: TXI Exostar Mk.5
+  parent: BaseWeaponPowerCellSmall
+  id: R505WeaponLaserExostar
+  description: A large, hard-hitting, yet surprisingly-lightweight laser pistol
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Battery/exostar.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-5
+      map: ["enum.GunVisualLayers.MagUnshaded"]
+      shader: unshaded
+  - type: Item
+    sprite: _R505/Weapons/Guns/Battery/exostar.rsi
+    size: Small
+    shape:
+    - 0,0,1,0
+    - 0,1,0,1
+  - type: Gun
+    fireRate: 3 # WOLFGATE(Weapons): was 2; part of the laser sustain buff
+    burstCooldown: 0.5
+    burstFireRate: 3
+    shotsPerBurst: 2
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    - Burst
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/exostar_fire.ogg
+  - type: HitscanBatteryAmmoProvider
+    proto: RedHeavyLaser
+    fireCost: 20
+  - type: SurgeryTool # Shitmed
+    endSound:
+      path: /Audio/Weapons/Guns/Gunshots/laser.ogg
+  - type: MagazineVisuals
+    magState: mag
+    steps: 6
+    zeroVisible: true

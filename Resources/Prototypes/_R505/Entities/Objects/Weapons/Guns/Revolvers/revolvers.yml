@@ -1,0 +1,39 @@
+- type: entity
+  name: Marian Messenger (.357 magnum)
+  parent: BaseWeaponRevolver
+  id: R505WeaponRevolverMarian
+  description: A flashy, expensive, heavy-frame revolver produced by the Marian Arms Corporation, chambered for .357 magnum rounds and sporting a chromium-plated finish. Despite its ornamental appearance and antiquated cased ammunition, the fabrication quality is superb and it hits like a truck.
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Revolvers/marian.rsi
+  - type: Clothing
+    sprite: _R505/Weapons/Guns/Revolvers/marian.rsi
+  - type: RevolverAmmoProvider
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
+  - type: Gun
+    fireRate: 0.6
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
+    damageModifier: 2
+    
+- type: entity
+  name: Marian Harbinger (.357 magnum)
+  parent: R505WeaponRevolverMarian
+  id: R505WeaponRevolverHarbinger
+  description: A unique, "militarized" variant of the Marian Messenger revolver with a novel piezoelectric coil-assisted barrel assembly that further amplifies its already-impressive firepower. Why a luxury "match piece" gun like the Messenger was chosen as the basis of this refit is a mystery.
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Revolvers/harbinger.rsi
+  - type: Clothing
+    sprite: _R505/Weapons/Guns/Revolvers/harbinger.rsi
+  - type: RevolverAmmoProvider
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
+  - type: Gun
+    fireRate: 0.6
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
+    damageModifier: 3
