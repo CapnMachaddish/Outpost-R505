@@ -10257,3 +10257,18 @@ Entries:
   id: 100654
   time: '2026-12-04T09:36:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/932
+- author: DriftingSkies
+  changes:
+    - type: Fix
+      message: PDV roles can pick fun loadout items again.
+    - type: Fix
+      message: Merc fabs can print boxes of SKR ammo.
+    - type: Fix
+      message: Hardsuits fit in medium and large safety deposit boxes.
+    - type: Fix
+      message: >-
+        First aid kits accept the same medical gear on your screen as on the
+        server.
+  id: 100655
+  time: '2026-12-04T09:38:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/957
