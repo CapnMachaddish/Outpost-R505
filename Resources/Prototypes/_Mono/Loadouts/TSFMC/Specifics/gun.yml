@@ -9,6 +9,17 @@
   - FactionDragonfangLoadout
   fallbacks:
   - FactionFrostLoadout
+  
+- type: loadoutGroup
+  id: TsfmcSidearmColonel
+  name: loadout-group-pistol
+  minLimit: 0
+  loadouts:
+  - SecurityGuardMk58Loadout
+  - FactionInspectorLoadout
+  - FactionLaserPistolLoadout
+  - ContractorDisablerLoadout
+  - R505WeaponRevolverHarbinger
 
 - type: loadoutGroup
   id: TsfmcFirearmCommand

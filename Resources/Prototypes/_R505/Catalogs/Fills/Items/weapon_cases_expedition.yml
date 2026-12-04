@@ -1,0 +1,26 @@
+# Handguns
+- type: entity
+  parent: WeaponCaseShort
+  id: WeaponCaseShortMarian
+  suffix: Dungeon, Marian
+  components:
+  - type: StorageFill
+    contents:
+    - id: R505WeaponRevolverMarian
+      amount: 1
+    - id: SpeedLoader357_magnumFMJ
+      amount: 2
+
+
+# Energy Handguns
+- type: entity
+  parent: WeaponCaseShort
+  id: WeaponCaseShortExostar
+  suffix: Dungeon, Exostar
+  components:
+  - type: StorageFill
+    contents:
+    - id: R505WeaponLaserExostar
+      amount: 1
+    - id: PowerCell
+      amount: 2
