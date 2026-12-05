@@ -10382,3 +10382,12 @@ Entries:
   id: 100661
   time: '2026-12-05T15:54:52.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/973
+- author: SpotsDots16
+  changes:
+    - type: Fix
+      message: >-
+        Generated Coda POIs and the TSFMC Flagship Halcyon are no longer
+        eligible smuggling drop destinations.
+  id: 100662
+  time: '2026-12-05T20:23:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/978
