@@ -10391,3 +10391,44 @@ Entries:
   id: 100662
   time: '2026-12-05T20:23:32.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/978
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Melee combat rework. In combat mode you can guard (Space), parry,
+        deflect, wind up telegraphed heavy attacks (right click), feint, dodge
+        (Alt+C while moving) and switch attack modes (U). Every move costs
+        stamina, and a winded fighter slows down.
+    - type: Add
+      message: >-
+        Personal energy shield emitters, worn on the neck. They stop bullets,
+        beams and thrown objects but let blades, batons and fists through.
+        Civilian emitters print on any autolathe, tactical ones on faction
+        techfabs, and the new patrol emitter on TSF and Judge techfabs.
+    - type: Add
+      message: >-
+        Energy shields now wrap their wearer in a hex field that ripples where
+        it's hit.
+    - type: Tweak
+      message: >-
+        A running energy shield slows its wearer by 15% (the bulwark by 35%),
+        and each emitter only forms over armour up to its class.
+    - type: Tweak
+      message: >-
+        The ASF Aegis suit's built-in shield is stronger and recovers faster,
+        and the TSFMC M92-X tacsuit's built-in shield now matches it.
+    - type: Remove
+      message: >-
+        The CV-53, MEDUSA and ENFORCER MKII no longer carry built-in shields.
+        Instead, the CV-53 gets a blast liner and an auto-tourniquet, the MEDUSA
+        a brute ablative coat and the ENFORCER MKII trauma gel.
+    - type: Tweak
+      message: >-
+        The TSFMC M82b corpsman suit and the USSP M-10 scoutsuit now clamp
+        arterial bleeds with an auto-tourniquet, so every major faction has a
+        suit that manages bleeding.
+    - type: Remove
+      message: The overclocked energy shield emitter.
+  id: 100663
+  time: '2026-12-05T21:39:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/961
