@@ -10279,3 +10279,12 @@ Entries:
   id: 100656
   time: '2026-12-04T09:45:53.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/962
+- author: gaywolfgirl6
+  changes:
+    - type: Add
+      message: >-
+        Added: Added a new ship by DIRE: The Kobold! 63k Thalers, and Shadekin
+        friendly! <3
+  id: 100657
+  time: '2026-12-05T09:21:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/860
