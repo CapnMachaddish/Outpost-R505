@@ -313,6 +313,21 @@ binds:
 - function: WGOfferItem
   type: State
   key: J
+# WOLFGATE(MeleeCombat) START: guard, dodge and attack mode keys, on keys free in the human context
+- function: WGMeleeGuard
+  type: State
+  key: Space
+- function: WGMeleeDodge
+  type: State
+  key: MouseButton4
+- function: WGMeleeDodge # secondary binding, for a mouse without side buttons; only consumes C while moving in combat mode
+  type: State
+  key: C
+  priority: 1
+- function: WGMeleeCycleMode
+  type: State
+  key: U
+# WOLFGATE END
 - function: OpenGuidebook
   type: State
   key: NumpadNum0

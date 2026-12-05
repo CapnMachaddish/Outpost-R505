@@ -52,6 +52,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - post-shader flags are set through SpriteSystem since engine 291
   - wizden#38042 and #34876, both displacement shaders
   - engine 291 ignores the sprite-wide RaiseShaderEvent; it is per post-shader now
+- [`Content.Client/Inventory/StrippableBoundUserInterface.cs`](../../Content.Client/Inventory/StrippableBoundUserInterface.cs): strip rows past the sixth that the window grows to fit
 - [`Content.Client/Light/EntitySystems/SunShadowSystem.cs`](../../Content.Client/Light/EntitySystems/SunShadowSystem.cs): at round start the time can be negative or sit exactly on the first entry, which fell through to the throw; wrap it into the last span instead.
 - [`Content.Client/Light/RgbLightControllerSystem.cs`](../../Content.Client/Light/RgbLightControllerSystem.cs): wizden#34876, unshaded layers on displaced wearers
 - [`Content.Client/Lobby/LobbyUIController.cs`](../../Content.Client/Lobby/LobbyUIController.cs): unknown species falls back to the default
@@ -491,6 +492,9 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/migration.yml`](../../Resources/migration.yml): Monolith#4816 renamed the WL-01 suit and helmet without a migration
 - [`Resources/Prototypes/_DV/Catalog/Jukebox/Standard.yml`](../../Resources/Prototypes/_DV/Catalog/Jukebox/Standard.yml): licence does not cover this fork, track removed
 - [`Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Projectiles/muzzleflashes.yml`](../../Resources/Prototypes/_DV/Entities/Objects/Weapons/Guns/Projectiles/muzzleflashes.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/_EinsteinEngines/InventoryTemplates/ipc_inventory_template.yml`](../../Resources/Prototypes/_EinsteinEngines/InventoryTemplates/ipc_inventory_template.yml)
+  - neck2 shared its strip cell with helmetattachment and could not be stripped
+  - neck3 shared its strip cell with wallet and could not be stripped
 - [`Resources/Prototypes/_Funkystation/Atmospherics/gases.yml`](../../Resources/Prototypes/_Funkystation/Atmospherics/gases.yml): healium is a small premium on the frezon it takes, 18 -> 6 (Mono 3\<18)
 - [`Resources/Prototypes/_Goobstation/Body/Parts/tajaran.yml`](../../Resources/Prototypes/_Goobstation/Body/Parts/tajaran.yml): 5% faster sprint than the base leg
 - [`Resources/Prototypes/_Goobstation/Damage/modifier_sets.yml`](../../Resources/Prototypes/_Goobstation/Damage/modifier_sets.yml): no extra brute damage (was 1.15), unlike felinids; heat and cold unchanged
@@ -685,6 +689,18 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - pest events were crowding out the rest of the table (was 6)
   - each pest event at most once per 90 minutes
 - [`Resources/Prototypes/Guidebook/rules.yml`](../../Resources/Prototypes/Guidebook/rules.yml): upstream rulesets are unused, only MonolithRuleset is shown in-game and on Symphony
+- [`Resources/Prototypes/InventoryTemplates/arachnid_inventory_template.yml`](../../Resources/Prototypes/InventoryTemplates/arachnid_inventory_template.yml)
+  - neck2 shared its strip cell with helmetattachment and could not be stripped
+  - neck3 shared its strip cell with wallet and could not be stripped
+- [`Resources/Prototypes/InventoryTemplates/diona_inventory_template.yml`](../../Resources/Prototypes/InventoryTemplates/diona_inventory_template.yml)
+  - neck2 shared its strip cell with helmetattachment and could not be stripped
+  - neck3 shared its strip cell with wallet and could not be stripped
+- [`Resources/Prototypes/InventoryTemplates/human_inventory_template.yml`](../../Resources/Prototypes/InventoryTemplates/human_inventory_template.yml)
+  - neck2 shared its strip cell with helmetattachment and could not be stripped
+  - neck3 shared its strip cell with wallet and could not be stripped
+- [`Resources/Prototypes/InventoryTemplates/hydrakin_inventory_template.yml`](../../Resources/Prototypes/InventoryTemplates/hydrakin_inventory_template.yml)
+  - neck2 shared its strip cell with helmetattachment and could not be stripped
+  - neck3 shared its strip cell with wallet and could not be stripped
 - [`Resources/Prototypes/Nyanotrasen/Roles/Jobs/Civilian/service_worker.yml`](../../Resources/Prototypes/Nyanotrasen/Roles/Jobs/Civilian/service_worker.yml): Caelestinus Expansion I (#675) reverted
 - [`Resources/Prototypes/Nyanotrasen/Species/felinid.yml`](../../Resources/Prototypes/Nyanotrasen/Species/felinid.yml): mrrow
 - [`Resources/Prototypes/Recipes/Construction/Graphs/tools/logic_gate.yml`](../../Resources/Prototypes/Recipes/Construction/Graphs/tools/logic_gate.yml): restore the licence header removed by Kill Spdx

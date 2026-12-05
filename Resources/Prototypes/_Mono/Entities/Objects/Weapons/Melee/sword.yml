@@ -56,8 +56,11 @@
     damage:
       types:
         Slash: 10
-        Heat: 8
-        Shock: 4
+        # WOLFGATE(MeleeCombat) START: the wield bonus's Shock moves to Heat, so a wielded heavy stays under the internal burn's 15
+        # Heat: 8
+        # Shock: 4
+        Heat: 12
+        # WOLFGATE END
         Structural: 85
   - type: Item
     sprite: _Mono/Objects/Weapons/Melee/murasama.rsi
@@ -125,9 +128,14 @@
     damage:
       types:
         Slash: 25
-        Shock: 15
+        # WOLFGATE(MeleeCombat) START: Shock stays under the internal burn's 15 through every melee multiplier, so a hit can't spasm-stun
+        # Heavy x1.75, Slash mode x1.08 and a riposte x1.3 make 2.46x, so Shock 6 at most; the rest moved to Heat.
+        # Shock: 15
+        Shock: 6
+        Heat: 8
         Structural: 40
-    clickPartDamageMultiplier: 2.25 # LOL
+    # clickPartDamageMultiplier: 2.25 # LOL
+    # WOLFGATE END
   - type: Item
     sprite: _Mono/Objects/Weapons/Melee/hfblade_mieyo.rsi
   - type: Clothing

@@ -103,6 +103,7 @@
   - type: WGAbductCell
 
 # Their batons come out switched on, an NPC doesn't stop to thumb the switch, and do no harm. WGCrewGrabberSystem keeps them charged in crew hands.
+# Player batons are clubs in melee; these keep the stun, since the crew takes people alive.
 - type: entity
   parent: Stunbaton
   id: WGCrewAbductorBaton
@@ -110,6 +111,11 @@
   components:
   - type: ItemToggle
     activated: true
+  - type: ItemToggleMeleeWeapon
+    activatedDamage:
+      types:
+        Blunt: 0
+        Shock: 0
   - type: MeleeWeapon
     angle: 0
     wideAnimationRotation: -135
@@ -117,6 +123,10 @@
       types:
         Blunt: 0
     animation: WeaponArcSlash
+  - type: StaminaDamageOnHit
+    damage: 15
+    overtime: 40
+    sound: /Audio/Weapons/egloves.ogg
 
 - type: startingGear
   id: WGCrewAbductorGear

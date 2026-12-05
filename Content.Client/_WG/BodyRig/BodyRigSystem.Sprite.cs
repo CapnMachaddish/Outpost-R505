@@ -605,6 +605,50 @@ public sealed partial class BodyRigSystem
         return new Vector2(move.X, -move.Y) / EyeManager.PixelsPerMeter;
     }
 
+    /// <summary>
+    /// Where a part of a worn body is drawn now, in the facing and frame shown: the centre of what shows of it, from the
+    /// sprite's origin in metres, and how many pixels that is. A part hidden behind others goes by its own silhouette.
+    /// False for a humanoid without a custom body, or a part not drawn in that facing.
+    /// </summary>
+    public bool TryGetPartPlace(EntityUid uid, int part, out Vector2 centre, out int pixels)
+    {
+        centre = default;
+        pixels = 0;
+        if (!_worn.TryGetValue(uid, out var worn) || part < 0 || part >= worn.Variant.Rig.Parts.Count)
+            return false;
+
+        var variant = worn.Variant;
+        var canvas = variant.Canvas;
+        var art = variant.Rig.Parts[part].Pixels;
+        var sum = Vector2.Zero;
+        for (var pass = 0; pass < 2 && pixels == 0; pass++)
+        {
+            if (pass == 1 && art.Length != BodyRigRules.SheetBytes(canvas))
+                break;
+
+            for (var y = 0; y < canvas; y++)
+            {
+                for (var x = 0; x < canvas; x++)
+                {
+                    var at = BodyRigRules.PixelIndex(canvas, worn.Facing, x, y);
+                    if (pass == 0 ? variant.Owners[at / 4] != part + 1 : art[at + 3] < 128)
+                        continue;
+
+                    sum += new Vector2(x, y);
+                    pixels++;
+                }
+            }
+        }
+
+        if (pixels == 0)
+            return false;
+
+        var mean = sum / pixels + new Vector2(0.5f);
+        centre = new Vector2(mean.X - canvas / 2f, canvas / 2f - mean.Y) / EyeManager.PixelsPerMeter
+                 + BodyOffset(variant.Rig) + MoveOffset(worn, part);
+        return true;
+    }
+
     /// <summary>Which facing a sprite shows: south, north, east or west.</summary>
     private int Facing(EntityUid uid, SpriteComponent sprite)
     {

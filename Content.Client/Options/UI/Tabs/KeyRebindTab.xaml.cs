@@ -329,6 +329,13 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.TargetRightFoot);
             // Shitmed Change End
 
+            // WOLFGATE(MeleeCombat) START: guard, dodge and attack mode keys
+            AddHeader("ui-options-header-wg-melee");
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeGuard);
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeDodge);
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeCycleMode);
+            // WOLFGATE END
+
             // WOLFGATE(Xenonids) START: RMC's xeno keys
             AddHeader("ui-options-header-rmc-xeno");
             AddButton(CMKeyFunctions.CMXenoWideSwing);

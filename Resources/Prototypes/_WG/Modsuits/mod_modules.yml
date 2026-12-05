@@ -597,7 +597,7 @@
   parent: BaseModsuitModuleBuiltin
   id: ModsuitModuleBuiltinAegisShield
   name: integrated hardlight shield
-  description: A hardlight projector built into the Aegis control unit. Alt-use the unit while the suit is sealed to raise a personal shield.
+  description: A hardlight projector in the Aegis control unit. Seal the suit, then alt-use the unit to turn on an energy shield. The shield stops shots and thrown objects, but not melee attacks.
   components:
   - type: Sprite
     state: module
@@ -615,23 +615,33 @@
         scale: 2.0
       shield:
         requiredSlot: BACK
-        maxCharge: 250
-        regenRate: 5
+        maxCharge: 300
+        regenRate: 12
         spinupTime: 1
-        breakCooldown: 20
+        breakCooldown: 15
         powerDraw: 0.5
         blockModifier:
           coefficients:
-            Heat: 1.25
+            Heat: 1.75
+            Shock: 1.75
             Radiation: 1.5
+            Structural: 0
+    - type: WGEnergyShield
+      rechargeDelay: 3
+      empRetention: 0.25
+      speedModifier: 0.85
     - type: ItemToggle
       onUse: false
       onAltUse: true
       onActivate: false
       soundActivate:
-        path: /Audio/Weapons/ebladeon.ogg
+        path: /Audio/_WG/EnergyShield/field_up.ogg
+        params:
+          volume: -4
       soundDeactivate:
-        path: /Audio/Weapons/ebladeoff.ogg
+        path: /Audio/_WG/EnergyShield/field_down.ogg
+        params:
+          volume: -4
       soundFailToActivate:
         path: /Audio/Machines/button.ogg
         params:
@@ -1416,19 +1426,6 @@
   - type: ModStripComponentsModule
     components:
     - PressureProtection
-
-- type: entity
-  parent: BaseModsuitModuleSyndicate
-  id: ModsuitModuleEnergyShield
-  name: MOD energy shield module
-  description: A personal, protective forcefield typically seen in military applications. It is capable of blocking nearly any incoming attack, but only once every few seconds; a grim reminder of the user's mortality.
-  components:
-  - type: Sprite
-    state: energy_shield
-  - type: ModModule
-    idlePower: 0.4
-    complexity: 3
-  - type: ModEnergyShieldModule
 
 - type: entity
   parent: BaseModsuitModuleSyndicate

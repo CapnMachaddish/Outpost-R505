@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WG.MeleeCombat;
 using Content.Shared._WG.PixelShift;
 using Content.Shared._WG.RMCCore.Input;
 using Content.Shared._WG.TurnInPlace;
@@ -72,6 +73,8 @@ public static class Ss13KeybindPreset
         (ContentKeyFunctions.ResetZoom, Key.NumpadNum5, Key.Control),
         (ContentKeyFunctions.OpenBackpack, Key.B, Key.Control),
         (ContentKeyFunctions.OpenSandboxWindow, Key.B, Key.Alt),
+        // Resting takes U, so SS13's cycle-intent key cycles modes. Dodge keeps its stock C (combat-mode only).
+        (WGMeleeKeys.WGMeleeCycleMode, Key.Insert, Key.Unknown),
     };
 
     /// <summary>

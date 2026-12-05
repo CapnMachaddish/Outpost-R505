@@ -5242,6 +5242,25 @@ are an Avali shape, not general tissue, and are left as they are (owner, 2026-11
 every marked prototype and that a bio-synthetic arm costs a Moyo nothing. Wolfmed's own `WGBioSynthKidneys` and
 `WGBioSynthStomach` (the biofabricator's, 2026-11-28) carry the marker too.
 
+## A concussion floors once, then gives a grace (2026-12-05)
+
+Complaint (melee playtest): a wielded breaching hammer kept a target on the floor with light swings. Every head blow
+that raised a concussion's severity knocked the patient down and refreshed the knockdown, and a Severe concussion's
+4 s outlasts the hammer's 2 s swing, so nobody got up; a truncheon at Moderate (2.5 s against 1 s) did the same.
+`WolfmedConcussionSystem` now skips the knockdown while the patient is already knocked down, and for 2 s after the
+one it gave ends (`WolfmedConcussionComponent.KnockdownGraceUntil`). The blow still raises the severity, so the blur,
+the slur and the pain still build. `WolfmedBluntWoundTest.ConcussionKnockdownHasAGraceTest` covers it.
+
+## A shock spasm gives a grace too (2026-12-05)
+
+Complaint (melee playtest): heavy swings from the VT-7 and Mieyo high-frequency blades spasm-stunned. The melee
+multipliers (heavy 1.75, Slash mode 1.08, riposte 1.3) lifted their Shock past the internal burn's 15, and every
+worsening of that burn paralyzed the patient and emptied their hands, with nothing between one spasm and the next.
+The blades were retuned in MeleeCombat (Shock 6 at most per hit, the rest moved to Heat). As a backstop for any
+other shock weapon, `WolfmedElectricalBurnSystem` skips the spasm while the patient is stunned and for 2 s after the
+one it gave ends (`WolfmedSpasmGraceComponent`), the same shape as the concussion knockdown's grace. The burn still
+worsens and the heart band still applies. `WolfmedBurnWoundTest.ShockSpasmHasAGraceTest` covers it.
+
 ## Organs mend (2026-12-05)
 
 Complaint: organ damage only healed through surgery or a new organ, and cryogenics did nothing for it. This reverses

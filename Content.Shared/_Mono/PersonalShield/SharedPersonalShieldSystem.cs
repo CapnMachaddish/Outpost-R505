@@ -43,7 +43,8 @@ public sealed partial class SharedPersonalShieldSystem : EntitySystem
 
     private void OnBeforeDamageChanged(Entity<PersonalShieldComponent> ent, ref InventoryRelayedEvent<BeforeDamageChangedEvent> ev)
     {
-        if (HasComp<Content.Shared._WG.SoftShield.WGSoftShieldComponent>(ent)) // WOLFGATE(SoftShield): a soft shield lets hits through; WGSoftShieldSystem dampens them.
+        // WOLFGATE(EnergyShield): WGEnergyShieldSystem decides what a Wolfgate energy shield stops.
+        if (HasComp<Content.Shared._WG.EnergyShield.WGEnergyShieldComponent>(ent))
             return;
 
         ref var args = ref ev.Args;
@@ -194,7 +195,8 @@ public sealed partial class SharedPersonalShieldSystem : EntitySystem
                 shield.Runtime.Form = MathF.Min(shield.Runtime.Form + step, 1f);
 
                 shield.Runtime.Charge = before.Form < 1f
-                    ? shield.Shield.MaxCharge * shield.Runtime.Form
+                    // WOLFGATE(EnergyShield): a field spins up to no more than its cap, so energy shields start empty
+                    ? MathF.Min(shield.Shield.MaxCharge * shield.Runtime.Form, stats.SpinupChargeCap)
                     : MathF.Min(shield.Runtime.Charge + stats.RegenRate * frameTime, stats.MaxCharge);
             }
             else if (shield.Runtime.Form > 0f)

@@ -1,3 +1,4 @@
+using Content.Shared._WG.EnergyShield;
 using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -9,6 +10,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._WG.ArmorDeflection;
 
@@ -19,11 +21,13 @@ namespace Content.Shared._WG.ArmorDeflection;
 public sealed partial class WGArmorDeflectSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private WGEnergyShieldSystem _energyShield = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
@@ -37,13 +41,21 @@ public sealed partial class WGArmorDeflectSystem : EntitySystem
             after: [typeof(ReflectSystem)]);
     }
 
+    // The wearer marker is networked: a client replaying server state gets it from the server, and adding or removing
+    // it there would change the body's components while the engine walks them.
     private void OnEquipped(Entity<WGArmorDeflectComponent> ent, ref GotEquippedEvent args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         EnsureComp<WGArmorDeflectWearerComponent>(args.Equipee);
     }
 
     private void OnUnequipped(Entity<WGArmorDeflectComponent> ent, ref GotUnequippedEvent args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         // Another deflecting piece may still be worn.
         if (!TryGetDeflector(args.Equipee, out _, except: ent.Owner))
             RemComp<WGArmorDeflectWearerComponent>(args.Equipee);
@@ -77,6 +89,10 @@ public sealed partial class WGArmorDeflectSystem : EntitySystem
     {
         if (args.Cancelled || !TryGetDeflector(ent.Owner, out var armor, round: args.Component) ||
             !TryComp<PhysicsComponent>(args.ProjUid, out var physics))
+            return;
+
+        // A running energy field meets the round before the plate does.
+        if (_energyShield.MeetsShot(ent.Owner, args.Component.Shooter, args.ProjUid))
             return;
 
         var rotation = _random.NextAngle(-armor.Spread / 2, armor.Spread / 2).Opposite();

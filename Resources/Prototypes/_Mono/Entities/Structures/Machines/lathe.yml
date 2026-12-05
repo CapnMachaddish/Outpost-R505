@@ -29,6 +29,7 @@
     - RoundstartShipgunAmmo
     - StaticGrenades
     - MonoAttachmentsStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # rogue start
     - MonoRogueWeaponsDynamicMelee
@@ -147,6 +148,7 @@
     - StaticGrenades
     - MonoAttachmentsStatic
     - MonoUSSPStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # USSP start
     - MonoUSSPArmorDynamic
@@ -211,6 +213,7 @@
     - StaticGrenades
     - MonoAttachmentsStatic
     - MonoViperGroupStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # Viper Group start
     - MonoViperGroupDynamic
@@ -272,6 +275,7 @@
     - MonoMMCUtilityStatic
     - MonoMMCProductionStatic
     - MonoMMCGearStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # Universal shit (stuff like shipgun ammo)
     - UniversalRailgunAmmo
@@ -869,6 +873,7 @@
     - SecurityWeaponsStatic
     - MonoCaelestinusVouchersStatic
     - MonoAttachmentsStatic # WOLFGATE(Weapons): give judges attachments
+    - WGEnergyShieldPatrolStatic # WOLFGATE(EnergyShield): civilian and patrol energy shield emitters
     dynamicPacks:
     - SecurityEquipment
     - SecurityExplosives
