@@ -11,6 +11,7 @@ using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
+using Content.Shared.Mech.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffect;
@@ -131,7 +132,10 @@ public sealed partial class WGChassisPanelSystem
         SetOverclock(ent, args.On, args.Actor);
     }
 
-    /// <summary>A dead or shut-down chassis can't work its own panel; a mechanic's link still can.</summary>
+    /// <summary>
+    /// A dead or shut-down chassis can't work its own panel, nor one strapped into a mech, whose hands it would free;
+    /// a mechanic's link still can.
+    /// </summary>
     private bool CanSelfControl(EntityUid body, EntityUid user)
     {
         if (user != body)
@@ -139,6 +143,7 @@ public sealed partial class WGChassisPanelSystem
 
         var refusal = _mobState.IsDead(body) ? "wg-chassis-panel-refuse-dead"
             : _shutdown.IsShutDown(body) ? "wg-chassis-panel-refuse-shutdown"
+            : HasComp<MechPilotComponent>(body) ? "wg-chassis-panel-refuse-mech"
             : null;
         if (refusal == null)
             return true;

@@ -129,8 +129,11 @@ wg-augment-nutriment-pump-feed = You feel less hungry...
 wg-augment-reviver = MMC EVT-090 "Fukkatsu" cardiac reviver
 wg-augment-reviver-desc = Mieyo's idea of a health plan: a defibrillator wired straight to the heart. When your heart stops, it holds your bleeding, runs 60u of blood back in and shocks you, up to three times, with the same odds as a medic's paddles. It won't close your wounds: the bleeding stays held for three minutes after the shock, and dressing them in that time is up to you. It replaces blood lost to wounds, never what a hemophage's tumor drank. It takes ten minutes to recharge afterwards, and an EMP knocks it out for two. Won't fit in a cybernetic chest.
 wg-augment-reviver-charging = Something in your chest whines as it charges.
+wg-augment-reviver-refused = Something in your chest buzzes: no rhythm it can restart.
 wg-augment-reviver-shock = { CAPITALIZE(THE($target)) } jolts as something in { POSS-ADJ($target) } chest fires!
 wg-augment-iatric-monitor = MMC EVT-120 "Kanshi" vitals monitor
 wg-augment-iatric-monitor-desc = A readout behind the eye that shows you your own vitals, like a health analyzer pointed at yourself.
 
 wg-analyzer-cyberware = Cyberware
+
+wg-sandevistan-no-blood = You don't have the blood to feed the Sandevistan.

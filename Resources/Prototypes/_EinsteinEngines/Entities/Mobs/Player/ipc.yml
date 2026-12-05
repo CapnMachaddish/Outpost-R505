@@ -199,10 +199,13 @@
   - type: WeldingHealable
   - type: WGChassisFilter # WOLFGATE(Synthetics): only contaminants stay in the chemical stream
   - type: RetroMonitorView # Mono
-  # WOLFGATE(Synthetics) START: clear speech under 40 damage and a lower ceiling; any scratch garbled it.
+  # WOLFGATE(Synthetics) START: clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
+  # The damage is every part's added up (about 940 at most on a wound host), so 250 is past a quarter of it.
   - type: DamagedSiliconAccent
-    damageAtStartCorruption: 40
+    damageAtStartCorruption: 250
+    damageAtMaxCorruption: 600
     maxDamageCorruption: 0.35
+    chargeThresholdForPowerCorruption: 0.05
   # WOLFGATE END
 
 - type: entity

@@ -148,6 +148,12 @@ reagent-effect-guidebook-mend-eyes =
        *[other] chance to restore
     } { $amount } health to damaged eyes that still work
 
+reagent-effect-guidebook-mend-organs =
+    { $chance ->
+        [1] Restores
+       *[other] chance to restore
+    } { $amount } health to each damaged flesh organ that still works, except the brain
+
 # Splinting a fracture (V5).
 
 wolfmed-splint-start = { CAPITALIZE(THE($user)) } straps a splint around { THE($target) }'s limb.
@@ -215,3 +221,8 @@ health-analyzer-part-infection-septic-short = tissue: septic
 health-analyzer-part-infection-local = tissue infection: local
 health-analyzer-part-infection-spreading = tissue infection: spreading
 health-analyzer-part-infection-septic = tissue infection: septic
+
+wolfmed-fracture-grip-arm = arm
+wolfmed-fracture-grip-hand = hand
+wolfmed-fracture-grip-self = Your broken {$limb} gives out and you drop {THE($item)}!
+wolfmed-fracture-grip-others = {CAPITALIZE(THE($user))} winces and drops {THE($item)}.

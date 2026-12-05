@@ -2,6 +2,7 @@
 
 wg-chassis-panel-refuse-dead = Your chassis isn't running.
 wg-chassis-panel-refuse-shutdown = Your chassis is shut down. Get power to it first.
+wg-chassis-panel-refuse-mech = You can't reach your panel while strapped into a mech.
 
 wg-chassis-link-start-user = You plug into { THE($target) }'s maintenance port.
 wg-chassis-link-start-target = { CAPITALIZE(THE($user)) } plugs a multitool into your maintenance port.

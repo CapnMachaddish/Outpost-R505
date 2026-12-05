@@ -198,8 +198,9 @@ public sealed partial class WGAugmentSystem
         if (marks.Count == 0 || marks[0].Mark.Index != index && marks.Count < copies)
             return true;
 
+        // A dead body's hardware is the forfeit the respawn takes; selling it first would make dying cost half.
         var (paid, part, mark) = marks[0];
-        if (BodyOf(part) == mark.Body)
+        if (BodyOf(part) == mark.Body && !_mobState.IsDead(mark.Body))
         {
             paid.Augments.Remove(id);
             return true;

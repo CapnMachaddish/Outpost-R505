@@ -5241,3 +5241,14 @@ every species and every species' medicine already rests on Wolfmed. The Avali mo
 are an Avali shape, not general tissue, and are left as they are (owner, 2026-11-25). `MoyoTransplantTest` checks
 every marked prototype and that a bio-synthetic arm costs a Moyo nothing. Wolfmed's own `WGBioSynthKidneys` and
 `WGBioSynthStomach` (the biofabricator's, 2026-11-28) carry the marker too.
+
+## Organs mend (2026-12-05)
+
+Complaint: organ damage only healed through surgery or a new organ, and cryogenics did nothing for it. This reverses
+§8.6-4 for flesh organs. `WolfmedOrganRecoverySystem` gives a living body's working flesh organs at or above
+`wolfmed.organ_recovery_above` (half) of their max `wolfmed.organ_recovery_rate` health a second, times
+`wolfmed.organ_recovery_rest_multiplier` asleep or in a healing bed (`WolfmedConcussionSystem.IsResting`). Below
+half an organ needs treatment: cryoxadone's `WolfmedMendOrgans` mends it at any damage while the patient is cold
+enough for the drug to work. Neither touches the brain (Mannitol and brain repair), a failed organ (the heal-organ
+surgeries), a cybernetic organ or a chassis. Internal bleeding stays surgery's. `WolfmedMedicalLoopPassTest` checks
+both.

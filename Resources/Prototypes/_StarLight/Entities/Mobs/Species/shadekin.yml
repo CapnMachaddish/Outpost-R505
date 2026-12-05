@@ -67,6 +67,9 @@
           methods: [Touch]
           effects:
             - !type:WashCreamPieReaction
+            # WOLFGATE(Wolfmed): rinses chemical burns and cools hot cyberware, as on the humanoid base
+            - !type:WashChemicalBurns
+            - !type:WolfmedCoolOverheating
             - !type:Emote
               emote: Hiss
               showInChat: false

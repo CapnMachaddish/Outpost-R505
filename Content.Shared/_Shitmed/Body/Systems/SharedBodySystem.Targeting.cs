@@ -329,16 +329,22 @@ public partial class SharedBodySystem
         var enableIntegrity = _queryWoundHost.HasComp(partEnt.Comp.Body)
             ? Content.Shared._WG.Wolfmed.Consciousness.WolfmedLimbIntegrity.ForEnable(damageable, Prototypes)
             : integrity;
+        // WOLFGATE(Wolfmed) START: a wound host's limb switches off at a share of its own max damage
+        var disableLine = partEnt.Comp.IntegrityThresholds[TargetIntegrity.CriticallyWounded];
+        var enableLine = partEnt.Comp.IntegrityThresholds[partEnt.Comp.EnableIntegrity];
+        if (_queryWoundHost.HasComp(partEnt.Comp.Body))
+            Content.Shared._WG.Wolfmed.Consciousness.WolfmedLimbIntegrity.ScaleLines(EntityManager, partEnt, ref disableLine, ref enableLine);
+        // WOLFGATE END
 
         // KILL the body part
-        if (partEnt.Comp.Enabled && enableIntegrity >= partEnt.Comp.IntegrityThresholds[TargetIntegrity.CriticallyWounded]) // WOLFGATE(Wolfmed): playtest 2
+        if (partEnt.Comp.Enabled && enableIntegrity >= disableLine) // WOLFGATE(Wolfmed): playtest 2, scaled line
         {
             var ev = new BodyPartEnableChangedEvent(false);
             RaiseLocalEvent(partEnt, ref ev);
         }
 
         // LIVE the body part
-        if (!partEnt.Comp.Enabled && enableIntegrity <= partEnt.Comp.IntegrityThresholds[partEnt.Comp.EnableIntegrity] && !severed) // WOLFGATE(Wolfmed): playtest 2
+        if (!partEnt.Comp.Enabled && enableIntegrity <= enableLine && !severed) // WOLFGATE(Wolfmed): playtest 2, scaled line
         {
             var ev = new BodyPartEnableChangedEvent(true);
             RaiseLocalEvent(partEnt, ref ev);

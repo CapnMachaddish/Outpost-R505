@@ -6,6 +6,7 @@
     Ointment: 5
     Bloodpack: 5
     WGDeepBluePack: 3 # WOLFGATE(Moyo): the Moyo's blood pack; a blood pack does nothing for one
+    WGWolfmedHydraulicFluidPack: 2 # WOLFGATE(Wolfmed): a chassis's blood pack, as the wall NanoMed stocks it
     Gauze: 5 # Frontier
     EpinephrineChemistryBottle: 3
     WGSpaceacillinChemistryBottle: 3 # WOLFGATE(Wolfmed): W7: the only cure for a spread infection (W5).

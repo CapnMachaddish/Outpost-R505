@@ -63,8 +63,10 @@ or gun accuracy changes removed before the upstream PR was merged.
 
 - [`Resources/Prototypes/_WG/Avali/Body/organs.yml`](../../../Resources/Prototypes/_WG/Avali/Body/organs.yml)
 - [`Resources/Prototypes/_WG/Avali/Body/synth_limbs.yml`](../../../Resources/Prototypes/_WG/Avali/Body/synth_limbs.yml)
+- [`Resources/Prototypes/_WG/Avali/Body/synth_organs.yml`](../../../Resources/Prototypes/_WG/Avali/Body/synth_organs.yml)
 - [`Resources/Prototypes/_WG/Avali/Entities/feather.yml`](../../../Resources/Prototypes/_WG/Avali/Entities/feather.yml)
 - [`Resources/Prototypes/_WG/Avali/Recipes/synth_limbs.yml`](../../../Resources/Prototypes/_WG/Avali/Recipes/synth_limbs.yml)
+- [`Resources/Prototypes/_WG/Avali/Recipes/synth_organs.yml`](../../../Resources/Prototypes/_WG/Avali/Recipes/synth_organs.yml)
 
 ### Localization
 
@@ -101,7 +103,7 @@ or gun accuracy changes removed before the upstream PR was merged.
 - [`Resources/Prototypes/Reagents/botany.yml`](../../../Resources/Prototypes/Reagents/botany.yml)
   - ammonia quenches Avali thirst; in the Poison group so only their heart takes it up
   - Avali breathe ammonia unharmed
-- [`Resources/Prototypes/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/medical.yml): Avali limbs
+- [`Resources/Prototypes/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/medical.yml): Avali limbs, and the organs whose metabolism an Avali's medicine depends on
 - [`Resources/ServerInfo/Guidebook/Mobs/Avali.xml`](../../../Resources/ServerInfo/Guidebook/Mobs/Avali.xml)
   - the shell is a short hold, not a heal
   - describe feather preening, shedding and regrowth

@@ -172,9 +172,9 @@ public abstract partial class SharedSurgerySystem
         //    //RaiseLocalEvent(args.Body, new MoodEffectEvent("SurgeryPain"));
         // No mood on Goob :(
         if (!_inventory.TryGetSlotEntity(args.User, "gloves", out var _)
-            || !_inventory.TryGetSlotEntity(args.User, "mask", out var _))
+            || !_inventory.TryGetSlotEntity(args.User, "mask", out var _) && WolfmedSurgeonBreathes(args.User)) // WOLFGATE(Wolfmed): a machine head breathes nothing into the wound
         {
-            if (!HasComp<SanitizedComponent>(args.User))
+            if (!HasComp<SanitizedComponent>(args.User) && !HasComp<SurgeryRepeatableStepComponent>(ent)) // WOLFGATE(Wolfmed): a repeated step doesn't reinfect each pass
             {
                 var sepsis = new DamageSpecifier(_prototypes.Index<DamageTypePrototype>("Poison"), 15);
                 var ev = new SurgeryStepDamageEvent(args.User, args.Body, args.Part, args.Surgery, sepsis, 1.0f); // Mono - 0.5->1.0f - Mono Part surgery damage increase

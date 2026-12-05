@@ -1,5 +1,6 @@
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Body.Events;
+using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._White.Standing;
 using Content.Shared.Body.Components;
@@ -156,5 +157,30 @@ public static class WolfmedLimbIntegrity
         }
 
         return FixedPoint2.Max(total, FixedPoint2.Zero);
+    }
+
+    /// <summary>
+    /// Share of a limb's max damage at which it switches off. Shitmed's flat 90 is out of reach of a hand or a foot,
+    /// which store at most 60.
+    /// </summary>
+    public const float DisableFraction = 0.8f;
+
+    /// <summary>
+    /// Lowers Shitmed's switch-off and switch-on lines for an arm, hand, leg or foot to
+    /// <see cref="DisableFraction"/> of its max damage, keeping the gap between them in proportion.
+    /// </summary>
+    public static void ScaleLines(IEntityManager entities, Entity<BodyPartComponent> part, ref float disableLine, ref float enableLine)
+    {
+        if (part.Comp.PartType is not (BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot) ||
+            !entities.TryGetComponent(part, out WolfmedBodyPartComponent? data) || data.MaxDamage <= FixedPoint2.Zero ||
+            disableLine <= 0f)
+            return;
+
+        var scaled = data.MaxDamage.Float() * DisableFraction;
+        if (scaled >= disableLine)
+            return;
+
+        enableLine *= scaled / disableLine;
+        disableLine = scaled;
     }
 }

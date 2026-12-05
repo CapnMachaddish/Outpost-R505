@@ -26,6 +26,7 @@ public sealed partial class AmputationSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private WolfmedBodyPartSystem _wgPart = default!; // WOLFGATE(Wolfmed): D8
     [Dependency] private WolfmedBodySystem _wgBody = default!; // WOLFGATE(Wolfmed): Onyx's SharedBodySystem.TryDetachPart
+    [Dependency] private WolfmedWoundTraitSystem _wgTraits = default!; // WOLFGATE(Wolfmed): a chassis keeps no stump
 
     public override void Initialize()
     {
@@ -167,10 +168,15 @@ public sealed partial class AmputationSystem : EntitySystem
         if (!_wgBody.TryDetachPart(part)) // WOLFGATE(Wolfmed): compat shim
             return false;
 
+        // WOLFGATE(Wolfmed) START: a limb off a chassis leaves a socket to snap it back into, not a bleeding stump
+        if (!_wgTraits.IsMechanical(parent))
+        {
         if (TryComp(body, out WoundHostComponent? host))
             _wounds.CreateOrMergeWound(parent, host.DismembermentWound,
                 _wgPart.Get(part).DismembermentSeverity ?? GetDismembermentSeverity(host, bodyPart.PartType)); // WOLFGATE(Wolfmed): D8
         ApplyAmputationConsequences(body, parent);
+        }
+        // WOLFGATE END
         _throwing.TryThrow(part, Vector2.UnitY, baseThrowSpeed: 3f,
             pushbackRatio: 0f, doSpin: true);
         // WOLFGATE(Wolfmed): V124: the one damage-driven detach path, so the dismemberment feedback hangs here

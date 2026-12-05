@@ -151,6 +151,7 @@
       - Dropper
       - Spray
       - GasTank
+      - GlassBeaker # a combat kit carries a mixed beaker
     # WOLFGATE END
   - type: Item
     size: Normal

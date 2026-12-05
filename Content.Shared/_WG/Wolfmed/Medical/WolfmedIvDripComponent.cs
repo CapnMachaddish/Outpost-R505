@@ -1,3 +1,4 @@
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.DoAfter;
 using Content.Shared.Tag;
 using Content.Shared.Whitelist;
@@ -24,6 +25,20 @@ public sealed partial class WolfmedIvDripComponent : Component
     /// <summary>The tag that makes a hung item a stack of blood packs rather than a solution container.</summary>
     [DataField]
     public ProtoId<TagPrototype> PackTag = "Bloodpack";
+
+    /// <summary>
+    /// Fluids a dead patient, whose metabolism has stopped, takes straight into its blood volume unit for unit, by
+    /// its blood reagent. A blood reagent not listed takes <see cref="DefaultVolumeFluids"/> if blood packs treat it.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<ReagentPrototype>, List<ProtoId<ReagentPrototype>>> VolumeFluids = new()
+    {
+        ["AvaliBlood"] = new List<ProtoId<ReagentPrototype>> { "Amoxla" },
+    };
+
+    /// <summary>The volume fluids of a flesh body whose blood reagent <see cref="VolumeFluids"/> doesn't list.</summary>
+    [DataField]
+    public List<ProtoId<ReagentPrototype>> DefaultVolumeFluids = new() { "Saline" };
 
     /// <summary>How far the patient may be from the stand before the needle comes out. One tile, diagonals included.</summary>
     [DataField]

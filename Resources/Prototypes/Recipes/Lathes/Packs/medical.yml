@@ -111,7 +111,11 @@
   - WGSynthKidneys
   - WGSynthStomach
   # WOLFGATE END
-  # WOLFGATE(Avali) START: Avali limbs
+  # WOLFGATE(Avali) START: Avali limbs, and the organs whose metabolism an Avali's medicine depends on
+  - WGSynthAvaliHeart
+  - WGSynthAvaliLungs
+  - WGSynthAvaliLiver
+  - WGSynthAvaliStomach
   - WGSynthAvaliHeadEmpty
   - WGSynthAvaliLeftArm
   - WGSynthAvaliRightArm
