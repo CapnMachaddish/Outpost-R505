@@ -10488,3 +10488,102 @@ Entries:
   id: 100664
   time: '2026-12-05T22:28:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/956
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Refuelled welders go into safety deposit boxes; MOD bluespace modules
+        don't.
+    - type: Tweak
+      message: >-
+        Safety deposit boxes refuse commander, ERT leader, elite and death squad
+        hardsuits. Sorry sweaty, play the game correctly.
+    - type: Fix
+      message: >-
+        Deep-fried items no longer gain another "spectral" each time they leave
+        a deposit box. No more deep-fried deep-fried deep-fried spectral
+        spectral spectral items.
+    - type: Fix
+      message: Agent IDs open their menu when used in hand.
+    - type: Fix
+      message: Department drobes let you recolour recolourable items.
+    - type: Tweak
+      message: Surgical tools fit in first aid and combat kits. Whoops! Sorry.
+    - type: Fix
+      message: >-
+        Silos link the cutter machine; robotic arms can feed parts to presses
+        and assemblers. Factorio sweats rejoice.
+    - type: Fix
+      message: >-
+        Barricades stay visible after a full repair, and weld sparks no longer
+        get stuck.
+    - type: Fix
+      message: >-
+        Several knives cutting one item no longer duplicate its drops. Infinite
+        timeknives.
+    - type: Fix
+      message: >-
+        Borgs can dump out ore magnets, ore boxes and crates. Less
+        discrimination.
+    - type: Fix
+      message: >-
+        You can't eat through a radiation hood, now you smear your burger on
+        your visor.
+    - type: Fix
+      message: >-
+        Lit flares count toward shadekin light exposure. Light counts as light,
+        waow.
+    - type: Tweak
+      message: >-
+        The Iroh costs 30,000 in the mercenary loadout. 100k for a gun is
+        insane, Monolith.
+    - type: Fix
+      message: Antiseptics clean wounds and water cools cyberware on every species.
+    - type: Fix
+      message: Holopads and phones keep the speaker's language. No more auto-translate.
+    - type: Fix
+      message: >-
+        A custom species name is hidden while your face is covered. Unrealistic,
+        but, whatever.
+    - type: Fix
+      message: 'Thermal augments show mercenaries and other NPCs. '
+    - type: Fix
+      message: Aiming Secrete Resin as a designer hivelord no longer crashes the game.
+    - type: Fix
+      message: Mobs an artifact spawns in your bag appear next to you.
+    - type: Tweak
+      message: 'Answering the Choir while downed heals you; '
+    - type: Tweak
+      message: The Fukkatsu reviver carries 70u of lifeblood now.
+    - type: Tweak
+      message: >-
+        Slime cores take fewer hits when shooting a slime person center of mass.
+        Fewer brain-dead slimes.
+    - type: Tweak
+      message: The Sanitater's healing hands can be switched off.
+    - type: Add
+      message: >-
+        Oh no! Xenos can see other xenos and creatures through walls with night
+        vision on! That's horrible! :)
+    - type: Fix
+      message: The PDA shows the real DEFCON. Not the fake DEFCON. You know the one.
+    - type: Fix
+      message: >-
+        Fire-group keys rebound to 1-4 work while piloting. Sweats rejoice, your
+        missile hotkey is here.
+    - type: Fix
+      message: Snow moth wings can be recoloured. Moff rejoice.
+    - type: Fix
+      message: The Xenomorph tail wags smoothly. Cute.
+    - type: Fix
+      message: >-
+        Cows are no longer permanently hungry, which was a MonoBalance which
+        prevented them from filling their udders or breeding.
+    - type: Fix
+      message: >-
+        You no longer need a second stomach to eat raw grain, meaning chickens
+        can now be fed raw grain. It was either this or I give chickens a
+        ruminating stomach, which, ew?
+  id: 100665
+  time: '2026-12-05T22:39:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/977
