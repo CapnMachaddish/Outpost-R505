@@ -177,6 +177,7 @@ still well over the roughly 260 in materials it costs to print.
 
 - [`Content.Server/_WG/TradeGoods/CargoSystem.Materials.cs`](CargoSystem.Materials.cs)
 - [`Content.Server/_WG/TradeGoods/Commands/WGTradeCommand.cs`](Commands/WGTradeCommand.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGContrabandDropExemptComponent.cs`](Components/WGContrabandDropExemptComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGSpecialCrateComponents.cs`](Components/WGSpecialCrateComponents.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGTradeMarketComponent.cs`](Components/WGTradeMarketComponent.cs)
 - [`Content.Server/_WG/TradeGoods/DispenserSystem.TradeGoods.cs`](DispenserSystem.TradeGoods.cs)
@@ -310,6 +311,7 @@ still well over the roughly 260 in materials it costs to print.
   - no free crates from the eject wire or wrecking the vendor
   - trade goods cost the station's live price
 - [`Resources/Prototypes/_Mono/Outpost/caelestinus.yml`](../../../Resources/Prototypes/_Mono/Outpost/caelestinus.yml): names the station for its role in the sector economy
+- [`Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml): contraband system component to prevent selection as a contraband dropoff point
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/equipment.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/equipment.yml): turrets use gun parts from weapon part crates
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Factions/shipyard.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Factions/shipyard.yml): ship vouchers use ship parts from ship component crates
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/ShipgunAmmo/base_shipgun_ammo.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/ShipgunAmmo/base_shipgun_ammo.yml): researched ship ammo uses bulk munitions from ammo crates
