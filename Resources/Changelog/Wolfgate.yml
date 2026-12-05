@@ -10432,3 +10432,59 @@ Entries:
   id: 100663
   time: '2026-12-05T21:39:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/961
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Enter sends chat messages again for players whose saved keybinds stopped
+        it, without deleting the keybinds file. [1769]
+    - type: Fix
+      message: >-
+        Ctrl+Backspace deletes a word in the chat box and composer. [1718]
+        [1753]
+    - type: Fix
+      message: Up arrow brings back earlier messages after a multi-line one. [1758]
+    - type: Fix
+      message: >-
+        Ship consoles and intercoms relay bold and italic as formatting, not
+        tags. [1724]
+    - type: Fix
+      message: Typing on Local as a ghost goes to dead chat again. [1713]
+    - type: Fix
+      message: >-
+        An action typed before a whisper (leans in*psst) now shows in the
+        whisper.
+    - type: Tweak
+      message: >-
+        The channel button shows the channel's icon and name with a bar for
+        characters left, and the count only when you're near the limit. Change
+        it in Options.
+    - type: Add
+      message: Every chat and radio channel has an icon in the channel list.
+    - type: Tweak
+      message: >-
+        Subtler is now called AGS (Anti-Ghost Subtle), with its own colour and a
+        highlighted composer. /subtler still works.
+    - type: Tweak
+      message: The Subtle composer remembers the last target you picked.
+    - type: Add
+      message: Ghosts can hide Subtle emotes in Options.
+    - type: Add
+      message: An unbound key to write an AGS emote.
+    - type: Fix
+      message: Shift+Enter starts a new line in the ahelp and feedback windows again.
+    - type: Fix
+      message: >-
+        The channel list opens next to the channel button instead of the middle
+        of the screen.
+    - type: Add
+      message: Writing in the composer shows your typing indicator.
+    - type: Tweak
+      message: >-
+        Closing the composer keeps your draft in the composer instead of putting
+        it back in the chat box.
+    - type: Add
+      message: '"Escape clears what you typed" is in Options.'
+  id: 100664
+  time: '2026-12-05T22:28:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/956
