@@ -10661,3 +10661,46 @@ Entries:
   id: 100666
   time: '2026-12-05T22:45:02.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/976
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Items left in a doorway or resting against a wall on your ship are no
+        longer deleted by cleanup.
+    - type: Fix
+      message: Detached cyberware is no longer deleted by cleanup.
+    - type: Fix
+      message: Relay anchors and Drift stabilisers now run off a normal APC.
+    - type: Fix
+      message: >-
+        A ship a little short of planet lift always sinks back down, and the
+        helm says when lift is short because of power.
+    - type: Fix
+      message: >-
+        Luggage tugs and trolleys bought from a trader are set down on the floor
+        beside you instead of on the trader's desk.
+    - type: Fix
+      message: >-
+        Luggage tugs no longer vanish after brushing against reinforced windows;
+        a wrecked tug leaves scrap.
+    - type: Tweak
+      message: The luggage tug no longer smashes furniture and machines.
+    - type: Add
+      message: A Judge's port lock clamps the docked ship in place.
+    - type: Fix
+      message: >-
+        A Judge Line ship called to a hull that won't stop stays alongside
+        instead of ramming it.
+    - type: Tweak
+      message: The drydock refuses bluespace event grids and pieces split off them.
+    - type: Fix
+      message: The chop shop's warrant warning is readable.
+    - type: Fix
+      message: >-
+        Thrown folding chairs, body bags and folding tables fall in a planet's
+        sky.
+    - type: Fix
+      message: The Commuter's docks are labelled port and starboard.
+  id: 100667
+  time: '2026-12-05T22:48:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/975
