@@ -60,14 +60,17 @@ public sealed class WGChatInputTest
             box.Input.ForceSubmitText();
             Assert.That(entered, Is.EqualTo("hello there"));
 
-            // While there is text, the channel selector shows the characters left in place of the channel's name.
+            // The channel selector counts the characters left from the first one, and shows the count in place of the
+            // channel's name only below a fifth of the limit.
             var selector = box.ChannelSelector;
             var local = ChannelSelectorButton.ChannelSelectorName(ChatSelectChannel.Local);
             box.Input.Clear();
             Assert.That(selector.WgRemaining, Is.Null);
             Assert.That(selector.Text, Is.EqualTo(local), "An empty box should show the channel's name.");
             box.Input.SetText("hi");
-            Assert.That(selector.Text, Is.EqualTo((limit - 2).ToString()), "The selector didn't count from the first character.");
+            Assert.That(selector.WgRemaining, Is.EqualTo(limit - 2), "The selector didn't count from the first character.");
+            Assert.That(selector.WgLimit, Is.EqualTo(limit));
+            Assert.That(selector.Text, Is.EqualTo(local), "With room to spare the selector should keep the channel's name.");
             box.Input.SetText(new string('a', limit - 10));
             Assert.That(selector.WgRemaining, Is.EqualTo(10));
             Assert.That(selector.Text, Is.EqualTo("10"));
@@ -111,24 +114,38 @@ public sealed class WGChatInputTest
             box.WgFlashRefused();
             Assert.That(box.WgFlashing, Is.True);
 
-            // The composer takes the draft and gives it back when closed without sending.
+            // With no draft of its own the composer takes the chat box's. Closed without sending, it keeps the draft
+            // itself: the chat box stays empty, and the next composer starts from it.
+            chat.WgComposerDraft = null;
             box.Input.SetText("a draft");
             var composer = new WGChatComposeWindow(box);
             composer.OpenCentered();
             Assert.That(box.Input.Text, Is.Empty, "The composer should take the draft.");
             Assert.That(composer.PickedChannel, Is.EqualTo(ChatSelectChannel.Local), "The composer starts on the chat box's channel.");
             composer.Close();
-            Assert.That(box.Input.Text, Is.EqualTo("a draft"), "Closing the composer lost the draft.");
+            Assert.That(box.Input.Text, Is.Empty, "Closing the composer put its draft back in the chat box.");
+            Assert.That(chat.WgComposerDraft?.Text, Is.EqualTo("a draft"), "Closing the composer lost the draft.");
 
-            // It picks its own channel, and a draft given back takes its channel with it.
+            // It picks its own channel, and its draft comes back on it. The chat box's text and channel are left alone.
             composer = new WGChatComposeWindow(box);
             composer.OpenCentered();
+            Assert.That(Rope.Collapse(composer.Editor.TextRope), Is.EqualTo("a draft"), "The composer didn't start from its draft.");
+            Assert.That(chat.WgComposerDraft, Is.Null, "A draft taken back into the composer should leave the store.");
             composer.PickChannel(ChatSelectChannel.OOC);
             Assert.That(composer.PickedChannel, Is.EqualTo(ChatSelectChannel.OOC));
             Assert.That(box.ChannelSelector.SelectedChannel, Is.EqualTo(ChatSelectChannel.Local), "The composer's channel is its own.");
             composer.Close();
-            Assert.That(box.Input.Text, Is.EqualTo("a draft"));
-            Assert.That(box.ChannelSelector.SelectedChannel, Is.EqualTo(ChatSelectChannel.OOC), "The draft came back without its channel.");
+            Assert.That(box.ChannelSelector.SelectedChannel, Is.EqualTo(ChatSelectChannel.Local), "Closing the composer changed the chat box's channel.");
+
+            box.Input.SetText("typed in the box");
+            composer = new WGChatComposeWindow(box);
+            composer.OpenCentered();
+            Assert.That(Rope.Collapse(composer.Editor.TextRope), Is.EqualTo("a draft"));
+            Assert.That(composer.PickedChannel, Is.EqualTo(ChatSelectChannel.OOC), "The draft came back without its channel.");
+            Assert.That(box.Input.Text, Is.EqualTo("typed in the box"), "The composer took the chat box's text over its own draft.");
+            composer.Editor.TextRope = Rope.Leaf.Empty;
+            composer.Close();
+            Assert.That(chat.WgComposerDraft, Is.Null, "An empty composer left a draft.");
 
             // Nothing to send: the composer stays open, says why and flashes.
             box.Input.Clear();
@@ -139,14 +156,14 @@ public sealed class WGChatInputTest
             Assert.That(composer.Refusal, Is.Not.Empty);
             Assert.That(composer.Flashing, Is.True);
 
-            // Picking Subtle swaps the channel list for the target list: a Subtle, then the two Subtler ranges.
+            // Picking Subtle swaps the channel list for the target list: a Subtle, then the two AGS ranges.
             composer.PickChannel(ChatSelectChannel.Subtle);
             Assert.That(composer.Subtle, Is.True);
-            Assert.That(composer.Reach.Subtler, Is.False, "A subtle emote starts as a Subtle.");
+            Assert.That(composer.Reach.Ags, Is.False, "A subtle emote starts as a Subtle.");
             Assert.That(composer.Reaches.Count, Is.GreaterThanOrEqualTo(3));
             composer.PickReach(2);
-            Assert.That(composer.Reach.Subtler, Is.True);
-            Assert.That(composer.Reach.Reach, Is.EqualTo(WGSubtlerReach.SameTile));
+            Assert.That(composer.Reach.Ags, Is.True);
+            Assert.That(composer.Reach.Reach, Is.EqualTo(WGAgsReach.SameTile));
             Assert.That(composer.Reach.CommandWord, Is.EqualTo(WGSubtleTargets.SameTileWord));
 
             // A subtle draft is kept aside, never in the chat box, and the next subtle composer starts from it.
@@ -181,7 +198,7 @@ public sealed class WGChatInputTest
             Assert.That(targets.IsItemDisabled(WGSubtleChoice.Ranges), Is.True);
             Assert.That(targets.IsItemDisabled(WGSubtleChoice.Ranges + 1), Is.False, "A person in view can't be picked.");
             composer.PickReach(WGSubtleChoice.Ranges);
-            Assert.That(composer.Reach.Reach, Is.EqualTo(WGSubtlerReach.Person));
+            Assert.That(composer.Reach.Reach, Is.EqualTo(WGAgsReach.Person));
             Assert.That(composer.Reach.Name, Is.EqualTo("Ada"));
             Assert.That(composer.Reach.CommandWord, Is.EqualTo("424242"));
 
@@ -190,6 +207,18 @@ public sealed class WGChatInputTest
             Assert.That(composer.Reach.Name, Is.EqualTo("Ada"));
             Assert.That(composer.Reaches.Count, Is.EqualTo(WGSubtleChoice.Ranges + 1));
             composer.Editor.TextRope = Rope.Leaf.Empty;
+            composer.Close();
+
+            // The AGS key opens it on an AGS for the tiles around, even after a Subtle, and keeps an AGS already picked.
+            chat.WgLastSubtleChoice = WGSubtleChoice.Subtle;
+            box.WgOpenComposer(ags: true);
+            composer = box.WgComposer!;
+            Assert.That(composer.Subtle, Is.True);
+            Assert.That(composer.Reach.Ags, Is.True, "The AGS key opened a Subtle.");
+            Assert.That(composer.Reach.Reach, Is.EqualTo(WGAgsReach.Near));
+            composer.PickReach(2);
+            composer.PickAgs();
+            Assert.That(composer.Reach.Reach, Is.EqualTo(WGAgsReach.SameTile), "The AGS key changed an AGS already picked.");
             composer.Close();
 
             // The composer lists the player's radio channels under Radio, in the channel selector's order, starts on
@@ -284,7 +313,8 @@ public sealed class WGChatInputTest
             Assert.That(composer.PreviewMarkup, Does.Contain("[italic]quiet[/italic]"), "The preview didn't show the emphasis.");
             Assert.That(composer.Editor.SelectionLength, Is.EqualTo(5), "The formatted words weren't left selected.");
             composer.Close();
-            Assert.That(box.Input.Text, Is.EqualTo("a |quiet| word"), "The formatting button didn't wrap the selection.");
+            Assert.That(chat.WgComposerDraft?.Text, Is.EqualTo("a |quiet| word"), "The formatting button didn't wrap the selection.");
+            chat.WgComposerDraft = null;
 
             // The row's buttons all sit at the bottom, where they stay while the input grows.
             foreach (var name in new[] { "ChannelSelector", "WGChatCompose", "WGChatHelp", "FilterButton" })

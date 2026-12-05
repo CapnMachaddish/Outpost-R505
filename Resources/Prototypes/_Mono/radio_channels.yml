@@ -4,6 +4,7 @@
   keycode: 'p'
   frequency: 1723
   color: "#b2224b"
+  wgIcon: /Textures/_WG/ChatInput/Icons/star.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true
 
 # - type: radioChannel
@@ -28,6 +29,7 @@
   name: chat-radio-cortical-borer
   keycode: 'z'
   color: "#d842fc"
+  wgIcon: /Textures/_WG/ChatInput/Icons/worm.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true
 
 - type: radioChannel
@@ -35,6 +37,7 @@
   name: chat-radio-remnants
   keycode: 'j'
   color: "#21b0a4"
+  wgIcon: /Textures/_WG/ChatInput/Icons/skull-crossbones.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true
 
 - type: radioChannel
@@ -43,6 +46,7 @@
   keycode: 'i'
   frequency: 1753
   color: "#ff4242" #Brighter color used for visual clarity.
+  wgIcon: /Textures/_WG/ChatInput/Icons/staff-snake.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true
 
 - type: radioChannel
@@ -51,6 +55,7 @@
   keycode: 'o'
   frequency: 1761
   color: "#b87333"
+  wgIcon: /Textures/_WG/ChatInput/Icons/anchor.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true
 
 - type: radioChannel
@@ -59,6 +64,7 @@
   keycode: 'a'
   frequency: 1532
   color: "#fca503"
+  wgIcon: /Textures/_WG/ChatInput/Icons/building.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: MieyoCommand
@@ -66,3 +72,4 @@
   keycode: '1'
   frequency: 1536
   color: "#AAAAAA"
+  wgIcon: /Textures/_WG/ChatInput/Icons/building-flag.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box

@@ -6,15 +6,16 @@ using Robust.Shared.Enums;
 namespace Content.Server._WG.Subtle;
 
 /// <summary>
-/// Performs an emote no ghost sees, for the living around the sender, on its tile, or one person in view. The chat
-/// composer sends it; the first argument is the reach: <c>near</c>, <c>tile</c> or the target's entity id.
+/// Performs an AGS (Anti-Ghost Subtle): an emote no ghost sees, for the living around the sender, on its tile, or one
+/// person in view. The chat composer sends it; the first argument is the reach: <c>near</c>, <c>tile</c> or the
+/// target's entity id.
 /// </summary>
-[AnyCommand]
-public sealed partial class SubtlerCommand : LocalizedEntityCommands
+[AnyCommand, Virtual]
+public partial class AgsCommand : LocalizedEntityCommands
 {
     [Dependency] private SubtleSystem _subtle = default!;
 
-    public override string Command => "subtler";
+    public override string Command => "ags";
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
@@ -43,11 +44,11 @@ public sealed partial class SubtlerCommand : LocalizedEntityCommands
         switch (args[0])
         {
             case WGSubtleTargets.NearWord:
-                _subtle.TrySendSubtler(playerEntity, message, WGSubtlerReach.Near, null, player);
+                _subtle.TrySendAgs(playerEntity, message, WGAgsReach.Near, null, player);
                 break;
 
             case WGSubtleTargets.SameTileWord:
-                _subtle.TrySendSubtler(playerEntity, message, WGSubtlerReach.SameTile, null, player);
+                _subtle.TrySendAgs(playerEntity, message, WGAgsReach.SameTile, null, player);
                 break;
 
             default:
@@ -56,7 +57,7 @@ public sealed partial class SubtlerCommand : LocalizedEntityCommands
                 if (NetEntity.TryParse(args[0], out var net) && EntityManager.TryGetEntity(net, out var uid))
                     target = uid;
 
-                _subtle.TrySendSubtler(playerEntity, message, WGSubtlerReach.Person, target, player);
+                _subtle.TrySendAgs(playerEntity, message, WGAgsReach.Person, target, player);
                 break;
         }
     }
@@ -64,7 +65,14 @@ public sealed partial class SubtlerCommand : LocalizedEntityCommands
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length == 1
-            ? CompletionResult.FromHintOptions(new[] { WGSubtleTargets.NearWord, WGSubtleTargets.SameTileWord }, Loc.GetString("cmd-subtler-hint-reach"))
-            : CompletionResult.FromHint(Loc.GetString("cmd-subtler-hint"));
+            ? CompletionResult.FromHintOptions(new[] { WGSubtleTargets.NearWord, WGSubtleTargets.SameTileWord }, Loc.GetString("cmd-ags-hint-reach"))
+            : CompletionResult.FromHint(Loc.GetString("cmd-ags-hint"));
     }
+}
+
+/// <summary>The AGS command under its old name, Subtler, which players and their macros may still use.</summary>
+[AnyCommand]
+public sealed partial class SubtlerCommand : AgsCommand
+{
+    public override string Command => "subtler";
 }

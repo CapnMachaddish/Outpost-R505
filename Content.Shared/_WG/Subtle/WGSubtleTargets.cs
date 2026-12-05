@@ -1,12 +1,12 @@
 namespace Content.Shared._WG.Subtle;
 
-/// <summary>Naming and command words for Subtler targets, shared so the client's list and the server agree.</summary>
+/// <summary>Naming and command words for AGS targets, shared so the client's list and the server agree.</summary>
 public static class WGSubtleTargets
 {
-    /// <summary>The <c>subtler</c> command's word for <see cref="WGSubtlerReach.Near"/>.</summary>
+    /// <summary>The <c>ags</c> command's word for <see cref="WGAgsReach.Near"/>.</summary>
     public const string NearWord = "near";
 
-    /// <summary>The <c>subtler</c> command's word for <see cref="WGSubtlerReach.SameTile"/>.</summary>
+    /// <summary>The <c>ags</c> command's word for <see cref="WGAgsReach.SameTile"/>.</summary>
     public const string SameTileWord = "tile";
 
     /// <summary>

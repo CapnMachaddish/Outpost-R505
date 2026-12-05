@@ -516,16 +516,20 @@ binds:
   type: State
   key: NumpadEnter
 # WOLFGATE(ChatInput) START: Shift+Enter starts a new line in the chat input
+# allowSubCombs lets Shift+Enter fall through to TextNewline when the chat input doesn't take it, so other text boxes
+# (ahelp, feedback) still start a new line; without it the engine drops the plain Enter bindings.
 - function: WGChatNewline
   type: State
   key: Return
   mod1: Shift
   canRepeat: true
+  allowSubCombs: true
 - function: WGChatNewline
   type: State
   key: NumpadEnter
   mod1: Shift
   canRepeat: true
+  allowSubCombs: true
 # WOLFGATE END
 - function: MultilineTextSubmit
   type: State

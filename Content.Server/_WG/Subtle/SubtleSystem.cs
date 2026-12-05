@@ -24,13 +24,14 @@ namespace Content.Server._WG.Subtle;
 
 /// <summary>
 /// Subtle emotes, after SS13's: a Subtle reaches the players right next to the sender and the ghosts watching, and a
-/// Subtler reaches only the living, either around the sender, on its tile, or one person it can see.
+/// AGS reaches only the living, either around the sender, on its tile, or one person it can see.
 /// </summary>
 /// <remarks>Never recorded to replays; the admin log keeps the text and who received it.</remarks>
 public sealed partial class SubtleSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private INetConfigurationManager _netCfg = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
@@ -44,7 +45,7 @@ public sealed partial class SubtleSystem : EntitySystem
     /// <summary>How far a subtle emote carries: the eight tiles around the sender.</summary>
     public const float Range = 1.5f;
 
-    /// <summary>How far away a person named as a Subtler's target may be, with a clear view: about a screen.</summary>
+    /// <summary>How far away a person named as an AGS's target may be, with a clear view: about a screen.</summary>
     public const float ViewRange = 10f;
 
     /// <summary>The longest subtle emote a player may send, in characters: the in-character chat limit.</summary>
@@ -104,33 +105,33 @@ public sealed partial class SubtleSystem : EntitySystem
     /// around it, on its tile, or to <paramref name="target"/> alone, by <paramref name="reach"/>. A target has to be
     /// alive, player-controlled and in view when the message is sent, or the sender is told it failed.
     /// </summary>
-    public bool TrySendSubtler(EntityUid source, string message, WGSubtlerReach reach, EntityUid? target = null, ICommonSession? player = null)
+    public bool TrySendAgs(EntityUid source, string message, WGAgsReach reach, EntityUid? target = null, ICommonSession? player = null)
     {
         // Checked before the limits, so a target that walked off doesn't cost the sender's rate budget.
-        if (reach == WGSubtlerReach.Person && (target is not { } person || !CanTarget(source, person)))
+        if (reach == WGAgsReach.Person && (target is not { } person || !CanTarget(source, person)))
         {
             if (player != null)
-                _chatManager.DispatchServerMessage(player, Loc.GetString("wg-subtler-target-lost"));
+                _chatManager.DispatchServerMessage(player, Loc.GetString("wg-ags-target-lost"));
 
             _refusal.Refuse(player);
             return false;
         }
 
-        if (!TryPrepare(source, ref message, player, out var wrapped))
+        if (!TryPrepare(source, ref message, player, out var wrapped, ags: true))
             return false;
 
-        var recipients = reach == WGSubtlerReach.Person
+        var recipients = reach == WGAgsReach.Person
             ? GetSessions(source, target!.Value)
-            : GetRecipients(source, reach == WGSubtlerReach.SameTile, livingOnly: true);
-        Deliver(source, message, wrapped, recipients, player, $"Subtler emote ({reach})");
+            : GetRecipients(source, reach == WGAgsReach.SameTile, livingOnly: true);
+        Deliver(source, message, wrapped, recipients, player, $"AGS emote ({reach})");
         return true;
     }
 
     /// <summary>
-    /// The checks every subtle emote passes, and its text made safe and wrapped for the chat log. A refusal tells the
-    /// sender's client, which puts the text back.
+    /// The checks every subtle emote passes, and its text made safe and wrapped for the chat log, in the AGS colour for
+    /// <paramref name="ags"/>. A refusal tells the sender's client, which puts the text back.
     /// </summary>
-    private bool TryPrepare(EntityUid source, ref string message, ICommonSession? player, out string wrapped)
+    private bool TryPrepare(EntityUid source, ref string message, ICommonSession? player, out string wrapped, bool ags = false)
     {
         wrapped = string.Empty;
         if (player != null)
@@ -171,7 +172,7 @@ public sealed partial class SubtleSystem : EntitySystem
         var identity = Identity.Entity(source, EntityManager);
         var name = FormattedMessage.EscapeText(Name(identity));
         // The message is escaped with emphasis tags only, so it goes into the wrap as it is.
-        wrapped = Loc.GetString("wg-subtle-wrap-message",
+        wrapped = Loc.GetString(ags ? "wg-ags-wrap-message" : "wg-subtle-wrap-message",
             ("entityName", name),
             ("entity", identity),
             ("message", message));
@@ -235,7 +236,10 @@ public sealed partial class SubtleSystem : EntitySystem
         return recipients;
     }
 
-    /// <summary>Adds the ghosts who hear the living on <paramref name="source"/>'s map, as they see ordinary emotes.</summary>
+    /// <summary>
+    /// Adds the ghosts who hear the living on <paramref name="source"/>'s map, as they see ordinary emotes, unless they
+    /// asked not to see Subtle emotes (<see cref="WGSubtleCVars.GhostHideSubtle"/>).
+    /// </summary>
     private void AddGhostViewers(EntityUid source, List<ICommonSession> recipients)
     {
         var map = Transform(source).MapID;
@@ -245,7 +249,8 @@ public sealed partial class SubtleSystem : EntitySystem
                 || !HasComp<GhostHearingComponent>(listener)
                 || HasComp<WGManifestedComponent>(listener)
                 || Transform(listener).MapID != map
-                || recipients.Contains(session))
+                || recipients.Contains(session)
+                || _netCfg.GetClientCVar(session.Channel, WGSubtleCVars.GhostHideSubtle))
                 continue;
 
             recipients.Add(session);
@@ -253,7 +258,7 @@ public sealed partial class SubtleSystem : EntitySystem
     }
 
     /// <summary>
-    /// The people <paramref name="source"/> could name as a Subtler's target right now, each under the name the source
+    /// The people <paramref name="source"/> could name as an AGS's target right now, each under the name the source
     /// sees, made unique.
     /// </summary>
     public List<WGSubtleTarget> GetTargets(EntityUid source)
@@ -274,7 +279,7 @@ public sealed partial class SubtleSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether <paramref name="target"/> can be named as a Subtler's target by <paramref name="source"/>: someone else,
+    /// Whether <paramref name="target"/> can be named as an AGS's target by <paramref name="source"/>: someone else,
     /// alive, controlled by a player, not a ghost, and in view.
     /// </summary>
     public bool CanTarget(EntityUid source, EntityUid target)

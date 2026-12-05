@@ -6,6 +6,7 @@
   keycode: 'd'
   frequency: 1022
   color: "#CC6633"
+  wgIcon: /Textures/_WG/ChatInput/Icons/satellite-dish.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   maxRange: 1500
 
 # TSFMC
@@ -16,4 +17,5 @@
   keycode: 's'
   frequency: 1023
   color: "#0c8ad3"
+  wgIcon: /Textures/_WG/ChatInput/Icons/satellite.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
