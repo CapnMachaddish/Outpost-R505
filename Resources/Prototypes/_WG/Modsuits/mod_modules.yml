@@ -1317,7 +1317,7 @@
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
-    - state: cleanade
+    - state: ball
       color: "#c0d6e8"
   - type: Projectile
     damage:
