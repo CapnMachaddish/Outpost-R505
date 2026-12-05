@@ -10288,3 +10288,16 @@ Entries:
   id: 100657
   time: '2026-12-05T09:21:29.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/860
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        The Tapetum eyes' thermal is now a pulse you trigger, like the PDV
+        helmet's, and has its own button, so it works alongside night vision.
+    - type: Tweak
+      message: >-
+        A raised Zaslon hand shield now stops you firing SMGs and rifles, like
+        any other shield. 
+  id: 100658
+  time: '2026-12-05T10:59:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/970
