@@ -143,6 +143,17 @@ public sealed class CharacterStudioTest : InteractionTest
         }
     }
 
+    /// <summary>As <see cref="WaitFor"/>, but for up to some real seconds: the server's save cooldowns run on real time, not ticks.</summary>
+    private async Task WaitForSeconds(Func<bool> done, double seconds)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (!done() && watch.Elapsed.TotalSeconds < seconds)
+        {
+            await RunTicks(5);
+            await Task.Delay(20);
+        }
+    }
+
     /// <summary>The wheel zooms the canvas in around a point of it. It can be moved about but not away, and zooms out to fit again.</summary>
     [Test]
     public async Task CanvasZooms([Values] bool large)
@@ -885,7 +896,9 @@ public sealed class CharacterStudioTest : InteractionTest
 
         await Client.WaitPost(() => _window.Release());
         await Click("_saveNewButton");
-        await WaitFor(() => Value("_saving") is false && Doc.BodyEntry != first, 400);
+        // The first save's cooldown may still be running; the studio waits it out on real time and tries again.
+        await WaitForSeconds(() => Value("_saving") is false && Doc.BodyEntry != first, 15);
+        Assert.That(Doc.BodyEntry, Is.Not.EqualTo(first), Control<Label>("_status").Text);
         var copy = bodies.Library!.SingleOrDefault(e => e.Id == Doc.BodyEntry);
         Assert.That(copy, Is.Not.Null, Control<Label>("_status").Text);
         Assert.That(copy!.Slot, Is.Null, "Saved after moving on, it is for every character.");

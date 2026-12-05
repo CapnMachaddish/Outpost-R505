@@ -71,6 +71,9 @@ public sealed class WGJudgeLineCall
     /// <summary>Stations that turned the responder away this trip.</summary>
     public readonly HashSet<EntityUid> Refused = new();
 
+    /// <summary>Whether the station it was sent to turned it away; kept until the next plan, as the encounter replaces the failed order.</summary>
+    public bool TurnedAway;
+
     /// <summary>Whether a picked-up caller has come aboard the responder.</summary>
     public bool Aboard;
 

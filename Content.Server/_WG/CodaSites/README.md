@@ -126,6 +126,7 @@ only something solid that wasn't mapped on that tile, or anyone standing there, 
 
 ### Shared
 
+- [`Content.Shared/_WG/CodaSites/WGCodaSiteCVars.cs`](../../../Content.Shared/_WG/CodaSites/WGCodaSiteCVars.cs)
 - [`Content.Shared/_WG/CodaSites/WGCodaSitePrototype.cs`](../../../Content.Shared/_WG/CodaSites/WGCodaSitePrototype.cs)
 
 ### Integration tests

@@ -91,12 +91,26 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
         SubscribeLocalEvent<WGCrewHullHitEvent>(OnHullHit);
         SubscribeLocalEvent<WGShipShieldAttackedEvent>(OnShieldHit);
+        SubscribeLocalEvent<WGPilotDockFailedEvent>(OnDockFailed);
         SubscribeLocalEvent<WGJudgeLineCallerComponent, DamageChangedEvent>(OnCallerDamaged);
         // Before the damage lands: Wolfmed routes a body's damage through its parts, and the body's own
         // DamageChangedEvent then has no origin.
         SubscribeLocalEvent<WGJudgeLineCallerComponent, BeforeDamageChangedEvent>(OnCallerHit,
             before: [typeof(Content.Shared._Onyx.Wounds.WoundDamageRoutingSystem)]);
         InitializeUi();
+    }
+
+    /// <summary>
+    /// Notes a drop-off station turning the responder away. The encounter swaps the failed order for a wait before the
+    /// next plan may read the queue, so the refusal is kept here.
+    /// </summary>
+    private void OnDockFailed(ref WGPilotDockFailedEvent ev)
+    {
+        foreach (var call in _calls)
+        {
+            if (call.Station == ev.TargetGrid && Ship(call)?.Grid == ev.Grid)
+                call.TurnedAway = true;
+        }
     }
 
     private void OnCleanup(RoundRestartCleanupEvent ev)

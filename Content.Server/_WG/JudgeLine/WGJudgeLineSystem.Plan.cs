@@ -404,7 +404,7 @@ public sealed partial class WGJudgeLineSystem
         if (!DockedWith(ship.Grid, dropOff))
         {
             // Turned away, or the order ended without a berth: try the next station.
-            if (_objectives.QueueStatus(ship.Grid, ship.Group) is "dock-failed" or "target-lost" or "complete")
+            if (call.TurnedAway || _objectives.QueueStatus(ship.Grid, ship.Group) is "dock-failed" or "target-lost" or "complete")
             {
                 call.Refused.Add(dropOff);
                 SendToStation(call, ship, dropOff);
@@ -455,6 +455,7 @@ public sealed partial class WGJudgeLineSystem
         }
 
         call.Station = station;
+        call.TurnedAway = false;
         if (station is not { } next || call.Encounter is not { } encounter)
             return;
 

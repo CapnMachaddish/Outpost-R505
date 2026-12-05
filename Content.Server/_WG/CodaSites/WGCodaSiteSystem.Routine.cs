@@ -44,6 +44,13 @@ public sealed partial class WGCodaSiteSystem
     private readonly List<Entity<DoorComponent>> _doorsOn = new();
     private readonly List<(EntityUid Speaker, string Line, TimeSpan When, EntityUid? Towards)> _replies = new();
 
+    /// <summary>Notes the grid someone is put on, so they can be set back on it if pushed off before they settle.</summary>
+    private void OnRoutineMapInit(Entity<WGCodaRoutineComponent> ent, ref MapInitEvent args)
+    {
+        if (Transform(ent).GridUid is { } grid)
+            ent.Comp.Grid = grid;
+    }
+
     private void ResetRoutines()
     {
         _walkers.Clear();
@@ -98,15 +105,27 @@ public sealed partial class WGCodaSiteSystem
         if (routine.Settled)
             return true;
 
-        if (xform.GridUid is not { } grid || xform.ParentUid != grid || !TryComp<MapGridComponent>(grid, out var gridComp))
+        EntityUid grid;
+        if (xform.GridUid is { } on && xform.ParentUid == on)
+            grid = on;
+        // Pushed off the grid it was put on before it settled, as out of a wall on the hull: set back on that grid.
+        else if (xform.GridUid == null && xform.ParentUid == xform.MapUid && Exists(routine.Grid)
+                 && Transform(routine.Grid).MapUid == xform.MapUid)
+            grid = routine.Grid;
+        else
             return false;
 
-        var tile = _map.TileIndicesFor(grid, gridComp, xform.Coordinates);
+        if (!TryComp<MapGridComponent>(grid, out var gridComp))
+            return false;
+
+        var tile = xform.ParentUid == grid
+            ? _map.TileIndicesFor(grid, gridComp, xform.Coordinates)
+            : _map.CoordinatesToTile(grid, gridComp, _transform.GetMapCoordinates(xform));
         if (!TryFindStand(grid, gridComp, tile, 6, out var post))
             return false;
 
         // Mapped or spawned inside something solid: moved to the nearest clear floor.
-        if (post != tile)
+        if (post != tile || xform.ParentUid != grid)
             _transform.SetCoordinates(ent, _map.GridTileToLocal(grid, gridComp, post));
 
         routine.Settled = true;
