@@ -10301,3 +10301,16 @@ Entries:
   id: 100658
   time: '2026-12-05T10:59:08.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/970
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        A Judge Line responder turned away by a station now heads for the next
+        one instead of waiting off the first.
+    - type: Fix
+      message: >-
+        Coda site figures that spawn inside a hull wall are moved onto the floor
+        instead of drifting off into space.
+  id: 100659
+  time: '2026-12-05T15:02:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/972
