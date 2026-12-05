@@ -10587,3 +10587,77 @@ Entries:
   id: 100665
   time: '2026-12-05T22:39:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/977
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Planetside contract objectives spawn inside the site's buildings, and
+        waves spawn near them.
+    - type: Fix
+      message: Planetary contracts no longer vanish on accept when no site is free.
+    - type: Fix
+      message: The Colonial Development Office's outpost contracts can be reached.
+    - type: Fix
+      message: Picking a taken expedition site no longer rerolls every offer.
+    - type: Fix
+      message: >-
+        With no free hand, a contract parcel is set at your feet, instead of
+        evaporating.
+    - type: Tweak
+      message: >-
+        Practice, rubber and beanbag ammunition doesn't count toward ammunition
+        contracts.
+    - type: Tweak
+      message: >-
+        Supply deliveries to Hokkaido and Camelot go into their silos. If this
+        breaks economy I'm reverting this choice.
+    - type: Fix
+      message: >-
+        Underground crates sold inside a mech, trolley or crate send their
+        telecrystals. Smuggler bliss.
+    - type: Tweak
+      message: >-
+        Station delivery zones must be placed near a vendor, and only the
+        placer's crew can remove them.
+    - type: Tweak
+      message: >-
+        Trade supply grows with the number of players, and one buyer can only
+        take a few of the same luxury crate at a time. Sorry, 500 luxury trade
+        good crates of Wolfgate is now dead content.
+    - type: Fix
+      message: >-
+        NPC crews treat round-start faction ships as player ships, and no longer
+        threaten space debris.
+    - type: Fix
+      message: >-
+        Downed NPC pilots let go of the helm, instead of last standing to their
+        final breath.
+    - type: Fix
+      message: >-
+        Nebula reinforcements arrive during big fights, launching a few
+        kilometres out. The ADS is learning from your abuse, keep it up.
+    - type: Fix
+      message: >-
+        The AI core on Reaver and other NPC ships is no longer a ghost role.
+        Oversight.
+    - type: Fix
+      message: Punks no longer stack holo graffiti on one spot.
+    - type: Fix
+      message: >-
+        Central's echo in the Coda has no market, traders, priority deliveries
+        or ghost roles.
+    - type: Fix
+      message: >-
+        The Coda Hospice's punks are gone, and its staff and the Echo's figures
+        no longer die to air and cold.
+    - type: Fix
+      message: >-
+        Cyborgs show the Choir's mark. Borgs can sing the song of our lord and
+        savior %$#^ now.
+    - type: Fix
+      message: >-
+        Saving items no longer knocks ghosts off their orbits. Horribly annoying
+        bug, annihilated.
+  id: 100666
+  time: '2026-12-05T22:45:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/976
