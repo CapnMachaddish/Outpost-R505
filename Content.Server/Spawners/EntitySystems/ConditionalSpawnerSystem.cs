@@ -15,6 +15,7 @@ namespace Content.Server.Spawners.EntitySystems
         [Dependency] private IRobustRandom _robustRandom = default!;
         [Dependency] private GameTicker _ticker = default!;
         [Dependency] private EntityTableSystem _entityTable = default!;
+        [Dependency] private SharedTransformSystem _wgTransform = default!; // WOLFGATE(Xenoarch)
 
         public override void Initialize()
         {
@@ -126,7 +127,10 @@ namespace Content.Server.Spawners.EntitySystems
             if (TerminatingOrDeleted(ent) || !Exists(ent))
                 return;
 
-            var coords = Transform(ent).Coordinates;
+            // WOLFGATE(Xenoarch) START: spawn beside the outermost container, not as a hidden child of a bag
+            // var coords = Transform(ent).Coordinates;
+            var coords = _wgTransform.GetMoverCoordinates(ent);
+            // WOLFGATE END
 
             var spawns = _entityTable.GetSpawns(ent.Comp.Table);
             foreach (var proto in spawns)

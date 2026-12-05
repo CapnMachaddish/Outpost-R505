@@ -218,6 +218,7 @@ and each laser's strength, crack rate, range, fire rate and battery in `mining_b
   - pulls only ore it can see, with an arc and aura, and a new sprite
   - the field's cyan, to match the new sprite and pull arc
   - on and off states while switched on and powered
+  - taking the magnet apart drops its ore instead of deleting it
 - [`Resources/Prototypes/_Mono/Shipyard/Civilian/caracara.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/caracara.yml): fitted with the M40 mining laser in place of the Apollo
 - [`Resources/Prototypes/_Mono/Shipyard/Civilian/noble.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/noble.yml): M12 mining lasers in place of the mining pulsers
 - [`Resources/Prototypes/_Mono/Shipyard/Civilian/peregrine.yml`](../../../Resources/Prototypes/_Mono/Shipyard/Civilian/peregrine.yml): M12 mining lasers in place of the mining autopulsers

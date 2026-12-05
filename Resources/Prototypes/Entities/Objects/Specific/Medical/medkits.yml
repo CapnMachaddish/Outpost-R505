@@ -35,6 +35,7 @@
       - Dropper
       - Spray
       - GasTank
+      - SurgeryTool # surgical tools only; the SurgeryTool component is also on knives, guns and welders
     # WOLFGATE END
   - type: Item
     size: Normal # Frontier: Large<Normal
@@ -151,6 +152,7 @@
       - Dropper
       - Spray
       - GasTank
+      - SurgeryTool # surgical tools only; the SurgeryTool component is also on knives, guns and welders
       - GlassBeaker # a combat kit carries a mixed beaker
     # WOLFGATE END
   - type: Item

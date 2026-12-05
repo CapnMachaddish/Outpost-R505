@@ -1800,7 +1800,10 @@ Skipped ("dirty-disposed").
   - the HardLight Synth's container, so its bar shows
 - [`Resources/Prototypes/_Goobstation/Entities/Clothing/Head/hardsuit-helmets.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Clothing/Head/hardsuit-helmets.yml): P6, P3-D6: locational armour coverage
 - [`Resources/Prototypes/_Goobstation/Entities/Clothing/OuterClothing/armour.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Clothing/OuterClothing/armour.yml): P6, P3-D6: locational armour coverage
-- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml): rinses caustic residue off, as on the humanoid base
+- [`Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Mobs/Species/tajaran.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Misc/Crafting/ghetto_stuff.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Misc/Crafting/ghetto_stuff.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Tools/tools.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Tools/tools.yml): a multi-mode tool does the surgery its modes stand in for (feedback #136)
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/hammer.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/hammer.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
@@ -1903,7 +1906,10 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_NF/Entities/Clothing/Neck/scarfs.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/Neck/scarfs.yml): warm like the other scarves
 - [`Resources/Prototypes/_NF/Entities/Clothing/OuterClothing/armor.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/OuterClothing/armor.yml): P6, P3-D6: locational armour coverage
 - [`Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml`](../../../Resources/Prototypes/_NF/Entities/Markers/Spawners/Random/dungeon_items_medical.yml): playtest 5: sutures found in more places.
-- [`Resources/Prototypes/_NF/Entities/Mobs/Species/goblin.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/Species/goblin.yml): rinses caustic residue off, as on the humanoid base
+- [`Resources/Prototypes/_NF/Entities/Mobs/Species/goblin.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/Species/goblin.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
 - [`Resources/Prototypes/_NF/Entities/Objects/Tools/flashlights.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Tools/flashlights.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/_NF/Entities/Objects/Tools/tools.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Tools/tools.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/caveman_club.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/caveman_club.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
@@ -2001,9 +2007,13 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/avali.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/avali.yml)
   - D22, OD12: the Blunt gib moves to 1500 and the Heat body ash is removed, as on every other wound host
   - the Starlight teleport sound never shipped here, and the client logged an error every stasis.
-- [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml): rinses caustic residue off, as on the humanoid base
+- [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
 - [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/shadekin.yml`](../../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/shadekin.yml)
   - M4, OD16: shadekin is a wound host, so Wolfmed decides its state.
+  - antiseptics clean open wounds on touch, as on the humanoid base
   - rinses chemical burns and cools hot cyberware, as on the humanoid base
   - blood loss damage heals at every other species' rate; at a quarter of it the reading outlasted the bleed by half an hour
   - M4, D29: passive regen is neutralised on a wound host, as BaseMobSpeciesOrganic's is.
@@ -2029,6 +2039,7 @@ Skipped ("dirty-disposed").
   - WP11-2, D8
 - [`Resources/Prototypes/Body/Organs/slime.yml`](../../../Resources/Prototypes/Body/Organs/slime.yml)
   - M4: OD16 parity, the core is the brain clock (plan 9.2 group C)
+  - the core sits in the torso, so it takes a smaller share of torso hits than a head's brain
   - M4: OD16 parity, Wolfmed lung data (plan 9.2 group C)
 - [`Resources/Prototypes/Body/Parts/base.yml`](../../../Resources/Prototypes/Body/Parts/base.yml)
   - WP7, D8: adds Wolfmed fracture/amputation data
@@ -2126,7 +2137,10 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/Entities/Mobs/Player/admin_ghost.yml`](../../../Resources/Prototypes/Entities/Mobs/Player/admin_ghost.yml)
   - playtest 3: the IPC's container, so its bar shows
   - the HardLight Synth's container, so its bar shows
-- [`Resources/Prototypes/Entities/Mobs/Species/arachnid.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/arachnid.yml): rinses caustic residue off, as on the humanoid base
+- [`Resources/Prototypes/Entities/Mobs/Species/arachnid.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/arachnid.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
 - [`Resources/Prototypes/Entities/Mobs/Species/base.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/base.yml)
   - WP11-4, P3-4 Option B: the damage overlays use Onyx's wound art, severed parts included.
   - W4: rinses caustic residue off a wound host.
@@ -2134,10 +2148,19 @@ Skipped ("dirty-disposed").
   - W5: antiseptics clean open wounds on touch.
   - D20-D22, P2-D7, P2-D9: organic species get wound hosting, pain and a Blunt gib threshold.
   - D29: passive regen is neutralised on wound hosts.
-- [`Resources/Prototypes/Entities/Mobs/Species/diona.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/diona.yml): rinses caustic residue off, as on the humanoid base
+- [`Resources/Prototypes/Entities/Mobs/Species/diona.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/diona.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
 - [`Resources/Prototypes/Entities/Mobs/Species/reptilian.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/reptilian.yml): was 285; room air chills a lizard, only cold that harms a human harms it
-- [`Resources/Prototypes/Entities/Mobs/Species/skeleton.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/skeleton.yml): rinses caustic residue off, as on the humanoid base
-- [`Resources/Prototypes/Entities/Mobs/Species/slime.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/slime.yml): rinses caustic residue off, as on the humanoid base
+- [`Resources/Prototypes/Entities/Mobs/Species/skeleton.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/skeleton.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
+- [`Resources/Prototypes/Entities/Mobs/Species/slime.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/slime.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
 - [`Resources/Prototypes/Entities/Objects/Materials/Sheets/glass.yml`](../../../Resources/Prototypes/Entities/Objects/Materials/Sheets/glass.yml): IPCs, synthetic biotypes and Synths moved off Silicon and could no longer fix their optics
 - [`Resources/Prototypes/Entities/Objects/Misc/fire_extinguisher.yml`](../../../Resources/Prototypes/Entities/Objects/Misc/fire_extinguisher.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/Entities/Objects/Specific/chemistry.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/chemistry.yml): Bobstation's pill swallow (owner's pick, playtest 4), inherited by every Pill variant
@@ -2199,7 +2222,10 @@ Skipped ("dirty-disposed").
   - AUTODOC
 - [`Resources/Prototypes/Nyanotrasen/Entities/Clothing/Head/hats.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Clothing/Head/hats.yml): P6, P3-D6: locational armour coverage
 - [`Resources/Prototypes/Nyanotrasen/Entities/Clothing/OuterClothing/armor.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Clothing/OuterClothing/armor.yml): P6, P3-D6: locational armour coverage
-- [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml): rinses caustic residue off, as on the humanoid base
+- [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/felinid.yml)
+  - antiseptics clean open wounds on touch, as on the humanoid base
+  - rinses caustic residue off, as on the humanoid base
+  - cools a cybernetic limb running hot, as on the humanoid base
 - [`Resources/Prototypes/Nyanotrasen/Entities/Objects/Weapons/Melee/blunt.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Objects/Weapons/Melee/blunt.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/Nyanotrasen/Entities/Objects/Weapons/Melee/breaching_hammer.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Objects/Weapons/Melee/breaching_hammer.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/Reagents/cleaning.yml`](../../../Resources/Prototypes/Reagents/cleaning.yml): GORE: wall blood splats are entities, not decals.

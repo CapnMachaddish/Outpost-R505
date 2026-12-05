@@ -10,6 +10,7 @@ using Content.Shared._WG.Prototypes; // WOLFGATE(Prototypes)
 using Content.Shared._WG.Biotype; // WOLFGATE(Biotype)
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.IdentityManagement;
+using Content.Shared.IdentityManagement.Components; // WOLFGATE(Humanoid)
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Robust.Shared;
@@ -113,7 +114,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
     private void OnExamined(EntityUid uid, HumanoidAppearanceComponent component, ExaminedEvent args)
     {
         var identity = Identity.Entity(uid, EntityManager);
-        var species = GetSpeciesRepresentation(component.Species, component.CustomSpeciesName).ToLower(); // WOLFGATE(Humanoid)
+        var species = GetVisibleSpecies(uid, component).ToLower(); // WOLFGATE(Humanoid): the custom species name shows only while the face does
         var age = GetAgeRepresentation(component.Species, component.Age);
 
         // WWDP EDIT
@@ -583,6 +584,19 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         return string.IsNullOrWhiteSpace(customSpeciesName)
             ? GetSpeciesRepresentation(speciesId)
             : customSpeciesName;
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Humanoid) START: the custom species name shows only while the face does
+    /// <summary>
+    /// The species others see on a humanoid: its custom species name while its face shows, else the base species,
+    /// so a free-text name can't give away a masked character.
+    /// </summary>
+    public string GetVisibleSpecies(EntityUid uid, HumanoidAppearanceComponent humanoid)
+    {
+        var see = new SeeIdentityAttemptEvent();
+        RaiseLocalEvent(uid, see);
+        return GetSpeciesRepresentation(humanoid.Species, see.Cancelled ? null : humanoid.CustomSpeciesName);
     }
     // WOLFGATE END
 

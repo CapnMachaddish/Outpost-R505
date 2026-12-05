@@ -216,7 +216,19 @@ class DmiState:
         self.frames = frames
         self.delays = delays  # deciseconds per frame, or None
         self.movement = movement
+        self.rewind = False  # plays forward, then back again
         self.images = []  # [frame][dir] -> RGBA Image
+
+    def unroll_rewind(self):
+        """Writes a rewinding state's way back out as frames, since an RSI only loops forward."""
+        if not self.rewind or self.frames < 3:
+            return
+        back = list(range(self.frames - 2, 0, -1))
+        self.images += [self.images[i] for i in back]
+        if self.delays:
+            delays = self.delays + [self.delays[-1]] * (self.frames - len(self.delays))
+            self.delays = delays[:self.frames] + [delays[i] for i in back]
+        self.frames += len(back)
 
 
 class Dmi:
@@ -259,6 +271,8 @@ class Dmi:
                 current.delays = [float(v) for v in value.split(",")]
             elif key == "movement":
                 current.movement = value != "0"
+            elif key == "rewind":
+                current.rewind = value != "0"
         image = image.convert("RGBA")
         columns = image.width // self.width
         index = 0
@@ -271,6 +285,7 @@ class Dmi:
                     row.append(image.crop((x, y, x + self.width, y + self.height)))
                     index += 1
                 state.images.append(row)
+            state.unroll_rewind()
             if state.name not in self.states or (self.states[state.name].movement and not state.movement):
                 self.states[state.name] = state
 

@@ -63,6 +63,12 @@
         Flammable: [Touch]
         Extinguish: [Touch]
       reactions:
+        # WOLFGATE(Wolfmed) START: antiseptics clean open wounds on touch, as on the humanoid base
+        - reagents: [Ethanol, Bleach, Spaceacillin]
+          methods: [Touch]
+          effects:
+            - !type:WolfmedCleanWounds
+        # WOLFGATE END
         - reagents: [Water, SpaceCleaner]
           methods: [Touch]
           effects:

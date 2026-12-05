@@ -115,6 +115,7 @@ and under the uniform, one per character. Each species that can wear them maps t
   - give socks their own marking category
   - map the socks layer to its category
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs)
+  - the custom species name shows only while the face does
   - applies the profile's custom species name
   - as below, but a non-empty custom name replaces the species name outright
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)

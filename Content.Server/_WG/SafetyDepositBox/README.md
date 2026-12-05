@@ -45,8 +45,9 @@ carry no markers; check them on an upstream merge:
   no contraband. An allowance with a `limit` lets in that many items, stacks counted, across the whole box. `refused`
   groups name launchers, bluespace storage, nuclear delivery beacons, warhead keys, dead-man switches, built-in, mech,
   magic and admin items, abstract bases included, and refuse everything inheriting from them whatever else lets them
-  in. An item's solutions may hold the `reagentGroups` (food and drink) freely, the `reagentLimits` groups (medicine)
-  past what it spawns with up to a total across the box, and other reagents only up to what its prototype spawns with.
+  in. An item's solutions may hold the `reagents` (welding fuel) and `reagentGroups` (food and drink) freely, the
+  `reagentLimits` groups (medicine) past what it spawns with up to a total across the box, and other reagents only up
+  to what its prototype spawns with.
   Living things, minds, plant analyzers, seeds, emags, body parts, organs and machine parts in raw form (boards,
   electronics, reactor parts, mech equipment, cyborg modules, vehicle hardpoints) joined the blacklist or the
   restricted list.

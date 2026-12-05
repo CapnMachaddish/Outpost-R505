@@ -133,8 +133,10 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Content.Server/_Goobstation/Singularity/RadCollectorSignalComponent.cs`](../../Content.Server/_Goobstation/Singularity/RadCollectorSignalComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Goobstation/Singularity/RadCollectorSignalSystem.cs`](../../Content.Server/_Goobstation/Singularity/RadCollectorSignalSystem.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Goobstation/Tools/WeldingSparksSystem.cs`](../../Content.Server/_Goobstation/Tools/WeldingSparksSystem.cs)
+  - weld sparks despawn on their own
   - tells an instant do-after from a running one
   - an instant do-after has already ended, so nothing would ever delete the effect
+  - sparks whose do-after end is missed despawn on their own, and a reused id no longer throws
 - [`Content.Server/_Mono/AmmoLoader/AmmoLoaderSystem.cs`](../../Content.Server/_Mono/AmmoLoader/AmmoLoaderSystem.cs): an infinite magazine reports no rounds, which hid it and blocked unloading
 - [`Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs`](../../Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs): was 0.01, so the slightest drift silently cancelled the scan
 - [`Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.Genes.cs`](../../Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.Genes.cs)
@@ -224,6 +226,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - microwaves leave emags in hand
   - an emag is used on a machine, so it stays in hand instead of going in with the food
 - [`Content.Server/Kitchen/EntitySystems/ReagentGrinderSystem.cs`](../../Content.Server/Kitchen/EntitySystems/ReagentGrinderSystem.cs): a wrench or drill goes to anchoring, not a "can't put it in" popup
+- [`Content.Server/Kitchen/EntitySystems/SharpSystem.cs`](../../Content.Server/Kitchen/EntitySystems/SharpSystem.cs): another knife finishing on the same target this tick already butchered it, so don't drop twice
 - [`Content.Server/Lightning/LightningSystem.cs`](../../Content.Server/Lightning/LightningSystem.cs)
   - restore the licence header removed by Kill Spdx
   - call the private overload; the public one recursed forever
@@ -239,6 +242,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Content.Server/NPC/Systems/NPCSteeringSystem.Context.cs`](../../Content.Server/NPC/Systems/NPCSteeringSystem.Context.cs): a path over a grid deleted since it was found threw and put the NPC to sleep; repath instead
 - [`Content.Server/Nutrition/EntitySystems/DrinkSystem.cs`](../../Content.Server/Nutrition/EntitySystems/DrinkSystem.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/Nutrition/EntitySystems/FoodSystem.cs`](../../Content.Server/Nutrition/EntitySystems/FoodSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Server/Nyanotrasen/Kitchen/EntitySystems/DeepFryerSystem.cs`](../../Content.Server/Nyanotrasen/Kitchen/EntitySystems/DeepFryerSystem.cs): a saved item keeps its original name, so reloading it adds no prefix
 - [`Content.Server/Polymorph/Systems/PolymorphSystem.cs`](../../Content.Server/Polymorph/Systems/PolymorphSystem.cs): skip the copy when either body isn't humanoid, as when an artifact turns a monkey into a lizard
 - [`Content.Server/Power/EntitySystems/PowerMonitoringConsoleSystem.cs`](../../Content.Server/Power/EntitySystems/PowerMonitoringConsoleSystem.cs)
   - drop children deleted while still in this collection, they have no metadata to update
@@ -279,7 +283,14 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - fallback ordering
   - prefer spawners that aren't another job's, e.g. not the godfather's office for a fugitive
   - other jobs' spawners only when nothing else is left
+- [`Content.Server/Speech/EntitySystems/ListeningSystem.cs`](../../Content.Server/Speech/EntitySystems/ListeningSystem.cs): listeners hear the language it was spoken in
 - [`Content.Server/Speech/EntitySystems/VocalSystem.cs`](../../Content.Server/Speech/EntitySystems/VocalSystem.cs): only while it is still ours; a detached skull's action has already gone, which logged an error
+- [`Content.Server/Speech/ListenEvent.cs`](../../Content.Server/Speech/ListenEvent.cs)
+  - a relay keeps the language speech was heard in
+  - the language it was spoken in, so a relay such as a telephone keeps it; null if unknown
+- [`Content.Server/Telephone/TelephoneSystem.cs`](../../Content.Server/Telephone/TelephoneSystem.cs)
+  - the call carries the language it was spoken in
+  - the call carries the language it was spoken in, not the phone's Universal
 - [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../Content.Server/VendingMachines/VendingMachineSystem.cs)
   - restore the licence header removed by Kill Spdx
   - a free vend skips the cash payment, which logs a zero amount as invalid
@@ -510,6 +521,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - restore the licence header removed by Kill Spdx
   - a machine part under stackRequirements can't be inserted; the frame reads parts from requirements
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Misc/filters.yml`](../../Resources/Prototypes/_Goobstation/Entities/Objects/Misc/filters.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/_Goobstation/Entities/Objects/Misc/identification_cards.yml`](../../Resources/Prototypes/_Goobstation/Entities/Objects/Misc/identification_cards.yml): using the card in hand opens its menu instead of putting it in a pocket, as PDAs do
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Tools/upgrade_kits.yml`](../../Resources/Prototypes/_Goobstation/Entities/Objects/Tools/upgrade_kits.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Goobstation/Entities/Structures/Machines/constructor.yml`](../../Resources/Prototypes/_Goobstation/Entities/Structures/Machines/constructor.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Goobstation/Entities/Structures/Machines/interactor.yml`](../../Resources/Prototypes/_Goobstation/Entities/Structures/Machines/interactor.yml): restore the licence header removed by Kill Spdx
@@ -542,6 +554,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_Mono/Entities/Mobs/NPCs/mothroaches.yml`](../../Resources/Prototypes/_Mono/Entities/Mobs/NPCs/mothroaches.yml): OwO accent removed
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/Circuitboards/Machine/turrets.yml`](../../Resources/Prototypes/_Mono/Entities/Objects/Devices/Circuitboards/Machine/turrets.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/flatpack.yml`](../../Resources/Prototypes/_Mono/Entities/Objects/Devices/flatpack.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/_Mono/Entities/Objects/Devices/Misc/identification_cards.yml`](../../Resources/Prototypes/_Mono/Entities/Objects/Devices/Misc/identification_cards.yml): using the card in hand opens its menu instead of putting it in a pocket, as PDAs do
 - [`Resources/Prototypes/_Mono/Entities/Objects/Economy/components.yml`](../../Resources/Prototypes/_Mono/Entities/Objects/Economy/components.yml): Monolith#4805 commented the price out with the flash, leaving 300 for a good made from 1800
 - [`Resources/Prototypes/_Mono/Entities/Objects/Electronics/mech.yml`](../../Resources/Prototypes/_Mono/Entities/Objects/Electronics/mech.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Mechs/mech_construction.yml`](../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Mechs/mech_construction.yml): restore the licence header removed by Kill Spdx
@@ -562,6 +575,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_Mono/Entities/Structures/Decoration/banners.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Decoration/banners.yml): Caelestinus Expansion I (#675) reverted
 - [`Resources/Prototypes/_Mono/Entities/Structures/gates.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/gates.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/CrocusVendors/crocus_vendors.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/CrocusVendors/crocus_vendors.yml): label matches the item's name
+- [`Resources/Prototypes/_Mono/Entities/Structures/Machines/disk_printer.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/disk_printer.yml): a random spawner deletes itself, so each print cycle no longer leaks a marker
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/faction_servers.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/faction_servers.yml): Caelestinus Expansion I (#675) reverted
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/FireControl/gunnery.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/FireControl/gunnery.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/ftldrive.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/ftldrive.yml): restore the licence header removed by Kill Spdx
@@ -657,7 +671,9 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/Damage/modifier_sets.yml`](../../Resources/Prototypes/Damage/modifier_sets.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/Entities/Clothing/Back/specific.yml`](../../Resources/Prototypes/Entities/Clothing/Back/specific.yml): Frontier hid ClothingBackpack, so it was never a valid chameleon pick and the menu got no state
 - [`Resources/Prototypes/Entities/Clothing/Head/hardsuit-helmets.yml`](../../Resources/Prototypes/Entities/Clothing/Head/hardsuit-helmets.yml): Caelestinus Expansion I (#675) reverted
-- [`Resources/Prototypes/Entities/Clothing/Head/hoods.yml`](../../Resources/Prototypes/Entities/Clothing/Head/hoods.yml): radiation hood blocks more radiation (was 0.65)
+- [`Resources/Prototypes/Entities/Clothing/Head/hoods.yml`](../../Resources/Prototypes/Entities/Clothing/Head/hoods.yml)
+  - radiation hood blocks more radiation (was 0.65)
+  - a sealed hazmat hood blocks eating and drinking, like the bio hoods
 - [`Resources/Prototypes/Entities/Clothing/Head/misc.yml`](../../Resources/Prototypes/Entities/Clothing/Head/misc.yml): OwO accent removed
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml)
   - Caelestinus Expansion I (#675) reverted
@@ -667,11 +683,17 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - radiation suit blocks more radiation (was 0.1)
   - vend price for the EngiVend, instead of its scrap value
 - [`Resources/Prototypes/Entities/Mobs/base.yml`](../../Resources/Prototypes/Entities/Mobs/base.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/Entities/Mobs/NPCs/animals.yml`](../../Resources/Prototypes/Entities/Mobs/NPCs/animals.yml): cows use normal hunger, so a fed cow stays above Okay long enough to give milk and breed
 - [`Resources/Prototypes/Entities/Objects/Consumable/Food/Baked/cake.yml`](../../Resources/Prototypes/Entities/Objects/Consumable/Food/Baked/cake.yml): OwO accent removed
+- [`Resources/Prototypes/Entities/Objects/Consumable/Food/produce.yml`](../../Resources/Prototypes/Entities/Objects/Consumable/Food/produce.yml)
+  - one-stomach animals such as chickens can eat raw wheat, and so can players
+  - one-stomach animals such as chickens can eat raw oats, and so can players
 - [`Resources/Prototypes/Entities/Objects/Devices/chameleon_projector.yml`](../../Resources/Prototypes/Entities/Objects/Devices/chameleon_projector.yml): a spent medipen's disguise draws nothing, so its user turns invisible
 - [`Resources/Prototypes/Entities/Objects/Devices/door_remote.yml`](../../Resources/Prototypes/Entities/Objects/Devices/door_remote.yml): the Overseer's remote opens the Caelestinus command doors it is issued for
 - [`Resources/Prototypes/Entities/Objects/Devices/pda.yml`](../../Resources/Prototypes/Entities/Objects/Devices/pda.yml): E and Z open the PDA instead of searching for a player to control it
-- [`Resources/Prototypes/Entities/Objects/Misc/identification_cards.yml`](../../Resources/Prototypes/Entities/Objects/Misc/identification_cards.yml): the universal card opens the Underground Black Market too
+- [`Resources/Prototypes/Entities/Objects/Misc/identification_cards.yml`](../../Resources/Prototypes/Entities/Objects/Misc/identification_cards.yml)
+  - using the card in hand opens its menu instead of putting it in a pocket, as PDAs do
+  - the universal card opens the Underground Black Market too
 - [`Resources/Prototypes/Entities/Objects/Misc/paper.yml`](../../Resources/Prototypes/Entities/Objects/Misc/paper.yml): leave the use for the paper's own window to open
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml`](../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Turrets/turrets_ballistic.yml)
   - parented to BaseWeaponTurret instead of BaseWeaponBallisticTurret so it has one ammo provider.

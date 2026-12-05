@@ -97,7 +97,7 @@ A box takes ordinary items that fit its grid and its size limit: Small boxes hol
 
 Whatever is inside a stored item, such as a bag's contents or a gun's magazine, is held to the same rules. Anything the box refuses is handed back when you deposit it; the rest stays where it was.
 
-Anything holding reagents may carry food and drink freely, but other reagents only as much as it came with. A beaker of medicine is refused; a pack of cigarettes is not.
+Anything holding reagents may carry food, drink and welding fuel freely, and medicine beyond what it came with up to a limit across the whole box, but any other reagent only as much as it came with. A beaker holding any other lab-mixed chemical is refused; a refuelled welder or a pack of cigarettes is not.
 <!-- WOLFGATE END -->
   - [bold]Monolithic Crystals[/bold]
 </Document>

@@ -15,6 +15,8 @@ anchored barricade can hit the barricade instead of whoever is behind it, more o
 - Sandbags: an unfolded entrenching tool digs natural ground (dirt, sand, grass, snow) to fill empty sandbags next
   to you; five full sandbags build a sandbag barricade. The tool takes sandbag barricades back apart.
 - Spawn-only: snow, HESCO and stacked barricades, the medical turnstile and the map handrail variants.
+- A barricade draws its body on its damage layer, so `DamageVisuals` gets `showZeroState` (a marked client edit) to keep
+  that layer showing its `_0` state after a repair to full health.
 
 Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `SharedBarbedSystem`,
 `BarricadeMeleeBlockSystem` (hooked from `SharedMeleeWeaponSystem.AttemptAttack`), `RMCFoldingBarricadeSystem`,
@@ -113,6 +115,11 @@ Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `Shared
 
 ## Non-modular edits
 
+- [`Content.Client/Damage/DamageVisualsComponent.cs`](../../../Content.Client/Damage/DamageVisualsComponent.cs): sprites drawn entirely on a target layer stay visible when undamaged
+- [`Content.Client/Damage/DamageVisualsSystem.cs`](../../../Content.Client/Damage/DamageVisualsSystem.cs)
+  - keep a body-only layer visible at zero damage
+  - opt-in zero state
+  - showZeroState sets {prefix}_0 below instead of hiding the layer
 - [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs)
   - melee hits on barricades in the way
   - a barricade facing the attacker can take the hit instead of the target behind it

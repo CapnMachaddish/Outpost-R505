@@ -172,7 +172,7 @@ Three more look after the body, each a component the autosurgeon puts on it. The
 still worth eating. The reviver (`WGReviverSystem`) is a defibrillator of its own: when the heart stops it charges
 for ten seconds and shocks through `WolfmedRevivalSystem`, so it is refused for what a medic's paddles are refused
 for and restarts the heart on their odds, and it heals no wound. While it charges it holds every bleed the way a
-stasis weave does (`WolfmedStasisHoldComponent`, until three minutes after the shock) and runs its 60u of blood in,
+stasis weave does (`WolfmedStasisHoldComponent`, until three minutes after the shock) and runs its 70u of blood in,
 towards Wolfmed's brain-safe line, so a body that bled out at the arrest line comes back at half its blood: awake,
 Downed, and with the hold's three minutes to dress its wounds before they bleed again. A hemophage gets that blood
 only with a wound that bleeds (dressed or held ones count), so the reviver never feeds a tumor that starved its host.
@@ -441,6 +441,7 @@ scratch, so an unpicked augment comes off it.
 
 ## Non-modular edits
 
+- [`Content.Client/_White/Overlays/ThermalVisionOverlay.cs`](../../../Content.Client/_White/Overlays/ThermalVisionOverlay.cs): every mob shows, body or not (NF mercenaries have none); smoke hides only who is in it
 - [`Content.Client/Humanoid/HumanoidAppearanceSystem.cs`](../../../Content.Client/Humanoid/HumanoidAppearanceSystem.cs)
   - the doll shows the picked augments, client-side only
   - an augment's layer takes no markings

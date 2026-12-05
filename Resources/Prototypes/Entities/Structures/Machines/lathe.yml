@@ -876,6 +876,7 @@
   - type: EmagLatheRecipes # Frontier
     emagStaticPacks: # Frontier
     - NFFloorTilesStrange # Frontier
+  - type: OreSiloClient # WOLFGATE(Lathe): the cutter draws from a material silo
   - type: MaterialStorage
     whitelist:
       tags:

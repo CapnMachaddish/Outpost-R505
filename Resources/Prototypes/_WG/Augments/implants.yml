@@ -807,6 +807,8 @@
     targetBodyPart: Torso
     componentsToUser:
     - type: WGReviver
+      reserve: 70
+      infuseRate: 7 # the whole reserve in by the first shock, ten seconds after the heart stops
 
 - type: entity
   parent: BaseAutosurgeon

@@ -747,7 +747,7 @@ public sealed partial class DeepFryerSystem : SharedDeepfryerSystem
     private void OnInitDeepFried(EntityUid uid, DeepFriedComponent component, ComponentInit args)
     {
         var meta = MetaData(uid);
-        component.OriginalName = meta.EntityName;
+        component.OriginalName ??= meta.EntityName; // WOLFGATE: a saved item keeps its original name, so reloading it adds no prefix
         UpdateDeepFriedName(uid, component);
     }
 

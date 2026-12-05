@@ -115,6 +115,13 @@ public sealed partial class DamageVisualsComponent : Component
     /// </summary>
     [DataField("damageOverlay")] public  DamageVisualizerSprite? DamageOverlay;
 
+    // WOLFGATE(Barricades) START: sprites drawn entirely on a target layer stay visible when undamaged
+    /// <summary>
+    ///     At zero damage, keeps target layers visible with their {base_state}_0 state instead of hiding them.
+    /// </summary>
+    [DataField] public bool ShowZeroState;
+    // WOLFGATE END
+
     public readonly List<Enum> TargetLayerMapKeys = new();
     public bool Disabled = false;
     public bool Valid = true;

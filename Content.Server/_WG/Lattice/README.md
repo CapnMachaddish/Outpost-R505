@@ -434,6 +434,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - the hex field's beams and the anchors' wards.
   - the Coda shows only as static on every scanner.
   - contact names garble out past the Lattice's hold.
+- [`Content.Server/_Mono/Body/Systems/BodyRejuvenateSystem.cs`](../../_Mono/Body/Systems/BodyRejuvenateSystem.cs): the cleanup's guess takes anyone's loose limbs, so only an admin's heal runs it
 - [`Content.Server/CartridgeLoader/Cartridges/NotekeeperCartridgeSystem.cs`](../../CartridgeLoader/Cartridges/NotekeeperCartridgeSystem.cs): the Coda can't be written down either
 - [`Content.Server/Communications/CommunicationsConsoleSystem.cs`](../../Communications/CommunicationsConsoleSystem.cs): the Coda can't be written down either
 - [`Content.Server/MassMedia/Systems/NewsSystem.cs`](../../MassMedia/Systems/NewsSystem.cs): the Coda can't be written down either
@@ -442,6 +443,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - no jumping into a band where drives die
 - [`Content.Shared/Labels/EntitySystems/SharedHandLabelerSystem.cs`](../../../Content.Shared/Labels/EntitySystems/SharedHandLabelerSystem.cs): the Coda can't be written down either
 - [`Content.Shared/Paper/PaperSystem.cs`](../../../Content.Shared/Paper/PaperSystem.cs): the Coda can't be written down either
+- [`Content.Shared/Rejuvenate/RejuvenateEvent.cs`](../../../Content.Shared/Rejuvenate/RejuvenateEvent.cs): a heal that isn't an admin's can leave loose body parts, which may be anyone's, alone
 - [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Mapped a station anchor beside an APC so Helios stays anchored space past the Lattice's hold.
 - [`Resources/Maps/_Mono/POI/underground.yml`](../../../Resources/Maps/_Mono/POI/underground.yml): Mapped a station anchor beside an APC so the Syndicate FOB stays anchored space past the Lattice's hold.
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/ore_magnet.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/ore_magnet.yml): exotic matter mined from asteroids

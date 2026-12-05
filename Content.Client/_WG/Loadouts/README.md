@@ -64,5 +64,6 @@ loadouts has to be carried over to `LoadoutCatalog` by hand.
 ## Non-modular edits
 
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../Lobby/UI/HumanoidProfileEditor.xaml.cs): the editor opens the Wolfgate loadout window in place of the stock one
+- [`Resources/Prototypes/_Mono/Loadouts/gun.yml`](../../../Resources/Prototypes/_Mono/Loadouts/gun.yml): the mercenary Iroh costs 30000 instead of 100000
 
 <!-- WOLFGATE-GENERATED END -->

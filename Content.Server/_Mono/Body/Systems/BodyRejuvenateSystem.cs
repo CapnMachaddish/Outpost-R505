@@ -44,7 +44,11 @@ public sealed partial class BodyRejuvenateSystem : EntitySystem
             return;
 
         // Clean up any severed/gibbed parts and organs that belonged to this body
-        CleanupDetachedBodyParts(entity);
+        // WOLFGATE(Lattice) START: the cleanup's guess takes anyone's loose limbs, so only an admin's heal runs it
+        // CleanupDetachedBodyParts(entity);
+        if (args.WGCleanupLooseParts)
+            CleanupDetachedBodyParts(entity);
+        // WOLFGATE END
 
         RestoreMissingBodyParts(entity, prototype);
 

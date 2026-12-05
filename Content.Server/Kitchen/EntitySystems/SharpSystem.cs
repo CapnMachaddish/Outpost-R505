@@ -109,6 +109,14 @@ public sealed partial class SharpSystem : EntitySystem
             return;
         }
 
+        // WOLFGATE START: another knife finishing on the same target this tick already butchered it, so don't drop twice
+        if (EntityManager.IsQueuedForDeletion(args.Args.Target.Value) || TerminatingOrDeleted(args.Args.Target.Value))
+        {
+            args.Handled = true;
+            return;
+        }
+        // WOLFGATE END
+
         var spawnEntities = EntitySpawnCollection.GetSpawns(butcher.SpawnedEntities, _robustRandom);
         var coords = _transform.GetMapCoordinates(args.Args.Target.Value);
         EntityUid popupEnt = default!;
