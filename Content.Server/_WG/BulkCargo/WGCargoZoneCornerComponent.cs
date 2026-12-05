@@ -20,4 +20,11 @@ public sealed partial class WGCargoZoneCornerComponent : Component
     /// <summary>The tile the corner was placed on, in grid-local coordinates.</summary>
     [ViewVariables]
     public Vector2i Tile;
+
+    /// <summary>The player who placed it, and their player-run company's id; on a vendor's station only their crew or company may remove it.</summary>
+    [ViewVariables]
+    public Robust.Shared.Network.NetUserId? Placer;
+
+    [ViewVariables]
+    public int? PlacerCompany;
 }

@@ -30,6 +30,7 @@ public sealed partial class WGTradeEconomySystem : EntitySystem
     [Dependency] private WGTradeSectorSystem _sector = default!;
     [Dependency] private WGTradeShortageSystem _shortages = default!;
     [Dependency] private MarketSystem _stock = default!;
+    [Dependency] private Robust.Server.Player.IPlayerManager _players = default!;
 
     /// <summary>Freighter stops per hour each station is assumed to get while the sector settles at round start.</summary>
     private const float OpeningStops = 1f;
@@ -218,6 +219,7 @@ public sealed partial class WGTradeEconomySystem : EntitySystem
             }
         }
 
+        var scale = PopulationScale(profile, _players.PlayerCount);
         var hoarded = stations.Select(station => station.Grid).Where(_sector.IsBlockaded).ToHashSet();
         foreach (var (grid, role) in stations)
         {
@@ -235,7 +237,7 @@ public sealed partial class WGTradeEconomySystem : EntitySystem
 
             foreach (var id in role.Industries)
             {
-                RunIndustry(grid, _proto.Index(id), running[id], profile, hours, !simulateFreight);
+                RunIndustry(grid, _proto.Index(id), running[id], profile, hours, !simulateFreight, scale);
             }
 
             var made = Made(role);
@@ -245,7 +247,7 @@ public sealed partial class WGTradeEconomySystem : EntitySystem
                 Export(market, profile, hours);
         }
 
-        AddOutsideSupply(stations, profile, hours);
+        AddOutsideSupply(stations, profile, hours * scale);
         ShareOutPool(stations, profile);
         Settle(profile, hours);
 
@@ -262,6 +264,12 @@ public sealed partial class WGTradeEconomySystem : EntitySystem
 
         NoteScarcity(stations, profile);
         _shortages.Review();
+    }
+
+    /// <summary>How much faster industries and outside supply run for a round's players: 1 up to the profile's base, then a step per player to its cap.</summary>
+    public static float PopulationScale(WGTradeMarketPrototype profile, int players)
+    {
+        return Math.Clamp(1f + (players - profile.PopulationBase) * profile.PopulationStep, 1f, Math.Max(1f, profile.PopulationMax));
     }
 
     /// <summary>Marks when each good turned scarce at each station, which is what a reported shortage waits on.</summary>
@@ -298,13 +306,14 @@ public sealed partial class WGTradeEconomySystem : EntitySystem
 
     /// <summary>
     /// An industry makes its rate, split between the stations running it and scaled by its input, and more with materials to
-    /// work from. A full output stops being made.
+    /// work from, and faster with more players in the round. A full output stops being made.
     /// </summary>
-    private void RunIndustry(EntityUid grid, WGTradeIndustryPrototype industry, int stations, WGTradeMarketPrototype profile, float hours, bool useMaterials)
+    private void RunIndustry(EntityUid grid, WGTradeIndustryPrototype industry, int stations, WGTradeMarketPrototype profile, float hours, bool useMaterials,
+        float scale = 1f)
     {
         var input = industry.Input is { } good ? _market.Row(grid, good) : null;
         var share = MathF.Max(profile.MinOutput, MathF.Min(input == null ? 1f : input.Stock / profile.StockTarget, 1f));
-        var amount = industry.Rate / stations * share * hours;
+        var amount = industry.Rate / stations * share * hours * scale;
         if (useMaterials && industry.Materials.Count > 0)
         {
             var extra = amount * profile.MaterialBoost;

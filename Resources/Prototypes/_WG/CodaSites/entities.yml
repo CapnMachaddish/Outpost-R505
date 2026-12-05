@@ -80,7 +80,11 @@
   - type: WGHospiceAttendant
   - type: Loadout
     prototypes: [ WGHospiceSisterGear ]
+  # Godmode stops damage only; Wolfmed kills by cold, airlessness and vacuum on its own.
   - type: Godmode
+  - type: PressureImmunity
+  - type: BreathingImmunity
+  - type: TemperatureImmunity
   - type: NpcFactionMember
     factions:
     - Passive
@@ -276,7 +280,11 @@
   - type: Loadout
     prototypes: [ WGEchoGearGrey, WGEchoGearWinter, WGEchoGearOfficer, WGEchoGearBeret ]
   - type: WGEchoFigure
+  # Godmode stops damage only; the Echo's freezer and open docks would still kill by cold and vacuum.
   - type: Godmode
+  - type: PressureImmunity
+  - type: BreathingImmunity
+  - type: TemperatureImmunity
   - type: NpcFactionMember
     factions:
     - Passive

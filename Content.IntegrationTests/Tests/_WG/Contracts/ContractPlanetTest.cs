@@ -11,6 +11,8 @@ using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Contracts;
 using Content.Shared._WG.Planets;
 using Content.Shared.CCVar;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Mind;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -129,6 +131,16 @@ public sealed class ContractPlanetTest
                 foreach (var placed in dens.Targets.Concat(dens.Spawned))
                 {
                     Assert.That(InSite(entMan, placed, ground, site), Is.True, "Something was placed outside the site.");
+                }
+
+                // Objectives stand in the site's buildings, not out in the ground round them.
+                var roofs = server.System<SharedRoofSystem>();
+                var groundGrid = entMan.GetComponent<MapGridComponent>(ground);
+                var roof = entMan.GetComponent<RoofComponent>(ground);
+                foreach (var den in dens.Targets)
+                {
+                    Assert.That(roofs.IsRooved((ground, groundGrid, roof), Tile(entMan, den)), Is.True,
+                        "A den was set down outside the site's buildings.");
                 }
 
                 Assert.That(contracts.View(dens).Location, Does.Contain(entMan.GetComponent<MetaDataComponent>(ground).EntityName));
@@ -253,8 +265,47 @@ public sealed class ContractPlanetTest
                     Assert.That(InSite(entMan, native, ground, site), Is.True, "A wave landed outside the site.");
                 }
 
+                // Waves come from close by, where the crew at the terminal sees them.
+                var terminal = Tile(entMan, archive.Targets[0]);
+                foreach (var native in archive.Spawned.Skip(before))
+                {
+                    Assert.That((Tile(entMan, native) - terminal).Length, Is.LessThanOrEqualTo(17f),
+                        "A wave landed out of sight of the terminal.");
+                }
+
                 Assert.That(contracts.TryAbandon(holder, archive.Id), Is.True);
                 xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            });
+
+            // With every site taken an offer that can't start stays on the board; a site an expedition cleared is still free.
+            await server.WaitAssertion(() =>
+            {
+                var waiting = contracts.PostOffer("WGContractMarshalsPlanetDens")!;
+                Assert.That(waiting, Is.Not.Null);
+                waiting.Deposit = 0;
+                site.ExpeditionClaim = central;
+                try
+                {
+                    Assert.That(contracts.ForceAccept(mob, waiting.Id, board), Is.False, "An offer with no free site started.");
+                    Assert.That(contracts.Get(waiting.Id), Is.SameAs(waiting), "An offer with no free site was taken off the board.");
+                    Assert.That(waiting.Status, Is.EqualTo(WGContractStatus.Offered));
+                }
+                finally
+                {
+                    site.ExpeditionClaim = null;
+                }
+
+                site.Cleared = true;
+                try
+                {
+                    Assert.That(contracts.ForceAccept(mob, waiting.Id, board), Is.True, "A site an expedition cleared turned the contract away.");
+                    Assert.That(waiting.PlanetSite, Is.EqualTo(0));
+                    Assert.That(contracts.TryAbandon(holder, waiting.Id), Is.True);
+                }
+                finally
+                {
+                    site.Cleared = false;
+                }
             });
 
             // Carcinoma: the same world under Carcinoma's name gets no planetside offer at all.
@@ -289,6 +340,12 @@ public sealed class ContractPlanetTest
 
         var tile = new Vector2i((int) System.MathF.Floor(xform.LocalPosition.X), (int) System.MathF.Floor(xform.LocalPosition.Y));
         return site.Bounds.Contains(tile);
+    }
+
+    private static Vector2i Tile(IEntityManager entMan, EntityUid uid)
+    {
+        var position = entMan.GetComponent<TransformComponent>(uid).LocalPosition;
+        return new Vector2i((int) System.MathF.Floor(position.X), (int) System.MathF.Floor(position.Y));
     }
 
     private static WGContract Take(WGContractSystem contracts, EntityUid mob, EntityUid board, string id, bool crewCheck = true)

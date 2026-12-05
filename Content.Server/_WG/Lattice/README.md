@@ -459,6 +459,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - the Coda has the fewest rocks of all
   - only the low-tier drones out past the hold, rarest in the Coda
 - [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): the bands, Drift, exotic matter and the anchors
+- [`Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml): status icons draw on cyborgs, so a Choir cyborg shows the Choir's mark
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): Drift stabiliser, anchor charm and relay anchor recipes
 
 <!-- WOLFGATE-GENERATED END -->

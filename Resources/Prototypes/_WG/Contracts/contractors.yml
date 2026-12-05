@@ -27,6 +27,8 @@
   employer: wg-contractor-mmc-employer
   color: "#d9d9d9"
   stations: [ Hokkaido ]
+  # Hokkaido's silo takes the materials its supply runs bring in.
+  stockSilo: true
   offers: 22
   order: 2
 
@@ -67,6 +69,7 @@
   employer: wg-contractor-camelot-employer
   color: "#d0573f"
   stations: [ USSPCamelot ]
+  stockSilo: true
   offers: 16
   order: 6
 

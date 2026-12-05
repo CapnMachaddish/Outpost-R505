@@ -31,7 +31,7 @@ the design and the decisions taken.
 
   A cabinet of charts lists everyone mended this round and how often. Nobody is fought there: whoever harms an
   attendant is put to sleep for 25 s and laid on the nearest empty cot, which mends them like anyone else and counts
-  as a visit.
+  as a visit. The hospital map's punk gang and its leader's ghost role are cleared out when the Hospice is set up.
 
 **Fear.**
 - **The Orchard's vines** creep towards anyone near and snare anyone who stands still among them for four seconds; cutting one drops its hanged bodies as Remade.
@@ -88,7 +88,8 @@ More of each, beyond its one mechanic (`WGCodaSiteSystem.Depth.cs`):
   after it decayed (steel from a dismantled wall) is Echo matter too and crumbles when taken off; anything brought
   aboard is marked as foreign and left alone, as are rounds and casings on the deck, and part of a stack is whatever
   the stack it was split from was.
-- **The Echo's decay** (`WGCodaSiteSystem.Echo.cs`): once placed, its machines are stripped out, most bulbs are dead
+- **The Echo's decay** (`WGCodaSiteSystem.Echo.cs`): once placed, its machines, trade chutes, traders and ghost roles
+  are stripped out (so it is no market and posts no deliveries), most bulbs are dead
   and the rest flicker, flesh takes root, windows crack, docks stand open and debris lies about. Figures stand where
   the consoles were and say visitors' words back a few minutes late and not quite right; noticeboards carry this
   round's dead as old news; a dead anchor twitches when a real one falls; and Drift builds while aboard.

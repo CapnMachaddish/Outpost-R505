@@ -11,6 +11,7 @@ using Content.Server.Shuttles.Events;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._NF.Shuttles.Events;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Shuttles.Components;
@@ -388,6 +389,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     {
         if (!TryComp<WGPilotDutyComponent>(mob, out var duty)
             || Transform(mob).GridUid is not { } grid
+            || HasComp<WolfmedDownedComponent>(mob)
             || !HasComp<ShuttleComponent>(grid)
             || !IsUsableHelm(console, grid)
             || !_interaction.InRangeUnobstructed(mob, console)
@@ -448,14 +450,28 @@ public sealed partial class WGPilotDutySystem : EntitySystem
             return;
 
         duty.AtHelm = false;
-        // The steering leaves dampening off, and an unflown hull would coast on for minutes.
-        if (ship is { } grid && TryComp<ShuttleComponent>(grid, out var shuttle) && TryComp<PhysicsComponent>(grid, out var body))
+        // The steering leaves dampening off, and an unflown hull would coast on for minutes. Someone else at a helm
+        // keeps the mode they chose.
+        if (ship is { } grid && !FlownByOthers(grid, mob)
+            && TryComp<ShuttleComponent>(grid, out var shuttle) && TryComp<PhysicsComponent>(grid, out var body))
         {
             _shuttle.SetInertiaDampening(grid, body, shuttle, Transform(grid),
                 duty.Docked ? InertiaDampeningMode.Anchor : InertiaDampeningMode.Dampen);
         }
         var ev = new WGHelmReleasedEvent(mob);
         RaiseLocalEvent(mob, ref ev, true);
+    }
+
+    /// <summary>Whether anyone other than this crewman is piloting the grid from one of its consoles.</summary>
+    private bool FlownByOthers(EntityUid grid, EntityUid mob)
+    {
+        var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
+        while (consoles.MoveNext(out _, out var console, out var xform))
+        {
+            if (xform.GridUid == grid && console.SubscribedPilots.Any(p => p != mob))
+                return true;
+        }
+        return false;
     }
 
     public bool IsAtHelm(EntityUid mob)
@@ -484,6 +500,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
             || Transform(ent).GridUid is not { } grid
             || !IsUsableHelm(held, grid)
             || _mobState.IsIncapacitated(ent)
+            || HasComp<WolfmedDownedComponent>(ent)
             || HasComp<ActorComponent>(ent))
             return false;
 

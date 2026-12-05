@@ -13,6 +13,10 @@ public sealed partial class WGCargoZoneProjectorComponent : Component
     [DataField]
     public float Range = 8f;
 
+    /// <summary>On a grid with a trade vendor, how near one, in metres, both corners of a zone must stand.</summary>
+    [DataField]
+    public float VendorRange = 10f;
+
     /// <summary>The marker entity spawned at each corner.</summary>
     [DataField]
     public EntProtoId Marker = "WGCargoZoneCorner";

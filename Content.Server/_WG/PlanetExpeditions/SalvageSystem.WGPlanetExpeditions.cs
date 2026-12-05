@@ -140,11 +140,10 @@ public sealed partial class SalvageSystem
             || offer.SiteIndex >= record.Sites.Count
             || record.Sites[offer.SiteIndex] is not { ExpeditionClaim: null, ContractClaim: null, Cleared: false } site)
         {
-            // Another crew got there first; fresh offers next tick.
+            // Another crew got there first; only that offer goes.
             PlayDenySound(console, component);
             _popupSystem.PopupEntity(Loc.GetString("wg-expedition-site-taken"), console, PopupType.MediumCaution);
-            data.NextOffer = _timing.CurTime;
-            UpdateConsoles(station, data);
+            WgDropOffer(station, data, comp, missionParams.Index);
             return true;
         }
 
@@ -162,8 +161,7 @@ public sealed partial class SalvageSystem
             Log.Warning($"{site.Name} on {ToPrettyString(offer.Ground)} had no room for an expedition's objectives.");
             PlayDenySound(console, component);
             _popupSystem.PopupEntity(Loc.GetString("wg-expedition-site-unusable"), console, PopupType.MediumCaution);
-            data.NextOffer = _timing.CurTime;
-            UpdateConsoles(station, data);
+            WgDropOffer(station, data, comp, missionParams.Index);
             return true;
         }
 
@@ -192,6 +190,17 @@ public sealed partial class SalvageSystem
             ("travel", (int) WgTravelTime.TotalMinutes)));
         UpdateConsoles(station, data);
         return true;
+    }
+
+    /// <summary>Withdraws one offer whose site is gone; the list rerolls only once none is left.</summary>
+    private void WgDropOffer(EntityUid station, SalvageExpeditionDataComponent data, WGPlanetExpeditionComponent comp, ushort index)
+    {
+        comp.Offers.Remove(index);
+        data.Missions.Remove(index);
+        if (data.Missions.Count == 0)
+            data.NextOffer = _timing.CurTime;
+
+        UpdateConsoles(station, data);
     }
 
     /// <summary>The console's finish button on a site mission gives it up: the site is released and the failed cooldown runs.</summary>

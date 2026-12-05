@@ -769,7 +769,8 @@
   id: WGContractOutpostClaim
   contractor: WGContractorColonialDevelopment
   category: Salvage
-  tier: 3
+  # The office's way in: Applicants take it, so its chain can be reached.
+  tier: 2
   title: wg-contract-outpost-claim
   briefing: wg-contract-outpost-claim-brief
   reward: 77000, 91000

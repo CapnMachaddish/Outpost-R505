@@ -550,12 +550,7 @@ public sealed class WGCargoBulkVendorWindow : FancyWindow
         RebuildProducts();
 
         if (_selectedZone == Guid.Empty || state.Zones.TrueForAll(zone => zone.Id != _selectedZone))
-        {
-            var preferred = state.Zones.FirstOrDefault(zone => !zone.Ship)?.Id
-                            ?? state.Zones.FirstOrDefault()?.Id
-                            ?? Guid.Empty;
-            SelectZone(preferred);
-        }
+            SelectZone(DefaultZone(state));
 
         RebuildZones();
         UpdateZoneNote();
@@ -1081,14 +1076,17 @@ public sealed class WGCargoBulkVendorWindow : FancyWindow
         _rebuildingZones = false;
 
         if (_state.Zones.TrueForAll(zone => zone.Id != _selectedZone))
-        {
-            var preferred = _state.Zones.FirstOrDefault(zone => !zone.Ship)?.Id
-                            ?? _state.Zones.FirstOrDefault()?.Id
-                            ?? Guid.Empty;
-            SelectZone(preferred);
-        }
+            SelectZone(DefaultZone(_state));
 
         UpdateZoneNote();
+    }
+
+    /// <summary>The vendor's own counter, never a zone another player placed on the station.</summary>
+    private static Guid DefaultZone(WGCargoBulkState state)
+    {
+        return state.Zones.FirstOrDefault(zone => zone.Id == WGCargoBulkDestinations.Counter)?.Id
+               ?? state.Zones.FirstOrDefault()?.Id
+               ?? Guid.Empty;
     }
 
     private WGCargoBulkZone? SelectedZone => _state?.Zones.FirstOrDefault(zone => zone.Id == _selectedZone);

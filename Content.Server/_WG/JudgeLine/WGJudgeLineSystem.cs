@@ -58,6 +58,7 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
     [Dependency] private WGCompanySystem _companies = default!;
     [Dependency] private WGEncounterSystem _encounters = default!;
     [Dependency] private WGEncounterSchedulerSystem _scheduler = default!;
+    [Dependency] private WGPlayerShipSystem _playerShips = default!;
 
     /// <summary>The encounter the responder flies as.</summary>
     public static readonly ProtoId<WGEncounterPrototype> Responder = "WGEncounterJudgeResponder";
@@ -473,9 +474,9 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
         return grid;
     }
 
-    /// <summary>A real station: a station member that is no player-bought shuttle.</summary>
+    /// <summary>A real station: a station member that is neither a player-bought shuttle nor a round-start faction ship.</summary>
     private bool IsStation(EntityUid grid)
     {
-        return HasComp<StationMemberComponent>(grid) && !HasComp<ShuttleDeedComponent>(grid);
+        return HasComp<StationMemberComponent>(grid) && _playerShips.IsStation(grid);
     }
 }

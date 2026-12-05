@@ -344,6 +344,7 @@ public sealed partial class WGContractSystem
                 continue;
 
             _meta.SetEntityName(twin.Value.Owner, Loc.GetString("wg-contract-wreck-name", ("id", contract.Id)));
+            EnsureComp<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(twin.Value.Owner);
             contract.ExtraWrecks.Add(twin.Value.Owner);
             grids.Add(twin.Value);
         }

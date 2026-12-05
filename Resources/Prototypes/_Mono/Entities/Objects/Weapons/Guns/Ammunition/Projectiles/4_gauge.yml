@@ -48,6 +48,10 @@
     armorPenetration: -0.2
   - type: StaminaDamageOnCollide
     damage: 95
+  # WOLFGATE(Contracts): ammunition contracts refuse beanbags
+  - type: Tag
+    tags:
+    - WGNonLethalAmmo
 
 - type: entity
   id: Pellet23x75mmBuckshot

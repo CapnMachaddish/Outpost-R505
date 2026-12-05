@@ -13,6 +13,7 @@ using Content.Shared.Database;
 using Content.Shared.Eui;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -124,10 +125,33 @@ public sealed class LogInvestigatorEui : BaseEui
         return TryOpen(admin, new LogQuery { RoundId = CurrentRound(), Players = new[] { player } });
     }
 
-    /// <summary>Opens the investigator on the logs that name an entity this round.</summary>
+    /// <summary>
+    /// Opens the investigator on an entity's logs this round: a player's ghost or body opens that player's whole round,
+    /// anything else the logs that name it. Players and entities are both required, so only one of them is set.
+    /// </summary>
     public static bool TryOpenForEntity(ICommonSession admin, EntityUid entity)
     {
-        return TryOpen(admin, new LogQuery { RoundId = CurrentRound(), Entities = new[] { (int) entity } });
+        var query = new LogQuery { RoundId = CurrentRound() };
+        if (PlayerOf(IoCManager.Resolve<IEntityManager>(), entity) is { } player)
+            query.Players = new[] { player };
+        else
+            query.Entities = new[] { (int) entity };
+
+        return TryOpen(admin, query);
+    }
+
+    /// <summary>The player an entity belongs to: its session, else its mind's owner, else the owner of a mind visiting it.</summary>
+    public static Guid? PlayerOf(IEntityManager entities, EntityUid entity)
+    {
+        if (entities.TryGetComponent<ActorComponent>(entity, out var actor))
+            return actor.PlayerSession.UserId.UserId;
+
+        var mind = entities.GetComponentOrNull<MindContainerComponent>(entity)?.Mind
+                   ?? entities.GetComponentOrNull<VisitingMindComponent>(entity)?.MindId;
+        if (mind is not { } mindId || !entities.TryGetComponent<MindComponent>(mindId, out var mindComp))
+            return null;
+
+        return (mindComp.UserId ?? mindComp.OriginalOwnerUserId)?.UserId;
     }
 
     private static int CurrentRound()

@@ -114,6 +114,16 @@ public sealed partial class WGCargoBulkOrderSystem
             return null;
         }
 
+        // Luxuries are capped per buyer and station, bulk or not.
+        foreach (var good in priced.Lines.Select(line => line.Good).Distinct())
+        {
+            if (priced.Lines.Where(line => line.Good == good).Sum(line => line.Quantity) > _market.BuyerAllowance(buyer, grid, good))
+            {
+                error = "wg-bulk-error-cap";
+                return null;
+            }
+        }
+
         if (!_bank.TryGetBalance(buyer, out var balance) || balance < priced.Total)
         {
             error = "wg-bulk-error-funds";
@@ -149,6 +159,10 @@ public sealed partial class WGCargoBulkOrderSystem
         }
 
         _market.RefreshStock(grid);
+        foreach (var (good, quantity) in taken)
+        {
+            _market.RecordBuy(buyer, grid, good, quantity);
+        }
 
         var order = new WGCargoBulkOrder
         {
