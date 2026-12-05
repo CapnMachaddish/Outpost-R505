@@ -157,7 +157,7 @@ the inner zone's are thinned too, so the rich rocks are a long trip out.
 **Rewards and shelter.** Asteroid rocks broken out in the bands drop more ore (each band's `yield`, up to 1.8 in the
 Coda, through `WGLatticeSystem.YieldAt` in `WGAsteroidSystem`) and, in the Coda only, exotic matter
 (`WGMaterialExoticMatter`, 3,000 a shard, `exotic` shards per vein). The autolathe makes two things from it: the Drift
-stabiliser flatpack (5 shards; 15 kW while running), which shelters the ship it is anchored on from 80% of Drift gain
+stabiliser flatpack (5 shards; 6 kW while running), which shelters the ship it is anchored on from 80% of Drift gain
 and stops the taking, and the anchor charm (1 shard), worn round the neck, which keeps half the Drift off its wearer.
 `WGLatticeShelterSystem` keeps the `WGLatticeShelterComponent` on ships and wearers.
 `WGDriftGainEvent` is raised on everyone aboard a carrier that is gaining Drift and the largest multiplier asked for
@@ -177,11 +177,12 @@ fire on the attacker for 20 s whether the shield holds or not. The attacker is t
 wherever they stand, or the ship a mounted gun fired from, so nobody else aboard is caught up in it. Other anchor stations never count as attackers. The station also hums: `WGLatticeHumSystem` plays the
 Goonstation flock reactor loop to a player within 450 m of an anchor, louder the closer they are.
 
-**Relay anchors.** The autolathe makes a relay anchor flatpack (20 shards of exotic matter). Bolted down with 30 kW,
+**Relay anchors.** The autolathe makes a relay anchor flatpack (20 shards of exotic matter). Bolted down with 10 kW,
 on a grid moving under 1 m/s for a minute, a relay holds 0.4 of a primary's strength and pushes anchored space out
 round it; it lets go when the grid moves or the power fails. It also runs on exotic matter: it starts empty, takes
 shards by hand (up to 6), and each shard buys 10 minutes of holding (`WGLatticeSystem.RelayFuel.cs`). Mapped station
-anchors (`WGLatticeStationAnchor`) don't need fuel.
+anchors (`WGLatticeStationAnchor`, 8 kW) don't need fuel. Each load on its own is under a stock APC's 15 kW battery
+output (`maxSupply`); two together (18 kW) need an APC whose feed passes the rest through, or a second APC.
 
 **Kyphrus.** The black hole shader takes `unmooring` (0 to 1) from `WGLatticeViewSystem.Unmooring`: the share of
 primary anchors lost, or at least 0.6 (rising with depth) while the viewer is in the Coda. It strengthens the lensing,

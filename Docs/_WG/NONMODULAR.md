@@ -145,6 +145,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Content.Server/_Mono/Detection/ThermalSignatureSystem.cs`](../../Content.Server/_Mono/Detection/ThermalSignatureSystem.cs): one bad source must not poison a grid's heat for good
 - [`Content.Server/_Mono/FireControl/FireControlRotateComponent.cs`](../../Content.Server/_Mono/FireControl/FireControlRotateComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Mono/FireControl/FireControlSystem.cs`](../../Content.Server/_Mono/FireControl/FireControlSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs`](../../Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs): the steering target can be deleted mid-flight, and Transform() on it threw KeyNotFoundException
 - [`Content.Server/_Mono/Projectiles/TargetSeeking/Events.cs`](../../Content.Server/_Mono/Projectiles/TargetSeeking/Events.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingComponent.cs`](../../Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingSystem.cs`](../../Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingSystem.cs): restore the licence header removed by Kill Spdx

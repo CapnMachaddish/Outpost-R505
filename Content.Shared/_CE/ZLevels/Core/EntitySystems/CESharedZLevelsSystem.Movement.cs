@@ -489,6 +489,7 @@ public abstract partial class CESharedZLevelsSystem
                 var deckDepth = _zMapQuery.TryComp(currentTransit.LowerMap, out var lowerZ) ? lowerZ.Depth : 0;
                 var deckEv = new CEZLevelMapMoveEvent(offset, deckDepth);
                 RaiseLocalEvent(ent, ref deckEv);
+                WgMoveRiders(ent, ref deckEv); // WOLFGATE(Planets): riders buckled to a moving seat take its level too
 
                 return true;
             }
@@ -516,6 +517,7 @@ public abstract partial class CESharedZLevelsSystem
 
         var ev = new CEZLevelMapMoveEvent(offset, targetMap.Comp.Depth);
         RaiseLocalEvent(ent, ref ev);
+        WgMoveRiders(ent, ref ev); // WOLFGATE(Planets): riders buckled to a moving seat take its level too
 
         return true;
     }

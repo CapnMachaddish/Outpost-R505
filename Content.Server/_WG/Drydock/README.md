@@ -192,8 +192,9 @@ A mobile console also breaks up the ship in its berth for materials (`WGDrydockS
 its Break hull key. Anything but a station can be broken: outposts and POIs (station members with no `ShuttleDeed` whose
 station isn't a vessel's, as `ExtraShuttleInformation` marks it) and the drydock's own grid are refused, and so is a
 grid with an indestructible wall, window or door, such as a vault or monolith fragment. The console says why in place
-of the salvage bill. Player ships, admin-spawned ships with or without an owner, encounter and event ships are fair
-game. Breaking a crewed
+of the salvage bill. Bluespace event grids (VGroids, UIVs) and the pieces split off them are refused too while they
+have no deed, so event loot stays with the event. Player ships, admin-spawned ships with or without an owner and
+encounter ships are fair game. Breaking a crewed
 ship is an attack on it, reported on start and with every tile through `WGCrewAlertSystem.ReportBreaking`, so its
 crew, escorts and allies respond. The attack is blamed on the breaker's vessel, the console's own grid when that is a
 ship, else the nearest ship registered to the breaker's player, else the ship on their ID's deed, and on the breaker in
@@ -255,6 +256,7 @@ bought at a bargain less its discount, as a shipyard does.
 
 ### Server
 
+- [`Content.Server/_WG/Drydock/WGBluespaceEventGridComponent.cs`](WGBluespaceEventGridComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBerth.cs`](WGDrydockBerth.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBookingComponent.cs`](WGDrydockBookingComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockChopShopComponent.cs`](WGDrydockChopShopComponent.cs)
@@ -386,6 +388,7 @@ bought at a bargain less its discount, as a shipyard does.
   - an entity deleted while tinted has no sprite to restore
   - gives an entity back its own colour, once
 - [`Content.Server/_Crescent/Hardpoint/HardpointSystem.cs`](../../_Crescent/Hardpoint/HardpointSystem.cs): a queued grid with no fire control (a station, debris) returned instead of skipping,
+- [`Content.Server/_NF/StationEvents/Events/BluespaceErrorRule.cs`](../../_NF/StationEvents/Events/BluespaceErrorRule.cs): drydocks refuse to break event grids and their pieces
 - [`Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs`](../../../Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs): a destroyed gun leaves a dead entry behind, which blocked rebuilt guns
 - [`Content.Shared/Construction/SharedFlatpackSystem.cs`](../../../Content.Shared/Construction/SharedFlatpackSystem.cs): salvaged hardware unpacks damaged
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml): single use, so a drydock repair undercuts printing another card

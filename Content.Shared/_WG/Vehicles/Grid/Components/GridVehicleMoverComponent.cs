@@ -242,6 +242,12 @@ public sealed partial class GridVehicleMoverComponent : Component
     public VehicleWeightClass WeightClass = VehicleWeightClass.Weak;
 
     /// <summary>
+    /// whether this vehicle smashes what the smash rules cover; one that can't stops at it as at a wall
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool CanSmash = true;
+
+    /// <summary>
     /// whether this vehicle can push other grid vehicles
     /// </summary>
     [DataField, AutoNetworkedField]

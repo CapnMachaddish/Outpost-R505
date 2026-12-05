@@ -3,7 +3,8 @@
 Dialogue NPCs that front real game systems: a vending machine's stock, shipyard console listings, a used ship lot,
 generator refuelling and parcel packing. A customer talks to the trader, picks from the dialogue menu and pays; the
 trader opens a shop, shipyard or used ships window, or answers in speech. A trader behind a table can be reached
-across it.
+across it. Goods that aren't hand items, such as luggage tugs and trolleys, are set down on clear floor beside the
+buyer rather than on the desk (`TraderShopSystem.Delivery.cs`), and go out in a parcel when there is none.
 
 Entry points: `TraderSystem` (dialogue, barter zone, payment and receipts), the services `TraderShopSystem`,
 `TraderShipyardSystem`, `TraderUsedShipsSystem`, `TraderRefuelSystem` and `TraderParcelSystem`, `TraderComponent` and
@@ -52,6 +53,7 @@ so they resell for no more, and each sale is recorded as service use.
 - [`Content.Server/_WG/Traders/TraderRefuelSystem.cs`](TraderRefuelSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShipyardSystem.cs`](TraderShipyardSystem.cs)
 - [`Content.Server/_WG/Traders/TraderShopSystem.cs`](TraderShopSystem.cs)
+- [`Content.Server/_WG/Traders/TraderShopSystem.Delivery.cs`](TraderShopSystem.Delivery.cs)
 - [`Content.Server/_WG/Traders/TraderSystem.cs`](TraderSystem.cs)
 - [`Content.Server/_WG/Traders/TraderUsedShipsSystem.cs`](TraderUsedShipsSystem.cs)
 - [`Content.Server/_WG/Traders/TraderVehicleRepairSystem.cs`](TraderVehicleRepairSystem.cs)
