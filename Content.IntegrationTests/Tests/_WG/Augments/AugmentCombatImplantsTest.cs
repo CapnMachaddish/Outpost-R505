@@ -182,6 +182,27 @@ public sealed class AugmentCombatImplantsTest
             var shield = entities.GetComponent<WGHandShieldComponent>(shieldHand);
             Assert.That(entities.GetComponent<WGHandShieldUserComponent>(mob).Part, Is.EqualTo(shieldHand));
 
+            // Up, it leaves only a sidearm to shoot with, as a held shield does.
+            bool Refused(EntityUid gun)
+            {
+                var ev = new ShotAttemptedEvent { User = mob, Used = (gun, entities.GetComponent<GunComponent>(gun)) };
+                entities.EventBus.RaiseLocalEvent(mob, ref ev);
+                return ev.Cancelled;
+            }
+
+            Assert.That(Refused(Held(HandLocation.Right)!.Value), Is.False, "The arm laser won't fire beside the raised shield.");
+            Toggle(entities.GetComponent<WGArmLaserComponent>(Part(BodyPartType.Arm, BodyPartSymmetry.Right)).ActionEntity);
+            foreach (var (gunProto, refused) in new[]
+                     {
+                         ("WeaponPistolHawk4", false), ("WeaponSubMachineGunDrozd", true), ("WeaponRifleAk", true),
+                     })
+            {
+                var gun = entities.SpawnEntity(gunProto, map.GridCoords);
+                Assert.That(hands.TryPickupAnyHand(mob, gun), $"No hand took {gunProto}.");
+                Assert.That(Refused(gun), Is.EqualTo(refused), $"{gunProto} is wrongly allowed or refused beside the raised shield.");
+                entities.DeleteEntity(gun);
+            }
+
             var facing = transform.GetWorldRotation(mob).ToWorldVec();
             var damage = new DamageSpecifier(proto.Index<DamageTypePrototype>("Heat"), 20);
 
