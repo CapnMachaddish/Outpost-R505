@@ -1,0 +1,19 @@
+- files: ["field_up.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "eshield_recharge.ogg from tgstation (Voltaic Combat Cybernetic Heart), as used by Meridian Rift's energy shields; downmixed to mono and peak-matched for Wolfgate."
+  source: "https://github.com/AphelionDevelopment/Meridian-Rift/blob/master/sound/items/eshield_recharge.ogg"
+
+- files: ["field_down.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "mech_shield_drop.ogg by zxaber for tgstation (PR #45144), as used by Meridian Rift's energy shields; peak-matched for Wolfgate."
+  source: "https://github.com/AphelionDevelopment/Meridian-Rift/blob/master/sound/vehicles/mecha/mech_shield_drop.ogg"
+
+- files: ["field_pass.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "tap.ogg from tgstation, as used by Meridian Rift's energy shields; slowed to 0.6 and low-passed into a muffled pass-through for Wolfgate."
+  source: "https://github.com/AphelionDevelopment/Meridian-Rift/blob/master/sound/items/weapons/tap.ogg"
+
+- files: ["field_hit.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Original procedural shield impact synthesized for Wolfgate: a falling zap and filtered noise over two deep tones a fifth apart, modelled on the measured shape of a reference recording. No samples from it are included."
+  source: "https://github.com/VanguardControl/Wolfgate/blob/main/Tools/_WG/EnergyShield/synthesize_impact.py"

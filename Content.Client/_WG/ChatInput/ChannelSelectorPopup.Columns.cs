@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.ChatInput;
 using Content.Client.Stylesheets;
 using Content.Shared._WG.ChatInput;
 using Content.Shared.Chat;
@@ -124,6 +125,7 @@ public sealed partial class ChannelSelectorPopup
             StyleClasses = { StyleNano.StyleClassChatChannelSelectorButton },
         };
         row.Label.HorizontalAlignment = HAlignment.Left;
+        WGChatChannelIcons.AddIcon(row, WGChatChannelIcons.Get(channel));
         row.OnPressed += _ => WgRadioSelected?.Invoke(channel);
         return row;
     }

@@ -562,6 +562,7 @@ public sealed partial class CargoSystem
                     currencyInjections.Add(injection.Injection);
                 }
                 // End Mono
+                WgContentsInjections(ent, currencyInjections); // WOLFGATE(CargoSales): goods sold inside a mech, trolley or crate send their currency too
             }
         }
     }

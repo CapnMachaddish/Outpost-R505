@@ -482,7 +482,7 @@ public abstract partial class SharedMechSystem : EntitySystem
 
             _hands.DoDrop(uid, hand, true, handsComponent);
             freeHands++;
-            if (freeHands == 2)
+            if (freeHands == 2 && !WgBlocksAll(uid)) // WOLFGATE(BodyRig): a mech takes every hand of a custom body
                 break;
         }
         if (_virtualItem.TrySpawnVirtualItemInHand(mech, uid, out var virtItem1))
@@ -490,6 +490,15 @@ public abstract partial class SharedMechSystem : EntitySystem
 
         if (_virtualItem.TrySpawnVirtualItemInHand(mech, uid, out var virtItem2))
             EnsureComp<UnremoveableComponent>(virtItem2.Value);
+
+        // WOLFGATE(BodyRig) START: a mech takes every hand of a custom body
+        // No more than it has: an item that doesn't go in leaves its hand empty.
+        for (var wgLeft = WgBlocksAll(uid) ? handsComponent.Count - 2 : 0; wgLeft > 0; wgLeft--)
+        {
+            if (_virtualItem.TrySpawnVirtualItemInHand(mech, uid, out var wgItem))
+                EnsureComp<UnremoveableComponent>(wgItem.Value);
+        }
+        // WOLFGATE END
     }
 
     private void FreeHands(EntityUid uid, EntityUid mech)

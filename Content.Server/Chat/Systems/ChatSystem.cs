@@ -715,6 +715,8 @@ public sealed partial class ChatSystem : SharedChatSystem
             if (WgCantHear(listener, source, language)) // WOLFGATE(RMCCore): the deaf hear no whispers
                 continue;
 
+            if (WgMoyoCantSee(listener, source, language, data.Observer)) continue; // WOLFGATE(Moyo): a whisper in light needs a line of sight too
+
             // Einstein Engines - Language begin
             var canUnderstandLanguage = _language.CanUnderstand(listener, language.ID);
             // How the entity perceives the message depends on whether it can understand its language
@@ -1043,6 +1045,8 @@ public sealed partial class ChatSystem : SharedChatSystem
             EntityUid listener = session.AttachedEntity.Value;
             var bubbleSource = channel is ChatChannel.Local or ChatChannel.Emotes ? data.BubbleSource ?? source : source; // WOLFGATE(Vehicles): a listener may see the speech bubble on another entity
 
+            if (channel == ChatChannel.Local && WgMoyoCantSee(listener, source, language, data.Observer)) continue; // WOLFGATE(Moyo): speech in light needs a line of sight
+
             // WOLFGATE(RMCCore) START: the deaf catch only a few letters of nearby speech
             if (channel == ChatChannel.Local && WgCantHear(listener, source, language))
             {
@@ -1201,6 +1205,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     public string WrapMessage(LocId wrapId, InGameICChatType chatType, EntityUid source, string entityName, string message, LanguagePrototype? language, bool? obfuscated = false, ProtoId<SpeechVerbPrototype>? speechVerb = null) // WOLFGATE: speech style
     {
         language ??= _language.GetLanguage(source);
+        wrapId = WgWhisperActionWrap(wrapId, chatType, source); // WOLFGATE(EmoteSpeech): a whisper's action takes the place of "whispers"
         if (language.SpeechOverride.MessageWrapOverrides.TryGetValue(chatType, out var wrapOverride))
             wrapId = wrapOverride;
 

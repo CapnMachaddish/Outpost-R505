@@ -7,6 +7,7 @@ using Content.Server._WG.Wolfmed.Wounds;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Medical.Surgery.Steps;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.Hands.EntitySystems;
@@ -43,10 +44,11 @@ public sealed class WolfmedBorgInstrumentsTest : WolfmedGameTest
             var needed = new SortedSet<string>();
             foreach (var step in prototypes.EnumeratePrototypes<EntityPrototype>())
             {
-                // An organ-insertion step's "tool" is the organ going in, not an instrument.
+                // An insertion step's "tool" is the organ or limb going in, not an instrument.
                 if (step.Abstract || !step.ID.StartsWith("WGSurgeryStep") ||
                     !step.TryComp<SurgeryStepComponent>(out var comp, factory) || comp.Tool == null ||
-                    step.TryComp<SurgeryAddOrganStepComponent>(out _, factory))
+                    step.TryComp<SurgeryAddOrganStepComponent>(out _, factory) ||
+                    step.TryComp<BodyRigReattachStepComponent>(out _, factory))
                     continue;
 
                 needed.UnionWith(comp.Tool.Keys);

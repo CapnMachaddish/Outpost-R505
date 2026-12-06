@@ -59,6 +59,7 @@ doesn't occur.
 - [`Content.Server/Administration/Systems/AdminVerbSystem.cs`](../../../Content.Server/Administration/Systems/AdminVerbSystem.cs)
   - the old artifact system is gone
   - the reworked artifacts use the xenoartifact toolshed commands instead
+- [`Content.Server/Spawners/EntitySystems/ConditionalSpawnerSystem.cs`](../../../Content.Server/Spawners/EntitySystems/ConditionalSpawnerSystem.cs): spawn beside the outermost container, not as a hidden child of a bag
 - [`Content.Server/Toolshed/Commands/XenoArtifacts/XenoArtifactCommands.cs`](../../../Content.Server/Toolshed/Commands/XenoArtifacts/XenoArtifactCommands.cs): wizden's xenoartifact toolshed commands
 - [`Content.Server/Xenoarchaeology/Artifact/RandomArtifactSpriteSystem.cs`](../../../Content.Server/Xenoarchaeology/Artifact/RandomArtifactSpriteSystem.cs): wizden's xenoarch rework
 - [`Content.Server/Xenoarchaeology/Artifact/XAE/Components/XAEChargeBatteryComponent.cs`](../../../Content.Server/Xenoarchaeology/Artifact/XAE/Components/XAEChargeBatteryComponent.cs): wizden's xenoarch rework

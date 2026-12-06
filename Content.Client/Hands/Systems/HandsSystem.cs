@@ -252,6 +252,11 @@ namespace Content.Client.Hands.Systems
             if (part.Comp.PartType != BodyPartType.Hand || !Resolve(uid, ref sprite, logMissing: false))
                 return;
 
+            // WOLFGATE(BodyRig) START: a side's layers may be another hand's; a hand takes its own off as it goes
+            if (WgSharesSides(uid))
+                return;
+            // WOLFGATE END
+
             var location = part.Comp.Symmetry switch
             {
                 BodyPartSymmetry.None => HandLocation.Middle,
@@ -326,6 +331,8 @@ namespace Content.Client.Hands.Systems
             if (!handComp.ShowInHands)
                 return;
 
+            handComp.RevealedLayers[hand.Location] = WgLayersOf(handComp, hand); // WOLFGATE(BodyRig): each hand has its own layers, as several may be on a side
+
             // Remove old layers. We could also just set them to invisible, but as items may add arbitrary layers, this
             // may eventually bloat the player with lots of layers.
             if (handComp.RevealedLayers.TryGetValue(hand.Location, out var revealedLayers))
@@ -350,8 +357,9 @@ namespace Content.Client.Hands.Systems
                 return;
             }
 
-            var ev = new GetInhandVisualsEvent(uid, hand.Location);
+            var ev = new GetInhandVisualsEvent(uid, WgArtSide(uid, hand)); // WOLFGATE(BodyRig): a custom body's middle hand holds items as a right one, as they have no art for it
             RaiseLocalEvent(held, ev);
+            WgOwnKeys(uid, handComp, hand, ev.Layers); // WOLFGATE(BodyRig): hands on one side don't draw over each other's items
 
             if (ev.Layers.Count == 0)
             {
@@ -382,6 +390,11 @@ namespace Content.Client.Hands.Systems
                 }
 
                 _sprite.LayerSetData((uid, sprite), index, layerData);
+
+                // WOLFGATE(BodyRig) START: those are for its species' hands, which a custom body doesn't have
+                if (_wgBodies.IsWorn(uid))
+                    continue;
+                // WOLFGATE END
 
                 //Add displacement maps
                 if (hand.Location == HandLocation.Left && handComp.LeftHandDisplacement is not null)
@@ -458,6 +471,7 @@ namespace Content.Client.Hands.Systems
                 OnPlayerRemoveHand?.Invoke(handName);
             }
 
+            WgForgetHand(uid, handName, handsComp); // WOLFGATE(BodyRig): what a lost hand held is no longer drawn, whatever part it was
             base.RemoveHand(uid, handName, handsComp);
         }
 

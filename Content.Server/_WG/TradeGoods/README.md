@@ -2,7 +2,9 @@
 
 The trade-crate economy, modelled on Starsector: stations use and make goods, surplus is owed to whoever is short, freighters
 deliver it, and prices at every chute and vendor follow how full a station's shelf is, with sector events on top and a reason
-players can see. [`DESIGN.md`](../../../Docs/_WG/TradeGoods/DESIGN.md) sets out the model and its numbers. A chute won't take crates bought from its own station's vendors; anything else,
+players can see. [`DESIGN.md`](../../../Docs/_WG/TradeGoods/DESIGN.md) sets out the model and its numbers. Industries
+and outside supply run faster on a busy server (`populationBase`, `populationStep`, `populationMax`), and one player takes
+at most `buyerCap` crates of a `buyerCapGroup` good (luxuries) from one station's vendors per `buyerCapWindow`. A chute won't take crates bought from its own station's vendors; anything else,
 printed crates included, sells wherever it was made, while war-effort credits, the freight destination bonus and
 counting as station traffic need a haul of about 3 km. The Market PDA app, chute examine and the chute's empty-hand paper show live prices,
 each with its weight and price per tonne. The app's Alerts tab lists every event below with its countdown, plus alerts
@@ -177,6 +179,7 @@ still well over the roughly 260 in materials it costs to print.
 
 - [`Content.Server/_WG/TradeGoods/CargoSystem.Materials.cs`](CargoSystem.Materials.cs)
 - [`Content.Server/_WG/TradeGoods/Commands/WGTradeCommand.cs`](Commands/WGTradeCommand.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGContrabandDropExemptComponent.cs`](Components/WGContrabandDropExemptComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGSpecialCrateComponents.cs`](Components/WGSpecialCrateComponents.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGTradeMarketComponent.cs`](Components/WGTradeMarketComponent.cs)
 - [`Content.Server/_WG/TradeGoods/DispenserSystem.TradeGoods.cs`](DispenserSystem.TradeGoods.cs)
@@ -190,7 +193,9 @@ still well over the roughly 260 in materials it costs to print.
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeEconomySystem.cs`](Systems/WGTradeEconomySystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeFreightSystem.cs`](Systems/WGTradeFreightSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeMarketSystem.Announce.cs`](Systems/WGTradeMarketSystem.Announce.cs)
+- [`Content.Server/_WG/TradeGoods/Systems/WGTradeMarketSystem.Bulk.cs`](Systems/WGTradeMarketSystem.Bulk.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeMarketSystem.Buy.cs`](Systems/WGTradeMarketSystem.Buy.cs)
+- [`Content.Server/_WG/TradeGoods/Systems/WGTradeMarketSystem.BuyerCap.cs`](Systems/WGTradeMarketSystem.BuyerCap.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeMarketSystem.cs`](Systems/WGTradeMarketSystem.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeMarketSystem.Ledger.cs`](Systems/WGTradeMarketSystem.Ledger.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGTradeMarketSystem.Origin.cs`](Systems/WGTradeMarketSystem.Origin.cs)
@@ -230,6 +235,7 @@ still well over the roughly 260 in materials it costs to print.
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MarketUndergroundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MarketUndergroundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/MaterialMarketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/MaterialMarketTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/StationSupplyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/StationSupplyTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/TradeGoods/TradeBulkPriceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/TradeBulkPriceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/TradeBuyPriceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/TradeBuyPriceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/TradeCargoTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/TradeCargoTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/TradeGoods/TradeChuteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/TradeGoods/TradeChuteTest.cs)
@@ -283,7 +289,10 @@ still well over the roughly 260 in materials it costs to print.
   - every kind of depot spawns once before any repeats, as each sells goods the other doesn't
   - stations take their economy role from their POI
 - [`Content.Server/Cargo/Systems/CargoSystem.Shuttle.cs`](../../Cargo/Systems/CargoSystem.Shuttle.cs): materials pay what the station's stock makes them worth
-- [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs): trade vendors charge the station's live price
+- [`Content.Server/VendingMachines/VendingMachineSystem.cs`](../../VendingMachines/VendingMachineSystem.cs)
+  - one buyer takes only so many luxury crates
+  - trade vendors charge the station's live price
+  - the crate counts against its buyer's luxury cap
 - [`Resources/Locale/en-US/paper/paper-misc.ftl`](../../../Resources/Locale/en-US/paper/paper-misc.ftl)
   - the alt depot manifest lists the chemical supplies it makes medical supplies from
   - the CC manifest lists the merged Caelestinus chute table
@@ -308,6 +317,7 @@ still well over the roughly 260 in materials it costs to print.
   - no free crates from the eject wire or wrecking the vendor
   - trade goods cost the station's live price
 - [`Resources/Prototypes/_Mono/Outpost/caelestinus.yml`](../../../Resources/Prototypes/_Mono/Outpost/caelestinus.yml): names the station for its role in the sector economy
+- [`Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/tsfmchalcyon.yml): contraband system component to prevent selection as a contraband dropoff point
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/equipment.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/equipment.yml): turrets use gun parts from weapon part crates
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Factions/shipyard.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Factions/shipyard.yml): ship vouchers use ship parts from ship component crates
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/ShipgunAmmo/base_shipgun_ammo.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/ShipgunAmmo/base_shipgun_ammo.yml): researched ship ammo uses bulk munitions from ammo crates

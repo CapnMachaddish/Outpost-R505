@@ -256,6 +256,12 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
 
         var entities = _lookup.GetEntitiesInRange(targetCoordinates, component.EnteringRange, LookupFlags.Approximate | LookupFlags.Dynamic | LookupFlags.Sundries);
 
+        // WOLFGATE(BodyRig) START: a large body is shut in where it moves, not where it is hit
+        var wgPoint = TransformSystem.ToMapCoordinates(targetCoordinates).Position;
+        var wgShape = EntityManager.System<Content.Shared._WG.BodyRig.BodyRigShapeSystem>();
+        entities.RemoveWhere(entity => !wgShape.IsNear(entity, wgPoint, component.EnteringRange));
+        // WOLFGATE END
+
         var ev = new StorageBeforeCloseEvent(entities, new());
         RaiseLocalEvent(uid, ref ev);
         var count = 0;
@@ -459,6 +465,7 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
             return false;
 
         var aabb = _lookup.GetAABBNoContainer(toAdd, Vector2.Zero, 0);
+        aabb = EntityManager.System<Content.Shared._WG.BodyRig.BodyRigShapeSystem>().Bounds(toAdd, aabb); // WOLFGATE(BodyRig): a large body fits where its movement fixture does
         if (component.MaxSize < aabb.Size.X || component.MaxSize < aabb.Size.Y)
             return false;
 

@@ -91,6 +91,7 @@ public sealed partial class WolfmedInfectionSystem : EntitySystem
         // so a wound that can be infected in flesh (an embedded fragment, a surgical incision) is simply
         // inert on an IPC or a cybernetic limb, and no mechanical wound has to opt out one at a time.
         if (args.Kind == WolfmedWoundLifecycle.Removed || TerminatingOrDeleted(args.Wound) ||
+            HasComp<WolfmedSealedWoundComponent>(args.Wound) || // a sealed wound (a Moyo's stump) lets nothing in
             !_traits.IsOrganic(args.Part) ||
             !_prototypes.TryIndex(args.Prototype, out var prototype) ||
             !prototype.TryGetBehavior(args.Severity, out WolfmedInfectionRiskBehavior behavior) ||
@@ -242,8 +243,9 @@ public sealed partial class WolfmedInfectionSystem : EntitySystem
         var (infection, core) = (wound.Comp1, wound.Comp2);
         var part = core.HoldingPart;
 
-        // A closed wound has nothing left to infect. The contamination goes with it.
-        if (TerminatingOrDeleted(part) || core.State is WoundState.Healed or WoundState.Scarred)
+        // A closed wound has nothing left to infect, and a sealed one lets nothing in. The contamination goes with it.
+        if (TerminatingOrDeleted(part) || core.State is WoundState.Healed or WoundState.Scarred ||
+            HasComp<WolfmedSealedWoundComponent>(wound))
         {
             RemComp<WolfmedInfectionComponent>(wound);
             return;
@@ -702,8 +704,8 @@ public sealed partial class WolfmedInfectionSystem : EntitySystem
     {
         // WOLFGATE (W6): nothing to contaminate on a chassis, so digging a fragment out of one with a knife
         // costs nothing later.
-        if (TerminatingOrDeleted(wound) || !TryComp(wound, out WoundComponent? core) ||
-            !_traits.IsOrganic(core.HoldingPart))
+        if (TerminatingOrDeleted(wound) || HasComp<WolfmedSealedWoundComponent>(wound) ||
+            !TryComp(wound, out WoundComponent? core) || !_traits.IsOrganic(core.HoldingPart))
             return;
 
         var infection = EnsureComp<WolfmedInfectionComponent>(wound);

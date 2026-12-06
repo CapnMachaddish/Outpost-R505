@@ -9,6 +9,9 @@
   - WGMeridianLoadoutClothingUnderRankPrisonerClassic
   - WGMeridianLoadoutClothingUnderRankPrisonerSkirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
   fallbacks:
   - PrisonerJumpsuit
   - PrisonerJumpskirt
@@ -38,6 +41,8 @@
   loadouts:
   - PrisonerEmergencyOxygenTankFilled
   - PrisonerEmergencyNitrogenTankFilled
+  - WGPrisonerWaterMoyo # WOLFGATE(Moyo): water for a Moyo, in place of the tank it cannot use
   fallbacks:
   - PrisonerEmergencyOxygenTankFilled
   - PrisonerEmergencyNitrogenTankFilled
+  - WGPrisonerWaterMoyo # WOLFGATE(Moyo): water for a Moyo, in place of the tank it cannot use

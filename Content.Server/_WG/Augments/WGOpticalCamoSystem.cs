@@ -1,10 +1,14 @@
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.NpcCrew;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Emp;
+using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
+using Content.Shared.Strip;
+using Content.Shared.Strip.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -15,7 +19,7 @@ namespace Content.Server._WG.Augments;
 
 /// <summary>
 /// Turns optical camouflage on and off: on, the body takes the implant's stealth until it runs out, attacks, shoots,
-/// gets hurt by someone or catches an EMP. Then the action cools down.
+/// gets hurt by someone or catches an EMP. Then the action cools down. Hidden, it strips people unseen: they only feel it.
 /// </summary>
 public sealed class WGOpticalCamoSystem : EntitySystem
 {
@@ -35,6 +39,10 @@ public sealed class WGOpticalCamoSystem : EntitySystem
         SubscribeLocalEvent<WGOpticalCamoComponent, ShotAttemptedEvent>(OnShotAttempted);
         SubscribeLocalEvent<WGOpticalCamoComponent, DamageChangedEvent>(OnDamaged);
         SubscribeLocalEvent<WGOpticalCamoComponent, EmpPulseEvent>(OnEmp);
+        // After thieving gear, so what it already hides stays unfelt.
+        SubscribeLocalEvent<WGOpticalCamoComponent, BeforeStripEvent>(OnBeforeStrip,
+            after: new[] { typeof(InventorySystem), typeof(ThievingSystem) });
+        SubscribeLocalEvent<StrippableComponent, WGStripAttemptEvent>(OnStripAttempt);
     }
 
     private void OnInit(Entity<WGOpticalCamoComponent> ent, ref ComponentInit args)
@@ -112,6 +120,19 @@ public sealed class WGOpticalCamoSystem : EntitySystem
     {
         args.Affected = true;
         Reveal((ent, ent.Comp), ent.Comp.EmpCooldown);
+    }
+
+    private void OnBeforeStrip(Entity<WGOpticalCamoComponent> ent, ref BeforeStripEvent args)
+    {
+        ent.Comp.StripFelt = ent.Comp.EndsAt != null && !args.Stealth;
+        args.Stealth |= ent.Comp.EndsAt != null;
+    }
+
+    /// <summary>The one being stripped gets a quiet, nameless notice in place of the usual alert.</summary>
+    private void OnStripAttempt(Entity<StrippableComponent> ent, ref WGStripAttemptEvent args)
+    {
+        if (TryComp<WGOpticalCamoComponent>(args.User, out var camo) && camo.StripFelt)
+            _popup.PopupEntity(Loc.GetString("wg-optical-camo-strip"), ent, ent, PopupType.Small);
     }
 
     /// <summary>Drops the body's camouflage if it is on, and starts the action's cooldown.</summary>

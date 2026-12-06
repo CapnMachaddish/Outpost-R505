@@ -1243,6 +1243,11 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             case RadarBlipShape.Arrow:
                 DrawArrow(handle, position, bounds, color);
                 break;
+            // WOLFGATE(Pyramid) START: the Pyramid's own signature
+            case RadarBlipShape.WGPyramid:
+                WgDrawPyramidBlip(handle, position, bounds, color);
+                break;
+            // WOLFGATE END
         }
     }
 

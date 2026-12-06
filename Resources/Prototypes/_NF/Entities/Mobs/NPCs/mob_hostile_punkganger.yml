@@ -4,7 +4,10 @@
   components:
   - type: TimedSpawner
     prototypes:
-    - SpawnerHoloGraffitiRandom
+    # WOLFGATE(PunkGraffiti) START: tag a spot once instead of stacking graffiti there forever
+    # - SpawnerHoloGraffitiRandom
+    - WGSpawnerHoloGraffitiVandal
+    # WOLFGATE END
     chance: 1.0
     intervalSeconds: 300 # every 5 minutes
     minimumEntitiesSpawned: 1

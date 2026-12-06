@@ -693,7 +693,13 @@ public sealed partial class ShipSteeringSystem : EntitySystem
     {
         var args = outerArgs.Args;
         var targetEnt = ent.Comp.Coordinates.EntityId;
-        var targetGrid = Transform(targetEnt).GridUid;
+        // WOLFGATE START: the steering target can be deleted mid-flight, and Transform() on it threw KeyNotFoundException
+        // var targetGrid = Transform(targetEnt).GridUid;
+        if (!TryComp(targetEnt, out TransformComponent? targetXform))
+            return;
+
+        var targetGrid = targetXform.GridUid;
+        // WOLFGATE END
 
         // if we want to finish movement on collide with target, do so
         if (ent.Comp.FinishOnCollide && (args.OtherEntity == targetGrid || args.OtherEntity == targetEnt))

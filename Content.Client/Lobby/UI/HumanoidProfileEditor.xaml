@@ -319,6 +319,8 @@
                                     <!-- WOLFGATE(LegStyle): digitigrade or plantigrade legs, for species with both (HumanoidProfileEditor.LegStyle.cs) -->
                                     <CheckBox Name="DigitigradeLegsCheckBox" Text="{Loc 'wg-leg-style-digitigrade-toggle'}"
                                               ToolTip="{Loc 'wg-leg-style-digitigrade-tooltip'}" Visible="False" />
+                                    <!-- WOLFGATE(BodyRig): opens the custom body builder (HumanoidProfileEditor.BodyRig.cs) -->
+                                    <Button Name="BodyRigButton" ToolTip="{Loc 'wg-body-rig-creator-tooltip'}" Margin="0 6 0 0" />
                                     <!-- WOLFGATE(BloodColour): blood colour toggle and picker, filled in by HumanoidProfileEditor.BloodColour.cs -->
                                     <BoxContainer Name="BloodColourContainer" Orientation="Vertical" HorizontalExpand="True" />
                                 </BoxContainer>
@@ -408,6 +410,8 @@
                         <Label Text="{Loc 'wg-custom-marking-creator-hint'}" StyleClasses="CreatorFieldLabel" />
                     </BoxContainer>
                 </PanelContainer>
+                <!-- WOLFGATE(BodyRig): says that a custom body shows none of these (HumanoidProfileEditor.BodyRig.cs) -->
+                <RichTextLabel Name="BodyRigMarkingsNote" Margin="0 0 0 8" Visible="False" />
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                     <!-- WOLFGATE(Genitals): Genital ignored, so leftover genital markings never show here; anatomy has its own tab. -->
                     <wgh:WolfgateMarkingPicker Name="Markings" IgnoreCategories="Hair,FacialHair,Genital" />
@@ -464,6 +468,12 @@
             <Button Name="PreviewBackgroundButton" HorizontalAlignment="Center" StyleClasses="CreatorToggle" />
             <Button Name="ShowClothes" Pressed="True" ToggleMode="True" StyleClasses="CreatorToggle"
                     Text="{Loc 'humanoid-profile-editor-clothing'}" HorizontalAlignment="Center" />
+            <!-- WOLFGATE(BodyRig): what the custom body changes in play (HumanoidProfileEditor.BodyRig.cs) -->
+            <BoxContainer Name="BodyRigStatsBox" Orientation="Vertical" SeparationOverride="4" Visible="False">
+                <Label Text="{Loc 'wg-body-rig-stats'}" StyleClasses="CreatorFieldLabel"
+                       ToolTip="{Loc 'wg-body-rig-stats-note'}" MouseFilter="Pass" />
+                <PanelContainer Name="BodyRigStatsHolder" StyleClasses="CreatorInset" HorizontalExpand="True" />
+            </BoxContainer>
             <!-- WOLFGATE(Humanoid): description moved out of its own tab and under the preview. The editor is capped
                  and scrolls, so a long description cannot stretch the pane; Expand opens a full-size editor. -->
             <BoxContainer Name="DescriptionBox" Orientation="Vertical" SeparationOverride="4" Margin="0 6 0 0">

@@ -1,6 +1,7 @@
 using Content.Server.Body.Systems;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.CCVar;
+using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.FixedPoint;
@@ -13,7 +14,7 @@ namespace Content.Server._WG.Wolfmed.Wounds;
 
 /// <summary>Reacts to each part hit before the wounds do: charring, crumbling to ash, do-after interrupts, a slipping strap.</summary>
 // Called from Onyx's one-event-per-hit dispatcher. A burn already at its maximum escalates into charring, and a
-// charred hand, foot, arm or leg that keeps cooking crumbles to ash; the head and torso never crumble. A big enough
+// charred limb that keeps cooking crumbles to ash; the head and torso, and what they are drawn on, never crumble. A big enough
 // hit interrupts what the body is doing (WolfmedDoAfterInterruptSystem).
 public sealed partial class WolfmedPartHitSystem : EntitySystem
 {
@@ -22,6 +23,7 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private WolfmedBodySystem _wolfBody = default!;
     [Dependency] private WolfmedCharringSystem _charring = default!;
     [Dependency] private WolfmedDoAfterInterruptSystem _interrupt = default!;
     [Dependency] private WolfmedTourniquetSlipSystem _tourniquetSlip = default!;
@@ -109,6 +111,8 @@ public sealed partial class WolfmedPartHitSystem : EntitySystem
         {
             BodyPartType.Hand or BodyPartType.Foot => seconds,
             BodyPartType.Arm or BodyPartType.Leg => seconds * _config.GetCVar(WolfmedCVars.CharCrumbleLimbMultiplier),
+            BodyPartType.Tail or BodyPartType.Segment when _wolfBody.MayDetach(part) =>
+                seconds * _config.GetCVar(WolfmedCVars.CharCrumbleLimbMultiplier),
             _ => null,
         };
     }

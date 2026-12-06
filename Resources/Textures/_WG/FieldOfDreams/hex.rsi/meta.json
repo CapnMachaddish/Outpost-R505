@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Drawn for Wolfgate by Tools/_WG/FieldOfDreams/art.py.",
+  "size": {
+    "x": 128,
+    "y": 152
+  },
+  "states": [
+    {
+      "name": "top-plain"
+    },
+    {
+      "name": "top-ring"
+    },
+    {
+      "name": "top-glass"
+    },
+    {
+      "name": "top-brick"
+    },
+    {
+      "name": "top-vent"
+    },
+    {
+      "name": "edge-ne"
+    },
+    {
+      "name": "edge-e"
+    },
+    {
+      "name": "edge-se"
+    },
+    {
+      "name": "edge-sw"
+    },
+    {
+      "name": "edge-w"
+    },
+    {
+      "name": "edge-nw"
+    }
+  ]
+}

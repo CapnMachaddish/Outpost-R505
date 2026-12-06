@@ -77,6 +77,18 @@ public sealed partial class WolfmedBrainComponent : Component
     [DataField]
     public float ColdStepsNormal = 310.15f;
 
+    /// <summary>
+    /// Heat stroke drains this brain's oxygenation. Off, heat stroke cooks the organ itself at
+    /// <see cref="HeatStrokeDamageRate"/> instead and runs no clock: a body that does not breathe has no oxygen to
+    /// lose, and cooling stops the damage where it is.
+    /// </summary>
+    [DataField]
+    public bool HeatStrokeDrains = true;
+
+    /// <summary>Organ health lost a second of heat stroke while <see cref="HeatStrokeDrains"/> is off.</summary>
+    [DataField]
+    public float HeatStrokeDamageRate = 0.05f;
+
     /// <summary>Organ health under which the patient blurs and slurs, as a share of the organ's maximum.</summary>
     [DataField]
     public float ConcussionAt = 0.9f;

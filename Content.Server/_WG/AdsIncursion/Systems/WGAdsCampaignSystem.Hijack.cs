@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.AdsIncursion.Components;
+using Content.Server._WG.BattleLoad;
 using Content.Server._WG.Encounters;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
@@ -11,6 +12,7 @@ using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.SectorControl;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Station.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 
 namespace Content.Server._WG.AdsIncursion.Systems;
@@ -45,9 +47,17 @@ public sealed partial class WGAdsCampaignSystem
     /// <summary>How often a hull still stolen has its hunters made up again.</summary>
     private static readonly TimeSpan StolenRetry = TimeSpan.FromSeconds(30);
 
+    /// <summary>How far from the fight a sweep launched for an emergency starts, out of sight, before it flies in.</summary>
+    private const float ReinforceMin = 3000f;
+    private const float ReinforceMax = 5000f;
+
+    /// <summary>How far, in radians, a reinforcement's start may stray from the bearing of the node it comes from.</summary>
+    private const float ReinforceSpread = 0.6f;
+
     private readonly Dictionary<EntityUid, TimeSpan> _emergencies = new();
 
     [Dependency] private WGCrewSystem _crew = default!;
+    [Dependency] private WGBattleHeatSystem _battleHeat = default!;
 
     private void InitializeHijack()
     {
@@ -213,12 +223,34 @@ public sealed partial class WGAdsCampaignSystem
 
         foreach (var node in Nodes().OrderBy(node => Vector2.DistanceSquared(Position(node.Comp2, node.Comp1.Lead), at)))
         {
-            if (TryLaunchSweep(node.Owner, out var uid) && TryComp<WGAdsSweepComponent>(uid, out var comp)
+            if (TryLaunchSweep(node.Owner, out var uid, at) && TryComp<WGAdsSweepComponent>(uid, out var comp)
                 && TryComp<WGEncounterComponent>(uid, out var encounter))
                 return StartHunt(campaign, (uid, comp, encounter), target, at, attack) ? sent + 1 : sent;
         }
 
         return sent;
+    }
+
+    /// <summary>
+    /// Where a sweep launched for an emergency starts: 3 to 5 km from the fight, on the side of the node it comes from
+    /// where it can, clear of grids and of any battle hot enough to hold spawns back. Launched beside the node it would
+    /// start inside the fight, where the encounter system refuses to spawn it.
+    /// </summary>
+    private bool TryReinforcementPoint(MapId map, Vector2 fight, Vector2 node, out Vector2 point)
+    {
+        var toward = node - fight;
+        var bearing = toward.LengthSquared() > 1f ? MathF.Atan2(toward.Y, toward.X) : _random.NextFloat(MathF.Tau);
+        for (var i = 0; i < 12; i++)
+        {
+            // Half the tries from the node's side, then from anywhere round the fight.
+            var angle = i < 6 ? bearing + _random.NextFloat(-ReinforceSpread, ReinforceSpread) : _random.NextFloat(MathF.Tau);
+            point = fight + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * _random.NextFloat(ReinforceMin, ReinforceMax);
+            if (_scheduler.IsClearSpace(map, point, SpawnClearance, 0f) && !_battleHeat.IsHot(new MapCoordinates(point, map)))
+                return true;
+        }
+
+        point = default;
+        return false;
     }
 
     /// <summary>Sends a sweep at a vessel: close on it, then attack it or hold beside it, then fly the rest of its route and home.</summary>

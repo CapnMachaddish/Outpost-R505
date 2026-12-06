@@ -31,11 +31,11 @@ public sealed class AugmentCyberChestTest
 
         await server.WaitAssertion(() =>
         {
-            var natural = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
-            var cyber = new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.Chest] = new(Chest, Style) };
+            var natural = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
+            var cyber = new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Chest] = new(Chest, Style) };
             var noTraits = new ProtoId<TraitPrototype>[0];
-            ProtoId<WGAugmentPrototype>[] three = ["WGAugmentHaloBurst", "WGAugmentMuscleFibers", "WGAugmentHoloProjector"];
-            ProtoId<WGAugmentPrototype>[] organic = ["WGAugmentAdrenalBooster"];
+            WGAugmentPick[] three = ["WGAugmentHaloBurst", "WGAugmentMuscleFibers", "WGAugmentHoloProjector"];
+            WGAugmentPick[] organic = ["WGAugmentAdrenalBooster"];
 
             Assert.That(WGAugmentRules.ValidateImplants("Human", natural, three, noTraits, proto, factory), Has.Count.EqualTo(2));
             Assert.That(WGAugmentRules.ValidateImplants("Human", cyber, three, noTraits, proto, factory), Has.Count.EqualTo(3),

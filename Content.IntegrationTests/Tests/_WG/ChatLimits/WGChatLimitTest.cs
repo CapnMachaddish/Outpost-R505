@@ -49,8 +49,10 @@ public sealed class WGChatLimitTest
         // Room for the long messages below; the size budget is tested on its own at the end.
         await server.WaitPost(() => server.CfgMan.SetCVar(WGChatLimitCVars.RateLimitChars, 0));
 
+        // Only the test's own messages, runs of one letter: a server notice on the same channel isn't counted.
         int Count(ChatChannel channel) => pair.Client.ResolveDependency<IUserInterfaceManager>()
-            .GetUIController<ChatUIController>().History.Count(h => h.Msg.Channel == channel);
+            .GetUIController<ChatUIController>().History.Count(h => h.Msg.Channel == channel
+                && (h.Msg.Message.Contains("aaaaaaaaaa") || h.Msg.Message.Contains("bbbbbbbbbb")));
 
         async Task<int> SendAndCount(ChatChannel channel, Action send)
         {

@@ -679,7 +679,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
     {
         if (!member.Spawned && _preferences.GetPreferencesOrNull(user)?.SelectedCharacter is Content.Shared.Preferences.HumanoidCharacterProfile profile)
         {
-            member.Portrait = new WGCrewPortrait(profile.Name, profile.Species.Id, profile.Sex, profile.Appearance.Clone());
+            member.Portrait = new WGCrewPortrait(profile.Name, profile.Species.Id, profile.Sex, profile.Appearance.Clone(), profile.BodyRig);
             member.Name = profile.Name;
         }
         if (member.Portrait == null && !member.Spawned)

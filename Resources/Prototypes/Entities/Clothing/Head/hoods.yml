@@ -177,6 +177,7 @@
         Radiation: 0.5 # WOLFGATE: radiation hood blocks more radiation (was 0.65)
   - type: IdentityBlocker
   - type: BreathMask
+  - type: IngestionBlocker # WOLFGATE: a sealed hazmat hood blocks eating and drinking, like the bio hoods
   - type: HideLayerClothing
     slots:
     - Hair

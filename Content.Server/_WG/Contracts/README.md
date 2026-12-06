@@ -92,8 +92,9 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   left at its cargo pad. Goods a member of the receiving faction delivers, as on every faction board, go only into the
   silo and the rest is used up: the pay is new money, and goods in a crate the deliverer can open could be delivered
   again for ever. Elsewhere the contractor keeps them and
-  they are gone. A line with `ammo: true` takes any
-  loaded magazine, speed loader or ammunition box.
+  they are gone, except that a contractor with `stockSilo` (MMC for Hokkaido, Camelot) puts materials into its
+  destination's silo first. A line with `ammo: true` takes any full magazine, speed loader or ammunition box, but not
+  practice, rubber or beanbag rounds (projectiles tagged `WGNonLethalAmmo`).
 - `WGContractBounty` (Bounty): accepting starts one of `encounters` (Encounters module, `start: Manual`, no warrant)
   in open sector space `minDistance` to `maxDistance` from the contractor's station, at least `stationClearance`
   (2.5 km) from every station, 2 km from every Lattice reality anchor (`AnchorClearance`: primary cores, Central's and
@@ -141,11 +142,15 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   rolled on their own. `ForceAccept` gives an offer with no checks or deposit, for admins and tests.
 - **Planetside**: a recovery, clear, repair, download, inspection or survey with `planet` runs at a site on one of the
   sector's worlds instead of a wreck. Posting picks a world with a `wgContractWorldFauna` pool and a free site (one an
-  expedition may use, nobody holds and no city stands on); accepting claims a site there (`ContractClaim`, which
+  expedition may use, nobody holds and no city stands on; one an expedition cleared counts). While no site is free the
+  offer stays on the board, locked with the reason, and a start that fails keeps it there too. Accepting claims a site there (`ContractClaim`, which
   expeditions skip), loads and holds the ground chunks under it so its terrain stands before anything is placed (let go
   when the site is), marks its orbit signal and places `hostiles` of the world's wildlife on it, mostly common ones,
   tougher ones from tier 2 and one boss from tier 4. A download's waves add `waveHostiles` more. Everything is placed
   inside the site's bounds, on floor open to its edge (doors count as open; sealed rooms and rock pockets are skipped).
+  Objectives take roofed floor first (the site's buildings), then floor within six tiles of a roof, then open ground;
+  natives and waves land 6-16 tiles from the objective, or from the middle of the roofed floor before it is placed.
+  Failed starts, failures (expiry included) and voids are admin-logged. Contract wrecks are `CleanupImmune` until their contract ends.
   Wreck contents go on the wreck's largest connected deck. When the contract ends the site is given back and what was left on it removed, unless a
   player is within 64 m. A clear's targets count once destroyed or dead. Carcinoma is in `ExcludedWorlds` and has no
   pool, so it never takes a contract.
@@ -222,6 +227,7 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Resources/Prototypes/_WG/Contracts/entities.yml`](../../../Resources/Prototypes/_WG/Contracts/entities.yml)
 - [`Resources/Prototypes/_WG/Contracts/factions.yml`](../../../Resources/Prototypes/_WG/Contracts/factions.yml)
 - [`Resources/Prototypes/_WG/Contracts/guidebook.yml`](../../../Resources/Prototypes/_WG/Contracts/guidebook.yml)
+- [`Resources/Prototypes/_WG/Contracts/tags.yml`](../../../Resources/Prototypes/_WG/Contracts/tags.yml)
 - [`Resources/Prototypes/_WG/Contracts/targets.yml`](../../../Resources/Prototypes/_WG/Contracts/targets.yml)
 - [`Resources/Prototypes/_WG/Contracts/world_fauna.yml`](../../../Resources/Prototypes/_WG/Contracts/world_fauna.yml)
 
@@ -245,6 +251,11 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): PDV faction contract boards with pickup pads in the civilian arm by the west docks and in the cargo bay.
 - [`Resources/Maps/_Mono/POI/tsfmc_industry.yml`](../../../Resources/Maps/_Mono/POI/tsfmc_industry.yml): The settlers' council contract board and pickup pad in the east hall, by the market and cargo consoles.
 - [`Resources/Maps/_Mono/POI/tsfmchalcyon.yml`](../../../Resources/Maps/_Mono/POI/tsfmchalcyon.yml): TSF faction contract boards with pickup pads in the arrival hall, by both west public docks and the navy dock hall.
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/12_gauge.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/12_gauge.yml): ammunition contracts refuse beanbags
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/4_gauge.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/4_gauge.yml): ammunition contracts refuse beanbags
 - [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): contract board guide
+- [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/projectiles.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/projectiles.yml)
+  - ammunition contracts refuse practice rounds
+  - ammunition contracts refuse rubber rounds
 
 <!-- WOLFGATE-GENERATED END -->

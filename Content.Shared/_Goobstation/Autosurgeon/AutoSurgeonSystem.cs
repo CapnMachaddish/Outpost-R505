@@ -145,13 +145,17 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
         }
 
         // If we didn't replace it, then we upgrade it.
-        var part = isBodyPart
-            ? _body.GetBodyChildrenOfType(args.Target.Value, ent.Comp.TargetBodyPart, symmetry: ent.Comp.TargetBodyPartSymmetry)
-                .FirstOrDefault()
-                .Id
-            : _body.GetBodyOrgans(args.Target)
-                .FirstOrDefault(organ => organ.Component.SlotId == ent.Comp.TargetOrgan)
-                .Id;
+        // WOLFGATE(Augments) START: of several limbs the first without the upgrade, which its paid mark goes on
+        // var part = isBodyPart
+        //     ? _body.GetBodyChildrenOfType(args.Target.Value, ent.Comp.TargetBodyPart, symmetry: ent.Comp.TargetBodyPartSymmetry)
+        //         .FirstOrDefault()
+        //         .Id
+        //     : _body.GetBodyOrgans(args.Target)
+        //         .FirstOrDefault(organ => organ.Component.SlotId == ent.Comp.TargetOrgan)
+        //         .Id;
+        var part = WgUpgradeTarget(args.Target.Value, ent.Comp) ?? EntityUid.Invalid;
+        ent.Comp.WgUpgraded = part;
+        // WOLFGATE END
 
         if (!part.Valid)
         {

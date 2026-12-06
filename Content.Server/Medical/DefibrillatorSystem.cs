@@ -227,6 +227,12 @@ public sealed partial class DefibrillatorSystem : EntitySystem
                     _popup.PopupEntity(wolfmedText, target, user, // WOLFGATE(Wolfmed): M1a
                         Content.Shared.Popups.PopupType.MediumCaution);
                 }
+                // A failed roll gets its own short line where the medic is looking, so it never reads as a refusal.
+                else if (wolfmedLine == Content.Server._WG.Wolfmed.Life.WolfmedRevivalSystem.NoResponse)
+                {
+                    _popup.PopupEntity(Loc.GetString("wolfmed-defib-no-response-popup"), target, user,
+                        Content.Shared.Popups.PopupType.Small);
+                }
             }
             else
             {
@@ -251,12 +257,19 @@ public sealed partial class DefibrillatorSystem : EntitySystem
             {
                 session = playerSession;
                 // notify them they're being revived.
-                if (mind.CurrentEntity != target)
+                // WOLFGATE(Wolfmed) START: no return prompt for a shock that did not restart a Wolfmed heart
+                // The ghost would come back to the same arrest card it left; the prompt comes with the shock that lands.
+                // if (mind.CurrentEntity != target)
+                if (mind.CurrentEntity != target && (!dead || !_wolfmedRevival.OwnsRevival(target)))
+                // WOLFGATE END
                 {
                     _euiManager.OpenEui(new ReturnToBodyEui(mind, _mind, _player), session);
                 }
             }
-            else
+            // WOLFGATE(Wolfmed) START: a Wolfmed shock that failed says nothing of the mind; another shock may still work
+            // else
+            else if (!dead || !_wolfmedRevival.OwnsRevival(target))
+            // WOLFGATE END
             {
                 _chatManager.TrySendInGameICMessage(uid, Loc.GetString("defibrillator-no-mind"),
                     InGameICChatType.Speak, true);

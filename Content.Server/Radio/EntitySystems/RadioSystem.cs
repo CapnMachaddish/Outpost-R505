@@ -204,7 +204,7 @@ public sealed partial class RadioSystem : EntitySystem
         obfuscated = ChatSystem.ConvertCustomEmphasisToBBCode(obfuscated);
         var obfuscatedWrapped = WrapRadioMessage(messageSource, channel, name, obfuscated, language, true);
         var notUdsMsg = new ChatMessage(ChatChannel.Radio, obfuscated, obfuscatedWrapped, NetEntity.Invalid, null);
-        var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource);
+        var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource, message); // WOLFGATE(ChatFormatting): the raw words, for speakers
         // Einstein Engines - Language end
 
         var transmitFrequency = frequency ?? GetFrequency(messageSource, channel);

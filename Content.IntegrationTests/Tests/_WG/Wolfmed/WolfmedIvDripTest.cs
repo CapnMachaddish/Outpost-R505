@@ -235,6 +235,45 @@ public sealed class WolfmedIvDripTest : WolfmedGameTest
         });
     }
 
+    /// <summary>
+    /// A dead patient metabolises nothing, so saline dripped into one goes straight into its blood volume as its own
+    /// blood instead of sitting in its chemicals.
+    /// </summary>
+    [Test]
+    public async Task SalineFillsADeadPatientTest()
+    {
+        var (_, drip, patient, beaker) = await Setup("WolfmedIvTestHuman", "Beaker", blood: 0.6f);
+        FixedPoint2 start = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            var solutions = SEntMan.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetFitsInDispenser(beaker, out var soln, out _), Is.True);
+            Assert.That(solutions.TryAddReagent(soln!.Value, "Saline", FixedPoint2.New(40), out _), Is.True);
+            SEntMan.System<Content.Shared.Mobs.Systems.MobStateSystem>()
+                .ChangeMobState(patient, Content.Shared.Mobs.MobState.Dead);
+            start = BloodVolume(patient);
+            Iv.Attach(drip, patient);
+        });
+
+        await RunSeconds(4);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<SharedSolutionContainerSystem>().TryGetFitsInDispenser(beaker, out _, out var left),
+                Is.True);
+            var given = (BloodVolume(patient) - start).Float();
+            Assert.Multiple(() =>
+            {
+                Assert.That(given, Is.GreaterThan(10f), "the saline did not reach the dead patient's blood.");
+                Assert.That(40f - left!.Volume.Float(), Is.EqualTo(given).Within(0.1f),
+                    "the blood given is not what left the beaker.");
+                Assert.That(BloodSolution(patient).Contents.All(reagent => reagent.Reagent.Prototype == "Blood"), Is.True,
+                    "the saline went in as itself, not as blood.");
+            });
+        });
+    }
+
     /// <summary>A patient deleted mid-drip leaves no line on the stand and logs no error.</summary>
     [Test]
     public async Task DeletedPatientDropsTheLineTest()

@@ -118,6 +118,7 @@ wg-contract-locked-requires = You need to be carrying: {$items}.
 wg-contract-locked-crew = Needs a crew of {$needed} in the sector; yours has {$size}. Form a crew in Crew Setup.
 wg-contract-locked-company = {$contractor} only deals with its own people.
 wg-contract-locked-hostile = {$contractor} won't deal with you. Your standing with them is Hostile.
+wg-contract-locked-no-site = Every site this job could use on the worlds is taken right now. The offer stays up until one comes free.
 wg-contract-error-gone = Someone else took that contract.
 wg-contract-error-no-board = No board that posts this contract stands in the sector to hand out its cargo.
 wg-contract-error-deposit = Your account can't cover the {$deposit} {$deposit ->
@@ -125,6 +126,7 @@ wg-contract-error-deposit = Your account can't cover the {$deposit} {$deposit ->
        *[other] thalers
     } deposit.
 wg-contract-error-start = The contract fell through before it started. Your deposit was returned.
+wg-contract-error-no-site = No site could be readied for this job right now. Your deposit was returned, and the offer stays on the board.
 
 ## Messages to the holder
 
@@ -187,7 +189,8 @@ wg-contract-crate-short = The manifest is short: {$missing}.
 wg-contract-parcel-took = Took {$count}. Still needed: {$missing}.
 wg-contract-parcel-full = Took {$count}. The manifest is complete; carry the parcel onto the contractor's station.
 wg-contract-parcel-nothing = Nothing here the manifest needs. Still needed: {$missing}.
-wg-contract-parcel-hands-full = Your hands are full, so the contract parcel was left here.
+wg-contract-parcel-hands-full = You have no free hand, so the contract parcel was set at your feet.
+wg-contract-parcel-on-pad = Your contract parcel is waiting on the pickup pad by the contract board.
 
 ## Where to go, and what to do
 

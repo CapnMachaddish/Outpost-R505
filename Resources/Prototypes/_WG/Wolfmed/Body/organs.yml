@@ -8,8 +8,8 @@
 # `# WOLFGATE` edit in Resources/Prototypes/Body/Organs/human.yml.
 #
 # Onyx keeps destructionWound/destructionWoundSeverity on its own OrganComponent; Wolfgate stays on
-# Shitmed's (D8), so they live on WolfmedOrgan here. Organ damage is irreversible (DECISIONS.md §8.6-4):
-# nothing in Wolfgate raises organ health, and Onyx's only healer is its own surgery (D7).
+# Shitmed's (D8), so they live on WolfmedOrgan here. Organ health comes back through the heal-organ surgeries,
+# cryoxadone and, for a lightly damaged flesh organ, slowly by itself (WolfmedOrganRecoverySystem).
 # Human lineage only (DECISIONS.md §8.6-7, P3-D7); the other ~20 organ roots stay silent no-ops.
 #
 # M3 (plan §8): OrganDamage's selectionWeight and damageMultipliers now drive a deterministic split (a hit
@@ -58,7 +58,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 45
     # M3 (plan §8): under half health the heart is impaired, and blood regenerates at half the rate.
@@ -80,7 +80,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 35
   - type: OrganDamage
@@ -99,7 +99,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 40
     # M5 (plan §3.8, OD13): under half health the liver clears Poison at half wolfmed.toxin_clearance; failed, none.
@@ -120,7 +120,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 25
   - type: OrganDamage
@@ -141,7 +141,7 @@
   - type: WGKidneys
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 30
   - type: OrganDamage

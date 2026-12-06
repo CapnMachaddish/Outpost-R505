@@ -42,7 +42,7 @@ namespace Content.IntegrationTests.Tests._WG.Augments;
 [TestOf(typeof(WGHandShieldSystem))]
 public sealed class AugmentCombatImplantsTest
 {
-    private static readonly ProtoId<WGAugmentPrototype>[] Implants =
+    private static readonly WGAugmentPick[] Implants =
     [
         "WGAugmentRightArmLaser", "WGAugmentLeftHandShield", "WGAugmentRightHandShield", "WGAugmentOpticalCamo",
         "WGAugmentShoulderCannon",
@@ -84,7 +84,7 @@ public sealed class AugmentCombatImplantsTest
         await server.WaitAssertion(() =>
         {
             var noTraits = new ProtoId<TraitPrototype>[0];
-            var cyber = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var cyber = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleCyborg"),
@@ -92,10 +92,10 @@ public sealed class AugmentCombatImplantsTest
             };
 
             // Flesh only takes the camouflage; a cybernetic body takes the rest, but only one of the two shields.
-            Assert.That(WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentSlot, WGAugmentChoice>(), Implants,
-                noTraits, proto, factory).Select(i => i.Id), Is.EquivalentTo(new[] { "WGAugmentOpticalCamo" }));
+            Assert.That(WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>(), Implants,
+                noTraits, proto, factory).Select(i => i.Augment.Id), Is.EquivalentTo(new[] { "WGAugmentOpticalCamo" }));
             var fitted = WGAugmentRules.ValidateImplants("Human", cyber, Implants, noTraits, proto, factory);
-            Assert.That(fitted.Select(i => i.Id), Is.EquivalentTo(new[]
+            Assert.That(fitted.Select(i => i.Augment.Id), Is.EquivalentTo(new[]
             {
                 "WGAugmentRightArmLaser", "WGAugmentLeftHandShield", "WGAugmentOpticalCamo", "WGAugmentShoulderCannon",
             }));
@@ -118,12 +118,20 @@ public sealed class AugmentCombatImplantsTest
             Assert.That(entities.HasComponent<StealthOnMoveComponent>(mob));
             Assert.That(cloak.EndsAt, Is.Not.Null);
 
+            // Hidden, it strips people without the alert; they only feel it.
+            var strip = server.System<Content.Shared.Strip.SharedStrippableSystem>();
+            Assert.That(strip.GetStripTimeModifiers(mob, attacker, null, TimeSpan.FromSeconds(1)).Stealth, "Camouflage left the strip alert on.");
+            Assert.That(cloak.StripFelt);
+
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 1), origin: mob);
             Assert.That(entities.HasComponent<StealthComponent>(mob), "Hurting itself dropped the camouflage.");
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 1), origin: attacker);
             Assert.That(entities.HasComponent<StealthComponent>(mob), Is.False, "A hit didn't drop the camouflage.");
             Assert.That(entities.HasComponent<StealthOnMoveComponent>(mob), Is.False);
             Assert.That(cloak.EndsAt, Is.Null);
+            Assert.That(strip.GetStripTimeModifiers(mob, attacker, null, TimeSpan.FromSeconds(1)).Stealth, Is.False,
+                "Stripping stays hidden after the camouflage drops.");
+            Assert.That(cloak.StripFelt, Is.False);
             Assert.That(entities.GetComponent<InstantActionComponent>(cloak.ActionEntity!.Value).Cooldown, Is.Not.Null,
                 "The camouflage came off without a cooldown.");
 
@@ -173,6 +181,27 @@ public sealed class AugmentCombatImplantsTest
         {
             var shield = entities.GetComponent<WGHandShieldComponent>(shieldHand);
             Assert.That(entities.GetComponent<WGHandShieldUserComponent>(mob).Part, Is.EqualTo(shieldHand));
+
+            // Up, it leaves only a sidearm to shoot with, as a held shield does.
+            bool Refused(EntityUid gun)
+            {
+                var ev = new ShotAttemptedEvent { User = mob, Used = (gun, entities.GetComponent<GunComponent>(gun)) };
+                entities.EventBus.RaiseLocalEvent(mob, ref ev);
+                return ev.Cancelled;
+            }
+
+            Assert.That(Refused(Held(HandLocation.Right)!.Value), Is.False, "The arm laser won't fire beside the raised shield.");
+            Toggle(entities.GetComponent<WGArmLaserComponent>(Part(BodyPartType.Arm, BodyPartSymmetry.Right)).ActionEntity);
+            foreach (var (gunProto, refused) in new[]
+                     {
+                         ("WeaponPistolHawk4", false), ("WeaponSubMachineGunDrozd", true), ("WeaponRifleAk", true),
+                     })
+            {
+                var gun = entities.SpawnEntity(gunProto, map.GridCoords);
+                Assert.That(hands.TryPickupAnyHand(mob, gun), $"No hand took {gunProto}.");
+                Assert.That(Refused(gun), Is.EqualTo(refused), $"{gunProto} is wrongly allowed or refused beside the raised shield.");
+                entities.DeleteEntity(gun);
+            }
 
             var facing = transform.GetWorldRotation(mob).ToWorldVec();
             var damage = new DamageSpecifier(proto.Index<DamageTypePrototype>("Heat"), 20);
@@ -279,7 +308,7 @@ public sealed class AugmentCombatImplantsTest
 
         await server.WaitAssertion(() =>
         {
-            var cyber = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var cyber = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleCyborg"),
@@ -287,7 +316,7 @@ public sealed class AugmentCombatImplantsTest
             mob = entities.SpawnEntity("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob, HumanoidCharacterProfile
                 .DefaultWithSpecies("Human").WithAugments(cyber)
-                .WithAugmentImplants(new ProtoId<WGAugmentPrototype>[] { "WGAugmentLeftArmLaser", "WGAugmentRightArmLaser" }));
+                .WithAugmentImplants(new WGAugmentPick[] { "WGAugmentLeftArmLaser", "WGAugmentRightArmLaser" }));
 
             Toggle(Laser(BodyPartSymmetry.Right).ActionEntity);
             right = Held(HandLocation.Right);

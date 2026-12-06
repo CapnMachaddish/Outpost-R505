@@ -29,7 +29,7 @@
 
   ## Protection
 
-  - [bold]Drift stabiliser[/bold]: an autolathe flatpack (5 exotic matter). Bolt it to your ship and give it 15 kW. It keeps 80% of Drift gain off the ship and stops the Coda taking your animals.
+  - [bold]Drift stabiliser[/bold]: an autolathe flatpack (5 exotic matter). Bolt it to your ship and give it 6 kW from an APC. It keeps 80% of Drift gain off the ship and stops the Coda taking your animals.
   - [bold]Anchor charm[/bold]: an autolathe item (1 exotic matter). Wear it round your neck to keep half the Drift off yourself.
 
   ## Exotic matter
@@ -40,7 +40,7 @@
 
   The six primary anchors are shielded stations about 3 km out from the centre. Attack one and drones come out to defend it. Destroying an anchor's core is a breach: the whole sector is told, anchored space shrinks, and the black hole looks worse for everyone.
 
-  A [bold]relay anchor[/bold] (autolathe flatpack, 20 exotic matter) pushes anchored space outward around it. Bolt it down with 30 kW of power on a hull that stays still for a minute and it takes hold. Move the hull or cut the power and it lets go. It burns exotic matter while it holds: feed it shards by hand (up to six), and each one keeps it holding for ten minutes. Run it dry and it lets go.
+  A [bold]relay anchor[/bold] (autolathe flatpack, 20 exotic matter) pushes anchored space outward around it. Bolt it down with 10 kW of power from an APC on a hull that stays still for a minute and it takes hold. Move the hull or cut the power and it lets go. It burns exotic matter while it holds: feed it shards by hand (up to six), and each one keeps it holding for ten minutes. Run it dry and it lets go.
 
   ## The hex field
 

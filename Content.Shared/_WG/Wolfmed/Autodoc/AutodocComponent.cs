@@ -533,6 +533,9 @@ public sealed class AutodocQueued
     public TargetBodyPart Part;
     public List<AutodocRequirement> Requirements = new();
 
+    /// <summary>Which of the part's limbs it is on, where a body has several there.</summary>
+    public EntityUid? Limb;
+
     /// <summary>Steps the pod has actually performed, so a surgery that stops being valid reads as finished.</summary>
     public int StepsDone;
 

@@ -1,0 +1,206 @@
+# MeleeCombat
+
+Stamina-driven melee for every species, with no dice. Every option costs stamina, and running out leaves a fighter
+unable to guard, swing or dodge. Nothing is rolled: the same inputs at the same moment always end the same way, and
+the attacker's client predicts the result.
+
+Keys are in the human context (options, "Melee combat"), in combat mode only:
+
+| Key | Default | What it does |
+|---|---|---|
+| Guard | Space (hold) | A frontal cone (120°, measured from `ConeSetback` behind the body) turns blows into stamina loss and slows you. Raising it costs `GuardRaiseCost`, which a parry or deflection refunds. Holding it drains stamina. A held guard pays `LightGuardShare` (70%) of what a fighter's light blow cost to swing, chain surcharge aside, so holding guard outlasts mashing and a parry wins outright; a heavy blow, or one from a body that pays nothing to swing, costs `GuardStaminaRatio` per point of damage, `HeavyGuardDrain` (1.5×) more for a heavy. If the stamina runs out, the guard breaks and you're exposed. |
+| (tap Guard) | | Raising guard opens a quarter-second parry window, once a second, if `ParryMinStamina` is left; a tap before it's ready clicks for you alone. A parried light blow leaves the attacker exposed, locked out of attacking and dodging, slowed and winded, refunds the raise plus `ParryStaminaRefund`, and grants a riposte. A heavy blow in the window is deflected instead: half the guard cost, the raise refunded, a riposte, and the attacker staggers; a deflection always holds, its cost going through `Wind`. Both parry and deflect open a brief (`ParryAutoDefendTime`) all-around auto-defend window against other attackers in 1vX fights. A mode with `deflectable: false` (Sunder) isn't deflected: a fresh guard pays the held price and can break. Only a clash stops the whole cleave (`SwingStopped`). |
+| Heavy | right click | Winds up a telegraphed heavy blow (red wedge, drawn in full at the weapon's mode-adjusted `Angle` and `Range` with a bright edge sweeping out as the countdown) that lands on its own when the windup ends, stepping forward slightly (`HeavyLungeDistance`) when grounded, for 1.75× damage and `HeavyArmorPenetration` extra. On a wound host the struck part's share is all the damage the body takes, so `HeavyPartDamageMultiplier` defaults to 1 here instead of Shitmed's 0.5, which made a heavy weaker than a light. The stamina is paid up front and turning is slowed (`WindupTurnSpeed`). A blow that lands before `WindupCommitShare` breaks it; past that the heavy is committed (darker red, pulsing rim, and a metal scrape heard nearby, played once per windup by the server): it only hurts, can no longer be feinted or dodge-cancelled, and the body turns at `WindupCommitTurnSpeed`. A heavy blow on it clashes once it has run `ClashReadyTime`, committed or not. A mark in the mode's colour and pattern (Slash strokes, Stab chevrons, Strike rings, Sunder teeth) shows the attack mode. The blow goes along the facing, not to the cursor. A windup ends as soon as its weapon leaves the hand. |
+| (Guard during a windup) | | Feint: breaks off the windup between a brief grace window (`FeintMinTime`) and `WindupCommitShare`; catching someone refunds `FeintCatchRefund`. Anyone within the weapon's reach plus `FeintReach` who raised guard or dodged against it (still active or ended within `FeintGuardMemory`) loses their parry or evade window, can't attack or dodge for `FeintCatchLock` and is vulnerable (no parry, double guard cost). |
+| Dodge | Mouse button 4, or C (combat mode), while moving | Dashes the way you move (or slips in place when weightless); on cooldown it clicks for you alone. Blows miss you for a moment, and the first one slipped refunds a little stamina. Each dodge in a chain costs more. An attack-locked body, or one whose own windup is committed, can't dodge. |
+| Attack mode | U | Cycles the held weapon's mode: Slash, Stab, Strike or Sunder, depending on its damage. A panel beside the targeting doll shows it in combat mode (click to cycle), and examining a weapon names it. It can't change during a windup, so a heavy's band, windup and blow all match. |
+
+- **Exposed** (cracked orange shield icon over the head): you take 25% more melee damage, can't guard, and move
+  slower. **Vulnerable** (purple down arrow) and **riposte ready** (gold sword) show too; riposte displays alongside
+  openings rather than being hidden behind them. A riposte's bonus replaces the exposed bonus instead of stacking with
+  it, and a heavy blow doesn't take it. A parry or deflection leaves `ParryRecovery` before the next.
+- **Clash**: a heavy blow into a heavy windup facing it clashes once that windup has run `ClashReadyTime` (0.2 s) or
+  is committed, so a heavy started on seeing another's wedge meets it; one started at the last instant is broken. Clash power is
+  heavy damage × mode × wielding × remaining stamina, with both sides counted as heavy blows. If one side is 25% stronger, the weaker weapon drops from its
+  hand at its feet. Otherwise both sides reel.
+- **Modes** convert damage (Stab turns most Slash to Piercing) and change armour penetration, reach/arc (`Slash` wider
+  arc, `Stab` longer reach and narrower arc), windup, stamina, guard drain and clash power. They also lower Wolfmed's
+  thresholds for their wounds: Slash for arteries and tendons, Stab for deep bleeds, Strike for concussions and
+  dislocations. Slash hits a little harder, and Sunder (`heavyOnly: true`) leaves light swings untouched while making
+  heavy blows weak against flesh but strong against armour and guards, and undeflectable. A mode with `minItemSize`
+  (Sunder) is left out of a weapon's auto modes when it's smaller and not wieldable.
+- A light swing costs `LightStaminaCost` plus `LightDamageStamina` per point of its damage, so heavier weapons tire
+  their swinger, and the guard they hit, more. Mashing costs extra: a light swing made within its weapon's swing
+  interval plus `LightChainGrace` of the last adds `LightChainCost` for each swing already in the chain
+  (`LightChain`), and a pause resets it. Unarmed bodies, and bodies holding a gun (`GunComponent`), guard at double
+  cost; a gun opens no parry window, so it can't parry or deflect. Landing a melee blow on a gunner briefly staggers
+  their shooting (`GunLightFlinchTime` / `GunHeavyFlinchTime`, halved for one-handed sidearms) and kicks their aim,
+  and an attack-locked body cannot shoot either. While an active combat-mode melee fighter is crowding a two-handed
+  long gun (`WieldableComponent`) within `GunCqcRange`, the rifle suffers extra spread (`GunCqcSpread`) and slower
+  fire (`GunCqcFireDelayMultiplier`); one-handed sidearms are unaffected.
+- Stamina the fight takes out of a body (parried, interrupted, deflected, clashed, staggered, holding guard)
+  goes through `Wind`, which stops just short of the crit threshold. So does a landed blunt blow's stamina
+  (`BluntStamina`, hooked into `SharedMeleeWeaponSystem`) on a fighter in combat mode, unless it's exposed: clubbing
+  wears a fighter down, and only a broken guard, a parried swing or someone not fighting back goes down to it.
+- **Batons are clubs**: stun batons, the cyborg baton, the stun prod and the futuristic baton lose their
+  `StaminaDamageOnHit` (marked in their prototypes), so a two-hit stun no longer skips the fight. They keep their
+  high `bluntStaminaDamageFactor` (2): their landed blows wear a fighter down fastest, and a blocked one costs only
+  the usual guard. The truncheon's is halved to 0.75 (15 stamina a hit): its Blunt 20 heavy already concusses, so it
+  sits between the light clubs and the heavy ones instead of chaining into a knockdown. A lit baton hits for
+  Blunt 7 and Shock 5, which a guard pays for like any blow; off, it is the plain Blunt 7 club. A thrown baton keeps
+  its stun (`StaminaDamageOnCollide`), and the Ashfall abductors' `WGCrewAbductorBaton` keeps its melee stun so they
+  can still take people alive.
+- **Breath**: stamina's own recovery waits 3 s after any loss, so a fighter in combat mode that spends none on a
+  move for `BreathDelay` recovers `BreathRegen` per second on top (server-side, on the hold-drain tick). Guarding
+  and winding up count as spending; `LastExertion` records the last move.
+- **Winded**: Goob took stamina's own slowdown out, so a combatant past `WindedFrom` of the bar slows linearly to
+  `WindedSpeed` (0.7) at the edge of collapse, in or out of combat mode and from any stamina loss, stun weapons
+  included. Both sides read the networked stamina in 5% steps (`WindedStep`) and refresh speed only when it crosses one.
+- NPC humanoids read telegraphs: one with the windup in its front half turns and guards 0.2 to 0.4 s in (fixed per NPC and windup, so a feint can't be timed to the tick), until
+  it has passed. One that takes three light blows within three seconds from its front half turns and guards for a
+  moment. NPCs never parry, and an NPC doesn't swing while its reflex guard (`NpcGuardUntil`) is up.
+
+Entry points:
+
+- `WGMeleeCombatSystem` (shared): its partials cover guard and defense, and windups, feints, dodges and modes.
+  It's called from marked hooks in `SharedMeleeWeaponSystem`: `CanSwing` before a swing spends its cooldown, `OnSwing`
+  after it, and `TryDefend` for each body a blow is about to hit. Only a heavy blow from a player's key needs the windup;
+  heavy blows made by code (multihit follow-ups, scripts) swing at once. A multihit follow-up within `FollowUpWindow`
+  of a released heavy (a second mantis blade) lands as a heavy too.
+- `WGMeleeModeHudSystem` (client): the attack mode panel, placed left of the targeting doll in the popup layer. A
+  click sends `WGCycleMeleeModeEvent`, predicted like the key.
+- `WGMeleeWindupInputSystem` (client): sends the windup instead of an instant heavy blow, swings along the body's
+  facing when the windup ends, and owns `WGMeleeOverlay`. The windup caps `MouseRotatorComponent.RotationSpeed` at
+  `WindupTurnSpeed`, then `WindupCommitTurnSpeed` past the commit point, and `CanSwing` refuses a released heavy aimed off the facing.
+- `WGMeleeOverlay` (client) draws the telegraphs through the `WGMeleeTelegraph` shader, which snaps every shape to
+  the sprite pixel grid, and the impact effects as pixel blocks. Telegraphs, guard rims and afterimages draw in the
+  entity pass at `FloorObjects` depth, so catwalks and other floor-tile sprites don't cover them. The shared system raises a `WGMeleeEffectEvent` at
+  each guard, parry, deflection, clash, broken guard, dodge and released heavy: predicted for the fighter who caused
+  it and sent by the server to everyone else, like the swing itself. `WGMeleeEffectsSystem` (client) collects them.
+- `WGMeleeStatusIconSystem` (client): exposed, vulnerable and riposte icons over the head (`wgMeleeIcon`).
+- `WGMeleeNpcGuardSystem` (server): the NPC reaction.
+
+Every number is a `WGMeleeStat` in the `wgMeleeTuning` prototype `WGMeleeDefault`. Each one is read through
+`WGMeleeStatEvent`, which is raised on the weapon and then the body. A trait, augment, skill or piece of gear changes
+a number by subscribing to that event; nothing reads a tuning value directly. Per-item numbers need no code:
+`WGMeleeStatModifiers` multiplies and adds to stats when its item is the weapon (a greatsword's longer windup), or,
+with `offhand: true`, whenever it's held (a buckler's wider guard). A weapon can pin its own modes with
+`WGMeleeModes`. Otherwise it gets the tuning's `autoModes` for its main damage type.
+
+Shields: holding guard while a shield's block is raised (the upstream block action, which roots you in place)
+widens the guard cone by `ShieldGuardArc` and multiplies its cost by `ShieldGuardCost`. Both are read with the shield
+as the weapon, so one shield can be better at it than another. A blow that breaks through still meets the shield's
+own damage reduction.
+
+Upstream's goob heavy-attack stamina line is commented out, since the windup pays for the blow. That line also gave
+back stamina on a heavy blow that hit nothing.
+
+`WGMeleeCombatTest` covers per-item modifiers, parry window edges and rewards, guard break, the exposed bonus,
+interrupted windups, the windup's aim lock and feint cutoff, mode conversion and size gating, wound bias, feints,
+dodges (none when weightless, attack-locked or past the feint cutoff), deflections (with a riposte, and holding when short of stamina), a deflection
+stopping the whole cleave, Sunder through a fresh guard, gun guards, clashes (a late answer broken, a timely one clashing), the stamina floor, breath,
+the cone setback, a windup ending when its weapon is dropped, the commit cue, and the NPC light-blow guard, during
+which the NPC doesn't swing.
+
+## Credits
+
+The design takes its cues from Azure Peak's combat (guard, parry, feint, dodge and intents), rewritten from
+scratch for SS14. No code was ported.
+
+<!-- WOLFGATE-GENERATED START -->
+<!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
+
+## Files
+
+### Server
+
+- [`Content.Server/_WG/MeleeCombat/WGMeleeNpcGuardSystem.cs`](WGMeleeNpcGuardSystem.cs)
+
+### Shared
+
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatantComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatantComponent.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Moves.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Moves.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeEvents.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeEvents.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeIconPrototype.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeIconPrototype.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleePrototypes.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleePrototypes.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeStatModifiersComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeStatModifiersComponent.cs)
+
+### Client
+
+- [`Content.Client/_WG/MeleeCombat/WGMeleeEffectsSystem.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeEffectsSystem.cs)
+- [`Content.Client/_WG/MeleeCombat/WGMeleeImpactOverlay.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeImpactOverlay.cs)
+- [`Content.Client/_WG/MeleeCombat/WGMeleeModeHud.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeModeHud.cs)
+- [`Content.Client/_WG/MeleeCombat/WGMeleeModeHudSystem.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeModeHudSystem.cs)
+- [`Content.Client/_WG/MeleeCombat/WGMeleeOverlay.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeOverlay.cs)
+- [`Content.Client/_WG/MeleeCombat/WGMeleeStatusIconSystem.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeStatusIconSystem.cs)
+- [`Content.Client/_WG/MeleeCombat/WGMeleeTelegraphShaders.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeTelegraphShaders.cs)
+- [`Content.Client/_WG/MeleeCombat/WGMeleeWindupInputSystem.cs`](../../../Content.Client/_WG/MeleeCombat/WGMeleeWindupInputSystem.cs)
+
+### Integration tests
+
+- [`Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeCombatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeCombatTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeModeHudTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeModeHudTest.cs)
+
+### Prototypes
+
+- [`Resources/Prototypes/_WG/MeleeCombat/guidebook.yml`](../../../Resources/Prototypes/_WG/MeleeCombat/guidebook.yml)
+- [`Resources/Prototypes/_WG/MeleeCombat/modes.yml`](../../../Resources/Prototypes/_WG/MeleeCombat/modes.yml)
+- [`Resources/Prototypes/_WG/MeleeCombat/shaders.yml`](../../../Resources/Prototypes/_WG/MeleeCombat/shaders.yml)
+- [`Resources/Prototypes/_WG/MeleeCombat/status_icons.yml`](../../../Resources/Prototypes/_WG/MeleeCombat/status_icons.yml)
+- [`Resources/Prototypes/_WG/MeleeCombat/tuning.yml`](../../../Resources/Prototypes/_WG/MeleeCombat/tuning.yml)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/MeleeCombat/melee-combat.ftl`](../../../Resources/Locale/en-US/_WG/MeleeCombat/melee-combat.ftl)
+
+### Textures
+
+- [`Resources/Textures/_WG/MeleeCombat/Shaders/telegraph.swsl`](../../../Resources/Textures/_WG/MeleeCombat/Shaders/telegraph.swsl)
+- [`Resources/Textures/_WG/MeleeCombat/status_icons.rsi/`](../../../Resources/Textures/_WG/MeleeCombat/status_icons.rsi/)
+
+### Guidebook
+
+- [`Resources/ServerInfo/_WG/MeleeCombat/Guidebook/MeleeCombat.xml`](../../../Resources/ServerInfo/_WG/MeleeCombat/Guidebook/MeleeCombat.xml)
+
+## Non-modular edits
+
+- [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): guard, dodge and attack mode keys
+- [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): guard, dodge and attack mode keys
+- [`Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`](../../../Content.Client/Weapons/Melee/MeleeWeaponSystem.cs)
+  - a fighter's heavy blow winds up first
+  - attack modes adjust reach and heavy arc
+  - a fighter winds a heavy blow up first; it lands when the windup ends
+  - attack modes adjust reach
+  - attack modes adjust heavy arc
+- [`Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs`](../../../Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs): a heavy lands whole; on a wound host the part's share is all the damage, and HeavyDamageMultiplier sets the bonus
+- [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs)
+  - guard, parry and windups decide each swing
+  - a player's heavy blow needs a finished windup and a light one the stamina to swing
+  - combatant light strikes draw their own pixel-art slash and weapon smear
+  - attack modes adjust weapon reach and heavy arc
+  - a swing costs stamina and drops the guard
+  - attack modes adjust reach
+  - an evasion, guard or parry stops the blow before it hits
+  - blunt only winds a fighter on guard; an open one goes down
+  - attack modes adjust heavy arc
+  - an evasion, guard or deflection stops the blow on that body; a clash stops the whole swing
+  - a heavy blow's stamina is paid on its windup; this also refunded it on a whiff
+- [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): guard, dodge and attack mode keys, on keys free in the human context
+- [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml): IPCs fight with guard, parry, dodge and windups like other species
+- [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml): a slight edge on light hits, so a pair with its follow-ups can't take a limb in two clicks
+- [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/stasisbaton.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/stasisbaton.yml): batons are clubs in melee
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/sword.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/sword.yml)
+  - the wield bonus's Shock moves to Heat, so a wielded heavy stays under the internal burn's 15
+  - Shock stays under the internal burn's 15 through every melee multiplier, so a hit can't spasm-stun
+- [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): melee combat guide
+- [`Resources/Prototypes/Entities/Mobs/Species/base.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/base.yml): species fight with guard, parry, dodge and windups
+- [`Resources/Prototypes/Entities/Objects/Weapons/Melee/stunprod.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Melee/stunprod.yml): batons are clubs in melee; only a thrown prod still stuns
+- [`Resources/Prototypes/Entities/Objects/Weapons/security.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/security.yml)
+  - a lit baton hits as a shock club instead of for nothing
+  - batons are clubs in melee; only a thrown baton still stuns
+  - half the winding, so its concussive heavy can't chain into a stamina knockdown
+
+<!-- WOLFGATE-GENERATED END -->

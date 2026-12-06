@@ -99,10 +99,14 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
 
         if (!Roll(GetChance(body)))
         {
+            var streak = EnsureComp<WolfmedDefibStreakComponent>(body);
+            streak.Failed = GetFailedShocks(body) + 1;
+            streak.Last = _timing.CurTime;
             message = NoResponse;
             return false;
         }
 
+        RemComp<WolfmedDefibStreakComponent>(body);
         Revive(body);
         message = Success;
         return true;
@@ -134,6 +138,10 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
             return BrainDead;
 
         if (_life.GetHeartHealth(body) == null && ExpectsHeart(body))
+            return NoHeart;
+
+        // A destroyed heart stops again on the tick it restarts, so no number of shocks would ever hold.
+        if (_life.GetHeartHealth(body) is { } heart && heart <= FixedPoint2.Zero)
             return NoHeart;
 
         // Not in arrest and not dead: the heart is beating, and a shock would do nothing but hurt.
@@ -207,13 +215,24 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
             organ.Comp.Health <= FixedPoint2.Zero && _shutdown.IsMechanical(body))
             return 0f;
 
-        var chance = _cfg.GetCVar(WolfmedCVars.DefibChance);
-        if (_mobState.IsDead(body))
-            return Math.Clamp(chance, 0f, 1f);
-
+        var chance = Math.Clamp(_cfg.GetCVar(WolfmedCVars.DefibChance), 0f, 1f);
         var floor = Math.Clamp(_cfg.GetCVar(WolfmedCVars.DefibOxygenationFloor), 0f, 1f);
         var oxygen = Math.Clamp(_life.GetOxygenation(body), 0f, 1f);
-        return Math.Clamp(chance * (floor + (1f - floor) * oxygen), 0f, 1f);
+        var basis = _mobState.IsDead(body) ? chance : chance * (floor + (1f - floor) * oxygen);
+
+        // Each failed shock in a row adds to the next, up to the best chance a defibrillator has.
+        var bonus = GetFailedShocks(body) * MathF.Max(0f, _cfg.GetCVar(WolfmedCVars.DefibStreakBonus));
+        return Math.Clamp(MathF.Min(basis + bonus, MathF.Max(basis, chance)), 0f, 1f);
+    }
+
+    /// <summary>Failed shocks in a row on this body, or 0 once the run has gone cold.</summary>
+    public int GetFailedShocks(EntityUid body)
+    {
+        if (!TryComp(body, out WolfmedDefibStreakComponent? streak))
+            return 0;
+
+        var window = TimeSpan.FromSeconds(MathF.Max(0f, _cfg.GetCVar(WolfmedCVars.DefibStreakSeconds)));
+        return _timing.CurTime - streak.Last > window ? 0 : streak.Failed;
     }
 
     /// <summary>Restarts the heart after a successful shock and runs the post-shock course.</summary>

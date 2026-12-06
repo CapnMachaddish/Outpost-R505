@@ -106,6 +106,7 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
             && !_htnQuery.HasComp(uid) // handled by MobCleanupSystem
             && !_immuneQuery.HasComp(uid) // handled by GridCleanupSystem
             && !_mindQuery.HasComp(uid) // no deleting anything that can have a mind - should be handled by MobCleanupSystem anyway
+            && !WGKept(uid) // WOLFGATE(Cleanup): cyberware and parts with paid-for augments are kept wherever they float
             && !(isStuck && WgPaidFor(uid)) // WOLFGATE(Cleanup): a bought item or trade crate caught in a wall is kept, its static price undersells it
             && (price = (float)_pricing.GetPrice(uid)) <= _maxPrice
             // WOLFGATE(Cleanup) START: floor the lookup radius, since a zero-price entity's zero radius asserted the server down.
@@ -163,6 +164,10 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
 
             var xf = _physics.GetLocalPhysicsTransform(anch, xform);
             var shape = fix.Shape;
+
+            // WOLFGATE(Cleanup): only a wall or window counts, not a door, machine or table, and only with the centre well inside it
+            if (!WGStuckIn(anch, fix, xf, ent.Comp.LocalPosition))
+                continue;
 
             // WOLFGATE(Cleanup) START: compiled call instead of a boxing reflection Invoke per contact
             if (_wgTestOverlap != null)

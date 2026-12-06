@@ -7,7 +7,8 @@ drydock-chop-warrant-posted = The Chop-Shop's records leak. There's a warrant ou
 
 drydock-ui-chop-cash = Payout
 drydock-ui-chop-warrant = Warrant
-drydock-ui-chop-warrant-text = Registered or lawful ship. Breaking it posts a warrant on you unless the deed is yours.
+drydock-ui-chop-warrant-text = IF BROKEN
+drydock-ui-chop-warrant-hint = Registered or lawful ship. Breaking it posts a warrant on you unless the deed is yours.
 
 drydock-fence-hail-greeting-1 = { $location }. Nae names, { $ship }. Whit are ye sellin'?
 drydock-fence-hail-greeting-2 = Aye, { $name }. Keep yer transponder quiet, { $ship }.

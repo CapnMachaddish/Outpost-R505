@@ -2,8 +2,8 @@
 
 Wolfgate's sidegrade pass over the TSF and PDV outer suits. Each tier has a protection budget, the sum of Blunt,
 Slash, Piercing and Heat damage taken: 2.5 at T2 and 2.1 at T3. Within a tier every suit spends that budget on a
-different role, and pays extra budget for speed (about 0.2 per +0.05 above the tier's standard) or a soft shield
-(about 0.4 for 100 charge, 0.5 for 200). No single type goes below 0.4 or above 0.8.
+different role, and pays extra budget for speed (about 0.2 per +0.05 above the tier's standard). No single type goes
+below 0.4 or above 0.8. Suit shields are retired except the M92-X's built-in one; energy shields are worn emitters (EnergyShield module).
 
 | Tier | Suit | Role |
 |---|---|---|
@@ -12,10 +12,10 @@ different role, and pays extra budget for speed (about 0.2 per +0.05 above the t
 | T2 | SCAF | PDV burn |
 | T2 | CV-32 | Anti-ballistic |
 | T2 | CV-280 | Mobility |
-| T2 | CV-53 | Soft shield (SoftShield module) |
+| T2 | CV-53 | Blast liner and auto-tourniquet |
 | T3 | M86 Mk.3 | Slow, tough generalist |
 | T3 | M86 Mk.4 | Fast heavy; its hard shield is removed |
-| T3 | M92-X | Fast soft-shield suit; 1.15 speed by design, outside the budget |
+| T3 | M92-X | Fast suit with a built-in Aegis-grade energy shield; 1.15 speed by design, outside the budget |
 | T3 | CV-82 | Fast medic, left as it was |
 | Command | M92 colonel | Leadership armor alongside the PDV CV-67; even 0.35 across brute, 0.45 Heat |
 | T3 | PDV Juggernaut | Left outside the budget (rule of cool); light rounds ricochet off it (ArmorDeflection module) |
@@ -76,7 +76,6 @@ prototypes in `_Mono` with `WOLFGATE(ArmorBalance)` markers.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ui.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/underground.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/underground.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml): grammar pass.
-- [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml): grammar pass.
 - [`Resources/Prototypes/_Mono/Research/TSF/tsf_weapons.yml`](../../../Resources/Prototypes/_Mono/Research/TSF/tsf_weapons.yml): reverts Monolith#4845.
 - [`Resources/Prototypes/_Mono/Shipyard/PDV/layak.yml`](../../../Resources/Prototypes/_Mono/Shipyard/PDV/layak.yml): the rebalanced SCAF in its EVA locker appraises higher; keeps the ship above its contents.
 - [`Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml`](../../../Resources/Prototypes/_Mono/Shipyard/TSF/calypso.yml): reverts Monolith#4845.

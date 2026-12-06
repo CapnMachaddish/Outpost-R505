@@ -57,6 +57,11 @@ namespace Content.Server.Database
         public DbSet<WolfgateCustomMarkingArt> WolfgateCustomMarkingArt { get; set; } = null!;
         public DbSet<WolfgateCustomMarking> WolfgateCustomMarking { get; set; } = null!;
         // WOLFGATE END
+        // WOLFGATE(BodyRig) START: player-made bodies and each player's library of them
+        public DbSet<WolfgateBodyRig> WolfgateBodyRig { get; set; } = null!;
+        public DbSet<WolfgateBodyRigEntry> WolfgateBodyRigEntry { get; set; } = null!;
+        public DbSet<WolfgateBodyRigSharingBan> WolfgateBodyRigSharingBan { get; set; } = null!;
+        // WOLFGATE END
         public DbSet<WolfgateFeedbackReport> WolfgateFeedbackReport { get; set; } = null!; // WOLFGATE(Feedback): player bug reports and suggestions
         // WOLFGATE(Companies) START: player-run companies, their ranks, members and ledger
         public DbSet<WolfgateCompany> WolfgateCompany { get; set; } = null!;
@@ -495,6 +500,35 @@ namespace Content.Server.Database
             // Counted by who saved it and when, to cap how much new art one player stores in a day.
             modelBuilder.Entity<WolfgateCustomMarkingArt>()
                 .HasIndex(a => new { a.UploaderUserId, a.UploadedAt });
+
+            // Art saved before canvases had a size is all 32.
+            modelBuilder.Entity<WolfgateCustomMarkingArt>()
+                .Property(a => a.Canvas)
+                .HasDefaultValue(32);
+            // WOLFGATE END
+
+            // WOLFGATE(BodyRig) START: a library entry points at its body, which outlives it
+            modelBuilder.Entity<WolfgateBodyRigEntry>()
+                .HasIndex(e => e.PlayerUserId);
+
+            modelBuilder.Entity<WolfgateBodyRigEntry>()
+                .HasOne(e => e.Body)
+                .WithMany()
+                .HasForeignKey(e => e.BodyHash)
+                .HasConstraintName("FK_wolfgate_body_rig_entry_body")
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Counted by who saved it and when, to cap how many new bodies one player stores in a day.
+            modelBuilder.Entity<WolfgateBodyRig>()
+                .HasIndex(b => new { b.UploaderUserId, b.UploadedAt });
+
+            // What players share is listed newest first.
+            modelBuilder.Entity<WolfgateBodyRigEntry>()
+                .HasIndex(e => new { e.Part, e.PublishedAt });
+
+            // Looked up by body, to tell which ones a saved character still has.
+            modelBuilder.Entity<Profile>()
+                .HasIndex(p => p.BodyRig);
             // WOLFGATE END
 
             // WOLFGATE(Feedback) START: counted by who sent it and when for the daily limit, and listed by status
@@ -743,6 +777,9 @@ namespace Content.Server.Database
 
         // WOLFGATE(CustomMarkings): the custom markings worn, as hash:placement pairs; empty for none.
         [Column("custom_markings")] public string CustomMarkings { get; set; } = "";
+
+        // WOLFGATE(BodyRig): hash of the character's custom body; empty for the species' own.
+        [Column("body_rig"), MaxLength(64)] public string BodyRig { get; set; } = "";
 
         // WOLFGATE(MarkingGlow): the markings, eyes and hair made to glow, ;-separated; empty for none.
         [Column("marking_glow")] public string MarkingGlow { get; set; } = "";
@@ -1909,6 +1946,9 @@ namespace Content.Server.Database
         /// <summary>The pixels that glow, a bit for each pixel of each facing of each frame. Null for none.</summary>
         public byte[]? Glow { get; set; }
 
+        /// <summary>The size of one facing: 32, or 64 for art drawn on a 64 pixel custom body.</summary>
+        public int Canvas { get; set; } = 32;
+
         /// <summary>The player who first saved this art.</summary>
         public Guid UploaderUserId { get; set; }
 
@@ -1950,6 +1990,82 @@ namespace Content.Server.Database
         public int? Slot { get; set; }
 
         public DateTime UpdatedAt { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(BodyRig) START: player-made bodies and each player's library of them
+    /// <summary>
+    /// A custom body, stored once however many players and characters use it. A row outlives the library entries
+    /// that point at it, as saved characters refer to bodies by hash; the server's cleanup deletes rows nothing
+    /// has used for long enough.
+    /// </summary>
+    public class WolfgateBodyRig
+    {
+        /// <summary>Hash of the body's raw encoding.</summary>
+        [Key, MaxLength(64)]
+        public string Hash { get; set; } = null!;
+
+        /// <summary>The body as BodyRigCodec encodes it, with each part's sheet as a PNG.</summary>
+        [Required]
+        public byte[] Data { get; set; } = null!;
+
+        /// <summary>The player who first saved this body.</summary>
+        public Guid UploaderUserId { get; set; }
+
+        public DateTime UploadedAt { get; set; }
+
+        /// <summary>Set by an admin: the body is no longer sent to anyone, and can't be saved again.</summary>
+        public bool Blocked { get; set; }
+
+        /// <summary>Set by an admin: no player can share the body, though those who have it keep it.</summary>
+        public bool Unlisted { get; set; }
+
+        /// <summary>When the cleanup first found nothing using this body; null while in use or not looked at yet.</summary>
+        public DateTime? UnusedSince { get; set; }
+
+        /// <summary>Whether it was stored as a change to an entry its player already had, which no daily limit counts.</summary>
+        public bool Revision { get; set; }
+    }
+
+    /// <summary>One body in a player's library, or a part kept to add to bodies.</summary>
+    public class WolfgateBodyRigEntry
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        [Required, MaxLength(32)]
+        public string Name { get; set; } = null!;
+
+        [Required, MaxLength(64)]
+        public string BodyHash { get; set; } = null!;
+
+        public WolfgateBodyRig Body { get; set; } = null!;
+
+        /// <summary>The character slot it is offered to, or null for every character.</summary>
+        public int? Slot { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        /// <summary>Whether it is a part, not a whole body.</summary>
+        public bool Part { get; set; }
+
+        /// <summary>When it was shared with every player on the server; null while it isn't.</summary>
+        public DateTime? PublishedAt { get; set; }
+    }
+
+    /// <summary>A player admins don't let share bodies and parts.</summary>
+    public class WolfgateBodyRigSharingBan
+    {
+        [Key]
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The name of the admin.</summary>
+        [Required, MaxLength(64)]
+        public string BannedBy { get; set; } = null!;
+
+        public DateTime BannedAt { get; set; }
     }
     // WOLFGATE END
 

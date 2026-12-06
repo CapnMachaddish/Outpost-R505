@@ -8,6 +8,9 @@ photography module keep photos in a gallery and print them on demand. Holy water
 obscura, which photographs ghosts. The mechanics are inspired by tgstation's photography, and the sprites and sounds
 are taken from tgstation.
 
+Photos inside an album take no damage and can't catch fire (`PhotoAlbumProtectionSystem`); one slipped in burning goes
+out. Loose photos burn as before.
+
 Entry points: `PhotoCameraSystem` (taking a photo), the client's `PhotoCaptureSystem` (rendering it), `PhotoStoreSystem`
 (images by hash, kept in the database), `PhotoAlbumSystem` (saving and restoring personal albums), `PhotoSystem`
 (labels and back text), `PhotoGallerySystem`, `PhotoFrameSystem` and `PhotographerSystem` (the Photographer trait).
@@ -26,7 +29,9 @@ albums when they next load. Each photo's hash and author are in the `WGPhoto` ad
 
 - [`Content.Server/_WG/Photography/BlankPhotoCommand.cs`](BlankPhotoCommand.cs)
 - [`Content.Server/_WG/Photography/PhotoAiSystem.cs`](PhotoAiSystem.cs)
+- [`Content.Server/_WG/Photography/PhotoAlbumComponent.cs`](PhotoAlbumComponent.cs)
 - [`Content.Server/_WG/Photography/PhotoAlbumOwnerComponent.cs`](PhotoAlbumOwnerComponent.cs)
+- [`Content.Server/_WG/Photography/PhotoAlbumProtectionSystem.cs`](PhotoAlbumProtectionSystem.cs)
 - [`Content.Server/_WG/Photography/PhotoAlbumSystem.cs`](PhotoAlbumSystem.cs)
 - [`Content.Server/_WG/Photography/PhotoCameraSystem.cs`](PhotoCameraSystem.cs)
 - [`Content.Server/_WG/Photography/PhotoCaptionSystem.cs`](PhotoCaptionSystem.cs)

@@ -1,0 +1,7 @@
+# Flames refitted to a custom body.
+- type: shader
+  id: WGBodyRigFire
+  kind: source
+  path: "/Textures/_WG/BodyRig/fire.swsl"
+  params:
+    displacementSize: 127

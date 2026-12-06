@@ -149,6 +149,7 @@
   keycode: '6'
   frequency: 1027
   color: "#8a8f7a"
+  wgIcon: /Textures/_WG/ChatInput/Icons/phone.svg.192dpi.png
   maxRange: 400
 
 - type: entity

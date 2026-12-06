@@ -103,6 +103,6 @@ public static class WolfmedArmorCoverage
             !entities.TryGetComponent(part, out BodyPartComponent? bodyPart))
             return true;
 
-        return WolfmedPartArmorSystem.Covers(armor, bodyPart.PartType, bodyPart.Symmetry);
+        return entities.System<WolfmedPartArmorSystem>().Protects((item, armor), part, bodyPart);
     }
 }

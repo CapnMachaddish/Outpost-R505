@@ -34,7 +34,8 @@ a little slack, and parts at 250 m. On the latch:
 - The target's FTL drops at once, its helms sound an alarm and show a warning, and blue arcs run across all its
   engines until the last cable is gone, with bursts of sparks.
 - After 8 seconds it is locked down: its dampening is clamped at four times park, and no pilot, autopilot or crew can
-  change that (`ShuttleSystem.WgSetLockdownDamping`). Its guns won't fire along any line that crosses the hacker's hull, its
+  change that (`ShuttleSystem.WgSetLockdownDamping`). Its guns won't fire along any line that crosses the hacker's hull, or
+  that will once the hull has moved into it (a led shot). NPC gunners, NPC ships and raiders stop aiming at it at all. Its
   seekers won't take the hacker, and its guided missiles won't steer onto it. Only the ship the gun is on is protected,
   not what is docked to it.
 - For as long as the cable is out, no ship gun on the hacker or on a ship docked to it can fire, flares included. A
@@ -118,6 +119,7 @@ reloads itself.
 - [`Content.Client/Shuttles/UI/ShuttleConsoleWindow.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleConsoleWindow.xaml.cs): hacks and disruption
 - [`Content.Server/_Mono/FireControl/FireControlSystem.Console.cs`](../../_Mono/FireControl/FireControlSystem.Console.cs): tell the gunner why locked guns stay silent.
 - [`Content.Server/_Mono/FireControl/FireControlSystem.TargetGuided.cs`](../../_Mono/FireControl/FireControlSystem.TargetGuided.cs): a locked-down ship can't launch a missile at the hacker.
+- [`Content.Server/_Mono/NPC/HTN/ShipTargetingSystem.cs`](../../_Mono/NPC/HTN/ShipTargetingSystem.cs): an NPC's guns go silent on a ship it is locked out of.
 - [`Content.Server/_Mono/Projectiles/TargetGuided/TargetGuidedSystem.cs`](../../_Mono/Projectiles/TargetGuided/TargetGuidedSystem.cs): a locked-down ship can't steer a missile onto the hacker.
 - [`Content.Server/_Mono/Projectiles/TargetSeeking/TargetSeekingSystem.cs`](../../_Mono/Projectiles/TargetSeeking/TargetSeekingSystem.cs): a locked-down ship's seekers can't take the hacker.
 - [`Content.Server/_NF/Shuttles/Systems/ShuttleSystem.cs`](../../_NF/Shuttles/Systems/ShuttleSystem.cs)

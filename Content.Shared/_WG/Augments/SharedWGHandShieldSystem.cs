@@ -1,7 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared._Mono.Blocking.Components;
+using Content.Shared.Popups;
 using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._WG.Augments;
 
@@ -12,12 +16,36 @@ namespace Content.Shared._WG.Augments;
 public abstract class SharedWGHandShieldSystem : EntitySystem
 {
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+
+    private TimeSpan _nextShootPopup;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<WGHandShieldUserComponent, ProjectileReflectAttemptEvent>(OnProjectile);
+        SubscribeLocalEvent<WGHandShieldUserComponent, ShotAttemptedEvent>(OnShotAttempted);
+    }
+
+    /// <summary>Refuses a carried gun while the shield is up, as a held shield does, unless it is cleared for one.</summary>
+    private void OnShotAttempted(Entity<WGHandShieldUserComponent> ent, ref ShotAttemptedEvent args)
+    {
+        if (args.Cancelled
+            || TryComp<CanShootWithShieldComponent>(args.Used, out var exempt) && exempt.Enabled
+            || Transform(args.Used).ParentUid != ent.Owner
+            || !TryComp<WGHandShieldComponent>(ent.Comp.Part, out var shield)
+            || shield.Collapsed)
+            return;
+
+        args.Cancel();
+        // The attempt repeats every tick while the trigger is held.
+        if (!_timing.IsFirstTimePredicted || _timing.CurTime < _nextShootPopup)
+            return;
+
+        _nextShootPopup = _timing.CurTime + TimeSpan.FromSeconds(1);
+        _popup.PopupClient(Loc.GetString("shield-user-attempt-shoot"), ent, ent);
     }
 
     private void OnProjectile(Entity<WGHandShieldUserComponent> ent, ref ProjectileReflectAttemptEvent args)

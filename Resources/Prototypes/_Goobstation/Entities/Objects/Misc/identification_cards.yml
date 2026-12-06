@@ -55,6 +55,10 @@
   description: Flash this, and any TSF employee is legally obligated to listen to you. Capable of changing appearance if you want to go incognito.
   components:
   - type: AgentIDCard
+  # WOLFGATE START: using the card in hand opens its menu instead of putting it in a pocket, as PDAs do
+  - type: Clothing
+    quickEquip: false
+  # WOLFGATE END
   - type: ActivatableUI
     key: enum.AgentIDCardUiKey.Key
     inHandsOnly: true

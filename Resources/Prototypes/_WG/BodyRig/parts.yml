@@ -1,0 +1,115 @@
+# A tail a custom body has as a body part, so it can be hurt, lost and, if the body says so, hold items or carry it.
+- type: entity
+  id: WGBodyRigTail
+  name: tail
+  parent: [PartHuman, MajorLimb, BaseEdibleLimb]
+  components:
+  - type: Sprite
+    sprite: Mobs/Customization/reptilian_parts.rsi
+    state: tail_smooth
+  - type: Icon
+    sprite: Mobs/Customization/reptilian_parts.rsi
+    state: tail_smooth
+  - type: BodyPart
+    partType: Tail
+    toolName: "a tail"
+  # Comes off like an arm. Without thresholds it took hits until it was destroyed.
+  - type: WolfmedBodyPart
+    fractureProfile: WGWolfmedFractureProfile
+    maxDamage: 100
+    amputationThresholds:
+      Slash: 130
+      Piercing: 250
+      Blunt: 250
+      Heat: 250
+    dismembermentFinishingDamage:
+      Piercing: 12
+      Heat: 15
+      Blunt: 10
+
+# A large part of a custom body that is neither a limb nor the torso. It takes more than a leg to cut off, holds no
+# organs, and what hangs from it comes off with it.
+- type: entity
+  id: WGBodyRigSegment
+  name: body segment
+  parent: [PartHuman, MajorLimb, BaseEdibleLimb]
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: torso_m
+  - type: Icon
+    sprite: Mobs/Species/Human/parts.rsi
+    state: torso_m
+  - type: BodyPart
+    partType: Segment
+    toolName: "a body segment"
+  - type: WolfmedBodyPart
+    fractureProfile: WGWolfmedFractureProfile
+    maxDamage: 150
+    aimSize: 0.22
+    amputationThresholds:
+      Slash: 200
+      Piercing: 350
+      Blunt: 350
+      Heat: 350
+    dismembermentFinishingDamage:
+      Piercing: 12
+      Heat: 15
+      Blunt: 10
+
+# The same for a body whose torso is a chassis. The chassis parents come first, as they do for IPC limbs.
+- type: entity
+  id: WGBodyRigTailIPC
+  name: chassis tail
+  parent: [WGWolfmedPartIpcLeg, PartIPCBase, BaseEdibleCyberneticLimb, MajorLimb]
+  components:
+  - type: Sprite
+    sprite: Mobs/Customization/reptilian_parts.rsi
+    state: tail_smooth
+  - type: Icon
+    sprite: Mobs/Customization/reptilian_parts.rsi
+    state: tail_smooth
+  - type: BodyPart
+    partType: Tail
+    toolName: "a tail"
+
+# As much weaker than a segment of flesh as an IPC leg is than one of flesh.
+- type: entity
+  id: WGBodyRigSegmentIPC
+  name: chassis segment
+  parent: [WGWolfmedPartIpcLeg, PartIPCBase, BaseEdibleCyberneticLimb, MajorLimb]
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: torso_m
+  - type: Icon
+    sprite: Mobs/Species/Human/parts.rsi
+    state: torso_m
+  - type: BodyPart
+    partType: Segment
+    toolName: "a body segment"
+  - type: WolfmedBodyPart
+    maxDamage: 150
+    aimSize: 0.22
+    amputationThresholds:
+      Slash: 80
+      Piercing: 140
+      Blunt: 140
+      Heat: 140
+    dismembermentFinishingDamage:
+      Piercing: 12
+      Heat: 15
+      Blunt: 10
+
+# What the biofabricator makes in their place.
+- type: entity
+  parent: WGBodyRigTail
+  id: WGBioSynthTail
+  name: bio-synthetic tail
+  description: A grown tail. A surgeon can attach it to any living body that lost its tail. It adapts to that body.
+
+- type: entity
+  parent: WGBodyRigSegment
+  id: WGBioSynthSegment
+  name: bio-synthetic body segment
+  description: A grown body segment. A surgeon can attach it to any living body that lost its segment, and then attach the limbs to it again. It adapts to that body.

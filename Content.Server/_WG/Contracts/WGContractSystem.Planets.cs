@@ -50,13 +50,22 @@ public sealed partial class WGContractSystem
         return _proto.EnumeratePrototypes<WGContractWorldFaunaPrototype>().FirstOrDefault(p => p.World.Id == world);
     }
 
-    /// <summary>A random site nobody holds or lives on, as expeditions take them.</summary>
+    /// <summary>
+    /// A random site nobody holds or lives on, as expeditions take them. A site an expedition cleared is free too: a
+    /// contract brings its own objectives, and the site's recovery only runs when an expedition console looks.
+    /// </summary>
     private int? FreeSite(WGPlanetPoiComponent record)
     {
         var free = Enumerable.Range(0, record.Sites.Count)
-            .Where(i => record.Sites[i] is { Expeditions: true, ExpeditionClaim: null, ContractClaim: null, Cleared: false, City: false })
+            .Where(i => record.Sites[i] is { Expeditions: true, ExpeditionClaim: null, ContractClaim: null, City: false })
             .ToList();
         return free.Count == 0 ? null : _random.Pick(free);
+    }
+
+    /// <summary>Whether a planetside offer could claim a site now: its held one, or a free one on a world it allows.</summary>
+    private bool SiteOpen(WGContract contract, WGContractPlanet planet)
+    {
+        return HeldSite(contract) != null || PlanetGrounds(planet).Count > 0;
     }
 
     /// <summary>Picks the world a planetside offer is posted for.</summary>
@@ -110,6 +119,7 @@ public sealed partial class WGContractSystem
         if (TryComp<WGPoiSignalComponent>(site.Signal, out var signal) && !signal.Revealed)
             _pois.Reveal((site.Signal, signal), null);
 
+        contract.SiteFocus = SiteFocus((ground, grid), site.Bounds);
         SpawnNatives(contract, (ground, grid), planet.Hostiles, tier);
         return (ground, grid);
     }
@@ -148,6 +158,18 @@ public sealed partial class WGContractSystem
             record.Sites[index].ContractClaim = null;
     }
 
+    /// <summary>Holds a chain link's site again after a failed start left the offer on the board, if nobody took it since.</summary>
+    private void RestoreHeld(WGContract offer)
+    {
+        if (offer.PreferredSite is not { } index || offer.PlanetGround is not { } ground
+            || !TryComp<WGPlanetPoiComponent>(ground, out var record) || index >= record.Sites.Count)
+            return;
+
+        var site = record.Sites[index];
+        if (site.ExpeditionClaim == null && site.ContractClaim == null)
+            site.ContractClaim = offer.Home;
+    }
+
     /// <summary>Places native hostiles on the site: mostly common ones, tougher ones from tier 2, one boss from tier 4.</summary>
     private void SpawnNatives(WGContract contract, Entity<MapGridComponent> grid, Vector2i range, int tier)
     {
@@ -166,9 +188,10 @@ public sealed partial class WGContractSystem
             PlaceNative(contract, grid, _random.Pick(fauna.Boss));
     }
 
+    /// <summary>Sets a native down a short walk from the objective, or from the site's buildings before it is placed.</summary>
     private void PlaceNative(WGContract contract, Entity<MapGridComponent> grid, string proto)
     {
-        if (FreeTile(grid, contract.SiteBounds) is not { } tile)
+        if (FreeTile(grid, contract.SiteBounds, ObjectiveTile(contract, grid) ?? contract.SiteFocus) is not { } tile)
             return;
 
         var uid = Spawn(proto, tile);
@@ -176,6 +199,18 @@ public sealed partial class WGContractSystem
         RemComp<GhostTakeoverAvailableComponent>(uid);
         RemComp<GhostRoleComponent>(uid);
         contract.Spawned.Add(uid);
+    }
+
+    /// <summary>The ground tile of the contract's first objective still standing on the site.</summary>
+    private Vector2i? ObjectiveTile(WGContract contract, Entity<MapGridComponent> grid)
+    {
+        foreach (var uid in contract.Targets.Concat(contract.Items).Concat(contract.Anomalies))
+        {
+            if (!TerminatingOrDeleted(uid) && Transform(uid).GridUid == grid.Owner)
+                return _map.WorldToTile(grid, grid.Comp, _transform.GetWorldPosition(uid));
+        }
+
+        return null;
     }
 
     /// <summary>Gives a planet site back; what was left on it goes unless someone is there to see it.</summary>
@@ -205,6 +240,7 @@ public sealed partial class WGContractSystem
         contract.Targets.Clear();
         contract.Anomalies.Clear();
         contract.PlanetSite = null;
+        contract.SiteFocus = null;
     }
 
     /// <summary>The grid the contract's objective stands on: its wreck, or its world's ground while it holds a site.</summary>

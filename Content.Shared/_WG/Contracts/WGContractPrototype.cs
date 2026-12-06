@@ -49,6 +49,10 @@ public sealed partial class WGContractorPrototype : IPrototype
     [DataField]
     public List<ProtoId<CompanyPrototype>> Companies = new();
 
+    /// <summary>Whether materials delivered on its supply contracts go into the destination station's silo first.</summary>
+    [DataField]
+    public bool StockSilo;
+
     /// <summary>Standing points it drifts toward neutral each round a character plays, good or bad.</summary>
     [DataField]
     public int Drift = 1;

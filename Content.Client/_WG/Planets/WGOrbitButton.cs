@@ -309,7 +309,8 @@ public sealed partial class WGOrbitButton : BoxContainer
                 ? LiftMarginal
                 : LiftBad;
 
-        _liftValue.Text = Loc.GetString("wg-flight-check-lift-value", ("percent", LiftPercent(target.LiftRatio)));
+        _liftValue.Text = Loc.GetString(PowerLimited(target) ? "wg-flight-check-lift-value-power-limited" : "wg-flight-check-lift-value",
+            ("percent", LiftPercent(target.LiftRatio)));
         _liftValue.FontColorOverride = liftColour;
         _liftBar.Value = float.IsFinite(target.LiftRatio) ? Math.Clamp(target.LiftRatio, 0f, LiftBarMax) : LiftBarMax;
         if (_liftBarColour != liftColour)
@@ -379,7 +380,7 @@ public sealed partial class WGOrbitButton : BoxContainer
         }
         else if (_entMan.HasComponent<WGLiftLostComponent>(grid))
         {
-            phase = Loc.GetString("wg-flight-phase-lift-lost");
+            phase = Loc.GetString(PowerLimited(target) ? "wg-flight-phase-lift-lost-power" : "wg-flight-phase-lift-lost");
             colour = LiftBad;
         }
         else if (target.Airborne)
@@ -410,6 +411,12 @@ public sealed partial class WGOrbitButton : BoxContainer
     private static bool CanFly(WGConsoleOrbitTargetComponent target)
     {
         return target.LiftRatio >= FullLift && !target.AtmospherePowerDeficit;
+    }
+
+    /// <summary>Lift short of flying while the engines are short of power, which pulses them and cuts their lift.</summary>
+    private static bool PowerLimited(WGConsoleOrbitTargetComponent target)
+    {
+        return target.LiftRatio < FullLift && target.AtmospherePowerDeficit;
     }
 
     private static int LiftPercent(float ratio)

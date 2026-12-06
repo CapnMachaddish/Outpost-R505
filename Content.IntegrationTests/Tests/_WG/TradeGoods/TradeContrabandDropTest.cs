@@ -8,6 +8,8 @@ using Content.Shared._WG.TradeGoods;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
+using Content.Server._WG.CodaSites;
+using Content.Server._WG.TradeGoods.Components;
 
 namespace Content.IntegrationTests.Tests._WG.TradeGoods;
 
@@ -42,7 +44,24 @@ public sealed class TradeContrabandDropTest
             var far = TradeTestWorld.Grid(entMan, map, new Vector2(5000f, 0f), "WG test far yard");
             var crate = TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband);
             var fabric = TradeTestWorld.Hauled(entMan, far, map.GridCoords);
+            var (coda, _) = TradeTestWorld.Station(
+                entMan, map, new Vector2(0f, 120f),
+                "WG test Coda station");
 
+            entMan.AddComponent<WGCodaSiteGridComponent>(coda)
+                .Site = "TestCoda";
+
+            var (exempt, _) = TradeTestWorld.Station(
+                entMan, map, new Vector2(0f, 180f),
+                "WG test exempt station");
+
+            entMan.AddComponent<WGContrabandDropExemptComponent>(exempt);
+
+            for (var i = 0; i < 100; i++)
+            {
+                Assert.That(contraband.Rotate(), Is.AnyOf(mall, depot),
+                    "The drop selected an ineligible station.");
+            }
             var first = contraband.Rotate();
             Assert.That(first, Is.AnyOf(mall, depot), "The drop should go to a station whose chute lists contraband.");
             Assert.That(contraband.DropActive, Is.True);
@@ -50,7 +69,7 @@ public sealed class TradeContrabandDropTest
 
             var (dropChute, otherChute) = first == mall ? (mallChute, depotChute) : (depotChute, mallChute);
             Assert.That(contraband.CheckDrop(dropChute, crate), Is.Null, "The drop refused contraband.");
-            Assert.That(contraband.CheckDrop(otherChute, crate), Is.EqualTo((LocId?) "wg-trade-refuse-drop"),
+            Assert.That(contraband.CheckDrop(otherChute, crate), Is.EqualTo((LocId?)"wg-trade-refuse-drop"),
                 "A station off the drop took contraband.");
             Assert.That(contraband.CheckDrop(otherChute, fabric), Is.Null, "The drop turned away an ordinary good.");
 

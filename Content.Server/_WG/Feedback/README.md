@@ -168,6 +168,13 @@ refresh of everyone.
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1121ShipsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1121ShipsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1125Test.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1125Test.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1128Test.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1128Test.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Bodies.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Bodies.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Contracts.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Contracts.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Items.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Items.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Npc.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Npc.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Ships.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_Ships.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_StorageUi.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_StorageUi.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_XenoVision.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1205Test_XenoVision.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGGasTankLeakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGGasTankLeakTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGTsfPayrollAccessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGTsfPayrollAccessTest.cs)
 

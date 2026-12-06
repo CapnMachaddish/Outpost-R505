@@ -1,0 +1,37 @@
+# Moyo organs and a hollow head for the medical biofabricator (Body/grown.yml), in the MedicalSynthLimbsStatic pack
+# beside the bio-synthetic ones and at their prices. No limbs: a Moyo grows its own back, and takes a bio-synthetic
+# one meanwhile. No deep-core: no species has a brain grown for it.
+- type: latheRecipe
+  id: WGGrownMoyoMacrochondria
+  result: WGOrganMoyoMacrochondriaGrown
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGGrownMoyoVent
+  result: WGOrganMoyoVent
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGGrownMoyoStomach
+  result: WGOrganMoyoStomach
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGGrownMoyoEyes
+  result: WGOrganMoyoEyes
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGGrownMoyoHeadHollow
+  result: WGPartMoyoHeadHollow
+  completetime: 10
+  materials:
+    Biomass: 5

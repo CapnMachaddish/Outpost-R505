@@ -10,6 +10,9 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCookjorts
   - WGMeridianLoadoutClothingUnderSuitWaiter
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
   fallbacks:
   - ValetClothingUniformJumpsuitValet
   - ValetClothingUniformJumpskirtValet
@@ -25,6 +28,10 @@
   - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaBartender
   - WGMeridianLoadoutClothingSuitJacketTailcoatCook
   - WGMeridianLoadoutClothingSuitToggleChef
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
   fallbacks:
   - ValetClothingOuterVestValet

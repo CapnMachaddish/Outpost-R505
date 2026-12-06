@@ -707,6 +707,7 @@ namespace Content.Client.Lobby.UI
             InitializeChatFont(); // WOLFGATE(ChatFont)
             InitializeTypingBubble(); // WOLFGATE(TypingBubble)
             InitializeLegStyle(); // WOLFGATE(LegStyle)
+            InitializeBodyRig(); // WOLFGATE(BodyRig)
             InitializeAugments(); // WOLFGATE(Augments)
 
             #region Dummy
@@ -1388,6 +1389,7 @@ namespace Content.Client.Lobby.UI
             // WOLFGATE END
             SpriteView.SetEntity(PreviewDummy);
             _entManager.System<MetaDataSystem>().SetEntityName(PreviewDummy, Profile.Name);
+            SetBodyRigDirection(); // WOLFGATE(BodyRig): a custom body's anchors follow the preview's facing
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -1438,6 +1440,7 @@ namespace Content.Client.Lobby.UI
             UpdateMismatchedParts(); // WOLFGATE(Species)
             UpdateBiotype(); // WOLFGATE(Biotype)
             UpdateLegStyle(); // WOLFGATE(LegStyle)
+            UpdateBodyRig(); // WOLFGATE(BodyRig)
             UpdateAugments(); // WOLFGATE(Augments)
             UpdateChatFont(); // WOLFGATE(ChatFont)
             UpdateTypingBubble(); // WOLFGATE(TypingBubble)
@@ -2136,6 +2139,7 @@ namespace Content.Client.Lobby.UI
             UpdateLegStyle(); // WOLFGATE(LegStyle): legs the new species lacks fall back to its own
             UpdateAugments(); // WOLFGATE(Augments): augments the new species can't take are dropped
             UpdateTypingBubble(); // WOLFGATE(TypingBubble): the species' own bubble changes with it
+            UpdateBodyRigStats(); // WOLFGATE(BodyRig): a species has a size of its own
             // WOLFGATE(Humanoid) START: keep the species picker and dropdown in step, drop hair the new species lacks
             EnforceSpeciesHair();
             SpeciesPicker.SetSelected(newSpecies);
@@ -2702,6 +2706,7 @@ namespace Content.Client.Lobby.UI
             GenitalEditor.PreviewDirection = SpriteView.OverrideDirection.Value;
             // WOLFGATE END
             SetCustomMarkingsDirection(SpriteView.OverrideDirection.Value); // WOLFGATE(CustomMarkings): its tiles face that way too
+            SetBodyRigDirection(); // WOLFGATE(BodyRig): a custom body's anchors follow the preview's facing
         }
 
         private void RandomizeEverything()

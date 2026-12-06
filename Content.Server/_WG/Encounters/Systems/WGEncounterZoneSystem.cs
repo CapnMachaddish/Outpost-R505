@@ -42,6 +42,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     [Dependency] private WGCrewStealthSystem _stealth = default!;
     [Dependency] private WGCrewSparedSystem _spared = default!;
     [Dependency] private WGNpcDialogueSystem _dialogue = default!;
+    [Dependency] private WGPlayerShipSystem _playerShips = default!;
 
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan WarnCooldown = TimeSpan.FromSeconds(45);
@@ -342,7 +343,7 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
 
             if (!_crewed.TryGetValue(grid, out var crewed))
             {
-                if (!IsPlayerShip(grid) || _encounters.DockedAtStation(grid) || _stealth.ShipUnseen(grid))
+                if (!_playerShips.IsPlayerShip(grid) || _encounters.DockedAtStation(grid) || _stealth.ShipUnseen(grid))
                     continue;
 
                 crewed = _crewedPool.TryPop(out var spare) ? spare : new Crewed();
@@ -414,22 +415,6 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
     private string Colours(EntityUid grid)
     {
         return HasComp<WGCrewSeizedHullComponent>(grid) ? string.Empty : Company(grid);
-    }
-
-    /// <summary>
-    /// Whether a grid is a ship people fly: not a station, outpost or asteroid, and not one of an encounter's own
-    /// unless boarders have seized it.
-    /// </summary>
-    private bool IsPlayerShip(EntityUid grid)
-    {
-        if (HasComp<WGCrewSeizedHullComponent>(grid))
-            return true;
-
-        if (HasComp<WGEncounterGridComponent>(grid))
-            return false;
-
-        // Stations, outposts and asteroids are station members; a deed makes one a ship somebody owns.
-        return HasComp<ShuttleDeedComponent>(grid) || !HasComp<StationMemberComponent>(grid);
     }
 
     /// <summary>

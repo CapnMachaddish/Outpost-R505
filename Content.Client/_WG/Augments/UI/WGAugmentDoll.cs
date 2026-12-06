@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Shared._WG.Augments;
-using Content.Shared.Humanoid;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -10,117 +9,21 @@ using Robust.Shared.Input;
 
 namespace Content.Client._WG.Augments.UI;
 
-/// <summary>A part of the body the creator's doll picks: a limb, a hand or foot, the head or the torso.</summary>
-public enum WGAugmentRegion : byte
-{
-    Head,
-    Torso,
-    LeftArm,
-    LeftHand,
-    RightArm,
-    RightHand,
-    LeftLeg,
-    LeftFoot,
-    RightLeg,
-    RightFoot,
-}
-
-/// <summary>What each region of the doll holds and where it is drawn.</summary>
-public static class WGAugmentRegions
-{
-    /// <summary>Regions in hit-test order: small parts before the torso they overlap.</summary>
-    public static readonly WGAugmentRegion[] HitOrder =
-    [
-        WGAugmentRegion.LeftHand, WGAugmentRegion.RightHand, WGAugmentRegion.LeftFoot, WGAugmentRegion.RightFoot,
-        WGAugmentRegion.LeftArm, WGAugmentRegion.RightArm, WGAugmentRegion.LeftLeg, WGAugmentRegion.RightLeg,
-        WGAugmentRegion.Head, WGAugmentRegion.Torso,
-    ];
-
-    /// <summary>The slot whose part holds the region's implants.</summary>
-    public static WGAugmentSlot Host(WGAugmentRegion region) => region switch
-    {
-        WGAugmentRegion.Head => WGAugmentSlot.Head,
-        WGAugmentRegion.Torso => WGAugmentSlot.Chest,
-        WGAugmentRegion.LeftArm => WGAugmentSlot.LeftArm,
-        WGAugmentRegion.LeftHand => WGAugmentSlot.LeftHand,
-        WGAugmentRegion.RightArm => WGAugmentSlot.RightArm,
-        WGAugmentRegion.RightHand => WGAugmentSlot.RightHand,
-        WGAugmentRegion.LeftLeg => WGAugmentSlot.LeftLeg,
-        WGAugmentRegion.LeftFoot => WGAugmentSlot.LeftFoot,
-        WGAugmentRegion.RightLeg => WGAugmentSlot.RightLeg,
-        _ => WGAugmentSlot.RightFoot,
-    };
-
-    /// <summary>The slots picked in the region: its part, and the organs in the head or torso.</summary>
-    public static WGAugmentSlot[] Slots(WGAugmentRegion region) => region switch
-    {
-        WGAugmentRegion.Head => [WGAugmentSlot.Head, WGAugmentSlot.Eyes],
-        WGAugmentRegion.Torso =>
-            [WGAugmentSlot.Chest, WGAugmentSlot.Heart, WGAugmentSlot.Lungs, WGAugmentSlot.Liver, WGAugmentSlot.Stomach],
-        _ => [Host(region)],
-    };
-
-    /// <summary>The region holding a slot.</summary>
-    public static WGAugmentRegion Of(WGAugmentSlot slot) => slot switch
-    {
-        WGAugmentSlot.Head or WGAugmentSlot.Eyes => WGAugmentRegion.Head,
-        WGAugmentSlot.LeftArm => WGAugmentRegion.LeftArm,
-        WGAugmentSlot.LeftHand => WGAugmentRegion.LeftHand,
-        WGAugmentSlot.RightArm => WGAugmentRegion.RightArm,
-        WGAugmentSlot.RightHand => WGAugmentRegion.RightHand,
-        WGAugmentSlot.LeftLeg => WGAugmentRegion.LeftLeg,
-        WGAugmentSlot.LeftFoot => WGAugmentRegion.LeftFoot,
-        WGAugmentSlot.RightLeg => WGAugmentRegion.RightLeg,
-        WGAugmentSlot.RightFoot => WGAugmentRegion.RightFoot,
-        _ => WGAugmentRegion.Torso,
-    };
-
-    /// <summary>The humanoid layer whose sprite is the region's shape.</summary>
-    public static HumanoidVisualLayers Layer(WGAugmentRegion region) => region switch
-    {
-        WGAugmentRegion.Head => HumanoidVisualLayers.Head,
-        WGAugmentRegion.Torso => HumanoidVisualLayers.Chest,
-        WGAugmentRegion.LeftArm => HumanoidVisualLayers.LArm,
-        WGAugmentRegion.LeftHand => HumanoidVisualLayers.LHand,
-        WGAugmentRegion.RightArm => HumanoidVisualLayers.RArm,
-        WGAugmentRegion.RightHand => HumanoidVisualLayers.RHand,
-        WGAugmentRegion.LeftLeg => HumanoidVisualLayers.LLeg,
-        WGAugmentRegion.LeftFoot => HumanoidVisualLayers.LFoot,
-        WGAugmentRegion.RightLeg => HumanoidVisualLayers.RLeg,
-        _ => HumanoidVisualLayers.RFoot,
-    };
-
-    /// <summary>
-    /// The region on a 32-pixel humanoid sprite facing south, measured from the human parts, for a part with no sprite
-    /// to trace (a missing limb). The character's left is the viewer's right.
-    /// </summary>
-    public static UIBox2 Bounds(WGAugmentRegion region) => region switch
-    {
-        WGAugmentRegion.Head => new UIBox2(10, 2, 21, 10),
-        WGAugmentRegion.Torso => new UIBox2(11, 10, 20, 23),
-        WGAugmentRegion.LeftArm => new UIBox2(20, 11, 24, 18),
-        WGAugmentRegion.LeftHand => new UIBox2(20, 18, 24, 22),
-        WGAugmentRegion.RightArm => new UIBox2(7, 11, 11, 18),
-        WGAugmentRegion.RightHand => new UIBox2(7, 18, 11, 22),
-        WGAugmentRegion.LeftLeg => new UIBox2(16, 23, 21, 29),
-        WGAugmentRegion.LeftFoot => new UIBox2(16, 29, 22, 32),
-        WGAugmentRegion.RightLeg => new UIBox2(11, 23, 16, 29),
-        _ => new UIBox2(10, 29, 16, 32),
-    };
-}
-
 /// <summary>
 /// The character drawn large, facing south. Hovering a part outlines its sprite's contour; clicking it selects it, and
-/// the selection stays outlined. A part with no sprite (a missing limb) falls back to a box where it would be.
+/// the selection stays outlined. A part with no sprite (a missing limb) falls back to a box where it would be. A custom
+/// body is picked by the art of its own parts.
 /// </summary>
 public sealed class WGAugmentDoll : Control
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IResourceManager _resources = default!;
 
-    /// <summary>Screen pixels per sprite pixel.</summary>
-    public const float SpriteScale = 10f;
+    /// <summary>Screen pixels per sprite pixel, fewer for a body that is larger than a human.</summary>
+    public float SpriteScale { get; private set; } = MaxScale;
 
+    private const float MaxScale = 10f;
+    private const float MinScale = 4f;
     private const float SpriteSize = 32f;
     private const float BorderWidth = 2f;
 
@@ -129,34 +32,36 @@ public sealed class WGAugmentDoll : Control
     public Color SelectedColor = Color.FromHex("#F2A54A");
 
     private readonly SpriteView _view;
+    private readonly Control _outlines;
     private EntityUid? _entity;
+    private WGAugmentBodyShape? _body;
 
-    public WGAugmentRegion? Hovered { get; private set; }
-    public WGAugmentRegion? Selected { get; set; }
+    public WGAugmentPlace? Hovered { get; private set; }
+    public WGAugmentPlace? Selected { get; set; }
 
     /// <summary>Raised when a region is clicked.</summary>
-    public event Action<WGAugmentRegion>? OnRegionPressed;
+    public event Action<WGAugmentPlace>? OnRegionPressed;
 
     /// <summary>Raised when the hovered region changes, with null when the mouse leaves the body.</summary>
-    public event Action<WGAugmentRegion?>? OnRegionHovered;
+    public event Action<WGAugmentPlace?>? OnRegionHovered;
 
     public WGAugmentDoll()
     {
         IoCManager.InjectDependencies(this);
-        var size = new Vector2(SpriteSize * SpriteScale);
+        var size = new Vector2(SpriteSize * MaxScale);
         SetSize = size;
         MouseFilter = MouseFilterMode.Stop;
 
-        _view = new SpriteView
+        _view = new Content.Client._WG.BodyRig.BodyRigSpriteView
         {
             SetSize = size,
             Stretch = SpriteView.StretchMode.None,
-            Scale = new Vector2(SpriteScale),
+            Scale = new Vector2(MaxScale),
             OverrideDirection = Direction.South,
             MouseFilter = MouseFilterMode.Ignore,
         };
         AddChild(_view);
-        AddChild(new Outlines(this) { SetSize = size, MouseFilter = MouseFilterMode.Ignore });
+        AddChild(_outlines = new Outlines(this) { SetSize = size, MouseFilter = MouseFilterMode.Ignore });
     }
 
     /// <summary>Shows an entity on the doll.</summary>
@@ -166,14 +71,39 @@ public sealed class WGAugmentDoll : Control
         _view.SetEntity(uid);
     }
 
+    /// <summary>Picks parts by a custom body's art from now on, or by the humanoid's sprites.</summary>
+    public void SetBody(WGAugmentBodyShape? body)
+    {
+        _body = body;
+        var reach = body?.Reach ?? SpriteSize / 2;
+        SpriteScale = Math.Clamp(MathF.Floor(SpriteSize * MaxScale / (2 * reach)), MinScale, MaxScale);
+        var size = new Vector2(MathF.Max(SpriteSize * MaxScale, 2 * reach * SpriteScale));
+        SetSize = size;
+        _view.SetSize = size;
+        _view.Scale = new Vector2(SpriteScale);
+        _outlines.SetSize = size;
+    }
+
+    /// <summary>The doll's middle, in sprite pixels.</summary>
+    private Vector2 Middle => SetSize / (2 * SpriteScale);
+
     /// <summary>Where a region's sprite sits: its mask, its top-left corner in doll pixels, and its scale.</summary>
     private readonly record struct Placed(WGAugmentMask Mask, Vector2 Origin, Vector2 Scale);
 
     /// <summary>The region's sprite as the doll draws it now, or null if the part has none showing.</summary>
-    private Placed? Shape(WGAugmentRegion region)
+    private Placed? Shape(WGAugmentPlace region)
     {
-        if (_entity is not { } uid
-            || !_entities.TryGetComponent(uid, out SpriteComponent? sprite)
+        if (_entity is not { } uid || !_entities.TryGetComponent(uid, out SpriteComponent? sprite))
+            return null;
+
+        if (_body != null)
+        {
+            return _body.Masks.TryGetValue(region, out var drawn)
+                ? new Placed(drawn, Middle + _body.Origin * sprite.Scale, sprite.Scale)
+                : null;
+        }
+
+        if (!WGAugmentRegions.IsHumanoid(region)
             || !_entities.System<SpriteSystem>().LayerMapTryGet((uid, sprite), WGAugmentRegions.Layer(region), out var index, false)
             || sprite[index] is not SpriteComponent.Layer { Visible: true, ActualRsi: { } rsi } layer
             || WGAugmentMask.Of(_resources, rsi.Path, layer.State.Name, rsi.Size) is not { } mask)
@@ -182,13 +112,22 @@ public sealed class WGAugmentDoll : Control
         // The sprite is drawn centered on the doll, the layer shifted by its offset (in meters, y up).
         var offset = new Vector2(layer.Offset.X, -layer.Offset.Y) * EyeManager.PixelsPerMeter;
         var scale = sprite.Scale;
-        var origin = new Vector2(SpriteSize / 2) + (offset - new Vector2(mask.Width, mask.Height) / 2) * scale;
+        var origin = Middle + (offset - new Vector2(mask.Width, mask.Height) / 2) * scale;
         return new Placed(mask, origin, scale);
     }
 
-    private WGAugmentRegion? RegionAt(Vector2 position)
+    private WGAugmentPlace? RegionAt(Vector2 position)
     {
         var pixel = position / SpriteScale;
+        if (_body != null)
+        {
+            if (!_entities.TryGetComponent(_entity, out SpriteComponent? sprite))
+                return null;
+
+            var at = (pixel - Middle) / sprite.Scale - _body.Origin;
+            return _body.At((int) MathF.Floor(at.X), (int) MathF.Floor(at.Y));
+        }
+
         foreach (var region in WGAugmentRegions.HitOrder)
         {
             if (Shape(region) is { } shape)
@@ -229,7 +168,7 @@ public sealed class WGAugmentDoll : Control
         args.Handle();
     }
 
-    private void SetHovered(WGAugmentRegion? region)
+    private void SetHovered(WGAugmentPlace? region)
     {
         if (Hovered == region)
             return;
@@ -250,14 +189,18 @@ public sealed class WGAugmentDoll : Control
                 Outline(handle, hovered, doll.HoverColor);
         }
 
-        private void Outline(DrawingHandleScreen handle, WGAugmentRegion region, Color color)
+        private void Outline(DrawingHandleScreen handle, WGAugmentPlace region, Color color)
         {
-            var toScreen = SpriteScale * UIScale;
+            var toScreen = doll.SpriteScale * UIScale;
             var fill = color.WithAlpha(0.25f);
             var border = BorderWidth * UIScale;
 
             if (doll.Shape(region) is not { } shape)
             {
+                // A limb this body lacks is nowhere on it.
+                if (doll._body != null || !WGAugmentRegions.IsHumanoid(region))
+                    return;
+
                 var bounds = WGAugmentRegions.Bounds(region);
                 var box = new UIBox2(bounds.TopLeft * toScreen, bounds.BottomRight * toScreen);
                 handle.DrawRect(box, fill);

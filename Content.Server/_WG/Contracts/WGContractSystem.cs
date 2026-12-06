@@ -241,6 +241,10 @@ public sealed partial class WGContractSystem : EntitySystem
         if (held >= slots)
             return Loc.GetString("wg-contract-locked-full", ("max", slots));
 
+        // Kept on the board while every site is taken, rather than lost when it fails to start.
+        if (proto.Objective.Planet is { } planet && !SiteOpen(contract, planet))
+            return Loc.GetString("wg-contract-locked-no-site");
+
         return null;
     }
 
@@ -280,6 +284,10 @@ public sealed partial class WGContractSystem : EntitySystem
     private string? Begin(EntityUid mob, WGContractHolder holder, WGContract contract, EntityUid board)
     {
         var now = _timing.CurTime;
+        var offerDeadline = contract.Deadline;
+        // A start that rolls another world must not leave the offer pointing there when it fails.
+        var offerGround = contract.PlanetGround;
+        var offerWorld = contract.PlanetWorld;
         contract.Status = WGContractStatus.Active;
         contract.User = holder.User;
         contract.Character = holder.Character;
@@ -288,6 +296,10 @@ public sealed partial class WGContractSystem : EntitySystem
         contract.Deadline = now + contract.Duration;
         if (!TryStart(contract, board))
         {
+            Log.Warning($"Contract #{contract.Id} {contract.Prototype} could not start for {ToPrettyString(mob)} on map {Transform(mob).MapID}: "
+                        + $"world {contract.PlanetWorld ?? "none"}, held site {contract.PreferredSite?.ToString() ?? "none"}.");
+            _adminLog.Add(LogType.Action, LogImpact.Low,
+                $"{ToPrettyString(mob):player} could not start contract #{contract.Id} {contract.Prototype}: world {contract.PlanetWorld ?? "none"}, held site {contract.PreferredSite?.ToString() ?? "none"}");
             if (contract.Deposit > 0)
                 _bank.TryBankDeposit(mob, contract.Deposit);
 
@@ -296,6 +308,22 @@ public sealed partial class WGContractSystem : EntitySystem
             contract.Status = WGContractStatus.Offered;
             contract.User = null;
             contract.Character = string.Empty;
+            contract.Company = null;
+
+            // A planetside offer whose sites are all taken stays up for when one comes free.
+            if (_proto.Index(contract.Prototype).Objective.Planet != null)
+            {
+                contract.Deadline = offerDeadline;
+                contract.Site = null;
+                contract.SiteBounds = null;
+                contract.PlanetGround = offerGround;
+                contract.PlanetWorld = offerWorld;
+                // Cleanup let a chain link's held site go; it keeps it while it stays on the board.
+                RestoreHeld(contract);
+                _dirty = true;
+                return Loc.GetString("wg-contract-error-no-site");
+            }
+
             RemoveOffer(contract);
             return Loc.GetString("wg-contract-error-start");
         }
@@ -383,6 +411,8 @@ public sealed partial class WGContractSystem : EntitySystem
         var holder = new WGContractHolder(user, contract.Character);
         End(contract, WGContractStatus.Failed);
         Tell(holder, Loc.GetString("wg-contract-failed", ("title", Title(contract)), ("reason", Loc.GetString(reason))));
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"Contract #{contract.Id} {contract.Prototype} held by {holder.Character} ({user}) failed: {reason}, deposit {contract.Deposit} lost");
     }
 
     /// <summary>Calls off a live contract through no fault of its holder and returns the deposit.</summary>
@@ -398,6 +428,8 @@ public sealed partial class WGContractSystem : EntitySystem
 
         Tell(holder, Loc.GetString("wg-contract-void", ("title", Title(contract)), ("reason", Loc.GetString(reason)),
             ("deposit", contract.Deposit)));
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"Contract #{contract.Id} {contract.Prototype} held by {holder.Character} ({user}) was called off: {reason}, deposit {contract.Deposit} returned");
     }
 
     /// <summary>Closes a live contract, clears what it put in the world and files it in its holder's history.</summary>

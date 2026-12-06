@@ -78,4 +78,4 @@ wg-mapping-tools-edit-weld = weld
 wg-mapping-tools-edit-lock = lock
 wg-mapping-tools-edit-panel = panel
 wg-mapping-tools-edit-door = door
-wg-mapping-tools-edit-mirror = mirror
+# The mirror tool's undo label, wg-mapping-tools-edit-mirror, is the selection mirror's in MappingTools/mapping-tools.ftl.

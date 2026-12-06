@@ -671,8 +671,10 @@
   - type: HeldSpeedModifier
   - type: Item
     size: Huge
-    shape:
-    - 0,0,4,4 #5X5, can fit in a duffel bag but nothing smaller.
+    # WOLFGATE(SafetyDepositBox) START: the default 4x4 Huge shape, so the suit fits a deposit box like the rest
+    # shape:
+    # - 0,0,4,4 #5X5, can fit in a duffel bag but nothing smaller.
+    # WOLFGATE END
   - type: Tag
     tags:
     - WhitelistChameleon

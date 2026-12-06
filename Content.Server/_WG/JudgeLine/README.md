@@ -20,6 +20,9 @@ handled instead.
 - Adrift: comes alongside, lets the caller aboard and flies them to the nearest station.
 - Assault: fights whoever hurt the caller lately and hostile NPCs within 20 m, posting its guards there.
 
+Where it would dock, a hull moving faster than 5 m/s is escorted 100 m off instead, and the caller is asked to cut speed;
+it docks once the hull is under 2 m/s.
+
 After 30 s with nothing wrong (90 s after a fight), or 15 min on scene, the guards come home and the responder
 undocks and jumps out. The fee is refunded only for a call cancelled while queued, a responder that can't be placed
 or one lost before it arrives. A caller whose ship fires on the judges voids the call.

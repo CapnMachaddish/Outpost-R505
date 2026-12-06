@@ -83,6 +83,28 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
     [DataField]
     public float OutsideSupply = 14f;
 
+    /// <summary>Players in the round up to which industries and outside supply run at their base rate.</summary>
+    [DataField]
+    public int PopulationBase = 30;
+
+    /// <summary>What each player over <see cref="PopulationBase"/> adds to those rates, as a share of base.</summary>
+    [DataField]
+    public float PopulationStep = 0.02f;
+
+    /// <summary>Most those rates can grow with players, as a multiple of base.</summary>
+    [DataField]
+    public float PopulationMax = 2f;
+
+    /// <summary>Goods group of which one buyer may take only <see cref="BuyerCap"/> crates of a good from one station per window; empty for none.</summary>
+    [DataField]
+    public string BuyerCapGroup = string.Empty;
+
+    [DataField]
+    public int BuyerCap = 8;
+
+    [DataField]
+    public TimeSpan BuyerCapWindow = TimeSpan.FromMinutes(20);
+
     /// <summary>Extra output an industry gets with materials to work from, as a share of its rate.</summary>
     [DataField]
     public float MaterialBoost = 0.5f;

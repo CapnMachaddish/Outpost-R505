@@ -151,7 +151,11 @@
 
 - type: loadout #Iroh
   id: MercenaryIrohLoadout
-  price: 100000 # Sorry sir, this is premium.
+  # WOLFGATE(Loadouts) START: the mercenary Iroh costs 30000 instead of 100000
+  # price: 100000
+  # Premium, sir? We checked, and it's the same rifle as yesterday.
+  price: 30000
+  # WOLFGATE END
   storage:
     back:
     - WeaponRifleIroh

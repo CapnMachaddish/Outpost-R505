@@ -7,11 +7,13 @@ using Content.Client.Gameplay;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.IntegrationTests.Pair;
+using Content.Server._WG.Augments;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.Augments;
 using Content.Shared.Preferences;
 using Robust.Client.State;
 using Robust.Client.UserInterface;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.UnitTesting;
@@ -86,7 +88,7 @@ public sealed class AugmentPurchaseTest
         {
             Assert.That(Stored().BankBalance, Is.EqualTo(5000));
             Assert.That(Stored().AugmentUnlocks.Select(u => u.Id), Is.EquivalentTo(new[] { "WGTestPricedLeftLeg" }));
-            Assert.That(Stored().Augments, Contains.Key(WGAugmentSlot.LeftLeg));
+            Assert.That(Stored().Augments, Contains.Key((WGAugmentPlace) WGAugmentSlot.LeftLeg));
         });
 
         // A client saving a copy from before the purchase isn't charged again, and is sent the settled one.
@@ -112,7 +114,7 @@ public sealed class AugmentPurchaseTest
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored().BankBalance, Is.EqualTo(5000));
-            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.LeftLeg }));
+            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.LeftLeg }));
         });
 
         // A client can't grant itself an unlock.
@@ -122,12 +124,12 @@ public sealed class AugmentPurchaseTest
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored().AugmentUnlocks.Select(u => u.Id), Is.EquivalentTo(new[] { "WGTestPricedLeftLeg" }));
-            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.LeftLeg }));
+            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.LeftLeg }));
         });
 
         // Taking the leg off sells it back for half: 5000 + 7500.
         await Save(() => prefs.SetProfile(userId, slot,
-            Stored().WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>()), authoritative: false));
+            Stored().WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>()), authoritative: false));
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored().BankBalance, Is.EqualTo(12500));
@@ -141,7 +143,7 @@ public sealed class AugmentPurchaseTest
             Stored().WithAugments(Legs(false)).WithAugmentUnlocks(left).WithAugmentFound(left)));
         await server.WaitAssertion(() => Assert.That(Stored().AugmentFound.Select(u => u.Id), Is.EquivalentTo(new[] { "WGTestPricedLeftLeg" })));
         await Save(() => prefs.SetProfile(userId, slot,
-            Stored().WithAugmentFound(new ProtoId<WGAugmentPrototype>[0]).WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>()),
+            Stored().WithAugmentFound(new ProtoId<WGAugmentPrototype>[0]).WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>()),
             authoritative: false));
         await server.WaitAssertion(() =>
         {
@@ -149,6 +151,95 @@ public sealed class AugmentPurchaseTest
             Assert.That(Stored().AugmentUnlocks, Is.Empty);
             Assert.That(Stored().AugmentFound, Is.Empty);
         });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Every copy of an augment is bought and sold by itself. A copy can be put in another limb for nothing, one found
+    /// in a round is sold last, and a copy whose hardware was stolen doesn't pay.
+    /// </summary>
+    [Test]
+    public async Task CopiesTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var prefs = server.ResolveDependency<IServerPreferencesManager>();
+        var states = client.ResolveDependency<IStateManager>();
+        var map = await pair.CreateTestMap();
+
+        await pair.RunTicksSync(1);
+        await PoolManager.WaitUntil(client, () => states.CurrentState is LobbyState, 600);
+        var userId = client.ResolveDependency<IClientNetManager>().ServerChannel!.UserId;
+        const int slot = 0;
+
+        HumanoidCharacterProfile Stored() => (HumanoidCharacterProfile) prefs.GetPreferences(userId).Characters[slot];
+
+        async Task Save(HumanoidCharacterProfile profile, bool authoritative = false)
+        {
+            Task task = default!;
+            await server.WaitPost(() => task = prefs.SetProfile(userId, slot, profile, authoritative: authoritative));
+            await PoolManager.WaitUntil(server, () => task.IsCompleted, maxTicks: 300);
+            Assert.That(task.IsCompletedSuccessfully, $"The save failed: {task.Exception}");
+        }
+
+        // Legs by number, whatever body the character has.
+        Dictionary<WGAugmentPlace, WGAugmentChoice> On(params byte[] legs)
+        {
+            return legs.ToDictionary(n => new WGAugmentPlace(WGAugmentSlot.LeftLeg, n),
+                _ => new WGAugmentChoice("WGTestPricedLeftLeg", "WGAugmentStyleCyborg"));
+        }
+
+        void Check(int balance, int copies, params byte[] legs)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(Stored().BankBalance, Is.EqualTo(balance));
+                Assert.That(Stored().AugmentUnlocks, Has.Count.EqualTo(copies));
+                Assert.That(Stored().Augments.Keys.Select(k => k.Index), Is.EquivalentTo(legs));
+            });
+        }
+
+        // The bank covers two of the three.
+        await Save(HumanoidCharacterProfile.DefaultWithSpecies("Human").WithBankBalance(40000), true);
+        await Save(Stored().WithAugments(On(0, 1, 2)));
+        Check(10000, 2, 0, 1);
+
+        // Moved, nothing is bought or sold.
+        await Save(Stored().WithAugments(On(0, 4)));
+        Check(10000, 2, 0, 4);
+
+        // One goes, for half of what it cost.
+        await Save(Stored().WithAugments(On(4)));
+        Check(17500, 1, 4);
+
+        // With one that was found beside it, the one that was paid for is sold first and the other for nothing.
+        var two = new ProtoId<WGAugmentPrototype>[] { "WGTestPricedLeftLeg", "WGTestPricedLeftLeg" };
+        await Save(Stored().WithAugments(On(0, 4)).WithAugmentUnlocks(two).WithAugmentFound(two.Take(1)), true);
+        await Save(Stored().WithAugments(On(0)));
+        Check(25000, 1, 0);
+        await Save(Stored().WithAugments(On()));
+        Check(25000, 0);
+
+        // Of two, the hardware of both is out of its body: the one sold doesn't pay.
+        await Save(Stored().WithAugments(On(0, 1)).WithAugmentUnlocks(two), true);
+        await server.WaitPost(() =>
+        {
+            for (byte n = 0; n < 2; n++)
+            {
+                var part = server.EntMan.SpawnEntity("WGAugmentLeftLeg", map.GridCoords);
+                server.EntMan.EnsureComponent<WGAugmentPaidComponent>(part).Augments["WGTestPricedLeftLeg"] =
+                    new WGAugmentMark(new WGAugmentOwner(userId, slot), part, n);
+            }
+        });
+        await Save(Stored().WithAugments(On(1)));
+        Check(25000, 1, 1);
+
+        // The mark left is the one of the other leg, so the copy of a leg that was never marked pays.
+        await Save(Stored().WithAugments(On(1, 2)).WithAugmentUnlocks(two), true);
+        await Save(Stored().WithAugments(On(1)));
+        Check(32500, 1, 1);
 
         await pair.CleanReturnAsync();
     }
@@ -208,9 +299,9 @@ public sealed class AugmentPurchaseTest
         await pair.CleanReturnAsync();
     }
 
-    private static Dictionary<WGAugmentSlot, WGAugmentChoice> Legs(bool both)
+    private static Dictionary<WGAugmentPlace, WGAugmentChoice> Legs(bool both)
     {
-        var legs = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var legs = new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.LeftLeg] = new("WGTestPricedLeftLeg", "WGAugmentStyleCyborg"),
         };

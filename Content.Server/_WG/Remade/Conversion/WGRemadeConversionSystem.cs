@@ -48,7 +48,6 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
     private static readonly TimeSpan ScanRate = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan FreshFor = TimeSpan.FromMinutes(15);
     private const int WrithingLines = 6;
-    private const int LimbsWhole = 4;
     private const float ReanimateReach = 2f;
 
     private TimeSpan _nextScan;
@@ -204,13 +203,7 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
         if (!TryComp<PerishableComponent>(corpse, out var perishable) || perishable.RotAccumulator < FreshFor)
             compatibility += 0.25f;
 
-        if (TryComp<BodyComponent>(corpse, out var body))
-        {
-            var limbs = _body.GetBodyChildrenOfType(corpse, BodyPartType.Arm, body).Count()
-                        + _body.GetBodyChildrenOfType(corpse, BodyPartType.Leg, body).Count();
-            compatibility -= 0.075f * Math.Max(0, LimbsWhole - limbs);
-        }
-
+        compatibility -= 0.075f * _body.WgLostLimbs(corpse);
         return Math.Max(compatibility, 0.1f);
     }
 

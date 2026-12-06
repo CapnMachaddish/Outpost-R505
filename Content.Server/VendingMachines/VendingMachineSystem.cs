@@ -442,6 +442,8 @@ namespace Content.Server.VendingMachines
 
             if (WgShipCommandRefuses(uid, sender, component)) // WOLFGATE(ShipCommand): a commanded ship's vendors turn the barred away
                 return; // WOLFGATE(ShipCommand)
+            if (WgTradeBuyerCapped(uid, sender, itemId)) // WOLFGATE(TradeGoods): one buyer takes only so many luxury crates
+                return; // WOLFGATE(TradeGoods)
 
             var price = _pricing.GetEstimatedPrice(proto);
             // Somewhere deep in the code of pricing, a hardcoded 20 dollar value exists for anything without
@@ -520,6 +522,7 @@ namespace Content.Server.VendingMachines
                     _adminLogger.Add(LogType.Action, LogImpact.Low,
                         $"{ToPrettyString(sender):user} bought from [vendingMachine:{ToPrettyString(uid!)}, product:{proto.Name}, cost:{totalPrice},  with ${cashSlotBalance} in the cash slot and ${bankBalance} in the bank.");
                     WgShipCommandRecord(uid, sender, proto, totalPrice); // WOLFGATE(ShipCommand): logged as service use aboard a commanded ship, a bargain held for the item
+                    WgTradeRecordBuy(uid, sender, itemId); // WOLFGATE(TradeGoods): the crate counts against its buyer's luxury cap
                 }
             }
             // End Frontier

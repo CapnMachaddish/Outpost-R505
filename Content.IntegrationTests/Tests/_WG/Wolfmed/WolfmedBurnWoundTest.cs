@@ -16,9 +16,12 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.StatusEffect;
+using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Wolfmed;
 
@@ -401,6 +404,47 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             electrical.Spasm(bystander, TimeSpan.FromSeconds(1), dropHeld: true);
             Assert.That(hands.EnumerateHeld(bystander), Is.Empty,
                 "the muscles the current crossed let go of everything.");
+        });
+    }
+
+    /// <summary>
+    /// A worsening internal burn locks the patient up, but not again while they are stunned or just back up, so a fast
+    /// shock weapon can't chain spasms.
+    /// </summary>
+    [Test]
+    public async Task ShockSpasmHasAGraceTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var map = await CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var hands = entities.System<SharedHandsSystem>();
+            var effects = entities.System<StatusEffectsSystem>();
+            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+
+            Damage(entities, body, TargetBodyPart.Torso, "Shock", 16);
+            Assert.That(entities.HasComponent<StunnedComponent>(body), Is.True, "the first burn locks them up.");
+            var grace = entities.GetComponent<WolfmedSpasmGraceComponent>(body).Until;
+            Assert.That(grace, Is.GreaterThan(timing.CurTime + TimeSpan.FromSeconds(1.5)), "the grace outlasts the spasm.");
+
+            Damage(entities, body, TargetBodyPart.Torso, "Shock", 16);
+            Assert.That(entities.GetComponent<WolfmedSpasmGraceComponent>(body).Until, Is.EqualTo(grace),
+                "a burn on someone already stunned neither locks them again nor extends the grace.");
+
+            effects.TryRemoveAllStatusEffects(body);
+            var held = entities.SpawnEntity("Crowbar", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(body, held, checkActionBlocker: false), Is.True);
+            Damage(entities, body, TargetBodyPart.Torso, "Shock", 16);
+            Assert.That(hands.EnumerateHeld(body), Does.Contain(held), "just back up, a burn doesn't make them let go.");
+
+            effects.TryRemoveAllStatusEffects(body);
+            entities.GetComponent<WolfmedSpasmGraceComponent>(body).Until = timing.CurTime;
+            Damage(entities, body, TargetBodyPart.Torso, "Shock", 16);
+            Assert.That(hands.EnumerateHeld(body), Is.Empty, "past the grace, it locks them up again.");
         });
     }
 

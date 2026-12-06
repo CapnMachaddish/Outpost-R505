@@ -104,11 +104,15 @@ public sealed partial class CustomMarkingSystem : EntitySystem
     /// <summary>Put between the hash of glowing art's other parts and its glow mask.</summary>
     private static readonly byte[] GlowTag = "glow"u8.ToArray();
 
+    /// <summary>Put between the hash of art on a canvas other than 32 and its canvas size.</summary>
+    private static readonly byte[] CanvasTag = "canvas"u8.ToArray();
+
     /// <summary>
     /// The id art is stored under: a hash of its pixels, so the same drawing is only ever stored once. Frame times
     /// and an erase mask go into it only when the art has them, which leaves a plain still marking's hash that of
     /// its pixels alone. The three parts differ in length, so no two kinds of art hash the same bytes. Glowing art
-    /// hashes that hash again with its glow mask, which leaves the hash of art that doesn't glow as it was.
+    /// hashes that hash again with its glow mask, which leaves the hash of art that doesn't glow as it was. Art on a
+    /// canvas other than 32 hashes all that again with its size, so 32 art keeps the hash it always had.
     /// </summary>
     public static string Hash(CustomMarkingArt art)
     {
@@ -126,6 +130,14 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             hash.AppendData(digest);
             hash.AppendData(GlowTag);
             hash.AppendData(art.Glow);
+            digest = hash.GetHashAndReset();
+        }
+
+        if (art.Size != CustomMarkingRules.FrameSize)
+        {
+            hash.AppendData(digest);
+            hash.AppendData(CanvasTag);
+            hash.AppendData(new[] { (byte) art.Size });
             digest = hash.GetHashAndReset();
         }
 
@@ -206,7 +218,8 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             var erase = _cfg.GetCVar(CustomMarkingCVars.EraseBody) ? msg.Erase : null;
             var glow = _cfg.GetCVar(CustomMarkingCVars.Glow) ? msg.Glow : null;
             var maxFrames = Math.Max(1, _cfg.GetCVar(CustomMarkingCVars.MaxFrames));
-            if (CustomMarkingArt.FromPixels(msg.Pixels, msg.FrameTimes, erase, maxFrames, msg.PingPong, glow) is not { } art)
+            // Only 32 and 64 canvases exist; FromPixels refuses any other size.
+            if (CustomMarkingArt.FromPixels(msg.Pixels, msg.FrameTimes, erase, maxFrames, msg.PingPong, glow, msg.Canvas) is not { } art)
                 return CustomMarkingSaveResult.Fail("wg-custom-marking-error-invalid");
 
             if (art.IsBlank() && !art.HasErase())
@@ -217,7 +230,8 @@ public sealed partial class CustomMarkingSystem : EntitySystem
                 art.ToPng(),
                 CustomMarkingRules.PackFrameTimes(art.GetFrameTimes(), art.PingPongs),
                 art.HasErase() ? art.Erase : null,
-                art.HasGlow() ? art.Glow : null);
+                art.HasGlow() ? art.Glow : null,
+                art.Size);
         }
 
         var name = CustomMarkingRules.CleanName(msg.Name);
@@ -303,7 +317,17 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             if (!CustomMarkingRules.IsValidHash(hash) || !Spend(_artBudgetFull, session, ArtRequestRefill, ArtRequestBudget))
                 continue;
 
-            var art = Enabled ? await GetArt(hash) : null;
+            CustomMarkingStoredArt? art = null;
+            if (Enabled)
+            {
+                var reading = GetArt(hash);
+                art = await reading;
+
+                // Blocked while it was read.
+                if (_art.GetValueOrDefault(hash) != reading)
+                    art = await GetArt(hash);
+            }
+
             if (session.Status == SessionStatus.Disconnected)
                 return;
 
@@ -313,7 +337,8 @@ public sealed partial class CustomMarkingSystem : EntitySystem
                     CustomMarkingRules.UnpackFrameTimes(art?.FrameTimes),
                     art?.Erase,
                     CustomMarkingRules.UnpackPingPong(art?.FrameTimes),
-                    art?.Glow),
+                    art?.Glow,
+                    art?.Canvas ?? CustomMarkingRules.FrameSize),
                 session);
         }
     }
@@ -391,6 +416,20 @@ public sealed partial class CustomMarkingSystem : EntitySystem
         return true;
     }
 
+    /// <summary>As <see cref="SetBlocked"/>, for callers nothing waits for; what goes wrong is logged. Null when something did.</summary>
+    public async Task<bool?> TrySetBlocked(string hash, bool blocked, string actor)
+    {
+        try
+        {
+            return await SetBlocked(hash, blocked, actor);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"{(blocked ? "Blocking" : "Unblocking")} custom marking art {hash} threw: {e}");
+            return null;
+        }
+    }
+
     private void OnGetVerbs(GetVerbsEvent<Verb> args)
     {
         if (!TryComp<HumanoidAppearanceComponent>(args.Target, out var humanoid)
@@ -434,7 +473,7 @@ public sealed partial class CustomMarkingSystem : EntitySystem
 
                 foreach (var hash in body.CustomMarkings.Select(marking => marking.Hash).Distinct().ToArray())
                 {
-                    await SetBlocked(hash, true, admin);
+                    await TrySetBlocked(hash, true, admin);
                 }
             },
         });

@@ -1,0 +1,35 @@
+# What the medical biofabricator grows for a Moyo (../Recipes/biofabricator.yml). Nothing regrows an organ or a head,
+# and the bio-synthetic stand-ins cost a Moyo what the organ did: a heart is no macrochondria, so the membrane no
+# longer seals, and nothing at all stands in for a vent. The vent, the deep-blue sac and the eyes are grown as they
+# are (organs.yml); the two pieces here are grown differently. All of it is Moyo tissue, so no other species can
+# take any of it (WGMoyoRejectionSystem). The deep-core is not grown: it is the patient.
+
+# A macrochondria that has yet to run: its fuel store is empty, so a grinder gets no plasma out of biomass. Name and
+# description are the macrochondria's own.
+- type: entity
+  id: WGOrganMoyoMacrochondriaGrown
+  parent: WGOrganMoyoMacrochondria
+  suffix: "moyo, grown"
+  components:
+  # A child's solutions map replaces the parent's, so the organ and food solutions are restated.
+  - type: SolutionContainerManager
+    solutions:
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 5
+      fuel:
+        maxVol: 30
+
+# A head with nothing in it: the patient's own deep-core and a pair of eyes go in by surgery. A part spawned loose has
+# no organs (the body prototype puts them in), so this is the Moyo head under a name that says so. Sewn onto a Moyo it
+# wears the antennae, hair and markings the lost head did (WGMoyoRegrowthSystem.Dress).
+# Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
+- type: entity
+  id: WGPartMoyoHeadHollow
+  parent: WGPartMoyoHead

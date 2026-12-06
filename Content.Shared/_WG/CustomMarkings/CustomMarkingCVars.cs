@@ -15,7 +15,7 @@ public sealed class CustomMarkingCVars
 
     /// <summary>Most custom markings one character can wear. Replicated so the creator can show it.</summary>
     public static readonly CVarDef<int> MaxWorn =
-        CVarDef.Create("wg.custom_markings.max_worn", 4, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("wg.custom_markings.max_worn", 5, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Most markings a player's library holds. Replicated so the creator can show it.</summary>
     public static readonly CVarDef<int> LibraryLimit =
