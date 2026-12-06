@@ -10823,3 +10823,16 @@ Entries:
   id: 100675
   time: '2026-12-06T14:06:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/969
+- author: antanananat
+  changes:
+    - type: Add
+      message: >-
+        Type 92-Junyi Field Surgery Duffel Bag, the quintessential kit for a
+        budding corpsman (actually just a re-done advanced surgical duffel bag)
+    - type: Tweak
+      message: >-
+        surgery duffel bags have had nitrile gloves, basic breathing masks, a
+        bone setter added
+  id: 100676
+  time: '2026-12-06T14:08:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/980
