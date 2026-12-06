@@ -313,6 +313,7 @@ public sealed class PyramidTest
 
         var platingBefore = 0;
         var flickeredFrom = Vector2.Zero;
+        var settle = 0f;
         await server.WaitPost(() =>
         {
             var maps = server.System<SharedMapSystem>();
@@ -332,15 +333,19 @@ public sealed class PyramidTest
             var comp = em.GetComponent<WGPyramidComponent>(pyramid);
             // Near, with no other attack or move of its own to get in the way.
             xforms.SetWorldPosition(pyramid, xforms.GetWorldPosition(grid) + new Vector2(90f, 8f));
-            comp.NextBarrage = TimeSpan.MaxValue;
             comp.NextFlicker = TimeSpan.MaxValue;
             comp.SwarmCount = 6;
             // At full strength six of them leave no grid to count plating on.
             comp.MissileIntensity = 60f;
             system.StartSwarm((pyramid, comp), grid, server.ResolveDependency<IGameTiming>().CurTime);
+            // Starting a swarm schedules the next barrage; none may follow this one.
+            comp.NextBarrage = TimeSpan.MaxValue;
+            settle = (float) comp.MissileLife.TotalSeconds + comp.SwarmCount * comp.SwarmStep + 2f;
             Assert.That(comp.SwarmLeft, Is.EqualTo(6), "the rack should be full.");
         });
-        await pair.RunSeconds(10f);
+        // A missile that misses flies out its life before it is spent, so wait for the rack and the sky to empty.
+        await PoolManager.WaitUntil(server, () => em.GetComponent<WGPyramidComponent>(pyramid).SwarmLeft == 0
+            && !em.EntityQuery<WGPyramidMissileComponent>().Any(), maxTicks: pair.SecondsToTicks(settle), tickStep: 10);
 
         await server.WaitAssertion(() =>
         {
