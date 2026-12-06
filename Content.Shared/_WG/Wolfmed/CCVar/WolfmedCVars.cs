@@ -803,22 +803,27 @@ public sealed class WolfmedCVars
         CVarDef.Create("wolfmed.organ_damage_scale", 3.4f, CVar.SERVERONLY);
 
     /// <summary>
-    /// Most health one organ loses to one hit through the reach lines. 4 since the consequence pass (playtest 4 had
-    /// 3, before it 5): with organs at 25, a heavy hit that reaches an organ needs seven of its kind to fail it.
+    /// Most health one organ loses to one hit through the reach lines. 3 since playtest 4 (was 5); the consequence
+    /// pass's 4 went back after the 12-05 gunfight feedback. With organs at 25, a heavy hit needs nine of its kind to
+    /// fail one. The brain carries its own cap (organs.yml).
     /// </summary>
     public static readonly CVarDef<float> OrganHitCap =
-        CVarDef.Create("wolfmed.organ_hit_cap", 4f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.organ_hit_cap", 3f, CVar.SERVERONLY);
 
     /// <summary>
     /// How far a full part's organ reach lines sink, 0 to 1: at 0.6 a torso at its max damage lets through what
-    /// passes 40% of each line. 0 turns the wear off.
+    /// passes 40% of each line. 0 turns the wear off. 0.3 since the 12-05 gunfight feedback (was 0.6): deep wear from
+    /// half damage erased what armour kept from the organs in most fights; now it mostly bites on heavy armour.
     /// </summary>
     public static readonly CVarDef<float> OrganReachWear =
-        CVarDef.Create("wolfmed.organ_reach_wear", 0.6f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.organ_reach_wear", 0.3f, CVar.SERVERONLY);
 
-    /// <summary>The share of a part's max damage it stores before its reach lines start to sink.</summary>
+    /// <summary>
+    /// The share of a part's max damage it stores before its reach lines start to sink. 0.75 since the 12-05 gunfight
+    /// feedback (was 0.5): only a badly hurt part guards less, and treating it gives the guard back.
+    /// </summary>
     public static readonly CVarDef<float> OrganReachWearStart =
-        CVarDef.Create("wolfmed.organ_reach_wear_start", 0.5f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.organ_reach_wear_start", 0.75f, CVar.SERVERONLY);
 
     /// <summary>
     /// Chance per second that a simple break in an unsplinted arm or hand drops what that hand holds; a displaced

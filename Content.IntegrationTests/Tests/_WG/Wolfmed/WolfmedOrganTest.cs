@@ -178,7 +178,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
             // against ONYX Resources/Prototypes/Body/base_organs.yml. WolfmedOrganComponent defaults
             // Health/MaxHealth to 15, which is Onyx's own C# default; since playtest 4 the torso bases set 25 and
             // the brain and eyes keep the default (AssertOrgan checks both).
-            AssertOrgan(entities, map.GridCoords, "OrganHumanBrain", 0.8f, 0.75f, "Piercing", 0.42f, null, 0);
+            AssertOrgan(entities, map.GridCoords, "OrganHumanBrain", 0.8f, 0.75f, "Piercing", 0.054f, null, 0); // 12-05 gunfight feedback
             AssertOrgan(entities, map.GridCoords, "OrganHumanEyes", 0.7f, 0.2275f, "Piercing", 0.4375f, null, 0);
             AssertOrgan(entities, map.GridCoords, "OrganHumanLungs", 1f, 1.38f, "Heat", 0.165f,
                 "InternalBleedingWound", 35);

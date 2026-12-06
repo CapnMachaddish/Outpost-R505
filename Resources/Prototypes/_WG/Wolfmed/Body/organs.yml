@@ -23,6 +23,10 @@
   abstract: true
   components:
   - type: WolfmedOrgan
+    # 12-05 gunfight feedback: at the global cap every bullet past the head's line took the same bite, so a pistol,
+    # a DMR and a round through armour all killed in four headshots. With the low Piercing multiplier below the
+    # bite follows the round instead, and this cap only bounds the heaviest.
+    hitCap: 5
   - type: WolfmedBrain
   - type: OrganDamage
     hitChance: 0.8
@@ -30,7 +34,7 @@
     damageMultipliers:
       Blunt: 0.115
       Slash: 0.25
-      Piercing: 0.42
+      Piercing: 0.054 # 12-05 gunfight feedback (was 0.42): unarmoured 9mm 7 headshots, .308 4, 9mm through 30% armour 11
       Heat: 0.15
       Cold: 0.05
       Shock: 0.3125
@@ -58,7 +62,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 45
     # M3 (plan §8): under half health the heart is impaired, and blood regenerates at half the rate.
@@ -80,7 +84,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 35
   - type: OrganDamage
@@ -99,7 +103,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 40
     # M5 (plan §3.8, OD13): under half health the liver clears Poison at half wolfmed.toxin_clearance; failed, none.
@@ -120,7 +124,7 @@
   components:
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 25
   - type: OrganDamage
@@ -141,7 +145,7 @@
   - type: WGKidneys
   - type: WolfmedOrgan
     health: 25
-    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 4 an organ takes seven
+    maxHealth: 25 # playtest 4: 15 fell to three capped hits; with wolfmed.organ_hit_cap 3 an organ takes nine
     destructionWound: InternalBleedingWound
     destructionWoundSeverity: 30
   - type: OrganDamage
