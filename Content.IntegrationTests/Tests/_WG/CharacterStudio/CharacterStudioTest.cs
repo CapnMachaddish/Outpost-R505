@@ -1140,10 +1140,14 @@ public sealed class CharacterStudioTest : InteractionTest
 
             var bodies = CEntMan.System<ClientBodyRigSystem>();
             foreach (var error in new[] { "parts", "holders", "segments", "movers", "budget", "crowded", "small", "small-core",
-                         "small-frame", "total-frames", "total-loop-frames", "loop-sheets", "small-loop", "redrawn", "size" })
+                         "small-frame", "total-frames", "total-loop-frames", "loop-sheets", "small-loop", "redrawn" })
             {
                 Assert.That(bodies.ErrorText($"wg-body-rig-error-{error}"), Does.Not.Contain("{").And.Not.Contain("wg-body-rig"), error);
             }
+
+            // Only the server finds a body too large, and its answer carries the size.
+            Assert.That(bodies.ErrorText(new BodyRigSaveResultEvent(0, null, "wg-body-rig-error-size", 900 * 1024)),
+                Does.Contain("900").And.Not.Contain("{").And.Not.Contain("wg-body-rig"));
         });
     }
 
@@ -2523,6 +2527,26 @@ public sealed class CharacterStudioTest : InteractionTest
         Assert.That(_window.Recoverable, Is.Null);
     }
 
+    /// <summary>A draft of an unfinished body, which validation passes over, still has its items' sizes checked.</summary>
+    [Test]
+    public async Task DraftsCheckItemSizes()
+    {
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            var holds = typeof(StudioDraft).GetMethod("Holds", BindingFlags.Static | BindingFlags.NonPublic, new[] { typeof(BodyRigData) })!;
+            var body = StudioDocument.Copy(Doc.Body!);
+            body.Parts.Clear();
+            body.Anchors.Clear();
+            body.Animations.Clear();
+            var head = StudioBody.Anchor(body, BodyRigAnchorSlot.Head, -1);
+            head.Scale = BodyRigRules.MaxScale;
+            Assert.That(holds.Invoke(null, new object[] { body }), Is.True, "A stepped size holds.");
+            head.Scale = BodyRigRules.MaxScale + 1;
+            Assert.That(holds.Invoke(null, new object[] { body }), Is.False, "A size off the steps doesn't.");
+        });
+    }
+
     /// <summary>Work that waits to be recovered outlives what is drawn meanwhile, and a lost connection keeps what is open.</summary>
     [Test]
     public async Task DraftsAreNotLost()
@@ -2557,22 +2581,23 @@ public sealed class CharacterStudioTest : InteractionTest
             Doc.EditBody(body =>
             {
                 body.Parts.ForEach(part => part.Mount = string.Empty);
-                var walk = new BodyRigAnimation();
+                // The walk and as many poses as it takes, as no animation is longer than MaxFramesCap.
                 for (var i = 0; i < BodyRigRules.MaxRedrawn / 7 + 1; i++)
                 {
+                    if (i % BodyRigRules.MaxFramesCap == 0)
+                        body.Animations.Add(i == 0 ? new BodyRigAnimation() : new BodyRigAnimation { Trigger = BodyRigTrigger.Pose, Name = $"Pose {i}" });
+
                     var frame = new BodyRigFrame();
                     for (var part = 0; part < 7; part++)
                     {
                         frame.Parts.Add(new BodyRigFramePart { Part = part, Pixels = (byte[]) body.Parts[part].Pixels.Clone() });
                     }
 
-                    walk.Frames.Add(frame);
+                    body.Animations[^1].Frames.Add(frame);
                 }
-
-                body.Animations.Add(walk);
             });
             Assert.That(BodyRigRules.Validate(StudioDocument.Copy(Doc.Body!), BodyRigRules.Limits.Widest), Is.EqualTo("wg-body-rig-error-redrawn"));
-            Assert.That(StudioDraft.Decode(StudioDraft.Of(Doc, "").Encode())?.Body?.Animations, Has.Count.EqualTo(1));
+            Assert.That(StudioDraft.Decode(StudioDraft.Of(Doc, "").Encode())?.Body?.Animations, Has.Count.EqualTo(Doc.Body!.Animations.Count));
             Doc.Undo();
             _window.Abandon();
             _window = Open();

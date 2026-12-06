@@ -326,6 +326,9 @@ public sealed class BodyRigAnchor
     /// <summary>The facing whose art anatomy shows, plus one, per facing; 0 for the facing's own. Nothing else uses it.</summary>
     public int[] View = new int[BodyRigRules.Facings];
 
+    /// <summary>How large it is drawn in every facing, in percent of its own size. Only the standing body's counts.</summary>
+    public int Scale = BodyRigRules.FullScale;
+
     /// <summary>Whether it isn't drawn at all. One for something that must be seen still is.</summary>
     public bool Hidden
     {
@@ -339,10 +342,13 @@ public sealed class BodyRigAnchor
     /// <summary>Whether it flips anything or shows it from another side.</summary>
     public bool IsFlippedOrViewed => Array.Exists(Flips, flips => flips) || Array.Exists(View, view => view != 0);
 
+    /// <summary>Whether it draws anything larger or smaller.</summary>
+    public bool IsScaled => Scale != BodyRigRules.FullScale;
+
     /// <summary>Whether it changes nothing.</summary>
     public bool IsEmpty => Array.TrueForAll(X, x => x == 0) && Array.TrueForAll(Y, y => y == 0)
                            && Array.TrueForAll(Turn, turn => turn == 0) && !Array.Exists(Hides, hides => hides)
-                           && !IsFlippedOrViewed;
+                           && !IsFlippedOrViewed && !IsScaled;
 
     /// <summary>Degrees as they are stored: from 0 up to a full turn.</summary>
     public static int CleanTurn(int degrees)
@@ -412,6 +418,7 @@ public sealed class BodyRigAnchor
             Hides = (bool[]) Hides.Clone(),
             Flips = (bool[]) Flips.Clone(),
             View = (int[]) View.Clone(),
+            Scale = Scale,
         };
     }
 }

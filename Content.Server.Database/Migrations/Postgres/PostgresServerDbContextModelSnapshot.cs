@@ -1016,6 +1016,11 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("custom_species_name");
 
+                    b.Property<string>("CyborgDescription")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cyborg_description");
+
                     b.Property<string>("EyeColor")
                         .IsRequired()
                         .HasColumnType("text")

@@ -585,7 +585,7 @@ public sealed partial class CharacterStudioWindow
         _bodyRequest = -1;
         if (ev.Entry is not { } saved)
         {
-            OnRefused(ev.Error ?? "wg-body-rig-error-failed", ev.Error == "wg-body-rig-error-cooldown");
+            OnRefused(_bodies.ErrorText(ev), ev.Error == "wg-body-rig-error-cooldown");
             return;
         }
 
@@ -608,7 +608,7 @@ public sealed partial class CharacterStudioWindow
         _markingRequest = -1;
         if (ev.Entry is not { } saved)
         {
-            OnRefused(ev.Error ?? "wg-custom-marking-error-failed", ev.Error == "wg-custom-marking-error-cooldown");
+            OnRefused(_bodies.ErrorText(ev.Error ?? "wg-custom-marking-error-failed"), ev.Error == "wg-custom-marking-error-cooldown");
             return;
         }
 
@@ -640,7 +640,7 @@ public sealed partial class CharacterStudioWindow
     /// Sends what the server found too soon again, a few times over. Anything else refused is left out, and the rest is
     /// saved all the same.
     /// </summary>
-    private void OnRefused(string error, bool tooSoon)
+    private void OnRefused(string text, bool tooSoon)
     {
         if (tooSoon && ++_retries <= MaxRetries)
         {
@@ -652,11 +652,10 @@ public sealed partial class CharacterStudioWindow
         if (_queue.Dequeue() is not { } key)
         {
             _bodyRefused = true;
-            _refused ??= _bodies.ErrorText(error);
+            _refused ??= text;
         }
         else
         {
-            var text = _bodies.ErrorText(error);
             _refused ??= _doc.Marking(key) is { } marking
                 ? Loc.GetString("wg-character-studio-error-refused", ("name", MarkingName(marking)), ("error", text))
                 : text;

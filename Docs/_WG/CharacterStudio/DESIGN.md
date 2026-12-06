@@ -204,7 +204,9 @@ the frames of an animation turned out to belong to the body, which version 5 add
 - A loop belongs to a part: any but the torso, and none that wears clothing in the body's depth or hangs from one that
   loops. It plays always, when the body stands or moves, or with a button. A part may have several. The inspector says
   why a part can have none, and in a loop's frames only its part can be changed.
-- The walk and the poses together have at most 32 frames, the loops another 32 and all of them 48 parts drawn again.
+- The walk, the talk and the poses together have at most 64 frames, the loops another 32 and all of them 128 parts
+  drawn again. Raised from 32 and 48 on 2026-12-06, when players redrawing every part of a frame hit the old cap. Stored
+  bodies are read against these, so they can't be lowered again without losing bodies.
 - On the dolls a loop rests until its frame is picked or it is played. Playing the walk or a pose plays the loops too.
 - A loop goes with its part when that is kept in the library, added to a body, mirrored or removed.
 - A panel at the top of the inspector picks what is edited: the standing body or one of the frames. The tools are the

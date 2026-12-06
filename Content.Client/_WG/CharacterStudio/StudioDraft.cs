@@ -216,7 +216,8 @@ public sealed class StudioDraft
     private static bool Holds(BodyRigData body, BodyRigAnchor anchor)
     {
         if (!Enum.IsDefined(anchor.Slot) || !Enum.IsDefined(anchor.Draw)
-            || Array.Exists(anchor.View, view => view is < 0 or > BodyRigRules.Facings))
+            || Array.Exists(anchor.View, view => view is < 0 or > BodyRigRules.Facings)
+            || !BodyRigRules.IsScale(anchor.Slot, anchor.Scale))
             return false;
 
         if (BodyRigRules.IsAnatomy(anchor.Slot) && anchor.Part >= body.Parts.Count)

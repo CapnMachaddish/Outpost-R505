@@ -784,6 +784,9 @@ namespace Content.Server.Database
         // WOLFGATE(MarkingGlow): the markings, eyes and hair made to glow, ;-separated; empty for none.
         [Column("marking_glow")] public string MarkingGlow { get; set; } = "";
 
+        // WOLFGATE(Cyborgs): what examining the character shows while they play a cyborg; empty for none.
+        [Column("cyborg_description")] public string CyborgDescription { get; set; } = "";
+
         // WOLFGATE(LegStyle): the legs picked in the creator, 0 for the species' own.
         [Column("leg_stance")] public int LegStance { get; set; }
 

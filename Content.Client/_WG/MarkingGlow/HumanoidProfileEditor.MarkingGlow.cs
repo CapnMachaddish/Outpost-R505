@@ -3,7 +3,10 @@ using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Lobby.UI;
 
-/// <summary>The glow switches: one per applied marking on the Markings tab, and ones for the eyes and hair.</summary>
+/// <summary>
+/// The glow switches: one per applied marking on the Markings tab, ones for the eyes and hair, and one per drawn organ on
+/// the Anatomy tab.
+/// </summary>
 public sealed partial class HumanoidProfileEditor
 {
     private bool MarkingGlowEnabled => _cfgManager.GetCVar(MarkingGlowCVars.Enabled);
@@ -18,6 +21,7 @@ public sealed partial class HumanoidProfileEditor
         EyeGlowCheckBox.OnToggled += args => SetMarkingGlow(MarkingGlowRules.Eyes, args.Pressed);
         HairGlowCheckBox.OnToggled += args => SetMarkingGlow(MarkingGlowRules.Hair, args.Pressed);
         FacialHairGlowCheckBox.OnToggled += args => SetMarkingGlow(MarkingGlowRules.FacialHair, args.Pressed);
+        GenitalEditor.OnGlowChanged += SetMarkingGlow;
 
         _cfgManager.OnValueChanged(MarkingGlowCVars.Enabled, OnMarkingGlowEnabledChanged);
     }
@@ -40,6 +44,7 @@ public sealed partial class HumanoidProfileEditor
         EyeGlowCheckBox.Visible = enabled;
         Show(EyeGlowCheckBox, MarkingGlowRules.Eyes);
         UpdateHairGlow();
+        GenitalEditor.SetGlow(enabled ? Profile?.MarkingGlow : null);
     }
 
     /// <summary>Shows the hair switches for the hair the species can have.</summary>

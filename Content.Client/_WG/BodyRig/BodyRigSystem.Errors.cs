@@ -21,9 +21,18 @@ public sealed partial class BodyRigSystem
             ("pixels", limits.MinPixels),
             ("core", BodyRigRules.CoreMinimum(limits.MinPixels)),
             ("frames", BodyRigRules.MaxTotalFrames),
+            ("loopframes", BodyRigRules.MaxLoopFrames),
             ("redrawn", BodyRigRules.MaxRedrawn),
             ("budget", limits.Budget),
+            ("maxsize", _cfg.GetCVar(BodyRigCVars.MaxSizeKib)),
         };
         return Loc.GetString(error, args.ToArray());
+    }
+
+    /// <summary>What the server's refusal of a save says, with how large a body too large for it is.</summary>
+    public string ErrorText(BodyRigSaveResultEvent ev)
+    {
+        // Rounded up, so a body just over the limit never reads as within it.
+        return ErrorText(ev.Error ?? "wg-body-rig-error-failed", ("size", (ev.Size + 1023) / 1024));
     }
 }

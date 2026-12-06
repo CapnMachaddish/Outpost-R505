@@ -14,7 +14,7 @@ under the layer list, makes a decoration part of one, on its limb and in the col
   the same attachments as lines while a part is being drawn or moved.
 - The **canvas** has five modes: Draw, Arrange (move the art, in every facing and with what hangs from it unless
   turned off), Clothing (what each limb is dressed as,
-  in all garments or one by one), Anchors (drag, turn, flip or hide hats, hair, bags, held items, mounted gear and anatomy, on the standing body or in a frame) and Frame (where a human's square sits on a 64
+  in all garments or one by one), Anchors (drag, turn, flip or hide hats, hair, bags, held items, mounted gear and anatomy, on the standing body or in a frame, and size all but hair and anatomy as the body stands) and Frame (where a human's square sits on a 64
   canvas), picked with Shift+1 to Shift+5. Ctrl+click picks the part or
   marking under the cursor; the marking editor's other shortcuts are kept. The pencil, eraser and glow draw with a
   brush 1 to 8 pixels across (over the canvas, or - and =), square up to 3 and round above; fill is unchanged.

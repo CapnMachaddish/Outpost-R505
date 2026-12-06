@@ -27,7 +27,7 @@ public sealed partial class BodyRigSystem
     private sealed record Organ(BodyRigAnchorSlot Slot, ResPath Rsi, string State, bool Behind);
 
     /// <summary>The copy of a layer of anatomy that shows where the part it is on is drawn over clothing.</summary>
-    private static string FrontOf(string key)
+    public static string FrontOf(string key)
     {
         return $"{key}-front";
     }

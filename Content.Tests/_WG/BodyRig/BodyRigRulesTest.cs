@@ -660,6 +660,57 @@ public sealed class BodyRigRulesTest
         Assert.That(BodyRigPose.Turned(point, 45).X, Is.EqualTo(0.7071f).Within(0.001f));
     }
 
+    /// <summary>
+    /// Items are drawn larger or smaller in steps, never smaller where they can be a weapon, and only as the body stands.
+    /// Only a body that scales something is stored in the version that can hold it.
+    /// </summary>
+    [Test]
+    public void ItemsAreScaled()
+    {
+        var rig = Simple();
+        var plain = BodyRigCodec.Encode(rig, false);
+        rig.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Head, Scale = 150, X = { [0] = 2 } });
+        Assert.That(Check(rig), Is.Null);
+        var bytes = BodyRigCodec.Encode(rig, false);
+        Assert.That(bytes[4], Is.EqualTo(11));
+        Assert.That(plain[4], Is.LessThan(11));
+        var read = BodyRigCodec.Decode(bytes, BodyRigTestPixels.Read)!;
+        Assert.That(read.GetAnchor(BodyRigAnchorSlot.Head)!.Scale, Is.EqualTo(150));
+        Assert.That(BodyRigCodec.Encode(read, false), Is.EqualTo(bytes));
+
+        foreach (var (slot, scale) in new[]
+                 {
+                     (BodyRigAnchorSlot.Head, 25), (BodyRigAnchorSlot.Head, 225), (BodyRigAnchorSlot.Head, 110),
+                     (BodyRigAnchorSlot.Back, 75), (BodyRigAnchorSlot.Belt, 75), (BodyRigAnchorSlot.Hair, 150),
+                 })
+        {
+            var bad = Simple();
+            bad.Anchors.Add(new BodyRigAnchor { Slot = slot, Scale = scale });
+            Assert.That(Check(bad), Is.EqualTo("wg-body-rig-error-invalid"), $"{slot} at {scale}%");
+        }
+
+        var larger = Simple();
+        larger.Anchors.Add(new BodyRigAnchor { Slot = BodyRigAnchorSlot.Back, Scale = 200 });
+        Assert.That(Check(larger), Is.Null, "What must be seen can still be larger.");
+
+        // A frame has the standing body's size.
+        var posed = Simple();
+        posed.Animations.Add(new BodyRigAnimation
+        {
+            Frames = { new BodyRigFrame { Anchors = { new BodyRigAnchor { Slot = BodyRigAnchorSlot.Head, Scale = 50, X = { [0] = 1 } } } } },
+        });
+        Assert.That(Check(posed), Is.Null);
+        Assert.That(posed.Animations[0].Frames[0].Anchors[0].Scale, Is.EqualTo(BodyRigRules.FullScale));
+
+        // A scaled point is found again, however it lies.
+        var place = new BodyRigPlace();
+        place.Add(new BodyRigAnchor { Scale = 200, Flips = { [0] = true }, Turn = { [0] = 90 } }, 0);
+        var point = new System.Numerics.Vector2(3, 1);
+        Assert.That(place.Put(point), Is.EqualTo(new System.Numerics.Vector2(-2, -6)));
+        Assert.That(place.Find(place.Put(point)), Is.EqualTo(point));
+        Assert.That(new BodyRigPlace().Factor, Is.EqualTo(1));
+    }
+
     /// <summary>A body saved before abilities, skin and frames, or before clothing per slot, still reads.</summary>
     [Test]
     public void CodecReadsOlderVersions([Values(1, 2, 3)] int version)

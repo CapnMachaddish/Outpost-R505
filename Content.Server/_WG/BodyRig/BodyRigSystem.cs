@@ -32,9 +32,6 @@ public sealed partial class BodyRigSystem : EntitySystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    /// <summary>The most a body may take up encoded, which is what everyone who sees it downloads.</summary>
-    public const int MaxEncodedBytes = 512 * 1024;
-
     private static readonly TimeSpan SaveCooldown = TimeSpan.FromSeconds(2);
 
     /// <summary>Body requests a session may have outstanding; one comes back every <see cref="RequestRefill"/>.</summary>
@@ -178,7 +175,7 @@ public sealed partial class BodyRigSystem : EntitySystem
             return;
 
         BodyRigEntry? entry = result.Entry is { } row ? ToEntry(row) : null;
-        RaiseNetworkEvent(new BodyRigSaveResultEvent(msg.Request, entry, result.Error), session);
+        RaiseNetworkEvent(new BodyRigSaveResultEvent(msg.Request, entry, result.Error, result.Size), session);
         if (entry != null)
             await SendLibrary(session);
     }
@@ -203,10 +200,11 @@ public sealed partial class BodyRigSystem : EntitySystem
         if (msg.Body is { } body)
         {
             var limits = Limits with { Loose = msg.Part };
+            var maxBytes = _cfg.GetCVar(BodyRigCVars.MaxSizeKib) * 1024;
             string? error;
             try
             {
-                (error, hash, data) = await Task.Run(() => Prepare(body, limits));
+                (error, hash, data) = await Task.Run(() => Prepare(body, limits, maxBytes));
             }
             catch (Exception e)
             {
@@ -215,7 +213,7 @@ public sealed partial class BodyRigSystem : EntitySystem
             }
 
             if (error != null)
-                return BodyRigSaveResult.Fail(error);
+                return BodyRigSaveResult.Fail(error, data?.Length ?? 0);
 
             if (_mounts.UnknownMount(body) >= 0)
                 return BodyRigSaveResult.Fail("wg-body-rig-error-mount");
@@ -249,14 +247,17 @@ public sealed partial class BodyRigSystem : EntitySystem
         return result;
     }
 
-    /// <summary>A body checked, hashed and encoded, off the main thread as large ones take a while.</summary>
-    private static (string? Error, string? Hash, byte[]? Data) Prepare(BodyRigData body, BodyRigRules.Limits limits)
+    /// <summary>
+    /// A body checked, encoded and hashed, off the main thread as large ones take a while. One too large keeps its data,
+    /// which tells how large it is.
+    /// </summary>
+    private static (string? Error, string? Hash, byte[]? Data) Prepare(BodyRigData body, BodyRigRules.Limits limits, int maxBytes)
     {
         if (BodyRigRules.Validate(body, limits) is { } error)
             return (error, null, null);
 
         var data = BodyRigCodec.Encode(body, true);
-        return data.Length > MaxEncodedBytes ? ("wg-body-rig-error-size", null, null) : (null, Hash(body), data);
+        return data.Length > maxBytes ? ("wg-body-rig-error-size", null, data) : (null, Hash(body), data);
     }
 
     /// <summary>The bodies somebody in the round has, paused and stored ones included.</summary>

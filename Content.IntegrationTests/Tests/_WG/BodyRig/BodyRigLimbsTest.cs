@@ -25,6 +25,7 @@ using Content.Shared.Movement.Components;
 using Content.Shared.Standing;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using ClientBodyRigSystem = Content.Client._WG.BodyRig.BodyRigSystem;
 using ServerBodyRigSystem = Content.Server._WG.BodyRig.BodyRigSystem;
 
@@ -536,6 +537,43 @@ public sealed class BodyRigLimbsTest : InteractionTest
         Assert.That(answers, Has.Count.EqualTo(2));
         Assert.That(answers.Count(a => a == "wg-body-rig-error-cooldown"), Is.EqualTo(1), string.Join(", ", answers));
         Assert.That(answers, Has.None.Null);
+    }
+
+    /// <summary>A body larger than the server takes is refused with its size, which the error shows with the limit.</summary>
+    [Test]
+    public async Task TooLargeSaysSize()
+    {
+        var client = CEntMan.System<ClientBodyRigSystem>();
+        var rig = await Human();
+        BodyRigSaveResultEvent answer = null;
+        void Answered(BodyRigSaveResultEvent ev) => answer = ev;
+
+        try
+        {
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(BodyRigCVars.MaxSizeKib, 1));
+            await RunTicks(5);
+            await Client.WaitPost(() =>
+            {
+                client.SaveAnswered += Answered;
+                client.Save(0, "too large", rig);
+            });
+            for (var i = 0; i < 80 && answer == null; i++)
+            {
+                await RunTicks(5);
+            }
+
+            Assert.That(answer, Is.Not.Null);
+            Assert.That(answer!.Error, Is.EqualTo("wg-body-rig-error-size"));
+            Assert.That(answer.Size, Is.GreaterThan(1024));
+            await Client.WaitAssertion(() => Assert.That(client.ErrorText(answer),
+                Is.EqualTo(Loc.GetString("wg-body-rig-error-size", ("size", (answer.Size + 1023) / 1024), ("maxsize", 1)))));
+        }
+        finally
+        {
+            await Client.WaitPost(() => client.SaveAnswered -= Answered);
+            await Server.WaitPost(() => Server.CfgMan.SetCVar(BodyRigCVars.MaxSizeKib, BodyRigCVars.MaxSizeKib.DefaultValue));
+            await RunTicks(5);
+        }
     }
 
     /// <summary>What was looked up before it was saved is found after, a blocked one isn't, and comes off paused bodies too.</summary>
