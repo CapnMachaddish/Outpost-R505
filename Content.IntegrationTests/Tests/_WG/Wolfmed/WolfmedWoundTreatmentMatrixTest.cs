@@ -178,6 +178,8 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
             "a deep cut to a limb", "slow hand work, or a limp", "WGSurgeryRepairTendon"),
         ["WGWolfmedAvulsionWound"] = new(Cuts, Exit.Items,
             "a bite that tore tissue away", "bleeding, near-certain scarring and a high infection risk"),
+        ["WGWolfmedClawLacerationWound"] = new(Cuts, Exit.Items,
+            "a xenonid's or a fleshbeast's claws", "heavy bleeding, pain that holds until it is closed, dirty"),
 
         // W3, blunt trauma.
         ["WGWolfmedCrushInjuryWound"] = new(Brute, Exit.Items,

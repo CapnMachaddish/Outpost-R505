@@ -71,15 +71,17 @@
     inject:
       RMCMolecularAcid: 2
     tailDamage:
-      groups:
-        Brute: 36
+      types:
+        Piercing: 36
   - type: CMArmor
     xenoArmor: 15
     explosionArmor: 20
   - type: MeleeWeapon
+    armorPenetration: 0.15 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 25
+      types:
+        Slash: 20
+        Piercing: 5
   - type: Tackle
     min: 2
     max: 6

@@ -380,6 +380,8 @@
   id: CMXenoPuller
   components:
   - type: Puller
+  # Wolfmed: a Downed body can't struggle out of a xeno's grip
+  - type: WolfmedInescapableGrip
 
 - type: entity
   abstract: true
@@ -397,8 +399,9 @@
       collection: RCMXenoClaw
     animation: RMCWeaponArcXenoClaw
     damage:
-      groups:
-        Brute: 12
+      types:
+        Slash: 9.6
+        Piercing: 2.4
     soundSwing:
       path: /Audio/_WG/Xenonids/Weapons/alien_claw_swipe.ogg
       params:
@@ -410,6 +413,9 @@
       - Xeno
   - type: Tackle
   - type: XenoClaws
+  # Wolfmed: claw and tail hits are Claw hits, which leave the claw laceration
+  - type: WolfmedDamageCause
+    cause: Claw
 
 - type: entity
   abstract: true
@@ -478,8 +484,8 @@
   components:
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
     tailRange: 2.5
 
 - type: entity

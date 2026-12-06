@@ -218,6 +218,7 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_WG/Wolfmed/Consciousness/WolfmedDyingDepth.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/WolfmedDyingDepth.cs)
 - [`Content.Shared/_WG/Wolfmed/Consciousness/WolfmedExplanationCard.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/WolfmedExplanationCard.cs)
 - [`Content.Shared/_WG/Wolfmed/Consciousness/WolfmedGrabResistSystem.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/WolfmedGrabResistSystem.cs)
+- [`Content.Shared/_WG/Wolfmed/Consciousness/WolfmedInescapableGripComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/WolfmedInescapableGripComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Consciousness/WolfmedNumbTraitComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/WolfmedNumbTraitComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Consciousness/WolfmedPainSettleComponent.cs`](../../../Content.Shared/_WG/Wolfmed/Consciousness/WolfmedPainSettleComponent.cs)
 - [`Content.Shared/_WG/Wolfmed/Damage/WolfmedDegradation.cs`](../../../Content.Shared/_WG/Wolfmed/Damage/WolfmedDegradation.cs)
@@ -433,6 +434,7 @@ Skipped ("dirty-disposed").
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBugfixPassTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBugfixPassTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBurnWoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedBurnWoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedChoiceWindowLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedChoiceWindowLayoutTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedClawWoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedClawWoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedConcussionHandlessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedConcussionHandlessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedConsciousnessTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedConsciousnessTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedConsequencePassTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedConsequencePassTest.cs)
@@ -1946,6 +1948,7 @@ Skipped ("dirty-disposed").
   - D20 reversed - OrganicPart supports the whole Burn group, which includes Caustic
   - W1: ballistic wounds, created only by wolfmedWoundRule (see _WG/Wolfmed/Wounds).
   - W2: slash and bite wounds, also created only by wolfmedWoundRule.
+  - raking claws, created only by wolfmedWoundRule
   - W3: blunt trauma wounds, also created only by wolfmedWoundRule.
   - W4: burn wounds. Charring comes from WolfmedCharringSystem, the other three from rules.
   - W5: dead tissue, left by WolfmedNecrosisSystem rather than by a hit.

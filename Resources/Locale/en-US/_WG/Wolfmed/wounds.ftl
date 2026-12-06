@@ -17,6 +17,7 @@ health-analyzer-wound-embedded-short = embedded objects: { $count }
 wolfmed-wound-name-arterial-bleed = arterial bleed
 wolfmed-wound-name-tendon-cut = severed tendon
 wolfmed-wound-name-avulsion = avulsion
+wolfmed-wound-name-claw-laceration = claw laceration
 
 wolfmed-tourniquet-nowhere-to-tie = There is nothing here to tie a tourniquet around.
 

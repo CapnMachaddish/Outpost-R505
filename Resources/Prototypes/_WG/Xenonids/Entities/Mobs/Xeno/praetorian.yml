@@ -54,13 +54,15 @@
     xenoArmor: 25
     explosionArmor: 40
   - type: MeleeWeapon
+    armorPenetration: 0.3 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 40
+      types:
+        Slash: 32
+        Piercing: 8
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 48
+      types:
+        Piercing: 48
   - type: Tackle
     chance: 0.45
   - type: Fixtures
@@ -255,13 +257,13 @@
   - type: XenoDodge
   - type: XenoImpale
     damage:
-      groups:
-        Brute: 40
+      types:
+        Piercing: 40
   - type: XenoTailTrip
   - type: XenoAltTailStab
     tailDamage:
-      groups:
-        Brute: 8
+      types:
+        Piercing: 8
   - type: XenoSwiftSteps
   - type: XenoHidden
   # WOLFGATE: cut RMCActionOrder
@@ -302,8 +304,8 @@
   - type: VanguardShield
   - type: XenoPierce
     damage:
-      groups:
-        Brute: 45
+      types:
+        Piercing: 45
   - type: XenoLeap
     plasmaCost: 50
     delay: 0
@@ -312,8 +314,8 @@
     moveDelayTime: 0
   - type: XenoBlitz
     damage:
-      groups:
-        Brute: 40
+      types:
+        Slash: 40
   - type: XenoCleave
   - type: XenoHidden
   # WOLFGATE: cut RMCActionOrder
@@ -340,8 +342,9 @@
     - ActionXenoDevolve
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 30
+      types:
+        Slash: 24
+        Piercing: 6
   - type: XenoStrain
     name: rmc-xeno-oppressor-name
     description: rmc-xeno-oppressor-description
@@ -377,11 +380,11 @@
   - type: XenoTailLash
   - type: XenoDislocate
     damage:
-      groups:
-        Brute: 20
+      types:
+        Blunt: 20
   - type: XenoSmackdown
     damage:
-      groups:
-        Brute: 15
+      types:
+        Blunt: 15
   - type: XenoHidden
   # WOLFGATE: cut RMCActionOrder
