@@ -649,6 +649,7 @@ Skipped ("dirty-disposed").
 
 ### Textures
 
+- [`Resources/Textures/_WG/Wolfmed/Clothing/Back/Duffels/field_surgery.rsi/`](../../../Resources/Textures/_WG/Wolfmed/Clothing/Back/Duffels/field_surgery.rsi/)
 - [`Resources/Textures/_WG/Wolfmed/Damage/artery.rsi/`](../../../Resources/Textures/_WG/Wolfmed/Damage/artery.rsi/)
 - [`Resources/Textures/_WG/Wolfmed/Damage/rot.rsi/`](../../../Resources/Textures/_WG/Wolfmed/Damage/rot.rsi/)
 - [`Resources/Textures/_WG/Wolfmed/Damage/stumps.rsi/`](../../../Resources/Textures/_WG/Wolfmed/Damage/stumps.rsi/)
@@ -1895,7 +1896,12 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml`](../../../Resources/Prototypes/_NF/Body/Organs/goblin_organs.yml)
   - M4: OD16 parity, Wolfmed lung data (plan 9.2 group A-prime)
   - in the lungs slot; BaseHumanOrgan leaves it blank, so surgery and the analyzer missed it
-- [`Resources/Prototypes/_NF/Catalog/Fills/Backpacks/duffelbag.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Backpacks/duffelbag.yml): the advanced bag had no bone gel for mending fractures
+- [`Resources/Prototypes/_NF/Catalog/Fills/Backpacks/duffelbag.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Backpacks/duffelbag.yml)
+  - i suppose we're doing Fluent now, name and desc change for LARP
+  - field surgery duffel sprites
+  - stock surgical duffels for fracture care and anesthesia; and do we need two scalpels here
+  - the advanced bag had no bone gel for mending fractures
+  - advanced surgical duffels  should probably also have a skin graft
 - [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/civimed.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/civimed.yml)
   - playtest 3 IPC 2: Infinite, a chassis's refill beside the blood packs.
   - V5: Infinite
@@ -2067,7 +2073,10 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/borg_types.yml`](../../../Resources/Prototypes/borg_types.yml)
   - playtest 3: the IPC's container, so its bar shows
   - the HardLight Synth's container, so its bar shows
-- [`Resources/Prototypes/Catalog/Fills/Backpacks/duffelbag.yml`](../../../Resources/Prototypes/Catalog/Fills/Backpacks/duffelbag.yml): W4: the graft step's tool, beside the bone gel it mirrors.
+- [`Resources/Prototypes/Catalog/Fills/Backpacks/duffelbag.yml`](../../../Resources/Prototypes/Catalog/Fills/Backpacks/duffelbag.yml)
+  - stock surgical duffels for fracture care and anesthesia
+  - W4: the graft step's tool, beside the bone gel it mirrors.
+  - advanced surgical duffels probably should also have a skin graft
 - [`Resources/Prototypes/Catalog/Fills/Crates/medical.yml`](../../../Resources/Prototypes/Catalog/Fills/Crates/medical.yml)
   - W7: infection cure, orderable without chemistry.
   - W4: the graft step's tool, beside the bone gel it mirrors.
