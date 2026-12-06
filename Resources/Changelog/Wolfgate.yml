@@ -10711,3 +10711,12 @@ Entries:
   id: 100668
   time: '2026-12-06T01:10:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/979
+- author: MacaroniCritter
+  changes:
+    - type: Tweak
+      message: USSP vouchers now reference community ships.
+    - type: Tweak
+      message: Updated the Akula to replace the Sulak.
+  id: 100669
+  time: '2026-12-06T07:25:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/897
