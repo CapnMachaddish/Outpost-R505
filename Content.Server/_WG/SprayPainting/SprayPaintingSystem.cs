@@ -53,6 +53,7 @@ public sealed partial class SprayPaintingSystem : EntitySystem
             subs.Event<SprayPainterDecalPickedMessage>(OnDecalPicked);
             subs.Event<SprayPainterPaintColorMessage>(OnPaintColorPicked);
             subs.Event<SprayPainterRemovePaintMessage>(OnRemovePaintPicked);
+            subs.Event<SprayPainterAllowDuplicateDecalsMessage>(OnAllowDuplicateDecalsPicked);
         });
 
         SubscribeLocalEvent<SprayPainterComponent, AfterInteractEvent>(OnPainterAfterInteract);
@@ -91,6 +92,15 @@ public sealed partial class SprayPaintingSystem : EntitySystem
             return;
 
         expansion.RemovePaint = args.Remove;
+        Dirty(ent, expansion);
+    }
+
+    private void OnAllowDuplicateDecalsPicked(Entity<SprayPainterComponent> ent, ref SprayPainterAllowDuplicateDecalsMessage args)
+    {
+        if (!TryComp<SprayPainterExpansionComponent>(ent, out var expansion))
+            return;
+
+        expansion.AllowDuplicateDecals = args.Allow;
         Dirty(ent, expansion);
     }
 
@@ -146,7 +156,8 @@ public sealed partial class SprayPaintingSystem : EntitySystem
             .ToArray();
 
         // Capacity is checked after replacing our own copy, and before anything is removed.
-        if (existing.Count - sameId.Length >= expansion.MaxDecalsPerTile)
+        var replaced = expansion.AllowDuplicateDecals ? 0 : sameId.Length;
+        if (existing.Count - replaced >= expansion.MaxDecalsPerTile)
         {
             _popup.PopupClient(Loc.GetString("spray-painter-decal-tile-full"), args.User, args.User);
             return true;
@@ -154,15 +165,13 @@ public sealed partial class SprayPaintingSystem : EntitySystem
 
         var color = decalProto.DefaultCustomColor ? expansion.PaintColor : (Color?) null;
 
-        // Directional patterns follow the way the painter is facing.
-        var rotation = _transform.GetWorldRotation(args.User).GetCardinalDir().ToAngle();
-
+        // Decal sprites already carry their own direction, same as the sandbox decal placer.
         if (!_decals.TryAddDecal(
                 decalProto.ID,
                 decalCoordinates,
                 out _,
                 color: color,
-                rotation: rotation,
+                rotation: Angle.Zero,
                 zIndex: 0,
                 cleanable: true))
         {
@@ -171,8 +180,11 @@ public sealed partial class SprayPaintingSystem : EntitySystem
         }
 
         // Only drop the old copy once the replacement was added, so a failed repaint keeps the existing decal.
-        foreach (var (decalId, _) in sameId)
-            _decals.RemoveDecal(gridUid, decalId);
+        if (!expansion.AllowDuplicateDecals)
+        {
+            foreach (var (decalId, _) in sameId)
+                _decals.RemoveDecal(gridUid, decalId);
+        }
 
         _audio.PlayPvs(painter.Comp.SpraySound, painter);
         _adminLogger.Add(LogType.Action, LogImpact.Low,

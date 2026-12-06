@@ -5,8 +5,9 @@ window into Decals, Pipes and Airlocks tabs with box grids, lets spray cans reco
 fixtures, and changes the emitted colour of wall lights.
 
 The Decals tab reuses every decal the sandbox decal placer offers. Players search the grid, pick a pattern and paint
-colour, then click a floor tile to stamp it; directional patterns follow the way they face. The removal toggle
-strips cleanable decals from a tile, and also clears paint from furniture and lights. The same paint colour
+colour, then click a floor tile to stamp it; decals keep the direction built into their sprite, as in the sandbox
+placer. Repainting the same pattern replaces it unless duplicate placement is enabled; the removal toggle strips
+cleanable decals from a tile, and also clears paint from furniture and lights. The same paint colour
 recolours marked objects: a short do-after saves it on `SprayPaintableComponent`, the client tints the sprite, and
 marked lights also have their point light and installed bulb recoloured. A saved colour is reapplied when the map
 loads, and clearing a light restores the colours it had before the first coat.

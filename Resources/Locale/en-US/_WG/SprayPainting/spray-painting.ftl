@@ -10,6 +10,7 @@ spray-painter-pipe-color = Pipe color:
 spray-painter-decal-color = Paint color:
 spray-painter-decal-color-hint = Applies to decals, furniture and lights.
 spray-painter-remove-paint = Remove paint and decals
+spray-painter-allow-duplicate-decals = Allow duplicate decals
 spray-painter-decal-none = None
 
 spray-painter-decal-invalid-location = You cannot paint a decal there.

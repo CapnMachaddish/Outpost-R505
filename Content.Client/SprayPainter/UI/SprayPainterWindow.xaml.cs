@@ -19,6 +19,7 @@ public sealed partial class SprayPainterWindow : DefaultWindow
     public Action<string?>? OnDecalPicked;
     public Action<Color>? OnPaintColorChanged;
     public Action<bool>? OnRemovePaintToggled;
+    public Action<bool>? OnAllowDuplicateDecalsToggled;
 
     private readonly List<SprayPainterEntry> _styles = new();
     private readonly List<SprayPaintingDecalEntry> _decals = new();
@@ -59,6 +60,12 @@ public sealed partial class SprayPainterWindow : DefaultWindow
             if (!_updating)
                 OnRemovePaintToggled?.Invoke(args.Pressed);
         };
+
+        AllowDuplicateDecalsCheck.OnToggled += args =>
+        {
+            if (!_updating)
+                OnAllowDuplicateDecalsToggled?.Invoke(args.Pressed);
+        };
     }
 
     public void Populate(List<SprayPainterEntry> entries, int selectedStyle, string? selectedColorKey, Dictionary<string, Color> palette)
@@ -73,7 +80,12 @@ public sealed partial class SprayPainterWindow : DefaultWindow
         RebuildColorGrid();
     }
 
-    public void PopulateDecals(List<SprayPaintingDecalEntry> entries, string? selectedDecal, Color color, bool removePaint)
+    public void PopulateDecals(
+        List<SprayPaintingDecalEntry> entries,
+        string? selectedDecal,
+        Color color,
+        bool removePaint,
+        bool allowDuplicateDecals)
     {
         _decals.Clear();
         _decals.AddRange(entries);
@@ -83,6 +95,7 @@ public sealed partial class SprayPainterWindow : DefaultWindow
         _updating = true;
         PaintColorPicker.Color = color;
         RemovePaintCheck.Pressed = removePaint;
+        AllowDuplicateDecalsCheck.Pressed = allowDuplicateDecals;
         _updating = false;
 
         RebuildDecalGrid();

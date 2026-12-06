@@ -29,6 +29,12 @@ public sealed partial class SprayPainterExpansionComponent : Component
     public bool RemovePaint;
 
     /// <summary>
+    /// When true, repainting the same decal adds another copy instead of replacing the old one.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool AllowDuplicateDecals;
+
+    /// <summary>
     /// How many decals may share one tile before the tile is considered full.
     /// </summary>
     [DataField]

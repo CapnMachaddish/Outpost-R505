@@ -39,12 +39,14 @@ public sealed class SprayPainterBoundUserInterface : BoundUserInterface
             _window.OnDecalPicked = OnDecalPicked;
             _window.OnPaintColorChanged = OnPaintColorChanged;
             _window.OnRemovePaintToggled = OnRemovePaintToggled;
+            _window.OnAllowDuplicateDecalsToggled = OnAllowDuplicateDecalsToggled;
 
             _window.PopulateDecals(
                 EntMan.System<SprayPaintingClientSystem>().DecalEntries,
                 expansion.PickedDecal,
                 expansion.PaintColor,
-                expansion.RemovePaint);
+                expansion.RemovePaint,
+                expansion.AllowDuplicateDecals);
         }
         // WOLFGATE END
     }
@@ -75,6 +77,11 @@ public sealed class SprayPainterBoundUserInterface : BoundUserInterface
     private void OnRemovePaintToggled(bool remove)
     {
         SendMessage(new SprayPainterRemovePaintMessage(remove));
+    }
+
+    private void OnAllowDuplicateDecalsToggled(bool allow)
+    {
+        SendMessage(new SprayPainterAllowDuplicateDecalsMessage(allow));
     }
     // WOLFGATE END
 }

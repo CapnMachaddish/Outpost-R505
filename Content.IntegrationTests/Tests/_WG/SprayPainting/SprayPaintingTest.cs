@@ -45,6 +45,7 @@ public sealed class SprayPaintingTest
             user = entMan.SpawnEntity("MobHuman", map.GridCoords);
             painter = entMan.SpawnEntity("SprayPainter", map.GridCoords);
             entMan.RemoveComponent<UseDelayComponent>(painter);
+            entMan.GetComponent<TransformComponent>(user).LocalRotation = Angle.FromDegrees(90);
 
             var expansion = entMan.GetComponent<SprayPainterExpansionComponent>(painter);
             expansion.PickedDecal = Caution;
@@ -62,6 +63,7 @@ public sealed class SprayPaintingTest
             Assert.That(found[0].Decal.Id, Is.EqualTo(Caution.Id));
             Assert.That(found[0].Decal.Color, Is.EqualTo(Red));
             Assert.That(found[0].Decal.Cleanable, Is.True);
+            Assert.That(found[0].Decal.Angle, Is.EqualTo(Angle.Zero), "decals keep their own sprite direction");
         });
 
         await server.WaitPost(() =>
@@ -78,6 +80,23 @@ public sealed class SprayPaintingTest
             var found = decals.GetDecalsIntersecting(map.Grid, new Box2(-0.1f, -0.1f, 1.1f, 1.1f)).ToList();
             Assert.That(found, Has.Count.EqualTo(1), "repainting must replace the same pattern, not stack it");
             Assert.That(found[0].Decal.Color, Is.EqualTo(Blue));
+        });
+
+        await server.WaitPost(() =>
+        {
+            var expansion = entMan.GetComponent<SprayPainterExpansionComponent>(painter);
+            expansion.AllowDuplicateDecals = true;
+            expansion.PaintColor = Red;
+            interaction.InteractDoAfter(user, painter, null, new EntityCoordinates(map.Grid, 0.5f, 0.5f), true);
+        });
+
+        await pair.RunTicksSync(2);
+
+        await server.WaitAssertion(() =>
+        {
+            var found = decals.GetDecalsIntersecting(map.Grid, new Box2(-0.1f, -0.1f, 1.1f, 1.1f)).ToList();
+            Assert.That(found, Has.Count.EqualTo(2), "duplicate decals can be stacked when allowed");
+            Assert.That(found.All(d => d.Decal.Id == Caution.Id), Is.True);
         });
 
         await server.WaitPost(() =>

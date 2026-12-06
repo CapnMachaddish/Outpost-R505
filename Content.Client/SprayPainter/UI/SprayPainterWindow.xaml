@@ -18,6 +18,7 @@
             <ColorSelectorSliders Name="PaintColorPicker" IsAlphaVisible="False"/>
             <Label Text="{Loc 'spray-painter-decal-color-hint'}" StyleClasses="LabelSubText"/>
             <CheckBox Name="RemovePaintCheck" Text="{Loc 'spray-painter-remove-paint'}"/>
+            <CheckBox Name="AllowDuplicateDecalsCheck" Text="{Loc 'spray-painter-allow-duplicate-decals'}"/>
         </BoxContainer>
         <BoxContainer Orientation="Vertical"
                       SeparationOverride="4"

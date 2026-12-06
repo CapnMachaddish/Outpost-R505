@@ -37,6 +37,17 @@ public sealed class SprayPainterRemovePaintMessage : BoundUserInterfaceMessage
 }
 
 [Serializable, NetSerializable]
+public sealed class SprayPainterAllowDuplicateDecalsMessage : BoundUserInterfaceMessage
+{
+    public readonly bool Allow;
+
+    public SprayPainterAllowDuplicateDecalsMessage(bool allow)
+    {
+        Allow = allow;
+    }
+}
+
+[Serializable, NetSerializable]
 public sealed partial class SprayPaintingDoAfterEvent : DoAfterEvent
 {
     [DataField]
