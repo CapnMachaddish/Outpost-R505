@@ -10870,3 +10870,14 @@ Entries:
   id: 100678
   time: '2026-12-06T21:21:16.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/989
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Headshots no longer destroy the brain easily. bullet calibre should be
+        more significant now.
+    - type: Tweak
+      message: Bullets do less damage to torso organs per hit.
+  id: 100679
+  time: '2026-12-06T21:51:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/990
