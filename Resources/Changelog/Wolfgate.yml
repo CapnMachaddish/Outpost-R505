@@ -10749,3 +10749,31 @@ Entries:
   id: 100670
   time: '2026-12-06T11:24:28.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/981
+- author: DriftingSkies
+  changes:
+    - type: Tweak
+      message: >-
+        The lore book has a new history. The TSF is now the United Nations
+        Trans-Solar Federation, the Union lost its Freeports in the Requisition,
+        and the war with the Dynasty is over.
+    - type: Add
+      message: >-
+        Added lore pages for the Sultan, the Prince, the Caelestinus Accord, the
+        reinforcements and civilians.
+    - type: Add
+      message: The Sultan's altar on Helios sings her hymns to anyone nearby.
+    - type: Add
+      message: >-
+        Marines have a Warcry. It rallies nearby marines to shrug off pain and
+        exhaustion for a short while, on a long cooldown.
+    - type: Add
+      message: ID cards carry a dated line you can read by examining them closely.
+    - type: Add
+      message: The Dynasty has peacetime distress calls.
+    - type: Tweak
+      message: >-
+        In-game text now says "United Nations Trans-Solar Federation" where it
+        used to say "Trans-Solarian Federation".
+  id: 100671
+  time: '2026-12-06T11:28:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/867
