@@ -10786,3 +10786,12 @@ Entries:
   id: 100672
   time: '2026-12-06T11:47:50.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/817
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Examining a severed limb now shows how fresh it is and whether it is too
+        far gone to reattach.
+  id: 100673
+  time: '2026-12-06T11:49:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/943
