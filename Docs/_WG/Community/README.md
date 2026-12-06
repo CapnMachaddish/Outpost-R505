@@ -9,11 +9,13 @@ Module containing ships made by the Wolfgate community
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/Community/akula.yml`](../../../Resources/Prototypes/_WG/Community/akula.yml)
 - [`Resources/Prototypes/_WG/Community/bonita.yml`](../../../Resources/Prototypes/_WG/Community/bonita.yml)
 - [`Resources/Prototypes/_WG/Community/commuter.yml`](../../../Resources/Prototypes/_WG/Community/commuter.yml)
 - [`Resources/Prototypes/_WG/Community/executive.yml`](../../../Resources/Prototypes/_WG/Community/executive.yml)
 - [`Resources/Prototypes/_WG/Community/kobold.yml`](../../../Resources/Prototypes/_WG/Community/kobold.yml)
 - [`Resources/Prototypes/_WG/Community/mayweather.yml`](../../../Resources/Prototypes/_WG/Community/mayweather.yml)
+- [`Resources/Prototypes/_WG/Community/ship_vouchers.yml`](../../../Resources/Prototypes/_WG/Community/ship_vouchers.yml)
 - [`Resources/Prototypes/_WG/Community/snake_eater.yml`](../../../Resources/Prototypes/_WG/Community/snake_eater.yml)
 
 ### Localization
@@ -22,6 +24,7 @@ Module containing ships made by the Wolfgate community
 
 ### Shared maps
 
+- [`Resources/SharedMaps/_WG/Community/akula.yml`](../../../Resources/SharedMaps/_WG/Community/akula.yml)
 - [`Resources/SharedMaps/_WG/Community/bonita.yml`](../../../Resources/SharedMaps/_WG/Community/bonita.yml)
 - [`Resources/SharedMaps/_WG/Community/commuter.yml`](../../../Resources/SharedMaps/_WG/Community/commuter.yml)
 - [`Resources/SharedMaps/_WG/Community/executive.yml`](../../../Resources/SharedMaps/_WG/Community/executive.yml)

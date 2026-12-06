@@ -25,7 +25,7 @@
   - ShipVoucherUsspRemontnik
   # WOLFGATE END
   # WOLFGATE(Community): USSP T2 LPC for the PPU Akula
-  - ShipVoucherUsspWGPPUAkula
+  - ShipVoucherUsspWGAkula
   technologyPrerequisites:
   - UsspBasicShips
   position: 3, -16

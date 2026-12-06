@@ -257,6 +257,10 @@ entities:
       - 298
       - 44
       - 43
+      - 262
+    - type: DeviceNetwork
+      deviceLists:
+      - 262
   - uid: 262
     components:
     - type: Transform
@@ -267,6 +271,10 @@ entities:
       devices:
       - 314
       - 297
+      - 40
+    - type: DeviceNetwork
+      deviceLists:
+      - 40
   - uid: 265
     components:
     - type: Transform
@@ -1578,7 +1586,7 @@ entities:
       pos: 14.5,-0.5
     - type: Fixtures
       fixtures: {}
-- proto: GasMixerFlipped
+- proto: GasMixerOnFlipped
   entities:
   - uid: 370
     components:
@@ -2619,7 +2627,7 @@ entities:
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
-      pos: 17.5,0.5
+      pos: 17.5,-0.5
 - proto: SubstationWallBasic
   entities:
   - uid: 30

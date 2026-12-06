@@ -3,7 +3,7 @@
 # USSP
 - type: entity
   parent: BaseShipLPCRenewable
-  id: ShipVoucherWGPPUAkula
+  id: ShipVoucherWGAkula
   name: USSP Akula LPC [T2]
   description: A small card that contains the data for the procurement of an Akula-class long range harasser.
   components:
@@ -21,14 +21,14 @@
     cooldown: 3600 # one hour
     companyName: USSP
     vessels:
-    - WGPPUAkula
+    - WGAkula
   - type: StaticPrice
     vendPrice: 325000
 
 - type: latheRecipe
   parent: BaseVoucherRecipe
-  id: ShipVoucherUsspWGPPUAkula
-  result: ShipVoucherWGPPUAkula
+  id: ShipVoucherUsspWGAkula
+  result: ShipVoucherWGAkula
   completetime: 25
   materials:
     Steel: 10000
