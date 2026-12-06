@@ -10843,3 +10843,30 @@ Entries:
   id: 100677
   time: '2026-12-06T16:13:36.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/985
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Characters can have a cyborg description, shown when they are examined
+        while playing a cyborg.
+    - type: Add
+      message: Each organ on the Anatomy tab can be set to glow.
+    - type: Add
+      message: >-
+        The Character Studio can draw hats, held items, bags and other worn
+        items larger or smaller, from 50% to 200%.
+    - type: Tweak
+      message: >-
+        Custom bodies can have up to 64 frames for the walk, talk and poses, and
+        redraw up to 128 parts.
+    - type: Tweak
+      message: >-
+        Custom bodies can be up to 1 MiB, and a body that is too large says how
+        large it is.
+    - type: Tweak
+      message: >-
+        Exporting from the Character Studio shows where the file was saved and
+        has a button to open the folder.
+  id: 100678
+  time: '2026-12-06T21:21:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/989
