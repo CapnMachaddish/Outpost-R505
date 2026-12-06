@@ -71,6 +71,9 @@ public sealed class WGJudgeLineCall
     /// <summary>Stations that turned the responder away this trip.</summary>
     public readonly HashSet<EntityUid> Refused = new();
 
+    /// <summary>Whether the station it was sent to turned it away; kept until the next plan, as the encounter replaces the failed order.</summary>
+    public bool TurnedAway;
+
     /// <summary>Whether a picked-up caller has come aboard the responder.</summary>
     public bool Aboard;
 
@@ -85,6 +88,9 @@ public sealed class WGJudgeLineCall
 
     /// <summary>The grid the responder's orders send it to, or null when it was sent to pick the caller up.</summary>
     public EntityUid? OrderedTo;
+
+    /// <summary>Whether the responder is escorting a hull too fast to dock with, waiting for it to slow.</summary>
+    public bool HoldingOff;
 
     /// <summary>Where the responder was sent to pick the caller up.</summary>
     public System.Numerics.Vector2 Waypoint;

@@ -157,7 +157,7 @@ the inner zone's are thinned too, so the rich rocks are a long trip out.
 **Rewards and shelter.** Asteroid rocks broken out in the bands drop more ore (each band's `yield`, up to 1.8 in the
 Coda, through `WGLatticeSystem.YieldAt` in `WGAsteroidSystem`) and, in the Coda only, exotic matter
 (`WGMaterialExoticMatter`, 3,000 a shard, `exotic` shards per vein). The autolathe makes two things from it: the Drift
-stabiliser flatpack (5 shards; 15 kW while running), which shelters the ship it is anchored on from 80% of Drift gain
+stabiliser flatpack (5 shards; 6 kW while running), which shelters the ship it is anchored on from 80% of Drift gain
 and stops the taking, and the anchor charm (1 shard), worn round the neck, which keeps half the Drift off its wearer.
 `WGLatticeShelterSystem` keeps the `WGLatticeShelterComponent` on ships and wearers.
 `WGDriftGainEvent` is raised on everyone aboard a carrier that is gaining Drift and the largest multiplier asked for
@@ -177,11 +177,12 @@ fire on the attacker for 20 s whether the shield holds or not. The attacker is t
 wherever they stand, or the ship a mounted gun fired from, so nobody else aboard is caught up in it. Other anchor stations never count as attackers. The station also hums: `WGLatticeHumSystem` plays the
 Goonstation flock reactor loop to a player within 450 m of an anchor, louder the closer they are.
 
-**Relay anchors.** The autolathe makes a relay anchor flatpack (20 shards of exotic matter). Bolted down with 30 kW,
+**Relay anchors.** The autolathe makes a relay anchor flatpack (20 shards of exotic matter). Bolted down with 10 kW,
 on a grid moving under 1 m/s for a minute, a relay holds 0.4 of a primary's strength and pushes anchored space out
 round it; it lets go when the grid moves or the power fails. It also runs on exotic matter: it starts empty, takes
 shards by hand (up to 6), and each shard buys 10 minutes of holding (`WGLatticeSystem.RelayFuel.cs`). Mapped station
-anchors (`WGLatticeStationAnchor`) don't need fuel.
+anchors (`WGLatticeStationAnchor`, 8 kW) don't need fuel. Each load on its own is under a stock APC's 15 kW battery
+output (`maxSupply`); two together (18 kW) need an APC whose feed passes the rest through, or a second APC.
 
 **Kyphrus.** The black hole shader takes `unmooring` (0 to 1) from `WGLatticeViewSystem.Unmooring`: the share of
 primary anchors lost, or at least 0.6 (rising with depth) while the viewer is in the Coda. It strengthens the lensing,
@@ -281,6 +282,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 - [`Content.Server/_WG/Lattice/WGChoirSystem.cs`](WGChoirSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaFleshSystem.cs`](WGCodaFleshSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaFlutterComponent.cs`](WGCodaFlutterComponent.cs)
+- [`Content.Server/_WG/Lattice/WGCodaHazardImmuneComponent.cs`](WGCodaHazardImmuneComponent.cs)
 - [`Content.Server/_WG/Lattice/WGCodaHazardSystem.cs`](WGCodaHazardSystem.cs)
 - [`Content.Server/_WG/Lattice/WGCodaHazardSystem.Leviathan.cs`](WGCodaHazardSystem.Leviathan.cs)
 - [`Content.Server/_WG/Lattice/WGCodaMutationSystem.cs`](WGCodaMutationSystem.cs)
@@ -433,6 +435,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - the hex field's beams and the anchors' wards.
   - the Coda shows only as static on every scanner.
   - contact names garble out past the Lattice's hold.
+- [`Content.Server/_Mono/Body/Systems/BodyRejuvenateSystem.cs`](../../_Mono/Body/Systems/BodyRejuvenateSystem.cs): the cleanup's guess takes anyone's loose limbs, so only an admin's heal runs it
 - [`Content.Server/CartridgeLoader/Cartridges/NotekeeperCartridgeSystem.cs`](../../CartridgeLoader/Cartridges/NotekeeperCartridgeSystem.cs): the Coda can't be written down either
 - [`Content.Server/Communications/CommunicationsConsoleSystem.cs`](../../Communications/CommunicationsConsoleSystem.cs): the Coda can't be written down either
 - [`Content.Server/MassMedia/Systems/NewsSystem.cs`](../../MassMedia/Systems/NewsSystem.cs): the Coda can't be written down either
@@ -441,6 +444,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - no jumping into a band where drives die
 - [`Content.Shared/Labels/EntitySystems/SharedHandLabelerSystem.cs`](../../../Content.Shared/Labels/EntitySystems/SharedHandLabelerSystem.cs): the Coda can't be written down either
 - [`Content.Shared/Paper/PaperSystem.cs`](../../../Content.Shared/Paper/PaperSystem.cs): the Coda can't be written down either
+- [`Content.Shared/Rejuvenate/RejuvenateEvent.cs`](../../../Content.Shared/Rejuvenate/RejuvenateEvent.cs): a heal that isn't an admin's can leave loose body parts, which may be anyone's, alone
 - [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Mapped a station anchor beside an APC so Helios stays anchored space past the Lattice's hold.
 - [`Resources/Maps/_Mono/POI/underground.yml`](../../../Resources/Maps/_Mono/POI/underground.yml): Mapped a station anchor beside an APC so the Syndicate FOB stays anchored space past the Lattice's hold.
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/ore_magnet.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/ore_magnet.yml): exotic matter mined from asteroids
@@ -456,6 +460,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
   - the Coda has the fewest rocks of all
   - only the low-tier drones out past the hold, rarest in the Coda
 - [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): the bands, Drift, exotic matter and the anchors
+- [`Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml): status icons draw on cyborgs, so a Choir cyborg shows the Choir's mark
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): Drift stabiliser, anchor charm and relay anchor recipes
 
 <!-- WOLFGATE-GENERATED END -->

@@ -1,0 +1,23 @@
+# What a Moyo's Purge leaves in the air (WGMoyoPurgeSystem): a radiation burst, RadiationPulse with its intensity,
+# slope and lifetime set by the system from the load vented, and a cloud of inert deep-blue ink over it.
+- type: entity
+  parent: RadiationPulse
+  id: WGMoyoPurgeBurst
+  name: deep-blue shimmer
+  categories: [ HideSpawnMenu ]
+  description: The air shivers with everything a Moyo just vented. Stand back.
+  components:
+  # The client draws the ring from these prototype values (RadiationPulse snapshots range and duration at startup and
+  # none of the three is networked), so they match what the system sets: three tiles for four seconds.
+  - type: RadiationSource
+    intensity: 3
+    slope: 1
+  - type: TimedDespawn
+    lifetime: 4
+
+- type: entity
+  parent: Smoke
+  id: WGMoyoInkCloud
+  name: deep-blue haze
+  categories: [ HideSpawnMenu ]
+  description: A thick blue haze covers the area.

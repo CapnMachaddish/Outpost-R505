@@ -57,6 +57,11 @@ namespace Content.Server.Database
         public DbSet<WolfgateCustomMarkingArt> WolfgateCustomMarkingArt { get; set; } = null!;
         public DbSet<WolfgateCustomMarking> WolfgateCustomMarking { get; set; } = null!;
         // WOLFGATE END
+        // WOLFGATE(BodyRig) START: player-made bodies and each player's library of them
+        public DbSet<WolfgateBodyRig> WolfgateBodyRig { get; set; } = null!;
+        public DbSet<WolfgateBodyRigEntry> WolfgateBodyRigEntry { get; set; } = null!;
+        public DbSet<WolfgateBodyRigSharingBan> WolfgateBodyRigSharingBan { get; set; } = null!;
+        // WOLFGATE END
         public DbSet<WolfgateFeedbackReport> WolfgateFeedbackReport { get; set; } = null!; // WOLFGATE(Feedback): player bug reports and suggestions
         // WOLFGATE(Companies) START: player-run companies, their ranks, members and ledger
         public DbSet<WolfgateCompany> WolfgateCompany { get; set; } = null!;
@@ -79,6 +84,11 @@ namespace Content.Server.Database
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
+        // WOLFGATE(AHelpTickets) START: ahelp tickets and their messages, kept for good
+        public DbSet<WolfgateAhelpTicket> WolfgateAhelpTicket { get; set; } = null!;
+        public DbSet<WolfgateAhelpMessage> WolfgateAhelpMessage { get; set; } = null!;
+        // WOLFGATE END
+        public DbSet<WolfgatePlayerPosition> WolfgatePlayerPosition { get; set; } = null!; // WOLFGATE(LogInvestigator): where players were, for "who was nearby"
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -490,6 +500,35 @@ namespace Content.Server.Database
             // Counted by who saved it and when, to cap how much new art one player stores in a day.
             modelBuilder.Entity<WolfgateCustomMarkingArt>()
                 .HasIndex(a => new { a.UploaderUserId, a.UploadedAt });
+
+            // Art saved before canvases had a size is all 32.
+            modelBuilder.Entity<WolfgateCustomMarkingArt>()
+                .Property(a => a.Canvas)
+                .HasDefaultValue(32);
+            // WOLFGATE END
+
+            // WOLFGATE(BodyRig) START: a library entry points at its body, which outlives it
+            modelBuilder.Entity<WolfgateBodyRigEntry>()
+                .HasIndex(e => e.PlayerUserId);
+
+            modelBuilder.Entity<WolfgateBodyRigEntry>()
+                .HasOne(e => e.Body)
+                .WithMany()
+                .HasForeignKey(e => e.BodyHash)
+                .HasConstraintName("FK_wolfgate_body_rig_entry_body")
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Counted by who saved it and when, to cap how many new bodies one player stores in a day.
+            modelBuilder.Entity<WolfgateBodyRig>()
+                .HasIndex(b => new { b.UploaderUserId, b.UploadedAt });
+
+            // What players share is listed newest first.
+            modelBuilder.Entity<WolfgateBodyRigEntry>()
+                .HasIndex(e => new { e.Part, e.PublishedAt });
+
+            // Looked up by body, to tell which ones a saved character still has.
+            modelBuilder.Entity<Profile>()
+                .HasIndex(p => p.BodyRig);
             // WOLFGATE END
 
             // WOLFGATE(Feedback) START: counted by who sent it and when for the daily limit, and listed by status
@@ -635,6 +674,28 @@ namespace Content.Server.Database
                 .HasIndex(o => o.PlayerUserId)
                 .IsUnique();
             // WOLFGATE END
+
+            // WOLFGATE(AHelpTickets) START: tickets are listed by player and round; messages go with their ticket
+            modelBuilder.Entity<WolfgateAhelpTicket>()
+                .HasIndex(t => new { t.PlayerUserId, t.OpenedAt });
+
+            modelBuilder.Entity<WolfgateAhelpTicket>()
+                .HasIndex(t => t.RoundId);
+
+            modelBuilder.Entity<WolfgateAhelpMessage>()
+                .HasOne(m => m.Ticket)
+                .WithMany(t => t.Messages)
+                .HasForeignKey(m => m.TicketId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WolfgateAhelpMessage>()
+                .HasIndex(m => new { m.TicketId, m.SentAt });
+            // WOLFGATE END
+
+            // WOLFGATE(LogInvestigator) START: position samples are read by round and time
+            modelBuilder.Entity<WolfgatePlayerPosition>()
+                .HasIndex(p => new { p.RoundId, p.SampledAt });
+            // WOLFGATE END
         }
 
         public virtual IQueryable<AdminLog> SearchLogs(IQueryable<AdminLog> query, string searchText)
@@ -716,6 +777,9 @@ namespace Content.Server.Database
 
         // WOLFGATE(CustomMarkings): the custom markings worn, as hash:placement pairs; empty for none.
         [Column("custom_markings")] public string CustomMarkings { get; set; } = "";
+
+        // WOLFGATE(BodyRig): hash of the character's custom body; empty for the species' own.
+        [Column("body_rig"), MaxLength(64)] public string BodyRig { get; set; } = "";
 
         // WOLFGATE(MarkingGlow): the markings, eyes and hair made to glow, ;-separated; empty for none.
         [Column("marking_glow")] public string MarkingGlow { get; set; } = "";
@@ -1882,6 +1946,9 @@ namespace Content.Server.Database
         /// <summary>The pixels that glow, a bit for each pixel of each facing of each frame. Null for none.</summary>
         public byte[]? Glow { get; set; }
 
+        /// <summary>The size of one facing: 32, or 64 for art drawn on a 64 pixel custom body.</summary>
+        public int Canvas { get; set; } = 32;
+
         /// <summary>The player who first saved this art.</summary>
         public Guid UploaderUserId { get; set; }
 
@@ -1923,6 +1990,82 @@ namespace Content.Server.Database
         public int? Slot { get; set; }
 
         public DateTime UpdatedAt { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(BodyRig) START: player-made bodies and each player's library of them
+    /// <summary>
+    /// A custom body, stored once however many players and characters use it. A row outlives the library entries
+    /// that point at it, as saved characters refer to bodies by hash; the server's cleanup deletes rows nothing
+    /// has used for long enough.
+    /// </summary>
+    public class WolfgateBodyRig
+    {
+        /// <summary>Hash of the body's raw encoding.</summary>
+        [Key, MaxLength(64)]
+        public string Hash { get; set; } = null!;
+
+        /// <summary>The body as BodyRigCodec encodes it, with each part's sheet as a PNG.</summary>
+        [Required]
+        public byte[] Data { get; set; } = null!;
+
+        /// <summary>The player who first saved this body.</summary>
+        public Guid UploaderUserId { get; set; }
+
+        public DateTime UploadedAt { get; set; }
+
+        /// <summary>Set by an admin: the body is no longer sent to anyone, and can't be saved again.</summary>
+        public bool Blocked { get; set; }
+
+        /// <summary>Set by an admin: no player can share the body, though those who have it keep it.</summary>
+        public bool Unlisted { get; set; }
+
+        /// <summary>When the cleanup first found nothing using this body; null while in use or not looked at yet.</summary>
+        public DateTime? UnusedSince { get; set; }
+
+        /// <summary>Whether it was stored as a change to an entry its player already had, which no daily limit counts.</summary>
+        public bool Revision { get; set; }
+    }
+
+    /// <summary>One body in a player's library, or a part kept to add to bodies.</summary>
+    public class WolfgateBodyRigEntry
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        [Required, MaxLength(32)]
+        public string Name { get; set; } = null!;
+
+        [Required, MaxLength(64)]
+        public string BodyHash { get; set; } = null!;
+
+        public WolfgateBodyRig Body { get; set; } = null!;
+
+        /// <summary>The character slot it is offered to, or null for every character.</summary>
+        public int? Slot { get; set; }
+
+        public DateTime UpdatedAt { get; set; }
+
+        /// <summary>Whether it is a part, not a whole body.</summary>
+        public bool Part { get; set; }
+
+        /// <summary>When it was shared with every player on the server; null while it isn't.</summary>
+        public DateTime? PublishedAt { get; set; }
+    }
+
+    /// <summary>A player admins don't let share bodies and parts.</summary>
+    public class WolfgateBodyRigSharingBan
+    {
+        [Key]
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The name of the admin.</summary>
+        [Required, MaxLength(64)]
+        public string BannedBy { get; set; } = null!;
+
+        public DateTime BannedAt { get; set; }
     }
     // WOLFGATE END
 
@@ -2442,6 +2585,124 @@ namespace Content.Server.Database
         public string Data { get; set; } = "";
 
         public DateTime Saved { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(AHelpTickets) START: an ahelp ticket and its transcript, kept for good
+    /// <summary>One ahelp ticket: a player's issue from their first message until staff close it or the round ends.</summary>
+    public class WolfgateAhelpTicket
+    {
+        /// <summary>The ticket number staff see.</summary>
+        [Key]
+        public int Id { get; set; }
+
+        public int RoundId { get; set; }
+
+        /// <summary>The game server it was opened on, since servers share the database.</summary>
+        [Required, MaxLength(128)]
+        public string ServerName { get; set; } = null!;
+
+        public Guid PlayerUserId { get; set; }
+
+        [Required, MaxLength(64)]
+        public string PlayerName { get; set; } = null!;
+
+        [MaxLength(128)]
+        public string? CharacterName { get; set; }
+
+        /// <summary>The AHelpCategory the player picked, by name.</summary>
+        [Required, MaxLength(16)]
+        public string Category { get; set; } = null!;
+
+        /// <summary>The AHelpTicketState, by name.</summary>
+        [Required, MaxLength(16)]
+        public string State { get; set; } = null!;
+
+        public Guid? AssigneeUserId { get; set; }
+
+        [MaxLength(64)]
+        public string? AssigneeName { get; set; }
+
+        public DateTime OpenedAt { get; set; }
+
+        public DateTime? ClaimedAt { get; set; }
+
+        /// <summary>When staff first answered the player where the player could see it.</summary>
+        public DateTime? FirstReplyAt { get; set; }
+
+        public DateTime? ClosedAt { get; set; }
+
+        [MaxLength(64)]
+        public string? ClosedBy { get; set; }
+
+        /// <summary>The macros staff used on it, comma separated, for counting.</summary>
+        [MaxLength(512)]
+        public string? Macros { get; set; }
+
+        public List<WolfgateAhelpMessage> Messages { get; set; } = null!;
+    }
+
+    /// <summary>One line of an ahelp ticket.</summary>
+    public class WolfgateAhelpMessage
+    {
+        [Key]
+        public long Id { get; set; }
+
+        public int TicketId { get; set; }
+
+        public WolfgateAhelpTicket Ticket { get; set; } = null!;
+
+        public DateTime SentAt { get; set; }
+
+        /// <summary>Who wrote it; null for Discord replies and system lines.</summary>
+        public Guid? AuthorUserId { get; set; }
+
+        [Required, MaxLength(64)]
+        public string AuthorName { get; set; } = null!;
+
+        /// <summary>"player", "staff", "discord" or "system".</summary>
+        [Required, MaxLength(16)]
+        public string Source { get; set; } = null!;
+
+        /// <summary>Hidden from the player: a staff note.</summary>
+        public bool AdminOnly { get; set; }
+
+        [Required]
+        public string Text { get; set; } = null!;
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(LogInvestigator) START: where each player was every few seconds, pruned with the admin logs
+    /// <summary>Where a player's body was at one moment, for working out who was near an event.</summary>
+    public class WolfgatePlayerPosition
+    {
+        [Key]
+        public long Id { get; set; }
+
+        public int RoundId { get; set; }
+
+        public DateTime SampledAt { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The body's entity id, as admin logs write ids.</summary>
+        public int EntityId { get; set; }
+
+        /// <summary>The body's name, as admin logs show it.</summary>
+        [MaxLength(128)]
+        public string? EntityName { get; set; }
+
+        public int MapId { get; set; }
+
+        /// <summary>The grid's entity id, or null off grid.</summary>
+        public int? GridId { get; set; }
+
+        /// <summary>World position.</summary>
+        public float X { get; set; }
+
+        public float Y { get; set; }
+
+        public bool Alive { get; set; }
     }
     // WOLFGATE END
 }

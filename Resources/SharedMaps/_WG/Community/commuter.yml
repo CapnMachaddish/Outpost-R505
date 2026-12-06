@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261117-170338-3118dcd-0c9797b9
   time: 11/19/2026 03:53:52
-  entityCount: 285
+  entityCount: 286
 maps: []
 grids:
 - 2
@@ -347,12 +347,16 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -3.5,-2.5
+    - type: Docking
+      name: wg-dock-label-port
   - uid: 14
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 6.5,-2.5
+    - type: Docking
+      name: wg-dock-label-starboard
 - proto: APCBasic
   entities:
   - uid: 187
@@ -695,6 +699,13 @@ entities:
     - type: Transform
       parent: 2
       pos: -0.5,-6.5
+- proto: CableTerminal
+  entities:
+  - uid: 343
+    components:
+    - type: Transform
+      parent: 2
+      pos: -2.5,-7.5
 - proto: ChairPilotSeat
   entities:
   - uid: 4

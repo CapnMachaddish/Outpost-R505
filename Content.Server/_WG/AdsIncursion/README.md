@@ -28,7 +28,9 @@ Emergencies (`.Hijack`) pull sweeps off patrol, past the leash and out of held s
 goes on the campaign's `Stolen` list and has the three nearest sweeps, at any range, sent to destroy it, made up again
 every 30 s until it is broken or back in ADS hands; an ADS ship fired on, tampered with by a boarder, or with a
 crewman downed by a player has two sent after the attacking vessel, or the nearest ship within 1.5 km taken for the
-boarders', or one sent to hold beside it when there is none. With no sweep in reach the nearest node launches one. A
+boarders', or one sent to hold beside it when there is none. With no sweep in reach the nearest node launches one, 3 to
+5 km from the fight on the node's side and clear of a battle hot enough to hold spawns back (`BattleLoad`), and it flies
+in; launched beside the node it would start inside the fight, where the encounter system refuses to spawn it. A
 hunt ends when its target is out of the fight, docked at a station or back in ADS hands, and one after anything but a
 stolen hull after ten minutes.
 

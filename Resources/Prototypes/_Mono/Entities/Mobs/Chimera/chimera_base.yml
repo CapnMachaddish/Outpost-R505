@@ -58,6 +58,7 @@
     bloodRefreshAmount: 10
   - type: MeleeWeapon
     attackRate: 1.5
+    armorPenetration: 0.25 # WOLFGATE(Chimera): claws get through part of the armour, as Wolfmed made armoured crew too tanky
     soundHit:
       path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
     angle: 30
@@ -67,6 +68,13 @@
         Blunt: 12
         Slash: 20
         Structural: 350 # TEARS through structures and mechs. scary.
+  # WOLFGATE(Chimera) START: claws leave Wolfmed's claw laceration, which holds pain and bleeds
+  - type: WolfmedDamageCause
+    cause: Claw
+  # WOLFGATE END
+  # WOLFGATE(Chimera) START: a Downed body can't struggle out of a fleshbeast's grip
+  - type: WolfmedInescapableGrip
+  # WOLFGATE END
   - type: ReplacementAccent
     accent: genericAggressive
   - type: SolutionContainerManager

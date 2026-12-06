@@ -76,6 +76,14 @@ public sealed class HealthAnalyzerWoundDiagnostics
 {
     public readonly Dictionary<TargetBodyPart, HealthAnalyzerWoundDiagnostic> Parts;
 
+    // WOLFGATE(LimbTargeting) START: a custom body can have several limbs in one zone, and tails
+    /// <summary>A custom body's limbs with findings, each by itself; null for any other body.</summary>
+    public List<Content.Shared._WG.LimbTargeting.WGLimbDiagnostic>? Limbs;
+
+    /// <summary>The patient has a tail, so the groin is a zone of its own.</summary>
+    public bool Tailed;
+    // WOLFGATE END
+
     // WOLFGATE(Wolfmed) START: W5, CONSC, BRAIN and M1a body-level readouts beside the parts.
     /// <summary>WOLFGATE (W5): systemic infection, 0 to 100. Body-level, so it sits beside the parts.</summary>
     public readonly float Sepsis;

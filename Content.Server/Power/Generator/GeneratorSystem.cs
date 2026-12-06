@@ -54,6 +54,7 @@ public sealed partial class GeneratorSystem : SharedGeneratorSystem
 
     private void OnAnchorStateChanged(EntityUid uid, FuelGeneratorComponent component, ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         // Turn off generator if unanchored while running.
 
         if (!component.On)

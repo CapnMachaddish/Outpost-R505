@@ -130,7 +130,7 @@ hub's shield heal faster, then break the hub. A lost battery is rebuilt each rei
 not under fire. Later strongholds, flown out as convoys, get none, which keeps the NPC count down.
 
 USSP hulls suit the Reavers and join their pools: the Ledokol capital and Buran frigate as hubs (Ledokol listed twice
-from tier 3), Buran as a heavy reinforcement, Natisk, Drakon and Tayfun as batteries and gunships, Natisk and Sulak as
+from tier 3), Buran as a heavy reinforcement, Natisk, Drakon and Tayfun as batteries and gunships, Natisk as
 patrol leads, Natisk and Drakon as raiders, and Svinya and Strayk as wings. The hub refit sets their gun count like
 any other hull's.
 
@@ -234,8 +234,8 @@ rules free the cell as usual.
 ## Patrols
 
 Each stronghold keeps up to `patrols[tier]` packs out, under a campaign cap of `clamp(players / 5, 1, 6)` packs.
-`WGReaverPatrol`: lead Kalisto, Metis, Bastion or Garm with a pilot, gunner, captain and two hands; wing Carrion,
-Hazel, Horsefly or Tick with a pilot and gunner on `Escort`. Transient, off budget, no leash, warn 900 m, attack
+`WGReaverPatrol`: lead Kalisto, Metis, Bastion or Garm with a pilot, gunner, captain and two hands; wing Horsefly or
+Tick with a pilot and gunner on `Escort`. Transient, off budget, no leash, warn 900 m, attack
 450 m, `disengage: Deter` 1200 m, `icon: Skull`. Spawned at a clear point 600–1000 m from its stronghold, then given
 its route with `WGEncounterSystem.SetOrders`: `GoTo` (range 200) three to five held-cell centres as a random walk
 through held space, each checked clear (a point that is not is nudged or skipped), then `GoTo` home. Home with the

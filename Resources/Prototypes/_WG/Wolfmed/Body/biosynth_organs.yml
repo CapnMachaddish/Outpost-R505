@@ -1,0 +1,27 @@
+# Bio-synthetic kidneys and stomach for the medical biofabricator, beside Shitmed's heart, liver, lungs and eyes.
+
+- type: entity
+  parent: OrganHumanKidneys
+  id: WGBioSynthKidneys
+  components:
+  - type: WolfmedBioSynthetic # bio-synthetic tissue adapts to any host; a species that rejects foreign flesh spares it
+
+- type: entity
+  parent: OrganHumanStomach
+  id: WGBioSynthStomach
+  components:
+  - type: WolfmedBioSynthetic
+
+- type: latheRecipe
+  id: WGSynthKidneys
+  result: WGBioSynthKidneys
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGSynthStomach
+  result: WGBioSynthStomach
+  completetime: 10
+  materials:
+    Biomass: 7

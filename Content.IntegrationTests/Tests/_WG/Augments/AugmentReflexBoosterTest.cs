@@ -37,7 +37,7 @@ public sealed class AugmentReflexBoosterTest
         await server.WaitAssertion(() =>
         {
             // One implant to a head: the booster or the pain inhibitor, not both.
-            var head = WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentSlot, WGAugmentChoice>(),
+            var head = WGAugmentRules.ValidateImplants("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>(),
                 [Booster, "WGAugmentPainEditor"], new ProtoId<TraitPrototype>[0], proto, factory);
             Assert.That(head, Has.Count.EqualTo(1), "The head took two implants.");
 

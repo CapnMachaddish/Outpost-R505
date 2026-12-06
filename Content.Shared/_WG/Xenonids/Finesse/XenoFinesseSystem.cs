@@ -1,4 +1,5 @@
 using Content.Shared._WG.RMCCore.Actions;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Xenonids.Impale;
 using Content.Shared._WG.Xenonids.TailTrip;
 using Content.Shared.Actions;
@@ -83,9 +84,17 @@ public sealed partial class XenoFinesseSystem : EntitySystem
         RemCompDeferred<XenoSpreadMarkAttemptComponent>(marked);
     }
 
+    /// <summary>Whether Wolfmed has a body on the floor, Downed or unconscious.</summary>
+    private bool IsDowned(EntityUid uid)
+    {
+        return TryComp(uid, out WolfmedConsciousnessComponent? consciousness) &&
+               consciousness.State != WolfmedConsciousness.Up;
+    }
+
     private void TrySpreadTagsFrom(Entity<XenoFinesseComponent> xeno, EntityUid hit, TimeSpan currTime)
     {
-        if (_mob.IsAlive(hit))
+        // WOLFGATE: a Wolfmed body stays alive while Downed, so a Downed target counts as critical here
+        if (_mob.IsAlive(hit) && !IsDowned(hit))
             return;
 
         if (HasComp<XenoComponent>(hit) || !(HasComp<HumanoidAppearanceComponent>(hit) || HasComp<BodyComponent>(hit))) // WOLFGATE: host test replaces MarineComponent
@@ -116,7 +125,7 @@ public sealed partial class XenoFinesseSystem : EntitySystem
                 continue;
 
             if (!_xeno.CanAbilityAttackTarget(xeno, marine) ||
-                _mob.IsCritical(marine) || _status.HasStatusEffect(marine, "KnockedDown"))
+                _mob.IsCritical(marine) || IsDowned(marine) || _status.HasStatusEffect(marine, "KnockedDown"))
                 continue;
 
             if (HasComp<XenoMarkedComponent>(marine))

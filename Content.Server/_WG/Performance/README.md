@@ -16,6 +16,15 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   (`WorldControllerSystem.WGUnloadGrace`), and a GC queue's `minAge` holds entities that long before deleting them
   (`GCQueueSystem.WGMinAge`; `WGAsteroids` waits 60 s). A ship that comes back within the grace keeps the asteroid
   fields around it instead of unloading and respawning them.
+- Light sounds (`WGLightSoundSystem`): upstream spawns, networks and deletes one entity for every sound, about
+  270 a second on a full live server and more than anything else it makes. Footsteps, gunshots, casings and
+  projectile hits go out as one message to the players in range instead, each client plays the sound itself, and
+  one nobody is in range of is not sent at all. `wg.audio.light_sounds` off plays them the upstream way.
+- Worldgen chunks are freed: upstream keeps one entity in nullspace for every space chunk anyone ever came near
+  and never deletes it, 116,000 of them three and a half hours into a live round and the one count that never
+  falls. A chunk that has been unloaded for `wg.worldgen.chunk_free_seconds` (600, 0 to keep them all) and owns no
+  live debris is deleted. It is made again when someone returns, and lays out its rocks afresh, which an unloaded
+  chunk whose debris was collected does anyway.
 - `WGAsteroidCullSystem` stops sending every worldgen rock grid to every player. A player is sent a rock grid once one
   of their views comes within `wg.asteroids.send_range` (128 m) and keeps it until the rock is deleted, since the
   client can't detach a grid. Each worldgen chunk with rocks gets a field entity (`WGAsteroidFieldComponent`), sent to
@@ -32,6 +41,24 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   Console nav states share one walk of the docks for up to half a
   second, or until something docks or undocks (`ShuttleConsoleSystem.WGDocks`). The server answers one player's blip
   requests at most `wg.radar.max_request_hz` times a second (10); lower it under load.
+- Per-tick costs from the 2026-11-29 v295 peak profile (117-128 players), in ms of main thread a second:
+  - Radar blip sort, 11.6: after the first walk, a sort re-checks the filed blips and moves only those that left their
+    square; the paused are held back as the query did, and a queue of 4096 new blips with nobody reading forces a walk.
+  - `ShipStatusSystem.GatherDamage`, 10.1: each swept grid keeps its tile and structure dictionaries instead of growing
+    new ones every second.
+  - `WolfmedWoundOverlaySystem.Refresh`, 12.9: one walk of the body's parts (the set `GetBodyChildren` gives) and one
+    read of each part's wounds per refresh, into reused lists.
+  - `WGOreMagnetSystem.Scan`, 14.7: the storage whitelist turns non-ore away first, and the lookup is approximate with
+    the same centre-distance cut the sight check makes.
+  - `ShipShieldsSystem.FollowWolfgateShieldGrid`, 13.3: reads a map-parented hull's pose directly. Most of the cost is
+    the broadphase refresh of the perimeter's 64+ edges on every hull move, which this leaves.
+  - `IgnitionSourceSystem`, 10.2: lit sources expose their tiles once per atmos step (`AtmosTime`), not every tick.
+- Z-level wall contacts (`CESharedZLevelsSystem.WGWallRegion`): the anchored entities around a grid with an impassable
+  fixture, hard or not, are cached for its bounds plus 4 tiles. They are rescanned when it leaves that region, when one
+  is anchored or unanchored inside it, and at least once a second. Whether one blocks is checked at contact time, so a
+  barrier hardening counts at once, and contacts are still tested against the grid's current tiles. The
+  swept-area rescan ran on every tick a grid moved at all, so the three pieces of one crashed hull, jostling against
+  each other, took a live server from about 6 to 106 ms/s, 92 of it in `CacheWalls` (30 Nov, 01:29 CET).
 - Radar consoles ask for blips at `wg.radar.request_hz` (15 a second) instead of twice a second, so a turning missile
   stops lurching between straight-line guesses, and the console finds each blip's grid from its own coordinates instead
   of a spatial query per blip per frame. `ShuttleNavControl`'s radar interval was zero, which divided by zero and drew
@@ -180,6 +207,78 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
   from the database again when asked for (`PhotoStoreSystem.Hold`). It is a soft cap: images younger than that or
   not yet written stay past it.
 
+### Ship purchases and the freeze clock (2026-11-23 batch)
+
+200 hiccup reports from 21 to 23 Nov (180 tick drops, 20 freezes). The restart at 16:37 UTC on 22 Nov brought in the
+batch above; 127 reports come from before it and 73 from after.
+
+- The EntityNet spikes were ship purchases. EntityNet grew by 200 ms/s or more in 63 reports before the restart and in
+  none after, while ShipyardSystem, where a purchase now runs, was the worst system in 37 of the 73. Parsing the hull on
+  a worker didn't make the spikes smaller, and they grow with the world: a median of 286 ms/s under 700k entities and
+  620 ms/s over 800k, the worst at 5 ticks a second. So most of the cost is loading the hull and the rest of the
+  purchase, not reading the YAML.
+- A purchase now loads its hull on one tick and runs on the next (`ShipyardSystem.WGAsyncPurchase`). At most one hull
+  loads a tick, never on a tick a purchase runs, and a purchase turned away after the load deletes its hull. Each logs
+  `Bought <hull> at <console>: ... load ... purchase ...` with both times, the hull's entity count and the GC pause in
+  each, and exports `wg_shipyard_purchase_seconds{step}`, so the next batch shows which half to cut.
+  `TryPurchaseShuttle` no longer appraises the hull just to log the price.
+- The freezes keep a 10-minute clock that isn't the game's own. Within a run they come 10, 20, 30 or more minutes apart
+  to the second, and where they fall in the 10 minutes carries over the restarts on 21 Nov (between 11:40 and 14:00)
+  and 22 Nov (16:37): xx:x8:49 to xx:x9:14 on 21 Nov until 23:30, then xx:x0:53, and xx:x4:17 to xx:x4:22 on 22 and 23 Nov. Look
+  first at something on a wall-clock schedule outside the game, such as
+  the panel, a scheduled task, a backup or the database. `WGGcWatchSystem`'s stall lines say whether the tick loop
+  itself stopped and how much of the stop was GC.
+- Memory grew about 810 MB an hour after the restart, against 1,500 to 2,000 before it, while entities still climbed
+  from 627k to 864k, so the memory caps above hold.
+
+### Queries that walked the wrong table (2026-11-29 peak profile)
+
+A query walks the table of its first component and looks the others up per entity, so putting a common component
+first walks far more entities than the query can return. The main-thread profile of 07:39 to 08:05 CET on 29 Nov
+showed these.
+
+- `BallisticAmmoSelfRefillerSystem` walked every ballistic ammo provider (every gun, magazine and box) each tick to
+  find a few self-refilling guns: 11.9 ms/s, nearly all in its own loop. It starts from the refiller now.
+- `MoverController.HandleShuttleMovement` walked every grid's shuttle component each physics step to find the piloted
+  ones (within 12.3 ms/s of shuttle movement). It starts from `PilotedShuttleComponent`.
+- `XenoborgExtractorSystem` walked every power consumer each tick to find the extractors.
+- An NPC janitor's run start walked every tagged entity in the world for rubbish; rubbish lying loose is a child of
+  the grid, so it walks the grid's children. An engineer's fuel search starts from stacks rather than from everything
+  made of a material.
+- `SpawnItemsOnUseSystem` priced a holder by spawning and deleting a sample of each item it can give, every time it
+  was priced. Filling storage at map init priced every box this way, which took 23 to 32% of three of the eleven ticks
+  over 100 ms in the profile. A sampled price is kept for 5 minutes per prototype (`SpawnItemsOnUseSystem.WGPriceCache`)
+  and dropped when entity prototypes reload.
+
+### Metabolizers come off a queue (2026-11-29 peak profile)
+
+- `MetabolizerSystem` walked every metabolizing organ in the world each tick to find the few that were due:
+  22.9 ms/s at peak, of which only 3.2 was metabolising. Metabolizers now wait in a queue ordered by
+  `NextUpdate` (`MetabolizerSystem.WGDueQueue`), so a tick takes off only the due ones and puts them back at their new
+  time. They join at component startup (entities loaded already map-initialised get no map init), map init and
+  unpause. A removed, deleted or paused one is dropped when it comes due; unpausing queues it again. One pushed later
+  since it was queued goes back at its new time. Each still updates at most once a tick, as before.
+### The crew manifest (2026-11-29 traces)
+
+- Live traces of two trader purchases at Caelestinus Central put 589 of 596 ms and 596 of 620 ms of the purchase in
+  `CrewManifestSystem.BuildCrewManifest`. The purchase syncs the station's records, the sync raises a record event for
+  every record read since the last one, and each event rebuilt the whole manifest (every player's card and job) only
+  to throw the result away. Player spawns and record removals did the same.
+- The record events now only mark the manifest stale (`CrewManifestSystem.WGTickCache`). It is built when a manifest
+  window or PDA asks for it, at most once a tick, and everyone who asks in that tick gets the same build.
+  `WGBuilds` counts the builds.
+- A build matched each player's job title against every job prototype by localised name, which localised every job
+  once per player. `WGJobTitleIndexSystem` keeps a map from localised name to the first matching job, rebuilt when
+  job prototypes reload. The manifest and `GetJobFromID` look titles up there. Opening the PDA's crew manifest was
+  logged as a 33 to 59 ms slow client message.
+- The build found the players with a query that started from `MetaDataComponent`, so it walked every entity in the
+  world (about 600k at peak) to find some 140 players. It starts from `ActorComponent` now. The order of the result
+  doesn't change, since the entries are sorted afterwards. At peak on 29 Nov, a records sync of these builds held a
+  single tick for 2.6 s and another for 2.7 s.
+- The freezes above came from the panel. SSymphony builds the guidebook on Node's main thread every 10 minutes, so its
+  metrics scrape timed out while the game kept ticking. On 29 Nov the game answered `/status` and sent its watchdog
+  ping all through one.
+
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
 
@@ -195,13 +294,16 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Server/_WG/Performance/AtmosphereSystem.WGMonstermosLimit.cs`](AtmosphereSystem.WGMonstermosLimit.cs)
 - [`Content.Server/_WG/Performance/AtmosphereSystem.WGWind.cs`](AtmosphereSystem.WGWind.cs)
 - [`Content.Server/_WG/Performance/CEZLevelsSystem.WGGroundSample.cs`](CEZLevelsSystem.WGGroundSample.cs)
+- [`Content.Server/_WG/Performance/CrewManifestSystem.WGTickCache.cs`](CrewManifestSystem.WGTickCache.cs)
 - [`Content.Server/_WG/Performance/DockingSystem.WGPlacement.cs`](DockingSystem.WGPlacement.cs)
 - [`Content.Server/_WG/Performance/EntityRadiusHeaterSystem.WGSpread.cs`](EntityRadiusHeaterSystem.WGSpread.cs)
 - [`Content.Server/_WG/Performance/FireControlSystem.WGFireUi.cs`](FireControlSystem.WGFireUi.cs)
 - [`Content.Server/_WG/Performance/GCQueuePrototype.WGMinAge.cs`](GCQueuePrototype.WGMinAge.cs)
 - [`Content.Server/_WG/Performance/GCQueueSystem.WGMinAge.cs`](GCQueueSystem.WGMinAge.cs)
+- [`Content.Server/_WG/Performance/IgnitionSourceSystem.WGExposeRate.cs`](IgnitionSourceSystem.WGExposeRate.cs)
 - [`Content.Server/_WG/Performance/IgnitionSourceSystem.WGLit.cs`](IgnitionSourceSystem.WGLit.cs)
 - [`Content.Server/_WG/Performance/LocalityLoaderSystem.WGDespawn.cs`](LocalityLoaderSystem.WGDespawn.cs)
+- [`Content.Server/_WG/Performance/MetabolizerSystem.WGDueQueue.cs`](MetabolizerSystem.WGDueQueue.cs)
 - [`Content.Server/_WG/Performance/MoverController.WGParking.cs`](MoverController.WGParking.cs)
 - [`Content.Server/_WG/Performance/NavMapSystem.WGPlanetLayers.cs`](NavMapSystem.WGPlanetLayers.cs)
 - [`Content.Server/_WG/Performance/NavMapSystem.WGRemoved.cs`](NavMapSystem.WGRemoved.cs)
@@ -211,8 +313,10 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Server/_WG/Performance/ShipyardSystem.WGAsyncPurchase.cs`](ShipyardSystem.WGAsyncPurchase.cs)
 - [`Content.Server/_WG/Performance/ShuttleConsoleSystem.WGDocks.cs`](ShuttleConsoleSystem.WGDocks.cs)
 - [`Content.Server/_WG/Performance/SimpleFloorPlanPopulatorSystem.WGBudget.cs`](SimpleFloorPlanPopulatorSystem.WGBudget.cs)
+- [`Content.Server/_WG/Performance/SpawnItemsOnUseSystem.WGPriceCache.cs`](SpawnItemsOnUseSystem.WGPriceCache.cs)
 - [`Content.Server/_WG/Performance/WGAsteroidCullSystem.cs`](WGAsteroidCullSystem.cs)
 - [`Content.Server/_WG/Performance/WGAtmosGaugeSystem.cs`](WGAtmosGaugeSystem.cs)
+- [`Content.Server/_WG/Performance/WGCrewManifestInvalidationSystem.cs`](WGCrewManifestInvalidationSystem.cs)
 - [`Content.Server/_WG/Performance/WGDispatchClock.cs`](WGDispatchClock.cs)
 - [`Content.Server/_WG/Performance/WGDockIndexSystem.cs`](WGDockIndexSystem.cs)
 - [`Content.Server/_WG/Performance/WGGcClock.cs`](WGGcClock.cs)
@@ -220,26 +324,33 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Server/_WG/Performance/WGGridDeleteSystem.cs`](WGGridDeleteSystem.cs)
 - [`Content.Server/_WG/Performance/WGGridDeleteWatchSystem.cs`](WGGridDeleteWatchSystem.cs)
 - [`Content.Server/_WG/Performance/WGGridFileReader.cs`](WGGridFileReader.cs)
+- [`Content.Server/_WG/Performance/WGJobTitleIndexSystem.cs`](WGJobTitleIndexSystem.cs)
+- [`Content.Server/_WG/Performance/WGLightSoundSystem.cs`](WGLightSoundSystem.cs)
 - [`Content.Server/_WG/Performance/WGNetDispatchWatchSystem.cs`](WGNetDispatchWatchSystem.cs)
 - [`Content.Server/_WG/Performance/WGParkedMoverComponent.cs`](WGParkedMoverComponent.cs)
 - [`Content.Server/_WG/Performance/WGRequestCap.cs`](WGRequestCap.cs)
 - [`Content.Server/_WG/Performance/WGSerializerWarmupSystem.cs`](WGSerializerWarmupSystem.cs)
+- [`Content.Server/_WG/Performance/WorldControllerSystem.WGFreeChunks.cs`](WorldControllerSystem.WGFreeChunks.cs)
 - [`Content.Server/_WG/Performance/WorldControllerSystem.WGIdleHelms.cs`](WorldControllerSystem.WGIdleHelms.cs)
 - [`Content.Server/_WG/Performance/WorldControllerSystem.WGUnloadGrace.cs`](WorldControllerSystem.WGUnloadGrace.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGRaised.cs`](../../../Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGRaised.cs)
+- [`Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGWallRegion.cs`](../../../Content.Shared/_WG/Performance/CESharedZLevelsSystem.WGWallRegion.cs)
 - [`Content.Shared/_WG/Performance/NavMapComponent.WGDelta.cs`](../../../Content.Shared/_WG/Performance/NavMapComponent.WGDelta.cs)
 - [`Content.Shared/_WG/Performance/RoofComponent.WGDelta.cs`](../../../Content.Shared/_WG/Performance/RoofComponent.WGDelta.cs)
 - [`Content.Shared/_WG/Performance/SharedGravitySystem.WGRefresh.cs`](../../../Content.Shared/_WG/Performance/SharedGravitySystem.WGRefresh.cs)
+- [`Content.Shared/_WG/Performance/SharedGunSystem.WGLightSound.cs`](../../../Content.Shared/_WG/Performance/SharedGunSystem.WGLightSound.cs)
 - [`Content.Shared/_WG/Performance/SharedMoverController.WGAroundCollider.cs`](../../../Content.Shared/_WG/Performance/SharedMoverController.WGAroundCollider.cs)
+- [`Content.Shared/_WG/Performance/SharedMoverController.WGLightSound.cs`](../../../Content.Shared/_WG/Performance/SharedMoverController.WGLightSound.cs)
 - [`Content.Shared/_WG/Performance/SharedRoofSystem.WGDelta.cs`](../../../Content.Shared/_WG/Performance/SharedRoofSystem.WGDelta.cs)
 - [`Content.Shared/_WG/Performance/WGAimThrottle.cs`](../../../Content.Shared/_WG/Performance/WGAimThrottle.cs)
 - [`Content.Shared/_WG/Performance/WGAsteroidFieldComponent.cs`](../../../Content.Shared/_WG/Performance/WGAsteroidFieldComponent.cs)
 - [`Content.Shared/_WG/Performance/WGBlipRemovalBatchEvent.cs`](../../../Content.Shared/_WG/Performance/WGBlipRemovalBatchEvent.cs)
 - [`Content.Shared/_WG/Performance/WGCollectionExtensions.cs`](../../../Content.Shared/_WG/Performance/WGCollectionExtensions.cs)
 - [`Content.Shared/_WG/Performance/WGDeletedRefStateSystem.cs`](../../../Content.Shared/_WG/Performance/WGDeletedRefStateSystem.cs)
+- [`Content.Shared/_WG/Performance/WGLightSound.cs`](../../../Content.Shared/_WG/Performance/WGLightSound.cs)
 - [`Content.Shared/_WG/Performance/WGPerformanceCVars.cs`](../../../Content.Shared/_WG/Performance/WGPerformanceCVars.cs)
 - [`Content.Shared/_WG/Performance/WGRadarCVars.cs`](../../../Content.Shared/_WG/Performance/WGRadarCVars.cs)
 - [`Content.Shared/_WG/Performance/WGTickBuckets.cs`](../../../Content.Shared/_WG/Performance/WGTickBuckets.cs)
@@ -251,6 +362,7 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Client/_WG/Performance/RadarBlipsSystem.WGRemovalBatch.cs`](../../../Content.Client/_WG/Performance/RadarBlipsSystem.WGRemovalBatch.cs)
 - [`Content.Client/_WG/Performance/ShuttleNavControl.WGAsteroidFields.cs`](../../../Content.Client/_WG/Performance/ShuttleNavControl.WGAsteroidFields.cs)
 - [`Content.Client/_WG/Performance/WGAsteroidFieldSystem.cs`](../../../Content.Client/_WG/Performance/WGAsteroidFieldSystem.cs)
+- [`Content.Client/_WG/Performance/WGLightSoundSystem.cs`](../../../Content.Client/_WG/Performance/WGLightSoundSystem.cs)
 - [`Content.Client/_WG/Performance/WGNetBufferSystem.cs`](../../../Content.Client/_WG/Performance/WGNetBufferSystem.cs)
 
 ### Integration tests
@@ -264,13 +376,17 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAtmosWorkCutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAtmosWorkCutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGBottomlessRegenTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGBottomlessRegenTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGBreachLoopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGBreachLoopTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGCrewManifestBuildTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGCrewManifestBuildTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGDeletedRefStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGDeletedRefStateTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGFlammableDebrisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGFlammableDebrisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGravityRefreshTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGravityRefreshTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGridDeleteWatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGridDeleteWatchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGridFileReaderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGridFileReaderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGGroundSampleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGGroundSampleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionExposeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionExposeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGMoverParkingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGMoverParkingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGNavMapDeltaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGNavMapDeltaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGNavMapTrimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGNavMapTrimTest.cs)
@@ -281,6 +397,8 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGRadiusHeaterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGRadiusHeaterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGRoofDeltaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGRoofDeltaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGSharedWalkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGSharedWalkTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGSpawnItemsPriceCacheTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGSpawnItemsPriceCacheTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGWallRegionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGWallRegionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGWorldgenChurnTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGWorldgenChurnTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGZLevelOffsetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGZLevelOffsetTest.cs)
 
@@ -410,7 +528,10 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs)
   - the hull's file is parsed off the main thread first; the purchase runs again once it is
   - the console shows an appraisal up to 15 s old; the sale itself appraises afresh
-- [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.cs): a purchase that waited for its hull's parse loads the parsed data
+- [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.cs)
+  - only logged, and it priced every entity aboard on the purchase tick
+  - logged without the appraisal; the console's admin log records the price paid
+  - a purchase that waited for its hull takes the one loaded for it the tick before
 - [`Content.Server/_NF/StationEvents/Events/BluespaceErrorRule.cs`](../../_NF/StationEvents/Events/BluespaceErrorRule.cs)
   - frontier#4800 extended, appraise at spawn only for the currency injection
   - frontier#4800, skip the end appraisal when nothing uses the value
@@ -464,7 +585,19 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
   - burning can destroy things and spawn flammable debris, which broke the live query
 - [`Content.Server/Atmos/EntitySystems/GasTileOverlaySystem.cs`](../../Atmos/EntitySystems/GasTileOverlaySystem.cs): don't send empty chunk lists
 - [`Content.Server/Atmos/EntitySystems/HeatExchangerSystem.cs`](../../Atmos/EntitySystems/HeatExchangerSystem.cs): wizden#41390, was IsTileAirBlocked
+- [`Content.Server/Body/Systems/MetabolizerSystem.cs`](../../Body/Systems/MetabolizerSystem.cs)
+  - queued by its next update
+  - a paused metabolizer left the queue
+  - only the due metabolizers come off the queue, instead of a walk of every organ
+  - back in the queue at the new times
 - [`Content.Server/Chunking/ChunkingSystem.cs`](../../Chunking/ChunkingSystem.cs): mining rocks never hold decals or gas, and are only sent to players near them
+- [`Content.Server/CrewManifest/CrewManifestSystem.cs`](../../CrewManifest/CrewManifestSystem.cs)
+  - the rebuilt manifest was thrown away; the next viewer builds it
+  - thrown away too, and a station sync raised this once per record it had read
+  - one build a tick, shared by every viewer that asks in it
+  - the same first match, from a map instead of localising every job
+  - walk the players, not every entity's metadata to find them
+  - the same first match, from a map instead of localising every job per player
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.Processing.cs`](../../Explosion/EntitySystems/ExplosionSystem.Processing.cs)
   - the bullet-sized blasts count against the same per-tick budget
   - restarted above, before the bullet-sized blasts
@@ -477,7 +610,9 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
   - each drain takes its own tick of the second, not all on one
   - a dry drain searches less often
 - [`Content.Server/GameTicking/Rules/GameRuleSystem.Utility.cs`](../../GameTicking/Rules/GameRuleSystem.Utility.cs): wizden#41390, was IsTileAirBlocked
-- [`Content.Server/IgnitionSource/IgnitionSourceSystem.cs`](../../IgnitionSource/IgnitionSourceSystem.cs): walk a copy of the lit list; a fire this starts can light another source
+- [`Content.Server/IgnitionSource/IgnitionSourceSystem.cs`](../../IgnitionSource/IgnitionSourceSystem.cs)
+  - expose once per atmos step; repeats between steps change nothing
+  - walk a copy of the lit list; a fire this starts can light another source
 - [`Content.Server/Medical/SuitSensors/SuitSensorSystem.cs`](../../Medical/SuitSensors/SuitSensorSystem.cs)
   - finding what's due walks every sensor; NextUpdate keeps the rate
   - the status is built below, once a server is known to be there to take it.
@@ -515,6 +650,7 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
   - reset idle-skip counter
   - a sleeping, input-less, player-less mover has nothing to move
   - parks idle movers and sets the skipped gauge
+  - walk the piloted shuttles, not every grid's shuttle component, each physics step
   - two lists were allocated per shuttle per tick
   - Enum.GetValues allocated every tick per shuttle
 - [`Content.Server/Pinpointer/NavMapSystem.cs`](../../Pinpointer/NavMapSystem.cs)
@@ -565,9 +701,13 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Server/Station/Systems/StationJobsSystem.cs`](../../Station/Systems/StationJobsSystem.cs)
   - seconds until the job list may go out again
   - the job list goes to every player at most once a second
+- [`Content.Server/Storage/EntitySystems/SpawnItemsOnUseSystem.cs`](../../Storage/EntitySystems/SpawnItemsOnUseSystem.cs)
+  - reloaded prototypes clear the item prices
+  - each item is priced once per prototype instead of spawned and deleted per pricing
 - [`Content.Server/Weapons/Ranged/Systems/GunSystem.AutoFire.cs`](../../Weapons/Ranged/Systems/GunSystem.AutoFire.cs)
   - guns mid-burst, filled from OnBurstActivated
   - only visit bursting guns and auto-shoot guns, not every GunComponent
+- [`Content.Server/Weapons/Ranged/Systems/GunSystem.cs`](../../Weapons/Ranged/Systems/GunSystem.cs): hits make no sound entity
 - [`Content.Server/Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs`](../../Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs): still in its chunk, so the index needs no churn
 - [`Content.Server/Worldgen/Systems/Debris/SimpleFloorPlanPopulatorSystem.cs`](../../Worldgen/Systems/Debris/SimpleFloorPlanPopulatorSystem.cs): spawns are queued and made a few ms per tick instead of in this handler
 - [`Content.Server/Worldgen/Systems/GC/GCQueueSystem.cs`](../../Worldgen/Systems/GC/GCQueueSystem.cs)
@@ -581,15 +721,21 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Server/Worldgen/Systems/WorldControllerSystem.cs`](../../Worldgen/Systems/WorldControllerSystem.cs)
   - chunk unload grace
   - idle helms load nothing
+  - unloaded chunks are deleted after a while
   - drop a deleted chunk's unload grace timer
+  - no longer a candidate for freeing
+  - freed once it has been unloaded long enough
   - grids that have a player or pilot
   - parked, empty helms don't load worldgen
   - wait out the unload grace, so passing ships don't unload and respawn debris
+  - delete chunks unloaded long ago
   - loaded-chunk counter
 - [`Content.Shared/_CE/ZLevels/Core/Components/CEZPhysicsComponent.cs`](../../../Content.Shared/_CE/ZLevels/Core/Components/CEZPhysicsComponent.cs): raises AfterAutoHandleState so the client notes a height from the server
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Activation.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Activation.cs)
   - a deleted entity leaves the sprite passes
   - a deleted body leaves the slope set
+- [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Cache.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Cache.cs): a removed grid's wall region goes with it
+- [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.cs): a wall anchored or unanchored drops the region caches on its grid
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs)
   - reused by OnTileChanged
   - List.Contains per MoveEvent went quadratic in battles
@@ -610,7 +756,9 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs): predicted height joins the sprite passes
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.WallCollision.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.WallCollision.cs)
   - reused by GetWallContacts
+  - cache a region around the grid, not the swept area each tick a jittering grid moves
   - pooled copy, WallCollides removes from the set while we walk it
+  - the grid's bounds are computed once per pass, and the region cache keeps what it holds
 - [`Content.Shared/_Goobstation/Factory/RoboticArmSystem.cs`](../../../Content.Shared/_Goobstation/Factory/RoboticArmSystem.cs): the check was inverted, so the arms never ran
 - [`Content.Shared/_Goobstation/Weapons/SmartGun/SharedLaserPointerSystem.cs`](../../../Content.Shared/_Goobstation/Weapons/SmartGun/SharedLaserPointerSystem.cs)
   - one pointer's aim is taken at most 20 times a second, however often a client sends it
@@ -646,6 +794,7 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
 - [`Content.Shared/Light/EntitySystems/SharedRoofSystem.cs`](../../../Content.Shared/Light/EntitySystems/SharedRoofSystem.cs): delta state sends only changed chunks
 - [`Content.Shared/Movement/Systems/SharedMoverController.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.cs)
   - reuse a still mob's result for a few ticks
+  - footsteps make no sound entity
   - only static bodies count below, so skip the rest of the lookup and keep the set small
 - [`Content.Shared/Movement/Systems/SharedMoverController.Input.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.Input.cs): Equals(object) boxed the nullable every call
 - [`Content.Shared/NPC/Systems/NpcFactionSystem.cs`](../../../Content.Shared/NPC/Systems/NpcFactionSystem.cs): allocation-free hostile search for the NPC utility query
@@ -682,6 +831,7 @@ Process memory climbed about 1.4 GB an hour, 23 GB to 51 GB over one 20 h round,
   - wizden#36641, gunUid was not nullable
   - wizden#36641, a projectile may have no shooter
   - server hook so auto-fire only walks bursting guns
+  - casings make no sound entity
 - [`Resources/Prototypes/_CE/Entities/Structures/water.yml`](../../../Resources/Prototypes/_CE/Entities/Structures/water.yml): bottomless pools never need refilling, and each tile cost a check every tick
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml): decorative flora has no physics body, so passing mobs build no contacts with it
 - [`Resources/Prototypes/_NF/Entities/Tiles/water.yml`](../../../Resources/Prototypes/_NF/Entities/Tiles/water.yml): bottomless pools never need refilling, and each tile cost a check every tick

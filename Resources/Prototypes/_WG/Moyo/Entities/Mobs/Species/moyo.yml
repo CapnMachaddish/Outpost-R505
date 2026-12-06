@@ -1,0 +1,250 @@
+# Moyo mobs. They skip BaseMobSpeciesOrganic because it brings a Respirator, and a Moyo does not breathe; the
+# organic pieces it does want are copied here from base.yml. MobAtmosStandard still brings Barotrauma, which
+# PressureImmunity switches off.
+- type: entity
+  save: false
+  name: Urist McMoyo
+  parent:
+  - MobBloodstream
+  - MobAtmosStandard
+  - MobFlammable
+  - BaseMobSpecies
+  id: WGBaseMobMoyo
+  abstract: true
+  components:
+  # From BaseMobSpeciesOrganic: Wolfmed wound hosting, pain, the gib threshold and passive regen.
+  - type: WoundHost
+  - type: PainShockTarget
+  - type: EmoteOnDamage
+    emotesThreshold:
+      50: [ Scream ]
+      80: [ Scream, Crying ]
+    emoteChance: 0.6
+    withChat: true
+    hiddenFromChatWindow: true
+    emoteCooldown: 8
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 1500
+      behaviors:
+      - !type:GibBehavior { }
+  - type: PassiveDamage
+    allowedStates:
+    - Alive
+    damageCap: 20
+    damage: {}
+  - type: Fingerprint
+  - type: Blindable
+  - type: Perishable
+  - type: FireVisuals
+    alternateState: Standing
+  - type: Carriable
+  - type: LayingDown
+  - type: CPRTraining
+  - type: PseudoItem
+    storedOffset: -10,0
+    shape:
+      - 0, 0, 4, 4
+      - 0, 3, 6, 5
+  - type: CanMoveInAir
+  # Moyo
+  # The deep-core feeds the body; food is for building it. A quarter of the usual hunger (0.018).
+  - type: Hunger
+    baseDecayRate: 0.0045
+  - type: Thirst
+  - type: Icon
+    sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
+    state: full
+  - type: HumanoidAppearance
+    species: WGMoyo
+  - type: Body
+    prototype: WGMoyo
+    requiredLegs: 2
+  - type: Butcherable
+    butcheringType: Spike
+    spawned:
+    - id: WGFoodMeatMoyo
+      amount: 5
+  - type: Speech
+    speechSounds: Slime
+    allowedEmotes: [ 'Squish', 'Bubble', 'Pop' ]
+  - type: TypingIndicator
+    proto: slime
+  - type: Vocal
+    sounds:
+      Male: MaleSlime
+      Female: FemaleSlime
+      Unsexed: MaleSlime
+  - type: LanguageKnowledge
+    speaks:
+    - TauCetiBasic
+    - WGMoyan
+    - WGMoyoLight
+    understands:
+    - TauCetiBasic
+    - WGMoyan
+    - WGMoyoLight
+  - type: Damageable
+    damageContainer: Biological
+    damageModifierSet: WGMoyo
+  - type: DamageVisuals
+    damageOverlayGroups:
+      Brute:
+        sprite: Mobs/Effects/brute_damage.rsi
+        color: "#1c4fd1"
+      Burn:
+        sprite: Mobs/Effects/burn_damage.rsi
+  - type: Bloodstream
+    bloodReagent: WGDeepBlue
+  # Born at crushing depth: pressure is nothing to them, and the membrane cannot slip.
+  - type: PressureImmunity
+  - type: NoSlip
+  # Under 20 kPa the membrane seals (WGSealedMembraneSystem): the body spends water instead of heat, 1 thirst a
+  # second, and freezes only once Parched. Sealed and watered it also radiates whatever the body is over normal, 3 kW,
+  # so the void never overheats a Moyo. A suit that holds pressure keeps it open; so does a failed or missing
+  # macrochondria.
+  - type: WGSealedMembrane
+  # Abyssal cold is home; warmth is the problem. Damage starts at -73 C and at 42 C. Temperature damage ignores the
+  # WGMoyo modifier set, so the cold resistance lives in these two numbers: the line is 60 K under a human's and
+  # the damage past it a third of a human's. Wolfmed's hypothermia lines follow the cold line (230/215/202 K).
+  - type: Temperature
+    heatDamageThreshold: 315
+    coldDamageThreshold: 200
+    currentTemperature: 310.15
+    specificHeat: 42
+    coldDamage:
+      types:
+        Cold: 0.03
+    heatDamage:
+      types:
+        Heat: 0.3
+  - type: TemperatureSpeed
+    thresholds:
+      230: 0.8
+      215: 0.6
+      200: 0.4
+  # A fusion reactor on legs: 3000 J/s of metabolic heat, 400 of it radiated, 2500 at most shed by regulation. Open
+  # air takes the rest and the body sits a little over normal, warm to the touch; a sealed hardsuit cannot, so an
+  # unadapted suit cooks a Moyo over a few minutes: Hot alert in half a minute, burns at two, Wolfmed's heat
+  # exhaustion and heat stroke at about five (its core lags the skin by four). Band 1: band 2 sweats at 312.15 K,
+  # past the Hot alert and Wolfmed's 312.09 K heat-exhaustion line. Shivering 3000 (sweat stays 2000): in a leaky
+  # softsuit in space the body settles near 250 K, cold but not slowed; shivering never runs above normal, so the
+  # hardsuit case is unchanged. Past 1.5 K over normal the vent sheds heat into the air (WGMoyoVentSystem) through
+  # whatever covers the back: open air and the Abyss clothing let it out, a hardsuit holds it in and still cooks.
+  - type: ThermalRegulator
+    metabolismHeat: 3000
+    radiatedHeat: 400
+    implicitHeatRegulation: 500
+    sweatHeatRegulation: 2000
+    shiveringHeatRegulation: 3000
+    normalBodyTemperature: 310.15
+    thermalRegulationTemperatureThreshold: 1
+  # A Moyo does not sweat: the Warmth module's heat warnings in its own words (WGWarmthComponent).
+  - type: WGWarmth
+    heatStart: wg-moyo-warmth-heat-start
+    heatSigns:
+    - wg-moyo-warmth-heat-sign-1
+    - wg-moyo-warmth-heat-sign-2
+    - wg-moyo-warmth-heat-sign-3
+    sweatOthers: wg-moyo-warmth-heat-others
+  # The banked fire (WGMoyoExertionSystem): running opens the core up, and the heat leaves as steam for 0.3 thirst
+  # a second, four times the usual thirst in all. Air at 10 C or colder takes it for nothing. Where it cannot leave
+  # (a hardsuit, air hotter than the skin, a Parched body) it is 3000 J/s into the body, which in a hardsuit is a
+  # kelvin a second. Walking is free.
+  - type: WGMoyoExertion
+  # Current runs through the whole wet body (WGMoyoConductiveSystem): batons and energy stun bolts deal half again
+  # their stamina damage, a taser's stun lasts half again as long, and an electrocution costs 40 stamina as well.
+  - type: WGMoyoConductive
+  # Eyes for a world without light: a flash lasts half again as long (WGMoyoAbyssalSightSystem), and the dark is
+  # theirs, toggled from the action bar in the antennae's own colour.
+  - type: WGMoyoAbyssalSight
+  - type: NightVision
+    relayOverlay: false
+    action: ActionToggleNightVision
+    phosphorColor: "#5ad7ff"
+    lightingColor: "#FFFFFF32"
+  # Arms, legs, hands and feet grow back (WGMoyoRegrowthSystem), six minutes a limb and three a hand or foot, only
+  # while the body holds 95 % of its deep-blue, and the growth uses deep-blue up almost as fast as the body makes it.
+  # The body says when a part starts, stalls for deep-blue and finishes; the membrane seals a stump once it stops
+  # bleeding (WolfmedSealedWound, so it cannot go bad); a regrown part wears the lost one's markings, fading in over a
+  # minute.
+  - type: WGMoyoRegrowth
+  # The membrane knits itself (WGMoyoRegenerationSystem): 0.1 Brute and 0.1 Burn a second and the wounds behind them,
+  # for 0.5 thirst a point; nothing while the body bleeds or once it is Parched, and never deep-blue. Less than Platelet
+  # Factories, which a Moyo cannot take on top.
+  - type: WGMoyoRegeneration
+  # Station senses (WGMoyoSensesSystem): the antennae flutter in radiation: the WGMoyoRadiationSense alert, and a word
+  # once the level has sat in a new band (faint, strong, dangerous, overwhelming) for three seconds, with the way to the
+  # source when it rose; the Still Antennae action mutes the words, never the alert. The Sense action reads the
+  # pressure and temperature around the body
+  # and how much of an artifact within three tiles is open. That closeness has a price: a node unlocking within
+  # those three tiles has a 5 % chance, 3 more for every node already open and 5 more for every level of depth, 60
+  # at most, to shake the deep-core's field: three seconds on the floor and 20 kJ of the core's heat in the body.
+  - type: WGMoyoSenses
+  # The deep-core as a generator (WGMoyoCoreChargeSystem): the Open Core action charges whatever the active hand
+  # holds that has a battery, up to 15 charge a second, 600 J of heat and 0.05 thirst a unit. The core opens only as
+  # far as the body is cool, shut at 1.5 K over normal, so station air allows a trickle and cold surroundings far more.
+  - type: WGMoyoCoreCharge
+  # The antennae taste (WGMoyoTasteSystem): the Taste verb reads an open container, 1.5 s, and takes a unit of it in.
+  - type: WGMoyoTaste
+  # Deep-blue comes back at a flat third of a unit a second (WGMoyoDeepBlueSystem), from a deep-blue pack, from
+  # deep-blue hung on an IV drip, or as deep-blue the chem stream takes in. Copper helps a living body rebuild it,
+  # 0.4 u a second (elements.yml); blood packs, the autodoc, iron and saline all do nothing for a Moyo.
+  - type: WGMoyoDeepBlue
+  # Medical words for a body with no lungs (moyo.ftl, the -moyo keys): the analyzer and the explanation card read
+  # "deep-blue starved" where a human reads "no oxygen", and say nothing about breathing.
+  - type: WolfmedConsciousness
+    words: moyo
+  # Examining a Moyo offers the medic's page, and the species page after it.
+  - type: GuideHelp
+    guides:
+    - WGMoyoMedical
+    - WGMoyo
+  # The antennae double as a weak torch, toggled from the action bar, as a Chitinid's glow is.
+  - type: UnpoweredFlashlight
+  - type: PointLight
+    enabled: false
+    radius: 2.5
+    softness: 5
+    color: "#5ad7ff"
+    autoRot: true
+  # The torch takes the colour the player gave the antenna tips, a dark pick brightened until it lights something,
+  # and speech in light shows as a short pulse of the torch's colour (WGMoyoGlowSystem). The cyan above is what a
+  # body without the antennae keeps.
+  - type: WGMoyoGlow
+  - type: Inventory
+    femaleDisplacements:
+      jumpsuit:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Human/displacement.rsi
+            state: jumpsuit-female
+
+- type: entity
+  save: false
+  name: Urist McMoyo
+  parent: WGBaseMobMoyo
+  id: WGMobMoyo
+  components:
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+
+- type: entity
+  parent: MobHumanDummy
+  id: WGMobMoyoDummy
+  categories: [ HideSpawnMenu ]
+  description: A dummy moyo meant to be used in character setup.
+  components:
+  - type: HumanoidAppearance
+    species: WGMoyo
+  - type: Inventory
+    femaleDisplacements:
+      jumpsuit:
+        sizeMaps:
+          32:
+            sprite: Mobs/Species/Human/displacement.rsi
+            state: jumpsuit-female

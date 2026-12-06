@@ -296,7 +296,7 @@ public sealed partial class SurgeryBui : BoundUserInterface
         foreach (var surgery in surgeries)
         {
             var surgeryButton = new XenoChoiceControl();
-            surgeryButton.Set(surgery.Name, null);
+            surgeryButton.Set(_entities.System<Content.Shared._WG.BodyRig.BodyRigSurgerySystem>().SurgeryName(surgery.Ent, _part, surgery.Name), null); // WOLFGATE(BodyRig): reattaching names the limbs that are missing
 
             surgeryButton.Button.OnPressed += _ => OnSurgeryPressed(surgery.Ent, netPart, surgery.Id);
             _window.Surgeries.AddChild(surgeryButton);

@@ -24,6 +24,7 @@ using Content.Server._Mono.GridClaimer;
 using Content.Server._Mono.Store.Components;
 using Content.Server._Mono.Store;
 using Newtonsoft.Json;
+using Content.Server._WG.Drydock; // WOLFGATE(Drydock)
 
 namespace Content.Server._NF.StationEvents.Events;
 
@@ -125,6 +126,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 }
 
                 EntityManager.AddComponents(spawned, group.AddComponents);
+                EnsureComp<WGBluespaceEventGridComponent>(spawned); // WOLFGATE(Drydock): drydocks refuse to break event grids and their pieces
 
                 component.GridsUid.Add(spawned);
                 // WOLFGATE(Performance) START: frontier#4800 extended, appraise at spawn only for the currency injection

@@ -29,7 +29,7 @@ public sealed partial class WolfmedSplintComponent : Component
     /// art has chest and head wraps, and refusing them left a torso fracture with no field treatment.
     /// </summary>
     [DataField]
-    public HashSet<BodyPartType> Parts = [BodyPartType.Arm, BodyPartType.Hand, BodyPartType.Leg, BodyPartType.Foot, BodyPartType.Torso, BodyPartType.Head];
+    public HashSet<BodyPartType> Parts = [BodyPartType.Arm, BodyPartType.Hand, BodyPartType.Leg, BodyPartType.Foot, BodyPartType.Torso, BodyPartType.Head, BodyPartType.Tail, BodyPartType.Segment];
 
     /// <summary>Whether the splint is used up. False leaves a reusable frame for future content.</summary>
     [DataField]

@@ -34,14 +34,14 @@ namespace Content.IntegrationTests.Tests._WG.Augments;
 [TestOf(typeof(WGAugmentSystem))]
 public sealed class AugmentPersistenceTest
 {
-    private static readonly Dictionary<WGAugmentSlot, WGAugmentChoice> Cyberware = new()
+    private static readonly Dictionary<WGAugmentPlace, WGAugmentChoice> Cyberware = new()
     {
         [WGAugmentSlot.RightArm] = new("WGAugmentJawsOfLifeRightArm", "WGAugmentStyleCyborg"),
         [WGAugmentSlot.LeftHand] = new("WGAugmentDexLeftHand", "WGAugmentStyleCyborg"),
         [WGAugmentSlot.Heart] = new("WGAugmentSandevistan", null),
     };
 
-    private static readonly HashSet<ProtoId<WGAugmentPrototype>> Implants = new()
+    private static readonly HashSet<WGAugmentPick> Implants = new()
     {
         "WGAugmentRightMantisBlade",
         "WGAugmentDermalArmor",
@@ -49,12 +49,12 @@ public sealed class AugmentPersistenceTest
 
     private static void Apply(IEntityManager entities,
         EntityUid mob,
-        Dictionary<WGAugmentSlot, WGAugmentChoice> augments,
-        HashSet<ProtoId<WGAugmentPrototype>>? implants = null)
+        Dictionary<WGAugmentPlace, WGAugmentChoice> augments,
+        HashSet<WGAugmentPick>? implants = null)
     {
         var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
             .WithAugments(augments)
-            .WithAugmentImplants(implants ?? new HashSet<ProtoId<WGAugmentPrototype>>());
+            .WithAugmentImplants(implants ?? new HashSet<WGAugmentPick>());
         var ev = new WGApplyAugmentsEvent(profile);
         entities.EventBus.RaiseLocalEvent(mob, ref ev);
     }
@@ -74,19 +74,19 @@ public sealed class AugmentPersistenceTest
             var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
             Apply(entities, mob, Cyberware, Implants);
 
-            var read = augments.ReadBody(mob, new Dictionary<WGAugmentSlot, WGAugmentChoice>(), Cyberware);
+            var read = augments.ReadBody(mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>(), Cyberware);
             Assert.That(read.Keys, Is.EquivalentTo(Cyberware.Keys), "The J.W.L arm's own hand reads as an augment, or one is missing.");
             Assert.That(read[WGAugmentSlot.RightArm].Style?.Id, Is.EqualTo("WGAugmentStyleCyborg"));
             Assert.That(augments.ReadImplants(mob), Is.EquivalentTo(Implants), "The implants put in don't read back.");
 
             // Nothing picked it, so it wears the trait limbs' style.
-            var unpicked = augments.ReadBody(mob, new Dictionary<WGAugmentSlot, WGAugmentChoice>(), new Dictionary<WGAugmentSlot, WGAugmentChoice>());
+            var unpicked = augments.ReadBody(mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>(), new Dictionary<WGAugmentPlace, WGAugmentChoice>());
             Assert.That(unpicked[WGAugmentSlot.RightArm].Style, Is.EqualTo(WGAugmentSystem.TraitLimbStyle));
 
             // A heart cut out in the round is no longer carried.
             var heart = body.GetBodyOrgans(mob).First(o => o.Component.SlotId == "heart").Id;
             body.RemoveOrgan(heart);
-            Assert.That(augments.ReadBody(mob, Cyberware, Cyberware), Does.Not.ContainKey(WGAugmentSlot.Heart));
+            Assert.That(augments.ReadBody(mob, Cyberware, Cyberware), Does.Not.ContainKey((WGAugmentPlace) WGAugmentSlot.Heart));
 
             entities.DeleteEntity(mob);
         });
@@ -127,13 +127,13 @@ public sealed class AugmentPersistenceTest
 
         // Spawned with a cybernetic left leg, paid-for cyber eyes and dermal armor, and bought a right leg in the
         // creator mid-round.
-        var spawned = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var spawned = new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.LeftLeg] = new("WGAugmentCyberLeftLeg", "WGAugmentStyleCyborg"),
             [WGAugmentSlot.Eyes] = new("WGAugmentCyberEyes", null),
         };
-        var spawnedImplants = new HashSet<ProtoId<WGAugmentPrototype>> { "WGAugmentDermalArmor" };
-        var edited = new Dictionary<WGAugmentSlot, WGAugmentChoice>(spawned)
+        var spawnedImplants = new HashSet<WGAugmentPick> { "WGAugmentDermalArmor" };
+        var edited = new Dictionary<WGAugmentPlace, WGAugmentChoice>(spawned)
         {
             [WGAugmentSlot.RightLeg] = new("WGAugmentCyberRightLeg", "WGAugmentStyleCyborg"),
         };
@@ -147,11 +147,11 @@ public sealed class AugmentPersistenceTest
         await server.WaitPost(() =>
         {
             mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            Apply(entities, mob, new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            Apply(entities, mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.Heart] = new("WGAugmentSandevistan", null),
                 [WGAugmentSlot.Eyes] = new("WGAugmentCyberEyes", null),
-            }, new HashSet<ProtoId<WGAugmentPrototype>> { "WGAugmentMuscleFibers" });
+            }, new HashSet<WGAugmentPick> { "WGAugmentMuscleFibers" });
         });
 
         var played = new WGAugmentSystem.PlayedCharacter(slot, EntityUid.Invalid, mob, spawned, spawnedImplants);
@@ -159,7 +159,7 @@ public sealed class AugmentPersistenceTest
         await server.WaitAssertion(() =>
         {
             // What the round put in was never paid for, so it ends with the round; the eyes bought in the creator stay.
-            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.RightLeg, WGAugmentSlot.Eyes }));
+            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.RightLeg, WGAugmentSlot.Eyes }));
             Assert.That(Stored().AugmentImplants, Is.Empty);
             Assert.That(Stored().AugmentUnlocks.Select(u => u.Id), Is.EquivalentTo(new[] { "WGAugmentCyberEyes" }));
             Assert.That(Stored().AugmentFound, Is.Empty);
@@ -170,7 +170,7 @@ public sealed class AugmentPersistenceTest
         await Run(() => augments.ForfeitAugments(players.GetSessionById(userId)));
         await server.WaitAssertion(() =>
         {
-            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.RightLeg }));
+            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.RightLeg }));
             Assert.That(Stored().AugmentImplants, Is.Empty);
             Assert.That(Stored().AugmentUnlocks, Is.Empty);
             Assert.That(Stored().AugmentFound, Is.Empty);
@@ -194,7 +194,7 @@ public sealed class AugmentPersistenceTest
         const int slot = 0;
 
         // Spawned with paid-for eyes and a left leg, and lost the leg before leaving.
-        var spawned = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var spawned = new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.LeftLeg] = new("WGAugmentCyberLeftLeg", "WGAugmentStyleCyborg"),
             [WGAugmentSlot.Eyes] = new("WGAugmentCyberEyes", null),
@@ -207,14 +207,14 @@ public sealed class AugmentPersistenceTest
         await server.WaitPost(() =>
         {
             mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            Apply(entities, mob, new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            Apply(entities, mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.Eyes] = new("WGAugmentCyberEyes", null),
             });
         });
 
         var played = new WGAugmentSystem.PlayedCharacter(slot, EntityUid.Invalid, mob, spawned,
-            new HashSet<ProtoId<WGAugmentPrototype>>());
+            new HashSet<WGAugmentPick>());
         Task? save = null;
         await server.WaitPost(() => save = augments.SaveBody(userId, played, mob));
         Assert.That(save, Is.Not.Null, "Nothing was saved for a player who left.");
@@ -222,8 +222,67 @@ public sealed class AugmentPersistenceTest
         Assert.That(save!.IsCompletedSuccessfully, $"The save failed: {save.Exception}");
 
         var stored = (HumanoidCharacterProfile) (await db.GetPlayerPreferencesAsync(userId, default))!.Characters[slot];
-        Assert.That(stored.Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.Eyes }), "The lost leg is still on the profile.");
+        Assert.That(stored.Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.Eyes }), "The lost leg is still on the profile.");
         Assert.That(stored.AugmentUnlocks.Select(u => u.Id), Is.EquivalentTo(new[] { "WGAugmentCyberEyes" }));
+
+        await server.WaitPost(() => entities.DeleteEntity(mob));
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A kit's implant in a chest already full of paid-for ones ends with the round and takes neither of them with it,
+    /// whatever order they sort in; nor does it keep out a found one that has room.
+    /// </summary>
+    [TestCase(new[] { "WGAugmentOpticalCamo", "WGAugmentHaloStun" }, "WGAugmentHaloBurst", null)]
+    [TestCase(new[] { "WGAugmentOpticalCamo", "WGAugmentHaloBurst" }, "WGAugmentHaloStun", null)]
+    [TestCase(new[] { "WGAugmentOpticalCamo" }, "WGAugmentHaloBurst", "WGAugmentHaloStun")]
+    public async Task KitImplantTest(string[] own, string kit, string? found)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var db = server.ResolveDependency<IServerDbManager>();
+        var augments = server.System<WGAugmentSystem>();
+        var surgeons = server.System<AutoSurgeonSystem>();
+        var map = await pair.CreateTestMap();
+        var userId = new NetUserId(Guid.NewGuid());
+        const int slot = 0;
+
+        var none = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
+        var implants = own.Select(i => new WGAugmentPick(i)).ToHashSet();
+        var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
+            .WithAugmentImplants(implants)
+            .WithAugmentUnlocks(implants.Select(i => i.Augment));
+        await db.InitPrefsAsync(userId, profile, default);
+
+        EntityUid mob = default;
+        Task? save = null;
+        await server.WaitPost(() =>
+        {
+            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            Apply(entities, mob, none, implants);
+            augments.MarkPaid(mob, profile, new WGAugmentOwner(userId, slot));
+            foreach (var id in new[] { kit, found }.OfType<string>())
+            {
+                var surgeon = entities.SpawnEntity(server.ProtoMan.Index<WGAugmentPrototype>(id).Autosurgeon, map.GridCoords);
+                Assert.That(surgeons.WgApplyUpgrade(mob, entities.GetComponent<AutoSurgeonComponent>(surgeon)));
+                if (id == found)
+                {
+                    Assert.That(augments.MarkLoot(surgeon));
+                    augments.PassMark((surgeon, entities.GetComponent<WGAugmentPaidComponent>(surgeon)), mob);
+                }
+            }
+
+            save = augments.SaveBody(userId, new WGAugmentSystem.PlayedCharacter(slot, EntityUid.Invalid, mob, none, implants), mob);
+        });
+
+        if (save != null)
+            await PoolManager.WaitUntil(server, () => save.IsCompleted, maxTicks: 300);
+
+        var kept = (found == null ? own : own.Append(found)).ToArray();
+        var stored = (HumanoidCharacterProfile) (await db.GetPlayerPreferencesAsync(userId, default))!.Characters[slot];
+        Assert.That(stored.AugmentImplants.Select(i => i.Augment.Id), Is.EquivalentTo(kept));
+        Assert.That(stored.AugmentUnlocks.Select(i => i.Id), Is.EquivalentTo(kept));
 
         await server.WaitPost(() => entities.DeleteEntity(mob));
         await pair.CleanReturnAsync();
@@ -247,7 +306,7 @@ public sealed class AugmentPersistenceTest
         const int slot = 0;
 
         // A synthetic human is built as the chassis, which has eyes and no heart.
-        var picked = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var picked = new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.Heart] = new("WGAugmentSandevistan", null),
             [WGAugmentSlot.Eyes] = new("WGAugmentCyberEyes", null),
@@ -259,16 +318,16 @@ public sealed class AugmentPersistenceTest
         await db.InitPrefsAsync(userId, profile, default);
 
         EntityUid mob = default;
-        HashSet<ProtoId<WGAugmentPrototype>> unfitted = new();
+        HashSet<WGAugmentPick> unfitted = new();
         await server.WaitPost(() =>
         {
             mob = spawning.SpawnPlayerMob(map.GridCoords, job: null, profile, station: null);
             unfitted = augments.Unfitted(mob, profile);
         });
-        Assert.That(unfitted.Select(u => u.Id), Is.EquivalentTo(new[] { "WGAugmentSandevistan" }));
+        Assert.That(unfitted.Select(u => u.Augment.Id), Is.EquivalentTo(new[] { "WGAugmentSandevistan" }));
 
         var played = new WGAugmentSystem.PlayedCharacter(slot, EntityUid.Invalid, mob, new(picked),
-            new HashSet<ProtoId<WGAugmentPrototype>>()) { Unfitted = unfitted };
+            new HashSet<WGAugmentPick>()) { Unfitted = unfitted };
         Task? save = null;
         await server.WaitPost(() => save = augments.SaveBody(userId, played, mob));
         if (save != null)
@@ -278,7 +337,7 @@ public sealed class AugmentPersistenceTest
         }
 
         var stored = (HumanoidCharacterProfile) (await db.GetPlayerPreferencesAsync(userId, default))!.Characters[slot];
-        Assert.That(stored.Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.Heart, WGAugmentSlot.Eyes }),
+        Assert.That(stored.Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.Heart, WGAugmentSlot.Eyes }),
             "A heart that never went in was taken off the profile.");
         Assert.That(stored.AugmentUnlocks.Select(u => u.Id),
             Is.EquivalentTo(new[] { "WGAugmentSandevistan", "WGAugmentCyberEyes" }));
@@ -290,7 +349,7 @@ public sealed class AugmentPersistenceTest
         await PoolManager.WaitUntil(server, () => forfeit!.IsCompleted, maxTicks: 300);
 
         stored = (HumanoidCharacterProfile) (await db.GetPlayerPreferencesAsync(userId, default))!.Characters[slot];
-        Assert.That(stored.Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.Heart }));
+        Assert.That(stored.Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.Heart }));
         Assert.That(stored.AugmentUnlocks.Select(u => u.Id), Is.EquivalentTo(new[] { "WGAugmentSandevistan" }));
 
         await server.WaitPost(() => entities.DeleteEntity(mob));
@@ -340,13 +399,13 @@ public sealed class AugmentPersistenceTest
             Assert.That(task.IsCompletedSuccessfully, $"The save failed: {task.Exception}");
         }
 
-        var none = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
-        var picked = new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new(eyes, null) };
+        var none = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
+        var picked = new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new(eyes, null) };
         var bought = HumanoidCharacterProfile.DefaultWithSpecies("Human")
             .WithBankBalance(balance)
             .WithAugments(picked)
             .WithAugmentUnlocks(new[] { eyes });
-        var thiefPlayed = new WGAugmentSystem.PlayedCharacter(thief, EntityUid.Invalid, EntityUid.Invalid, none, new HashSet<ProtoId<WGAugmentPrototype>>());
+        var thiefPlayed = new WGAugmentSystem.PlayedCharacter(thief, EntityUid.Invalid, EntityUid.Invalid, none, new HashSet<WGAugmentPick>());
 
         // A body with the bought eyes, marked as the victim's when it spawns.
         EntityUid Victim()

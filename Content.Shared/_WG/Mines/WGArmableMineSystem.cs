@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._WG.BodyRig;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -25,6 +26,7 @@ public sealed partial class WGArmableMineSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private INetManager _net = default!;
@@ -97,7 +99,7 @@ public sealed partial class WGArmableMineSystem : EntitySystem
         _lookup.GetEntitiesInTile(tile, _onTile, LookupFlags.Dynamic);
         foreach (var other in _onTile)
         {
-            if (!HasComp<MobStateComponent>(other))
+            if (!HasComp<MobStateComponent>(other) || !_shape.IsOnTile(other, tile.GridUid, tile.GridIndices))
                 continue;
 
             reason = "wg-mine-set-someone";
@@ -200,6 +202,10 @@ public sealed partial class WGArmableMineSystem : EntitySystem
     {
         // A set mine knocked loose, such as by prying up its floor, is a dud until set again.
         if (_net.IsClient || args.Anchored || args.Detaching || ent.Comp.State == WGMineState.Safe || TerminatingOrDeleted(ent))
+            return;
+
+        // A grid split moves it with an unanchor and an anchor; it stays set.
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent))
             return;
 
         SetState(ent, WGMineState.Safe);

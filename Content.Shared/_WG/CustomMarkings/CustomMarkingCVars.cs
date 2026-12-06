@@ -15,7 +15,7 @@ public sealed class CustomMarkingCVars
 
     /// <summary>Most custom markings one character can wear. Replicated so the creator can show it.</summary>
     public static readonly CVarDef<int> MaxWorn =
-        CVarDef.Create("wg.custom_markings.max_worn", 4, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("wg.custom_markings.max_worn", 5, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>Most markings a player's library holds. Replicated so the creator can show it.</summary>
     public static readonly CVarDef<int> LibraryLimit =
@@ -52,10 +52,10 @@ public sealed class CustomMarkingCVars
 
     /// <summary>
     /// Most new drawings one player may store in a day. Saving a drawing the server already holds doesn't count,
-    /// and neither does changing an entry's name or placement. 0 for no limit.
+    /// and neither does changing an entry's name or placement. 0, the default, for no limit.
     /// </summary>
     public static readonly CVarDef<int> DailyArtLimit =
-        CVarDef.Create("wg.custom_markings.daily_art_limit", 100, CVar.SERVERONLY);
+        CVarDef.Create("wg.custom_markings.daily_art_limit", 0, CVar.SERVERONLY);
 
     /// <summary>
     /// How many days art is kept once the server has found nothing using it: no library holds it and no saved

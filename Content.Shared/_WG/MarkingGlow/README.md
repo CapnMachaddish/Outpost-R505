@@ -14,6 +14,9 @@ On profile load the list is copied to `HumanoidAppearanceComponent.MarkingGlow`,
 Erasing the eyes with a custom marking keeps their glow, because the erase mask picks its unshaded variant from the
 eye layer's shader.
 
+A marking whose prototype is unshaded is drawn the same way, so leg markings keep their digitigrade shape. The displaced
+shader is also what `DisplacementMapSystem` gives unshaded clothing and held items on a wearer that displaces them.
+
 `wg.marking_glow.enabled` (replicated, default on) turns the feature off: bodies are drawn lit, the creator hides the
 switches, and saved choices are kept.
 
@@ -37,6 +40,7 @@ switches, and saved choices are kept.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/MarkingGlow/DisplacedUnshadedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MarkingGlow/DisplacedUnshadedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MarkingGlow/MarkingGlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MarkingGlow/MarkingGlowTest.cs)
 
 ### Unit tests
@@ -61,6 +65,7 @@ switches, and saved choices are kept.
 - [`Content.Client/Humanoid/HumanoidAppearanceSystem.cs`](../../../Content.Client/Humanoid/HumanoidAppearanceSystem.cs)
   - before the event, so erasing the eyes keeps their glow
   - the doll glows as the profile says
+  - an unshaded marking that was reshaped keeps its shape, as one the player made glow does
   - a marking the player made glow
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml)
   - glow switches, each under its hair picker

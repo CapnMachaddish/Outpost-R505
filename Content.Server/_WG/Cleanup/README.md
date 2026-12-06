@@ -8,6 +8,9 @@ Keeps Mono's cleanup systems (`Content.Server/_Mono/Cleanup`) safe and cheap at 
 - `SpaceCleanupSystem` makes the same decisions as before but rejects candidates before pricing them whenever the
   answer doesn't depend on price (`SpaceCleanupSystem.Fast.cs`), and runs its wall-stuck overlap test through a
   compiled delegate instead of a reflection `Invoke` per contact.
+- Wall-stuck means stuck in a wall or window, with the centre at least 0.15 m inside it; a door, machine or table, or
+  a crate resting against a wall, doesn't count (`SpaceCleanupSystem.Walls.cs`). Cyberware and parts with paid-for
+  augments are never swept up.
 
 `CleanupRadiusTest` and `CleanupPlayerSnapshotTest` cover it.
 
@@ -20,6 +23,7 @@ Keeps Mono's cleanup systems (`Content.Server/_Mono/Cleanup`) safe and cheap at 
 
 - [`Content.Server/_WG/Cleanup/CleanupHelperSystem.Players.cs`](CleanupHelperSystem.Players.cs)
 - [`Content.Server/_WG/Cleanup/SpaceCleanupSystem.Fast.cs`](SpaceCleanupSystem.Fast.cs)
+- [`Content.Server/_WG/Cleanup/SpaceCleanupSystem.Walls.cs`](SpaceCleanupSystem.Walls.cs)
 
 ### Integration tests
 
@@ -35,9 +39,11 @@ Keeps Mono's cleanup systems (`Content.Server/_Mono/Cleanup`) safe and cheap at 
 - [`Content.Server/_Mono/Cleanup/SpaceCleanupSystem.cs`](../../_Mono/Cleanup/SpaceCleanupSystem.cs)
   - typed delegate for the per-contact wall-stuck overlap test
   - same decision with cheap rejections before pricing; unusual cvars fall through to the check below
+  - cyberware and parts with paid-for augments are kept wherever they float
   - a bought item or trade crate caught in a wall is kept, its static price undersells it
   - floor the lookup radius, since a zero-price entity's zero radius asserted the server down.
   - vended crates spawn inside their vendor and can pile into walls; their worth is the price paid
+  - only a wall or window counts, not a door, machine or table, and only with the centre well inside it
   - compiled call instead of a boxing reflection Invoke per contact
 
 <!-- WOLFGATE-GENERATED END -->

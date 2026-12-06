@@ -25,6 +25,9 @@
   - type: WGOrdnanceStation
     terminal: WGOrdnanceTerminalTSF
   # WOLFGATE END
+  # WOLFGATE(TradeGoods) START: contraband system component to prevent selection as a contraband dropoff point
+  - type: WGContrabandDropExempt
+  # WOLFGATE END
   - type: IFF
     color: "#047abd"
     readOnly: true
@@ -101,6 +104,9 @@
   # WOLFGATE(Ordnance) START: the faction's ordnance terminal
   - type: WGOrdnanceStation
     terminal: WGOrdnanceTerminalTSF
+  # WOLFGATE END
+    # WOLFGATE(TradeGoods) START: contraband system component to prevent selection as a contraband dropoff point
+  - type: WGContrabandDropExempt
   # WOLFGATE END
   - type: IFF
     color: "#047abd"

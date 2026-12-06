@@ -35,7 +35,7 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.JudgeLine;
 
 /// <summary>
-/// The Judge Line: a vagrant in the Colossus sector pays to call a judge ship to an emergency. Calls queue for a free
+/// The Judge Line: a vagrant or judge in the Colossus sector pays to call a judge ship to an emergency. Calls queue for a free
 /// responder, which drops out of FTL near the caller after the dispatch delay, checks the emergency is real and deals
 /// with it (see the Plan partial), then leaves.
 /// </summary>
@@ -58,6 +58,7 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
     [Dependency] private WGCompanySystem _companies = default!;
     [Dependency] private WGEncounterSystem _encounters = default!;
     [Dependency] private WGEncounterSchedulerSystem _scheduler = default!;
+    [Dependency] private WGPlayerShipSystem _playerShips = default!;
 
     /// <summary>The encounter the responder flies as.</summary>
     public static readonly ProtoId<WGEncounterPrototype> Responder = "WGEncounterJudgeResponder";
@@ -91,12 +92,26 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
         SubscribeLocalEvent<WGCrewHullHitEvent>(OnHullHit);
         SubscribeLocalEvent<WGShipShieldAttackedEvent>(OnShieldHit);
+        SubscribeLocalEvent<WGPilotDockFailedEvent>(OnDockFailed);
         SubscribeLocalEvent<WGJudgeLineCallerComponent, DamageChangedEvent>(OnCallerDamaged);
         // Before the damage lands: Wolfmed routes a body's damage through its parts, and the body's own
         // DamageChangedEvent then has no origin.
         SubscribeLocalEvent<WGJudgeLineCallerComponent, BeforeDamageChangedEvent>(OnCallerHit,
             before: [typeof(Content.Shared._Onyx.Wounds.WoundDamageRoutingSystem)]);
         InitializeUi();
+    }
+
+    /// <summary>
+    /// Notes a drop-off station turning the responder away. The encounter swaps the failed order for a wait before the
+    /// next plan may read the queue, so the refusal is kept here.
+    /// </summary>
+    private void OnDockFailed(ref WGPilotDockFailedEvent ev)
+    {
+        foreach (var call in _calls)
+        {
+            if (call.Station == ev.TargetGrid && Ship(call)?.Grid == ev.Grid)
+                call.TurnedAway = true;
+        }
     }
 
     private void OnCleanup(RoundRestartCleanupEvent ev)
@@ -109,10 +124,12 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
         _nextId = 1;
     }
 
-    /// <summary>Installs the Judge Line app on a vagrant's PDA.</summary>
+    /// <summary>Installs the Judge Line app on a vagrant's or judge's PDA.</summary>
     private void OnPlayerSpawned(PlayerSpawnCompleteEvent ev)
     {
-        if (ev.JobId != SharedGameTicker.FallbackOverflowJob.Id || _companies.CompanyIdOf(ev.Player) != null
+        var vagrant = ev.JobId == SharedGameTicker.FallbackOverflowJob.Id && _companies.CompanyIdOf(ev.Player) == null;
+        var judge = ev.JobId is { } job && WGBenchSystem.JudgeJobs.Contains(job);
+        if ((!vagrant && !judge)
             || !_inventory.TryGetSlotEntity(ev.Mob, "id", out var pda) || !HasComp<CartridgeLoaderComponent>(pda))
             return;
 
@@ -149,6 +166,12 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
             && _companies.CompanyIdOf(actor.PlayerSession) == null;
     }
 
+    /// <summary>Whether someone may use the Judge Line: a vagrant, or a judge or the Overseer calling for backup.</summary>
+    public bool MayCall(EntityUid user)
+    {
+        return IsVagrant(user) || _bench.IsJudge(user);
+    }
+
     /// <summary>The open call someone placed, if any.</summary>
     public WGJudgeLineCall? CallOf(EntityUid caller)
     {
@@ -160,8 +183,8 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
     {
         if (!_config.GetCVar(JudgeLineCVars.Enabled))
             return Loc.GetString("wg-judgeline-refuse-offline");
-        if (!IsVagrant(caller))
-            return Loc.GetString("wg-judgeline-refuse-not-vagrant");
+        if (!MayCall(caller))
+            return Loc.GetString("wg-judgeline-refuse-not-eligible");
         if (CallOf(caller) != null)
             return Loc.GetString("wg-judgeline-refuse-open");
 
@@ -451,9 +474,9 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
         return grid;
     }
 
-    /// <summary>A real station: a station member that is no player-bought shuttle.</summary>
+    /// <summary>A real station: a station member that is neither a player-bought shuttle nor a round-start faction ship.</summary>
     private bool IsStation(EntityUid grid)
     {
-        return HasComp<StationMemberComponent>(grid) && !HasComp<ShuttleDeedComponent>(grid);
+        return HasComp<StationMemberComponent>(grid) && _playerShips.IsStation(grid);
     }
 }

@@ -14,6 +14,9 @@
   - WGMeridianLoadoutClothingGlovesKazaRukSecPeacekeeper
   - WGMeridianLoadoutClothingGlovesTacklerPeacekeeper
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
+  # WOLFGATE END
   fallbacks:
   - SecurityCombatGlovesBlack # Mono
 

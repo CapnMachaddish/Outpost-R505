@@ -31,6 +31,33 @@ public static class CustomMarkingRules
     /// <summary>Size of an erase mask: a bit for each pixel of each facing.</summary>
     public const int EraseBytes = Facings * FrameSize * FrameSize / 8;
 
+    /// <summary>The canvas of art drawn for a 64 pixel custom body.</summary>
+    public const int LargeFrameSize = 64;
+
+    /// <summary>Whether art may have a canvas of this size: 32, or 64 for a 64 pixel custom body.</summary>
+    public static bool IsValidCanvas(int size)
+    {
+        return size is FrameSize or LargeFrameSize;
+    }
+
+    /// <summary>As <see cref="SheetSize"/>, for a canvas size.</summary>
+    public static int SheetSizeFor(int size)
+    {
+        return size * 2;
+    }
+
+    /// <summary>As <see cref="PixelBytes"/>, for a canvas size.</summary>
+    public static int PixelBytesFor(int size)
+    {
+        return SheetSizeFor(size) * SheetSizeFor(size) * 4;
+    }
+
+    /// <summary>As <see cref="EraseBytes"/>, for a canvas size.</summary>
+    public static int EraseBytesFor(int size)
+    {
+        return Facings * size * size / 8;
+    }
+
     public const int HashLength = 64;
 
     public const int MaxNameLength = 32;

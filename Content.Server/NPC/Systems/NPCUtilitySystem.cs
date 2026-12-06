@@ -398,7 +398,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetIsAliveCon:
             {
-                return _mobState.IsAlive(targetUid) || WgIsOccupiedVehicle(targetUid) ? 1f : 0f; // WOLFGATE(Vehicles): an occupied vehicle is a live target.
+                // WOLFGATE(Pyramid): the Pyramid is a live target too
+                return _mobState.IsAlive(targetUid) || WgIsOccupiedVehicle(targetUid) || WgIsLivePyramid(targetUid) ? 1f : 0f; // WOLFGATE(Vehicles): an occupied vehicle is a live target.
             }
             case TargetIsCritCon:
             {
@@ -461,11 +462,15 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                        && _faunaEater.CanEat((owner, eater), targetUid) ? 1f : 0f;
             }
             // WOLFGATE END
-            // WOLFGATE(NpcCrew) START: crew keep their chores on the ship they serve
+            // WOLFGATE(NpcCrew) START: crew keep their chores on the ship they serve, one crewman to each
             case WGTargetOnHomeGridCon:
             {
                 var home = EntityManager.System<WGCrewSystem>().HomeGrid(owner) ?? Transform(owner).GridUid;
                 return home != null && Transform(targetUid).GridUid == home ? 1f : 0f;
+            }
+            case WGTargetUnclaimedCon:
+            {
+                return EntityManager.System<WGCrewClaimSystem>().ClaimedByOther(owner, targetUid, "Target") ? 0f : 1f;
             }
             // WOLFGATE END
             default:

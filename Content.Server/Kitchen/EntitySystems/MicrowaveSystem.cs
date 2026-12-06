@@ -478,6 +478,7 @@ namespace Content.Server.Kitchen.EntitySystems
 
         private void OnAnchorChanged(EntityUid uid, MicrowaveComponent component, ref AnchorStateChangedEvent args)
         {
+            if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
             if (!args.Anchored)
                 _container.EmptyContainer(component.Storage);
         }

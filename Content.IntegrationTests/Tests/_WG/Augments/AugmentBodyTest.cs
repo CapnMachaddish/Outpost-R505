@@ -71,7 +71,7 @@ public sealed class AugmentBodyTest : InteractionTest
     private static HumanoidCharacterProfile Augmented(LegStance stance = LegStance.Default)
     {
         return HumanoidCharacterProfile.DefaultWithSpecies("Human").WithLegStance(stance).WithAugments(
-            new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.Head] = new("WGTestAugmentHeadPlating", "WGAugmentStyleEEZengHu"),
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleHephaestus"),
@@ -144,7 +144,7 @@ public sealed class AugmentBodyTest : InteractionTest
 
             // A missing arm takes its hand, and what it held drops.
             humanoids.LoadProfile(SPlayer, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(
-                new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.RightArm] = new("WGTestAugmentMissingRightArm", null) }));
+                new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.RightArm] = new("WGTestAugmentMissingRightArm", null) }));
             Assert.That(SEntMan.GetComponent<HandsComponent>(SPlayer).Hands, Is.Empty, "The missing arm's hand is still usable.");
             Assert.That(hands.IsHolding(SPlayer, held), Is.False);
         });

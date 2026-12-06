@@ -16,6 +16,7 @@
   - ContractorWallet
   - NFSpeciesSpecific
   - PirateTrinkets
+  - ContractorFun # WOLFGATE: PDV roles had no fun loadout tab
   - PDVBelt
   - ContractorEncryptionKey
   - RogueFirearm
@@ -44,6 +45,7 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - PirateTrinkets
+  - ContractorFun # WOLFGATE: PDV roles had no fun loadout tab
   - PDVBelt
   - ContractorEncryptionKey
   - RogueFirearmCommander
@@ -72,6 +74,7 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - PirateCaptainTrinkets
+  - ContractorFun # WOLFGATE: PDV roles had no fun loadout tab
   - PDVBelt
   - ContractorEncryptionKey
   - RogueFirearmCommander
@@ -99,6 +102,7 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - PirateTrinkets
+  - ContractorFun # WOLFGATE: PDV roles had no fun loadout tab
   - PDVBelt
   - ContractorEncryptionKey
   - RogueFirearm
@@ -124,6 +128,7 @@
   - ContractorWallet
   - NFSpeciesSpecific
   - PirateTrinkets
+  - ContractorFun # WOLFGATE: PDV roles had no fun loadout tab
   - PDVBelt
   - ContractorEncryptionKey
   - RogueFirearmCommander
@@ -141,6 +146,7 @@
   - NFSpeciesSpecific
   - ContractorWallet
   - PirateTrinkets
+  - ContractorFun # WOLFGATE: PDV roles had no fun loadout tab
   - ContractorCartridge
   - ContractorEncryptionKey
   - RogueSidearm

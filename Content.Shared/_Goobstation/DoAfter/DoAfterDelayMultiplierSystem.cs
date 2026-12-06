@@ -15,13 +15,25 @@ public sealed class DoAfterDelayMultiplierSystem : EntitySystem
             OnGetBodyPartMultiplier);
     }
 
+    [Dependency] private SharedBodySystem _wgBody = default!; // WOLFGATE(BodyRig)
+
     private void OnGetBodyPartMultiplier(Entity<DoAfterDelayMultiplierComponent> ent,
         ref BodyPartRelayedEvent<GetDoAfterDelayMultiplierEvent> args)
     {
+        // WOLFGATE(BodyRig) START: each hand multiplies, so a custom body's many count together as two
+        // if (TryComp(ent, out CyberneticsComponent? cybernetics) && cybernetics.Disabled)
+        //     args.Args.Multiplier *= 10f;
+        //
+        // args.Args.Multiplier *= ent.Comp.Multiplier;
+        var multiplier = ent.Comp.Multiplier;
         if (TryComp(ent, out CyberneticsComponent? cybernetics) && cybernetics.Disabled)
-            args.Args.Multiplier *= 10f;
+            multiplier *= 10f;
 
-        args.Args.Multiplier *= ent.Comp.Multiplier;
+        if (CompOrNull<BodyPartComponent>(ent)?.Body is { } body && _wgBody.WgHandShare(body) is var share and < 1f)
+            multiplier = MathF.Pow(multiplier, share);
+
+        args.Args.Multiplier *= multiplier;
+        // WOLFGATE END
     }
 
     private void OnGetMultiplier(Entity<DoAfterDelayMultiplierComponent> ent, ref GetDoAfterDelayMultiplierEvent args)

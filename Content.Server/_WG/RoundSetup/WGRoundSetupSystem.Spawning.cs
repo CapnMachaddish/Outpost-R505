@@ -52,6 +52,9 @@ public sealed partial class WGRoundSetupSystem
                && FindLobby(session.UserId) == null;
     }
 
+    /// <summary>Whether a player is being spawned at this moment.</summary>
+    public bool IsSpawning(ICommonSession session) => _pendingSpawns.ContainsKey(session.UserId);
+
     /// <summary>Whether a station isn't a private scenario station.</summary>
     public bool IsStandardStation(EntityUid station) => !IsScenarioStation(station);
 

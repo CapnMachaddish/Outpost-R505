@@ -6,7 +6,7 @@ The specialist kits are in `Resources/Prototypes/_WG/SpecialistKits/kits.yml`.
 Counts are what a player sees in the uplink's tabs, against the 80-100 cap. Operations (their own tab, one per
 operation) and the kit replacement crates (shown only to a player who drew that kit) are listed apart.
 
-## TSF uplink (148 listings; 13 kit replacements)
+## TSF uplink (150 listings; 13 kit replacements)
 
 | Category | Item | Cost |
 |---|---|---|
@@ -147,6 +147,7 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | SecuritySupplies | NFBedrollFolded (`NFBedrollFolded`) | 2 |
 | SecuritySupplies | body bag box (`BoxBodyBag`) | 2 |
 | SecuritySupplies | fire extinguisher (`FireExtinguisher`) | 2 |
+| SecuritySupplies | hydraulic fluid pack (`WGWolfmedHydraulicFluidPack`) | 2 |
 | SecuritySupplies | survival box (`BoxSurvivalSecurity`) | 3 |
 | SecuritySupplies | ExtendedEmergencyOxygenTankFilled (`ExtendedEmergencyOxygenTankFilled`) | 3 |
 | SecuritySupplies | entrenching tool (`CMEntrenchingTool`) | 3 |
@@ -156,10 +157,11 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | SecuritySupplies | DoubleEmergencyOxygenTankFilled (`DoubleEmergencyOxygenTankFilled`) | 5 |
 | SecuritySupplies | WGFieldDressingPouch (`WGFieldDressingPouch`) | 5 |
 | SecuritySupplies | HandheldHealthAnalyzer (`HandheldHealthAnalyzer`) | 5 |
+| SecuritySupplies | WGMedkitSyntheticFilled (`WGMedkitSyntheticFilled`) | 5 |
 | SecuritySupplies | hyper-capacity power cell (`PowerCellHyper`) | 8 |
 | SecuritySupplies | bulk ration crate (`WGCrateFoodRations`) | 15 |
 
-## PDV uplink (123 listings; 13 kit replacements)
+## PDV uplink (125 listings; 13 kit replacements)
 
 | Category | Item | Cost |
 |---|---|---|
@@ -275,6 +277,7 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | PdvSupplies | NFBedrollFolded (`NFBedrollFolded`) | 2 |
 | PdvSupplies | body bag box (`BoxBodyBag`) | 2 |
 | PdvSupplies | fire extinguisher (`FireExtinguisher`) | 2 |
+| PdvSupplies | hydraulic fluid pack (`WGWolfmedHydraulicFluidPack`) | 2 |
 | PdvSupplies | extended-capacity survival box (`BoxSurvivalSyndicate`) | 3 |
 | PdvSupplies | ExtendedEmergencyOxygenTankFilled (`ExtendedEmergencyOxygenTankFilled`) | 3 |
 | PdvSupplies | entrenching tool (`CMEntrenchingTool`) | 3 |
@@ -284,6 +287,7 @@ operation) and the kit replacement crates (shown only to a player who drew that 
 | PdvSupplies | DoubleEmergencyOxygenTankFilled (`DoubleEmergencyOxygenTankFilled`) | 5 |
 | PdvSupplies | WGFieldDressingPouch (`WGFieldDressingPouch`) | 5 |
 | PdvSupplies | HandheldHealthAnalyzer (`HandheldHealthAnalyzer`) | 5 |
+| PdvSupplies | WGMedkitSyntheticFilled (`WGMedkitSyntheticFilled`) | 5 |
 | PdvSupplies | hyper-capacity power cell (`PowerCellHyper`) | 8 |
 | PdvSupplies | bulk ration crate (`WGCrateFoodRations`) | 15 |
 

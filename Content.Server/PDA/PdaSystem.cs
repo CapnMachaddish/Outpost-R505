@@ -137,7 +137,8 @@ namespace Content.Server.PDA
 
         protected override void OnItemRemoved(EntityUid uid, PdaComponent pda, EntRemovedFromContainerMessage args)
         {
-            if (args.Container.ID != pda.IdSlot.ID && args.Container.ID != pda.PenSlot.ID && args.Container.ID != pda.PaiSlot.ID)
+            if (args.Container.ID != pda.IdSlot.ID && args.Container.ID != pda.PenSlot.ID
+                && args.Container.ID != pda.PaiSlot.ID && args.Container.ID != pda.DiskSlot.ID) // WOLFGATE(PdaStorage): refresh HasDisk
                 return;
 
             // TODO: This is super cursed just use compstates please.
@@ -235,6 +236,16 @@ namespace Content.Server.PDA
 
             var programs = _cartridgeLoader.GetAvailablePrograms(uid, loader);
             var id = CompOrNull<IdCardComponent>(pda.ContainedId);
+            // WOLFGATE(PdaStorage) START: system updates have no actor; keep the balance of the player using the PDA
+            if (actor_uid == null)
+            {
+                foreach (var actor in _ui.GetActors(uid, PdaUiKey.Key))
+                {
+                    actor_uid = actor;
+                    break;
+                }
+            }
+            // WOLFGATE END
             var balance = 0; // frontier
             if (actor_uid != null && TryComp<BankAccountComponent>(actor_uid, out var account)) // frontier
                 balance = account.Balance; // frontier
@@ -282,7 +293,9 @@ namespace Content.Server.PDA
                 pda.StationName,
                 showUplink,
                 hasInstrument,
-                address);
+                address,
+                loader.NotificationsEnabled, // WOLFGATE(PdaUi): program notification setting
+                pda.DiskSlot.HasItem); // WOLFGATE(PdaStorage): data disk inserted
 
             _ui.SetUiState(uid, PdaUiKey.Key, state);
         }
@@ -366,6 +379,8 @@ namespace Content.Server.PDA
 
         private void UpdateAlertLevel(EntityUid uid, PdaComponent pda)
         {
+            if (WgDefconAlertLevel(pda)) // WOLFGATE(Defcon): the sector DEFCON replaces the legacy alert level while it is on
+                return; // WOLFGATE(Defcon)
             //var station = _station.GetOwningStation(uid); // Frontier
             var station = _sectorService.GetServiceEntity(); // Frontier
             if (!TryComp(station, out AlertLevelComponent? alertComp) ||
@@ -383,7 +398,6 @@ namespace Content.Server.PDA
             if (!TryComp(station, out WarLevelComponent? warComp))
                 return;
             pda.WarLevel = warComp.PostWar ? Loc.GetString("comp-pda-ui-station-war-level-post") : Loc.GetString("comp-pda-ui-station-war-level-pre");
-            pda.WarLevel = WithDefcon(pda.WarLevel); // WOLFGATE(Defcon): DEFCON line under the war level
         }
 
         private string? GetDeviceNetAddress(EntityUid uid)

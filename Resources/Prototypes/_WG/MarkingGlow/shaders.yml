@@ -1,5 +1,5 @@
 # Unshaded twins of the displacement shaders, for a glowing marking that a displacement map reshapes
-# (HumanoidAppearanceSystem.ApplyMarkingGlow).
+# (HumanoidAppearanceSystem.ApplyMarkingGlow). The first also draws displaced unshaded clothing (DisplacementData).
 - type: shader
   id: WGMarkingGlowDisplaced
   kind: source

@@ -8,9 +8,9 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Construction;
 using Content.Server.Construction.Components;
 using Content.Server.Materials;
+using Content.Server.StationEvents.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
-using Content.Shared._WG.Companies;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.Drydock;
@@ -22,6 +22,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Materials;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Station.Components;
+using Robust.Server.Physics;
 using Robust.Shared.Player;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -85,6 +86,23 @@ public sealed partial class WGDrydockSystem
         SubscribeLocalEvent<WGDrydockConsoleComponent, WGDrydockBreakMessage>(OnBreak);
         SubscribeLocalEvent<WGSalvagedHardwareComponent, WGFlatpackUnpackedEvent>(OnSalvagedUnpacked);
         SubscribeLocalEvent<WGSalvagedHardwareComponent, PriceCalculationEvent>(OnSalvagedPrice);
+        SubscribeLocalEvent<WGBluespaceEventGridComponent, GridSplitEvent>(OnEventGridSplit);
+    }
+
+    /// <summary>Every piece split off an event grid is marked as one, so it stays protected whatever links it lost.</summary>
+    private void OnEventGridSplit(Entity<WGBluespaceEventGridComponent> ent, ref GridSplitEvent args)
+    {
+        MarkSplitPieces(ent.Owner, args.NewGrids);
+    }
+
+    /// <summary>Marks every new piece of a split event grid as an event grid.</summary>
+    public void MarkSplitPieces(EntityUid grid, IEnumerable<EntityUid> pieces)
+    {
+        foreach (var piece in pieces)
+        {
+            if (piece != grid)
+                EnsureComp<WGBluespaceEventGridComponent>(piece);
+        }
     }
 
     private void OnBreak(EntityUid uid, WGDrydockConsoleComponent comp, WGDrydockBreakMessage args)
@@ -198,7 +216,28 @@ public sealed partial class WGDrydockSystem
         if (HasIndestructibleBarrier(ship))
             return Loc.GetString("drydock-console-break-indestructible");
 
+        if (IsEventGrid(ship))
+            return Loc.GetString("drydock-console-break-event");
+
         return null;
+    }
+
+    /// <summary>
+    /// Whether a grid is a deedless bluespace event grid or a piece split off one. Only the event's own mark counts:
+    /// bought ships and worldgen debris link their pieces the same way, and keep those links after a deed or claim
+    /// changes.
+    /// </summary>
+    public bool IsEventGrid(EntityUid grid)
+    {
+        if (HasComp<ShuttleDeedComponent>(grid))
+            return false;
+
+        if (HasComp<WGBluespaceEventGridComponent>(grid))
+            return true;
+
+        return TryComp<LinkedLifecycleGridChildComponent>(grid, out var child)
+               && HasComp<WGBluespaceEventGridComponent>(child.LinkedUid)
+               && !HasComp<ShuttleDeedComponent>(child.LinkedUid);
     }
 
     /// <summary>
@@ -214,13 +253,10 @@ public sealed partial class WGDrydockSystem
         return Loc.GetString("drydock-console-break-own-faction");
     }
 
-    /// <summary>The faction a ship flies for, including one a player company's flag hides, or null.</summary>
+    /// <summary>The faction a ship flies for, or null.</summary>
     private string? ShipFaction(EntityUid ship)
     {
         var faction = CompOrNull<CompanyComponent>(ship)?.CompanyName.Id;
-        if (string.IsNullOrEmpty(faction))
-            faction = CompOrNull<WGCompanyShipComponent>(ship)?.PreviousFaction;
-
         return string.IsNullOrEmpty(faction) || faction == NoFaction ? null : faction;
     }
 
@@ -505,13 +541,14 @@ public sealed partial class WGDrydockSystem
     }
 
     /// <summary>
-    /// Whether a job's ship is still in its berth. A hull being broken only has to overlap the berth, since peeling it
-    /// moves its centre.
+    /// Whether a job's ship is still in its berth. A repair needs some of its own tiles there, so another ship passing
+    /// through doesn't take its place; a hull being broken only has to overlap the berth, since peeling it moves its
+    /// centre.
     /// </summary>
     private bool StillBerthed(EntityUid console, WGDrydockConsoleComponent comp, WGDrydockJobComponent job)
     {
         if (!job.Break)
-            return GetBerthedShip(console, comp) == job.Ship;
+            return HasTilesInBerth(console, comp, job.Ship);
 
         if (!TryGetBerth(console, comp, out var berth) || !TryComp<MapGridComponent>(job.Ship, out var grid))
             return false;

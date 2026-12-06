@@ -194,7 +194,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
             return;
 
         if (!TryComp(args.Entity, out HandsComponent? hands) ||
-            hands.Count == 0 ||
+            hands.Count == 0 && !_wgBody.WgIsHandless(args.Entity) || // WOLFGATE(BodyRig): a custom body may be made without hands and still climbs out
             currentTime < component.LastExitAttempt + ExitAttemptDelay)
             return;
 
@@ -203,6 +203,8 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         Remove(uid, component, args.Entity);
         UpdateUI((uid, component));
     }
+
+    [Dependency] private Content.Shared.Body.Systems.SharedBodySystem _wgBody = default!; // WOLFGATE(BodyRig)
 
     private void OnActivate(EntityUid uid, DisposalUnitComponent component, ActivateInWorldEvent args)
     {
@@ -262,6 +264,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
 
     private void OnAnchorChanged(EntityUid uid, DisposalUnitComponent component, ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (Terminating(uid))
             return;
 

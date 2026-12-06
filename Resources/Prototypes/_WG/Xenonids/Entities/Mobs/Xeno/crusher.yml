@@ -61,13 +61,15 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: MeleeWeapon
+    armorPenetration: 0.3 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 40
+      types:
+        Slash: 32
+        Piercing: 8
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 48
+      types:
+        Piercing: 48
   - type: XenoMeleeSlow
     slowTime: 3.5
   - type: Tackle
@@ -163,12 +165,13 @@
     sideArmor: 15
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 30
+      types:
+        Slash: 24
+        Piercing: 6
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 36
+      types:
+        Piercing: 36
   - type: MovementSpeedModifier
     baseWalkSpeed: 1.9
     baseSprintSpeed: 3.4

@@ -44,7 +44,12 @@ server don't load them) and move into `Resources/Prototypes/_WG/Xenonids` with t
   (crusher vs wheels, tail attacks into interiors) may compile against it; cut it where it costs more than ten lines.
 - NightVision: `Content.Shared/NightVision/SharedNightVisionSystem` + `Content.Shared/Overlays/NightVisionComponent`
   (same type names as RMC's). Do NOT port RMC's NightVision; xenos use Wolfgate's component.
-  `RMCNightVisionVisibleComponent` and `RMCMesonsNonviewableComponent` become empty marker components in `Xenonids`.
+  `RMCMesonsNonviewableComponent` becomes an empty marker component in `Xenonids`. RMC's see-through-walls overlay
+  (its `NightVisionOverlay`, on for `overlay: true`) is ported as `WGXenoVisionOverlay` in `Xenonids/Vision`: a xeno
+  with `WGXenoVision` and Wolfgate's night vision on sees `RMCNightVisionVisible` entities and mobs through walls. It
+  skips anything in a container (unless `seeThroughContainers` is set, and never a xeno in one), anything actively
+  invisible, anything stealthed below half visibility, and any sprite hidden from plain sight, except a xeno hidden
+  by burrowing, which shows translucent.
 - StatusEffectNew: `Content.Shared.StatusEffectNew.StatusEffectsSystem` (RMC calls it `SharedStatusEffectsSystem`;
   same API). Stun: `SharedStunSystem.TryParalyze/TryStun/TrySlowdown/TryKnockdown` exist. Stamina: `StaminaSystem`
   (RMC: `SharedStaminaSystem`).

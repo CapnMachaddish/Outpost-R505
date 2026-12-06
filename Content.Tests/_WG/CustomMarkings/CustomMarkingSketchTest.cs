@@ -49,6 +49,41 @@ public sealed class CustomMarkingSketchTest
         Assert.That(sketch.CanRedo, Is.False);
     }
 
+    /// <summary>A brush is square up to 3 pixels across and round above, and the mirror turns an even one left for right.</summary>
+    [Test]
+    public void BrushTest()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(CustomMarkingSketch.Tip(1), Is.EqualTo(new[] { new Vector2i(0, 0) }));
+            Assert.That(CustomMarkingSketch.Tip(2), Has.Count.EqualTo(4));
+            Assert.That(CustomMarkingSketch.Tip(3), Has.Count.EqualTo(9));
+            Assert.That(CustomMarkingSketch.Tip(4), Has.Count.EqualTo(12), "the corners of a 4 are cut");
+            Assert.That(CustomMarkingSketch.Tip(4), Does.Not.Contain(new Vector2i(-1, -1)));
+            Assert.That(CustomMarkingSketch.Tip(CustomMarkingSketch.MaxBrush + 5), Is.EqualTo(CustomMarkingSketch.Tip(CustomMarkingSketch.MaxBrush)));
+        });
+
+        // A 2 pixel dot at column 4, mirrored about column 15.
+        var sketch = new CustomMarkingSketch(new CustomMarkingArt(CustomMarkingRules.LargeFrameSize)) { Brush = 2, Mirror = true };
+        sketch.Line(0, South, new Vector2i(4, 6), new Vector2i(4, 6), Red);
+        Assert.Multiple(() =>
+        {
+            foreach (var x in new[] { 4, 5, 25, 26 })
+            {
+                Assert.That(sketch.Art.GetPixel(0, South, x, 6), Is.EqualTo(Red), $"column {x}");
+                Assert.That(sketch.Art.GetPixel(0, South, x, 7), Is.EqualTo(Red), $"column {x}, below");
+            }
+
+            Assert.That(sketch.Art.GetPixel(0, South, 24, 6).A, Is.Zero, "the mirrored dot covers what the dot does, turned");
+            Assert.That(sketch.Art.GetPixel(0, South, 6, 6).A, Is.Zero);
+        });
+
+        // At the edge, the part of the brush on the canvas still draws.
+        sketch = new CustomMarkingSketch(new CustomMarkingArt()) { Brush = 3 };
+        sketch.Line(0, South, new Vector2i(-1, 0), new Vector2i(-1, 0), Blue);
+        Assert.That(sketch.Art.GetPixel(0, South, 0, 1), Is.EqualTo(Blue));
+    }
+
     [Test]
     public void DiagonalAndOffCanvasTest()
     {
@@ -372,6 +407,16 @@ public sealed class CustomMarkingSketchTest
         }
 
         Assert.That(steps, Is.EqualTo(3));
+    }
+
+    /// <summary>On a canvas whose human frame isn't in the middle, the side views mirror each other about the frame's.</summary>
+    [Test]
+    public void SideMirrorFollowsTheFrameTest()
+    {
+        var sketch = new CustomMarkingSketch(new CustomMarkingArt(64)) { SideMirror = true, SideAxis = 8 * 2 + 31 };
+        sketch.Line(0, CustomMarkingArt.East, new Vector2i(20, 5), new Vector2i(20, 5), Red);
+        Assert.That(sketch.Art.GetPixel(0, CustomMarkingArt.West, 27, 5), Is.EqualTo(Red));
+        Assert.That(sketch.Art.GetPixel(0, CustomMarkingArt.West, 43, 5).A, Is.Zero);
     }
 
     [Test]

@@ -250,6 +250,12 @@ wolfmed-treatment-step-wolfmed-avulsion-wound-2 = Suture it closed, medicated or
 wolfmed-treatment-step-wolfmed-avulsion-wound-3 = Clean it with antiseptic. A bite is one of the dirtiest wounds there is.
 wolfmed-treatment-step-wolfmed-avulsion-wound-4 = Expect a scar. Scars are a record, not an injury.
 
+wolfmed-treatment-short-wolfmed-claw-laceration-wound = Claw gashes. They bleed hard, keep hurting until they are closed, and infect readily.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-1 = Press gauze on the part until the bleeding stops. Deep claws often cut an artery too, and gauze won't stop that: treat it first.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-2 = Suture it closed, medicated or plain. The pain eases once it is.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-3 = Clean it with antiseptic. Whatever the claws last went through is now in it.
+wolfmed-treatment-step-wolfmed-claw-laceration-wound-4 = Expect a scar. Scars are a record, not an injury.
+
 # W3 blunt trauma -------------------------------------------------------------
 
 wolfmed-treatment-short-wolfmed-crush-injury-wound = Crushed tissue. It slows the limb, seeps at its worst, and often starts an internal bleed.
@@ -328,8 +334,8 @@ wolfmed-treatment-step-wolfmed-short-circuit-wound-3 = Use a cable coil on the c
 wolfmed-treatment-avoid-wolfmed-short-circuit-wound-1 = A welding tool does not reach shorted wiring.
 
 wolfmed-treatment-short-wolfmed-servo-damage-wound = A cut servo run. The limb stays slow or lame until the run behind the panel is replaced.
-wolfmed-treatment-step-wolfmed-servo-damage-wound-1 = Lie the patient down. A synth can lie down and do it alone.
-wolfmed-treatment-step-wolfmed-servo-damage-wound-2 = Run the Replace Damaged Servo surgery with a cable coil. No cutting needed.
+wolfmed-treatment-step-wolfmed-servo-damage-wound-1 = Lie the patient down, or buckle them to a table. A synth can lie down and repair itself.
+wolfmed-treatment-step-wolfmed-servo-damage-wound-2 = Hold a cable coil, right-click the patient (or yourself) and pick Start surgery. In the window pick the damaged part, then Replace Damaged Servo, then Replace the servo run. Clicking with the coil doesn't open it. No cutting needed.
 wolfmed-treatment-avoid-wolfmed-servo-damage-wound-1 = Welding the panel shut does nothing for the servo underneath.
 
 wolfmed-treatment-short-wolfmed-overheating-wound = The part is running too hot to work properly. Time and cold are the only treatments.

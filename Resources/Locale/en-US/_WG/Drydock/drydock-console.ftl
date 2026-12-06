@@ -51,6 +51,7 @@ drydock-berth-lights-no-berth = No berth to light up.
 drydock-console-break-unavailable = This console can't break hulls.
 drydock-console-break-station = Stations and outposts can't be broken.
 drydock-console-break-indestructible = This hull is too tough for the cranes to break.
+drydock-console-break-event = Bluespace event grids and the pieces broken off them can't be broken up.
 drydock-console-break-own-faction = This hull flies for your faction. Only another faction can break it.
 drydock-console-nothing-to-break = Nothing to break.
 drydock-console-break-started = Breaking up { $ship }: { $count } { $count ->
@@ -75,5 +76,6 @@ drydock-voucher-issued-crew = [font size=16][bold]FREE REPAIR EARNED![/bold][/fo
 drydock-module-already-fitted = That module is already in this slot.
 drydock-module-fitted-elsewhere = That module is already fitted in slot { $slot }; a ship carries one of each.
 drydock-module-slot-taken = Slot { $slot } already holds a module; empty it first.
+drydock-module-needs-kit = That module needs a { $kit } aboard the ship.
 drydock-module-not-owner = Only the ship's deed holder can empty its module slots.
 drydock-module-removed = Removed { $module } from slot { $slot }.

@@ -171,7 +171,7 @@ wg-market-tab-underground = Underground
 wg-market-underground-title = UNDERGROUND UPLINK
 wg-market-underground-subtitle = Unlisted buyers, cash only.
 wg-market-faction-caelestinus = Caelestinus
-wg-market-faction-tsf = Trans-Solarian Federation
+wg-market-faction-tsf = United Nations Trans-Solar Federation
 wg-market-faction-ussp = USSP
 wg-market-faction-pdv = Phaethon Dynasty
 wg-market-faction-underground = The Underground
@@ -234,3 +234,5 @@ cmd-wg_trade-consignment-failed = Couldn't post a consignment. It needs two unbl
 cmd-wg_trade-cleared = Ended {$shortages} shortages and booms and {$rushes} rush orders.
 
 wg-trade-chain-radiation-examine = [color=yellow]Its radiation sets off nearby crates like it. Keep them apart, or a pile of them will explode.[/color]
+
+wg-trade-buyer-cap = This station sells you at most {$count} of these every {$minutes} minutes. Come back later.

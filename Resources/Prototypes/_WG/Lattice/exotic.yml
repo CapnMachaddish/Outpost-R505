@@ -87,7 +87,8 @@
   - type: Stack
     count: 1
 
-# Keeps a little anchored space round the ship it stands on while it has power.
+# While powered, keeps most Drift gain off the ship it is bolted to and stops the Coda's rot and new flesh nodes;
+# flesh that took root before keeps growing.
 - type: entity
   parent: [ BaseStructure, BaseMachinePowered ]
   id: WGLatticeStabiliser
@@ -127,7 +128,7 @@
     energy: 1.2
     color: "#b040e0"
   - type: ApcPowerReceiver
-    powerLoad: 15000
+    powerLoad: 6000
   - type: Anchorable
     delay: 2
   - type: Pullable

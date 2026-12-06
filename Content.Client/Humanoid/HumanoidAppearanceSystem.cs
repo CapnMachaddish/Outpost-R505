@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Client._WG.LegStyle; // WOLFGATE(LegStyle)
+using Content.Client._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Shared._WG.Genitals.Events; // WOLFGATE(Genitals)
 using Content.Shared.Humanoid;
@@ -20,6 +21,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
     [Dependency] private MarkingManager _markingManager = default!;
     [Dependency] private GenitalsVisualizerSystem _genitalsVisuals = default!; // WOLFGATE(Genitals): anatomy undergarment hiding
     [Dependency] private LegStyleSystem _legStyle = default!; // WOLFGATE(LegStyle): leg markings follow the picked legs
+    [Dependency] private BodyRigSystem _bodyRig = default!; // WOLFGATE(BodyRig): a custom body takes the species' place
 
     public override void Initialize()
     {
@@ -40,6 +42,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 
         sprite[sprite.LayerMapReserveBlank(HumanoidVisualLayers.Eyes)].Color = component.EyeColor;
         ApplyEyeGlow(component, sprite); // WOLFGATE(MarkingGlow): before the event, so erasing the eyes keeps their glow
+        _bodyRig.Apply(uid, component, sprite); // WOLFGATE(BodyRig): a custom body replaces the species' layers just rebuilt
 
         // WOLFGATE(Genitals): anatomy visuals follow marking rebuilds (GenitalsVisualizerSystem)
         RaiseLocalEvent(uid, new HumanoidMarkingsAppliedEvent());
@@ -217,6 +220,8 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 
         humanoid.MarkingSet = markings;
         humanoid.CustomMarkings = ProfileCustomMarkings(profile); // WOLFGATE(CustomMarkings): the doll wears the profile's custom markings
+        humanoid.BodyRig = ProfileBodyRig(profile); // WOLFGATE(BodyRig): the doll has the profile's custom body
+        humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig)
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): the doll glows as the profile says
         humanoid.PermanentlyHidden = new HashSet<HumanoidVisualLayers>();
         humanoid.HiddenLayers = new Dictionary<HumanoidVisualLayers, SlotFlags>();
@@ -397,7 +402,13 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 			if (markingPrototype.Shader != null)
 			{
 			// use spriteComponent's layersetshader function to set the layer's shader to that which is specified.
-				sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				// WOLFGATE(MarkingGlow) START: an unshaded marking that was reshaped keeps its shape, as one the player made glow does
+				// sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				if (markingPrototype.Shader == SpriteSystem.UnshadedId.Id)
+					ApplyMarkingGlow(sprite, layerId);
+				else
+					sprite.LayerSetShader(layerId, markingPrototype.Shader);
+				// WOLFGATE END
 			}
 			// impstation edit end
             // WOLFGATE(MarkingGlow): a marking the player made glow

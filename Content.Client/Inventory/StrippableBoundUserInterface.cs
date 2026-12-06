@@ -94,12 +94,14 @@ namespace Content.Client.Inventory
                 return;
 
             _strippingMenu.ClearButtons();
+            var wgExtraRows = 0; // WOLFGATE: strip rows past the sixth that the window grows to fit
 
             if (EntMan.TryGetComponent<InventoryComponent>(Owner, out var inv))
             {
                 foreach (var slot in inv.Slots)
                 {
                     AddInventoryButton(Owner, slot.Name, inv);
+                    wgExtraRows = Math.Max(wgExtraRows, slot.StrippingWindowPos.Y - 5); // WOLFGATE: strip rows past the sixth that the window grows to fit
                 }
             }
 
@@ -155,7 +157,9 @@ namespace Content.Client.Inventory
             // for now: shit-code
             // this breaks for drones (too many hands, lots of empty vertical space), and looks shit for monkeys and the like.
             // but the window is realizable, so eh.
-            _strippingMenu.SetSize = new Vector2(300, snare?.IsEnsnared == true ? 550 : 530);
+            // WOLFGATE: strip rows past the sixth that the window grows to fit
+            _strippingMenu.SetSize = new Vector2(300, (snare?.IsEnsnared == true ? 550 : 530) +
+                wgExtraRows * (SlotControl.DefaultButtonSize + ButtonSeparation));
         }
 
         private void AddHandButton(Hand hand)

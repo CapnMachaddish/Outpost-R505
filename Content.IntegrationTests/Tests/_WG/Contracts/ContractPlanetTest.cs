@@ -11,6 +11,8 @@ using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Contracts;
 using Content.Shared._WG.Planets;
 using Content.Shared.CCVar;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Mind;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -131,6 +133,20 @@ public sealed class ContractPlanetTest
                     Assert.That(InSite(entMan, placed, ground, site), Is.True, "Something was placed outside the site.");
                 }
 
+                // Objectives stand in the site's buildings, not out in the ground round them. A generated building can
+                // come out with no door to the open ground; then its focus is outside too and the dens stand beside it.
+                var roofs = server.System<SharedRoofSystem>();
+                var groundGrid = entMan.GetComponent<MapGridComponent>(ground);
+                var roof = entMan.GetComponent<RoofComponent>(ground);
+                if (dens.SiteFocus is { } focus && roofs.IsRooved((ground, groundGrid, roof), focus))
+                {
+                    foreach (var den in dens.Targets)
+                    {
+                        Assert.That(roofs.IsRooved((ground, groundGrid, roof), Tile(entMan, den)), Is.True,
+                            "A den was set down outside the site's buildings.");
+                    }
+                }
+
                 Assert.That(contracts.View(dens).Location, Does.Contain(entMan.GetComponent<MetaDataComponent>(ground).EntityName));
                 foreach (var den in dens.Targets)
                 {
@@ -144,6 +160,22 @@ public sealed class ContractPlanetTest
                 Assert.That(site.ContractClaim, Is.Null, "The site was not given back.");
                 Assert.That(dens.Spawned, Is.Empty);
             });
+
+            // Taken while standing on the world: a player there loads the ground round them.
+            await server.WaitPost(() =>
+            {
+                var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
+                xforms.SetCoordinates(mob, new EntityCoordinates(ground, middle + new Vector2(0f, 40f)));
+            });
+            await pair.RunTicksSync(60);
+            await server.WaitAssertion(() =>
+            {
+                var onWorld = Take(contracts, mob, board, "WGContractMarshalsPlanetDens");
+                Assert.That(onWorld.PlanetSite, Is.EqualTo(0), "A contract taken on its world did not claim the site.");
+                Assert.That(contracts.TryAbandon(holder, onWorld.Id), Is.True);
+                xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            });
+            await pair.RunTicksSync(5);
 
             // Construction, as a chain's first link: kits unfold on the site and the next link keeps the same site.
             WGContract claim = default!;
@@ -237,8 +269,47 @@ public sealed class ContractPlanetTest
                     Assert.That(InSite(entMan, native, ground, site), Is.True, "A wave landed outside the site.");
                 }
 
+                // Waves come from close by, where the crew at the terminal sees them.
+                var terminal = Tile(entMan, archive.Targets[0]);
+                foreach (var native in archive.Spawned.Skip(before))
+                {
+                    Assert.That((Tile(entMan, native) - terminal).Length, Is.LessThanOrEqualTo(17f),
+                        "A wave landed out of sight of the terminal.");
+                }
+
                 Assert.That(contracts.TryAbandon(holder, archive.Id), Is.True);
                 xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            });
+
+            // With every site taken an offer that can't start stays on the board; a site an expedition cleared is still free.
+            await server.WaitAssertion(() =>
+            {
+                var waiting = contracts.PostOffer("WGContractMarshalsPlanetDens")!;
+                Assert.That(waiting, Is.Not.Null);
+                waiting.Deposit = 0;
+                site.ExpeditionClaim = central;
+                try
+                {
+                    Assert.That(contracts.ForceAccept(mob, waiting.Id, board), Is.False, "An offer with no free site started.");
+                    Assert.That(contracts.Get(waiting.Id), Is.SameAs(waiting), "An offer with no free site was taken off the board.");
+                    Assert.That(waiting.Status, Is.EqualTo(WGContractStatus.Offered));
+                }
+                finally
+                {
+                    site.ExpeditionClaim = null;
+                }
+
+                site.Cleared = true;
+                try
+                {
+                    Assert.That(contracts.ForceAccept(mob, waiting.Id, board), Is.True, "A site an expedition cleared turned the contract away.");
+                    Assert.That(waiting.PlanetSite, Is.EqualTo(0));
+                    Assert.That(contracts.TryAbandon(holder, waiting.Id), Is.True);
+                }
+                finally
+                {
+                    site.Cleared = false;
+                }
             });
 
             // Carcinoma: the same world under Carcinoma's name gets no planetside offer at all.
@@ -273,6 +344,12 @@ public sealed class ContractPlanetTest
 
         var tile = new Vector2i((int) System.MathF.Floor(xform.LocalPosition.X), (int) System.MathF.Floor(xform.LocalPosition.Y));
         return site.Bounds.Contains(tile);
+    }
+
+    private static Vector2i Tile(IEntityManager entMan, EntityUid uid)
+    {
+        var position = entMan.GetComponent<TransformComponent>(uid).LocalPosition;
+        return new Vector2i((int) System.MathF.Floor(position.X), (int) System.MathF.Floor(position.Y));
     }
 
     private static WGContract Take(WGContractSystem contracts, EntityUid mob, EntityUid board, string id, bool crewCheck = true)

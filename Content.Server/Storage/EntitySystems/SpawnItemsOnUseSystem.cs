@@ -26,36 +26,41 @@ namespace Content.Server.Storage.EntitySystems
 
             SubscribeLocalEvent<SpawnItemsOnUseComponent, UseInHandEvent>(OnUseInHand);
             SubscribeLocalEvent<SpawnItemsOnUseComponent, PriceCalculationEvent>(CalculatePrice, before: new[] { typeof(PricingSystem) });
+            SubscribeLocalEvent<Robust.Shared.Prototypes.PrototypesReloadedEventArgs>(WGOnPrototypesReloaded); // WOLFGATE(Performance): reloaded prototypes clear the item prices
         }
 
         private void CalculatePrice(EntityUid uid, SpawnItemsOnUseComponent component, ref PriceCalculationEvent args)
         {
             var ungrouped = CollectOrGroups(component.Items, out var orGroups);
 
+            // WOLFGATE(Performance) START: each item is priced once per prototype instead of spawned and deleted per pricing
             foreach (var entry in ungrouped)
             {
-                var protUid = Spawn(entry.PrototypeId, MapCoordinates.Nullspace);
+                // var protUid = Spawn(entry.PrototypeId, MapCoordinates.Nullspace);
 
                 // Calculate the average price of the possible spawned items
-                args.Price += _pricing.GetPrice(protUid) * entry.SpawnProbability * entry.GetAmount(getAverage: true);
+                // args.Price += _pricing.GetPrice(protUid) * entry.SpawnProbability * entry.GetAmount(getAverage: true);
+                args.Price += WGSpawnedPrice(entry.PrototypeId) * entry.SpawnProbability * entry.GetAmount(getAverage: true);
 
-                EntityManager.DeleteEntity(protUid);
+                // EntityManager.DeleteEntity(protUid);
             }
 
             foreach (var group in orGroups)
             {
                 foreach (var entry in group.Entries)
                 {
-                    var protUid = Spawn(entry.PrototypeId, MapCoordinates.Nullspace);
+                    // var protUid = Spawn(entry.PrototypeId, MapCoordinates.Nullspace);
 
                     // Calculate the average price of the possible spawned items
-                    args.Price += _pricing.GetPrice(protUid) *
+                    // args.Price += _pricing.GetPrice(protUid) *
+                    args.Price += WGSpawnedPrice(entry.PrototypeId) *
                                   (entry.SpawnProbability / group.CumulativeProbability) *
                                   entry.GetAmount(getAverage: true);
 
-                    EntityManager.DeleteEntity(protUid);
+                    // EntityManager.DeleteEntity(protUid);
                 }
             }
+            // WOLFGATE END
 
             args.Handled = true;
         }

@@ -132,13 +132,15 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: MeleeWeapon
+    armorPenetration: 0.4 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 40
+      types:
+        Slash: 32
+        Piercing: 8
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 54
+      types:
+        Piercing: 54
   - type: XenoOvipositorCapable
   - type: Tackle
     chance: 0.55

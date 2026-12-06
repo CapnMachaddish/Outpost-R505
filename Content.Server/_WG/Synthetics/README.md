@@ -6,7 +6,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 
 - **Chassis panel** (`WGActionChassisPanel`, `WGChassisPanelSystem`): the body's own window onto its parts and
   components. A part can be *isolated* (servos and sensors cut: the limb does nothing and its wounds put no pain on
-  the body) and restored, or *detached* in one piece. A component can be *disconnected* once the bay is open.
+  the body) and restored, or *detached* in one piece. A custom body's tail or segment cuts the limbs on it along. A component can be *disconnected* once the bay is open.
   *Reboot* takes the chassis down for a few seconds and clears its sensor load and lockups. *Overclock* runs the
   servos faster for charge and heat. A mechanic opens someone else's panel with a multitool.
 - **Chassis bay** (`WGChassisBaySystem`): the torso plating opened by the owner from the panel or by anyone with the
@@ -14,6 +14,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
   components exposed. The owner sees it on their HUD.
 - **Loose limbs** (`WGSyntheticLimbSystem`): chassis limbs come off more readily than flesh and go back on by
   clicking the limb on the body. A limb put back by hand works, badly, until a cable coil repairs its coupling.
+  Each pass tells the one holding the coil how many are left; repair nanites close it too, silently.
 - **Radiation collector** (`WGRadCollectorSystem`, `rad_collector.yml`): a chassis organ that takes the radiation a
   synthetic would otherwise pile up on its body for ever. Full, the overflow strains it and leaks into the core at half
   rate; missing or burnt out (zero integrity, then deleted), it all corrupts the core. Pulled, it vents; a welder
@@ -69,6 +70,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayOverlayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayOverlayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisBayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisColdTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisColdTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelCustomBodyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelCustomBodyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelDollTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelDollTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisPanelWindowTest.cs)
@@ -76,6 +78,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisSpeechTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisSpeechTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs)
@@ -129,7 +132,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
   - room for contaminants; WGChassisFilter flushes everything the pump can't process
   - synths and IPCs understand each other
   - only contaminants stay in the chemical stream
-  - clear speech under 40 damage and a lower ceiling; any scratch garbled it.
+  - clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml): synths and IPCs understand each other
 - [`Resources/Prototypes/_HL/Body/Parts/synth.yml`](../../../Resources/Prototypes/_HL/Body/Parts/synth.yml)
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcArm must stay FIRST
@@ -137,7 +140,9 @@ the character's profile. Nothing keys on a species or a mob prototype.
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcLeg must stay FIRST
   - lego limbs, chassis amputation thresholds; WGWolfmedPartIpcFoot must stay FIRST
 - [`Resources/Prototypes/_HL/Body/Prototypes/synth.yml`](../../../Resources/Prototypes/_HL/Body/Prototypes/synth.yml): soaks up radiation instead of the body
-- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): synths and IPCs understand each other
+- [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml)
+  - synths and IPCs understand each other
+  - low fluid stutters under the Downed line, as on the IPC, not under 90%
 - [`Resources/Prototypes/_Mono/Reagents/letoferol.yml`](../../../Resources/Prototypes/_Mono/Reagents/letoferol.yml): a synthetic chassis takes it too, shorting out while flesh grows over the frame
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): a synthetic body's box, in place of the breather ones
 - [`Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/nfsd_loadout_groups.yml): a synthetic body's box, in place of the breather ones

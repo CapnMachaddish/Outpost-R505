@@ -67,8 +67,10 @@ public sealed class GenitalProfileValidatorTest
                 Assert.That(ipc.MemberwiseEquals(full), Is.True);
                 Assert.That(ipcIssues, Does.Contain(GenitalIssue.SpeciesExcluded));
 
-                // The save confirmation asks only below the adult age, with the age clamped as saving clamps it.
-                Assert.That(GenitalProfileValidator.IsAdultClamped(5, "IPC", proto), Is.False);
+                // The age is clamped as saving clamps it, and saving never keeps an age below 18 for any species, so a
+                // typed 5 is saved as 18 and counts as adult.
+                Assert.That(GenitalProfileValidator.IsAdultClamped(5, "IPC", proto), Is.True);
+                Assert.That(GenitalProfileValidator.ClampAge(5, "IPC", proto), Is.EqualTo(18));
                 Assert.That(GenitalProfileValidator.IsAdultClamped(30, "IPC", proto), Is.True);
 
                 // Eligible and valid: unchanged.

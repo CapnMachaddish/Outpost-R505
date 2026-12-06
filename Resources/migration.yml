@@ -1012,7 +1012,6 @@ WFBaggieCocaine: WGBaggieCocaine
 WFBaggieCocaineCut: WGBaggieCocaineCut
 WFBaggieHeroin: WGBaggieHeroin
 WFBaggieHeroinCut: WGBaggieHeroinCut
-WFBalorCarrierComputer: WGBalorCarrierComputer
 WFBenchCartridge: WGBenchCartridge
 WFBenchHarpoonGun: WGBenchHarpoonGun
 WFBenchTerminal: WGBenchTerminal
@@ -4732,7 +4731,6 @@ WFRandomTankSpawner: WGRandomTankSpawner
 WFRandomVanSceneryVehicleSpawner: WGRandomVanSceneryVehicleSpawner
 WFRandomVanSpawner: WGRandomVanSpawner
 WFRandomVehiclePartSpawner: WGRandomVehiclePartSpawner
-WFRavagerCarrierComputer: WGRavagerCarrierComputer
 WFRcsmCartridgeLTBCannon: WGRcsmCartridgeLTBCannon
 WFRcsmProjectileLTBCannon: WGRcsmProjectileLTBCannon
 WFReaverCampaignRule: WGReaverCampaignRule
@@ -5023,7 +5021,6 @@ WFSurgeryTendWoundsBurnDeep: WGSurgeryTendWoundsBurnDeep
 WFSurgeryWeldChassis: WGSurgeryWeldChassis
 WFSurgeryWeldChassisBreach: WGSurgeryWeldChassisBreach
 WFSutureBorg: WGSutureBorg
-WFTSFCarrierComputer: WGTSFCarrierComputer
 WFTempleBlade: WGTempleBlade
 WFTempleRelicSpawner: WGTempleRelicSpawner
 WFTempleSkeleton: WGTempleSkeleton
@@ -5175,7 +5172,6 @@ WFVialHalo: WGVialHalo
 WFVialHaloCut: WGVialHaloCut
 WFVialRedline: WGVialRedline
 WFVitaeBead: WGVitaeBead
-WFVrakritatatCarrierComputer: WGVrakritatatCarrierComputer
 WFWallDurasteel: WGWallDurasteel
 WFWallDurasteelCapital: WGWallDurasteelCapital
 WFWallDurasteelDiagonal: WGWallDurasteelDiagonal
@@ -5295,4 +5291,14 @@ WGKitPdvAkinciRaider: WGKitPdvAkinci
 WGKitCratePdvAkinciRaider: WGKitPdvAkinci
 WGKitPdvTopcu: null
 WGKitCratePdvTopcu: null
+# WOLFGATE END
+
+# WOLFGATE(EnergyShield) START: suit-integrated shields gave way to worn energy shield emitters
+ModsuitModuleEnergyShield: null
+# WOLFGATE END
+
+# WOLFGATE(Moyo) START: the Moyo gave its liver and kidneys up to the vent and the macrochondria
+# 2026-11-24
+WGOrganMoyoLiver: null
+WGOrganMoyoKidneys: null
 # WOLFGATE END

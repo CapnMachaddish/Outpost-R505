@@ -5,6 +5,8 @@
   description: A square piece of metal standing on four metal legs.
   abstract: true
   components:
+  # WOLFGATE(SprayPainting): tables and counters accept furniture paint.
+  - type: SprayPaintable
   - type: Animateable
   - type: Damageable
     damageContainer: StructuralInorganic

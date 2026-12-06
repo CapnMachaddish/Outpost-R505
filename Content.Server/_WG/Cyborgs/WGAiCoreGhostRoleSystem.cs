@@ -1,3 +1,4 @@
+using Content.Server._WG.Encounters.Components;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Preferences.Managers;
 using Content.Shared._CorvaxNext.Silicons.Borgs.Components;
@@ -29,6 +30,7 @@ public sealed class WGAiCoreGhostRoleSystem : EntitySystem
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedStationAiSystem _stationAi = default!;
+    [Dependency] private WGBorgRadioKeysServerSystem _radioKeys = default!;
 
     private TimeSpan _nextCheck;
 
@@ -75,9 +77,18 @@ public sealed class WGAiCoreGhostRoleSystem : EntitySystem
         _nextCheck = _timing.CurTime + CheckInterval;
 
         var abandoned = new List<EntityUid>();
-        var query = EntityQueryEnumerator<StationAiHeldComponent>();
-        while (query.MoveNext(out var uid, out _))
+        var suppressed = new List<EntityUid>();
+        var query = EntityQueryEnumerator<StationAiHeldComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
         {
+            // An NPC hull's core offers no role: an empty one stays shut, and one rebuilt by a repair loses its role again.
+            if (xform.GridUid is { } grid && HasComp<WGNoGhostRolesComponent>(grid))
+            {
+                if (HasComp<GhostRoleComponent>(uid) && !_mind.TryGetMind(uid, out _, out _))
+                    suppressed.Add(uid);
+                continue;
+            }
+
             if (!HasComp<GhostRoleComponent>(uid)
                 && !_mind.TryGetMind(uid, out _, out _)
                 && _stationAi.TryGetCore(uid, out _)
@@ -87,6 +98,19 @@ public sealed class WGAiCoreGhostRoleSystem : EntitySystem
 
         foreach (var uid in abandoned)
             Reopen(uid);
+
+        foreach (var uid in suppressed)
+        {
+            RemComp<GhostTakeoverAvailableComponent>(uid);
+            RemComp<GhostRoleComponent>(uid);
+        }
+    }
+
+    /// <summary>Runs one check now, as the timer does.</summary>
+    public void Check()
+    {
+        _nextCheck = TimeSpan.Zero;
+        Update(0f);
     }
 
     /// <summary>Whether this AI's mind is out controlling a borg.</summary>
@@ -119,13 +143,14 @@ public sealed class WGAiCoreGhostRoleSystem : EntitySystem
 
         // A borg the old AI ghosted out of would otherwise hand that player's mind back to the core on shutdown.
         var remotes = EntityQueryEnumerator<AiRemoteControllerComponent>();
-        while (remotes.MoveNext(out _, out var remote))
+        while (remotes.MoveNext(out var borg, out var remote))
         {
             if (remote.AiHolder != uid)
                 continue;
 
             remote.AiHolder = null;
             remote.LinkedMind = null;
+            _radioKeys.RestoreAfterAi(borg);
         }
 
         EntityManager.AddComponents(uid, new ComponentRegistry

@@ -207,6 +207,7 @@
   - ContractorClothingUniformJumpskirtYellowTurtleneckDress
   - ContractorClothingUniformJumpskirtYellowOldDress
   - ContractorClothingUniformJabroni
+  - WGLoadoutClothingUnderTacticalMaid #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
   # WOLFGATE(ClownCosmetics) START
   - WGContractorClothingUniformCircusClown
   - WGContractorClothingUniformJokester
@@ -241,6 +242,9 @@
   - WGContractorClothingUniformJumpsuitBlueshieldOfficer
   - WGContractorClothingUniformJumpskirtBlueshieldOfficer
   - WGContractorClothingUniformJumpsuitBlueshieldShirt
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
   fallbacks:
@@ -381,6 +385,9 @@
   - ContractorClothingOuterWinterHydro
   - ContractorClothingOuterWinterBar
   - ContractorClothingOuterWinterChef
+  - WGLoadoutClothingSuitArmorCustom #WOLFGATE: Adds custom armor vest and armored labcoat for vagrants
+  - WGLoadoutClothingSuitArmorLabCoat #WOLFGATE: Adds custom armor vest and armored labcoat for vagrants
+  - WGLoadoutClothingSuitTacticalMaidApron #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronOveralls
   - WGMeridianLoadoutClothingSuitApronOverallsLoneskirt
@@ -530,6 +537,10 @@
   - WGMeridianLoadoutClothingSuitWarmSweater
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 # - ContractorClothingOuterWinterCap # Mono: remove captain gear from contractor
   - ContractorClothingOuterWinterMusician
@@ -696,6 +707,9 @@
   - WGMeridianLoadoutClothingShoesCookflops
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssThighhighs
+  # WOLFGATE END
 #  - ContractorClothingShoesBootsWinterCMO # Temp removed for MOM. Will return if replaced.
   - ContractorClothingShoesBootsWinterQM
   - ContractorClothingShoesBootsWinterRD
@@ -768,6 +782,9 @@
   - ContractorClothingHeadHatSurgcapPurple
   - ContractorClothingHeadHatFedoraGrey
   - ContractorClothingHeadHatFedoraBrown
+  - WGLoadoutClothingHeadConductorCap #WOLFGATE: Adds colorable station rep cap for vagrants
+  - WGLoadoutClothingHeadPilotCap #WOLFGATE(Clothing): Adds colorable peaked cap for vagrants
+  - WGLoadoutClothingHeadTacticalMaidHeadband #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingHeadBeanie
   - WGMeridianLoadoutClothingHeadBeretEngi
@@ -963,6 +980,9 @@
   - WGMeridianLoadoutClothingGlovesCargoGauntlet
   - WGMeridianLoadoutClothingGlovesColorPlasmamanCargo
   - WGMeridianLoadoutClothingGlovesColorPlasmamanExplorer
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 # - ContractorClothingHandsGlovesCaptain
   - ContractorClothingHandsGlovesColorWhite
@@ -1474,11 +1494,13 @@
   - ContractorBoxSurvivalNFNitrogenExtended
   - ContractorBoxSurvivalNFVaporExtended
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
   fallbacks:
   - ContractorBoxSurvivalNFOxygenExtended
   - ContractorBoxSurvivalNFNitrogenExtended
   - ContractorBoxSurvivalNFVaporExtended
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: ContractorEncryptionKey
@@ -1507,12 +1529,10 @@
   id: ContractorCartridge
   name: loadout-group-contractor-cartridge
   minLimit: 0
-  maxLimit: 5
+  # WOLFGATE(PdaStorage): one preloaded software disk instead of loose cartridges
+  maxLimit: 1
   loadouts:
-  - ContractorAppraisalCartridge
-  - ContractorMedTekCartridge
-  - ContractorNetProbeCartridge
-  - ContractorLogProbeCartridge
+  - ContractorSoftwareDisk
 
 - type: loadoutGroup
   id: ContractorImplanter

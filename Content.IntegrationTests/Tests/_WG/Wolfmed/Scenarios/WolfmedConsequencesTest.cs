@@ -75,6 +75,7 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
         await OverrideCVar(Side.Server, WolfmedCVars.BrainPressureOut, 0.45f);
         await OverrideCVar(Side.Server, WolfmedCVars.OrganDamageScale, Scale);
         await OverrideCVar(Side.Server, WolfmedCVars.OrganHitCap, 3f); // playtest 4: the shipped cap
+        await OverrideCVar(Side.Server, WolfmedCVars.OrganReachWear, 0f); // the lines alone; WolfmedConsequencePassTest has the wear
         await OverrideCVar(Side.Server, WolfmedCVars.LungDamageFactor, 1f);
         await OverrideCVar(Side.Server, WolfmedCVars.ConsciousnessBrainDown, 0.25f);
         await OverrideCVar(Side.Server, WolfmedCVars.ConsciousnessCoreDown, 0.25f);

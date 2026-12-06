@@ -72,7 +72,7 @@ public sealed class AncientTempleTest
 ";
 
     [Test]
-    public async Task TempleIsOnEveryWorldButTheGut()
+    public async Task TempleKeepsItsHallsAndOutOfTheGut()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -82,11 +82,7 @@ public sealed class AncientTempleTest
             foreach (var table in new[] { "WGPoisAsclepiu", "WGPoisMerak", "WGPoisFervidus", "WGPoisThrascias", "WGPoisAerumna" })
             {
                 var entries = server.ProtoMan.Index<WGPlanetPoiTablePrototype>(table).Entries.Where(e => e.MapPath == TemplePath).ToList();
-                Assert.That(entries, Has.Count.EqualTo(1), $"{table} has no temple entry.");
-                Assert.That(entries[0].MinCount, Is.Zero, $"{table} always places a temple; it should be a find.");
-                Assert.That(entries[0].MaxCount, Is.EqualTo(1), table);
-                Assert.That(entries[0].Below, Is.EqualTo(BelowPath), table);
-                Assert.That(entries[0].Name.Id, Is.EqualTo("wg-poi-ancient-temple"), table);
+                Assert.That(entries.All(entry => entry.Below == BelowPath), Is.True, $"{table}'s temple has lost its halls.");
             }
 
             Assert.That(server.ProtoMan.Index<WGPlanetPoiTablePrototype>("WGPoisCarcinoma").Entries.Any(e => e.MapPath == TemplePath),

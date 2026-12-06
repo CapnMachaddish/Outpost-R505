@@ -34,12 +34,12 @@ public sealed class AugmentRulesTest
 
         await server.WaitAssertion(() =>
         {
-            var choices = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var choices = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleXion"),
                 [WGAugmentSlot.Heart] = new("WGAugmentCyberHeart", null),
             };
-            var implants = new HashSet<ProtoId<WGAugmentPrototype>> { "WGAugmentDermalArmor" };
+            var implants = new HashSet<WGAugmentPick> { "WGAugmentDermalArmor" };
             var stored = WGAugmentRules.ToStored(choices, implants);
             Assert.That(WGAugmentRules.FromStored(stored), Is.EquivalentTo(choices));
             Assert.That(WGAugmentRules.ImplantsFromStored(stored), Is.EquivalentTo(implants));
@@ -47,7 +47,7 @@ public sealed class AugmentRulesTest
 
             // Implants saved one per slot before a part held several still read, and not as slot choices.
             const string legacy = "LeftArmImplant:WGAugmentLeftMantisBlade;Muscles:WGAugmentMuscleFibers";
-            Assert.That(WGAugmentRules.ImplantsFromStored(legacy).Select(i => i.Id),
+            Assert.That(WGAugmentRules.ImplantsFromStored(legacy).Select(i => i.Augment.Id),
                 Is.EquivalentTo(new[] { "WGAugmentLeftMantisBlade", "WGAugmentMuscleFibers" }));
             Assert.That(WGAugmentRules.FromStored(legacy), Is.Empty);
 
@@ -60,7 +60,7 @@ public sealed class AugmentRulesTest
             Assert.That(WGAugmentRules.UnlocksFromStored("WGAugmentDermalArmor;WGAugmentCyberEyes"), Is.EquivalentTo(unlocks));
             Assert.That(WGAugmentRules.FoundFromStored("WGAugmentDermalArmor;WGAugmentCyberEyes"), Is.Empty);
 
-            var valid = WGAugmentRules.Validate("Human", new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var valid = WGAugmentRules.Validate("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 // Wrong slot for the augment.
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberLeftArm", null),
@@ -69,32 +69,32 @@ public sealed class AugmentRulesTest
                 // A legs-only style can't plate an arm; the first style that fits takes its place.
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleZhenkov"),
             }, new ProtoId<TraitPrototype>[0], proto, factory);
-            Assert.That(valid.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.LeftArm }));
+            Assert.That(valid.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.LeftArm }));
             Assert.That(valid[WGAugmentSlot.LeftArm].Style?.Id, Is.Not.EqualTo("WGAugmentStyleZhenkov").And.Not.Null);
 
             // Prybar Prosthetics fit their own arms at spawn, so augments there are dropped.
-            var all = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var all = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.RightLeg] = new("WGAugmentCyberRightLeg", "WGAugmentStyleCyborg"),
             };
             Assert.That(WGAugmentRules.Validate("Human", all, new ProtoId<TraitPrototype>[] { "PrybarProsthetics" }, proto, factory).Keys,
-                Is.EquivalentTo(new[] { WGAugmentSlot.RightLeg }));
+                Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.RightLeg }));
 
             // A mantis blade needs a synthetic arm: a cybernetic one, a trait's, or an IPC's own.
             var none = new ProtoId<TraitPrototype>[0];
             var unclaimed = new Dictionary<WGAugmentSlot, ProtoId<TraitPrototype>>();
-            var natural = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
-            var cyberArm = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var natural = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
+            var cyberArm = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
             };
-            var jawsArm = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var jawsArm = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentJawsOfLifeLeftArm", "WGAugmentStyleCyborg"),
             };
-            var wanted = new ProtoId<WGAugmentPrototype>[] { "WGAugmentLeftMantisBlade", "WGAugmentDermalArmor", "WGAugmentMuscleFibers" };
-            Assert.That(WGAugmentRules.ValidateImplants("Human", natural, wanted, none, proto, factory).Select(i => i.Id),
+            var wanted = new WGAugmentPick[] { "WGAugmentLeftMantisBlade", "WGAugmentDermalArmor", "WGAugmentMuscleFibers" };
+            Assert.That(WGAugmentRules.ValidateImplants("Human", natural, wanted, none, proto, factory).Select(i => i.Augment.Id),
                 Is.EquivalentTo(new[] { "WGAugmentDermalArmor", "WGAugmentMuscleFibers" }));
             Assert.That(WGAugmentRules.ValidateImplants("Human", cyberArm, wanted, none, proto, factory), Has.Count.EqualTo(3));
             Assert.That(WGAugmentRules.Synthetic("Human", WGAugmentSlot.LeftArm, natural, unclaimed, proto, factory), Is.False);
@@ -108,20 +108,20 @@ public sealed class AugmentRulesTest
             Assert.That(WGAugmentRules.SlotAvailable("Human", WGAugmentSlot.Heart, proto, factory, WGBiotype.Synthetic), Is.False);
             Assert.That(WGAugmentRules.SlotAvailable("Human", WGAugmentSlot.Eyes, proto, factory, WGBiotype.Synthetic));
             Assert.That(WGAugmentRules.AugmentsFor("Human", WGAugmentSlot.Heart, proto, factory, WGBiotype.Synthetic), Is.Empty);
-            Assert.That(WGAugmentRules.Validate("Human", new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            Assert.That(WGAugmentRules.Validate("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.Heart] = new("WGAugmentSandevistan", null),
                 [WGAugmentSlot.Eyes] = new("WGAugmentCyberEyes", null),
-            }, none, proto, factory, WGBiotype.Synthetic).Keys, Is.EquivalentTo(new[] { WGAugmentSlot.Eyes }));
+            }, none, proto, factory, WGBiotype.Synthetic).Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.Eyes }));
             Assert.That(WGAugmentRules.Synthetic("Human", WGAugmentSlot.LeftArm, natural, unclaimed, proto, factory, WGBiotype.Synthetic));
             Assert.That(WGAugmentRules.Synthetic("IPC", WGAugmentSlot.LeftArm, natural, unclaimed, proto, factory, WGBiotype.Organic), Is.False);
             Assert.That(WGAugmentRules.ValidateImplants("Human", natural,
-                    new ProtoId<WGAugmentPrototype>[] { "WGAugmentLeftMantisBlade", "WGAugmentAdrenalBooster" },
-                    none, proto, factory, WGBiotype.Synthetic).Select(i => i.Id),
+                    new WGAugmentPick[] { "WGAugmentLeftMantisBlade", "WGAugmentAdrenalBooster" },
+                    none, proto, factory, WGBiotype.Synthetic).Select(i => i.Augment.Id),
                 Is.EquivalentTo(new[] { "WGAugmentLeftMantisBlade" }));
             Assert.That(WGAugmentRules.ValidateImplants("Human", natural,
-                    new ProtoId<WGAugmentPrototype>[] { "WGAugmentLeftMantisBlade", "WGAugmentAdrenalBooster" },
-                    none, proto, factory).Select(i => i.Id),
+                    new WGAugmentPick[] { "WGAugmentLeftMantisBlade", "WGAugmentAdrenalBooster" },
+                    none, proto, factory).Select(i => i.Augment.Id),
                 Is.EquivalentTo(new[] { "WGAugmentAdrenalBooster" }));
 
             // Better arms hold more implants; a missing one none.
@@ -131,13 +131,23 @@ public sealed class AugmentRulesTest
             Assert.That(WGAugmentRules.ImplantSlots(WGAugmentSlot.Chest, natural, unclaimed, proto), Is.EqualTo(2));
 
             // A hand can't go on a missing arm, and nor can its implants.
-            var armless = WGAugmentRules.Validate("Human", new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var armless = WGAugmentRules.Validate("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGTestRulesMissingLeftArm", null),
                 [WGAugmentSlot.LeftHand] = new("WGAugmentCyberLeftHand", "WGAugmentStyleCyborg"),
             }, none, proto, factory);
-            Assert.That(armless.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.LeftArm }));
+            Assert.That(armless.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.LeftArm }));
             Assert.That(WGAugmentRules.ImplantSlots(WGAugmentSlot.LeftHand, armless, unclaimed, proto), Is.Zero);
+
+            // On a custom body the first hand need not be on the first arm.
+            var custom = WGAugmentRules.Validate("Human", new Dictionary<WGAugmentPlace, WGAugmentChoice>
+            {
+                [WGAugmentSlot.LeftArm] = new("WGTestRulesMissingLeftArm", null),
+                [WGAugmentSlot.LeftHand] = new("WGAugmentCyberLeftHand", "WGAugmentStyleCyborg"),
+            }, none, proto, factory, customBody: true);
+            Assert.That(custom.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.LeftArm, WGAugmentSlot.LeftHand }));
+            Assert.That(WGAugmentRules.ImplantSlots(WGAugmentSlot.LeftHand, armless, unclaimed, proto, true), Is.EqualTo(1));
+            Assert.That(WGAugmentRules.ImplantSlots(WGAugmentSlot.LeftHand, armless, unclaimed, proto, true, WGAugmentSlot.LeftArm), Is.Zero);
 
             foreach (var claim in proto.EnumeratePrototypes<WGAugmentTraitSlotsPrototype>())
                 Assert.That(proto.HasIndex<TraitPrototype>(claim.ID), $"{claim.ID} claims slots for a trait that doesn't exist.");

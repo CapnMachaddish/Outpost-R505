@@ -9,6 +9,8 @@
     ClothingBackpackSatchelLeather: 2
     ClothingWalletLeatherBrown: 5 # Frontier
     ClothingWalletLeatherBlack: 5 # Frontier
+    WGClothingMountSaddlebags: 4 # WOLFGATE(GearMounts): gear for the mounts of custom bodies
+    WGClothingMountBand: 6 # WOLFGATE(GearMounts): gear for the mounts of custom bodies
     # ClothingRandomSpawner: 8 # Frontier
     # ClothingSkirtRandomSpawner: 8 # Frontier
     ClothingUniformRandomArmless: 6 # Frontier
@@ -106,6 +108,7 @@
     # ClothingHandsGlovesColorPurple: 2
     # ClothingEyesGlassesCheapSunglasses: 3
     # DO NOT ADD MORE, USE UNIFORM DYING
+    Whistle: 4294967295 # WOLFGATE: Add whistle to mercfab and vend
     # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
     WGMeridianClothingAccessoryAntiSecPin: 2
     WGMeridianClothingAccessoryArmbandEngine: 2
@@ -693,6 +696,14 @@
     WGMeridianClothingUnderTachawaiianPurple: 2
     WGMeridianClothingUnderTexas: 2
     # WOLFGATE END
+    WGClothingHeadConductorCap: 2 #WOLFGATE: Adds colorable station rep cap for vagrants
+    WGClothingHeadPilotCap: 2 #WOLFGATE(Clothing): Adds colorable peaked cap for vagrants
+    WGClothingSuitArmorCustom: 2 #WOLFGATE(Clothing): Adds custom armor vest and armored labcoat for vagrants
+    WGClothingSuitArmorLabCoat: 2 #WOLFGATE(Clothing): Adds custom armor vest and armored labcoat for vagrants
+    WGClothingHeadTacticalMaidHeadband: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+    WGClothingUnderTacticalMaid: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+    WGClothingSuitTacticalMaidApron: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+
   contrabandInventory:
     ClothingMaskNeckGaiter: 2
     ClothingUniformJumpsuitTacticool: 1

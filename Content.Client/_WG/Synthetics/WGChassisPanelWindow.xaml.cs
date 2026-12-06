@@ -71,6 +71,9 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
     private WolfmedBodyDoll? _doll;
     private Dictionary<TargetBodyPart, TargetIntegrity>? _dollState;
     private TargetBodyPart? _selected;
+
+    /// <summary>The row picked by itself, where a custom body has several for a slot.</summary>
+    private PartRow? _selectedRow;
     private WGChassisPanelState? _state;
     private ArmKey? _armed;
     private TimeSpan _armedUntil;
@@ -267,6 +270,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
             }
 
             _partRows.Clear();
+            _selectedRow = null;
             for (var i = 0; i < entries.Count; i++)
             {
                 var row = new PartRow();
@@ -277,7 +281,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
                     cell.OnKeyBindDown += args =>
                     {
                         if (args.Function == EngineKeyFunctions.UIClick && row.Entry is { } entry)
-                            SelectPart(entry.Slot);
+                            SelectPart(entry.Slot, row: row);
                     };
                     _partsGrid.AddChild(cell);
                 }
@@ -306,17 +310,18 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
         _doll.SetSelected(_selected);
     }
 
-    /// <summary>A click on a doll limb; the groin has no row of its own and picks the torso.</summary>
+    /// <summary>A click on a doll limb; the groin picks the torso, unless a custom body's tail or segment is there.</summary>
     public void PickFromDoll(TargetBodyPart part) =>
-        SelectPart(part == TargetBodyPart.Groin ? TargetBodyPart.Torso : part, true);
+        SelectPart(part == TargetBodyPart.Groin && !_partRows.Exists(row => row.Entry?.Slot == part) ? TargetBodyPart.Torso : part, true);
 
     /// <summary>
     /// Highlights the row and doll limb for a slot (a second pick of the same slot clears it). The doll calls this
     /// with scrolling on, since its limb is not next to the row.
     /// </summary>
-    public void SelectPart(TargetBodyPart? part, bool scroll = false)
+    public void SelectPart(TargetBodyPart? part, bool scroll = false, PartRow? row = null)
     {
-        _selected = part != null && part == _selected ? null : part;
+        _selected = part != null && part == _selected && (row == null || _selectedRow == null || _selectedRow == row) ? null : part;
+        _selectedRow = _selected == null ? null : row;
         _doll?.SetSelected(_selected);
         PaintParts();
 
@@ -329,7 +334,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
         for (var i = 0; i < _partRows.Count; i++)
         {
             var row = _partRows[i];
-            var picked = _selected != null && row.Entry?.Slot == _selected;
+            var picked = _selected != null && row.Entry?.Slot == _selected && (_selectedRow == null || _selectedRow == row);
             row.Paint(picked ? SelectedBox : i % 2 == 0 ? EvenBox : OddBox);
         }
     }
@@ -376,12 +381,23 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
             : TargetIntegrity.CriticallyWounded;
     }
 
-    /// <summary>The per-limb states for the doll. The groin has no part of its own and follows the torso.</summary>
+    /// <summary>
+    /// The per-limb states for the doll: where several limbs share a slot, the worst of those attached. The groin
+    /// follows the torso unless a custom body's tail or segment is there.
+    /// </summary>
     public static Dictionary<TargetBodyPart, TargetIntegrity> BuildDoll(IEnumerable<WGChassisPartEntry> parts)
     {
         var body = new Dictionary<TargetBodyPart, TargetIntegrity>();
         foreach (var entry in parts)
-            body[entry.Slot] = DollIntegrity(entry);
+        {
+            var integrity = DollIntegrity(entry);
+            if (!body.TryGetValue(entry.Slot, out var other)
+                || other == TargetIntegrity.Severed
+                || integrity != TargetIntegrity.Severed && integrity > other)
+            {
+                body[entry.Slot] = integrity;
+            }
+        }
 
         if (!body.ContainsKey(TargetBodyPart.Groin) && body.TryGetValue(TargetBodyPart.Torso, out var torso))
             body[TargetBodyPart.Groin] = torso;
@@ -418,7 +434,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
     private void ApplyPart(PartRow row, WGChassisPartEntry entry)
     {
         row.Entry = entry;
-        row.Name.Text = Loc.GetString(entry.Name);
+        row.Name.Text = entry.Label.Length > 0 ? entry.Label.ToUpperInvariant() : Loc.GetString(entry.Name);
 
         var (stateKey, stateColour) = entry switch
         {
@@ -453,7 +469,7 @@ public sealed partial class WGChassisPanelWindow : FancyWindow
         row.Faults.FontColorOverride = entry.Faults.Count == 0 ? AmberDim : Amber;
 
         row.Isolate.Text = Loc.GetString(entry.Isolated ? "wg-chassis-ui-restore" : "wg-chassis-ui-isolate");
-        SetEnabled(row.Isolate, entry.Part != null && entry.Attached && IsLimb(entry.Slot));
+        SetEnabled(row.Isolate, entry.Part != null && entry.Attached && (IsLimb(entry.Slot) || entry.Slot == TargetBodyPart.Groin));
 
         row.Detach.Text = Loc.GetString("wg-chassis-ui-detach");
         SetEnabled(row.Detach, entry.Part != null && entry.CanDetach);

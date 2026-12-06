@@ -2,6 +2,7 @@
 
 wg-chassis-panel-refuse-dead = Your chassis isn't running.
 wg-chassis-panel-refuse-shutdown = Your chassis is shut down. Get power to it first.
+wg-chassis-panel-refuse-mech = You can't reach your panel while strapped into a mech.
 
 wg-chassis-link-start-user = You plug into { THE($target) }'s maintenance port.
 wg-chassis-link-start-target = { CAPITALIZE(THE($user)) } plugs a multitool into your maintenance port.
@@ -11,6 +12,7 @@ wg-chassis-isolate-done = Servos and sensors in { THE($part) } cut.
 wg-chassis-restore-done = { CAPITALIZE(THE($part)) } is back online.
 wg-chassis-isolate-refuse = That part can't be isolated.
 wg-chassis-isolate-refuse-cuffed = The cuffs hold that limb. It can't be isolated.
+wg-chassis-restore-refuse-carrier = { CAPITALIZE(THE($part)) } is isolated. Restore it first.
 wg-chassis-restore-low-power = { CAPITALIZE(THE($part)) } stays dark until power returns.
 
 wg-chassis-detach-done = { CAPITALIZE(THE($part)) } comes off { THE($target) } in one piece.

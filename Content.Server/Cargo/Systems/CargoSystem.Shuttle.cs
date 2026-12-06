@@ -479,6 +479,10 @@ public sealed partial class CargoSystem
                     continue;
                 // End Frontier
 
+                // WOLFGATE(WolfChem): a grid that refuses narcotics leaves them on the pallet
+                if (WgRefusesNarcotics(consoleUid, gridUid, ent))
+                    continue;
+
                 if (_blacklistQuery.HasComponent(ent))
                     continue;
 
@@ -558,6 +562,7 @@ public sealed partial class CargoSystem
                     currencyInjections.Add(injection.Injection);
                 }
                 // End Mono
+                WgContentsInjections(ent, currencyInjections); // WOLFGATE(CargoSales): goods sold inside a mech, trolley or crate send their currency too
             }
         }
     }

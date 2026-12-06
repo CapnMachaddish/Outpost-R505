@@ -38,13 +38,13 @@
       slotTexture: neck
       slotFlags: NECK
       uiWindowPos: 3,4
-      strippingWindowPos: 3,4
+      strippingWindowPos: 2,1 # WOLFGATE: neck2 shared its strip cell with helmetattachment and could not be stripped
       displayName: Neck2
     - name: neck3
       slotTexture: neck
       slotFlags: NECK
       uiWindowPos: 3,5
-      strippingWindowPos: 3,5
+      strippingWindowPos: 0,6 # WOLFGATE: neck3 shared its strip cell with wallet and could not be stripped
       displayName: Neck3
     - name: mask
       slotTexture: mask

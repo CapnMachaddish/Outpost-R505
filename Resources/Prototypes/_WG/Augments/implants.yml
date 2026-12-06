@@ -27,18 +27,24 @@
   - type: WolfmedOrgan
     clearanceFactor: 3
 
-# Eyes that cycle a thermal band and three night-vision phosphors. No flash immunity, so a flash still blinds them.
+# Eyes with a thermal pulse, set up like the PDV CV-82 helmet's, and three night-vision phosphors on their own action;
+# the two stack. No flash immunity, so a flash still blinds them, worse mid-pulse.
 - type: entity
   parent: BaseCyberneticEyes
   id: WGAugmentThermalTintEyes
   name: PD-VI OV-40 "Tapetum" ocular suite
-  description: Vanguard scout optics, with a thermal mode that picks out body heat through walls and three night-vision tints. A flash still gets through.
+  description: Vanguard scout optics, with a thermal pulse that picks out body heat through walls and three night-vision tints, usable together. A flash still gets through.
   components:
   - type: Organ
     onAdd:
     - type: EyeProtection
+    # Ahead of WGThermalTints, which mirrors its pulse length and wash to the client.
     - type: ThermalVision
-      toggleAction: null
+      color: "#ff6a4d"
+      tint: 0.42, 0.12, 0.08
+      flashDurationMultiplier: 2
+      pulseTime: 4
+      toggleAction: PulseThermalVision
     # The phosphor only shows through the goggle shader; one lens far wider than the screen keeps its edges clear.
     - type: NightVision
       lightingColor: "#FFFFFF32"
@@ -46,15 +52,10 @@
       viewCircleCount: 1
       viewCircleRadius: 100000
     - type: WGThermalTints
-      tints:
-      - color: "#ff6a4d" # thermal
-        tint: 0.42, 0.12, 0.08
-      - nightVision: true # green phosphor
-        color: "#5cff6e"
-      - nightVision: true # Gen 4 cyan phosphor
-        color: "#41D7D9"
-      - nightVision: true # white phosphor
-        color: "#FFE4B3"
+      phosphors:
+      - "#5cff6e" # green
+      - "#41D7D9" # Gen 4 cyan
+      - "#FFE4B3" # white
 
 # Deployed items
 
@@ -185,6 +186,7 @@
   - type: Item
     size: Huge
     sprite: _WG/Augments/arm_laser.rsi
+  - type: CanShootWithShield # a sidearm: fires beside a raised shield
   - type: Gun
     fireRate: 5
     projectileSpeed: 60
@@ -497,14 +499,14 @@
 
 - type: entity
   id: WGActionCycleThermalTint
-  name: Cycle Vision
-  description: Switch your eyes to the next mode, from thermal through green, cyan and white night vision, then off.
+  name: Cycle Night Vision
+  description: Switch your eyes' night vision to the next tint, from green through cyan and white, then off.
   categories: [ HideSpawnMenu ]
   components:
   - type: InstantAction
     useDelay: 0.5
     checkCanInteract: false
-    icon: { sprite: _White/Clothing/Eyes/Goggles/thermal.rsi, state: icon }
+    icon: { sprite: _White/Clothing/Eyes/Goggles/nightvision.rsi, state: icon }
     itemIconStyle: NoItem
     event: !type:WGCycleThermalTintEvent
 
@@ -594,6 +596,28 @@
     icon: { sprite: _Goobstation/Objects/Specific/Robotics/mod_modules.rsi, state: cloak_traitor }
     itemIconStyle: NoItem
     event: !type:WGToggleOpticalCamoEvent
+
+- type: entity
+  id: WGActionToggleSecHudEyes
+  name: Toggle SecHUD
+  description: Switch your eyes' security overlay on or off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Clothing/Eyes/Hud/sec.rsi, state: icon }
+    itemIconStyle: NoItem
+    event: !type:WGToggleHudEyesEvent
+
+- type: entity
+  id: WGActionToggleMedHudEyes
+  name: Toggle MedHUD
+  description: Switch your eyes' medical overlay on or off.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    icon: { sprite: Clothing/Eyes/Hud/med.rsi, state: icon }
+    itemIconStyle: NoItem
+    event: !type:WGToggleHudEyesEvent
 
 - type: entity
   id: WGActionDeployShoulderCannon
@@ -783,6 +807,8 @@
     targetBodyPart: Torso
     componentsToUser:
     - type: WGReviver
+      reserve: 70
+      infuseRate: 7 # the whole reserve in by the first shock, ten seconds after the heart stops
 
 - type: entity
   parent: BaseAutosurgeon

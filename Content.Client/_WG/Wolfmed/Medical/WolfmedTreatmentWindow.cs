@@ -1,6 +1,6 @@
 using System.Numerics;
 using Content.Client.UserInterface.Controls;
-using Content.Shared._Shitmed.Targeting;
+using Content.Client._WG.LimbTargeting;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Guidebook;
@@ -15,7 +15,7 @@ namespace Content.Client._WG.Wolfmed.Medical;
 
 /// <summary>What the procedure window is open for. Stable across scan updates, so the window keeps its place.</summary>
 public readonly record struct WolfmedTreatmentSubject(
-    TargetBodyPart? Part,
+    WGLimbCard? Part,
     string Wound,
     string Condition,
     bool Mechanical);

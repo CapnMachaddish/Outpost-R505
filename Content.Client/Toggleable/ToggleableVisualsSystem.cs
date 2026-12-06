@@ -22,6 +22,7 @@ public sealed partial class ToggleableVisualsSystem : VisualizerSystem<Toggleabl
 {
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
+    [Dependency] private Content.Client._WG.BodyRig.BodyRigSystem _wgBodyRig = default!; // WOLFGATE(BodyRig)
 
     public override void Initialize()
     {
@@ -82,7 +83,7 @@ public sealed partial class ToggleableVisualsSystem : VisualizerSystem<Toggleabl
         List<PrototypeLayerData>? layers = null;
 
         // attempt to get species specific data
-        if (inventory.SpeciesId != null)
+        if (inventory.SpeciesId != null && !_wgBodyRig.Refits(args.Equipee, uid, args.Slot)) // WOLFGATE(BodyRig): clothing refitted to a custom body is drawn as for a human
             component.ClothingVisuals.TryGetValue($"{args.Slot}-{inventory.SpeciesId}", out layers);
 
         // No species specific data.  Try to default to generic data.

@@ -5,6 +5,8 @@
   description: Altar of the Gods.
   abstract: true
   components:
+  # WOLFGATE(SprayPainting): altars accept decoration paint.
+  - type: SprayPaintable
   - type: Anchorable
   - type: Transform
   - type: Prayable

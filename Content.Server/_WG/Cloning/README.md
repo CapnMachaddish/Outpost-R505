@@ -2,7 +2,7 @@
 
 Wolfgate's fixes on top of the genetic database cloning in `_Mono/Cloning`. A body scanner console stores a genetic
 record; a clone made from that record later keeps the character's speech voice, emote voices, message sound and
-genital template, even if the body is gone by then. Stations and ships with a cloning pod have a genetic database and
+genital template, and its custom body (`BodyRig`) unless that is blocked by then, even if the body is gone. The body is in the record and is fitted before the traits are. Stations and ships with a cloning pod have a genetic database and
 a linked body scanner console mapped in.
 
 Entry points: `WGCloneTemplateSystem` (capture at scan, apply at clone) and `WGCloneTemplate` (the stored data), used
@@ -37,6 +37,7 @@ by `GeneticCloningSystem`.
   - a scan would store the zombie appearance and name
   - the scanner sets the fail chance
   - cellular damage at scan time decides the fail chance, as the old console did at clone time
+  - the traits below replace limbs of the body the clone ends up with
   - replaces CloningEvent, which needs the source body
   - the fields CloneAppearance copies, plus the custom species name
 - [`Content.Server/_Mono/Cloning/GeneticDatabaseSystem.cs`](../../_Mono/Cloning/GeneticDatabaseSystem.cs)

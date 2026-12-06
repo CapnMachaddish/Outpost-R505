@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Database;
 using Content.Server.GameTicking; // WOLFGATE(InRoundCreator)
+using Content.Server._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
 using Robust.Server.Player;
@@ -182,6 +183,11 @@ namespace Content.Server.Preferences.Managers
             // prefsData.Prefs = new PlayerPreferences(profiles, slot, curPrefs.AdminOOCColor);
             var selected = !authoritative && SelectionLocked(userId) ? curPrefs.SelectedCharacterIndex : slot;
             prefsData.Prefs = new PlayerPreferences(profiles, selected, curPrefs.AdminOOCColor);
+            // WOLFGATE END
+
+            // WOLFGATE(BodyRig) START: its custom body is at hand when it spawns
+            if (profile is HumanoidCharacterProfile wgBodied)
+                _entityManager.System<BodyRigSystem>().Preload(wgBodied, session);
             // WOLFGATE END
 
             if (ShouldStorePrefs(session.Channel.AuthType))

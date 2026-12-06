@@ -35,6 +35,7 @@
   - type: DoAfter
   - type: RotationVisuals
     horizontalRotation: 90
+  - type: WGMeleeCombatant # WOLFGATE(MeleeCombat): IPCs fight with guard, parry, dodge and windups like other species
   - type: Examiner
     # - type: Recyclable
     #   safe: false

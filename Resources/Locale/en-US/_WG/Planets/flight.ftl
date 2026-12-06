@@ -14,10 +14,12 @@ wg-flight-phase-climbing = Climbing
 wg-flight-phase-descending = Descending
 wg-flight-phase-hovering = Hovering
 wg-flight-phase-lift-lost = LIFT LOST: falling
+wg-flight-phase-lift-lost-power = LIFT LOST: engines power-limited
 wg-flight-ready = READY FOR LIFTOFF
 wg-flight-not-ready = NOT READY
 wg-flight-check-lift = Lift
 wg-flight-check-lift-value = { $percent }% / 100%
+wg-flight-check-lift-value-power-limited = { $percent }%, power-limited
 wg-flight-check-power = Power
 wg-flight-check-power-ok = OK, { $power } kW
 wg-flight-check-power-short = Short { $short } kW
@@ -109,3 +111,4 @@ wg-crash-apc-fault-repaired = You recalibrate the damaged APC regulator. Its out
 
 wg-orbit-flight-refused = There is no air to fly in up here.
 wg-orbit-flight-stopped = There is no air up here and you stop flying.
+wg-orbit-flight-ceiling = The air thins out above you. You can't fly any higher.

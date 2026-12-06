@@ -35,6 +35,9 @@ public sealed partial class WGEncounterTest
 {
     private const int AbductRansomAmount = 5000;
 
+    /// <summary>A free deck tile on the Bastion, outside its cell: in through the engineering hatch.</summary>
+    private static readonly Vector2 AbductorDeck = new(0.5f, -1.5f);
+
     [TestPrototypes]
     private const string AbductPrototypes = @"
 - type: wgEncounter
@@ -48,32 +51,6 @@ public sealed partial class WGEncounterTest
     spesos: 10000
     title: wg-bounty-title-abductor-light
     description: wg-bounty-desc-abductor-light
-  ships:
-  - key: abductor
-    vessel: Hazel
-    side: pirates
-    profile: WGCrewProfileAbductor
-    captain: false
-    deckhands: 2
-    guards: 0
-    evades: false
-    abduct:
-      ransom: 5000
-      markMin: 100000
-      markMax: 100000
-      holdTime: 100000
-
-- type: wgEncounter
-  id: WGTestAbductorBastion
-  name: wg-encounter-name-convoy
-  start: Manual
-  lifetime: Persistent
-  bounty:
-    ship: abductor
-    target: Crew
-    spesos: 10000
-    title: wg-bounty-title-abductor-medium
-    description: wg-bounty-desc-abductor-medium
   ships:
   - key: abductor
     vessel: Bastion
@@ -147,21 +124,17 @@ public sealed partial class WGEncounterTest
         return (encounter, ship, ship.Abduct!, cell);
     }
 
-    /// <summary>
-    /// Crew stun, cuff and drag a mob to the chair across each abductor hull, door included, and it stays alive. On the
-    /// Bastion the drag comes in through the engineering hatch.
-    /// </summary>
-    [TestCase("WGTestAbductor", 4.5f, -3.5f)]
-    [TestCase("WGTestAbductorBastion", 0.5f, -1.5f)]
-    public async Task GrabbersStunCuffAndStrapSomeoneIn(string prototype, float x, float y)
+    /// <summary>Crew stun, cuff and drag a mob to the chair across the hull, door included, and it stays alive.</summary>
+    [Test]
+    public async Task GrabbersStunCuffAndStrapSomeoneIn()
     {
-        var (_, ship, _, cell) = await StartAbductor(new Vector2(3000f, 3000f), prototype);
+        var (_, ship, _, cell) = await StartAbductor(new Vector2(3000f, 3000f));
         EntityUid captive = default;
         await Server.WaitAssertion(() =>
         {
             // Outside the cell; the player stands aboard too, or the crew's AI stays asleep.
-            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, new Vector2(x, y)));
-            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, new Vector2(x, y)));
+            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, AbductorDeck));
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, AbductorDeck));
             var grabbers = Server.System<WGCrewGrabberSystem>();
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
             var sent = 0;
@@ -299,7 +272,7 @@ public sealed partial class WGEncounterTest
         await Server.WaitAssertion(() =>
         {
             var spawner = Server.System<Content.Server._WG.Administration.Systems.AdminVesselSpawnSystem>();
-            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Hazel");
+            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Bastion");
             Assert.That(spawner.TrySpawnVessel(vessel, MapData.MapId, new Vector2(30000f, 30000f), null, out var first), Is.True);
             Assert.That(spawner.TrySpawnVessel(vessel, MapData.MapId, new Vector2(30200f, 30000f), null, out var second), Is.True);
             Assert.That(spawner.TrySpawnVessel(vessel, MapData.MapId, new Vector2(30400f, 30000f), null, out var third), Is.True);
@@ -316,7 +289,7 @@ public sealed partial class WGEncounterTest
             var docking = Server.System<Content.Server.Shuttles.Systems.DockingSystem>();
             docking.Dock(docking.GetDocks(reaver)[0], docking.GetDocks(player)[0]);
             Assert.That(spared.HoldsFireOn(judge, reaver), Is.False, "Docked to an empty ship.");
-            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(player, new Vector2(4.5f, -3.5f)));
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(player, AbductorDeck));
         });
 
         await RunTicks(2);
@@ -368,7 +341,7 @@ public sealed partial class WGEncounterTest
         EntityUid body = default;
         await Server.WaitAssertion(() =>
         {
-            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Hazel");
+            var vessel = Server.ResolveDependency<IPrototypeManager>().Index<VesselPrototype>("Bastion");
             Assert.That(Server.System<Content.Server._WG.Administration.Systems.AdminVesselSpawnSystem>()
                 .TrySpawnVessel(vessel, MapData.MapId, new Vector2(9000f, 9300f), null, out var grid), Is.True);
             mark = grid!.Value;
@@ -380,7 +353,7 @@ public sealed partial class WGEncounterTest
             Assert.That(abduct.Mark, Is.Null);
 
             // The test body is bare: the player takes a real one aboard.
-            body = SEntMan.SpawnEntity("MobHuman", Transform(mark, new Vector2(4.5f, -3.5f)));
+            body = SEntMan.SpawnEntity("MobHuman", Transform(mark, AbductorDeck));
             Server.ResolveDependency<Robust.Server.Player.IPlayerManager>().SetAttachedEntity(ServerSession, body, force: true);
             Assert.That(encounters.AdminOrder((encounter, comp), "abductor", WGEncounterAdminOrder.Board, mark, null), Is.Null);
             Assert.That(abduct.Mark, Is.EqualTo(mark));
@@ -498,8 +471,8 @@ public sealed partial class WGEncounterTest
             mapSystem.SetTiles(grid, deck);
             Server.System<SharedTransformSystem>().SetCoordinates(home, new EntityCoordinates(MapData.MapUid, new Vector2(-3000f, -2900f)));
 
-            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, new Vector2(4.5f, -3.5f)));
-            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, new Vector2(4.5f, -3.5f)));
+            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, AbductorDeck));
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, AbductorDeck));
             abduct.Mark = home;
             abduct.Prisoner = captive;
             abduct.Cell = cell;
@@ -526,7 +499,36 @@ public sealed partial class WGEncounterTest
                                                         && SEntMan.GetComponent<DoorBoltComponent>(door).BoltsDown);
         }
 
-        await WaitUntilServer(Sealed, 3000);
+        // This wait flakes on CI with no clue why, so a miss reports what kept the door from sealing.
+        var sealedUp = false;
+        for (var waited = 0; waited < 3000 && !sealedUp; waited += 20)
+        {
+            await RunTicks(20);
+            await Server.WaitPost(() => sealedUp = Sealed());
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            if (sealedUp)
+                return;
+
+            var at = SEntMan.GetComponent<TransformComponent>(cell).Coordinates;
+            var story = new System.Text.StringBuilder($"phase {abduct.Phase}, prisoner buckled to {SEntMan.GetComponent<BuckleComponent>(captive).BuckledTo}");
+            var doors = new HashSet<Entity<AirlockComponent>>();
+            lookup.GetEntitiesInRange(at, 2.5f, doors);
+            foreach (var door in doors)
+            {
+                var powered = SEntMan.GetComponentOrNull<Content.Server.Power.Components.ApcPowerReceiverComponent>(door)?.Powered;
+                story.Append($"; door {SEntMan.GetComponent<DoorComponent>(door).State}, bolted {SEntMan.GetComponent<DoorBoltComponent>(door).BoltsDown}, powered {powered}");
+            }
+
+            var crew = new HashSet<Entity<WGCrewComponent>>();
+            lookup.GetEntitiesInRange(at, 2.5f, crew);
+            foreach (var hand in crew)
+                story.Append($"; crewman {SEntMan.ToPrettyString(hand)} at {SEntMan.GetComponent<TransformComponent>(hand).LocalPosition}, duty {hand.Comp.Duty}, post {hand.Comp.Post}, grabbing {SEntMan.HasComponent<WGCrewGrabberComponent>(hand)}");
+
+            Assert.Fail($"The cell was never sealed: {story}");
+        });
 
         // Looked at in the chair: the test's bare home grid has no air, so a few ticks there hurt on their own.
         await Server.WaitAssertion(() =>

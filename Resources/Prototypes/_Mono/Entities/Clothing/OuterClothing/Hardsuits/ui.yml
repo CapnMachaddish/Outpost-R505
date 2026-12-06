@@ -44,11 +44,19 @@
     coefficient: 0.55
 
 - type: entity
-  parent: [ ClothingOuterHardsuitBaseNoPlateholder, MonoEnergyShieldClothing, BaseC3SyndicateContrabandT3 ]
+  # WOLFGATE(EnergyShield) START: suit shields are retired; worn energy shield emitters replace them.
+  # parent: [ ClothingOuterHardsuitBaseNoPlateholder, MonoEnergyShieldClothing, BaseC3SyndicateContrabandT3 ]
+  parent: [ ClothingOuterHardsuitBaseNoPlateholder, BaseC3SyndicateContrabandT3 ]
+  # WOLFGATE END
   id: ClothingOuterHardsuitUIEnforcerMKII
   name: U.I. ENFORCER MKII combat tacsuit
   description: Based on the infamous MKI design, with versatility in mind. This is Ullman Industries' top-of-the-line combat suit. Whether it be slipping away from the feds, taking out the competition, or serving your corporate overlords, this marvel of engineering will make sure that you get it done. # WOLFGATE(ArmorBalance): grammar pass.
   components:
+  # WOLFGATE(EnergyShield): trauma gel, in place of the retired shield's bleed stop.
+  - type: WGWoundWard
+    examine: wg-armor-spec-trauma-gel-examine
+    blocks:
+    - WGWolfmedArterialBleedWound
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Hardsuits/ullman_industries_enforcermkii.rsi
   - type: Clothing
@@ -67,20 +75,21 @@
         Heat: 0.5
         Radiation: 0.6
         Caustic: 0.7
-  - type: WGSoftShield # WOLFGATE(SoftShield): hard shields are retired; brute damage bleeds through the field dampened.
-  - type: PersonalShield
-    shield:
-      maxCharge: 300
-      regenRate: 6
-      spinupTime: 1
-      breakCooldown: 30
-      powerDraw: 0.5
-  - type: Battery
-    maxCharge: 60
-    startingCharge: 60
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 0.1
+  # WOLFGATE(EnergyShield) START: suit shields are retired; worn energy shield emitters replace them.
+  # - type: PersonalShield
+  #   shield:
+  #     maxCharge: 300
+  #     regenRate: 6
+  #     spinupTime: 1
+  #     breakCooldown: 30
+  #     powerDraw: 0.5
+  # - type: Battery
+  #   maxCharge: 60
+  #   startingCharge: 60
+  # - type: BatterySelfRecharger
+  #   autoRecharge: true
+  #   autoRechargeRate: 0.1
+  # WOLFGATE END
   - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 0.65 # SIX FIVE SIX FIVE!!
@@ -95,15 +104,16 @@
       helmetattachment: ClothingHeadHelmetAttachmentBlock
   - type: StaminaDamageResistance
     coefficient: 0.45
-  - type: ExtendDescription
-    descriptionList:
-    - description: Alt-click or otherwise interact to toggle additional shielding.
-      color: "#4f94ad"
-      requireDetailRange: true
-    # WOLFGATE(SoftShield): the soft shield it now has, described like the others.
-    - description: The ENFORCER MKII soft-shield lets blows and rounds through but bleeds off much of their force, and keeps its wearer from bleeding while it holds. It does nothing against lasers or fire.
-      color: "#94768c"
-      requireDetailRange: true
+  # WOLFGATE(EnergyShield) START: the shield these lines described is retired.
+  # - type: ExtendDescription
+  #   descriptionList:
+  #   - description: Alt-click or otherwise interact to toggle additional shielding.
+  #     color: "#4f94ad"
+  #     requireDetailRange: true
+  #   - description: The ENFORCER MKII soft-shield lets blows and rounds through but bleeds off much of their force, and keeps its wearer from bleeding while it holds. It does nothing against lasers or fire.
+  #     color: "#94768c"
+  #     requireDetailRange: true
+  # WOLFGATE END
 
 - type: entity
   parent: [ ClothingOuterHardsuitBase, BaseC3SyndicateContraband ]

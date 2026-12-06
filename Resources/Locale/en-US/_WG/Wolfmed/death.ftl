@@ -17,6 +17,7 @@ wolfmed-smite-heart-attack-description = Stops their heart. They fade on their f
 # BRAIN: what the paddles say.
 wolfmed-defib-success = Sinus rhythm restored.
 wolfmed-defib-no-response = No response. Charge again.
+wolfmed-defib-no-response-popup = The rhythm didn't catch. Shock again.
 wolfmed-defib-not-monitored = Shock refused: no vital signs this device can read.
 wolfmed-defib-no-brain = No neural activity. Nothing to restart.
 wolfmed-defib-no-blood = Shock refused: blood {$percent}%. Transfuse ≈ {$units} u first; ≈ {$safe} u to {$line}%.
@@ -28,7 +29,7 @@ wolfmed-brain-trauma-end = Your head clears.
 wolfmed-defib-brain-dead = Core destroyed. Repair the core first.
 
 # M1a: the shared refusals. A shock succeeds on a roll, so nothing here promises it will work.
-wolfmed-defib-no-heart = Shock refused: no heart.
+wolfmed-defib-no-heart = Shock refused: no working heart.
 wolfmed-defib-pulse-present = Shock refused: pulse present.
 
 # M1a: the analyzer's line after a successful shock (plan §7.1).

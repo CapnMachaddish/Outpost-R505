@@ -182,6 +182,7 @@ namespace Content.Server.Database
 
             db.Profile.Remove(profile);
             await ReleaseCustomMarkingSlot(db, userId.UserId, slot); // WOLFGATE(CustomMarkings): its own markings go to every character
+            await ReleaseBodyRigSlot(db, userId.UserId, slot); // WOLFGATE(BodyRig): its own bodies go to every character
         }
 
         public async Task<PlayerPreferences> InitPrefsAsync(NetUserId userId, ICharacterProfile defaultProfile)
@@ -354,6 +355,7 @@ namespace Content.Server.Database
                 HeadshotUrl = profile.HeadshotUrl ?? string.Empty, // WOLFGATE(Headshot)
                 MismatchedParts = profile.MismatchedParts, // WOLFGATE(Species)
                 CustomMarkings = CustomMarkingRules.FromStored(profile.CustomMarkings), // WOLFGATE(CustomMarkings)
+                BodyRig = string.IsNullOrEmpty(profile.BodyRig) ? null : profile.BodyRig, // WOLFGATE(BodyRig)
                 MarkingGlow = MarkingGlowRules.FromStored(profile.MarkingGlow), // WOLFGATE(MarkingGlow)
                 LegStance = (LegStance) profile.LegStance, // WOLFGATE(LegStyle)
                 Biotype = (WGBiotype) profile.Biotype, // WOLFGATE(Biotype)
@@ -406,6 +408,7 @@ namespace Content.Server.Database
             profile.HeadshotUrl = humanoid.HeadshotUrl; // WOLFGATE(Headshot)
             profile.MismatchedParts = humanoid.MismatchedParts; // WOLFGATE(Species)
             profile.CustomMarkings = CustomMarkingRules.ToStored(humanoid.CustomMarkings); // WOLFGATE(CustomMarkings)
+            profile.BodyRig = humanoid.BodyRig ?? ""; // WOLFGATE(BodyRig)
             profile.MarkingGlow = MarkingGlowRules.ToStored(humanoid.MarkingGlow); // WOLFGATE(MarkingGlow)
             profile.LegStance = (int) humanoid.LegStance; // WOLFGATE(LegStyle)
             profile.Biotype = (int) humanoid.Biotype; // WOLFGATE(Biotype)
@@ -1192,9 +1195,16 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
                 if (filter.AllPlayers != null)
                 {
+                    // WOLFGATE(LogInvestigator) START: "all players" means the log involves every one of them, as in the cache
+                    var wgIds = filter.AllPlayers.Distinct().ToList();
+                    var wgCount = wgIds.Count;
                     query = query.Where(log =>
-                        log.Players.All(p => filter.AllPlayers.Contains(p.PlayerUserId)) ||
+                        log.Players.Count(p => wgIds.Contains(p.PlayerUserId)) == wgCount ||
                         log.Players.Count == 0 && filter.IncludeNonPlayers);
+                    // query = query.Where(log =>
+                    //     log.Players.All(p => filter.AllPlayers.Contains(p.PlayerUserId)) ||
+                    //     log.Players.Count == 0 && filter.IncludeNonPlayers);
+                    // WOLFGATE END
                 }
             }
             else
@@ -1213,13 +1223,22 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 };
             }
 
+            // WOLFGATE(LogInvestigator) START: ties on date break by id, which the page cursor follows
             query = filter.DateOrder switch
             {
-                DateOrder.Ascending => query.OrderBy(log => log.Date),
-                DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                DateOrder.Ascending => query.OrderBy(log => log.Date).ThenBy(log => log.Id),
+                DateOrder.Descending => query.OrderByDescending(log => log.Date).ThenByDescending(log => log.Id),
                 _ => throw new ArgumentOutOfRangeException(nameof(filter),
                     $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
             };
+            // query = filter.DateOrder switch
+            // {
+            //     DateOrder.Ascending => query.OrderBy(log => log.Date),
+            //     DateOrder.Descending => query.OrderByDescending(log => log.Date),
+            //     _ => throw new ArgumentOutOfRangeException(nameof(filter),
+            //         $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
+            // };
+            // WOLFGATE END
 
             const int hardLogLimit = 500_000;
             if (filter.Limit != null)

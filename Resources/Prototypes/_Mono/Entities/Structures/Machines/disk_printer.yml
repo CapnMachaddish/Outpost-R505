@@ -87,10 +87,15 @@
     - sprite: _NF/Markers/general.rsi
       state: questionmark
       color: red
-  - type: ConditionalSpawner
+  # WOLFGATE START: a random spawner deletes itself, so each print cycle no longer leaks a marker
+  # - type: ConditionalSpawner
+  - type: RandomSpawner
     prototypes:
     - SpawnLootTechDisksPrinterT1
     - SpawnLootTechDisksPrinterT2
+    chance: 1
+    offset: 0.0
+  # WOLFGATE END
 
 - type: entity
   name: tech disk printer disks

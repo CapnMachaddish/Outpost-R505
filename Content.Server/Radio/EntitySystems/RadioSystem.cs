@@ -204,7 +204,7 @@ public sealed partial class RadioSystem : EntitySystem
         obfuscated = ChatSystem.ConvertCustomEmphasisToBBCode(obfuscated);
         var obfuscatedWrapped = WrapRadioMessage(messageSource, channel, name, obfuscated, language, true);
         var notUdsMsg = new ChatMessage(ChatChannel.Radio, obfuscated, obfuscatedWrapped, NetEntity.Invalid, null);
-        var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource);
+        var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource, message); // WOLFGATE(ChatFormatting): the raw words, for speakers
         // Einstein Engines - Language end
 
         var transmitFrequency = frequency ?? GetFrequency(messageSource, channel);
@@ -319,7 +319,7 @@ public sealed partial class RadioSystem : EntitySystem
             ("languageColor", languageColor),
             ("fontType", languageFont ?? chatFont?.Font ?? speech.FontId), // WOLFGATE(ChatFont): the speaker's picked font, under a language's own
             ("fontSize", WGChatFontRules.ScaleSize(language.SpeechOverride.FontSize ?? speech.FontSize, chatFont)), // WOLFGATE(ChatFont): the picked font's size scale
-            ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
+            ("verb", _chat.WgSpeechActionVerb(source) ?? Loc.GetString(_random.Pick(speech.SpeechVerbStrings))), // WOLFGATE(EmoteSpeech): an action typed before the words takes the verb's place
             ("channel", $"\\[{WGCrewChannelName(source, channel)}\\]"), // WOLFGATE(RoundSetup): show the private crew channel name
             ("name", namestring),
             ("message", message));

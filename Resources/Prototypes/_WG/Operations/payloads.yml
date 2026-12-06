@@ -4,7 +4,7 @@
   parent: BaseMachine
   id: WGOperationVaultServer
   name: solarian vault server
-  description: A Solarian data vault's core, packed with confiscated records. The TSF wants it home at the Halcyon; the Phaethon Dynasty would pay as much to have it at Helios.
+  description: A UN data vault's core, packed with confiscated records. The TSF wants it home at the Halcyon; the Phaethon Dynasty would pay as much to have it at Helios.
   components:
   - type: Sprite
     sprite: _Mono/Structures/Machines/server.rsi

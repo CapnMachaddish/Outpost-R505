@@ -917,7 +917,10 @@ public sealed class ModsuitModuleTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The sanitater suit's built-in passive gives its gauntlets a free, unremovable healing punch.</summary>
+    /// <summary>
+    /// The sanitater suit's built-in toggle gives its gauntlets a free, unremovable healing punch; switched off (#1601),
+    /// the gauntlets leave the wearer's own fists alone.
+    /// </summary>
     [Test]
     public async Task ParamedicSuitGrantsHealingGauntlets()
     {
@@ -930,6 +933,7 @@ public sealed class ModsuitModuleTest
 
         EntityUid wearer = default;
         EntityUid suit = default;
+        EntityUid module = default;
 
         await server.WaitPost(() =>
         {
@@ -942,7 +946,7 @@ public sealed class ModsuitModuleTest
         await server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<ModSuitComponent>(suit);
-            var module = comp.ModulesContainer.ContainedEntities.Single(m =>
+            module = comp.ModulesContainer.ContainedEntities.Single(m =>
                 entMan.GetComponent<MetaDataComponent>(m).EntityPrototype?.ID == "ModsuitModuleBuiltinHealingHands");
             var moduleComp = entMan.GetComponent<ModModuleComponent>(module);
             Assert.That(moduleComp.Removable, Is.False, "The healing hands module should be built in.");
@@ -951,6 +955,17 @@ public sealed class ModsuitModuleTest
             Assert.That(modSuit.TryDeployPart((suit, comp), "gloves", wearer), Is.True);
         });
         await server.WaitRunTicks(60);
+
+        // Off, the deployed gauntlets carry no attack of their own, so the wearer punches with their own fists.
+        await server.WaitAssertion(() =>
+        {
+            var gloves = modSuit.GetPart((suit, entMan.GetComponent<ModSuitComponent>(suit)), "gloves");
+            Assert.That(gloves, Is.Not.Null);
+            Assert.That(entMan.HasComponent<MeleeWeaponComponent>(gloves!.Value), Is.False,
+                "The healing punch is on before it was switched on.");
+            Assert.That(modSuit.TryUseModule(module, wearer), Is.True, "The healing hands module didn't toggle on.");
+        });
+        await server.WaitRunTicks(5);
 
         await server.WaitAssertion(() =>
         {
@@ -974,6 +989,16 @@ public sealed class ModsuitModuleTest
                 Is.True, "The healing gauntlets refused the punch.");
             var healed = entMan.GetComponent<DamageableComponent>(target).TotalDamage;
             Assert.That(healed, Is.LessThan(hurt), "The punch did not heal the target.");
+
+            Assert.That(modSuit.TryUseModule(module, wearer), Is.True, "The healing hands module didn't toggle off.");
+        });
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var gloves = modSuit.GetPart((suit, entMan.GetComponent<ModSuitComponent>(suit)), "gloves");
+            Assert.That(entMan.HasComponent<MeleeWeaponComponent>(gloves!.Value), Is.False,
+                "Switched off, the gauntlets still take the wearer's punches.");
         });
 
         await pair.CleanReturnAsync();
@@ -1971,6 +1996,82 @@ public sealed class ModsuitModuleTest
             Assert.That(modsuitPositions.TryAdd(tech.Position, tech.ID), Is.True,
                 $"{tech.ID} overlaps {modsuitPositions.GetValueOrDefault(tech.Position)} at {tech.Position}");
         }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A chestplate cannot deploy over a hardsuit, and the suit refuses to seal while one is worn.</summary>
+    [Test]
+    public async Task HardsuitBlocksModsuitDeploymentAndActivation()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var inventory = entMan.System<InventorySystem>();
+        var modSuit = entMan.System<ModSuitSystem>();
+        var map = await pair.CreateTestMap();
+
+        EntityUid human = default;
+        EntityUid suit = default;
+        await server.WaitPost(() =>
+        {
+            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var hardsuit = entMan.SpawnEntity("ClothingOuterHardsuitSpatio", map.GridCoords);
+            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            Assert.That(inventory.TryEquip(human, hardsuit, "outerClothing", silent: true, force: true), Is.True);
+            Assert.That(inventory.TryEquip(human, suit, "back", silent: true, force: true), Is.True);
+        });
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<ModSuitComponent>(suit);
+            Assert.That(modSuit.TryDeployPart((suit, comp), "outerClothing", human), Is.False,
+                "the chestplate should refuse to deploy over a hardsuit");
+            Assert.That(modSuit.TryStartActivation((suit, comp), human), Is.False,
+                "the suit should refuse to seal while a hardsuit is worn");
+            Assert.That(comp.State, Is.EqualTo(ModSuitState.Inactive));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The magnetic deployment module halves the time between sealing each part.</summary>
+    [Test]
+    public async Task MagneticDeploymentHalvesActivationTime()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var modSuit = entMan.System<ModSuitSystem>();
+        var wires = entMan.System<SharedWiresSystem>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+        var map = await pair.CreateTestMap();
+
+        EntityUid suit = default;
+        await server.WaitPost(() =>
+        {
+            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+        });
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<ModSuitComponent>(suit);
+            var panel = entMan.GetComponent<WiresPanelComponent>(suit);
+            Assert.That(wires.TogglePanel(suit, panel, true), Is.True);
+
+            var module = entMan.SpawnEntity("ModsuitModuleMagneticDeployment", map.GridCoords);
+            Assert.That(modSuit.TryInstallModule((suit, comp), module, null), Is.True);
+
+            var springlock = entMan.SpawnEntity("ModsuitModuleSpringlock", map.GridCoords);
+            Assert.That(modSuit.TryInstallModule((suit, comp), springlock, null), Is.False,
+                "deployment speed modules should not stack");
+
+            var themeTime = prototypes.Index<ModThemePrototype>(comp.Theme).ActivationStepTime;
+            Assert.That(modSuit.GetActivationStepTime((suit, comp)).TotalSeconds,
+                Is.EqualTo(themeTime.TotalSeconds * 0.5).Within(0.001));
+        });
 
         await pair.CleanReturnAsync();
     }

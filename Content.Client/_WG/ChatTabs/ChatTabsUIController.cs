@@ -53,6 +53,7 @@ public sealed partial class ChatTabsUIController : UIController
         _chat = UIManager.GetUIController<ChatUIController>();
         _chat.MessageAdded += OnMessageAdded;
         Load(_cfg.GetCVar(WolfgateCVars.ChatTabs));
+        InitializeCollapse();
     }
 
     /// <summary>
@@ -101,9 +102,28 @@ public sealed partial class ChatTabsUIController : UIController
                 _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
         }
 
+        // The All tab stopped showing OOC by default. A saved tab still on every channel is taken for that default and
+        // loses OOC, once: a player who then puts OOC back on it keeps it.
+        if (!_cfg.GetCVar(WolfgateCVars.ChatTabsAllOocRemoved))
+        {
+            var removed = false;
+            foreach (var tab in _tabs)
+            {
+                if (tab.Channels != ChatTab.AllChannels)
+                    continue;
+
+                tab.Channels = ChatTab.DefaultAllChannels;
+                removed = true;
+            }
+
+            _cfg.SetCVar(WolfgateCVars.ChatTabsAllOocRemoved, true);
+            if (removed)
+                _cfg.SetCVar(WolfgateCVars.ChatTabs, ChatTab.Format(_tabs));
+        }
+
         if (_tabs.Count == 0)
         {
-            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-all"), ChatTab.AllChannels));
+            _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-all"), ChatTab.DefaultAllChannels));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-local"),
                 ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Emotes | ChatChannel.Subtle));
             _tabs.Add(new ChatTab(Loc.GetString("wg-chat-tabs-default-radio"), ChatChannel.Radio));
@@ -218,12 +238,9 @@ public sealed partial class ChatTabsUIController : UIController
 
     private void OnFilterChanged()
     {
-        // Everything on the selected tab's channels is on show now.
-        foreach (var channel in ChannelFilterPopup.WgChannels)
-        {
-            if ((SelectedTab.Channels & channel) != 0)
-                _unseen.Remove(channel);
-        }
+        // Everything on the selected tab's channels is on show now, unless the log is collapsed.
+        if (!LogHidden())
+            ClearSelectedUnseen();
 
         FilterChanged?.Invoke();
         UnreadChanged?.Invoke();
@@ -238,7 +255,10 @@ public sealed partial class ChatTabsUIController : UIController
     private void OnMessageAdded(ChatMessage msg)
     {
         var channel = msg.Channel & ChatTab.KnownChannels;
-        if (channel == 0 || (SelectedTab.Channels & channel) != 0)
+        var onSelected = (SelectedTab.Channels & channel) != 0;
+
+        // A collapsed log hides the selected tab's messages too, so they count as unseen until it opens.
+        if (channel == 0 || onSelected && !LogHidden())
             return;
 
         _unseen[channel] = _unseen.GetValueOrDefault(channel) + 1;
@@ -256,7 +276,8 @@ public sealed partial class ChatTabsUIController : UIController
 
         // The selected tab hides this message, so no chat box plays its sound cue. Another tab shows it, so play
         // the cue now; chat boxes mark it read when a tab first shows it.
-        if (msg is { Read: false, AudioPath: { } path } && _chat.Chats.Count > 0)
+        // A collapsed chat box still takes the selected tab's messages, and plays their cues itself.
+        if (!onSelected && msg is { Read: false, AudioPath: { } path } && _chat.Chats.Count > 0)
         {
             _audio?.PlayGlobal(new SoundPathSpecifier(path), Filter.Local(), false,
                 AudioParams.Default.WithVolume(msg.AudioVolume));

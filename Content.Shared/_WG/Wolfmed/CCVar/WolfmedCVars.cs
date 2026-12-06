@@ -28,6 +28,21 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> EmpBodyDamage =
         CVarDef.Create("wolfmed.emp_body_damage", 120f, CVar.SERVERONLY);
 
+    /// <summary>Health an EMP takes from each cybernetic organ in a body (25 is a whole organ). Zero turns it off.</summary>
+    public static readonly CVarDef<float> EmpCyberOrganDamage =
+        CVarDef.Create("wolfmed.emp_cyber_organ_damage", 5f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Pain an EMP puts in a body's head for each piece of cyberware fitted (cybernetic organ or part); a pain
+    /// inhibitor or reflex booster counts twice. Zero turns it off.
+    /// </summary>
+    public static readonly CVarDef<float> EmpCyberPain =
+        CVarDef.Create("wolfmed.emp_cyber_pain", 10f, CVar.SERVERONLY);
+
+    /// <summary>Most pain one EMP's cyberware feedback adds.</summary>
+    public static readonly CVarDef<float> EmpCyberPainMax =
+        CVarDef.Create("wolfmed.emp_cyber_pain_max", 60f, CVar.SERVERONLY);
+
     /// <summary>
     /// Multiplier on every wound's bleed rate. Applied where the rate is computed, so the analyzer, the spurts
     /// and the bloodstream all see the same slowed figure. 0.3 since playtest 1: one untreated arterial arm cut
@@ -307,6 +322,23 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> BrainCprFloor =
         CVarDef.Create("wolfmed.brain_cpr_floor", 0.4f, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Drain multiplier under chest compressions alone, the CPR of a rescuer or a patient without lungs. It slows
+    /// what the heart was failing to move; a drain of the airway (no air, damaged lungs, sedation) keeps its rate.
+    /// </summary>
+    public static readonly CVarDef<float> BrainCprCompressionFactor =
+        CVarDef.Create("wolfmed.brain_cpr_compression_factor", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Brain oxygenation chest compressions alone hold a living arrested body at. 0.25, under the damage line, so
+    /// the brain goes on losing tissue slowly: about 29 minutes from a full brain against about 7.5 with no hands
+    /// on the chest. Organ health is kept in hundredths and a second's loss is rounded down, so the time moves in
+    /// steps: over 0.32 nothing is lost, 0.25 to 0.32 is that 29 minutes, 0.17 to 0.24 about 17, and under that
+    /// 11 to 13. 0 turns the hold off and compressions only slow the drain.
+    /// </summary>
+    public static readonly CVarDef<float> BrainCprCompressionFloor =
+        CVarDef.Create("wolfmed.brain_cpr_compression_floor", 0.25f, CVar.SERVERONLY);
+
     /// <summary>Drain multiplier while an epinephrine-class stimulant is metabolising.</summary>
     public static readonly CVarDef<float> BrainStimulantFactor =
         CVarDef.Create("wolfmed.brain_stimulant_factor", 0.6f, CVar.SERVERONLY);
@@ -362,6 +394,32 @@ public sealed class WolfmedCVars
     /// <summary>What the defibrillator's chance is multiplied by at zero brain oxygenation.</summary>
     public static readonly CVarDef<float> DefibOxygenationFloor =
         CVarDef.Create("wolfmed.defib_oxygenation_floor", 0.15f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Added to the defibrillator's chance for each failed shock in a row on the same body, up to
+    /// <see cref="DefibChance"/>. A run of bad rolls on a patient far into arrest still ends within a few shocks.
+    /// </summary>
+    public static readonly CVarDef<float> DefibStreakBonus =
+        CVarDef.Create("wolfmed.defib_streak_bonus", 0.12f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Health a second that a living flesh organ at or above <see cref="OrganRecoveryAbove"/> of its max gets back by
+    /// itself. 0.005: a heart knocked down to 15 of 25 is whole again in about half an hour awake.
+    /// </summary>
+    public static readonly CVarDef<float> OrganRecoveryRate =
+        CVarDef.Create("wolfmed.organ_recovery_rate", 0.005f, CVar.SERVERONLY);
+
+    /// <summary>The share of its max under which an organ no longer recovers by itself and needs cryo or surgery.</summary>
+    public static readonly CVarDef<float> OrganRecoveryAbove =
+        CVarDef.Create("wolfmed.organ_recovery_above", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>What organ recovery is multiplied by while the body sleeps or lies in a healing bed.</summary>
+    public static readonly CVarDef<float> OrganRecoveryRestMultiplier =
+        CVarDef.Create("wolfmed.organ_recovery_rest_multiplier", 4f, CVar.SERVERONLY);
+
+    /// <summary>Seconds without a shock after which a body's run of failed shocks is forgotten.</summary>
+    public static readonly CVarDef<float> DefibStreakSeconds =
+        CVarDef.Create("wolfmed.defib_streak_seconds", 60f, CVar.SERVERONLY);
 
     /// <summary>The autodoc's vital alarm: the monitor beep over a failing occupant. False silences it.</summary>
     public static readonly CVarDef<bool> AutodocAlarm =
@@ -505,7 +563,7 @@ public sealed class WolfmedCVars
         CVarDef.Create("wolfmed.pain_shock_rearm", 110f, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
-    /// Most pain one arm can hold (playtest 4). Onyx caps every part at the body's 135, so bullets into one arm
+    /// Most pain one arm or tail can hold (playtest 4). Onyx caps every part at the body's 135, so bullets into one arm
     /// reached the Downed line on their own. Zero keeps the part's own cap.
     /// </summary>
     public static readonly CVarDef<float> PartPainCapArm =
@@ -515,7 +573,7 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> PartPainCapHand =
         CVarDef.Create("wolfmed.part_pain_cap_hand", 50f, CVar.SERVER | CVar.REPLICATED);
 
-    /// <summary>Most pain one leg can hold (playtest 4).</summary>
+    /// <summary>Most pain one leg or body segment can hold (playtest 4).</summary>
     public static readonly CVarDef<float> PartPainCapLeg =
         CVarDef.Create("wolfmed.part_pain_cap_leg", 90f, CVar.SERVER | CVar.REPLICATED);
 
@@ -745,11 +803,39 @@ public sealed class WolfmedCVars
         CVarDef.Create("wolfmed.organ_damage_scale", 3.4f, CVar.SERVERONLY);
 
     /// <summary>
-    /// Most health one organ loses to one hit through the reach lines. 3 since playtest 4 (was 5): with organs at 25,
-    /// a heavy hit that reaches an organ needs nine of its kind to fail it, whatever else shares the torso.
+    /// Most health one organ loses to one hit through the reach lines. 4 since the consequence pass (playtest 4 had
+    /// 3, before it 5): with organs at 25, a heavy hit that reaches an organ needs seven of its kind to fail it.
     /// </summary>
     public static readonly CVarDef<float> OrganHitCap =
-        CVarDef.Create("wolfmed.organ_hit_cap", 3f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.organ_hit_cap", 4f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// How far a full part's organ reach lines sink, 0 to 1: at 0.6 a torso at its max damage lets through what
+    /// passes 40% of each line. 0 turns the wear off.
+    /// </summary>
+    public static readonly CVarDef<float> OrganReachWear =
+        CVarDef.Create("wolfmed.organ_reach_wear", 0.6f, CVar.SERVERONLY);
+
+    /// <summary>The share of a part's max damage it stores before its reach lines start to sink.</summary>
+    public static readonly CVarDef<float> OrganReachWearStart =
+        CVarDef.Create("wolfmed.organ_reach_wear_start", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Chance per second that a simple break in an unsplinted arm or hand drops what that hand holds; a displaced
+    /// break doubles it and a comminuted one triples it. 0 turns it off.
+    /// </summary>
+    public static readonly CVarDef<float> FractureDropChance =
+        CVarDef.Create("wolfmed.fracture_drop_chance", 0.02f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Seconds a Downed body struggles against a grab before the roll, before the Downed do-after slowdown.
+    /// </summary>
+    public static readonly CVarDef<float> GrabResistSeconds =
+        CVarDef.Create("wolfmed.grab_resist_seconds", 3f, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>Chance a Downed body's finished struggle breaks the grab.</summary>
+    public static readonly CVarDef<float> GrabResistChance =
+        CVarDef.Create("wolfmed.grab_resist_chance", 0.5f, CVar.SERVERONLY);
 
     /// <summary>
     /// How much of a hit's organ damage the part's overflow carries, 0 to 1; the share the part stored always counts.
@@ -878,7 +964,8 @@ public sealed class WolfmedCVars
 
     /// <summary>
     /// Wound severity a metabolising reagent closes per unit of damage it heals, on the worst open wounds of the healed
-    /// types. 0 leaves wounds to the 0.15 that removed damage takes off them.
+    /// types, and the most stored damage its parts' wounds no longer account for that comes off them in the same tick.
+    /// 0 leaves wounds to the 0.15 that removed damage takes off them.
     /// </summary>
     public static readonly CVarDef<float> ReagentWoundMend =
         CVarDef.Create("wolfmed.reagent_wound_mend", 1f, CVar.SERVERONLY);

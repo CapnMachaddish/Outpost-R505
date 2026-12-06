@@ -84,6 +84,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewMedicalDoctorOuterClothing
@@ -123,6 +126,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewAtmosphericTechnicianOuterClothing
@@ -141,6 +147,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewChemistOuterClothing
@@ -181,6 +190,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewParamedicOuterClothing
@@ -219,6 +231,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewSalvageSpecialistOuterClothing
@@ -239,6 +254,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewScientistOuterClothing
@@ -259,6 +277,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewCargoTechnicianOuterClothing
@@ -279,6 +300,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewBotanistOuterClothing
@@ -296,6 +320,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewChefOuterClothing
@@ -317,6 +344,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewBartenderOuterClothing
@@ -335,6 +365,9 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewJanitorOuterClothing
@@ -352,3 +385,6 @@
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, Moyo only (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour

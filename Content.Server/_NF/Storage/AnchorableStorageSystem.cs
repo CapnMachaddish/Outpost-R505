@@ -32,6 +32,7 @@ public sealed partial class AnchorableStorageSystem : EntitySystem
 
     private void OnAnchorStateChanged(Entity<AnchorableStorageComponent> ent, ref AnchorStateChangedEvent args)
     {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         if (!args.Anchored)
             return;
 

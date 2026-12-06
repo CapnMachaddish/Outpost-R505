@@ -2,6 +2,7 @@ using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server._Mono.Radar;
 using Content.Shared._WG.Planets.Jetpack; // WOLFGATE(Planets)
+using Content.Shared._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared.Atmos.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared._WG.Modsuits.Modules; // WOLFGATE(Modsuits)
@@ -17,6 +18,7 @@ public sealed partial class JetpackSystem : SharedJetpackSystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityManager _entityManager = default!;
     [Dependency] private WGAtmosphericJetpackSystem _wgAtmosphericJetpack = default!; // WOLFGATE(Planets)
+    [Dependency] private BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
 
     public override void Initialize()
     {
@@ -91,6 +93,7 @@ public sealed partial class JetpackSystem : SharedJetpackSystem
             var gasTank = (uid, gasTankComp);
             active.TargetTime = _timing.CurTime + TimeSpan.FromSeconds(active.EffectCooldown);
             var moleUsage = comp.IsZMoving ? (comp.MoleUsage * comp.UpwardsMultiplier) : comp.MoleUsage;
+            moleUsage *= _wgShape.Needs(comp.JetpackUser); // WOLFGATE(BodyRig): a large body takes more to move
             var usedAir = _gasTank.RemoveAir(gasTank, moleUsage);
 
             if (usedAir == null)

@@ -4,10 +4,12 @@ using Content.Shared._WG.Performance;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Damage;
 using Content.Shared._WG.Wolfmed.Wounds;
+using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Humanoid;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -25,7 +27,7 @@ namespace Content.Server._WG.Wolfmed.Damage;
 public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
 {
     /// <summary>What a wound is tinted when its body has no blood reagent to read.</summary>
-    private static readonly Color FallbackBlood = Color.FromHex("#800000");
+    public static readonly Color FallbackBlood = Color.FromHex("#800000");
 
     /// <summary>Bodies a tick takes from the sweep, fixed when the sweep starts so it finishes within its interval.</summary>
     private int _sweepShare = 1;
@@ -34,11 +36,23 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
 
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _dormancy = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private WolfmedGoreSystem _gore = default!;
     [Dependency] private WolfmedWoundTraitSystem _traits = default!;
     [Dependency] private WoundDamageProjectionSystem _projection = default!;
-    [Dependency] private WoundSystem _wounds = default!;
+
+    private EntityQuery<BodyComponent> _bodyQuery;
+    private EntityQuery<BodyPartComponent> _partQuery;
+    private EntityQuery<ContainerManagerComponent> _containerQuery;
+    private EntityQuery<WoundableComponent> _woundableQuery;
+    private EntityQuery<WoundComponent> _woundQuery;
+    private EntityQuery<WoundBleedingComponent> _bleedingQuery;
+    private EntityQuery<WolfmedStumpComponent> _stumpQuery;
+    private EntityQuery<WolfmedNecrosisComponent> _necrosisQuery;
+    private EntityQuery<WolfmedInfectionComponent> _infectionQuery;
+
+    private float _streamRate;
+    private float _refreshSeconds;
 
     private readonly HashSet<EntityUid> _pending = new();
     private readonly List<EntityUid> _refreshing = new();
@@ -52,11 +66,28 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
     private readonly Dictionary<WolfmedArterySite, WolfmedArteryOverlay> _arteryScratch = new();
     private readonly Dictionary<WolfmedArterySite, WolfmedWoundOverlay> _stumpScratch = new();
     private readonly HashSet<(BodyPartType, BodyPartSymmetry)> _presentScratch = new();
+    private readonly List<Entity<BodyPartComponent>> _partScratch = new();
+    private readonly List<Entity<WoundComponent>> _partWoundScratch = new();
+
+    /// <summary>Part slot to its container ID, so the body walk builds no strings.</summary>
+    private readonly Dictionary<string, string> _slotContainerIds = new();
 
     /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
+        _bodyQuery = GetEntityQuery<BodyComponent>();
+        _partQuery = GetEntityQuery<BodyPartComponent>();
+        _containerQuery = GetEntityQuery<ContainerManagerComponent>();
+        _woundableQuery = GetEntityQuery<WoundableComponent>();
+        _woundQuery = GetEntityQuery<WoundComponent>();
+        _bleedingQuery = GetEntityQuery<WoundBleedingComponent>();
+        _stumpQuery = GetEntityQuery<WolfmedStumpComponent>();
+        _necrosisQuery = GetEntityQuery<WolfmedNecrosisComponent>();
+        _infectionQuery = GetEntityQuery<WolfmedInfectionComponent>();
+        Subs.CVar(_cfg, WolfmedCVars.WoundOverlayStreamRate, value => _streamRate = value, true);
+        Subs.CVar(_cfg, WolfmedCVars.OverlayRefreshSeconds, value => _refreshSeconds = value, true);
+
         SubscribeLocalEvent<WolfmedWoundLifecycleEvent>(OnWoundLifecycle);
         // Free pair: the treatment overlay holds this event on WoundComponent, Onyx raises it and subscribes nothing.
         SubscribeLocalEvent<WoundBleedingComponent, WoundBleedingChangedEvent>(OnBleedingChanged);
@@ -101,34 +132,37 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
     {
         var now = _timing.CurTime;
         var sweeping = now >= _nextSweep;
-        if (now >= _nextSweep)
+        if (sweeping)
         {
-            _nextSweep = now + TimeSpan.FromSeconds(MathF.Max(0.1f, _cfg.GetCVar(WolfmedCVars.OverlayRefreshSeconds)));
+            _nextSweep = now + TimeSpan.FromSeconds(MathF.Max(0.1f, _refreshSeconds));
             var hosts = EntityQueryEnumerator<WoundHostComponent, PartDamageVisualsComponent>();
             while (hosts.MoveNext(out var uid, out _, out _))
             {
                 if (!_dormancy.BodySleeps(uid))
                     _pending.Add(uid);
             }
-        }
 
-        // Each tick takes its share of the sweep, so a full server doesn't refresh every body on one.
-        if (sweeping)
-            _sweepShare = _pending.Count / WGTickSpread.Period(_timing, MathF.Max(0.1f, _cfg.GetCVar(WolfmedCVars.OverlayRefreshSeconds))) + 1;
+            // Each tick takes its share of the sweep, so a full server doesn't refresh every body on one.
+            _sweepShare = _pending.Count / WGTickSpread.Period(_timing, MathF.Max(0.1f, _refreshSeconds)) + 1;
+        }
 
         if (_pending.Count == 0 && _changed.Count == 0)
             return;
 
+        // A body both changed and due in the sweep is refreshed once, as a changed one.
         _refreshing.Clear();
-        _refreshing.AddRange(_changed);
-        _changed.Clear();
         var taken = 0;
         foreach (var body in _pending)
         {
-            if (taken++ >= _sweepShare)
+            if (taken >= _sweepShare)
                 break;
+            if (_changed.Contains(body))
+                continue;
+            taken++;
             _refreshing.Add(body);
         }
+        _refreshing.AddRange(_changed);
+        _changed.Clear();
 
         foreach (var body in _refreshing)
         {
@@ -144,36 +178,47 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
             !TryComp(body, out PartDamageVisualsComponent? visual))
             return;
 
-        var streamRate = _cfg.GetCVar(WolfmedCVars.WoundOverlayStreamRate);
+        var streamRate = _streamRate;
         var wounds = _woundScratch;
         var rot = _rotScratch;
         var arteries = _arteryScratch;
         var stumps = _stumpScratch;
         var present = _presentScratch;
+        var parts = _partScratch;
+        var partWounds = _partWoundScratch;
         wounds.Clear();
         rot.Clear();
         arteries.Clear();
         stumps.Clear();
         present.Clear();
-        foreach (var (_, bodyPart) in _body.GetBodyChildren(body))
-            present.Add((bodyPart.PartType, bodyPart.Symmetry));
-
-        foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
+        GetParts(body, parts);
+        for (var i = 0; i < parts.Count; i++)
         {
-            if (!_projection.TryGetVisualLayer(part, out var layer) || !TryComp(part, out WoundableComponent? woundable) ||
+            present.Add((parts[i].Comp.PartType, parts[i].Comp.Symmetry));
+        }
+
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var (part, bodyPart) = parts[i];
+            if (!_projection.TryGetVisualLayer(part, out var layer) || !_woundableQuery.TryComp(part, out var woundable) ||
                 !_traits.IsOrganic((part, woundable)))
                 continue;
 
-            var look = GetWoundOverlay((part, woundable), host.DismembermentWound, streamRate);
+            // One read of the part's wound container serves all three passes below.
+            GetWounds(part, partWounds);
+            var look = GetWoundOverlay(partWounds, host.DismembermentWound, streamRate);
             if (look != WolfmedWoundOverlay.None &&
                 (!wounds.TryGetValue(layer, out var current) || WolfmedWoundOverlays.Rank(look) > WolfmedWoundOverlays.Rank(current)))
                 wounds[layer] = look;
 
-            if (IsRotting((part, woundable)))
+            if (IsRotting(part, partWounds))
                 rot.Add(layer);
 
-            CollectSites((part, bodyPart, woundable), host.DismembermentWound, streamRate, present, arteries, stumps);
+            CollectSites(bodyPart, partWounds, host.DismembermentWound, streamRate, present, arteries, stumps);
         }
+
+        parts.Clear();
+        partWounds.Clear();
 
         var colour = _gore.GetBloodColor(body) ?? FallbackBlood;
         if (Same(visual.Wounds, wounds) && visual.Rot.SetEquals(rot) && visual.WoundColor == colour &&
@@ -200,17 +245,27 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
         float streamRate, HashSet<(BodyPartType, BodyPartSymmetry)> present,
         Dictionary<WolfmedArterySite, WolfmedArteryOverlay> arteries, Dictionary<WolfmedArterySite, WolfmedWoundOverlay> stumps)
     {
-        foreach (var wound in _wounds.GetWounds((part.Owner, part.Comp2)))
+        GetWounds(part.Owner, _partWoundScratch);
+        CollectSites(part.Comp1, _partWoundScratch, stump, streamRate, present, arteries, stumps);
+        _partWoundScratch.Clear();
+    }
+
+    private void CollectSites(BodyPartComponent part, List<Entity<WoundComponent>> partWounds, ProtoId<WoundPrototype> stump,
+        float streamRate, HashSet<(BodyPartType, BodyPartSymmetry)> present,
+        Dictionary<WolfmedArterySite, WolfmedArteryOverlay> arteries, Dictionary<WolfmedArterySite, WolfmedWoundOverlay> stumps)
+    {
+        for (var i = 0; i < partWounds.Count; i++)
         {
+            var wound = partWounds[i];
             if (wound.Comp.State != WoundState.Open)
                 continue;
 
             WolfmedArterySite? site;
-            var rate = TryComp(wound, out WoundBleedingComponent? bleeding) ? bleeding.CurrentRate : 0f;
+            var rate = _bleedingQuery.TryComp(wound, out var bleeding) ? bleeding.CurrentRate : 0f;
             var spurting = rate > 0f;
             if (wound.Comp.Prototype == stump)
             {
-                if (!TryComp(wound, out WolfmedStumpComponent? tag) || present.Contains((tag.PartType, tag.Symmetry)))
+                if (!_stumpQuery.TryComp(wound, out var tag) || present.Contains((tag.PartType, tag.Symmetry)))
                     continue;
 
                 site = WolfmedArterySites.ForPart(tag.PartType, tag.Symmetry, true);
@@ -225,9 +280,9 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
                         stumps[where] = stumpLook;
                 }
             }
-            else if (_traits.TryGetBehavior(wound.Owner, out WolfmedArterialBleedBehavior _))
+            else if (_traits.TryGetBehavior(new Entity<WoundComponent?>(wound.Owner, wound.Comp), out WolfmedArterialBleedBehavior _))
             {
-                site = WolfmedArterySites.ForPart(part.Comp1.PartType, part.Comp1.Symmetry, false);
+                site = WolfmedArterySites.ForPart(part.PartType, part.Symmetry, false);
             }
             else
             {
@@ -250,10 +305,20 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
     public WolfmedWoundOverlay GetWoundOverlay(Entity<WoundableComponent> part, ProtoId<WoundPrototype> stump,
         float streamRate)
     {
+        GetWounds(part.Owner, _partWoundScratch);
+        var look = GetWoundOverlay(_partWoundScratch, stump, streamRate);
+        _partWoundScratch.Clear();
+        return look;
+    }
+
+    private WolfmedWoundOverlay GetWoundOverlay(List<Entity<WoundComponent>> partWounds, ProtoId<WoundPrototype> stump,
+        float streamRate)
+    {
         var rate = 0f;
         var open = false;
-        foreach (var wound in _wounds.GetWounds(part.AsNullable()))
+        for (var i = 0; i < partWounds.Count; i++)
         {
+            var wound = partWounds[i];
             if (wound.Comp.State != WoundState.Open)
                 continue;
 
@@ -263,7 +328,7 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
 
             // The bleeding component comes with a bleed that rolled and goes when the wound drops under its bleeding
             // stage; a dressing or clotting leaves it at zero, which is the still wound.
-            if (TryComp(wound, out WoundBleedingComponent? bleeding))
+            if (_bleedingQuery.TryComp(wound, out var bleeding))
             {
                 open = true;
                 rate += bleeding.CurrentRate;
@@ -279,16 +344,77 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
     /// <summary>Dead tissue, or an infection on the part at its top stage.</summary>
     public bool IsRotting(Entity<WoundableComponent> part)
     {
-        if (CompOrNull<WolfmedNecrosisComponent>(part)?.Necrotic == true)
+        GetWounds(part.Owner, _partWoundScratch);
+        var rotting = IsRotting(part.Owner, _partWoundScratch);
+        _partWoundScratch.Clear();
+        return rotting;
+    }
+
+    private bool IsRotting(EntityUid part, List<Entity<WoundComponent>> partWounds)
+    {
+        if (_necrosisQuery.TryComp(part, out var necrosis) && necrosis.Necrotic)
             return true;
 
-        foreach (var wound in _wounds.GetWounds(part.AsNullable()))
+        for (var i = 0; i < partWounds.Count; i++)
         {
-            if (CompOrNull<WolfmedInfectionComponent>(wound)?.Stage == WolfmedInfectionStage.Septic)
+            if (_infectionQuery.TryComp(partWounds[i], out var infection) && infection.Stage == WolfmedInfectionStage.Septic)
                 return true;
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Every part attached to the body, root first, the same set <c>SharedBodySystem.GetBodyChildren</c> yields,
+    /// without its nested iterators or the container ID it builds per slot. Public for tests.
+    /// </summary>
+    public void GetParts(EntityUid body, List<Entity<BodyPartComponent>> into)
+    {
+        into.Clear();
+        if (!_bodyQuery.TryComp(body, out var bodyComp) || bodyComp.RootContainer is not { } root ||
+            root.ContainedEntity is not { } rootUid || !_partQuery.TryComp(rootUid, out var rootPart))
+            return;
+
+        // Breadth-first over the list itself: each part's attached children are appended behind it.
+        into.Add((rootUid, rootPart));
+        for (var i = 0; i < into.Count; i++)
+        {
+            var (uid, part) = into[i];
+            if (part.Children.Count == 0 || !_containerQuery.TryComp(uid, out var manager))
+                continue;
+
+            foreach (var slotId in part.Children.Keys)
+            {
+                if (!_slotContainerIds.TryGetValue(slotId, out var containerId))
+                    _slotContainerIds[slotId] = containerId = SharedBodySystem.GetPartSlotContainerId(slotId);
+
+                if (!_containers.TryGetContainer(uid, containerId, out var container, manager))
+                    continue;
+
+                var contained = container.ContainedEntities;
+                for (var j = 0; j < contained.Count; j++)
+                {
+                    if (_partQuery.TryComp(contained[j], out var child))
+                        into.Add((contained[j], child));
+                }
+            }
+        }
+    }
+
+    /// <summary>The wounds on a part, as <c>WoundSystem.GetWounds</c> yields them, into a reused list.</summary>
+    private void GetWounds(EntityUid part, List<Entity<WoundComponent>> into)
+    {
+        into.Clear();
+        if (!_containerQuery.TryComp(part, out var manager) ||
+            !_containers.TryGetContainer(part, WoundableComponent.ContainerId, out var container, manager))
+            return;
+
+        var contained = container.ContainedEntities;
+        for (var i = 0; i < contained.Count; i++)
+        {
+            if (_woundQuery.TryComp(contained[i], out var wound))
+                into.Add((contained[i], wound));
+        }
     }
 
     private static bool Same<TKey, TLook>(Dictionary<TKey, TLook> current, Dictionary<TKey, TLook> next)

@@ -16,7 +16,7 @@ public sealed partial class CPRTrainingComponent : Component
     {
         DamageDict =
         {
-            ["Asphyxiation"] = -6
+            ["Asphyxiation"] = -8 // WOLFGATE: was -6, which left patients slipping in and out of crit
         }
     };
 

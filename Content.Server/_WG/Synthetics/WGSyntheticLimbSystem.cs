@@ -1,5 +1,8 @@
+using Content.Server._WG.BodyRig;
+using Content.Server.Medical;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Body.Events;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
@@ -8,11 +11,13 @@ using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Medical;
 using Content.Shared.Popups;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Synthetics;
 
@@ -28,8 +33,10 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private WolfmedWoundTraitSystem _traits = default!;
     [Dependency] private WoundSystem _wounds = default!;
@@ -47,12 +54,25 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
 
     private static readonly SoundSpecifier ReattachSound = new SoundPathSpecifier("/Audio/Items/ratchet.ogg");
 
+    /// <summary>The treatment pass being applied this tick: whose body, by whom. Other wound mending is not a pass.</summary>
+    private (EntityUid Body, EntityUid User, GameTick Tick)? _pass;
+
     /// <inheritdoc/>
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<WGChassisComponent, WGLimbReattachDoAfterEvent>(OnReattachDoAfter);
+        SubscribeLocalEvent<WGChassisComponent, HealingDoAfterEvent>(OnHealingPass, before: new[] { typeof(HealingSystem) });
         SubscribeLocalEvent<WolfmedWoundLifecycleEvent>(OnWoundLifecycle);
+    }
+
+    /// <summary>Notes a treatment pass on the body just before HealingSystem applies it.</summary>
+    private void OnHealingPass(Entity<WGChassisComponent> ent, ref HealingDoAfterEvent args)
+    {
+        if (args.Handled || args.Cancelled)
+            return;
+
+        _pass = (ent.Owner, args.Args.User, _timing.CurTick);
     }
 
     /// <summary>
@@ -117,6 +137,34 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
         parent = default;
         slot = SlotId(limb.Comp);
 
+        // With both left legs off, each goes back where it was.
+        if (_bodyRig.OwnPlace(body, limb) is { } own)
+        {
+            (parent, slot) = own;
+            return true;
+        }
+
+        // A custom body's parts know what they lost; a limb of it can hang from anything.
+        var custom = false;
+        foreach (var (candidate, _) in _body.GetBodyChildren(body))
+        {
+            if (!TryComp<BodyRigSocketsComponent>(candidate, out var sockets))
+                continue;
+
+            custom = true;
+            foreach (var socket in sockets.Open)
+            {
+                if (!socket.Takes(limb))
+                    continue;
+
+                (parent, slot) = (candidate, socket.Slot);
+                return true;
+            }
+        }
+
+        if (custom && limb.Comp.PartType != BodyPartType.Head)
+            return false;
+
         BodyPartType? parentType = limb.Comp.PartType switch
         {
             BodyPartType.Arm or BodyPartType.Leg or BodyPartType.Head => BodyPartType.Torso,
@@ -166,9 +214,14 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
 
         // AttachPart's BodyPartAddedEvent brings back the sprite and markings (PartAppearance), the hands, and the
         // limb's wounds and closed stump (WolfmedBodyPartLifecycleSystem).
+        var stock = _bodyRig.HoldStock(body, limb);
         if (!_body.AttachPart(parent, slot, limb, part: part))
+        {
+            stock?.Active = false;
             return false;
+        }
 
+        _bodyRig.GiveStock(limb, stock);
         var enable = new BodyPartEnableChangedEvent(true);
         RaiseLocalEvent(limb, ref enable);
         var attached = new BodyPartAttachedEvent((limb, part));
@@ -182,7 +235,10 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
         return true;
     }
 
-    /// <summary>Says how far each pass of cable got, and seats the limb properly once the coupling is repaired.</summary>
+    /// <summary>
+    /// Tells whoever is coiling the limb how many passes are left, and seats the limb properly once the coupling is
+    /// repaired. Passive mending (repair nanites) seats it too, but says nothing until it does.
+    /// </summary>
     private void OnWoundLifecycle(ref WolfmedWoundLifecycleEvent args)
     {
         if (args.Prototype != LooseCouplingWound || !HasComp<WGLooseLimbComponent>(args.Part))
@@ -192,11 +248,12 @@ public sealed partial class WGSyntheticLimbSystem : SharedWGSyntheticsSystem
         if (args.Kind == WolfmedWoundLifecycle.Changed)
         {
             var pass = args.OldSeverity - args.Severity;
-            if (body != null && pass > FixedPoint2.Zero && args.Severity > FixedPoint2.Zero)
+            if (body != null && pass > FixedPoint2.Zero && args.Severity > FixedPoint2.Zero &&
+                _pass is { } current && current.Body == body && current.Tick == _timing.CurTick)
             {
                 var left = (int) MathF.Ceiling(args.Severity.Float() / pass.Float());
                 _popup.PopupEntity(Loc.GetString("wg-synthetic-limb-coupling-tightened", ("limb", args.Part), ("passes", left)),
-                    body.Value, PopupType.Small);
+                    body.Value, current.User, PopupType.Small);
             }
 
             return;

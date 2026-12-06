@@ -1,0 +1,5 @@
+# The hex skin a personal shield draws over its wearer, as a post-shader pass on the wearer's sprite.
+- type: shader
+  id: WGEnergyShieldSkin
+  kind: source
+  path: "/Textures/_WG/EnergyShield/Shaders/field_skin.swsl"

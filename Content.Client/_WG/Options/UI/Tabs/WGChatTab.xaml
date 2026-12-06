@@ -10,12 +10,21 @@
                 <CheckBox Name="ShowMyTypingCheckBox" Text="{Loc 'ui-options-wg-show-my-typing'}" />
                 <ui:OptionSlider Name="ChatTextSizeSlider" Title="{Loc 'ui-options-wg-chat-text-size'}" />
                 <ui:OptionSlider Name="ChatLineSpacingSlider" Title="{Loc 'ui-options-wg-chat-line-spacing'}" />
+                <Label Text="{Loc 'wg-options-section-chat-input'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionDropDown Name="ShowRemainingDropDown" Title="{Loc 'ui-options-wg-chat-show-remaining'}" />
+                <CheckBox Name="EscapeClearsCheckBox" Text="{Loc 'ui-options-wg-chat-escape-clears'}" />
+                <CheckBox Name="GhostHideSubtleCheckBox" Text="{Loc 'ui-options-wg-chat-ghost-hide-subtle'}" ToolTip="{Loc 'ui-options-wg-chat-ghost-hide-subtle-tooltip'}" />
+                <Label Text="{Loc 'wg-options-section-chat-window'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionSlider Name="ChatWindowOpacitySlider" Title="{Loc 'ui-options-chat-window-opacity'}" />
+                <CheckBox Name="ChatFadeBackgroundCheckBox" Text="{Loc 'ui-options-wg-chat-fade-background'}" ToolTip="{Loc 'ui-options-wg-chat-fade-background-tooltip'}" />
+                <CheckBox Name="ChatFadeAllCheckBox" Text="{Loc 'ui-options-wg-chat-fade-all'}" ToolTip="{Loc 'ui-options-wg-chat-fade-all-tooltip'}" />
                 <Label Text="{Loc 'wg-options-section-speech-bubbles'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="SpeechBubblesCheckBox" Text="{Loc 'ui-options-wg-speech-bubbles'}" />
                 <CheckBox Name="SpeechBubblesNonMobsCheckBox" Text="{Loc 'ui-options-wg-speech-bubbles-non-mobs'}" />
                 <CheckBox Name="SpeechBubblesGhostsCheckBox" Text="{Loc 'ui-options-wg-speech-bubbles-ghosts'}" />
                 <CheckBox Name="SpeechBubblesEmotesCheckBox" Text="{Loc 'ui-options-wg-speech-bubbles-emotes'}" />
                 <ui:OptionSlider Name="SpeechBubbleMaxLengthSlider" Title="{Loc 'ui-options-wg-speech-bubble-max-length'}" />
+                <ui:OptionDropDown Name="SpeechBubbleLongModeDropDown" Title="{Loc 'ui-options-wg-speech-bubble-long-mode'}" />
                 <Label Text="{Loc 'ui-options-wg-notifications'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="FlashRoundStartCheckBox" Text="{Loc 'ui-options-wg-flash-round-start'}" />
                 <CheckBox Name="FlashAHelpCheckBox" Text="{Loc 'ui-options-wg-flash-ahelp'}" />

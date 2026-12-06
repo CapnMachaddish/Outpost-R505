@@ -29,6 +29,7 @@ and under the uniform, one per character. Each species that can wear them maps t
 - [`Content.Client/_WG/Humanoid/WolfgateSlotMarkingPicker.cs`](WolfgateSlotMarkingPicker.cs)
 - [`Content.Client/_WG/Humanoid/WolfgateSpeciesCard.cs`](WolfgateSpeciesCard.cs)
 - [`Content.Client/_WG/Humanoid/WolfgateSpeciesPicker.cs`](WolfgateSpeciesPicker.cs)
+- [`Content.Client/_WG/Humanoid/WolfgateTileCaption.cs`](WolfgateTileCaption.cs)
 
 ### Integration tests
 
@@ -39,6 +40,10 @@ and under the uniform, one per character. Each species that can wear them maps t
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerChassisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerChassisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingPickerLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingTileTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Humanoid/WolfgateMarkingTileTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/Humanoid/WolfgateTileCaptionTest.cs`](../../../Content.Tests/_WG/Humanoid/WolfgateTileCaptionTest.cs)
 
 ### Prototypes
 
@@ -110,6 +115,7 @@ and under the uniform, one per character. Each species that can wear them maps t
   - give socks their own marking category
   - map the socks layer to its category
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs)
+  - the custom species name shows only while the face does
   - applies the profile's custom species name
   - as below, but a non-empty custom name replaces the species name outright
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)

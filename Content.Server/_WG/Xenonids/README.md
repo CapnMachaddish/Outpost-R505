@@ -31,6 +31,21 @@ in a burst or the host's death), language, the parasite and other xeno NPC AI, g
 night vision and the ghost xeno HUD toggle. Each cut is a `WOLFGATE:` comment where the code or prototype changed.
 Port notes and API differences are in `Docs/_WG/Xenonids/PORT_BRIEF.md`.
 
+Against Wolfmed: RMC's split Brute fell under every Wolfmed wound threshold, so xeno damage is concentrated by type.
+Claws are 80% Slash and 20% Piercing; tail stabs, jabs, impale, pierce and headbite are Piercing; pounce,
+flurry, rend, blitz and eviscerate are Slash; dislocate, smackdown, fling and the king's stomp are Blunt. Claws carry
+armour penetration by tier (0.15 at tier 2, 0.3 at tier 3, 0.4 for the queen and king), and every xeno hit is a
+Wolfmed `Claw` hit (`WolfmedDamageCause` on `CMXenoMelee`), which leaves the claw laceration. Headbite and the
+Finesse mark spread take a Downed body as RMC took a critical one, since Wolfmed's critical starts only at
+unconsciousness (`XenoHeadbiteSystem.IsHeadbiteable`). A Downed body a xeno is pulling can't struggle free
+(`WolfmedInescapableGrip` on `CMXenoPuller`). `XenoWolfmedDownTest` measures hits to Downed.
+
+Xeno vision (`WGXenoVisionOverlay`, client): with night vision on, a xeno sees hive structures, other xenos and every
+mob through walls, as in RMC. Ported from RMC-14's `Content.Client/_RMC14/NightVision/NightVisionOverlay.cs` at
+`7fca80389a` (DrSmugleaf, ShadowCommander, QuietlyWhisper; MIT, Copyright (c) 2023-2026 RMC-14). Every mob shows in
+place of RMC's marker on species and simple mobs; stealthed, actively invisible and hidden sprites stay hidden, and only
+sprites near the screen are drawn.
+
 Fire runs on upstream `Flammable` (`XenoFireSystem`): burning weeds light their neighbours and burn away unless a xeno
 pats them out (`XenoFirePatSystem` pats anything burning), the queen can't be lit, and the queen, king and ravager
 take half burn damage in place of RMC's tile fire immunity.
@@ -618,7 +633,6 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.Shared/_WG/Xenonids/ManageHive/WGXenoQueenCVars.cs`](../../../Content.Shared/_WG/Xenonids/ManageHive/WGXenoQueenCVars.cs)
 - [`Content.Shared/_WG/Xenonids/Markers/DeletedByWeedKillerComponent.cs`](../../../Content.Shared/_WG/Xenonids/Markers/DeletedByWeedKillerComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Markers/RMCMesonsNonviewableComponent.cs`](../../../Content.Shared/_WG/Xenonids/Markers/RMCMesonsNonviewableComponent.cs)
-- [`Content.Shared/_WG/Xenonids/Markers/RMCNightVisionVisibleComponent.cs`](../../../Content.Shared/_WG/Xenonids/Markers/RMCNightVisionVisibleComponent.cs)
 - [`Content.Shared/_WG/Xenonids/MassScanner/XenoMassScannerActionEvent.cs`](../../../Content.Shared/_WG/Xenonids/MassScanner/XenoMassScannerActionEvent.cs)
 - [`Content.Shared/_WG/Xenonids/MassScanner/XenoMassScannerComponent.cs`](../../../Content.Shared/_WG/Xenonids/MassScanner/XenoMassScannerComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Maturing/XenoMaturingComponent.cs`](../../../Content.Shared/_WG/Xenonids/Maturing/XenoMaturingComponent.cs)
@@ -627,6 +641,7 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.Shared/_WG/Xenonids/MeleeSlow/XenoMeleeSlowSystem.cs`](../../../Content.Shared/_WG/Xenonids/MeleeSlow/XenoMeleeSlowSystem.cs)
 - [`Content.Shared/_WG/Xenonids/Mobs/CMGhostXenoHud.cs`](../../../Content.Shared/_WG/Xenonids/Mobs/CMGhostXenoHud.cs)
 - [`Content.Shared/_WG/Xenonids/Movement/XenoAnimateMovementComponent.cs`](../../../Content.Shared/_WG/Xenonids/Movement/XenoAnimateMovementComponent.cs)
+- [`Content.Shared/_WG/Xenonids/Movement/XenoWeightlessThrowSystem.cs`](../../../Content.Shared/_WG/Xenonids/Movement/XenoWeightlessThrowSystem.cs)
 - [`Content.Shared/_WG/Xenonids/Name/AssignXenoNameComponent.cs`](../../../Content.Shared/_WG/Xenonids/Name/AssignXenoNameComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Name/SharedXenoNameSystem.cs`](../../../Content.Shared/_WG/Xenonids/Name/SharedXenoNameSystem.cs)
 - [`Content.Shared/_WG/Xenonids/Name/XenoNameComponent.cs`](../../../Content.Shared/_WG/Xenonids/Name/XenoNameComponent.cs)
@@ -858,6 +873,8 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.Shared/_WG/Xenonids/Tumble/XenoTumbleActionEvent.cs`](../../../Content.Shared/_WG/Xenonids/Tumble/XenoTumbleActionEvent.cs)
 - [`Content.Shared/_WG/Xenonids/Tumble/XenoTumbleComponent.cs`](../../../Content.Shared/_WG/Xenonids/Tumble/XenoTumbleComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Tumble/XenoTumbleSystem.cs`](../../../Content.Shared/_WG/Xenonids/Tumble/XenoTumbleSystem.cs)
+- [`Content.Shared/_WG/Xenonids/Vision/RMCNightVisionVisibleComponent.cs`](../../../Content.Shared/_WG/Xenonids/Vision/RMCNightVisionVisibleComponent.cs)
+- [`Content.Shared/_WG/Xenonids/Vision/WGXenoVisionComponent.cs`](../../../Content.Shared/_WG/Xenonids/Vision/WGXenoVisionComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Walker/XenoResinWalkerActionEvent.cs`](../../../Content.Shared/_WG/Xenonids/Walker/XenoResinWalkerActionEvent.cs)
 - [`Content.Shared/_WG/Xenonids/Walker/XenoResinWalkerComponent.cs`](../../../Content.Shared/_WG/Xenonids/Walker/XenoResinWalkerComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Walker/XenoResinWalkerSystem.cs`](../../../Content.Shared/_WG/Xenonids/Walker/XenoResinWalkerSystem.cs)
@@ -1009,6 +1026,8 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.Client/_WG/Xenonids/TailFountain/XenoTailFountainSystem.cs`](../../../Content.Client/_WG/Xenonids/TailFountain/XenoTailFountainSystem.cs)
 - [`Content.Client/_WG/Xenonids/Targeting/XenoAbilityPreviewOverlay.cs`](../../../Content.Client/_WG/Xenonids/Targeting/XenoAbilityPreviewOverlay.cs)
 - [`Content.Client/_WG/Xenonids/Targeting/XenoAbilityPreviewSystem.cs`](../../../Content.Client/_WG/Xenonids/Targeting/XenoAbilityPreviewSystem.cs)
+- [`Content.Client/_WG/Xenonids/Vision/WGXenoVisionOverlay.cs`](../../../Content.Client/_WG/Xenonids/Vision/WGXenoVisionOverlay.cs)
+- [`Content.Client/_WG/Xenonids/Vision/WGXenoVisionSystem.cs`](../../../Content.Client/_WG/Xenonids/Vision/WGXenoVisionSystem.cs)
 - [`Content.Client/_WG/Xenonids/Watch/XenoWatchBui.cs`](../../../Content.Client/_WG/Xenonids/Watch/XenoWatchBui.cs)
 - [`Content.Client/_WG/Xenonids/Watch/XenoWatchSystem.cs`](../../../Content.Client/_WG/Xenonids/Watch/XenoWatchSystem.cs)
 - [`Content.Client/_WG/Xenonids/Watch/XenoWatchWindow.xaml`](../../../Content.Client/_WG/Xenonids/Watch/XenoWatchWindow.xaml)
@@ -1040,6 +1059,7 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoEvolutionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoEvolutionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFirePatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFirePatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFireTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFireTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFruitPlanterGoneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFruitPlanterGoneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoGhostMenuTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoGhostMenuTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveBootstrapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveBootstrapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveFixesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveFixesTest.cs)
@@ -1063,6 +1083,8 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoSpriteHideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoSpriteHideTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoTunnelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoTunnelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeedsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeedsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeightlessThrowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoWeightlessThrowTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoWolfmedDownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoWolfmedDownTest.cs)
 
 ### Prototypes
 
@@ -1586,6 +1608,7 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`](../../../Content.Client/Weapons/Melee/MeleeWeaponSystem.cs): xeno wide swing calls it
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): a xeno's radio prefix sends the message to its hive instead
 - [`Content.Server/NPC/Systems/NPCUtilitySystem.cs`](../../NPC/Systems/NPCUtilitySystem.cs): AI facehuggers pick hosts they can still infect
+- [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../Weapons/Melee/MeleeWeaponSystem.cs): a xeno's own fail chance and the held item's malus don't stack
 - [`Content.Shared/Doors/Systems/SharedDoorSystem.Bolts.cs`](../../../Content.Shared/Doors/Systems/SharedDoorSystem.Bolts.cs): resin doors are airlocks without bolts; no error spam
 - [`Content.Shared/Eye/VisibilityFlags.cs`](../../../Content.Shared/Eye/VisibilityFlags.cs): things only xenos see
 - [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs): devoured mobs and devouring xenos override combat-mode interaction
@@ -1653,5 +1676,6 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Resources/Prototypes/Entities/Tiles/water.yml`](../../../Resources/Prototypes/Entities/Tiles/water.yml)
   - xeno weeds do not grow on liquid or chasm tiles
   - resin, nodes and tunnels do not go on liquid or chasm tiles
+- [`Resources/Prototypes/Voice/speech_emotes.yml`](../../../Resources/Prototypes/Voice/speech_emotes.yml): xenos can't weh
 
 <!-- WOLFGATE-GENERATED END -->

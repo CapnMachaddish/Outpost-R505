@@ -2,8 +2,6 @@ using System.Linq;
 using Content.Shared._WG.Remade;
 using Content.Shared.Access.Systems;
 using Content.Shared.Armor;
-using Content.Shared.Body.Components;
-using Content.Shared.Body.Part;
 using Content.Shared.Damage;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
@@ -38,7 +36,8 @@ public sealed partial class WGRemadeConversionSystem
         var compatibility = Compatibility(corpse);
         var sex = CompOrNull<HumanoidAppearanceComponent>(corpse)?.Sex ?? Sex.Unsexed;
         var lightArmour = IsLightlyArmoured(corpse);
-        var legs = HasBothLegs(corpse);
+        // Both legs, or what a custom body has for them.
+        var legs = _body.WgCarriedWhole(corpse);
         var poison = CompOrNull<DamageableComponent>(corpse)?.Damage.DamageDict.GetValueOrDefault("Poison").Float() ?? 0f;
         var departments = Departments(corpse);
 
@@ -82,11 +81,6 @@ public sealed partial class WGRemadeConversionSystem
         }
 
         return true;
-    }
-
-    private bool HasBothLegs(EntityUid corpse)
-    {
-        return TryComp<BodyComponent>(corpse, out var body) && _body.GetBodyChildrenOfType(corpse, BodyPartType.Leg, body).Count() >= 2;
     }
 
     /// <summary>The departments of the corpse's job, from its ID card or else its mind. Null when neither says.</summary>

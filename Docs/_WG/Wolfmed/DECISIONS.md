@@ -764,6 +764,13 @@ off for it (`WolfmedSyntheticHudOverlaySystem.OwnsView`, checked in `DamageOverl
   are physical ones. `WolfmedDeathBannerOverlay` read the same bounds the same wrong way and is fixed with
   it. The fault list is now also cut to `MaxLines`, so a large text scale shortens the list instead of
   running it under the game HUD.
+  *[2026-11-24 correction: right for engine v277 at the time. A later engine update brought RobustToolbox
+  #7031, which resets a screen-space overlay's handle to the window's origin before drawing it, so
+  `ViewportBounds` is now already in the handle's coordinates and taking the origin off moved every readout
+  away from a viewport not at the window's top-left, such as a console's cockpit view. `Screen` now takes the
+  overlay's draw args and returns the bounds clipped to the viewport control, with no subtraction; the clip
+  the HUD overlay did on its own now covers the death banner, the explanation card and the chassis bay
+  overlay too.]*
 - **STANDBY over a walking machine.** Two causes, both fixed. `MobIPC` had no `Critical` state, so CONSC's
   Unconscious could never reach the mob state: pain or a pulled pump left the chassis on its feet with the
   readout saying STANDBY. Critical is back in `allowedStates` (marked); `MobThresholds` still names no
@@ -3357,6 +3364,7 @@ gains its `PainComponent`, from `wolfmed.part_pain_cap_arm` (80), `_hand` (50), 
 torso keep 135. One arm tops out at 80, so it can never Down anyone by itself; an arm and a leg (170 summed, 135
 effective) still Down; four limbs at their caps (270) still faint. Existing tests put at most 50 pain on a limb.
 The line is read once at init, so a changed CVar applies to bodies made after it (`WolfmedPartPainCapTest`).
+A tail takes the arm's cap and a body segment the leg's; until 2026-11-30 they kept 135, so one could Down its owner.
 
 ## The Wolfmed range (playtest 4, 2026-09-26)
 
@@ -5126,6 +5134,53 @@ pain), blasts 107 / 411, thigh cut 50 / 109. Every revive held. Not yet re-measu
 Changed feel to watch in playtest: one thigh cut with an artery downs in about two minutes (was four), the artery now carrying the cut's
 severity; a blast still leaves three small wounds per part, one of each kind.
 
+## Chest compressions without lungs (2026-12-02)
+
+Kiki's rule: every species gives CPR, and lungs decide what it is worth, not whether it happens.
+`WolfmedRevivalSystem.GetCprKind(rescuer, body)` is the one place that says so. Rescue breaths need lungs at both
+ends (`Full`): a `Respirator` and at least one lung organ in the body, counted the way `WolfmedBreathingSystem` counts
+them, because a surgeon who takes the lungs out leaves the `Respirator` behind. With lungs missing at either end it is
+chest compressions alone (`Compressions`). A body with no lungs takes
+compressions when it was built with a heart and its brain runs the oxygenation clock: the Shadekin today, the Moyo when
+they land. A machine (IPC, Synth, a synthetic body) runs no such clock and a skeleton has no organs, so they take
+nothing (`None`) and the verb refuses. `CPRTraining` sits on `BaseMobSpecies` and `MobIPC` now, and the synthetic
+biotype no longer strips it. Monkey, kobold and the cyborg chassis picker are left without it.
+
+Compressions alone (`WolfmedCprComponent.BreathsEnd` not running), against CPR with breaths:
+
+- the arrest and blood drains run at `wolfmed.brain_cpr_compression_factor` (0.5, against 0.25);
+- the airway's drains (no air, damaged lungs, sedation) keep their rate, where breaths answer for them;
+- a living arrested brain is held at `wolfmed.brain_cpr_compression_floor` (0.25, against 0.4), under the damage line;
+- a corpse's brain refills in 180 s, against 90;
+- no Asphyxiation is healed, a covered mouth does not stop it, and off a wound host the upstream resuscitation roll is
+  halved.
+
+Two rescuers: breaths last as long as their giver's cycle, and a rescuer without lungs joining in does not take them
+away. The crew medic NPC follows the same rule.
+
+Measured in `WolfmedCompressionCprTest`, human and Shadekin alike, from a full brain with compressions from the stop:
+the damage line at 217 s (a bare arrest: 108 s), the hold at 270 s, blur and slur at 394 s, half the brain at 994 s,
+brain death at 1744 s, about 29 minutes (a bare arrest: 451 s).
+
+Organ health is a `FixedPoint2`, and `UpdateBrainDamage` hands it one second's loss at a time, which is cut down to
+hundredths. So tissue is lost in steps of 0.01 a second, and the hold line moves brain death in steps too: over 0.32
+nothing is lost, 0.25 to 0.32 is the 29 minutes, 0.17 to 0.24 is 1009 s (about 17 minutes), 0.09 to 0.16 is 773 s and
+0.08 or under 663 s. The same cut turns the bare arrest's 0.05 a second into 0.04. Left as it is: every clock test is
+calibrated on it.
+
+Review of the pull request, 2026-12-02, four points and all four held:
+
+- The rule read the `Respirator` alone, so a human with the lungs taken out was still given CPR with breaths, which
+  answered for an airway with no lungs behind it and healed Asphyxiation. The lung organs are counted now, at both
+  ends. Such a patient takes compressions, and the airway's drain keeps its rate under them, so they buy little.
+- A patient who stopped qualifying mid-cycle (a brain taken out) was still marked as under CPR when the cycle ended,
+  and the rescuer went on to the next one. `OnCPRDoAfter` ends there, as the start refuses.
+- `DrainRate` named the drain that was largest before the hands slowed it. Under compressions the airway's drain is
+  not slowed and can come out on top, and the hypoxia cause now names it (ruined lungs over a stopped heart: 0.005 a
+  second against the halved arrest's 0.0028).
+- `GetBrainDeathSeconds` summed the unrounded loss, so the analyzer said 723 s where the brain had 1354 s left under
+  compressions. It takes a second's loss cut to hundredths, as `UpdateBrainDamage` does.
+
 ## Arrest collapse (2026-11-17)
 
 A stopped heart no longer drops the patient at once. The arrest pressure climbs from 0 to 1 over
@@ -5136,3 +5191,148 @@ actions and the ghost command's Dying dialog wait for the collapse (`ArrestColla
 the stop, so the window is part of the 7.5 minutes to brain death. A pulled heart and a shock (electrocution or pain
 shock) collapse at once. The client view fades from 0.15 to the crit level over the collapse instead of jumping
 straight to it.
+
+## The doll follows the wounds tab (2026-11-24)
+
+Complaint (Moyo playtest): fire damage piled up to about 200 on the analyzer's body doll with nothing on the wounds
+tab. Wolfmed keeps two ledgers per part: stored damage (the part's `Damageable`, which the doll and the body total
+read) and wounds (the tab). Platelet Factories heals stored damage with a `Brute -0.15, Burn -0.15` group tick, which
+the even group split turns into about 0.03 Heat a second on a body that only carries Heat, and mends wound severity at
+the full 0.30 a second through `WolfmedReagentWoundMendSystem`. Any heat trickle under 0.30 a second (a Moyo's whole
+temperature-burn band) was mended away within the second while the stored Heat climbed to the part caps. Measured over
+60 s of 0.1 Heat a second: 4.19 stored and no wounds with the trait, 6.00 and 6.00 without; a human with the trait read
+4.25 and none. Not a float error, and not the species: any body with the trait or a healing chem in it.
+
+Rule: once the mend has closed what it can, a treatable part's stored damage of each healed type may not exceed what
+its remaining wounds account for (severity over the type's `severityMultiplier`; scars and healed wounds stand for
+nothing). The excess comes off the part through the routing with wound healing off, up to the tick's mend budget
+(`healed` times `wolfmed.reagent_wound_mend`) in all, so the doll, the body total and the tab agree and a pile no
+wound stands for clears at the mend's pace rather than at once. Consequences: a chem's doll now heals at the wound's
+pace, 15% faster than the damage tick alone (T-REAGENT-CAP-YES reads 14.25 for both ledgers), and damage no wound
+still holds (a cut a medic closed before the chem reached it) drains at the mend rate. `WolfmedReagentWoundMendTest`:
+the mend takes the damage with it; a platelet trickle keeps both ledgers at zero.
+
+## The Moyo's five organs (2026-11-24)
+
+The Moyo (`Content.Server/_WG/Moyo`) keeps a deep-core, eyes, a macrochondria, a deep-blue sac and a vent, and no
+liver or kidneys. Toxin clearance was tied to Shitmed's `LiverComponent`, which the surgeries key on too
+(`SurgeryRemoveLiver` takes the first `Liver` organ in the part), so a Moyo organ could not borrow it without becoming
+a liver to the surgeon. Two fields on `WolfmedOrganComponent` instead. `clearsToxins` makes an organ the body's clearing
+organ wherever `WolfmedToxinSystem` read a liver (`GetLiver`, `GetClearanceRate`; the clearance factors apply as
+before, and a real liver still wins when a body holds both). `name` is a locale key the analyzer's vitals line reads in
+place of `wolfmed-vitals-organ-{slot}` (`WolfmedOrganReading.Name`), so the sac in the stomach slot reads "Deep-blue
+sac impaired" and a human stomach still "Stomach impaired". With toxin in a body and no clearing organ, the report
+carries the slot the body's prototype keeps for one (`WolfmedVitalsReport.ClearanceSlot`, from `GetClearanceSlot`),
+and the text uses `wolfmed-vitals-item-clearance-missing-{slot}` when the locale has it, else "No liver"; only the
+Moyo defines one ("No filtration organ"). Human organs and wording are untouched. `wolfmed-cause-toxin-help` and the
+Downed toxin alert still say "liver" to everyone: the alert is one prototype for all species and the help card is
+worded from the cause alone.
+
+## A species' own medical words (2026-11-24)
+
+Complaint (Moyo playtest): a Moyo in cardiac arrest from blood loss read "no oxygen" and "Not breathing" on the
+analyzer, and the card told the medic to transfuse a body no blood pack can fill. The words were wrong, not the model:
+the Moyo's brain line is the deep-blue the macrochondria gets to the deep-core, and the arrest's hypoxia branch is the
+right branch for it. New cause or alert prototypes for one species would have forked the state machine's text in two
+places, so the fix is one field. `WolfmedConsciousnessComponent.Words` (networked, `words:` in the species prototype)
+names a suffix, and `WolfmedVitalsText.Worded(key, words, args)` reads `"{key}-{words}"` where the locale has it and
+the plain key otherwise; `Silenced(key, words)` is true where the species left its string empty on purpose
+(`{ "" }`), which hides the line. The analyzer's cause, source, aid, transfuse and no-blood verdict strings and the
+card's title, source and breathing row all go through it; `WolfmedVitalsReport.Words` carries the suffix to the
+client. Only the Moyo defines strings (`-moyo`: "deep-blue starved", "transfuse deep-blue", an empty "Not breathing").
+Alerts and the client's brain line are unchanged: the alert prototypes are shared by every species and the brain line
+is literal for a Moyo. `MoyoMedicineTest` reads both bodies in arrest side by side.
+
+## A new brain in a debrained body (2026-11-24)
+
+Complaint (Moyo playtest): a Moyo whose deep-core was removed and a fresh one put in stayed dead, the defibrillator
+reporting the vital organ missing, even after a regenerate. `BrainSystem.HandleAddition` called `CheckOtherBrains`
+after the new brain was already in the body's organ list, so the walk found the brain itself, counted it as a rival
+with `Active` true, and left `Debrained` and `DelayedDeath` on the body; `MobStateSystem` then refused every
+Dead-to-alive change while `Debrained` stood. The marked edit passes the brain just added as the one to skip, so
+a body with no other active brain is debrained no longer. Human brains took the same road; the bug was species-blind
+and only the Moyo playtest ran that surgery. `MoyoTransplantTest` puts a fresh core into a debrained Moyo and a
+debrained human and brings both back.
+
+Tightened 2026-11-28, from the review before the pull request: the skip applies only while the body is debrained. A
+body spawns with its brain already in its slot and nothing debrained; skipping that brain found no other, so
+`HandleMind` ran at every spawn and gave every body a `GhostOnMove`. Two handlers then answered a dead body's first
+move, and only `BodySystem`'s records the mind's time of death, which votekicks and the larva queue read.
+`WolfmedBrainTest` checks that a spawned human carries none.
+
+## The return-to-body prompt follows the heart (2026-11-24)
+
+Complaint (Moyo playtest): a shock the defibrillator accepted raised the return-to-body prompt, and accepting it put
+the player into a body still in arrest, twice. `DefibrillatorSystem.Zap` offers the prompt to any ghost whose body
+was zapped, before Wolfmed's revival decides whether the heart restarts. The marked edit keeps the prompt for a body
+Wolfmed does not own and, for one it does, offers it only once the body is no longer dead, so a refused roll leaves
+the ghost where it is and the next shock asks again.
+
+## A sealed wound cannot go bad (2026-11-25)
+
+Complaint (Moyo playtest): the analyzer kept infection markers on the stumps of a Moyo whose limbs were growing back.
+A stump is a dismemberment wound with the highest infection risk in the set, which is right for flesh; a Moyo's
+membrane closes over the stump once it has stopped bleeding, and nothing gets in. Rather than a Moyo stump wound of
+its own (the gore, treatment and stump lists all name `DismembermentWound`), the hook is one marker:
+`WolfmedSealedWoundComponent` on a wound keeps `WolfmedInfectionSystem` from attaching to it, drops any infection it
+carried at the next tick and makes `Contaminate` a no-op. Nothing in Wolfmed puts it on; `WGMoyoRegrowthSystem` does,
+on every stump whose bleeding has stopped. `MoyoFrailtyTest` checks the stump's infection goes with the seal.
+
+## Bio-synthetic tissue is marked (2026-11-25)
+
+The Shitmed bio-synthetic parts and organs say they adapt to any host, but nothing in the data said so: they inherit
+the human species and metabolizer types, so a species that rejects foreign flesh (the Moyo, `WGMoyoRejectionSystem`)
+poisoned a body that took one. `WolfmedBioSyntheticComponent` marks them, with a `WOLFGATE(Wolfmed)` marker on each
+prototype. Wolfmed reads nothing off it; it lives here rather than in a species module because bio-synthetics are for
+every species and every species' medicine already rests on Wolfmed. The Avali module's own `WGBioSynthAvali*` limbs
+are an Avali shape, not general tissue, and are left as they are (owner, 2026-11-25). `MoyoTransplantTest` checks
+every marked prototype and that a bio-synthetic arm costs a Moyo nothing. Wolfmed's own `WGBioSynthKidneys` and
+`WGBioSynthStomach` (the biofabricator's, 2026-11-28) carry the marker too.
+
+## A concussion floors once, then gives a grace (2026-12-05)
+
+Complaint (melee playtest): a wielded breaching hammer kept a target on the floor with light swings. Every head blow
+that raised a concussion's severity knocked the patient down and refreshed the knockdown, and a Severe concussion's
+4 s outlasts the hammer's 2 s swing, so nobody got up; a truncheon at Moderate (2.5 s against 1 s) did the same.
+`WolfmedConcussionSystem` now skips the knockdown while the patient is already knocked down, and for 2 s after the
+one it gave ends (`WolfmedConcussionComponent.KnockdownGraceUntil`). The blow still raises the severity, so the blur,
+the slur and the pain still build. `WolfmedBluntWoundTest.ConcussionKnockdownHasAGraceTest` covers it.
+
+## A shock spasm gives a grace too (2026-12-05)
+
+Complaint (melee playtest): heavy swings from the VT-7 and Mieyo high-frequency blades spasm-stunned. The melee
+multipliers (heavy 1.75, Slash mode 1.08, riposte 1.3) lifted their Shock past the internal burn's 15, and every
+worsening of that burn paralyzed the patient and emptied their hands, with nothing between one spasm and the next.
+The blades were retuned in MeleeCombat (Shock 6 at most per hit, the rest moved to Heat). As a backstop for any
+other shock weapon, `WolfmedElectricalBurnSystem` skips the spasm while the patient is stunned and for 2 s after the
+one it gave ends (`WolfmedSpasmGraceComponent`), the same shape as the concussion knockdown's grace. The burn still
+worsens and the heart band still applies. `WolfmedBurnWoundTest.ShockSpasmHasAGraceTest` covers it.
+
+## Organs mend (2026-12-05)
+
+Complaint: organ damage only healed through surgery or a new organ, and cryogenics did nothing for it. This reverses
+§8.6-4 for flesh organs. `WolfmedOrganRecoverySystem` gives a living body's working flesh organs at or above
+`wolfmed.organ_recovery_above` (half) of their max `wolfmed.organ_recovery_rate` health a second, times
+`wolfmed.organ_recovery_rest_multiplier` asleep or in a healing bed (`WolfmedConcussionSystem.IsResting`). Below
+half an organ needs treatment: cryoxadone's `WolfmedMendOrgans` mends it at any damage while the patient is cold
+enough for the drug to work. Neither touches the brain (Mannitol and brain repair), a failed organ (the heal-organ
+surgeries), a cybernetic organ or a chassis. Internal bleeding stays surgery's. `WolfmedMedicalLoopPassTest` checks
+both.
+
+## Claws are Claw hits (2026-12-05)
+
+Complaint: since Wolfmed, xenonids and chimera barely put anyone down. RMC's claws were `Brute` group damage, split in
+three, so a ravager's 45 landed as 15 Slash, 15 Blunt and 15 Piercing: under the artery (Slash 22), tendon (16) and
+torso reach (Slash 18) lines, and its pain drained between swings at `wolfmed.pain_loose_recovery` because no wound held
+a floor. Xeno damage is now concentrated by type (claws 80% Slash and 20% Piercing, stabs Piercing; Xenonids README),
+higher castes and chimera claws carry armour penetration, and a new cause, `Claw`, declared on every xeno and on the
+chimera fleshbeast base, makes `WGWolfmedRuleClawLaceration` replace the plain cut with `WGWolfmedClawLacerationWound`:
+pain 1.2 per severity from 3, bleeding 0.3 to 0.6, infection risk 2, and `continue` so the artery and tendon rules still
+roll. It sits off every ladder so the artery the same swing opens is not folded into it. Headbite and the Finesse mark
+take a Downed body as RMC's critical one. Measured one claw a second (`XenoWolfmedDownTest`), hits to Downed now and
+with the old claws as unarmed hits, bare / M82c (T2) / M86 (T3): drone 7 (10) / 13 (16) / 15 (19); warrior 3 (6) / 7 (11) /
+9 (13); ravager 3 (5) / 4 (9) / 4 (10); chimera horror 8 (12) / 13 (25) / 14 (30), with the clawer's own AI off. Crew are nearly always armoured, so the
+armoured columns are the ones that matter: penetration and the artery line (a ravager's claw still clears Slash 22
+through a T3 suit, a warrior's does not) do most of the work there. A Downed body a xeno or fleshbeast is pulling can't
+struggle free (`WolfmedInescapableGripComponent` on the puller makes `WolfmedGrabResistSystem` refuse the struggle):
+the struggle's chance to break a grip let a downed marine slip a xeno dragging them to the nest.

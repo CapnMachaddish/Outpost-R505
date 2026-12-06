@@ -1,4 +1,6 @@
+using Content.Client._WG.ChatInput; // WOLFGATE(ChatInput)
 using Content.Client.UserInterface.Systems.Chat.Controls;
+using Content.Shared._WG.ChatInput; // WOLFGATE(ChatInput)
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Input;
@@ -64,7 +66,7 @@ public partial class ChatBox : UIWidget
 
     private void UpdateCoalescence(bool value) { _coalescence = value; Repopulate(); } // WD EDIT
 
-    private void OnTextEntered(LineEditEventArgs args)
+    private void OnTextEntered(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
         _controller.SendMessage(this, SelectedChannel);
     }
@@ -189,13 +191,13 @@ public partial class ChatBox : UIWidget
         var selectStart = Index.End;
 
         if (channel != null)
-            ChatInput.ChannelSelector.Select(channel.Value);
+            ChatInput.ChannelSelector.Select(_controller.MapLocalIfGhost(channel.Value)); // WOLFGATE(ChatInput): a ghost's Local key opens dead chat
 
         input.IgnoreNext = true;
         input.GrabKeyboardFocus();
 
-        input.CursorPosition = input.Text.Length;
-        input.SelectionStart = selectStart.GetOffset(input.Text.Length);
+        input.CursorPosition = input.TextLength; // WOLFGATE(ChatInput): was input.Text.Length
+        input.SelectionStart = selectStart.GetOffset(input.TextLength); // WOLFGATE(ChatInput): was input.Text.Length
     }
 
     public void CycleChatChannel(bool forward)
@@ -225,7 +227,9 @@ public partial class ChatBox : UIWidget
         if (args.Function == EngineKeyFunctions.TextReleaseFocus)
         {
             ChatInput.Input.ReleaseKeyboardFocus();
-            ChatInput.Input.Clear();
+            // WOLFGATE(ChatInput): Escape keeps the draft unless the player asked for it cleared
+            if (_cfg.GetCVar(WGChatInputCVars.EscapeClears))
+                ChatInput.Input.Clear();
             args.Handle();
             return;
         }
@@ -244,7 +248,7 @@ public partial class ChatBox : UIWidget
         }
     }
 
-    private void OnTextChanged(LineEditEventArgs args)
+    private void OnTextChanged(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
         // Update channel select button to correct channel if we have a prefix.
         _controller.UpdateSelectedChannel(this);
@@ -253,13 +257,13 @@ public partial class ChatBox : UIWidget
         _controller.NotifyChatTextChange();
     }
 
-    private void OnFocusEnter(LineEditEventArgs args)
+    private void OnFocusEnter(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(true);
     }
 
-    private void OnFocusExit(LineEditEventArgs args)
+    private void OnFocusExit(WGChatInputEventArgs args) // WOLFGATE(ChatInput): was LineEditEventArgs
     {
         // Warn typing indicator about focus
         _controller.NotifyChatFocus(false);

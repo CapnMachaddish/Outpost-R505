@@ -1,0 +1,45 @@
+# The abyssal survival kit: what a Moyo is issued in place of the breather boxes. No air, which a Moyo does not
+# breathe, and no hand flare, since the antennae are a torch: water for the sealed membrane, a deep-blue pack, a
+# plasma ration, the emergency medipen and the standard flare gun, crowbar and mass scanner. The fifteen cells are
+# full. No space medipen: its leporazine would cancel the heat a hardsuit cooks a Moyo with.
+- type: entity
+  parent: BoxBaseSurvivalMono
+  id: WGBoxSurvivalMoyo
+  name: abyssal survival kit
+  description: A survival box packed for a Moyo. Water for the membrane, deep-blue for the body, a plasma ration for the core, and the standard flare gun and tools.
+  suffix: Moyo
+  components:
+  - type: StorageFill
+    contents:
+    - id: DrinkWaterBottleFull
+      amount: 2
+    - id: WGDeepBluePack1
+    - id: WGFoodMoyoPlasmaRation
+    - id: EmergencyMedipen
+    - id: SignalFlareGreen
+    - id: WeaponFlareGun
+    - id: CrowbarPocket
+    - id: HandHeldMassScanner
+  # The survival box's own list, with drinks in place of air. The deep-blue pack comes in on the SurvivalBox tag: its
+  # component is server-only, so the client would predict a refusal.
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,4,2
+    whitelist:
+      components:
+      - Tool
+      - ToggleCellDraw
+      - RadarConsole
+      - LightBehaviour
+      - DrainableSolution
+      tags:
+      - MREFood
+      - SurvivalBox
+      - SignalFlareLaunchable
+      - SignalFlareLauncher
+  # The stock water tank overlay until the art project draws an abyssal one.
+  - type: Sprite
+    layers:
+    - state: internals
+    - state: watertank

@@ -1,0 +1,46 @@
+# Four sides, four calendars: the year a PDA shows and the dated line on an ID card.
+# The Dynasty's 392 years and the envoys' 2134 to 2526 are the same span.
+
+# The marines: sailed in 2134, five years here by their count.
+- type: wgReckoning
+  id: WGReckoningUnitedNations
+  companies: [ TSF, TSFHighComm ]
+  year: 2139
+  idLine: wg-reckoning-id-un
+  idYears: 2125, 2184
+  issue: [ WGSealedOrdersUN ]
+
+- type: wgReckoning
+  id: WGReckoningUnitedNationsCivil
+  companies: [ TSFCivilian ]
+  year: 2139
+
+# Counted from the landing of the Phaethon.
+- type: wgReckoning
+  id: WGReckoningDynasty
+  companies: [ PDV, PDVHighComm, PDVCivilian ]
+  year: 392
+  idLine: wg-reckoning-id-dynasty
+  idYears: 352, 392
+
+# Vetrograd's calendar.
+- type: wgReckoning
+  id: WGReckoningUnion
+  companies: [ USSP ]
+  year: 2481
+  idLine: wg-reckoning-id-union
+  idYears: 2445, 2481
+
+# The calendar of the worlds outside.
+- type: wgReckoning
+  id: WGReckoningAstraeus
+  companies: [ WGAsf ]
+  year: 2526
+  idLine: wg-reckoning-id-asf
+  idYears: 2498, 2526
+
+# Everyone else trades on the Freeports' calendar, which is the Union's.
+- type: wgReckoning
+  id: WGReckoningCivil
+  fallback: true
+  year: 2481

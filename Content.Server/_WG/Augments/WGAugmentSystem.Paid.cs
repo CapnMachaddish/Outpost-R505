@@ -7,6 +7,7 @@ using Content.Shared._WG.Augments;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
+using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -33,6 +34,54 @@ public sealed partial class WGAugmentSystem
     {
         SubscribeLocalEvent<WGAugmentPaidComponent, PriceCalculationEvent>(OnPaidPrice);
         SubscribeLocalEvent<WGAugmentPaidComponent, EntityTerminatingEvent>(OnPaidTerminating);
+        // BodyComponent's removal event is taken by SharedBodySystem; paid augments are only marked on humanoids.
+        SubscribeLocalEvent<HumanoidAppearanceComponent, BodyPartRemovedEvent>(OnPartSevered);
+    }
+
+    /// <summary>Warns each character whose paid-for augments leave its body with a severed part.</summary>
+    private void OnPartSevered(Entity<HumanoidAppearanceComponent> ent, ref BodyPartRemovedEvent args)
+    {
+        if (_ticker.RunLevel != GameRunLevel.InRound || TerminatingOrDeleted(ent) || TerminatingOrDeleted(args.Part))
+            return;
+
+        foreach (var (owner, ids) in SeveredMarks(ent, args.Part))
+            WarnSevered(owner, ids);
+    }
+
+    /// <summary>The paid-for augments counted in a body that a part and everything under it carry, by owner.</summary>
+    internal Dictionary<WGAugmentOwner, HashSet<ProtoId<WGAugmentPrototype>>> SeveredMarks(EntityUid body, Entity<BodyPartComponent> part)
+    {
+        var marks = new Dictionary<WGAugmentOwner, HashSet<ProtoId<WGAugmentPrototype>>>();
+        foreach (var (child, childComp) in _body.GetBodyPartChildren(part, part.Comp))
+        {
+            Collect(child);
+            foreach (var (organ, _) in _body.GetPartOrgans(child, childComp))
+                Collect(organ);
+        }
+
+        return marks;
+
+        void Collect(EntityUid uid)
+        {
+            if (!TryComp<WGAugmentPaidComponent>(uid, out var paid))
+                return;
+
+            foreach (var (id, mark) in paid.Augments)
+            {
+                if (mark.Owner is { } owner && mark.Body == body)
+                    marks.GetOrNew(owner).Add(id);
+            }
+        }
+    }
+
+    private void WarnSevered(WGAugmentOwner owner, HashSet<ProtoId<WGAugmentPrototype>> ids)
+    {
+        if (!_players.TryGetSessionById(owner.User, out var session)
+            || _preferences.GetPreferencesOrNull(owner.User)?.Characters.GetValueOrDefault(owner.Slot) is not HumanoidCharacterProfile profile)
+            return;
+
+        var names = string.Join(", ", ids.Select(id => _proto.TryIndex(id, out var augment) ? WGAugmentRules.Name(augment, _proto) : id.Id));
+        _chat.DispatchServerMessage(session, Loc.GetString("wg-augments-severed", ("name", profile.Name), ("augments", names)));
     }
 
     /// <summary>A marked part outside the body it was counted in is worth what its augments sell back for.</summary>
@@ -62,8 +111,8 @@ public sealed partial class WGAugmentSystem
         var body = BodyOf(ent);
         var lost = ent.Comp.Augments
             .Where(a => a.Value.Owner != null && a.Value.Body != body && !BeingDeleted(a.Value.Body))
-            .GroupBy(a => a.Value.Owner!.Value, a => a.Key);
-        return Task.WhenAll(lost.Select(owned => Revoke(owned.Key, owned.ToHashSet())).ToList());
+            .GroupBy(a => a.Value.Owner!.Value, a => new WGAugmentPick(a.Key, a.Value.Index));
+        return Task.WhenAll(lost.Select(owned => Revoke(owned.Key, owned.ToHashSet(), "wg-augments-destroyed")).ToList());
     }
 
     private bool BeingDeleted(EntityUid uid)
@@ -71,18 +120,18 @@ public sealed partial class WGAugmentSystem
         return !Deleted(uid) && (LifeStage(uid) >= EntityLifeStage.Terminating || EntityManager.IsQueuedForDeletion(uid));
     }
 
-    /// <summary>The part or organ of a body that carries an augment.</summary>
-    private EntityUid? Holder(EntityUid uid, WGAugmentPrototype augment)
+    /// <summary>The part or organ of a body that carries an augment, in the limb it is picked for.</summary>
+    private EntityUid? Holder(EntityUid uid, WGAugmentPick pick)
     {
-        if (!TryComp<BodyComponent>(uid, out var comp))
+        if (!_proto.TryIndex(pick.Augment, out var augment) || !TryComp<BodyComponent>(uid, out var comp))
             return null;
 
         Entity<BodyComponent> body = (uid, comp);
         return augment.Kind switch
         {
-            WGAugmentKind.Limb => FindLimb(body, augment.Slot)?.Id,
+            WGAugmentKind.Limb => FindLimb(body, new WGAugmentPlace(augment.Slot, pick.Index))?.Id,
             WGAugmentKind.Organ => OrganIn(body, augment.Slot),
-            WGAugmentKind.Upgrade when Surgeon(augment) is { } surgeon => _autoSurgeon.WgUpgradeTarget(uid, surgeon),
+            WGAugmentKind.Upgrade => UpgradeTarget(body, augment, pick.Index),
             _ => null,
         };
     }
@@ -93,97 +142,158 @@ public sealed partial class WGAugmentSystem
         return CompOrNull<BodyPartComponent>(uid)?.Body ?? CompOrNull<OrganComponent>(uid)?.Body;
     }
 
-    /// <summary>Whether a part other than <paramref name="except"/> carries the character's mark for an augment.</summary>
-    private bool MarkedElsewhere(WGAugmentOwner owner, ProtoId<WGAugmentPrototype> id, EntityUid? except)
+    /// <summary>The character's marks on copies of an augment, wherever they are.</summary>
+    private List<(WGAugmentPaidComponent Paid, EntityUid Part, WGAugmentMark Mark)> Marks(WGAugmentOwner owner, ProtoId<WGAugmentPrototype> id)
     {
+        var marks = new List<(WGAugmentPaidComponent, EntityUid, WGAugmentMark)>();
         var query = AllEntityQuery<WGAugmentPaidComponent>();
         while (query.MoveNext(out var uid, out var paid))
         {
-            if (uid != except && paid.Augments.TryGetValue(id, out var mark) && mark.Owner == owner)
-                return true;
+            if (paid.Augments.TryGetValue(id, out var mark) && mark.Owner == owner)
+                marks.Add((paid, uid, mark));
         }
 
-        return false;
+        return marks;
     }
 
     /// <summary>Marks the paid-for augments a body spawned with as its character's, in place of last life's marks.</summary>
     internal void MarkPaid(EntityUid body, HumanoidCharacterProfile profile, WGAugmentOwner owner)
     {
-        foreach (var id in ReadInstalled(body))
+        var unmarked = WGAugmentRules.Copies(WGAugmentRules.Less(profile.AugmentUnlocks, profile.AugmentFound));
+        var cleared = new HashSet<ProtoId<WGAugmentPrototype>>();
+        foreach (var pick in ReadPicks(body))
         {
-            if (!profile.AugmentUnlocks.Contains(id)
-                || profile.AugmentFound.Contains(id)
-                || Holder(body, _proto.Index(id)) is not { } holder)
+            var id = pick.Augment;
+            if (unmarked.GetValueOrDefault(id) <= 0 || Holder(body, pick) is not { } holder)
                 continue;
 
-            var query = AllEntityQuery<WGAugmentPaidComponent>();
-            while (query.MoveNext(out var paid))
+            if (cleared.Add(id))
             {
-                if (paid.Augments.TryGetValue(id, out var old) && old.Owner == owner)
-                    paid.Augments.Remove(id);
+                foreach (var old in Marks(owner, id))
+                {
+                    old.Paid.Augments.Remove(id);
+                }
             }
 
-            EnsureComp<WGAugmentPaidComponent>(holder).Augments[id] = new WGAugmentMark(owner, body);
+            unmarked[id]--;
+            EnsureComp<WGAugmentPaidComponent>(holder).Augments[id] = new WGAugmentMark(owner, body, pick.Index);
         }
     }
 
     /// <summary>
-    /// A paid-for augment sold in the creator is sold with its hardware, which is worth nothing after. Hardware that
-    /// has left the character's body can't be sold: the mark stays on it for whoever has it.
+    /// A copy of a paid-for augment sold in the creator is sold with its hardware, which is worth nothing after.
+    /// Hardware that has left the character's body can't be sold: the mark stays on it for whoever has it.
     /// </summary>
+    /// <param name="index">Which of the limbs in its slot the copy was picked for; null if it was picked for none.</param>
+    /// <param name="copies">How many copies the character has paid for, this one among them.</param>
     /// <returns>Whether the sale pays.</returns>
-    public bool SellPaid(NetUserId user, int slot, ProtoId<WGAugmentPrototype> id)
+    public bool SellPaid(NetUserId user, int slot, ProtoId<WGAugmentPrototype> id, byte? index, int copies)
     {
-        var owner = new WGAugmentOwner(user, slot);
-        var pays = true;
-        var query = AllEntityQuery<WGAugmentPaidComponent>();
-        while (query.MoveNext(out var uid, out var paid))
+        var marks = Marks(new WGAugmentOwner(user, slot), id)
+            .OrderBy(m => m.Mark.Index != index)
+            .ThenBy(m => BodyOf(m.Part) != m.Mark.Body)
+            .ToList();
+
+        // One that never reached a body has no mark. With none of those, it is a copy moved to this limb.
+        if (marks.Count == 0 || marks[0].Mark.Index != index && marks.Count < copies)
+            return true;
+
+        // A dead body's hardware is the forfeit the respawn takes; selling it first would make dying cost half.
+        var (paid, part, mark) = marks[0];
+        if (BodyOf(part) == mark.Body && !_mobState.IsDead(mark.Body))
         {
-            if (!paid.Augments.TryGetValue(id, out var mark) || mark.Owner != owner)
-                continue;
-
-            if (BodyOf(uid) == mark.Body)
-            {
-                paid.Augments.Remove(id);
-                continue;
-            }
-
-            paid.Augments[id] = mark with { Owner = null };
-            pays = false;
-        }
-
-        return pays;
-    }
-
-    /// <summary>
-    /// Whether an augment the character keeps was paid for. A marked part in its body is, and becomes the
-    /// character's; another character's mark is noted in <paramref name="taken"/>. With its own mark on a part
-    /// elsewhere, what it has is a copy. Else its profile says, and a part that came without a mark gets one.
-    /// </summary>
-    private bool ClaimPaid(EntityUid body,
-        ProtoId<WGAugmentPrototype> id,
-        bool carried,
-        WGAugmentOwner owner,
-        HumanoidCharacterProfile profile,
-        Dictionary<WGAugmentOwner, HashSet<ProtoId<WGAugmentPrototype>>> taken)
-    {
-        var holder = carried && _proto.TryIndex(id, out var augment) ? Holder(body, augment) : null;
-        if (TryComp<WGAugmentPaidComponent>(holder, out var paid) && paid.Augments.TryGetValue(id, out var mark))
-        {
-            if (mark.Owner is { } victim && victim != owner)
-                taken.GetOrNew(victim).Add(id);
-            paid.Augments[id] = new WGAugmentMark(owner, body);
+            paid.Augments.Remove(id);
             return true;
         }
 
-        if (MarkedElsewhere(owner, id, holder)
-            || !profile.AugmentUnlocks.Contains(id)
-            || profile.AugmentFound.Contains(id))
-            return false;
+        paid.Augments[id] = mark with { Owner = null };
+        return false;
+    }
 
-        if (holder != null)
-            EnsureComp<WGAugmentPaidComponent>(holder.Value).Augments[id] = new WGAugmentMark(owner, body);
-        return true;
+    /// <summary>
+    /// The unlocks of a character that keeps these picks after the round, and in <paramref name="backed"/> the picks
+    /// that are paid for. One whose part in its body is marked is, and becomes the character's; another character's
+    /// mark is noted in <paramref name="taken"/>. Else it takes a copy the profile owns that has no mark, as one with
+    /// a mark on a part elsewhere isn't there to take, or whose marked part is in another limb it was moved from.
+    /// </summary>
+    private List<ProtoId<WGAugmentPrototype>> ClaimPaid(EntityUid body,
+        PlayedCharacter played,
+        WGAugmentOwner owner,
+        HumanoidCharacterProfile profile,
+        IEnumerable<WGAugmentPick> picks,
+        HashSet<WGAugmentPick> carried,
+        out HashSet<WGAugmentPick> backed,
+        out Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>> taken)
+    {
+        backed = new HashSet<WGAugmentPick>();
+        taken = new Dictionary<WGAugmentOwner, HashSet<WGAugmentPick>>();
+        var unlocks = new List<ProtoId<WGAugmentPrototype>>();
+        var owned = WGAugmentRules.Copies(WGAugmentRules.Less(profile.AugmentUnlocks, profile.AugmentFound));
+
+        foreach (var copies in picks.OrderBy(pick => pick.Index).GroupBy(pick => pick.Augment))
+        {
+            var id = copies.Key;
+            if (!_proto.TryIndex(id, out var augment) || augment.Price <= 0)
+                continue;
+
+            var marks = Marks(owner, id);
+            var unmarked = owned.GetValueOrDefault(id) - marks.Count;
+            var claimed = new HashSet<EntityUid>();
+            foreach (var pick in copies)
+            {
+                if (!carried.Contains(pick)
+                    || Holder(body, pick) is not { } holder
+                    || !TryComp<WGAugmentPaidComponent>(holder, out var paid)
+                    || !paid.Augments.TryGetValue(id, out var mark))
+                    continue;
+
+                if (mark.Owner is { } victim && victim != owner)
+                    taken.GetOrNew(victim).Add(new WGAugmentPick(id, mark.Index));
+                paid.Augments[id] = new WGAugmentMark(owner, body, pick.Index);
+                claimed.Add(holder);
+                backed.Add(pick);
+            }
+
+            var moved = marks.Count(m => BodyOf(m.Part) == body && !claimed.Contains(m.Part));
+            foreach (var pick in copies)
+            {
+                if (backed.Contains(pick))
+                    continue;
+
+                if (unmarked > 0)
+                {
+                    unmarked--;
+                    if (carried.Contains(pick) && Holder(body, pick) is { } holder)
+                        EnsureComp<WGAugmentPaidComponent>(holder).Augments[id] = new WGAugmentMark(owner, body, pick.Index);
+                }
+                else if (moved > 0)
+                {
+                    moved--;
+                }
+                else
+                {
+                    continue;
+                }
+
+                backed.Add(pick);
+            }
+
+            unlocks.AddRange(copies.Where(backed.Contains).Select(pick => pick.Augment));
+        }
+
+        // Copies neither picked nor spawned with, as of an augment the species can't take, are still there to be sold.
+        var picked = WGAugmentRules.Copies(WGAugmentRules.Picked(profile).Select(pick => pick.Augment));
+        var spawned = WGAugmentRules.Copies(played.Fitted().Select(pick => pick.Augment));
+        foreach (var (id, copies) in owned)
+        {
+            var spare = copies - Math.Max(picked.GetValueOrDefault(id), spawned.GetValueOrDefault(id));
+            for (var i = 0; i < spare; i++)
+            {
+                unlocks.Add(id);
+            }
+        }
+
+        return unlocks;
     }
 
     /// <summary>
@@ -197,7 +307,7 @@ public sealed partial class WGAugmentSystem
         {
             foreach (var (id, mark) in paid.Augments.Where(a => a.Value.Owner == owner).ToList())
             {
-                if (body == null || !_proto.TryIndex(id, out var augment) || Holder(body.Value, augment) != uid)
+                if (body == null || BodyOf(uid) != body)
                     paid.Augments[id] = mark with { Owner = null };
             }
         }
@@ -205,22 +315,22 @@ public sealed partial class WGAugmentSystem
 
     /// <summary>
     /// Takes augments off the profile of the character they were taken from, online or not, once someone else has
-    /// kept or sold the hardware.
+    /// kept or sold the hardware, telling them with <paramref name="message"/>.
     /// </summary>
-    private Task Revoke(WGAugmentOwner victim, HashSet<ProtoId<WGAugmentPrototype>> ids)
+    private Task Revoke(WGAugmentOwner victim, HashSet<WGAugmentPick> picks, string message = "wg-augments-stolen")
     {
         // The victim's body is read like any other: these slots no longer count as changed in the creator.
         if (_played.TryGetValue(victim.User, out var played) && played.Slot == victim.Slot)
         {
-            foreach (var slot in played.Spawned.Where(s => ids.Contains(s.Value.Augment)).Select(s => s.Key).ToList())
-                played.Spawned.Remove(slot);
-            played.SpawnedImplants.ExceptWith(ids);
+            foreach (var place in played.Spawned.Where(s => picks.Contains(new(s.Value.Augment, s.Key.Index))).Select(s => s.Key).ToList())
+                played.Spawned.Remove(place);
+            played.SpawnedImplants.ExceptWith(picks);
         }
 
-        return Queued(victim.User, () => RevokeProfile(victim, ids));
+        return Queued(victim.User, () => RevokeProfile(victim, picks, message));
     }
 
-    private async Task RevokeProfile(WGAugmentOwner victim, HashSet<ProtoId<WGAugmentPrototype>> ids)
+    private async Task RevokeProfile(WGAugmentOwner victim, HashSet<WGAugmentPick> picks, string message)
     {
         try
         {
@@ -228,13 +338,13 @@ public sealed partial class WGAugmentSystem
                 && _preferences.TryGetCachedPreferences(victim.User, out var cached))
             {
                 if (cached.Characters.GetValueOrDefault(victim.Slot) is not HumanoidCharacterProfile profile
-                    || Without(profile, ids) is not { } left)
+                    || Without(profile, picks) is not { } left)
                     return;
 
-                var names = string.Join(", ", ids.Where(profile.AugmentUnlocks.Contains)
-                    .Select(id => WGAugmentRules.Name(_proto.Index(id), _proto)));
-                _chat.DispatchServerMessage(session, Loc.GetString("wg-augments-stolen", ("name", profile.Name), ("augments", names)));
-                Log.Info($"{profile.Name} of user {victim.User} lost stolen augments: {string.Join(", ", ids)}.");
+                var names = string.Join(", ", picks.Where(pick => profile.AugmentUnlocks.Contains(pick.Augment))
+                    .Select(pick => WGAugmentRules.Name(_proto.Index(pick.Augment), _proto)));
+                _chat.DispatchServerMessage(session, Loc.GetString(message, ("name", profile.Name), ("augments", names)));
+                Log.Info($"{profile.Name} of user {victim.User} lost augments ({message}): {string.Join(", ", picks)}.");
 
                 var selected = cached.SelectedCharacterIndex;
                 await _preferences.SetProfile(victim.User, victim.Slot, left);
@@ -249,10 +359,10 @@ public sealed partial class WGAugmentSystem
 
             var stored = await _db.GetPlayerPreferencesAsync(victim.User, default);
             if (stored?.Characters.GetValueOrDefault(victim.Slot) is HumanoidCharacterProfile offline
-                && Without(offline, ids) is { } rest)
+                && Without(offline, picks) is { } rest)
             {
                 await _db.SaveCharacterSlotAsync(victim.User, rest, victim.Slot);
-                Log.Info($"{offline.Name} of offline user {victim.User} lost stolen augments: {string.Join(", ", ids)}.");
+                Log.Info($"{offline.Name} of offline user {victim.User} lost stolen augments: {string.Join(", ", picks)}.");
             }
         }
         catch (Exception e)
@@ -279,14 +389,10 @@ public sealed partial class WGAugmentSystem
         await write();
     }
 
-    /// <summary>The profile without the augments, their picks and their unlocks; null if it owns none of them.</summary>
-    private static HumanoidCharacterProfile? Without(HumanoidCharacterProfile profile, HashSet<ProtoId<WGAugmentPrototype>> ids)
+    /// <summary>The profile without the augments, their picks and a copy of each unlock; null if it owns none of them.</summary>
+    private HumanoidCharacterProfile? Without(HumanoidCharacterProfile profile, HashSet<WGAugmentPick> picks)
     {
-        if (!profile.AugmentUnlocks.Overlaps(ids))
-            return null;
-
-        return profile.WithAugments(profile.Augments.Where(a => !ids.Contains(a.Value.Augment)).ToDictionary(a => a.Key, a => a.Value))
-            .WithAugmentImplants(profile.AugmentImplants.Where(i => !ids.Contains(i)).ToHashSet())
-            .WithAugmentUnlocks(profile.AugmentUnlocks.Where(u => !ids.Contains(u)));
+        var owned = picks.Where(pick => profile.AugmentUnlocks.Contains(pick.Augment)).ToList();
+        return owned.Count == 0 ? null : WGAugmentRules.Without(profile, owned, _proto);
     }
 }

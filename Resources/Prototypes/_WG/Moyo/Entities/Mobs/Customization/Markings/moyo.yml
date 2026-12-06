@@ -1,0 +1,573 @@
+# The commissioned Equinox antennae and tail. Each sprite is a colour layer of its own, as the SS13 version was.
+# Every Moyo marking is unshaded: the body is bioluminescent, so they show in the dark.
+- type: marking
+  id: WGMoyoAntennae
+  bodyPart: HeadTop
+  markingCategory: HeadTop
+  speciesRestriction: [ WGMoyo ]
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_antennae.rsi
+    state: antennae
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_antennae.rsi
+    state: antennae_tips
+
+# A marking draws every facing at one depth, and facing south the tail is behind the body with only its tips
+# showing, which the top layer put on the chest and on whatever anatomy the profile adds. So, as the Genitals module
+# does for every tail, the south frame lives in BEHIND states on the TailBehind layer and the other facings in FRONT
+# states (Tools/_WG/Moyo/dmi_to_rsi.py splits them); each BEHIND half takes its FRONT half's colour.
+- type: marking
+  id: WGMoyoTail
+  bodyPart: Tail
+  markingCategory: Tail
+  speciesRestriction: [ WGMoyo ]
+  layering:
+    tail_BEHIND: TailBehind
+    tail_inner_BEHIND: TailBehind
+    tail_tips_BEHIND: TailBehind
+  colorLinks:
+    tail_BEHIND: tail_FRONT
+    tail_inner_BEHIND: tail_inner_FRONT
+    tail_tips_BEHIND: tail_tips_FRONT
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_tail.rsi
+    state: tail_FRONT
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_tail.rsi
+    state: tail_inner_FRONT
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_tail.rsi
+    state: tail_tips_FRONT
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_tail.rsi
+    state: tail_BEHIND
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_tail.rsi
+    state: tail_inner_BEHIND
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_tail.rsi
+    state: tail_tips_BEHIND
+
+# The body markings (Textures/_WG/Moyo/Mobs/Customization/moyo_markings.rsi): white masters split per body part, one
+# marking per part so each draws on its own limb's layer and goes with the limb. The colours are the art project's
+# defaults for the canon look. Every Moyo marking is unshaded: the body is bioluminescent, so they show in the dark.
+- type: marking
+  id: WGMoyoCheekDotsHead
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#ff96de"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: cheek_dots_head
+
+- type: marking
+  id: WGMoyoCheekDashesHead
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#ff96de"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: cheek_dashes_head
+
+- type: marking
+  id: WGMoyoCheekTripleHead
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#ff96de"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: cheek_triple_head
+
+- type: marking
+  id: WGMoyoCheekStreakHead
+  bodyPart: Head
+  markingCategory: Head
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#ff96de"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: cheek_streak_head
+
+- type: marking
+  id: WGMoyoChestSpotsTorso
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: chest_spots_torso
+
+- type: marking
+  id: WGMoyoRibSpotsTorso
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: rib_spots_torso
+
+- type: marking
+  id: WGMoyoHipSpotsTorso
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: hip_spots_torso
+
+- type: marking
+  id: WGMoyoHipMarkTorso
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#343e68"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: hip_mark_torso
+
+- type: marking
+  id: WGMoyoShoulderGlowLArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#5ae2ff"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: shoulder_glow_l_arm
+
+- type: marking
+  id: WGMoyoShoulderGlowRArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#5ae2ff"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: shoulder_glow_r_arm
+
+- type: marking
+  id: WGMoyoArmSeamLArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: arm_seam_l_arm
+
+- type: marking
+  id: WGMoyoArmSeamRArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: arm_seam_r_arm
+
+- type: marking
+  id: WGMoyoGlovesFadeLArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: gloves_fade_l_arm
+
+- type: marking
+  id: WGMoyoGlovesFadeRArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: gloves_fade_r_arm
+
+- type: marking
+  id: WGMoyoGlovesFadeLHand
+  bodyPart: LHand
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: gloves_fade_l_hand
+
+- type: marking
+  id: WGMoyoGlovesFadeRHand
+  bodyPart: RHand
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: gloves_fade_r_hand
+
+- type: marking
+  id: WGMoyoThighRingsLLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: thigh_rings_l_leg
+
+- type: marking
+  id: WGMoyoThighRingsRLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: thigh_rings_r_leg
+
+- type: marking
+  id: WGMoyoKneeRingsLLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: knee_rings_l_leg
+
+- type: marking
+  id: WGMoyoKneeRingsRLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: knee_rings_r_leg
+
+- type: marking
+  id: WGMoyoLegSeamLLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: leg_seam_l_leg
+
+- type: marking
+  id: WGMoyoLegSeamRLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#cef0f8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: leg_seam_r_leg
+
+- type: marking
+  id: WGMoyoStockingsFadeLLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: stockings_fade_l_leg
+
+- type: marking
+  id: WGMoyoStockingsFadeRLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: stockings_fade_r_leg
+
+- type: marking
+  id: WGMoyoStockingsFadeLFoot
+  bodyPart: LFoot
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: stockings_fade_l_foot
+
+- type: marking
+  id: WGMoyoStockingsFadeRFoot
+  bodyPart: RFoot
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#e2eaf8"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: stockings_fade_r_foot
+
+- type: marking
+  id: WGMoyoMembraneRimTorso
+  bodyPart: Chest
+  markingCategory: Chest
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_torso
+
+- type: marking
+  id: WGMoyoMembraneRimLArm
+  bodyPart: LArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_l_arm
+
+- type: marking
+  id: WGMoyoMembraneRimRArm
+  bodyPart: RArm
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_r_arm
+
+- type: marking
+  id: WGMoyoMembraneRimLHand
+  bodyPart: LHand
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_l_hand
+
+- type: marking
+  id: WGMoyoMembraneRimRHand
+  bodyPart: RHand
+  markingCategory: Arms
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_r_hand
+
+- type: marking
+  id: WGMoyoMembraneRimLLeg
+  bodyPart: LLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_l_leg
+
+- type: marking
+  id: WGMoyoMembraneRimRLeg
+  bodyPart: RLeg
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_r_leg
+
+- type: marking
+  id: WGMoyoMembraneRimLFoot
+  bodyPart: LFoot
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_l_foot
+
+- type: marking
+  id: WGMoyoMembraneRimRFoot
+  bodyPart: RFoot
+  markingCategory: Legs
+  speciesRestriction: [ WGMoyo ]
+  coloring:
+    default:
+      type:
+        !type:SimpleColoring
+          color: "#3a649e"
+  shader: unshaded
+  sprites:
+  - sprite: _WG/Moyo/Mobs/Customization/moyo_markings.rsi
+    state: membrane_rim_r_foot

@@ -263,7 +263,7 @@ public sealed class AutodocWindow : DefaultWindow
         column.AddChild(controls);
 
         _doll.OnPartSelected += part => SetFilter(_filter == part ? null : part);
-        _diagnostics.OnPartSelected += part => SetFilter(_filter == part ? null : part);
+        _diagnostics.OnPartSelected += card => SetFilter(_filter == card.Zone ? null : card.Zone);
     }
 
     /// <summary>Last percent drawn into the progress label, or -1 for nothing drawn yet.</summary>

@@ -2,127 +2,117 @@ wg-custom-marking-creator-button = { $worn ->
     [0] Open library
     *[other] Open library ({ $worn } worn)
 }
-wg-custom-marking-creator-hint = Click a marking to put it on or take it off, right click to edit it. The library imports and exports them.
+wg-custom-marking-creator-hint = Click a marking to put it on or take it off. Right click a marking to change it. To import or export markings, use the library.
 wg-custom-marking-tile-tooltip = { $name } ({ $placement })
-wg-custom-marking-tile-edit = Right click to edit.
+wg-custom-marking-tile-edit = Right click to change it.
 wg-custom-marking-tile-new-tooltip = Draw a new marking.
 wg-custom-marking-default-name = Custom marking
 
 wg-custom-marking-library-title = Custom markings
 wg-custom-marking-library-heading = Your marking library
-wg-custom-marking-library-hint = Draw your own markings and keep them here. A new marking belongs to the character you drew it for; press All characters to offer it to every character. Everything you save is stored on the server, shown to other players and covered by the server rules.
+wg-custom-marking-library-hint = Draw your own markings and keep them here. A new marking is for the character that you drew it for. To use it on all your characters, select All characters. The server stores all the markings that you save. Other players can see them, and the server rules apply to them.
 wg-custom-marking-library-new = Draw new
 wg-custom-marking-library-new-tooltip = Draw a new marking.
 wg-custom-marking-library-import = Import PNG
-wg-custom-marking-library-import-tooltip = A 64x64 image holding the four facings (south and north on top, east and west below), or a 32x32 image of the south facing alone. A sheet exported from an animated marking works too; how long its frames show and what it erases are not in the file.
+wg-custom-marking-library-import-tooltip = Import a 64x64 image with four facings: front and back at the top, right and left at the bottom. You can also import a 32x32 image of the front, or the exported file of an animated marking. The file does not contain the frame times or the erased pixels.
 wg-custom-marking-library-counts = { $saved } of { $limit } saved, { $worn } of { $max } worn{ $elsewhere ->
     [0] {""}
     *[other] , { $elsewhere } kept for other characters
 }
-wg-custom-marking-library-loading = Loading your library...
-wg-custom-marking-library-empty = Nothing here yet. Press Draw new to make your first marking.
+wg-custom-marking-library-loading = Loading...
+wg-custom-marking-library-empty = Your library is empty. To make a marking, click Draw new.
 wg-custom-marking-library-wear = Wear
 wg-custom-marking-library-take-off = Take off
-wg-custom-marking-library-edit = Edit this marking
-wg-custom-marking-library-export = Export this marking as a PNG file to your CustomMarkings folder
-wg-custom-marking-exported = Saved {$file} to your CustomMarkings folder.
+wg-custom-marking-library-edit = Change this marking.
+wg-custom-marking-library-export = Save this marking as a PNG file in your CustomMarkings folder.
+wg-custom-marking-exported = Saved {$file} in your CustomMarkings folder.
 wg-custom-marking-library-open-folder = Open folder
-wg-custom-marking-library-delete = Delete this marking
-wg-custom-marking-library-delete-confirm = Really delete?
+wg-custom-marking-library-delete = Delete this marking.
+wg-custom-marking-library-delete-confirm = Confirm?
 wg-custom-marking-library-keep = Add to library
-wg-custom-marking-library-keep-tooltip = This character wears a marking that isn't in your library here. Add it to keep it for this character and to edit it.
+wg-custom-marking-library-keep-tooltip = This character wears a marking that is not in your library. Add the marking to your library to keep it and change it.
 wg-custom-marking-library-stray = Not in your library
 wg-custom-marking-library-stray-subtitle = { $placement } · Not in your library
 wg-custom-marking-library-subtitle-all = { $placement } · All characters
 wg-custom-marking-library-subtitle-character = { $placement } · This character only
 wg-custom-marking-library-all-characters = All characters
-wg-custom-marking-library-all-characters-tooltip = Pressed, every one of your characters can wear this marking. Up, only this character sees it here.
-wg-custom-marking-scope-all = Offered to all your characters.
-wg-custom-marking-scope-character = Kept for this character only.
+wg-custom-marking-library-all-characters-tooltip = On: all your characters can wear this marking. Off: only this character can wear it.
+wg-custom-marking-scope-all = For all your characters.
+wg-custom-marking-scope-character = For this character only.
 
-wg-custom-marking-reason-loading = Still loading.
-wg-custom-marking-reason-library-full = Your library is full ({ $limit } markings). Delete one to make room.
-wg-custom-marking-reason-worn-full = This character already wears { $max } markings. Take one off first.
-wg-custom-marking-reason-unsaved-character = Save this character first to keep a marking for it alone.
+wg-custom-marking-reason-loading = Loading...
+wg-custom-marking-reason-library-full = Your library is full ({ $limit } markings). Delete a marking first.
+wg-custom-marking-reason-worn-full = This character wears { $max } markings, which is the maximum. Take one off first.
+wg-custom-marking-reason-unsaved-character = Save this character first. You can then keep a marking for this character only.
 
-wg-custom-marking-editor-title-new = New custom marking
-wg-custom-marking-editor-title-edit = Edit custom marking
 wg-custom-marking-editor-group-draw = Draw
-wg-custom-marking-editor-group-history = History
 wg-custom-marking-editor-group-facing = Facing
 wg-custom-marking-editor-undo = Undo (Ctrl+Z)
 wg-custom-marking-editor-redo = Redo (Ctrl+Y)
-wg-custom-marking-editor-symmetry = Mirror drawing (M): what you draw on one side of the body's middle is drawn on the other side too.
-wg-custom-marking-editor-side-mirror = Side mirror (S): what you draw on one side view is drawn on the other, flipped, so the left and right of the body match.
-wg-custom-marking-editor-nudge = Move this facing's { $layer ->
+wg-custom-marking-editor-symmetry = Mirror drawing (M): draw on the two sides of the body at the same time.
+wg-custom-marking-editor-side-mirror = Side mirror (S): draw on the two side views at the same time. The other view is a mirror.
+wg-custom-marking-editor-nudge = Move the { $layer ->
     [erase] erased body
     *[drawing] drawing
-} one pixel { $direction ->
+} in this facing one pixel { $direction ->
     [left] left
     [right] right
     [up] up
     *[down] down
-}
-wg-custom-marking-editor-flip = Flip this facing's { $layer ->
+}.
+wg-custom-marking-editor-flip = Flip the { $layer ->
     [erase] erased body
     *[drawing] drawing
-} left to right, about the body's middle
-wg-custom-marking-editor-mirror = Copy this facing's { $layer ->
+} in this facing left to right.
+wg-custom-marking-editor-mirror = Copy the { $layer ->
     [erase] erased body
     *[drawing] drawing
-}, flipped, onto the other side view
+} to the other side view, as a mirror.
 wg-custom-marking-editor-clear = { $layer ->
-    [erase] Bring back all of this facing's body
-    [glow] Stop all of this facing glowing
-    *[drawing] Clear this facing
+    [erase] Restore the body in this facing.
+    [glow] Remove the glow in this facing.
+    *[drawing] Clear this facing.
 }
-wg-custom-marking-editor-glow-moves = Glow stays with its pixels: move the drawing to move it.
-wg-custom-marking-editor-mirror-sides = Only the side views have another side to copy to.
-wg-custom-marking-editor-facings = Facing
-wg-custom-marking-editor-show-body = Show body
-wg-custom-marking-editor-show-clothes = Show clothes
-wg-custom-marking-editor-show-grid = Show grid
-wg-custom-marking-editor-show-hair = Show hair
-wg-custom-marking-editor-show-hair-tooltip = Shows or hides the character's hair and beard here, to see and draw on what is under them. The character keeps them.
+wg-custom-marking-editor-glow-moves = The glow moves with its pixels. Move the drawing.
+wg-custom-marking-editor-mirror-sides = Available only for the side views.
+wg-custom-marking-editor-show-hair-tooltip = Show or hide the hair and the facial hair on the canvas. The character keeps them.
 wg-custom-marking-editor-opacity = Opacity
-wg-custom-marking-editor-opacity-tooltip = Opacity in percent, from 5 to 100.
+wg-custom-marking-editor-opacity-tooltip = The opacity in percent: 5 to 100.
 wg-custom-marking-editor-colour-skin = Your character's skin color
 wg-custom-marking-editor-colour-hair = Your character's hair color
 wg-custom-marking-editor-colour-facial-hair = Your character's facial hair color
 wg-custom-marking-editor-colour-eyes = Your character's eye color
-wg-custom-marking-editor-used-colours = In this marking
-wg-custom-marking-editor-used-colours-none = Colors you draw with show up here.
+wg-custom-marking-editor-used-colours-none = This shows the colors that you use.
 wg-custom-marking-editor-used-colour = { $hex } at { $opacity }% opacity
-wg-custom-marking-editor-name = Name
 wg-custom-marking-editor-placement = Placement
-wg-custom-marking-editor-save = Save to library
-wg-custom-marking-editor-cancel = Cancel
-wg-custom-marking-editor-saving = Saving...
 wg-custom-marking-editor-frames = Frames
 wg-custom-marking-editor-frame-count = { $frame } of { $frames }
-wg-custom-marking-editor-frame-strip = Click a frame to draw on it, or drag it to move it. [ and ] go to the previous and next frame.
-wg-custom-marking-editor-frame-seconds = { $seconds }s
-wg-custom-marking-editor-frame-add = Add a frame after this one, as a copy of it. A marking with more than one frame is animated.
-wg-custom-marking-editor-frame-remove = Remove this frame
-wg-custom-marking-editor-frame-play = Play the frames (Space)
-wg-custom-marking-editor-frame-reverse = Put the frames in the opposite order
-wg-custom-marking-editor-frame-time-all = Give every frame this frame's time
-wg-custom-marking-editor-frame-ping-pong = Play back to the first frame at the end, instead of starting over. Needs three frames or more.
-wg-custom-marking-editor-frame-needs-two = Needs two frames or more.
-wg-custom-marking-editor-frame-max = A marking can have at most { $max } frames.
+wg-custom-marking-editor-frame-strip = Click a frame to draw on it. Drag a frame to move it. Use [ and ] to select the previous or the next frame.
+wg-custom-marking-editor-frame-seconds = { $seconds } s
+wg-custom-marking-editor-frame-add = Add a frame after this frame, as a copy of it. A marking with two or more frames is animated.
+wg-custom-marking-editor-frame-remove = Remove this frame.
+wg-custom-marking-editor-frame-play = Play the frames (Space).
+wg-custom-marking-editor-frame-reverse = Reverse the order of the frames.
+wg-custom-marking-editor-frame-time-all = Set all frames to the time of this frame.
+wg-custom-marking-editor-frame-ping-pong = After the last frame, play the frames in reverse order. A minimum of three frames is necessary.
+wg-custom-marking-editor-frame-needs-two = A minimum of two frames is necessary.
+wg-custom-marking-editor-frame-max = A marking can have a maximum of { $max } frames.
 wg-custom-marking-editor-onion-skin = Onion skin
-wg-custom-marking-editor-onion-skin-tooltip = Show the frame before this one faintly over it, where they differ.
+wg-custom-marking-editor-onion-skin-tooltip = Show a faint copy of the previous frame.
 wg-custom-marking-editor-frame-time = Seconds
-wg-custom-marking-editor-frame-time-tooltip = How long this frame shows, from { $min } to { $max } seconds.
-wg-custom-marking-editor-erase-too-much = Too much erased: at least { $percent }% of the body has to stay or be drawn over.
-wg-custom-marking-editor-reach = A marking stays on the character: you can draw on the body and its other markings, such as a tail or ears, and up to { $margin } pixels around them. The line marks how far that goes.
+wg-custom-marking-editor-frame-time-tooltip = The time that this frame shows, in seconds: { $min } to { $max }.
+wg-custom-marking-editor-erase-too-much = You erased too much. A minimum of { $percent }% of the body must stay, or must have a drawing on it.
+wg-custom-marking-editor-reach = You can draw on the body, on its other markings, and a maximum of { $margin } pixels around them. The line shows this limit.
 
 wg-custom-marking-layer-drawing = Drawing
-wg-custom-marking-layer-drawing-tooltip = Draw the marking itself (1).
+wg-custom-marking-layer-drawing-tooltip = Draw the marking (1).
 wg-custom-marking-layer-erase = Erase body
-wg-custom-marking-layer-erase-tooltip = Hide the character's own sprite under the marking, so what you draw takes its place (2). At least { $percent }% of the body has to stay or be drawn over.
+wg-custom-marking-layer-erase-tooltip = Hide the body below the marking (2). A minimum of { $percent }% of the body must stay, or must have a drawing on it.
 wg-custom-marking-layer-glow = Glow
-wg-custom-marking-layer-glow-tooltip = Make drawn pixels glow, so they stay bright in the dark (3). Glowing pixels keep their glow when recolored.
+wg-custom-marking-layer-glow-tooltip = Make pixels of the drawing glow (3). These pixels stay bright in the dark, and continue to glow if you change their color.
+
+wg-custom-marking-editor-canvas-large = 64 canvas
+wg-custom-marking-editor-canvas-large-tooltip = On: draw on the full 64 pixel canvas of your custom body. Off: draw on the 32 pixel human frame. The art keeps its position on the body. A 64 pixel marking shows only on a 64 pixel custom body.
 
 wg-custom-marking-tool-pencil = { $layer ->
     [erase] Pencil (B): erases the body
@@ -130,33 +120,33 @@ wg-custom-marking-tool-pencil = { $layer ->
     *[drawing] Pencil (B): draws
 }
 wg-custom-marking-tool-eraser = { $layer ->
-    [erase] Eraser (E): brings the body back
-    [glow] Eraser (E): stops pixels glowing
+    [erase] Eraser (E): restores the body
+    [glow] Eraser (E): removes the glow
     *[drawing] Eraser (E): clears pixels
 }
 wg-custom-marking-tool-fill = { $layer ->
-    [glow] Fill (F): makes a same-colored patch glow
-    *[other] Fill (F): recolors a same-colored patch
+    [glow] Fill (F): makes an area of one color glow
+    *[other] Fill (F): changes the color of an area of one color
 }
-wg-custom-marking-tool-fill-erase = Erasing the body has no colors to fill.
-wg-custom-marking-tool-picker = Pick color (I): takes the color of a pixel you drew, or of the body under it
+wg-custom-marking-tool-fill-erase = You cannot use Fill on this layer.
+wg-custom-marking-tool-picker = Color picker (I): copies the color of a pixel of the drawing or of the body
 
 wg-custom-marking-hint-pencil = { $layer ->
-    [erase] Left click erases the body, right click brings it back.
-    [glow] Left click makes drawn pixels glow, right click stops them.
-    *[drawing] Left click draws, right click clears.
+    [erase] Left click: erase the body. Right click: restore it.
+    [glow] Left click: make pixels glow. Right click: remove the glow.
+    *[drawing] Left click: draw. Right click: clear.
 }
 wg-custom-marking-hint-eraser = { $layer ->
-    [erase] Left click brings the body back.
-    [glow] Left click stops pixels glowing.
-    *[drawing] Left click clears pixels.
+    [erase] Left click: restore the body.
+    [glow] Left click: remove the glow.
+    *[drawing] Left click: clear pixels.
 }
 wg-custom-marking-hint-fill = { $layer ->
-    [glow] Left click makes a same-colored patch glow, right click stops it.
-    *[other] Left click fills a same-colored patch, right click clears it.
+    [glow] Left click: make an area of one color glow. Right click: remove the glow.
+    *[other] Left click: fill an area of one color. Right click: clear it.
 }
-wg-custom-marking-hint-picker = Click to take a color, then draw with it.
-wg-custom-marking-hint-keys = Shift+click draws a line, Alt+click picks a color.
+wg-custom-marking-hint-picker = Click a pixel to copy its color.
+wg-custom-marking-hint-keys = Shift+click: draw a line. Alt+click: copy a color. - and =: brush size.
 
 wg-custom-marking-facing-south = Front
 wg-custom-marking-facing-north = Back
@@ -164,51 +154,52 @@ wg-custom-marking-facing-east = Facing right
 wg-custom-marking-facing-west = Facing left
 
 wg-custom-marking-placement-behind = Behind the body
-wg-custom-marking-placement-behind-hint = Drawn behind the whole body, over a tail or wings there: use it to draw on those as seen from the front. What lies on a tail goes when clothing hides the tail.
+wg-custom-marking-placement-behind-hint = The drawing is behind the body, and in front of a tail or wings that are there. If clothing hides a tail, it also hides the drawing on the tail.
 wg-custom-marking-placement-behind-short = Behind the body
 wg-custom-marking-placement-skin = On the skin
-wg-custom-marking-placement-skin-hint = Drawn on the body, under underwear and clothing. The hands and feet draw over it; use On the hands and feet for those.
+wg-custom-marking-placement-skin-hint = The drawing is on the body, below underwear and clothing. The hands and feet cover it. To draw on them, select On the hands and feet.
 wg-custom-marking-placement-skin-short = Under clothing
 wg-custom-marking-placement-hands = On the hands and feet
-wg-custom-marking-placement-hands-hint = Drawn over the hands and feet, under gloves and shoes. Anything drawn elsewhere shows over the uniform.
-wg-custom-marking-placement-hands-short = Over hands and feet
-wg-custom-marking-placement-hair = Over the hair
-wg-custom-marking-placement-hair-hint = Drawn over the head, hair and ears, under hats and masks: use it for changes to the hair. Like hair, all of it is hidden whenever headgear hides the hair.
+wg-custom-marking-placement-hands-hint = The drawing is on the hands and feet, below gloves and shoes. On other parts of the body, it shows on top of the uniform.
+wg-custom-marking-placement-hands-short = On the hands and feet
+wg-custom-marking-placement-hair = On the hair
+wg-custom-marking-placement-hair-hint = The drawing is on the head, hair and ears, below hats and masks. Headgear that hides the hair also hides the drawing.
 wg-custom-marking-placement-hair-short = Hidden by headgear
-wg-custom-marking-placement-front = Over clothing
-wg-custom-marking-placement-front-hint = Drawn over everything, clothing and cloaks included: use it to draw on a tail seen from behind. What lies on a tail goes when clothing hides the tail.
-wg-custom-marking-placement-front-short = Over everything
-wg-custom-marking-placement-undergarmenttop = Underwear (Top)
-wg-custom-marking-placement-undergarmenttop-hint = Treated as an undershirt, rendering under clothing.
+wg-custom-marking-placement-front = On top of clothing
+wg-custom-marking-placement-front-hint = The drawing is in front of the body and all clothing. Use it to draw on a tail in the back view. If clothing hides a tail, it also hides the drawing on the tail.
+wg-custom-marking-placement-front-short = On top of everything
+wg-custom-marking-placement-undergarmenttop = Underwear (top)
+wg-custom-marking-placement-undergarmenttop-hint = The drawing is an undershirt, below clothing.
 wg-custom-marking-placement-undergarmenttop-short = Undershirt layer
-wg-custom-marking-placement-undergarmentbottom = Underwear (Button)
-wg-custom-marking-placement-undergarmentbottom-hint = Treated as underwear, rendering under clothing. Will hide anatomy when visible, if anatomy is configured as such.
+wg-custom-marking-placement-undergarmentbottom = Underwear (bottom)
+wg-custom-marking-placement-undergarmentbottom-hint = The drawing is underwear, below clothing. It can hide anatomy, if the anatomy settings tell the game to do this.
 wg-custom-marking-placement-undergarmentbottom-short = Underwear layer
 
-wg-custom-marking-error-disabled = Custom markings are turned off on this server.
-wg-custom-marking-error-cooldown = Wait a moment before saving again.
-wg-custom-marking-error-invalid = That marking couldn't be read.
+wg-custom-marking-error-disabled = Custom markings are off on this server.
+wg-custom-marking-error-cooldown = You did that too quickly. Wait, then try again.
+wg-custom-marking-error-invalid = The marking data is not correct.
 wg-custom-marking-error-blank = Draw something first.
-wg-custom-marking-error-failed = The marking couldn't be saved. Try again.
-wg-custom-marking-error-missing = That marking is no longer in your library.
-wg-custom-marking-error-full = Your library is full. Delete a marking to make room.
-wg-custom-marking-error-blocked = That art has been blocked by an admin.
-wg-custom-marking-error-daily = You have saved as many new drawings as the server allows in a day. Try again tomorrow.
-wg-custom-marking-error-import = That file isn't a 64x64 or 32x32 PNG, or a sheet exported from here.
-wg-custom-marking-error-export = The file couldn't be written.
+wg-custom-marking-error-failed = The server did not save the marking. Try again.
+wg-custom-marking-error-missing = The marking is not in your library.
+wg-custom-marking-error-full = Your library is full. Delete a marking first.
+wg-custom-marking-error-blocked = An admin blocked this art.
+wg-custom-marking-error-daily = You cannot save more new drawings today. Try again tomorrow.
+wg-custom-marking-error-import = The file must be a 64x64 or 32x32 PNG, or an exported file of a marking.
+wg-custom-marking-error-export = The game cannot save the file.
 
 wg-custom-marking-admin-remove = Remove custom markings
 wg-custom-marking-admin-block = Block custom markings
 
-cmd-custommarkingblock-desc = Blocks custom marking art by hash, taking it off every character and refusing it from now on, or lifts a block.
+cmd-custommarkingblock-desc = Blocks the art of a custom marking by its hash and removes it from all characters, or removes the block.
 cmd-custommarkingblock-help = Usage: { $command } <hash> [blocked: true/false]
-cmd-custommarkingblock-invalid-args = Expected an art hash from the admin log, and optionally true or false.
+cmd-custommarkingblock-invalid-args = Give an art hash from the admin log. You can also give true or false.
 cmd-custommarkingblock-unknown = No art has that hash.
+cmd-custommarkingblock-failed = The database did not accept the change. The cause is in the log.
 cmd-custommarkingblock-blocked = Art blocked.
 cmd-custommarkingblock-unblocked = Art unblocked.
 
 wg-custom-marking-close-title = Unsaved changes
-wg-custom-marking-close-text = This marking has unsaved changes. Save them before closing?
+wg-custom-marking-close-text = You have unsaved changes. If you save them, your character wears them.
 wg-custom-marking-close-save = Save
 wg-custom-marking-close-discard = Close without saving
 wg-custom-marking-close-keep = Keep editing

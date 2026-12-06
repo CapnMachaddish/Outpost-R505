@@ -1,0 +1,218 @@
+# Moyo organs: five, under abyssal names. The deep-core (brain) and the eyes sit in the head; the macrochondria, the
+# deep-blue sac (stomach) and the vent (liver/kindeys) in the torso (prototype.yml). No lungs, liver or kidneys.
+# (WolfmedOrgan clearsToxins, the liver's clearance), and the macrochondria metabolises what the heart and the liver
+# did and drops what nothing metabolises, the kidneys' stopgap. Only the macrochondria carries the Moyo metabolizer
+# type: it is the organ that processes the Poison group, where deep-blue, plasma and uranium all live, so a Moyo given
+# a human heart loses the plasma and uranium diet, and anyone given a macrochondria gains it. Except any species not a
+# moyo will suffer consistent poison damage for it. Outpaces dylovene.
+#
+# Art: moyo_organs.rsi, the art project's game-ready export. The light pixels of the deep-core, the eyes and the
+# macrochondria sit on a second, unshaded layer, so they glow in the dark as the markings do. The in-hands come with
+# the RSI under the held prefixes the organs inherit (brain, eyeballs, heart, lungs, stomach). The deep-core and the
+# macrochondria carry WGMoyoLivingOrgan: alight inside a living body, inert (deep_core_dead, macrochondria-off, glow
+# layer hidden) the moment they leave one or their owner dies (WGMoyoOrganVisualsSystem, through GenericVisualizer).
+#
+# Every organ is Moyo tissue (WGMoyoTissue): in a body without deep-blue of its own it is rejected, two Poison a second
+# per organ (WGMoyoRejectionSystem), so a human given a macrochondria for its immunities is downed inside a minute.
+- type: entity
+  id: WGOrganMoyoDeepCore
+  parent: OrganHumanBrain
+  name: deep-core
+  suffix: "moyo"
+  description: "A self-contained knot of super-dense plasma. Without constant regulation, the fusion reaction fails instantaneously and goes inert."
+  components:
+  - type: WGMoyoTissue
+    poisonPerSecond: 2
+  # A Moyo does not breathe, so heat stroke cooks the deep-core instead of draining an oxygen it never had
+  # (WolfmedBrainComponent): 0.05 health a second, the brain's own hypoxia rate, so five minutes past the heat line
+  # destroys it, and cooling stops it where it is. The damage stays until a brain mend.
+  - type: WolfmedBrain
+    heatStrokeDrains: false
+  - type: WGMoyoLivingOrgan
+  - type: Appearance
+  - type: Sprite
+    sprite: _WG/Moyo/Mobs/Species/moyo_organs.rsi
+    layers:
+    - state: deep_core_dead
+      map: [ "enum.WGMoyoOrganLayers.Base" ]
+    - state: deep_core-unshaded
+      shader: unshaded
+      visible: false
+      map: [ "enum.WGMoyoOrganLayers.Glow" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.WGMoyoOrganVisuals.Alive:
+        enum.WGMoyoOrganLayers.Base:
+          True: { state: deep_core }
+          False: { state: deep_core_dead }
+        enum.WGMoyoOrganLayers.Glow:
+          True: { visible: true }
+          False: { visible: false }
+
+- type: entity
+  id: WGOrganMoyoEyes
+  parent: OrganHumanEyes
+  name: abyssal eyes
+  suffix: "moyo"
+  description: "Enlarged eyes built for the abyss."
+  components:
+  - type: WGMoyoTissue
+    poisonPerSecond: 2
+  - type: Sprite
+    sprite: _WG/Moyo/Mobs/Species/moyo_organs.rsi
+    layers:
+    - state: eyeball-l
+    - state: eyeball-r
+    - state: eyeball-l-unshaded
+      shader: unshaded
+    - state: eyeball-r-unshaded
+      shader: unshaded
+
+# The powerhouse: the Moyo metabolism, the membrane's seal (WGSealedMembraneSystem) and a prize for whoever cuts it
+# out. It glows, it is worth twice a human organ, and grinding it yields the plasma it runs on.
+- type: entity
+  id: WGOrganMoyoMacrochondria
+  parent: OrganHumanHeart
+  name: macrochondria
+  suffix: "moyo"
+  description: "The powerhouse of the Moyo: a fist of fusing plasma that pumps deep-blue. It glows, and it is warm to hold."
+  components:
+  - type: WGMoyoTissue
+    poisonPerSecond: 2
+  - type: WGMoyoMacrochondria
+  - type: WGMoyoLivingOrgan
+  - type: Appearance
+  - type: Sprite
+    sprite: _WG/Moyo/Mobs/Species/moyo_organs.rsi
+    layers:
+    - state: macrochondria-off
+      map: [ "enum.WGMoyoOrganLayers.Base" ]
+    - state: macrochondria-on-unshaded
+      shader: unshaded
+      visible: false
+      map: [ "enum.WGMoyoOrganLayers.Glow" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.WGMoyoOrganVisuals.Alive:
+        enum.WGMoyoOrganLayers.Base:
+          True: { state: macrochondria-on }
+          False: { state: macrochondria-off }
+        enum.WGMoyoOrganLayers.Glow:
+          True: { visible: true }
+          False: { visible: false }
+  # 35 health, the positronic core's, over the heart's 25: a hit that reaches an organ in a torso with five organs
+  # instead of six lands on this one more often, and it is the heart, the liver and the kidneys in one.
+  - type: WolfmedOrgan
+    health: 35
+    maxHealth: 35
+  # The heart's groups, the liver's slow alcohol and the kidneys' stopgap (removeEmpty drops a reagent nothing
+  # metabolises) in one organ, with the heart's two reagents a tick and the liver's one.
+  - type: Metabolizer
+    maxReagents: 3
+    metabolizerTypes: [ Human, WGMoyo ]
+    removeEmpty: true
+    groups:
+    - id: Medicine
+    - id: Cryogenic
+    - id: Poison
+    - id: Narcotic
+    - id: Alcohol
+      rateModifier: 0.1
+  - type: PointLight
+    radius: 1.5
+    energy: 0.8
+    color: "#5ad7ff"
+  - type: StaticPrice
+    price: 9000
+  - type: Extractable
+    grindableSolutionName: fuel
+  # A child's solutions map replaces the parent's, so the organ and food solutions every organ has come along.
+  - type: SolutionContainerManager
+    solutions:
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 5
+      fuel:
+        maxVol: 30
+        reagents:
+        - ReagentId: Plasma
+          Quantity: 30
+
+# The sac: the stomach slot and the Stomach component that eating and drinking look for, under a Moyo name. The
+# analyzer's vitals line reads that name from the organ's Wolfmed data in place of the slot's "Stomach".
+- type: entity
+  id: WGOrganMoyoStomach
+  parent: OrganHumanStomach
+  name: deep-blue sac
+  suffix: "moyo"
+  description: "A pouch of denser deep-blue that holds whatever a Moyo eats and their hydration."
+  components:
+  - type: WGMoyoTissue
+    poisonPerSecond: 2
+  - type: WolfmedOrgan
+    name: wg-moyo-vitals-organ-sac
+  - type: Sprite
+    sprite: _WG/Moyo/Mobs/Species/moyo_organs.rsi
+    state: deep_blue_sac
+
+# The vent: a pair of gill-like slits on the back that breathe radiation out of the body and shed its heat into the
+# air once it runs hot (WGMoyoVentSystem; in vacuum there is no air and it keeps quiet, the sealed membrane radiates
+# instead), filter toxin out of the deep-blue as a liver would (WolfmedToxinSystem)
+# and, while fitted, give the body the Purge action (WGMoyoPurgeSystem, granted through onAdd; it fires by itself in
+# a toxic coma). Wolfmed organ data in the lungs' range: it sits on the surface of the torso, so it is easier to hit
+# than the heart. Two slate plates in the art, left and right, where the lungs it stands in for would be.
+- type: entity
+  id: WGOrganMoyoVent
+  parent: BaseHumanOrgan
+  name: abyssal vent
+  suffix: "moyo"
+  description: "Two rows of gill-like slits from a Moyo's dorsal. They flutter when held near anything radioactive."
+  components:
+  - type: WGMoyoTissue
+    poisonPerSecond: 2
+  - type: Organ
+    slotId: vent
+    onAdd:
+    - type: WGMoyoPurge
+  - type: OrganEffect
+  - type: WGMoyoVent
+  # The lungs' metabolism, without the breathing: gas reagents (plasma, nitrous oxide, whatever a Moyo tastes or is
+  # injected with) are metabolised by the Gas group alone, which no other Moyo organ runs, so without this they would
+  # sit in the deep-blue for ever.
+  - type: Metabolizer
+    maxReagents: 2
+    metabolizerTypes: [ WGMoyo ]
+    groups:
+    - id: Gas
+  - type: Sprite
+    sprite: _WG/Moyo/Mobs/Species/moyo_organs.rsi
+    layers:
+    - state: vent-l
+    - state: vent-r
+  - type: Item
+    size: Small
+    heldPrefix: lungs
+  - type: WolfmedOrgan
+    health: 20
+    maxHealth: 20
+    destructionWound: InternalBleedingWound
+    destructionWoundSeverity: 25
+    # The liver's clearance: wolfmed.toxin_clearance Poison a second, half of it impaired, none failed or out of the
+    # body. A Moyo without its vent keeps every point of toxin until antitoxin or a surgeon.
+    clearsToxins: true
+    impairedClearanceFactor: 0.5
+  - type: OrganDamage
+    selectionWeight: 0.6
+    damageMultipliers:
+      Blunt: 0.1
+      Slash: 0.3
+      Piercing: 0.42
+      Heat: 0.165
+      Cold: 0.05
+      Shock: 0.25

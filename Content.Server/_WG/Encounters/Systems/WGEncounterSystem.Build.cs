@@ -8,6 +8,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server.Ghost.Roles.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
@@ -516,10 +517,33 @@ public sealed partial class WGEncounterSystem
 
         // Whatever came aboard with the ship is the crew's: taking it in front of them is theft.
         EntityManager.System<WGCrewConductSystem>().MarkProperty(grid, state.Group);
+        StripGhostRoles(grid);
         state.Crew = build.Crewmen.Count;
         HandOver(build);
         build.Stage = BuildStage.Done;
         return true;
+    }
+
+    /// <summary>
+    /// Takes every ghost role off a hull, the brain in its vessel AI core included: a player in one is a stranger to the
+    /// crew who can work its consoles, and the crew turn on him for whatever the ship's guns hit. The hull is marked
+    /// <see cref="WGNoGhostRolesComponent"/>, so an emptied AI core isn't reopened and a repaired one loses its role again.
+    /// </summary>
+    public void StripGhostRoles(EntityUid grid)
+    {
+        EnsureComp<WGNoGhostRolesComponent>(grid);
+        var walk = new Stack<EntityUid>();
+        walk.Push(grid);
+        while (walk.TryPop(out var parent))
+        {
+            var children = Transform(parent).ChildEnumerator;
+            while (children.MoveNext(out var child))
+            {
+                walk.Push(child);
+                RemComp<GhostTakeoverAvailableComponent>(child);
+                RemComp<GhostRoleComponent>(child);
+            }
+        }
     }
 
     /// <summary>Spawned from simulation, the ship takes the stand-in's orders, with its crew aboard to fly them, and the stand-in goes.</summary>

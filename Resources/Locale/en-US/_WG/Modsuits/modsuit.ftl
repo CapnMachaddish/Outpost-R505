@@ -24,6 +24,9 @@ modsuit-seal-broken = The suit's seal breaks!
 modsuit-part-sealed = The part is sealed to the suit, deactivate it first!
 modsuit-part-retract-instead = Retract the part through the suit instead!
 modsuit-part-slot-occupied = You can't fit the suit part over {THE($item)}!
+modsuit-hardsuit-too-thick = The clothing underneath is too thick to deploy the MODsuit over.
+modsuit-springlock-click = { $module } makes an ominous click...
+modsuit-springlock-snap = { $module } snaps shut inside your suit!
 
 modsuit-part-seal-up = {CAPITALIZE(THE($part))} seals.
 modsuit-part-seal-down = {CAPITALIZE(THE($part))} unseals.
@@ -127,8 +130,6 @@ modsuit-transport-already-linked = You're already transporting someone!
 shove-blocked-popup = {CAPITALIZE(THE($target))} doesn't budge!
 
 modsuit-access-denied = The suit refuses your commands!
-modsuit-energy-shield-block = The energy shield flares, absorbing the attack!
-modsuit-energy-shield-examine = The shield has [color=cyan]{$charges}[/color] out of [color=cyan]{$max}[/color] charges.
 modsuit-cloak-broken = Your cloak flickers off!
 modsuit-dna-locked = The suit is now locked to your DNA.
 modsuit-dna-unlocked = The suit's DNA lock disengages.

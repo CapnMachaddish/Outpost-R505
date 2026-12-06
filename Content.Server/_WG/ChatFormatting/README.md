@@ -5,8 +5,28 @@ Player chat emphasis delimiters (`|text|`, `+text+`, `^text^`) convert to BBCode
 whispers, and subtle emotes. The conversion runs on the server after sanitization and obfuscation,
 so the client renders the BBCode natively — no client-side changes are needed.
 
-Entry point: `ChatSystem.ConvertCustomEmphasisToBBCode`, called from `SendEntitySpeak`,
-`SendEntityWhisper`, `SendEntityEmote`, and `SubtleSystem.TrySendSubtle`.
+Emphasis inside emphasis adds up. A rich-text tag swaps the whole font, so nested `[bold]` and `[italic]` would show
+only the inner one; `WGChatEmphasis` instead writes each tag with every style in force where it opens: bold inside
+italic is `[bolditalic]`, and small keeps the style around it as a size (`[bold size=8]`). Emotes and subtle emotes
+sit in an italic wrap, so their callers pass `italic: true` and bold in them is bold italic.
+
+Each delimiter pairs with the next one like it, read in one pass without a regular expression. Stretches of different
+emphasis may cross (`+a |b+ c|`): the tags are closed and opened again where they cross, so the markup always nests.
+A pair with no text between (`C++`, `|+|`) and a delimiter left without a pair show as typed; `~` before a delimiter makes it text.
+
+Any other markup a player types is escaped first, so `[color=red]` or `[font size=40]` in speech shows as text rather
+than styling other players' chat. `ChatSystem.WgSafeSpeech` escapes the words and then converts emphasis; speech,
+whispers, collective mind, emotes and the deaf path run player text through it before wrapping, and emphasis never
+touches the wrap itself. Emotes and direct messages strip typed markup permissively, so a stray `[` no longer throws.
+The speech verb reads the words without their emphasis tags, and a speech bubble's text runs to the last close tag.
+The client checks a message's length before clearing the input, so an over-long message stays to be shortened.
+
+A radio speaker, such as an intercom or a ship console, says what it hears again. It is handed the raw words
+(`RadioReceiveEvent.WgRawMessage`), not the chat message's text: that is already escaped and converted, and saying it
+again would escape it a second time, so `[italic]` showed as typed.
+
+Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToBBCode`, called from `SendEntitySpeak`,
+`SendEntityWhisper`, `SendEntityDirect`, `SendEntityEmote`, `WgDeafHeard` and `SubtleSystem.TrySendSubtle`.
 
 ## Wolfgate changes
 
@@ -19,21 +39,43 @@ Entry point: `ChatSystem.ConvertCustomEmphasisToBBCode`, called from `SendEntity
 
 - [`Content.Server/_WG/ChatFormatting/ChatSystem.Emphasis.cs`](ChatSystem.Emphasis.cs)
 
+### Shared
+
+- [`Content.Shared/_WG/ChatFormatting/SharedChatSystem.TagLookup.cs`](../../../Content.Shared/_WG/ChatFormatting/SharedChatSystem.TagLookup.cs)
+- [`Content.Shared/_WG/ChatFormatting/WGChatEmphasis.cs`](../../../Content.Shared/_WG/ChatFormatting/WGChatEmphasis.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/ChatFormatting/WGChatEmphasisTest.cs`](../../../Content.Tests/_WG/ChatFormatting/WGChatEmphasisTest.cs)
 
 ## Non-modular edits
 
+- [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): the length is checked before the input is cleared, so a long message isn't lost
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs)
-  - emphasis delimiters convert to BBCode after obfuscation (so ~ replacement doesn't corrupt tags)
-  - also convert the non-obfuscated wrap so listeners who understand the language get BBCode
-  - emphasis delimiters convert to BBCode after obfuscation
-  - emphasis delimiters convert to BBCode
-  - message may contain BBCode from emphasis conversion; pass through unescaped
+  - typed markup escaped before the wraps take it
+  - typed markup escaped, then emphasis; with the speech style
+  - typed markup escaped, then emphasis converted, after obfuscation (so ~ replacement doesn't corrupt tags)
+  - emphasis now goes on the escaped words above, never on the whole wrap
+  - typed markup escaped, then emphasis converted, after obfuscation
+  - typed markup escaped; with the speech style
+  - permissive, so a stray [ no longer throws and drops the message
+  - markup stripped without throwing, what's left escaped, then emphasis converted
+  - the verb reads the words, not their emphasis tags
+  - callers pass player text through WgSafeSpeech first, so its only tags are emphasis
+- [`Content.Server/Radio/EntitySystems/RadioDeviceSystem.cs`](../../Radio/EntitySystems/RadioDeviceSystem.cs): the raw words; the chat message's text is already escaped and converted to markup,
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs)
   - emphasis delimiters convert to BBCode after escape (so ~ replacement doesn't corrupt tags)
   - emphasis delimiters convert to BBCode after obfuscation
+  - the raw words, for speakers
+- [`Content.Server/Radio/RadioEvent.cs`](../../Radio/RadioEvent.cs): the words as spoken, for a speaker that says them again
+- [`Content.Shared/Chat/SharedChatSystem.cs`](../../../Content.Shared/Chat/SharedChatSystem.cs)
+  - the first close that isn't escaped text from the message
+  - was tagEnd \< 0
 - [`Resources/Locale/en-US/chat/managers/chat-manager.ftl`](../../../Resources/Locale/en-US/chat/managers/chat-manager.ftl): unescaped message for emphasis BBCode
 
 <!-- WOLFGATE-GENERATED END -->

@@ -12,7 +12,13 @@ public sealed partial class DisplacementMapSystem : EntitySystem
     public bool TryAddDisplacement(DisplacementData data, SpriteComponent sprite, int index, string key, HashSet<string> revealedLayers)
     {
         if (data.ShaderOverride != null)
-            sprite.LayerSetShader(index, data.ShaderOverride);
+            // WOLFGATE START: wizden#34876, an unshaded layer stays unshaded once displaced
+            // sprite.LayerSetShader(index, data.ShaderOverride);
+            sprite.LayerSetShader(index,
+                sprite[index] is SpriteComponent.Layer layer && layer.ShaderPrototype == SpriteSystem.UnshadedId
+                    ? data.ShaderOverrideUnshaded
+                    : data.ShaderOverride);
+            // WOLFGATE END
 
         var displacementKey = $"{key}-displacement";
         if (!revealedLayers.Add(displacementKey))

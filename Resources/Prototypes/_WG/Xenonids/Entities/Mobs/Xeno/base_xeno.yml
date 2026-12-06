@@ -41,6 +41,7 @@
     whitelist:
       components:
       - EntityStorage
+  - type: GravityAffected
   - type: Damageable
     damageContainer: Xeno
   - type: Destructible
@@ -94,6 +95,7 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.2
     baseSprintSpeed: 4
+    weightlessAcceleration: 1.5 # Slightly more maneuverable in space.
   - type: Climbing
   - type: Insulated
   - type: Input
@@ -241,6 +243,8 @@
     relayOverlay: false
     action: ActionToggleNightVision
     lightingColor: "#FFFFFF32"
+  # RMC's night vision overlay: with night vision on, hive structures and mobs show through walls
+  - type: WGXenoVision
   - type: ParalyzeOnPullAttemptImmune
   - type: InfectOnPullAttemptImmune
   - type: GhostTakeoverAvailable
@@ -291,7 +295,7 @@
   - type: AffectableByWeeds
   - type: ComplexInteraction
   - type: UserLimitHits
-  - type: MovementIgnoreGravity
+  - type: MovementAlwaysTouching
   # WOLFGATE: cut DisableConstruction
   - type: XenoAnnounceDeath
     message: cm-xeno-death
@@ -376,6 +380,8 @@
   id: CMXenoPuller
   components:
   - type: Puller
+  # Wolfmed: a Downed body can't struggle out of a xeno's grip
+  - type: WolfmedInescapableGrip
 
 - type: entity
   abstract: true
@@ -383,7 +389,7 @@
   components:
   - type: CombatMode
     canDisarm: true
-    disarmFailChance: 0
+    disarmFailChance: 0.35 # one shove no longer always lands
   - type: MeleeWeapon
     autoAttack: true
     widePrimary: true
@@ -393,8 +399,9 @@
       collection: RCMXenoClaw
     animation: RMCWeaponArcXenoClaw
     damage:
-      groups:
-        Brute: 12
+      types:
+        Slash: 9.6
+        Piercing: 2.4
     soundSwing:
       path: /Audio/_WG/Xenonids/Weapons/alien_claw_swipe.ogg
       params:
@@ -406,6 +413,9 @@
       - Xeno
   - type: Tackle
   - type: XenoClaws
+  # Wolfmed: claw and tail hits are Claw hits, which leave the claw laceration
+  - type: WolfmedDamageCause
+    cause: Claw
 
 - type: entity
   abstract: true
@@ -474,8 +484,8 @@
   components:
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
     tailRange: 2.5
 
 - type: entity
