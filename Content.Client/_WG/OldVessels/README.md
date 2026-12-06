@@ -1,5 +1,8 @@
 # OldVessels
 
+Classic ships: the 114 ships that Monolith#4624 (the shipyard refactor, autoported as Wolfgate #51) deleted, kept by
+Wolfgate with their original IDs. (The Windreign was 117th until Monolith brought its own back in Wolfgate #86; the
+classic copy went with it.) Every one carries the `WGClassicVessel` tag (`ClassicVessels`): the shipyard
 Classic ships: a selection from the 116 ships Monolith#4624 (the shipyard refactor, autoported as Wolfgate #51)
 deleted, retained by Wolfgate with their original IDs. (The Windreign was 117th until Monolith brought its own back in
 Wolfgate #86; the classic copy went with it.) Every one carries the `WGClassicVessel` tag (`ClassicVessels`): the shipyard
@@ -11,7 +14,7 @@ a per-ship scorecard that measured it against the ships that sell now:
 - Bucket, Hermes and Solarsail sell to their department's access (janitor, mail, Head of Personnel) as before.
 - Faction warships are voucher only. They sit on the general tier voucher of their new tier (marked lists in
   `_Mono/.../ship_vouchers.yml`), or, where a tier has no general voucher, on their own restored LPC: Altair and
-  Andromeda (TSF T3), Flyssa (TSF T4), Sulak and Remontnik (USSP T2), Ledokol (USSP T4). Those LPCs come from the
+  Andromeda (TSF T3), Flyssa (TSF T4), Remontnik (USSP T2), Ledokol (USSP T4). Those LPCs come from the
   faction lathe; their recipes (`Recipes/shipyard.yml`) unlock with `TsfTierThreeVouchers`, `UsspMediumShips` and the
   restored `UsspLedokol` research.
 - Carrier craft sell from their carrier's console. The consoles of the Ledokol and M-Class
@@ -113,7 +116,6 @@ Hammerhead swap their heavy guns for L85s, and the hardpoints under the swapped 
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/Syndicate/infiltrator.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/Syndicate/infiltrator.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/tanuki.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/tanuki.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/tokarev.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/tokarev.yml)
-- [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/akula.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/akula.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/gruznyk.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/gruznyk.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/ledokol.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/ledokol.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/natisk.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/natisk.yml)
@@ -122,7 +124,6 @@ Hammerhead swap their heavy guns for L85s, and the hardpoints under the swapped 
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/Rams/molotok.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/Rams/molotok.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/remontnik.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/remontnik.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/sekunda.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/sekunda.yml)
-- [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/sulak.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/sulak.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/svinya.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/USSP/svinya.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/Valkyrie.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/Valkyrie.yml)
 - [`Resources/Prototypes/_WG/OldVessels/Shipyard/vaquita.yml`](../../../Resources/Prototypes/_WG/OldVessels/Shipyard/vaquita.yml)
@@ -198,7 +199,6 @@ Hammerhead swap their heavy guns for L85s, and the hardpoints under the swapped 
 - [`Resources/SharedMaps/_WG/OldVessels/Syndicate/infiltrator.yml`](../../../Resources/SharedMaps/_WG/OldVessels/Syndicate/infiltrator.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/tanuki.yml`](../../../Resources/SharedMaps/_WG/OldVessels/tanuki.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/tokarev.yml`](../../../Resources/SharedMaps/_WG/OldVessels/tokarev.yml)
-- [`Resources/SharedMaps/_WG/OldVessels/USSP/akula.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/akula.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/USSP/gruznyk.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/gruznyk.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/USSP/Ledokol/Attachments/kopye.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/Ledokol/Attachments/kopye.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/USSP/Ledokol/Attachments/kupol.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/Ledokol/Attachments/kupol.yml)
@@ -207,7 +207,6 @@ Hammerhead swap their heavy guns for L85s, and the hardpoints under the swapped 
 - [`Resources/SharedMaps/_WG/OldVessels/USSP/natisk.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/natisk.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/USSP/remontnik.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/remontnik.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/USSP/sekunda.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/sekunda.yml)
-- [`Resources/SharedMaps/_WG/OldVessels/USSP/sulak.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/sulak.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/USSP/svinya.yml`](../../../Resources/SharedMaps/_WG/OldVessels/USSP/svinya.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/valkyrie.yml`](../../../Resources/SharedMaps/_WG/OldVessels/valkyrie.yml)
 - [`Resources/SharedMaps/_WG/OldVessels/vaquita.yml`](../../../Resources/SharedMaps/_WG/OldVessels/vaquita.yml)
