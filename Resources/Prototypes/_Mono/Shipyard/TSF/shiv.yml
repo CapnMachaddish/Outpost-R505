@@ -4,7 +4,7 @@
   id: Shiv
   parent: BaseVesselIFFDisabled
   name: TSF-PIN Shiv
-  description: The workhorse of industry of the Solarian fleets; rugged, ancient, some may even say obsolete. Comes with a decent armament and good mining capabilities.
+  description: The workhorse of industry of the UN fleets; rugged, ancient, some may even say obsolete. Comes with a decent armament and good mining capabilities. # WOLFGATE(LoreBook): the UN name; was "Solarian"
   price: 105000
   category: Small
   hyperwarTimelock: 0

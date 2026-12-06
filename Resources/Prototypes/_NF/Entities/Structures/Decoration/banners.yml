@@ -2,7 +2,7 @@
   id: BannerNfsd
   parent: BannerBase
   name: TSFMC banner
-  description: A banner displaying the colors of the Trans-Solar Federation Marine Corps' Department.
+  description: A banner displaying the colors of the United Nations Trans-Solar Marine Corps' Department. # WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation Marine Corps"
   components:
   - type: Sprite
     sprite: _NF/Structures/Decoration/banner.rsi
@@ -15,7 +15,7 @@
   id: FlagNfsd
   parent: BannerBase
   name: TSFMC flag
-  description: A flag displaying the colors of the Trans-Solar Federation Marine Corps.
+  description: A flag displaying the colors of the United Nations Trans-Solar Marine Corps. # WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation Marine Corps"
   components:
   - type: Sprite
     sprite: _NF/Structures/Decoration/banner.rsi

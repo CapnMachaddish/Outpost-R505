@@ -27,8 +27,9 @@ language-Azaziba-description =
     An archaic form of Draconic, now spoken by... you're not entirely sure, actually?
 
 language-SolCommon-name = Sol common
+# WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
 language-SolCommon-description =
-    With its roots in Mandarin Chinese - Common evolved as the official language of the Trans-Solar Federation - with officials working to tie it together with a common tongue.
+    With its roots in Mandarin Chinese - Common evolved as the official language of the United Nations Trans-Solar Federation - with officials working to tie it together with a common tongue.
     It's spoken by state officials, the armed forces, by those who either feel a sense of national pride in the Federation or otherwise fell sway to the culture.
 
 language-NovuNederic-name = Novu-Nederic
@@ -87,9 +88,10 @@ language-Marish-name = Marish
 language-Marish-description =  A language spoken only by Shadowkin, one that is unable to be replicated by normal tongues.
 
 language-ValyrianStandard-name = Valyrian Standard
+# WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
 language-ValyrianStandard-description =
     A language descended from eastern european languages of old earth - Valyrian Standard is the commonly spoken tongue of Harpies brought up on their homeworld of Valyrian 4b
-    It is rarely spoken outside of the worlds of its native speakers, and has in modern times been supplanted by the 'Conlangs of the Trans-Solar Federation.
+    It is rarely spoken outside of the worlds of its native speakers, and has in modern times been supplanted by the 'Conlangs of the United Nations Trans-Solar Federation.
     Its speakers are those who wish to uphold the traditions and beliefs of ancient peoples from before the colonial era.
 
 language-Chittin-name = Chittin

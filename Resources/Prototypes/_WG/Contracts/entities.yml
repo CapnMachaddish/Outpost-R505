@@ -147,7 +147,7 @@
   parent: WGContractBoard
   id: WGContractBoardASF
   name: ASF research board
-  description: "Field work for the Astraeus Solar Federation: anomaly surveys, artifact recovery and sample collection, paid in thalers and reward grants."
+  description: "Field work for the Astraeus Star Federation: anomaly surveys, artifact recovery and sample collection, paid in thalers and reward grants."
   components:
   - type: Sprite
     sprite: Structures/Machines/computers.rsi
