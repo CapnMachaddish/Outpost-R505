@@ -10881,3 +10881,12 @@ Entries:
   id: 100679
   time: '2026-12-06T21:51:11.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/990
+- author: Stalkeros2
+  changes:
+    - type: Add
+      message: >-
+        Added lock-on targeting functionality. Click hulls to see a targeting
+        indicator, missiles will fly towards it.
+  id: 100680
+  time: '2026-12-06T22:04:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/831
