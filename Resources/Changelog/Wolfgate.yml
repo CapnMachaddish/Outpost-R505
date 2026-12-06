@@ -10704,3 +10704,10 @@ Entries:
   id: 100667
   time: '2026-12-05T22:48:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/975
+- author: Erol509
+  changes:
+    - type: Add
+      message: Fixed spray painter decal rotation
+  id: 100668
+  time: '2026-12-06T01:10:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/979
