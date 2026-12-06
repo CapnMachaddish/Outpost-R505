@@ -10814,3 +10814,12 @@ Entries:
   id: 100674
   time: '2026-12-06T13:47:21.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/986
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        A ship bought with an agent ID or another spare ID now opens for that
+        ID.
+  id: 100675
+  time: '2026-12-06T14:06:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/969
