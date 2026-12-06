@@ -1594,6 +1594,7 @@ Skipped ("dirty-disposed").
   - the body or its gear may refuse a new bleed.
   - a grown wound gets its WoundChangedEvent next, and the bleeding system adds the growth
   - a refused bleed doesn't deepen an internal one either; it may still ease off.
+  - a wound about to be deleted is not dropped on the grid or into the body's locker
   - W2: damage removal is a treatment too, so a wound that refuses treatment (an
   - an item working on the wound itself closes it at full strength. HealingMultiplier is how much
   - playtest 5, a wound that refuses treatment (a lodged round) is no potential to heal

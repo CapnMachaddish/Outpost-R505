@@ -10795,3 +10795,22 @@ Entries:
   id: 100673
   time: '2026-12-06T11:49:36.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/943
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        NPCs turn to face whoever they are hitting instead of landing blows
+        while facing away.
+    - type: Fix
+      message: >-
+        Abductor guards leave the ransom cell, so its door shuts and bolts
+        behind the prisoner.
+    - type: Fix
+      message: A patient put back in bed by a medic no longer climbs straight back out.
+    - type: Fix
+      message: >-
+        Losing a leg without taking damage now knocks the body down straight
+        away.
+  id: 100674
+  time: '2026-12-06T13:47:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/986

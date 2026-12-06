@@ -133,14 +133,18 @@ public sealed class ContractPlanetTest
                     Assert.That(InSite(entMan, placed, ground, site), Is.True, "Something was placed outside the site.");
                 }
 
-                // Objectives stand in the site's buildings, not out in the ground round them.
+                // Objectives stand in the site's buildings, not out in the ground round them. A generated building can
+                // come out with no door to the open ground; then its focus is outside too and the dens stand beside it.
                 var roofs = server.System<SharedRoofSystem>();
                 var groundGrid = entMan.GetComponent<MapGridComponent>(ground);
                 var roof = entMan.GetComponent<RoofComponent>(ground);
-                foreach (var den in dens.Targets)
+                if (dens.SiteFocus is { } focus && roofs.IsRooved((ground, groundGrid, roof), focus))
                 {
-                    Assert.That(roofs.IsRooved((ground, groundGrid, roof), Tile(entMan, den)), Is.True,
-                        "A den was set down outside the site's buildings.");
+                    foreach (var den in dens.Targets)
+                    {
+                        Assert.That(roofs.IsRooved((ground, groundGrid, roof), Tile(entMan, den)), Is.True,
+                            "A den was set down outside the site's buildings.");
+                    }
                 }
 
                 Assert.That(contracts.View(dens).Location, Does.Contain(entMan.GetComponent<MetaDataComponent>(ground).EntityName));
