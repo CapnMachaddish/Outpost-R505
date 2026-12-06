@@ -3,10 +3,34 @@ name: Build & Test Map Renderer
 on:
   push:
     branches: [ main, staging, stable ]
+    # WOLFGATE(Ci) START: render only when the renderer, client drawing code or the engine changes
+    paths:
+      - 'Content.MapRenderer/**'
+      - 'Content.Client/**'
+      - 'Content.Shared/**'
+      - 'RobustToolbox'
+      - 'RobustToolbox/**'
+      - '**.csproj'
+      - '**.props'
+      - '**.targets'
+      - '.github/workflows/build-map-renderer.yml'
+    # WOLFGATE END
   merge_group:
   pull_request:
     types: [ opened, reopened, synchronize, ready_for_review ]
     branches: [ main, staging, stable ]
+    # WOLFGATE(Ci) START: render only when the renderer, client drawing code or the engine changes
+    paths:
+      - 'Content.MapRenderer/**'
+      - 'Content.Client/**'
+      - 'Content.Shared/**'
+      - 'RobustToolbox'
+      - 'RobustToolbox/**'
+      - '**.csproj'
+      - '**.props'
+      - '**.targets'
+      - '.github/workflows/build-map-renderer.yml'
+    # WOLFGATE END
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -51,11 +75,13 @@ jobs:
       - name: Run Map Renderer
         run: dotnet run --project Content.MapRenderer Dev
 
-  ci-success:
-    name: Build & Test Debug
-    needs:
-      - build
-    runs-on: ubuntu-latest
-    steps:
-      - name: CI succeeded
-        run: exit 0
+  # WOLFGATE(Ci) START: a placeholder job that took a runner and reused the main test workflow's check name
+  # ci-success:
+  #   name: Build & Test Debug
+  #   needs:
+  #     - build
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: CI succeeded
+  #       run: exit 0
+  # WOLFGATE END
