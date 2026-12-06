@@ -23,12 +23,19 @@ public sealed class NpcBoardingTest
 {
     private static readonly Vector2 VehicleSpot = new(5.5f, 5.5f);
 
-    /// <summary>The interior test chassis on a floor with gravity, the player sat inside it and a mugger he's angered outside.</summary>
+    /// <summary>
+    /// Where the mugger starts: well inside his boarding range and his HTN's sight, so he heads for the vehicle rather
+    /// than wandering off before the boarding check picks him up.
+    /// </summary>
+    private static readonly Vector2 MuggerSpot = new(-0.5f, 5.5f);
+
+    /// <summary>The interior test chassis on a breathable floor with gravity, the player sat inside it and a mugger he's angered outside.</summary>
     private static async Task<(EntityUid Vehicle, EntityUid Player, EntityUid Mugger)> Rig(TestPair pair, bool locked)
     {
         var server = pair.Server;
         var entMan = server.EntMan;
-        var map = await pair.CreateTestMap();
+        // In vacuum the mugger passes out before he can finish the walk on a slow run.
+        var map = await Wolfmed.WolfmedGameTest.CreateTestMap(pair);
         EntityUid vehicle = default, player = default, mugger = default;
         await server.WaitPost(() =>
         {
@@ -59,7 +66,7 @@ public sealed class NpcBoardingTest
                 entMan.GetComponent<VehicleLockComponent>(vehicle).Locked = true;
 #pragma warning restore RA0002
             }
-            mugger = entMan.SpawnEntity("WGStrangerMugger", new EntityCoordinates(map.Grid.Owner, -5.5f, 5.5f));
+            mugger = entMan.SpawnEntity("WGStrangerMugger", new EntityCoordinates(map.Grid.Owner, MuggerSpot));
         });
         await server.WaitRunTicks(2);
         await server.WaitPost(() =>

@@ -39,6 +39,7 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
     [Dependency] private BodyPartFunctionalitySystem _functionality = default!;
     [Dependency] private WolfmedBodyPainSystem _bodyPain = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private SharedWolfmedConsciousnessSystem _consciousness = default!;
 
     /// <summary>The base a legless wound host gets in place of Shitmed's 0: a healthy body's.</summary>
     public static (float Walk, float Sprint, float Acceleration) LeglessBase =>
@@ -48,6 +49,8 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
     /// <summary>Bodies whose limbs were switched on or off this tick, refreshed once the switch has landed.</summary>
     private readonly HashSet<EntityUid> _refresh = new();
 
+    private readonly List<EntityUid> _refreshing = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -56,8 +59,9 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
     }
 
     /// <summary>
-    /// An arm switching on or off moves the legless crawl. The part's own flag is set by another subscriber, maybe
-    /// after this one, so the refresh waits for the update.
+    /// An arm switching on or off moves the legless crawl, and a leg or whatever else carries the body decides whether
+    /// it is Downed for lost legs. The part's own flag is set by another subscriber, maybe after this one, so the
+    /// refresh waits for the update.
     /// </summary>
     private void OnPartEnableChanged(Entity<WoundableComponent> part, ref BodyPartEnableChangedEvent args)
     {
@@ -71,13 +75,20 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
         if (_refresh.Count == 0)
             return;
 
-        foreach (var body in _refresh)
-        {
-            if (!TerminatingOrDeleted(body))
-                _movement.RefreshMovementSpeedModifiers(body);
-        }
-
+        // Copied out first: what a refresh sets off may switch another part.
+        _refreshing.Clear();
+        _refreshing.AddRange(_refresh);
         _refresh.Clear();
+        foreach (var body in _refreshing)
+        {
+            if (TerminatingOrDeleted(body))
+                continue;
+
+            _movement.RefreshMovementSpeedModifiers(body);
+            // A part switched off with no damage to go with it (an EMP, a custom body's switch) raises nothing else
+            // consciousness reads, so the lost legs would wait for some unrelated change.
+            _consciousness.Refresh(body);
+        }
     }
 
     private void OnSpeedFloor(Entity<WoundHostComponent> ent, ref WolfmedSpeedFloorEvent args)

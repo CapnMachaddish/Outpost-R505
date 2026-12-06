@@ -7,6 +7,7 @@ using Content.Server.NPC.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Movement.Components;
 using Content.Shared.NPC;
+using Content.Shared.Standing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -137,7 +138,8 @@ public sealed class NpcFacingTest
                     // The first swing can land as the zombie is still coming round from wherever it spawned looking.
                     if (hits++ > 0)
                         worstHit = Math.Max(worstHit, offPlayer);
-                    trace.Append($"\n tick {tick} hit: looking {offPlayer:0} degrees off the player, speed {speed:0.0}, {toPlayer.Length():0.0} tiles off");
+                    var down = server.System<StandingStateSystem>().IsDown(player) ? ", player down" : "";
+                    trace.Append($"\n tick {tick} hit: looking {offPlayer:0} degrees off the player, speed {speed:0.0}, {toPlayer.Length():0.0} tiles off{down}");
                 }
 
                 lastDamage = damage;
