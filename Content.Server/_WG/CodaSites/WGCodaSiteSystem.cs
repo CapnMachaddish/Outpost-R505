@@ -15,6 +15,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Popups;
 using Content.Shared.Power.EntitySystems;
 using Content.Server.Power.Components;
+using Robust.Shared.Configuration;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -29,6 +30,7 @@ namespace Content.Server._WG.CodaSites;
 /// <summary>The Coda's sites: places each once per Lattice map at round start and runs them. The mercy sites are in this file.</summary>
 public sealed partial class WGCodaSiteSystem : EntitySystem
 {
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -64,6 +66,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => Reset());
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<WGCodaRoutineComponent, MapInitEvent>(OnRoutineMapInit);
         InitializeFear();
         InitializeEcho();
         InitializeRefine();
@@ -106,7 +109,8 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         if (now >= _nextPlacement)
         {
             _nextPlacement = now + TimeSpan.FromSeconds(10);
-            PlaceWhereMissing();
+            if (_config.GetCVar(WGCodaSiteCVars.AutoPlace))
+                PlaceWhereMissing();
         }
 
         if (now < _nextTick)

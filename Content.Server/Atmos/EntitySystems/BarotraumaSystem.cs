@@ -19,6 +19,7 @@ namespace Content.Server.Atmos.EntitySystems
         [Dependency] private AlertsSystem _alertsSystem = default!;
         [Dependency] private IAdminLogManager _adminLogger= default!;
         [Dependency] private InventorySystem _inventorySystem = default!;
+        [Dependency] private Content.Shared._WG.BodyRig.BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
 
         private const float UpdateTimer = 1f;
         private float _timer;
@@ -118,6 +119,11 @@ namespace Content.Server.Atmos.EntitySystems
 
                 foreach (var slot in barotrauma.ProtectionSlots)
                 {
+                    // WOLFGATE(BodyRig) START: a body without a head needs no helmet
+                    if (_inventorySystem.TryGetSlot(uid, slot, out var wgSlot, inv) && _wgShape.IsClosed(uid, wgSlot.SlotFlags))
+                        continue;
+                    // WOLFGATE END
+
                     if (!_inventorySystem.TryGetSlotEntity(uid, slot, out var equipment, inv, contMan)
                         || !TryGetPressureProtectionValues(equipment.Value,
                             out var itemHighMultiplier,

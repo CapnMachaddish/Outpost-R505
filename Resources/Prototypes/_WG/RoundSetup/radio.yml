@@ -4,4 +4,5 @@
   keycode: 'k'
   frequency: 1499
   color: "#70DCC8"
+  wgIcon: /Textures/_WG/ChatInput/Icons/people-group.svg.192dpi.png
   longRange: true

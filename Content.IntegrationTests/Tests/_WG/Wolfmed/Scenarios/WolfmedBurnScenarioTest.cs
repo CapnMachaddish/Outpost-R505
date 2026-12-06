@@ -208,6 +208,9 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
     public async Task BurnScenarioTest()
     {
         await Pin();
+        // A minute alight saturates the torso, and reach wear then lets the fire's ticks fail the lungs: the arrest
+        // would be on oxygen and the treated patient would die of it. This scenario measures the burn route alone.
+        await OverrideCVar(Side.Server, WolfmedCVars.OrganReachWear, 0f);
         var map = await CreateTestMap();
         var s = new WolfmedScenario(SEntMan);
         EntityUid a = default;

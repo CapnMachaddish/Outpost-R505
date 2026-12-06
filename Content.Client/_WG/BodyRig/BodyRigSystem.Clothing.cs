@@ -1,0 +1,291 @@
+using Content.Client._WG.NeckSuits;
+using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.GearMounts;
+using Content.Shared._WG.LimbTargeting;
+using Content.Shared.Body.Systems;
+using Content.Shared.Clothing;
+using Content.Shared.DisplacementMap;
+using Content.Shared.Hands;
+using Content.Shared.Hands.Components;
+using Content.Shared.Inventory;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+
+namespace Content.Client._WG.BodyRig;
+
+// Clothing on a custom body. Jumpsuits, outer clothing, gloves and shoes are refitted with the body's baked maps,
+// at twice the size on a 64 canvas so they reach all of it; everything else, and anything not drawn for the 32x32
+// frame, is placed at the slot's anchor. Held items sit at their hand's anchor.
+public sealed partial class BodyRigSystem
+{
+    [Dependency] private WGNeckSuitVisualsSystem _neckSuit = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private WGGearMountSystem _mounts = default!;
+    [Dependency] private SharedBodySystem _body = default!;
+
+    /// <summary>How many frames a hand's part is looked for after what it holds is drawn.</summary>
+    private const int PartWait = 300;
+
+    /// <summary>What ends the key of a clothing layer's displacement map.</summary>
+    private const string DisplacementSuffix = "-displacement";
+
+    private void InitializeClothing()
+    {
+        SubscribeLocalEvent<EquipmentVisualsUpdatedEvent>(OnEquipmentVisuals);
+        SubscribeLocalEvent<HeldVisualsUpdatedEvent>(OnHeldVisuals);
+    }
+
+    /// <summary>
+    /// Whether an item in a slot is refitted to the custom body its wearer has. It is drawn as for a human then, which
+    /// is what the body's maps are made for, rather than as for the wearer's species.
+    /// </summary>
+    public bool Refits(EntityUid wearer, EntityUid item, string slot)
+    {
+        return IsWorn(wearer) && BodyRigRules.WarpedIndex(_neckSuit.GetVisualSlot(item, slot)) >= 0;
+    }
+
+    /// <summary>The displacement map a slot uses on this wearer, given the one it would use otherwise.</summary>
+    public DisplacementData? GetDisplacement(EntityUid wearer, EntityUid item, string slot, DisplacementData? current)
+    {
+        if (!_worn.TryGetValue(wearer, out var worn))
+            return current;
+
+        var warped = BodyRigRules.WarpedIndex(_neckSuit.GetVisualSlot(item, slot));
+        if (warped < 0)
+            return null;
+
+        return new DisplacementData
+        {
+            SizeMaps = new Dictionary<int, PrototypeLayerData>
+            {
+                [BodyRigRules.FrameSize] = new()
+                {
+                    RsiPath = BodyRigResources.PathFor(PlaceholderMaps).ToString(),
+                    State = BodyRigRules.WarpedSlots[warped],
+                },
+            },
+        };
+    }
+
+    private void OnEquipmentVisuals(EquipmentVisualsUpdatedEvent ev)
+    {
+        if (!_worn.TryGetValue(ev.Equipee, out var worn)
+            || !TryComp<SpriteComponent>(ev.Equipee, out var spriteComp)
+            || !_inventory.TryGetSlotEntity(ev.Equipee, ev.Slot, out var item))
+            return;
+
+        var sprite = new Entity<SpriteComponent?>(ev.Equipee, spriteComp);
+        var rig = worn.Variant.Rig;
+        if (worn.Bookmarks.TryGetValue(ev.Slot, out var part))
+        {
+            PlaceGear(sprite, worn, part, ev);
+            return;
+        }
+
+        var visualSlot = _neckSuit.GetVisualSlot(item.Value, ev.Slot);
+        var warpedIndex = BodyRigRules.WarpedIndex(visualSlot);
+        var warped = warpedIndex >= 0;
+        var map = warped ? MapState(worn.Variant, warpedIndex, spriteComp, ev.RevealedLayers) : string.Empty;
+        var anchor = BodyRigRules.AnchorFor(visualSlot) is { } slotAnchor ? AnchorOf(rig, slotAnchor) : null;
+        var removed = new List<string>();
+        foreach (var key in ev.RevealedLayers)
+        {
+            var mapKey = $"{key}{DisplacementSuffix}";
+            // What another system draws along with the item goes as it says.
+            if (key.EndsWith(DisplacementSuffix)
+                || IsOverlay(ev.Equipee, key)
+                || !_sprite.LayerMapTryGet(sprite, key, out var index, false)
+                || spriteComp[index] is not SpriteComponent.Layer layer)
+            {
+                continue;
+            }
+
+            worn.Anchored.Remove(key);
+            worn.Hidden.Remove(key);
+            worn.Warped.Remove(mapKey);
+            var frameSized = layer.ActualRsi is not { } rsi || rsi.Size.X == BodyRigRules.FrameSize && rsi.Size.Y == BodyRigRules.FrameSize;
+            if (warped && frameSized)
+            {
+                // Art there is only for the species has no map, and stays as it is.
+                if (!_sprite.LayerMapTryGet(sprite, mapKey, out _, false))
+                    continue;
+
+                worn.Refitted.Add(layer);
+                _sprite.LayerSetScale(sprite, index, layer.Scale * worn.Variant.Baked.Scale);
+                _sprite.LayerSetOffset(sprite, index, layer.Offset + BodyOffset(rig));
+
+                // The layer was added with the stand-in map; this body's own replaces it.
+                var warp = new Warp(warpedIndex, map, ClothOf(worn.Variant, warpedIndex, map, layer));
+                worn.Warped[mapKey] = warp;
+                SetMap(sprite, worn, mapKey, warp);
+                continue;
+            }
+
+            // A map drawn for the 32x32 frame would tear a larger sprite apart.
+            if (warped && _sprite.RemoveLayer(sprite, mapKey, false))
+            {
+                removed.Add(mapKey);
+                // The map was under the layer, which moved down into its place.
+                if (_sprite.LayerMapTryGet(sprite, key, out index, false))
+                    spriteComp.LayerSetShader(index, (ShaderInstance?) null);
+            }
+
+            if (anchor != null)
+                Anchor(sprite, worn, key, anchor);
+        }
+
+        // Clothing takes off the layers listed here when the item goes.
+        ev.RevealedLayers.ExceptWith(removed);
+    }
+
+    /// <summary>
+    /// Gear on a mount is drawn at the depth its part is, which differs by facing while layers can't move: a copy of it
+    /// goes at each depth the part is drawn at, and the facing decides which is seen.
+    /// </summary>
+    private void PlaceGear(Entity<SpriteComponent?> sprite, Worn worn, int part, EquipmentVisualsUpdatedEvent ev)
+    {
+        var rig = worn.Variant.Rig;
+        var anchor = rig.GetAnchor(BodyRigAnchorSlot.Mount, part) ?? new BodyRigAnchor { Slot = BodyRigAnchorSlot.Mount, Part = part };
+        foreach (var key in new List<string>(ev.RevealedLayers))
+        {
+            if (!_sprite.LayerMapTryGet(sprite, key, out var index, false) || sprite.Comp![index] is not SpriteComponent.Layer layer)
+                continue;
+
+            worn.Anchored.Remove(key);
+            var origin = Rest.Of(layer);
+            foreach (var depth in new[] { BodyRigDepth.Behind, BodyRigDepth.Front })
+            {
+                var beside = depth == BodyRigDepth.Behind ? BehindKey : FrontKey;
+                if (Array.IndexOf(rig.Parts[part].Depth, depth) < 0 || layer.ActualRsi is not { } rsi
+                    || !TryGetTop(sprite, beside, out var at))
+                    continue;
+
+                var copy = $"{key}-{depth}";
+                var copyIndex = _sprite.AddRsiLayer(sprite, layer.State, rsi, at + 1);
+                _sprite.LayerMapSet(sprite, copy, copyIndex);
+                _sprite.LayerSetColor(sprite, copyIndex, layer.Color);
+                _sprite.LayerSetScale(sprite, copyIndex, layer.Scale);
+                // Clothing takes off the layers listed here when the item goes.
+                ev.RevealedLayers.Add(copy);
+                worn.Gear[copy] = (part, depth, anchor.Hidden);
+                PlaceAt(sprite, worn, copy, anchor, origin);
+            }
+
+            worn.Gear[key] = (part, BodyRigDepth.Body, anchor.Hidden);
+            PlaceAt(sprite, worn, key, anchor, origin);
+        }
+
+        ShowGear(sprite, worn);
+    }
+
+    private void ShowGear(Entity<SpriteComponent?> sprite, Worn worn)
+    {
+        foreach (var (key, (part, depth, hidden)) in worn.Gear)
+        {
+            if (_sprite.LayerMapTryGet(sprite, key, out var index, false))
+                _sprite.LayerSetVisible(sprite, index, !hidden && worn.Variant.Rig.Parts[part].Depth[worn.Facing] == depth);
+        }
+    }
+
+    private void OnHeldVisuals(HeldVisualsUpdatedEvent ev)
+    {
+        if (!_worn.TryGetValue(ev.User, out var worn) || !TryComp<SpriteComponent>(ev.User, out var spriteComp))
+            return;
+
+        var sprite = new Entity<SpriteComponent?>(ev.User, spriteComp);
+        var hand = _handVisuals.WgHolderOf(ev.User, ev.RevealedLayers);
+        foreach (var key in ev.RevealedLayers)
+        {
+            if (key.EndsWith(DisplacementSuffix))
+                continue;
+
+            var side = hand?.Location switch
+            {
+                HandLocation.Left => BodyRigSide.Left,
+                HandLocation.Right => BodyRigSide.Right,
+                HandLocation.Middle => BodyRigSide.Middle,
+                _ => key.Contains("left") ? BodyRigSide.Left
+                    : key.Contains("right") ? BodyRigSide.Right
+                    : BodyRigSide.Middle,
+            };
+
+            // The layer is new, and the item before it may have been drawn elsewhere.
+            worn.Anchored.Remove(key);
+            worn.Hidden.Remove(key);
+
+            // The hand's own anchor, as another may be on its side; its side's while its part isn't known here.
+            if (hand == null || !TryHandAnchor(ev.User, worn.Variant.Rig, hand.Name, out var anchor))
+            {
+                anchor = HandAnchor(worn.Variant.Rig, side);
+                if (hand != null && worn.Unplaced.Add(hand.Name))
+                    worn.UnplacedFrames = PartWait;
+            }
+            else
+            {
+                worn.Unplaced.Remove(hand.Name);
+            }
+
+            if (anchor != null)
+                Anchor(sprite, worn, key, anchor);
+        }
+    }
+
+    /// <summary>
+    /// Draws what is held anew once the part of a hand is known. A body's parts may arrive after what it holds is drawn.
+    /// </summary>
+    private void PlaceHeld(EntityUid uid, Worn worn)
+    {
+        if (worn.Unplaced.Count == 0)
+            return;
+
+        if (--worn.UnplacedFrames <= 0)
+        {
+            worn.Unplaced.Clear();
+            return;
+        }
+
+        foreach (var hand in worn.Unplaced)
+        {
+            if (!TryHandAnchor(uid, worn.Variant.Rig, hand, out _))
+                continue;
+
+            worn.Unplaced.Clear();
+            _handVisuals.WgRefreshHands(uid);
+            return;
+        }
+    }
+
+    /// <summary>The anchor of the part a hand is, if any. False while the part isn't known to be one of the body's.</summary>
+    private bool TryHandAnchor(EntityUid uid, BodyRigData rig, string hand, out BodyRigAnchor? anchor)
+    {
+        anchor = null;
+        if (_body.WgPartOf(uid, hand) is not { } limb
+            || !TryComp<WGLimbComponent>(limb, out var place)
+            || place.Order < 0
+            || place.Order >= rig.Parts.Count
+            || !BodyRigRules.Can(rig.Parts[place.Order], BodyRigAbility.Holds))
+        {
+            return false;
+        }
+
+        anchor = rig.Parts[place.Order] is { Kind: BodyRigKind.Hand, Side: not BodyRigSide.Middle }
+            ? AnchorOf(rig, BodyRigAnchorSlot.Hand, place.Order)
+            : rig.GetAnchor(BodyRigAnchorSlot.Hand, place.Order);
+        return true;
+    }
+
+    /// <summary>The anchor of the first holding part on a side that has one. A hand before it holds items where a human's does.</summary>
+    private static BodyRigAnchor? HandAnchor(BodyRigData rig, BodyRigSide side)
+    {
+        for (var i = 0; i < rig.Parts.Count; i++)
+        {
+            if (!BodyRigRules.Can(rig.Parts[i], BodyRigAbility.Holds) || rig.Parts[i].Side != side)
+                continue;
+
+            if (rig.GetAnchor(BodyRigAnchorSlot.Hand, i) != null || rig.Parts[i].Kind == BodyRigKind.Hand && side != BodyRigSide.Middle)
+                return AnchorOf(rig, BodyRigAnchorSlot.Hand, i);
+        }
+
+        return null;
+    }
+}

@@ -301,10 +301,12 @@ public sealed partial class WGCodaSiteSystem
             }
         }
 
-        // Beds become cots, and the filing cabinets hold the charts. (The map's spawners have already rolled by the
-        // time it is here: there is nothing of theirs left to take out.)
+        // Beds become cots, and the filing cabinets hold the charts. The map's spawners have already rolled by the time
+        // it is here, so the punk gang they left (and its leader's ghost role) is taken out: the Remade would fight
+        // them and set the place alight.
         var cots = new List<EntityCoordinates>();
         var swap = new List<(EntityUid Uid, EntityCoordinates At, Angle Rotation)>();
+        var gang = new List<EntityUid>();
         foreach (var uid in GridEntities(grid))
         {
             var meta = MetaData(uid);
@@ -315,7 +317,13 @@ public sealed partial class WGCodaSiteSystem
                 swap.Add((uid, xform.Coordinates, xform.LocalRotation));
             else if (id is "CMFilingcabinetDouble" or "CMFilingcabinetChestdrawerDouble")
                 EnsureComp<WGHospiceLedgerComponent>(uid);
+            else if (id != null && (id.StartsWith("MobPunk", StringComparison.Ordinal)
+                                    || id.StartsWith("SpawnMobPunk", StringComparison.Ordinal)))
+                gang.Add(uid);
         }
+
+        foreach (var uid in gang)
+            QueueDel(uid);
 
         foreach (var (uid, at, rotation) in swap)
         {
@@ -330,7 +338,7 @@ public sealed partial class WGCodaSiteSystem
         for (var i = 0; i < cots.Count && i < Attendants.Length; i++)
             Spawn(Attendants[i], SafeSpot(cots[i].Offset(new Vector2(1f, 0f))));
 
-        Log.Info($"The Hospice: sealed {edge.Count} edge tiles with {docks.Count} docks, made {cots.Count} cots.");
+        Log.Info($"The Hospice: sealed {edge.Count} edge tiles with {docks.Count} docks, made {cots.Count} cots, cleared {gang.Count} of the punk gang.");
     }
 
     /// <summary>

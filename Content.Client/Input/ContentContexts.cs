@@ -18,6 +18,7 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.FocusLocalChat);
             common.AddFunction(ContentKeyFunctions.FocusEmote);
             common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
+            common.AddFunction(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenAgs); // WOLFGATE(Subtle): opens the composer on an AGS, unbound
             common.AddFunction(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window, unbound
             common.AddFunction(ContentKeyFunctions.FocusWhisperChat);
             common.AddFunction(ContentKeyFunctions.FocusRadio);
@@ -65,6 +66,11 @@ namespace Content.Client.Input
             human.AddFunction(EngineKeyFunctions.MoveRight);
             human.AddFunction(EngineKeyFunctions.Walk);
             human.AddFunction(Content.Shared._WG.TurnInPlace.WGTurnInPlaceKeys.WGTurnInPlace); // WOLFGATE(TurnInPlace): hold to turn without moving
+            // WOLFGATE(MeleeCombat) START: guard, dodge and attack mode keys
+            human.AddFunction(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeGuard);
+            human.AddFunction(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeDodge);
+            human.AddFunction(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeCycleMode);
+            // WOLFGATE END
             // WOLFGATE(PixelShift) START: hold to shift or tilt your sprite, and reset it
             human.AddFunction(Content.Shared._WG.PixelShift.WGPixelShiftKeys.WGPixelShift);
             human.AddFunction(Content.Shared._WG.PixelShift.WGPixelShiftKeys.WGPixelTilt);

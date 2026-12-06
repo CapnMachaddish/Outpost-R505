@@ -16,7 +16,13 @@ void vertex() {
 void fragment() {
     highp vec4 displacementSample = texture2D(displacementMap, displacementUVOut);
     highp vec2 displacementValue = (displacementSample.xy - vec2(128.0 / 255.0)) / (1.0 - 128.0 / 255.0);
-    highp vec4 mask = texture2D(rollMask, rollMaskUVOut);
+
+    // The mask is drawn for the garment, so it is read where the garment is.
+    highp vec2 rollMin = min(rollMaskUV.xy, rollMaskUV.zw);
+    highp vec2 rollMax = max(rollMaskUV.xy, rollMaskUV.zw);
+    highp vec2 rollPixel = (rollMax - rollMin) / 32.0;
+    highp vec2 rollUV = rollMaskUVOut + displacementValue * displacementSize * rollPixel * vec2(1.0, -1.0);
+    highp vec4 mask = texture2D(rollMask, clamp(rollUV, rollMin + rollPixel * 0.5, rollMax - rollPixel * 0.5));
     highp vec2 offset = floor(mask.gb * 255.0 + 0.5) - vec2(128.0);
 
     COLOR = zTexture(UV + (displacementValue * displacementSize + offset) * TEXTURE_PIXEL_SIZE * vec2(1.0, -1.0));

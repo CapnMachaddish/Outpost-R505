@@ -29,6 +29,7 @@
     - RoundstartShipgunAmmo
     - StaticGrenades
     - MonoAttachmentsStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # rogue start
     - MonoRogueWeaponsDynamicMelee
@@ -103,6 +104,20 @@
     - entity_storage
   - type: EntityStorage
     capacity: 75
+  # WOLFGATE(Lathe) START: a robotic arm can feed parts into the storage that higher-tier recipes draw from
+  # Repeats BaseLathe's material slot, since a child's slot list replaces its parent's. maxItems stays at or below the
+  # smallest EntityStorage capacity among the presses (50).
+  - type: AutomationSlots
+    slots:
+    - !type:AutomatedMaterialStorage
+      input: AutomationSlotMaterials
+      output: null
+    - !type:AutomatedContainer
+      input: AutomationSlotInput
+      output: null
+      containerId: entity_storage
+      maxItems: 50
+  # WOLFGATE END
   - type: ExtendDescription
     descriptionList:
     # WOLFGATE(Lathe) START: parts go in by use
@@ -147,6 +162,7 @@
     - StaticGrenades
     - MonoAttachmentsStatic
     - MonoUSSPStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # USSP start
     - MonoUSSPArmorDynamic
@@ -211,6 +227,7 @@
     - StaticGrenades
     - MonoAttachmentsStatic
     - MonoViperGroupStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # Viper Group start
     - MonoViperGroupDynamic
@@ -272,6 +289,7 @@
     - MonoMMCUtilityStatic
     - MonoMMCProductionStatic
     - MonoMMCGearStatic
+    - WGEnergyShieldMilitaryStatic # WOLFGATE(EnergyShield): civilian and tactical energy shield emitters
     dynamicPacks:
     # Universal shit (stuff like shipgun ammo)
     - UniversalRailgunAmmo
@@ -869,6 +887,7 @@
     - SecurityWeaponsStatic
     - MonoCaelestinusVouchersStatic
     - MonoAttachmentsStatic # WOLFGATE(Weapons): give judges attachments
+    - WGEnergyShieldPatrolStatic # WOLFGATE(EnergyShield): civilian and patrol energy shield emitters
     dynamicPacks:
     - SecurityEquipment
     - SecurityExplosives

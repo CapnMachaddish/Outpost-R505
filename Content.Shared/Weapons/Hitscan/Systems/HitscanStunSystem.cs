@@ -22,7 +22,7 @@ public sealed partial class HitscanStunSystem : EntitySystem
 
         foreach (var hitEntity in args.HitEntities) // Mono
         {
-            _stamina.TakeStaminaDamage(hitEntity, hitscan.Comp.StaminaDamage, source: args.Shooter ?? args.Gun);
+            _stamina.TakeStaminaDamage(hitEntity, hitscan.Comp.StaminaDamage, source: args.Shooter ?? args.Gun, with: hitscan.Owner); // WOLFGATE(EnergyShield): name the beam, so a deflector can tell it from a shove
         }
     }
 }

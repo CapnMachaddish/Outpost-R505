@@ -1205,6 +1205,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     public string WrapMessage(LocId wrapId, InGameICChatType chatType, EntityUid source, string entityName, string message, LanguagePrototype? language, bool? obfuscated = false, ProtoId<SpeechVerbPrototype>? speechVerb = null) // WOLFGATE: speech style
     {
         language ??= _language.GetLanguage(source);
+        wrapId = WgWhisperActionWrap(wrapId, chatType, source); // WOLFGATE(EmoteSpeech): a whisper's action takes the place of "whispers"
         if (language.SpeechOverride.MessageWrapOverrides.TryGetValue(chatType, out var wrapOverride))
             wrapId = wrapOverride;
 

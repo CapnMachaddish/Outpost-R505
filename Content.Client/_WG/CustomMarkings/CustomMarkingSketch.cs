@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._WG.CustomMarkings;
 using SixLabors.ImageSharp.PixelFormats;
 
@@ -20,6 +21,7 @@ public sealed class CustomMarkingSketch
     public CustomMarkingSketch(CustomMarkingArt art)
     {
         Art = art.Clone();
+        SideAxis = Art.Size - 1;
     }
 
     /// <summary>
@@ -45,11 +47,20 @@ public sealed class CustomMarkingSketch
     /// </summary>
     public bool SideMirror;
 
+    /// <summary>What the two side views mirror each other about, as <see cref="MirrorAxis"/> is given.</summary>
+    public int SideAxis;
+
     /// <summary>
     /// Where drawing may add to the art, by facing, x and y: the body shown and the margin around it. Null allows
     /// the whole facing. Erasing reaches everywhere, as art drawn for another body can lie out of reach of this one.
     /// </summary>
     public Func<int, int, int, bool>? Allowed;
+
+    /// <summary>The largest brush, in pixels across.</summary>
+    public const int MaxBrush = 8;
+
+    /// <summary>How many pixels across a stroke draws, erases or makes glow: a round tip, square up to 3.</summary>
+    public int Brush = 1;
 
     public bool CanUndo => _undo.Count > 0;
 
@@ -164,9 +175,9 @@ public sealed class CustomMarkingSketch
     }
 
     /// <summary>The column a column of a side view shows up in on the other side view.</summary>
-    public static int SideX(int x)
+    private int SideX(int x)
     {
-        return CustomMarkingRules.FrameSize - 1 - x;
+        return SideAxis - x;
     }
 
     /// <summary>The side view a stroke on a facing is copied to, or null when side mirroring doesn't reach it.</summary>
@@ -186,9 +197,60 @@ public sealed class CustomMarkingSketch
                 plot(other, SideX(x), y);
         };
 
-        Run(from, to, both);
+        var tip = Tip(Brush);
+        Run(from, to, (x, y) => Stamp(tip, x, y, false, both));
         if (Mirror)
-            Run(new Vector2i(MirrorX(from.X), from.Y), new Vector2i(MirrorX(to.X), to.Y), both);
+            Run(new Vector2i(MirrorX(from.X), from.Y), new Vector2i(MirrorX(to.X), to.Y), (x, y) => Stamp(tip, x, y, true, both));
+    }
+
+    /// <summary>The pixels each brush covers, by size from 1.</summary>
+    private static readonly Vector2i[][] Tips = Enumerable.Range(1, MaxBrush).Select(MakeTip).ToArray();
+
+    /// <summary>
+    /// The pixels a brush covers around the one under the cursor, which is the middle one or, for an even size, the
+    /// top left of the middle four.
+    /// </summary>
+    public static IReadOnlyList<Vector2i> Tip(int size)
+    {
+        return Tips[Math.Clamp(size, 1, MaxBrush) - 1];
+    }
+
+    /// <summary>Whether a brush covers the pixel at an offset from the one under the cursor.</summary>
+    public static bool InTip(int size, int x, int y)
+    {
+        size = Math.Clamp(size, 1, MaxBrush);
+        var low = -(size - 1) / 2;
+        var centre = low + (size - 1) / 2f;
+        var radius = size / 2f;
+        return x >= low && x < low + size && y >= low && y < low + size
+               && (x - centre) * (x - centre) + (y - centre) * (y - centre) <= radius * radius;
+    }
+
+    private static Vector2i[] MakeTip(int size)
+    {
+        var low = -(size - 1) / 2;
+        var tip = new List<Vector2i>();
+        for (var y = low; y < low + size; y++)
+        {
+            for (var x = low; x < low + size; x++)
+            {
+                if (InTip(size, x, y))
+                    tip.Add(new Vector2i(x, y));
+            }
+        }
+
+        return tip.ToArray();
+    }
+
+    /// <summary>Plots a brush's pixels about a point of the facing, turned left for right on the mirrored half.</summary>
+    private void Stamp(IReadOnlyList<Vector2i> tip, int x, int y, bool mirrored, Action<int, int> plot)
+    {
+        foreach (var offset in tip)
+        {
+            var (atX, atY) = (x + (mirrored ? -offset.X : offset.X), y + offset.Y);
+            if (Art.OnCanvas(atX, atY))
+                plot(atX, atY);
+        }
     }
 
     /// <summary>Calls <paramref name="act"/> with the facing for a pixel and every copy the mirrors make of it.</summary>
@@ -207,8 +269,8 @@ public sealed class CustomMarkingSketch
             act(across, SideX(MirrorX(x)), y);
     }
 
-    /// <summary>Calls <paramref name="plot"/> for each pixel of a facing on the straight run between two points.</summary>
-    private static void Run(Vector2i from, Vector2i to, Action<int, int> plot)
+    /// <summary>Calls <paramref name="plot"/> for each point on the straight run between two points, on the facing or off it.</summary>
+    private void Run(Vector2i from, Vector2i to, Action<int, int> plot)
     {
         from = Bound(from);
         to = Bound(to);
@@ -217,8 +279,7 @@ public sealed class CustomMarkingSketch
         {
             var x = (int) MathF.Round(from.X + (to.X - from.X) * (i / (float) steps));
             var y = (int) MathF.Round(from.Y + (to.Y - from.Y) * (i / (float) steps));
-            if (CustomMarkingArt.InFrame(x, y))
-                plot(x, y);
+            plot(x, y);
         }
     }
 

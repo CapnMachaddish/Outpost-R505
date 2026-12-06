@@ -16,7 +16,8 @@ public readonly record struct RadioReceiveEvent(
     ChatMessage OriginalChatMsg,
     ChatMessage LanguageObfuscatedChatMsg,
     LanguagePrototype Language,
-    EntityUid RadioSource
+    EntityUid RadioSource,
+    string? WgRawMessage = null // WOLFGATE(ChatFormatting): the words as spoken, for a speaker that says them again
 );
 // Einstein Engines - Language end
 

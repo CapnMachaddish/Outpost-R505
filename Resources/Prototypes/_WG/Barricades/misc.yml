@@ -116,6 +116,7 @@
     damageDivisor: 28.125
     trackAllDamage: true
     overlay: false
+    showZeroState: true
     targetLayers:
     - enum.RMCDamageOverlayVisuals.DamageOverlay
     damageGroup: Brute

@@ -191,7 +191,7 @@ public partial class ChatBox : UIWidget
         var selectStart = Index.End;
 
         if (channel != null)
-            ChatInput.ChannelSelector.Select(channel.Value);
+            ChatInput.ChannelSelector.Select(_controller.MapLocalIfGhost(channel.Value)); // WOLFGATE(ChatInput): a ghost's Local key opens dead chat
 
         input.IgnoreNext = true;
         input.GrabKeyboardFocus();

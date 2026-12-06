@@ -34,6 +34,8 @@ carry no markers; check them on an upstream merge:
   vests, hardsuits and backpacks fit. Storage refuses a bag that holds items as big as its own limit, so the medium and
   large boxes' storage takes Ginormous and the allow list's `maxItemSize` keeps single items to Huge. A box's item size
   matches its storage (`StorageSizeArbitrageTest`), so those two are Ginormous.
+- Hardsuits are Huge (4x4) where upstream's base made them Ginormous (6x6), which no box's grid or allow list took;
+  the RD hardsuit lost its 5x5 shape for the same reason. They now also fit any bag that takes Huge items.
 - `SafetyDepositAllowListComponent` and `SafetyDepositAllowListSystem` are Wolfgate's own. The storage blacklist
   no longer refuses storage, containers or solutions, so bags, boxes, guns, powered tools, food and drink go in.
   Currency, contraband and machine parts moved to the box's `restricted` list, which refuses them unless the allow
@@ -43,8 +45,9 @@ carry no markers; check them on an upstream merge:
   no contraband. An allowance with a `limit` lets in that many items, stacks counted, across the whole box. `refused`
   groups name launchers, bluespace storage, nuclear delivery beacons, warhead keys, dead-man switches, built-in, mech,
   magic and admin items, abstract bases included, and refuse everything inheriting from them whatever else lets them
-  in. An item's solutions may hold the `reagentGroups` (food and drink) freely, the `reagentLimits` groups (medicine)
-  past what it spawns with up to a total across the box, and other reagents only up to what its prototype spawns with.
+  in. An item's solutions may hold the `reagents` (welding fuel) and `reagentGroups` (food and drink) freely, the
+  `reagentLimits` groups (medicine) past what it spawns with up to a total across the box, and other reagents only up
+  to what its prototype spawns with.
   Living things, minds, plant analyzers, seeds, emags, body parts, organs and machine parts in raw form (boards,
   electronics, reactor parts, mech equipment, cyborg modules, vehicle hardpoints) joined the blacklist or the
   restricted list.
@@ -114,6 +117,8 @@ carry no markers; check them on an upstream merge:
 ## Non-modular edits
 
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): the Godfather's exclusive sidearm can't be banked
+- [`Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml): was Ginormous; a hardsuit fits a medium or large deposit box
+- [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml): the default 4x4 Huge shape, so the suit fits a deposit box like the rest
 - [`Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.xml`](../../../Resources/ServerInfo/_NF/Guidebook/SafetyDepositBox.xml)
   - boxes hold three times as much; medium and large take suits and armour
   - what a box refuses is read from the box prototype, not hand-listed

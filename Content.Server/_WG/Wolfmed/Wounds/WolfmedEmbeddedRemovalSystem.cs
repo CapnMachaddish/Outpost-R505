@@ -1,7 +1,6 @@
 using Content.Server.Kitchen.Components;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Medical.Surgery.Tools;
-using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Systems;
@@ -53,8 +52,7 @@ public sealed partial class WolfmedEmbeddedRemovalSystem : EntitySystem
         if (args.Handled || !args.CanReach || !TryGetTool(args.Used, out var clean))
             return;
 
-        EntityUid? aimed = TryComp(args.User, out TargetingComponent? targeting) &&
-                           _targeting.TryResolveExact(body, targeting.Target, out var part)
+        EntityUid? aimed = _targeting.TryResolveTreatment(body, args.User, limb => _embedded.GetEmbeddedWound(limb) != null, out var part)
             ? part
             : null;
 

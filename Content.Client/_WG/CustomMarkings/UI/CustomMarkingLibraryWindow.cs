@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.Stylesheets;
 using Content.Client.Lobby;
 using Content.Client.Stylesheets;
@@ -53,6 +54,9 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
 
     /// <summary>Raised with the new list whenever the character's worn markings change here.</summary>
     public Action<List<CustomMarking>>? OnWornChanged;
+
+    /// <summary>Raised when the character studio opened from here changes the character's custom body.</summary>
+    public Action<string?>? OnBodyChanged;
 
     /// <param name="profile">The character being edited, as it is now.</param>
     /// <param name="slot">The character's slot; null, for a character not saved yet, lists only shared markings.</param>
@@ -282,7 +286,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             slot == null && entry.Slot == null ? Loc.GetString("wg-custom-marking-reason-unsaved-character") : null);
         shared.OnToggled += args => _system.SetScope(entry.Id, args.Pressed ? null : slot);
 
-        var placement = Loc.GetString(CustomMarkingEditorWindow.PlacementName(entry.Placement));
+        var placement = Loc.GetString(CustomMarkingPlacementNames.Name(entry.Placement));
         var subtitle = Loc.GetString(entry.Slot == null ? "wg-custom-marking-library-subtitle-all" : "wg-custom-marking-library-subtitle-character",
             ("placement", placement));
         return Row(rsi, entry.Hash, entry.Name, entry.Placement, subtitle, wear, shared, edit, export, delete);
@@ -306,7 +310,7 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         };
 
         var subtitle = Loc.GetString("wg-custom-marking-library-stray-subtitle",
-            ("placement", Loc.GetString(CustomMarkingEditorWindow.PlacementName(marking.Placement))));
+            ("placement", Loc.GetString(CustomMarkingPlacementNames.Name(marking.Placement))));
         return Row(rsi, marking.Hash, Loc.GetString("wg-custom-marking-default-name"), marking.Placement, subtitle, takeOff, keep);
     }
 
@@ -417,11 +421,12 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
         return _system.TryReadArt(hash, out var art) ? art : null;
     }
 
-    /// <summary>Opens the editor; saving there puts a new marking on, or swaps a changed one the character wears.</summary>
+    /// <summary>Opens the character studio on a marking; saving there swaps a changed one the character wears.</summary>
     private void OpenEditor(CustomMarkingEntry? entry, CustomMarkingArt art, string name)
     {
-        UserInterfaceManager.GetUIController<CustomMarkingUIController>()
-            .OpenEditor(entry, art, name, _profile, worn => OnWornChanged?.Invoke(worn), slot: _slot());
+        UserInterfaceManager.GetUIController<CharacterStudioUIController>()
+            .OpenMarking(entry, art, name, _profile, worn => OnWornChanged?.Invoke(worn), hash => OnBodyChanged?.Invoke(hash),
+                slot: _slot());
     }
 
     private async void Import()
@@ -436,7 +441,15 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             if (file == null || Disposed)
                 return;
 
-            var art = file.Length <= CustomMarkingPng.MaxFileBytes ? CustomMarkingPng.Read(file.CopyToArray()) : null;
+            // A 64 sheet is only art for a character with a 64 custom body.
+            CustomMarkingArt? art = null;
+            var canvas = _system.BodyCanvas(_profile());
+            if (file.Length <= CustomMarkingPng.MaxFileBytesFor(canvas))
+            {
+                var png = file.CopyToArray();
+                art = CustomMarkingPng.Read(png, Math.Min(canvas, CustomMarkingPng.CanvasOf(png)));
+            }
+
             if (art == null)
             {
                 SetStatus("wg-custom-marking-error-import", true);

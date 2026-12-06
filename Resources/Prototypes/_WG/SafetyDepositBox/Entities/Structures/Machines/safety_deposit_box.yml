@@ -63,6 +63,8 @@
     reagentGroups:
     - Foods
     - Drinks
+    reagents:
+    - WeldingFuel # welders printed empty and then refuelled
     reagentLimits:
       Medicine: 300
     # The storage takes Ginormous on the bigger boxes so bags that hold Huge items fit; nothing bigger than this goes in.
@@ -156,6 +158,13 @@
       - ClothingOuterHardsuitViperGroupMedic
       - ClothingOuterHardsuitViperGroupJuggernaut
       - ClothingOuterHardsuitViperGroupShield
+    - name: safety-deposit-refused-elite-hardsuits
+      prototypes:
+      # The commander hardsuit covers the ERT leader's and the Vizier; CBURN and its ERT variants stay allowed.
+      - ClothingOuterHardsuitSyndieCommander
+      - ClothingOuterHardsuitERTLeader
+      - ClothingOuterHardsuitSyndieElite
+      - ClothingOuterHardsuitDeathsquad
     - name: safety-deposit-refused-bluespace-storage
       prototypes:
       - ClothingBackpackHolding # the messenger variant included
@@ -164,6 +173,8 @@
       - OreBagOfHolding
       - PlantBagOfHolding
       - ConstructionBagOfHolding
+      - ModsuitModuleStorageBluespace
+      - ModsuitModuleStorageHolding
     - name: safety-deposit-refused-built-in-weapons
       prototypes:
       - WeaponCyborgEnergyGun

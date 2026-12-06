@@ -243,6 +243,8 @@
     relayOverlay: false
     action: ActionToggleNightVision
     lightingColor: "#FFFFFF32"
+  # RMC's night vision overlay: with night vision on, hive structures and mobs show through walls
+  - type: WGXenoVision
   - type: ParalyzeOnPullAttemptImmune
   - type: InfectOnPullAttemptImmune
   - type: GhostTakeoverAvailable

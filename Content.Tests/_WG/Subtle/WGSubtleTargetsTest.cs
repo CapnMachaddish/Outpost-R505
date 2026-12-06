@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace Content.Tests._WG.Subtle;
 
-/// <summary>People of the same name are told apart in the Subtler target list.</summary>
+/// <summary>People of the same name are told apart in the AGS target list.</summary>
 [TestFixture]
 [TestOf(typeof(WGSubtleTargets))]
 public sealed class WGSubtleTargetsTest

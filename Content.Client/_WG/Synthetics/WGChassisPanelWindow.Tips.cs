@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Hud;
 using Content.Shared._WG.Wolfmed.Wounds;
@@ -40,13 +41,17 @@ public sealed partial class WGChassisPanelWindow
 
     private void ApplyPartTips(PartRow row, WGChassisPartEntry entry, string stateTipKey)
     {
+        // A name its player gave it may not fit the column.
+        row.Name.ToolTip = entry.Label.Length > 0 ? entry.Label : null;
         row.State.ToolTip = Wrap(Loc.GetString(stateTipKey));
         row.Load.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-load"));
         row.Faults.ToolTip = entry.Faults.Count == 0
             ? Wrap(Loc.GetString("wg-chassis-ui-tip-faults-none"))
             : string.Join("\n", entry.Faults.Select(FaultTip));
 
-        row.Isolate.ToolTip = Wrap(Loc.GetString(entry.Isolated ? "wg-chassis-ui-tip-restore" : "wg-chassis-ui-tip-isolate"));
+        row.Isolate.ToolTip = Wrap(Loc.GetString(entry.Isolated ? "wg-chassis-ui-tip-restore"
+            : entry.Slot == TargetBodyPart.Groin ? "wg-chassis-ui-tip-isolate-carrier"
+            : "wg-chassis-ui-tip-isolate"));
         row.Detach.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-detach"));
     }
 

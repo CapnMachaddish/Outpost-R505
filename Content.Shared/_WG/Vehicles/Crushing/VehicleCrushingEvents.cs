@@ -8,6 +8,9 @@ public enum VehicleSmashBlockReason : byte
 
     /// <summary>The door is powered and the driver cannot open it, and a vehicle only smashes an unpowered door.</summary>
     DoorPowered,
+
+    /// <summary>The vehicle never smashes anything (<c>GridVehicleMoverComponent.CanSmash</c> is off).</summary>
+    CantSmash,
 }
 
 /// <summary>Raised by ref on a vehicle on the server when it is stopped by something it could have smashed.</summary>

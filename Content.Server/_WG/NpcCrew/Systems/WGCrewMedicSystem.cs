@@ -12,7 +12,6 @@ using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.Wolfmed.Consciousness;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.NPC.Components;
-using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -460,10 +459,9 @@ public sealed partial class WGCrewMedicSystem : EntitySystem
                 return WGCrewMedicAction.Cpr;
         }
 
-        foreach (var (id, bodyPart) in _body.GetBodyChildren(patient))
+        foreach (var (id, _) in _body.WgSeverable(patient))
         {
-            if (bodyPart.PartType is BodyPartType.Arm or BodyPartType.Leg or BodyPartType.Hand or BodyPartType.Foot
-                && _bleeding.HasUndressableBleed(id) && !_bleeding.IsTiedOff(id))
+            if (_bleeding.HasUndressableBleed(id) && !_bleeding.IsTiedOff(id))
             {
                 part = id;
                 return WGCrewMedicAction.Tourniquet;

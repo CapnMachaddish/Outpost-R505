@@ -97,6 +97,7 @@ public sealed partial class WGCodaRoutineComponent : Component
     [ViewVariables]
     public bool Settled;
 
+    /// <summary>The grid it keeps to: the one it was put on until it settles, then the one it settled on.</summary>
     [ViewVariables]
     public EntityUid Grid;
 

@@ -63,6 +63,8 @@ cell-paid refill, `BorgPowerTest` the drinker lookup, `BorgShipPurchaseTest` a c
   round. Every five seconds the system puts the ghost role back, from the brain's prototype, on any brain that sits
   in a core with no mind and isn't out controlling a borg. Brains spawned without a ghost role (job AIs) are left
   alone. Any borg the old AI ghosted out of is released, so it can't hand that player back into the reopened core.
+  A core on an NPC encounter hull (`WGNoGhostRolesComponent` on the grid) is never reopened; one rebuilt there by a
+  ship repair loses its ghost role as it spawns (`WGNoGhostRolesSystem`), and the check takes off any left over.
 - **Names**: a player who takes an AI ghost role is named after the Cyborg name in their selected character's
   loadout (character editor, Jobs tab, Cyborg's loadout button), if they set one; otherwise the core keeps its
   themed random name. The Station AI job and its loadout are hidden from the editor, so the cyborg name stands in.
@@ -177,6 +179,7 @@ borg-bound AI, the overwatch view and the chassis company.
   - the mode switch now runs before the mind transfer
   - a drone being deleted has no place left to drop the eye
 - [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs): a hologram deleted with its grid or drone sends the new eye to the core instead of throwing
+- [`Content.Shared/Storage/EntitySystems/DumpableSystem.cs`](../../../Content.Shared/Storage/EntitySystems/DumpableSystem.cs): only a carried container needs a hand, so borgs can dump structures and crates
 - [`Resources/Maps/_Mono/POI/camelot.yml`](../../../Resources/Maps/_Mono/POI/camelot.yml): Mapped Viper Group cyborg spawns beside the other Viper spawns.
 - [`Resources/Maps/_Mono/Test/dev_map.yml`](../../../Resources/Maps/_Mono/Test/dev_map.yml): Added a VG cyborg spawn point to the MonoDev test map.
 - [`Resources/Prototypes/_DV/Voice/speech_emotes.yml`](../../../Resources/Prototypes/_DV/Voice/speech_emotes.yml)

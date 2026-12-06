@@ -5,10 +5,12 @@ using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Client.UserInterface.Systems.Chat.Controls;
+using Content.Shared._WG.ChatInput;
 using Content.Shared.Chat;
 using Content.Shared.Radio;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 
@@ -48,31 +50,49 @@ public sealed class WGChannelSelectorTest
             button.Select(ChatSelectChannel.Local);
             Assert.That(button.WgRadioPrefix(), Is.EqualTo(";"), "Leaving Radio forgets the picked channel.");
 
-            // The characters left take the channel's place on the button while there is text, and give it back.
+            // With room to spare the button keeps the channel's name and only its bar moves; below a fifth of the
+            // limit the count takes the name's place, then turns red past it.
             button.UpdateChannelSelectButton(ChatSelectChannel.Local, null);
             var name = button.Text;
             var color = button.Modulate;
-            button.WgSetRemaining(ChannelSelectorButton.WgWarnRemaining + 1);
+            Assert.That(button.WgIconTexture, Is.Not.Null, "The button should show the channel's icon.");
+            Assert.That(button.WgBarFill, Is.EqualTo(1f), "The bar is there and full while nothing is typed.");
+            button.WgSetRemaining(800, 1000);
             Assert.Multiple(() =>
             {
-                Assert.That(button.Text, Is.EqualTo((ChannelSelectorButton.WgWarnRemaining + 1).ToString()));
-                Assert.That(button.Modulate, Is.EqualTo(color), "With room to spare the count keeps the channel's colour.");
+                Assert.That(button.WgBarFill, Is.EqualTo(0.8f).Within(0.001f));
+                Assert.That(button.Text, Is.EqualTo(name), "With room to spare the name should stay.");
+                Assert.That(button.Modulate, Is.EqualTo(color));
                 Assert.That(button.ToolTip, Does.Contain(name!), "The tooltip should still name the channel.");
             });
-            button.WgSetRemaining(ChannelSelectorButton.WgWarnRemaining);
+            button.WgSetRemaining(199, 1000);
+            Assert.That(button.Text, Is.EqualTo("199"));
             Assert.That(button.Modulate, Is.EqualTo(StyleNano.ConcerningOrangeFore));
-            button.WgSetRemaining(-1);
+            button.WgSetRemaining(-1, 1000);
             Assert.That(button.Text, Is.EqualTo("-1"));
             Assert.That(button.Modulate, Is.EqualTo(StyleNano.DangerousRedFore));
 
             // A prefix typed meanwhile changes what the count stands in for, not the count.
             button.UpdateChannelSelectButton(ChatSelectChannel.OOC, null);
             Assert.That(button.Text, Is.EqualTo("-1"));
-            button.WgSetRemaining(null);
+            button.WgSetRemaining(null, 1000);
+            Assert.That(button.WgBarFill, Is.EqualTo(1f), "Emptying the box fills the bar again.");
             Assert.That(button.Text, Does.Contain(ChannelSelectorButton.ChannelSelectorName(ChatSelectChannel.OOC)));
             button.UpdateChannelSelectButton(ChatSelectChannel.Local, null);
             Assert.That(button.Text, Is.EqualTo(name));
             Assert.That(button.Modulate, Is.EqualTo(color));
+
+            // The setting can show the count all the time, or never.
+            var cfg = client.ResolveDependency<IConfigurationManager>();
+            cfg.SetCVar(WGChatInputCVars.ShowRemaining, (int) WGChatRemainingMode.Always);
+            button.WgSetRemaining(800, 1000);
+            Assert.That(button.Text, Is.EqualTo("800"));
+            cfg.SetCVar(WGChatInputCVars.ShowRemaining, (int) WGChatRemainingMode.Never);
+            button.WgSetRemaining(100, 1000);
+            Assert.That(button.Text, Is.EqualTo(name));
+            Assert.That(button.Modulate, Is.EqualTo(StyleNano.ConcerningOrangeFore), "Never still warns in colour.");
+            cfg.SetCVar(WGChatInputCVars.ShowRemaining, (int) WGChatRemainingMode.BelowFifth);
+            button.WgSetRemaining(null, 1000);
 
             // Every channel in the list says what it's for.
             foreach (var channel in ChannelSelectorPopup.ChannelSelectorOrder)
@@ -124,23 +144,26 @@ public sealed class WGChannelSelectorTest
                 chat.WgRadioChannelsOverride = null;
             }
 
-            // The list opens beside the chat window, left of it first, with its foot level with the button's. Without
-            // room there it opens below the button, or above it, and never off the screen.
+            // The list opens left of the button, clear of the chat window the button sits on, with its foot level with
+            // the button's. A window whose box stands away from the button doesn't move it. With no room on the left it
+            // opens right of the window, or above the button, and never off the screen.
             var screen = new Vector2(1280, 720);
             var size = new Vector2(400, 300);
             var topRight = new UIBox2(800, 0, 1280, 400);
             var topLeft = new UIBox2(0, 0, 480, 400);
             var wide = new UIBox2(0, 0, 1280, 400);
+            var elsewhere = new UIBox2(0, 0, 1280, 720);
             Assert.Multiple(() =>
             {
                 Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(810, 370), 30, topRight, size, screen), Is.EqualTo(new Vector2(396, 100)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(10, 370), 30, topLeft, size, screen), Is.EqualTo(new Vector2(484, 100)));
                 Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(810, 100), 30, topRight, size, screen), Is.EqualTo(new Vector2(396, 0)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(10, 370), 30, wide, size, screen), Is.EqualTo(new Vector2(10, 400)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(810, 370), 30, elsewhere, size, screen), Is.EqualTo(new Vector2(406, 100)),
+                    "A chat window whose box doesn't sit around the button put the list away from it.");
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(10, 370), 30, topLeft, size, screen), Is.EqualTo(new Vector2(484, 100)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(10, 370), 30, wide, size, screen), Is.EqualTo(new Vector2(10, 70)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(900, 650), 30, null, size, screen), Is.EqualTo(new Vector2(496, 380)));
                 Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 100), 30, null, size, screen), Is.EqualTo(new Vector2(100, 130)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 650), 30, null, size, screen), Is.EqualTo(new Vector2(100, 350)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(1100, 100), 30, null, size, screen), Is.EqualTo(new Vector2(880, 130)));
-                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(100, 200), 30, null, new Vector2(400, 900), screen), Is.EqualTo(new Vector2(100, 0)));
+                Assert.That(ChannelSelectorButton.WgPopupOrigin(new Vector2(500, 200), 30, null, new Vector2(400, 900), screen), Is.EqualTo(new Vector2(96, 0)));
             });
         });
 

@@ -14,6 +14,7 @@ public sealed partial class ClickableSystem : EntitySystem
     [Dependency] private IClickMapManager _clickMapManager = default!;
     [Dependency] private SharedTransformSystem _transforms = default!;
     [Dependency] private SpriteSystem _sprites = default!;
+    [Dependency] private Content.Client._WG.BodyRig.BodyRigSystem _wgBodies = default!; // WOLFGATE(BodyRig)
 
     private EntityQuery<ClickableComponent> _clickableQuery;
     private EntityQuery<TransformComponent> _xformQuery;
@@ -91,6 +92,11 @@ public sealed partial class ClickableSystem : EntitySystem
             {
                 continue;
             }
+
+            // WOLFGATE(BodyRig) START: what is refitted to a custom body isn't drawn where its art has it
+            if (_wgBodies.IsRefitted(entity.Owner, layer))
+                continue;
+            // WOLFGATE END
 
             // Check the layer's texture, if it has one
             if (layer.Texture != null)

@@ -16,17 +16,17 @@
     - 0,0,6,1
     # WOLFGATE END
     # WOLFGATE(Wolfmed) START: medical gear only, so a kit is no longer a 7x2 pouch for anything small
+    # Shared components only. Healing, HealthAnalyzer and MedicalPatch are server components: a client whitelist
+    # drops them, refuses what the server takes and blocks it in the storage window. WolfmedKitItem stands in for them.
     whitelist:
       components:
-      - Healing
+      - WolfmedKitItem
       - Hypospray
       - Injector
       - Pill
       - Tourniquet
       - WolfmedSplint
       - WolfmedSkinGraft
-      - MedicalPatch
-      - HealthAnalyzer
       - BreathMask
       tags:
       - PillCanister
@@ -35,6 +35,7 @@
       - Dropper
       - Spray
       - GasTank
+      - SurgeryTool # surgical tools only; the SurgeryTool component is also on knives, guns and welders
     # WOLFGATE END
   - type: Item
     size: Normal # Frontier: Large<Normal
@@ -132,17 +133,17 @@
     - 0,0,6,1
     # WOLFGATE END
     # WOLFGATE(Wolfmed) START: medical gear only, so a kit is no longer a 7x2 pouch for anything small
+    # Shared components only. Healing, HealthAnalyzer and MedicalPatch are server components: a client whitelist
+    # drops them, refuses what the server takes and blocks it in the storage window. WolfmedKitItem stands in for them.
     whitelist:
       components:
-      - Healing
+      - WolfmedKitItem
       - Hypospray
       - Injector
       - Pill
       - Tourniquet
       - WolfmedSplint
       - WolfmedSkinGraft
-      - MedicalPatch
-      - HealthAnalyzer
       - BreathMask
       tags:
       - PillCanister
@@ -151,6 +152,8 @@
       - Dropper
       - Spray
       - GasTank
+      - SurgeryTool # surgical tools only; the SurgeryTool component is also on knives, guns and welders
+      - GlassBeaker # a combat kit carries a mixed beaker
     # WOLFGATE END
   - type: Item
     size: Normal

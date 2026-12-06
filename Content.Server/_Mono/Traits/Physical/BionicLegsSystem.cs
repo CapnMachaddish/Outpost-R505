@@ -34,7 +34,9 @@ public sealed partial class BionicLegsSystem : EntitySystem
 
     private void OnStartup(Entity<BionicLegsComponent> ent, ref ComponentStartup args)
     {
-        ReplaceLegs(ent);
+        // WOLFGATE(Augments): a custom body's legs are replaced one by one, once it has them
+        if (!_wgAugments.FitTraitLimbs(ent, (WGAugmentSlot.LeftLeg, "SpeedLeftLeg"), (WGAugmentSlot.RightLeg, "SpeedRightLeg")))
+            ReplaceLegs(ent);
         _standing.Stand(ent.Owner, force: true);
     }
 

@@ -624,6 +624,10 @@
     - state: idcontractor # Frontier: idpassenger<idcontractor
       sprite: _NF/Objects/Misc/id_cards.rsi # Frontier
   - type: AgentIDCard
+  # WOLFGATE START: using the card in hand opens its menu instead of putting it in a pocket, as PDAs do
+  - type: Clothing
+    quickEquip: false
+  # WOLFGATE END
   - type: ActivatableUI
     key: enum.AgentIDCardUiKey.Key
     inHandsOnly: true
@@ -877,6 +881,7 @@
     - state: idadmin
   - type: Clothing
     sprite: Objects/Misc/id_cards.rsi
+    quickEquip: false # WOLFGATE: using the card in hand opens its menu instead of putting it in a pocket, as PDAs do
   - type: Item
     heldPrefix: green
   - type: IdCard

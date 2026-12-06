@@ -313,6 +313,21 @@ binds:
 - function: WGOfferItem
   type: State
   key: J
+# WOLFGATE(MeleeCombat) START: guard, dodge and attack mode keys, on keys free in the human context
+- function: WGMeleeGuard
+  type: State
+  key: Space
+- function: WGMeleeDodge
+  type: State
+  key: MouseButton4
+- function: WGMeleeDodge # secondary binding, for a mouse without side buttons; only consumes C while moving in combat mode
+  type: State
+  key: C
+  priority: 1
+- function: WGMeleeCycleMode
+  type: State
+  key: U
+# WOLFGATE END
 - function: OpenGuidebook
   type: State
   key: NumpadNum0
@@ -501,16 +516,20 @@ binds:
   type: State
   key: NumpadEnter
 # WOLFGATE(ChatInput) START: Shift+Enter starts a new line in the chat input
+# allowSubCombs lets Shift+Enter fall through to TextNewline when the chat input doesn't take it, so other text boxes
+# (ahelp, feedback) still start a new line; without it the engine drops the plain Enter bindings.
 - function: WGChatNewline
   type: State
   key: Return
   mod1: Shift
   canRepeat: true
+  allowSubCombs: true
 - function: WGChatNewline
   type: State
   key: NumpadEnter
   mod1: Shift
   canRepeat: true
+  allowSubCombs: true
 # WOLFGATE END
 - function: MultilineTextSubmit
   type: State

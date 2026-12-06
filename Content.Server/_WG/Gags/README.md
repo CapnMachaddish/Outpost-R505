@@ -106,6 +106,7 @@ MeridianClothing module is where the recolourable items come from.
 - [`Resources/Prototypes/Entities/Structures/Machines/vending_machines.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/vending_machines.yml)
   - allow recolouring clothes before purchase
   - allow purchased clothing to be returned
+  - its recolourable items get the colour picker
   - allow recolouring costumes before purchase
   - allow purchased costumes to be returned
 

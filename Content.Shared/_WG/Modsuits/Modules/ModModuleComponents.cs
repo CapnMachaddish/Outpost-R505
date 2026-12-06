@@ -312,32 +312,6 @@ public sealed partial class ModStripComponentsModuleComponent : Component
     public List<string> Components = new();
 }
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-public sealed partial class ModEnergyShieldModuleComponent : Component
-{
-    [DataField]
-    public int MaxCharges = 1;
-
-    [DataField, AutoNetworkedField]
-    public int Charges = 1;
-
-    [DataField]
-    public TimeSpan RechargeDelay = TimeSpan.FromSeconds(10);
-
-    [DataField]
-    public TimeSpan ChargeIncrement = TimeSpan.FromSeconds(1);
-
-    [DataField, AutoNetworkedField, AutoPausedField]
-    public TimeSpan NextCharge;
-
-    /// <summary>Joules spent per block; TG's energy shield charges 2.0 DEFAULT_CHARGE_DRAIN.</summary>
-    [DataField]
-    public float BlockPower = 100f;
-
-    [DataField]
-    public SoundSpecifier? BlockSound = new SoundPathSpecifier("/Audio/Weapons/block_metal1.ogg");
-}
-
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ModPlateCompressionModuleComponent : Component
 {

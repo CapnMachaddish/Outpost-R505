@@ -1,0 +1,62 @@
+# Attack modes. woundRules multiply a Wolfmed rule's damage threshold: below 1 opens that wound more easily.
+- type: wgMeleeMode
+  id: WGMeleeModeSlash
+  name: wg-melee-mode-slash
+  description: wg-melee-mode-slash-desc
+  color: "#d8dde6"
+  mark: Slash
+  damageMultiplier: 1.08
+  angleMultiplier: 1.2
+  woundRules:
+    WGWolfmedRuleArterialBleedSlash: 0.85
+    WGWolfmedRuleTendonCut: 0.85
+
+- type: wgMeleeMode
+  id: WGMeleeModeStab
+  name: wg-melee-mode-stab
+  description: wg-melee-mode-stab-desc
+  color: "#f2d16b"
+  mark: Stab
+  convert:
+  - from: Slash
+    to: Piercing
+    share: 0.6
+  damageMultiplier: 0.95
+  armorPenetration: 0.15
+  windupMultiplier: 0.9
+  rangeMultiplier: 1.15
+  angleMultiplier: 0.65
+  guardDrainMultiplier: 0.8
+  clashMultiplier: 0.8
+  woundRules:
+    WGWolfmedRuleArterialBleedPiercing: 0.8
+    WGWolfmedRuleOrganContusion: 0.9
+
+- type: wgMeleeMode
+  id: WGMeleeModeBlunt
+  name: wg-melee-mode-blunt
+  description: wg-melee-mode-blunt-desc
+  color: "#a9c4ff"
+  mark: Strike
+  staggerStamina: 0.2
+  clashMultiplier: 1.1
+  woundRules:
+    WGWolfmedRuleConcussion: 0.8
+    WGWolfmedRuleDislocation: 0.8
+    WGWolfmedRuleCrushInjury: 0.9
+
+- type: wgMeleeMode
+  id: WGMeleeModeSunder
+  name: wg-melee-mode-sunder
+  description: wg-melee-mode-sunder-desc
+  color: "#5fe0c0"
+  mark: Sunder
+  minItemSize: Normal # knives and other small blades don't get it from their damage
+  damageMultiplier: 0.8
+  armorPenetration: 0.3
+  windupMultiplier: 1.15
+  staminaMultiplier: 1.3
+  heavyOnly: true
+  guardDrainMultiplier: 2
+  deflectable: false # the guard breaker: dodge it, clash it or get out of reach
+  clashMultiplier: 1.2

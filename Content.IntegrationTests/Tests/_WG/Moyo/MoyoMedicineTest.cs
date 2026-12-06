@@ -559,6 +559,9 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
                 .First(part => part.Component.PartType == BodyPartType.Arm).Id;
             Assert.That(SEntMan.System<WoundSystem>().CreateOrMergeWound(arm, "WGMoyoBluntWound", 4), Is.Not.Null,
                 "The arm took no bruise.");
+            // A fresh Minor bruise rolls a 25 % bleed, and the membrane does not knit a bleeding body.
+            if (life.GetBleedRate(moyo) > 0f)
+                Assert.That(bleeding.StopBodyBleeding(moyo), "The bruise's bleeding would not stop.");
             var left = OpenWoundSeverity(moyo);
             var thirstAtZero = thirst.CurrentThirst;
             for (var second = 0; second < 600 && OpenWoundSeverity(moyo) > FixedPoint2.Zero; second++)

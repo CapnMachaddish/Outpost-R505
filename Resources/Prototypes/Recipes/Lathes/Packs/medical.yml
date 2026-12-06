@@ -111,7 +111,11 @@
   - WGSynthKidneys
   - WGSynthStomach
   # WOLFGATE END
-  # WOLFGATE(Avali) START: Avali limbs
+  # WOLFGATE(Avali) START: Avali limbs, and the organs whose metabolism an Avali's medicine depends on
+  - WGSynthAvaliHeart
+  - WGSynthAvaliLungs
+  - WGSynthAvaliLiver
+  - WGSynthAvaliStomach
   - WGSynthAvaliHeadEmpty
   - WGSynthAvaliLeftArm
   - WGSynthAvaliRightArm
@@ -121,6 +125,10 @@
   - WGSynthAvaliRightLeg
   - WGSynthAvaliLeftFoot
   - WGSynthAvaliRightFoot
+  # WOLFGATE END
+  # WOLFGATE(BodyRig) START: limbs only custom bodies have
+  - WGSynthTail
+  - WGSynthSegment
   # WOLFGATE END
   # WOLFGATE(Moyo) START: Moyo organs and a hollow Moyo head
   - WGGrownMoyoMacrochondria

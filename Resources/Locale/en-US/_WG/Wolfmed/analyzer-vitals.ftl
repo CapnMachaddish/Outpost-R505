@@ -71,7 +71,7 @@ wolfmed-vitals-trend-fallingfast = ↓↓
 
 wolfmed-vitals-verdict-indicated = Defib: shock indicated
 wolfmed-vitals-verdict-pulsepresent = Defib: refused: pulse present
-wolfmed-vitals-verdict-noheart = Defib: refused: no heart, transplant first
+wolfmed-vitals-verdict-noheart = Defib: refused: no working heart, mend or transplant it first
 wolfmed-vitals-verdict-noblood = Defib: refused: blood { $percent }%, transfuse ≈ { $units } u first (≈ { $safe } u to { $line }%)
 wolfmed-vitals-verdict-braindead = Defib: refused: core destroyed, core repair surgery first
 wolfmed-vitals-verdict-nobrain = Defib: refused: no brain

@@ -12,14 +12,20 @@ Module containing ships made by the Wolfgate community
 - [`Resources/Prototypes/_WG/Community/bonita.yml`](../../../Resources/Prototypes/_WG/Community/bonita.yml)
 - [`Resources/Prototypes/_WG/Community/commuter.yml`](../../../Resources/Prototypes/_WG/Community/commuter.yml)
 - [`Resources/Prototypes/_WG/Community/executive.yml`](../../../Resources/Prototypes/_WG/Community/executive.yml)
+- [`Resources/Prototypes/_WG/Community/kobold.yml`](../../../Resources/Prototypes/_WG/Community/kobold.yml)
 - [`Resources/Prototypes/_WG/Community/mayweather.yml`](../../../Resources/Prototypes/_WG/Community/mayweather.yml)
 - [`Resources/Prototypes/_WG/Community/snake_eater.yml`](../../../Resources/Prototypes/_WG/Community/snake_eater.yml)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/Community/docks.ftl`](../../../Resources/Locale/en-US/_WG/Community/docks.ftl)
 
 ### Shared maps
 
 - [`Resources/SharedMaps/_WG/Community/bonita.yml`](../../../Resources/SharedMaps/_WG/Community/bonita.yml)
 - [`Resources/SharedMaps/_WG/Community/commuter.yml`](../../../Resources/SharedMaps/_WG/Community/commuter.yml)
 - [`Resources/SharedMaps/_WG/Community/executive.yml`](../../../Resources/SharedMaps/_WG/Community/executive.yml)
+- [`Resources/SharedMaps/_WG/Community/kobold.yml`](../../../Resources/SharedMaps/_WG/Community/kobold.yml)
 - [`Resources/SharedMaps/_WG/Community/mayweather.yml`](../../../Resources/SharedMaps/_WG/Community/mayweather.yml)
 - [`Resources/SharedMaps/_WG/Community/snake_eater.yml`](../../../Resources/SharedMaps/_WG/Community/snake_eater.yml)
 

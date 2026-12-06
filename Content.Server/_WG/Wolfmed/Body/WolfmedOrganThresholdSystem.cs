@@ -20,6 +20,8 @@ namespace Content.Server._WG.Wolfmed.Body;
 // A hit whose damage after armour exceeds its part's reach line for a type reaches the organs inside. The excess is
 // split across the working organs: (hit - line) x the organ's multiplier for the type x its weight share x
 // wolfmed.organ_damage_scale, capped per organ per hit. A destroyed organ leaves the split, so the rest take more.
+// A battered part guards less: past wolfmed.organ_reach_wear_start of its max damage the lines sink, down to
+// (1 - wolfmed.organ_reach_wear) of themselves on a full part, so blows that used to stop at the wall get through.
 public sealed partial class WolfmedOrganThresholdSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
@@ -81,17 +83,32 @@ public sealed partial class WolfmedOrganThresholdSystem : EntitySystem
     }
 
     /// <summary>What each reach line leaves over, per damage type. Empty when the hit reached nothing.</summary>
-    public Dictionary<string, float> GetExcess(WolfmedBodyPartComponent data, DamageSpecifier total)
+    /// <param name="lineScale">The factor on every line, from <see cref="GetWearScale"/>.</param>
+    public Dictionary<string, float> GetExcess(WolfmedBodyPartComponent data, DamageSpecifier total, float lineScale = 1f)
     {
         var excess = new Dictionary<string, float>();
         foreach (var (type, line) in data.OrganReach)
         {
-            var amount = total.DamageDict.GetValueOrDefault(type);
-            if (amount > line)
-                excess[type] = (amount - line).Float();
+            var amount = total.DamageDict.GetValueOrDefault(type).Float();
+            var scaled = line.Float() * lineScale;
+            if (amount > scaled)
+                excess[type] = amount - scaled;
         }
 
         return excess;
+    }
+
+    /// <summary>The factor on a part's reach lines from the damage it already stores: 1 until the wear starts.</summary>
+    public float GetWearScale(EntityUid part, WolfmedBodyPartComponent data)
+    {
+        var wear = Math.Clamp(_config.GetCVar(WolfmedCVars.OrganReachWear), 0f, 1f);
+        if (wear <= 0f || data.MaxDamage <= FixedPoint2.Zero || !TryComp(part, out DamageableComponent? damageable))
+            return 1f;
+
+        var start = Math.Clamp(_config.GetCVar(WolfmedCVars.OrganReachWearStart), 0f, 0.99f);
+        var fraction = (damageable.TotalDamage / data.MaxDamage).Float();
+        var worn = Math.Clamp((fraction - start) / (1f - start), 0f, 1f);
+        return 1f - wear * worn;
     }
 
     /// <summary>
@@ -114,7 +131,7 @@ public sealed partial class WolfmedOrganThresholdSystem : EntitySystem
         if (weightOfHit <= 0f)
             return;
 
-        var excess = GetExcess(data, total);
+        var excess = GetExcess(data, total, GetWearScale(part, data));
         if (excess.Count == 0)
             return;
 

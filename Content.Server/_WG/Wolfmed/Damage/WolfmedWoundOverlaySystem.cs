@@ -27,7 +27,7 @@ namespace Content.Server._WG.Wolfmed.Damage;
 public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
 {
     /// <summary>What a wound is tinted when its body has no blood reagent to read.</summary>
-    private static readonly Color FallbackBlood = Color.FromHex("#800000");
+    public static readonly Color FallbackBlood = Color.FromHex("#800000");
 
     /// <summary>Bodies a tick takes from the sweep, fixed when the sweep starts so it finishes within its interval.</summary>
     private int _sweepShare = 1;

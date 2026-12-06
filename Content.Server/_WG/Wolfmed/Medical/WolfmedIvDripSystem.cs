@@ -11,6 +11,7 @@ using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Medical;
+using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chat;
@@ -27,6 +28,7 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
@@ -71,12 +73,14 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private ReactiveSystem _reactive = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private WoundTargetResolver _targets = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
@@ -190,9 +194,10 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     private void RipOut(Entity<WolfmedIvDripComponent> ent, EntityUid patient)
     {
         var arms = new List<(EntityUid Part, TargetBodyPart Target)>();
-        foreach (var (id, part) in _body.GetBodyChildrenOfType(patient, BodyPartType.Arm))
+        foreach (var (id, part) in _body.WgLimbs(patient))
         {
-            if (_body.GetTargetBodyPart(part.PartType, part.Symmetry) is { } target)
+            // What the body holds with, which a custom one may have no arm for.
+            if (_body.WgHolds(patient, id) && _targets.GetZone(part) is { } target)
                 arms.Add((id, target));
         }
 
@@ -213,7 +218,16 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
                 : new Dictionary<EntityUid, FixedPoint2>();
 
             var damage = new DamageSpecifier { DamageDict = { [Piercing] = FixedPoint2.New(_ripDamage) } };
-            _damageable.TryChangeDamage(patient, damage, origin: ent.Owner, targetPart: where, canSever: false);
+            // The limb picked, not another of its zone.
+            _targets.Exact = hitPart.IsValid() ? hitPart : null;
+            try
+            {
+                _damageable.TryChangeDamage(patient, damage, origin: ent.Owner, targetPart: where, canSever: false);
+            }
+            finally
+            {
+                _targets.Exact = null;
+            }
 
             // The wound the needle tore: new on the part, or grown by the hit.
             if (hitPart.IsValid() && _ripSeverity > 0f)
@@ -346,8 +360,9 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     }
 
     /// <summary>
-    /// Hypospray-style injection of a beaker or jug. The patient's own blood reagent in it goes back into their blood;
-    /// everything else goes into the chemical stream. What does not fit stays in the container.
+    /// Hypospray-style injection of a beaker or jug. The patient's own blood reagent in it goes back into their blood,
+    /// and so do a dead patient's volume fluids; everything else goes into the chemical stream. What does not fit stays
+    /// in the container.
     /// </summary>
     private void InjectSolution(Entity<WolfmedIvDripComponent> ent, EntityUid container, EntityUid patient, float units)
     {
@@ -361,16 +376,20 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
 
         if (own.Volume > FixedPoint2.Zero)
         {
-            var room = _wgHemophage.BloodRoom(patient) ?? // MeridianTraits: a hemophage's reserve takes blood too
-                (_solutions.ResolveSolution(patient, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var blood)
-                    ? blood.AvailableVolume
-                    : FixedPoint2.Zero);
-            var fits = FixedPoint2.Min(room, own.Volume);
-            if (fits > FixedPoint2.Zero &&
-                (_wgHemophage.TryGiveBlood(patient, fits) || _bloodstream.TryModifyBloodLevel(patient, fits, bloodstream) ||
-                 _wgDeepBlue.TryGive(patient, fits))) // Moyo: deep-blue is the one blood a Moyo takes, and the bloodstream refuses it
-                own.SplitSolution(fits);
+            GiveAsBlood(patient, bloodstream, own);
             leftover.AddSolution(own, _protos);
+        }
+
+        // Nothing metabolises in a corpse, so a volume fluid would only sit in its chemicals: it goes in as volume.
+        if (taken.Volume > FixedPoint2.Zero && _mobState.IsDead(patient) &&
+            GetVolumeFluids(ent.Comp, patient, bloodstream) is { Length: > 0 } fluids)
+        {
+            var volume = taken.SplitSolutionWithOnly(taken.Volume, fluids);
+            if (volume.Volume > FixedPoint2.Zero)
+            {
+                GiveAsBlood(patient, bloodstream, volume, ownBlood: false);
+                leftover.AddSolution(volume, _protos);
+            }
         }
 
         if (taken.Volume > FixedPoint2.Zero)
@@ -391,6 +410,37 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
 
         if (leftover.Volume > FixedPoint2.Zero)
             _solutions.TryAddSolution(soln.Value, leftover);
+    }
+
+    /// <summary>
+    /// As much of <paramref name="fluid"/> as fits goes into the patient's blood as its own blood reagent; what is given
+    /// leaves <paramref name="fluid"/>. Only real blood (<paramref name="ownBlood"/>) reaches a hemophage's reserve or a
+    /// Moyo's deep-blue; a volume fluid goes through the plain bloodstream, which refuses a Moyo.
+    /// </summary>
+    private void GiveAsBlood(EntityUid patient, BloodstreamComponent bloodstream, Solution fluid, bool ownBlood = true)
+    {
+        var room = (ownBlood ? _wgHemophage.BloodRoom(patient) : null) ?? // MeridianTraits: a hemophage's reserve takes blood too
+            (_solutions.ResolveSolution(patient, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var blood)
+                ? blood.AvailableVolume
+                : FixedPoint2.Zero);
+        var fits = FixedPoint2.Min(room, fluid.Volume);
+        if (fits > FixedPoint2.Zero &&
+            (ownBlood && _wgHemophage.TryGiveBlood(patient, fits) || _bloodstream.TryModifyBloodLevel(patient, fits, bloodstream) ||
+             ownBlood && _wgDeepBlue.TryGive(patient, fits))) // Moyo: deep-blue is the one blood a Moyo takes, and the bloodstream refuses it
+            fluid.SplitSolution(fits);
+    }
+
+    /// <summary>The reagents this patient takes as blood volume while dead: by its blood reagent, else saline for flesh.</summary>
+    private string[] GetVolumeFluids(WolfmedIvDripComponent drip, EntityUid patient, BloodstreamComponent bloodstream)
+    {
+        // A hemophage's blood only comes back by feeding.
+        if (_wgHemophage.BloodRoom(patient) != null)
+            return Array.Empty<string>();
+
+        if (drip.VolumeFluids.TryGetValue(bloodstream.BloodReagent, out var listed))
+            return listed.Select(id => id.Id).ToArray();
+
+        return PacksCanTreat(patient) ? drip.DefaultVolumeFluids.Select(id => id.Id).ToArray() : Array.Empty<string>();
     }
 
     /// <summary>

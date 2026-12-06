@@ -140,6 +140,7 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
 
 ### Client
 
+- [`Content.Client/_WG/Cockpit/ActionUIController.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/ActionUIController.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/CollisionWarningBanner.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/CollisionWarningBanner.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/DefaultGameScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/DefaultGameScreen.Cockpit.cs)
 - [`Content.Client/_WG/Cockpit/DockingScreen.Cockpit.cs`](../../../Content.Client/_WG/Cockpit/DockingScreen.Cockpit.cs)
@@ -270,6 +271,9 @@ NAV plot (`WGCockpitAimLines`) and the ship cam (`WGCockpitAimOverlay`, added wh
   - Small cockpit viewports must retain a positive action grid limit.
   - Keep critical alerts in a compact bank beside the cockpit world view.
 - [`Content.Client/UserInterface/Screens/SeparatedChatGameScreen.xaml.cs`](../../../Content.Client/UserInterface/Screens/SeparatedChatGameScreen.xaml.cs): Hidden HUD containers can briefly have zero width while borrowed.
+- [`Content.Client/UserInterface/Systems/Actions/ActionUIController.cs`](../../../Content.Client/UserInterface/Systems/Actions/ActionUIController.cs)
+  - the hotbar needs to know which key a press is for
+  - a fire-group key rebound onto the hotbar's goes to the cockpit
 - [`Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs`](../../../Content.Client/UserInterface/Systems/Chat/Widgets/ResizableChatBox.cs)
   - the cockpit controls chat sizing.
   - preserve the normal chat margins while docked.

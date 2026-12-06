@@ -8,6 +8,7 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Construction;
 using Content.Server.Construction.Components;
 using Content.Server.Materials;
+using Content.Server.StationEvents.Components;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Company;
 using Content.Shared._Mono.ShipRepair.Components;
@@ -21,6 +22,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Materials;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Station.Components;
+using Robust.Server.Physics;
 using Robust.Shared.Player;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -84,6 +86,23 @@ public sealed partial class WGDrydockSystem
         SubscribeLocalEvent<WGDrydockConsoleComponent, WGDrydockBreakMessage>(OnBreak);
         SubscribeLocalEvent<WGSalvagedHardwareComponent, WGFlatpackUnpackedEvent>(OnSalvagedUnpacked);
         SubscribeLocalEvent<WGSalvagedHardwareComponent, PriceCalculationEvent>(OnSalvagedPrice);
+        SubscribeLocalEvent<WGBluespaceEventGridComponent, GridSplitEvent>(OnEventGridSplit);
+    }
+
+    /// <summary>Every piece split off an event grid is marked as one, so it stays protected whatever links it lost.</summary>
+    private void OnEventGridSplit(Entity<WGBluespaceEventGridComponent> ent, ref GridSplitEvent args)
+    {
+        MarkSplitPieces(ent.Owner, args.NewGrids);
+    }
+
+    /// <summary>Marks every new piece of a split event grid as an event grid.</summary>
+    public void MarkSplitPieces(EntityUid grid, IEnumerable<EntityUid> pieces)
+    {
+        foreach (var piece in pieces)
+        {
+            if (piece != grid)
+                EnsureComp<WGBluespaceEventGridComponent>(piece);
+        }
     }
 
     private void OnBreak(EntityUid uid, WGDrydockConsoleComponent comp, WGDrydockBreakMessage args)
@@ -197,7 +216,28 @@ public sealed partial class WGDrydockSystem
         if (HasIndestructibleBarrier(ship))
             return Loc.GetString("drydock-console-break-indestructible");
 
+        if (IsEventGrid(ship))
+            return Loc.GetString("drydock-console-break-event");
+
         return null;
+    }
+
+    /// <summary>
+    /// Whether a grid is a deedless bluespace event grid or a piece split off one. Only the event's own mark counts:
+    /// bought ships and worldgen debris link their pieces the same way, and keep those links after a deed or claim
+    /// changes.
+    /// </summary>
+    public bool IsEventGrid(EntityUid grid)
+    {
+        if (HasComp<ShuttleDeedComponent>(grid))
+            return false;
+
+        if (HasComp<WGBluespaceEventGridComponent>(grid))
+            return true;
+
+        return TryComp<LinkedLifecycleGridChildComponent>(grid, out var child)
+               && HasComp<WGBluespaceEventGridComponent>(child.LinkedUid)
+               && !HasComp<ShuttleDeedComponent>(child.LinkedUid);
     }
 
     /// <summary>

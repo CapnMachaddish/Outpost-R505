@@ -70,3 +70,4 @@ wg-bulk-error-price = Prices moved while you were ordering. Review the new estim
 wg-bulk-error-funds = Your bank can't cover that order.
 wg-bulk-error-stock = The shelf ran short. Lower the quantity.
 wg-bulk-error-many = You already have too many orders running.
+wg-bulk-error-cap = This station only sells so many luxury crates to one buyer at a time. Order fewer, or come back later.

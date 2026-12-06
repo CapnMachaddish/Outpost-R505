@@ -7,6 +7,8 @@
     mode: PlaceFree
   components:
   - type: WGCockpitSeat # WOLFGATE(Cockpit): allow every seat family to host the buckled piloting HUD.
+  # WOLFGATE(SprayPainting): seats accept furniture paint.
+  - type: SprayPaintable
   - type: Animateable
   - type: Clickable
   - type: InteractionOutline

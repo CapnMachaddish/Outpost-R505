@@ -33,8 +33,8 @@ timer instead. Every specialization:
 | `Resources/Prototypes/_WG/ArmorSpecialization/actions.yml` | The thrusters action |
 | `Content.IntegrationTests/Tests/_WG/ArmorSpecialization/WGArmorSpecializationTest.cs` | Tests for every specialization |
 
-Soft shields (`Content.Shared/_WG/SoftShield`) and ricochet plating (`Content.Shared/_WG/ArmorDeflection`) are
-specializations too, but are their own modules with their own READMEs.
+Ricochet plating (`Content.Shared/_WG/ArmorDeflection`) is a specialization too, but is its own module with its own
+README.
 
 ## How a specialization takes effect
 

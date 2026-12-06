@@ -5293,6 +5293,10 @@ WGKitPdvTopcu: null
 WGKitCratePdvTopcu: null
 # WOLFGATE END
 
+# WOLFGATE(EnergyShield) START: suit-integrated shields gave way to worn energy shield emitters
+ModsuitModuleEnergyShield: null
+# WOLFGATE END
+
 # WOLFGATE(Moyo) START: the Moyo gave its liver and kidneys up to the vent and the macrochondria
 # 2026-11-24
 WGOrganMoyoLiver: null

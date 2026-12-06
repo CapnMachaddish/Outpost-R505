@@ -126,7 +126,7 @@ in a fight and not only on paper. Each is one component on the suit, and each re
   - trauma gel, plasma reserve and emergency stasis weave.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/tsfmc.yml)
   - spall liner.
-  - sealed spall liner, plasma reserve and sterile weave.
+  - sealed spall liner, plasma reserve, sterile weave and auto-tourniquet.
   - bone plating.
   - concussion ward.
   - shock absorbers.
@@ -142,7 +142,7 @@ in a fight and not only on paper. Each is one component on the suit, and each re
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/ussp.yml)
   - spall liner.
   - sealed layer.
-  - pain dampener.
+  - pain dampener and auto-tourniquet.
   - concussion ward and pain dampener.
 - [`Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/OuterClothing/Hardsuits/viper_group.yml)
   - trauma gel.

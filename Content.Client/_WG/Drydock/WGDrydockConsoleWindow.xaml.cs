@@ -66,6 +66,10 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     private readonly WGDrydockReadout _salvage = new("drydock-ui-salvage");
     private readonly WGDrydockReadout _cash = new("drydock-ui-chop-cash");
     private readonly WGDrydockReadout _warrant = new("drydock-ui-chop-warrant");
+
+    /// <summary>Why a break posts a warrant, wrapped under the warrant readout.</summary>
+    private readonly RichTextLabel _warrantHint = new() { HorizontalExpand = true, Margin = new Thickness(2, 0) };
+
     private readonly WGDrydockReadout _eta = new("drydock-ui-eta");
     private readonly WGDrydockReadout _expires = new("drydock-ui-expires");
     private readonly WGGlassGauge _progress;
@@ -148,7 +152,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Tint = Red;
         _warrant.Lit = true;
         _warrant.Value = Loc.GetString("drydock-ui-chop-warrant-text");
-        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _cash, _warrant, BreakButton), padding: 10, gap: 4);
+        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
         var supplies = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, SetHeight = SupplyListHeight };
         supplies.AddChild(_supplyList);
         _suppliesPanel = Panel("drydock-ui-supplies", supplies, padding: 10, gap: 4);
@@ -328,7 +332,9 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _cash.Visible = state.BreakOnly && !state.Working && state.BreakRefusal == null;
         _cash.Value = Loc.GetString("drydock-ui-credits", ("price", state.BreakCash.ToString("N0", CultureInfo.InvariantCulture)));
         _cash.Lit = state.BreakCash > 0;
-        _warrant.Visible = state.BreakWarrant && !state.Working;
+        _warrant.Visible = _warrantHint.Visible = state.BreakWarrant && !state.Working;
+        if (_warrantHint.Visible)
+            _warrantHint.SetMessage(Loc.GetString("drydock-ui-chop-warrant-hint"), Muted);
 
         // A chop shop pays in thalers, so it shows its payout in place of the salvage bill unless it refuses the hull.
         _salvage.Visible = state.CanBreak && !state.Working && (!state.BreakOnly || state.BreakRefusal != null);

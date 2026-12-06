@@ -117,9 +117,12 @@ public sealed class ContractFlowTest
         // Supply: an iron quota for Hokkaido. The parcel takes only what is still needed, is not taken short, and is
         // taken the moment it is full on the station.
         WGContract supply = default!;
-        EntityUid parcel = default, surplus = default, stowaway = default;
+        EntityUid parcel = default, surplus = default, stowaway = default, hokkaidoSilo = default;
         await server.WaitAssertion(() =>
         {
+            // MMC stocks Hokkaido's silo with what its supply runs bring in.
+            hokkaidoSilo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(Largest(server, hokkaido), 4.5f, 4.5f));
+            entMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(hokkaidoSilo);
             supply = contracts.PostOffer("WGContractMMCIronQuota")!;
             Assert.That(contracts.TryAccept(mob, supply.Id, board), Is.Null);
             parcel = supply.Items.Single();
@@ -148,6 +151,9 @@ public sealed class ContractFlowTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.Deleted(parcel) || entMan.IsQueuedForDeletion(parcel), Is.True, "The delivered parcel was left behind.");
+            Assert.That(entMan.System<Content.Shared.Materials.SharedMaterialStorageSystem>().GetTotalMaterialAmount(hokkaidoSilo, localOnly: true),
+                Is.GreaterThan(0), "MMC's delivered ore never reached Hokkaido's silo.");
+            entMan.DeleteEntity(hokkaidoSilo);
         });
 
         // A faction station keeps what is delivered: the test colony has no silo, so the goods go to a receiving crate.

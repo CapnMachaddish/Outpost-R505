@@ -21,6 +21,10 @@ touches the wrap itself. Emotes and direct messages strip typed markup permissiv
 The speech verb reads the words without their emphasis tags, and a speech bubble's text runs to the last close tag.
 The client checks a message's length before clearing the input, so an over-long message stays to be shortened.
 
+A radio speaker, such as an intercom or a ship console, says what it hears again. It is handed the raw words
+(`RadioReceiveEvent.WgRawMessage`), not the chat message's text: that is already escaped and converted, and saying it
+again would escape it a second time, so `[italic]` showed as typed.
+
 Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToBBCode`, called from `SendEntitySpeak`,
 `SendEntityWhisper`, `SendEntityDirect`, `SendEntityEmote`, `WgDeafHeard` and `SubtleSystem.TrySendSubtle`.
 
@@ -63,9 +67,12 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
   - markup stripped without throwing, what's left escaped, then emphasis converted
   - the verb reads the words, not their emphasis tags
   - callers pass player text through WgSafeSpeech first, so its only tags are emphasis
+- [`Content.Server/Radio/EntitySystems/RadioDeviceSystem.cs`](../../Radio/EntitySystems/RadioDeviceSystem.cs): the raw words; the chat message's text is already escaped and converted to markup,
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs)
   - emphasis delimiters convert to BBCode after escape (so ~ replacement doesn't corrupt tags)
   - emphasis delimiters convert to BBCode after obfuscation
+  - the raw words, for speakers
+- [`Content.Server/Radio/RadioEvent.cs`](../../Radio/RadioEvent.cs): the words as spoken, for a speaker that says them again
 - [`Content.Shared/Chat/SharedChatSystem.cs`](../../../Content.Shared/Chat/SharedChatSystem.cs)
   - the first close that isn't escaped text from the message
   - was tagEnd \< 0

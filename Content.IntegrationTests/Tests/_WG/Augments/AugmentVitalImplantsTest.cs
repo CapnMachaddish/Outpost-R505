@@ -42,7 +42,7 @@ namespace Content.IntegrationTests.Tests._WG.Augments;
 [TestOf(typeof(WGReviverSystem))]
 public sealed class AugmentVitalImplantsTest
 {
-    private static readonly ProtoId<WGAugmentPrototype>[] Vital =
+    private static readonly WGAugmentPick[] Vital =
         ["WGAugmentNutrimentPump", "WGAugmentReviver", "WGAugmentIatricMonitor"];
 
     [Test]
@@ -81,7 +81,7 @@ public sealed class AugmentVitalImplantsTest
         await server.WaitAssertion(() =>
         {
             var noTraits = new ProtoId<TraitPrototype>[0];
-            var flesh = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
+            var flesh = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
 
             // The pump and the reviver need flesh; the monitor fits any head.
             Assert.That(WGAugmentRules.ValidateImplants("Human", flesh, Vital, noTraits, proto, factory), Is.EquivalentTo(Vital));

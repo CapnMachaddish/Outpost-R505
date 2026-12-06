@@ -54,8 +54,11 @@ public sealed partial class TourniquetSystem : EntitySystem
 
     private bool TryStart(Entity<TourniquetComponent> tourniquet, EntityUid body, EntityUid user)
     {
-        if (!TryComp(user, out TargetingComponent? targeting) ||
-            !_targeting.TryResolveExact(body, targeting.Target, out var part))
+        // WOLFGATE(LimbTargeting) START: of several limbs in the zone, the one picked or the worst that bleeds
+        // if (!TryComp(user, out TargetingComponent? targeting) ||
+        //     !_targeting.TryResolveExact(body, targeting.Target, out var part))
+        if (!_targeting.TryResolveTreatment(body, user, limb => CanApply(body, limb), out var part))
+        // WOLFGATE END
         {
             _popup.PopupEntity(Loc.GetString("tourniquet-selected-part-missing"), body, user);
             return false;

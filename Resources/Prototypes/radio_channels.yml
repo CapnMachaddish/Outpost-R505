@@ -4,6 +4,7 @@
   keycode: ";"
   frequency: 1459
   color: "#2cdb2c"
+  wgIcon: /Textures/_WG/ChatInput/Icons/tower-broadcast.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: CentCom
@@ -11,6 +12,7 @@
   keycode: 'y'
   frequency: 1337
   color: "#2681a5"
+  wgIcon: /Textures/_WG/ChatInput/Icons/crown.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true
 
 - type: radioChannel
@@ -19,6 +21,7 @@
   keycode: 'c'
   frequency: 1353
   color: "#5569ff" # Mono
+  wgIcon: /Textures/_WG/ChatInput/Icons/person-military-rifle.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: Engineering
@@ -26,6 +29,7 @@
   keycode: 'e'
   frequency: 1357
   color: "#ff733c"
+  wgIcon: /Textures/_WG/ChatInput/Icons/screwdriver-wrench.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: Medical
@@ -33,6 +37,7 @@
   keycode: 'm'
   frequency: 1355
   color: "#57b8f0"
+  wgIcon: /Textures/_WG/ChatInput/Icons/kit-medical.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: Science
@@ -40,6 +45,7 @@
   keycode: 'n'
   frequency: 1351
   color: "#cd7ccd"
+  wgIcon: /Textures/_WG/ChatInput/Icons/flask.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: Security
@@ -47,6 +53,7 @@
   keycode: 'g'
   frequency: 1359
   color: "#ff4242"
+  wgIcon: /Textures/_WG/ChatInput/Icons/handcuffs.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: Service
@@ -54,6 +61,7 @@
   keycode: 'v'
   frequency: 1349
   color: "#09b96d"
+  wgIcon: /Textures/_WG/ChatInput/Icons/bell-concierge.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: Supply
@@ -61,6 +69,7 @@
   keycode: 'u'
   frequency: 1347
   color: "#b48b57"
+  wgIcon: /Textures/_WG/ChatInput/Icons/boxes-stacked.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 
 - type: radioChannel
   id: Syndicate
@@ -68,6 +77,7 @@
   keycode: 't'
   frequency: 1213
   color: "#8f4a4b"
+  wgIcon: /Textures/_WG/ChatInput/Icons/mask.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
 #  longRange: true # Frontier - Move to Syndicate Base
 
 - type: radioChannel
@@ -75,6 +85,7 @@
   name: chat-radio-handheld
   frequency: 1330
   color: "#967101"
+  wgIcon: /Textures/_WG/ChatInput/Icons/walkie-talkie.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   # long range since otherwise it'd defeat the point of a handheld radio independent of telecomms
   longRange: true
   showFrequency: true # Frontier
@@ -97,6 +108,7 @@
   keycode: 'f'
   frequency: 1984
   color: "#f6ce64"
+  wgIcon: /Textures/_WG/ChatInput/Icons/compass.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   # long range since otherwise it'd defeat the point of a handheld radio independent of telecomms
   #longRange: true # Frontier - Move to server on cove
 
@@ -106,6 +118,7 @@
   keycode: 'r'
   frequency: 1985
   color: "#BF94E4"
+  wgIcon: /Textures/_WG/ChatInput/Icons/chess-king.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   # long range since otherwise it'd defeat the point of a handheld radio independent of telecomms
   #longRange: true # Frontier - Move to server on cove
 
@@ -116,6 +129,7 @@
   keycode: 'x'
   frequency: 2002
   color: "#2288ff"
+  wgIcon: /Textures/_WG/ChatInput/Icons/robot.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   # long range since I don't wanna make a special xenoborg telecomm server
   longRange: true
 
@@ -126,5 +140,6 @@
   keycode: 'w'
   frequency: 2003
   color: "#ff2222"
+  wgIcon: /Textures/_WG/ChatInput/Icons/shuttle-space.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   # long range since I don't wanna make a special xenoborg telecomm server
   longRange: true

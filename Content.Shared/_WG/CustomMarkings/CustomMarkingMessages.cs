@@ -28,7 +28,8 @@ public sealed class CustomMarkingSaveEvent(
     byte[]? erase = null,
     bool pingPong = false,
     byte[]? glow = null,
-    int? slot = null)
+    int? slot = null,
+    int canvas = CustomMarkingRules.FrameSize)
     : EntityEventArgs
 {
     /// <summary>Echoed in the result, so the editor can tell which save it answers.</summary>
@@ -58,6 +59,9 @@ public sealed class CustomMarkingSaveEvent(
     /// own; <see cref="CustomMarkingScopeEvent"/> moves it.
     /// </summary>
     public readonly int? Slot = slot;
+
+    /// <summary>The size of a facing of <see cref="Pixels"/>: 32, or 64 for a 64 pixel custom body.</summary>
+    public readonly int Canvas = canvas;
 }
 
 /// <summary>Client to server: offer an entry of my library to one character slot, or to every character for null.</summary>
@@ -107,7 +111,8 @@ public sealed class CustomMarkingArtEvent(
     int[]? frameTimes = null,
     byte[]? erase = null,
     bool pingPong = false,
-    byte[]? glow = null)
+    byte[]? glow = null,
+    int canvas = CustomMarkingRules.FrameSize)
     : EntityEventArgs
 {
     public readonly string Hash = hash;
@@ -124,4 +129,7 @@ public sealed class CustomMarkingArtEvent(
 
     /// <summary>The pixels that glow, as <see cref="CustomMarkingArt.Glow"/> holds them. Null for none.</summary>
     public readonly byte[]? Glow = glow;
+
+    /// <summary>The size of a facing of the sheet: 32, or 64 for a 64 pixel custom body.</summary>
+    public readonly int Canvas = canvas;
 }

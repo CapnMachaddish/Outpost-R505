@@ -58,7 +58,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
     private float _scale = 1f;
     private bool _reducedMotion;
 
-    private readonly Dictionary<(TargetBodyPart, string), float> _slides = new();
+    private readonly Dictionary<(TargetBodyPart, string, string), float> _slides = new();
     private float _time;
     private float _spinner;
     private float _nextBlip;
@@ -154,12 +154,12 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
     private void BuildRows(WolfmedSyntheticHudComponent hud, float frameTime)
     {
         _hud.Rows.Clear();
-        var seen = new HashSet<(TargetBodyPart, string)>();
+        var seen = new HashSet<(TargetBodyPart, string, string)>();
         var fresh = false;
 
         foreach (var fault in hud.Faults)
         {
-            var key = (fault.Part, fault.Line);
+            var key = (fault.Part, fault.Line, fault.Name);
             seen.Add(key);
             if (!_slides.TryGetValue(key, out var slide))
             {
@@ -172,7 +172,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
 
             _hud.Rows.Add(new WolfmedSyntheticHudOverlay.Row(
                 Loc.GetString(Tag(fault.Severity)),
-                Loc.GetString(WolfmedSyntheticHudLineSystem.PartKey(fault.Part)),
+                fault.Name.Length > 0 ? fault.Name.ToUpperInvariant() : Loc.GetString(WolfmedSyntheticHudLineSystem.PartKey(fault.Part)),
                 Loc.GetString(fault.Line),
                 fault.Severity,
                 slide));

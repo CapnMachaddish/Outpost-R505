@@ -75,8 +75,14 @@ public sealed class CustomMarkingFrameStrip : BoxContainer
             preview.ArtFrame = i;
             preview.Facing = facing;
             tile.Pressed = i == picked;
-            time.Text = Loc.GetString("wg-custom-marking-editor-frame-seconds", ("seconds", art.GetFrameTime(i) / 1000f));
+            time.Text = Loc.GetString("wg-custom-marking-editor-frame-seconds", ("seconds", Seconds(art.GetFrameTime(i))));
         }
+    }
+
+    /// <summary>A frame time in milliseconds as seconds to show, to two decimals: a float would show all its digits.</summary>
+    public static double Seconds(int milliseconds)
+    {
+        return Math.Round(milliseconds / 1000.0, 2);
     }
 
     private void AddTile()
