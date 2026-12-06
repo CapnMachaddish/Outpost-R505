@@ -62,13 +62,15 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: MeleeWeapon
+    armorPenetration: 0.4 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 50
+      types:
+        Slash: 40
+        Piercing: 10
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 66
+      types:
+        Piercing: 66
   - type: Tackle
     stunMin: 6
     stunMax: 10
@@ -148,8 +150,8 @@
   # WOLFGATE: cut RMCActionOrder
   - type: StunHostilesOnStep
     damage:
-      groups:
-        Brute: 20
+      types:
+        Blunt: 20
   # WOLFGATE: cut IntelRecoverCorpseObjectiveOnDeath (intel)
   - type: XenoRankNames
     rankNames:
@@ -159,8 +161,8 @@
       5: rmc-xeno-mature-king
   - type: XenoRend
     damage:
-      groups:
-        Brute: 25
+      types:
+        Slash: 25
   - type: XenoBulwarkOfTheHive
   - type: XenoDoom
   - type: XenoDestroy

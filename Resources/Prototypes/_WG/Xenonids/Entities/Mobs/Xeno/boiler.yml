@@ -88,17 +88,19 @@
     inject:
       RMCMolecularAcid: 6
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: XenoSprayAcid
     acid: XenoAcidSprayStrong
     barricadeDamage:
       types:
         Heat: 5
   - type: MeleeWeapon
+    armorPenetration: 0.3 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 22.5
+      types:
+        Slash: 18
+        Piercing: 4.5
   - type: Tackle
     chance: 0.25
     stunMin: 3
@@ -231,8 +233,8 @@
     inject:
       RMCMolecularAcid: 6
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: XenoAcidMine
   - type: XenoAcidShotgun
   - type: XenoDeployTraps

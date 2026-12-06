@@ -5271,3 +5271,21 @@ half an organ needs treatment: cryoxadone's `WolfmedMendOrgans` mends it at any 
 enough for the drug to work. Neither touches the brain (Mannitol and brain repair), a failed organ (the heal-organ
 surgeries), a cybernetic organ or a chassis. Internal bleeding stays surgery's. `WolfmedMedicalLoopPassTest` checks
 both.
+
+## Claws are Claw hits (2026-12-05)
+
+Complaint: since Wolfmed, xenonids and chimera barely put anyone down. RMC's claws were `Brute` group damage, split in
+three, so a ravager's 45 landed as 15 Slash, 15 Blunt and 15 Piercing: under the artery (Slash 22), tendon (16) and
+torso reach (Slash 18) lines, and its pain drained between swings at `wolfmed.pain_loose_recovery` because no wound held
+a floor. Xeno damage is now concentrated by type (claws 80% Slash and 20% Piercing, stabs Piercing; Xenonids README),
+higher castes and chimera claws carry armour penetration, and a new cause, `Claw`, declared on every xeno and on the
+chimera fleshbeast base, makes `WGWolfmedRuleClawLaceration` replace the plain cut with `WGWolfmedClawLacerationWound`:
+pain 1.2 per severity from 3, bleeding 0.3 to 0.6, infection risk 2, and `continue` so the artery and tendon rules still
+roll. It sits off every ladder so the artery the same swing opens is not folded into it. Headbite and the Finesse mark
+take a Downed body as RMC's critical one. Measured one claw a second (`XenoWolfmedDownTest`), hits to Downed now and
+with the old claws as unarmed hits, bare / M82c (T2) / M86 (T3): drone 7 (10) / 13 (16) / 15 (19); warrior 3 (6) / 7 (11) /
+9 (13); ravager 3 (5) / 4 (9) / 4 (10); chimera horror 8 (12) / 13 (25) / 14 (30), with the clawer's own AI off. Crew are nearly always armoured, so the
+armoured columns are the ones that matter: penetration and the artery line (a ravager's claw still clears Slash 22
+through a T3 suit, a warrior's does not) do most of the work there. A Downed body a xeno or fleshbeast is pulling can't
+struggle free (`WolfmedInescapableGripComponent` on the puller makes `WolfmedGrabResistSystem` refuse the struggle):
+the struggle's chance to break a grip let a downed marine slip a xeno dragging them to the nest.

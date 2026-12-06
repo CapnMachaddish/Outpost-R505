@@ -19,7 +19,7 @@ acts only on fleshbeasts that are polymorphs, so ghost-role and mapped fleshbeas
 polymorph from the corpse, which also stops lab Letoferol's revert-on-death and later Mesotaxinide from swapping the
 corpse for the body.
 
-Fleshbeast claws inject Letoferol through armour and suits (`pierceArmor` on both melee injectors), so a few hits turn a victim mid-fight; armour that resisted poison used to block every injection. Avali and felionoids carry the `Humanoid` tag Letoferol requires, so they turn like everyone else. Fire burns a fleshbeast at 3 Heat per stack instead of 20, so burning no longer kills one in under a second.
+Fleshbeast claws inject Letoferol through armour and suits (`pierceArmor` on both melee injectors), so a few hits turn a victim mid-fight; armour that resisted poison used to block every injection. The claws also get through a quarter of worn armour and are Wolfmed `Claw` hits, which leave the claw laceration: it bleeds hard and its pain holds between swings. A Downed body a fleshbeast is pulling can't struggle free (`WolfmedInescapableGrip`). Avali and felionoids carry the `Humanoid` tag Letoferol requires, so they turn like everyone else. Fire burns a fleshbeast at 3 Heat per stack instead of 20, so burning no longer kills one in under a second. Horrors and beasts have 20% more health than in Mono (horror 600 crit and 720 dead, beast 84 dead), with their slowdown points raised to match.
 
 Chimeras can only growl out loud and talk through the Letoferol hivemind, a Starlight collective mind their lungs grant.
 Whoever takes a fleshbeast is told how in chat (`MindGreetingComponent`): pick Collective Mind in the channel selector
@@ -111,8 +111,15 @@ Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTre
 - [`Content.Shared/Chat/SharedChatSystem.cs`](../../../Content.Shared/Chat/SharedChatSystem.cs): with a default mind a key needs a space after it, so "+look" isn't sent as "ook"
 - [`Resources/Locale/en-US/_Mono/radio.ftl`](../../../Resources/Locale/en-US/_Mono/radio.ftl): the radio channel is gone; chimeras talk on the Letoferol collective mind
 - [`Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml`](../../../Resources/Prototypes/_HL/Entities/Mobs/Species/synth.yml): every other playable species has it; Letoferol only turns Humanoid-tagged mobs
-- [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera.yml): one-shot flesh tick nest, validated server-side against ChimeraFleshKudzu.
+- [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera.yml)
+  - 20% more health and slowdown points to match (Mono: 500 crit, 600 dead, slow at 250/325/400)
+  - one-shot flesh tick nest, validated server-side against ChimeraFleshKudzu.
+  - gibs at its new death threshold; Mono had 70
+  - 20% more health and slowdown points to match (Mono: 70 dead, slow at 30/40/50)
 - [`Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml`](../../../Resources/Prototypes/_Mono/Entities/Mobs/Chimera/chimera_base.yml)
+  - claws get through part of the armour, as Wolfmed made armoured crew too tanky
+  - claws leave Wolfmed's claw laceration, which holds pain and bleeds
+  - a Downed body can't struggle out of a fleshbeast's grip
   - claws turn armoured victims too; armour used to block every hit
   - was 20, which with the 1.4 Heat weakness killed a 200 HP fleshbeast in under a second
   - a converted fleshbeast drops the body it was made from when it dies

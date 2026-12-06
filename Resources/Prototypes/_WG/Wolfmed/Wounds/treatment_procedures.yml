@@ -517,6 +517,21 @@
   - text: wolfmed-treatment-step-wolfmed-avulsion-wound-4
 
 - type: wolfmedTreatmentProcedure
+  id: WGWolfmedClawLacerationWound
+  summary: wolfmed-treatment-short-wolfmed-claw-laceration-wound
+  steps:
+  - text: wolfmed-treatment-step-wolfmed-claw-laceration-wound-1
+    tool: Gauze
+    done: [ BleedingStopped ]
+  - text: wolfmed-treatment-step-wolfmed-claw-laceration-wound-2
+    tool: MedicatedSuture
+    done: [ Sutured ]
+  - text: wolfmed-treatment-step-wolfmed-claw-laceration-wound-3
+    reagent: Ethanol
+    done: [ Cleaned ]
+  - text: wolfmed-treatment-step-wolfmed-claw-laceration-wound-4
+
+- type: wolfmedTreatmentProcedure
   id: WGWolfmedCrushInjuryWound
   summary: wolfmed-treatment-short-wolfmed-crush-injury-wound
   steps:

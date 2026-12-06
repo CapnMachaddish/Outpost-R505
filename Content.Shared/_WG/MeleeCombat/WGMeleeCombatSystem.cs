@@ -15,6 +15,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
@@ -405,6 +406,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                 if (combatant.WindupWeapon != null)
                     return false;
 
+                if (IsNpc(attacker))
+                    return !(TryComp<StaminaComponent>(attacker, out var npcStamina) && npcStamina.Critical);
+
                 var cost = LightSwingCost(attacker, weapon, combatant);
                 if (CanAfford(attacker, cost))
                     return true;
@@ -428,9 +432,12 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             if (now >= combatant.LightChainResetAt)
                 combatant.LightChain = 0;
 
-            var cost = LightSwingCost(attacker, weapon, combatant) * swings;
+            var cost = IsNpc(attacker) ? 0f : LightSwingCost(attacker, weapon, combatant) * swings;
             if (cost > 0f)
+            {
                 _stamina.TakeStaminaDamage(attacker, cost, visual: false, immediate: false);
+                Exert(combatant);
+            }
 
             combatant.LightChain += swings;
             combatant.LightChainResetAt = now +
@@ -456,7 +463,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         }
 
         combatant.Releasing = false;
-        Exert(combatant);
+        // A free light swing spends nothing, so it doesn't hold off catching breath.
+        if (attack is not LightAttackEvent)
+            Exert(combatant);
         if (_timing.CurTime < combatant.RiposteUntil)
             combatant.RiposteUntil = TimeSpan.Zero;
 
@@ -517,6 +526,15 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         return HasComp<WGMeleeCombatantComponent>(user)
             ? baseAngle * CurrentMode(user, weapon).AngleMultiplier
             : baseAngle;
+    }
+
+    /// <summary>
+    /// An awake NPC. Its light swings are free, though not while stamina-critical: it can't pace its stamina, so a cost
+    /// only stalled its swings until they landed mid-step.
+    /// </summary>
+    private bool IsNpc(EntityUid uid)
+    {
+        return HasComp<ActiveNPCComponent>(uid) && !HasComp<ActorComponent>(uid);
     }
 
     private bool CanAfford(EntityUid uid, float cost)

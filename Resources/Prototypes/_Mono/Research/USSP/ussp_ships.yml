@@ -22,9 +22,10 @@
   - ShipVoucherUsspDrakon
   - ShipVoucherUsspTayfun
   # WOLFGATE(OldVessels) START: classic ship LPCs
-  - ShipVoucherUsspSulak
   - ShipVoucherUsspRemontnik
   # WOLFGATE END
+  # WOLFGATE(Community): USSP T2 LPC for the PPU Akula
+  - ShipVoucherUsspWGAkula
   technologyPrerequisites:
   - UsspBasicShips
   position: 3, -16

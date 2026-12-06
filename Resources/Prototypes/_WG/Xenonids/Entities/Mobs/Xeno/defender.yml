@@ -64,12 +64,13 @@
   - type: XenoFortify
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 27.5
+      types:
+        Slash: 22
+        Piercing: 5.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 36
+      types:
+        Piercing: 36
     soundHit:
         collection: Punch
         params:
@@ -155,21 +156,24 @@
     popup: rmc-xeno-steelcrest-popup
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 22.5
+      types:
+        Slash: 18
+        Piercing: 4.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: XenoFortify
     armor: 10
     frontalArmor: 15
     changeExplosionWeakness: false
     canHeadbuttFortified: true
     canMoveFortified: true
+    # Only the claw's own types take it (ExclusiveAdd), so it is split as the claw is: still -10 in all.
     damageAddedFortified:
-      groups:
-        Brute: -10
+      types:
+        Slash: -8
+        Piercing: -2
   - type: XenoHeadbutt
     damage:
       types:

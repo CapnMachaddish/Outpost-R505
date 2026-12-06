@@ -69,14 +69,16 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: MeleeWeapon
+    armorPenetration: 0.3 # Wolfmed: higher castes' claws get through part of the armour
     attackRate: 1.05
     damage:
-      groups:
-        Brute: 45
+      types:
+        Slash: 36
+        Piercing: 9
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 54
+      types:
+        Piercing: 54
   - type: Tackle
     max: 5
     chance: 0.35
@@ -149,14 +151,14 @@
     destroyObjects: true
   - type: XenoEmpower
     damageIncreasePer:
-      groups:
-        Brute: 2
+      types:
+        Slash: 2
     damageTailIncreasePer:
-      groups:
-        Brute: 2.4
+      types:
+        Piercing: 2.4
     leapDamage:
-      groups:
-        Brute: 45
+      types:
+        Slash: 45
   - type: VehicleDamageMultiplier
     multiplier: 3
   - type: XenoScissorCut
@@ -218,16 +220,16 @@
   - type: XenoRage
   - type: XenoEviscerate
     damageAtRageLevels:
-    - groups:
-        Brute: 5
-    - groups:
-        Brute: 10
-    - groups:
-        Brute: 25
-    - groups:
-        Brute: 45
-    - groups:
-        Brute: 70
+    - types:
+        Slash: 5
+    - types:
+        Slash: 10
+    - types:
+        Slash: 25
+    - types:
+        Slash: 45
+    - types:
+        Slash: 70
     rangeAtRageLevels: [1.5, 1.5, 1.5, 2.5, 2.5]
     windupReductionAtRageLevels: [0, 0.2, 0.4, 0.6, 1]
   - type: XenoFling # TODO RMC14 target head
@@ -240,8 +242,8 @@
     dazeTime: 4
     throwSpeed: 12
     damage:
-      groups:
-        Brute: 20
+      types:
+        Blunt: 20
   - type: XenoHidden
   # WOLFGATE: cut RMCActionOrder
 
@@ -303,12 +305,13 @@
   - type: MeleeWeapon
     attackRate: 0.9
     damage:
-      groups:
-        Brute: 35
+      types:
+        Slash: 28
+        Piercing: 7
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 48
+      types:
+        Piercing: 48
   - type: XenoClaws
     clawType: VerySharp
   - type: XenoSpikeShield

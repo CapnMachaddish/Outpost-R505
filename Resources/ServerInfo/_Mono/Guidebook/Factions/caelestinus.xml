@@ -1,4 +1,4 @@
-<!-- WOLFGATE(LoreBook) START: one origin for Caelestinus, which now holds the Bench; the upstream text is kept in the comment below -->
+<!-- WOLFGATE(LoreBook) START: Caelestinus as the Round Table's hub, and the Bench as the fleet's jurists; the upstream text is kept in the comment below -->
 <!--
     # Caelestinus
 
@@ -17,12 +17,16 @@
 -->
 <Document>
     # Caelestinus
-    Caelestinus Central was built forty years ago by a trade company, under TSF and USSP guns, as a harbour for the people pouring into Colossus. When the Federation tried to rule its trade, the company declared itself neutral. It has answered to no navy since.
+    Caelestinus Central was built as the hub of Operation Roundtable. It was the seventh Freeport, and the exchange through which the [textlink="Union's" link="USSP_Entry"] other six were meant to trade. The Dynasty chose its plot, in the middle of six dead pillars that nobody understood at the time.
 
-    During the reignited war, Federation contractors sent to secure the colonies watched how the TSFMC fought, laid down their contracts and came to Caelestinus. Some still call them ColSec. They became the station's guard, and since the Caelestinus Accord they are [textlink="the Bench" link="WGLoreJudges"].
+    When the United Nations began the Requisition, the Union armed itself to resist. Central's administrators declared the hub neutral, to protect the people living aboard. It has answered to no navy since. The Union still calls it the seventh Freeport. Central does not.
+
+    The UN fleet's own jurists arrived not long afterwards. They had argued that the fleet's mandate could not override the United Nations Charter. When they lost that argument, they crossed over to Central rather than serve under the mandate. Some people still call them ColSec.
+
+    The UN fleet's medical service followed them, because it would not refuse a patient on orders. Since the Caelestinus Accord, the jurists have been known as [textlink="the Bench" link="WGLoreJudges"].
 
     Caelestinus is run in two halves:
-    - [bold]The Bench[/bold]: the [bold]Overseer[/bold] and the [bold]judges[/bold]. They hold the anchors, the station and the [textlink="Common Writ" link="WGCommonWrit"].
+    - [bold]The Bench[/bold]: the [bold]Overseer[/bold] and the [bold]judges[/bold]. They hold the anchors, the station, and the [textlink="Common Writ" link="WGCommonWrit"].
     - [bold]Medical Dispatch[/bold]: the [bold]Director of Care[/bold] and the [bold]Emergency Responders[/bold]. They answer for everyone, the Bench's prisoners included.
 
     Caelestinus keeps three oaths and does not compromise on them:
@@ -30,6 +34,6 @@
     > Bring down any threat to their well-being.
     > Answer to no navy.
 
-    Caelestinus Central sits at the heart of the sector, in the middle of [textlink="the Lattice" link="WGLoreLattice"]. It is the one place in Colossus where the TSF and the Vanguard drink at the same bar, because the Writ forbids them anything else.
+    Caelestinus Central sits at the heart of the sector, in the middle of [textlink="the Lattice" link="WGLoreLattice"]. The United Nations and the Dynasty signed [textlink="the Accord" link="WGLoreAccord"] here, and their soldiers now drink in the same bar. The Writ forbids them to fight aboard, but these days it rarely needs to.
 <!-- WOLFGATE END -->
 </Document>

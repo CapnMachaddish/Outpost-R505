@@ -20,11 +20,12 @@
         Base: icon
       Dead:
         Base: dead
+  # WOLFGATE(Chimera) START: 20% more health and slowdown points to match (Mono: 500 crit, 600 dead, slow at 250/325/400)
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      600: Critical
+      720: Dead
     allowRevives: false
   - type: MobState
     allowedStates:
@@ -33,9 +34,10 @@
     - Dead
   - type: SlowOnDamage
     speedModifierThresholds:
-      250: 0.85
-      325: 0.75
-      400: 0.3
+      300: 0.85
+      390: 0.75
+      480: 0.3
+  # WOLFGATE END
   - type: MeleeWeapon
     altDisarm: false
     autoAttack: true
@@ -105,7 +107,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 70
+        damage: 84 # WOLFGATE(Chimera): gibs at its new death threshold; Mono had 70
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -117,10 +119,11 @@
           FoodMeat:
             min: 1
             max: 1
+  # WOLFGATE(Chimera) START: 20% more health and slowdown points to match (Mono: 70 dead, slow at 30/40/50)
   - type: MobThresholds
     thresholds:
       0: Alive
-      70: Dead
+      84: Dead
     allowRevives: false
   - type: MobState
     allowedStates:
@@ -128,9 +131,10 @@
     - Dead
   - type: SlowOnDamage
     speedModifierThresholds:
-      30: 0.75
-      40: 0.5
-      50: 0.25
+      36: 0.75
+      48: 0.5
+      60: 0.25
+  # WOLFGATE END
   - type: MeleeWeapon
     attackRate: 1.5
     soundHit:

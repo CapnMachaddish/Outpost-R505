@@ -1,0 +1,130 @@
+- type: soundCollection
+  id: WGWarcryMale
+  files:
+  - /Audio/_WG/Warcry/male1.ogg
+  - /Audio/_WG/Warcry/male2.ogg
+  - /Audio/_WG/Warcry/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryFemale
+  files:
+  - /Audio/_WG/Warcry/female1.ogg
+  - /Audio/_WG/Warcry/female2.ogg
+  - /Audio/_WG/Warcry/female3.ogg
+  - /Audio/_WG/Warcry/female4.ogg
+  - /Audio/_WG/Warcry/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryAny
+  files:
+  - /Audio/_WG/Warcry/male1.ogg
+  - /Audio/_WG/Warcry/male2.ogg
+  - /Audio/_WG/Warcry/male3.ogg
+  - /Audio/_WG/Warcry/female1.ogg
+  - /Audio/_WG/Warcry/female2.ogg
+  - /Audio/_WG/Warcry/female3.ogg
+  - /Audio/_WG/Warcry/female4.ogg
+  - /Audio/_WG/Warcry/female5.ogg
+
+- type: entity
+  id: WGActionWarcry
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 300
+    icon: Interface/Actions/scream.png
+    itemIconStyle: NoItem
+    event: !type:WGWarcryActionEvent
+
+# The marines.
+- type: wgWarcry
+  id: WGWarcryTsf
+  criers: [ TSF, TSFHighComm ]
+  rallies: [ TSF, TSFHighComm ]
+  range: 9
+  duration: 30
+  rest: 300
+  painSuppression: 60
+  staminaCoefficient: 0.5
+  auraColor: "#4b92db"
+  # By the scream of the body crying. A scream listed nowhere is used as the cry itself.
+  voices:
+  - screams: [ MaleScreams, /Audio/Voice/Human/wilhelm_scream.ogg ]
+    sound: { collection: WGWarcryMale }
+  - screams: [ FemaleScreams, WGScreamsHumanFemaleAlt ]
+    sound: { collection: WGWarcryFemale }
+  - screams:
+    - /Audio/_EinsteinEngines/Voice/IPC/robot-scream.ogg
+    - /Audio/_Goobstation/Voice/Cyborg/borgscream.ogg
+    - /Audio/_WG/EmoteVoices/Scream/scream_silicon.ogg
+    - SiliconScreams
+    - ProtoHumanMScreams
+    - ProtoHumanFScreams
+    - ProtoArachnidScreams
+    - ProtoAvaliScreams
+    - ProtoFelionoidScreams
+    - ProtoMothScreams
+    - ProtoVoxScreams
+    - ProtoVulpScreams
+    sound: { collection: WGWarcryRobotMale }
+    female: { collection: WGWarcryRobotFemale }
+  - screams:
+    - /Audio/Voice/Reptilian/reptilian_scream.ogg
+    - /Audio/_WG/EmoteVoices/Scream/hiss6.ogg
+    - WGScreamsLizard
+    - HydrakinScream
+    sound: { collection: WGWarcryLizardMale }
+    female: { collection: WGWarcryLizardFemale }
+  - screams:
+    - /Audio/Voice/Moth/moth_scream.ogg
+    - /Audio/Voice/Arachnid/arachnid_scream.ogg
+    sound: { collection: WGWarcryInsectMale }
+    female: { collection: WGWarcryInsectFemale }
+  - screams:
+    - /Audio/_Starlight/Effects/avali_scream.ogg
+    - /Audio/_Moffstation/Voice/Resomi/resomi_scream.ogg
+    - /Audio/_WG/EmoteVoices/Scream/raptorscream.ogg
+    - /Audio/_WG/EmoteVoices/Scream/voxscream.ogg
+    - /Audio/_Mono/Voice/bagawk.ogg
+    - HarpyScreams
+    - VoxScreams
+    sound: { collection: WGWarcryBirdMale }
+    female: { collection: WGWarcryBirdFemale }
+  - screams:
+    - /Audio/_WG/EmoteVoices/Scream/scream_cat.ogg
+    - /Audio/_WG/EmoteVoices/Scream/gorilla.ogg
+    - /Audio/_WG/EmoteVoices/Scream/scugscream_1.ogg
+    - FelinidScreams
+    - FelionoidScreams
+    - WGVulpkaninScreams
+    - ShadekinMaleScreams
+    - ShadekinFemaleScreams
+    - ShadowkinMaleScreams
+    - GoblinScreams
+    - WGScreamsMonkey
+    sound: { collection: WGWarcryBeastMale }
+    female: { collection: WGWarcryBeastFemale }
+  - screams:
+    - /Audio/Animals/mouse_squeak.ogg
+    - /Audio/_WG/EmoteVoices/Scream/rodentscream.ogg
+    sound: { collection: WGWarcryMouseMale }
+    female: { collection: WGWarcryMouseFemale }
+  - screams:
+    - /Audio/Voice/Diona/diona_scream.ogg
+    sound: { collection: WGWarcryPlantMale }
+    female: { collection: WGWarcryPlantFemale }
+  - screams:
+    - /Audio/Voice/Skeleton/skeleton_scream.ogg
+    - /Audio/_WG/EmoteVoices/Scream/scream_skeleton.ogg
+    - /Audio/_WG/EmoteVoices/Scream/zombie_scream.ogg
+    - WGScreamsEthereal
+    - WGScreamsPlasmaman
+    sound: { collection: WGWarcryHollowMale }
+    female: { collection: WGWarcryHollowFemale }
+  screamPitch: 0.9
+  sound:
+    collection: WGWarcryAny
+  shouts:
+  - wg-warcry-tsf-shout-1
+  - wg-warcry-tsf-shout-2
+  - wg-warcry-tsf-shout-3

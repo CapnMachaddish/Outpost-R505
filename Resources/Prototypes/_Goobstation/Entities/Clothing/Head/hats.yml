@@ -2,7 +2,7 @@
   parent: [ClothingHeadBase]
   id: ClothingHeadHatBeretEliteNavyOfficer
   name: elite navy officer's beret
-  description: A navy blue beret with the silver shield of the Trans Solar Federation.
+  description: A navy blue beret with the silver shield of the United Nations Trans-Solar Federation. # WOLFGATE(LoreBook): the UN name; was "Trans Solar Federation"
   components:
   - type: Sprite
     sprite: _Goobstation/Clothing/Head/Hats/navy_officer_beret.rsi

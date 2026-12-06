@@ -64,10 +64,12 @@
   - type: XenoClaws
     clawType: Sharp
   - type: MeleeWeapon
+    armorPenetration: 0.15 # Wolfmed: higher castes' claws get through part of the armour
     attackRate: 0.75
     damage:
-      groups:
-        Brute: 35
+      types:
+        Slash: 28
+        Piercing: 7
   - type: Tackle
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.7
@@ -119,8 +121,8 @@
     resetMeleeCooldown: true
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 42
+      types:
+        Piercing: 42
   - type: XenoEvolution
     strains:
     - RMCXenoLurkerVampire
@@ -164,26 +166,27 @@
     targetJitterTime: 1
     targetCameraShakeStrength: 1
     damage:
-      groups:
-        Brute: 40
+      types:
+        Slash: 40
   - type: XenoTailJab
     attackEffect: RMCEffectTailHit
     damage:
-      groups:
-        Brute: 50
+      types:
+        Piercing: 50
   - type: XenoFlurry
     damage:
-      groups:
-        Brute: 35
+      types:
+        Slash: 35
   - type: XenoHeadbite
     damage:
-      groups:
-        Brute: 60
+      types:
+        Piercing: 60
   - type: MeleeWeapon
     attackRate: 0.93
     damage:
-      groups:
-        Brute: 30
+      types:
+        Slash: 24
+        Piercing: 6
   - type: MovementSpeedModifier
     baseWalkSpeed: 3
     baseSprintSpeed: 6
