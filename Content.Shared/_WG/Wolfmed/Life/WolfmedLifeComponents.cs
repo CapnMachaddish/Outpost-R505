@@ -130,6 +130,13 @@ public sealed partial class WolfmedCprComponent : Component
 {
     [ViewVariables]
     public TimeSpan Ends;
+
+    /// <summary>
+    /// Until when the hands on the chest come with rescue breaths. A rescuer or a patient without lungs leaves it
+    /// behind: chest compressions alone, which slow the clock less and answer for no airway.
+    /// </summary>
+    [ViewVariables]
+    public TimeSpan BreathsEnd;
 }
 
 /// <summary>

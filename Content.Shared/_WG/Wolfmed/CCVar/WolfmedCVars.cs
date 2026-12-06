@@ -322,6 +322,23 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> BrainCprFloor =
         CVarDef.Create("wolfmed.brain_cpr_floor", 0.4f, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Drain multiplier under chest compressions alone, the CPR of a rescuer or a patient without lungs. It slows
+    /// what the heart was failing to move; a drain of the airway (no air, damaged lungs, sedation) keeps its rate.
+    /// </summary>
+    public static readonly CVarDef<float> BrainCprCompressionFactor =
+        CVarDef.Create("wolfmed.brain_cpr_compression_factor", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Brain oxygenation chest compressions alone hold a living arrested body at. 0.25, under the damage line, so
+    /// the brain goes on losing tissue slowly: about 29 minutes from a full brain against about 7.5 with no hands
+    /// on the chest. Organ health is kept in hundredths and a second's loss is rounded down, so the time moves in
+    /// steps: over 0.32 nothing is lost, 0.25 to 0.32 is that 29 minutes, 0.17 to 0.24 about 17, and under that
+    /// 11 to 13. 0 turns the hold off and compressions only slow the drain.
+    /// </summary>
+    public static readonly CVarDef<float> BrainCprCompressionFloor =
+        CVarDef.Create("wolfmed.brain_cpr_compression_floor", 0.25f, CVar.SERVERONLY);
+
     /// <summary>Drain multiplier while an epinephrine-class stimulant is metabolising.</summary>
     public static readonly CVarDef<float> BrainStimulantFactor =
         CVarDef.Create("wolfmed.brain_stimulant_factor", 0.6f, CVar.SERVERONLY);

@@ -17,7 +17,8 @@ failing, as a sealed autodoc does);
 examining a severed limb, which says how fresh it still is and whether it would go back on dead;
 Shitmed's surgeries with Wolfmed's steps (tend wounds, weld chassis, rewire); the autodoc pod (queued
 and AUTO-triaged procedures, a voice, a sealed atmosphere, welder repair, a blood reservoir); the synthetic HUD and health bars for
-IPCs; the crawl, call-for-help and dying actions of a downed body. Admins have the `damage` command's body-part
+IPCs; the crawl, call-for-help and dying actions of a downed body; CPR from any species, as chest compressions alone
+where the rescuer or the patient has no lungs (`WolfmedRevivalSystem.GetCprKind`). Admins have the `damage` command's body-part
 form (`DamageCommand.Wolfmed.cs`) and the debug crate.
 
 Entry points: `WolfmedDamageableSystem` (`Content.Shared/_WG/Wolfmed/Compat`, the seam every damage change
@@ -374,6 +375,7 @@ Skipped ("dirty-disposed").
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedBreathingClockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedBreathingClockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedBurnScenarioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedBurnScenarioTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedCauseScenarioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedCauseScenarioTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedCompressionCprTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedCompressionCprTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedConditionEmoteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedConditionEmoteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedConsequencesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedConsequencesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedCrawlingActionsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/Scenarios/WolfmedCrawlingActionsTest.cs)
@@ -1090,6 +1092,11 @@ Skipped ("dirty-disposed").
   - a lethal round kills a wound host and leaves its tier's gore; anything else takes the old hit
 - [`Content.Server/_EinsteinEngines/Medical/CPR/CPRSystem.cs`](../../_EinsteinEngines/Medical/CPR/CPRSystem.cs)
   - BRAIN
+  - lungs decide what CPR is worth, not whether it happens
+  - chest compressions alone go past a covered mouth
+  - chest compressions alone say so
+  - the healing is the rescue breaths', and chest compressions alone give none
+  - a body that stopped being one hands can help ends the CPR, as the start refuses it
   - BRAIN: on a wound host, CPR marks the chest as being worked on for the do-after's
 - [`Content.Server/_EinsteinEngines/Silicon/BlindHealing/BlindHealingSystem.cs`](../../_EinsteinEngines/Silicon/BlindHealing/BlindHealingSystem.cs)
   - the repaired body, not the glass
@@ -1792,6 +1799,7 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/ipc.yml)
   - P5-1/P5-2, PROTO Q: IPCs become wound hosts.
   - P5-D10/U1: IPCs get pain shock, as Onyx's do.
+  - an IPC gives CPR as chest compressions alone, having no lungs for the breaths.
   - P5-2/P5-D4/U16: an IPC's bloodstream carries its own fluid.
   - playtest 3 IPC 2: was Oil, lamp oil a lit welder set alight in its own puddle
   - fluid loss deals an IPC no damage.
@@ -2151,6 +2159,7 @@ Skipped ("dirty-disposed").
   - W4: rinses caustic residue off a wound host.
   - W6: cools a cybernetic limb running hot.
   - W5: antiseptics clean open wounds on touch.
+  - every species gives CPR; one with no lungs gives chest compressions alone.
   - D20-D22, P2-D7, P2-D9: organic species get wound hosting, pain and a Blunt gib threshold.
   - D29: passive regen is neutralised on wound hosts.
 - [`Resources/Prototypes/Entities/Mobs/Species/diona.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/diona.yml)

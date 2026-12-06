@@ -14,6 +14,8 @@
   # IpcBodyPartProfile leaves canFeelPain at its default (true). EmoteOnDamage is deliberately NOT added:
   # Onyx's copy uses the broken `emotes:` key (DECISIONS 8.2-3) and MobIpc's allowedEmotes are Boop/Whirr.
   - type: PainShockTarget
+  # WOLFGATE(Wolfmed): an IPC gives CPR as chest compressions alone, having no lungs for the breaths.
+  - type: CPRTraining
   # WOLFGATE(Wolfmed): P5-2/P5-D4/U16: an IPC's bloodstream carries its own fluid.
   # Onyx's bloodReferenceSolution (Oil 250) maps onto Wolfgate's classic
   # bloodReagent + bloodMaxVolume; WG's BloodstreamComponent has no bloodReferenceSolution field.
