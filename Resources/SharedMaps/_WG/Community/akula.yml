@@ -1593,6 +1593,10 @@ entities:
     - type: Transform
       parent: 1
       pos: 16.5,-3.5
+    - type: GasMixer
+      inletOneConcentration: 0.78
+      inletTwoConcentration: 0.22
+      startOnMapInit: true
     - type: AtmosPipeLayers
       pipeLayer: Tertiary
     - type: AtmosPipeColor
