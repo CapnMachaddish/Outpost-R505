@@ -962,6 +962,11 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("custom_species_name");
 
+                    b.Property<string>("CyborgDescription")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("cyborg_description");
+
                     b.Property<string>("EyeColor")
                         .IsRequired()
                         .HasColumnType("TEXT")

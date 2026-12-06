@@ -4,14 +4,20 @@ using Content.Shared.Humanoid.Markings;
 namespace Content.Shared._WG.MarkingGlow;
 
 /// <summary>
-/// Which parts of a character glow: marking IDs, and keys for the eyes and hair. The keys start with '@', which a
-/// stored marking ID can't hold, so they never clash with one.
+/// Which parts of a character glow: marking IDs, and keys for the eyes, hair and anatomy. The keys start with '@', which
+/// a stored marking ID can't hold, so they never clash with one.
 /// </summary>
 public static class MarkingGlowRules
 {
     public const string Eyes = "@eyes";
     public const string Hair = "@hair";
     public const string FacialHair = "@facial_hair";
+
+    /// <summary>Keys of the anatomy organs that have art (Genitals).</summary>
+    public const string Breasts = "@breasts";
+    public const string Penis = "@penis";
+    public const string Testicles = "@testicles";
+    public const string Vagina = "@vagina";
 
     /// <summary>More than any character wears; crafted data can't make the list any longer.</summary>
     public const int MaxEntries = 64;
@@ -37,10 +43,10 @@ public static class MarkingGlowRules
             .ToList();
     }
 
-    /// <summary>Whether an entry is one of the eye and hair keys rather than a marking ID.</summary>
+    /// <summary>Whether an entry is one of the eye, hair and anatomy keys rather than a marking ID.</summary>
     public static bool IsKey(string entry)
     {
-        return entry is Eyes or Hair or FacialHair;
+        return entry is Eyes or Hair or FacialHair or Breasts or Penis or Testicles or Vagina;
     }
 
     /// <summary>Whether a marking glows: by its ID, or as hair while the hair or facial hair key is on.</summary>

@@ -408,10 +408,10 @@ wg-contractor-cael-marshals-employer = Caelestinus Central's law enforcement
 wg-contractor-mmc-employer = the Mieyo Manufacturing Concern, a mining company
 wg-contractor-sevastopol-employer = Sevastopol Data Storage, an independent data haven
 wg-contractor-stellar-blessing-employer = the Stellar Blessing, a TSF civilian colony
-wg-contractor-halcyon-employer = the Trans-Solar Federation Marine Corps
+wg-contractor-halcyon-employer = the United Nations Trans-Solar Marine Corps
 wg-contractor-camelot-employer = Freeport Camelot, a USSP port
 wg-contractor-anomalous-lab-employer = the Anomalous Lab, an independent research station
-wg-contractor-tsf-requisitions-employer = the Trans-Solar Federation Navy (TSF members only)
+wg-contractor-tsf-requisitions-employer = the United Nations Trans-Solar Navy (TSF members only)
 wg-contractor-ussp-commissariat-employer = the USSP (USSP citizens only)
 wg-contractor-pdv-quartermaster-employer = the PDV (PDV members only)
 
@@ -642,7 +642,7 @@ wg-contract-colony-beacon-brief = The beacon that guides settler shuttles home h
 
 wg-contractor-asf-research = ASF Field Research Office
 wg-contractor-asf-research-desc = The Lantern Post's researchers, paying in thalers and reward grants for anything worth studying.
-wg-contractor-asf-research-employer = the Astraeus Solar Federation (ASF members only)
+wg-contractor-asf-research-employer = the Astraeus Star Federation (ASF members only)
 
 wg-contract-asf-anomaly-survey = Field anomaly survey
 wg-contract-asf-anomaly-survey-brief = The Lantern Post's sensors flagged {$count ->

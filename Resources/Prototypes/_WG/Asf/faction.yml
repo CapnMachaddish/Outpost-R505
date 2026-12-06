@@ -1,6 +1,6 @@
 - type: company
   id: WGAsf
-  name: Astraeus Solar Federation
+  name: Astraeus Star Federation
   description: wg-asf-company-description
   color: "#A66BE0"
   disabled: true # assigned by ASF jobs, not picked in the lobby

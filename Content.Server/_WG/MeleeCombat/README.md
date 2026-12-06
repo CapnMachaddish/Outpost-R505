@@ -32,7 +32,12 @@ Keys are in the human context (options, "Melee combat"), in combat mode only:
 - A light swing costs `LightStaminaCost` plus `LightDamageStamina` per point of its damage, so heavier weapons tire
   their swinger, and the guard they hit, more. Mashing costs extra: a light swing made within its weapon's swing
   interval plus `LightChainGrace` of the last adds `LightChainCost` for each swing already in the chain
-  (`LightChain`), and a pause resets it. Unarmed bodies, and bodies holding a gun (`GunComponent`), guard at double
+  (`LightChain`), and a pause resets it. Awake NPCs (`ActiveNPC`, no player) swing light blows for free: they can't
+  pace their stamina, and a cost only stalled their swings until they landed facing away. A guard they hit pays its usual
+  share of their light blow (`LightGuardShare`, chain surcharge aside), and a stamina-critical NPC still can't swing.
+  An NPC's facing follows its steering, which backs it off after each swing, so its light blow lands only inside its
+  front `NpcSwingArc` (90°): one looking elsewhere is turned to its target and swings on a later tick, once the turn
+  holds. Bodies with `NoRotateOnMove` are left as they are. Unarmed bodies, and bodies holding a gun (`GunComponent`), guard at double
   cost; a gun opens no parry window, so it can't parry or deflect. Landing a melee blow on a gunner briefly staggers
   their shooting (`GunLightFlinchTime` / `GunHeavyFlinchTime`, halved for one-handed sidearms) and kicks their aim,
   and an attack-locked body cannot shoot either. While an active combat-mode melee fighter is crowding a two-handed

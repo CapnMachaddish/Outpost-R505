@@ -146,11 +146,13 @@ public sealed class BodyRigBakerTest
         rig.Animations.Add(walk);
         for (var i = 0; i < BodyRigRules.MaxRedrawn; i++)
         {
-            if (i % 8 == 0)
+            if (i % BodyRigRules.MaxPartsCap == 0)
                 walk.Frames.Add(new BodyRigFrame());
 
-            walk.Frames[^1].Parts.Add(new BodyRigFramePart { Part = i % 8, Pixels = noise });
+            walk.Frames[^1].Parts.Add(new BodyRigFramePart { Part = i % BodyRigRules.MaxPartsCap, Pixels = noise });
         }
+
+        Assert.That(walk.Frames, Has.Count.LessThanOrEqualTo(BodyRigRules.MaxFramesCap));
 
         Assert.That(BodyRigCodec.Decode(BodyRigCodec.Encode(rig, true), BodyRigTestPixels.Read), Is.Not.Null);
 

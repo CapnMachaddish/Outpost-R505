@@ -1,0 +1,129 @@
+# Generated: one sound collection per voice and sex.
+
+- type: soundCollection
+  id: WGWarcryRobotMale
+  files:
+  - /Audio/_WG/Warcry/robot/male1.ogg
+  - /Audio/_WG/Warcry/robot/male2.ogg
+  - /Audio/_WG/Warcry/robot/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryRobotFemale
+  files:
+  - /Audio/_WG/Warcry/robot/female1.ogg
+  - /Audio/_WG/Warcry/robot/female2.ogg
+  - /Audio/_WG/Warcry/robot/female3.ogg
+  - /Audio/_WG/Warcry/robot/female4.ogg
+  - /Audio/_WG/Warcry/robot/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryLizardMale
+  files:
+  - /Audio/_WG/Warcry/lizard/male1.ogg
+  - /Audio/_WG/Warcry/lizard/male2.ogg
+  - /Audio/_WG/Warcry/lizard/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryLizardFemale
+  files:
+  - /Audio/_WG/Warcry/lizard/female1.ogg
+  - /Audio/_WG/Warcry/lizard/female2.ogg
+  - /Audio/_WG/Warcry/lizard/female3.ogg
+  - /Audio/_WG/Warcry/lizard/female4.ogg
+  - /Audio/_WG/Warcry/lizard/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryInsectMale
+  files:
+  - /Audio/_WG/Warcry/insect/male1.ogg
+  - /Audio/_WG/Warcry/insect/male2.ogg
+  - /Audio/_WG/Warcry/insect/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryInsectFemale
+  files:
+  - /Audio/_WG/Warcry/insect/female1.ogg
+  - /Audio/_WG/Warcry/insect/female2.ogg
+  - /Audio/_WG/Warcry/insect/female3.ogg
+  - /Audio/_WG/Warcry/insect/female4.ogg
+  - /Audio/_WG/Warcry/insect/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryBirdMale
+  files:
+  - /Audio/_WG/Warcry/bird/male1.ogg
+  - /Audio/_WG/Warcry/bird/male2.ogg
+  - /Audio/_WG/Warcry/bird/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryBirdFemale
+  files:
+  - /Audio/_WG/Warcry/bird/female1.ogg
+  - /Audio/_WG/Warcry/bird/female2.ogg
+  - /Audio/_WG/Warcry/bird/female3.ogg
+  - /Audio/_WG/Warcry/bird/female4.ogg
+  - /Audio/_WG/Warcry/bird/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryBeastMale
+  files:
+  - /Audio/_WG/Warcry/beast/male1.ogg
+  - /Audio/_WG/Warcry/beast/male2.ogg
+  - /Audio/_WG/Warcry/beast/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryBeastFemale
+  files:
+  - /Audio/_WG/Warcry/beast/female1.ogg
+  - /Audio/_WG/Warcry/beast/female2.ogg
+  - /Audio/_WG/Warcry/beast/female3.ogg
+  - /Audio/_WG/Warcry/beast/female4.ogg
+  - /Audio/_WG/Warcry/beast/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryMouseMale
+  files:
+  - /Audio/_WG/Warcry/mouse/male1.ogg
+  - /Audio/_WG/Warcry/mouse/male2.ogg
+  - /Audio/_WG/Warcry/mouse/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryMouseFemale
+  files:
+  - /Audio/_WG/Warcry/mouse/female1.ogg
+  - /Audio/_WG/Warcry/mouse/female2.ogg
+  - /Audio/_WG/Warcry/mouse/female3.ogg
+  - /Audio/_WG/Warcry/mouse/female4.ogg
+  - /Audio/_WG/Warcry/mouse/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryPlantMale
+  files:
+  - /Audio/_WG/Warcry/plant/male1.ogg
+  - /Audio/_WG/Warcry/plant/male2.ogg
+  - /Audio/_WG/Warcry/plant/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryPlantFemale
+  files:
+  - /Audio/_WG/Warcry/plant/female1.ogg
+  - /Audio/_WG/Warcry/plant/female2.ogg
+  - /Audio/_WG/Warcry/plant/female3.ogg
+  - /Audio/_WG/Warcry/plant/female4.ogg
+  - /Audio/_WG/Warcry/plant/female5.ogg
+
+- type: soundCollection
+  id: WGWarcryHollowMale
+  files:
+  - /Audio/_WG/Warcry/hollow/male1.ogg
+  - /Audio/_WG/Warcry/hollow/male2.ogg
+  - /Audio/_WG/Warcry/hollow/male3.ogg
+
+- type: soundCollection
+  id: WGWarcryHollowFemale
+  files:
+  - /Audio/_WG/Warcry/hollow/female1.ogg
+  - /Audio/_WG/Warcry/hollow/female2.ogg
+  - /Audio/_WG/Warcry/hollow/female3.ogg
+  - /Audio/_WG/Warcry/hollow/female4.ogg
+  - /Audio/_WG/Warcry/hollow/female5.ogg

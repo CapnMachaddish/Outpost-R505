@@ -11,10 +11,13 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
@@ -59,6 +62,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RotateToFaceSystem _rotateToFace = default!;
     [Dependency] private StaminaSystem _stamina = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -93,6 +97,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
     /// <summary>Width, in degrees, of the cone around its facing a released heavy may aim into; slack for network lag.</summary>
     private const float HeavyAimArc = 90f;
+
+    /// <summary>Width, in degrees, of the cone around its facing an NPC's light blow may land in.</summary>
+    private const float NpcSwingArc = 90f;
 
     /// <summary>Seconds between stamina ticks while holding guard, so a held guard doesn't dirty stamina every tick.</summary>
     private const float HoldDrainInterval = 0.25f;
@@ -401,9 +408,13 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
                 // Guns that club with their alt key swing at once.
                 return !fromInput || HasComp<AltFireMeleeComponent>(weapon);
-            case LightAttackEvent:
+            case LightAttackEvent light:
                 if (combatant.WindupWeapon != null)
                     return false;
+
+                if (IsNpc(attacker))
+                    return !(TryComp<StaminaComponent>(attacker, out var npcStamina) && npcStamina.Critical) &&
+                           NpcFacesBlow(attacker, light);
 
                 var cost = LightSwingCost(attacker, weapon, combatant);
                 if (CanAfford(attacker, cost))
@@ -428,9 +439,12 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             if (now >= combatant.LightChainResetAt)
                 combatant.LightChain = 0;
 
-            var cost = LightSwingCost(attacker, weapon, combatant) * swings;
+            var cost = IsNpc(attacker) ? 0f : LightSwingCost(attacker, weapon, combatant) * swings;
             if (cost > 0f)
+            {
                 _stamina.TakeStaminaDamage(attacker, cost, visual: false, immediate: false);
+                Exert(combatant);
+            }
 
             combatant.LightChain += swings;
             combatant.LightChainResetAt = now +
@@ -456,7 +470,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         }
 
         combatant.Releasing = false;
-        Exert(combatant);
+        // A free light swing spends nothing, so it doesn't hold off catching breath.
+        if (attack is not LightAttackEvent)
+            Exert(combatant);
         if (_timing.CurTime < combatant.RiposteUntil)
             combatant.RiposteUntil = TimeSpan.Zero;
 
@@ -517,6 +533,38 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         return HasComp<WGMeleeCombatantComponent>(user)
             ? baseAngle * CurrentMode(user, weapon).AngleMultiplier
             : baseAngle;
+    }
+
+    /// <summary>
+    /// An awake NPC. Its light swings are free, though not while stamina-critical: it can't pace its stamina, so a cost
+    /// only stalled its swings until they landed mid-step.
+    /// </summary>
+    private bool IsNpc(EntityUid uid)
+    {
+        return HasComp<ActiveNPCComponent>(uid) && !HasComp<ActorComponent>(uid);
+    }
+
+    /// <summary>
+    /// Whether an NPC looks at what its light blow aims for. One that doesn't is turned to face it and swings on a later
+    /// tick, if the turn holds: an NPC's facing follows its steering, so a swing that comes off cooldown while it still
+    /// backs away from its foe would otherwise land on someone behind it.
+    /// </summary>
+    private bool NpcFacesBlow(EntityUid npc, LightAttackEvent light)
+    {
+        if (HasComp<NoRotateOnMoveComponent>(npc))
+            return true;
+
+        var aim = _transform.ToMapCoordinates(GetCoordinates(light.Coordinates));
+        if (GetEntity(light.Target) is { } target && Exists(target))
+            aim = _transform.GetMapCoordinates(target);
+
+        var origin = _transform.GetMapCoordinates(npc);
+        if (aim.MapId != origin.MapId || FacesPoint(npc, aim.Position, NpcSwingArc))
+            return true;
+
+        var toward = aim.Position - origin.Position;
+        // A body that can't turn just swings.
+        return toward.LengthSquared() <= 1e-6f || !_rotateToFace.TryFaceAngle(npc, toward.ToWorldAngle());
     }
 
     private bool CanAfford(EntityUid uid, float cost)

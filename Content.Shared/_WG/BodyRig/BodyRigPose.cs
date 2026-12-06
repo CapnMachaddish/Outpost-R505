@@ -19,6 +19,12 @@ public struct BodyRigPlace
     /// <summary>The facing whose art anatomy shows, plus one; 0 for the facing's own.</summary>
     public int View;
 
+    /// <summary>How large it is drawn, in percent of its own size; 0 for as drawn.</summary>
+    public int Scale;
+
+    /// <summary>What its size is multiplied by.</summary>
+    public float Factor => Scale > 0 ? Scale / (float) BodyRigRules.FullScale : 1;
+
     /// <summary>Puts what an anchor does to the item on top.</summary>
     public void Add(BodyRigAnchor? anchor, int facing)
     {
@@ -31,6 +37,9 @@ public struct BodyRigPlace
         Flip ^= anchor.Flips[facing];
         if (anchor.View[facing] != 0)
             View = anchor.View[facing];
+
+        if (anchor.IsScaled)
+            Scale = anchor.Scale;
     }
 
     /// <summary>
@@ -68,13 +77,14 @@ public struct BodyRigPlace
     /// <summary>Where a point from the middle of the item's sprite ends up from there, before it is moved. Down is positive.</summary>
     public Vector2 Put(Vector2 point)
     {
+        point *= Factor;
         return BodyRigPose.Turned(Flip ? new Vector2(-point.X, point.Y) : point, Turn);
     }
 
     /// <summary>The point of the item's sprite that <see cref="Put"/> puts there.</summary>
     public Vector2 Find(Vector2 there)
     {
-        var point = BodyRigPose.Turned(there, -Turn);
+        var point = BodyRigPose.Turned(there, -Turn) / Factor;
         return Flip ? new Vector2(-point.X, point.Y) : point;
     }
 }

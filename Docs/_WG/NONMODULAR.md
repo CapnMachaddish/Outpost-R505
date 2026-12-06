@@ -546,6 +546,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - TSF Balance Pass; +100 tax from mat cost since no research cost
   - TSF Balance Pass; +150 tax from mat cost since no research cost
 - [`Resources/Prototypes/_Mono/Catalogs/tsfmc_uplink_catalog.yml`](../../Resources/Prototypes/_Mono/Catalogs/tsfmc_uplink_catalog.yml): TSF Balance Pass; from 175 -> 130
+- [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/clothings_PMC.yml`](../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/clothings_PMC.yml): generic mercenary gear in vendors
 - [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/ussp.yml`](../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/ussp.yml): the loaded magazine is class-3 contraband worth 10 FMC since Monolith#4816
 - [`Resources/Prototypes/_Mono/Claws/reptilian.yml`](../../Resources/Prototypes/_Mono/Claws/reptilian.yml): huge claws never stop a lizard shooting; they take the worst spread instead
 - [`Resources/Prototypes/_Mono/disciplines.yml`](../../Resources/Prototypes/_Mono/disciplines.yml): Caelestinus Expansion I (#675) reverted

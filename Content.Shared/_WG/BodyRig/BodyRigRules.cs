@@ -46,8 +46,11 @@ public static class BodyRigRules
     /// <summary>Hard cap on a body's loops, whatever the server's setting. Each may have an action (poses.yml).</summary>
     public const int MaxLoopsCap = 6;
 
-    /// <summary>The most frames of a body's walk and poses together, and again of its loops.</summary>
-    public const int MaxTotalFrames = 32;
+    /// <summary>The most frames of a body's walk, talk and poses together.</summary>
+    public const int MaxTotalFrames = 64;
+
+    /// <summary>The most frames of a body's loops together. They are all baked as soon as the body is seen.</summary>
+    public const int MaxLoopFrames = 32;
 
     /// <summary>How long a frame may show, in milliseconds.</summary>
     public const int MinFrameTime = 40;
@@ -55,7 +58,7 @@ public static class BodyRigRules
     public const int MaxFrameTime = 10000;
 
     /// <summary>The most art drawn anew for frames a body can have, a sheet each, over all its animations.</summary>
-    public const int MaxRedrawn = 48;
+    public const int MaxRedrawn = 128;
 
     /// <summary>
     /// The most sheets a body's runs of parts can take, over all the steps of its loops. They are all baked as soon as
@@ -151,6 +154,46 @@ public static class BodyRigRules
     public static bool MustShow(BodyRigAnchorSlot slot)
     {
         return slot is BodyRigAnchorSlot.Hand or BodyRigAnchorSlot.Back or BodyRigAnchorSlot.SuitStorage;
+    }
+
+    /// <summary>The size, in percent, of an item drawn as its art is.</summary>
+    public const int FullScale = 100;
+
+    /// <summary>The smallest an item can be drawn, in percent.</summary>
+    public const int MinScale = 50;
+
+    /// <summary>The largest an item can be drawn, in percent.</summary>
+    public const int MaxScale = 200;
+
+    /// <summary>The steps, in percent, an item's size is picked in.</summary>
+    public const int ScaleStep = 25;
+
+    /// <summary>
+    /// Whether what sits in a slot can be drawn larger or smaller. Hair carries markings drawn for its size, and anatomy is
+    /// drawn into the body.
+    /// </summary>
+    public static bool CanScale(BodyRigAnchorSlot slot)
+    {
+        return slot != BodyRigAnchorSlot.Hair && !IsAnatomy(slot);
+    }
+
+    /// <summary>Whether a slot can hold a weapon: what must be seen, and the belt, where a sidearm can be worn.</summary>
+    public static bool CanHoldWeapon(BodyRigAnchorSlot slot)
+    {
+        return MustShow(slot) || slot == BodyRigAnchorSlot.Belt;
+    }
+
+    /// <summary>The smallest an item in a slot can be drawn. One that can be a weapon is never smaller.</summary>
+    public static int MinScaleOf(BodyRigAnchorSlot slot)
+    {
+        return CanHoldWeapon(slot) ? FullScale : MinScale;
+    }
+
+    /// <summary>Whether an item in a slot can be drawn at a size.</summary>
+    public static bool IsScale(BodyRigAnchorSlot slot, int scale)
+    {
+        return scale == FullScale
+               || CanScale(slot) && scale >= MinScaleOf(slot) && scale <= MaxScale && scale % ScaleStep == 0;
     }
 
     /// <summary>How far an item that must be seen may be moved: the middle of where a human has it stays on the canvas.</summary>
@@ -828,6 +871,12 @@ public static class BodyRigRules
             if (!anatomy)
                 Array.Clear(anchor.View);
 
+            // The size is the standing body's, in every frame.
+            if (frame)
+                anchor.Scale = FullScale;
+            else if (!IsScale(anchor.Slot, anchor.Scale))
+                return "wg-body-rig-error-invalid";
+
             if (!seen.Add((anchor.Slot, anatomy ? -1 : anchor.Part)))
                 return "wg-body-rig-error-invalid";
 
@@ -930,6 +979,12 @@ public static class BodyRigRules
         return rig.Animations.Where(animation => (animation.Trigger == BodyRigTrigger.Loop) == loops).Sum(animation => animation.Frames.Count);
     }
 
+    /// <summary>The most frames a body's loops may have together, or its walk, talk and poses.</summary>
+    public static int MaxFrames(bool loops)
+    {
+        return loops ? MaxLoopFrames : MaxTotalFrames;
+    }
+
     /// <summary>The sheets drawn anew for a body's frames.</summary>
     public static int CountRedrawn(BodyRigData rig)
     {
@@ -962,7 +1017,7 @@ public static class BodyRigRules
         if (CountFrames(rig, false) > MaxTotalFrames)
             return "wg-body-rig-error-total-frames";
 
-        if (CountFrames(rig, true) > MaxTotalFrames)
+        if (CountFrames(rig, true) > MaxLoopFrames)
             return "wg-body-rig-error-total-loop-frames";
 
         var redrawn = 0;

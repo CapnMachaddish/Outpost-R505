@@ -51,6 +51,9 @@ public sealed partial class CharacterStudioWindow
     private Button _tasksButton = default!;
     private Label _status = default!;
 
+    /// <summary>Opens the export folder, shown while the status says a file was saved there.</summary>
+    private Button _openFolder = default!;
+
     /// <summary>The undressed doll the canvas draws, wearing every marking but the one picked.</summary>
     private EntityUid? _body;
 
@@ -163,12 +166,14 @@ public sealed partial class CharacterStudioWindow
             Pick(StudioPick.Body);
         });
         _status = new Label { ClipText = true, HorizontalExpand = true };
+        _openFolder = TextButton("wg-character-studio-open-folder", () => _res.UserData.OpenOsWindow(ExportFolder));
+        _openFolder.Visible = false;
         var side = Column(
             Row(FieldLabel("wg-character-studio-outfit"), _outfit, _raised, _tasksButton, _statsButton),
             slots,
             _summary,
             _errorButton,
-            _status);
+            Row(_status, _openFolder));
         side.HorizontalExpand = true;
         side.SeparationOverride = 2;
         row.AddChild(side);
@@ -688,6 +693,7 @@ public sealed partial class CharacterStudioWindow
     {
         _status.Text = text;
         _status.ToolTip = text;
+        _openFolder.Visible = false;
         if (error)
             _status.AddStyleClass("Danger");
         else

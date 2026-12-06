@@ -69,7 +69,7 @@ public static partial class StudioBody
     private static bool HasRoom(BodyRigData body, int frames)
     {
         return body.Count(BodyRigTrigger.Loop) < BodyRigRules.MaxLoopsCap
-               && BodyRigRules.CountFrames(body, true) + frames <= BodyRigRules.MaxTotalFrames;
+               && BodyRigRules.CountFrames(body, true) + frames <= BodyRigRules.MaxLoopFrames;
     }
 
     /// <summary>Takes a frame away, and the animation with its last one.</summary>

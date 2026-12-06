@@ -147,7 +147,7 @@ public sealed partial class CharacterStudioWindow
         if (ev.Entry is { } entry)
             SetStatus(Loc.GetString("wg-character-studio-kept", ("name", entry.Name)), false);
         else
-            SetStatus(_bodies.ErrorText(ev.Error ?? "wg-body-rig-error-failed"), true);
+            SetStatus(_bodies.ErrorText(ev), true);
 
         return true;
     }
@@ -177,7 +177,9 @@ public sealed partial class CharacterStudioWindow
                 stream.Write(encode());
             }
 
-            SetStatus(Loc.GetString("wg-character-studio-exported", ("file", path.Filename)), false);
+            // The client can't see where the game data folder is, so the path starts there and the button opens it.
+            SetStatus(Loc.GetString("wg-character-studio-exported", ("path", path.ToRelativePath().ToString())), false);
+            _openFolder.Visible = true;
         }
         catch (Exception e)
         {

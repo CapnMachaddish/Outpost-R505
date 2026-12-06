@@ -15,7 +15,7 @@ namespace Content.Shared._WG.Wolfmed.Consciousness;
 /// <summary>
 /// A Downed body can't walk or crawl out of a grab (the marked line in <c>PullingSystem.OnPullableMoveInput</c>).
 /// Resist (the Pulled alert, or its key) starts a struggle instead, which breaks the grip at the end only some of
-/// the time.
+/// the time. A puller with <see cref="WolfmedInescapableGripComponent"/> can't be struggled against at all.
 /// </summary>
 public sealed partial class WolfmedGrabResistSystem : EntitySystem
 {
@@ -44,6 +44,13 @@ public sealed partial class WolfmedGrabResistSystem : EntitySystem
         if (!_blocker.CanConsciouslyPerformAction(ent) ||
             !TryComp(ent, out PullableComponent? pullable) || pullable.Puller is not { } puller)
             return;
+
+        if (HasComp<WolfmedInescapableGripComponent>(puller))
+        {
+            _popup.PopupClient(Loc.GetString("wolfmed-grab-resist-held", ("puller", Identity.Entity(puller, EntityManager))),
+                ent, ent, PopupType.SmallCaution);
+            return;
+        }
 
         var seconds = _config.GetCVar(WolfmedCVars.GrabResistSeconds);
         var started = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager,

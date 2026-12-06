@@ -56,6 +56,13 @@ It also covers player AI cores; see **Station AI** below.
 cell-paid refill, `BorgPowerTest` the drinker lookup, `BorgShipPurchaseTest` a cyborg buying a ship with its card,
 `BorgShipAccessTest` a crew door admitting it, and `BorgRadioKeysTest` the lock-gated key slots and channels, and an AI's return.
 
+- **Cyborg description**: a character has a second description, set from the button under its headshot in the
+  character editor, that shows on examine while it plays a cyborg. A job cyborg spawns as its chassis, so the stock
+  spawn path never gives it the character's description; `WGBorgDescriptionSystem` puts the cyborg description on
+  the chassis after spawn (`PlayerSpawnCompleteEvent`). It follows the flavor-text cvar, and is stored in the
+  profile's `cyborg_description` column (`WolfgateCyborgDescription` migration). `BorgDescriptionTest` covers the
+  profile round trip and the spawn.
+
 ## Station AI
 
 - **Reopening abandoned cores** (`WGAiCoreGhostRoleSystem`): AI brains inherit the posibrain's toggleable ghost role,
@@ -99,6 +106,7 @@ borg-bound AI, the overwatch view and the chassis company.
 - [`Content.Server/_WG/Cyborgs/WGAiOverwatchSystem.cs`](WGAiOverwatchSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkComponent.cs`](WGAiRemoteLinkComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkSystem.cs`](WGAiRemoteLinkSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGBorgDescriptionSystem.cs`](WGBorgDescriptionSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgIdCardServerSystem.cs`](WGBorgIdCardServerSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgPdaSystem.cs`](WGBorgPdaSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgPowerSystem.cs`](WGBorgPowerSystem.cs)
@@ -108,6 +116,7 @@ borg-bound AI, the overwatch view and the chassis company.
 
 ### Shared
 
+- [`Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs`](../../../Content.Shared/_WG/Cyborgs/HumanoidCharacterProfile.CyborgDescription.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgIdCardComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgIdCardComponent.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgIdCardSystem.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgIdCardSystem.cs)
 - [`Content.Shared/_WG/Cyborgs/WGBorgPdaComponent.cs`](../../../Content.Shared/_WG/Cyborgs/WGBorgPdaComponent.cs)
@@ -118,11 +127,13 @@ borg-bound AI, the overwatch view and the chassis company.
 
 ### Client
 
+- [`Content.Client/_WG/Cyborgs/HumanoidProfileEditor.CyborgDescription.cs`](../../../Content.Client/_WG/Cyborgs/HumanoidProfileEditor.CyborgDescription.cs)
 - [`Content.Client/_WG/Cyborgs/StationAiOverlay.Overwatch.cs`](../../../Content.Client/_WG/Cyborgs/StationAiOverlay.Overwatch.cs)
 - [`Content.Client/_WG/Cyborgs/WGBorgRescueClientSystem.cs`](../../../Content.Client/_WG/Cyborgs/WGBorgRescueClientSystem.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgDescriptionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPdaTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgPowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cyborgs/BorgRadioKeysTest.cs)
@@ -150,12 +161,16 @@ borg-bound AI, the overwatch view and the chassis company.
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Cyborgs/description.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/description.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/emotes.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/power.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/power.ftl)
 - [`Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl`](../../../Resources/Locale/en-US/_WG/Cyborgs/viper_group.ftl)
 
 ## Non-modular edits
 
+- [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml): opens the description shown while the character plays a cyborg
+- [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs): the cyborg description follows the same setting
+- [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): what examining the character shows while they play a cyborg; empty for none.
 - [`Content.Server/_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs`](../../_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs)
   - a borg the AI already controlled stays reachable off the core's grid
   - lets this AI reconnect once the borg leaves the grid
@@ -168,6 +183,7 @@ borg-bound AI, the overwatch view and the chassis company.
 - [`Content.Server/Chat/Systems/ChatSystem.Emote.cs`](../../Chat/Systems/ChatSystem.Emote.cs)
   - resolve shared typed emotes against entity restrictions
   - grants on shared trigger words bypass availability, not entity restrictions
+- [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
 - [`Content.Server/Silicons/Borgs/BorgSystem.cs`](../../Silicons/Borgs/BorgSystem.cs)
   - the charge changes every tick with the headlight on
   - an empty cell raises this on every failed draw
@@ -178,6 +194,7 @@ borg-bound AI, the overwatch view and the chassis company.
   - free the eye before the mind returns, so a failed transfer can't strand the core on a dead hologram
   - the mode switch now runs before the mind transfer
   - a drone being deleted has no place left to drop the eye
+- [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)
 - [`Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs`](../../../Content.Shared/Silicons/StationAi/SharedStationAiSystem.cs): a hologram deleted with its grid or drone sends the new eye to the core instead of throwing
 - [`Content.Shared/Storage/EntitySystems/DumpableSystem.cs`](../../../Content.Shared/Storage/EntitySystems/DumpableSystem.cs): only a carried container needs a hand, so borgs can dump structures and crates
 - [`Resources/Maps/_Mono/POI/camelot.yml`](../../../Resources/Maps/_Mono/POI/camelot.yml): Mapped Viper Group cyborg spawns beside the other Viper spawns.

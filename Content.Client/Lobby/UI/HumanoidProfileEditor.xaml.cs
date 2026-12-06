@@ -699,6 +699,7 @@ namespace Content.Client.Lobby.UI
 
             RefreshFlavorText();
             InitializeHeadshot(); // WOLFGATE(Headshot)
+            InitializeCyborgDescription(); // WOLFGATE(Cyborgs)
             InitializeCustomMarkings(); // WOLFGATE(CustomMarkings)
             InitializeMarkingGlow(); // WOLFGATE(MarkingGlow)
             InitializeCompanyCard(); // WOLFGATE(Companies)
@@ -773,6 +774,7 @@ namespace Content.Client.Lobby.UI
             // }
             DescriptionBox.Visible = _cfgManager.GetCVar(CCVars.FlavorText);
             // WOLFGATE END
+            RefreshCyborgDescription(); // WOLFGATE(Cyborgs): the cyborg description follows the same setting
         }
 
         /// <summary>
@@ -1434,6 +1436,7 @@ namespace Content.Client.Lobby.UI
             UpdateNameEdit();
             UpdateFlavorTextEdit();
             UpdateHeadshot(); // WOLFGATE(Headshot)
+            UpdateCyborgDescription(); // WOLFGATE(Cyborgs)
             UpdateCustomMarkings(); // WOLFGATE(CustomMarkings)
             UpdateMarkingGlow(); // WOLFGATE(MarkingGlow)
             UpdateCompanyCard(); // WOLFGATE(Companies)
@@ -2068,6 +2071,7 @@ namespace Content.Client.Lobby.UI
             _anatomySaveConfirm = null;
             // WOLFGATE END
             CloseHeadshotWindow(); // WOLFGATE(Headshot)
+            CloseCyborgDescriptionWindow(); // WOLFGATE(Cyborgs)
             DisposeCombatMusic(); // WOLFGATE(CombatMusic): stop any preview
             CloseCustomMarkings(); // WOLFGATE(CustomMarkings)
             DisposeMarkingGlow(); // WOLFGATE(MarkingGlow): drop the cvar subscription

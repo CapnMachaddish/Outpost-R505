@@ -71,11 +71,14 @@ public sealed class BodyRigScopeEvent(int id, int? slot) : EntityEventArgs
 
 /// <summary>Server answers a save: the entry as saved, or the Fluent id of why it wasn't.</summary>
 [Serializable, NetSerializable]
-public sealed class BodyRigSaveResultEvent(int request, BodyRigEntry? entry, string? error) : EntityEventArgs
+public sealed class BodyRigSaveResultEvent(int request, BodyRigEntry? entry, string? error, int size = 0) : EntityEventArgs
 {
     public readonly int Request = request;
     public readonly BodyRigEntry? Entry = entry;
     public readonly string? Error = error;
+
+    /// <summary>The encoded size in bytes of a body refused as too large; 0 otherwise.</summary>
+    public readonly int Size = size;
 }
 
 /// <summary>Client deletes an entry. Saved characters keep wearing the body.</summary>

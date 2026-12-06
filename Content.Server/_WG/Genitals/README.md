@@ -7,7 +7,8 @@ the character creator's Anatomy tab and change it in round from the Anatomy pane
 markings are split into front and behind halves (the `TailSplit` art) so a tail never draws over the anatomy.
 
 On a custom body (`BodyRig`) the organs are drawn where the body has them and aren't seen or described while the part they
-are on is lost. Species underwear markings, which a custom body isn't drawn with, neither cover nor can be stripped.
+are on is lost. Species underwear markings, which a custom body isn't drawn with, neither cover nor can be stripped. Each drawn organ
+can glow, set in the Anatomy tab and stored with the other glow choices (`MarkingGlow`, `GenitalGlow`).
 
 Entry points: `SharedGenitalsSystem` and `GenitalsSystem` (settings, owner requests, the privacy filter),
 `GenitalOrganSystem` (organs from the profile), `GenitalConsentSystem`, `GenitalCoverageSystem`,
@@ -49,6 +50,7 @@ property), which the Headshot module fetches and shows above the text. `MarkingS
 - [`Content.Shared/_WG/Genitals/Events/UndergarmentStripDoAfterEvent.cs`](../../../Content.Shared/_WG/Genitals/Events/UndergarmentStripDoAfterEvent.cs)
 - [`Content.Shared/_WG/Genitals/GenitalColorDefaults.cs`](../../../Content.Shared/_WG/Genitals/GenitalColorDefaults.cs)
 - [`Content.Shared/_WG/Genitals/GenitalEnums.cs`](../../../Content.Shared/_WG/Genitals/GenitalEnums.cs)
+- [`Content.Shared/_WG/Genitals/GenitalGlow.cs`](../../../Content.Shared/_WG/Genitals/GenitalGlow.cs)
 - [`Content.Shared/_WG/Genitals/GenitalSpriteResolver.cs`](../../../Content.Shared/_WG/Genitals/GenitalSpriteResolver.cs)
 - [`Content.Shared/_WG/Genitals/GenitalStateBuilder.cs`](../../../Content.Shared/_WG/Genitals/GenitalStateBuilder.cs)
 - [`Content.Shared/_WG/Genitals/GenitalVisualLayers.cs`](../../../Content.Shared/_WG/Genitals/GenitalVisualLayers.cs)

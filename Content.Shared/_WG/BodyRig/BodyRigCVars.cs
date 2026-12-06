@@ -58,6 +58,13 @@ public sealed class BodyRigCVars
     public static readonly CVarDef<int> PartLimit =
         CVarDef.Create("wg.body_rig.part_limit", 32, CVar.SERVER | CVar.REPLICATED);
 
+    /// <summary>
+    /// The most a body or part may take up encoded, in KiB. Everyone who sees a body downloads all of it, so this is
+    /// what one body costs each of them.
+    /// </summary>
+    public static readonly CVarDef<int> MaxSizeKib =
+        CVarDef.Create("wg.body_rig.max_size_kib", 1024, CVar.SERVER | CVar.REPLICATED);
+
     /// <summary>Whether players can share their bodies and parts with everyone on the server.</summary>
     public static readonly CVarDef<bool> Sharing =
         CVarDef.Create("wg.body_rig.sharing", true, CVar.SERVER | CVar.REPLICATED);

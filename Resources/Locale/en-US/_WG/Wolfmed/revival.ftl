@@ -74,3 +74,9 @@ wolfmed-vacuum-exposed = Vacuum! Without a pressure suit you will black out in s
 ## Playtest 4, SEPSIS
 
 wolfmed-dormant-route-sepsisorgans = sepsis is damaging your organs
+
+# CPR with no lungs at one end (WolfmedRevivalSystem.GetCprKind): chest compressions alone, and the refusal for a
+# body with nothing to press on.
+wolfmed-cpr-refused = { CAPITALIZE(THE($entity)) } has no circulatory system to compress, try something else!
+wolfmed-cpr-start-compressions = You begin compression only CPR on { THE($target) }. It is less effective.
+wolfmed-cpr-start-compressions-patient = { CAPITALIZE(THE($user)) } starts chest compressions on you.

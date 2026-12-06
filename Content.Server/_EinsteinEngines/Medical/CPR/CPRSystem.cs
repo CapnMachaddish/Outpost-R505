@@ -1,3 +1,4 @@
+using Content.Server._WG.Wolfmed.Life; // WOLFGATE(Wolfmed)
 using Content.Server.Atmos.Rotting;
 using Content.Server.Body.Components;
 using Content.Server.DoAfter;
@@ -74,11 +75,22 @@ public sealed partial class CPRSystem : EntitySystem
             return;
         }
 
+        // WOLFGATE(Wolfmed) START: lungs decide what CPR is worth, not whether it happens
+        // No lungs at either end is chest compressions alone; only a body with nothing to press on is refused.
+        /* Upstream:
         if (!HasComp<RespiratorComponent>(target) || !HasComp<RespiratorComponent>(performer))
         {
             _popupSystem.PopupEntity(Loc.GetString("cpr-target-cantbreathe", ("entity", target)), performer, performer);
             return;
         }
+        */
+        var cprKind = _wolfmedRevival.GetCprKind(performer, target);
+        if (cprKind == WolfmedCprKind.None)
+        {
+            _popupSystem.PopupEntity(Loc.GetString("wolfmed-cpr-refused", ("entity", target)), performer, performer);
+            return;
+        }
+        // WOLFGATE END
 
         if (_inventory.TryGetSlotEntity(target, "outerClothing", out var outer))
         {
@@ -86,11 +98,16 @@ public sealed partial class CPRSystem : EntitySystem
             return;
         }
 
-        if (_foodSystem.IsMouthBlocked(performer, performer) || _foodSystem.IsMouthBlocked(target, performer))
+        // WOLFGATE(Wolfmed): chest compressions alone go past a covered mouth
+        if (cprKind == WolfmedCprKind.Full &&
+            (_foodSystem.IsMouthBlocked(performer, performer) || _foodSystem.IsMouthBlocked(target, performer)))
             return;
 
-        _popupSystem.PopupEntity(Loc.GetString("cpr-start-second-person", ("target", target)), target, performer);
-        _popupSystem.PopupEntity(Loc.GetString("cpr-start-second-person-patient", ("user", performer)), target, target);
+        // WOLFGATE(Wolfmed) START: chest compressions alone say so
+        var compressions = cprKind == WolfmedCprKind.Compressions;
+        _popupSystem.PopupEntity(Loc.GetString(compressions ? "wolfmed-cpr-start-compressions" : "cpr-start-second-person", ("target", target)), target, performer);
+        _popupSystem.PopupEntity(Loc.GetString(compressions ? "wolfmed-cpr-start-compressions-patient" : "cpr-start-second-person-patient", ("user", performer)), target, target);
+        // WOLFGATE END
 
         var doAfterArgs = new DoAfterArgs(
             EntityManager, performer, performer.Comp.DoAfterDuration, new CPRDoAfterEvent(), performer, target,
@@ -118,7 +135,16 @@ public sealed partial class CPRSystem : EntitySystem
             return;
         }
 
-        if (!performer.Comp.CPRHealing.Empty)
+        // WOLFGATE(Wolfmed): the healing is the rescue breaths', and chest compressions alone give none
+        var cprKind = _wolfmedRevival.GetCprKind(performer, target);
+        // WOLFGATE(Wolfmed) START: a body that stopped being one hands can help ends the CPR, as the start refuses it
+        if (cprKind == WolfmedCprKind.None)
+        {
+            performer.Comp.CPRPlayingStream = _audio.Stop(performer.Comp.CPRPlayingStream);
+            return;
+        }
+        // WOLFGATE END
+        if (cprKind == WolfmedCprKind.Full && !performer.Comp.CPRHealing.Empty)
             _damageable.TryChangeDamage(target, performer.Comp.CPRHealing, true, origin: performer);
 
         if (performer.Comp.RotReductionMultiplier > 0)
@@ -128,8 +154,9 @@ public sealed partial class CPRSystem : EntitySystem
         // WOLFGATE(Wolfmed): BRAIN: on a wound host, CPR marks the chest as being worked on for the do-after's
         // length. That slows the brain's oxygenation clock and moves a little blood; it never restarts the
         // heart and it never revives anybody, so the damage-threshold resuscitation below is skipped.
-        if (!_wolfmedRevival.StartCpr(target, performer.Comp.DoAfterDuration) &&
-            _robustRandom.Prob(performer.Comp.ResuscitationChance)
+        // Chest compressions alone are marked as such there, and are worth half the chance here.
+        if (!_wolfmedRevival.StartCpr(target, performer.Comp.DoAfterDuration, cprKind == WolfmedCprKind.Full) &&
+            _robustRandom.Prob(performer.Comp.ResuscitationChance * (cprKind == WolfmedCprKind.Full ? 1f : WolfmedRevivalSystem.CompressionChanceShare))
             && _mobThreshold.TryGetThresholdForState(target, MobState.Dead, out var threshold)
             && TryComp<DamageableComponent>(target, out var damageableComponent)
             && !HasComp<UnrevivableComponent>(target) // Mono: Checks unreviveability

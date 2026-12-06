@@ -322,6 +322,23 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> BrainCprFloor =
         CVarDef.Create("wolfmed.brain_cpr_floor", 0.4f, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Drain multiplier under chest compressions alone, the CPR of a rescuer or a patient without lungs. It slows
+    /// what the heart was failing to move; a drain of the airway (no air, damaged lungs, sedation) keeps its rate.
+    /// </summary>
+    public static readonly CVarDef<float> BrainCprCompressionFactor =
+        CVarDef.Create("wolfmed.brain_cpr_compression_factor", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Brain oxygenation chest compressions alone hold a living arrested body at. 0.25, under the damage line, so
+    /// the brain goes on losing tissue slowly: about 29 minutes from a full brain against about 7.5 with no hands
+    /// on the chest. Organ health is kept in hundredths and a second's loss is rounded down, so the time moves in
+    /// steps: over 0.32 nothing is lost, 0.25 to 0.32 is that 29 minutes, 0.17 to 0.24 about 17, and under that
+    /// 11 to 13. 0 turns the hold off and compressions only slow the drain.
+    /// </summary>
+    public static readonly CVarDef<float> BrainCprCompressionFloor =
+        CVarDef.Create("wolfmed.brain_cpr_compression_floor", 0.25f, CVar.SERVERONLY);
+
     /// <summary>Drain multiplier while an epinephrine-class stimulant is metabolising.</summary>
     public static readonly CVarDef<float> BrainStimulantFactor =
         CVarDef.Create("wolfmed.brain_stimulant_factor", 0.6f, CVar.SERVERONLY);
@@ -786,22 +803,27 @@ public sealed class WolfmedCVars
         CVarDef.Create("wolfmed.organ_damage_scale", 3.4f, CVar.SERVERONLY);
 
     /// <summary>
-    /// Most health one organ loses to one hit through the reach lines. 4 since the consequence pass (playtest 4 had
-    /// 3, before it 5): with organs at 25, a heavy hit that reaches an organ needs seven of its kind to fail it.
+    /// Most health one organ loses to one hit through the reach lines. 3 since playtest 4 (was 5); the consequence
+    /// pass's 4 went back after the 12-05 gunfight feedback. With organs at 25, a heavy hit needs nine of its kind to
+    /// fail one. The brain carries its own cap (organs.yml).
     /// </summary>
     public static readonly CVarDef<float> OrganHitCap =
-        CVarDef.Create("wolfmed.organ_hit_cap", 4f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.organ_hit_cap", 3f, CVar.SERVERONLY);
 
     /// <summary>
     /// How far a full part's organ reach lines sink, 0 to 1: at 0.6 a torso at its max damage lets through what
-    /// passes 40% of each line. 0 turns the wear off.
+    /// passes 40% of each line. 0 turns the wear off. 0.3 since the 12-05 gunfight feedback (was 0.6): deep wear from
+    /// half damage erased what armour kept from the organs in most fights; now it mostly bites on heavy armour.
     /// </summary>
     public static readonly CVarDef<float> OrganReachWear =
-        CVarDef.Create("wolfmed.organ_reach_wear", 0.6f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.organ_reach_wear", 0.3f, CVar.SERVERONLY);
 
-    /// <summary>The share of a part's max damage it stores before its reach lines start to sink.</summary>
+    /// <summary>
+    /// The share of a part's max damage it stores before its reach lines start to sink. 0.75 since the 12-05 gunfight
+    /// feedback (was 0.5): only a badly hurt part guards less, and treating it gives the guard back.
+    /// </summary>
     public static readonly CVarDef<float> OrganReachWearStart =
-        CVarDef.Create("wolfmed.organ_reach_wear_start", 0.5f, CVar.SERVERONLY);
+        CVarDef.Create("wolfmed.organ_reach_wear_start", 0.75f, CVar.SERVERONLY);
 
     /// <summary>
     /// Chance per second that a simple break in an unsplinted arm or hand drops what that hand holds; a displaced

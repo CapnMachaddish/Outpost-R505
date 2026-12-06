@@ -117,3 +117,56 @@
       - !type:WoundBleedingBehavior
         rate: 0.3
         minimumSeverity: 4
+
+# Raking claws: a xenonid's or a chimera fleshbeast's (the Claw cause). Long ragged cuts that keep hurting and keep
+# bleeding. Its pain floor holds what each swing adds where a plain cut lets it drain, so a mauled body goes down
+# instead of shaking it off between swings. Off every ladder, like the tendon cut, so the artery the same swing
+# opens stays an artery.
+- type: wound
+  id: WGWolfmedClawLacerationWound
+  name: wolfmed-wound-name-claw-laceration
+  analyzerCategory: Cut
+  ruleOnly: true
+  damageTypes:
+    Slash:
+      reopenMinimumDamage: 10
+      severityMultiplier: 1
+    Piercing:
+      reopenMinimumDamage: 10
+      severityMultiplier: 1
+  maximumSeverity: 150
+  healingMultiplier: 0.15
+  behaviors:
+  - !type:WolfmedInfectionRiskBehavior
+    riskMultiplier: 2
+    dirty: true # claws that have been in a hive or a fleshbeast's carrion
+  - !type:WoundPainBehavior
+    painPerSeverity: 1.2
+    minSeverity: 3
+  - !type:WoundScarBehavior
+    threshold: 6
+    chance: 1
+  stages:
+    Minor:
+      name: wound-stage-minor
+      severity: 0
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.3
+        minimumSeverity: 4
+    Moderate:
+      name: wound-stage-moderate
+      severity: 25
+      behaviors:
+      - !type:WoundBleedingBehavior
+        rate: 0.45
+        minimumSeverity: 4
+    Severe:
+      name: wound-stage-severe
+      severity: 50
+      behaviors:
+      - !type:WoundFunctionalityBehavior
+        state: Impaired
+      - !type:WoundBleedingBehavior
+        rate: 0.6
+        minimumSeverity: 4

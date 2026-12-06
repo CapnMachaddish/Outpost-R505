@@ -372,9 +372,8 @@ public sealed partial class CharacterStudioWindow
             {
                 // The sprite's own middle, which it is turned about, from that of its art.
                 var off = place.Put((Vector2) texture.Size / 2 - middle);
-                var box = UIBox2.FromDimensions(
-                    FromBody(PinOf(body, slot, part) + off - (Vector2) texture.Size / 2) * cell,
-                    (Vector2) texture.Size * cell);
+                var size = (Vector2) texture.Size * place.Factor;
+                var box = UIBox2.FromDimensions(FromBody(PinOf(body, slot, part) + off - size / 2) * cell, size * cell);
                 CustomMarkingCanvas.DrawTurned(handle, texture, box, Angle.FromDegrees(place.Turn), color.WithAlpha(0.85f * color.A), place.Flip);
             }
         }

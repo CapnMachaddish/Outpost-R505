@@ -9,6 +9,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Nuke;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests._WG.Ghost;
 
@@ -39,7 +40,7 @@ public sealed class GhostOrbitGroupingTest
             var fed = targets.Single(t => t.Entity == entities.GetNetEntity(federal));
             var none = targets.Single(t => t.Entity == entities.GetNetEntity(nobody));
 
-            Assert.That(fed.Faction, Is.EqualTo("Trans-Solarian Federation"),
+            Assert.That(fed.Faction, Is.EqualTo(Loc.GetString("wg-ghost-orbit-faction-tsf")),
                 "The Federation's civilian arm is listed under the Federation.");
             Assert.That(fed.FactionColor, Is.Not.Null);
             Assert.That(none.Faction, Is.Null, "A mob with no company has no faction.");

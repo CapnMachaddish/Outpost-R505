@@ -17,6 +17,7 @@ health-analyzer-wound-embedded-short = embedded objects: { $count }
 wolfmed-wound-name-arterial-bleed = arterial bleed
 wolfmed-wound-name-tendon-cut = severed tendon
 wolfmed-wound-name-avulsion = avulsion
+wolfmed-wound-name-claw-laceration = claw laceration
 
 wolfmed-tourniquet-nowhere-to-tie = There is nothing here to tie a tourniquet around.
 
@@ -61,6 +62,10 @@ wolfmed-wound-stage-necrotic = dead
 wolfmed-wound-cleaned = The antiseptic stings.
 wolfmed-necrosis-warning = Something in your limb has gone cold and numb.
 wolfmed-necrosis-dead = The flesh there has died.
+wolfmed-severed-limb-fresh = [color=green]{ CAPITALIZE(SUBJECT($target)) } still looks fresh.[/color]
+wolfmed-severed-limb-somewhat-fresh = [color=yellow]{ CAPITALIZE(SUBJECT($target)) } looks somewhat fresh.[/color]
+wolfmed-severed-limb-stale = [color=orange]{ CAPITALIZE(SUBJECT($target)) } doesn't look very fresh.[/color]
+wolfmed-severed-limb-necrotic = [color=red]{ CAPITALIZE(SUBJECT($target)) } looks dead.[/color]
 wolfmed-tourniquet-loosen-verb = Loosen tourniquet
 wolfmed-tourniquet-loosened = The tourniquet comes off and the bleeding starts again.
 wolfmed-tourniquet-loosened-safe = The tourniquet comes off. Nothing under it is bleeding any more.

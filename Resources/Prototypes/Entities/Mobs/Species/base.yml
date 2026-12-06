@@ -278,6 +278,8 @@
   # Mono
   - type: ShipNpcTarget
     needGrid: NoGrid
+  # WOLFGATE(Wolfmed): every species gives CPR; one with no lungs gives chest compressions alone.
+  - type: CPRTraining
 
 - type: entity
   save: false

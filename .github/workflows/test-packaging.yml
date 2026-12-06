@@ -8,7 +8,11 @@ on:
       - '**.csproj'
       - '**.sln'
       - '**.git**'
-      - '**.yml'
+      # WOLFGATE(Ci) START: prototype and map edits don't change packaging; build files do
+      # - '**.yml'
+      - '**.props'
+      - '**.targets'
+      # WOLFGATE END
       # no docs on which one of these is supposed to work, so
       # why not just do both
       - 'RobustToolbox'
@@ -22,7 +26,11 @@ on:
       - '**.csproj'
       - '**.sln'
       - '**.git**'
-      - '**.yml'
+      # WOLFGATE(Ci) START: prototype and map edits don't change packaging; build files do
+      # - '**.yml'
+      - '**.props'
+      - '**.targets'
+      # WOLFGATE END
       - 'RobustToolbox'
       - 'RobustToolbox/**'
 

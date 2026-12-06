@@ -225,15 +225,16 @@ public sealed class BodyRigAnimationTest
         });
         Refuses("wg-body-rig-error-redrawn", rig =>
         {
-            for (var part = 3; part < 10; part++)
+            for (var part = 3; part < BodyRigRules.MaxPartsCap; part++)
             {
                 rig.Parts.Add(Block(BodyRigKind.None, Torso, 12, 10, 2, 2));
             }
 
-            for (var n = 0; n < 6; n++)
+            // Every part but the torso redrawn in every frame the walk has room for.
+            while (rig.Animations[0].Frames.Count < BodyRigRules.MaxFramesCap)
             {
                 var frame = new BodyRigFrame();
-                for (var part = 1; part < 10; part++)
+                for (var part = 1; part < BodyRigRules.MaxPartsCap; part++)
                 {
                     frame.Parts.Add(new BodyRigFramePart { Part = part, Pixels = Sheet(10, 10, 4, 4) });
                 }
@@ -318,7 +319,19 @@ public sealed class BodyRigAnimationTest
         Bad(BodyRigRules.PoseNameError, rig => rig.Animations[1].Name = "wave");
         Bad("wg-body-rig-error-invalid", rig => rig.Animations[1].Play = (BodyRigPlay) 9);
         Bad("wg-body-rig-error-poses", rig => Add(rig, BodyRigRules.MaxPosesCap - 1, 1));
-        Bad("wg-body-rig-error-total-frames", rig => Add(rig, 4, 8));
+        Bad("wg-body-rig-error-total-frames", rig =>
+        {
+            // Only a full walk, talk and every pose reach it.
+            Add(rig, BodyRigRules.MaxPosesCap - rig.Count(BodyRigTrigger.Pose), BodyRigRules.MaxFramesCap);
+            rig.Animations.Add(new BodyRigAnimation { Trigger = BodyRigTrigger.Talk });
+            foreach (var animation in rig.Animations)
+            {
+                while (animation.Frames.Count < BodyRigRules.MaxFramesCap)
+                {
+                    animation.Frames.Add(new BodyRigFrame());
+                }
+            }
+        });
         Assert.That(BodyRigRules.Validate(Poser(), BodyRigRules.Limits.Default with { MaxPoses = 1 }), Is.EqualTo("wg-body-rig-error-poses"));
         Assert.That(BodyRigRules.Validate(Poser(), BodyRigRules.Limits.Default with { MaxPoses = 0 }), Is.EqualTo("wg-body-rig-error-poses-off"));
         Assert.That(Check(Poser(), 0), Is.EqualTo("wg-body-rig-error-frames-off"));

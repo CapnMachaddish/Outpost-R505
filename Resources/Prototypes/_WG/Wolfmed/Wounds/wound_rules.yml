@@ -299,6 +299,18 @@
   minDamage: 6
   capabilities: [ Biological ]
 
+# Claws rake rather than cut. Replaces the plain cut, and `continue` lets the artery and tendon rules roll on the
+# same swing, as they do for a blade.
+- type: wolfmedWoundRule
+  id: WGWolfmedRuleClawLaceration
+  priority: 79
+  wound: WGWolfmedClawLacerationWound
+  damageTypes: [ Slash ]
+  causes: [ Claw ]
+  minDamage: 6
+  continue: true
+  capabilities: [ Biological ]
+
 # A cut deep enough to open an artery. Added to the cut rather than replacing it, and `continue` lets the
 # tendon rule roll on the same swing: one bad hit can do both.
 - type: wolfmedWoundRule

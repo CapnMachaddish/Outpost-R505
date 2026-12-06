@@ -9,6 +9,15 @@ Repository tooling run by GitHub Actions; nothing in game.
   records the result in `Resources/Symphony/testmerges.json` and the build's version suffix.
 - `actions_discord_pr_notify.py` posts a Discord embed when a pull request is opened, reopened, marked ready, merged
   or closed (`.github/workflows/discord-pr-notify.yml`).
+- `.github/workflows/build-test-debug.yml` builds once in its `compile` job and hands the test binaries to nine
+  shards. `shards.py` plans the shards from the NUnit XML of recent runs on main and writes `shards.json`, which the
+  workflow reads: test groups (`_WG.<Module>`, else the first namespace or class under `Tests`) are packed to about
+  7 minutes each, with at most a third above the average test count, since memory grows with the tests a host has
+  run. The `rest` shard runs every test no other shard names, so new modules always run. Rerun
+  `python Tools/_WG/Ci/shards.py` and commit `shards.json` when one shard runs well past the others.
+- Each shard caps the test host's GC heap at 13 GiB, so a shard outgrowing its 16 GB runner fails a named test
+  instead of losing the runner. `memory_watch.sh` prints the runner's memory into the job log every minute, and
+  `WGTestMemoryLog` writes the host's memory after every test to `memory.tsv` in the shard's NUnit artifact.
 
 Its marked edits are the publish workflows and the separate Wolfgate changelog (`Resources/Changelog/Wolfgate.yml`,
 entry ids from 100000).
@@ -22,14 +31,18 @@ entry ids from 100000).
 
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBounds.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBounds.cs)
 - [`Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBoundsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGStaleSpriteBoundsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Ci/WGTestMemoryLog.cs`](../../../Content.IntegrationTests/Tests/_WG/Ci/WGTestMemoryLog.cs)
 
 ### Tools
 
 - [`Tools/_WG/Ci/actions_changelogs_since_last_run.py`](../../../Tools/_WG/Ci/actions_changelogs_since_last_run.py)
 - [`Tools/_WG/Ci/actions_discord_pr_notify.py`](../../../Tools/_WG/Ci/actions_discord_pr_notify.py)
+- [`Tools/_WG/Ci/memory_watch.sh`](../../../Tools/_WG/Ci/memory_watch.sh)
 - [`Tools/_WG/Ci/modules.py`](../../../Tools/_WG/Ci/modules.py)
 - [`Tools/_WG/Ci/modules.yml`](../../../Tools/_WG/Ci/modules.yml)
 - [`Tools/_WG/Ci/publish_github_artifact.py`](../../../Tools/_WG/Ci/publish_github_artifact.py)
+- [`Tools/_WG/Ci/shards.json`](../../../Tools/_WG/Ci/shards.json)
+- [`Tools/_WG/Ci/shards.py`](../../../Tools/_WG/Ci/shards.py)
 - [`Tools/_WG/Ci/test_merge.py`](../../../Tools/_WG/Ci/test_merge.py)
 
 ## Non-modular edits
@@ -37,11 +50,15 @@ entry ids from 100000).
 - [`.github/mapchecker/mapchecker.py`](../../../.github/mapchecker/mapchecker.py)
   - Wolfgate entities sit in module folders
   - Wolfgate vessels and map prototypes sit in module folders
+- [`.github/workflows/build-map-renderer.yml`](../../../.github/workflows/build-map-renderer.yml)
+  - render only when the renderer, client drawing code or the engine changes
+  - a placeholder job that took a runner and reused the main test workflow's check name
 - [`.github/workflows/build-test-debug.yml`](../../../.github/workflows/build-test-debug.yml)
-  - split the integration tests over seven runners; each builds and runs one shard
-  - unit tests run once, on the core shard
-  - exclude Shipyard tests in NUnit itself; the --filter form still ran them and only hid the results
-  - a test running past 25 minutes is killed and named, before a stalled runner is shut down with no name
+  - build once and hand the test binaries and the shard plan to the shards
+  - split the integration tests over nine runners; each runs one shard of the plan in shards.json
+  - the compile job built once; shards unpack its binaries
+  - unit tests run once, on the shard the plan gives them
+  - run one shard of the plan, with a hang timeout, a GC heap cap and memory logs
   - one artifact per shard
   - report failure instead of skipping when a shard fails; a skipped required check counts as passed
 - [`.github/workflows/changelog.yml`](../../../.github/workflows/changelog.yml)
@@ -101,6 +118,7 @@ entry ids from 100000).
   - CDN pulls a build artifact, replacing publish_multi_request.py
   - a test merge or test fork build is not a release of main, so its entries are not announced
   - Wolfgate copy that also posts Wolfgate.yml
+- [`.github/workflows/test-packaging.yml`](../../../.github/workflows/test-packaging.yml): prototype and map edits don't change packaging; build files do
 - [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml): checks the module docs and non-modular edits with Tools/_WG/Ci/modules.py (see AGENTS.md)
 - [`.gitignore`](../../../.gitignore): written by Tools/_WG/Ci/test_merge.py in a test merge build; never committed
 - [`Content.Client/Atmos/EntitySystems/AtmosPipeLayersSystem.cs`](../../../Content.Client/Atmos/EntitySystems/AtmosPipeLayersSystem.cs): SetBaseRsi leaves layer bounds stale, tripping the client's bounds assert

@@ -5134,6 +5134,53 @@ pain), blasts 107 / 411, thigh cut 50 / 109. Every revive held. Not yet re-measu
 Changed feel to watch in playtest: one thigh cut with an artery downs in about two minutes (was four), the artery now carrying the cut's
 severity; a blast still leaves three small wounds per part, one of each kind.
 
+## Chest compressions without lungs (2026-12-02)
+
+Kiki's rule: every species gives CPR, and lungs decide what it is worth, not whether it happens.
+`WolfmedRevivalSystem.GetCprKind(rescuer, body)` is the one place that says so. Rescue breaths need lungs at both
+ends (`Full`): a `Respirator` and at least one lung organ in the body, counted the way `WolfmedBreathingSystem` counts
+them, because a surgeon who takes the lungs out leaves the `Respirator` behind. With lungs missing at either end it is
+chest compressions alone (`Compressions`). A body with no lungs takes
+compressions when it was built with a heart and its brain runs the oxygenation clock: the Shadekin today, the Moyo when
+they land. A machine (IPC, Synth, a synthetic body) runs no such clock and a skeleton has no organs, so they take
+nothing (`None`) and the verb refuses. `CPRTraining` sits on `BaseMobSpecies` and `MobIPC` now, and the synthetic
+biotype no longer strips it. Monkey, kobold and the cyborg chassis picker are left without it.
+
+Compressions alone (`WolfmedCprComponent.BreathsEnd` not running), against CPR with breaths:
+
+- the arrest and blood drains run at `wolfmed.brain_cpr_compression_factor` (0.5, against 0.25);
+- the airway's drains (no air, damaged lungs, sedation) keep their rate, where breaths answer for them;
+- a living arrested brain is held at `wolfmed.brain_cpr_compression_floor` (0.25, against 0.4), under the damage line;
+- a corpse's brain refills in 180 s, against 90;
+- no Asphyxiation is healed, a covered mouth does not stop it, and off a wound host the upstream resuscitation roll is
+  halved.
+
+Two rescuers: breaths last as long as their giver's cycle, and a rescuer without lungs joining in does not take them
+away. The crew medic NPC follows the same rule.
+
+Measured in `WolfmedCompressionCprTest`, human and Shadekin alike, from a full brain with compressions from the stop:
+the damage line at 217 s (a bare arrest: 108 s), the hold at 270 s, blur and slur at 394 s, half the brain at 994 s,
+brain death at 1744 s, about 29 minutes (a bare arrest: 451 s).
+
+Organ health is a `FixedPoint2`, and `UpdateBrainDamage` hands it one second's loss at a time, which is cut down to
+hundredths. So tissue is lost in steps of 0.01 a second, and the hold line moves brain death in steps too: over 0.32
+nothing is lost, 0.25 to 0.32 is the 29 minutes, 0.17 to 0.24 is 1009 s (about 17 minutes), 0.09 to 0.16 is 773 s and
+0.08 or under 663 s. The same cut turns the bare arrest's 0.05 a second into 0.04. Left as it is: every clock test is
+calibrated on it.
+
+Review of the pull request, 2026-12-02, four points and all four held:
+
+- The rule read the `Respirator` alone, so a human with the lungs taken out was still given CPR with breaths, which
+  answered for an airway with no lungs behind it and healed Asphyxiation. The lung organs are counted now, at both
+  ends. Such a patient takes compressions, and the airway's drain keeps its rate under them, so they buy little.
+- A patient who stopped qualifying mid-cycle (a brain taken out) was still marked as under CPR when the cycle ended,
+  and the rescuer went on to the next one. `OnCPRDoAfter` ends there, as the start refuses.
+- `DrainRate` named the drain that was largest before the hands slowed it. Under compressions the airway's drain is
+  not slowed and can come out on top, and the hypoxia cause now names it (ruined lungs over a stopped heart: 0.005 a
+  second against the halved arrest's 0.0028).
+- `GetBrainDeathSeconds` summed the unrounded loss, so the analyzer said 723 s where the brain had 1354 s left under
+  compressions. It takes a second's loss cut to hundredths, as `UpdateBrainDamage` does.
+
 ## Arrest collapse (2026-11-17)
 
 A stopped heart no longer drops the patient at once. The arrest pressure climbs from 0 to 1 over
@@ -5271,3 +5318,21 @@ half an organ needs treatment: cryoxadone's `WolfmedMendOrgans` mends it at any 
 enough for the drug to work. Neither touches the brain (Mannitol and brain repair), a failed organ (the heal-organ
 surgeries), a cybernetic organ or a chassis. Internal bleeding stays surgery's. `WolfmedMedicalLoopPassTest` checks
 both.
+
+## Claws are Claw hits (2026-12-05)
+
+Complaint: since Wolfmed, xenonids and chimera barely put anyone down. RMC's claws were `Brute` group damage, split in
+three, so a ravager's 45 landed as 15 Slash, 15 Blunt and 15 Piercing: under the artery (Slash 22), tendon (16) and
+torso reach (Slash 18) lines, and its pain drained between swings at `wolfmed.pain_loose_recovery` because no wound held
+a floor. Xeno damage is now concentrated by type (claws 80% Slash and 20% Piercing, stabs Piercing; Xenonids README),
+higher castes and chimera claws carry armour penetration, and a new cause, `Claw`, declared on every xeno and on the
+chimera fleshbeast base, makes `WGWolfmedRuleClawLaceration` replace the plain cut with `WGWolfmedClawLacerationWound`:
+pain 1.2 per severity from 3, bleeding 0.3 to 0.6, infection risk 2, and `continue` so the artery and tendon rules still
+roll. It sits off every ladder so the artery the same swing opens is not folded into it. Headbite and the Finesse mark
+take a Downed body as RMC's critical one. Measured one claw a second (`XenoWolfmedDownTest`), hits to Downed now and
+with the old claws as unarmed hits, bare / M82c (T2) / M86 (T3): drone 7 (10) / 13 (16) / 15 (19); warrior 3 (6) / 7 (11) /
+9 (13); ravager 3 (5) / 4 (9) / 4 (10); chimera horror 8 (12) / 13 (25) / 14 (30), with the clawer's own AI off. Crew are nearly always armoured, so the
+armoured columns are the ones that matter: penetration and the artery line (a ravager's claw still clears Slash 22
+through a T3 suit, a warrior's does not) do most of the work there. A Downed body a xeno or fleshbeast is pulling can't
+struggle free (`WolfmedInescapableGripComponent` on the puller makes `WolfmedGrabResistSystem` refuse the struggle):
+the struggle's chance to break a grip let a downed marine slip a xeno dragging them to the nest.

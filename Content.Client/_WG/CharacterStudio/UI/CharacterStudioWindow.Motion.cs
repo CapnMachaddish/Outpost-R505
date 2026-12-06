@@ -258,7 +258,7 @@ public sealed partial class CharacterStudioWindow
     /// <summary>Why no frame can be added to any loop, or to the walk and the poses, if so.</summary>
     private string? FullReason(bool loops)
     {
-        return _doc.Body is { } body && BodyRigRules.CountFrames(body, loops) >= BodyRigRules.MaxTotalFrames
+        return _doc.Body is { } body && BodyRigRules.CountFrames(body, loops) >= BodyRigRules.MaxFrames(loops)
             ? _bodies.ErrorText(loops ? "wg-body-rig-error-total-loop-frames" : "wg-body-rig-error-total-frames")
             : null;
     }

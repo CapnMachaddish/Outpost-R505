@@ -2,7 +2,7 @@
 - type: construction
   id: BannerNGC
   name: TSF banner
-  description: A banner proudly displaying the stars of the Trans-Solar Federation.
+  description: A banner proudly displaying the stars of the United Nations Trans-Solar Federation. # WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
   graph: MonoBannersGraph
   startNode: start
   targetNode: BannerTSFNode

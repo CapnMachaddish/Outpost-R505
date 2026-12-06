@@ -13,10 +13,10 @@
     sprite: Objects/Specific/Robotics/mmi.rsi
     state: posibrain
   body: IPC
+  # CPRTraining stays: a synthetic body gives CPR as chest compressions alone (Wolfmed).
   remove:
   - Barotrauma
   - Butcherable
-  - CPRTraining
   - Dna
   - EmitSoundOnInternalsActive
   - EmoteOnDamage

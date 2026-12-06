@@ -10711,3 +10711,182 @@ Entries:
   id: 100668
   time: '2026-12-06T01:10:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/979
+- author: MacaroniCritter
+  changes:
+    - type: Tweak
+      message: USSP vouchers now reference community ships.
+    - type: Tweak
+      message: Updated the Akula to replace the Sulak.
+  id: 100669
+  time: '2026-12-06T07:25:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/897
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Xenonid claws now mostly cut, and tail attacks pierce, instead of
+        spreading damage across all brute types.
+    - type: Tweak
+      message: Higher-caste xenonid claws and chimera claws partly get through armour.
+    - type: Add
+      message: >-
+        Xenonid and chimera claws leave claw lacerations that bleed and keep
+        hurting until treated.
+    - type: Tweak
+      message: >-
+        Xenonids can headbite and spread Finesse marks to downed targets, not
+        only critical ones.
+    - type: Tweak
+      message: >-
+        A downed target grabbed by a xenonid or chimera can no longer struggle
+        free.
+    - type: Tweak
+      message: Chimera fleshbeasts are about 20% tougher.
+    - type: Fix
+      message: >-
+        Melee NPCs no longer tire out after a few swings and start hitting while
+        facing away.
+  id: 100670
+  time: '2026-12-06T11:24:28.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/981
+- author: DriftingSkies
+  changes:
+    - type: Tweak
+      message: >-
+        The lore book has a new history. The TSF is now the United Nations
+        Trans-Solar Federation, the Union lost its Freeports in the Requisition,
+        and the war with the Dynasty is over.
+    - type: Add
+      message: >-
+        Added lore pages for the Sultan, the Prince, the Caelestinus Accord, the
+        reinforcements and civilians.
+    - type: Add
+      message: The Sultan's altar on Helios sings her hymns to anyone nearby.
+    - type: Add
+      message: >-
+        Marines have a Warcry. It rallies nearby marines to shrug off pain and
+        exhaustion for a short while, on a long cooldown.
+    - type: Add
+      message: ID cards carry a dated line you can read by examining them closely.
+    - type: Add
+      message: The Dynasty has peacetime distress calls.
+    - type: Tweak
+      message: >-
+        In-game text now says "United Nations Trans-Solar Federation" where it
+        used to say "Trans-Solarian Federation".
+  id: 100671
+  time: '2026-12-06T11:28:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/867
+- author: Stalkeros2
+  changes:
+    - type: Add
+      message: >-
+        Adds a full set of mercenary EVA gear to Uncle Boris's surplus clothing
+        vendor
+  id: 100672
+  time: '2026-12-06T11:47:50.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/817
+- author: mnemosynium
+  changes:
+    - type: Add
+      message: >-
+        Examining a severed limb now shows how fresh it is and whether it is too
+        far gone to reattach.
+  id: 100673
+  time: '2026-12-06T11:49:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/943
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        NPCs turn to face whoever they are hitting instead of landing blows
+        while facing away.
+    - type: Fix
+      message: >-
+        Abductor guards leave the ransom cell, so its door shuts and bolts
+        behind the prisoner.
+    - type: Fix
+      message: A patient put back in bed by a medic no longer climbs straight back out.
+    - type: Fix
+      message: >-
+        Losing a leg without taking damage now knocks the body down straight
+        away.
+  id: 100674
+  time: '2026-12-06T13:47:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/986
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        A ship bought with an agent ID or another spare ID now opens for that
+        ID.
+  id: 100675
+  time: '2026-12-06T14:06:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/969
+- author: antanananat
+  changes:
+    - type: Add
+      message: >-
+        Type 92-Junyi Field Surgery Duffel Bag, the quintessential kit for a
+        budding corpsman (actually just a re-done advanced surgical duffel bag)
+    - type: Tweak
+      message: >-
+        surgery duffel bags have had nitrile gloves, basic breathing masks, a
+        bone setter added
+  id: 100676
+  time: '2026-12-06T14:08:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/980
+- author: MacaroniCritter
+  changes:
+    - type: Tweak
+      message: The Snake Eater has been renamed to VG Snake Eater
+  id: 100677
+  time: '2026-12-06T16:13:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/985
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Characters can have a cyborg description, shown when they are examined
+        while playing a cyborg.
+    - type: Add
+      message: Each organ on the Anatomy tab can be set to glow.
+    - type: Add
+      message: >-
+        The Character Studio can draw hats, held items, bags and other worn
+        items larger or smaller, from 50% to 200%.
+    - type: Tweak
+      message: >-
+        Custom bodies can have up to 64 frames for the walk, talk and poses, and
+        redraw up to 128 parts.
+    - type: Tweak
+      message: >-
+        Custom bodies can be up to 1 MiB, and a body that is too large says how
+        large it is.
+    - type: Tweak
+      message: >-
+        Exporting from the Character Studio shows where the file was saved and
+        has a button to open the folder.
+  id: 100678
+  time: '2026-12-06T21:21:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/989
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Headshots no longer destroy the brain easily. bullet calibre should be
+        more significant now.
+    - type: Tweak
+      message: Bullets do less damage to torso organs per hit.
+  id: 100679
+  time: '2026-12-06T21:51:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/990
+- author: Stalkeros2
+  changes:
+    - type: Add
+      message: >-
+        Added lock-on targeting functionality. Click hulls to see a targeting
+        indicator, missiles will fly towards it.
+  id: 100680
+  time: '2026-12-06T22:04:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/831

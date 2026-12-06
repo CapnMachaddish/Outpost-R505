@@ -31,7 +31,7 @@
       stationProto: StandardFrontierSecurityVessel
       gridComponents:
       - type: VesselInfo
-        description: "This ship is the living embodiement of militarized Solarian police craft: it goes fast and has enough EMP capacity to fry all power systems of a small freighter -permanently-."
+        description: "This ship is the living embodiement of militarized UN police craft: it goes fast and has enough EMP capacity to fry all power systems of a small freighter -permanently-."
       components:
       - type: StationNameSetup
         mapNameTemplate: 'Spica TSF{1}'

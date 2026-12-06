@@ -10,6 +10,7 @@ using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Events;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.MarkingGlow;
 using Content.Shared.Clothing;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -140,6 +141,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
 
         _consentManager.OnServerDataLoaded += RefreshAll;
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, MarkingGlowCVars.Enabled, _ => _refreshPending = true);
     }
 
     public override void Shutdown()
@@ -397,11 +399,17 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
             return;
         }
 
+        var glows = Glows(uid, slot);
         if (_bodyRig.IsWorn(uid))
         {
             if (!_bodyRig.ShowOrgan(uid, key, AnchorOf(slot), GenitalSpriteResolver.RsiPath(rsiPath), state, behind, color))
+            {
                 HideLayer(uid, sprite, key);
+                return;
+            }
 
+            SetGlow(uid, sprite, key, glows);
+            SetGlow(uid, sprite, BodyRigSystem.FrontOf(key), glows);
             return;
         }
 
@@ -411,6 +419,28 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         _sprite.LayerSetColor(layer, color);
         _sprite.LayerSetOffset(layer, offset);
         _sprite.LayerSetVisible(layer, true);
+        SetGlow(uid, sprite, key, glows);
+    }
+
+    /// <summary>Whether the player made an organ glow, as markings do (<see cref="MarkingGlowRules"/>).</summary>
+    private bool Glows(EntityUid uid, GenitalSlot slot)
+    {
+        return GenitalGlow.KeyOf(slot) is { } glowKey
+               && _cfg.GetCVar(MarkingGlowCVars.Enabled)
+               && TryComp<HumanoidAppearanceComponent>(uid, out var humanoid)
+               && humanoid.MarkingGlow.Contains(glowKey);
+    }
+
+    /// <summary>Draws a layer of anatomy unshaded while it glows, and lit again once it stops.</summary>
+    private void SetGlow(EntityUid uid, SpriteComponent sprite, string key, bool glows)
+    {
+        if (!_sprite.LayerMapTryGet((uid, sprite), key, out var index, false) || sprite[index] is not SpriteComponent.Layer layer)
+            return;
+
+        if (glows && layer.ShaderPrototype != SpriteSystem.UnshadedId)
+            sprite.LayerSetShader(index, SpriteSystem.UnshadedId.Id);
+        else if (!glows && layer.ShaderPrototype == SpriteSystem.UnshadedId)
+            sprite.LayerSetShader(index, (ShaderInstance?) null);
     }
 
     /// <summary>The anchor of a custom body an organ goes at. The testicles go where the penis does.</summary>
@@ -520,8 +550,14 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         genitals.LastHiddenUndergarments = hidden;
 
         // A rebuild in progress asks IsUndergarmentHidden itself, so it draws this value already.
-        if (!_refreshing)
-            RebuildMarkings(uid);
+        if (_refreshing)
+            return;
+
+        RebuildMarkings(uid);
+        // A custom body is put on anew, which redraws its organs' front layers without their glow. The redraw finds the
+        // removals unchanged, so it doesn't rebuild again.
+        if (_bodyRig.IsWorn(uid))
+            QueueVisuals(uid);
     }
 
     private void RebuildMarkings(EntityUid uid)

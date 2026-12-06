@@ -538,7 +538,7 @@ public sealed partial class BodyRigSystem
         var carrier = BodyRigPose.Carrier(worn.Variant.Rig, anchor.Slot, anchor.Part);
         var place = PlaceOf(worn, anchor, carrier);
         var turn = -Angle.FromDegrees(place.Turn);
-        var flip = new Vector2(place.Flip ? -1 : 1, 1);
+        var flip = new Vector2(place.Flip ? -1 : 1, 1) * place.Factor;
         _sprite.LayerSetOffset(sprite, index,
             turn.RotateVec(origin.Offset * flip) + ToOffset(place.Move) + MoveOffset(worn, carrier));
         _sprite.LayerSetRotation(sprite, index, (place.Flip ? -origin.Rotation : origin.Rotation) + turn);

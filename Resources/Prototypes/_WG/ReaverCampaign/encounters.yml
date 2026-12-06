@@ -167,7 +167,7 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [ Kalisto, Metis, Bastion, Sulak, Drakon, Tayfun ]
+    vessels: [ Kalisto, Metis, Bastion, Drakon, Tayfun ]
     deckhands: 2
     engineer: false
     skill: Regular
@@ -223,7 +223,7 @@
     distress: false
     company: WGAshfallReavers
     profile: WGCrewProfilePirate
-    vessels: [ Kalisto, Metis, Bastion, Garm, Natisk, Sulak ]
+    vessels: [ Kalisto, Metis, Bastion, Garm, Natisk ]
     # Retrofitted civilian hulls at the low tiers, gunships from tier 3, the full black-market line from tier 4.
     tiers:
     - minTier: 0
@@ -239,11 +239,11 @@
       skills: [ Regular ]
       retrofit: WGPirateRetrofitHeavy
     - minTier: 4
-      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk, Sulak ]
+      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk ]
       skills: [ Regular, Veteran ]
       retrofit: WGPirateRetrofitGrime
     - minTier: 5
-      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk, Sulak ]
+      vessels: [ Kalisto, Metis, Bastion, Garm, Natisk ]
       skills: [ Veteran ]
       retrofit: WGPirateRetrofitGrime
     deckhands: 2

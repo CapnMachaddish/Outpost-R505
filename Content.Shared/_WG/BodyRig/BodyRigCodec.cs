@@ -49,6 +49,9 @@ public static class BodyRigCodec
     /// <summary>The version that added parts with a colour of their own. Likewise only written for bodies with any.</summary>
     private const byte ColourVersion = 10;
 
+    /// <summary>The version that added items drawn larger or smaller. Likewise only written for bodies with any.</summary>
+    private const byte ScaleVersion = 11;
+
     /// <summary>Which of a slot's anchors one is. Room for several of one organ: so far there is only the first.</summary>
     private const byte FirstAnchor = 0;
 
@@ -59,7 +62,7 @@ public static class BodyRigCodec
     private const int MaxFrameAnchors = 16 + BodyRigRules.MaxPartsCap * 2;
 
     /// <summary>The size of an anchor as it is written.</summary>
-    private const int AnchorBytes = 5 + BodyRigRules.Facings * 5;
+    private const int AnchorBytes = 6 + BodyRigRules.Facings * 5;
 
     /// <summary>Frames of its own a part is stored with. Always one: animations keep their frames for themselves.</summary>
     private const int PartFrames = 1;
@@ -73,14 +76,15 @@ public static class BodyRigCodec
     /// <summary>Largest encoded body decoded: every part's sheet and every redrawn one raw, and room for their fields.</summary>
     public static readonly int MaxBytes = BodyRigRules.MaxPartsCap * (BodyRigRules.SheetBytes(BodyRigRules.MaxCanvas) + SheetRoom)
                                           + BodyRigRules.MaxRedrawn * (BodyRigRules.SheetBytes(BodyRigRules.MaxCanvas) + SheetRoom)
-                                          + BodyRigRules.MaxTotalFrames * 2 * (BodyRigRules.MaxPartsCap * 16 + MaxFrameAnchors * AnchorBytes)
+                                          + (BodyRigRules.MaxTotalFrames + BodyRigRules.MaxLoopFrames) * (BodyRigRules.MaxPartsCap * 16 + MaxFrameAnchors * AnchorBytes)
                                           + 4096;
 
     public static byte[] Encode(BodyRigData rig, bool png)
     {
         var stream = new MemoryStream();
         stream.Write(Magic);
-        var version = BodyRigRules.Takes(rig, BodyRigTint.Custom) ? ColourVersion
+        var version = rig.Anchors.Exists(anchor => anchor.IsScaled) ? ScaleVersion
+            : BodyRigRules.Takes(rig, BodyRigTint.Custom) ? ColourVersion
             : HasAnatomy(rig) ? AnatomyVersion
             : Turns(rig) ? TurnVersion
             : rig.Count(BodyRigTrigger.Loop) > 0 ? LoopVersion
@@ -184,6 +188,9 @@ public static class BodyRigCodec
         {
             stream.WriteByte((byte) (anchor.View[f] | (anchor.Flips[f] ? FlipBit : 0)));
         }
+
+        if (version >= ScaleVersion)
+            stream.WriteByte((byte) Math.Clamp(anchor.Scale, 0, byte.MaxValue));
     }
 
     private static BodyRigAnchor ReadAnchor(byte[] bytes, ref int at, byte version)
@@ -215,6 +222,9 @@ public static class BodyRigCodec
             anchor.View[f] = side & FlipBit - 1;
             anchor.Flips[f] = (side & FlipBit) != 0;
         }
+
+        if (version >= ScaleVersion)
+            anchor.Scale = bytes[at++];
 
         return anchor;
     }
@@ -295,7 +305,7 @@ public static class BodyRigCodec
             }
 
             var version = bytes[at++];
-            if (version is < FirstVersion or > ColourVersion)
+            if (version is < FirstVersion or > ScaleVersion)
                 return null;
 
             var png = bytes[at++] == 1;
@@ -453,7 +463,7 @@ public static class BodyRigCodec
 
             var frames = bytes[at++];
             total += frames;
-            if (frames > BodyRigRules.MaxFramesCap || total > BodyRigRules.MaxTotalFrames * 2)
+            if (frames > BodyRigRules.MaxFramesCap || total > BodyRigRules.MaxTotalFrames + BodyRigRules.MaxLoopFrames)
                 return false;
 
             for (var n = 0; n < frames; n++)

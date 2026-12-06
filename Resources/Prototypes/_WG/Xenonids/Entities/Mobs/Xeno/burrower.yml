@@ -74,13 +74,15 @@
     debuffsHurtXenosMore: false
   - type: XenoBurrow
   - type: MeleeWeapon
+    armorPenetration: 0.15 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 27.5
+      types:
+        Slash: 22
+        Piercing: 5.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 36
+      types:
+        Piercing: 36
   - type: Tackle
     min: 3
     max: 5
