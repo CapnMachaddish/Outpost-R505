@@ -59,6 +59,11 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   barrier hardening counts at once, and contacts are still tested against the grid's current tiles. The
   swept-area rescan ran on every tick a grid moved at all, so the three pieces of one crashed hull, jostling against
   each other, took a live server from about 6 to 106 ms/s, 92 of it in `CacheWalls` (30 Nov, 01:29 CET).
+- Jammed bodies sleep (`WGJamSleepSystem`). The solver lets a body sleep only once its overlaps are pushed apart, so
+  an item pinched inside walls lies still but awake for the rest of the round, solved every tick, and on a rotated hull
+  far from the origin it raises move events every tick too. One that has been at rest for
+  `wg.physics.jam_sleep_seconds` (5; 0 turns it off) is put to sleep. 1,000 of them cost about 34 ms a tick in a debug
+  build. Space cleanup used to delete most of them until #975 narrowed what it counts as stuck in a wall.
 - Radar consoles ask for blips at `wg.radar.request_hz` (15 a second) instead of twice a second, so a turning missile
   stops lurching between straight-line guesses, and the console finds each blip's grid from its own coordinates instead
   of a spatial query per blip per frame. `ShuttleNavControl`'s radar interval was zero, which divided by zero and drew
@@ -330,6 +335,7 @@ showed these.
 - [`Content.Server/_WG/Performance/WGGridDeleteSystem.cs`](WGGridDeleteSystem.cs)
 - [`Content.Server/_WG/Performance/WGGridDeleteWatchSystem.cs`](WGGridDeleteWatchSystem.cs)
 - [`Content.Server/_WG/Performance/WGGridFileReader.cs`](WGGridFileReader.cs)
+- [`Content.Server/_WG/Performance/WGJamSleepSystem.cs`](WGJamSleepSystem.cs)
 - [`Content.Server/_WG/Performance/WGJobTitleIndexSystem.cs`](WGJobTitleIndexSystem.cs)
 - [`Content.Server/_WG/Performance/WGLightSoundSystem.cs`](WGLightSoundSystem.cs)
 - [`Content.Server/_WG/Performance/WGNetDispatchWatchSystem.cs`](WGNetDispatchWatchSystem.cs)
@@ -392,6 +398,7 @@ showed these.
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGIdleHelmSleepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIdleHelmSleepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionExposeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionExposeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGIgnitionLitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGJamSleepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGJamSleepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGLightSoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGMetabolizerQueueTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGMoverParkingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGMoverParkingTest.cs)
