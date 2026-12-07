@@ -10921,3 +10921,16 @@ Entries:
   id: 100683
   time: '2026-12-07T01:24:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/992
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Vents feeding a room that has been leaking into space for 3 minutes now
+        shut off until the hole is sealed.
+    - type: Fix
+      message: >-
+        Reduced server lag from atmospherics, digestion and trash jammed on
+        conveyor belts.
+  id: 100684
+  time: '2026-12-07T11:04:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/994
