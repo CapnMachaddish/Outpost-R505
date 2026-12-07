@@ -10983,3 +10983,20 @@ Entries:
   id: 100689
   time: '2026-12-07T17:54:19.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1000
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Turned fleshbeasts no longer leave a harvestable corpse when the body
+        drops out of them, closing an infinite organ farm.
+    - type: Fix
+      message: >-
+        Concussive gauntlets and other mining tools no longer use stamina when
+        hitting walls and rocks.
+    - type: Fix
+      message: >-
+        Items on custom bodies no longer show a stray line in sitting and other
+        turned poses.
+  id: 100690
+  time: '2026-12-07T20:20:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1003
