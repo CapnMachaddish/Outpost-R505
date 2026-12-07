@@ -60,7 +60,11 @@ public sealed partial class GasVentScrubberSystem
         if (available <= Atmospherics.GasMinMoles)
             return 0f;
 
-        Scrub(timeDelta, scrubber, air, outlet);
-        return available * MathF.Min(1f, timeDelta * scrubber.TransferRate * _atmosphereSystem.PumpSpeedup() / air.Volume);
+        // Refused when the pipe it fills is at its limit.
+        var rate = scrubber.TransferRate * _atmosphereSystem.PumpSpeedup();
+        if (!Scrub(timeDelta, rate, scrubber.PumpDirection, scrubber.FilterGases, air, outlet.Air))
+            return 0f;
+
+        return available * MathF.Min(1f, timeDelta * rate / air.Volume);
     }
 }

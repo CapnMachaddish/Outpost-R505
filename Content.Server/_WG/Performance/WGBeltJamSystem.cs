@@ -55,7 +55,15 @@ public sealed class WGBeltJamSystem : EntitySystem
         base.Initialize();
         _jointQuery = GetEntityQuery<JointComponent>();
         _mobQuery = GetEntityQuery<MobStateComponent>();
-        Subs.CVar(_cfg, WGBeltJamCVars.Seconds, value => _seconds = value, true);
+        Subs.CVar(_cfg, WGBeltJamCVars.Seconds, OnSecondsChanged, true);
+    }
+
+    private void OnSecondsChanged(float seconds)
+    {
+        _seconds = seconds;
+
+        // What was seen before it was turned off says nothing about what has happened since.
+        _last.Clear();
     }
 
     public override void Update(float frameTime)
@@ -104,6 +112,9 @@ public sealed class WGBeltJamSystem : EntitySystem
         foreach (var ent in _jammed)
         {
             _physics.SetAwake(ent, false);
+
+            // So that whatever wakes it before the next check starts it afresh.
+            _current[ent] = _current[ent] with { Since = now, Asleep = true };
         }
 
         foreach (var uid in _retry)

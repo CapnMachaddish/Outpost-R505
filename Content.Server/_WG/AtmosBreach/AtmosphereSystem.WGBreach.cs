@@ -29,6 +29,9 @@ public sealed partial class AtmosphereSystem
     /// <summary>How long a looping room is remembered after it stops, so one that starts again doesn't alert again.</summary>
     private static readonly TimeSpan WGBreachMemory = TimeSpan.FromHours(1);
 
+    /// <summary>How often a venting room's tiles are found again, so a door shut across it leaves the far side out.</summary>
+    private static readonly TimeSpan WGBreachScanInterval = TimeSpan.FromSeconds(5);
+
     /// <summary>How often one breach may write to the admin log.</summary>
     private static readonly TimeSpan WGBreachLogInterval = TimeSpan.FromMinutes(1);
 
@@ -50,6 +53,7 @@ public sealed partial class AtmosphereSystem
         public TimeSpan Last;
         public TimeSpan QuietUntil;
         public TimeSpan NextLog;
+        public TimeSpan NextScan;
         public bool Looped;
         public bool Alerted;
         public EntityUid Marker;
@@ -62,6 +66,10 @@ public sealed partial class AtmosphereSystem
     /// </summary>
     public bool WGBreachLooping(EntityUid grid, TileAtmosphere tile)
     {
+        var limit = TimeSpan.FromSeconds(_cfg.GetCVar(WGAtmosBreachCVars.LoopSeconds));
+        if (limit <= TimeSpan.Zero)
+            return false;
+
         var now = _gameTiming.CurTime;
         var breach = WGGetBreach(grid, tile, now);
         if (now < breach.QuietUntil)
@@ -74,8 +82,7 @@ public sealed partial class AtmosphereSystem
             breach.Start = now;
         breach.Last = now;
 
-        var limit = TimeSpan.FromSeconds(_cfg.GetCVar(WGAtmosBreachCVars.LoopSeconds));
-        if (limit <= TimeSpan.Zero || now - breach.Start < limit)
+        if (now - breach.Start < limit)
             return false;
 
         breach.Start = now;
@@ -200,14 +207,18 @@ public sealed partial class AtmosphereSystem
                && breach.Room.Contains(tile);
     }
 
-    /// <summary>Starts every shut-off device again whose room no longer reaches space, and forgets finished breaches.</summary>
+    /// <summary>
+    /// Starts every shut-off device again whose room no longer reaches space, or all of them when shutting off is turned off,
+    /// and forgets finished breaches.
+    /// </summary>
     public void WGCheckBreaches()
     {
+        var on = _cfg.GetCVar(WGAtmosBreachCVars.Shutoff) && _cfg.GetCVar(WGAtmosBreachCVars.LoopSeconds) > 0f;
         var open = new Dictionary<TileAtmosphere, bool>();
         var query = EntityQueryEnumerator<WGBreachShutoffComponent, AtmosDeviceComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var device, out var xform))
         {
-            if (!WGRoomOpen((uid, xform), open))
+            if (!on || !WGRoomOpen((uid, xform), open))
                 _wgFeeders.Add((uid, device));
         }
 
@@ -231,8 +242,9 @@ public sealed partial class AtmosphereSystem
         if (known.TryGetValue(tile, out var open))
             return open;
 
+        // The whole of it: a hole past where a depressurization stops looking would still drain it.
         var room = new HashSet<TileAtmosphere>();
-        WGFloodRoom(tile, room, out var hole);
+        WGFloodRoom(tile, room, out var hole, int.MaxValue);
         foreach (var other in room)
         {
             known[other] = hole != null;
@@ -244,11 +256,21 @@ public sealed partial class AtmosphereSystem
     /// <summary>The breach whose room holds this tile, found again from the tile's room or made new.</summary>
     private WGBreach WGGetBreach(EntityUid grid, TileAtmosphere tile, TimeSpan now)
     {
-        if (WGFindBreach(grid, tile) is { } known)
-            return known;
-
         var room = new HashSet<TileAtmosphere>();
-        WGFloodRoom(tile, room, out var hole);
+        Vector2i? hole;
+        if (WGFindBreach(grid, tile) is { } known)
+        {
+            if (now < known.NextScan)
+                return known;
+
+            WGFloodRoom(tile, room, out hole);
+            known.Room = room;
+            known.Hole = hole ?? known.Hole;
+            known.NextScan = now + WGBreachScanInterval;
+            return known;
+        }
+
+        WGFloodRoom(tile, room, out hole);
         if (!_wgBreaches.TryGetValue(grid, out var breaches))
             _wgBreaches[grid] = breaches = new List<WGBreach>();
 
@@ -262,7 +284,14 @@ public sealed partial class AtmosphereSystem
             return other;
         }
 
-        var breach = new WGBreach { Room = room, Hole = hole ?? tile.GridIndices, Start = now, Last = now };
+        var breach = new WGBreach
+        {
+            Room = room,
+            Hole = hole ?? tile.GridIndices,
+            Start = now,
+            Last = now,
+            NextScan = now + WGBreachScanInterval,
+        };
         breaches.Add(breach);
         return breach;
     }
@@ -282,10 +311,15 @@ public sealed partial class AtmosphereSystem
     }
 
     /// <summary>
-    /// Fills <paramref name="room"/> with the tiles air can reach from here, up to the limit a depressurization reaches.
+    /// Fills <paramref name="room"/> with the tiles air can reach from here, by default up to as many as a depressurization
+    /// reaches.
     /// <paramref name="hole"/> is the first of them found beside space, or null when none is.
     /// </summary>
-    private void WGFloodRoom(TileAtmosphere start, HashSet<TileAtmosphere> room, out Vector2i? hole)
+    private void WGFloodRoom(
+        TileAtmosphere start,
+        HashSet<TileAtmosphere> room,
+        out Vector2i? hole,
+        int limit = Atmospherics.MonstermosHardTileLimit)
     {
         hole = null;
         room.Clear();
@@ -302,11 +336,16 @@ public sealed partial class AtmosphereSystem
 
                 if (other.Space)
                 {
-                    hole ??= tile.GridIndices;
+                    if (!tile.Space)
+                        hole ??= tile.GridIndices;
                     continue;
                 }
 
-                if (room.Count < Atmospherics.MonstermosHardTileLimit && room.Add(other))
+                // The search can start from the space just outside.
+                if (tile.Space)
+                    hole ??= other.GridIndices;
+
+                if (room.Count < limit && room.Add(other))
                     queue.Enqueue(other);
             }
         }
@@ -315,8 +354,11 @@ public sealed partial class AtmosphereSystem
     /// <summary>The breach's marker, for an admin to follow to the hole.</summary>
     private EntityUid WGMarkBreach(EntityUid grid, WGBreach breach)
     {
+        var hole = _mapSystem.ToCenterCoordinates(grid, breach.Hole);
         if (TerminatingOrDeleted(breach.Marker))
-            breach.Marker = Spawn(WGBreachMarker, _mapSystem.ToCenterCoordinates(grid, breach.Hole));
+            breach.Marker = Spawn(WGBreachMarker, hole);
+        else
+            _transformSystem.SetCoordinates(breach.Marker, hole);
 
         return breach.Marker;
     }

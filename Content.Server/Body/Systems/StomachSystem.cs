@@ -99,7 +99,8 @@ namespace Content.Server.Body.Systems
                     }
                 }
 
-                if (!wgDigested) // WOLFGATE(Performance): nothing left the stomach, so its chemistry hasn't changed
+                // WOLFGATE(Performance): nothing left the stomach, so its chemistry hasn't changed
+                if (!wgDigested)
                     continue;
 
                 foreach (var item in queue)

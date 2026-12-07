@@ -6,6 +6,7 @@ using Content.Server.Power.Generation.Teg;
 using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
 using Content.Shared._NF.Atmos.Components;
 using Content.Shared.Ghost;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
@@ -25,6 +26,7 @@ public sealed class WGAtmosGaugeSystem : EntitySystem
     private const float AttendedRange = 64f;
 
     [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityQuery<GhostComponent> _ghostQuery = default!;
@@ -44,7 +46,7 @@ public sealed class WGAtmosGaugeSystem : EntitySystem
         var actors = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (actors.MoveNext(out var uid, out var actor, out var xform))
         {
-            if (_ghostQuery.HasComp(uid))
+            if (_ghostQuery.HasComp(uid) || _mobState.IsDead(uid))
                 continue;
 
             AddGridsNear(xform);

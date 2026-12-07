@@ -4,7 +4,7 @@ Stops rooms that vent into space forever: a wrecked room with a working vent in 
 leaks all round. That throws items, plays wind, keeps atmos busy and used to alert the admins over 100 times a round.
 
 - A breach is a whole room (`AtmosphereSystem.WGBreach`), whichever of its tiles the venting starts from. One that has
-  vented for `wg.atmos.breach_seconds` (180; 0 turns all of this off) loses its space wind for 10 minutes.
+  vented for `wg.atmos.breach_seconds` (180; 0 turns all of this off and starts what was shut off) loses its space wind for 10 minutes.
 - The releasing vents and gas miners feeding the room are then shut off (`wg.atmos.breach_shutoff`), and say so when
   examined. Every 15 s `WGBreachShutoffSystem` starts any of them whose room no longer reaches space. Re-anchoring one
   starts it at once. Nothing is patched, and canisters are left alone, since they run out.

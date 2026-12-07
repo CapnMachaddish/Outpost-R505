@@ -4,13 +4,13 @@ using System.Numerics;
 using Content.Server._WG.Performance;
 using Content.Server.Gravity;
 using Content.Shared.Conveyor;
+using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Gravity;
 using Content.Shared.Power.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics.Components;
-using Robust.Shared.Physics.Systems;
 
 namespace Content.IntegrationTests.Tests._WG.Performance;
 
@@ -34,6 +34,7 @@ public sealed class WGBeltJamTest
         var map = await pair.CreateTestMap();
         var grid = map.Grid.Owner;
         var items = new List<EntityUid>();
+        var belts = new List<EntityUid>();
 
         try
         {
@@ -55,6 +56,7 @@ public sealed class WGBeltJamTest
                 for (var y = 1; y < Length; y++)
                 {
                     var belt = em.SpawnEntity("ConveyorBelt", At(grid, y));
+                    belts.Add(belt);
                     server.System<SharedPowerReceiverSystem>().SetNeedsPower(belt, false);
                     var conveyor = em.GetComponent<ConveyorComponent>(belt);
                     conveyor.Powered = true;
@@ -89,19 +91,13 @@ public sealed class WGBeltJamTest
                 Assert.That(ends, Has.All.LessThan(2f), "The items didn't reach the window.");
             });
 
-            // Turning the belt round wakes them and takes them away.
+            // Turning the belt round, as a lever does, wakes them and takes them away.
             await server.WaitPost(() =>
             {
-                var query = em.EntityQueryEnumerator<ConveyorComponent>();
-                while (query.MoveNext(out var uid, out var conveyor))
+                foreach (var belt in belts)
                 {
-                    conveyor.State = ConveyorState.Reverse;
-                }
-
-                // A signal would wake what's on the belt.
-                foreach (var uid in items)
-                {
-                    server.System<SharedPhysicsSystem>().WakeBody(uid);
+                    var signal = new SignalReceivedEvent(em.GetComponent<ConveyorComponent>(belt).ReversePort);
+                    em.EventBus.RaiseLocalEvent(belt, ref signal);
                 }
             });
             await pair.RunSeconds(1);
