@@ -567,7 +567,9 @@ public sealed partial class MoverController : SharedMoverController
                 shuttle.AngularMultiplier = shuttle.AccelerationMultiplier = 1f;
                 continue;
             }
-            PhysicsSystem.SetSleepingAllowed(uid, body, false);
+            // WOLFGATE(Performance) START: set below, once the inputs are known; idle helms let the hull sleep
+            // PhysicsSystem.SetSleepingAllowed(uid, body, false);
+            // WOLFGATE END
 
             // get the averaged input from all controllers
             var linearInput = Vector2.Zero;
@@ -582,6 +584,10 @@ public sealed partial class MoverController : SharedMoverController
             linearInput /= count;
             angularInput /= count;
             brakeInput /= count;
+            // WOLFGATE(Performance) START: a hull whose pilots all give no input may sleep; thrust wakes it in ApplyForce
+            PhysicsSystem.SetSleepingAllowed(uid, body,
+                _wgIdleHelmSleep && linearInput == Vector2.Zero && angularInput == 0f && brakeInput == 0f);
+            // WOLFGATE END
 
             angularMul /= count;
             accelMul /= count;

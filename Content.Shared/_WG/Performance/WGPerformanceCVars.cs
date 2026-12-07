@@ -32,6 +32,13 @@ public sealed class WGPerformanceCVars
         CVarDef.Create("wg.movers.park", true, CVar.SERVERONLY);
 
     /// <summary>
+    /// Whether a piloted hull whose pilots all give no input may sleep. Off keeps every piloted hull awake, as upstream
+    /// does, along with whatever is docked to it or touching it.
+    /// </summary>
+    public static readonly CVarDef<bool> IdleHelmSleep =
+        CVarDef.Create("wg.movers.idle_helm_sleep", true, CVar.SERVERONLY);
+
+    /// <summary>
     /// Whether space wind skips its search for entities on a tile whose pressure difference is too weak to throw
     /// anything. Off searches every high-pressure tile.
     /// </summary>

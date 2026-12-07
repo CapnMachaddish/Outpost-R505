@@ -20,6 +20,9 @@ public sealed partial class MoverController
     private const uint WGParkSweepTicks = 10;
 
     private bool _wgPark;
+
+    /// <summary>Whether a piloted hull with no input from any pilot may sleep (<c>wg.movers.idle_helm_sleep</c>).</summary>
+    private bool _wgIdleHelmSleep;
     private int _wgParkedBefore;
     private GameTick _wgLastSweep;
     private readonly List<EntityUid> _wgToPark = new();
@@ -28,6 +31,7 @@ public sealed partial class MoverController
     private void WGInitializeParking()
     {
         Subs.CVar(_wgCfg, WGPerformanceCVars.ParkIdleMovers, v => _wgPark = v, true);
+        Subs.CVar(_wgCfg, WGPerformanceCVars.IdleHelmSleep, v => _wgIdleHelmSleep = v, true);
         SubscribeLocalEvent<WGParkedMoverComponent, PhysicsWakeEvent>(OnParkedWake);
         SubscribeLocalEvent<WGParkedMoverComponent, MoveInputEvent>(OnParkedInput);
         SubscribeLocalEvent<WGParkedMoverComponent, PlayerAttachedEvent>(OnParkedAttached);
