@@ -183,8 +183,11 @@ public sealed partial class WGThrowSweepSystem
 
             _transform.SetWorldPosition((uid, xform), at);
 
-            // Stopped against the hull, they go along with it, at the speed that part of it moves.
-            var along = _physics.GetLinearVelocity(grid, Vector2.Transform(at, _transform.GetInvWorldMatrix(grid)));
+            // Stopped against the hull, they go along with it, at the speed that part of it moves. A planet's surface has no
+            // body and doesn't move.
+            var along = _physicsQuery.TryComp(grid, out var gridBody)
+                ? _physics.GetLinearVelocity(grid, Vector2.Transform(at, _transform.GetInvWorldMatrix(grid)), gridBody)
+                : Vector2.Zero;
             if (_gridQuery.HasComp(xform.ParentUid) && xform.ParentUid != xform.MapUid)
                 along -= _physics.GetLinearVelocity(xform.ParentUid, xform.LocalPosition);
             _physics.SetLinearVelocity(uid, along, body: body);

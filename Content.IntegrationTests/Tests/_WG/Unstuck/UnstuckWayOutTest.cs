@@ -119,6 +119,62 @@ public sealed class UnstuckWayOutTest
         await Finish(pair, mob);
     }
 
+    /// <summary>Someone the server looks at after they end up in a wall, and before physics notices, comes out the same way.</summary>
+    [TestCase(Space + 1.5f, OuterRow + 0.04f, true)]
+    [TestCase(1.5f, OuterRow + 0.04f, false)]
+    public async Task SeenBeforePhysicsNoticesComesOutTheSameWay(float from, float stuck, bool outside)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var grid = await BuildHull(pair);
+        var mob = await SpawnPlayer(pair, grid, from);
+
+        await server.WaitPost(() =>
+        {
+            Place(pair, grid, mob, stuck);
+            server.System<WGUnstuckSystem>().WatchPlayers();
+        });
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out var message), Is.True, message);
+            var y = Local(pair, grid, mob).Y;
+            if (outside)
+                Assert.That(y, Is.GreaterThan(Space), "A player from outside was put inside the ship.");
+            else
+                Assert.That(y, Is.LessThan(InnerRow), "A player from inside was put out in space.");
+        });
+
+        await Finish(pair, mob);
+    }
+
+    /// <summary>A wall someone was seen in before physics noticed isn't where they came from once they are freed from it.</summary>
+    [Test]
+    public async Task FreedBeforePhysicsNoticesForgetsTheWall()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var grid = await BuildHull(pair);
+        var mob = await SpawnPlayer(pair, grid, Space + 1.5f);
+
+        await server.WaitAssertion(() =>
+        {
+            var unstuck = server.System<WGUnstuckSystem>();
+            for (var i = 0; i < 2; i++)
+            {
+                Place(pair, grid, mob, OuterRow + 0.04f);
+                if (i == 0)
+                    unstuck.WatchPlayers();
+
+                Assert.That(unstuck.TryUnstuck(mob, out var message), Is.True, message);
+                Assert.That(Local(pair, grid, mob).Y, Is.GreaterThan(Space), "A player from outside was put inside the ship.");
+                unstuck.WatchPlayers();
+            }
+        });
+
+        await Finish(pair, mob);
+    }
+
     /// <summary>Standing against a wall isn't being stuck in it, whichever way the ship is turned.</summary>
     [TestCase(0f)]
     [TestCase(30f)]

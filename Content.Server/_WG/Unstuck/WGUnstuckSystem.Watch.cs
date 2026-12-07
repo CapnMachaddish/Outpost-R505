@@ -36,6 +36,12 @@ public sealed partial class WGUnstuckSystem
             return;
 
         _nextWatch = _timing.CurTime + WatchInterval;
+        WatchPlayers();
+    }
+
+    /// <summary>Looks at every player now.</summary>
+    public void WatchPlayers()
+    {
         var auto = _cfg.GetCVar(WGUnstuckCVars.AutoSeconds);
         _watched.Clear();
         var query = EntityQueryEnumerator<ActorComponent, PhysicsComponent, TransformComponent>();
@@ -59,10 +65,15 @@ public sealed partial class WGUnstuckSystem
             || !TryGetFrame(uid, xform, out var frame)
             || FindSolid(frame, xform.MapID, _transform.GetWorldPosition(xform), frame.Radius - EmbedDepth) == null)
         {
-            Remember((uid, spot), xform);
+            if (spot.Unsure.Map != null)
+                (spot.Clear, spot.Unsure) = (spot.Unsure, spot.Clear);
+
+            Remember(spot.Unsure, xform);
             spot.StuckSince = null;
             return;
         }
+
+        spot.Unsure.Map = null;
 
         if (FindSolid(frame, xform.MapID, _transform.GetWorldPosition(xform), MiddleRadius) == null)
         {
@@ -96,13 +107,13 @@ public sealed partial class WGUnstuckSystem
         return false;
     }
 
-    private void Remember(Entity<WGClearSpotComponent> ent, TransformComponent xform)
+    private void Remember(WGClearSpot spot, TransformComponent xform)
     {
-        var spots = ent.Comp.Spots;
+        var spots = spot.Spots;
         spots.Clear();
         var world = _transform.GetWorldPosition(xform);
-        ent.Comp.Map = xform.MapUid;
-        ent.Comp.Space = xform.GridUid == null;
+        spot.Map = xform.MapUid;
+        spot.Space = xform.GridUid == null;
         if (xform.GridUid is { } grid)
         {
             spots[grid] = Vector2.Transform(world, _transform.GetInvWorldMatrix(grid));

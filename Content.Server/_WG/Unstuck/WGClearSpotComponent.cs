@@ -6,19 +6,16 @@ namespace Content.Server._WG.Unstuck;
 [RegisterComponent, UnsavedComponent]
 public sealed partial class WGClearSpotComponent : Component
 {
+    /// <summary>That place.</summary>
+    [ViewVariables]
+    public WGClearSpot Clear = new();
+
     /// <summary>
-    /// That place, as seen from the grid they were on or, if they were in space, from each grid near enough to hit them.
+    /// Where they were at the last look, if they didn't seem stuck. Physics notices a step late, so it isn't trusted until
+    /// they still don't at the next.
     /// </summary>
     [ViewVariables]
-    public readonly Dictionary<EntityUid, Vector2> Spots = new();
-
-    /// <summary>The map that place was on, or null if they have never been seen not stuck.</summary>
-    [ViewVariables]
-    public EntityUid? Map;
-
-    /// <summary>Whether that place was in space.</summary>
-    [ViewVariables]
-    public bool Space;
+    public WGClearSpot Unsure = new();
 
     /// <summary>Since when they have been inside something solid, or null when they aren't.</summary>
     [ViewVariables]
@@ -27,4 +24,22 @@ public sealed partial class WGClearSpotComponent : Component
     /// <summary>When they may next be freed without asking.</summary>
     [ViewVariables]
     public TimeSpan NextFree;
+}
+
+/// <summary>A place where a player wasn't stuck in anything.</summary>
+public sealed class WGClearSpot
+{
+    /// <summary>
+    /// The place, as seen from the grid they were on or, if they were in space, from each grid near enough to hit them.
+    /// </summary>
+    [ViewVariables]
+    public readonly Dictionary<EntityUid, Vector2> Spots = new();
+
+    /// <summary>The map it was on, or null if they haven't been seen not stuck.</summary>
+    [ViewVariables]
+    public EntityUid? Map;
+
+    /// <summary>Whether it was in space.</summary>
+    [ViewVariables]
+    public bool Space;
 }

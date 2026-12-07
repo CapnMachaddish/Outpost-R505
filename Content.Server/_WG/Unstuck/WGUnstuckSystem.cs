@@ -167,6 +167,10 @@ public sealed partial class WGUnstuckSystem : EntitySystem
         // Outside a ship under way, it goes along with it rather than being run down again.
         _physics.SetLinearVelocity(user, xform.GridUid == null ? _physics.GetLinearVelocity(gridUid, target.Position) : Vector2.Zero, body: body);
 
+        // The last look may have been inside the wall, before physics noticed.
+        if (TryComp<WGClearSpotComponent>(user, out var spot))
+            spot.Unsure.Map = null;
+
         _adminLog.Add(LogType.Teleport, LogImpact.Low,
             $"{ToPrettyString(user):player} {how}, moved from {from} to {target}, out of {ToPrettyString(blocker):blocker}");
 
@@ -228,7 +232,7 @@ public sealed partial class WGUnstuckSystem : EntitySystem
     private bool TryBackOut(Entity<MapGridComponent> grid, Frame frame, TransformComponent xform, out EntityCoordinates target)
     {
         target = default;
-        if (!TryComp<WGClearSpotComponent>(frame.Uid, out var spot) || !spot.Spots.TryGetValue(grid, out var clear))
+        if (!TryComp<WGClearSpotComponent>(frame.Uid, out var spot) || !spot.Clear.Spots.TryGetValue(grid, out var clear))
             return false;
 
         var local = _transform.WithEntityId(xform.Coordinates, grid).Position;
@@ -240,7 +244,7 @@ public sealed partial class WGUnstuckSystem : EntitySystem
         {
             var at = local + way / distance * MathF.Min(along, reach);
             var indices = new Vector2i((int) MathF.Floor(at.X / grid.Comp.TileSize), (int) MathF.Floor(at.Y / grid.Comp.TileSize));
-            if (IsSpaceTile(grid, indices) != spot.Space
+            if (IsSpaceTile(grid, indices) != spot.Clear.Space
                 || FindSolid(frame, xform.MapID, Vector2.Transform(at, matrix), frame.Radius - ContactSlop) != null)
                 continue;
 
@@ -263,7 +267,7 @@ public sealed partial class WGUnstuckSystem : EntitySystem
 
         // Someone who was out in space never comes out inside, nor the other way round. Where they were on another map, before
         // a portal or a jump, says nothing.
-        bool? space = TryComp<WGClearSpotComponent>(frame.Uid, out var spot) && spot.Map == map ? spot.Space : null;
+        bool? space = TryComp<WGClearSpotComponent>(frame.Uid, out var spot) && spot.Clear.Map == map ? spot.Clear.Space : null;
         target = default;
         if (space != true
             && (TryFindNearest(grid, local, origin, frame, xform.MapID, map, SearchRadius, false, out target)

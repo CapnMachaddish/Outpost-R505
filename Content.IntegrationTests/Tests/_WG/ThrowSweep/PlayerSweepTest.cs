@@ -158,6 +158,49 @@ public sealed class PlayerSweepTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A planet's surface has walls and no body of its own; a player flung at one stops, with no error logged.</summary>
+    [Test]
+    public async Task PlayerStopsAtAWallOnAPlanet()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var mob = EntityUid.Invalid;
+
+        try
+        {
+            SetUp(pair, ThrowSweepCVars.SweepSpeed.DefaultValue);
+            var session = (await server.AddDummySessions(1))[0];
+            await server.WaitPost(() =>
+            {
+                var surface = em.EnsureComponent<MapGridComponent>(map.MapUid);
+                for (var x = 100; x < 120; x++)
+                    server.System<SharedMapSystem>().SetTile(map.MapUid, surface, new Vector2i(x, 100), map.Tile.Tile);
+
+                em.SpawnEntity("WallReinforced", new EntityCoordinates(map.MapUid, 110.5f, 100.5f));
+                em.SpawnEntity("WallReinforced", new EntityCoordinates(map.MapUid, 111.5f, 100.5f));
+                mob = em.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, 102.5f, 100.5f));
+                server.PlayerMan.SetAttachedEntity(session, mob);
+                Assert.That(em.HasComponent<PhysicsComponent>(map.MapUid), Is.False, "The surface has a body, so the test proves nothing.");
+                server.System<SharedPhysicsSystem>().SetLinearVelocity(mob, new Vector2(60f, 0f));
+            });
+            await pair.RunSeconds(1);
+
+            await server.WaitAssertion(() =>
+                Assert.That(em.GetComponent<TransformComponent>(mob).LocalPosition.X, Is.InRange(105f, 110f), "The player didn't stop at the wall."));
+
+            await server.WaitPost(() => em.DeleteEntity(mob));
+            await server.RemoveAllDummySessions();
+        }
+        finally
+        {
+            TearDown(pair);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>However many points two ships touch at, a crash throws nobody aboard faster than the cap.</summary>
     [Test]
     public async Task CrashThrowsCrewNoFasterThanTheCap()
