@@ -10974,3 +10974,12 @@ Entries:
   id: 100688
   time: '2026-12-07T16:11:55.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/999
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Left-clicking the helm radar opens its menu again (autopilot here, dock
+        at any available dock). Lock targets from the helm with middle-click.
+  id: 100689
+  time: '2026-12-07T17:54:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1000
