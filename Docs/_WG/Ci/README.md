@@ -15,8 +15,8 @@ Repository tooling run by GitHub Actions; nothing in game.
   7 minutes each, with at most a third above the average test count, since memory grows with the tests a host has
   run. The `rest` shard runs every test no other shard names, so new modules always run. Rerun
   `python Tools/_WG/Ci/shards.py` and commit `shards.json` when one shard runs well past the others.
-- Each shard caps the test host's GC heap at 13 GiB, so a shard outgrowing its 16 GB runner fails a named test
-  instead of losing the runner. `memory_watch.sh` prints the runner's memory into the job log every minute, and
+- Each shard caps the test host's GC heap at 10.5 GiB and adds 6 GB of swap, so a shard outgrowing its 16 GB runner
+  fails a named test instead of losing the runner. `memory_watch.sh` prints the runner's memory into the job log every minute, and
   `WGTestMemoryLog` writes the host's memory after every test to `memory.tsv` in the shard's NUnit artifact.
 
 Its marked edits are the publish workflows and the separate Wolfgate changelog (`Resources/Changelog/Wolfgate.yml`,

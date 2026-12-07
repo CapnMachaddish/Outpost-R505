@@ -1,0 +1,96 @@
+using Content.Server._WG.ShipAdmin;
+using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.ShipAccess;
+using Content.Shared.Ghost;
+using Content.Shared.Mind;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Robust.Server.Player;
+using Robust.Shared.Enums;
+using Robust.Shared.Network;
+
+namespace Content.Server._Mono.Cleanup;
+
+/// <summary>Keeps a deeded ship from grid cleanup while one of its owners is in the round.</summary>
+public sealed partial class GridCleanupSystem
+{
+    [Dependency] private IPlayerManager _wgPlayers = default!;
+    [Dependency] private MobStateSystem _wgMobState = default!;
+    [Dependency] private SharedMindSystem _wgMind = default!;
+    [Dependency] private WGShipAccessSystem _wgAccess = default!;
+    [Dependency] private WGShipAdminSystem _wgShips = default!;
+
+    /// <summary>One check of the cleanup timer, for tests.</summary>
+    internal bool WGShouldEntityCleanup(EntityUid uid) => ShouldEntityCleanup(uid);
+
+    /// <summary>
+    /// Whether an owner keeps a grid that would otherwise be timed for cleanup, starting the timer over. Logs the ship
+    /// once it has been kept for as long as cleanup waits.
+    /// </summary>
+    private bool WGOwnerKeeps(Entity<GridCleanupGridComponent> grid, TimeSpan step)
+    {
+        if (!HasComp<ShuttleDeedComponent>(grid) || !WGOwnerInRound(grid, out var owner))
+        {
+            grid.Comp.WGKeptFor = TimeSpan.Zero;
+            return false;
+        }
+
+        grid.Comp.CleanupAccumulator = TimeSpan.Zero;
+        if (grid.Comp.WGKeptFor >= _duration)
+            return true;
+
+        grid.Comp.WGKeptFor += step;
+        if (grid.Comp.WGKeptFor >= _duration)
+            Log.Info($"Kept owned ship {ToPrettyString(grid)} from cleanup: {owner} is in the round");
+
+        return true;
+    }
+
+    /// <summary>
+    /// Whether anyone who owns the ship is in the round: connected and out of the lobby, by account or by carrying its
+    /// deed, or disconnected with a living body.
+    /// </summary>
+    private bool WGOwnerInRound(EntityUid grid, out string owner)
+    {
+        var accounts = _wgShips.OwnerAccounts(grid);
+        foreach (var session in _wgPlayers.Sessions)
+        {
+            if (session.Status != SessionStatus.InGame || session.AttachedEntity is not { } body)
+                continue;
+
+            if (!accounts.Contains(session.UserId) && !_wgAccess.HasDeedFor(body, grid))
+                continue;
+
+            owner = session.Name;
+            return true;
+        }
+
+        foreach (var account in accounts)
+        {
+            if (!WGHasLivingBody(account, out var body))
+                continue;
+
+            owner = ToPrettyString(body);
+            return true;
+        }
+
+        owner = string.Empty;
+        return false;
+    }
+
+    /// <summary>The account's living body, if it has one. Going into cryosleep leaves it for a ghost.</summary>
+    private bool WGHasLivingBody(NetUserId account, out EntityUid body)
+    {
+        body = default;
+        if (!_wgMind.TryGetMind(account, out _, out var mind)
+            || mind.OwnedEntity is not { } owned
+            || TerminatingOrDeleted(owned)
+            || HasComp<GhostComponent>(owned)
+            || !TryComp<MobStateComponent>(owned, out var mob)
+            || _wgMobState.IsDead(owned, mob))
+            return false;
+
+        body = owned;
+        return true;
+    }
+}

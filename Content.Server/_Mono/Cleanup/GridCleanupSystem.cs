@@ -67,8 +67,15 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
             || !state.IgnorePrice && _pricing.AppraiseGrid(uid) > _maxValue) // expensive to run, put last
         {
             state.CleanupAccumulator = TimeSpan.FromSeconds(0);
+            state.WGKeptFor = TimeSpan.Zero; // WOLFGATE(Cleanup): nothing to keep it from
             return false;
         }
+        // WOLFGATE(Cleanup) START: a deeded ship is kept, its timer held at zero, while an owner is in the round
+        else if (WGOwnerKeeps((uid, state), _cleanupInterval * state.CleanupAcceleration / scale))
+        {
+            return false;
+        }
+        // WOLFGATE END
         // see if we should update timer or just be deleted
         else if (state.CleanupAccumulator < _duration)
         {

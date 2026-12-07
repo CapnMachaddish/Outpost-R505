@@ -1,0 +1,84 @@
+using System.Numerics;
+using Content.Server._WG.Performance;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
+
+namespace Content.IntegrationTests.Tests._WG.Performance;
+
+/// <summary>Checks an item jammed inside walls, which the solver never lets sleep, is put to sleep and kept.</summary>
+[TestFixture]
+[TestOf(typeof(WGJamSleepSystem))]
+public sealed class WGJamSleepTest
+{
+    private const string Item = "SheetSteel1";
+
+    [Test]
+    public async Task JammedItemSleepsAndMovingOneDoesNot()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var jam = server.System<WGJamSleepSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+        var seconds = server.CfgMan.GetCVar(WGJamSleepCVars.Seconds);
+        EntityUid jammed = default;
+        EntityUid drifting = default;
+
+        try
+        {
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, 0f);
+                var maps = server.System<SharedMapSystem>();
+                for (var x = 0; x < 5; x++)
+                for (var y = 0; y < 5; y++)
+                {
+                    maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+                    em.SpawnEntity("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+                }
+
+                jammed = em.SpawnEntity(Item, new EntityCoordinates(grid, 2.6f, 2.7f));
+                physics.WakeBody(jammed);
+                drifting = em.SpawnEntity(Item, new MapCoordinates(500f, 500f, map.MapId));
+                physics.SetLinearDamping(drifting, em.GetComponent<PhysicsComponent>(drifting), 0f);
+                physics.SetLinearVelocity(drifting, new Vector2(3f, 0f));
+            });
+            await pair.RunSeconds(4);
+
+            await server.WaitAssertion(() =>
+            {
+                var body = em.GetComponent<PhysicsComponent>(jammed);
+                Assert.That(body.Awake, "The solver let the jammed item sleep, so the test proves nothing.");
+                Assert.That(body.LinearVelocity.Length(), Is.LessThan(0.1f), "The jammed item isn't at rest.");
+                Assert.That(jam.SleepJammed(), Is.Zero, "The cvar at 0 should leave every body alone.");
+
+                server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, 2f);
+                Assert.That(jam.SleepJammed(), Is.GreaterThan(0));
+                Assert.That(body.Awake, Is.False, "The jammed item is still awake.");
+                Assert.That(em.GetComponent<PhysicsComponent>(drifting).Awake, "A moving item was put to sleep.");
+                server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, 0f);
+            });
+            await pair.RunSeconds(3);
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(em.EntityExists(jammed), "The jammed item was deleted.");
+                var body = em.GetComponent<PhysicsComponent>(jammed);
+                Assert.That(body.Awake, Is.False, "The jammed item woke again by itself.");
+                Assert.That(physics.WakeBody(jammed), "Nothing can wake the jammed item.");
+                Assert.That(body.Awake);
+            });
+        }
+        finally
+        {
+            await server.WaitPost(() => server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, seconds));
+        }
+
+        await pair.CleanReturnAsync();
+    }
+}

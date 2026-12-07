@@ -90,6 +90,8 @@ jobs:
         os: [ubuntu-24.04]
         # About 7 minutes of tests each, packed by module; "rest" runs every test no other shard names.
         shard: ${{ fromJSON(needs.compile.outputs.shards) }}
+    # Past the 25 minute hang timeout below, only a lost runner is still going.
+    timeout-minutes: 45
     # WOLFGATE END
 
     runs-on: ${{ matrix.os }}
@@ -139,6 +141,14 @@ jobs:
         for f in *-tests.tar.zst; do tar -I zstd -xf "$f"; done
         ln -s Content.IntegrationTests bin/Content.Client
         ln -s Content.IntegrationTests bin/Content.Server
+
+    # A shard that peaks past the runner's memory slows down instead of losing the runner.
+    - name: Add swap
+      run: |
+        swap=/mnt/wg.swap
+        sudo fallocate -l 6G "$swap" && sudo chmod 600 "$swap" && sudo mkswap "$swap" && sudo swapon "$swap" \
+          || echo "::warning::No swap added"
+        free -m
     # WOLFGATE END
 
     - name: Run Content.Tests
@@ -158,9 +168,10 @@ jobs:
         # A test running past 25 minutes is killed and named; without it a stuck shard printed nothing until GitHub shut
         # the runner down.
         # A host that outgrows the 16 GB runner fails a named test instead of losing the runner: the GC heap stops at
-        # 13 GiB, leaving the rest for native memory and the runner. The watcher prints memory into this log every
-        # minute, which survives a lost runner, and the host logs its memory after every test to test_results/memory.tsv.
-        $env:DOTNET_GCHeapHardLimit = '0x340000000'
+        # 10.5 GiB, leaving the rest for about 2.5 GB of native memory and 1.5 GB of runner. The watcher prints memory
+        # into this log every minute, which survives a lost runner, and the host logs its memory after every test to
+        # test_results/memory.tsv.
+        $env:DOTNET_GCHeapHardLimit = '0x2A0000000'
         $env:WG_TEST_MEMORY_LOG = "$(pwd)/test_results/memory.tsv"
         New-Item -ItemType Directory -Force test_results | Out-Null
         $stop = "$env:RUNNER_TEMP/memory_watch.stop"
