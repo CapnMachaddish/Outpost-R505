@@ -10960,3 +10960,10 @@ Entries:
   id: 100686
   time: '2026-12-07T13:24:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/995
+- author: antanananat
+  changes:
+    - type: Remove
+      message: SKR Mudskipper is no longer frustratingly on the Zvezda Shipyard list
+  id: 100687
+  time: '2026-12-07T14:03:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/960
