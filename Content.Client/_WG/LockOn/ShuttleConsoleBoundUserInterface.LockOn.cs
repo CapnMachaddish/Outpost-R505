@@ -17,7 +17,8 @@ public sealed partial class ShuttleConsoleBoundUserInterface
     private ShuttleNavControl? _wgLockRadar;
     private WGLockOnOverlay? _wgLockOverlay;
 
-    /// <summary>Adds the lock overlay to the helm radar and routes lock clicks to the server.</summary>
+    /// <summary>Adds the lock overlay to the helm radar and routes middle-click locks to the server.</summary>
+    /// <remarks>Left click stays free: a radar with an OnRadarClick handler loses its click menu.</remarks>
     private void WgLockOnOpen()
     {
         if (_window == null)
@@ -27,7 +28,6 @@ public sealed partial class ShuttleConsoleBoundUserInterface
         if (_wgLockRadar == null)
             return;
 
-        _wgLockRadar.OnRadarClick += WgLockOnClick;
         _wgLockUi = IoCManager.Resolve<IUserInterfaceManager>();
         _wgLockInput = IoCManager.Resolve<IInputManager>();
         _wgLockInput.FirstChanceOnKeyEvent += WgLockOnKeyEvent;
@@ -44,13 +44,12 @@ public sealed partial class ShuttleConsoleBoundUserInterface
             _wgLockInput.FirstChanceOnKeyEvent -= WgLockOnKeyEvent;
         _wgLockInput = null;
         _wgLockUi = null;
-        _wgLockRadar?.OnRadarClick -= WgLockOnClick;
         _wgLockOverlay?.Parent?.RemoveChild(_wgLockOverlay);
         _wgLockOverlay = null;
         _wgLockRadar = null;
     }
 
-    /// <summary>Middle click always locks; the helm has no guns, so left click locks on release.</summary>
+    /// <summary>Middle click over the helm radar locks the contact under it.</summary>
     private void WgLockOnKeyEvent(KeyEventArgs args, KeyEventType type)
     {
         if (args.Key != Keyboard.Key.MouseMiddle || type != KeyEventType.Down || args.Handled)
@@ -72,14 +71,6 @@ public sealed partial class ShuttleConsoleBoundUserInterface
         return pointer.IsValid &&
                pointer.Window == _wgLockRadar.Window?.Id &&
                _wgLockUi.MouseGetControl(pointer) == _wgLockRadar;
-    }
-
-    private void WgLockOnClick(EntityCoordinates coordinates)
-    {
-        if (_wgLockRadar == null || _wgLockRadar.WgLockOnMouseDown())
-            return;
-
-        WgLockOnRequest(coordinates);
     }
 
     private void WgLockOnSend(Vector2 relativePosition)

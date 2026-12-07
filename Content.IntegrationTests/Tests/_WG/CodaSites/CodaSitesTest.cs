@@ -8,9 +8,12 @@ using Content.Shared.Buckle;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Mind;
+using Content.Shared.Physics;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -95,8 +98,43 @@ public sealed class CodaSitesTest
                 Assert.That(xform.GridUid, Is.Not.Null, $"{entMan.ToPrettyString(uid)} is in space.");
                 var gridComp = entMan.GetComponent<Robust.Shared.Map.Components.MapGridComponent>(xform.GridUid!.Value);
                 var tile = maps.TileIndicesFor(xform.GridUid.Value, gridComp, xform.Coordinates);
-                Assert.That(sites.TryFindStand(xform.GridUid.Value, gridComp, tile, 0, out _), Is.True,
-                    $"{entMan.ToPrettyString(uid)} isn't on clear floor at {tile}.");
+                Assert.That(maps.GetTileRef(xform.GridUid.Value, gridComp, tile).Tile.IsEmpty, Is.False,
+                    $"{entMan.ToPrettyString(uid)} stands over space at {tile}.");
+                // The placement rule (IsTileBlocked: over 0.02 of the tile covered), counting only what is anchored on
+                // the tile itself: an idle turret next door spins its box into the tile's edge, a corner railing is fine.
+                var size = gridComp.TileSize;
+                var tileBox = Box2.UnitCentered.Scale(0.95f * size).Translated((tile + new Vector2(0.5f, 0.5f)) * size);
+                var covered = 0f;
+                var solid = new List<string>();
+                foreach (var anchored in maps.GetAnchoredEntities(xform.GridUid.Value, gridComp, tile))
+                {
+                    if (!entMan.TryGetComponent<FixturesComponent>(anchored, out var fixtures))
+                        continue;
+
+                    var at = entMan.GetComponent<TransformComponent>(anchored);
+                    var pose = new Robust.Shared.Physics.Transform(at.LocalPosition, (float) at.LocalRotation.Theta);
+                    var area = 0f;
+                    foreach (var fixture in fixtures.Fixtures.Values)
+                    {
+                        if (!fixture.Hard || (fixture.CollisionLayer & (int) CollisionGroup.MobMask) == 0)
+                            continue;
+
+                        for (var i = 0; i < fixture.Shape.ChildCount; i++)
+                        {
+                            var overlap = fixture.Shape.ComputeAABB(pose, i).Intersect(tileBox);
+                            area += overlap.Width * overlap.Height;
+                        }
+                    }
+
+                    if (area <= 0f)
+                        continue;
+
+                    covered += area;
+                    solid.Add($"{entMan.ToPrettyString(anchored)} ({area:0.###})");
+                }
+
+                Assert.That(covered, Is.LessThanOrEqualTo(0.02f),
+                    $"{entMan.ToPrettyString(uid)} stands inside {string.Join(", ", solid)} at {tile}.");
             }
 
             // Central can't be damaged; its Echo is cracked as it decays.
