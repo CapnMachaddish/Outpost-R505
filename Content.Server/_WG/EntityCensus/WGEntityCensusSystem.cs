@@ -24,6 +24,10 @@ public sealed class WGEntityCensusCVars
     /// <summary>Milliseconds a tick may spend counting.</summary>
     public static readonly CVarDef<float> BudgetMs =
         CVarDef.Create("wg.census.budget_ms", 0.5f, CVar.SERVERONLY);
+
+    /// <summary>Metres from a player within which a grid is not idle.</summary>
+    public static readonly CVarDef<float> IdleRange =
+        CVarDef.Create("wg.census.idle_range", 128f, CVar.SERVERONLY);
 }
 
 /// <summary>What an entity stands on or in, for the census.</summary>
@@ -60,6 +64,11 @@ public sealed class WGCensus
     public double Span;
 
     public readonly Dictionary<EntityUid, int> GridCounts = new();
+    public readonly Dictionary<EntityUid, WGCensusKind> GridKinds = new();
+
+    /// <summary>Entities on grids in space left alone, by <see cref="WGIdleGridSystem.Minutes"/> and kind.</summary>
+    public readonly int[,] Idle = new int[WGIdleGridSystem.Minutes.Length, (int) WGCensusKind.Count];
+
     public readonly List<(string Name, WGCensusKind Kind, int Count)> Grids = new();
 }
 
@@ -113,12 +122,12 @@ public sealed class WGEntityCensusSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private WGIdleGridSystem _idle = default!;
 
     private EntityQuery<MetaDataComponent> _metaQuery;
     private EntityQuery<TransformComponent> _xformQuery;
 
     private readonly System.Diagnostics.Stopwatch _watch = new();
-    private readonly Dictionary<EntityUid, WGCensusKind> _gridKinds = new();
     private readonly HashSet<string> _prototypeLabels = new();
     private readonly HashSet<string> _spawnLabels = new();
     private Dictionary<string, int> _deleted = new();
@@ -342,7 +351,6 @@ public sealed class WGEntityCensusSystem : EntitySystem
         ResolvePending();
         _snapshot = EntityManager.GetEntities().ToArray();
         _cursor = 0;
-        _gridKinds.Clear();
         _building = new WGCensus { Taken = _timing.CurTime };
     }
 
@@ -372,7 +380,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
             return xform.MapID == MapId.Nullspace ? WGCensusKind.Nullspace : WGCensusKind.Space;
 
         census.GridCounts[grid] = census.GridCounts.GetValueOrDefault(grid) + 1;
-        if (_gridKinds.TryGetValue(grid, out var known))
+        if (census.GridKinds.TryGetValue(grid, out var known))
             return known;
 
         // A bought ship is its own station for late joins, so its deed is asked before its station membership.
@@ -390,7 +398,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
         else
             kind = WGCensusKind.OtherGrid;
 
-        _gridKinds[grid] = kind;
+        census.GridKinds[grid] = kind;
         return kind;
     }
 
@@ -405,7 +413,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
         foreach (var (grid, count) in census.GridCounts.OrderByDescending(pair => pair.Value).Take(Top))
         {
             if (_metaQuery.TryComp(grid, out var meta))
-                census.Grids.Add((meta.EntityName, _gridKinds.GetValueOrDefault(grid), count));
+                census.Grids.Add((meta.EntityName, census.GridKinds.GetValueOrDefault(grid), count));
         }
 
         // Spawns and deletions are counted as they happen, over the same span, so a prototype whose entities came
@@ -423,6 +431,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
 
         Last = census;
         Publish(census);
+        _idle.Report(census);
         return census;
     }
 

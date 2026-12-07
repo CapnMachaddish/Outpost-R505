@@ -17,7 +17,10 @@ over without it, up to three times. A fourth such deletion fails the copy rather
 fine: the resale copy is lost, so the ship never reaches the used lot, and the seller is still paid. One deleted after it was written stays in the
 copy as it was. If a copy still
 fails, `ShipyardSystem.WGStripUnsavable` takes off the components that won't save and it starts over, so one bad entity
-aboard doesn't lose the ship. The seller is paid either way.
+aboard doesn't lose the ship. It reserves every entity's id before it probes them, as a save does; otherwise a box not yet
+followed by its contents looked unsavable itself and lost its storage. The seller is paid either way.
+The id reservation is Gandalf2k15's, from [pull request 783](https://github.com/VanguardControl/Wolfgate/pull/783)
+(AGPL-3.0).
 
 `VesselShipyardTest` holds the checks that apply to every vessel grid, so ship tests belong there rather than in
 tests for one ship: each vessel must load as a shuttle with every hardpoint-only gun mounted on a hardpoint.
@@ -55,6 +58,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipContainedUnsavableTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipContainedUnsavableTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipDeadKeysTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipDeadKeysTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipReinitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipReinitTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipStripTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/UsedShipStripTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/VesselShipyardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/VesselShipyardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shipyard/WGHullRetireTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shipyard/WGHullRetireTest.cs)
 
