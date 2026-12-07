@@ -10951,3 +10951,12 @@ Entries:
   id: 100685
   time: '2026-12-07T12:59:29.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/996
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Reduced server lag from NPCs, NPC pathfinding and fires.
+    - type: Fix
+      message: NPCs no longer walk around walls that have been destroyed.
+  id: 100686
+  time: '2026-12-07T13:24:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/995
