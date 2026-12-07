@@ -32,7 +32,9 @@ Keys are in the human context (options, "Melee combat"), in combat mode only:
 - A light swing costs `LightStaminaCost` plus `LightDamageStamina` per point of its damage, so heavier weapons tire
   their swinger, and the guard they hit, more. Mashing costs extra: a light swing made within its weapon's swing
   interval plus `LightChainGrace` of the last adds `LightChainCost` for each swing already in the chain
-  (`LightChain`), and a pause resets it. Awake NPCs (`ActiveNPC`, no player) swing light blows for free: they can't
+  (`LightChain`), and a pause resets it. A light swing at something that isn't a body (no `MobStateComponent`: a
+  wall, rock or door) costs nothing and leaves the chain alone, so mining tools and concussive gauntlets work as
+  long as you hold them. Awake NPCs (`ActiveNPC`, no player) swing light blows for free: they can't
   pace their stamina, and a cost only stalled their swings until they landed facing away. A guard they hit pays its usual
   share of their light blow (`LightGuardShare`, chain surcharge aside), and a stamina-critical NPC still can't swing.
   An NPC's facing follows its steering, which backs it off after each swing, so its light blow lands only inside its

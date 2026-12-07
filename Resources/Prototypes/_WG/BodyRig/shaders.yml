@@ -5,3 +5,9 @@
   path: "/Textures/_WG/BodyRig/fire.swsl"
   params:
     displacementSize: 127
+
+# Rigid items a pose turns off the square, kept from drawing the edge of the next frame in their sheet.
+- type: shader
+  id: WGBodyRigInset
+  kind: source
+  path: "/Textures/_WG/BodyRig/inset.swsl"

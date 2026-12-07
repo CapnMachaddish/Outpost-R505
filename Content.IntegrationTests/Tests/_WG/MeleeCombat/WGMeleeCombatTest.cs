@@ -1063,6 +1063,46 @@ public sealed class WGMeleeCombatTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Concussive gauntlets ran out of stamina within seconds of mining: swings at walls and rocks are free.</summary>
+    [Test]
+    public async Task BreakingThingsCostsNoStamina()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+        var melee = rig.Entities.System<SharedMeleeWeaponSystem>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            rig.Entities.System<SharedTransformSystem>().SetWorldPosition(rig.Defender, new System.Numerics.Vector2(5f, 5f));
+            var wall = rig.Entities.Spawn("WallSolid", rig.Coords);
+            var price = rig.Combat.LightCost(rig.Attacker, rig.AttackerKnife);
+
+            float Swing(EntityUid target)
+            {
+                var before = rig.Stamina(rig.Attacker);
+                rig.KnifeMelee.NextAttack = rig.Now;
+                Assert.That(melee.AttemptLightAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee, target));
+                return rig.Stamina(rig.Attacker) - before;
+            }
+
+            for (var i = 0; i < 20; i++)
+            {
+                Assert.That(Swing(wall), Is.Zero.Within(0.01f), $"Swing {i + 1} at a wall cost stamina.");
+            }
+
+            Assert.That(rig.Att.LightChain, Is.Zero, "Swings at a wall built up the chain.");
+            Assert.That(Swing(rig.Defender), Is.EqualTo(price).Within(0.01f), "A swing at a body still costs its price.");
+
+            // Even a fighter too tired to swing at a body can keep breaking a wall.
+            var stamina = rig.Entities.GetComponent<StaminaComponent>(rig.Attacker);
+            rig.Entities.System<StaminaSystem>().TakeStaminaDamage(rig.Attacker,
+                stamina.CritThreshold - price / 2f - stamina.StaminaDamage, visual: false);
+            Assert.That(Swing(wall), Is.Zero.Within(0.01f));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ASecondBladeFollowsUpAHeavyAsAHeavy()
     {
