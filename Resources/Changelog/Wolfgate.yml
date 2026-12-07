@@ -11016,3 +11016,33 @@ Entries:
   id: 100692
   time: '2026-12-07T22:53:32.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1001
+- author: Layla-Veridian
+  changes:
+    - type: Tweak
+      message: >-
+        The Moyo card in the character creator is shorter, and Deep-Blue is
+        capitalised everywhere.
+    - type: Tweak
+      message: Abyss clothing is in the loadouts of every species.
+    - type: Add
+      message: Moyo can eat plasma sheets.
+    - type: Tweak
+      message: >-
+        Only the tips of Moyo antennae and tails glow in the dark, and they are
+        cyan by default. The Glow switch in the character creator still lights
+        the whole thing.
+    - type: Add
+      message: Male Moyo have their own head and torso.
+    - type: Add
+      message: Clothing that traps a Moyo's heat warns them when they examine it.
+    - type: Add
+      message: >-
+        Sprites for the abyssal survival kit, the plasma ration and a Deep-Blue
+        pack held in hand.
+    - type: Add
+      message: >-
+        Six new Abyss outfits in the ClothesMate, among them a sailor uniform, a
+        cartel overcoat and a hooded cloak.
+  id: 100693
+  time: '2026-12-07T23:31:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/988
