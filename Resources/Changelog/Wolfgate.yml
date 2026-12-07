@@ -11000,3 +11000,12 @@ Entries:
   id: 100690
   time: '2026-12-07T20:20:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1003
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Fixed errors and lag when a character with a custom body came into view
+        while holding something.
+  id: 100691
+  time: '2026-12-07T22:19:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1004
