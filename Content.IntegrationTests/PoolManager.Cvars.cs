@@ -55,6 +55,7 @@ public static partial class PoolManager
         ("wg.atmos.unattended_slowdown", "1"), // WOLFGATE(Performance): test grids have nobody near and expect full-speed atmos
         ("wg.shipyard.async_purchase", "false"), // WOLFGATE(Performance): purchase tests check the ship the moment they buy it
         ("wolfmed.infection_slow_seconds", "5"), // WOLFGATE(Wolfmed): tests watch a corpse's infection over a few seconds of ticks
+        ("wg.unstuck.auto_seconds", "0"), // WOLFGATE(Unstuck): tests put players in walls; the unstuck test turns it on
         ("wg.speech.vacuum_whisper", "false"), // WOLFGATE(Speech): test maps have no air; the vacuum speech test turns it on
         (CCVars.StorageLimit.Name, "1")// Frontier: test failures with multiple storage
     };

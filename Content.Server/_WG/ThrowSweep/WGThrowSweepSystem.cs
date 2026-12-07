@@ -12,12 +12,12 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Server._WG.ThrowSweep;
 
 /// <summary>
-/// Stops fast thrown things passing through walls. The engine only tests where a body ends each physics step, so
-/// anything that covers more than a wall's width in one step lands inside or beyond it. Before each step the position
+/// Stops fast thrown things and players passing through walls. The engine only tests where a body ends each physics step,
+/// so anything that covers more than a wall's width in one step lands inside or beyond it. Before each step the position
 /// of every fast thrown thing is noted; after it, if its centre crossed the face of a static wall on the way, it is put
-/// back in front of that wall with its speed knocked off.
+/// back in front of that wall with its speed knocked off. Players are in WGThrowSweepSystem.Players.cs.
 /// </summary>
-public sealed class WGThrowSweepSystem : EntitySystem
+public sealed partial class WGThrowSweepSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -54,9 +54,12 @@ public sealed class WGThrowSweepSystem : EntitySystem
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
     {
         _tracked.Clear();
+        _players.Clear();
 
         if (_sweepSpeed <= 0f)
             return;
+
+        TrackPlayers();
 
         var query = EntityQueryEnumerator<ThrownItemComponent, PhysicsComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var body, out var xform))
@@ -119,6 +122,7 @@ public sealed class WGThrowSweepSystem : EntitySystem
         }
 
         _tracked.Clear();
+        SweepPlayers(args.DeltaTime);
     }
 
     private bool IsWall(EntityUid uid, PhysicsComponent body, Fixture ourFixture, EntityUid other)

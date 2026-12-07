@@ -31,7 +31,7 @@ namespace Content.Server._WG.Unstuck;
 /// <summary>
 /// Frees a player whose body is wedged in a wall or other solid structure by moving them to the nearest clear floor.
 /// </summary>
-public sealed class WGUnstuckSystem : EntitySystem
+public sealed partial class WGUnstuckSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private BodyRigShapeSystem _shape = default!;
@@ -69,6 +69,9 @@ public sealed class WGUnstuckSystem : EntitySystem
     /// <summary>How close, as a share of the line, two grid crossings must be to count as passing through a corner.</summary>
     private const float CornerEpsilon = 1e-5f;
 
+    /// <summary>How far apart, in metres, the places tried on the way back to where someone came from are.</summary>
+    private const float BackOutStep = 0.2f;
+
     /// <summary>How far past its outermost tiles something anchored to a grid may reach, such as hull armor.</summary>
     private const float GridOverhang = 1f;
 
@@ -76,8 +79,10 @@ public sealed class WGUnstuckSystem : EntitySystem
 
     private readonly Dictionary<NetUserId, TimeSpan> _nextUse = new();
     private readonly HashSet<EntityUid> _intersecting = new();
+    private readonly List<(EntityUid Uid, TransformComponent Xform)> _watched = new();
     private List<Entity<MapGridComponent>> _nearGrids = new();
 
+    private EntityQuery<FixturesComponent> _fixturesQuery;
     private EntityQuery<MapGridComponent> _gridQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;
 
@@ -85,6 +90,7 @@ public sealed class WGUnstuckSystem : EntitySystem
     {
         base.Initialize();
 
+        _fixturesQuery = GetEntityQuery<FixturesComponent>();
         _gridQuery = GetEntityQuery<MapGridComponent>();
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
 
@@ -116,49 +122,37 @@ public sealed class WGUnstuckSystem : EntitySystem
     }
 
     /// <summary>
-    /// Puts the entity outside if it is inside a vehicle; otherwise moves it to the nearest clear floor if it is
-    /// embedded in a structure it collides with, on the side it was mostly on, within <see cref="SearchRadius"/> tiles,
-    /// or <see cref="WideSearchRadius"/> when nothing is that close. With no floor in reach it goes to open space.
+    /// Puts the entity outside if it is inside a vehicle. Otherwise, if it is embedded in a structure it collides with,
+    /// backs it out the way it came in or, when that isn't known, moves it to the nearest clear floor on the side it was
+    /// mostly on. Every try goes to the admin log, with what came of it.
     /// </summary>
     /// <param name="message">The player-facing result.</param>
-    public bool TryUnstuck(EntityUid user, out string message)
+    /// <param name="how">How it came about, for the admin log.</param>
+    public bool TryUnstuck(EntityUid user, out string message, string how = "used Unstick me")
     {
         if (_vehicleInterior.TryGetVehicleFromInterior(user, out var vehicle) && vehicle is { } vehicleUid)
-            return TryLeaveVehicle(user, vehicleUid, out message);
-
-        if (HasComp<GhostComponent>(user) || !_physicsQuery.TryComp(user, out var body) || !body.CanCollide)
-        {
-            message = Loc.GetString("wg-unstuck-no-body");
-            return false;
-        }
-
-        if (_container.IsEntityInContainer(user))
-        {
-            message = Loc.GetString("wg-unstuck-in-container");
-            return false;
-        }
-
-        if (_buckle.IsBuckled(user))
-        {
-            message = Loc.GetString("wg-unstuck-buckled");
-            return false;
-        }
+            return TryLeaveVehicle(user, vehicleUid, how, out message);
 
         var xform = Transform(user);
-        if (!IsEmbedded(user, body.CollisionMask, xform, out var blocker))
-        {
-            message = Loc.GetString("wg-unstuck-not-stuck");
-            return false;
-        }
+        if (HasComp<GhostComponent>(user) || !_physicsQuery.TryComp(user, out var body) || !body.CanCollide
+            || !TryGetFrame(user, xform, out var frame))
+            return Refuse(user, how, "wg-unstuck-no-body", "no solid body", out message);
 
-        // A body out in space has no grid of its own, so it searches the grid of whatever it is stuck in.
-        if ((xform.GridUid ?? Transform(blocker).GridUid) is not { } gridUid
+        if (_container.IsEntityInContainer(user))
+            return Refuse(user, how, "wg-unstuck-in-container", $"inside {ToPrettyString(xform.ParentUid)}", out message);
+
+        if (_buckle.IsBuckled(user))
+            return Refuse(user, how, "wg-unstuck-buckled", $"buckled to {ToPrettyString(xform.ParentUid)}", out message);
+
+        if (FindSolid(frame, xform.MapID, _transform.GetWorldPosition(xform), frame.Radius - EmbedDepth) is not { } blocker)
+            return Refuse(user, how, "wg-unstuck-not-stuck", $"not inside anything, {(TouchesStructure(user) ? "touching" : "not touching")} a structure", out message);
+
+        // The grid it is stuck in, which a body out in space isn't on.
+        if ((Transform(blocker).GridUid ?? xform.GridUid) is not { } gridUid
             || !_gridQuery.TryComp(gridUid, out var grid)
-            || !TryFindClearSpot((gridUid, grid), user, xform, body.CollisionMask, out var target))
-        {
-            message = Loc.GetString("wg-unstuck-no-room");
-            return false;
-        }
+            || !TryBackOut((gridUid, grid), frame, xform, out var target)
+            && !TryFindClearSpot((gridUid, grid), frame, xform, out target))
+            return Refuse(user, how, "wg-unstuck-no-room", $"no way out of {ToPrettyString(blocker)}", out message);
 
         if (TryComp<PullableComponent>(user, out var pullable) && pullable.BeingPulled)
             _pulling.TryStopPull(user, pullable);
@@ -170,42 +164,43 @@ public sealed class WGUnstuckSystem : EntitySystem
 
         var from = xform.Coordinates;
         _transform.SetMapCoordinates((user, xform), _transform.ToMapCoordinates(target));
-        _physics.SetLinearVelocity(user, Vector2.Zero, body: body);
+        // Outside a ship under way, it goes along with it rather than being run down again.
+        _physics.SetLinearVelocity(user, xform.GridUid == null ? _physics.GetLinearVelocity(gridUid, target.Position) : Vector2.Zero, body: body);
 
         _adminLog.Add(LogType.Teleport, LogImpact.Low,
-            $"{ToPrettyString(user):player} used Unstick me, moved from {from} to {target}");
+            $"{ToPrettyString(user):player} {how}, moved from {from} to {target}, out of {ToPrettyString(blocker):blocker}");
 
         message = Loc.GetString("wg-unstuck-done");
         return true;
+    }
+
+    /// <summary>Turns a try down, and logs why.</summary>
+    private bool Refuse(EntityUid user, string how, string reason, string detail, out string message)
+    {
+        message = Loc.GetString(reason);
+        _adminLog.Add(LogType.Teleport, LogImpact.Low,
+            $"{ToPrettyString(user):player} {how} and wasn't moved from {Transform(user).Coordinates}: {detail}");
+        return false;
     }
 
     /// <summary>
     /// Puts an occupant, living, dead or a ghost, out through the vehicle's exits, unbuckling them from their seat.
     /// A locked vehicle still holds the living, as do cuffs, stuns and being down.
     /// </summary>
-    private bool TryLeaveVehicle(EntityUid user, EntityUid vehicle, out string message)
+    private bool TryLeaveVehicle(EntityUid user, EntityUid vehicle, string how, out string message)
     {
         var ghost = HasComp<GhostComponent>(user);
         if (!ghost && _container.IsEntityInContainer(user))
-        {
-            message = Loc.GetString("wg-unstuck-in-container");
-            return false;
-        }
+            return Refuse(user, how, "wg-unstuck-in-container", $"inside {ToPrettyString(Transform(user).ParentUid)}", out message);
 
         var living = !ghost && !_mobState.IsDead(user);
         if (living && TryComp<VehicleLockComponent>(vehicle, out var vehicleLock) && vehicleLock.Locked)
-        {
-            message = Loc.GetString("wg-unstuck-vehicle-locked");
-            return false;
-        }
+            return Refuse(user, how, "wg-unstuck-vehicle-locked", $"locked in {ToPrettyString(vehicle)}", out message);
 
         // The living get out only as they could through a door: not cuffed, stunned or down.
         // Being knocked down doesn't block interaction, so it is checked on its own.
         if (living && (!_actionBlocker.CanInteract(user, null) || HasComp<KnockedDownComponent>(user)))
-        {
-            message = Loc.GetString("wg-unstuck-vehicle-restrained");
-            return false;
-        }
+            return Refuse(user, how, "wg-unstuck-vehicle-restrained", $"restrained in {ToPrettyString(vehicle)}", out message);
 
         if (TryComp<BuckleComponent>(user, out var buckle) && buckle.BuckledTo != null)
             _buckle.Unbuckle((user, buckle), null);
@@ -214,84 +209,93 @@ public sealed class WGUnstuckSystem : EntitySystem
         {
             // A ghost needs no floor, so it can always come out on the vehicle itself.
             if (!ghost)
-            {
-                message = Loc.GetString("wg-unstuck-vehicle-blocked");
-                return false;
-            }
+                return Refuse(user, how, "wg-unstuck-vehicle-blocked", $"no way out of {ToPrettyString(vehicle)}", out message);
 
             _transform.SetMapCoordinates(user, _transform.GetMapCoordinates(vehicle));
         }
 
         _adminLog.Add(LogType.Teleport, LogImpact.Low,
-            $"{ToPrettyString(user):player} used Unstick me to leave {ToPrettyString(vehicle):vehicle}, now at {Transform(user).Coordinates}");
+            $"{ToPrettyString(user):player} {how} to leave {ToPrettyString(vehicle):vehicle}, now at {Transform(user).Coordinates}");
 
         message = Loc.GetString("wg-unstuck-vehicle-done");
         return true;
     }
 
-    /// <summary>Whether the body sits inside a static structure it would collide with, and the first one found.</summary>
-    private bool IsEmbedded(EntityUid user, int mask, TransformComponent xform, out EntityUid blocker)
+    /// <summary>
+    /// Finds the first place the body fits on the straight way back to where it last wasn't stuck. It came that way, so
+    /// what is in between doesn't matter, and it can't come out on the far side of a wall.
+    /// </summary>
+    private bool TryBackOut(Entity<MapGridComponent> grid, Frame frame, TransformComponent xform, out EntityCoordinates target)
     {
-        var aabb = _shape.Bounds(user, _lookup.GetWorldAABB(user, xform));
-        var size = Vector2.Max(aabb.Size - new Vector2(EmbedDepth * 2), new Vector2(0.01f));
-        var core = Box2.CenteredAround(aabb.Center, size);
+        target = default;
+        if (!TryComp<WGClearSpotComponent>(frame.Uid, out var spot) || !spot.Spots.TryGetValue(grid, out var clear))
+            return false;
 
-        foreach (var other in StaticIntersecting(xform.MapID, new Box2Rotated(core)))
+        var local = _transform.WithEntityId(xform.Coordinates, grid).Position;
+        var way = clear - local;
+        var distance = way.Length();
+        var reach = MathF.Min(distance, WideSearchRadius * grid.Comp.TileSize);
+        var matrix = _transform.GetWorldMatrix(grid);
+        for (var along = BackOutStep; along < reach + BackOutStep; along += BackOutStep)
         {
-            if (other == user || !Blocks(other, mask))
+            var at = local + way / distance * MathF.Min(along, reach);
+            var indices = new Vector2i((int) MathF.Floor(at.X / grid.Comp.TileSize), (int) MathF.Floor(at.Y / grid.Comp.TileSize));
+            if (IsSpaceTile(grid, indices) != spot.Space
+                || FindSolid(frame, xform.MapID, Vector2.Transform(at, matrix), frame.Radius - ContactSlop) != null)
                 continue;
 
-            blocker = other;
+            target = new EntityCoordinates(grid, at);
             return true;
         }
 
-        blocker = default;
         return false;
     }
 
     /// <summary>
-    /// Searches for clear floor within <see cref="SearchRadius"/>, then <see cref="WideSearchRadius"/>. A body already
-    /// out over space, such as one wedged against a hull's armor, may come out in open space when no floor is in reach.
+    /// Searches for clear floor, or open space for a body that was last clear out there, within <see cref="SearchRadius"/>
+    /// and then <see cref="WideSearchRadius"/>. One nobody knows about may come out in space if there is no floor.
     /// </summary>
-    private bool TryFindClearSpot(Entity<MapGridComponent> grid, EntityUid user, TransformComponent xform, int mask, out EntityCoordinates target)
+    private bool TryFindClearSpot(Entity<MapGridComponent> grid, Frame frame, TransformComponent xform, out EntityCoordinates target)
     {
         var local = _transform.WithEntityId(xform.Coordinates, grid).Position;
         var origin = new Vector2i((int) MathF.Floor(local.X / grid.Comp.TileSize), (int) MathF.Floor(local.Y / grid.Comp.TileSize));
-        // The whole body must fit at the destination; only a contact's worth is allowed, so a body exactly a corridor
-        // wide still fits.
-        var body = _shape.Bounds(user, _lookup.GetWorldAABB(user, xform)).Size - new Vector2(ContactSlop * 2);
-        var footprint = Vector2.Max(body, new Vector2(0.01f));
         var map = xform.MapUid ?? grid.Owner;
 
-        if (TryFindNearest(grid, local, origin, footprint, map, mask, SearchRadius, false, out target)
-            || TryFindNearest(grid, local, origin, footprint, map, mask, WideSearchRadius, false, out target))
+        // Someone who was out in space never comes out inside, nor the other way round. Where they were on another map, before
+        // a portal or a jump, says nothing.
+        bool? space = TryComp<WGClearSpotComponent>(frame.Uid, out var spot) && spot.Map == map ? spot.Space : null;
+        target = default;
+        if (space != true
+            && (TryFindNearest(grid, local, origin, frame, xform.MapID, map, SearchRadius, false, out target)
+                || TryFindNearest(grid, local, origin, frame, xform.MapID, map, WideSearchRadius, false, out target)))
             return true;
 
-        if (!IsSpaceTile(grid, origin))
+        if (space == false)
             return false;
 
-        return TryFindNearest(grid, local, origin, footprint, map, mask, SearchRadius, true, out target)
-            || TryFindNearest(grid, local, origin, footprint, map, mask, WideSearchRadius, true, out target);
+        return TryFindNearest(grid, local, origin, frame, xform.MapID, map, SearchRadius, true, out target)
+            || TryFindNearest(grid, local, origin, frame, xform.MapID, map, WideSearchRadius, true, out target);
     }
 
     /// <summary>
     /// Picks the clear floor tile, or with <paramref name="space"/> the clear space tile, nearest the entity's exact
-    /// position, so it comes out on the side it was mostly on. A tile behind another solid tile doesn't count, a tile
-    /// where the body would overlap a structure doesn't either, and breathable air only breaks a tie.
+    /// position, so it comes out on the side it was mostly on. A tile behind another wall doesn't count, a tile where the
+    /// body would overlap a structure doesn't either, and breathable air only breaks a tie.
     /// </summary>
     private bool TryFindNearest(
         Entity<MapGridComponent> grid,
         Vector2 local,
         Vector2i origin,
-        Vector2 footprint,
+        Frame frame,
+        MapId mapId,
         EntityUid map,
-        int mask,
         int radius,
         bool space,
         out EntityCoordinates target)
     {
         target = default;
         var tileSize = grid.Comp.TileSize;
+        var matrix = _transform.GetWorldMatrix(grid);
 
         var found = false;
         var bestSafe = false;
@@ -309,9 +313,9 @@ public sealed class WGUnstuckSystem : EntitySystem
             if (found && distance > bestDistance + TieDistance)
                 continue;
 
-            if (IsObstructed(grid, indices, mask)
-                || Overlaps(grid, center, footprint, mask)
-                || BehindSolid(grid, local, center, origin, indices, mask))
+            // The whole body must fit; only a contact's worth is allowed, so one exactly a corridor wide still does.
+            if (FindSolid(frame, mapId, Vector2.Transform(center, matrix), frame.Radius - ContactSlop) != null
+                || BehindWall(grid, local, center, origin, indices, frame))
                 continue;
 
             // The nearer tile wins; within a tie, breathable air wins, then the nearer.
@@ -333,10 +337,11 @@ public sealed class WGUnstuckSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether the way from the entity to a tile crosses a solid tile other than the one it is stuck in. Walks every
-    /// tile the straight line enters, so one it only clips at a corner still counts.
+    /// Whether the way from the entity to a tile crosses a wall, window or door on a tile other than the one it is stuck in;
+    /// machines and furniture are passed by. Walks every tile the straight line enters, so one it only clips at a corner
+    /// still counts.
     /// </summary>
-    private bool BehindSolid(Entity<MapGridComponent> grid, Vector2 from, Vector2 to, Vector2i origin, Vector2i target, int mask)
+    private bool BehindWall(Entity<MapGridComponent> grid, Vector2 from, Vector2 to, Vector2i origin, Vector2i target, Frame frame)
     {
         var tileSize = grid.Comp.TileSize;
         var start = from / tileSize;
@@ -387,7 +392,7 @@ public sealed class WGUnstuckSystem : EntitySystem
         bool Crosses(int tileX, int tileY)
         {
             var indices = new Vector2i(tileX, tileY);
-            return indices != origin && indices != target && IsObstructed(grid, indices, mask);
+            return indices != origin && indices != target && HasWall(frame, grid, indices);
         }
     }
 
@@ -395,25 +400,6 @@ public sealed class WGUnstuckSystem : EntitySystem
     private bool IsSpaceTile(Entity<MapGridComponent> grid, Vector2i indices)
     {
         return !_map.TryGetTileRef(grid, grid.Comp, indices, out var tile) || _turf.IsSpace(tile);
-    }
-
-    /// <summary>
-    /// Whether a body with the given world-axis size, centred on a grid-local point, would sit inside a structure it
-    /// collides with, including one anchored on a neighbouring tile or another grid that reaches over.
-    /// </summary>
-    private bool Overlaps(Entity<MapGridComponent> grid, Vector2 center, Vector2 footprint, int mask)
-    {
-        var worldCenter = Vector2.Transform(center, _transform.GetWorldMatrix(grid));
-        var bounds = new Box2Rotated(Box2.CenteredAround(worldCenter, footprint));
-        var mapId = Transform(grid).MapID;
-
-        foreach (var other in StaticIntersecting(mapId, bounds))
-        {
-            if (Blocks(other, mask))
-                return true;
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -434,28 +420,5 @@ public sealed class WGUnstuckSystem : EntitySystem
         }
 
         return _intersecting;
-    }
-
-    /// <summary>Whether something anchored on the tile would block the entity.</summary>
-    private bool IsObstructed(Entity<MapGridComponent> grid, Vector2i indices, int mask)
-    {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid.Comp, indices);
-        while (anchored.MoveNext(out var uid))
-        {
-            if (Blocks(uid.Value, mask))
-                return true;
-        }
-
-        return false;
-    }
-
-    private bool Blocks(EntityUid uid, int mask)
-    {
-        return !_gridQuery.HasComp(uid)
-            && _physicsQuery.TryComp(uid, out var body)
-            && body.CanCollide
-            && body.Hard
-            && body.BodyType == BodyType.Static
-            && (body.CollisionLayer & mask) != 0;
     }
 }
