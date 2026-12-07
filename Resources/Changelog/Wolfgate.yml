@@ -11009,3 +11009,10 @@ Entries:
   id: 100691
   time: '2026-12-07T22:19:54.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1004
+- author: NEWSUI
+  changes:
+    - type: Fix
+      message: the new sec ship only being purchaseable via voucher
+  id: 100692
+  time: '2026-12-07T22:53:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1001
