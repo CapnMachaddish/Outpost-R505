@@ -18,6 +18,7 @@ using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Examine;
 using Content.Shared.Flash;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -206,6 +207,46 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
                     $"The running Moyo is at {Temperature(running)} K against {Temperature(resting)} K at rest; the steam should carry the heat off.");
                 Assert.That(Temperature(blocked), Is.GreaterThan(Temperature(running) + 1f),
                     $"The Parched Moyo is at {Temperature(blocked)} K against {Temperature(running)} K; with no water to shed it, the heat should stay.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// A hardsuit tells a human it shields from heat, but a Moyo cooks running in it, or in a coat: examining either,
+    /// a Moyo is told so in place of the heat lines (Kiki, 2026-12-06). The Abyss scout armour holds nothing in.
+    /// </summary>
+    [Test]
+    public async Task GearThatCooksAMoyoSaysSoTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var examine = server.System<ExamineSystemShared>();
+
+        EntityUid moyo = default, human = default, hardsuit = default, coat = default, scout = default;
+        await server.WaitPost(() =>
+        {
+            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            hardsuit = SEntMan.SpawnEntity("ClothingOuterHardsuitEngineering", map.GridCoords);
+            coat = SEntMan.SpawnEntity("ClothingOuterWinterCoat", map.GridCoords);
+            scout = SEntMan.SpawnEntity("WGClothingOuterArmorAbyssScout", map.GridCoords);
+        });
+        await Pair.RunTicksSync(5);
+
+        const string cooks = "Holds your own heat in";
+        const string shields = "Shields you from heat";
+        await server.WaitAssertion(() =>
+        {
+            string Text(EntityUid item, EntityUid viewer) => examine.GetExamineText(item, viewer).ToString();
+            Assert.Multiple(() =>
+            {
+                Assert.That(Text(hardsuit, human), Does.Contain(shields).And.Not.Contain(cooks),
+                    "A human should read the hardsuit's heat shielding.");
+                Assert.That(Text(hardsuit, moyo), Does.Contain(cooks).And.Not.Contain(shields),
+                    "A Moyo should be told a hardsuit cooks it, not that it shields from heat.");
+                Assert.That(Text(coat, moyo), Does.Contain(cooks), "A Moyo should be told a winter coat cooks it.");
+                Assert.That(Text(scout, moyo), Does.Not.Contain(cooks), "The Abyss scout armour lets a Moyo's heat out.");
             });
         });
     }

@@ -220,7 +220,7 @@
   - WGMeridianLoadoutClothingUnderTrekCommandNext
   - WGMeridianLoadoutClothingUnderTrekCommandVoy
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -256,7 +256,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitNovaBridgeOfficerGoth
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -335,7 +335,7 @@
   - WGMeridianLoadoutClothingUnderTrekCommandNext
   - WGMeridianLoadoutClothingUnderTrekCommandVoy
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -371,7 +371,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitNovaBridgeOfficerGoth
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -523,7 +523,7 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -602,7 +602,7 @@
   - WGMeridianLoadoutClothingGlovesTheSleepingCarp
   - WGMeridianLoadoutClothingGlovesTinkerer
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 
@@ -887,7 +887,7 @@
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -959,7 +959,7 @@
   - WGMeridianLoadoutClothingShoesWrapsRed
   - WGMeridianLoadoutClothingShoesWrapsSilver
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
@@ -987,7 +987,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCookjorts
   - WGMeridianLoadoutClothingUnderSuitWaiter
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1002,7 +1002,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaBartender
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -1035,7 +1035,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCookBunnysuit
   - WGMeridianLoadoutClothingUnderRankCivilianCookjorts
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1053,7 +1053,7 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatCook
   - WGMeridianLoadoutClothingSuitToggleChef
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -1073,7 +1073,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCuratorSkirt
   - WGMeridianLoadoutClothingUnderRankCivilianCuratorTreasureHunter
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1107,7 +1107,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianLawyerRed
   - WGMeridianLoadoutClothingUnderRankCivilianLawyerRedSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1165,7 +1165,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianChaplainBunnysuit
   - WGMeridianLoadoutClothingUnderRankCivilianChaplainDivineArcher
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1188,7 +1188,7 @@
   - WGMeridianLoadoutClothingSuitHoodedChaplainsuitMonkhabit
   - WGMeridianLoadoutClothingSuitJacketTailcoatChaplain
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -1232,7 +1232,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianJanitor
   - WGMeridianLoadoutClothingUnderRankCivilianJanitorBunnysuit
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1247,7 +1247,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingGlovesMaidArmCovers
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 
@@ -1261,7 +1261,7 @@
   - WGMeridianLoadoutClothingSuitHoodedWintercoatJanitor
   - WGMeridianLoadoutClothingSuitJacketTailcoatJanitor
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -1295,7 +1295,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingUnderRankCivilianHydroponicsBunnysuit
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1317,7 +1317,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitJacketTailcoatBotanist
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -1356,7 +1356,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianMime
   - WGMeridianLoadoutClothingUnderRankCivilianMimeSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1390,7 +1390,7 @@
   - WGMeridianLoadoutClothingShoesClownShoesMoffers
   - WGMeridianLoadoutClothingShoesClownShoesPink
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
@@ -1448,7 +1448,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianMime
   - WGMeridianLoadoutClothingUnderRankCivilianMimeSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1631,7 +1631,7 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1769,7 +1769,7 @@
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -1866,7 +1866,7 @@
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirt
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirtAlt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1898,7 +1898,7 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -1912,7 +1912,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
@@ -1968,7 +1968,7 @@
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirt
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirtAlt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -1993,7 +1993,7 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2007,7 +2007,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
@@ -2032,7 +2032,7 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2046,7 +2046,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
@@ -2090,7 +2090,7 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2121,7 +2121,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitJacketTailcoatEngineer
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2152,7 +2152,7 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2198,7 +2198,7 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2220,7 +2220,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitJacketTailcoatEngineer
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2261,7 +2261,7 @@
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecomm
   - WGMeridianLoadoutClothingUnderRankEngineeringEngineerNovaUtilityTelecommSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2276,7 +2276,7 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatEngineer
   - WGMeridianLoadoutClothingSuitUtilityFireAtmosTechTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2352,7 +2352,7 @@
   - WGMeridianLoadoutClothingUnderRankRndScientistNovaUtility
   - WGMeridianLoadoutClothingUnderRankRndScientistSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2424,7 +2424,7 @@
   - WGMeridianLoadoutClothingUnderRankRndScientistRoboticistBunnysuit
   - WGMeridianLoadoutClothingUnderRankRndScientistSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2467,7 +2467,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingGlovesColorPlasmamanResearchDirector
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 
@@ -2496,7 +2496,7 @@
   - WGMeridianLoadoutClothingUnderRankRndScientistNovaUtility
   - WGMeridianLoadoutClothingUnderRankRndScientistSkirt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2584,7 +2584,7 @@
   - WGMeridianLoadoutClothingUnderRankSecurityHeadOfSecurityNovaFormal
   - WGMeridianLoadoutClothingUnderRankSecurityHeadOfSecurityNovaFormalBlue
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2626,7 +2626,7 @@
   - WGMeridianLoadoutClothingSuitJacketWardenTan
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSecurityMedicDoctorTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2689,7 +2689,7 @@
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2709,7 +2709,7 @@
   - WGMeridianLoadoutClothingSuitJacketWardenTan
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSecurityMedicDoctorTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2779,7 +2779,7 @@
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2815,7 +2815,7 @@
   - WGMeridianLoadoutClothingSuitJacketWardenTan
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSecurityMedicDoctorTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -2829,7 +2829,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesJackbootsPeacekeeper
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 
@@ -2876,7 +2876,7 @@
   - WGMeridianLoadoutClothingUnderRankSecurityDetectiveKim
   - WGMeridianLoadoutClothingUnderRankSecurityDetectiveRunner
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -2932,7 +2932,7 @@
   - WGMeridianLoadoutClothingUnderSolfedOfficer
   - WGMeridianLoadoutClothingUnderSolfedOfficerLowrnk
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3011,7 +3011,7 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3046,7 +3046,7 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -3136,7 +3136,7 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3172,7 +3172,7 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -3209,7 +3209,7 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingGlovesLatexCoroner
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 
@@ -3252,7 +3252,7 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3288,7 +3288,7 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3325,7 +3325,7 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -3389,7 +3389,7 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3424,7 +3424,7 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatRoboticistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatScienceDoctorTailcoat
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
@@ -3594,7 +3594,7 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3627,7 +3627,7 @@
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNova
   - WGMeridianLoadoutClothingUnderRankMedicalScrubsNovaRed
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3775,7 +3775,7 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
 
@@ -3826,7 +3826,7 @@
   - WGMeridianLoadoutClothingGlovesTheSleepingCarp
   - WGMeridianLoadoutClothingGlovesTinkerer
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
 

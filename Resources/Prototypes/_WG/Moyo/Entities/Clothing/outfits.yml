@@ -1,0 +1,85 @@
+# The art project's Abyss outfits, packed by Tools/_WG/Moyo/outfits_to_rsi.py: plain clothing for any species, with no
+# armour, warmth or speed of its own, sold by the ClothesMate (Catalog/VendingMachines/Inventories/clothesmate.yml).
+# Names and descriptions: Locale/en-US/_WG/Moyo/moyo.ftl.
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformAbyssBasic
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Uniforms/basic_suit.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Uniforms/basic_suit.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformAbyssCommoner
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformAbyssCartel
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Uniforms/cartel_suit.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Uniforms/cartel_suit.rsi
+
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformAbyssSailor
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi
+
+# The overcoat has a coat's pockets.
+- type: entity
+  parent: ClothingOuterStorageBase
+  id: WGClothingOuterAbyssCartelOvercoat
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi
+
+# The cloak carries its hood, as the stock hooded cloaks do: worn on the neck it offers the hood as a toggle.
+- type: entity
+  parent: ClothingNeckBase
+  id: WGClothingNeckAbyssHoodedCloak
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Neck/hooded_cloak.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Neck/hooded_cloak.rsi
+  - type: ToggleableClothing
+    clothingPrototypes:
+      head: WGClothingHeadHatHoodAbyssCloak
+    requiredSlot:
+    - neck
+  - type: UserInterface
+    interfaces:
+      enum.ToggleClothingUiKey.Key:
+        type: ToggleableClothingBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:Container {}
+
+# The peaked hood covers hair and antennae (the art is drawn over both).
+- type: entity
+  parent: ClothingHeadBase
+  id: WGClothingHeadHatHoodAbyssCloak
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Head/cloak_hood.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Head/cloak_hood.rsi
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop

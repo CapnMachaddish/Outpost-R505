@@ -57,6 +57,14 @@ namespace Content.Shared.Humanoid.Markings
 		[DataField("shader")]
 		public string? Shader { get; private set; } = null;
         // end impstation edit
+        // WOLFGATE(Moyo) START: a shader per sprite, so only part of a marking glows
+        /// <summary>
+        /// Shaders for single sprites of this marking, by RSI state, applied after <see cref="Shader"/>. The Moyo
+        /// antennae and tail draw their tips unshaded and the rest lit, like the skin they grow from.
+        /// </summary>
+        [DataField("layerShaders")]
+        public Dictionary<string, string>? LayerShaders { get; private set; }
+        // WOLFGATE END
         public Marking AsMarking()
         {
             return new Marking(ID, Sprites.Count);

@@ -50,7 +50,7 @@
     RFoot: WGMobMoyoRFoot
 
 # The body art. Head and Chest look up a Male/Female variant by name (HumanoidVisualLayersExtension.GetSexMorph), with
-# no fallback, so those exist and point at the same states: a Moyo looks the same whatever sex the profile says.
+# no fallback, so both exist: a male profile wears the male head and torso (Kiki, 2026-12-06), any other the female.
 - type: humanoidBaseSprite
   id: WGMobMoyoHead
   baseSprite:
@@ -61,7 +61,7 @@
   id: WGMobMoyoHeadMale
   baseSprite:
     sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
-    state: head_f
+    state: head_m
 
 - type: humanoidBaseSprite
   id: WGMobMoyoHeadFemale
@@ -79,7 +79,7 @@
   id: WGMobMoyoTorsoMale
   baseSprite:
     sprite: _WG/Moyo/Mobs/Species/moyo_parts.rsi
-    state: torso_f
+    state: torso_m
 
 - type: humanoidBaseSprite
   id: WGMobMoyoTorsoFemale

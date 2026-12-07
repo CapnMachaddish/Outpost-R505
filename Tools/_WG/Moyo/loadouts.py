@@ -18,7 +18,9 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                      "Prototypes"))
 DIRS = ["Loadouts", os.path.join("_NF", "Loadouts"), os.path.join("_Mono", "Loadouts")]
 MERIDIAN_START = "# WOLFGATE(MeridianClothing) START"
-MOYO_START = "# WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only"
+# Blocks are found by the start of the marker, so ones written before the wardrobe opened to every species still count.
+MOYO_MARK = "# WOLFGATE(Moyo) START: the Moyo wardrobe"
+MOYO_START = MOYO_MARK + ", for every species"
 END = "# WOLFGATE END"
 # Meridian loadout id prefix -> the Moyo loadouts for the same slot.
 SLOTS = {
@@ -86,7 +88,7 @@ def scan():
         for a, b in documents(lines):
             doc = lines[a:b]
             if doc[0].strip() == "- type: loadoutGroup":
-                groups[group_id(doc)] = (path, any(MOYO_START in l for l in doc), subgroups_of(doc))
+                groups[group_id(doc)] = (path, any(MOYO_MARK in l for l in doc), subgroups_of(doc))
     return groups
 
 
@@ -166,7 +168,7 @@ def dedupe(check):
             if doc and doc[0].strip() == "- type: loadoutGroup" and group_id(doc) in ids:
                 i = 0
                 while i < len(doc):
-                    if MOYO_START in doc[i]:
+                    if MOYO_MARK in doc[i]:
                         j = i + 1
                         while j < len(doc) and doc[j].strip() != END:
                             j += 1

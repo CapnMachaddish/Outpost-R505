@@ -703,6 +703,14 @@
     WGClothingHeadTacticalMaidHeadband: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
     WGClothingUnderTacticalMaid: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
     WGClothingSuitTacticalMaidApron: 2 #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+    # WOLFGATE(Moyo) START: the Moyo art project's Abyss outfits
+    WGClothingUniformAbyssBasic: 2
+    WGClothingUniformAbyssCommoner: 2
+    WGClothingUniformAbyssCartel: 2
+    WGClothingUniformAbyssSailor: 2
+    WGClothingOuterAbyssCartelOvercoat: 2
+    WGClothingNeckAbyssHoodedCloak: 2
+    # WOLFGATE END
 
   contrabandInventory:
     ClothingMaskNeckGaiter: 2

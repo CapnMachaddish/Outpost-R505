@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Plasma ration pouch for Wolfgate, by the Moyo SS14 art project (script-drawn, reviewed and approved by Kiki); seal colours from the stock survival box, gel colours after the stock plasma sheet. Moyo species design from the RimWorld mod \"Moyo - From the Depth\" by Nemonian, used with permission.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "icon_open"
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    }
+  ]
+}

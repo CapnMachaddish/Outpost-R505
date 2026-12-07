@@ -1,11 +1,11 @@
 species-name-wg-moyo = Moyo
-# The species tab card (WolfgateSpeciesPicker reads species-summary-<id>): the warning first, then what a Moyo is.
-species-summary-wgmoyo = [color=#ff5555]Advanced. Please read the guide first.[/color] Abyssal ocean people. No air or suit needed, but water is essential and heat cooks you.
+# The species tab card (WolfgateSpeciesPicker reads species-summary-<id>): what a Moyo is, in one short line.
+species-summary-wgmoyo = Does not breathe. Water is life, heat kills. Regrows limbs.
 
 metabolizer-type-wg-moyo = Moyo
 
-reagent-name-wg-deep-blue = deep-blue
-reagent-desc-wg-deep-blue = The viscous deep-blue carrier fluid of a Moyo. As an energy carrier it replaces blood functions by delivering energy directly and indiscriminately, making it toxic to other species.
+reagent-name-wg-deep-blue = Deep-Blue
+reagent-desc-wg-deep-blue = The viscous Deep-Blue carrier fluid of a Moyo. As an energy carrier it replaces blood functions by delivering energy directly and indiscriminately, making it toxic to other species.
 
 language-WGMoyan-name = Moyan
 language-WGMoyan-description = The rolling tongue of the Moyo, shaped by abyssal pressures.
@@ -95,8 +95,8 @@ marking-WGMoyoMembraneRimLFoot-membrane_rim_l_foot = Membrane Rim
 marking-WGMoyoMembraneRimRFoot = Moyo Membrane Rim (Right Foot)
 marking-WGMoyoMembraneRimRFoot-membrane_rim_r_foot = Membrane Rim
 
-reagent-name-wg-moyo-ink = deep-blue ink
-reagent-desc-wg-moyo-ink = The vaporized deep-blue left behind by a Moyo's vent.
+reagent-name-wg-moyo-ink = Deep-Blue ink
+reagent-desc-wg-moyo-ink = The vaporized Deep-Blue left behind by a Moyo's vent.
 
 # The sealed membrane (WGSealedMembraneSystem).
 alerts-wg-moyo-membrane-name = { $severity ->
@@ -112,18 +112,37 @@ wg-moyo-membrane-parched = Your membrane is drying out, you can feel the protect
 wg-moyo-membrane-opened = Your membrane relaxes.
 
 # The deep-blue sac (WGOrganMoyoStomach): the analyzer's name for what sits in a Moyo's stomach slot (WolfmedOrgan name).
-wg-moyo-vitals-organ-sac = Deep-blue sac
+wg-moyo-vitals-organ-sac = Deep-Blue sac
+ent-WGOrganMoyoStomach = Deep-Blue sac
+    .desc = A pouch of denser Deep-Blue that holds whatever a Moyo eats and their hydration.
+    .suffix = moyo
+
+# The macrochondria (Body/organs.yml) and the one the biofabricator grows (Body/grown.yml), which reads the same.
+ent-WGOrganMoyoMacrochondria = macrochondria
+    .desc = The powerhouse of the Moyo: a fist of fusing plasma that pumps Deep-Blue. It glows, and it is warm to hold.
+    .suffix = moyo
+ent-WGOrganMoyoMacrochondriaGrown = { ent-WGOrganMoyoMacrochondria }
+    .desc = { ent-WGOrganMoyoMacrochondria.desc }
+    .suffix = moyo, grown
+
+# What a butchered Moyo leaves (Entities/Food/meat.yml).
+ent-WGFoodMeatMoyo = moyo meat
+    .desc = A quivering, translucent slab cut from a Moyo. The Deep-Blue in it never quite settles.
 
 # The vent and its purge (WGMoyoVentSystem, WGMoyoPurgeSystem). It is also the filter: with toxin in the body and no
 # vent in it, the analyzer says this where a human reads Wolfmed's "No liver".
 wolfmed-vitals-organ-vent = Vent
 wolfmed-vitals-item-clearance-missing-vent = No filtration organ
 ent-WGActionMoyoPurge = Purge
-    .desc = Open your vent and purge the radiation and half your toxin levels into the air around you in a dark cloud of vaporized deep-blue. In Moyo culture, doing this to your friends is considered a dick move.
+    .desc = Open your vent and purge the radiation and half your toxin levels into the air around you in a dark cloud of vaporized Deep-Blue. In Moyo culture, doing this to your friends is considered a dick move.
 wg-moyo-purge-nothing = There is nothing in you worth venting.
-wg-moyo-purge-self = You open your vent's membrane and flush your core, vaporizing deep-blue into a toxic cloud.
-wg-moyo-purge-reflex = Your vent heaves open on its own and ejects vaporized deep-blue in a thick haze.
-wg-moyo-purge-others = { CAPITALIZE($name) } vents a shimmering cloud of deep-blue from the slits on their back!
+wg-moyo-purge-self = You open your vent's membrane and flush your core, vaporizing Deep-Blue into a toxic cloud.
+wg-moyo-purge-reflex = Your vent heaves open on its own and ejects vaporized Deep-Blue in a thick haze.
+wg-moyo-purge-others = { CAPITALIZE($name) } vents a shimmering cloud of Deep-Blue from the slits on their back!
+ent-WGMoyoPurgeBurst = Deep-Blue shimmer
+    .desc = The air shivers with everything a Moyo just vented. Stand back.
+ent-WGMoyoInkCloud = Deep-Blue haze
+    .desc = A thick blue haze covers the area.
 
 # The vent's exhaust (WGMoyoVentSystem): over the line it sheds heat into the air, through whatever covers it. In
 # vacuum there is no air to warm.
@@ -134,43 +153,76 @@ wg-moyo-vent-exhaust-blocked = Your vent flares, but the heat has nowhere to go.
 # Abyssal eyes (WGMoyoAbyssalSightSystem): a flash lasts longer on them.
 wg-moyo-flash-dazzled = The light sears eyes that were made for the dark.
 
-# The deep-blue pack (WGMoyoDeepBluePackComponent): a transfusion for a Moyo, refused for anyone else.
-wg-moyo-deep-blue-pack-wrong-body = Deep-blue is a poison to anyone but a Moyo.
-wg-moyo-deep-blue-pack-full = { CAPITALIZE(THE($target)) } is already full of deep-blue.
-wg-moyo-deep-blue-pack-full-self = You are already full of deep-blue.
-wg-moyo-deep-blue-pack-done = You transfuse { $units } units of deep-blue into { THE($target) }.
-wg-moyo-deep-blue-pack-done-self = You transfuse { $units } units of deep-blue into yourself.
-wg-moyo-deep-blue-pack-done-target = { CAPITALIZE(THE($user)) } transfuses deep-blue into you.
+# The deep-blue pack (WGMoyoDeepBluePackComponent): a transfusion for a Moyo, refused for anyone else. The single
+# pack is the survival kit's, and the stack reads as the pack does.
+ent-WGDeepBluePack = Deep-Blue pack
+    .desc = A pack of Deep-Blue drawn from a Moyo, for a Moyo. A cell poison to anyone else.
+    .suffix = Full
+ent-WGDeepBluePack1 = { ent-WGDeepBluePack }
+    .desc = { ent-WGDeepBluePack.desc }
+    .suffix = Single
+stack-wg-deep-blue-pack = Deep-Blue pack
+wg-moyo-deep-blue-pack-wrong-body = Deep-Blue is a poison to anyone but a Moyo.
+wg-moyo-deep-blue-pack-full = { CAPITALIZE(THE($target)) } is already full of Deep-Blue.
+wg-moyo-deep-blue-pack-full-self = You are already full of Deep-Blue.
+wg-moyo-deep-blue-pack-done = You transfuse { $units } units of Deep-Blue into { THE($target) }.
+wg-moyo-deep-blue-pack-done-self = You transfuse { $units } units of Deep-Blue into yourself.
+wg-moyo-deep-blue-pack-done-target = { CAPITALIZE(THE($user)) } transfuses Deep-Blue into you.
 reagent-effect-guidebook-wg-moyo-deep-blue-refill =
     { $chance ->
         [1] Refills
         *[other] refill
-    } a Moyo's deep-blue, a unit for a unit
+    } a Moyo's Deep-Blue, a unit for a unit
 reagent-effect-guidebook-wg-moyo-deep-blue-rebuild =
     { $chance ->
         [1] Rebuilds
         *[other] rebuild
-    } a living Moyo's deep-blue, slowly
+    } a living Moyo's Deep-Blue, slowly
 
 # Medical words for a lungless body (WolfmedConsciousness words: moyo, read through WolfmedVitalsText.Worded). The
 # deep-core's "oxygenation" is the deep-blue the macrochondria gets to it, so the analyzer and the card say so where
 # the plain words say oxygen, and a Moyo in arrest is not "not breathing": it never did. An empty string hides a line.
-wolfmed-vitals-cause-hypoxia-moyo = deep-blue starved
-wolfmed-vitals-source-arrestoxygen-moyo = deep-blue starved
-wolfmed-vitals-aid-circulation-moyo = transfuse deep-blue
-wolfmed-vitals-aid-transfuse-moyo = transfuse deep-blue ≈ { $units } u
-wolfmed-vitals-aid-tissueloss-moyo = deep-blue to the core, now
-wolfmed-vitals-verdict-noblood-moyo = Defib: refused: deep-blue { $percent }%, transfuse ≈ { $units } u first (≈ { $safe } u to { $line }%)
+wolfmed-vitals-cause-hypoxia-moyo = Deep-Blue starved
+wolfmed-vitals-source-arrestoxygen-moyo = Deep-Blue starved
+wolfmed-vitals-aid-circulation-moyo = transfuse Deep-Blue
+wolfmed-vitals-aid-transfuse-moyo = transfuse Deep-Blue ≈ { $units } u
+wolfmed-vitals-aid-tissueloss-moyo = Deep-Blue to the core, now
+wolfmed-vitals-verdict-noblood-moyo = Defib: refused: Deep-Blue { $percent }%, transfuse ≈ { $units } u first (≈ { $safe } u to { $line }%)
 wolfmed-vitals-breathing-none-arrest-moyo = { "" }
 wolfmed-vitals-breathing-none-dead-moyo = { "" }
-wolfmed-cause-hypoxia-moyo = deep-blue starved
-wolfmed-cause-arrest-source-oxygen-moyo = deep-blue starved
+wolfmed-cause-hypoxia-moyo = Deep-Blue starved
+wolfmed-cause-arrest-source-oxygen-moyo = Deep-Blue starved
 wolfmed-card-breathing-none-moyo = { "" }
 
 # Tissue rejection (WGMoyoRejectionSystem): Moyo tissue in a body without deep-blue, or other flesh in a Moyo, poisons
 # the body it sits in for as long as it stays.
 wg-moyo-rejection-start = Something in you is not yours. Your body burns around it.
 wg-moyo-rejection-end = The burning around the foreign tissue fades.
+
+# The abyssal survival kit (Entities/Objects/Survival/survival_kit.yml).
+ent-WGBoxSurvivalMoyo = abyssal survival kit
+    .desc = A survival box packed for a Moyo. Water for the membrane, Deep-Blue for the body, a plasma ration for the core, and the standard flare gun and tools.
+    .suffix = Moyo
+
+# The Abyss wardrobe (Entities/Clothing/abyss.yml).
+ent-WGClothingOuterArmorAbyssScout = abyssal scout armour
+    .desc = Scout armour that trades protection for mobility, cut for a Moyo with a large open midriff for cooling. Other species will find it breezy. Do not get shot in this. Made in the Abyss.
+
+# The art project's outfits (Entities/Clothing/outfits.yml), sold by the ClothesMate.
+ent-WGClothingUniformAbyssBasic = abyss basic bodysuit
+    .desc = A navy high-cut bodysuit with a cyan collar. Made in the Abyss.
+ent-WGClothingUniformAbyssCommoner = abyss commoner bodysuit
+    .desc = The basic bodysuit in black, with a violet collar. Made in the Abyss.
+ent-WGClothingUniformAbyssCartel = abyss cartel suit
+    .desc = A black full-body suit with violet trim and an open back. Made in the Abyss.
+ent-WGClothingUniformAbyssSailor = abyss sailor uniform
+    .desc = A white cropped top with a navy sailor collar and a red neckerchief, over a dark pleated skirt. Made in the Abyss.
+ent-WGClothingOuterAbyssCartelOvercoat = abyss cartel overcoat
+    .desc = A black open coat with grey shoulder pads and a violet pattern down the front and across the back. Made in the Abyss.
+ent-WGClothingNeckAbyssHoodedCloak = abyss hooded cloak
+    .desc = A black cloak with a grey buckled collar band and a peaked hood. Made in the Abyss.
+ent-WGClothingHeadHatHoodAbyssCloak = abyss cloak hood
+    .desc = The peaked hood of an abyss cloak. It covers hair and antennae.
 
 # Clothing cut for one species (WGSpeciesWearSystem).
 wg-species-wear-refused = That was cut for another body. It will not fit.
@@ -194,19 +246,21 @@ wg-moyo-regrowth-part-left-hand = left hand
 wg-moyo-regrowth-part-right-hand = right hand
 wg-moyo-regrowth-part-left-foot = left foot
 wg-moyo-regrowth-part-right-foot = right foot
-wg-moyo-regrowth-start = The membrane over the stump of your { $part } tightens and begins to bud. A new { $part } takes about { $minutes } minutes to grow, and it draws on your deep-blue.
-wg-moyo-regrowth-starved = Nothing buds over the stump of your { $part }: you are short of deep-blue. The growth will start once your body has made it back.
-wg-moyo-regrowth-stalled = The bud over the stump of your { $part } stops growing: you are short of deep-blue. It will go on once your body has made it back.
+wg-moyo-regrowth-start = The membrane over the stump of your { $part } tightens and begins to bud. A new { $part } takes about { $minutes } minutes to grow, and it draws on your Deep-Blue.
+wg-moyo-regrowth-starved = Nothing buds over the stump of your { $part }: you are short of Deep-Blue. The growth will start once your body has made it back.
+wg-moyo-regrowth-stalled = The bud over the stump of your { $part } stops growing: you are short of Deep-Blue. It will go on once your body has made it back.
 wg-moyo-regrowth-resumed = The bud over the stump of your { $part } takes up its growth again.
 wg-moyo-regrowth-done = Your new { $part } firms up and flexes. It is yours again.
 wg-moyo-stump-sealed = Your membrane closes over the stump. Nothing will get into it now.
 
 # Heat warnings in a Moyo's words: the Warmth module reads these off WGWarmthComponent in place of its sweat lines.
 wg-moyo-warmth-heat-start = You are overheating, your vent cannot shed it fast enough. Get someplace cold and shed any insulation!
-wg-moyo-warmth-heat-sign-1 = Your membrane is taut, hot, and dry. You can feel your deep-blue beginning to simmer.
+wg-moyo-warmth-heat-sign-1 = Your membrane is taut, hot, and dry. You can feel your Deep-Blue beginning to simmer.
 wg-moyo-warmth-heat-sign-2 = The heat makes your Rhinophores droop and your head swim. You feel sick.
 wg-moyo-warmth-heat-sign-3 = Steam curls off your membrane wherever it meets the air. It's starting to smell like cooked fish.
 wg-moyo-warmth-heat-others = Heat shimmers off { THE($target) }, and { POSS-ADJ($target) } membrane has gone glassy.
+# What clothing that holds a Moyo's heat in says on examine to a Moyo (WGWarmthComponent.OwnHeatTrapped).
+wg-moyo-warmth-clothing-own-heat = [color=orange]Holds your own heat in: you will cook in this.[/color]
 
 surgery-popup-step-WGSurgeryStepHealVent = {$user} is clearing {$target}'s vent.
 surgery-popup-step-WGSurgeryStepInsertVent = {$user} is fitting a vent into {$target}'s {$part}!
@@ -222,7 +276,7 @@ wolfmed-treatment-short-moyo-blunt-wound = A blunt hit on Moyo membrane. A bruis
 wolfmed-treatment-step-moyo-blunt-wound-1 = Select the injured part on the doll.
 wolfmed-treatment-step-moyo-blunt-wound-2 = Apply a bruise pack until the wound stops bleeding.
 
-wolfmed-treatment-short-moyo-slash-wound = A cut in Moyo membrane, weeping a thick, gel-like deep-blue. Gauze, then sutures.
+wolfmed-treatment-short-moyo-slash-wound = A cut in Moyo membrane, weeping a thick, gel-like Deep-Blue. Gauze, then sutures.
 wolfmed-treatment-step-moyo-slash-wound-1 = Press gauze on the part until the bleeding stops.
 wolfmed-treatment-step-moyo-slash-wound-2 = Suture it closed.
 
@@ -241,11 +295,11 @@ wg-moyo-look-blunt-severe = the membrane collapsed inward
 wg-moyo-look-blunt-critical = the membrane caved in
 wg-moyo-look-slash-minor = a shallow split in the membrane
 wg-moyo-look-slash-moderate = a deep laceration in the membrane
-wg-moyo-look-slash-severe = a gaping wound oozing thick deep-blue
+wg-moyo-look-slash-severe = a gaping wound oozing thick Deep-Blue
 wg-moyo-look-slash-critical = the gel beneath is completely exposed
 wg-moyo-look-piercing-minor = a small hole in the membrane
 wg-moyo-look-piercing-moderate = a deep hole in the membrane
-wg-moyo-look-piercing-severe = a wide puncture oozing deep-blue
+wg-moyo-look-piercing-severe = a wide puncture oozing Deep-Blue
 wg-moyo-look-piercing-critical = a hole punched clean through
 wg-moyo-look-burn-minor = clouded membrane
 wg-moyo-look-burn-moderate = blistered membrane

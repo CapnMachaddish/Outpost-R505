@@ -10,13 +10,13 @@
   - Bring radiation and poison under 40, or keep everyone 3 tiles away until you have.
   - A conscious Moyo can purge on purpose once it carries 40 of either.
 
-  ## Deep-blue, not blood
+  ## Deep-Blue, not blood
   - Blood packs, saline and iron do nothing for a Moyo. A blood pack used on one is wasted.
-  - A deep-blue pack gives 30 units, and works on a dead Moyo too. The NanoMed stocks them beside the blood packs.
-  - Deep-blue drawn from another Moyo can be hung on an IV drip.
-  - Copper helps a living Moyo rebuild its deep-blue: one unit of copper makes four of deep-blue.
-  - Deep-blue is a poison to every other species.
-  - Where the analyzer would read no oxygen, on a Moyo it reads deep-blue starved.
+  - A Deep-Blue pack gives 30 units, and works on a dead Moyo too. The NanoMed stocks them beside the blood packs.
+  - Deep-Blue drawn from another Moyo can be hung on an IV drip.
+  - Copper helps a living Moyo rebuild its Deep-Blue: one unit of copper makes four of Deep-Blue.
+  - Deep-Blue is a poison to every other species.
+  - Where the analyzer would read no oxygen, on a Moyo it reads Deep-Blue starved.
 
   ## Wounds
   - A Moyo heals its own bruises, cuts and burns, and pays for it in water.
@@ -36,7 +36,7 @@
   - [bold]Deep-core[/bold], in the head. It is the brain.
   - [bold]Abyssal eyes[/bold], in the head.
   - [bold]Macrochondria[/bold], in the torso. It is the heart. Without a working one the Moyo cannot seal itself against vacuum.
-  - [bold]Deep-blue sac[/bold], in the torso. It is the stomach.
+  - [bold]Deep-Blue sac[/bold], in the torso. It is the stomach.
   - [bold]Vent[/bold], in the torso. It clears radiation and toxins and sheds heat. Without it, toxins stay until treated, and the analyzer reads No filtration organ.
 
   Organs do not grow back. The medical biofabricator grows every one of them except the deep-core.
@@ -45,7 +45,7 @@
   ## Limbs and the head
   - A living Moyo grows back a lost arm, leg, hand or foot by itself, one part at a time.
   - An arm or a leg takes 6 minutes. A hand or a foot takes 3.
-  - Nothing grows unless its deep-blue is at 95 percent or more.
+  - Nothing grows unless its Deep-Blue is at 95 percent or more.
   - The head never grows back. The biofabricator grows a hollow Moyo head, and the deep-core and eyes go into it by surgery.
 
   ## Transplants
@@ -61,7 +61,7 @@
   - A deep-core put into a Moyo body that has lost its own brings that body back.
 
   <Box>
-    <GuideEntityEmbed Entity="WGDeepBluePack" Caption="Deep-blue pack"/>
+    <GuideEntityEmbed Entity="WGDeepBluePack" Caption="Deep-Blue pack"/>
     <GuideEntityEmbed Entity="MedicalBiofabricator" Caption="Medical biofabricator"/>
   </Box>
 </Document>

@@ -411,6 +411,16 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
 				// WOLFGATE END
 			}
 			// impstation edit end
+            // WOLFGATE(Moyo) START: a sprite's own shader, as the Moyo antennae and tail tips have
+            if (markingPrototype.LayerShaders != null
+                && markingPrototype.LayerShaders.TryGetValue(rsi.RsiState, out var layerShader))
+            {
+                if (layerShader == SpriteSystem.UnshadedId.Id)
+                    ApplyMarkingGlow(sprite, layerId);
+                else
+                    sprite.LayerSetShader(layerId, layerShader);
+            }
+            // WOLFGATE END
             // WOLFGATE(MarkingGlow): a marking the player made glow
             if (MarkingGlows(humanoid, markingPrototype))
                 ApplyMarkingGlow(sprite, layerId);

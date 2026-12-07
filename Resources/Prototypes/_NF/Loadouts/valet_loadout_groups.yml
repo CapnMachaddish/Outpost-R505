@@ -10,7 +10,7 @@
   - WGMeridianLoadoutClothingUnderRankCivilianCookjorts
   - WGMeridianLoadoutClothingUnderSuitWaiter
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
   fallbacks:
@@ -29,7 +29,7 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatCook
   - WGMeridianLoadoutClothingSuitToggleChef
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
