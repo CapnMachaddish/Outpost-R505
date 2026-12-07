@@ -10967,3 +10967,10 @@ Entries:
   id: 100687
   time: '2026-12-07T14:03:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/960
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Fixed Unstick Me sometimes finding no way out of a wall.
+  id: 100688
+  time: '2026-12-07T16:11:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/999
