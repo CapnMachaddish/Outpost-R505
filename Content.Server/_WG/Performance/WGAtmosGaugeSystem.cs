@@ -1,5 +1,10 @@
 using System.Numerics;
+using Content.Server._Funkystation.Atmos.Components;
+using Content.Server._NF.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Power.Generation.Teg;
+using Content.Shared._FarHorizons.Power.Generation.FissionGenerator;
+using Content.Shared._NF.Atmos.Components;
 using Content.Shared.Ghost;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -8,8 +13,8 @@ using Robust.Shared.Player;
 namespace Content.Server._WG.Performance;
 
 /// <summary>
-/// Every few seconds, works out which grids have a player near and has atmos report its load on them and on the rest.
-/// The split sizes a slower atmos rate for grids nobody is near.
+/// Every few seconds, works out which grids have a player near, has atmos report its load on them and on the rest, and
+/// has it run the rest slower.
 /// </summary>
 public sealed class WGAtmosGaugeSystem : EntitySystem
 {
@@ -36,25 +41,58 @@ public sealed class WGAtmosGaugeSystem : EntitySystem
 
         _accumulator -= Interval;
         _attended.Clear();
-        var reach = new Vector2(AttendedRange, AttendedRange);
         var actors = EntityQueryEnumerator<ActorComponent, TransformComponent>();
-        while (actors.MoveNext(out var uid, out _, out var xform))
+        while (actors.MoveNext(out var uid, out var actor, out var xform))
         {
-            if (xform.MapID == MapId.Nullspace || _ghostQuery.HasComp(uid))
+            if (_ghostQuery.HasComp(uid))
                 continue;
 
-            if (xform.GridUid is { } aboard)
-                _attended.Add(aboard);
-
-            var position = _transform.GetWorldPosition(xform);
-            _grids.Clear();
-            _map.FindGridsIntersecting(xform.MapID, new Box2(position - reach, position + reach), ref _grids);
-            foreach (var grid in _grids)
+            AddGridsNear(xform);
+            foreach (var view in actor.PlayerSession.ViewSubscriptions)
             {
-                _attended.Add(grid.Owner);
+                if (TryComp(view, out TransformComponent? viewXform))
+                    AddGridsNear(viewXform);
             }
         }
 
         _atmos.WGSampleLoad(_attended);
+
+        // Machines that make power or goods keep full speed, so leaving them costs their owner nothing.
+        AddGridsOf<GasDepositExtractorComponent>();
+        AddGridsOf<GasSalePointComponent>();
+        AddGridsOf<CrystallizerComponent>();
+        AddGridsOf<TegGeneratorComponent>();
+        AddGridsOf<NuclearReactorComponent>();
+        AddGridsOf<TurbineComponent>();
+        _atmos.WGSetFullSpeed(_attended);
+    }
+
+    /// <summary>Counts the grids within reach of a view as attended.</summary>
+    private void AddGridsNear(TransformComponent xform)
+    {
+        if (xform.MapID == MapId.Nullspace)
+            return;
+
+        if (xform.GridUid is { } aboard)
+            _attended.Add(aboard);
+
+        var reach = new Vector2(AttendedRange, AttendedRange);
+        var position = _transform.GetWorldPosition(xform);
+        _grids.Clear();
+        _map.FindGridsIntersecting(xform.MapID, new Box2(position - reach, position + reach), ref _grids);
+        foreach (var grid in _grids)
+        {
+            _attended.Add(grid.Owner);
+        }
+    }
+
+    private void AddGridsOf<T>() where T : IComponent
+    {
+        var query = EntityQueryEnumerator<T, TransformComponent>();
+        while (query.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.GridUid is { } grid)
+                _attended.Add(grid);
+        }
     }
 }

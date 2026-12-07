@@ -74,6 +74,7 @@ namespace Content.Server.Body.Systems
 
                 _wolfmedAbsorption.TrackUntracked(stomach, stomachSolution); // WOLFGATE(Wolfmed): reaction products were stuck in the stomach for good
 
+                var wgDigested = false; // WOLFGATE(Performance): see below
                 var queue = new RemQueue<StomachComponent.ReagentDelta>();
                 foreach (var delta in stomach.ReagentDeltas)
                 {
@@ -94,8 +95,12 @@ namespace Content.Server.Body.Systems
                         }
 
                         queue.Add(delta);
+                        wgDigested = true; // WOLFGATE(Performance): see below
                     }
                 }
+
+                if (!wgDigested) // WOLFGATE(Performance): nothing left the stomach, so its chemistry hasn't changed
+                    continue;
 
                 foreach (var item in queue)
                 {

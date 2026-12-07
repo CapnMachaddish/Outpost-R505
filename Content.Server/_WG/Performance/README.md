@@ -64,6 +64,10 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   far from the origin it raises move events every tick too. One that has been at rest for
   `wg.physics.jam_sleep_seconds` (5; 0 turns it off) is put to sleep. 1,000 of them cost about 34 ms a tick in a debug
   build. Space cleanup used to delete most of them until #975 narrowed what it counts as stuck in a wall.
+- Things jammed on a belt sleep (`WGBeltJamSystem`). A belt stops pushing into a wall, but not into a directional
+  window on its own tile, so the trash piled there jitters and is never still enough for the above. One a belt hasn't moved 0.25 m in `wg.physics.belt_jam_seconds`
+  (10; 0 turns it off) is put to sleep, and tries again a minute later. Switching the belt wakes it at once, as does
+  anything else that wakes a body. MMC Hokkaido's disposals held over 200 (feedback 1920).
 - Radar consoles ask for blips at `wg.radar.request_hz` (15 a second) instead of twice a second, so a turning missile
   stops lurching between straight-line guesses, and the console finds each blip's grid from its own coordinates instead
   of a spatial query per blip per frame. `ShuttleNavControl`'s radar interval was zero, which divided by zero and drew
@@ -130,8 +134,18 @@ cvar or gauge so it can be checked on the test server.
 - `WGAtmosGaugeSystem` reports atmos load every 5 s as `wg_atmos_load{measure, attended}`. The measures are grids,
   tiles, active tiles, high-pressure tiles, excited groups, hotspots, devices, pipe nets and delta-pressure entities. A
   grid counts as attended with a non-ghost player aboard or within 64 m. Wind searches and skips go to
-  `wg_atmos_wind_searches_total` and `wg_atmos_wind_skips_total`. The attended split sizes a slower atmos rate for
-  grids nobody is near (approved, not built yet).
+  `wg_atmos_wind_searches_total` and `wg_atmos_wind_skips_total`. A view the player has
+  elsewhere, such as a camera, counts as well.
+- Atmos runs `wg.atmos.unattended_slowdown` (4) times slower on a grid that isn't attended (`AtmosphereSystem.WGIdle`).
+  Gas and devices slow down together, so nothing overshoots, and a grid is back at full speed within 5 s of someone
+  coming near. Grids with a reactor, turbine, TEG, gas extractor, gas sale point or crystallizer never slow down. Tests
+  run it at 1.
+- A vent or scrubber wakes its tile only in a cycle it moves gas (`wg.atmos.idle_devices_rest`). Upstream wakes it every
+  cycle, so every powered one keeps atmos working on a room at rest.
+- Delta pressure no longer clears its empty damage queue every step. That took a lock each time, where a live trace put
+  about 4 ms/s.
+- A stomach that digested nothing this second skips its chemistry update (`StomachSystem`), which reached 10 ms/s late
+  in a round.
 - AI ship steering was already throttled before this profile: a new input every other tick and an obstacle search every
   third turn. An AI ship therefore reacts up to 2 ticks late to steering and up to 6 ticks late to a new obstacle. This
   round adds no further delay.
@@ -299,9 +313,9 @@ showed these.
 
 - [`Content.Server/_WG/Performance/AdminLogManager.WGCacheCap.cs`](AdminLogManager.WGCacheCap.cs)
 - [`Content.Server/_WG/Performance/AtmosAlertsComputerSystem.WGBuckets.cs`](AtmosAlertsComputerSystem.WGBuckets.cs)
-- [`Content.Server/_WG/Performance/AtmosphereSystem.WGBreachLoop.cs`](AtmosphereSystem.WGBreachLoop.cs)
 - [`Content.Server/_WG/Performance/AtmosphereSystem.WGGauges.cs`](AtmosphereSystem.WGGauges.cs)
 - [`Content.Server/_WG/Performance/AtmosphereSystem.WGGridCache.cs`](AtmosphereSystem.WGGridCache.cs)
+- [`Content.Server/_WG/Performance/AtmosphereSystem.WGIdle.cs`](AtmosphereSystem.WGIdle.cs)
 - [`Content.Server/_WG/Performance/AtmosphereSystem.WGMonstermosLimit.cs`](AtmosphereSystem.WGMonstermosLimit.cs)
 - [`Content.Server/_WG/Performance/AtmosphereSystem.WGWind.cs`](AtmosphereSystem.WGWind.cs)
 - [`Content.Server/_WG/Performance/CEZLevelsSystem.WGGroundSample.cs`](CEZLevelsSystem.WGGroundSample.cs)
@@ -309,6 +323,7 @@ showed these.
 - [`Content.Server/_WG/Performance/DockingSystem.WGPlacement.cs`](DockingSystem.WGPlacement.cs)
 - [`Content.Server/_WG/Performance/EntityRadiusHeaterSystem.WGSpread.cs`](EntityRadiusHeaterSystem.WGSpread.cs)
 - [`Content.Server/_WG/Performance/FireControlSystem.WGFireUi.cs`](FireControlSystem.WGFireUi.cs)
+- [`Content.Server/_WG/Performance/GasVentScrubberSystem.WGRest.cs`](GasVentScrubberSystem.WGRest.cs)
 - [`Content.Server/_WG/Performance/GCQueuePrototype.WGMinAge.cs`](GCQueuePrototype.WGMinAge.cs)
 - [`Content.Server/_WG/Performance/GCQueueSystem.WGMinAge.cs`](GCQueueSystem.WGMinAge.cs)
 - [`Content.Server/_WG/Performance/IgnitionSourceSystem.WGExposeRate.cs`](IgnitionSourceSystem.WGExposeRate.cs)
@@ -327,6 +342,7 @@ showed these.
 - [`Content.Server/_WG/Performance/SpawnItemsOnUseSystem.WGPriceCache.cs`](SpawnItemsOnUseSystem.WGPriceCache.cs)
 - [`Content.Server/_WG/Performance/WGAsteroidCullSystem.cs`](WGAsteroidCullSystem.cs)
 - [`Content.Server/_WG/Performance/WGAtmosGaugeSystem.cs`](WGAtmosGaugeSystem.cs)
+- [`Content.Server/_WG/Performance/WGBeltJamSystem.cs`](WGBeltJamSystem.cs)
 - [`Content.Server/_WG/Performance/WGCrewManifestInvalidationSystem.cs`](WGCrewManifestInvalidationSystem.cs)
 - [`Content.Server/_WG/Performance/WGDispatchClock.cs`](WGDispatchClock.cs)
 - [`Content.Server/_WG/Performance/WGDockIndexSystem.cs`](WGDockIndexSystem.cs)
@@ -385,9 +401,10 @@ showed these.
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAngularThrustIdleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAngularThrustIdleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAroundColliderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAroundColliderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAsteroidCullTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAsteroidCullTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGAtmosIdleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAtmosIdleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGAtmosWorkCutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGAtmosWorkCutTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Performance/WGBeltJamTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGBeltJamTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGBottomlessRegenTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGBottomlessRegenTest.cs)
-- [`Content.IntegrationTests/Tests/_WG/Performance/WGBreachLoopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGBreachLoopTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGCrewManifestBuildTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGCrewManifestBuildTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGDeletedRefStateTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGDeletedRefStateTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Performance/WGFlammableDebrisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Performance/WGFlammableDebrisTest.cs)
@@ -460,7 +477,9 @@ showed these.
   - this divided by a zero interval and drew the sweep to a NaN point every frame
   - distant rocks from their field lists
 - [`Content.Client/Weapons/Ranged/Systems/GunSystem.cs`](../../../Content.Client/Weapons/Ranged/Systems/GunSystem.cs): wizden#36641, was EntityUid
-- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): purchase tests check the ship the moment they buy it
+- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
+  - test grids have nobody near and expect full-speed atmos
+  - purchase tests check the ship the moment they buy it
 - [`Content.IntegrationTests/Tests/Gravity/WeightlessStatusTests.cs`](../../../Content.IntegrationTests/Tests/Gravity/WeightlessStatusTests.cs)
   - weightlessness now refreshes half a second after gravity changes
   - batched weightlessness refresh
@@ -586,10 +605,13 @@ showed these.
 - [`Content.Server/Atmos/EntitySystems/AtmosphereSystem.Monstermos.cs`](../../Atmos/EntitySystems/AtmosphereSystem.Monstermos.cs)
   - without space nothing past the equalize limit is ever used, so stop the search there
   - search limit reached
-  - a room refilling into a hole vents from the same tile forever; let it leak quietly
   - used range for the cleanup below
   - clear only the range this run used
-- [`Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs`](../../Atmos/EntitySystems/AtmosphereSystem.Processing.cs): reuse the grid atmosphere list instead of walking every grid each tick
+- [`Content.Server/Atmos/EntitySystems/AtmosphereSystem.Processing.cs`](../../Atmos/EntitySystems/AtmosphereSystem.Processing.cs)
+  - clearing takes a lock, and it is nearly always empty
+  - reuse the grid atmosphere list instead of walking every grid each tick
+  - a grid nobody is near runs its atmos slower
+  - was AtmosTime
 - [`Content.Server/Atmos/EntitySystems/AutomaticAtmosSystem.cs`](../../Atmos/EntitySystems/AutomaticAtmosSystem.cs): unclaimed wrecks never need an atmosphere
 - [`Content.Server/Atmos/EntitySystems/FlammableSystem.cs`](../../Atmos/EntitySystems/FlammableSystem.cs)
   - double buffer, so fire events queued while igniting cannot break the loop
@@ -599,11 +621,18 @@ showed these.
   - burning can destroy things and spawn flammable debris, which broke the live query
 - [`Content.Server/Atmos/EntitySystems/GasTileOverlaySystem.cs`](../../Atmos/EntitySystems/GasTileOverlaySystem.cs): don't send empty chunk lists
 - [`Content.Server/Atmos/EntitySystems/HeatExchangerSystem.cs`](../../Atmos/EntitySystems/HeatExchangerSystem.cs): wizden#41390, was IsTileAirBlocked
+- [`Content.Server/Atmos/Piping/Unary/EntitySystems/GasVentPumpSystem.cs`](../../Atmos/Piping/Unary/EntitySystems/GasVentPumpSystem.cs)
+  - a vent wakes its tile below, once it moves gas, not every cycle
+  - see above
+- [`Content.Server/Atmos/Piping/Unary/EntitySystems/GasVentScrubberSystem.cs`](../../Atmos/Piping/Unary/EntitySystems/GasVentScrubberSystem.cs): a scrubber wakes its tile only once it moves gas
 - [`Content.Server/Body/Systems/MetabolizerSystem.cs`](../../Body/Systems/MetabolizerSystem.cs)
   - queued by its next update
   - a paused metabolizer left the queue
   - only the due metabolizers come off the queue, instead of a walk of every organ
   - back in the queue at the new times
+- [`Content.Server/Body/Systems/StomachSystem.cs`](../../Body/Systems/StomachSystem.cs)
+  - see below
+  - nothing left the stomach, so its chemistry hasn't changed
 - [`Content.Server/Chunking/ChunkingSystem.cs`](../../Chunking/ChunkingSystem.cs): mining rocks never hold decals or gas, and are only sent to players near them
 - [`Content.Server/CrewManifest/CrewManifestSystem.cs`](../../CrewManifest/CrewManifestSystem.cs)
   - the rebuilt manifest was thrown away; the next viewer builds it

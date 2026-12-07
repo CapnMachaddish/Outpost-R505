@@ -67,6 +67,9 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                 return;
 
             var position = _transformSystem.GetGridTilePositionOrDefault(uid);
+            if (WGScrubResting((uid, scrubber), grid, args.Map, position, timeDelta, outlet)) // WOLFGATE(Performance): a scrubber wakes its tile only once it moves gas
+                return;
+
             var environment = _atmosphereSystem.GetTileMixture(grid, args.Map, position, true);
 
             Scrub(timeDelta, scrubber, environment, outlet);

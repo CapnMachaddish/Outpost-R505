@@ -52,6 +52,7 @@ public static partial class PoolManager
         ("wolfmed.arrest_collapse_seconds", "0"), // WOLFGATE(Wolfmed): arrest tests expect the collapse at once; the collapse test turns it on
         ("wg.companies.create_fee", "0"), // WOLFGATE(Companies): tests check balances without the creation fee
         ("wg.ghost.orbit_share_seconds", "0"), // WOLFGATE(Ghost): tests read the orbit list right after changing the world
+        ("wg.atmos.unattended_slowdown", "1"), // WOLFGATE(Performance): test grids have nobody near and expect full-speed atmos
         ("wg.shipyard.async_purchase", "false"), // WOLFGATE(Performance): purchase tests check the ship the moment they buy it
         ("wolfmed.infection_slow_seconds", "5"), // WOLFGATE(Wolfmed): tests watch a corpse's infection over a few seconds of ticks
         ("wg.speech.vacuum_whisper", "false"), // WOLFGATE(Speech): test maps have no air; the vacuum speech test turns it on

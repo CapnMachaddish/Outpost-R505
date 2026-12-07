@@ -1,0 +1,9 @@
+# Invisible. Sits at a hull breach so an admin can follow it there from the alert or the log.
+- type: entity
+  id: WGAtmosBreachMarker
+  name: hull breach
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: TimedDespawn
+    lifetime: 3600
