@@ -149,7 +149,7 @@
     - DecayedHull
     shuttles:
     - Horsefly
-    - Mudskipper
+    # - Mudskipper # WOLFGATE(Shipyard): Mudskipper is a UBM ship, removes it from Zvezda
     - Tick # WOLFGATE(OldVessels): remove Mite from Zvezda's listing
     - Sellsword
     - Xinhua
