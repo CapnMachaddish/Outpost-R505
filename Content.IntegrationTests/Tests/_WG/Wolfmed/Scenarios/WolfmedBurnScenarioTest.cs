@@ -208,9 +208,9 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
     public async Task BurnScenarioTest()
     {
         await Pin();
-        // A minute alight saturates the torso, and reach wear then lets the fire's ticks fail the lungs: the arrest
-        // would be on oxygen and the treated patient would die of it. This scenario measures the burn route alone.
-        await OverrideCVar(Side.Server, WolfmedCVars.OrganReachWear, 0f);
+        // The fire's hits overflow into the organs of whichever part they pile on: the lungs fail and the arrest is on
+        // oxygen, or the head's brain reaches 0 and the treated patient dies. This scenario measures the burn route alone.
+        await OverrideCVar(Side.Server, WolfmedCVars.OrganDamageScale, 0f);
         var map = await CreateTestMap();
         var s = new WolfmedScenario(SEntMan);
         EntityUid a = default;
@@ -309,14 +309,6 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
                     if (MathF.Abs(now - 60f) < 0.1f)
                     {
                         SEntMan.System<FlammableSystem>().Extinguish(b);
-                        // Where the fire's hits pile up on one part, its organs take the overflow; a chest's leaves the lungs
-                        // short of air at random. The treatment checked here is for the burns, so the organs start it whole.
-                        foreach (var (organ, _) in SEntMan.System<SharedBodySystem>().GetBodyOrgans(b))
-                        {
-                            if (SEntMan.TryGetComponent<WolfmedOrganComponent>(organ, out var health))
-                                SEntMan.System<Content.Shared._Onyx.Body.Systems.OrganHealthSystem>().SetHealth((organ, health), health.MaxHealth);
-                        }
-
                         Fluid.Tick(0f);
                         rateBeforeDressing = Fluid.GetRate(b);
                         foreach (var part in Parts(b))
@@ -381,11 +373,6 @@ public sealed class WolfmedBurnScenarioTest : WolfmedGameTest
                     $"the treated patient is {s.State(b)} from {s.Vitals(b).Cause} ({s.Vitals(b).HypoxiaSource}): oxygenation {s.Life.GetOxygenation(b):0.00}, lungs {s.Life.LungDamageLevel(b):0.00}, blood {s.Blood(b):P0}.");
                 Assert.That(s.Blood(b), Is.GreaterThanOrEqualTo(bloodB540 - 0.005f), "the treated patient's blood is still falling.");
             });
-
-            // The fire's organ hits can leave the brain under its Downed line, which only surgery lifts; this step is
-            // about what the opiate does to the burns' pain, so the brain is put back first.
-            if (s.Life.GetBrainOrgan(b) is { } brain)
-                SEntMan.System<Content.Shared._Onyx.Body.Systems.OrganHealthSystem>().SetHealth(brain, brain.Comp.MaxHealth);
 
             SEntMan.System<BloodstreamSystem>().TryAddToChemicals(b, new Solution("WGWolfmedOpiate", FixedPoint2.New(5)));
         });
