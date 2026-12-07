@@ -10934,3 +10934,20 @@ Entries:
   id: 100684
   time: '2026-12-07T11:04:15.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/994
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players ending up inside walls when hit by a ship, reeled in by a
+        grappling hook or thrown in a crash.
+    - type: Fix
+      message: >-
+        Unstick Me works far more often, and puts you back on the side you came
+        from.
+    - type: Tweak
+      message: >-
+        Players stuck deep inside a wall or machine are now freed automatically
+        after a few seconds.
+  id: 100685
+  time: '2026-12-07T12:59:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/996
