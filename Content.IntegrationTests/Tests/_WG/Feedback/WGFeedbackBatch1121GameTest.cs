@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using System.Reflection;
 using Content.Server._Mono.Cleanup;
+using Content.Server._WG.Performance;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.TradeGoods;
 using Content.Shared.Buckle;
@@ -119,6 +120,8 @@ public sealed class WGFeedbackBatch1121GameTest
         // MMC Hokkaido's trade vendor stands in a nook: walled in on three sides.
         await server.WaitPost(() =>
         {
+            // Putting jammed crates to sleep part way changes how many end up in a wall from run to run.
+            server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, 0f);
             var maps = server.System<SharedMapSystem>();
             var plating = server.Resolve<ITileDefinitionManager>()["Plating"].TileId;
             for (var x = -4; x < 5; x++)
@@ -168,6 +171,7 @@ public sealed class WGFeedbackBatch1121GameTest
             Assert.That(cleanup.WGCleansIfStuck(crates[0]), Is.False, "a trade crate deep in a wall would be deleted.");
             Assert.That(cleanup.WGCleansIfStuck(unpaid), Is.True,
                 "an untraded crate deep in a wall is kept too, so the paid-for check proves nothing.");
+            server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, WGJamSleepCVars.Seconds.DefaultValue);
         });
 
         await pair.CleanReturnAsync();
