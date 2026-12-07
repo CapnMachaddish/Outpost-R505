@@ -10908,3 +10908,16 @@ Entries:
   id: 100682
   time: '2026-12-07T01:12:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/991
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Automatic cleanup no longer deletes a cheap ship with hidden IFF while
+        its owner is still in the round.
+    - type: Fix
+      message: >-
+        Used ships no longer lose the storage of their bags and boxes when part
+        of the ship fails to copy.
+  id: 100683
+  time: '2026-12-07T01:24:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/992
