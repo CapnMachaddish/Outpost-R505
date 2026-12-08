@@ -328,13 +328,18 @@ public sealed partial class WGContractSystem : EntitySystem
             return Loc.GetString("wg-contract-error-start");
         }
 
+        // Read before a parcel is handed over: where the cargo was just left, which a PDA taker may be far from.
+        contract.Pickup = contract.Items.Select(item => _station.GetOwningStation(item)).FirstOrDefault(station => station != null);
         if (contract.Items.FirstOrDefault() is { Valid: true } parcel && HasComp<WGContractParcelComponent>(parcel))
             HandParcel(parcel, mob);
 
         _nextOffer[_proto.Index(contract.Prototype).Contractor] = now + RefillDelay;
         _adminLog.Add(LogType.Action, LogImpact.Low,
-            $"{ToPrettyString(mob):player} accepted contract #{contract.Id} {contract.Prototype} for {contract.Reward}, deposit {contract.Deposit}");
+            $"{ToPrettyString(mob):player} accepted contract #{contract.Id} {contract.Prototype} for {contract.Reward}, deposit {contract.Deposit}, "
+            + $"cargo at {(contract.Pickup is { } pickup ? ToPrettyString(pickup) : "none")}");
         Tell(holder, Loc.GetString("wg-contract-accepted", ("title", Title(contract)), ("deadline", (int) contract.Duration.TotalMinutes)));
+        if (contract.Pickup is { } cargo && contract.Items.Any(item => !HasComp<WGContractParcelComponent>(item)))
+            Tell(holder, Loc.GetString("wg-contract-accepted-cargo", ("station", StationName(cargo))));
         _dirty = true;
         return null;
     }

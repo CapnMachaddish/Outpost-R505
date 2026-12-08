@@ -82,6 +82,27 @@ public sealed class ContractFlowTest
             }
         });
 
+        // A PDA accept picks the board: the nearest on the taker's station, else the one at the heart of its station,
+        // never just whichever comes first or happens to lie nearest from another station.
+        await server.WaitAssertion(() =>
+        {
+            var offer = contracts.PostOffer("WGContractSevDataInbound")!;
+            // The test station's middle is (3, 3); this board is further from it than the main one, but nearer Sevastopol.
+            var arm = entMan.SpawnEntity(Board, new EntityCoordinates(Largest(server, central), 5.5f, 0.5f));
+            try
+            {
+                xforms.SetCoordinates(mob, new EntityCoordinates(Largest(server, central), 5.5f, 1.5f));
+                Assert.That(contracts.BoardFor(offer.Id, mob), Is.EqualTo(arm), "A PDA on the station did not use its nearest board.");
+                xforms.SetCoordinates(mob, new EntityCoordinates(Largest(server, sevastopol), 1.5f, 1.5f));
+                Assert.That(contracts.BoardFor(offer.Id, mob), Is.EqualTo(board), "A PDA away from the station did not use its central board.");
+            }
+            finally
+            {
+                entMan.DeleteEntity(arm);
+                xforms.SetCoordinates(mob, new EntityCoordinates(Largest(server, central), 2.5f, 2.5f));
+            }
+        });
+
         // Courier: data cases from the board to Sevastopol.
         await server.WaitAssertion(() =>
         {
@@ -101,6 +122,13 @@ public sealed class ContractFlowTest
             Assert.That(tiles, Has.Count.EqualTo(1), "Parcels should be left together on one tile.");
             Assert.That(tiles[0], Is.Not.EqualTo(new Vector2i(4, 3)), "Cargo was left under a table.");
             Assert.That(tiles[0], Is.Not.EqualTo(new Vector2i(4, 4)), "Cargo was left on the board's own tile.");
+
+            // Taken from a PDA far off, the app still says which station's board the cargo is at and points at it.
+            Assert.That(offer.Pickup, Is.EqualTo(central), "The contract did not keep where its cargo was left.");
+            var view = contracts.View(offer);
+            Assert.That(view.Location, Does.Contain(entMan.GetComponent<MetaDataComponent>(central).EntityName),
+                "The app did not name the station the cargo waits at.");
+            Assert.That(view.Coordinates, Is.Not.Null, "The app did not point at cargo waiting at the board.");
             foreach (var parcel in offer.Items)
             {
                 xforms.SetCoordinates(parcel, new EntityCoordinates(Largest(server, sevastopol), 1.5f, 1.5f));

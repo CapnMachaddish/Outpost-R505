@@ -7,7 +7,9 @@ Blessing (TSF civilians) and the ASF Lantern Post post work for their own member
 Planetside work runs at sites on the sector's worlds, never Carcinoma. The Contracts PDA app (on every PDA) is the board
 in a pocket: every offer the viewer may take (faction boards only for members), the crew's contracts with objectives,
 the clock, where to go and coordinates, history and standing, in two layers (a list page, then the picked contract's
-page with Accept or Abandon). An offer taken from the PDA hands its cargo out at the nearest board that posts it. The
+page with Accept or Abandon). An offer taken from the PDA hands its cargo out at a board that posts it: the nearest one
+on the station the taker stands on, else the one nearest the middle of its station (Central's plaza, not a dock arm).
+Accepting names the station the cargo was left at, and a courier's app page and waypoint point at it there. The
 board and app list planetside work under Planetary as well as its own category.
 
 Entry points: `WGContractSystem` (offers, accepting, payouts; partials for objectives, stations, crews, standing

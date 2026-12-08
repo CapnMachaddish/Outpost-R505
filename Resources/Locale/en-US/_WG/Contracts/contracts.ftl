@@ -132,6 +132,7 @@ wg-contract-error-no-site = No site could be readied for this job right now. You
 
 wg-contract-message-wrap = [color=#9fd3e0][bold]Contracts:[/bold] {$message}[/color]
 wg-contract-accepted = Accepted "{$title}". You have {$deadline} minutes. Track it in the Contracts app on your PDA.
+wg-contract-accepted-cargo = Its cargo is waiting for you at {$station}.
 wg-contract-abandoned = Abandoned "{$title}". Any deposit is forfeit.
 wg-contract-completed = "{$title}" complete. {$pay} {$pay ->
         [one] thaler

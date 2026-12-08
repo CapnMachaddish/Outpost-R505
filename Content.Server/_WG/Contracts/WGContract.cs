@@ -25,6 +25,9 @@ public sealed class WGContract
     /// <summary>Courier pickup station; null for the board.</summary>
     public EntityUid? Origin;
 
+    /// <summary>The station its cargo was left at when it started, its origin's or its board's; null if none was.</summary>
+    public EntityUid? Pickup;
+
     /// <summary>Delivery station; null for the board.</summary>
     public EntityUid? Destination;
 

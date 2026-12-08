@@ -96,26 +96,35 @@ public sealed partial class WGContractSystem
         _cartridgeLoader.UpdateCartridgeUiState(loader, new WGContractCartridgeUiState(State(args.Actor, pda: true)));
     }
 
-    /// <summary>The board an offer taken from a PDA hands its cargo out at: the nearest one its contractor posts on.</summary>
-    private EntityUid? BoardFor(int id, EntityUid mob)
+    /// <summary>
+    /// The board an offer taken from a PDA hands its cargo out at, of those its contractor posts on: the nearest on
+    /// the station the taker stands on, else the one at the heart of its station, as a station with several boards
+    /// (Central's plaza and dock arms) would otherwise hand it out at whichever came first.
+    /// </summary>
+    public EntityUid? BoardFor(int id, EntityUid mob)
     {
         if (!_contracts.TryGetValue(id, out var contract))
             return null;
 
         var tag = _proto.Index(_proto.Index(contract.Prototype).Contractor).Board;
-        var from = _transform.GetMapCoordinates(mob);
+        var here = _station.GetOwningStation(mob);
+        var from = _transform.GetWorldPosition(mob);
         EntityUid? best = null;
-        var bestScore = float.MaxValue;
+        var bestScore = (true, float.MaxValue);
         var boards = EntityQueryEnumerator<WGContractBoardComponent, TransformComponent>();
         while (boards.MoveNext(out var uid, out var comp, out var xform))
         {
             if (comp.Board != tag || xform.GridUid == null)
                 continue;
 
-            var at = _transform.GetMapCoordinates(uid, xform);
-            // Any board on the viewer's map beats one elsewhere.
-            var score = at.MapId == from.MapId ? (at.Position - from.Position).Length() : float.MaxValue / 2;
-            if (score < bestScore)
+            var at = _transform.GetWorldPosition(xform);
+            var station = _station.GetOwningStation(uid, xform);
+            // A board where the taker stands beats any elsewhere.
+            var onHere = here != null && station == here;
+            var distance = onHere ? (at - from).Length()
+                : station is { } home && StationCentre(home) is { } centre ? (at - centre).Length() : float.MaxValue / 2;
+            var score = (!onHere, distance);
+            if (score.CompareTo(bestScore) < 0)
             {
                 bestScore = score;
                 best = uid;
@@ -264,12 +273,13 @@ public sealed partial class WGContractSystem
             case WGContractCourier:
                 view.Site = WGContractSite.Station;
                 view.Location = Loc.GetString("wg-contract-location-courier",
-                    ("origin", contract.Origin is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
+                    ("origin", (contract.Origin ?? contract.Pickup) is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
                     ("destination", StationName(contract.Destination)), ("km", Km(contract.Distance)));
                 view.Objectives.Add(new WGContractObjectiveView(Loc.GetString("wg-contract-objective-courier",
                     ("done", contract.Delivered), ("count", contract.Count), ("destination", StationName(contract.Destination))),
                     contract.Delivered >= contract.Count));
-                if (active && contract.Origin is { } pickup
+                // A board pickup is wherever the board it was taken at stands.
+                if (active && (contract.Origin ?? contract.Pickup) is { } pickup
                     && contract.Items.FirstOrDefault(i => !TerminatingOrDeleted(i) && OnStation(i, pickup)) is { Valid: true } waiting)
                     view.Coordinates = _transform.GetWorldPosition(waiting);
                 break;
@@ -406,7 +416,7 @@ public sealed partial class WGContractSystem
         [
             ("contractor", Loc.GetString(_proto.Index(proto.Contractor).Name)),
             ("home", StationName(contract.Home)),
-            ("origin", contract.Origin is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
+            ("origin", (contract.Origin ?? contract.Pickup) is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
             ("destination", StationName(contract.Destination)),
             ("count", contract.Count),
             ("goods", goods),
