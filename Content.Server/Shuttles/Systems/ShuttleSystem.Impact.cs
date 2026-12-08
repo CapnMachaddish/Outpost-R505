@@ -98,7 +98,7 @@ public sealed partial class ShuttleSystem
 
         // Mono
         Subs.CVar(_cfg, MonoCVars.ImpactSweepAggression, val => _sweepAggression = val, true);
-        Subs.CVar(_cfg, MonoCVars.ImpactSweepDelay, val => _sweepDelay = val, true);
+        Subs.CVar(_cfg, MonoCVars.ImpactSweepDelay, val => _sweepDelay = float.IsFinite(val) ? Math.Clamp(val, 0f, 3600f) : 0f, true); // WOLFGATE(Cleanup): a delay that isn't a number threw in every impact
         Subs.CVar(_cfg, MonoCVars.ImpactSweepRadius, val => _sweepRadius = val, true);
 
         _platingMass = _protoManager.Index(_platingId).Mass;

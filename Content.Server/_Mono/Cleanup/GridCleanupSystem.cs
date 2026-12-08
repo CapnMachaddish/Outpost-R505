@@ -1,6 +1,7 @@
 using Content.Server.Cargo.Systems;
 using Content.Server.Power.Components;
 using Content.Shared._Mono.CCVar;
+using Content.Shared._WG.Cleanup; // WOLFGATE(Cleanup)
 using Content.Shared.Power.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -40,8 +41,9 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
 
         Subs.CVar(_cfg, MonoCVars.GridCleanupDistance, val => _maxDistance = val, true);
         Subs.CVar(_cfg, MonoCVars.GridCleanupMaxValue, val => _maxValue = val, true);
-        Subs.CVar(_cfg, MonoCVars.GridCleanupDuration, val => _duration = TimeSpan.FromSeconds(val), true);
+        Subs.CVar(_cfg, MonoCVars.GridCleanupDuration, val => _duration = WGDuration(val), true); // WOLFGATE(Cleanup): a duration that isn't a number never ends, where it left the old one running
         Subs.CVar(_cfg, MonoCVars.GridCleanupAggressiveTiles, val => _aggressiveTiles = val, true);
+        WGSubscribeInterval(WGCleanupCVars.GridInterval); // WOLFGATE(Cleanup): the hard-coded 300 s as a cvar
     }
 
     protected override bool ShouldEntityCleanup(EntityUid uid)
@@ -61,17 +63,19 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
         if (HasComp<MapComponent>(uid) // if we're a planetmap ignore
             || HasComp<MapGridComponent>(parent) // do not delete anything on planetmaps either
             || _immuneQuery.HasComp(uid)
+            || _duration == WGNever // WOLFGATE(Cleanup): a wait that never ends
+            || !(scale > 0f) // WOLFGATE(Cleanup): no tiles or a negative tile cvar would divide the timer step by zero or run it backwards
             || !state.IgnoreIFF && TryComp<IFFComponent>(uid, out var iff) && (iff.Flags & IFFFlags.HideLabel) == 0 // delete only if IFF off
             || _cleanup.HasNearbyPlayers(xform.Coordinates, state.DistanceOverride ?? _maxDistance * scale * scale) // square it
             || !state.IgnorePowered && HasPoweredAPC((uid, xform)) // don't delete if it has powered APCs
-            || !state.IgnorePrice && _pricing.AppraiseGrid(uid) > _maxValue) // expensive to run, put last
+            || !state.IgnorePrice && !(_pricing.AppraiseGrid(uid) <= _maxValue)) // expensive to run, put last // WOLFGATE(Cleanup): a max value that isn't a number keeps the grid
         {
             state.CleanupAccumulator = TimeSpan.FromSeconds(0);
             state.WGKeptFor = TimeSpan.Zero; // WOLFGATE(Cleanup): nothing to keep it from
             return false;
         }
         // WOLFGATE(Cleanup) START: a deeded ship is kept, its timer held at zero, while an owner is in the round
-        else if (WGOwnerKeeps((uid, state), _cleanupInterval * state.CleanupAcceleration / scale))
+        else if (WGOwnerKeeps((uid, state), WGStep(state.CleanupAcceleration, scale)))
         {
             return false;
         }
@@ -79,7 +83,7 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
         // see if we should update timer or just be deleted
         else if (state.CleanupAccumulator < _duration)
         {
-            state.CleanupAccumulator += _cleanupInterval * state.CleanupAcceleration / scale;
+            state.CleanupAccumulator += WGStep(state.CleanupAcceleration, scale); // WOLFGATE(Cleanup): by the interval this pass started with, without overflowing
             return false;
         }
 
