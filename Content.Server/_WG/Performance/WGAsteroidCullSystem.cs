@@ -88,6 +88,9 @@ public sealed partial class WGAsteroidCullSystem : EntitySystem
         return _fieldOf.ContainsKey(grid) || _unassigned.ContainsKey(grid);
     }
 
+    /// <summary>How many rock grids are only sent to players near them.</summary>
+    public int CulledCount => _fieldOf.Count + _unassigned.Count;
+
     private void OnGridInit(GridInitializeEvent ev)
     {
         if (!_enabled || !HasComp<WGAsteroidGridComponent>(ev.EntityUid))

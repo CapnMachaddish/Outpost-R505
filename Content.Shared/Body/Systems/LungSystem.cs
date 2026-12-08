@@ -82,6 +82,7 @@ public sealed partial class LungSystem : EntitySystem
         if (!_solutionContainerSystem.ResolveSolution(uid, lung.SolutionName, ref lung.Solution, out var solution))
             return;
 
+        lung.Solution.Value.Comp.WGUnsent = true; // WOLFGATE(Performance): nothing on a client reads the gas in a lung
         GasToReagent(lung.Air, solution);
         _solutionContainerSystem.UpdateChemicals(lung.Solution.Value);
     }

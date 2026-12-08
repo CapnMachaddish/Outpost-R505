@@ -192,7 +192,22 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
                 exertion.Exert((running, SEntMan.GetComponent<WGMoyoExertionComponent>(running)), 1f);
                 exertion.Exert((blocked, SEntMan.GetComponent<WGMoyoExertionComponent>(blocked)), 1f);
             });
-            await Pair.RunSeconds(1);
+            if (second < 59)
+                await Pair.RunSeconds(1);
+        }
+
+        // Each body warms and cools on ticks of its own every second, so a temperature is the mean of the last one.
+        float restingHeat = 0f, runningHeat = 0f, blockedHeat = 0f;
+        var ticks = Pair.SecondsToTicks(1);
+        for (var i = 0; i < ticks; i++)
+        {
+            await Pair.RunTicksSync(1);
+            await server.WaitPost(() =>
+            {
+                restingHeat += Temperature(resting) / ticks;
+                runningHeat += Temperature(running) / ticks;
+                blockedHeat += Temperature(blocked) / ticks;
+            });
         }
 
         await server.WaitAssertion(() =>
@@ -203,10 +218,10 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
             {
                 Assert.That(runCost - restCost, Is.EqualTo(18f).Within(1f),
                     $"A minute of running cost {runCost} thirst against {restCost} at rest; it should cost 0.3 a second more.");
-                Assert.That(Temperature(running), Is.EqualTo(Temperature(resting)).Within(0.5f),
-                    $"The running Moyo is at {Temperature(running)} K against {Temperature(resting)} K at rest; the steam should carry the heat off.");
-                Assert.That(Temperature(blocked), Is.GreaterThan(Temperature(running) + 1f),
-                    $"The Parched Moyo is at {Temperature(blocked)} K against {Temperature(running)} K; with no water to shed it, the heat should stay.");
+                Assert.That(runningHeat, Is.EqualTo(restingHeat).Within(0.5f),
+                    $"The running Moyo is at {runningHeat} K against {restingHeat} K at rest; the steam should carry the heat off.");
+                Assert.That(blockedHeat, Is.GreaterThan(runningHeat + 1f),
+                    $"The Parched Moyo is at {blockedHeat} K against {runningHeat} K; with no water to shed it, the heat should stay.");
             });
         });
     }

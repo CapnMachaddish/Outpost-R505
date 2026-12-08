@@ -19,7 +19,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.CargoLoad;
 
 /// <summary>
-/// Sums the weight of the cargo aboard each grid once a second. A loaded docked set accelerates more slowly
+/// Sums the weight of the cargo aboard each grid every two seconds. A loaded docked set accelerates more slowly
 /// in space, cargo counts against planet lift through <see cref="WGGridLiftLoadEvent"/>, and a heavy hold spools FTL
 /// longer. Anchors (grids that cannot fly) bound a set, so ships at one station never share a penalty.
 /// </summary>
@@ -32,7 +32,7 @@ public sealed partial class WGCargoLoadSystem : EntitySystem
     [Dependency] private IComponentFactory _factory = default!;
 
     public static readonly ProtoId<WGCargoLoadPrototype> DefaultProfile = "WGCargoLoadDefault";
-    private static readonly TimeSpan SweepInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan SweepInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>Starts part way through the second, off the tick other one-second systems run on.</summary>
     private TimeSpan _nextSweep = TimeSpan.FromSeconds(0.1);

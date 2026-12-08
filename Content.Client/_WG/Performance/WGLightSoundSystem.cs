@@ -38,4 +38,6 @@ public sealed class WGLightSoundSystem : SharedWGLightSoundSystem
     {
         _audio.PlayPvs(sound, source, audioParams);
     }
+
+    public override bool AnyoneNear(EntityUid source) => true;
 }

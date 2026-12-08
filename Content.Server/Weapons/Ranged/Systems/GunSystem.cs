@@ -353,7 +353,8 @@ public sealed partial class GunSystem : SharedGunSystem
     {
         DebugTools.Assert(!Deleted(otherEntity), "Impact sound entity was deleted");
 
-        filter ??= Filter.Pvs(otherEntity, entityManager: EntityManager);
+        // WOLFGATE(Performance): nothing here uses it and building it checks every player
+        // filter ??= Filter.Pvs(otherEntity, entityManager: EntityManager);
 
         // Like projectiles and melee,
         // 1. Entity specific sound

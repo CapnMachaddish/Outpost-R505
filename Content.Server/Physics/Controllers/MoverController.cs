@@ -35,7 +35,8 @@ public sealed partial class MoverController : SharedMoverController
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ThrusterSystem _thruster = default!;
 
-    private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
+    // WOLFGATE(Performance): HandleShuttlePilot no longer collects the pilots
+    // private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
 
     [Dependency] private EntityQuery<ActiveInputMoverComponent> _activeQuery = default!;
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _wgDormancy = default!; // WOLFGATE(Dormancy): skips movers at rest nobody is near
@@ -229,6 +230,13 @@ public sealed partial class MoverController : SharedMoverController
             {
                 _wgIdleSkipped++;
                 WGQueuePark(uid);
+                continue;
+            }
+
+            // A player at rest is skipped too, but stays on the list: turning the camera wakes nothing.
+            if (activeComp.RelayedFrom == null && WGTryRest((uid, moverComp)))
+            {
+                _wgIdleSkipped++;
                 continue;
             }
             // WOLFGATE END
@@ -868,7 +876,8 @@ public sealed partial class MoverController : SharedMoverController
 
     private void HandleShuttlePilot(float frameTime)
     {
-        var newPilots = new Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(EntityUid PilotUid, PilotComponent Pilot, InputMoverComponent Mover, TransformComponent ConsoleXform)>)>();
+        // WOLFGATE(Performance): a dictionary and lists were allocated each step only to call AddPilot
+        // var newPilots = new Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(EntityUid PilotUid, PilotComponent Pilot, InputMoverComponent Mover, TransformComponent ConsoleXform)>)>();
 
         // We just mark off their movement and the shuttle itself does its own movement
         var activePilotQuery = EntityQueryEnumerator<PilotComponent, InputMoverComponent>();
@@ -890,27 +899,30 @@ public sealed partial class MoverController : SharedMoverController
                 !shuttleComponent.Enabled)
                 continue;
 
-            if (!newPilots.TryGetValue(gridId.Value, out var pilots))
-            {
-                pilots = (shuttleComponent, new List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>());
-                newPilots[gridId.Value] = pilots;
-            }
-
-            pilots.Item2.Add((uid, pilot, mover, xform));
+            // WOLFGATE(Performance) START: registered here instead of through a dictionary of lists
+            // if (!newPilots.TryGetValue(gridId.Value, out var pilots))
+            // {
+            //     pilots = (shuttleComponent, new List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>());
+            //     newPilots[gridId.Value] = pilots;
+            // }
+            //
+            // pilots.Item2.Add((uid, pilot, mover, xform));
+            AddPilot(gridId.Value, uid);
         }
 
-        _shuttlePilots = newPilots;
-
-
-        // Collate all of the linear / angular velocites for a shuttle
-        // then do the movement input once for it.
-        foreach (var (shuttleUid, (shuttle, pilots)) in _shuttlePilots)
-        {
-            foreach (var (pilotUid, _, _, _) in pilots)
-            {
-                AddPilot(shuttleUid, pilotUid);
-            }
-        }
+        // _shuttlePilots = newPilots;
+        //
+        //
+        // // Collate all of the linear / angular velocites for a shuttle
+        // // then do the movement input once for it.
+        // foreach (var (shuttleUid, (shuttle, pilots)) in _shuttlePilots)
+        // {
+        //     foreach (var (pilotUid, _, _, _) in pilots)
+        //     {
+        //         AddPilot(shuttleUid, pilotUid);
+        //     }
+        // }
+        // WOLFGATE END
     }
 
     /// <summary>

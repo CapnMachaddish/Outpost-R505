@@ -13,6 +13,10 @@ public sealed partial class PowerCellSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        // WOLFGATE(Performance): every third tick, as finding what's due walks them all and the timer keeps the rate
+        if (Timing.CurTick.Value % 3 != 2)
+            return;
+
         var query = EntityQueryEnumerator<PowerCellDrawComponent, PowerCellSlotComponent>();
 
         while (query.MoveNext(out var uid, out var comp, out var slot))

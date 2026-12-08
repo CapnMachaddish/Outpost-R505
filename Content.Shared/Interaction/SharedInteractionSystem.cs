@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._NF.LoggingExtensions;
 using Content.Shared._WG.InteractionParticles; // WOLFGATE(InteractionParticles)
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared._WG.Traders; // WOLFGATE(Traders)
 using Content.Shared._WG.Xenonids.Devour; // WOLFGATE(Xenonids)
 using Content.Shared.ActionBlocker;
@@ -174,7 +175,8 @@ namespace Content.Shared.Interaction
             var range = _ui.GetUiRange(ev.Target, ev.UiKey);
 
             // As long as range>0, the UI frame updates should have auto-closed the UI if it is out of range.
-            DebugTools.Assert(range <= 0 || UiRangeCheck(ev.Actor, ev.Target, range));
+            // WOLFGATE(Performance): a window may outlive its range by the few ticks between checks
+            // DebugTools.Assert(range <= 0 || UiRangeCheck(ev.Actor, ev.Target, range));
 
             if (range <= 0 && !IsAccessible(ev.Actor, ev.Target))
             {
@@ -1488,6 +1490,14 @@ namespace Content.Shared.Interaction
         {
             if (ev.Result == BoundUserInterfaceRangeResult.Fail)
                 return;
+
+            // WOLFGATE(Performance) START: the server checks each player's open windows every fifth tick
+            if (_net.IsServer && !WGTickSpread.Due(ev.Actor.Owner, _gameTiming.CurTick, 5))
+            {
+                ev.Result = BoundUserInterfaceRangeResult.Pass;
+                return;
+            }
+            // WOLFGATE END
 
             ev.Result = UiRangeCheck(ev.Actor!, ev.Target, ev.Data.InteractionRange)
                     ? BoundUserInterfaceRangeResult.Pass

@@ -200,12 +200,15 @@ public sealed partial class WolfmedWoundOverlaySystem : EntitySystem
         for (var i = 0; i < parts.Count; i++)
         {
             var (part, bodyPart) = parts[i];
+            // One read of the part's wound container serves every pass below; most parts have nothing to show.
+            GetWounds(part, partWounds);
+            if (partWounds.Count == 0 && !IsRotting(part, partWounds))
+                continue;
+
             if (!_projection.TryGetVisualLayer(part, out var layer) || !_woundableQuery.TryComp(part, out var woundable) ||
                 !_traits.IsOrganic((part, woundable)))
                 continue;
 
-            // One read of the part's wound container serves all three passes below.
-            GetWounds(part, partWounds);
             var look = GetWoundOverlay(partWounds, host.DismembermentWound, streamRate);
             if (look != WolfmedWoundOverlay.None &&
                 (!wounds.TryGetValue(layer, out var current) || WolfmedWoundOverlays.Rank(look) > WolfmedWoundOverlays.Rank(current)))

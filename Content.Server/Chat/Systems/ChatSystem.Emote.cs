@@ -12,6 +12,8 @@ namespace Content.Server.Chat.Systems;
 // emotes using emote prototype
 public partial class ChatSystem
 {
+    [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance): plays emote sounds
+
     private FrozenDictionary<string, ImmutableList<EmotePrototype>> _wordEmoteDict = FrozenDictionary<string, ImmutableList<EmotePrototype>>.Empty; // DeltaV - Multiple emotes
 
     protected override void OnPrototypeReload(PrototypesReloadedEventArgs obj)
@@ -159,7 +161,8 @@ public partial class ChatSystem
 
         // optional override params > general params for all sounds in set > individual sound params
         var param = audioParams ?? proto.GeneralParams ?? sound.Params;
-        _audio.PlayPvs(sound, uid, param);
+        // _audio.PlayPvs(sound, uid, param);
+        _wgLightSound.PlayPvs(sound, uid, param); // WOLFGATE(Performance): emotes make no sound entity
         return true;
     }
     /// <summary>

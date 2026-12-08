@@ -1,3 +1,4 @@
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared.Body.Part; // Shitmed Change
 using Content.Shared.Damage;
 using Content.Shared.Movement.Systems;
@@ -28,6 +29,11 @@ public abstract partial class SharedBodySystem : EntitySystem
     /// Container ID prefix for any body organs.
     /// </summary>
     public const string OrganSlotContainerIdPrefix = "body_organ_slot_";
+
+    // WOLFGATE(Performance) START: every walk of a body asks for these, so they are built once
+    private static readonly WGContainerIdCache WGPartSlotIds = new(PartSlotContainerIdPrefix);
+    private static readonly WGContainerIdCache WGOrganSlotIds = new(OrganSlotContainerIdPrefix);
+    // WOLFGATE END
 
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] protected IPrototypeManager Prototypes = default!;
@@ -72,7 +78,7 @@ public abstract partial class SharedBodySystem : EntitySystem
     /// </summary>
     public static string GetPartSlotContainerId(string slotId)
     {
-        return PartSlotContainerIdPrefix + slotId;
+        return WGPartSlotIds.Get(slotId); // WOLFGATE(Performance): was PartSlotContainerIdPrefix + slotId
     }
 
     /// <summary>
@@ -80,6 +86,6 @@ public abstract partial class SharedBodySystem : EntitySystem
     /// </summary>
     public static string GetOrganContainerId(string slotId)
     {
-        return OrganSlotContainerIdPrefix + slotId;
+        return WGOrganSlotIds.Get(slotId); // WOLFGATE(Performance): was OrganSlotContainerIdPrefix + slotId
     }
 }

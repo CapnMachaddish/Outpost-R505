@@ -361,12 +361,20 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
     /// <summary>Passive bleeding multiplier. A stopped heart is not pushing anything out of a wound.</summary>
     public float BleedFactor(EntityUid body) => InArrest(body) ? ArrestBleedFactor : 1f;
 
-    // The solution check comes first: a body being torn down (a spawn-all test deletes its blood before its heart)
+    // The solution is checked first: a body being torn down (a spawn-all test deletes its blood before its heart)
     // still raises organ events, and the bloodstream asserts on a cached solution that is gone.
-    public float GetBlood(EntityUid body) =>
-        TryComp(body, out BloodstreamComponent? blood) && _solutions.TryGetSolution(body, blood.BloodSolutionName, out _)
+    public float GetBlood(EntityUid body)
+    {
+        if (!TryComp(body, out BloodstreamComponent? blood))
+            return 1f;
+
+        if (blood.BloodSolution is { } cached && !TerminatingOrDeleted(cached.Owner))
+            return cached.Comp.Solution.FillFraction;
+
+        return _solutions.TryGetSolution(body, blood.BloodSolutionName, out _)
             ? _bloodstream.GetBloodLevelPercentage(body, blood)
             : 1f;
+    }
 
     /// <summary>Somebody's hands are on the chest right now.</summary>
     public bool InCpr(EntityUid body) =>
