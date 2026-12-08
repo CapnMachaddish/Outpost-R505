@@ -11066,3 +11066,16 @@ Entries:
   id: 100695
   time: '2026-12-08T01:33:19.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1006
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Debris from a ramming is now cleaned up a few seconds later instead of
+        being missed.
+    - type: Fix
+      message: >-
+        The Entity Cleanup system should be more reliable, more respectful, and
+        uses better methods to complete it's tasks.
+  id: 100696
+  time: '2026-12-08T11:07:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1007
