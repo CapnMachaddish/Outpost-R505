@@ -11079,3 +11079,12 @@ Entries:
   id: 100696
   time: '2026-12-08T11:07:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1007
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Players with a smartlink hand holding a gun no longer make other
+        players' games reload when they come into view.
+  id: 100697
+  time: '2026-12-08T11:56:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1012
