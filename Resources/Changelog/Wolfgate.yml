@@ -11106,3 +11106,24 @@ Entries:
   id: 100699
   time: '2026-12-08T12:29:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1009
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Tier 4 planetside downloads no longer spawn a boss with every wave, and
+        construction sites no longer spawn one.
+    - type: Fix
+      message: >-
+        Creatures and objects left on a planet contract site are cleared when
+        the site is next claimed, instead of piling up.
+    - type: Fix
+      message: >-
+        Planetside clear contracts show their target count on the board before
+        you take them.
+    - type: Fix
+      message: >-
+        The next link of a planetside contract chain is no longer lost when its
+        world has no other free site.
+  id: 100700
+  time: '2026-12-08T14:50:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1015
