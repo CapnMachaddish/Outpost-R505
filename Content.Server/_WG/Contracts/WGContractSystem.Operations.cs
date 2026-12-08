@@ -115,7 +115,12 @@ public sealed partial class WGContractSystem
                 contract.Count = contract.Goods.Sum(g => g.Count);
                 return true;
             case WGContractClear clear:
-                return RollWreck(contract, clear.Wrecks, clear.MinDistance, clear.MaxDistance, clear.StationClearance);
+                if (!RollWreck(contract, clear.Wrecks, clear.MinDistance, clear.MaxDistance, clear.StationClearance))
+                    return false;
+
+                // Fixed when posted, so the board shows how many before anyone takes it.
+                contract.Count = RollTargets(clear);
+                return true;
             case WGContractRepair repair:
                 return RollWreck(contract, repair.Wrecks, repair.MinDistance, repair.MaxDistance, repair.StationClearance);
             case WGContractDownload download:
@@ -133,6 +138,11 @@ public sealed partial class WGContractSystem
         }
 
         return null;
+    }
+
+    private int RollTargets(WGContractClear clear)
+    {
+        return _random.Next(clear.Targets.Count.X, Math.Max(clear.Targets.Count.X, clear.Targets.Count.Y) + 1);
     }
 
     private bool RollWreck(WGContract contract, List<Robust.Shared.Utility.ResPath> wrecks, float min, float max, float clearance)
@@ -221,7 +231,8 @@ public sealed partial class WGContractSystem
                 if (LoadWreck(contract, clear.MinDistance, clear.MaxDistance, clear.StationClearance) is not { } grid)
                     return false;
 
-                var count = _random.Next(clear.Targets.Count.X, Math.Max(clear.Targets.Count.X, clear.Targets.Count.Y) + 1);
+                // An offer saved before the count was rolled at posting has none yet.
+                var count = contract.Count > 0 ? contract.Count : RollTargets(clear);
                 for (var i = 0; i < count && FreeTile(grid, contract.SiteBounds) is { } tile; i++)
                 {
                     contract.Targets.Add(Spawn(clear.Targets.Entity, tile));
@@ -524,7 +535,7 @@ public sealed partial class WGContractSystem
                     contract.NextWave = now + download.WaveInterval;
                     Infest(contract, grid, download.Waves);
                     if (download.Planet is { } planet)
-                        SpawnNatives(contract, grid, planet.WaveHostiles, _proto.Index(contract.Prototype).Tier);
+                        SpawnNatives(contract, grid, planet.WaveHostiles, _proto.Index(contract.Prototype).Tier, boss: false);
                 }
 
                 if (contract.Progress >= download.Duration)
@@ -891,12 +902,22 @@ public sealed partial class WGContractSystem
     /// <summary>Posts the next link of a chain for the crew that finished the last one.</summary>
     private void PostFollowUp(WGContractHolder holder, WGContractPrototype finished, (EntityUid? Ground, string? World, int? Index) site)
     {
-        if (finished.FollowUp is not { } next || !_proto.TryIndex(next, out var template) || BoardStation() is not { } board
-            || Build(template, ContractorHomes(), board, _timing.CurTime) is not { } offer)
+        if (finished.FollowUp is not { } next || !_proto.TryIndex(next, out var template))
             return;
 
-        if (template.Objective.Planet != null && site is { Ground: { } ground, Index: { } index })
-            HoldSite(offer, ground, site.World, index);
+        (EntityUid Ground, string World, int Index)? held = template.Objective.Planet != null
+                                                            && site is { Ground: { } ground, World: { } world, Index: { } index }
+            ? (ground, world, index)
+            : null;
+        if (BoardStation() is not { } board || Build(template, ContractorHomes(), board, _timing.CurTime, held) is not { } offer)
+        {
+            Log.Warning($"Chain link {next} after {finished.ID} could not be posted for {holder.Character} ({holder.User}).");
+            return;
+        }
+
+        // The roll kept the held site unless the template doesn't allow its world.
+        if (held is { } keep && offer.PlanetGround == keep.Ground && offer.PreferredSite == keep.Index)
+            HoldSite(offer, keep.Ground, keep.World, keep.Index);
 
         offer.ReservedFor = holder.User;
         offer.Deadline = _timing.CurTime + FollowUpLifetime;

@@ -477,8 +477,9 @@ public sealed partial class WGContractSystem
     private Entity<MapGridComponent>? LoadWreck(WGContract contract, float min, float max, float clearance)
     {
         var proto = _proto.Index(contract.Prototype);
+        // A construct site is only somewhere to set kits down; no boss guards it.
         if (proto.Objective.Planet is { } planet)
-            return ClaimSite(contract, planet, proto.Tier);
+            return ClaimSite(contract, planet, proto.Tier, boss: proto.Objective is not WGContractConstruct);
 
         if (contract.Wreck is not { } wreck || PickSite(contract.Home, min, max, clearance) is not { } site
             || !_mapLoader.TryLoadGrid(site.MapId, wreck, out var grid, offset: site.Position, rot: _random.NextAngle()))
@@ -905,13 +906,13 @@ public sealed partial class WGContractSystem
         return PlayerNear(_transform.GetMapCoordinates(uid), range, ghosts: true);
     }
 
-    /// <summary>Whether a player is within range of a point; ghosts count only if asked.</summary>
-    private bool PlayerNear(MapCoordinates at, float range, bool ghosts = false)
+    /// <summary>Whether a player is within range of a point; ghosts count only if asked, the dead only unless asked.</summary>
+    private bool PlayerNear(MapCoordinates at, float range, bool ghosts = false, bool living = false)
     {
         var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (players.MoveNext(out var player, out _, out var xform))
         {
-            if (!ghosts && HasComp<GhostComponent>(player))
+            if (!ghosts && HasComp<GhostComponent>(player) || living && _mobState.IsDead(player))
                 continue;
 
             if (xform.MapID == at.MapId && (_transform.GetWorldPosition(xform) - at.Position).Length() <= range)

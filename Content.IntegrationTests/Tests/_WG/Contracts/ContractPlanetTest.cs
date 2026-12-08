@@ -24,7 +24,8 @@ namespace Content.IntegrationTests.Tests._WG.Contracts;
 
 /// <summary>
 /// Planetside contracts on a real world: a site is claimed and armed with the world's wildlife, cleared and released,
-/// kits unfold on it, a chain's next link keeps the same site, and Carcinoma never gets a contract.
+/// what a watched release leaves goes at the next claim, bosses only guard tier 4 sites, kits unfold on it, a chain's
+/// next link keeps the same site, and Carcinoma never gets a contract.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGContractSystem))]
@@ -109,6 +110,7 @@ public sealed class ContractPlanetTest
             Assert.That(entMan.HasComponent<WGPlanetPreloadedComponent>(ground), Is.True, "The ground never finished preloading.");
             Assert.That(entMan.GetComponent<WGPlanetPoiComponent>(ground).NetworkReady, Is.True, "The world's sites were never placed.");
             WGPlanetPoiSite site = default!;
+            var fauna = proto.EnumeratePrototypes<WGContractWorldFaunaPrototype>().Single(f => f.World == PlanetFixture.SurfaceProto);
 
             // Clearing: dens and natives inside the site, the signal named; clearing completes it and gives the site back.
             WGContract dens = default!;
@@ -121,7 +123,6 @@ public sealed class ContractPlanetTest
                 Assert.That(entMan.GetComponent<WGPoiSignalComponent>(site.Signal).Revealed, Is.True, "The site's signal was not named.");
                 Assert.That(dens.Targets, Has.Count.InRange(2, 3));
                 Assert.That(dens.Spawned, Has.Count.InRange(4, 6), "The site was not armed with the world's wildlife.");
-                var fauna = proto.EnumeratePrototypes<WGContractWorldFaunaPrototype>().Single(f => f.World == PlanetFixture.SurfaceProto);
                 foreach (var native in dens.Spawned)
                 {
                     var id = entMan.GetComponent<MetaDataComponent>(native).EntityPrototype!.ID;
@@ -168,11 +169,17 @@ public sealed class ContractPlanetTest
                 xforms.SetCoordinates(mob, new EntityCoordinates(ground, middle + new Vector2(0f, 40f)));
             });
             await pair.RunTicksSync(60);
+            // Given back with someone there to see it, what stood on the site stays as its leftovers.
+            var left = new List<EntityUid>();
             await server.WaitAssertion(() =>
             {
                 var onWorld = Take(contracts, mob, board, "WGContractMarshalsPlanetDens");
                 Assert.That(onWorld.PlanetSite, Is.EqualTo(0), "A contract taken on its world did not claim the site.");
+                left.AddRange(onWorld.Spawned.Concat(onWorld.Targets));
                 Assert.That(contracts.TryAbandon(holder, onWorld.Id), Is.True);
+                Assert.That(left.All(uid => !entMan.IsQueuedForDeletion(uid) && !entMan.Deleted(uid)), Is.True,
+                    "What stood on the site was removed in front of the player.");
+                Assert.That(site.Leftovers, Is.SupersetOf(left), "What stood on the site was dropped instead of kept as leftovers.");
                 xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             });
             await pair.RunTicksSync(5);
@@ -182,6 +189,10 @@ public sealed class ContractPlanetTest
             await server.WaitAssertion(() =>
             {
                 claim = Take(contracts, mob, board, "WGContractOutpostClaim", crewCheck: false);
+                Assert.That(site.Leftovers, Is.Empty, "A new claim did not clear the site's leftovers.");
+                Assert.That(left.All(entMan.IsQueuedForDeletion), Is.True, "A new claim stacked on what the last one left.");
+                // No other site on the world is free now, so the next link can only come from the site this one holds.
+                site.Expeditions = false;
                 Assert.That(claim.Items, Has.Count.EqualTo(2));
                 var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
                 var offset = 0f;
@@ -205,7 +216,9 @@ public sealed class ContractPlanetTest
                 }
 
                 Assert.That(beacons, Is.EqualTo(2), "The kits did not unfold into anchored beacons on the site.");
-                next = contracts.All.Single(c => c.Prototype == "WGContractOutpostClearance");
+                next = contracts.All.SingleOrDefault(c => c.Prototype == "WGContractOutpostClearance")!;
+                site.Expeditions = true;
+                Assert.That(next, Is.Not.Null, "The next link was not posted when no other site was free.");
                 Assert.That(next.ReservedFor, Is.EqualTo(holder.User));
                 Assert.That(next.PreferredSite, Is.EqualTo(0), "The next link was not given the same site.");
                 Assert.That(site.ContractClaim, Is.EqualTo(next.Home), "The site was not held for the next link.");
@@ -225,6 +238,10 @@ public sealed class ContractPlanetTest
                 {
                     var contract = Take(contracts, mob, board, template.ID, crewCheck: false);
                     Assert.That(contract.PlanetSite, Is.EqualTo(0), $"{template.ID} did not claim the site.");
+                    // One boss guards a tier 4 site, unless it is only somewhere to set kits down.
+                    var bossed = template.Tier >= 4 && template.Objective is not WGContractConstruct;
+                    Assert.That(Bosses(entMan, fauna, contract.Spawned), Is.EqualTo(bossed ? 1 : 0),
+                        $"{template.ID} spawned the wrong number of bosses.");
                     Assert.That(site.ContractClaim, Is.EqualTo(contract.Home), $"{template.ID} did not mark the site claimed.");
                     var placed = contract.Targets.Concat(contract.Anomalies).Concat(contract.Spawned).ToList();
                     if (template.Objective is WGContractRecovery)
@@ -281,12 +298,38 @@ public sealed class ContractPlanetTest
                 xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             });
 
+            // A tier 4 download: its waves bring no bosses; the one that guards the site came with the claim.
+            WGContract hold = default!;
+            await server.WaitAssertion(() =>
+            {
+                hold = Take(contracts, mob, board, "WGContractOutpostHold", crewCheck: false);
+                before = hold.Spawned.Count;
+                Assert.That(Bosses(entMan, fauna, hold.Spawned), Is.EqualTo(1), "The tier 4 site was not guarded by one boss.");
+                xforms.SetCoordinates(mob, entMan.GetComponent<TransformComponent>(hold.Targets[0]).Coordinates.Offset(new Vector2(1f, 0f)));
+            });
+            for (var wave = 0; wave < 3; wave++)
+            {
+                await server.WaitPost(() => hold.NextWave = System.TimeSpan.Zero);
+                await pair.RunTicksSync(40);
+            }
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(hold.Spawned.Count, Is.GreaterThan(before + 2), "The download's waves did not come.");
+                Assert.That(Bosses(entMan, fauna, hold.Spawned), Is.EqualTo(1), "A download wave brought another boss.");
+                Assert.That(contracts.TryAbandon(holder, hold.Id), Is.True);
+                xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            });
+
             // With every site taken an offer that can't start stays on the board; a site an expedition cleared is still free.
             await server.WaitAssertion(() =>
             {
                 var waiting = contracts.PostOffer("WGContractMarshalsPlanetDens")!;
                 Assert.That(waiting, Is.Not.Null);
                 waiting.Deposit = 0;
+                // The board shows how many dens before anyone takes it.
+                var posted = waiting.Count;
+                Assert.That(posted, Is.GreaterThan(0), "A clear offer showed no targets before it was taken.");
                 site.ExpeditionClaim = central;
                 try
                 {
@@ -304,6 +347,7 @@ public sealed class ContractPlanetTest
                 {
                     Assert.That(contracts.ForceAccept(mob, waiting.Id, board), Is.True, "A site an expedition cleared turned the contract away.");
                     Assert.That(waiting.PlanetSite, Is.EqualTo(0));
+                    Assert.That(waiting.Targets, Has.Count.EqualTo(posted), "The contract spawned a different count than its offer showed.");
                     Assert.That(contracts.TryAbandon(holder, waiting.Id), Is.True);
                 }
                 finally
@@ -344,6 +388,12 @@ public sealed class ContractPlanetTest
 
         var tile = new Vector2i((int) System.MathF.Floor(xform.LocalPosition.X), (int) System.MathF.Floor(xform.LocalPosition.Y));
         return site.Bounds.Contains(tile);
+    }
+
+    private static int Bosses(IEntityManager entMan, WGContractWorldFaunaPrototype fauna, List<EntityUid> spawned)
+    {
+        return spawned.Count(uid => !entMan.Deleted(uid)
+                                    && fauna.Boss.Any(b => b.Id == entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID));
     }
 
     private static Vector2i Tile(IEntityManager entMan, EntityUid uid)

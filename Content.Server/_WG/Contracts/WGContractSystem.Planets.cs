@@ -33,8 +33,7 @@ public sealed partial class WGContractSystem
         while (networks.MoveNext(out var network))
         {
             string world = network.Surface;
-            if (ExcludedWorlds.Contains(world) || planet.Worlds.Count > 0 && !planet.Worlds.Any(w => w.Id == world)
-                || FaunaFor(world) == null || !TryComp<WGPlanetPoiComponent>(network.GroundMap, out var record)
+            if (!WorldAllowed(planet, world) || !TryComp<WGPlanetPoiComponent>(network.GroundMap, out var record)
                 || !record.NetworkReady || FreeSite(record) == null)
                 continue;
 
@@ -42,6 +41,13 @@ public sealed partial class WGContractSystem
         }
 
         return grounds;
+    }
+
+    /// <summary>Whether a planetside objective may stand on a world at all.</summary>
+    private bool WorldAllowed(WGContractPlanet planet, string world)
+    {
+        return !ExcludedWorlds.Contains(world) && (planet.Worlds.Count == 0 || planet.Worlds.Any(w => w.Id == world))
+               && FaunaFor(world) != null;
     }
 
     /// <summary>The world's fauna pool; a world without one takes no planetside contracts.</summary>
@@ -71,6 +77,11 @@ public sealed partial class WGContractSystem
     /// <summary>Picks the world a planetside offer is posted for.</summary>
     private bool RollPlanet(WGContract contract, WGContractPlanet planet)
     {
+        // A chain link stays on the site its last link held, even with no other site free on that world.
+        if (contract.PlanetWorld is { } held && HeldSite(contract) != null && WorldAllowed(planet, held))
+            return true;
+
+        contract.PreferredSite = null;
         var grounds = PlanetGrounds(planet);
         if (grounds.Count == 0)
             return false;
@@ -81,8 +92,11 @@ public sealed partial class WGContractSystem
         return true;
     }
 
-    /// <summary>Claims a free site on the contract's world and arms it with natives; the ground's grid, or null.</summary>
-    private Entity<MapGridComponent>? ClaimSite(WGContract contract, WGContractPlanet planet, int tier)
+    /// <summary>
+    /// Claims a free site on the contract's world, clears what earlier work left on it and arms it with natives; the
+    /// ground's grid, or null.
+    /// </summary>
+    private Entity<MapGridComponent>? ClaimSite(WGContract contract, WGContractPlanet planet, int tier, bool boss)
     {
         if (HeldSite(contract) is not { } index)
         {
@@ -120,8 +134,21 @@ public sealed partial class WGContractSystem
             _pois.Reveal((site.Signal, signal), null);
 
         contract.SiteFocus = SiteFocus((ground, grid), site.Bounds);
-        SpawnNatives(contract, (ground, grid), planet.Hostiles, tier);
+        ClearLeftovers(site);
+        SpawnNatives(contract, (ground, grid), planet.Hostiles, tier, boss);
         return (ground, grid);
+    }
+
+    /// <summary>Removes what earlier work left standing on a site, so a new claim doesn't stack on it; corpses stay.</summary>
+    private void ClearLeftovers(WGPlanetPoiSite site)
+    {
+        foreach (var uid in site.Leftovers)
+        {
+            if (!TerminatingOrDeleted(uid) && !_mobState.IsDead(uid))
+                QueueDel(uid);
+        }
+
+        site.Leftovers.Clear();
     }
 
     /// <summary>The site held for a chain link, if it is still its own to take.</summary>
@@ -170,8 +197,11 @@ public sealed partial class WGContractSystem
             site.ContractClaim = offer.Home;
     }
 
-    /// <summary>Places native hostiles on the site: mostly common ones, tougher ones from tier 2, one boss from tier 4.</summary>
-    private void SpawnNatives(WGContract contract, Entity<MapGridComponent> grid, Vector2i range, int tier)
+    /// <summary>
+    /// Places native hostiles on the site: mostly common ones, tougher ones from tier 2, and one boss from tier 4 when
+    /// asked for.
+    /// </summary>
+    private void SpawnNatives(WGContract contract, Entity<MapGridComponent> grid, Vector2i range, int tier, bool boss)
     {
         if (contract.PlanetWorld is not { } world || FaunaFor(world) is not { } fauna)
             return;
@@ -184,7 +214,7 @@ public sealed partial class WGContractSystem
             PlaceNative(contract, grid, _random.Pick(pool));
         }
 
-        if (tier >= 4 && fauna.Boss.Count > 0)
+        if (boss && tier >= 4 && fauna.Boss.Count > 0)
             PlaceNative(contract, grid, _random.Pick(fauna.Boss));
     }
 
@@ -213,7 +243,10 @@ public sealed partial class WGContractSystem
         return null;
     }
 
-    /// <summary>Gives a planet site back; what was left on it goes unless someone is there to see it.</summary>
+    /// <summary>
+    /// Gives a planet site back. What was left on it goes, unless someone alive is there to see it; then it stays as
+    /// the site's leftovers, removed when the site is next claimed.
+    /// </summary>
     private void ReleaseSite(WGContract contract)
     {
         if (contract.PlanetGround is not { } ground || contract.PlanetSite is not { } index)
@@ -225,15 +258,24 @@ public sealed partial class WGContractSystem
         _biome.WgReleaseChunks(ground, contract.HeldChunks.Where(chunk => !shared.Contains(chunk)));
         contract.HeldChunks.Clear();
 
-        if (TryComp<WGPlanetPoiComponent>(ground, out var record) && index < record.Sites.Count
-            && record.Sites[index].ContractClaim == contract.Home)
-            record.Sites[index].ContractClaim = null;
+        WGPlanetPoiSite? released = null;
+        if (TryComp<WGPlanetPoiComponent>(ground, out var record) && index < record.Sites.Count)
+        {
+            released = record.Sites[index];
+            if (released.ContractClaim == contract.Home)
+                released.ContractClaim = null;
+        }
 
-        var watched = contract.Site is { } site && PlayerNearPoint(site, SiteKeepRange);
+        var watched = contract.Site is { } site && PlayerNear(site, SiteKeepRange, living: true);
         foreach (var uid in contract.Spawned.Concat(contract.Targets).Concat(contract.Anomalies))
         {
-            if (!watched && !TerminatingOrDeleted(uid))
+            if (TerminatingOrDeleted(uid))
+                continue;
+
+            if (!watched)
                 QueueDel(uid);
+            else
+                released?.Leftovers.Add(uid);
         }
 
         contract.Spawned.Clear();
@@ -288,18 +330,6 @@ public sealed partial class WGContractSystem
             ? Loc.GetString(record.Sites[i].Name)
             : Loc.GetString("wg-contract-site-unknown");
         return (site, world);
-    }
-
-    private bool PlayerNearPoint(MapCoordinates point, float range)
-    {
-        var players = EntityQueryEnumerator<Robust.Shared.Player.ActorComponent, TransformComponent>();
-        while (players.MoveNext(out _, out _, out var xform))
-        {
-            if (xform.MapID == point.MapId && (_transform.GetWorldPosition(xform) - point.Position).Length() <= range)
-                return true;
-        }
-
-        return false;
     }
 
     /// <summary>Whether a target is out of the fight: gone, or a creature lying dead.</summary>

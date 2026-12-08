@@ -598,8 +598,12 @@ public sealed partial class WGContractSystem : EntitySystem
         return contract;
     }
 
-    /// <summary>An offer from a template with its ends, counts and pay fixed, or null if the round cannot give it.</summary>
-    private WGContract? Build(WGContractPrototype template, Dictionary<string, EntityUid> homes, EntityUid board, TimeSpan now)
+    /// <summary>
+    /// An offer from a template with its ends, counts and pay fixed, or null if the round cannot give it. A chain link
+    /// passes the site its last link held, so a planetside roll keeps it.
+    /// </summary>
+    private WGContract? Build(WGContractPrototype template, Dictionary<string, EntityUid> homes, EntityUid board, TimeSpan now,
+        (EntityUid Ground, string World, int Index)? held = null)
     {
         if (!homes.TryGetValue(template.Contractor, out var home))
             return null;
@@ -614,6 +618,13 @@ public sealed partial class WGContractSystem : EntitySystem
             Duration = TimeSpan.FromMinutes(template.Minutes),
             Deadline = now + OfferLifetimeMin + (OfferLifetimeMax - OfferLifetimeMin) * _random.NextDouble(),
         };
+
+        if (held is { } site)
+        {
+            contract.PlanetGround = site.Ground;
+            contract.PlanetWorld = site.World;
+            contract.PreferredSite = site.Index;
+        }
 
         if (!TryRoll(contract, template, homes, board))
             return null;
