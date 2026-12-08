@@ -18,6 +18,7 @@ public sealed partial class WGPlanetSignalsWindow : FancyWindow
     private static readonly Color VesselColor = Color.FromHex("#9fc3ff");
     private static readonly Color PersonColor = Color.FromHex("#7fe0ff");
     private static readonly Color ExpeditionColor = Color.FromHex("#3fe05a");
+    private static readonly Color ContractColor = Color.FromHex("#d58cff");
 
     private EntityUid _body;
     private NetEntity? _ours;
@@ -29,7 +30,7 @@ public sealed partial class WGPlanetSignalsWindow : FancyWindow
         IoCManager.InjectDependencies(this);
     }
 
-    /// <summary>Shows a world's signals, with the given ship's expedition picked out.</summary>
+    /// <summary>Shows a world's signals, with the given ship's expedition and contract sites picked out.</summary>
     public void Show(EntityUid body, NetEntity? ours)
     {
         _body = body;
@@ -70,6 +71,8 @@ public sealed partial class WGPlanetSignalsWindow : FancyWindow
         {
             if (_ours != null && signal.Expedition == _ours)
                 AddRow(Loc.GetString("wg-planet-signals-expedition", ("site", NameOf(signal)), ("x", signal.Position.X), ("y", signal.Position.Y)), ExpeditionColor);
+            else if (signal.ContractOf(_ours))
+                AddRow(Loc.GetString("wg-planet-signals-contract", ("site", NameOf(signal)), ("x", signal.Position.X), ("y", signal.Position.Y)), ContractColor);
         }
 
         if (comp.Signals.Count == 0 && comp.People == 0)
@@ -104,9 +107,13 @@ public sealed partial class WGPlanetSignalsWindow : FancyWindow
                     ("x", signal.Position.X), ("y", signal.Position.Y))
                 : kind == WGPlanetSignalKind.Vessel
                 ? Loc.GetString("wg-planet-signals-vessel", ("name", NameOf(signal)), ("layer", LayerOf(signal)), ("x", signal.Position.X), ("y", signal.Position.Y))
-                : Loc.GetString(signal.Expedition == null ? "wg-planet-signals-site" : "wg-planet-signals-site-claimed",
+                : Loc.GetString(signal.Expedition != null ? "wg-planet-signals-site-claimed"
+                    : signal.ContractOf(_ours) ? "wg-planet-signals-site-contract"
+                    : "wg-planet-signals-site",
                     ("name", NameOf(signal)), ("x", signal.Position.X), ("y", signal.Position.Y));
-            AddRow(text, _ours != null && signal.Expedition == _ours ? ExpeditionColor : color);
+            AddRow(text, _ours != null && signal.Expedition == _ours ? ExpeditionColor
+                : signal.ContractOf(_ours) ? ContractColor
+                : color);
         }
     }
 

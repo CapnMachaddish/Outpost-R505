@@ -78,6 +78,12 @@ public sealed class WGContract
     /// <summary>A chain link's site, held for it from the link before so the crew builds on the same ground.</summary>
     public int? PreferredSite;
 
+    /// <summary>The cavern map a cavern contract's chamber is on, while it holds one; its bounds are <see cref="SiteBounds"/>.</summary>
+    public EntityUid? CavernGrid;
+
+    /// <summary>A world's ground whose cargo hubs and outpost pads take this contract's delivery, besides its destination.</summary>
+    public EntityUid? TurnInGround;
+
     /// <summary>A picket's failed raider spawns so far.</summary>
     public int RaiderTries;
 

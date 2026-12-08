@@ -152,7 +152,7 @@
   employer: wg-contractor-colonial-development-employer
   color: "#7aa35a"
   stations: [ Frontier ]
-  offers: 6
+  offers: 2
   order: 15
 
 - type: wgContractor

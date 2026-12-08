@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261023-201310-d5515d3-tm231-b5e79818
   time: 10/23/2026 21:24:12
-  entityCount: 134
+  entityCount: 142
 maps: []
 grids:
 - 1
@@ -387,6 +387,71 @@ entities:
     - type: Transform
       parent: 1
       pos: 10.344864,3.634435
+- proto: GasPassiveVent
+  entities:
+  - uid: 136
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,5.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
+  - uid: 137
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 11.5,-0.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
+- proto: GasPipeBend
+  entities:
+  - uid: 138
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 12.5,4.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
+  - uid: 139
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,4.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
+- proto: GasPipeStraight
+  entities:
+  - uid: 140
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,3.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
+  - uid: 141
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,2.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
+  - uid: 142
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,1.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
+  - uid: 143
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,0.5
+    - type: AtmosPipeColor
+      color: '#03FCD3FF'
 - proto: MaintenanceJack
   entities:
   - uid: 84

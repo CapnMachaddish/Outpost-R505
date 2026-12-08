@@ -484,6 +484,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.IntegrationTests/Tests/_WG/Planets/KyphrusPlanetsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/KyphrusPlanetsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LandingCrushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LandingCrushTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LandingHoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LandingHoldTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/LiftoffPowerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LiftoffPowerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LiftoffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LiftoffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/MerakHeatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/MerakHeatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/OrbitalMobFallTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/OrbitalMobFallTest.cs)

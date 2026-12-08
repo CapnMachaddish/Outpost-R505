@@ -13,6 +13,17 @@ pays the rewards at the console; the finish button gives the mission up; running
 or abandoned site is released with its leftover objectives removed, while a cleared site is not offered again that
 round.
 
+Expeditions feed the world's contract flow. A station whose ships are on a world (any layer of its planet network) gets
+up to three of its five offers from that world's free sites, the rest from other worlds. One claim in three
+(`WgNativeChance`) is guarded by the world's own wildlife instead of the faction's mobs: the contract fauna pool
+(`WGContractSystem.WorldFauna`), two natives per hostile group, each a tough one with a chance of 15% per difficulty
+step; the objectives stay the faction's. A completed mission gives +1 standing with Colonial Development to every living
+player character aboard one of the station's ships or within 96 m of the site (not aboard another station's hull), and,
+on any world but Carcinoma, posts a follow-up for that crew on the cleared site: a planetside survey, recovery or
+construction it could take, held on the site and reserved for 15 minutes (`WGContractSystem.PostSiteOffer`). Half the
+time, when the world has an open planetary warrant, the crew is instead radioed the nearest one's target and rough
+area (`WgPingWarrant`, `WGPlanetWarrantSystem.TryNearestWarrant`), and no follow-up is posted.
+
 Which sites are offered comes from the POI tables: `expeditions: false` on an entry keeps an inhabited settlement
 out, and `difficulty` on a table or entry sets the rating. `wg.planet_expeditions` turns the mode off, and a round
 with no free site falls back to upstream's generated maps. The server side is the `SalvageSystem.WGPlanetExpeditions`

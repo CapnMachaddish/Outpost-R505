@@ -106,6 +106,10 @@ public sealed partial class WGContractSystem
         if (!_contracts.TryGetValue(id, out var contract))
             return null;
 
+        // A planetside offer taken on its own world is handed out at that world's board, if it has one.
+        if (FieldWorld(contract) is { } ground && WorldGround(mob) == ground && FieldBoard(mob, ground) is { } field)
+            return field;
+
         var tag = _proto.Index(_proto.Index(contract.Prototype).Contractor).Board;
         var here = _station.GetOwningStation(mob);
         var from = _transform.GetWorldPosition(mob);
@@ -143,7 +147,7 @@ public sealed partial class WGContractSystem
     private void SendBoard(EntityUid board, EntityUid actor, Dictionary<string, EntityUid>? homes = null)
     {
         var tag = CompOrNull<WGContractBoardComponent>(board)?.Board ?? WGContractBoards.Central;
-        _ui.ServerSendUiMessage(board, WGContractBoardUiKey.Key, new WGContractBoardStateMessage(State(actor, tag, homes)), actor);
+        _ui.ServerSendUiMessage(board, WGContractBoardUiKey.Key, new WGContractBoardStateMessage(State(actor, tag, homes, at: board)), actor);
     }
 
     /// <summary>Sends every open board and Contracts app its viewer's state.</summary>
@@ -171,9 +175,12 @@ public sealed partial class WGContractSystem
         }
     }
 
-    /// <summary>A viewer's board state: offers (one board's, or all; the PDA skips other factions'), crew contracts, history, standing.</summary>
+    /// <summary>
+    /// A viewer's board state: offers (one board's, or all; the PDA skips other factions'), crew contracts, history,
+    /// standing. <paramref name="at"/> is the board being read, which a planetside board needs to know its world.
+    /// </summary>
     public WGContractBoardState State(EntityUid viewer, string? board = null, Dictionary<string, EntityUid>? homes = null,
-        bool pda = false)
+        bool pda = false, EntityUid? at = null)
     {
         var company = CompOrNull<CompanyComponent>(viewer)?.CompanyName.Id;
         var holder = HolderOf(viewer);
@@ -183,7 +190,8 @@ public sealed partial class WGContractSystem
         foreach (var contract in _contracts.Values.Where(c => c.Status == WGContractStatus.Offered).OrderBy(c => c.Id))
         {
             var contractor = _proto.Index(_proto.Index(contract.Prototype).Contractor);
-            if (board != null && contractor.Board != board || !OfferedTo(contract, holder?.User)
+            var listed = at is { } shown ? BoardPosts(shown, contract) : board == null || contractor.Board == board;
+            if (!listed || !OfferedTo(contract, holder?.User)
                 || pda && contractor.Companies.Count > 0 && !contractor.Companies.Any(c => c.Id == company))
                 continue;
 
@@ -286,8 +294,10 @@ public sealed partial class WGContractSystem
             case WGContractSupply supply:
             {
                 view.Site = WGContractSite.Station;
-                view.Location = Loc.GetString("wg-contract-location-supply", ("destination", StationName(contract.Destination)),
-                    ("km", Km(contract.Distance)));
+                view.Location = supply.Outpost && contract.TurnInGround is { } outpost && !TerminatingOrDeleted(outpost)
+                    ? Loc.GetString("wg-contract-location-supply-outpost", ("world", Name(outpost)))
+                    : Loc.GetString("wg-contract-location-supply", ("destination", StationName(contract.Destination)),
+                        ("km", Km(contract.Distance)));
                 var crate = contract.Items.FirstOrDefault();
                 var have = active && crate.Valid && !TerminatingOrDeleted(crate) ? Packed(contract, crate) : null;
                 for (var i = 0; i < contract.Goods.Count; i++)
@@ -383,6 +393,9 @@ public sealed partial class WGContractSystem
             view.Location = Loc.GetString("wg-contract-location-planet", ("site", site), ("world", world),
                 ("active", active && contract.PlanetSite != null));
         }
+
+        if (proto.Objective is WGContractSweep { Planet: not null })
+            view.Location = RoadLocation(contract, active);
 
         return view;
     }

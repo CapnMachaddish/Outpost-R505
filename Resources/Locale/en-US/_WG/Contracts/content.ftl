@@ -782,7 +782,7 @@ wg-contract-outpost-fab-brief = The outpost has power. Collect {$count} kits at 
 wg-contract-outpost-hold = Outpost V: hold the outpost
 wg-contract-outpost-hold-brief = The fab core is printing the outpost's first parts, and the noise is drawing in everything for kilometres. Stay by the core until it finishes.
 wg-contract-outpost-commission = Outpost VI: commission
-wg-contract-outpost-commission-brief = The outpost stands. Commission it with its first stock of materials: {$goods}, closed in the manifest crate aboard {$destination}. The biggest payout of the build.
+wg-contract-outpost-commission-brief = The outpost stands. Commission it with its first stock of materials: {$goods}, closed in the manifest crate and set down beside the outpost's beacon or fab core, or on a cargo depot on the same world. The biggest payout of the build.
 
 ## The Viper Group's board.
 

@@ -10,6 +10,8 @@
   profile: WGCrewProfilePirate
   faction: PirateNF
   skill: Regular
+  # The warlord, aboard; Planetary Warrants post a bounty on him.
+  leader: true
   minDeckGuards: 2
   maxDeckGuards: 3
   minGroundGuards: 3
@@ -40,6 +42,8 @@
   profile: WGCrewProfileAds
   faction: WGAds
   skill: Veteran
+  # The overseer unit, aboard; Planetary Warrants post a bounty on it.
+  leader: true
   minDeckGuards: 2
   maxDeckGuards: 3
   minGroundGuards: 3
@@ -77,6 +81,8 @@
   home: WGStrangerCampHome
   minResidents: 2
   maxResidents: 4
+  # Whoever runs the camp, the first set round the fire; Planetary Warrants post a bounty on them.
+  leader: true
 
 # A small xenonid hive, Aerumna's: a hive core in a broken ring of resin with a few doors, a nest of dormant eggs round
 # it and a few drones and runners about. No ship and no guards; the core spreads its own weeds once the ground exists.

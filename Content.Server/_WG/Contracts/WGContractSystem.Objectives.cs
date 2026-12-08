@@ -600,7 +600,7 @@ public sealed partial class WGContractSystem
                 foreach (var recovered in contract.Items)
                 {
                     if (TerminatingOrDeleted(recovered) || !TryComp<WGContractItemComponent>(recovered, out var comp) || comp.Delivered
-                        || !OnStation(recovered, contract.Destination))
+                        || !AtTurnIn(recovered, contract))
                         continue;
 
                     // Kept, not deleted, so an artifact's nodes can still be counted at completion.
@@ -679,7 +679,7 @@ public sealed partial class WGContractSystem
     private bool Delivers(WGContract contract, EntityUid crate)
     {
         if (TerminatingOrDeleted(crate) || TryComp<EntityStorageComponent>(crate, out var storage) && storage.Open
-            || !OnStation(crate, contract.Destination))
+            || !AtTurnIn(crate, contract))
             return false;
 
         var have = Packed(contract, crate);
@@ -727,6 +727,7 @@ public sealed partial class WGContractSystem
         }
 
         contract.Items.Clear();
+        ReleaseRoad(contract);
         ReleaseSite(contract);
         ReleaseHeld(contract);
         contract.Anomalies.Clear();
@@ -811,8 +812,15 @@ public sealed partial class WGContractSystem
 
         using (args.PushGroup(nameof(WGContractItemComponent)))
         {
-            args.PushMarkup(Loc.GetString("wg-contract-item-examine", ("id", contract.Id), ("title", Title(contract)),
-                ("destination", StationName(contract.Destination)), ("holder", contract.Character)));
+            if (contract.PlanetGround != null && contract.Destination == null)
+            {
+                var (site, world) = PlanetNames(contract);
+                args.PushMarkup(Loc.GetString("wg-contract-item-examine-site", ("id", contract.Id), ("title", Title(contract)),
+                    ("site", site), ("world", world), ("holder", contract.Character)));
+            }
+            else
+                args.PushMarkup(Loc.GetString("wg-contract-item-examine", ("id", contract.Id), ("title", Title(contract)),
+                    ("destination", StationName(contract.Destination)), ("holder", contract.Character)));
             if (_proto.Index(contract.Prototype).Objective is not WGContractSupply supply)
                 return;
 
@@ -831,7 +839,7 @@ public sealed partial class WGContractSystem
     {
         if (!_contracts.TryGetValue(ent.Comp.Contract, out var contract) || contract.Status != WGContractStatus.Active
             || _proto.Index(contract.Prototype).Objective is not WGContractSupply supply
-            || !OnStation(ent, contract.Destination))
+            || !AtTurnIn(ent, contract))
             return;
 
         if (Delivers(contract, ent))

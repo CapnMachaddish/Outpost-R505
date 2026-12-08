@@ -380,6 +380,23 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Ends a patrol zone's report of a vessel that has left the zone: a vessel known only from the report is no
+    /// longer a target of the ship's crews or its formation's. A vessel that has fired on them is still answered.
+    /// </summary>
+    public void EndZoneThreat(EntityUid grid, EntityUid intruder)
+    {
+        var formation = _escorts.GetFormation(grid);
+        foreach (var (key, alert) in _alerts)
+        {
+            if (!formation.Contains(key.Grid) || !alert.Zone.Remove(intruder))
+                continue;
+
+            alert.Vessels.Remove(intruder);
+            alert.Fired.Remove(intruder);
+        }
+    }
+
     private bool _zoneEngage;
 
     /// <summary>True while a zone report is of a vessel in the attack zone: the ship turns to fight it.</summary>

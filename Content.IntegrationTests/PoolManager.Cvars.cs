@@ -43,6 +43,7 @@ public static partial class PoolManager
         ("wg.planet_site_stash", "false"), // WOLFGATE(Dormancy): tests look at a formed world's sites with nobody near
         ("wg.planet_cargo_hub_chance", "0"), // WOLFGATE(PlanetCargoHubs): a hub would take the room other tests' sites expect
         ("wg.caverns", "false"), // WOLFGATE(Caverns): tests that want a cavern turn caverns on themselves
+        ("wg.planet_warrants", "false"), // WOLFGATE(PlanetWarrants): warrants would spawn hunted creatures on other tests' worlds
         ("wg.net.map_scoped_grids", "false"), // WOLFGATE(NetTraffic): test maps have no viewer, and the pair waits for the client to get them
         ("wg.encounters.vote", "false"), // WOLFGATE(Encounters): a round-restart vote throws on a dummy session's join
         (CCVars.AutoVoteEnabled.Name, "false"), // WOLFGATE: a round-restart vote throws on a dummy session's join

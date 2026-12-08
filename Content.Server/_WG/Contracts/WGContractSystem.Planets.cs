@@ -34,8 +34,9 @@ public sealed partial class WGContractSystem
         while (networks.MoveNext(out var network))
         {
             string world = network.Surface;
+            // A cavern chamber needs the world's cavern, not a free surface site.
             if (!WorldAllowed(planet, world) || !TryComp<WGPlanetPoiComponent>(network.GroundMap, out var record)
-                || !record.NetworkReady || FreeSite(record) == null)
+                || !record.NetworkReady || (planet.Cavern ? !HasCavern(network.GroundMap) : FreeSite(record) == null))
                 continue;
 
             grounds.Add((network.GroundMap, world));
@@ -99,6 +100,9 @@ public sealed partial class WGContractSystem
     /// </summary>
     private Entity<MapGridComponent>? ClaimSite(WGContract contract, WGContractPlanet planet, int tier, bool boss)
     {
+        if (planet.Cavern)
+            return ClaimCavern(contract, planet, tier, boss);
+
         if (HeldSite(contract) is not { } index)
         {
             // The world picked at posting may have filled up since; another allowed one will do.
@@ -232,6 +236,60 @@ public sealed partial class WGContractSystem
         contract.Spawned.Add(uid);
     }
 
+    /// <summary>Each standing den with a player near breeds one of its world's common wildlife per interval, up to its cap.</summary>
+    private void BreedDens(WGContract contract)
+    {
+        if (contract.PlanetWorld is not { } world || FaunaFor(world) is not { Light.Count: > 0 } fauna
+            || (contract.CavernGrid ?? contract.PlanetGround) is not { } ground || !TryComp<MapGridComponent>(ground, out var grid))
+            return;
+
+        var now = _timing.CurTime;
+        foreach (var den in contract.Targets)
+        {
+            if (TerminatingOrDeleted(den) || !TryComp<WGContractDenComponent>(den, out var breed))
+                continue;
+
+            breed.Brood.RemoveAll(Cleared);
+            if (!PlayerNear(_transform.GetMapCoordinates(den), breed.Range, living: true))
+            {
+                breed.NextBirth = null;
+                continue;
+            }
+
+            // The clock starts when someone arrives, and runs again from a kill once it is full, so nothing pops out at once.
+            if (breed.NextBirth is not { } next || breed.Brood.Count >= breed.Cap)
+            {
+                breed.NextBirth = now + TimeSpan.FromSeconds(_random.NextFloat(breed.Interval.X, breed.Interval.Y));
+                continue;
+            }
+
+            if (now < next)
+                continue;
+
+            breed.NextBirth = now + TimeSpan.FromSeconds(_random.NextFloat(breed.Interval.X, breed.Interval.Y));
+            var tile = _map.TileIndicesFor(ground, grid, Transform(den).Coordinates);
+            var mouth = new List<Vector2i>();
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    if ((x != 0 || y != 0) && IsClearTile(ground, grid, tile + new Vector2i(x, y)))
+                        mouth.Add(tile + new Vector2i(x, y));
+                }
+            }
+
+            // A den walled in has nowhere to let anything out.
+            if (mouth.Count == 0)
+                continue;
+
+            var uid = Spawn(_random.Pick(fauna.Light), _map.GridTileToLocal(ground, grid, _random.Pick(mouth)));
+            RemComp<GhostTakeoverAvailableComponent>(uid);
+            RemComp<GhostRoleComponent>(uid);
+            contract.Spawned.Add(uid);
+            breed.Brood.Add(uid);
+        }
+    }
+
     /// <summary>The ground tile of the contract's first objective still standing on the site.</summary>
     private Vector2i? ObjectiveTile(WGContract contract, Entity<MapGridComponent> grid)
     {
@@ -250,11 +308,17 @@ public sealed partial class WGContractSystem
     /// </summary>
     private void ReleaseSite(WGContract contract)
     {
+        if (contract.CavernGrid != null)
+        {
+            ReleaseCavern(contract);
+            return;
+        }
+
         if (contract.PlanetGround is not { } ground || contract.PlanetSite is not { } index)
             return;
 
         // Sites can share a chunk; one another contract or an expedition still holds stays held.
-        var shared = _contracts.Values.Where(c => c != contract && c.PlanetGround == ground)
+        var shared = _contracts.Values.Where(c => c != contract && c.CavernGrid == null && c.PlanetGround == ground)
             .SelectMany(c => c.HeldChunks).Concat(_salvage.WgHeldChunksOn(ground)).ToHashSet();
         _biome.WgReleaseChunks(ground, contract.HeldChunks.Where(chunk => !shared.Contains(chunk)));
         contract.HeldChunks.Clear();
@@ -289,13 +353,13 @@ public sealed partial class WGContractSystem
     /// <summary>Ground chunks the contracts on a ground hold for their sites.</summary>
     public IEnumerable<Vector2i> HeldChunksOn(EntityUid ground)
     {
-        return _contracts.Values.Where(c => c.PlanetGround == ground).SelectMany(c => c.HeldChunks);
+        return _contracts.Values.Where(c => (c.CavernGrid ?? c.PlanetGround) == ground).SelectMany(c => c.HeldChunks);
     }
 
     /// <summary>The grid the contract's objective stands on: its wreck, or its world's ground while it holds a site.</summary>
     private Entity<MapGridComponent>? SiteGrid(WGContract contract)
     {
-        var uid = contract.WreckGrid ?? (contract.PlanetSite != null ? contract.PlanetGround : null);
+        var uid = contract.WreckGrid ?? contract.CavernGrid ?? (contract.PlanetSite != null ? contract.PlanetGround : null);
         return uid is { } grid && !TerminatingOrDeleted(grid) && TryComp<MapGridComponent>(grid, out var comp) ? (grid, comp) : null;
     }
 
@@ -306,7 +370,8 @@ public sealed partial class WGContractSystem
         if (contract.WreckGrid is { } wreck)
             return xform.GridUid != wreck;
 
-        if (contract.PlanetGround is not { } ground || contract.SiteBounds is not { } bounds || xform.GridUid != ground)
+        if ((contract.CavernGrid ?? contract.PlanetGround) is not { } ground || contract.SiteBounds is not { } bounds
+            || xform.GridUid != ground)
             return true;
 
         var tile = _map.TileIndicesFor(ground, Comp<MapGridComponent>(ground), xform.Coordinates);
@@ -328,6 +393,16 @@ public sealed partial class WGContractSystem
         return reach.Contains(tile);
     }
 
+    /// <summary>Whether a set-down kit's tile is clear for what it unfolds into: no wall, machine or unfolded kit on it.</summary>
+    private bool KitTileClear(EntityUid kit, out Vector2i tile)
+    {
+        var xform = Transform(kit);
+        var grid = xform.GridUid!.Value;
+        var comp = Comp<MapGridComponent>(grid);
+        tile = _map.TileIndicesFor(grid, comp, xform.Coordinates);
+        return IsClearTile(grid, comp, tile);
+    }
+
     /// <summary>The site's name and world, for the board and app.</summary>
     private (string Site, string World) PlanetNames(WGContract contract)
     {
@@ -335,7 +410,9 @@ public sealed partial class WGContractSystem
         var site = contract.PlanetGround is { } g && contract.PlanetSite is { } i && TryComp<WGPlanetPoiComponent>(g, out var record)
                    && i < record.Sites.Count
             ? Loc.GetString(record.Sites[i].Name)
-            : Loc.GetString("wg-contract-site-unknown");
+            : _proto.Index(contract.Prototype).Objective.Planet is { Cavern: true }
+                ? Loc.GetString("wg-contract-site-cavern")
+                : Loc.GetString("wg-contract-site-unknown");
         return (site, world);
     }
 

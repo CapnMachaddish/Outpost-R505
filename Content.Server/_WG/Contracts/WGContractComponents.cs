@@ -43,6 +43,43 @@ public sealed partial class WGContractKitComponent : Component
 {
     [DataField(required: true)]
     public Robust.Shared.Prototypes.EntProtoId Unfold;
+
+    /// <summary>The blocked tile its holder was last told about, so the warning isn't repeated every check.</summary>
+    [ViewVariables]
+    public Robust.Shared.Maths.Vector2i? BlockedAt;
+}
+
+/// <summary>A built outpost's pad: a planetside delivery set down beside it on its world counts as handed in.</summary>
+[RegisterComponent]
+public sealed partial class WGContractTurnInPadComponent : Component
+{
+    /// <summary>How close, in metres, a delivery must be set down.</summary>
+    [DataField]
+    public float Range = 3f;
+}
+
+/// <summary>A planetside den: while a player is near, it breeds its contract world's common wildlife, a few at a time.</summary>
+[RegisterComponent]
+public sealed partial class WGContractDenComponent : Component
+{
+    /// <summary>Seconds between births, rolled between X and Y.</summary>
+    [DataField]
+    public System.Numerics.Vector2 Interval = new(60f, 90f);
+
+    /// <summary>Most of its own alive at once.</summary>
+    [DataField]
+    public int Cap = 2;
+
+    /// <summary>How close, in metres, a player must be for it to breed.</summary>
+    [DataField]
+    public float Range = 16f;
+
+    [ViewVariables]
+    public TimeSpan? NextBirth;
+
+    /// <summary>What it bred that still lives.</summary>
+    [ViewVariables]
+    public List<EntityUid> Brood = new();
 }
 
 /// <summary>A supply or mining parcel: goods used on it, or it on goods, are taken as far as the manifest still needs.</summary>

@@ -242,7 +242,7 @@ public sealed partial class WGContractSystem : EntitySystem
             return Loc.GetString("wg-contract-locked-full", ("max", slots));
 
         // Kept on the board while every site is taken, rather than lost when it fails to start.
-        if (proto.Objective.Planet is { } planet && !SiteOpen(contract, planet))
+        if (proto.Objective.Planet is { } planet && proto.Objective is not WGContractSweep && !SiteOpen(contract, planet))
             return Loc.GetString("wg-contract-locked-no-site");
 
         return null;
@@ -256,12 +256,14 @@ public sealed partial class WGContractSystem : EntitySystem
 
         // Only at a board its contractor posts on, since cargo spawns beside the board.
         if (!_contracts.TryGetValue(id, out var contract) || contract.Status != WGContractStatus.Offered
-            || _proto.Index(_proto.Index(contract.Prototype).Contractor).Board
-               != (CompOrNull<WGContractBoardComponent>(board)?.Board ?? WGContractBoards.Central))
+            || !BoardPosts(board, contract))
             return Loc.GetString("wg-contract-error-gone");
 
         if (Locked(holder, contract, mob) is { } locked)
             return locked;
+
+        if (!FieldSiteOpen(board, contract))
+            return Loc.GetString("wg-contract-locked-no-site");
 
         if (contract.Deposit > 0 && !_bank.TryBankWithdraw(mob, contract.Deposit))
             return Loc.GetString("wg-contract-error-deposit", ("deposit", contract.Deposit));

@@ -26,6 +26,18 @@ public sealed partial class WGPlanetCampComponent : Component
     public ProtoId<WGPlanetCampPrototype> Camp;
 }
 
+/// <summary>The guard or resident who leads an armed camp.</summary>
+[RegisterComponent, UnsavedComponent]
+public sealed partial class WGPlanetCampLeaderComponent : Component
+{
+    [ViewVariables]
+    public ProtoId<WGPlanetCampPrototype> Camp;
+
+    /// <summary>The camp's crew group, shared with its guards.</summary>
+    [ViewVariables]
+    public string Group = string.Empty;
+}
+
 /// <summary>
 /// Armed camps: a ship set down intact off the roads, its crew standing guard on the deck and round the hull behind a
 /// ring of cover. The deck guards come aboard with the ship; the ones outside, and their cover, wait until the ground
@@ -134,7 +146,8 @@ public sealed partial class WGPlanetPoiSystem
                     await _preload.Breathe();
                     if (TerminatingOrDeleted(ship))
                         return false;
-                    SpawnCampGuard(camp, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(deck) + new Vector2(0.5f)), group);
+                    if (SpawnCampGuard(camp, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(deck) + new Vector2(0.5f)), group) is { } guard)
+                        TryLeadCamp(camp, guard, group);
                 }
 
                 if (camp.Loot is { } loot)
@@ -342,8 +355,9 @@ public sealed partial class WGPlanetPoiSystem
                 await _preload.Breathe();
                 if (TerminatingOrDeleted(ground))
                     return;
-                if (RingTile(pending.Reach + _random.NextFloat(1.5f, 2.5f)) is { } tile)
-                    SpawnCampGuard(camp, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)), pending.Group);
+                if (RingTile(pending.Reach + _random.NextFloat(1.5f, 2.5f)) is { } tile
+                    && SpawnCampGuard(camp, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)), pending.Group) is { } guard)
+                    TryLeadCamp(camp, guard, pending.Group);
             }
 
             if (camp.Home is { } home)
@@ -357,7 +371,7 @@ public sealed partial class WGPlanetPoiSystem
                     foreach (var id in _entityTables.GetSpawns(residents, _random))
                     {
                         if (RingTile(pending.Reach + _random.NextFloat(1.5f, 3f)) is { } tile)
-                            Spawn(id, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
+                            TryLeadCamp(camp, Spawn(id, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f))), pending.Group);
                     }
                 }
             }
@@ -402,6 +416,29 @@ public sealed partial class WGPlanetPoiSystem
             return;
         comp.WarnRadius += radius - comp.Radius;
         comp.Radius = radius;
+    }
+
+    /// <summary>Makes a guard or resident the camp's leader if it should have one and has none yet; a guard fights at the leader's skill.</summary>
+    private void TryLeadCamp(WGPlanetCampPrototype camp, EntityUid member, string group)
+    {
+        if (!camp.Leader || TerminatingOrDeleted(member))
+            return;
+
+        var leaders = EntityQueryEnumerator<WGPlanetCampLeaderComponent>();
+        while (leaders.MoveNext(out var leader))
+        {
+            if (leader.Group == group)
+                return;
+        }
+
+        var led = EnsureComp<WGPlanetCampLeaderComponent>(member);
+        led.Camp = camp.ID;
+        led.Group = group;
+        if (TryComp<WGCrewComponent>(member, out var crewman))
+        {
+            crewman.Skill = camp.LeaderSkill;
+            _crew.Apply((member, crewman));
+        }
     }
 
     /// <summary>One guard from the camp's profile, posted where he stands, on the camp's side.</summary>
