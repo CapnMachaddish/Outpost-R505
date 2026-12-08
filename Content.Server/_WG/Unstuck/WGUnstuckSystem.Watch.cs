@@ -35,13 +35,13 @@ public sealed partial class WGUnstuckSystem
         if (_timing.CurTime < _nextWatch)
             return;
 
-        _nextWatch = _timing.CurTime + WatchInterval;
         WatchPlayers();
     }
 
-    /// <summary>Looks at every player now.</summary>
+    /// <summary>Looks at every player now, and not again until physics has had time to notice what they are in.</summary>
     public void WatchPlayers()
     {
+        _nextWatch = _timing.CurTime + WatchInterval;
         var auto = _cfg.GetCVar(WGUnstuckCVars.AutoSeconds);
         _watched.Clear();
         var query = EntityQueryEnumerator<ActorComponent, PhysicsComponent, TransformComponent>();

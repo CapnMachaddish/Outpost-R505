@@ -87,12 +87,13 @@ public sealed partial class RadarBlipSystem : EntitySystem
         var radarXform = Transform(uid);
         var radarGrid = radarXform.GridUid;
         var radarMapId = radarXform.MapID;
-        _wgReported.Clear(); // WOLFGATE(Performance): missile arcs go only with blips this radar is sent
+        WGBeginReport(); // WOLFGATE(Performance): missile arcs go only with blips this radar is sent
 
         // WOLFGATE(Performance) START: radars share one walk of the blips per tick and skip the squares out of reach
         // var blipQuery = EntityQueryEnumerator<RadarBlipComponent, TransformComponent, PhysicsComponent>();
-        foreach (var (blipUid, blip, blipXform, blipPhysics, _) in WGBlipsInReach(radarMapId, sources))
+        foreach (var wgBlip in WGBlipsInReach(radarMapId, sources))
         {
+            var (_, blip, blipXform, _, _) = wgBlip;
             if (blip.Deleted)
                 continue;
         // WOLFGATE END
@@ -104,6 +105,9 @@ public sealed partial class RadarBlipSystem : EntitySystem
             )
                 continue; // don't show this blip
 
+            // WOLFGATE(Performance) START: what is sent of a blip doesn't depend on who asks, so it is worked out once a tick
+            WGAddBlip(wgBlip);
+            /*
             var netBlipUid = GetNetEntity(blipUid);
 
             var blipVelocity = _physics.GetMapLinearVelocity(blipUid, blipPhysics, blipXform);
@@ -140,7 +144,8 @@ public sealed partial class RadarBlipSystem : EntitySystem
                             rotation,
                             configIdx,
                             gridConfigIdx));
-            _wgReported.Add(blipUid); // WOLFGATE(Performance): missile arcs go only with blips this radar is sent
+            */
+            // WOLFGATE END
         }
 
         var missileQuery = EntityQueryEnumerator<TargetSeekingComponent, RadarBlipComponent, TransformComponent>();
