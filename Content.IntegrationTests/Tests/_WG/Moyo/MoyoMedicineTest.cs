@@ -491,12 +491,12 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
                 Assert.That(controlVitals, Does.Contain("Not breathing"), $"The human's vitals line reads {controlVitals}.");
                 Assert.That(controlCard, Does.Contain("oxygen").And.Contain("Not breathing"), $"The human's card reads:\n{controlCard}");
 
-                Assert.That(state, Does.Contain("deep-blue starved").And.Not.Contain("oxygen"), $"The Moyo's state line reads {state}.");
+                Assert.That(state, Does.Contain("Deep-Blue starved").And.Not.Contain("oxygen"), $"The Moyo's state line reads {state}.");
                 Assert.That(vitals, Does.Not.Contain("breathing").IgnoreCase, $"The Moyo's vitals line reads {vitals}.");
-                Assert.That(card, Does.Contain("deep-blue starved").And.Not.Contain("oxygen").And.Not.Contain("breathing"),
+                Assert.That(card, Does.Contain("Deep-Blue starved").And.Not.Contain("oxygen").And.Not.Contain("breathing"),
                     $"The Moyo's card reads:\n{card}");
 
-                Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-circulation", report.Words), Is.EqualTo("transfuse deep-blue"));
+                Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-circulation", report.Words), Is.EqualTo("transfuse Deep-Blue"));
                 Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-circulation", null), Is.EqualTo("transfuse"));
                 Assert.That(WolfmedVitalsText.Worded("wolfmed-vitals-aid-arrest", report.Words), Is.EqualTo(WolfmedVitalsText.Worded("wolfmed-vitals-aid-arrest", null)),
                     "A key with no Moyo string should fall back to the plain one.");

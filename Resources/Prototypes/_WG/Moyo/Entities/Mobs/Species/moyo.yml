@@ -150,6 +150,10 @@
     - wg-moyo-warmth-heat-sign-2
     - wg-moyo-warmth-heat-sign-3
     sweatOthers: wg-moyo-warmth-heat-others
+    # Running in anything that lets less than half its heat through cooks a Moyo (WGMoyoExertion openShare), so
+    # examining such clothing says so in place of the heat lines, which are about the air (Kiki, 2026-12-06).
+    ownHeatTrapped: wg-moyo-warmth-clothing-own-heat
+    ownHeatBelow: 0.5
   # The banked fire (WGMoyoExertionSystem): running opens the core up, and the heat leaves as steam for 0.3 thirst
   # a second, four times the usual thirst in all. Air at 10 C or colder takes it for nothing. Where it cannot leave
   # (a hardsuit, air hotter than the skin, a Parched body) it is 3000 J/s into the body, which in a hardsuit is a

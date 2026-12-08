@@ -63,6 +63,17 @@ public sealed partial class WGWarmthComponent : Component
     [DataField]
     public LocId SweatOthers = "wg-warmth-sweat-others";
 
+    /// <summary>
+    /// For a body that cooks in its own heat (the Moyo): what clothing letting through less than
+    /// <see cref="OwnHeatBelow"/> of its heat says on examine to it, in place of the heat lines. Null for none.
+    /// </summary>
+    [DataField]
+    public LocId? OwnHeatTrapped;
+
+    /// <summary>The share of the body's heat clothing must let through to escape <see cref="OwnHeatTrapped"/>.</summary>
+    [DataField]
+    public float OwnHeatBelow = 0.5f;
+
     /// <summary>The share of the way to harm from the cold, as the last body feel read it.</summary>
     [ViewVariables]
     public float ColdShare;

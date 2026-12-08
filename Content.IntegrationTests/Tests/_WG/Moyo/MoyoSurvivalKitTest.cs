@@ -8,8 +8,10 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Storage;
+using Content.Shared.Storage.EntitySystems;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._WG.Moyo;
 
@@ -87,6 +89,41 @@ public sealed class MoyoSurvivalKitTest : WolfmedGameTest
                 "A Moyo prisoner holds no second bottle of water.");
             Assert.That(Carried(moyo).Select(Prototype), Has.None.EqualTo(Kit), "A Moyo prisoner was issued the whole kit.");
             Assert.That(Carried(human).Select(Prototype), Has.None.EqualTo(Water), "A human prisoner was issued a Moyo's water.");
+        });
+    }
+
+    /// <summary>
+    /// A Deep-Blue pack went in no first aid kit (playtest of 2026-12-03): the kits took the server-only Healing
+    /// component. They take the shared WolfmedKitItem now, which the pack inherits as a healing item.
+    /// </summary>
+    [Test]
+    [TestCase("Medkit")]
+    [TestCase("MedkitCombat")]
+    public async Task DeepBluePackGoesInTheMedkitTest(string kit)
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var storage = server.System<SharedStorageSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var medkit = SEntMan.SpawnEntity(kit, map.GridCoords);
+            var pack = SEntMan.SpawnEntity("WGDeepBluePack1", map.GridCoords);
+            Assert.That(storage.CanInsert(medkit, pack, out var reason), $"A Deep-Blue pack does not go in a {kit}: {reason}");
+        });
+
+        // The client decides for itself before it asks the server, and it has none of the server-only components.
+        var client = Pair.Client;
+        await client.WaitAssertion(() =>
+        {
+            var entities = client.EntMan;
+            var medkit = entities.SpawnEntity(kit, MapCoordinates.Nullspace);
+            var pack = entities.SpawnEntity("WGDeepBluePack1", MapCoordinates.Nullspace);
+            Assert.That(entities.System<SharedStorageSystem>().CanInsert(medkit, pack, out var reason),
+                $"A client refuses a Deep-Blue pack in a {kit}: {reason}");
+            entities.DeleteEntity(medkit);
+            entities.DeleteEntity(pack);
         });
     }
 

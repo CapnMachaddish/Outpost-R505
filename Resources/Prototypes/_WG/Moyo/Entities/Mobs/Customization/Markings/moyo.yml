@@ -1,11 +1,23 @@
 # The commissioned Equinox antennae and tail. Each sprite is a colour layer of its own, as the SS13 version was.
-# Every Moyo marking is unshaded: the body is bioluminescent, so they show in the dark.
+# Only the tips glow (layerShaders); the rest is lit like the skin it grows from, as the body under the glowing
+# markings is. The creator's Glow switch lights the whole of either. By default the rest takes the skin colour and
+# the tips a bright cyan (Kiki, 2026-12-06).
 - type: marking
   id: WGMoyoAntennae
   bodyPart: HeadTop
   markingCategory: HeadTop
   speciesRestriction: [ WGMoyo ]
-  shader: unshaded
+  coloring:
+    default:
+      type:
+        !type:SkinColoring
+    layers:
+      antennae_tips:
+        type:
+          !type:SimpleColoring
+            color: "#5ae2ff"
+  layerShaders:
+    antennae_tips: unshaded
   sprites:
   - sprite: _WG/Moyo/Mobs/Customization/moyo_antennae.rsi
     state: antennae
@@ -29,7 +41,22 @@
     tail_BEHIND: tail_FRONT
     tail_inner_BEHIND: tail_inner_FRONT
     tail_tips_BEHIND: tail_tips_FRONT
-  shader: unshaded
+  coloring:
+    default:
+      type:
+        !type:SkinColoring
+    layers:
+      tail_tips_FRONT:
+        type:
+          !type:SimpleColoring
+            color: "#5ae2ff"
+      tail_tips_BEHIND:
+        type:
+          !type:SimpleColoring
+            color: "#5ae2ff"
+  layerShaders:
+    tail_tips_FRONT: unshaded
+    tail_tips_BEHIND: unshaded
   sprites:
   - sprite: _WG/Moyo/Mobs/Customization/moyo_tail.rsi
     state: tail_FRONT

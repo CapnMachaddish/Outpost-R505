@@ -221,6 +221,11 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - a blocker never clears earlier than the current iteration.
 - [`Content.Server/Explosion/EntitySystems/TriggerSystem.cs`](../../Content.Server/Explosion/EntitySystems/TriggerSystem.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/GameTicking/GameTicker.Spawning.cs`](../../Content.Server/GameTicking/GameTicker.Spawning.cs): OwO accent removed
+- [`Content.Server/Gateway/Systems/GatewaySystem.cs`](../../Content.Server/Gateway/Systems/GatewaySystem.cs)
+  - unlink gateways pointing at a deleted destination
+  - guard against stale links to deleted gateways before GetNetEntity
+  - skip audio, portal removal and appearance on a deleted destination
+  - close any gateway still linked to this deleted destination
 - [`Content.Server/Ghost/Roles/Components/ToggleableGhostRoleComponent.cs`](../../Content.Server/Ghost/Roles/Components/ToggleableGhostRoleComponent.cs): a device that only carries the wipe verb (a PDA) keeps its own activation
 - [`Content.Server/Ghost/Roles/ToggleableGhostRoleSystem.cs`](../../Content.Server/Ghost/Roles/ToggleableGhostRoleSystem.cs): a device that only carries the wipe verb (a PDA) leaves using and activating it to its own UI
 - [`Content.Server/Kitchen/EntitySystems/MicrowaveSystem.cs`](../../Content.Server/Kitchen/EntitySystems/MicrowaveSystem.cs)
@@ -437,6 +442,10 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Content.Shared/Strip/Components/ThievingComponent.cs`](../../Content.Shared/Strip/Components/ThievingComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/Strip/SharedStrippableSystem.cs`](../../Content.Shared/Strip/SharedStrippableSystem.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/Strip/ThievingSystem.cs`](../../Content.Shared/Strip/ThievingSystem.cs): restore the licence header removed by Kill Spdx
+- [`Content.Shared/Teleportation/Systems/LinkedEntitySystem.cs`](../../Content.Shared/Teleportation/Systems/LinkedEntitySystem.cs): unlink first even when second is a one-way target or already deleted
+- [`Content.Shared/Teleportation/Systems/SharedPortalSystem.cs`](../../Content.Shared/Teleportation/Systems/SharedPortalSystem.cs)
+  - clear dangling EnteredPortal refs before PVS serializes them
+  - clear dangling EnteredPortal references when a portal is deleted
 - [`Content.Shared/Temperature/Systems/SharedTemperatureSystem.cs`](../../Content.Shared/Temperature/Systems/SharedTemperatureSystem.cs): a band takes the slowdown of the lowest threshold above it; warming past a threshold gave it that threshold's heavier slowdown
 - [`Content.Shared/Traits/Assorted/AlcoholToleranceComponent.cs`](../../Content.Shared/Traits/Assorted/AlcoholToleranceComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/Traits/TraitPrototype.cs`](../../Content.Shared/Traits/TraitPrototype.cs): restore the licence header removed by Kill Spdx

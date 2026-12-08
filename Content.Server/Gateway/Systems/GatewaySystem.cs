@@ -33,6 +33,7 @@ public sealed partial class GatewaySystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<GatewayComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<GatewayComponent, ComponentShutdown>(OnDestinationShutdown); // WOLFGATE: unlink gateways pointing at a deleted destination
         SubscribeLocalEvent<GatewayComponent, ActivatableUIOpenAttemptEvent>(OnGatewayOpenAttempt);
         SubscribeLocalEvent<GatewayComponent, BoundUIOpenedEvent>(UpdateUserInterface);
         SubscribeLocalEvent<GatewayComponent, GatewayOpenPortalMessage>(OnOpenPortal);
@@ -119,6 +120,10 @@ public sealed partial class GatewaySystem : EntitySystem
         }
 
         _linkedEntity.GetLink(uid, out var current);
+        // WOLFGATE START: guard against stale links to deleted gateways before GetNetEntity
+        if (current != null && TerminatingOrDeleted(current.Value))
+            current = null;
+        // WOLFGATE END
 
         var state = new GatewayBoundUserInterfaceState(
             destinations,
@@ -218,17 +223,23 @@ public sealed partial class GatewaySystem : EntitySystem
         }
 
         _audio.PlayPvs(comp.CloseSound, uid);
-        _audio.PlayPvs(comp.CloseSound, dest.Value);
+        // WOLFGATE START: skip audio, portal removal and appearance on a deleted destination
+        var destAlive = !TerminatingOrDeleted(dest.Value);
+        if (destAlive)
+            _audio.PlayPvs(comp.CloseSound, dest.Value);
 
         _linkedEntity.TryUnlink(uid, dest.Value);
-        RemComp<PortalComponent>(dest.Value);
+        if (destAlive)
+            RemComp<PortalComponent>(dest.Value);
 
         if (update)
         {
             UpdateUserInterface(uid, comp);
             UpdateAppearance(uid);
-            UpdateAppearance(dest.Value);
+            if (destAlive)
+                UpdateAppearance(dest.Value);
         }
+        // WOLFGATE END
     }
 
     private void OnDestinationStartup(EntityUid uid, GatewayComponent comp, ComponentStartup args)
@@ -242,11 +253,22 @@ public sealed partial class GatewaySystem : EntitySystem
         UpdateAppearance(uid);
     }
 
-    private void OnDestinationShutdown(EntityUid uid, GatewayComponent comp, ComponentShutdown args)
+    private void OnDestinationShutdown(EntityUid uid, GatewayComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         var query = AllEntityQuery<GatewayComponent>();
         while (query.MoveNext(out var gatewayUid, out var gateway))
         {
+            // WOLFGATE START: close any gateway still linked to this deleted destination
+            if (gatewayUid == uid)
+                continue;
+
+            if (_linkedEntity.GetLink(gatewayUid, out var dest) && dest == uid)
+            {
+                ClosePortal(gatewayUid, gateway, update: false);
+                UpdateAppearance(gatewayUid);
+            }
+            // WOLFGATE END
+
             UpdateUserInterface(gatewayUid, gateway);
         }
     }

@@ -10921,3 +10921,148 @@ Entries:
   id: 100683
   time: '2026-12-07T01:24:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/992
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Vents feeding a room that has been leaking into space for 3 minutes now
+        shut off until the hole is sealed.
+    - type: Fix
+      message: >-
+        Reduced server lag from atmospherics, digestion and trash jammed on
+        conveyor belts.
+  id: 100684
+  time: '2026-12-07T11:04:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/994
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players ending up inside walls when hit by a ship, reeled in by a
+        grappling hook or thrown in a crash.
+    - type: Fix
+      message: >-
+        Unstick Me works far more often, and puts you back on the side you came
+        from.
+    - type: Tweak
+      message: >-
+        Players stuck deep inside a wall or machine are now freed automatically
+        after a few seconds.
+  id: 100685
+  time: '2026-12-07T12:59:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/996
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Reduced server lag from NPCs, NPC pathfinding and fires.
+    - type: Fix
+      message: NPCs no longer walk around walls that have been destroyed.
+  id: 100686
+  time: '2026-12-07T13:24:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/995
+- author: antanananat
+  changes:
+    - type: Remove
+      message: SKR Mudskipper is no longer frustratingly on the Zvezda Shipyard list
+  id: 100687
+  time: '2026-12-07T14:03:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/960
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Fixed Unstick Me sometimes finding no way out of a wall.
+  id: 100688
+  time: '2026-12-07T16:11:55.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/999
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Left-clicking the helm radar opens its menu again (autopilot here, dock
+        at any available dock). Lock targets from the helm with middle-click.
+  id: 100689
+  time: '2026-12-07T17:54:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1000
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Turned fleshbeasts no longer leave a harvestable corpse when the body
+        drops out of them, closing an infinite organ farm.
+    - type: Fix
+      message: >-
+        Concussive gauntlets and other mining tools no longer use stamina when
+        hitting walls and rocks.
+    - type: Fix
+      message: >-
+        Items on custom bodies no longer show a stray line in sitting and other
+        turned poses.
+  id: 100690
+  time: '2026-12-07T20:20:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1003
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Fixed errors and lag when a character with a custom body came into view
+        while holding something.
+  id: 100691
+  time: '2026-12-07T22:19:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1004
+- author: NEWSUI
+  changes:
+    - type: Fix
+      message: the new sec ship only being purchaseable via voucher
+  id: 100692
+  time: '2026-12-07T22:53:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1001
+- author: Layla-Veridian
+  changes:
+    - type: Tweak
+      message: >-
+        The Moyo card in the character creator is shorter, and Deep-Blue is
+        capitalised everywhere.
+    - type: Tweak
+      message: Abyss clothing is in the loadouts of every species.
+    - type: Add
+      message: Moyo can eat plasma sheets.
+    - type: Tweak
+      message: >-
+        Only the tips of Moyo antennae and tails glow in the dark, and they are
+        cyan by default. The Glow switch in the character creator still lights
+        the whole thing.
+    - type: Add
+      message: Male Moyo have their own head and torso.
+    - type: Add
+      message: Clothing that traps a Moyo's heat warns them when they examine it.
+    - type: Add
+      message: >-
+        Sprites for the abyssal survival kit, the plasma ration and a Deep-Blue
+        pack held in hand.
+    - type: Add
+      message: >-
+        Six new Abyss outfits in the ClothesMate, among them a sailor uniform, a
+        cartel overcoat and a hooded cloak.
+  id: 100693
+  time: '2026-12-07T23:31:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/988
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players rubber-banding through open firelocks and airlocks, and
+        shots stopping at open airlocks.
+    - type: Fix
+      message: Reduced server physics cost on engine v297 at high population.
+  id: 100694
+  time: '2026-12-08T00:08:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/983
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        The Zeta Node transit gateway takes you to Central every time instead of
+        dropping you next to it and then refusing to work.
+  id: 100695
+  time: '2026-12-08T01:33:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1006

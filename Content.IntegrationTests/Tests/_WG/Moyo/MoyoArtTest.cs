@@ -78,6 +78,12 @@ public sealed class MoyoArtTest
                         if (sprite is SpriteSpecifier.Rsi rsi)
                             AssertState(resources, rsi, marking.ID);
                     }
+
+                    foreach (var state in marking.LayerShaders?.Keys ?? Enumerable.Empty<string>())
+                    {
+                        Assert.That(marking.Sprites.OfType<SpriteSpecifier.Rsi>().Any(rsi => rsi.RsiState == state),
+                            $"{marking.ID}: layerShaders names {state}, which is none of its sprites.");
+                    }
                 }
 
                 Assert.That(markings, Is.GreaterThanOrEqualTo(37), "the antennae, the tail and the 35 body markings.");
@@ -178,7 +184,67 @@ public sealed class MoyoArtTest
         await pair.CleanReturnAsync();
     }
 
-    private static void AssertState(IResourceCache resources, SpriteSpecifier.Rsi sprite, string what)
+    /// <summary>
+    /// The abyssal survival kit, the plasma ration and the Deep-Blue pack wear the art project's sprites: every sprite
+    /// layer's state exists, the ration has its opened pouch, and the ration and the pack have four-direction in-hands.
+    /// The kit is held as the stock box it is.
+    /// </summary>
+    [Test]
+    public async Task ItemSpritesLoadTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        var entities = client.EntMan;
+        var resources = client.ResolveDependency<IResourceCache>();
+        var art = new Dictionary<string, string>
+        {
+            ["WGBoxSurvivalMoyo"] = "_WG/Moyo/Objects/Storage/abyssal_kit.rsi",
+            ["WGFoodMoyoPlasmaRation"] = "_WG/Moyo/Objects/Consumable/plasma_ration.rsi",
+            ["WGDeepBluePack"] = "_WG/Moyo/Objects/Medical/deep_blue_pack.rsi",
+        };
+
+        await client.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                foreach (var (id, path) in art)
+                {
+                    var item = entities.SpawnEntity(id, MapCoordinates.Nullspace);
+                    var sprite = entities.GetComponent<SpriteComponent>(item);
+                    var layers = sprite.AllLayers.ToList();
+                    foreach (var layer in layers)
+                    {
+                        Assert.That(layer.ActualRsi?.TryGetState(layer.RsiState, out _) == true,
+                            $"{id}: no state {layer.RsiState} in {layer.ActualRsi?.Path}.");
+                    }
+
+                    var wears = id == "WGDeepBluePack"
+                        ? entities.GetComponent<ItemComponent>(item).RsiPath?.EndsWith(path) == true
+                        : layers.Any(layer => layer.ActualRsi?.Path.ToString().EndsWith(path) == true);
+                    Assert.That(wears, $"{id}: does not wear its own art, {path}.");
+
+                    if (id == "WGFoodMoyoPlasmaRation")
+                        AssertState(resources, new SpriteSpecifier.Rsi(new ResPath(path), "icon_open"), $"{id} opened", false);
+
+                    if (id != "WGBoxSurvivalMoyo")
+                    {
+                        var prefix = entities.GetComponent<ItemComponent>(item).HeldPrefix;
+                        foreach (var hand in new[] { "left", "right" })
+                        {
+                            var state = prefix == null ? $"inhand-{hand}" : $"{prefix}-inhand-{hand}";
+                            AssertState(resources, new SpriteSpecifier.Rsi(new ResPath(path), state), $"{id} held");
+                        }
+                    }
+
+                    entities.DeleteEntity(item);
+                }
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static void AssertState(IResourceCache resources, SpriteSpecifier.Rsi sprite, string what, bool directional = true)
     {
         var path = SpriteSpecifierSerializer.TextureRoot / sprite.RsiPath;
         Assert.That(resources.TryGetResource<RSIResource>(path, out var resource), $"{what}: no RSI at {path}.");
@@ -186,7 +252,7 @@ public sealed class MoyoArtTest
             return;
 
         Assert.That(resource.RSI.TryGetState(sprite.RsiState, out var state), $"{what}: no state {sprite.RsiState} in {path}.");
-        if (state != null)
+        if (state != null && directional)
             Assert.That(state.RsiDirections, Is.EqualTo(RsiDirectionType.Dir4), $"{what}: {sprite.RsiState} has four directions.");
     }
 }

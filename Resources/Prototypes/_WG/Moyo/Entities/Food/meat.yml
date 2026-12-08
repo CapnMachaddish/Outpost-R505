@@ -2,8 +2,7 @@
 - type: entity
   parent: FoodMeatSlime
   id: WGFoodMeatMoyo
-  name: moyo meat
-  description: A quivering, translucent slab cut from a Moyo. The deep-blue in it never quite settles.
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: Extractable
     juiceSolution:

@@ -42,7 +42,7 @@ namespace Content.Client.Light
             _itemSystem.VisualsChanged(uid);
         }
 
-        private void OnComponentShutdown(EntityUid uid, RgbLightControllerComponent rgb, ComponentShutdown args)
+        private void OnComponentShutdown(EntityUid uid, RgbLightControllerComponent rgb, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             if (LifeStage(uid) >= EntityLifeStage.Terminating)
                 return;

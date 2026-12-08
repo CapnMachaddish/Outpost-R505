@@ -246,8 +246,14 @@ public sealed partial class WGCodaSiteSystem
         return !tileRef.Tile.IsEmpty && !_turf.IsSpace(tileRef);
     }
 
-    /// <summary>Floor with floor on all four sides, so never the hull's edge, and nothing solid on it.</summary>
+    /// <summary>Clear floor with no door on it: an open firelock shuts on whoever stands in it once the air goes.</summary>
     private bool Standable(EntityUid grid, MapGridComponent gridComp, Vector2i tile)
+    {
+        return ClearFloor(grid, gridComp, tile) && DoorsOn(grid, gridComp, tile).Count == 0;
+    }
+
+    /// <summary>Floor with floor on all four sides, so never the hull's edge, and nothing solid on it now.</summary>
+    private bool ClearFloor(EntityUid grid, MapGridComponent gridComp, Vector2i tile)
     {
         if (!Floor(grid, gridComp, tile))
             return false;
@@ -280,7 +286,7 @@ public sealed partial class WGCodaSiteSystem
     /// </summary>
     private bool Passable(EntityUid grid, MapGridComponent gridComp, Vector2i tile)
     {
-        if (Standable(grid, gridComp, tile))
+        if (ClearFloor(grid, gridComp, tile))
             return true;
 
         var doors = DoorsOn(grid, gridComp, tile);

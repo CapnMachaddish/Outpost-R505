@@ -12,12 +12,12 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Server._WG.ThrowSweep;
 
 /// <summary>
-/// Stops fast thrown things passing through walls. The engine only tests where a body ends each physics step, so
-/// anything that covers more than a wall's width in one step lands inside or beyond it. Before each step the position
+/// Stops fast thrown things and players passing through walls. The engine only tests where a body ends each physics step,
+/// so anything that covers more than a wall's width in one step lands inside or beyond it. Before each step the position
 /// of every fast thrown thing is noted; after it, if its centre crossed the face of a static wall on the way, it is put
-/// back in front of that wall with its speed knocked off.
+/// back in front of that wall with its speed knocked off. Players are in WGThrowSweepSystem.Players.cs.
 /// </summary>
-public sealed class WGThrowSweepSystem : EntitySystem
+public sealed partial class WGThrowSweepSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -36,6 +36,13 @@ public sealed class WGThrowSweepSystem : EntitySystem
     private EntityQuery<MapGridComponent> _gridQuery;
 
     private readonly List<(EntityUid Uid, EntityUid Parent, Vector2 LocalStart)> _tracked = new();
+    private readonly HashSet<EntityUid> _skipped = new();
+
+    /// <summary>Excludes an entity from this physics step's sweep, e.g. after a portal teleport.</summary>
+    public void Skip(EntityUid uid)
+    {
+        _skipped.Add(uid);
+    }
 
     public override void Initialize()
     {
@@ -54,9 +61,13 @@ public sealed class WGThrowSweepSystem : EntitySystem
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent args)
     {
         _tracked.Clear();
+        _players.Clear();
+        _skipped.Clear();
 
         if (_sweepSpeed <= 0f)
             return;
+
+        TrackPlayers();
 
         var query = EntityQueryEnumerator<ThrownItemComponent, PhysicsComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var body, out var xform))
@@ -76,7 +87,8 @@ public sealed class WGThrowSweepSystem : EntitySystem
     {
         foreach (var (uid, parent, localStart) in _tracked)
         {
-            if (TerminatingOrDeleted(uid)
+            if (_skipped.Contains(uid)
+                || TerminatingOrDeleted(uid)
                 || !TryComp(uid, out TransformComponent? xform)
                 || xform.ParentUid != parent
                 || !_physicsQuery.TryComp(uid, out var body)
@@ -119,6 +131,8 @@ public sealed class WGThrowSweepSystem : EntitySystem
         }
 
         _tracked.Clear();
+        SweepPlayers(args.DeltaTime);
+        _skipped.Clear();
     }
 
     private bool IsWall(EntityUid uid, PhysicsComponent body, Fixture ourFixture, EntityUid other)

@@ -40,6 +40,7 @@ public sealed partial class NpcFactionSystem : EntitySystem
     private void OnFactionStartup(Entity<NpcFactionMemberComponent> ent, ref ComponentStartup args)
     {
         RefreshFactions(ent);
+        WgMemberStarted(ent); // WOLFGATE(Performance): searches see it before everyone is filed again
     }
 
     /// <summary>
@@ -211,7 +212,9 @@ public sealed partial class NpcFactionSystem : EntitySystem
         var start = result.Count;
 
         _wgNearbyScratch.Clear();
-        _lookup.GetEntitiesInRange(_xform.GetMapCoordinates(ent.Owner), range, _wgNearbyScratch);
+        // With no hostile factions nobody found could be hostile, so there is nothing to look for.
+        if (hostileFactions.Count > 0)
+            WgGetNearbyMembers(ent.Owner, range, _wgNearbyScratch);
         foreach (var other in _wgNearbyScratch)
         {
             if (other.Owner == ent.Owner)
@@ -269,8 +272,16 @@ public sealed partial class NpcFactionSystem : EntitySystem
 
     private IEnumerable<EntityUid> GetNearbyFactions(EntityUid entity, float range, HashSet<ProtoId<NpcFactionPrototype>> factions)
     {
-        var xform = Transform(entity);
-        foreach (var ent in _lookup.GetEntitiesInRange<NpcFactionMemberComponent>(_xform.GetMapCoordinates((entity, xform)), range))
+        // WOLFGATE(Performance) START: from the filed members, and no search when no faction could match
+        // var xform = Transform(entity);
+        // foreach (var ent in _lookup.GetEntitiesInRange<NpcFactionMemberComponent>(_xform.GetMapCoordinates((entity, xform)), range))
+        if (factions.Count == 0)
+            yield break;
+
+        var wgNearby = new HashSet<Entity<NpcFactionMemberComponent>>();
+        WgGetNearbyMembers(entity, range, wgNearby);
+        foreach (var ent in wgNearby)
+        // WOLFGATE END
         {
             if (ent.Owner == entity)
                 continue;

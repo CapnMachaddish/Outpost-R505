@@ -107,7 +107,7 @@ namespace Content.Server.Shuttles.Systems
                 args.Cancel();
         }
 
-        private void OnShutdown(EntityUid uid, DockingComponent component, ComponentShutdown args)
+        private void OnShutdown(EntityUid uid, DockingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             if (component.DockedWith == null ||
                 EntityManager.GetComponent<MetaDataComponent>(uid).EntityLifeStage > EntityLifeStage.MapInitialized)

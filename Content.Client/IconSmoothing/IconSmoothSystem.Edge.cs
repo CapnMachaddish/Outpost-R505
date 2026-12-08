@@ -30,7 +30,7 @@ public sealed partial class IconSmoothSystem
         sprite.LayerSetVisible(EdgeLayer.West, false);
     }
 
-    private void OnEdgeShutdown(EntityUid uid, SmoothEdgeComponent component, ComponentShutdown args)
+    private void OnEdgeShutdown(EntityUid uid, SmoothEdgeComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;

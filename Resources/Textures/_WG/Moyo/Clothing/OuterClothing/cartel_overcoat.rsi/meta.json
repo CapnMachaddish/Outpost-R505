@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Moyo outfit for Wolfgate, pixel art by Kiki for the Moyo SS14 art project. Designs redrawn from the RimWorld mod \"Moyo - From the Depth\" by Nemonian, used with permission, and from Kiki's reference images. Icon made from the worn sprite by Tools/_WG/Moyo/outfits_to_rsi.py",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "equipped-OUTERCLOTHING",
+      "directions": 4
+    }
+  ]
+}

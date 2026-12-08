@@ -134,7 +134,8 @@ public partial class SharedBodySystem
     /// <summary>The part of a custom body that is one of its hands, if it is drawn as one.</summary>
     public EntityUid? WgPartOf(Entity<BodyComponent?> body, string hand)
     {
-        if (!WgHasCustomBody(body) || !Resolve(body, ref body.Comp, logMissing: false))
+        // A client draws a body that enters view before its root container exists.
+        if (!WgHasCustomBody(body) || !Resolve(body, ref body.Comp, logMissing: false) || body.Comp.RootContainer == null)
             return null;
 
         foreach (var (part, comp) in GetBodyChildren(body, body.Comp))

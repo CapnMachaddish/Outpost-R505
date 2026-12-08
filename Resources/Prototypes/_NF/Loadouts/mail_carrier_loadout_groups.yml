@@ -38,7 +38,7 @@
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirt
   - WGMeridianLoadoutClothingUnderRankCargoTechSkirtAlt
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
   # WOLFGATE END
   fallbacks:
@@ -59,7 +59,7 @@
   - WGMeridianLoadoutClothingSuitJacketTailcoatQuartermaster
   - WGMeridianLoadoutClothingSuitToggleCargoTech
   # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END

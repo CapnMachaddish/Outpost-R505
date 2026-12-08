@@ -41,6 +41,9 @@ public sealed partial class BodyRigSystem
     /// <summary>Alpha of a wound overlay at each tier above none.</summary>
     private static readonly float[] WoundAlpha = { 0.45f, 0.75f, 1f };
 
+    /// <summary>Keeps a turned layer's edge from drawing the next frame in its sheet.</summary>
+    private const string InsetShader = "WGBodyRigInset";
+
     /// <summary>The wound type drawn in the wearer's blood colour; burns keep the colours they are drawn in.</summary>
     private const int BruteType = 0;
 
@@ -541,10 +544,37 @@ public sealed partial class BodyRigSystem
         var flip = new Vector2(place.Flip ? -1 : 1, 1) * place.Factor;
         _sprite.LayerSetOffset(sprite, index,
             turn.RotateVec(origin.Offset * flip) + ToOffset(place.Move) + MoveOffset(worn, carrier));
-        _sprite.LayerSetRotation(sprite, index, (place.Flip ? -origin.Rotation : origin.Rotation) + turn);
+        var rotation = (place.Flip ? -origin.Rotation : origin.Rotation) + turn;
+        _sprite.LayerSetRotation(sprite, index, rotation);
         _sprite.LayerSetScale(sprite, index, origin.Scale * flip);
         if (sprite.Comp![index] is SpriteComponent.Layer layer)
+        {
             Veil(worn, key, layer, place.Hidden);
+            if (!place.Hidden && Turned(rotation) && layer.ShaderPrototype == null && layer.Shader == null)
+                sprite.Comp.LayerSetShader(index, InsetShader);
+            else if (place.Hidden || !Turned(rotation))
+                Uninset(layer);
+        }
+    }
+
+    /// <summary>Whether a rotation is off the square, where a layer's edge can draw the next frame in its sheet.</summary>
+    private static bool Turned(Angle rotation)
+    {
+        var quarters = rotation.Theta / (Math.PI / 2);
+        return Math.Abs(quarters - Math.Round(quarters)) > 1e-4;
+    }
+
+    /// <summary>
+    /// Takes <see cref="InsetShader"/> off a layer. It is the prototype's shared instance, so nothing is freed; it must
+    /// be off before the layer is veiled, as a veiled layer would make itself a copy of it.
+    /// </summary>
+    private static void Uninset(SpriteComponent.Layer layer)
+    {
+        if (layer.ShaderPrototype?.Id != InsetShader)
+            return;
+
+        layer.Shader = null;
+        layer.ShaderPrototype = null;
     }
 
     private void Veil(Worn worn, string key, SpriteComponent.Layer layer, bool hidden)
@@ -552,6 +582,7 @@ public sealed partial class BodyRigSystem
         if (hidden && layer.CopyToShaderParameters == null)
         {
             // To itself and nothing at all, so the key is there for as long as the layer is.
+            Uninset(layer);
             worn.Veiled[key] = layer.CopyToShaderParameters = new SpriteComponent.CopyToShaderParameters(key);
         }
         else if (!hidden && worn.Veiled.Remove(key, out var veil) && layer.CopyToShaderParameters == veil)

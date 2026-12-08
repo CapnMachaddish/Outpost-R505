@@ -5,12 +5,14 @@
 - type: entity
   parent: BaseHealingItem
   id: WGDeepBluePack
-  name: deep-blue pack
-  description: A pack of deep-blue drawn from a Moyo, for a Moyo. A cell poison to anyone else.
-  suffix: Full
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: Sprite
     state: bloodpack-blue
+  # Held, the pack shows its own teal in-hands, not the ointment tube BaseHealingItem gives every healing item.
+  - type: Item
+    sprite: _WG/Moyo/Objects/Medical/deep_blue_pack.rsi
+    heldPrefix: deep-blue
   - type: WGMoyoDeepBluePack
   - type: Stack
     stackType: WGDeepBluePack
@@ -29,7 +31,6 @@
 - type: entity
   parent: WGDeepBluePack
   id: WGDeepBluePack1
-  suffix: Single
   components:
   - type: Stack
     stackType: WGDeepBluePack

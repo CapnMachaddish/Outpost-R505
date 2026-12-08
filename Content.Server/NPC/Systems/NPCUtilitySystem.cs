@@ -103,6 +103,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         _physicsQuery = GetEntityQuery<PhysicsComponent>(); // Mono
         _requireTargetQuery = GetEntityQuery<RequireProjectileTargetComponent>(); // Mono
         _factionQuery = GetEntityQuery<NpcFactionMemberComponent>(); // Mono
+        WgInitializeEmptySearch(); // WOLFGATE(Performance): how long an empty search is remembered
     }
 
     /// <summary>
@@ -117,6 +118,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         // TODO: PickHostilesop or whatever needs to juse be UtilityQueryOperator
 
         var weh = _proto.Index<UtilityQueryPrototype>(proto);
+        // WOLFGATE(Performance) START: a search that just found nothing isn't repeated at once
+        if (WgFoundNothing(blackboard, weh))
+            return UtilityResult.Empty;
+        // WOLFGATE END
         var ents = _entPool.Get();
 
         foreach (var query in weh.Query)
@@ -135,6 +140,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         if (ents.Count == 0)
         {
             _entPool.Return(ents);
+            WgNoteNothing(blackboard, weh); // WOLFGATE(Performance): remember the search that found nothing
             return UtilityResult.Empty;
         }
 
@@ -172,6 +178,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             results.Add(ent, score);
         }
 
+        // WOLFGATE(Performance) START: nothing in view was wanted, which is as good as nothing in view
+        if (results.Count == 0)
+            WgNoteNothing(blackboard, weh);
+        // WOLFGATE END
         var result = new UtilityResult(results);
         blackboard.Remove<EntityUid>(NPCBlackboard.UtilityTarget);
         _entPool.Return(ents);

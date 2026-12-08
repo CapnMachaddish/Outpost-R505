@@ -81,7 +81,7 @@ public sealed partial class ShadekinSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ShadekinComponent, ComponentShutdown>((uid, _, _) => RemComp<BrighteyeComponent>(uid));
+        SubscribeLocalEvent<ShadekinComponent, ComponentShutdown>((Entity<ShadekinComponent> ent, ref ComponentShutdown _) => RemComp<BrighteyeComponent>(ent)); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         SubscribeLocalEvent<ShadekinComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovementSpeedModifiers);
         SubscribeLocalEvent<ShadekinComponent, NullSpaceShuntEvent>(NullSpaceShunt);
         SubscribeLocalEvent<ShadekinComponent, BeforeDamageChangedEvent>((uid, _, args) => args.Damage.DamageDict["Asphyxiation"] = 0);

@@ -108,7 +108,7 @@ public sealed partial class PublicTransitSystem : EntitySystem
     /// <summary>
     /// When a bus stop gets deleted in-game, we need to remove it from the list of bus stops, or else we get FTL problems
     /// </summary>
-    private void OnStationShutdown(EntityUid uid, StationTransitComponent component, ComponentShutdown args)
+    private void OnStationShutdown(EntityUid uid, StationTransitComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (StationList.Contains(uid))
             StationList.Remove(uid);

@@ -80,7 +80,7 @@ public sealed partial class StaminaSystem : EntitySystem
         }
     }
 
-    private void OnShutdown(EntityUid uid, StaminaComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, StaminaComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (MetaData(uid).EntityLifeStage < EntityLifeStage.Terminating)
         {

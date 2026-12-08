@@ -1,4 +1,4 @@
-# The Moyo wardrobe, offered to Moyo only.
+# The Moyo wardrobe, offered to every species. The species gate below is the survival kit's (survival.yml).
 - type: loadoutEffectGroup
   id: WGEffectSpeciesMoyo
   effects:
@@ -8,40 +8,25 @@
 
 - type: loadout
   id: WGLoadoutMoyoAbyssSuit
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: WGEffectSpeciesMoyo
   equipment:
     jumpsuit: WGClothingUniformAbyssSuit
 
 - type: loadout
   id: WGLoadoutMoyoAbyssGloves
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: WGEffectSpeciesMoyo
   equipment:
     gloves: WGClothingHandsAbyssGloves
 
 - type: loadout
   id: WGLoadoutMoyoAbyssThighhighs
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: WGEffectSpeciesMoyo
   equipment:
     shoes: WGClothingShoesAbyssThighhighs
 
 - type: loadout
   id: WGLoadoutMoyoAbyssFormal
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: WGEffectSpeciesMoyo
   equipment:
     outerClothing: WGClothingOuterAbyssFormal
 
 - type: loadout
   id: WGLoadoutMoyoAbyssScoutArmour
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: WGEffectSpeciesMoyo
   equipment:
     outerClothing: WGClothingOuterArmorAbyssScout

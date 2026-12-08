@@ -1618,11 +1618,11 @@ public sealed class CharacterStudioTest : InteractionTest
         await Pick(StudioPick.Body);
         await Client.WaitPost(() => _window.SetMode(StudioMode.Anchors));
         await Call("PickAnchor", (BodyRigAnchorSlot.Back, -1));
-        var pin = Pin();
+        var pin = await PinNow();
         foreach (var degrees in new[] { 90, 180, 10, 33, 77, -120, 0 })
         {
             await Call("TurnAnchor", degrees);
-            Assert.That((Pin() - pin).Length(), Is.LessThan(0.72f), $"Its middle stays at {degrees}.");
+            Assert.That((await PinNow() - pin).Length(), Is.LessThan(0.72f), $"Its middle stays at {degrees}.");
         }
 
         Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Back)!.IsEmpty, Is.True, "Turned back it is where it was.");
@@ -1637,22 +1637,22 @@ public sealed class CharacterStudioTest : InteractionTest
         Assert.That(Value("_mode"), Is.EqualTo(StudioMode.Anchors), "Items are placed in frames too.");
         Assert.That(Control<Control>("_posePanel").Visible, Is.True);
         Assert.That(Control<SpinBox>("_anchorTurn").Value, Is.Zero);
-        pin = Pin();
+        pin = await PinNow();
         await Call("TurnAnchor", 45);
-        Assert.That((Pin() - pin).Length(), Is.LessThan(0.72f));
+        Assert.That((await PinNow() - pin).Length(), Is.LessThan(0.72f));
         await Call("Arrow", 3, -2);
         await Call("EditAnchor", (Action<BodyRigAnchor>) (anchor => anchor.Hides[1] = true));
         var added = Frame().GetAnchor(BodyRigAnchorSlot.Back)!;
         Assert.That(added.Turn[0], Is.EqualTo(45));
         Assert.That(added.Hides, Is.EqualTo(new[] { false, true, false, false }));
-        Assert.That((Pin() - pin - new Vector2(3, -2)).Length(), Is.LessThan(0.72f));
+        Assert.That((await PinNow() - pin - new Vector2(3, -2)).Length(), Is.LessThan(0.72f));
         Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Back)!.Turn, Is.EqualTo(standing.Turn));
 
         // It moves along with its part besides, and a copied frame keeps it.
-        var before = Pin();
+        var before = await PinNow();
         var torso = Doc.Body!.Parts.FindIndex(p => p.Kind == BodyRigKind.Torso);
         await Call("EditFrame", (Action<BodyRigData, BodyRigFrame>) ((_, frame) => frame.Ensure(torso).Y[0] = 4));
-        Assert.That(Pin() - before, Is.EqualTo(new Vector2(0, 4)));
+        Assert.That(await PinNow() - before, Is.EqualTo(new Vector2(0, 4)));
         await Click("_addPose");
         Assert.That(Frame().GetAnchor(BodyRigAnchorSlot.Back)!.Turn[0], Is.EqualTo(45));
         Assert.That(Control<Button>("_errorButton").Visible, Is.False, Control<Button>("_errorButton").Text);
@@ -1663,7 +1663,13 @@ public sealed class CharacterStudioTest : InteractionTest
         Assert.That(Frame().Anchors, Is.Empty);
 
         BodyRigFrame Frame() => Doc.Body!.Frames(BodyRigTrigger.Pose)![(int) Value("_pose")!];
-        Vector2 Pin() => (Vector2) Invoke("PinOf", Doc.Body!, BodyRigAnchorSlot.Back, -1)!;
+        // On the client's thread, since the sprite may have to load.
+        async Task<Vector2> PinNow()
+        {
+            Vector2 at = default;
+            await Client.WaitPost(() => at = (Vector2) Invoke("PinOf", Doc.Body!, BodyRigAnchorSlot.Back, -1)!);
+            return at;
+        }
     }
 
     /// <summary>A player places the anatomy their character has, and only with adult content on.</summary>
@@ -1693,15 +1699,15 @@ public sealed class CharacterStudioTest : InteractionTest
         Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Penis), Is.Null);
 
         // Seen from another side or flipped, its middle stays.
-        var pin = Pin();
+        var pin = await PinNow();
         foreach (var view in new[] { 3, 4, 1 })
         {
             await Call("Repivot", (Action<BodyRigAnchor>) (anchor => anchor.View[0] = view));
-            Assert.That((Pin() - pin).Length(), Is.LessThan(1.5f), $"From side {view}.");
+            Assert.That((await PinNow() - pin).Length(), Is.LessThan(1.5f), $"From side {view}.");
         }
 
         await Call("Repivot", (Action<BodyRigAnchor>) (anchor => anchor.Flips[0] = true));
-        Assert.That((Pin() - pin).Length(), Is.LessThan(1.5f));
+        Assert.That((await PinNow() - pin).Length(), Is.LessThan(1.5f));
         Assert.That(Control<CheckBox>("_anchorFlips").Pressed, Is.True);
         Assert.That(Control<OptionButton>("_anchorView").SelectedId, Is.EqualTo(1));
         var anchor = Doc.Body!.GetAnchor(BodyRigAnchorSlot.Penis)!;
@@ -1713,20 +1719,26 @@ public sealed class CharacterStudioTest : InteractionTest
         Assert.That(draft?.Body?.GetAnchor(BodyRigAnchorSlot.Penis)?.Part, Is.EqualTo(1));
 
         // It moves with its part, when that is arranged and in a frame.
-        pin = Pin();
+        pin = await PinNow();
         await Call("EditBody", (Action<BodyRigData>) (body =>
             StudioBody.Move(body, new List<int> { 1 }, new[] { new Vector2i(2, 1), default, default, default })));
-        Assert.That(Pin() - pin, Is.EqualTo(new Vector2(2, 1)));
+        Assert.That(await PinNow() - pin, Is.EqualTo(new Vector2(2, 1)));
         await Click("_newPose");
         Assert.That(Control<OptionButton>("_anchorPart").Disabled, Is.True);
         Assert.That(Control<Button>("_anchorOwn").Visible, Is.False);
-        pin = Pin();
+        pin = await PinNow();
         await Call("EditFrame", (Action<BodyRigData, BodyRigFrame>) ((_, frame) => frame.Ensure(1).Y[0] = 4));
         await Call("Arrow", 3, 0);
-        Assert.That(Pin() - pin, Is.EqualTo(new Vector2(3, 4)));
+        Assert.That(await PinNow() - pin, Is.EqualTo(new Vector2(3, 4)));
 
         IEnumerable<BodyRigAnchorSlot> Slots() => ((List<(BodyRigAnchorSlot Slot, int Part)>) Value("_anchorChoices")!).Select(choice => choice.Slot);
-        Vector2 Pin() => (Vector2) Invoke("PinOf", Doc.Body!, BodyRigAnchorSlot.Penis, -1)!;
+        // On the client's thread, since the sprite may have to load.
+        async Task<Vector2> PinNow()
+        {
+            Vector2 at = default;
+            await Client.WaitPost(() => at = (Vector2) Invoke("PinOf", Doc.Body!, BodyRigAnchorSlot.Penis, -1)!);
+            return at;
+        }
 
         async Task Rebuild()
         {

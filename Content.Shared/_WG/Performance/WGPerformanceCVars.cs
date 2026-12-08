@@ -44,4 +44,18 @@ public sealed class WGPerformanceCVars
     /// </summary>
     public static readonly CVarDef<bool> WindSkipWeakTiles =
         CVarDef.Create("wg.atmos.wind_skip_weak", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// How many times slower atmos runs on a grid with no living player aboard, within 64 m or viewing it. 1 runs every
+    /// grid at full speed.
+    /// </summary>
+    public static readonly CVarDef<float> UnattendedAtmosSlowdown =
+        CVarDef.Create("wg.atmos.unattended_slowdown", 4f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether a vent or scrubber leaves its tile asleep in a cycle it moves no gas. Off wakes it every cycle, as
+    /// upstream does.
+    /// </summary>
+    public static readonly CVarDef<bool> IdleAtmosDevicesRest =
+        CVarDef.Create("wg.atmos.idle_devices_rest", true, CVar.SERVERONLY);
 }

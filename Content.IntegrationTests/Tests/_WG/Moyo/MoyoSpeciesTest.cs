@@ -78,7 +78,7 @@ public sealed class MoyoSpeciesTest
                 Assert.That(body.GetBodyOrgans(moyo).Count(), Is.EqualTo(5),
                     "A Moyo has a deep-core, eyes, a macrochondria, a deep-blue sac and a vent, and nothing else.");
                 Assert.That(body.GetBodyOrganEntityComps<StomachComponent>(moyo).Select(sac => entMan.GetComponent<MetaDataComponent>(sac).EntityName),
-                    Is.EqualTo(new[] { "deep-blue sac" }), "The stomach slot should hold the deep-blue sac, which eating and drinking look for.");
+                    Is.EqualTo(new[] { "Deep-Blue sac" }), "The stomach slot should hold the deep-blue sac, which eating and drinking look for.");
                 Assert.That(body.GetBodyOrganEntityComps<WGMoyoMacrochondriaComponent>(moyo), Is.Not.Empty, "A Moyo should have a macrochondria.");
                 Assert.That(body.GetBodyOrganEntityComps<WGMoyoVentComponent>(moyo), Is.Not.Empty, "A Moyo should have a vent.");
                 Assert.That(entMan.HasComponent<WGMoyoPurgeComponent>(moyo), "The vent should grant the purge.");

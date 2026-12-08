@@ -14,6 +14,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -416,6 +417,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
                     return !(TryComp<StaminaComponent>(attacker, out var npcStamina) && npcStamina.Critical) &&
                            NpcFacesBlow(attacker, light);
 
+                if (HitsObject(light))
+                    return true;
+
                 var cost = LightSwingCost(attacker, weapon, combatant);
                 if (CanAfford(attacker, cost))
                     return true;
@@ -439,18 +443,22 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             if (now >= combatant.LightChainResetAt)
                 combatant.LightChain = 0;
 
-            var cost = IsNpc(attacker) ? 0f : LightSwingCost(attacker, weapon, combatant) * swings;
-            if (cost > 0f)
+            // Breaking walls and rocks is work, not a fight: it neither costs nor builds the chain.
+            if (!HitsObject(light))
             {
-                _stamina.TakeStaminaDamage(attacker, cost, visual: false, immediate: false);
-                Exert(combatant);
-            }
+                var cost = IsNpc(attacker) ? 0f : LightSwingCost(attacker, weapon, combatant) * swings;
+                if (cost > 0f)
+                {
+                    _stamina.TakeStaminaDamage(attacker, cost, visual: false, immediate: false);
+                    Exert(combatant);
+                }
 
-            combatant.LightChain += swings;
-            combatant.LightChainResetAt = now +
-                TimeSpan.FromSeconds(1f / MathF.Max(_melee.GetAttackRate(weapon, attacker), 0.01f)) +
-                Seconds(attacker, weapon, WGMeleeStat.LightChainGrace);
-            Dirty(attacker, combatant);
+                combatant.LightChain += swings;
+                combatant.LightChainResetAt = now +
+                    TimeSpan.FromSeconds(1f / MathF.Max(_melee.GetAttackRate(weapon, attacker), 0.01f)) +
+                    Seconds(attacker, weapon, WGMeleeStat.LightChainGrace);
+                Dirty(attacker, combatant);
+            }
 
             var target = GetEntity(light.Target);
             var dir = Facing(attacker);
@@ -565,6 +573,12 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         var toward = aim.Position - origin.Position;
         // A body that can't turn just swings.
         return toward.LengthSquared() <= 1e-6f || !_rotateToFace.TryFaceAngle(npc, toward.ToWorldAngle());
+    }
+
+    /// <summary>Whether a light swing is aimed at something that isn't a body, such as a wall, rock or door.</summary>
+    private bool HitsObject(LightAttackEvent light)
+    {
+        return GetEntity(light.Target) is { } target && Exists(target) && !HasComp<MobStateComponent>(target);
     }
 
     private bool CanAfford(EntityUid uid, float cost)

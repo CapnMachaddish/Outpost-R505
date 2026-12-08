@@ -60,7 +60,7 @@ public sealed partial class ResearchSystem
         Dirty(uid, component);
     }
 
-    private void OnServerShutdown(EntityUid uid, ResearchServerComponent component, ComponentShutdown args)
+    private void OnServerShutdown(EntityUid uid, ResearchServerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         foreach (var client in new List<EntityUid>(component.Clients))
         {

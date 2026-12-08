@@ -139,7 +139,7 @@ namespace Content.Server.NodeContainer.EntitySystems
             }
         }
 
-        private void OnShutdownEvent(EntityUid uid, NodeContainerComponent component, ComponentShutdown args)
+        private void OnShutdownEvent(EntityUid uid, NodeContainerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             foreach (var node in component.Nodes.Values)
             {

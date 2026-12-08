@@ -48,16 +48,12 @@
 - type: entity
   parent: ClothingOuterArmorBase
   id: WGClothingOuterArmorAbyssScout
-  name: abyssal scout armour
-  description: Scout armour that trades protection for mobility, cut for a Moyo and not intended for other species. Do not get shot in this. Made in the Abyss.
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
   - type: Clothing
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
-  # Faster than any stock armour, so only the body it was cut for wears it (WGSpeciesWearSystem).
-  - type: WGSpeciesWear
-    species: [ WGMoyo ]
   - type: Armor
     coverage: [ Torso, Leg ]
     modifiers:

@@ -8,8 +8,11 @@ using Content.Server._WG.Moyo;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Medical;
+using Content.Server.Nutrition.Components;
+using Content.Server.Nutrition.EntitySystems;
 using Content.Server.Radiation.Components;
 using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;
@@ -25,10 +28,12 @@ using Content.Shared.Atmos;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Stacks;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -38,10 +43,10 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests._WG.Moyo;
 
 /// <summary>
-/// The Moyo diet and vent: uranium feeds a Moyo and irradiates a human, the vent clears radiation on its own, clears
-/// toxin in the liver's place, sheds heat into the air and keeps quiet in vacuum, the purge dumps the load
-/// on whoever stands nearby without dosing the Moyo back and fires by itself in a toxic coma, and heat stroke cooks
-/// the deep-core rather than draining an oxygen a Moyo never had.
+/// The Moyo diet and vent: uranium feeds a Moyo and irradiates a human, a plasma sheet is food to a Moyo alone, the
+/// vent clears radiation on its own, clears toxin in the liver's place, sheds heat into the air and keeps quiet in
+/// vacuum, the purge dumps the load on whoever stands nearby without dosing the Moyo back and fires by itself in a
+/// toxic coma, and heat stroke cooks the deep-core rather than draining an oxygen a Moyo never had.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGMoyoVentSystem))]
@@ -153,6 +158,60 @@ public sealed class MoyoVentTest : WolfmedGameTest
                     $"10 u of plasma fed the Moyo {fed} hunger; at 1.5 a unit through either organ it should be 15.");
                 Assert.That(humanDamage.GetValueOrDefault("Poison"), Is.GreaterThan(FixedPoint2.Zero),
                     "Plasma stopped poisoning the human.");
+            });
+        });
+    }
+
+    /// <summary>
+    /// Liquid plasma fed a Moyo but a plasma sheet could not be eaten (playtest of 2026-12-03). A Moyo now eats sheets
+    /// off a stack, a whole sheet a bite, and still eats what a human eats; a human refuses the sheet.
+    /// </summary>
+    [Test]
+    public async Task PlasmaSheetIsMoyoFoodTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var body = server.System<SharedBodySystem>();
+        var food = server.System<FoodSystem>();
+        var solutions = server.System<SharedSolutionContainerSystem>();
+
+        EntityUid moyo = default, human = default, sheets = default, bread = default;
+        await server.WaitPost(() =>
+        {
+            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            sheets = SEntMan.SpawnEntity("SheetPlasma10", map.GridCoords);
+            bread = SEntMan.SpawnEntity("FoodBreadPlainSlice", map.GridCoords);
+        });
+        await Pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            var sheetFood = SEntMan.GetComponent<FoodComponent>(sheets);
+            Assert.Multiple(() =>
+            {
+                Assert.That(food.IsDigestibleBy(moyo, sheets), "A Moyo cannot eat a plasma sheet.");
+                Assert.That(food.IsDigestibleBy(moyo, bread), "The Deep-Blue sac's whitelist stopped a Moyo eating bread.");
+                Assert.That(food.IsDigestibleBy(human, sheets), Is.False, "A human can eat a plasma sheet.");
+                Assert.That(food.TryFeed(human, human, sheets, sheetFood).Success, Is.False,
+                    "A human started eating a plasma sheet.");
+            });
+            Assert.That(food.TryFeed(moyo, moyo, sheets, sheetFood).Success, "The Moyo did not start eating the sheets.");
+        });
+
+        // A bite takes a second (FoodComponent.Delay); the sac holds what it eats for 20 before the body takes it.
+        await Pair.RunSeconds(1.5f);
+        await server.WaitAssertion(() =>
+        {
+            var left = SEntMan.GetComponent<StackComponent>(sheets).Count;
+            Assert.That(body.TryGetBodyOrganEntityComps<StomachComponent>(moyo, out var stomachs), "The Moyo has no stomach.");
+            Assert.That(solutions.TryGetSolution(stomachs![0].Owner, StomachSystem.DefaultSolutionName, out _, out var sac),
+                "The Deep-Blue sac holds no solution.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(left, Is.LessThan(10), "The Moyo ate no plasma sheet.");
+                Assert.That(sac!.GetTotalPrototypeQuantity("Plasma"), Is.EqualTo(FixedPoint2.New(10 * (10 - left))),
+                    "A bite should take a whole sheet, 10 u of plasma.");
             });
         });
     }

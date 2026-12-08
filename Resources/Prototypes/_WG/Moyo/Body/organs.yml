@@ -73,9 +73,7 @@
 - type: entity
   id: WGOrganMoyoMacrochondria
   parent: OrganHumanHeart
-  name: macrochondria
-  suffix: "moyo"
-  description: "The powerhouse of the Moyo: a fist of fusing plasma that pumps deep-blue. It glows, and it is warm to hold."
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: WGMoyoTissue
     poisonPerSecond: 2
@@ -149,14 +147,18 @@
 - type: entity
   id: WGOrganMoyoStomach
   parent: OrganHumanStomach
-  name: deep-blue sac
-  suffix: "moyo"
-  description: "A pouch of denser deep-blue that holds whatever a Moyo eats and their hydration."
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
   components:
   - type: WGMoyoTissue
     poisonPerSecond: 2
   - type: WolfmedOrgan
     name: wg-moyo-vitals-organ-sac
+  # Takes plasma sheets (WGMoyoEdible) as well as whatever a human stomach takes.
+  - type: Stomach
+    specialDigestible:
+      tags:
+      - WGMoyoEdible
+    isSpecialDigestibleExclusive: false
   - type: Sprite
     sprite: _WG/Moyo/Mobs/Species/moyo_organs.rsi
     state: deep_blue_sac

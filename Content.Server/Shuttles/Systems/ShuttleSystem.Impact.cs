@@ -315,7 +315,7 @@ public sealed partial class ShuttleSystem
             if (direction.LengthSquared() > minsq)
             {
                 _stuns.TryKnockdown(ent.Owner, knockdownTime, true);
-                var wgThrow = WgCapImpactThrow(direction); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
+                var wgThrow = WgCapImpactThrow(direction, ent.Comp); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
                 _throwing.TryThrow(ent, wgThrow, ent.Comp, Transform(ent), _projQuery, wgThrow.Length(), playSound: false); // WOLFGATE(ThrowSweep)
             }
             else
@@ -473,7 +473,7 @@ public sealed partial class ShuttleSystem
                 }
                 else
                 {
-                    var direction = WgCapImpactThrow(throwDirection * tileData.DistanceFactor); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
+                    var direction = WgCapImpactThrow(throwDirection * tileData.DistanceFactor, physics); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
                     _throwing.TryThrow(localEnt, direction, physics, localEnt.Comp, _projQuery, direction.Length(), playSound: false);
                 }
             }

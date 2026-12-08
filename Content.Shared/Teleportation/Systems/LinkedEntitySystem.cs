@@ -21,7 +21,7 @@ public sealed partial class LinkedEntitySystem : EntitySystem
         SubscribeLocalEvent<LinkedEntityComponent, ComponentShutdown>(OnLinkShutdown);
     }
 
-    private void OnLinkShutdown(EntityUid uid, LinkedEntityComponent component, ComponentShutdown args)
+    private void OnLinkShutdown(EntityUid uid, LinkedEntityComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // Remove any links to this entity when deleted.
         foreach (var ent in component.LinkedEntities.ToArray())
@@ -92,8 +92,19 @@ public sealed partial class LinkedEntitySystem : EntitySystem
         if (!Resolve(first, ref firstLink))
             return false;
 
-        if (!Resolve(second, ref secondLink))
-            return false;
+        // WOLFGATE START: unlink first even when second is a one-way target or already deleted
+        if (!Resolve(second, ref secondLink, false))
+        {
+            var removed = firstLink.LinkedEntities.Remove(second);
+            _appearance.SetData(first, LinkedEntityVisuals.HasAnyLinks, firstLink.LinkedEntities.Any());
+            Dirty(first, firstLink);
+
+            if (firstLink.LinkedEntities.Count == 0 && firstLink.DeleteOnEmptyLinks)
+                QueueDel(first);
+
+            return removed;
+        }
+        // WOLFGATE END
 
         var success = firstLink.LinkedEntities.Remove(second)
                       && secondLink.LinkedEntities.Remove(first);
