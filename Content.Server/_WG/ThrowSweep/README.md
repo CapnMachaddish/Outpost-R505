@@ -36,5 +36,6 @@ side. At `physics.target_minimum_tickrate` 30 a step is a whole tick, so 30 m/s 
 ## Non-modular edits
 
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.Impact.cs`](../../Shuttles/Systems/ShuttleSystem.Impact.cs): thrown no faster than walls can stop
+- [`Content.Server/Teleportation/PortalSystem.cs`](../../Teleportation/PortalSystem.cs): a portal jump in CollideContacts is not physics travel
 
 <!-- WOLFGATE-GENERATED END -->

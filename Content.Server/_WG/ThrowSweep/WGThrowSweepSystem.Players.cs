@@ -133,7 +133,8 @@ public sealed partial class WGThrowSweepSystem
     {
         foreach (var (uid, grid, localStart) in _players)
         {
-            if (TerminatingOrDeleted(uid)
+            if (_skipped.Contains(uid)
+                || TerminatingOrDeleted(uid)
                 || TerminatingOrDeleted(grid)
                 || !TryComp(uid, out TransformComponent? xform)
                 || xform.MapID == MapId.Nullspace

@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.ThrowSweep;
+using Content.Server.Gateway.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.CCVar;
+using Content.Shared.Teleportation.Components;
+using Content.Shared.Teleportation.Systems;
 using Robust.Shared;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -245,6 +248,82 @@ public sealed class PlayerSweepTest
             Assert.That(fastest, Is.GreaterThan(2f), "The crash threw nobody, so the test proves nothing.");
             // Left to add up, this crash's throws reach over twice the cap.
             Assert.That(fastest, Is.LessThan(ThrowSweepCVars.ImpactThrowMax.DefaultValue * 1.4f), "A crash threw its crew well past the cap.");
+        }
+        finally
+        {
+            TearDown(pair);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A player stepping through a same-map gateway with a wall in the way arrives at the destination instead of being snapped back.</summary>
+    [Test]
+    public async Task SameMapGatewayTeleportIsNotSweptBack()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var xforms = server.System<SharedTransformSystem>();
+        var physics = server.System<SharedPhysicsSystem>();
+        var linked = server.System<LinkedEntitySystem>();
+        var mob = EntityUid.Invalid;
+        var originGrid = EntityUid.Invalid;
+        var destGrid = EntityUid.Invalid;
+        var originGate = EntityUid.Invalid;
+        var destGate = EntityUid.Invalid;
+
+        try
+        {
+            SetUp(pair, ThrowSweepCVars.SweepSpeed.DefaultValue);
+            var session = (await server.AddDummySessions(1))[0];
+            await server.WaitPost(() =>
+            {
+                originGrid = BuildShip(pair, map.MapId, new Vector2(100f, 100f));
+                destGrid = BuildShip(pair, map.MapId, new Vector2(500f, 100f));
+
+                originGate = em.SpawnEntity("GatewayNode", new EntityCoordinates(originGrid, 5.5f, 4.5f));
+                destGate = em.SpawnEntity("GatewayCentral", new EntityCoordinates(destGrid, 5.5f, 4.5f));
+
+                linked.OneWayLink(originGate, destGate);
+                var originPortal = em.EnsureComponent<PortalComponent>(originGate);
+                var destPortal = em.EnsureComponent<PortalComponent>(destGate);
+                originPortal.CanTeleportToOtherMaps = true;
+                destPortal.CanTeleportToOtherMaps = true;
+                originPortal.RandomTeleport = false;
+                destPortal.RandomTeleport = false;
+
+                // Start just west of the origin gateway and walk into it; the east hull wall lies along the line to destGrid.
+                mob = em.SpawnEntity("MobHuman", new EntityCoordinates(originGrid, 4.5f, 4.5f));
+                server.PlayerMan.SetAttachedEntity(session, mob);
+                physics.SetLinearVelocity(mob, new Vector2(4f, 0f));
+            });
+
+            await pair.RunSeconds(1);
+
+            await server.WaitAssertion(() =>
+            {
+                var xform = em.GetComponent<TransformComponent>(mob);
+                Assert.That(xform.GridUid, Is.EqualTo(destGrid), "Player was snapped back instead of arriving at the destination gateway.");
+            });
+
+            // Deleting a one-way destination cleanly unlinks the source gateway and clears any PortalTimeoutComponent pointing at it.
+            await server.WaitPost(() =>
+            {
+                var timeout = em.EnsureComponent<PortalTimeoutComponent>(mob);
+                timeout.EnteredPortal = destGate;
+                em.DeleteEntity(destGate);
+            });
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(linked.GetLink(originGate, out _), Is.False, "Source gateway kept a dangling link to the deleted destination.");
+                Assert.That(em.GetComponent<PortalTimeoutComponent>(mob).EnteredPortal, Is.Null, "PortalTimeoutComponent kept a dangling EnteredPortal reference.");
+            });
+
+            await server.WaitPost(() => em.DeleteEntity(mob));
+            await server.RemoveAllDummySessions();
         }
         finally
         {
