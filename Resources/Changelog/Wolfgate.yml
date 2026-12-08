@@ -11140,3 +11140,16 @@ Entries:
   id: 100701
   time: '2026-12-08T15:23:17.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1016
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Contracts taken from the PDA away from Caelestinus Central now leave
+        their cargo at the plaza board instead of a random dock arm.
+    - type: Fix
+      message: >-
+        Accepting a contract now tells you which station its cargo is waiting
+        at, and courier pickups at a board show a waypoint.
+  id: 100702
+  time: '2026-12-08T15:27:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1017
