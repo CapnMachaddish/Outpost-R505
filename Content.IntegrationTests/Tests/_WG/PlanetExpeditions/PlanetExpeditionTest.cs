@@ -7,12 +7,14 @@ using Content.Server._WG.PlanetExpeditions;
 using Content.Server._WG.PlanetPois;
 using Content.Server._WG.Planets;
 using Content.Server._WG.Planets.Bounds;
+using Content.Server.Parallax;
 using Content.Server.Salvage;
 using Content.Server.Station.Systems;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Planets;
 using Content.Shared.CCVar;
 using Content.Shared.Maps;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Salvage.Expeditions;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -23,8 +25,9 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests._WG.PlanetExpeditions;
 
 /// <summary>
-/// An expedition console offers a world's site, claiming it arms the site in place with no jump, and clearing the
-/// objectives completes the mission and marks the site cleared.
+/// An expedition console offers a world's site, claiming it holds the site's terrain, clears what was left on it and
+/// arms it in place with no jump, and clearing the objectives completes the mission, lets the terrain go and marks the
+/// site cleared.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(SalvageSystem))]
@@ -72,6 +75,8 @@ public sealed class PlanetExpeditionTest
         var maps = server.System<SharedMapSystem>();
         var stations = server.System<StationSystem>();
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
+        var biomes = server.System<BiomeSystem>();
+        var leftover = EntityUid.Invalid;
 
         await PlanetFixture.EnableFeature(pair);
         await server.WaitPost(() =>
@@ -139,12 +144,25 @@ public sealed class PlanetExpeditionTest
                     Assert.That(site.Expeditions, Is.True);
                 });
 
+                // Nobody has been near: the site's terrain is gone, as the unloader leaves it, and an earlier job left
+                // something standing on it.
+                var grid = entMan.GetComponent<MapGridComponent>(ground);
+                foreach (var chunk in Chunks(site.Bounds))
+                {
+                    biomes.WgUnloadChunk((ground, entMan.GetComponent<BiomeComponent>(ground), grid), chunk);
+                }
+
+                var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
+                leftover = entMan.SpawnEntity("MobMouse", new EntityCoordinates(ground, middle));
+                site.Leftovers.Add(leftover);
+
                 entMan.EventBus.RaiseLocalEvent(console, new ClaimSalvageMessage { Index = offer.Index });
             });
 
             await pair.RunTicksSync(5);
 
             List<EntityUid> objectives = new();
+            List<Vector2i> held = new();
 
             await server.WaitPost(() =>
             {
@@ -168,9 +186,23 @@ public sealed class PlanetExpeditionTest
                         Assert.That(tile.X >= site.Bounds.Left && tile.X < site.Bounds.Right && tile.Y >= site.Bounds.Bottom && tile.Y < site.Bounds.Top,
                             Is.True, "An objective is outside the site.");
                     }
+
+                    // The claim laid the site's terrain again and holds it for the mission.
+                    var biome = entMan.GetComponent<BiomeComponent>(ground);
+                    Assert.That(active.HeldChunks, Is.SupersetOf(Chunks(site.Bounds)), "The claim did not hold the site's chunks.");
+                    foreach (var chunk in active.HeldChunks)
+                    {
+                        Assert.That(biome.LoadedChunks, Does.Contain(chunk), "A chunk under the site was not loaded.");
+                        Assert.That(biomes.WgIsHeld(ground, chunk), Is.True, "A chunk under the site is not held.");
+                    }
+
+                    Assert.That(site.Leftovers, Is.Empty, "The claim kept the site's leftovers.");
+                    Assert.That(entMan.Deleted(leftover) || entMan.IsQueuedForDeletion(leftover), Is.True,
+                        "The claim stacked on what an earlier job left.");
                 });
 
                 objectives.AddRange(active!.Objectives);
+                held.AddRange(active.HeldChunks);
             });
 
             // No jump: the hull is still where it was.
@@ -220,6 +252,7 @@ public sealed class PlanetExpeditionTest
                     Assert.That(data.CanFinish, Is.False);
                     Assert.That(site.Cleared, Is.True, "The site is not marked cleared.");
                     Assert.That(site.ExpeditionClaim, Is.Null);
+                    Assert.That(held.Where(chunk => biomes.WgIsHeld(ground, chunk)), Is.Empty, "The mission's end did not let go of its chunks.");
                 });
 
                 // A cleared site is not offered again.
@@ -247,5 +280,22 @@ public sealed class PlanetExpeditionTest
         }
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The origins of the biome chunks an area touches, as <c>BiomeSystem.WgHoldArea</c> takes them.</summary>
+    private static List<Vector2i> Chunks(Box2i area)
+    {
+        // SharedBiomeSystem.ChunkSize, which is protected.
+        const int size = 8;
+        var chunks = new List<Vector2i>();
+        var low = SharedMapSystem.GetChunkIndices(area.BottomLeft, size);
+        var high = SharedMapSystem.GetChunkIndices(area.TopRight - Vector2i.One, size);
+        for (var x = low.X; x <= high.X; x++)
+        for (var y = low.Y; y <= high.Y; y++)
+        {
+            chunks.Add(new Vector2i(x, y) * size);
+        }
+
+        return chunks;
     }
 }

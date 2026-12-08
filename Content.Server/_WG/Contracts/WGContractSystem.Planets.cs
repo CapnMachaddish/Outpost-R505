@@ -15,6 +15,7 @@ public sealed partial class WGContractSystem
 {
     [Dependency] private WGPlanetPoiSystem _pois = default!;
     [Dependency] private Content.Server.Parallax.BiomeSystem _biome = default!;
+    [Dependency] private Content.Server.Salvage.SalvageSystem _salvage = default!;
 
     /// <summary>Worlds no contract is ever posted on. Carcinoma is a quarantined death world.</summary>
     public static readonly HashSet<string> ExcludedWorlds = new() { "WGSurfaceCarcinoma" };
@@ -252,9 +253,9 @@ public sealed partial class WGContractSystem
         if (contract.PlanetGround is not { } ground || contract.PlanetSite is not { } index)
             return;
 
-        // Sites can share a chunk; one another contract still holds stays held.
+        // Sites can share a chunk; one another contract or an expedition still holds stays held.
         var shared = _contracts.Values.Where(c => c != contract && c.PlanetGround == ground)
-            .SelectMany(c => c.HeldChunks).ToHashSet();
+            .SelectMany(c => c.HeldChunks).Concat(_salvage.WgHeldChunksOn(ground)).ToHashSet();
         _biome.WgReleaseChunks(ground, contract.HeldChunks.Where(chunk => !shared.Contains(chunk)));
         contract.HeldChunks.Clear();
 
@@ -283,6 +284,12 @@ public sealed partial class WGContractSystem
         contract.Anomalies.Clear();
         contract.PlanetSite = null;
         contract.SiteFocus = null;
+    }
+
+    /// <summary>Ground chunks the contracts on a ground hold for their sites.</summary>
+    public IEnumerable<Vector2i> HeldChunksOn(EntityUid ground)
+    {
+        return _contracts.Values.Where(c => c.PlanetGround == ground).SelectMany(c => c.HeldChunks);
     }
 
     /// <summary>The grid the contract's objective stands on: its wreck, or its world's ground while it holds a site.</summary>

@@ -2,8 +2,10 @@
 
 Salvage expeditions on the sector's worlds. The expedition console offers sites that already stand on the planets
 (`PlanetPois`) instead of generating a map: each offer names a site and its world, with the mission type, hostiles,
-time limit and rewards drawn as upstream draws them. Claiming arms the site with the mission's objectives and a
-faction's hostiles and names its signal in orbit; there is no jump. The crew flies to the world, hops into orbit, finds
+time limit and rewards drawn as upstream draws them. Claiming loads and holds the ground chunks under the site, so its
+terrain stands before anything is placed and isn't put away under the objectives (let go when the mission ends, except
+chunks a contract or another mission still holds), removes what earlier work left standing on it (corpses stay), arms
+it with the mission's objectives and a faction's hostiles and names its signal in orbit; there is no jump. The crew flies to the world, hops into orbit, finds
 the signal, lands and clears the site before the time runs out. The clock starts when the crew reaches the site (its
 ship landed or flying low within 24 tiles of it, a driven vehicle there, or anyone alive on foot there); until then the
 crew has 30 minutes to get there, or the mission fails. Destroying every objective completes the mission and

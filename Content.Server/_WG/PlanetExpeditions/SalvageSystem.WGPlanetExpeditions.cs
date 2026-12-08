@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.PlanetExpeditions;
 using Content.Server._WG.PlanetPois;
 using Content.Shared._WG.Planets;
@@ -14,6 +15,7 @@ using Content.Shared._WG.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Salvage;
@@ -36,6 +38,7 @@ public sealed partial class SalvageSystem
     [Dependency] private WGPlanetPoiSystem _wgPois = default!;
     [Dependency] private SharedRoofSystem _wgRoof = default!;
     [Dependency] private IPlayerManager _wgPlayers = default!;
+    [Dependency] private WGContractSystem _wgContracts = default!;
 
     private static readonly TimeSpan WgCheckInterval = TimeSpan.FromSeconds(1);
 
@@ -84,13 +87,7 @@ public sealed partial class SalvageSystem
                 if (site.Cleared && _timing.CurTime >= site.ClearedAt + WgSiteRecovery)
                 {
                     site.Cleared = false;
-                    foreach (var hostile in site.Leftovers)
-                    {
-                        if (!TerminatingOrDeleted(hostile) && !_mobState.IsDead(hostile))
-                            QueueDel(hostile);
-                    }
-
-                    site.Leftovers.Clear();
+                    WgClearLeftovers(site);
                 }
 
                 if (site.Expeditions && site.ExpeditionClaim == null && site.ContractClaim == null && !site.Cleared)
@@ -147,6 +144,11 @@ public sealed partial class SalvageSystem
             return true;
         }
 
+        // Nobody near, the site's terrain may not be laid yet, or its rocks put away to be laid again over whatever
+        // stands there by then. Held, it stands before anything is placed and stays until the mission ends.
+        var held = WgHoldSite(offer.Ground, site);
+        WgClearLeftovers(site);
+
         var mission = GetMission(missionParams.MissionType, missionParams.Difficulty, missionParams.Seed);
         var hostiles = new List<EntityUid>();
         var objectives = WgArmSite(offer.Ground, site, mission, missionParams, hostiles);
@@ -156,6 +158,8 @@ public sealed partial class SalvageSystem
             // Nothing to clear would complete, and pay, at once. The site has no room; it is not offered again.
             foreach (var hostile in hostiles)
                 QueueDel(hostile);
+
+            WgReleaseChunks(offer.Ground, held);
 
             site.Expeditions = false;
             Log.Warning($"{site.Name} on {ToPrettyString(offer.Ground)} had no room for an expedition's objectives.");
@@ -173,6 +177,7 @@ public sealed partial class SalvageSystem
             Mission = mission,
             Objectives = objectives,
             Hostiles = hostiles,
+            HeldChunks = held,
             ArriveBy = _timing.CurTime + WgTravelTime,
         };
 
@@ -190,6 +195,48 @@ public sealed partial class SalvageSystem
             ("travel", (int) WgTravelTime.TotalMinutes)));
         UpdateConsoles(station, data);
         return true;
+    }
+
+    /// <summary>Loads and holds the ground chunks under a site; the chunks held.</summary>
+    private List<Vector2i> WgHoldSite(EntityUid ground, WGPlanetPoiSite site)
+    {
+        if (!TryComp<BiomeComponent>(ground, out var biome) || !TryComp<MapGridComponent>(ground, out var grid))
+            return new List<Vector2i>();
+
+        return _biome.WgHoldArea((ground, biome, grid), site.Bounds);
+    }
+
+    /// <summary>Lets go of a mission's chunks, but not those a contract or another station's mission still holds.</summary>
+    private void WgReleaseChunks(EntityUid ground, List<Vector2i> chunks)
+    {
+        var shared = _wgContracts.HeldChunksOn(ground).Concat(WgHeldChunksOn(ground)).ToHashSet();
+        _biome.WgReleaseChunks(ground, chunks.Where(chunk => !shared.Contains(chunk)));
+    }
+
+    /// <summary>Ground chunks the site missions underway hold on a ground.</summary>
+    public IEnumerable<Vector2i> WgHeldChunksOn(EntityUid ground)
+    {
+        var query = EntityQueryEnumerator<WGPlanetExpeditionComponent>();
+        while (query.MoveNext(out var comp))
+        {
+            if (comp.Active is { } active && active.Ground == ground)
+            {
+                foreach (var chunk in active.HeldChunks)
+                    yield return chunk;
+            }
+        }
+    }
+
+    /// <summary>Removes what earlier work left standing on a site, so a new claim doesn't stack on it; corpses stay.</summary>
+    private void WgClearLeftovers(WGPlanetPoiSite site)
+    {
+        foreach (var uid in site.Leftovers)
+        {
+            if (!TerminatingOrDeleted(uid) && !_mobState.IsDead(uid))
+                QueueDel(uid);
+        }
+
+        site.Leftovers.Clear();
     }
 
     /// <summary>Withdraws one offer whose site is gone; the list rerolls only once none is left.</summary>
@@ -478,6 +525,10 @@ public sealed partial class SalvageSystem
     /// </summary>
     private void WgRelease(WGPlanetExpeditionActive active, bool completed)
     {
+        // The station has already let go of the mission, so its own chunks don't count as still held.
+        WgReleaseChunks(active.Ground, active.HeldChunks);
+        active.HeldChunks.Clear();
+
         if (TryComp<WGPlanetPoiComponent>(active.Ground, out var record) && active.SiteIndex < record.Sites.Count)
         {
             var site = record.Sites[active.SiteIndex];
