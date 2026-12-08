@@ -183,7 +183,7 @@ public sealed partial class ShipShieldsSystem : EntitySystem
         // WOLFGATE END
     }
 
-    private void OnEmitterShutdown(EntityUid uid, ShipShieldEmitterComponent emitter, ComponentShutdown args) // Mono
+    private void OnEmitterShutdown(EntityUid uid, ShipShieldEmitterComponent emitter, ref ComponentShutdown args) // Mono // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (emitter.Shielded != null)
         {

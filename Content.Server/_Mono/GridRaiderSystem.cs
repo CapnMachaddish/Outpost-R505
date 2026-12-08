@@ -40,7 +40,7 @@ public sealed partial class GridRaiderSystem : EntitySystem
         ApplyInitialProtection(uid, component);
     }
 
-    private void OnGridRaiderShutdown(EntityUid uid, GridRaiderComponent component, ComponentShutdown args)
+    private void OnGridRaiderShutdown(EntityUid uid, GridRaiderComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // When the component is removed, remove NoHack/NoDeconstruct from all protected entities
         foreach (var entity in component.ProtectedEntities.ToList())

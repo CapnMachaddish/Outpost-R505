@@ -27,7 +27,7 @@ namespace Content.Shared.Shuttles.Systems
             public NetEntity? Console { get; } = uid;
         }
 
-        protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ComponentShutdown args)
+        protected virtual void HandlePilotShutdown(EntityUid uid, PilotComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             ActionBlockerSystem.UpdateCanMove(uid);
 

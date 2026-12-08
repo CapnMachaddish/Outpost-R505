@@ -8,8 +8,9 @@ engine.
 ## Rule: the client stays stock
 
 Players connect with the standard SS14 launcher, which installs engines only from space-wizards' build manifest by
-the version string the server reports. Lupine never changes that string (`Tools/publish_*.py` reads it from the
-nearest upstream tag, `v295.0.3`), so clients run the unpatched upstream engine of the same version. Every patch must
+the version string the server reports. Lupine never changes that string (the publish workflow reads it from
+`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `297.0.0`), so clients run the unpatched upstream engine of the
+same version. Every patch must
 therefore satisfy one of:
 
 - it only runs on the server (`Robust.Server`, server-only paths in `Robust.Shared`), or
@@ -20,23 +21,31 @@ engine, so a client-side reference to a Lupine-only member fails at load. A patc
 side of the far-distance jitter, for example) needs a forked launcher and engine CDN first; that is a separate
 decision.
 
-## v297 rolled back (2026-11-30)
+## v297 rollback and re-land (2026-11-30)
 
-The move to Lupine `wolfgate/v297` (#913) went live on 2026-11-30 and was rolled back the same evening: players
-rubber-banded through open firelocks, external and shuttle airlocks, and predicted shots stopped at open airlocks. The
-client treated those doors as solid while the server didn't. Relogging fixed the doors that were in view at login but
-not the ones that came into view later, so the stale state is on the v297 client. The likely cause is upstream #6807
-(v297), which re-applies only changed components when an entity comes back into view; upstream SS14 was still on
-v295 then, and #7250 fixed a sibling case after v297. The engine went back to `c3bfa3409`, the commit that ran
-without the problem the night before, leaving out Lupine#5 (ordered raises) and Lupine#6 (ack lock, since closed). The
-Toolshed fix (Lupine#8) moved it to the `wolfgate/v295` tip the same night, which brings Lupine#5 in. Before moving past
-v295 again, reproduce a door that re-enters a client's view and check that its collision matches the server's.
+v297 (#913) went live on 2026-11-30, and players rubber-banded through open firelocks and airlocks. It was rolled back the
+same evening (#924) and re-landed with the fix (#926). The bug was in content, not the engine: Goobstation's
+`AutomationSystem` turned collision on for any body unanchored, including a door detached when it leaves a client's
+view. v295 hid that because re-entry re-applied every component; v297 (upstream #6807) re-applies only what the server
+changed. Content that changes a networked component during a client's detach (anchor or parent events with
+`Detaching`) now keeps that change after re-entry; check new handlers for it. The EngineCompat README has the details.
+While `main` was on v295 it took the Toolshed fix (Lupine#8, #929); Lupine#9 carries the same two commits onto
+`wolfgate/v297`, and the re-land pins that.
 
-## Patch stack (branch `wolfgate/v295`, base `v295.0.3`)
+On CI, #924's v295 engine lost the `wg-npc` test shard's runner twice, probably to memory; v296 cut memory use (#6901).
 
-Rebased from `wolfgate/v291` (base `v291.0.4`) on 2026-11-23, which also folded in the `netstats`, duplicate-pair and
-`cold-storage` lines. Upstream v292.0.0 took over the PVS ack locks and removed the island partition, so those halves
-of the first and fourth patches are gone.
+## Patch stack (branch `wolfgate/v297`, base `v297.0.0`)
+
+Rebased from `wolfgate/v295` (base `v295.0.3`, at `2e4515099`, Lupine#5 included) on 2026-11-30. Only the far-grid
+precision patch needed a hand fix: its physics shutdown handler takes v297's by-ref `ComponentShutdown`. Upstream's
+v296/v297 client changes to PVS re-entry (#6807, only dirty and structural components re-applied) and implicit states
+(#7105, skipped where the server sent a full state) are covered by the stack's eviction rule: an evicted entity comes
+back as new, with every component. The minimal tree capacities (#7206) leave the broadphase margin patch as it was.
+The two commits of Lupine#6 (PVS acks without the lock) were cherry-picked on top, unchanged.
+
+`wolfgate/v295` was rebased from `wolfgate/v291` (base `v291.0.4`) on 2026-11-23, which also folded in the `netstats`,
+duplicate-pair and `cold-storage` lines. Upstream v292.0.0 took over the PVS ack locks and removed the island
+partition, so those halves of the first and fourth patches are gone.
 
 | Patch | Area | Why |
 |---|---|---|
@@ -61,8 +70,10 @@ of the first and fourth patches are gone.
 | `grid split and merge: walk a copy of each tile's anchored entities` | Map | Since v292 a split or merge moves an anchored entity with an unanchor and an anchor, so its handlers run mid-move. Both loops walked the tile's live anchored list by index, and a handler that took a second entity off the tile ran the index off the end: `ArgumentOutOfRangeException`, with the split or merge left half done. Content's hull-section reattach hit it in `CrashReattachTest`. Both now walk a copy, and an entity a handler already moved goes with the loose-entity pass. Upstream master has the same loops. |
 | `grid split and merge: tell server content which entity is being re-anchored` | Map | Content handlers took a split's unanchor for a real one: guns dropped off hardpoints, docks undocked, armed devices disarmed, machines switched off. `GridFixtureSystem.IsReanchoring(uid)` (Robust.Server, so the stock client never needs it) is true through both legs of the move; content's `SharedWGReanchorSystem` reads it. Upstream's `AnchorStateChangedEvent.Reanchoring` (#7226) replaces it once a release has it. `ReAnchor` also keeps the body static instead of flipping it to dynamic and back. |
 | `events: ordered raises collect into a pooled buffer` | Entities | Each ordered raise (`RaiseLocalOrdered`) built a new list and a closure per directed handler; it was the top allocation in round-restart teardown (11.7 s) and round-start grid loads. The buffer is sized once and rented from an array pool, one per raise so nested raises can't share it. Handler order is unchanged. Lupine#5. |
-| `toolshed: a reconnecting player's context never runs as the console` | Console | A player's cached Toolshed context lost its shell on disconnect and got it back only at InGame, while commands are accepted from connect; content reads a missing session as the server console, so every Toolshed check passed in that window. Upstream #7257 (cherry-picked) reattaches the live session and refuses a player context without one. Lupine also binds the console context, shared by the host and every `sudo` caller, to the calling shell, so output stops going to its first caller. Lupine#8. |
+| `toolshed: a reconnecting player's context never runs as the console` | Console | A player's cached Toolshed context lost its shell on disconnect and got it back only at InGame, while commands are accepted from connect; content reads a missing session as the server console, so every Toolshed check passed in that window. Upstream #7257 (cherry-picked) reattaches the live session and refuses a player context without one. Lupine also binds the console context, shared by the host and every `sudo` caller, to the calling shell, so output stops going to its first caller. Lupine#8; on `wolfgate/v297` through Lupine#9. |
 | `ci: build and test the wolfgate branches` | CI | Upstream's Build & Test only ran for `master`; it now runs for `wolfgate/**` pushes and pull requests too. |
+| `pvs: client acks take no lock against the send job` | PVS | Client acks took the `PendingAcks` lock on the game thread while the previous tick's async send job took it on workers after every reliable send (about 37 ms/s live in `Monitor.Enter`). The send job now records its reliable tick per session and `ProcessQueuedAcks` folds it in once the job has been waited for; the result matches the lock. Carried from Lupine#6 (`wolfgate/v295`). |
+| `net: say why net.parallel_decrypt stays off` | Network | Documents on the cvar that parallel decrypt waits behind the async PVS send's pool items (4 to 9 ms per batch against 0.1 to 0.8 ms serially), so it stays off. Carried from Lupine#6. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,
 `NetTrafficStatsTest.cs`, `Robust.Server.IntegrationTests/Network/TransferFallbackTest.cs`,
@@ -74,10 +85,10 @@ Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRange
 
 ## Working on Lupine
 
-- The Wolfgate submodule gitlink must point at a commit on `wolfgate/v295`, and there is one line: a patch for the
+- The Wolfgate submodule gitlink must point at a commit on `wolfgate/v297`, and there is one line: a patch for the
   live server goes on that branch, not on a side branch the gitlink follows.
-- Engine bump: fetch upstream tags, `git switch -c wolfgate/vNEW wolfgate/v295`, then
-  `git rebase --onto vNEW v295.0.3`, so `wolfgate/v295` stays as it was. Fix conflicts, push `wolfgate/vNEW` and let
+- Engine bump: fetch upstream tags, `git switch -c wolfgate/vNEW wolfgate/v297`, then
+  `git rebase --onto vNEW v297.0.0`, so `wolfgate/v297` stays as it was. Fix conflicts, push `wolfgate/vNEW` and let
   Lupine's Build & Test run on it (the PVS and physics namespaces are `Server.GameStates` and `Shared.Physics`). Then move the gitlink and `.gitmodules`' branch in a content PR and run
   `git submodule sync --recursive` in content checkouts.
 - Generic fixes (the performance items in the engine docket) go upstream as PRs to space-wizards and are picked up at
@@ -94,7 +105,7 @@ None.
 ## Non-modular edits
 
 - [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml): fails while the engine gitlink is not a commit on the Lupine branch .gitmodules names
-- [`.gitmodules`](../../../.gitmodules): The engine submodule points at the Lupine fork (branch wolfgate/v295) instead of space-wizards.
+- [`.gitmodules`](../../../.gitmodules): The engine submodule points at the Lupine fork (branch wolfgate/v297) instead of space-wizards.
 - [`BuildChecker/git_helper.py`](../../../BuildChecker/git_helper.py): pick up the Lupine URL in clones made before the submodule moved off space-wizards
 
 <!-- WOLFGATE-GENERATED END -->
