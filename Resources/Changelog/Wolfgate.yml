@@ -11088,3 +11088,12 @@ Entries:
   id: 100697
   time: '2026-12-08T11:56:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1012
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        An abandoned ship that someone owns is left for half an hour after its
+        owners leave the round before it can be cleaned up.
+  id: 100698
+  time: '2026-12-08T12:09:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1010
