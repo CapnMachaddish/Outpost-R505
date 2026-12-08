@@ -11057,3 +11057,12 @@ Entries:
   id: 100694
   time: '2026-12-08T00:08:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/983
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        The Zeta Node transit gateway takes you to Central every time instead of
+        dropping you next to it and then refusing to work.
+  id: 100695
+  time: '2026-12-08T01:33:19.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1006
