@@ -73,6 +73,15 @@ public sealed class WGShipShieldFollowTest
                 "The shield stays in the map broadphase.");
             Assert.That(Vector2.Distance(shieldPosition, gridPosition), Is.LessThan(0.011f));
             Assert.That(Math.Abs(Angle.ShortestDistance(shieldRotation, gridRotation).Theta), Is.LessThan(0.0002));
+
+            // The edges keep a fat box in the broadphase (wg.shields.proxy_margin), so following the hull doesn't
+            // reinsert them every tick, while the exact box still tracks the edge for rays.
+            var edge = entities.GetComponent<FixturesComponent>(shield).Fixtures["wgShield0"];
+            Assert.That(edge.ProxyCount, Is.GreaterThan(0), "The shield edge has no broadphase proxy.");
+            var proxy = edge.Proxies[0];
+            Assert.That(proxy.FatAABB.Width, Is.GreaterThan(proxy.AABB.Width + 1f),
+                "A shield edge in flight should hold a fat box, not its exact one.");
+            Assert.That(proxy.FatAABB.Encloses(proxy.AABB), "The exact box left its fat box.");
             transform.OnGlobalMoveEvent -= OnMove;
             physics.SetLinearVelocity(grid, Vector2.Zero);
             physics.SetAngularVelocity(grid, 0f);
