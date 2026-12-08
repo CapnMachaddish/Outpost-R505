@@ -11127,3 +11127,16 @@ Entries:
   id: 100700
   time: '2026-12-08T14:50:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1015
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Planet expedition objectives no longer end up buried under rock or
+        missing when the site was claimed while nobody was near it.
+    - type: Fix
+      message: >-
+        Claiming a planet expedition site clears hostiles left on it by earlier
+        jobs.
+  id: 100701
+  time: '2026-12-08T15:23:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1016
