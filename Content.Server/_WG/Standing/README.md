@@ -45,5 +45,7 @@ medic laid in bed mid get-up used to climb straight back out.
 - [`Content.Shared/Stunnable/SharedStunSystem.cs`](../../../Content.Shared/Stunnable/SharedStunSystem.cs)
   - WGHelpUpSystem handles helping up, including through a hug
   - only the server sends this; a client sent one for every knockdown it saw
+  - standing up unbuckles, so a body coming round in a bed climbed out
+  - a body buckled into a bed stays lying when its knockdown ends
 
 <!-- WOLFGATE-GENERATED END -->

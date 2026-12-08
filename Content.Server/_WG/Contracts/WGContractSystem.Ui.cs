@@ -96,26 +96,39 @@ public sealed partial class WGContractSystem
         _cartridgeLoader.UpdateCartridgeUiState(loader, new WGContractCartridgeUiState(State(args.Actor, pda: true)));
     }
 
-    /// <summary>The board an offer taken from a PDA hands its cargo out at: the nearest one its contractor posts on.</summary>
-    private EntityUid? BoardFor(int id, EntityUid mob)
+    /// <summary>
+    /// The board an offer taken from a PDA hands its cargo out at, of those its contractor posts on: the nearest on
+    /// the station the taker stands on, else the one at the heart of its station, as a station with several boards
+    /// (Central's plaza and dock arms) would otherwise hand it out at whichever came first.
+    /// </summary>
+    public EntityUid? BoardFor(int id, EntityUid mob)
     {
         if (!_contracts.TryGetValue(id, out var contract))
             return null;
 
+        // A planetside offer taken on its own world is handed out at that world's board, if it has one.
+        if (FieldWorld(contract) is { } ground && WorldGround(mob) == ground && FieldBoard(mob, ground) is { } field)
+            return field;
+
         var tag = _proto.Index(_proto.Index(contract.Prototype).Contractor).Board;
-        var from = _transform.GetMapCoordinates(mob);
+        var here = _station.GetOwningStation(mob);
+        var from = _transform.GetWorldPosition(mob);
         EntityUid? best = null;
-        var bestScore = float.MaxValue;
+        var bestScore = (true, float.MaxValue);
         var boards = EntityQueryEnumerator<WGContractBoardComponent, TransformComponent>();
         while (boards.MoveNext(out var uid, out var comp, out var xform))
         {
             if (comp.Board != tag || xform.GridUid == null)
                 continue;
 
-            var at = _transform.GetMapCoordinates(uid, xform);
-            // Any board on the viewer's map beats one elsewhere.
-            var score = at.MapId == from.MapId ? (at.Position - from.Position).Length() : float.MaxValue / 2;
-            if (score < bestScore)
+            var at = _transform.GetWorldPosition(xform);
+            var station = _station.GetOwningStation(uid, xform);
+            // A board where the taker stands beats any elsewhere.
+            var onHere = here != null && station == here;
+            var distance = onHere ? (at - from).Length()
+                : station is { } home && StationCentre(home) is { } centre ? (at - centre).Length() : float.MaxValue / 2;
+            var score = (!onHere, distance);
+            if (score.CompareTo(bestScore) < 0)
             {
                 bestScore = score;
                 best = uid;
@@ -134,7 +147,7 @@ public sealed partial class WGContractSystem
     private void SendBoard(EntityUid board, EntityUid actor, Dictionary<string, EntityUid>? homes = null)
     {
         var tag = CompOrNull<WGContractBoardComponent>(board)?.Board ?? WGContractBoards.Central;
-        _ui.ServerSendUiMessage(board, WGContractBoardUiKey.Key, new WGContractBoardStateMessage(State(actor, tag, homes)), actor);
+        _ui.ServerSendUiMessage(board, WGContractBoardUiKey.Key, new WGContractBoardStateMessage(State(actor, tag, homes, at: board)), actor);
     }
 
     /// <summary>Sends every open board and Contracts app its viewer's state.</summary>
@@ -162,9 +175,12 @@ public sealed partial class WGContractSystem
         }
     }
 
-    /// <summary>A viewer's board state: offers (one board's, or all; the PDA skips other factions'), crew contracts, history, standing.</summary>
+    /// <summary>
+    /// A viewer's board state: offers (one board's, or all; the PDA skips other factions'), crew contracts, history,
+    /// standing. <paramref name="at"/> is the board being read, which a planetside board needs to know its world.
+    /// </summary>
     public WGContractBoardState State(EntityUid viewer, string? board = null, Dictionary<string, EntityUid>? homes = null,
-        bool pda = false)
+        bool pda = false, EntityUid? at = null)
     {
         var company = CompOrNull<CompanyComponent>(viewer)?.CompanyName.Id;
         var holder = HolderOf(viewer);
@@ -174,7 +190,8 @@ public sealed partial class WGContractSystem
         foreach (var contract in _contracts.Values.Where(c => c.Status == WGContractStatus.Offered).OrderBy(c => c.Id))
         {
             var contractor = _proto.Index(_proto.Index(contract.Prototype).Contractor);
-            if (board != null && contractor.Board != board || !OfferedTo(contract, holder?.User)
+            var listed = at is { } shown ? BoardPosts(shown, contract) : board == null || contractor.Board == board;
+            if (!listed || !OfferedTo(contract, holder?.User)
                 || pda && contractor.Companies.Count > 0 && !contractor.Companies.Any(c => c.Id == company))
                 continue;
 
@@ -264,20 +281,23 @@ public sealed partial class WGContractSystem
             case WGContractCourier:
                 view.Site = WGContractSite.Station;
                 view.Location = Loc.GetString("wg-contract-location-courier",
-                    ("origin", contract.Origin is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
+                    ("origin", (contract.Origin ?? contract.Pickup) is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
                     ("destination", StationName(contract.Destination)), ("km", Km(contract.Distance)));
                 view.Objectives.Add(new WGContractObjectiveView(Loc.GetString("wg-contract-objective-courier",
                     ("done", contract.Delivered), ("count", contract.Count), ("destination", StationName(contract.Destination))),
                     contract.Delivered >= contract.Count));
-                if (active && contract.Origin is { } pickup
+                // A board pickup is wherever the board it was taken at stands.
+                if (active && (contract.Origin ?? contract.Pickup) is { } pickup
                     && contract.Items.FirstOrDefault(i => !TerminatingOrDeleted(i) && OnStation(i, pickup)) is { Valid: true } waiting)
                     view.Coordinates = _transform.GetWorldPosition(waiting);
                 break;
             case WGContractSupply supply:
             {
                 view.Site = WGContractSite.Station;
-                view.Location = Loc.GetString("wg-contract-location-supply", ("destination", StationName(contract.Destination)),
-                    ("km", Km(contract.Distance)));
+                view.Location = supply.Outpost && contract.TurnInGround is { } outpost && !TerminatingOrDeleted(outpost)
+                    ? Loc.GetString("wg-contract-location-supply-outpost", ("world", Name(outpost)))
+                    : Loc.GetString("wg-contract-location-supply", ("destination", StationName(contract.Destination)),
+                        ("km", Km(contract.Distance)));
                 var crate = contract.Items.FirstOrDefault();
                 var have = active && crate.Valid && !TerminatingOrDeleted(crate) ? Packed(contract, crate) : null;
                 for (var i = 0; i < contract.Goods.Count; i++)
@@ -374,6 +394,9 @@ public sealed partial class WGContractSystem
                 ("active", active && contract.PlanetSite != null));
         }
 
+        if (proto.Objective is WGContractSweep { Planet: not null })
+            view.Location = RoadLocation(contract, active);
+
         return view;
     }
 
@@ -406,7 +429,7 @@ public sealed partial class WGContractSystem
         [
             ("contractor", Loc.GetString(_proto.Index(proto.Contractor).Name)),
             ("home", StationName(contract.Home)),
-            ("origin", contract.Origin is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
+            ("origin", (contract.Origin ?? contract.Pickup) is { } origin ? StationName(origin) : Loc.GetString("wg-contract-board-name")),
             ("destination", StationName(contract.Destination)),
             ("count", contract.Count),
             ("goods", goods),

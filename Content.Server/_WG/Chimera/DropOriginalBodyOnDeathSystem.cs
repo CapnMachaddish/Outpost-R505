@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._NF.Medical.Components;
 using Content.Server.Body.Components;
 using Content.Server.Chat.Managers;
 using Content.Server.Polymorph.Components;
@@ -51,9 +52,15 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
         SubscribeLocalEvent<ChimeraTurnCooldownComponent, ExaminedEvent>(OnCooldownExamined);
     }
 
-    /// <summary>Whether Letoferol may turn this body; false while its turn cooldown runs.</summary>
+    /// <summary>
+    /// Whether Letoferol may turn this body; false for a medical bounty patient, whose body comes back from every
+    /// fleshbeast it becomes, and while its turn cooldown runs.
+    /// </summary>
     public bool CanTurn(EntityUid uid)
     {
+        if (HasComp<MedicalBountyComponent>(uid))
+            return false;
+
         return !TryComp<ChimeraTurnCooldownComponent>(uid, out var cooldown) || _timing.CurTime >= cooldown.ReadyAt;
     }
 

@@ -9,6 +9,10 @@ console or mass scanner opens the full list with coordinates. On the world's own
 (unknown until identified, as before; while the planet map is on it marks them by kind instead, see `PlanetMap`) and the vessels on the other layers; the ship's own expedition site is green,
 with an arrow and distance at the rim while it is off the scope.
 
+A site a contract holds carries the grids of the crew ships with a waypoint for it (`WGPlanetSignal.Contract`, from
+`WGContractSystem.SiteShips`). Aboard one of them the site is drawn like an expedition site but in violet, the world's
+tag says "Your contract is here" and the list puts it first; other viewers see it as any other site.
+
 People are counted, not named: a world's tag and list say how many player characters are on it (living or dead, on
 any layer, aboard a vessel or inside a vehicle on it), and only those carrying a medical tracking implant are listed by
 name, with how they are doing and where, and marked on the world's radars.

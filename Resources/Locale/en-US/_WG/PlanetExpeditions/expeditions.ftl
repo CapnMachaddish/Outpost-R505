@@ -7,6 +7,7 @@ wg-expedition-claimed = Expedition claimed: { $site } on { $world }. Reach it wi
 wg-expedition-arrived = Expedition site reached. { $minutes } minutes to clear it.
 wg-expedition-travel-warning = { $minutes } minutes left to reach the expedition site.
 wg-expedition-never-arrived = Expedition failed: nobody reached the site.
+wg-expedition-warrant-ping = Site cleared. Marshals on { $world } want { $target }, last seen { $area }.
 wg-expedition-completed = Expedition completed. The site is cleared.
 wg-expedition-failed = Expedition failed.
 wg-expedition-out-of-time = Expedition failed: out of time.

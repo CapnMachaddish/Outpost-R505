@@ -165,7 +165,8 @@ public abstract partial class SharedStunSystem : EntitySystem
 
         if (TryComp(uid, out LayingDownComponent? layingDown))
         {
-            if (layingDown.AutoGetUp && !_container.IsEntityInContainer(uid))
+            if (layingDown.AutoGetUp && !_container.IsEntityInContainer(uid)
+                && !InBedWG(uid)) // WOLFGATE(Standing): standing up unbuckles, so a body coming round in a bed climbed out
                 _layingDown.TryStandUp(uid, layingDown);
             return;
         }
@@ -173,6 +174,16 @@ public abstract partial class SharedStunSystem : EntitySystem
         _standingState.Stand(uid, standing);
         // WD EDIT END
     }
+
+    // WOLFGATE(Standing) START: a body buckled into a bed stays lying when its knockdown ends
+    /// <summary>Whether the body is buckled into something it lies in, such as a bed.</summary>
+    private bool InBedWG(EntityUid uid)
+    {
+        return TryComp(uid, out Content.Shared.Buckle.Components.BuckleComponent? buckle)
+               && CompOrNull<Content.Shared.Buckle.Components.StrapComponent>(buckle.BuckledTo)?.Position
+               == Content.Shared.Buckle.Components.StrapPosition.Down;
+    }
+    // WOLFGATE END
 
     private void OnStandAttempt(EntityUid uid, KnockedDownComponent component, StandAttemptEvent args)
     {

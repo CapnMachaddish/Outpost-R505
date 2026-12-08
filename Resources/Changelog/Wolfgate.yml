@@ -11066,3 +11066,144 @@ Entries:
   id: 100695
   time: '2026-12-08T01:33:19.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1006
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Debris from a ramming is now cleaned up a few seconds later instead of
+        being missed.
+    - type: Fix
+      message: >-
+        The Entity Cleanup system should be more reliable, more respectful, and
+        uses better methods to complete it's tasks.
+  id: 100696
+  time: '2026-12-08T11:07:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1007
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Players with a smartlink hand holding a gun no longer make other
+        players' games reload when they come into view.
+  id: 100697
+  time: '2026-12-08T11:56:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1012
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        An abandoned ship that someone owns is left for half an hour after its
+        owners leave the round before it can be cleaned up.
+  id: 100698
+  time: '2026-12-08T12:09:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1010
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Ships with nobody aboard, at the helm or docked to them no longer sound
+        collision alarms.
+  id: 100699
+  time: '2026-12-08T12:29:20.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1009
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Tier 4 planetside downloads no longer spawn a boss with every wave, and
+        construction sites no longer spawn one.
+    - type: Fix
+      message: >-
+        Creatures and objects left on a planet contract site are cleared when
+        the site is next claimed, instead of piling up.
+    - type: Fix
+      message: >-
+        Planetside clear contracts show their target count on the board before
+        you take them.
+    - type: Fix
+      message: >-
+        The next link of a planetside contract chain is no longer lost when its
+        world has no other free site.
+  id: 100700
+  time: '2026-12-08T14:50:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1015
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Planet expedition objectives no longer end up buried under rock or
+        missing when the site was claimed while nobody was near it.
+    - type: Fix
+      message: >-
+        Claiming a planet expedition site clears hostiles left on it by earlier
+        jobs.
+  id: 100701
+  time: '2026-12-08T15:23:17.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1016
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Contracts taken from the PDA away from Caelestinus Central now leave
+        their cargo at the plaza board instead of a random dock arm.
+    - type: Fix
+      message: >-
+        Accepting a contract now tells you which station its cargo is waiting
+        at, and courier pickups at a board show a waypoint.
+  id: 100702
+  time: '2026-12-08T15:27:06.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1017
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Field contract boards in every cargo hub and at Crocus reception list
+        planetside work on their own world, and recovered items can be handed in
+        at the hub or at an outpost's turn-in pad.
+    - type: Add
+      message: >-
+        Cavern contracts send crews into a world's caverns to clear nests or
+        recover a relic core or black box.
+    - type: Add
+      message: >-
+        Road sweep contracts have crews drive a world's roads and check in along
+        the way. Expect ambushes, and the odd roadside cache.
+    - type: Add
+      message: >-
+        Planetary warrants on the Warrants PDA app put bounties on camp leaders,
+        Reaver road patrols, each world's apex creature and Carcinoma's chimera
+        horror. They pay the players who fought the target and their crew.
+    - type: Add
+      message: >-
+        Reaver, ADS and squatter camps now have a leader who fights harder than
+        the rest.
+    - type: Tweak
+      message: >-
+        Expeditions offer more sites on the world your ship is on, sometimes pit
+        you against the local wildlife, and a cleared site brings follow-up work
+        or a lead on a warrant.
+    - type: Tweak
+      message: >-
+        Creature dens breed while you're nearby, and the Colonial Development
+        Office offers more varied work.
+    - type: Tweak
+      message: >-
+        The outpost chain's power and fabrication links have more time, and the
+        commission is handed in at the outpost.
+    - type: Tweak
+      message: >-
+        Your contract site now shows on planet signals, and contract waypoints
+        work across maps.
+    - type: Fix
+      message: >-
+        The roadside mechanic no longer suffocates when the shop's generator
+        runs.
+    - type: Fix
+      message: Gunships no longer keep attacking ships that have left their zone.
+    - type: Fix
+      message: Slimes no longer latch onto other slimes.
+    - type: Fix
+      message: Medical bounty patients no longer turn into fleshbeasts.
+  id: 100703
+  time: '2026-12-08T18:49:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1021

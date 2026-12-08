@@ -79,7 +79,7 @@ public sealed partial class WGContractSystem
                 : Loc.GetString("wg-contract-parcel-nothing", ("missing", string.Join(", ", missing))),
             parcel, user);
 
-        if (taken > 0 && missing.Count == 0 && OnStation(parcel, contract.Destination))
+        if (taken > 0 && missing.Count == 0 && AtTurnIn(parcel, contract))
             Complete(contract);
         else if (taken > 0)
             _dirty = true;

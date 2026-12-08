@@ -3,14 +3,18 @@
 Changes to Mono's chimera fleshbeasts. When a fleshbeast converted by Letoferol dies or is gibbed, the body the person
 had before the conversion falls out of it and takes back their mind, so they can be revived or cloned as themselves.
 Anything the fleshbeast wore, held or kept in its flesh pocket falls to the floor. The husk then collapses: its organs
-are deleted and it bursts, so a body that can be turned again and again (a medical bounty patient, a willing crewmate)
-can't farm a harvestable corpse each time. The dropped body is purged of both kinds of Letoferol so it doesn't turn
+are deleted and it bursts, so a body that can be turned again and again (a willing crewmate, an NPC corpse) can't farm
+a harvestable corpse each time. The dropped body is purged of both kinds of Letoferol so it doesn't turn
 again; it keeps the damage it had when it turned. Fleshbeasts that were never a body die and leave a corpse as before.
 
 The dropped body can't be turned again for 3 minutes (`turnCooldown` on `DropOriginalBodyOnDeath`), so other
 fleshbeasts can't claw a downed chimera straight back to life. The player is told the delay in chat when they drop, and
 examining the body shows the time left. Letoferol's polymorph effects check it through the `ChimeraTurnReady`
 condition; Letoferol injected meanwhile stays in the body and can still turn it once the cooldown is over.
+
+A medical bounty patient (`MedicalBounty`) can't be turned at all: `ChimeraTurnReady` fails for it, so Letoferol only
+poisons it. Every fleshbeast it became dropped the same patient back out, which made a pod patient an endless source of
+fleshbeasts and their organs (report 1921).
 
 The body also keeps its gear: the Letoferol polymorphs no longer drop the victim's items at conversion, so they stay on
 the stored body and come back with it. Because of that a cure (Mesotaxinide reverting a living fleshbeast) would delete
@@ -64,6 +68,7 @@ Entry points: `WGFleshPustuleSystem` (bursting and planting), `WGFleshPustuleTre
 
 - [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraConversionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraConversionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraHivemindTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraHivemindTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Chimera/ChimeraMedicalBountyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/ChimeraMedicalBountyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/DropOriginalBodyOnDeathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/DropOriginalBodyOnDeathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleMovementTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleMovementTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Chimera/FleshPustuleTest.cs)

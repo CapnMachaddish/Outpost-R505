@@ -3,6 +3,7 @@ using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._Mono.VendingMachine; // WOLFGATE(Cleanup)
+using Content.Shared._WG.Cleanup; // WOLFGATE(Cleanup)
 using Content.Shared._WG.TradeGoods; // WOLFGATE(Cleanup)
 using Content.Shared.Mind.Components;
 using Content.Shared.Physics;
@@ -55,6 +56,7 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
 
         // this queries over literally everything with PhysicsComponent so has to have big interval
         _cleanupInterval = TimeSpan.FromSeconds(600);
+        WGSubscribeInterval(WGCleanupCVars.SpaceInterval); // WOLFGATE(Cleanup): the 600 s above as a cvar
 
         _immuneQuery = GetEntityQuery<CleanupImmuneComponent>();
         _fixQuery = GetEntityQuery<FixturesComponent>();
@@ -195,6 +197,11 @@ public sealed partial class SpaceCleanupSystem : BaseCleanupSystem<PhysicsCompon
 
     public void QueueSweep(EntityCoordinates coordinates, TimeSpan time, float radius, float aggression)
     {
+        // WOLFGATE(Cleanup) START: the caller passes a delay, which read as a time on the clock ran every sweep at once
+        time += _timing.CurTime;
+        if (!WGAcceptSweep(ref coordinates, time, radius, aggression))
+            return;
+        // WOLFGATE END
         _sweepQueue.Add((coordinates, time, radius, aggression));
     }
 

@@ -18,6 +18,8 @@
     <PackageReference Include="SixLabors.ImageSharp" />
     <!-- WOLFGATE(Feedback): a log handler keeps the latest warnings and errors for bug reports; the engine's interface takes Serilog's event -->
     <PackageReference Include="Serilog" />
+    <!-- WOLFGATE(ConfigGuard): parses the config file at boot, as the engine does -->
+    <PackageReference Include="Nett" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Content.Packaging\Content.Packaging.csproj" />

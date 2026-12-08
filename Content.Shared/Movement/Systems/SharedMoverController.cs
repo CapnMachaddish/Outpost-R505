@@ -397,7 +397,9 @@ public abstract partial class SharedMoverController : VirtualController
             return;
 
         mover.Comp.WishDir = wishDir;
-        Dirty(mover);
+        // WOLFGATE(Performance): its state doesn't hold this, so only a client, resetting its prediction, marks it
+        if (_wgNet.IsClient)
+            Dirty(mover);
     }
 
     public void LerpRotation(EntityUid uid, InputMoverComponent mover, float frameTime)
@@ -424,7 +426,7 @@ public abstract partial class SharedMoverController : VirtualController
             mover.RelativeRotation = (mover.RelativeRotation + adjustment).FlipPositive();
             Dirty(uid, mover);
         }
-        else if (!angleDiff.Equals(Angle.Zero))
+        else if (!WgRotationSettled(mover)) // WOLFGATE(Performance): an angle off zero by a rounding error was resent every step
         {
             mover.RelativeRotation = mover.TargetRelativeRotation.FlipPositive();
             Dirty(uid, mover);

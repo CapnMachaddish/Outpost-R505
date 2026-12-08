@@ -236,6 +236,6 @@ public sealed partial class WGMatterSystem : EntitySystem
 
     private void OnNoResaleExamined(Entity<WGNoResaleComponent> ent, ref ExaminedEvent args)
     {
-        args.PushMarkup(Loc.GetString("wg-noresale-examine"));
+        args.PushMarkup(Loc.GetString(ent.Comp.Examine));
     }
 }

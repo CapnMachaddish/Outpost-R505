@@ -53,6 +53,18 @@ public sealed partial class GunSystem
             }
 
             var parent = _transform.GetParentUid(uid);
+            if (burstGun.NextFire > Timing.CurTime)
+            {
+                // Letting go of the trigger drops the aim of a gun whose counter isn't 0, so a held one keeps it at 0.
+                if (burstGun.ShotCounter != 0 && _damageableQuery.HasComp(parent))
+                {
+                    burstGun.ShotCounter = 0;
+                    EntityManager.DirtyField(uid, burstGun, nameof(GunComponent.ShotCounter));
+                }
+
+                continue;
+            }
+
             if (_damageableQuery.HasComp(parent))
                 AttemptShoot(parent, uid, burstGun, burstGun.ShootCoordinates ?? new EntityCoordinates(uid, burstGun.DefaultDirection));
             else
@@ -78,6 +90,10 @@ public sealed partial class GunSystem
                 {
                     autoShoot.RemainingTime -= TimeSpan.FromSeconds(frameTime);
                 }
+
+                // WOLFGATE(Performance): a gun still cooling down can't fire
+                if (gun.NextFire > Timing.CurTime)
+                    continue;
 
                 AttemptShoot(uid, uid, gun);
             }

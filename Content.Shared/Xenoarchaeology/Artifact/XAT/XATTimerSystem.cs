@@ -13,6 +13,9 @@ public sealed class XATTimerSystem : BaseQueryUpdateXATSystem<XATTimerComponent>
 {
     [Dependency] private readonly IRobustRandom _robustRandom = default!;
 
+    /// <summary>Update below resets a timer on the tick it runs out, so every tick has to be checked.</summary>
+    protected override int CheckPeriod => 1;
+
     /// <inheritdoc />
     public override void Initialize()
     {

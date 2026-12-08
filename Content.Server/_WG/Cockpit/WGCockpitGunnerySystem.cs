@@ -204,13 +204,17 @@ public sealed partial class WGCockpitGunnerySystem : EntitySystem
 
     private EntityUid? FindConsole(EntityUid actor, EntityUid helm)
     {
+        // Only a console on the helm's own grid can link, so the rest are passed over before the full check.
+        if (Transform(helm).GridUid is not { } grid || Transform(actor).GridUid != grid)
+            return null;
+
         EntityUid? nearest = null;
         var best = float.MaxValue;
         var origin = _transform.GetWorldPosition(actor);
         var query = EntityQueryEnumerator<FireControlConsoleComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var control, out var transform))
         {
-            if (!CanAccessConsole(actor, helm, uid))
+            if (transform.GridUid != grid || !CanAccessConsole(actor, helm, uid))
                 continue;
             if (!_combat.TryGetServer(uid, control, out _, out _))
                 _fireControl.WgCockpitDiscoverConsole(uid, control);

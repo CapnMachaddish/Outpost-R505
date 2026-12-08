@@ -1,3 +1,4 @@
+using Content.Server._WG.Dormancy;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Body.Components;
 using Content.Shared._WG.Biotype;
@@ -52,6 +53,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
     [Dependency] private WolfmedToxinSystem _toxin = default!; // M5
     [Dependency] private WolfmedRadiationSystem _radiation = default!;
     [Dependency] private WolfmedBodyTemperatureSystem _temperature = default!;
+    [Dependency] private WGDormancySystem _dormancy = default!;
 
     /// <summary>
     /// How much of an external pressure is enough to put a body on the floor. 1 is unconscious, so anything
@@ -60,6 +62,9 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
     private const float PressureDownShare = 0.7f;
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(0.5);
+
+    /// <summary>The poll of a body that is Up. Whatever takes one down fast evaluates it at once instead.</summary>
+    private static readonly TimeSpan UpPollInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>
     /// How long Downed lasts at the least. Hysteresis alone is not enough on the edge itself: pain, relief
@@ -173,8 +178,9 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
             if (!comp.Watching || now < comp.NextEvaluation)
                 continue;
 
-            comp.NextEvaluation = now + PollInterval;
-            Evaluate((uid, comp));
+            comp.NextEvaluation = now + (comp.State == WolfmedConsciousness.Up ? UpPollInterval : PollInterval);
+            if (!_dormancy.BodySleeps(uid))
+                Evaluate((uid, comp));
         }
     }
 
@@ -194,10 +200,11 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         var mechanical = _shutdown.IsMechanical(body);
         _inputs.Clear();
 
-        var (painDown, faintLevel) = GetPainLevels(body, mechanical);
+        var summedPain = _painOut > 0f ? GetUncappedPain(body) : 0f;
+        var (painDown, faintLevel) = GetPainLevels(body, summedPain);
         AddInput(WolfmedCause.Pain, painDown, 0f);
 
-        if (UpdatePainFaint(body, mechanical))
+        if (UpdatePainFaint(body, mechanical, summedPain))
             AddInput(WolfmedCause.PainFaint, 0f, 1f);
 
         // M3: a heavy blow to the head, on the same fixed-length rules as the pain faint (plan §3.6).
@@ -415,6 +422,11 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
             Dirty(body);
         }
 
+        // A body that just left its feet may still have an Up body's wait to run.
+        var soon = _timing.CurTime + PollInterval;
+        if (state != WolfmedConsciousness.Up && body.Comp.NextEvaluation > soon)
+            body.Comp.NextEvaluation = soon;
+
         if (state == WolfmedConsciousness.Downed)
         {
             // Only a body that has been on its feet dwells. One still being assembled has no legs yet,
@@ -460,7 +472,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
     /// Downed reads the effective pain the vignette reads: the body's value, which is min(soft cap, Σ parts)
     /// since P13, less relief. The second value is summed pain against the faint line, for the dying view.
     /// </summary>
-    private (float Down, float Faint) GetPainLevels(Entity<WolfmedConsciousnessComponent> body, bool mechanical)
+    private (float Down, float Faint) GetPainLevels(Entity<WolfmedConsciousnessComponent> body, float summed)
     {
         if (!TryComp(body, out PainComponent? pain) || pain.SoftPainCap <= FixedPoint2.Zero)
             return (0f, 0f);
@@ -474,7 +486,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
             down = MathF.Max(0f, effective) / (cap * _painDown);
         }
 
-        var faint = _painOut <= 0f ? 0f : GetUncappedPain(body) / (cap * _painOut);
+        var faint = _painOut <= 0f ? 0f : summed / (cap * _painOut);
         return (down, faint);
     }
 
@@ -482,7 +494,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
     // A faint lasts a fixed time that nothing extends. It re-arms only when summed pain falls under the leave line or
     // rises by wolfmed.pain_faint_rise over the pain at waking, never inside the cooldown after waking. A strong or
     // emergency painkiller ends it and blocks the next. A mechanical body reboots instead, on the same rules but shorter.
-    private bool UpdatePainFaint(Entity<WolfmedConsciousnessComponent> body, bool mechanical)
+    private bool UpdatePainFaint(Entity<WolfmedConsciousnessComponent> body, bool mechanical, float summed)
     {
         var comp = body.Comp;
         if (_painOut <= 0f || !TryComp(body, out PainComponent? pain) ||
@@ -494,7 +506,6 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         }
 
         var now = _timing.CurTime;
-        var summed = GetUncappedPain(body);
         var line = pain.SoftPainCap.Float() * _painOut;
         var blocked = _relief.EndsFaint(body.Owner);
 

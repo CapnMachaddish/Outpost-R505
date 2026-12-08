@@ -183,6 +183,57 @@
   - type: PointLight
     color: "#b82121"
 
+# A planetside board: every contractor's planetside work on the world it stands on. Cargo hubs and Crocus carry one.
+- type: entity
+  parent: WGContractBoard
+  id: WGContractBoardPlanetside
+  name: field contracts board
+  description: A ruggedised contract terminal for crews already on the ground. It lists every contractor's work on this world and hands out its cargo here.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - state: computer
+    - state: generic_keyboard
+    - state: request
+      shader: unshaded
+    - state: tech_key
+      shader: unshaded
+  - type: WGContractBoard
+    board: Planetside
+  - type: PointLight
+    color: "#7aa35a"
+
+- type: entity
+  parent: WGContractBoardPlanetside
+  id: WGContractBoardPlanetsideTabletop
+  suffix: Tabletop
+  components:
+  - type: Sprite
+    drawdepth: SmallObjects
+    layers:
+    - sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: computer_tabletop
+    - sprite: _NF/Structures/Machines/computer_tabletop.rsi
+      state: generic_keyboard_tabletop
+    - sprite: Structures/Machines/computers.rsi
+      state: request
+      shader: unshaded
+    - sprite: Structures/Machines/computers.rsi
+      state: tech_key
+      shader: unshaded
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.35,0.25,0.35"
+        density: 190
+        mask:
+        - TabletopMachineMask
+        layer:
+        - TabletopMachineLayer
+
 # The Contracts PDA app.
 - type: entity
   parent: NFBasePDACartridge
@@ -442,6 +493,35 @@
     layers:
     - state: icon_base
       color: "#d0e8ff"
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: WGContractFlightRecorder
+  id: WGContractCavernBlackBox
+  name: surveyor's black box
+  description: A survey team's black box, scuffed and caked in cave grit. Whatever they mapped down there is still on it.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/station_beacon.rsi
+    layers:
+    - state: icon
+      color: "#5a5f66"
+
+- type: entity
+  parent: WGContractFlightRecorder
+  id: WGContractCavernRelicCore
+  name: deep-vein relic core
+  description: A fist-sized core of something that grew in the rock, faintly warm and humming at a pitch you feel in your teeth.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Xenoarchaeology/artifact_fragments.rsi
+    layers:
+    - state: eldritchball1
+  - type: PointLight
+    radius: 1.5
+    energy: 1
+    color: "#ffb347"
   - type: Item
     size: Small
 
@@ -806,6 +886,18 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  # One of the world's common wildlife every 60-90 s while a player is within 16 m, at most 2 of its own alive.
+  - type: WGContractDen
+    interval: 60, 90
+    cap: 2
+    range: 16
+
+# Cavern clearing: a nest dug into a cavern chamber, breeding the world's wildlife like a surface den.
+- type: entity
+  parent: WGContractCreatureDen
+  id: WGContractCavernNest
+  name: burrow nest
+  description: A nest scraped into the cavern wall, strewn with shed skin and gnawed bone. Collapse it before more come out.
 
 # Construction: a kit set down on its site unfolds into what it is named for.
 - type: entity
@@ -883,6 +975,8 @@
   placement:
     mode: SnapgridCenter
   components:
+  # Its outpost's later deliveries are set down beside it.
+  - type: WGContractTurnInPad
   - type: Transform
     anchored: true
   - type: Physics
@@ -928,6 +1022,8 @@
   id: WGContractColonyFabCore
   name: colony fab core
   description: The heart of a new outpost's fabricator, printing its first parts. Stay close while it works; the wildlife hates the noise.
+  components:
+  - type: WGContractTurnInPad
 
 # What a faction station keeps contract deliveries in when its material silo won't take them.
 - type: entity

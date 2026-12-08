@@ -1,4 +1,5 @@
 using Content.Shared._WG.GroundCover;
+using Content.Shared.Movement.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server._WG.GroundCover;
@@ -10,16 +11,18 @@ public sealed class WGSnowSlowSystem : SharedWGSnowSlowSystem
     [Dependency] private ISharedPlayerManager _player = default!;
 
     private EntityQuery<ActorComponent> _actorQuery;
+    private EntityQuery<RelayInputMoverComponent> _relayQuery;
 
     public override void Initialize()
     {
         base.Initialize();
         _actorQuery = GetEntityQuery<ActorComponent>();
+        _relayQuery = GetEntityQuery<RelayInputMoverComponent>();
     }
 
     protected override int SnowVersion => _cover.SentStamp;
 
-    // Half a second between full scans; player mobs are visited every tick, so their walking stays predicted.
+    // Half a second between full scans; player mobs and what they drive are visited every tick, so walking stays predicted.
     protected override int ScanTicks => 15;
 
     protected override int AreaVersion(EntityUid grid, Vector2i tile) => _cover.SentVersionAround(grid, tile);
@@ -28,8 +31,12 @@ public sealed class WGSnowSlowSystem : SharedWGSnowSlowSystem
     {
         foreach (var session in _player.Sessions)
         {
-            if (session.AttachedEntity is { } mob)
-                mobs.Add(mob);
+            if (session.AttachedEntity is not { } mob)
+                continue;
+
+            mobs.Add(mob);
+            if (_relayQuery.TryComp(mob, out var relay))
+                mobs.Add(relay.RelayEntity);
         }
     }
 

@@ -240,6 +240,9 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         if (!_uiSystem.HasUi(healthAnalyzer, HealthAnalyzerUiKey.Key))
             return;
 
+        // WOLFGATE(Performance): the report goes to whoever has the window open, so it isn't made for nobody
+        if (!_uiSystem.IsUiOpen(healthAnalyzer, HealthAnalyzerUiKey.Key)) return;
+
         if (!HasComp<DamageableComponent>(target))
             return;
 

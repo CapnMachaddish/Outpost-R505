@@ -100,7 +100,7 @@ public sealed partial class WGCrewSystem : EntitySystem
         SubscribeLocalEvent<WGCrewComponent, WGStripAttemptEvent>(OnGettingStripped);
         SubscribeLocalEvent<NPCRetaliationComponent, BeforeDamageChangedEvent>(OnBeforeCrewDamage,
             before: [typeof(Content.Shared._Onyx.Wounds.WoundDamageRoutingSystem)]);
-        // Upstream de-aggroes expired memories every tick without removing them; prune right after it runs.
+        // Upstream de-aggroes expired memories without removing them; prune right after it runs, on the same tick.
         UpdatesAfter.Add(typeof(NPCRetaliationSystem));
     }
 
@@ -317,6 +317,11 @@ public sealed partial class WGCrewSystem : EntitySystem
             _nextKeep = now + TimeSpan.FromSeconds(1);
             UpdateWanted(now);
         }
+        // A memory pruned on any other tick would be gone before upstream dropped its hostility.
+        var prune = NPCRetaliationSystem.WGLapseTick(_timing);
+        if (!keep && !prune)
+            return;
+
         var query = EntityQueryEnumerator<WGCrewComponent, NPCRetaliationComponent>();
         while (query.MoveNext(out var uid, out var crew, out var retaliation))
         {
@@ -346,6 +351,8 @@ public sealed partial class WGCrewSystem : EntitySystem
                 foreach (var attacker in _kept)
                     memories[attacker] = now + Linger;
             }
+            if (!prune)
+                continue;
             _expired.Clear();
             foreach (var (attacker, until) in memories)
             {

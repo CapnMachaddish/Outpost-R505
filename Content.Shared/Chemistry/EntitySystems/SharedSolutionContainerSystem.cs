@@ -1,3 +1,4 @@
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 using Content.Shared._WG.WolfChem.Purity; // WOLFGATE(WolfChem)
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
@@ -61,6 +62,8 @@ public partial record struct SolutionAccessAttemptEvent(string SolutionName)
 [UsedImplicitly]
 public abstract partial class SharedSolutionContainerSystem : EntitySystem
 {
+    private static readonly WGContainerIdCache WGSolutionIds = new("solution@"); // WOLFGATE(Performance): built once a name, not once a lookup
+
     [Dependency] protected IPrototypeManager PrototypeManager = default!;
     [Dependency] protected ChemicalReactionSystem ChemicalReactionSystem = default!;
     [Dependency] protected ExamineSystemShared ExamineSystem = default!;
@@ -167,7 +170,7 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         if (name is null)
             uid = container;
         else if (
-            ContainerSystem.TryGetContainer(container, $"solution@{name}", out var solutionContainer) &&
+            ContainerSystem.TryGetContainer(container, WGSolutionIds.Get(name), out var solutionContainer) && // WOLFGATE(Performance): was $"solution@{name}"
             solutionContainer is ContainerSlot solutionSlot &&
             solutionSlot.ContainedEntity is { } containedSolution
         )
@@ -238,7 +241,8 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
             if (attemptEv.Cancelled)
                 continue;
 
-            if (ContainerSystem.GetContainer(container, $"solution@{name}") is ContainerSlot slot && slot.ContainedEntity is { } solutionId)
+            // WOLFGATE(Performance): was $"solution@{name}"
+            if (ContainerSystem.GetContainer(container, WGSolutionIds.Get(name)) is ContainerSlot slot && slot.ContainedEntity is { } solutionId)
                 yield return (name, (solutionId, Comp<SolutionComponent>(solutionId)));
         }
     }
@@ -305,7 +309,8 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
     /// <param name="mixerComponent"></param>
     public void UpdateChemicals(Entity<SolutionComponent> soln, bool needsReactionsProcessing = true, ReactionMixerComponent? mixerComponent = null)
     {
-        Dirty(soln);
+        if (!soln.Comp.WGUnsent) // WOLFGATE(Performance): the gas in a lung changes with every breath and no client reads it
+            Dirty(soln);
 
         var (uid, comp) = soln;
         var solution = comp.Solution;

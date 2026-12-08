@@ -1,7 +1,9 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.PlanetExpeditions;
 using Content.Server._WG.PlanetPois;
+using Content.Server._WG.PlanetWarrants;
 using Content.Shared._WG.Planets;
 using Content.Shared._WG.Vehicles.Base;
 using Content.Shared.Mobs.Components;
@@ -11,9 +13,12 @@ using Content.Server.Salvage.Expeditions;
 using Content.Server.Salvage.Expeditions.Structure;
 using Content.Shared._NF.CCVar;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Contracts;
 using Content.Shared.Chat;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
+using Content.Shared.Mind.Components;
+using Content.Shared.Parallax.Biomes;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Salvage;
@@ -23,6 +28,7 @@ using Content.Shared.Storage;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server.Salvage;
@@ -36,6 +42,8 @@ public sealed partial class SalvageSystem
     [Dependency] private WGPlanetPoiSystem _wgPois = default!;
     [Dependency] private SharedRoofSystem _wgRoof = default!;
     [Dependency] private IPlayerManager _wgPlayers = default!;
+    [Dependency] private WGContractSystem _wgContracts = default!;
+    [Dependency] private WGPlanetWarrantSystem _wgWarrants = default!;
 
     private static readonly TimeSpan WgCheckInterval = TimeSpan.FromSeconds(1);
 
@@ -55,6 +63,23 @@ public sealed partial class SalvageSystem
     /// round but Carcinoma, whose sites nobody clears, and the console offered nothing else.
     /// </summary>
     private static readonly TimeSpan WgSiteRecovery = TimeSpan.FromMinutes(45);
+
+    /// <summary>Most offers drawn first from the world the station's ships are on.</summary>
+    private const int WgLocalOffers = 3;
+
+    /// <summary>Share of claims whose hostiles are the world's own wildlife instead of the faction's mobs.</summary>
+    private const double WgNativeChance = 1.0 / 3.0;
+
+    /// <summary>Natives in each hostile group, and the chance of a tough one added per step of difficulty.</summary>
+    private const int WgNativePack = 2;
+    private const float WgNativeHeavyStep = 0.15f;
+
+    /// <summary>Chance a cleared site radios the nearest planetary warrant instead of posting a follow-up contract.</summary>
+    private const float WgWarrantPingChance = 0.5f;
+
+    /// <summary>Who a cleared site earns standing with, and how much for each of the crew.</summary>
+    private static readonly ProtoId<WGContractorPrototype> WgClearContractor = "WGContractorColonialDevelopment";
+    private const int WgClearStanding = 1;
 
     private void WgInitializePlanetExpeditions()
     {
@@ -84,13 +109,7 @@ public sealed partial class SalvageSystem
                 if (site.Cleared && _timing.CurTime >= site.ClearedAt + WgSiteRecovery)
                 {
                     site.Cleared = false;
-                    foreach (var hostile in site.Leftovers)
-                    {
-                        if (!TerminatingOrDeleted(hostile) && !_mobState.IsDead(hostile))
-                            QueueDel(hostile);
-                    }
-
-                    site.Leftovers.Clear();
+                    WgClearLeftovers(site);
                 }
 
                 if (site.Expeditions && site.ExpeditionClaim == null && site.ContractClaim == null && !site.Cleared)
@@ -106,7 +125,13 @@ public sealed partial class SalvageSystem
         data.Missions.Clear();
         _random.Shuffle(free);
 
-        foreach (var (ground, index) in free.Take(MissionLimit))
+        // A crew on a world gets most of its offers there, the rest from other worlds.
+        var worlds = WgStationWorlds(station);
+        var local = free.Where(f => CompOrNull<WGPlanetLayerComponent>(f.Ground)?.Network is { } network && worlds.Contains(network)).ToList();
+        var picked = local.Take(WgLocalOffers).ToList();
+        picked.AddRange(free.Except(local).Concat(local.Skip(WgLocalOffers)).Take(MissionLimit - picked.Count));
+
+        foreach (var (ground, index) in picked)
         {
             var site = Comp<WGPlanetPoiComponent>(ground).Sites[index];
             var mission = new SalvageMissionParams
@@ -125,6 +150,22 @@ public sealed partial class SalvageSystem
         }
 
         return true;
+    }
+
+    /// <summary>The planet networks the station's ships are in, on any of their layers.</summary>
+    private HashSet<NetEntity> WgStationWorlds(EntityUid station)
+    {
+        var worlds = new HashSet<NetEntity>();
+        if (!TryComp<StationDataComponent>(station, out var stationData))
+            return worlds;
+
+        foreach (var grid in stationData.Grids)
+        {
+            if (Transform(grid).MapUid is { } map && CompOrNull<WGPlanetLayerComponent>(map)?.Network is { } network)
+                worlds.Add(network);
+        }
+
+        return worlds;
     }
 
     /// <summary>
@@ -147,6 +188,11 @@ public sealed partial class SalvageSystem
             return true;
         }
 
+        // Nobody near, the site's terrain may not be laid yet, or its rocks put away to be laid again over whatever
+        // stands there by then. Held, it stands before anything is placed and stays until the mission ends.
+        var held = WgHoldSite(offer.Ground, site);
+        WgClearLeftovers(site);
+
         var mission = GetMission(missionParams.MissionType, missionParams.Difficulty, missionParams.Seed);
         var hostiles = new List<EntityUid>();
         var objectives = WgArmSite(offer.Ground, site, mission, missionParams, hostiles);
@@ -156,6 +202,8 @@ public sealed partial class SalvageSystem
             // Nothing to clear would complete, and pay, at once. The site has no room; it is not offered again.
             foreach (var hostile in hostiles)
                 QueueDel(hostile);
+
+            WgReleaseChunks(offer.Ground, held);
 
             site.Expeditions = false;
             Log.Warning($"{site.Name} on {ToPrettyString(offer.Ground)} had no room for an expedition's objectives.");
@@ -173,6 +221,7 @@ public sealed partial class SalvageSystem
             Mission = mission,
             Objectives = objectives,
             Hostiles = hostiles,
+            HeldChunks = held,
             ArriveBy = _timing.CurTime + WgTravelTime,
         };
 
@@ -190,6 +239,48 @@ public sealed partial class SalvageSystem
             ("travel", (int) WgTravelTime.TotalMinutes)));
         UpdateConsoles(station, data);
         return true;
+    }
+
+    /// <summary>Loads and holds the ground chunks under a site; the chunks held.</summary>
+    private List<Vector2i> WgHoldSite(EntityUid ground, WGPlanetPoiSite site)
+    {
+        if (!TryComp<BiomeComponent>(ground, out var biome) || !TryComp<MapGridComponent>(ground, out var grid))
+            return new List<Vector2i>();
+
+        return _biome.WgHoldArea((ground, biome, grid), site.Bounds);
+    }
+
+    /// <summary>Lets go of a mission's chunks, but not those a contract or another station's mission still holds.</summary>
+    private void WgReleaseChunks(EntityUid ground, List<Vector2i> chunks)
+    {
+        var shared = _wgContracts.HeldChunksOn(ground).Concat(WgHeldChunksOn(ground)).ToHashSet();
+        _biome.WgReleaseChunks(ground, chunks.Where(chunk => !shared.Contains(chunk)));
+    }
+
+    /// <summary>Ground chunks the site missions underway hold on a ground.</summary>
+    public IEnumerable<Vector2i> WgHeldChunksOn(EntityUid ground)
+    {
+        var query = EntityQueryEnumerator<WGPlanetExpeditionComponent>();
+        while (query.MoveNext(out var comp))
+        {
+            if (comp.Active is { } active && active.Ground == ground)
+            {
+                foreach (var chunk in active.HeldChunks)
+                    yield return chunk;
+            }
+        }
+    }
+
+    /// <summary>Removes what earlier work left standing on a site, so a new claim doesn't stack on it; corpses stay.</summary>
+    private void WgClearLeftovers(WGPlanetPoiSite site)
+    {
+        foreach (var uid in site.Leftovers)
+        {
+            if (!TerminatingOrDeleted(uid) && !_mobState.IsDead(uid))
+                QueueDel(uid);
+        }
+
+        site.Leftovers.Clear();
     }
 
     /// <summary>Withdraws one offer whose site is gone; the list rerolls only once none is left.</summary>
@@ -267,6 +358,21 @@ public sealed partial class SalvageSystem
         }
 
         var groups = GetSpawnCount(missionParams.Difficulty) * scale;
+
+        // Some sites are held by the world's own wildlife instead; the objectives stay the faction's.
+        if (random.NextDouble() < WgNativeChance && WgNativeFauna(ground) is { } fauna)
+        {
+            var heavyChance = (int) missionParams.Difficulty * WgNativeHeavyStep;
+            for (var i = 0; i < groups * WgNativePack; i++)
+            {
+                var pool = fauna.Heavy.Count > 0 && random.NextFloat() < heavyChance ? fauna.Heavy : fauna.Light;
+                if (Place(pool[random.Next(pool.Count)].Id) is { } native)
+                    hostiles.Add(native);
+            }
+
+            return objectives;
+        }
+
         var groupSum = faction.MobGroups.Sum(group => group.Prob);
 
         for (var i = 0; i < groups; i++)
@@ -291,6 +397,14 @@ public sealed partial class SalvageSystem
         }
 
         return objectives;
+    }
+
+    /// <summary>The native wildlife of the world a ground belongs to, as planetside contracts draw it; null if it has none.</summary>
+    private WGContractWorldFaunaPrototype? WgNativeFauna(EntityUid ground)
+    {
+        return _wgContracts.GroundWorld(ground) is { } world && _wgContracts.WorldFauna(world) is { Light.Count: > 0 } fauna
+            ? fauna
+            : null;
     }
 
     /// <summary>The site's covered floor first, shuffled, then its open floor, so objectives sit inside its buildings.</summary>
@@ -460,6 +574,7 @@ public sealed partial class SalvageSystem
         {
             data.NextOffer = _timing.CurTime + TimeSpan.FromSeconds(_cooldown);
             WgGiveRewards(station, active.Mission.Rewards);
+            WgSiteCleared(station, active);
         }
         else
         {
@@ -478,6 +593,10 @@ public sealed partial class SalvageSystem
     /// </summary>
     private void WgRelease(WGPlanetExpeditionActive active, bool completed)
     {
+        // The station has already let go of the mission, so its own chunks don't count as still held.
+        WgReleaseChunks(active.Ground, active.HeldChunks);
+        active.HeldChunks.Clear();
+
         if (TryComp<WGPlanetPoiComponent>(active.Ground, out var record) && active.SiteIndex < record.Sites.Count)
         {
             var site = record.Sites[active.SiteIndex];
@@ -503,6 +622,90 @@ public sealed partial class SalvageSystem
             if (!TerminatingOrDeleted(hostile) && !_mobState.IsDead(hostile))
                 QueueDel(hostile);
         }
+    }
+
+    /// <summary>A cleared site earns its crew standing, and on a world contracts work brings it more work there.</summary>
+    private void WgSiteCleared(EntityUid station, WGPlanetExpeditionActive active)
+    {
+        var crew = WgMissionCrew(station, active.Ground, active.SiteIndex);
+        foreach (var holder in crew)
+        {
+            _wgContracts.GrantStanding(holder, WgClearContractor, WgClearStanding);
+        }
+
+        if (crew.Count == 0 || _wgContracts.GroundWorld(active.Ground) is not { } world || WGContractSystem.ExcludedWorlds.Contains(world))
+            return;
+
+        // Half the time the crew hears where the world's nearest warrant is instead, when it has one.
+        if (_random.Prob(WgWarrantPingChance) && WgPingWarrant(station, active, world))
+            return;
+
+        WgPostFollowUp(crew[0], active);
+    }
+
+    /// <summary>Radios the crew the nearest open planetary warrant on the world; false if it has none.</summary>
+    private bool WgPingWarrant(EntityUid station, WGPlanetExpeditionActive active, string world)
+    {
+        if (!TryComp<WGPlanetPoiComponent>(active.Ground, out var record) || active.SiteIndex >= record.Sites.Count)
+            return false;
+
+        var bounds = record.Sites[active.SiteIndex].Bounds;
+        var middle = new Vector2((bounds.Left + bounds.Right) / 2f, (bounds.Bottom + bounds.Top) / 2f);
+        if (!_wgWarrants.TryNearestWarrant(active.Ground, middle, out var target, out var area))
+            return false;
+
+        WgAnnounce(station, active, Loc.GetString("wg-expedition-warrant-ping",
+            ("target", target), ("world", Name(active.Ground)), ("area", area)));
+        return true;
+    }
+
+    /// <summary>Posts a contract on the cleared site, reserved for the crew that cleared it.</summary>
+    private void WgPostFollowUp(WGContractHolder holder, WGPlanetExpeditionActive active)
+    {
+        if (_wgContracts.PostSiteOffer(holder, active.Ground, active.SiteIndex) is { } offer)
+            Log.Debug($"Posted follow-up contract #{offer.Id} {offer.Prototype} on site {active.SiteIndex} of {ToPrettyString(active.Ground)}.");
+    }
+
+    /// <summary>
+    /// The characters of the station's crew at a mission's end: everyone alive aboard one of its ships, or on the ground
+    /// near the site and not aboard another station's hull.
+    /// </summary>
+    private List<WGContractHolder> WgMissionCrew(EntityUid station, EntityUid ground, int siteIndex)
+    {
+        var crew = new List<WGContractHolder>();
+        if (!TryComp<StationDataComponent>(station, out var stationData))
+            return crew;
+
+        MapCoordinates? middle = null;
+        if (TryComp<WGPlanetPoiComponent>(ground, out var record) && siteIndex < record.Sites.Count && TryComp<MapComponent>(ground, out var map))
+        {
+            var bounds = record.Sites[siteIndex].Bounds;
+            middle = new MapCoordinates(new Vector2((bounds.Left + bounds.Right) / 2f, (bounds.Bottom + bounds.Top) / 2f), map.MapId);
+        }
+
+        var query = EntityQueryEnumerator<MindContainerComponent, MobStateComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var mind, out _, out var xform))
+        {
+            if (!mind.HasMind || _mobState.IsDead(uid))
+                continue;
+
+            var aboard = xform.GridUid is { } grid && CompOrNull<StationMemberComponent>(grid)?.Station == station;
+            if (!aboard)
+            {
+                if (middle is not { } site
+                    || xform.GridUid is { } hull && CompOrNull<StationMemberComponent>(hull)?.Station is { } other && other != station)
+                    continue;
+
+                var at = _transform.GetMapCoordinates(uid, xform);
+                if (at.MapId != site.MapId || (at.Position - site.Position).Length() > WgAnnounceRange)
+                    continue;
+            }
+
+            if (_wgContracts.HolderOf(uid) is { } holder && !crew.Contains(holder))
+                crew.Add(holder);
+        }
+
+        return crew;
     }
 
     /// <summary>A station deleted mid-mission, such as a sold ship, gives its site back.</summary>

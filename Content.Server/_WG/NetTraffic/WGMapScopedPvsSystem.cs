@@ -29,7 +29,17 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private WGViewPointSystem _viewPoints = default!;
 
+    /// <summary>Ticks between walks of every grid while none has appeared, gone or changed map.</summary>
+    private const int GridPassTicks = 5;
+
+    private EntityQuery<MapGridComponent> _gridQuery;
     private bool _enabled;
+    private bool _gridsChanged;
+    private int _sinceGridPass;
+    private int _culled;
+
+    // Each map's system as of the last grid walk, so players and grids are matched by the same reading.
+    private readonly Dictionary<EntityUid, EntityUid> _systems = new();
 
     // Each scoped grid and the system it belongs to.
     private readonly Dictionary<EntityUid, EntityUid> _scoped = new();
@@ -48,9 +58,14 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        _gridQuery = GetEntityQuery<MapGridComponent>();
+        SubscribeLocalEvent<GridInitializeEvent>(_ => _gridsChanged = true);
+        SubscribeLocalEvent<GridRemovalEvent>(_ => _gridsChanged = true);
+        SubscribeLocalEvent<EntParentChangedMessage>(OnParentChanged);
         Subs.CVar(_cfg, NetTrafficCVars.MapScopedGrids, value =>
         {
             _enabled = value;
+            _gridsChanged = true;
             if (!value)
                 UnscopeAll();
         }, true);
@@ -65,12 +80,32 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
     /// <summary>Whether a grid is sent only to players looking at its system.</summary>
     public bool IsScoped(EntityUid uid) => _scoped.ContainsKey(uid);
 
+    private void OnParentChanged(ref EntParentChangedMessage args)
+    {
+        if (!_gridsChanged && _gridQuery.HasComp(args.Entity))
+            _gridsChanged = true;
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         if (!_enabled)
             return;
 
+        // The engine sends a new grid to everyone until it is scoped, so a change is walked at once.
+        if (_gridsChanged || ++_sinceGridPass >= GridPassTicks || _asteroids.CulledCount != _culled)
+            UpdateGrids();
+
+        UpdateSessions();
+    }
+
+    /// <summary>Files every grid under the system it is in.</summary>
+    private void UpdateGrids()
+    {
+        _gridsChanged = false;
+        _sinceGridPass = 0;
+        _culled = _asteroids.CulledCount;
+        _systems.Clear();
         CollectExcluded();
         _seen.Clear();
 
@@ -98,8 +133,6 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
             // themselves.
             Unscope(uid, restore: !TerminatingOrDeleted(uid));
         }
-
-        UpdateSessions();
     }
 
     // Grids on planet worlds, transit maps and maps other systems exempt keep the sending they have.
@@ -127,7 +160,12 @@ public sealed class WGMapScopedPvsSystem : EntitySystem
 
     private EntityUid SystemOf(EntityUid map)
     {
-        return TryComp<CEZMapComponent>(map, out var z) && z.NetworkUid.IsValid() ? z.NetworkUid : map;
+        if (_systems.TryGetValue(map, out var system))
+            return system;
+
+        system = TryComp<CEZMapComponent>(map, out var z) && z.NetworkUid.IsValid() ? z.NetworkUid : map;
+        _systems[map] = system;
+        return system;
     }
 
     private void Scope(EntityUid uid, EntityUid system)

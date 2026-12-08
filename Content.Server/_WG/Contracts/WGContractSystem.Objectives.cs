@@ -477,8 +477,9 @@ public sealed partial class WGContractSystem
     private Entity<MapGridComponent>? LoadWreck(WGContract contract, float min, float max, float clearance)
     {
         var proto = _proto.Index(contract.Prototype);
+        // A construct site is only somewhere to set kits down; no boss guards it.
         if (proto.Objective.Planet is { } planet)
-            return ClaimSite(contract, planet, proto.Tier);
+            return ClaimSite(contract, planet, proto.Tier, boss: proto.Objective is not WGContractConstruct);
 
         if (contract.Wreck is not { } wreck || PickSite(contract.Home, min, max, clearance) is not { } site
             || !_mapLoader.TryLoadGrid(site.MapId, wreck, out var grid, offset: site.Position, rot: _random.NextAngle()))
@@ -599,7 +600,7 @@ public sealed partial class WGContractSystem
                 foreach (var recovered in contract.Items)
                 {
                     if (TerminatingOrDeleted(recovered) || !TryComp<WGContractItemComponent>(recovered, out var comp) || comp.Delivered
-                        || !OnStation(recovered, contract.Destination))
+                        || !AtTurnIn(recovered, contract))
                         continue;
 
                     // Kept, not deleted, so an artifact's nodes can still be counted at completion.
@@ -678,7 +679,7 @@ public sealed partial class WGContractSystem
     private bool Delivers(WGContract contract, EntityUid crate)
     {
         if (TerminatingOrDeleted(crate) || TryComp<EntityStorageComponent>(crate, out var storage) && storage.Open
-            || !OnStation(crate, contract.Destination))
+            || !AtTurnIn(crate, contract))
             return false;
 
         var have = Packed(contract, crate);
@@ -726,6 +727,7 @@ public sealed partial class WGContractSystem
         }
 
         contract.Items.Clear();
+        ReleaseRoad(contract);
         ReleaseSite(contract);
         ReleaseHeld(contract);
         contract.Anomalies.Clear();
@@ -810,8 +812,15 @@ public sealed partial class WGContractSystem
 
         using (args.PushGroup(nameof(WGContractItemComponent)))
         {
-            args.PushMarkup(Loc.GetString("wg-contract-item-examine", ("id", contract.Id), ("title", Title(contract)),
-                ("destination", StationName(contract.Destination)), ("holder", contract.Character)));
+            if (contract.PlanetGround != null && contract.Destination == null)
+            {
+                var (site, world) = PlanetNames(contract);
+                args.PushMarkup(Loc.GetString("wg-contract-item-examine-site", ("id", contract.Id), ("title", Title(contract)),
+                    ("site", site), ("world", world), ("holder", contract.Character)));
+            }
+            else
+                args.PushMarkup(Loc.GetString("wg-contract-item-examine", ("id", contract.Id), ("title", Title(contract)),
+                    ("destination", StationName(contract.Destination)), ("holder", contract.Character)));
             if (_proto.Index(contract.Prototype).Objective is not WGContractSupply supply)
                 return;
 
@@ -830,7 +839,7 @@ public sealed partial class WGContractSystem
     {
         if (!_contracts.TryGetValue(ent.Comp.Contract, out var contract) || contract.Status != WGContractStatus.Active
             || _proto.Index(contract.Prototype).Objective is not WGContractSupply supply
-            || !OnStation(ent, contract.Destination))
+            || !AtTurnIn(ent, contract))
             return;
 
         if (Delivers(contract, ent))
@@ -905,13 +914,13 @@ public sealed partial class WGContractSystem
         return PlayerNear(_transform.GetMapCoordinates(uid), range, ghosts: true);
     }
 
-    /// <summary>Whether a player is within range of a point; ghosts count only if asked.</summary>
-    private bool PlayerNear(MapCoordinates at, float range, bool ghosts = false)
+    /// <summary>Whether a player is within range of a point; ghosts count only if asked, the dead only unless asked.</summary>
+    private bool PlayerNear(MapCoordinates at, float range, bool ghosts = false, bool living = false)
     {
         var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (players.MoveNext(out var player, out _, out var xform))
         {
-            if (!ghosts && HasComp<GhostComponent>(player))
+            if (!ghosts && HasComp<GhostComponent>(player) || living && _mobState.IsDead(player))
                 continue;
 
             if (xform.MapID == at.MapId && (_transform.GetWorldPosition(xform) - at.Position).Length() <= range)

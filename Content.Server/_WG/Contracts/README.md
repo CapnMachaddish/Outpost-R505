@@ -7,7 +7,9 @@ Blessing (TSF civilians) and the ASF Lantern Post post work for their own member
 Planetside work runs at sites on the sector's worlds, never Carcinoma. The Contracts PDA app (on every PDA) is the board
 in a pocket: every offer the viewer may take (faction boards only for members), the crew's contracts with objectives,
 the clock, where to go and coordinates, history and standing, in two layers (a list page, then the picked contract's
-page with Accept or Abandon). An offer taken from the PDA hands its cargo out at the nearest board that posts it. The
+page with Accept or Abandon). An offer taken from the PDA hands its cargo out at a board that posts it: the nearest one
+on the station the taker stands on, else the one nearest the middle of its station (Central's plaza, not a dock arm).
+Accepting names the station the cargo was left at, and a courier's app page and waypoint point at it there. The
 board and app list planetside work under Planetary as well as its own category.
 
 Entry points: `WGContractSystem` (offers, accepting, payouts; partials for objectives, stations, crews, standing
@@ -32,6 +34,13 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   component crates on top, the parts their ship vouchers are printed from.
   Each has a `WGContractCargoPad` beside it. A station only faction-board contractors call home (Helios) is never the
   far end of another board's run (`OpenTo`).
+- **Field boards**: a board tagged `Planetside` (`WGContractBoardPlanetside`, in every cargo hub's office and on the
+  reception counter in Crocus) lists every contractor's planetside offers for the world it stands on, and an outpost
+  chain's supply link for that world, and hands out their cargo there. A planetside offer taken from a PDA on its own
+  world goes to the nearest field board there (`BoardFor`). Planetside recoveries and supplies are handed in at the
+  contractor's station, on a cargo hub's site on their world, or within 3 m of a built outpost's pad
+  (`WGContractTurnInPad`: an unfolded outpost beacon or colony fab core), all through `AtTurnIn`. The outpost chain's
+  commission (`outpost: true`) is handed in only at its outpost or a hub on that world, not at Central.
 - **Employer**: each contractor's `employer` names who the work is really for, shown above every briefing.
 - **Requirements**: `requires` lists items the taker must carry to accept (tows need a load-bearing rope coil and a
   tether installer); `excludePresets` keeps a template off the board in those game presets (the pirate cull in
@@ -66,7 +75,12 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   and 40.
 - **Claims**: a bounty's ships and a salvage wreck carry `[claimed: crew or holder]` in their name on every radar. The
   holder's crew get a waypoint for the target (or cargo to collect) on any player ship they are aboard, moved as it
-  moves; one they delete is not put back. When a claimed bounty ends, every player outside the holder's crew whose ship
+  moves; one they delete is not put back. On a planet, a repair, download or inspection's waypoint and app point at
+  its device, not the middle of the site. Each ship's waypoint is placed for the map that ship is on (`MarkerOnMap`):
+  on any layer of the target's world at the target's position (layers share x and y), and out on the sector map at
+  the world's sector body, so a crew in open space sees where its planetside work is. `SiteShips(ground, site)` gives
+  the crew ships with a waypoint for the live contract holding a site; PlanetSignals marks the site for those ships
+  only. When a claimed bounty ends, every player outside the holder's crew whose ship
   hit it loses 2 standing with the contractor, unless they share a side with the holder or the contractor: a
   `wgContractFaction` (TSF, PDV or USSP and their civilians) or the same company. Contracts and pay owed last the
   round.
@@ -127,7 +141,9 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   `range`, one of `encounters` is sent in `raiderDistance` out. Done after `duration` spent in range (paused while no one
   is), or once the raiders are destroyed; whatever is left of them withdraws when the contract ends.
 - `WGContractClear` (Bounty): a wreck with `targets` (carp nests, which keep spawning carp) and `infestation`; done once
-  every target is destroyed.
+  every target is destroyed. On a planet the targets are creature dens (`WGContractDen`): while a player is within
+  `range`, a den lets out one of its world's `light` fauna beside it every `interval` seconds, up to `cap` of its own
+  alive. They join the contract's spawned hostiles.
 - `WGContractRepair` (Salvage): a wreck with a damaged `device` (the nav beacon); done once it is welded whole and has a
   power cell in `cell_slot`. The wreck is then deleted after `departure` (10 min) once no player is aboard.
 - `WGContractDownload` (Salvage): a wreck with a `terminal`; progress banks every check while the holder or a crewmate
@@ -146,21 +162,42 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   offer stays on the board, locked with the reason, and a start that fails keeps it there too. Accepting claims a site there (`ContractClaim`, which
   expeditions skip), loads and holds the ground chunks under it so its terrain stands before anything is placed (let go
   when the site is), marks its orbit signal and places `hostiles` of the world's wildlife on it, mostly common ones,
-  tougher ones from tier 2 and one boss from tier 4. A download's waves add `waveHostiles` more. Everything is placed
+  tougher ones from tier 2 and one boss from tier 4 (not on a construct site). A download's waves add `waveHostiles`
+  more, never a boss. Everything is placed
   inside the site's bounds, on floor open to its edge (doors count as open; sealed rooms and rock pockets are skipped).
   Objectives take roofed floor first (the site's buildings), then floor within six tiles of a roof, then open ground;
   natives and waves land 6-16 tiles from the objective, or from the middle of the roofed floor before it is placed.
   Failed starts, failures (expiry included) and voids are admin-logged. Contract wrecks are `CleanupImmune` until their contract ends.
-  Wreck contents go on the wreck's largest connected deck. When the contract ends the site is given back and what was left on it removed, unless a
-  player is within 64 m. A clear's targets count once destroyed or dead. Carcinoma is in `ExcludedWorlds` and has no
+  Wreck contents go on the wreck's largest connected deck. When the contract ends the site is given back and what was
+  left on it removed. If a living player is within 64 m it stays instead, in the site's `Leftovers`, and the next claim
+  of the site removes it first (corpses stay). A clear's targets count once destroyed or dead. Carcinoma is in `ExcludedWorlds` and has no
   pool, so it never takes a contract.
+- **Caverns**: with `planet: { cavern: true }` the site is a chamber in the world's cavern (`WGContractSystem.Caverns.cs`)
+  instead of a surface site. Accepting holds the cavern's rock within 40 tiles of the world's gate mouth, walks from
+  the gate's landing through open floor and picks a spot 12 to 30 steps away; the chamber is the 18-tile box round it
+  (`CavernGrid`, `SiteBounds`), armed with the world's own `wgContractWorldFauna`, since a cavern's wildlife are
+  spawner tables rather than pools. Releasing it lets the rock unload again and removes what was left unless a
+  living player is near. Cavern nests (`WGContractCavernNest`) breed like surface dens. Templates are in
+  `Contracts/caverns.yml`: Marshals nest clears at tiers 3 and 4, an Anomalous Lab relic core at tier 3 and a
+  Colonial Development black box at tier 2, each paid above the surface work of its tier.
+- **Road sweeps**: a `WGContractSweep` with `planet` sends the crew down one stretch of a world's roads instead of into
+  open space (`WGContractSystem.Roads.cs`). Its `points`, `roadSpacing` tiles apart (shorter on a short road, never
+  under 16), lie in order on the road's centreline, clear of sites and tunnels, the end nearer the landing zone first.
+  Each is reached in turn by a crewmate on foot or a vehicle one drives, within `range`; only the next point's ground
+  is held loaded. A reached point may set off an ambush (`ambushChance`: the template's `ambush` list, else the world's
+  wildlife by `planet.hostiles` and tier) or turn up a `WGContractRoadsideCache` (`cacheChance`). What the points
+  turned up goes with the contract unless a player is within 64 m. No site is claimed. Templates are in
+  `Contracts/roads.yml`: a Marshals road patrol and highway clearance, and a Colonial Development road survey.
 - `WGContractConstruct` (planetside only): `kits` are handed out at the board; a kit set down on the ground within six
-  tiles of the site unfolds into its `WGContractKit` structure, anchored, and stays when the contract ends.
+  tiles of the site unfolds into its `WGContractKit` structure, anchored, and stays when the contract ends. A kit on a
+  tile with something solid on it stays a kit and pops up once that it needs a clear tile. What unfolds sells for
+  nothing (`WGNoResale`) and can't be taken apart (`NoDeconstruct`); the same machines bought or built are unaffected.
 - **Outpost chain**: six links on one site for Central's Colonial Development Office and the USSP alike, about two
   hours and around 600,000 in all, paid link by link: stake the claim (beacon kits), clear the ground (dens), power
   (generator and solar kits), fabrication (colony fab, ore processor and air miner kits), hold the outpost (a
   download at the fab core with the world's wildlife in waves) and commission (a supply crate of materials). A
-  planetside link's follow-up is held to the same site (`PreferredSite`, claimed for it until taken or expired).
+  planetside link's follow-up is held to the same site (`PreferredSite`, claimed for it until taken or expired). It is
+  posted for that site even when no other site on the world is free; a link that still can't be posted logs a warning.
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -173,8 +210,12 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Content.Server/_WG/Contracts/WGContract.cs`](WGContract.cs)
 - [`Content.Server/_WG/Contracts/WGContractCommands.cs`](WGContractCommands.cs)
 - [`Content.Server/_WG/Contracts/WGContractComponents.cs`](WGContractComponents.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Api.cs`](WGContractSystem.Api.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Caverns.cs`](WGContractSystem.Caverns.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Crew.cs`](WGContractSystem.Crew.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.cs`](WGContractSystem.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Field.cs`](WGContractSystem.Field.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.FollowUps.cs`](WGContractSystem.FollowUps.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Markers.cs`](WGContractSystem.Markers.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Objectives.cs`](WGContractSystem.Objectives.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Operations.cs`](WGContractSystem.Operations.cs)
@@ -182,6 +223,7 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Content.Server/_WG/Contracts/WGContractSystem.Persistence.cs`](WGContractSystem.Persistence.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Planets.cs`](WGContractSystem.Planets.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Requirements.cs`](WGContractSystem.Requirements.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Roads.cs`](WGContractSystem.Roads.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Stations.cs`](WGContractSystem.Stations.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Ui.cs`](WGContractSystem.Ui.cs)
 
@@ -208,6 +250,8 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPrototypeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRewardCeilingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractRoadSweepTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractSignalsTest.cs)
 
 ### Prototypes
 
@@ -217,10 +261,12 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Resources/Prototypes/_WG/Contracts/Contracts/asf.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/asf.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/caelestinus.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/caelestinus.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/camelot.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/camelot.yml)
+- [`Resources/Prototypes/_WG/Contracts/Contracts/caverns.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/caverns.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/colony.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/colony.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/factions.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/factions.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/halcyon.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/halcyon.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/hokkaido.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/hokkaido.yml)
+- [`Resources/Prototypes/_WG/Contracts/Contracts/roads.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/roads.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/sevastopol.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/sevastopol.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/stellar_blessing.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/stellar_blessing.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/viper_group.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/viper_group.yml)
@@ -233,8 +279,10 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Contracts/caverns.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/caverns.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/content.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/content.ftl)
 - [`Resources/Locale/en-US/_WG/Contracts/contracts.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/contracts.ftl)
+- [`Resources/Locale/en-US/_WG/Contracts/roads.ftl`](../../../Resources/Locale/en-US/_WG/Contracts/roads.ftl)
 
 ### Guidebook
 

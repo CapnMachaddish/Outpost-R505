@@ -1,4 +1,5 @@
 using Content.Shared._Shitmed.Body.Events;
+using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Emp;
@@ -114,7 +115,11 @@ public sealed class WGSmartlinkSystem : EntitySystem
     /// <summary>The working link in the part behind one of a body's hands.</summary>
     private WGSmartlinkComponent? Link(EntityUid body, string handName)
     {
-        foreach (var (id, part) in _body.GetBodyChildrenOfType(body, BodyPartType.Hand))
+        // A client fills a hand of a body that enters view before its root container exists.
+        if (!TryComp(body, out BodyComponent? bodyComp) || bodyComp.RootContainer == null)
+            return null;
+
+        foreach (var (id, part) in _body.GetBodyChildrenOfType(body, BodyPartType.Hand, bodyComp))
         {
             if (part.Enabled && HandName(part) == handName && TryComp(id, out WGSmartlinkComponent? link))
                 return link;

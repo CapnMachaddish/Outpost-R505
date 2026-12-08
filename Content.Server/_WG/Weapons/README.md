@@ -255,6 +255,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.Client/Weapons/Ranged/Systems/GunSystem.cs`](../../../Content.Client/Weapons/Ranged/Systems/GunSystem.cs)
   - predicted copies move on the tick they're fired, like the server's
   - also draws the beams this client predicts locally
+  - a point-blank beam has no length to draw, and its scale logged an error
   - keeps the Mono multi-shot offset in step with the server
   - no requests with the trigger up; the server finishes a started burst itself.
   - a burst still runs out

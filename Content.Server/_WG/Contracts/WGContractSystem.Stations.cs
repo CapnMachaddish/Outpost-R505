@@ -171,13 +171,19 @@ public sealed partial class WGContractSystem
         return null;
     }
 
+    /// <summary>The world position of the middle of a station's largest grid.</summary>
+    private System.Numerics.Vector2? StationCentre(EntityUid station)
+    {
+        return _station.GetLargestGrid(station) is { } main && TryComp<MapGridComponent>(main, out var mainGrid)
+            ? _transform.GetWorldMatrix(main).TransformBox(mainGrid.LocalAABB).Center
+            : null;
+    }
+
     /// <summary>Where a station hands out cargo: its central drop, else its warp point, else its centre.</summary>
     private EntityCoordinates? Anchor(EntityUid station)
     {
         EntityCoordinates? start = null;
-        var centre = _station.GetLargestGrid(station) is { } main && TryComp<MapGridComponent>(main, out var mainGrid)
-            ? _transform.GetWorldMatrix(main).TransformBox(mainGrid.LocalAABB).Center
-            : System.Numerics.Vector2.Zero;
+        var centre = StationCentre(station) ?? System.Numerics.Vector2.Zero;
         var best = float.MaxValue;
         var drops = EntityQueryEnumerator<WGContractDropComponent, TransformComponent>();
         while (drops.MoveNext(out var uid, out _, out var xform))

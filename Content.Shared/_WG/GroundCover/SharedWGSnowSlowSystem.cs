@@ -24,9 +24,6 @@ public abstract class SharedWGSnowSlowSystem : EntitySystem
     /// <summary>Where each mob's slowdown was last worked out, and what it came to.</summary>
     private readonly Dictionary<EntityUid, (EntityUid Grid, Vector2i Tile, int Version, float Speed)> _tracked = new();
 
-    /// <summary>Mobs on a snow grid at the last full scan; the ticks between scans only visit these.</summary>
-    private readonly HashSet<EntityUid> _onSnowGrid = new();
-
     private readonly List<EntityUid> _stale = new();
     private readonly List<EntityUid> _urgent = new();
     private EntityQuery<MapGridComponent> _gridQuery;
@@ -53,7 +50,6 @@ public abstract class SharedWGSnowSlowSystem : EntitySystem
     {
         base.Shutdown();
         _tracked.Clear();
-        _onSnowGrid.Clear();
     }
 
     /// <summary>
@@ -78,7 +74,7 @@ public abstract class SharedWGSnowSlowSystem : EntitySystem
     /// <summary>Goes up whenever the depths around a tile change; by default <see cref="SnowVersion"/>.</summary>
     protected virtual int AreaVersion(EntityUid grid, Vector2i tile) => SnowVersion;
 
-    /// <summary>Ticks between full scans of every mover; the ticks between only visit mobs on snow grids.</summary>
+    /// <summary>Ticks between full scans of every mover; the ticks between only visit <see cref="GetUrgent"/>'s.</summary>
     protected virtual int ScanTicks => 1;
 
     /// <summary>Mobs visited every tick even between full scans, such as player-controlled ones.</summary>
@@ -113,32 +109,20 @@ public abstract class SharedWGSnowSlowSystem : EntitySystem
         if (_forget || --_scanIn <= 0)
         {
             _scanIn = ScanTicks;
-            _onSnowGrid.Clear();
             var query = EntityQueryEnumerator<InputMoverComponent, MovementSpeedModifierComponent, TransformComponent>();
             while (query.MoveNext(out var uid, out _, out var move, out var xform))
             {
-                if (Visit(uid, move, xform))
-                    _onSnowGrid.Add(uid);
+                Visit(uid, move, xform);
             }
         }
         else
         {
-            foreach (var uid in _onSnowGrid)
-            {
-                if (_moveQuery.TryComp(uid, out var move) && _xformQuery.TryComp(uid, out var xform))
-                    Visit(uid, move, xform);
-            }
-
             _urgent.Clear();
             GetUrgent(_urgent);
             foreach (var uid in _urgent)
             {
-                if (!_onSnowGrid.Contains(uid)
-                    && _inputQuery.HasComp(uid)
-                    && _moveQuery.TryComp(uid, out var move)
-                    && _xformQuery.TryComp(uid, out var xform)
-                    && Visit(uid, move, xform))
-                    _onSnowGrid.Add(uid);
+                if (_inputQuery.HasComp(uid) && _moveQuery.TryComp(uid, out var move) && _xformQuery.TryComp(uid, out var xform))
+                    Visit(uid, move, xform);
             }
         }
 
@@ -162,11 +146,11 @@ public abstract class SharedWGSnowSlowSystem : EntitySystem
         }
     }
 
-    /// <summary>Sets one mob's slowdown if its tile or the snow around it changed. True when it stands on a snow grid.</summary>
-    private bool Visit(EntityUid uid, MovementSpeedModifierComponent move, TransformComponent xform)
+    /// <summary>Sets one mob's slowdown if its tile or the snow around it changed.</summary>
+    private void Visit(EntityUid uid, MovementSpeedModifierComponent move, TransformComponent xform)
     {
         if (!Tracks(uid))
-            return false;
+            return;
 
         var on = TileUnder(xform, out var grid, out var tile);
         if (!on)
@@ -174,20 +158,27 @@ public abstract class SharedWGSnowSlowSystem : EntitySystem
             if (_tracked.Remove(uid, out var gone) && gone.Speed < 1f || _forget)
                 _speed.RefreshMovementSpeedModifiers(uid, move);
 
-            return false;
+            return;
         }
 
         var version = AreaVersion(grid, tile);
         var had = _tracked.TryGetValue(uid, out var last);
         if (had && last.Grid == grid && last.Tile == tile && last.Version == version)
-            return true;
+            return;
 
         var speed = WGSnowCover.SpeedAt(WGSnowCover.MoveDepth(tile, t => TileDepth(uid, grid, t)));
         _tracked[uid] = (grid, tile, version, speed);
         if (_forget || (had ? last.Speed != speed : speed < 1f))
             _speed.RefreshMovementSpeedModifiers(uid, move);
+    }
 
-        return true;
+    /// <summary>Notes the slowdown just set on a mob, for the next visit to compare with.</summary>
+    private void Note(EntityUid uid, float speed)
+    {
+        if (_xformQuery.TryComp(uid, out var xform) && TileUnder(xform, out var grid, out var tile))
+            _tracked[uid] = (grid, tile, AreaVersion(grid, tile), speed);
+        else
+            _tracked.Remove(uid);
     }
 
     /// <summary>The grid tile a mob stands on, if that grid has snow.</summary>
@@ -209,6 +200,10 @@ public abstract class SharedWGSnowSlowSystem : EntitySystem
     private void OnRefresh(Entity<MovementSpeedModifierComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
         var speed = GetSpeed(ent);
+        // Between scans, whatever else refreshes a mob sets its speed for the tile it is on by then.
+        if (ScanTicks > 1)
+            Note(ent, speed);
+
         if (speed >= 1f)
             return;
 

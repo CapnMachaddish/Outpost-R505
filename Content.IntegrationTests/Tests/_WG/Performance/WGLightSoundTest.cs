@@ -1,7 +1,11 @@
+using System.Numerics;
 using Content.Shared._WG.Performance;
+using Robust.Server.GameObjects;
+using Robust.Shared;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using ClientLightSound = Content.Client._WG.Performance.WGLightSoundSystem;
 using ServerLightSound = Content.Server._WG.Performance.WGLightSoundSystem;
 
@@ -72,6 +76,66 @@ public sealed class WGLightSoundTest
                 server.PlayerMan.SetAttachedEntity(session, null);
                 entMan.DeleteEntity(listener);
                 entMan.DeleteEntity(source);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A sound can be heard at a player's body and at a view they are subscribed to, and nowhere else.</summary>
+    [Test]
+    public async Task PlayersHearFromTheirBodyAndViews()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var light = server.System<ServerLightSound>();
+        var views = server.System<ViewSubscriberSystem>();
+        var map = await pair.CreateTestMap();
+        var session = pair.Player!;
+
+        EntityUid listener = default;
+        EntityUid far = default;
+        await server.WaitPost(() =>
+        {
+            listener = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            far = entMan.SpawnEntity("CrowbarRed", new MapCoordinates(new Vector2(500f, 0f), map.MapId));
+            server.PlayerMan.SetAttachedEntity(session, listener);
+            server.CfgMan.SetCVar(CVars.NetPVS, true);
+        });
+        await pair.RunTicksSync(5);
+
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(light.AnyoneNear(listener), Is.True, "A sound at the player isn't heard.");
+                Assert.That(light.AnyoneNear(far), Is.False, "A sound far off is heard.");
+
+                var sent = light.Sent;
+                light.PlayPvs(Sound, far);
+                Assert.That(light.Sent, Is.EqualTo(sent), "A sound nobody is near was sent.");
+
+                // Prototypes use this one for no sound at all.
+                light.PlayPvs(new SoundPathSpecifier("/Audio/_NF/Effects/silence.ogg"), listener);
+                Assert.That(light.Sent, Is.EqualTo(sent), "The silent sound was sent.");
+
+                views.AddViewSubscriber(far, session);
+            });
+            await pair.RunTicksSync(2);
+
+            await server.WaitAssertion(() =>
+                Assert.That(light.AnyoneNear(far), Is.True, "A sound by a view the player is subscribed to isn't heard."));
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(CVars.NetPVS, false);
+                views.RemoveViewSubscriber(far, session);
+                server.PlayerMan.SetAttachedEntity(session, null);
+                entMan.DeleteEntity(listener);
+                entMan.DeleteEntity(far);
             });
         }
 

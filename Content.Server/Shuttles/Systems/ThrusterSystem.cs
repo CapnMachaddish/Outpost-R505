@@ -522,24 +522,27 @@ public sealed partial class ThrusterSystem : EntitySystem
         WgUpdateAtmosphereThrusters(); // WOLFGATE(Planets): atmospheric efficiency and continuous power demand.
         WgUpdateCrashThrust(); // WOLFGATE(Planets): severed engines retain their last firing command while powered.
 
-        var query = EntityQueryEnumerator<ThrusterComponent>();
-        var curTime = _timing.CurTime;
-
-        while (query.MoveNext(out var comp))
-        {
-            if (comp.NextFire > curTime)
-                continue;
-
-            comp.NextFire += comp.FireCooldown;
-
-            if (!comp.Firing || comp.Colliding.Count == 0 || comp.Damage == null)
-                continue;
-
-            foreach (var uid in comp.Colliding.ToArray())
-            {
-                _damageable.TryChangeDamage(uid, comp.Damage);
-            }
-        }
+        // WOLFGATE(Performance) START: visits the thrusters with something in their flame, not every thruster
+        WGBurn();
+        // var query = EntityQueryEnumerator<ThrusterComponent>();
+        // var curTime = _timing.CurTime;
+        //
+        // while (query.MoveNext(out var comp))
+        // {
+        //     if (comp.NextFire > curTime)
+        //         continue;
+        //
+        //     comp.NextFire += comp.FireCooldown;
+        //
+        //     if (!comp.Firing || comp.Colliding.Count == 0 || comp.Damage == null)
+        //         continue;
+        //
+        //     foreach (var uid in comp.Colliding.ToArray())
+        //     {
+        //         _damageable.TryChangeDamage(uid, comp.Damage);
+        //     }
+        // }
+        // WOLFGATE END
     }
 
     private void OnStartCollide(EntityUid uid, ThrusterComponent component, ref StartCollideEvent args)
@@ -548,6 +551,7 @@ public sealed partial class ThrusterSystem : EntitySystem
             return;
 
         component.Colliding.Add(args.OtherEntity);
+        WGStartBurning((uid, component)); // WOLFGATE(Performance)
     }
 
     private void OnEndCollide(EntityUid uid, ThrusterComponent component, ref EndCollideEvent args)

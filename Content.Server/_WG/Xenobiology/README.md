@@ -1,6 +1,6 @@
 # Xenobiology
 
-Goobstation's slime xenobiology, ported through Trauma Station. Baby slimes eat food and latch onto creatures to digest
+Goobstation's slime xenobiology, ported through Trauma Station. Baby slimes eat food and latch onto creatures (never another slime) to digest
 them, grow into adults, and split into one to four babies once well fed; each baby may mutate into another breed, up
 through five tiers. Petting a slime tames it. The xenovac sucks slimes into a backpack tank and blows them back out.
 Dead slimes dragged onto a slime grinder become extracts, and an extract injected with plasma, water or blood (or
@@ -107,6 +107,7 @@ feeding and the hull limit.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeHeartTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeHeartTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeLatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeLatchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/XenobiologyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/XenobiologyTest.cs)
 
 ### Prototypes

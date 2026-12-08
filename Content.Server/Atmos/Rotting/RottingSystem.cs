@@ -17,6 +17,8 @@ public sealed partial class RottingSystem : SharedRottingSystem
     [Dependency] private ContainerSystem _container = default!;
     [Dependency] private DamageableSystem _damageable = default!;
 
+    private bool _wgBehind; // WOLFGATE(Performance): something still owes updates after the last walk
+
     public override void Initialize()
     {
         base.Initialize();
@@ -67,12 +69,20 @@ public sealed partial class RottingSystem : SharedRottingSystem
     {
         base.Update(frameTime);
 
+        // WOLFGATE(Performance) START: every third of a second does for timers that run in seconds
+        if (!_wgBehind && _timing.CurTick.Value % 10 != 0)
+            return;
+
+        _wgBehind = false;
+        // WOLFGATE END
+
         var perishQuery = EntityQueryEnumerator<PerishableComponent>();
         while (perishQuery.MoveNext(out var uid, out var perishable))
         {
             if (_timing.CurTime < perishable.RotNextUpdate)
                 continue;
             perishable.RotNextUpdate += perishable.PerishUpdateRate;
+            _wgBehind |= _timing.CurTime >= perishable.RotNextUpdate; // WOLFGATE(Performance): caught up a tick at a time
 
             var stage = PerishStage((uid, perishable), MaxStages);
             if (stage != perishable.Stage)
@@ -98,6 +108,7 @@ public sealed partial class RottingSystem : SharedRottingSystem
             if (_timing.CurTime < rotting.NextRotUpdate) // This is where it starts to get noticable on larger animals, no need to run every second
                 continue;
             rotting.NextRotUpdate += rotting.RotUpdateRate;
+            _wgBehind |= _timing.CurTime >= rotting.NextRotUpdate; // WOLFGATE(Performance): caught up a tick at a time
 
             if (!IsRotProgressing(uid, perishable))
                 continue;

@@ -23,7 +23,10 @@ public sealed partial class WGContractMailRun : WGContractObjective
     public int PerKilometre;
 }
 
-/// <summary>Fly a crewmate within range of each of several points in open space, logging each.</summary>
+/// <summary>
+/// Fly a crewmate within range of each of several points in open space, logging each. With a planet, a road sweep: the
+/// points lie in order along one stretch of a world's roads, reached on foot or by a vehicle a crewmate drives.
+/// </summary>
 public sealed partial class WGContractSweep : WGContractObjective
 {
     /// <summary>How many points, rolled between the two.</summary>
@@ -44,6 +47,25 @@ public sealed partial class WGContractSweep : WGContractObjective
     /// <summary>Pay added per point.</summary>
     [DataField]
     public int PerPoint;
+
+    /// <summary>Road sweep: road tiles from one point to the next; a shorter road brings them closer.</summary>
+    [DataField]
+    public int RoadSpacing = 80;
+
+    /// <summary>Road sweep: chance a reached point sets off an ambush.</summary>
+    [DataField]
+    public float AmbushChance;
+
+    /// <summary>Road sweep: who ambushes; empty for the world's own wildlife, as many as the planet's hostiles.</summary>
+    [DataField]
+    public List<WGContractSpawn> Ambush = new();
+
+    /// <summary>Road sweep: chance a reached point with no ambush turns up a cache.</summary>
+    [DataField]
+    public float CacheChance;
+
+    [DataField]
+    public EntProtoId Cache = "WGContractRoadsideCache";
 }
 
 /// <summary>Destroy every target placed aboard a wreck, such as carp nests.</summary>
