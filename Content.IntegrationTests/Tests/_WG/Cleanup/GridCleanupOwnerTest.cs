@@ -4,6 +4,7 @@ using Content.Server._Mono.Cleanup;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._NF.Shipyard.Components;
+using Content.Shared._WG.Cleanup;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -36,6 +37,7 @@ public sealed class GridCleanupOwnerTest
 
         await server.WaitAssertion(() =>
         {
+            server.CfgMan.SetCVar(WGCleanupCVars.OwnedShipDuration, 0f);
             var wreck = CreateHull(entMan, map);
             Assert.That(GetsCleaned(server, wreck), Is.True, "A hull with no deed should go, or this test shows nothing.");
 
@@ -65,6 +67,7 @@ public sealed class GridCleanupOwnerTest
             entMan.DeleteEntity(body);
             entMan.DeleteEntity(ship);
             entMan.DeleteEntity(wreck);
+            server.CfgMan.SetCVar(WGCleanupCVars.OwnedShipDuration, WGCleanupCVars.OwnedShipDuration.DefaultValue);
         });
 
         await pair.CleanReturnAsync();
@@ -85,6 +88,7 @@ public sealed class GridCleanupOwnerTest
         EntityUid body = default;
         await server.WaitPost(() =>
         {
+            server.CfgMan.SetCVar(WGCleanupCVars.OwnedShipDuration, 0f);
             ship = CreateHull(entMan, map);
             entMan.AddComponent<ShuttleDeedComponent>(ship);
             entMan.AddComponent<ShipOwnershipComponent>(ship).OwnerUserId = session.UserId;
@@ -103,6 +107,64 @@ public sealed class GridCleanupOwnerTest
 
             entMan.System<MobStateSystem>().ChangeMobState(body, MobState.Dead);
             Assert.That(GetsCleaned(server, ship), Is.True, "A dead, disconnected owner's ship should still go.");
+            server.CfgMan.SetCVar(WGCleanupCVars.OwnedShipDuration, WGCleanupCVars.OwnedShipDuration.DefaultValue);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Once its owners are gone, a deeded ship waits its own time, however fast other grids' timers run.</summary>
+    [Test]
+    public async Task OwnedShipWaitsByTheClock()
+    {
+        const float wait = 3f;
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var cleanup = entMan.System<GridCleanupSystem>();
+        EntityUid ship = default;
+
+        await server.WaitAssertion(() =>
+        {
+            // only the calls below may take the ship
+            server.CfgMan.SetCVar(WGCleanupCVars.GridInterval, 0f);
+            server.CfgMan.SetCVar(WGCleanupCVars.OwnedShipDuration, wait);
+
+            ship = CreateHull(entMan, map);
+            entMan.EnsureComponent<GridCleanupGridComponent>(ship).CleanupAcceleration = 1000f;
+            Assert.That(cleanup.WGShouldEntityCleanup(ship), Is.False);
+            Assert.That(cleanup.WGShouldEntityCleanup(ship), Is.True, "Without a deed this hull should go at once, or this test shows nothing.");
+
+            entMan.AddComponent<ShuttleDeedComponent>(ship);
+            Assert.That(GetsCleaned(server, ship), Is.False, "An owned ship went on the timer other grids have.");
+        });
+
+        await pair.RunSeconds(wait - 1f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(GetsCleaned(server, ship), Is.False, "An owned ship went early.");
+
+            // how everything that starts the wait over does it
+            entMan.GetComponent<GridCleanupGridComponent>(ship).CleanupAccumulator = TimeSpan.Zero;
+            Assert.That(GetsCleaned(server, ship), Is.False);
+        });
+
+        await pair.RunSeconds(wait - 1f);
+        await server.WaitAssertion(() =>
+            Assert.That(GetsCleaned(server, ship), Is.False, "The wait didn't start over."));
+
+        await pair.RunSeconds(2f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(cleanup.WGShouldEntityCleanup(ship), Is.True, "An abandoned ship should still go.");
+
+            server.CfgMan.SetCVar(WGCleanupCVars.OwnedShipDuration, float.NaN);
+            Assert.That(cleanup.WGShouldEntityCleanup(ship), Is.False, "A wait that isn't a number should never end.");
+
+            server.CfgMan.SetCVar(WGCleanupCVars.OwnedShipDuration, WGCleanupCVars.OwnedShipDuration.DefaultValue);
+            server.CfgMan.SetCVar(WGCleanupCVars.GridInterval, WGCleanupCVars.GridInterval.DefaultValue);
+            entMan.DeleteEntity(ship);
         });
 
         await pair.CleanReturnAsync();

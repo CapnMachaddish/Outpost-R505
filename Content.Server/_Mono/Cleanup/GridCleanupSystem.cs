@@ -43,6 +43,7 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
         Subs.CVar(_cfg, MonoCVars.GridCleanupMaxValue, val => _maxValue = val, true);
         Subs.CVar(_cfg, MonoCVars.GridCleanupDuration, val => _duration = WGDuration(val), true); // WOLFGATE(Cleanup): a duration that isn't a number never ends, where it left the old one running
         Subs.CVar(_cfg, MonoCVars.GridCleanupAggressiveTiles, val => _aggressiveTiles = val, true);
+        Subs.CVar(_cfg, WGCleanupCVars.OwnedShipDuration, val => _wgOwnedWait = WGDuration(val), true); // WOLFGATE(Cleanup): an owned ship's own wait
         WGSubscribeInterval(WGCleanupCVars.GridInterval); // WOLFGATE(Cleanup): the hard-coded 300 s as a cvar
     }
 
@@ -78,6 +79,12 @@ public sealed partial class GridCleanupSystem : BaseCleanupSystem<MapGridCompone
         else if (WGOwnerKeeps((uid, state), WGStep(state.CleanupAcceleration, scale)))
         {
             return false;
+        }
+        // WOLFGATE END
+        // WOLFGATE(Cleanup) START: an owned ship waits its own time on the clock
+        else if (WGOwnedShipWait((uid, state), WGStep(state.CleanupAcceleration, scale), out var due))
+        {
+            return due;
         }
         // WOLFGATE END
         // see if we should update timer or just be deleted

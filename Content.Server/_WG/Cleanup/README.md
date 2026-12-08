@@ -16,8 +16,9 @@ Keeps Mono's cleanup systems (`Content.Server/_Mono/Cleanup`) safe and cheap at 
   (`GridCleanupSystem.Owners.cs`). Without that, a bought ship worth 30,000 or less with its IFF label hidden, no
   charged APC and nobody within 628 m was deleted after half an hour. An owner is any account in
   `WGShipAdminSystem.OwnerAccounts` that is connected and has joined, or is disconnected with a living body, and
-  anyone connected who carries the deed. Each check, every 5 minutes, that finds one starts the wait over, so an
-  abandoned hull still goes half an hour later. A ship kept for as long as cleanup waits is logged: `Kept owned ship ... from cleanup`.
+  anyone connected who carries the deed. Each check that finds one starts the wait over, so an
+  abandoned hull goes `wg.cleanup.owned_ship_duration` (half an hour) later, however short the wait for other grids is.
+  A ship kept for as long as cleanup waits is logged: `Kept owned ship ... from cleanup`.
 
 `CleanupRadiusTest`, `CleanupPlayerSnapshotTest`, `GridCleanupOwnerTest` and `CleanupCVarTest` cover it.
 
@@ -35,6 +36,7 @@ started with.
 | `mono.cleanup.debug` | false | Every system starts a pass each 15 s, and a grid pass still counts as a whole `grid_interval`, so grid timers run 20 times fast at the defaults. For testing; on a live server set the intervals instead. |
 | `mono.cleanup.log` | true | An info line per deleted entity. |
 | `mono.grid_cleanup_duration` | 1800 | How long a grid must be free of players, power, a shown IFF label and value before it goes. It goes on the first pass after the timer is full, one interval later. Not a number: never. |
+| `wg.cleanup.owned_ship_duration` | 1800 | A deeded ship's wait in place of `grid_cleanup_duration`, from when its last owner left the round. It goes by the clock: `mono.cleanup.debug` and the ship's size don't shorten it. Zero or less: the same wait as any grid. Not a number: never. |
 | `mono.grid_cleanup_aggressive_tiles` | 10 | A grid with fewer tiles (mass, so dense rock counts for more) has its timer sped up by `tiles / this` and its player distance cut by the square of that. Zero switches the scaling off; negative keeps every grid. |
 | `mono.cleanup.grid.distance` | 628 | A player this close restarts a grid's timer. Zero or less keeps every grid. |
 | `mono.cleanup.grid.max_value` | 30000 | A grid appraised above this is kept. Not a number keeps every grid. |
@@ -83,15 +85,19 @@ the ramming was, wherever the ship is by then.
   - fail closed, an invalid protection radius must not permit cleanup or reach the spatial query
   - distance check against a player snapshot rebuilt each tick, not a spatial lookup per call
   - price-scaled cleanup can produce zero or non-finite radii, preserve the entity in that case
-- [`Content.Server/_Mono/Cleanup/GridCleanupStateComponent.cs`](../../_Mono/Cleanup/GridCleanupStateComponent.cs): how long only an owner in the round has kept this ship from the timer above
+- [`Content.Server/_Mono/Cleanup/GridCleanupStateComponent.cs`](../../_Mono/Cleanup/GridCleanupStateComponent.cs)
+  - how long only an owner in the round has kept this ship from the timer above
+  - when an owned ship's own wait began
 - [`Content.Server/_Mono/Cleanup/GridCleanupSystem.cs`](../../_Mono/Cleanup/GridCleanupSystem.cs)
   - a duration that isn't a number never ends, where it left the old one running
+  - an owned ship's own wait
   - the hard-coded 300 s as a cvar
   - a wait that never ends
   - no tiles or a negative tile cvar would divide the timer step by zero or run it backwards
   - a max value that isn't a number keeps the grid
   - nothing to keep it from
   - a deeded ship is kept, its timer held at zero, while an owner is in the round
+  - an owned ship waits its own time on the clock
   - by the interval this pass started with, without overflowing
 - [`Content.Server/_Mono/Cleanup/MobCleanupSystem.cs`](../../_Mono/Cleanup/MobCleanupSystem.cs): the hard-coded 300 s as a cvar
 - [`Content.Server/_Mono/Cleanup/SpaceCleanupSystem.cs`](../../_Mono/Cleanup/SpaceCleanupSystem.cs)

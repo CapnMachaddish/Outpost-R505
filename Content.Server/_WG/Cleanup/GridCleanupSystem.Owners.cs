@@ -8,12 +8,14 @@ using Content.Shared.Mobs.Systems;
 using Robust.Server.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Mono.Cleanup;
 
-/// <summary>Keeps a deeded ship from grid cleanup while one of its owners is in the round.</summary>
+/// <summary>Keeps a deeded ship from grid cleanup while one of its owners is in the round, and gives it a longer wait after.</summary>
 public sealed partial class GridCleanupSystem
 {
+    [Dependency] private IGameTiming _wgTiming = default!;
     [Dependency] private IPlayerManager _wgPlayers = default!;
     [Dependency] private MobStateSystem _wgMobState = default!;
     [Dependency] private SharedMindSystem _wgMind = default!;
@@ -25,6 +27,9 @@ public sealed partial class GridCleanupSystem
 
     /// <summary>Longest wait or timer step, in seconds: about 3,000 years, so adding the two can't overflow.</summary>
     private const double WGLongest = 1e11;
+
+    /// <summary>How long a deeded ship waits once no owner is in the round; zero leaves it the wait every grid has.</summary>
+    private TimeSpan _wgOwnedWait;
 
     /// <summary>The wait as a time span; one that isn't a number, or is too long to hold, never ends.</summary>
     private static TimeSpan WGDuration(float seconds)
@@ -65,6 +70,31 @@ public sealed partial class GridCleanupSystem
         if (grid.Comp.WGKeptFor >= _duration)
             Log.Info($"Kept owned ship {ToPrettyString(grid)} from cleanup: {owner} is in the round");
 
+        return true;
+    }
+
+    /// <summary>
+    /// Runs a deeded ship's own wait, which goes by the clock: debug passes, its size and its acceleration don't
+    /// shorten it. Returns false for a grid that waits like any other.
+    /// </summary>
+    private bool WGOwnedShipWait(Entity<GridCleanupGridComponent> grid, TimeSpan step, out bool due)
+    {
+        due = false;
+        if (_wgOwnedWait <= TimeSpan.Zero || !HasComp<ShuttleDeedComponent>(grid))
+        {
+            grid.Comp.WGWaitingSince = null;
+            return false;
+        }
+
+        // anything that starts the wait over zeroes the ordinary timer
+        var now = _wgTiming.CurTime;
+        if (grid.Comp.WGWaitingSince is not { } since || grid.Comp.CleanupAccumulator <= TimeSpan.Zero)
+        {
+            grid.Comp.WGWaitingSince = since = now;
+            grid.Comp.CleanupAccumulator = step > TimeSpan.Zero ? step : TimeSpan.FromTicks(1);
+        }
+
+        due = _wgOwnedWait != WGNever && now - since >= _wgOwnedWait;
         return true;
     }
 

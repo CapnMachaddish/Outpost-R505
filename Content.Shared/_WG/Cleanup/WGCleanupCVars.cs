@@ -13,6 +13,13 @@ public sealed class WGCleanupCVars
     public static readonly CVarDef<float> GridInterval =
         CVarDef.Create("wg.cleanup.grid_interval", 300f, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Seconds a deeded ship is left once no owner is in the round, in place of mono.grid_cleanup_duration and by the
+    /// clock, whatever mono.cleanup.debug does. Zero or less gives it the wait every grid has.
+    /// </summary>
+    public static readonly CVarDef<float> OwnedShipDuration =
+        CVarDef.Create("wg.cleanup.owned_ship_duration", 1800f, CVar.SERVERONLY);
+
     /// <summary>Seconds between mob cleanup passes. Zero or less turns the passes off.</summary>
     public static readonly CVarDef<float> MobInterval =
         CVarDef.Create("wg.cleanup.mob_interval", 300f, CVar.SERVERONLY);
