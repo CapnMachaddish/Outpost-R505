@@ -11046,3 +11046,14 @@ Entries:
   id: 100693
   time: '2026-12-07T23:31:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/988
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed players rubber-banding through open firelocks and airlocks, and
+        shots stopping at open airlocks.
+    - type: Fix
+      message: Reduced server physics cost on engine v297 at high population.
+  id: 100694
+  time: '2026-12-08T00:08:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/983
