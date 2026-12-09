@@ -83,6 +83,7 @@ namespace Content.Server.Database
         public DbSet<WolfgateShipCommandPreset> WolfgateShipCommandPreset { get; set; } = null!; // WOLFGATE(ShipCommand): players' ship presets
         public DbSet<WolfgateNanoChatNumber> WolfgateNanoChatNumber { get; set; } = null!; // WOLFGATE(NanoChat): each character's number
         public DbSet<WolfgatePainting> WolfgatePainting { get; set; } = null!; // WOLFGATE(Paintings): the art catalogue
+        public DbSet<WolfgateCharacterFaction> WolfgateCharacterFaction { get; set; } = null!; // WOLFGATE(FactionLock): per-character faction lock
         public DbSet<WolfgateAdminObserver> WolfgateAdminObserver { get; set; } = null!; // WOLFGATE(AdminObserver): admins' observer settings
         // WOLFGATE(AHelpTickets) START: ahelp tickets and their messages, kept for good
         public DbSet<WolfgateAhelpTicket> WolfgateAhelpTicket { get; set; } = null!;
@@ -611,6 +612,14 @@ namespace Content.Server.Database
             modelBuilder.Entity<WolfgateCompanyApplication>()
                 .HasIndex(a => new { a.CompanyId, a.ProfileId })
                 .IsUnique();
+            // WOLFGATE END
+
+            // WOLFGATE(FactionLock) START: a character's faction lock goes with the character
+            modelBuilder.Entity<WolfgateCharacterFaction>()
+                .HasOne(f => f.Profile)
+                .WithOne()
+                .HasForeignKey<WolfgateCharacterFaction>(f => f.ProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
             // WOLFGATE END
 
             // WOLFGATE(Photography) START: a saved album belongs to a character
@@ -2401,6 +2410,21 @@ namespace Content.Server.Database
         public string Message { get; set; } = "";
 
         public DateTime CreatedAt { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(FactionLock) START: per-character faction lock
+    /// <summary>A character's locked faction; one per character, cleared only by an admin.</summary>
+    public class WolfgateCharacterFaction
+    {
+        [Key]
+        public int ProfileId { get; set; }
+        public Profile Profile { get; set; } = null!;
+
+        [Required, MaxLength(64)]
+        public string Faction { get; set; } = string.Empty;
+
+        public DateTime LockedAt { get; set; }
     }
     // WOLFGATE END
 

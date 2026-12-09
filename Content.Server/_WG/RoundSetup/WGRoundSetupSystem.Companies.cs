@@ -17,7 +17,7 @@ public sealed partial class WGRoundSetupSystem
     /// <summary>Flies the crew under the host's company, or under none.</summary>
     private bool SetCrewCompany(Lobby lobby, ICommonSession host, int? companyId)
     {
-        if (companyId is { } id && !_companies.CanFieldCrew(host, id))
+        if (companyId is { } id && (lobby.Scenario == WGRoundScenario.FactionShip || !_companies.CanFieldCrew(host, id)))
             return false;
         lobby.CompanyId = companyId;
         if (companyId == null && WGRoundSetupPolicy.IsCompanyAccess(lobby.Access))
