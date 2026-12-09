@@ -33,7 +33,7 @@ wg-melee-mode-examine = Attack mode: [color=yellow]{ $mode }[/color]. { $descrip
 wg-melee-mode-slash = Slash
 wg-melee-mode-slash-desc = Hits in a wider arc. Cuts arteries and tendons more easily.
 wg-melee-mode-stab = Stab
-wg-melee-mode-stab-desc = Hits farther in a narrow line. Goes through some armor, hits organs more easily and winds up faster.
+wg-melee-mode-stab-desc = Hits farther in a narrow line. Goes through some armor, hits organs more easily and drains guards less.
 wg-melee-mode-blunt = Strike
 wg-melee-mode-blunt-desc = Each hit also causes stamina damage. Causes concussions and dislocations more easily.
 wg-melee-mode-sunder = Sunder
@@ -45,3 +45,5 @@ ui-options-function-wg-melee-dodge = Dodge (while you move)
 ui-options-function-wg-melee-cycle-mode = Change attack mode
 
 guide-entry-wg-melee-combat = Melee Combat
+
+wg-blocking-fraction-raised = Raised in your guard, it blocks [color=lightblue]{$value}%[/color] of the damage from the front and:

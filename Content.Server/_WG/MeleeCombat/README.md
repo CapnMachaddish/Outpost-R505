@@ -8,7 +8,7 @@ Keys are in the human context (options, "Melee combat"), in combat mode only:
 
 | Key | Default | What it does |
 |---|---|---|
-| Guard | Space (hold) | A frontal cone (120°, measured from `ConeSetback` behind the body) turns blows into stamina loss and slows you. Raising it costs `GuardRaiseCost`, which a parry or deflection refunds. Holding it drains stamina. A held guard pays `LightGuardShare` (70%) of what a fighter's light blow cost to swing, chain surcharge aside, so holding guard outlasts mashing and a parry wins outright; a heavy blow, or one from a body that pays nothing to swing, costs `GuardStaminaRatio` per point of damage, `HeavyGuardDrain` (1.5×) more for a heavy. If the stamina runs out, the guard breaks and you're exposed. |
+| Guard | Space (hold) | Works lying down or getting up too, so a floored fighter can turn blows aside and finish standing (it can't swing or dodge there). A frontal cone (120°, measured from `ConeSetback` behind the body) turns blows into stamina loss and slows you. Raising it costs `GuardRaiseCost`, which a parry or deflection refunds. Holding it drains stamina. A held guard pays `LightGuardShare` (70%) of what a fighter's light blow cost to swing, chain surcharge aside, so holding guard outlasts mashing and a parry wins outright; a heavy blow, or one from a body that pays nothing to swing, costs `GuardStaminaRatio` per point of damage, `HeavyGuardDrain` (1.5×) more for a heavy. If the stamina runs out, the guard breaks and you're exposed. |
 | (tap Guard) | | Raising guard opens a quarter-second parry window, once a second, if `ParryMinStamina` is left; a tap before it's ready clicks for you alone. A parried light blow leaves the attacker exposed, locked out of attacking and dodging, slowed and winded, refunds the raise plus `ParryStaminaRefund`, and grants a riposte. A heavy blow in the window is deflected instead: half the guard cost, the raise refunded, a riposte, and the attacker staggers; a deflection always holds, its cost going through `Wind`. Both parry and deflect open a brief (`ParryAutoDefendTime`) all-around auto-defend window against other attackers in 1vX fights. A mode with `deflectable: false` (Sunder) isn't deflected: a fresh guard pays the held price and can break. Only a clash stops the whole cleave (`SwingStopped`). |
 | Heavy | right click | Winds up a telegraphed heavy blow (red wedge, drawn in full at the weapon's mode-adjusted `Angle` and `Range` with a bright edge sweeping out as the countdown) that lands on its own when the windup ends, stepping forward slightly (`HeavyLungeDistance`) when grounded, for 1.75× damage and `HeavyArmorPenetration` extra. On a wound host the struck part's share is all the damage the body takes, so `HeavyPartDamageMultiplier` defaults to 1 here instead of Shitmed's 0.5, which made a heavy weaker than a light. The stamina is paid up front and turning is slowed (`WindupTurnSpeed`). A blow that lands before `WindupCommitShare` breaks it; past that the heavy is committed (darker red, pulsing rim, and a metal scrape heard nearby, played once per windup by the server): it only hurts, can no longer be feinted or dodge-cancelled, and the body turns at `WindupCommitTurnSpeed`. A heavy blow on it clashes once it has run `ClashReadyTime`, committed or not. A mark in the mode's colour and pattern (Slash strokes, Stab chevrons, Strike rings, Sunder teeth) shows the attack mode. The blow goes along the facing, not to the cursor. A windup ends as soon as its weapon leaves the hand. |
 | (Guard during a windup) | | Feint: breaks off the windup between a brief grace window (`FeintMinTime`) and `WindupCommitShare`; catching someone refunds `FeintCatchRefund`. Anyone within the weapon's reach plus `FeintReach` who raised guard or dodged against it (still active or ended within `FeintGuardMemory`) loses their parry or evade window, can't attack or dodge for `FeintCatchLock` and is vulnerable (no parry, double guard cost). |
@@ -91,13 +91,36 @@ Every number is a `WGMeleeStat` in the `wgMeleeTuning` prototype `WGMeleeDefault
 `WGMeleeStatEvent`, which is raised on the weapon and then the body. A trait, augment, skill or piece of gear changes
 a number by subscribing to that event; nothing reads a tuning value directly. Per-item numbers need no code:
 `WGMeleeStatModifiers` multiplies and adds to stats when its item is the weapon (a greatsword's longer windup), or,
-with `offhand: true`, whenever it's held (a buckler's wider guard). A weapon can pin its own modes with
+with `offhand: true`, whenever it's held (a buckler's wider guard). On a body it changes every number read for that
+body: oni breathe at half `BreathRegen`, and in place of their old 1.2× melee damage they carry a 125-point stamina
+pool that decays at 5.5 a second instead of 5, so with half breath they recover 8 a second in a fight
+(a human 10). A weapon can pin its own modes with
 `WGMeleeModes`. Otherwise it gets the tuning's `autoModes` for its main damage type.
 
-Shields: holding guard while a shield's block is raised (the upstream block action, which roots you in place)
-widens the guard cone by `ShieldGuardArc` and multiplies its cost by `ShieldGuardCost`. Both are read with the shield
-as the weapon, so one shield can be better at it than another. A blow that breaks through still meets the shield's
-own damage reduction.
+Shields: guarding with a switched-on hand shield in hand raises it (`HeldShield`). Upstream's block action, which
+rooted its user and covered every side, is no longer granted for hand shields. A raised shield widens the guard cone
+by `ShieldGuardArc` and multiplies its cost by `ShieldGuardCost`, both read with the shield as the weapon, so one
+shield can be better at it than another. It also meets shots that come in through that cone (`ShieldCovers`, judged
+back along a moving shot or toward whoever dealt the hit): the shield takes its `activeBlockFraction` of them, and a
+held reflector that is a shield (the energy and mirror shields) turns shots only then. The guard pays for each shot the
+shield takes or turns as for a heavy blow (`TryShieldTake`, damage × `GuardStaminaRatio`, cheapened by the shield),
+and gives way when it can't, letting that shot through. Hooks: `BlockingSystem.Guard.cs` and `ReflectSystem.Guard.cs`
+with marked edits in `BlockingSystem`, `BlockingSystem.User` and `ReflectSystem`.
+
+A lowered hand shield soaks and turns nothing: upstream's passive block sent half of every hit from any side into the
+shield, a second health bar that made a shield in the off hand mandatory, and the energy shield reflected 90% of
+lasers while simply switched on. Worn blocking items keep their passive block, and so does a hand shield with
+`WGPassiveBlock` (the heavy ballistic shield, which halves its bearer's speed for it). Reflectors that aren't shields,
+such as energy swords and reflective vests, work as before.
+
+The Zaslon augment's hand shield (`WGHandShieldSystem`, Augments) is raised by its own action and pays shots from its
+charge, but each melee blow it soaks also goes through `TryShieldTake`, at the same price as a held shield's guard. A
+guard raised beside it pays its own costs from stamina instead of the augment's charge.
+
+Shoves: a shove takes `PushProbability` × the crit threshold of stamina straight, so a fighter whose guard had drained
+them could be shoved into a knockdown. A shove into the front of a raised guard (`TryGuardShove`, from a marked hook in
+`StaminaSystem.OnDisarmed`) goes through `Wind` instead and sounds as a guarded blow; it can still knock the weapon
+from a hand. From behind, or into an exposed fighter, it lands in full.
 
 Upstream's goob heavy-attack stamina line is commented out, since the windup pays for the blow. That line also gave
 back stamina on a heavy blow that hit nothing.
@@ -125,15 +148,20 @@ scratch for SS14. No code was ported.
 
 ### Shared
 
+- [`Content.Shared/_WG/MeleeCombat/BlockingSystem.Guard.cs`](../../../Content.Shared/_WG/MeleeCombat/BlockingSystem.Guard.cs)
+- [`Content.Shared/_WG/MeleeCombat/ReflectSystem.Guard.cs`](../../../Content.Shared/_WG/MeleeCombat/ReflectSystem.Guard.cs)
+- [`Content.Shared/_WG/MeleeCombat/StaminaSystem.Guard.cs`](../../../Content.Shared/_WG/MeleeCombat/StaminaSystem.Guard.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatantComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatantComponent.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Moves.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Moves.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Shields.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Shields.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeEvents.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeEvents.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeIconPrototype.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeIconPrototype.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleePrototypes.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleePrototypes.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeStatModifiersComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeStatModifiersComponent.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGPassiveBlockComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGPassiveBlockComponent.cs)
 
 ### Client
 
@@ -182,6 +210,14 @@ scratch for SS14. No code was ported.
   - a fighter winds a heavy blow up first; it lands when the windup ends
   - attack modes adjust reach
   - attack modes adjust heavy arc
+- [`Content.Shared/Blocking/BlockingSystem.cs`](../../../Content.Shared/Blocking/BlockingSystem.cs)
+  - a hand shield is raised by the melee guard, not its own action
+  - a hand shield blocks only raised in a guard, so it shows those numbers
+- [`Content.Shared/Blocking/BlockingSystem.User.cs`](../../../Content.Shared/Blocking/BlockingSystem.User.cs)
+  - a hand shield is raised by the melee guard and covers its front; lowered, it soaks nothing
+  - was blocking.IsBlocking
+  - a shield held up in its holder's guard takes its raised modifier
+- [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs): a shove into a raised guard only winds its target, so it can't floor a guarding fighter
 - [`Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs`](../../../Content.Shared/Weapons/Melee/MeleeWeaponComponent.cs): a heavy lands whole; on a wound host the part's share is all the damage, and HeavyDamageMultiplier sets the bonus
 - [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs)
   - guard, parry and windups decide each swing
@@ -195,10 +231,14 @@ scratch for SS14. No code was ported.
   - attack modes adjust heavy arc
   - an evasion, guard or deflection stops the blow on that body; a clash stops the whole swing
   - a heavy blow's stamina is paid on its windup; this also refunded it on a whiff
+- [`Content.Shared/Weapons/Reflect/ReflectSystem.cs`](../../../Content.Shared/Weapons/Reflect/ReflectSystem.cs)
+  - a hand shield turns shots only raised in a guard facing them
+  - the guard pays for a shot its shield turned
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): guard, dodge and attack mode keys, on keys free in the human context
 - [`Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml`](../../../Resources/Prototypes/_EinsteinEngines/Entities/Mobs/Player/silicon_base.yml): IPCs fight with guard, parry, dodge and windups like other species
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/mantis_blade.yml): a slight edge on light hits, so a pair with its follow-ups can't take a limb in two clicks
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/stasisbaton.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Melee/stasisbaton.yml): batons are clubs in melee
+- [`Resources/Prototypes/_Mono/Entities/Objects/Shields/shields.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Shields/shields.yml): walking cover still blocks lowered, paid for by halving its bearer's speed
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/sword.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Melee/sword.yml)
   - the wield bonus's Shock moves to Heat, so a wielded heavy stays under the internal burn's 15
   - Shock stays under the internal burn's 15 through every melee multiplier, so a hit can't spasm-stun
@@ -209,5 +249,14 @@ scratch for SS14. No code was ported.
   - a lit baton hits as a shock club instead of for nothing
   - batons are clubs in melee; only a thrown baton still stuns
   - half the winding, so its concussive heavy can't chain into a stamina knockdown
+- [`Resources/Prototypes/Nyanotrasen/Damage/modifier_sets.yml`](../../../Resources/Prototypes/Nyanotrasen/Damage/modifier_sets.yml): was 0.85; oni lean on stamina instead
+- [`Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/oni.yml`](../../../Resources/Prototypes/Nyanotrasen/Entities/Mobs/Species/oni.yml)
+  - was 15; oni no longer trade guns for a melee damage bonus
+  - oni hold out longer in melee instead of hitting harder
+  - a deeper stamina pool; with half breath it recovers 8 a second in a fight
+- [`Resources/ServerInfo/Guidebook/Mobs/_DV/Oni.xml`](../../../Resources/ServerInfo/Guidebook/Mobs/_DV/Oni.xml)
+  - resistances were cut from 15% to 10%
+  - oni hold out longer in melee instead of hitting harder
+  - oni catch their breath at half rate in melee
 
 <!-- WOLFGATE-GENERATED END -->

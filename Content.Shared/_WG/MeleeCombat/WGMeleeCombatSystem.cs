@@ -3,7 +3,6 @@ using Content.Shared._Goobstation.Weapons.Multihit;
 using Content.Shared._Mono.Claws;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.Wounds;
-using Content.Shared.Blocking.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -162,7 +161,9 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         if (_proto.TryIndex(tuning, out var proto))
             proto.Stats.TryGetValue(stat, out value);
 
-        // The weapon's own numbers, then anything else in hand that changes its holder's.
+        // The body's own numbers, the weapon's, then anything else in hand that changes its holder's.
+        if (weapon != user && TryComp<WGMeleeStatModifiersComponent>(user, out var body))
+            value = body.Apply(stat, value);
         if (weapon is { } swung && TryComp<WGMeleeStatModifiersComponent>(swung, out var own))
             value = own.Apply(stat, value);
         foreach (var item in _hands.EnumerateHeld(user))
@@ -172,7 +173,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         }
 
         if (stat is WGMeleeStat.GuardArc or WGMeleeStat.GuardStaminaRatio or WGMeleeStat.LightGuardShare &&
-            RaisedShield(user) is { } shield)
+            HeldShield(user) is { } shield)
         {
             value = stat == WGMeleeStat.GuardArc
                 ? value + Stat(user, shield, WGMeleeStat.ShieldGuardArc)
@@ -184,18 +185,6 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             RaiseLocalEvent(held, ref ev);
         RaiseLocalEvent(user, ref ev);
         return ev.Value;
-    }
-
-    /// <summary>A shield in hand whose block is raised: it widens and cheapens the guard while it holds you in place.</summary>
-    private EntityUid? RaisedShield(EntityUid user)
-    {
-        foreach (var item in _hands.EnumerateHeld(user))
-        {
-            if (TryComp<BlockingComponent>(item, out var blocking) && blocking.IsBlocking && blocking.User == user)
-                return item;
-        }
-
-        return null;
     }
 
     private TimeSpan Seconds(EntityUid user, EntityUid? weapon, WGMeleeStat stat)
@@ -688,16 +677,17 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             }
 
             var ent = (uid, combatant);
-            if (!CanFight(uid) || TryComp<StaminaComponent>(uid, out var stamina) && stamina.Critical)
+            if (!CanGuard(uid) || TryComp<StaminaComponent>(uid, out var stamina) && stamina.Critical)
             {
                 LowerGuard(ent);
                 EndWindup(ent);
                 continue;
             }
 
-            // A windup ends at once when its weapon leaves the hand, and lapses if its blow never came.
-            if (combatant.WindupWeapon is { } winding &&
-                (HeldWeapon(uid) != winding || now > combatant.WindupEnd + TimeSpan.FromSeconds(1)))
+            // A windup ends at once when its body goes down or its weapon leaves the hand, and lapses if its blow never
+            // came. A guard holds on the floor.
+            if (combatant.WindupWeapon is { } winding && (_standing.IsDown(uid) ||
+                HeldWeapon(uid) != winding || now > combatant.WindupEnd + TimeSpan.FromSeconds(1)))
                 EndWindup(ent);
 
             if (_net.IsServer && combatant.WindupWeapon is { } committing && !combatant.CommitCued &&
@@ -737,8 +727,16 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     /// <summary>Whether a body is fit to fight: alive, standing, unstunned and in combat mode.</summary>
     public bool CanFight(EntityUid uid)
     {
-        return _mobState.IsAlive(uid) && !_standing.IsDown(uid) && !HasComp<StunnedComponent>(uid) &&
-               _combatMode.IsInCombatMode(uid);
+        return CanGuard(uid) && !_standing.IsDown(uid);
+    }
+
+    /// <summary>
+    /// Whether a body can guard and parry: alive, unstunned and in combat mode, standing or not, so a floored fighter
+    /// can turn blows aside and finish standing.
+    /// </summary>
+    public bool CanGuard(EntityUid uid)
+    {
+        return _mobState.IsAlive(uid) && !HasComp<StunnedComponent>(uid) && _combatMode.IsInCombatMode(uid);
     }
 
     /// <summary>The melee weapon a body holds, or the body itself when it fights with its fists.</summary>

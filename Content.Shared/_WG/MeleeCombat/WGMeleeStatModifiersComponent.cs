@@ -3,8 +3,9 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._WG.MeleeCombat;
 
 /// <summary>
-/// Per-item melee numbers: a greatsword's longer windup, a dagger's cheaper swing, a shield's wider guard. Applied
-/// when the item is the weapon a number is read for, or, with <see cref="Offhand"/>, whenever it's held.
+/// Per-item or per-body melee numbers: a greatsword's longer windup, a dagger's cheaper swing, a shield's wider guard,
+/// a species' slower breath. Applied when the item is the weapon a number is read for, or, with
+/// <see cref="Offhand"/>, whenever it's held. On a body, applied to every number read for it.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class WGMeleeStatModifiersComponent : Component

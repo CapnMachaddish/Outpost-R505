@@ -23,10 +23,9 @@
     share: 0.6
   damageMultiplier: 0.95
   armorPenetration: 0.15
-  windupMultiplier: 0.9
-  rangeMultiplier: 1.15
+  rangeMultiplier: 1.15 # winds up like any heavy, so its reach is readable
   angleMultiplier: 0.65
-  guardDrainMultiplier: 0.8
+  guardDrainMultiplier: 0.7
   clashMultiplier: 0.8
   woundRules:
     WGWolfmedRuleArterialBleedPiercing: 0.8

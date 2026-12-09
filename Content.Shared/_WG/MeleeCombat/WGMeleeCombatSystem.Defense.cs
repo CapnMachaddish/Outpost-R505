@@ -39,7 +39,7 @@ public sealed partial class WGMeleeCombatSystem
     public bool TryRaiseGuard(Entity<WGMeleeCombatantComponent> ent, bool parry = true)
     {
         var (uid, combatant) = ent;
-        if (combatant.Guarding || combatant.WindupWeapon != null || !CanFight(uid) || IsExposed(uid))
+        if (combatant.Guarding || combatant.WindupWeapon != null || !CanGuard(uid) || IsExposed(uid))
             return false;
 
         var now = _timing.CurTime;
@@ -228,6 +228,22 @@ public sealed partial class WGMeleeCombatSystem
             Loc.GetString("wg-melee-guard-broken", ("target", target)), target, attacker, PopupType.MediumCaution);
         Land(attacker, target, weapon, defender, mode, damage, heavy);
         return false;
+    }
+
+    /// <summary>
+    /// A shove into the front of a raised guard only winds its target, as a guarded blow would, so a shove can't knock a
+    /// guarding fighter down. Returns false when the guard doesn't meet it. Server-side, as disarms are.
+    /// </summary>
+    public bool TryGuardShove(EntityUid target, EntityUid shover, float stamina)
+    {
+        if (!TryComp<WGMeleeCombatantComponent>(target, out var defender) || !defender.Guarding || IsExposed(target) ||
+            !Faces(target, shover, Stat(target, HeldWeapon(target), WGMeleeStat.GuardArc)))
+            return false;
+
+        Wind(target, stamina, shover);
+        _audio.PlayPvs(GuardSound, target);
+        Effect(WGMeleeEffect.Guarded, target, shover, null, null);
+        return true;
     }
 
     /// <summary>
