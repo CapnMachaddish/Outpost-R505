@@ -11250,3 +11250,19 @@ Entries:
   id: 100706
   time: '2026-12-09T10:18:47.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1034
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        The first time a character joins a military or political faction (TSF,
+        PDV, Viper Group, USSP, ASF, MMC, Underground), it is locked to that
+        faction. It can still play Vagrant, Caelestinus and Medical. Admins can
+        reset the lock. USSP and MMC share the lock
+    - type: Tweak
+      message: >-
+        Player company perks (company radio, ID tag, rank kit, payroll and cuts)
+        now apply only when you spawn in a Vagrant job. Faction jobs pause them
+        without removing you from the company.
+  id: 100707
+  time: '2026-12-09T12:32:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1025
