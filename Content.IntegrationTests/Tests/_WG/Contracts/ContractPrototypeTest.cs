@@ -120,7 +120,8 @@ public sealed class ContractPrototypeTest
                 if (contract.Objective.Planet is { } planet)
                 {
                     Check(contract.Objective is WGContractRecovery or WGContractClear or WGContractRepair or WGContractDownload
-                        or WGContractInspect or WGContractSurvey or WGContractConstruct or WGContractSweep, id, "this objective can't run on a planet");
+                        or WGContractInspect or WGContractSurvey or WGContractConstruct or WGContractSweep or WGContractSupply, id,
+                        "this objective can't run on a planet");
                     Check(planet.Hostiles.X >= 0 && planet.Hostiles.X <= planet.Hostiles.Y, id, "bad planet hostile count");
                     foreach (var world in planet.Worlds)
                     {

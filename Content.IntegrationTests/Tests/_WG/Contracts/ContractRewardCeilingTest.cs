@@ -9,7 +9,8 @@ namespace Content.IntegrationTests.Tests._WG.Contracts;
 
 /// <summary>
 /// Keeps contract pay inside the economy: every template's best possible pay (top base, most packages, the longest
-/// paid run, goods at their cap), shared by its minimum crew, stays under its tier's ceiling for one player.
+/// paid run, goods at their cap, the hardest world's hazard pay), shared by its minimum crew, stays under its tier's
+/// ceiling for one player.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGContractSystem))]
@@ -31,6 +32,9 @@ public sealed class ContractRewardCeilingTest
             foreach (var c in server.ProtoMan.EnumeratePrototypes<WGContractPrototype>().OrderBy(c => c.Contractor.Id).ThenBy(c => c.Tier))
             {
                 var (min, max) = Range(sys, c);
+                // Planetside work pays more on the harder worlds; held to the ceiling on the hardest it may stand on.
+                var hazard = sys.MaxHazardPay(c.Objective.Planet);
+                max = (int) System.Math.Round(max * hazard);
                 // The holder's pay, with the split's remainder, at every crew size that adds a bonus.
                 var minCrew = System.Math.Max(1, c.MinCrew);
                 var crew = minCrew;
@@ -45,7 +49,7 @@ public sealed class ContractRewardCeilingTest
                     each = holderPay;
                     crew = n;
                 }
-                table.AppendLine($"{c.Contractor.Id,-30} {c.ID,-36} {c.Category,-9} T{c.Tier} {min,7}-{max,7} crew {crew} each {each,7} +{c.CrewBonus:P0} dep {c.Deposit,6} {c.Minutes,3}m cr {c.Credits}");
+                table.AppendLine($"{c.Contractor.Id,-30} {c.ID,-36} {c.Category,-9} T{c.Tier} {min,7}-{max,7} x{hazard:0.##} crew {crew} each {each,7} +{c.CrewBonus:P0} dep {c.Deposit,6} {c.Minutes,3}m cr {c.Credits}");
                 if (each > Ceilings[c.Tier])
                     over.Add($"{c.ID}: up to {each} each for a crew of {crew}, tier {c.Tier} ceiling {Ceilings[c.Tier]}");
             }

@@ -857,3 +857,25 @@ wg-contract-vg-scrap-tow = Hull lift
 wg-contract-vg-scrap-tow-brief = A drifting hull has an owner who won't miss it. Tow it in to {$destination}. Bring a rope coil and a tether installer. Vipers only. Paid in thalers and a ship component crate.
 wg-contract-vg-planet-stash = Dead drop
 wg-contract-vg-planet-stash-brief = A data core was left at a site on one of the worlds for someone who never came. Collect it and bring it to {$destination}. Expect wildlife. Vipers only. Paid in thalers and a ship component crate.
+
+wg-contract-ecology-verda = Verdant samples from Asclepiu
+wg-contract-ecology-verda-brief = The council's growers want to know what of Asclepiu's wild flora will take in colony soil: {$goods}. Pick them wild on Asclepiu and pack them into the manifest parcel. A cargo depot or outpost there takes it, or bring it to {$destination}.
+wg-contract-ecology-merak = Desert stock from Merak
+wg-contract-ecology-merak-brief = Colonial Development is costing a desert farm on Merak and needs what already grows there: {$goods}. Pick them wild on Merak and pack them into the manifest parcel. A cargo depot or outpost there takes it, or bring it to {$destination}.
+wg-contract-ecology-fervidus = Heat-proof flora from Fervidus
+wg-contract-ecology-fervidus-brief = The lab is studying how Fervidus's plants live through the heat: {$goods}. Pick them wild on Fervidus and pack them into the manifest parcel. A cargo depot or outpost there takes it, or bring it to {$destination}. Mind the plasma spitters.
+wg-contract-ecology-thrascias = Cold-hardy flora from Thrascias
+wg-contract-ecology-thrascias-brief = Colonial Development wants winter crops for the outer colonies, and Thrascias grows them wild: {$goods}. Pick them on Thrascias and pack them into the manifest parcel. A cargo depot or outpost there takes it, or bring it to {$destination}.
+wg-contract-ecology-aerumna = Luminous flora from Aerumna
+wg-contract-ecology-aerumna-brief = The lab wants Aerumna's glowing growth, fresh: {$goods}. Pick it wild on Aerumna and pack it into the manifest parcel. A cargo depot or outpost there takes it, or bring it to {$destination}. Don't breathe near the mind-fog caps.
+
+wg-contract-recon-road = Frontier recon: the road
+wg-contract-recon-road-brief = Colonial Development wants a quick look down a stretch of road before it sends settlers. Reach each point in turn, on foot or at the wheel. Short and quick: the next leg picks up where you finish.
+wg-contract-recon-den = Frontier recon: the den
+wg-contract-recon-den-brief = Something was nesting near where your sweep ended. Clear its dens off the site before the settlers come through.
+wg-contract-recon-black-box = Frontier recon: the black box
+wg-contract-recon-black-box-brief = With the den cleared, a survey drone's flight recorder turned up on the same site. Recover it and bring it to {$destination}, or a cargo depot on the world.
+wg-contract-deep-survey = Deep survey
+wg-contract-deep-survey-brief = The lab's instruments picked up anomalies on a world's surface and something under it. Survey the surface first; the second leg goes down into the cavern below.
+wg-contract-deep-survey-core = Deep survey: the core
+wg-contract-deep-survey-core-brief = The surface readings point under the world. Go down through its cavern gate, recover the core from the chamber and bring it to {$destination}, or a cargo depot on the world.

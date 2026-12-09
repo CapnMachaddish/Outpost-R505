@@ -18,6 +18,9 @@ wreck comes back working with 5 steel sheets, a screwdriver, then a welder. Ever
 transceiver broken and its RTGs wired through a wall substation to the APC, so a world is dark until someone repairs
 it and needs nothing else to come back up.
 
+Finishing that repair raises `WGPlanetCommsRestoredEvent` with the world's ground and the repairer (the
+`WGTransceiverRepaired` graph action calls `WGPlanetCommsSystem.Repaired`); PlanetWarrants pays and reveals on it.
+
 Entry points: `WGPlanetCommsSystem` (`IsCommsUp`, `CanReach`, `Reachable`/`TryNarrow` for announcement filters,
 `Ungated` for out-of-character lines that ride the announcement path, and the radio send and receive attempt
 handlers) and `ChatSystem.PlanetComms.cs`, which the marked announcement edits in `ChatSystem` call.
@@ -31,7 +34,9 @@ handlers) and `ChatSystem.PlanetComms.cs`, which the marked announcement edits i
 
 - [`Content.Server/_WG/PlanetComms/ChatSystem.PlanetComms.cs`](ChatSystem.PlanetComms.cs)
 - [`Content.Server/_WG/PlanetComms/WGMassTransceiverComponent.cs`](WGMassTransceiverComponent.cs)
+- [`Content.Server/_WG/PlanetComms/WGPlanetCommsRestoredEvent.cs`](WGPlanetCommsRestoredEvent.cs)
 - [`Content.Server/_WG/PlanetComms/WGPlanetCommsSystem.cs`](WGPlanetCommsSystem.cs)
+- [`Content.Server/_WG/PlanetComms/WGTransceiverRepaired.cs`](WGTransceiverRepaired.cs)
 
 ### Integration tests
 

@@ -212,7 +212,11 @@ public sealed partial class WGContractSystem
             }
             case WGContractConstruct construct:
             {
-                if (BoardDrop(board) is not { } drop || LoadWreck(contract, 0f, 0f, 0f) is null)
+                // A chain's next link, or one taken on its world nearer the site than any board, comes down by pod.
+                var site = LoadWreck(contract, 0f, 0f, 0f);
+                var pod = site is { } ground && DropPodWanted(contract) ? LandDropPod(contract, ground) : null;
+                var at = pod is { } landed ? Transform(landed).Coordinates : BoardDrop(board);
+                if (site == null || at is not { } drop)
                 {
                     DropWreck(contract);
                     return false;
@@ -222,7 +226,10 @@ public sealed partial class WGContractSystem
                 {
                     for (var i = 0; i < count; i++)
                     {
-                        Track(contract, Spawn(construct.Kits[line].Entity, drop));
+                        var kit = Spawn(construct.Kits[line].Entity, drop);
+                        Track(contract, kit);
+                        if (pod is { } inside)
+                            _entityStorage.Insert(kit, inside);
                     }
                 }
 
@@ -943,8 +950,11 @@ public sealed partial class WGContractSystem
             return;
         }
 
-        // The roll kept the held site unless the template doesn't allow its world.
-        if (held is { } keep && offer.PlanetGround == keep.Ground && offer.PreferredSite == keep.Index)
+        // The roll kept the held site unless the template doesn't allow its world. A cavern link keeps only the world:
+        // its chamber is under it, reached by the gate, so the surface site goes free.
+        if (template.Objective.Planet is { Cavern: true })
+            offer.PreferredSite = null;
+        else if (held is { } keep && offer.PlanetGround == keep.Ground && offer.PreferredSite == keep.Index)
             HoldSite(offer, keep.Ground, keep.World, keep.Index);
 
         // An outpost's supply link is handed in on the world the chain built on.

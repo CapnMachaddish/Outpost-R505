@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._NF.BountyContracts;
 using Content.Server._WG.NpcVehicleCrew;
 using Content.Server._WG.PlanetPois;
+using Content.Server._WG.PlanetSignals;
 using Content.Server._WG.Planets;
 using Content.Server._WG.Planets.Bounds;
 using Content.Server.Parallax;
@@ -81,6 +82,7 @@ public sealed partial class WGPlanetWarrantSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
         SubscribeLocalEvent<WGPlanetWarrantTargetComponent, ComponentShutdown>(OnTargetShutdown);
         InitializePayout();
+        InitializeRestoration();
     }
 
     public override void Update(float frameTime)
@@ -374,6 +376,10 @@ public sealed partial class WGPlanetWarrantSystem : EntitySystem
     /// <summary>A target gone unkilled, despawned or unloaded, loses its warrant quietly.</summary>
     private void OnTargetShutdown(Entity<WGPlanetWarrantTargetComponent> ent, ref ComponentShutdown args)
     {
+        // Taken or withdrawn, it is no longer marked on the world's radars.
+        if (!TerminatingOrDeleted(ent))
+            RemCompDeferred<WGPlanetSignalRevealedComponent>(ent);
+
         if (ent.Comp.Closed)
             return;
 

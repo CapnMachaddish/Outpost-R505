@@ -102,7 +102,7 @@ public sealed partial class WGContractSystem
             }
             case WGContractSupply supply:
             {
-                if (supply.Goods.Count == 0)
+                if (supply.Goods.Count == 0 || supply.Planet is { } planet && !RollSupplyWorld(contract, planet))
                     return false;
 
                 contract.Destination = contract.Home;
@@ -410,6 +410,9 @@ public sealed partial class WGContractSystem
 
                 contract.Count = contract.Items.Count;
                 Infest(contract, grid, recovery.Infestation);
+                // On a world's surface, a beacon comes with the job to send the find up from the site instead.
+                if (recovery.Planet is { Cavern: false } && BoardDrop(board) is { } gear)
+                    HandBeacon(contract, gear);
                 return true;
             }
             case WGContractTow tow:
@@ -727,6 +730,10 @@ public sealed partial class WGContractSystem
         }
 
         contract.Items.Clear();
+        if (contract.Beacon is { } beacon && !TerminatingOrDeleted(beacon))
+            QueueDel(beacon);
+
+        contract.Beacon = null;
         ReleaseRoad(contract);
         ReleaseSite(contract);
         ReleaseHeld(contract);

@@ -1031,3 +1031,40 @@
   id: WGContractReceivingCrate
   name: receiving crate
   description: Goods a contract delivered for the station's own use, set aside for its faction to collect.
+
+# Lands beside a remote construct site with its kits inside, so the crew needn't fetch them from a board.
+- type: entity
+  parent: RMCDropPod
+  id: WGContractDropPod
+  name: supply drop pod
+  description: A pod dropped from orbit with a contract's construction kits inside.
+  components:
+  - type: PointLight
+    color: "#ff7a3d"
+    radius: 5
+    energy: 2
+  - type: NoDeconstruct
+
+# Handed out with a planetside recovery: sends the finds up from the site for less pay than carrying them in.
+- type: entity
+  parent: BaseItem
+  id: WGContractExtractionBeacon
+  name: extraction beacon
+  description: A balloon pack for a contract's finds. Use it with every find close by, out on their world's surface, to send them up. The contractor pays less for the lift.
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/fulton.rsi
+    state: extraction_pack
+  - type: Item
+    size: Small
+  - type: WGContractBeacon
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: FultonEffect
+  id: WGContractExtractionEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 3

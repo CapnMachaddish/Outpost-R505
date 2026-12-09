@@ -15,5 +15,7 @@
         doAfter: 2
       - tool: Welding
         doAfter: 3
+      completed:
+      - !type:WGTransceiverRepaired
   - node: working
     entity: WGMassTransceiver

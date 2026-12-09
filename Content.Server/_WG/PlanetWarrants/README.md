@@ -24,6 +24,12 @@ quietly.
 The board lives on the sector service entity, deleted at round restart, so no warrant outlives its round.
 `wg.planet_warrants` (default on) turns the worlds' own posting off; warrants already up still pay.
 
+Comms restoration (`WGPlanetWarrantSystem.Restoration.cs`): repairing a world's wrecked mass transceiver
+(`WGPlanetCommsRestoredEvent`) marks every open warrant on that world on its radars (PlanetSignals' revealed signals,
+until the target dies or goes) and radios the repairer and their crew each target's name and coordinates. It also pays
+them `restorationBounty`, split evenly, and `restorationStanding` with Colonial Development, at most once per world per
+`restorationCooldown` (60 minutes).
+
 Entry points: `WGPlanetWarrantSystem.PostWarrants(ground, world)` fills a world to its cap now,
 `TryPostWarrant(target, kind, ground)` posts one on a given entity, `TryNearestWarrant(ground, near, out name, out area)`
 gives the open warrant nearest a point on a world, and `Recipients(warrant)` says who a warrant would pay.
@@ -38,6 +44,7 @@ gives the open warrant nearest a point on a world, and `Recipients(warrant)` say
 - [`Content.Server/_WG/PlanetWarrants/WGPlanetWarrantComponents.cs`](WGPlanetWarrantComponents.cs)
 - [`Content.Server/_WG/PlanetWarrants/WGPlanetWarrantSystem.cs`](WGPlanetWarrantSystem.cs)
 - [`Content.Server/_WG/PlanetWarrants/WGPlanetWarrantSystem.Payout.cs`](WGPlanetWarrantSystem.Payout.cs)
+- [`Content.Server/_WG/PlanetWarrants/WGPlanetWarrantSystem.Restoration.cs`](WGPlanetWarrantSystem.Restoration.cs)
 
 ### Shared
 

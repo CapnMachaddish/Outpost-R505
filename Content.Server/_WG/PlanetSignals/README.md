@@ -17,6 +17,9 @@ People are counted, not named: a world's tag and list say how many player charac
 any layer, aboard a vessel or inside a vehicle on it), and only those carrying a medical tracking implant are listed by
 name, with how they are doing and where, and marked on the world's radars.
 
+Anything with `WGPlanetSignalRevealedComponent` is listed and marked on its world's radars under its given name, as an
+orange cross (PlanetWarrants reveals warrant targets this way when a world's comms are restored).
+
 Hidden IFF keeps a vessel off the list and a hidden label lists it as unknown. Radars whose clicks aim guns (fire
 control, drones) never open the list. The orbit marker entity (`WGPoiSignal`) no longer carries an IFF of its own.
 
@@ -27,6 +30,7 @@ control, drones) never open the list. The orbit marker entity (`WGPoiSignal`) no
 
 ### Server
 
+- [`Content.Server/_WG/PlanetSignals/WGPlanetSignalRevealedComponent.cs`](WGPlanetSignalRevealedComponent.cs)
 - [`Content.Server/_WG/PlanetSignals/WGPlanetSignalsSystem.cs`](WGPlanetSignalsSystem.cs)
 
 ### Shared

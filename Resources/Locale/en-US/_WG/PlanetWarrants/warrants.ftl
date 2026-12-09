@@ -42,3 +42,14 @@ wg-planet-warrant-hellspawn-desc = A lava hellspawn risen from the crust of {$wo
 
 wg-planet-warrant-chimera-horror = Chimera horror
 wg-planet-warrant-chimera-horror-desc = Quarantine breach: a chimera horror roams {$world}, last reported {$area}. Its claws turn whoever they cut. Kill it.
+
+wg-planet-warrant-restored-paid = Comms restored on {$world}. Colonial Development pays {$amount} { $amount ->
+        [one] thaler
+       *[other] thalers
+    } into your account for the repair.
+wg-planet-warrant-restored-targets = { $count ->
+        [0] The mast on {$world} picks up no wanted targets.
+        [one] The mast on {$world} has a fix on one wanted target:
+       *[other] The mast on {$world} has a fix on {$count} wanted targets:
+    }
+wg-planet-warrant-restored-target = {$name} at {$x}, {$y}. Marked on the world's radars.

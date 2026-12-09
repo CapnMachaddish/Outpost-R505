@@ -47,7 +47,7 @@ public sealed partial class WGContractSystem
     private bool FieldSiteOpen(EntityUid board, WGContract contract)
     {
         if (CompOrNull<WGContractBoardComponent>(board)?.Board != WGContractBoards.Planetside
-            || _proto.Index(contract.Prototype).Objective is not { Planet: { } planet } objective || objective is WGContractSweep
+            || _proto.Index(contract.Prototype).Objective is not { Planet: { } planet } objective || objective is WGContractSweep or WGContractSupply
             || contract.PlanetGround is not { } ground || HeldSite(contract) != null)
             return true;
 

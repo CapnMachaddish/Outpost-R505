@@ -71,4 +71,8 @@ public sealed partial class WGPlanetWarrantWorldComponent : Component
 
     [ViewVariables]
     public List<EntityUid> Targets = new();
+
+    /// <summary>When a repair of the world's comms mast may pay again.</summary>
+    [ViewVariables]
+    public TimeSpan NextRestorationPay;
 }

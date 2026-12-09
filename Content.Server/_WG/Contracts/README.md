@@ -49,9 +49,10 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   fixed then, so the board shows exactly what will be asked. The same template appears twice only when nothing else
   fits.
 - **Pay** is the template's base roll plus its objective's extras (per package, per kilometre up to 12 km, supply goods
-  at their premium up to `goodsCap` or the top base pay, per anomaly), rounded to 50. Deposits and faction credits are
-  separate. `ContractRewardCeilingTest` keeps each tier's best case, shared by the contract's `minCrew`, under 37.5k,
-  75k, 125k, 175k and 250k a head.
+  at their premium up to `goodsCap` or the top base pay, per anomaly), times the world's `hazardPay` for planetside work
+  (`world_fauna.yml`: Asclepiu 1, Merak 1.1, Fervidus and Thrascias 1.25, Aerumna 1.4), rounded to 50. Deposits and
+  faction credits are separate. `ContractRewardCeilingTest` keeps each tier's best case, on the hardest world it may
+  roll for and shared by the contract's `minCrew`, under 52.5k, 105k, 175k, 245k and 350k a head.
 - **Crew pay**: `crewBonus` adds that share of the pay for each paid crewmate past `minCrew` (default 1), at most four
   (`CrewPool`); mining has 0.5, bounty, salvage and escort 0.25. `minCrew` locks a contract until the taker's crew has
   that many in the round; crew work is priced for that many. The board shows the viewer's crew pool and share.
@@ -108,7 +109,9 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   again for ever. Elsewhere the contractor keeps them and
   they are gone, except that a contractor with `stockSilo` (MMC for Hokkaido, Camelot) puts materials into its
   destination's silo first. A line with `ammo: true` takes any full magazine, speed loader or ammunition box, but not
-  practice, rubber or beanbag rounds (projectiles tagged `WGNonLethalAmmo`).
+  practice, rubber or beanbag rounds (projectiles tagged `WGNonLethalAmmo`). A supply with `planet` (ecology work,
+  `Contracts/ecology.yml`) asks for produce only one world grows, picked wild there; it rolls a world but claims no
+  site, and is handed in at the contractor's station or on a cargo hub's site or outpost pad on that world.
 - `WGContractBounty` (Bounty): accepting starts one of `encounters` (Encounters module, `start: Manual`, no warrant)
   in open sector space `minDistance` to `maxDistance` from the contractor's station, at least `stationClearance`
   (2.5 km) from every station, 2 km from every Lattice reality anchor (`AnchorClearance`: primary cores, Central's and
@@ -192,12 +195,24 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
   tiles of the site unfolds into its `WGContractKit` structure, anchored, and stays when the contract ends. A kit on a
   tile with something solid on it stays a kit and pops up once that it needs a clear tile. What unfolds sells for
   nothing (`WGNoResale`) and can't be taken apart (`NoDeconstruct`); the same machines bought or built are unaffected.
+  A chain's next link, or one taken on its world with no field board nearer the taker than the site, gets its kits by
+  drop pod (`WGContractDropPod`) instead, landed on clear ground 6 to 14 tiles from the site and announced to the crew
+  with its coordinates (`WGContractSystem.DropPods.cs`).
+- **Extraction**: a surface recovery (not a cavern one) comes with an extraction beacon (`WGContractExtractionBeacon`),
+  put in the taker's hand, else left at the board with the rest of the gear. Used on a world's ground layer with every
+  undelivered find within 2 m of it, it lifts them off and completes the contract at 85% of its pay, the deposit back
+  whole, and tells the crew (`TryExtract`). It is removed when the contract ends.
 - **Outpost chain**: six links on one site for Central's Colonial Development Office and the USSP alike, about two
   hours and around 600,000 in all, paid link by link: stake the claim (beacon kits), clear the ground (dens), power
   (generator and solar kits), fabrication (colony fab, ore processor and air miner kits), hold the outpost (a
   download at the fab core with the world's wildlife in waves) and commission (a supply crate of materials). A
   planetside link's follow-up is held to the same site (`PreferredSite`, claimed for it until taken or expired). It is
   posted for that site even when no other site on the world is free; a link that still can't be posted logs a warning.
+  After a planetside road sweep the next link is held on the free site nearest where the sweep ended; a cavern link
+  keeps only the world and lets the surface site go.
+- **Short chains** (`Contracts/chains.yml`): Colonial Development's frontier recon (a road sweep, then a den clear on
+  the site nearest its end, then a black box recovery on that site) and the Anomalous Lab's deep survey (a planetside
+  survey, then a relic core in the same world's cavern).
 
 <!-- WOLFGATE-GENERATED START -->
 <!-- Generated by python Tools/_WG/Ci/modules.py --write. Don't edit by hand. -->
@@ -214,6 +229,7 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Content.Server/_WG/Contracts/WGContractSystem.Caverns.cs`](WGContractSystem.Caverns.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Crew.cs`](WGContractSystem.Crew.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.cs`](WGContractSystem.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.DropPods.cs`](WGContractSystem.DropPods.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Field.cs`](WGContractSystem.Field.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.FollowUps.cs`](WGContractSystem.FollowUps.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Markers.cs`](WGContractSystem.Markers.cs)
@@ -262,7 +278,9 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 - [`Resources/Prototypes/_WG/Contracts/Contracts/caelestinus.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/caelestinus.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/camelot.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/camelot.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/caverns.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/caverns.yml)
+- [`Resources/Prototypes/_WG/Contracts/Contracts/chains.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/chains.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/colony.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/colony.yml)
+- [`Resources/Prototypes/_WG/Contracts/Contracts/ecology.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/ecology.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/factions.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/factions.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/halcyon.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/halcyon.yml)
 - [`Resources/Prototypes/_WG/Contracts/Contracts/hokkaido.yml`](../../../Resources/Prototypes/_WG/Contracts/Contracts/hokkaido.yml)

@@ -20,6 +20,7 @@ public partial class ShuttleNavControl
     private static readonly Color WgPersonHurtColor = Color.FromHex("#ff4b4b");
     private static readonly Color WgExpeditionColor = Color.FromHex("#3fe05a");
     private static readonly Color WgContractColor = Color.FromHex("#d58cff");
+    private static readonly Color WgRevealedColor = Color.FromHex("#ff6a3d");
 
     /// <summary>Where each world was drawn this frame, in pixels: its blip, the circle round it and its name.</summary>
     private readonly List<(EntityUid Body, Vector2 Centre, float Radius, UIBox2 Label)> _wgPlanetHits = new();
@@ -91,12 +92,18 @@ public partial class ShuttleNavControl
             {
                 WGPlanetSignalKind.Site => WGPlanetCargoHubSites.IsHub(signal.Name) ? WGPlanetCargoHubSites.Colour : WgSiteColor,
                 WGPlanetSignalKind.Person => signal.Condition == WGPlanetSignalCondition.Alive ? WgPersonColor : WgPersonHurtColor,
+                WGPlanetSignalKind.Revealed => WgRevealedColor,
                 _ => WgVesselColor,
             };
             if (signal.Kind == WGPlanetSignalKind.Person)
             {
                 handle.DrawLine(point - new Vector2(size, 0f), point + new Vector2(size, 0f), color);
                 handle.DrawLine(point - new Vector2(0f, size), point + new Vector2(0f, size), color);
+            }
+            else if (signal.Kind == WGPlanetSignalKind.Revealed)
+            {
+                handle.DrawLine(point - new Vector2(size, size), point + new Vector2(size, size), color);
+                handle.DrawLine(point - new Vector2(size, -size), point + new Vector2(size, -size), color);
             }
             else if (signal.Kind == WGPlanetSignalKind.Site)
             {
@@ -113,6 +120,8 @@ public partial class ShuttleNavControl
 
             var label = signal.Kind == WGPlanetSignalKind.Person
                 ? Loc.GetString("wg-planet-signals-marker-person", ("name", signal.Name), ("condition", WGPlanetSignalsWindow.ConditionOf(signal)))
+                : signal.Kind == WGPlanetSignalKind.Revealed
+                ? Loc.GetString("wg-planet-signals-marker-revealed", ("name", signal.Name))
                 : signal.Kind == WGPlanetSignalKind.Site
                 ? mine
                     ? Loc.GetString(contract ? "wg-planet-signals-marker-contract" : "wg-planet-signals-marker-expedition",

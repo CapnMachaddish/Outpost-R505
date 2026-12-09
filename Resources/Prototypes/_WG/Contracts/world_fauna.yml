@@ -1,11 +1,13 @@
 # Hostile wildlife for planetside contracts, one pool per world. Each pool keeps to factions that leave one another
 # alone (SimpleHostile and one fauna faction at most; Fervidus is all Xeno), so a site's mobs wait for the crew
 # instead of fighting each other. Carcinoma has no pool and takes no contracts.
+# hazardPay scales what planetside work on a world pays, by how hard the world is: its wildlife, weather and gravity.
 
 # Temperate forests, lakes and irradiated scars: wolves, bears, scar rats and giant spiders.
 - type: wgContractWorldFauna
   id: WGContractFaunaAsclepiu
   world: WGSurfaceAsclepiu
+  hazardPay: 1
   light: [ WGMobVerdaScarRat, ShiptestMobWolf, PolarisMobGiantSpiderLurker ]
   heavy: [ ShiptestMobWolfAlpha, ShiptestMobBearBrown, WGMobVerdaFrostBear, PolarisMobGiantSpiderHunter, PolarisMobGiantSpiderWebslinger, VirgoMobGiantRat ]
   boss: [ WGMobVerdaRatKing, ShiptestMobBearWar, VirgoMobGiantSpiderBroodmother ]
@@ -14,6 +16,7 @@
 - type: wgContractWorldFauna
   id: WGContractFaunaMerak
   world: WGSurfaceMerak
+  hazardPay: 1.1
   light: [ WGMobDesertTarantula, ShiptestMobAntlion, MobCobraSpace, ShiptestMobGoliathWhitesands ]
   heavy: [ CitadelRPMobBasilisk, PolarisMobSavik, CitadelRPMobSkallaxYoung, OnyxBayMobGoliath, ShiptestMobGoliathWhitesandsAncient ]
   boss: [ ShiptestMobAntlionQueen, OnyxBayMobGoliathAlpha, CitadelRPMobSkallaxMature ]
@@ -22,6 +25,7 @@
 - type: wgContractWorldFauna
   id: WGContractFaunaAerumna
   world: WGSurfaceAerumna
+  hazardPay: 1.4
   light: [ SojournMobLicker, SojournMobHoveringNightmare, OnyxBayMobHoverhead, MobLuminousEntity ]
   heavy: [ WGMobGravityCrab, CitadelRPMobChameleon, CitadelRPMobGeist, CitadelRPMobPhantom, MobIronGolem ]
   boss: [ CitadelRPMobDerelictHorror, OnyxBayMobBeholder ]
@@ -30,6 +34,7 @@
 - type: wgContractWorldFauna
   id: WGContractFaunaFervidus
   world: WGSurfaceFervidus
+  hazardPay: 1.25
   light: [ WGMobCinderSlime, WGMobLaserRaptorFervidus ]
   heavy: [ WGMobAshGolem, WGMobLaserRaptorFervidus ]
   boss: [ WGMobHellspawnFervidus ]
@@ -38,6 +43,7 @@
 - type: wgContractWorldFauna
   id: WGContractFaunaThrascias
   world: WGSurfaceThrascias
+  hazardPay: 1.25
   light: [ WGMobThrasciasSnowSpider, PolarisMobFrostfly, ShiptestMobIceDemon ]
   heavy: [ WGMobThrasciasFrostBear, WGMobThrasciasCrystalCrab, ShiptestMobIceWhelp, ShiptestMobBearPolar, ShiptestMobLobstrosityArctic ]
   boss: [ ShiptestMobIceDemonPrimordial, VGMobWendigoAlpha ]
