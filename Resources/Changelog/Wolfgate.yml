@@ -11301,3 +11301,12 @@ Entries:
   id: 100708
   time: '2026-12-09T16:21:57.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1035
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        You now get a warning before a spawn that would lock your character to a
+        faction.
+  id: 100709
+  time: '2026-12-09T19:01:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1044
