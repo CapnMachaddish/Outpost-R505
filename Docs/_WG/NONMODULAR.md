@@ -96,9 +96,11 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - dispose skips a pair the test already returned
   - a returned pair can be borrowed by another test before this test's `await using` disposes it
 - [`Content.IntegrationTests/Pair/TestPair.Recycle.cs`](../../Content.IntegrationTests/Pair/TestPair.Recycle.cs)
+  - the preset reset on recycle
   - pooled client windows are closed on return
   - a window left open covers the next test's UI
   - the pooled client keeps its windows across tests, and one left open intercepts the next test's clicks
+  - the ticker keeps its preset across tests, and one left set starts the next test's round with its rules
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../Content.IntegrationTests/PoolManager.Cvars.cs): a round-restart vote throws on a dummy session's join
 - [`Content.IntegrationTests/Tests/_NF/ShipyardTests.cs`](../../Content.IntegrationTests/Tests/_NF/ShipyardTests.cs)
   - expected-value appraisal

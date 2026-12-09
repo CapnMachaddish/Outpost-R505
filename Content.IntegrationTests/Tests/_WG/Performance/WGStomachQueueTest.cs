@@ -54,7 +54,8 @@ public sealed class WGStomachQueueTest
         {
             var updates = (stomach.NextUpdate - first) / stomach.UpdateInterval;
             Assert.That(updates, Is.InRange(4, 6), "The stomach should update once an interval.");
-            Assert.That(stomach.NextUpdate, Is.GreaterThan(server.Timing.CurTime));
+            // Between ticks CurTime is already the next tick's, which may be the one this stomach is due on.
+            Assert.That(stomach.NextUpdate, Is.GreaterThan(server.Timing.CurTime - server.Timing.TickPeriod));
             entMan.System<MetaDataSystem>().SetEntityPaused(organ, true);
         });
 

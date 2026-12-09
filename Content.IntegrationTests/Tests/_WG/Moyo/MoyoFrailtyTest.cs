@@ -185,28 +185,23 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
             runningBefore = Thirst(running);
         });
 
-        for (var second = 0; second < 60; second++)
+        // Each body's regulation drops it most of a kelvin for a few seconds about every half minute, each at its own
+        // phase, so a temperature is the mean over the whole minute, not a reading at its end.
+        const int seconds = 60;
+        float restingHeat = 0f, runningHeat = 0f, blockedHeat = 0f;
+        for (var second = 0; second < seconds; second++)
         {
             await server.WaitPost(() =>
             {
                 exertion.Exert((running, SEntMan.GetComponent<WGMoyoExertionComponent>(running)), 1f);
                 exertion.Exert((blocked, SEntMan.GetComponent<WGMoyoExertionComponent>(blocked)), 1f);
             });
-            if (second < 59)
-                await Pair.RunSeconds(1);
-        }
-
-        // Each body warms and cools on ticks of its own every second, so a temperature is the mean of the last one.
-        float restingHeat = 0f, runningHeat = 0f, blockedHeat = 0f;
-        var ticks = Pair.SecondsToTicks(1);
-        for (var i = 0; i < ticks; i++)
-        {
-            await Pair.RunTicksSync(1);
+            await Pair.RunSeconds(1);
             await server.WaitPost(() =>
             {
-                restingHeat += Temperature(resting) / ticks;
-                runningHeat += Temperature(running) / ticks;
-                blockedHeat += Temperature(blocked) / ticks;
+                restingHeat += Temperature(resting) / seconds;
+                runningHeat += Temperature(running) / seconds;
+                blockedHeat += Temperature(blocked) / seconds;
             });
         }
 

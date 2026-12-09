@@ -15,6 +15,7 @@ using Content.Shared._WG.Planets;
 using Content.Shared._WG.Vehicles.Base;
 using Content.Shared.CCVar;
 using Content.Shared.Mind;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -338,7 +339,11 @@ public sealed class ContractRoadSweepTest
             EntityUid crate = default;
             await server.WaitAssertion(() =>
             {
-                Assert.That(cache.Logged, Is.EquivalentTo(new[] { 0 }));
+                var at = xforms.GetMapCoordinates(mob);
+                Assert.That(cache.Logged, Is.EquivalentTo(new[] { 0 }),
+                    $"Walking to the cache sweep's first point did not log it: {cache.Status}, holder " +
+                    $"{(entMan.System<MobStateSystem>().IsAlive(mob) ? "alive" : "down")} on {at.MapId}, " +
+                    $"{Vector2.Distance(at.Position, cache.Points[0].Position):F1} m from the point on {cache.Points[0].MapId}.");
                 Assert.That(cache.Spawned, Has.Count.EqualTo(1), "The point turned up no cache.");
                 crate = cache.Spawned[0];
                 Assert.That(entMan.GetComponent<MetaDataComponent>(crate).EntityPrototype!.ID, Is.EqualTo("WGContractRoadsideCache"));

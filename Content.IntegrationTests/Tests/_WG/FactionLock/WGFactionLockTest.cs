@@ -211,8 +211,8 @@ public sealed class WGFactionLockTest
             await server.WaitPost(() =>
             {
                 ticker.RestartRound();
-                if (preset != null)
-                    ticker.SetGamePreset(preset);
+                // A null preset is restored too: Sandbox left on the pair starts later lobby tests with its rule.
+                ticker.SetGamePreset(preset);
                 server.CfgMan.SetCVar(CCVars.GameRoleTimers, timers);
                 server.CfgMan.SetCVar(WGFactionLockCVars.Record, false);
                 server.CfgMan.SetCVar(CCVars.AutoVoteEnabled, autoVote);
