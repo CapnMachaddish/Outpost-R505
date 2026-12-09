@@ -11310,3 +11310,16 @@ Entries:
   id: 100709
   time: '2026-12-09T19:01:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1044
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Asteroid fields and wrecks are no longer swept away by grid cleanup
+        while players are around their area; they go when nobody is near.
+    - type: Fix
+      message: >-
+        Fixed several causes of server lag at high population, including ship
+        guns, NPC ship removal and asteroid fields respawning over and over.
+  id: 100710
+  time: '2026-12-09T22:54:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1038
