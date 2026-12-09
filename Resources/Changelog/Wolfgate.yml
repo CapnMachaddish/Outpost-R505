@@ -11207,3 +11207,30 @@ Entries:
   id: 100703
   time: '2026-12-08T18:49:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1021
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Construct contracts for remote planet sites can drop their kits by pod
+        next to the site.
+    - type: Add
+      message: >-
+        Surface recoveries come with an extraction beacon that lifts the finds
+        off-world for 85% of the pay.
+    - type: Add
+      message: >-
+        Repairing a world's comms mast pays the crew and reveals every open
+        warrant on that world on its radars.
+    - type: Add
+      message: Ecology supply contracts ask for wild produce from one world.
+    - type: Add
+      message: 'New contract chains: frontier recon and deep survey.'
+    - type: Tweak
+      message: Planetside contracts pay more on harder worlds, up to ×1.4 on Aerumna.
+    - type: Tweak
+      message: >-
+        Cavern relic core and cavern black box contracts have lower base pay,
+        offset by hazard pay.
+  id: 100704
+  time: '2026-12-09T01:18:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1024
