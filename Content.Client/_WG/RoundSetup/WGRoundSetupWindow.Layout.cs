@@ -506,16 +506,20 @@ public sealed partial class WGRoundSetupWindow
                 SetReady(lobby.Id, false);
             else
             {
-                _confirmingJoin = true;
-                SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.ConfirmJoin)
+                var job = member.RoleId is { } roleId ? lobby.Roles.FirstOrDefault(role => role.Id == roleId)?.Job : member.Job;
+                _entities.System<WGFactionLockClientSystem>().ConfirmJobs(job == null ? Array.Empty<string>() : new[] { job }, () =>
                 {
-                    LobbyId = lobby.Id,
-                    PaymentRevision = payment?.Revision,
-                    Title = lobby.Host == member.UserId && _settingsDirty ? _draftTitle : null,
-                    Description = lobby.Host == member.UserId && _settingsDirty ? _draftDescription : null,
-                    Access = _draftAccess,
-                    AllowLateJoin = _draftLateJoin,
-                    RoleName = lobby.Host == member.UserId && _personalTitleDirty ? _personalTitle : null,
+                    _confirmingJoin = true;
+                    SendRequest(new WGRoundSetupRequest(WGRoundSetupAction.ConfirmJoin)
+                    {
+                        LobbyId = lobby.Id,
+                        PaymentRevision = payment?.Revision,
+                        Title = lobby.Host == member.UserId && _settingsDirty ? _draftTitle : null,
+                        Description = lobby.Host == member.UserId && _settingsDirty ? _draftDescription : null,
+                        Access = _draftAccess,
+                        AllowLateJoin = _draftLateJoin,
+                        RoleName = lobby.Host == member.UserId && _personalTitleDirty ? _personalTitle : null,
+                    });
                 });
             }
         }, !member.Ready && (!eligible || !canPurchase), !eligible ? "ready-needs-job" :

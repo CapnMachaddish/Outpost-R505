@@ -8,6 +8,8 @@ Civilian factions remain freely hoppable for every character regardless of lock:
 
 `WGFactionLockSystem` enforces the lock on `IsJobAllowedEvent`, `StationJobsGetCandidatesEvent`, and `GetDisallowedJobsEvent` (covering roundstart, late-join, and Crew Setup), and pushes each player's per-slot locks to `WGFactionLockClientSystem` so `JobRequirementsManager` disables blocked jobs with a reason in the character editor and late-join picker.
 
+Before a spawn that would lock a still unlocked character, `WGFactionLockClientSystem.ConfirmJobs` opens `WGFactionLockWarningWindow` naming the job and its faction, and goes ahead only on confirmation. It guards the station roles picker (`PickerWindow`), the Crew Setup ready/join button, and pregame station-roles readiness, which checks every job the character has a priority set for.
+
 A character keeps its first lock: spawning into an allied faction leaves it, and a spawn that slipped past the job check (an admin-forced spawn) doesn't overwrite it. A lock whose save fails is retried, kept across a reconnect, and saved again on the character's next faction spawn.
 
 `wg.faction_lock.record` (default on) controls whether spawns create new locks; existing locks are enforced either way. The integration test pool turns it off so one test's faction spawn doesn't lock the pooled character for the next, and `WGFactionLockTest` turns it on.
@@ -36,7 +38,9 @@ Admin commands: `factionlock_get <player> [slot]`, `factionlock_reset <player> <
 ### Client
 
 - [`Content.Client/_WG/FactionLock/JobRequirementsManager.FactionLock.cs`](../../../Content.Client/_WG/FactionLock/JobRequirementsManager.FactionLock.cs)
+- [`Content.Client/_WG/FactionLock/PickerWindow.FactionLock.cs`](../../../Content.Client/_WG/FactionLock/PickerWindow.FactionLock.cs)
 - [`Content.Client/_WG/FactionLock/WGFactionLockClientSystem.cs`](../../../Content.Client/_WG/FactionLock/WGFactionLockClientSystem.cs)
+- [`Content.Client/_WG/FactionLock/WGFactionLockWarningWindow.cs`](../../../Content.Client/_WG/FactionLock/WGFactionLockWarningWindow.cs)
 
 ### Integration tests
 
@@ -52,6 +56,7 @@ Admin commands: `factionlock_get <player> [slot]`, `factionlock_reset <player> <
 
 ## Non-modular edits
 
+- [`Content.Client/_NF/LateJoin/Windows/PickerWindow.xaml.cs`](../../../Content.Client/_NF/LateJoin/Windows/PickerWindow.xaml.cs): warn before a spawn that locks the character to a faction
 - [`Content.Client/Players/PlayTimeTracking/JobRequirementsManager.cs`](../../../Content.Client/Players/PlayTimeTracking/JobRequirementsManager.cs): block jobs from other non-civilian factions for locked characters
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): a faction spawn would lock the pooled character for later tests
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)

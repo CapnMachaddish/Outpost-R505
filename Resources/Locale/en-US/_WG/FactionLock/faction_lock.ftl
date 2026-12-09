@@ -1,6 +1,16 @@
 wg-faction-lock-disallowed = Locked to {$locked}; this character cannot join {$attempted} (civilian factions remain open).
 wg-faction-lock-locked-chat = This character is now locked to {$faction}. They may still join civilian factions (Vagrant, Caelestinus), or an admin can reset the lock.
 
+wg-faction-lock-warning-title = Faction lock
+wg-faction-lock-warning-body = { $count ->
+    [one] {$character} has no faction lock. If you spawn as this job, the game locks the character to the faction of the job:
+   *[other] {$character} has no faction lock. Your job preferences include these faction jobs. If you spawn as one of these jobs, the game locks the character to the faction of that job:
+}
+wg-faction-lock-warning-entry = - {$job} ({$faction})
+wg-faction-lock-warning-consequence = When the character has a lock, the character can only spawn as jobs of that faction, its allies, or civilian factions (Vagrant, Caelestinus). Only an admin can remove the lock.
+wg-faction-lock-warning-confirm = Continue and lock
+wg-faction-lock-warning-cancel = Cancel
+
 wg-faction-lock-cmd-get-desc = Shows a player's per-character faction locks.
 wg-faction-lock-cmd-get-help = Usage: factionlock_get <player> [slot]
 wg-faction-lock-cmd-reset-desc = Clears a character's faction lock so they may join another faction.
