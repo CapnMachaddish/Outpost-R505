@@ -32,6 +32,10 @@ Errors from the first day of the v295 live logs (2026-11-29):
   copy starts over when something aboard is deleted mid-copy (`WGHullRetireSystem`).
 - A polymorph that transfers the inventory, to or from a body with none (a polybolted shark or slime), and its revert
   no longer log an error (`ServerInventorySystem.TransferEntityInventories`). The spawn-all test caught it at random.
+- A chameleon disguise forgets the object it copied as that object is deleted (`WGChameleonSourceCleanupSystem`). It
+  kept pointing at it, so every state sent for the disguise afterwards, such as to a player walking up to it, failed to
+  resolve it. That player's client draws the disguise from the object's prototype, as it did before. A test of the
+  projector's sprite fix caught it (9 Dec); it was not seen in the live logs.
 
 The `PendingAcks` race and transfer socket fixes that used to sit here as a patch file are now the first commit of the
 Lupine engine fork; see `Docs/_WG/Engine/README.md`.
@@ -43,6 +47,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Server
 
+- [`Content.Server/_WG/LiveFixes/WGChameleonSourceCleanupSystem.cs`](WGChameleonSourceCleanupSystem.cs)
 - [`Content.Server/_WG/LiveFixes/WGColdDamage.cs`](WGColdDamage.cs)
 - [`Content.Server/_WG/LiveFixes/WGGrapplingHookCleanupSystem.cs`](WGGrapplingHookCleanupSystem.cs)
 - [`Content.Server/_WG/LiveFixes/WGOrphanSolutionSweepSystem.cs`](WGOrphanSolutionSweepSystem.cs)
@@ -50,12 +55,14 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Shared
 
+- [`Content.Shared/_WG/LiveFixes/SharedChameleonProjectorSystem.WGSource.cs`](../../../Content.Shared/_WG/LiveFixes/SharedChameleonProjectorSystem.WGSource.cs)
 - [`Content.Shared/_WG/LiveFixes/SharedGunSystem.WGRevolverState.cs`](../../../Content.Shared/_WG/LiveFixes/SharedGunSystem.WGRevolverState.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs)

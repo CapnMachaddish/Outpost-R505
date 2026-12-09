@@ -32,6 +32,12 @@ Keeps upstream content building on a newer RobustToolbox (v297) than upstream Mo
   so `WakeBody` turned collision on for open firelocks and airlocks leaving view, and players rubber-banded through
   them after they came back (live, 30 Nov). It now skips a detach (`AnchorStateChangedEvent.Detaching`).
   `WGDoorReentryTest` walks a player away from an open firelock and back.
+- v288 builds a sprite's layers as the component is added, no longer in its deserialization hook (upstream #6911),
+  so data copied onto a sprite that was just added leaves it with no layers. The chameleon projector did that: its
+  disguise drew nothing, its user was invisible and a right-click found nobody (live, 9 Dec).
+  `ChameleonProjectorSystem.WGCopySprite` copies with `SpriteSystem.CopySprite` instead, from the source entity or
+  from its prototype once the client no longer has it, the way space-wizards fixed it (space-station-14#45689 by
+  xsainteer, MIT). `WGChameleonDisguiseSpriteTest` disguises a player as two items and a crate.
 
 - `PrototypeIdSerializers.cs`: engine v289 removed the `PrototypeId*Serializer` validators; these copies keep
   upstream `string` prototype ID fields and their YAML linter validation. Upstream files only swap their `using`
@@ -74,6 +80,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 
 ### Client
 
+- [`Content.Client/_WG/EngineCompat/ChameleonProjectorSystem.WGSprite.cs`](../../../Content.Client/_WG/EngineCompat/ChameleonProjectorSystem.WGSprite.cs)
 - [`Content.Client/_WG/EngineCompat/WGReanchorSystem.cs`](../../../Content.Client/_WG/EngineCompat/WGReanchorSystem.cs)
 
 ### Integration tests
@@ -83,6 +90,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeReadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeReadTest.cs)
@@ -182,6 +190,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Client/Parallax/BiomeDebugOverlay.cs`](../../../Content.Client/Parallax/BiomeDebugOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Parallax/ParallaxOverlay.cs`](../../../Content.Client/Parallax/ParallaxOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Parallax/ParallaxSystem.cs`](../../../Content.Client/Parallax/ParallaxSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Polymorph/Systems/ChameleonProjectorSystem.cs`](../../../Content.Client/Polymorph/Systems/ChameleonProjectorSystem.cs): a sprite added and then filled in has no layers, so the disguise drew nothing
 - [`Content.Client/Power/Generation/Teg/TegSystem.cs`](../../../Content.Client/Power/Generation/Teg/TegSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/RCD/AlignRCDConstruction.cs`](../../../Content.Client/RCD/AlignRCDConstruction.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/RCD/RCDMenu.xaml.cs`](../../../Content.Client/RCD/RCDMenu.xaml.cs): Engine v289 TryIndex no longer takes logError.
