@@ -55,19 +55,33 @@ public sealed partial class WGGridDeleteSystem : EntitySystem
         if (TerminatingOrDeleted(grid) || _queued.Contains(grid))
             return;
 
+        if (!TryQueueDel(grid))
+            EntityManager.QueueDeleteEntity(grid);
+    }
+
+    /// <summary>
+    /// Queues a grid for deletion over several ticks, as <see cref="QueueDel"/> does, and returns true. Returns false
+    /// and leaves the entity alone when it isn't a grid with children or the budget is 0, so the caller deletes it
+    /// its own way. A grid already queued or being deleted counts as queued.
+    /// </summary>
+    public bool TryQueueDel(EntityUid grid)
+    {
+        if (TerminatingOrDeleted(grid) || _queued.Contains(grid))
+            return true;
+
         if (_budgetMs <= 0f
             || !HasComp<MapGridComponent>(grid)
             || !TryComp(grid, out TransformComponent? xform)
             || xform.ChildCount == 0
             || EnsureGraveyard() is not { } graveyard)
         {
-            EntityManager.QueueDeleteEntity(grid);
-            return;
+            return false;
         }
 
         _transform.SetParent(grid, xform, graveyard);
         _queued.Add(grid);
         _queue.Enqueue(grid);
+        return true;
     }
 
     /// <summary>The paused map doomed grids wait on; made on first use and again after a round restart deletes it.</summary>

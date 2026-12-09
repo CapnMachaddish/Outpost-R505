@@ -173,7 +173,7 @@ public sealed partial class FireControlSystem
             // Don't update position if the missile's ship is in FTL
             if (TryComp<ProjectileComponent>(missile, out var projectileComp) &&
                 projectileComp.Shooter.HasValue &&
-                Transform(projectileComp.Shooter.Value).GridUid is { } shipGrid &&
+                TryComp(projectileComp.Shooter.Value, out TransformComponent? shooterXform) && shooterXform.GridUid is { } shipGrid && // WOLFGATE(LiveFixes): a deleted shooter threw every tick; was Transform(shooter)
                 TryComp<FTLComponent>(shipGrid, out _))
             {
                 continue;
@@ -213,7 +213,7 @@ public sealed partial class FireControlSystem
             // Don't update position if the missile's ship is in FTL
             if (TryComp<ProjectileComponent>(missileUid, out var projectileComp) &&
                 projectileComp.Shooter.HasValue &&
-                Transform(projectileComp.Shooter.Value).GridUid is { } shipGrid &&
+                TryComp(projectileComp.Shooter.Value, out TransformComponent? shooterXform) && shooterXform.GridUid is { } shipGrid && // WOLFGATE(LiveFixes): a deleted shooter threw every tick; was Transform(shooter)
                 TryComp<FTLComponent>(shipGrid, out _))
             {
                 continue;

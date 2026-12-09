@@ -140,8 +140,20 @@ public sealed partial class ShadekinSystem : EntitySystem
 
         var lightQuery = _lookup.GetEntitiesInRange<PointLightComponent>(Transform(uid).Coordinates, 10, LookupFlags.All | LookupFlags.Approximate);
 
+        var wgTargetPos = _transform.GetMapCoordinates(uid); // WOLFGATE(Performance): for the range test below
         foreach (var light in lightQuery)
         {
+            // WOLFGATE(Performance) START: cheap tests first, and no occlusion ray to a light whose radius can't reach
+            // InRangeUnOccluded below fails the same lights, after casting its ray; most lights in 10 m are out of reach.
+            if (!light.Comp.Enabled || light.Comp.Radius < 1 || light.Comp.Energy <= 0)
+                continue;
+
+            var wgLightPos = _transform.GetMapCoordinates(light.Owner);
+            if (wgLightPos.MapId != wgTargetPos.MapId
+                || (wgLightPos.Position - wgTargetPos.Position).Length() > light.Comp.Radius + 0.01f)
+                continue;
+            // WOLFGATE END
+
             if (HasComp<DarkLightComponent>(light.Owner) || HasComp<ShadegenAffectedComponent>(light.Owner))
                 continue;
 

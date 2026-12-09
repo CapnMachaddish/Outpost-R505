@@ -133,7 +133,8 @@ public sealed class WGEntityCensusSystem : EntitySystem
     private Dictionary<string, int> _deleted = new();
     private Dictionary<string, int> _spawned = new();
     private TimeSpan _countedSince;
-    private EntityUid[] _snapshot = [];
+    /// <summary>The entities the count in progress walks; kept between counts so 800,000 of them aren't reallocated.</summary>
+    private readonly List<EntityUid> _snapshot = new();
     private WGCensus? _building;
     private int _cursor;
     private TimeSpan _next;
@@ -170,7 +171,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _building = null;
-        _snapshot = [];
+        _snapshot.Clear();
         _deleted.Clear();
         _spawned.Clear();
         _unnamed.Clear();
@@ -319,9 +320,9 @@ public sealed class WGEntityCensusSystem : EntitySystem
         }
 
         _watch.Restart();
-        while (_cursor < _snapshot.Length)
+        while (_cursor < _snapshot.Count)
         {
-            var end = Math.Min(_snapshot.Length, _cursor + 256);
+            var end = Math.Min(_snapshot.Count, _cursor + 256);
             for (; _cursor < end; _cursor++)
             {
                 Count(_building!, _snapshot[_cursor]);
@@ -349,7 +350,8 @@ public sealed class WGEntityCensusSystem : EntitySystem
     private void Begin()
     {
         ResolvePending();
-        _snapshot = EntityManager.GetEntities().ToArray();
+        _snapshot.Clear();
+        _snapshot.AddRange(EntityManager.GetEntities());
         _cursor = 0;
         _building = new WGCensus { Taken = _timing.CurTime };
     }
@@ -407,7 +409,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
         var census = _building!;
         _building = null;
         NamePending();
-        _snapshot = [];
+        _snapshot.Clear();
         _next = _timing.CurTime + TimeSpan.FromSeconds(_interval);
 
         foreach (var (grid, count) in census.GridCounts.OrderByDescending(pair => pair.Value).Take(Top))

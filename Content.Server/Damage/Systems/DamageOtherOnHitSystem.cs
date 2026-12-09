@@ -67,6 +67,9 @@ namespace Content.Server.Damage.Systems
             if (dmg != null && HasComp<MobStateComponent>(args.Target))
                 _adminLogger.Add(LogType.ThrowHit, $"{ToPrettyString(args.Target):target} received {dmg.GetTotal():damage} damage from collision");
 
+            if (TerminatingOrDeleted(args.Target)) // WOLFGATE(LiveFixes): the hit can destroy the target, and the effects below threw on it
+                return;
+
             if (dmg is { Empty: false })
             {
                 _color.RaiseEffect(Color.Red, new List<EntityUid>() { args.Target }, Filter.Pvs(args.Target, entityManager: EntityManager));

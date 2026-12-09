@@ -47,16 +47,25 @@ public sealed partial class WGTurretTraverseSystem : EntitySystem
         if (!TryComp<WGTurretTraverseComponent>(weapon, out var traverse))
             return true;
 
-        Follow(traverse, target);
+        Follow(weapon, traverse, target);
         var offset = Angle.ShortestDistance(_xform.GetWorldRotation(weapon), Angle.FromWorldVec(direction));
         return Math.Abs(offset.Degrees) <= traverse.Tolerance;
     }
 
-    private void Follow(WGTurretTraverseComponent traverse, EntityCoordinates target)
+    private void Follow(EntityUid weapon, WGTurretTraverseComponent traverse, EntityCoordinates target)
     {
         traverse.AimTarget = target;
         traverse.AimUntil = _timing.CurTime + AimHold;
+        _aiming.Add(weapon);
     }
+
+    /// <summary>Guns with an aim point. Every ship gun has the component, and nearly all of them are idle.</summary>
+    private readonly HashSet<EntityUid> _aiming = new();
+
+    private readonly List<EntityUid> _aimingNow = new();
+
+    /// <summary>The guns <see cref="Update"/> turns this tick, for tests.</summary>
+    internal int AimingCount => _aiming.Count;
 
     private void OnAim(EntityUid uid, FireControlConsoleComponent component, WGTurretAimMessage args)
     {
@@ -80,7 +89,7 @@ public sealed partial class WGTurretTraverseSystem : EntitySystem
             var weapon = GetEntity(netWeapon);
             if (server.Controlled.Contains(weapon) && _rotateQuery.HasComp(weapon) &&
                 TryComp<WGTurretTraverseComponent>(weapon, out var traverse))
-                Follow(traverse, target);
+                Follow(weapon, traverse, target);
         }
     }
 
@@ -88,18 +97,32 @@ public sealed partial class WGTurretTraverseSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        if (_aiming.Count == 0)
+            return;
+
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<WGTurretTraverseComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var traverse, out var xform))
+        _aimingNow.Clear();
+        _aimingNow.AddRange(_aiming);
+        foreach (var uid in _aimingNow)
         {
-            if (traverse.AimTarget is not { } target)
+            if (!TryComp<WGTurretTraverseComponent>(uid, out var traverse) ||
+                traverse.AimTarget is not { } target)
+            {
+                _aiming.Remove(uid);
                 continue;
+            }
 
             if (traverse.AimUntil < now || !Exists(target.EntityId))
             {
                 traverse.AimTarget = null;
+                _aiming.Remove(uid);
                 continue;
             }
+
+            if (Paused(uid))
+                continue;
+
+            var xform = Transform(uid);
 
             if (!_power.IsPowered(uid))
                 continue;

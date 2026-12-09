@@ -840,8 +840,8 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
         var reach = ship.AttackRange * ship.AttackRange;
         foreach (var shot in _shots)
         {
-            // The pass gathered the shots; a slice later in it reads where each one is now, or skips it if gone.
-            if (shot.Shooter == ship.Grid || TerminatingOrDeleted(shot.Shot))
+            // The pass gathered the shots; a slice later in it reads where each one is now, or skips it if it or its shooter is gone.
+            if (shot.Shooter == ship.Grid || TerminatingOrDeleted(shot.Shot) || TerminatingOrDeleted(shot.Shooter))
                 continue;
 
             var at = ShotPosition(shot.Shot);
