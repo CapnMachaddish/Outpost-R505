@@ -11234,3 +11234,12 @@ Entries:
   id: 100704
   time: '2026-12-09T01:18:10.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1024
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        The chameleon projector's disguise is drawn again. Disguised players
+        were invisible and could not be right-clicked.
+  id: 100705
+  time: '2026-12-09T10:17:08.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1033
