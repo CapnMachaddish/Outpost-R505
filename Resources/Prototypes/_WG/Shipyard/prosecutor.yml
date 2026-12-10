@@ -6,10 +6,9 @@
   name: 'CASC Prosecutor'
   description: 'A fast deployement boarding vessel able to lock ship of any size in place and is equiped with many breaching supply.'
   price: 116412 # appraised at 97010
-  purchasable: false # T1 - voucher only
   category: Medium
   group: Sr
-  access: Brig
+  access: Caelestinus
   mapchecker_group_override: Security
   shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/prosecutor.yml
   guidebookPage: Null
