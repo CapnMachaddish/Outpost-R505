@@ -71,9 +71,10 @@
 
   ## Attacks
 
-  A light attack uses a small quantity of stamina. It hits immediately. Use light attacks to keep pressure on an
-  opponent, and to hit an opponent who is exposed. Each light attack made as soon as your weapon is ready again costs
-  more stamina than the one before. Wait a moment between attacks to reset the cost.
+  A light attack hits immediately. If it hits, it costs no stamina. If it misses, or a guard, parry or dodge stops it,
+  it uses a small quantity of stamina, so you must have that stamina to attack. Use light attacks to keep pressure on
+  an opponent, and to hit an opponent who is exposed. Each light attack that costs stamina, made as soon as your
+  weapon is ready again, costs more than the one before. Wait a moment between attacks to reset the cost.
 
   A [bold]heavy attack[/bold] causes 1.75 times the damage and goes through more armor. On the ground, you also move
   forward a small distance when it hits. But a heavy attack has a windup:

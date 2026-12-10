@@ -265,6 +265,9 @@ public sealed partial class WGMeleeCombatSystem
     private void Land(EntityUid attacker, EntityUid target, EntityUid weapon, WGMeleeCombatantComponent? defender,
         WGMeleeModePrototype mode, float damage, bool heavy)
     {
+        if (!heavy && TryComp<WGMeleeCombatantComponent>(attacker, out var striker))
+            striker.LightLanded = true;
+
         // Past the commit point the heavy keeps coming: the blow still hurts, but only an early read stops it.
         if (defender is { WindupWeapon: { } windup } && !Committed(target, defender, windup))
         {

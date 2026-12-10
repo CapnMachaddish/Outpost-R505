@@ -109,6 +109,10 @@ public sealed partial class WGMeleeCombatantComponent : Component
     [ViewVariables]
     public bool SwingStopped;
 
+    /// <summary>Set when the current light swing lands, so it goes unpaid.</summary>
+    [ViewVariables]
+    public bool LightLanded;
+
     /// <summary>Server-side: whether this windup has already played its commit sound.</summary>
     [ViewVariables]
     public bool CommitCued;

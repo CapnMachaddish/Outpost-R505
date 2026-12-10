@@ -1112,6 +1112,37 @@ public sealed class WGMeleeCombatTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task ALandedLightBlowIsFree()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair, defenderArmed: true);
+        var melee = rig.Entities.System<SharedMeleeWeaponSystem>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var price = rig.Combat.LightCost(rig.Attacker, rig.AttackerKnife);
+
+            float Swing()
+            {
+                var before = rig.Stamina(rig.Attacker);
+                rig.KnifeMelee.NextAttack = rig.Now;
+                Assert.That(melee.AttemptLightAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee, rig.Defender));
+                return rig.Stamina(rig.Attacker) - before;
+            }
+
+            Assert.That(Swing(), Is.Zero.Within(0.01f), "A light blow that lands costs its swinger nothing.");
+            Assert.That(rig.Att.LightChain, Is.Zero, "...and doesn't build the chain.");
+
+            Assert.That(rig.Combat.TryRaiseGuard((rig.Defender, rig.Def)));
+            rig.Def.ParryWindowEnd = rig.Now;
+            Assert.That(Swing(), Is.EqualTo(price).Within(0.01f), "One a guard stops pays in full.");
+            Assert.That(rig.Att.LightChain, Is.EqualTo(1), "...and builds the chain.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>Concussive gauntlets ran out of stamina within seconds of mining: swings at walls and rocks are free.</summary>
     [Test]
     public async Task BreakingThingsCostsNoStamina()

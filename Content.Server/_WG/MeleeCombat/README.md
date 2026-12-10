@@ -35,12 +35,14 @@ Keys are in the human context (options, "Melee combat"), in combat mode only:
   dislocations. Slash hits a little harder, and Sunder (`heavyOnly: true`) leaves light swings untouched while making
   heavy blows weak against flesh but strong against armour and guards, and undeflectable. A mode with `minItemSize`
   (Sunder) is left out of a weapon's auto modes when it's smaller and not wieldable.
-- A light swing costs `LightStaminaCost` plus `LightDamageStamina` per point of its damage, so heavier weapons tire
-  their swinger, and the guard they hit, more. Mashing costs extra: a light swing made within its weapon's swing
-  interval plus `LightChainGrace` of the last adds `LightChainCost` for each swing already in the chain
-  (`LightChain`), and a pause resets it. A light swing at something that isn't a body (no `MobStateComponent`: a
-  wall, rock or door) costs nothing and leaves the chain alone, so mining tools and concussive gauntlets work as
-  long as you hold them. Awake NPCs (`ActiveNPC`, no player) swing light blows for free: they can't
+- A light blow that lands, on a body or anything else, costs nothing and leaves the chain alone (`Land` sets
+  `LightLanded`). One that misses, or that an evasion, guard or parry stops, costs `LightStaminaCost` plus
+  `LightDamageStamina` per point of its damage, so heavier weapons tire their swinger, and the guard they hit, more.
+  Mashing costs extra: a paid light swing made within its weapon's swing interval plus `LightChainGrace` of the last
+  adds `LightChainCost` for each swing already in the chain (`LightChain`), and a pause resets it. Whether a blow
+  lands is only known once it's swung, so a light swing still needs the stamina for a miss, except one aimed at
+  something that isn't a body (no `MobStateComponent`: a wall, rock or door), so mining tools and concussive
+  gauntlets work as long as you hold them. Awake NPCs (`ActiveNPC`, no player) swing light blows for free: they can't
   pace their stamina, and a cost only stalled their swings until they landed facing away. A guard they hit pays its usual
   share of their light blow (`LightGuardShare`, chain surcharge aside), and a stamina-critical NPC still can't swing.
   An NPC's facing follows its steering, which backs it off after each swing, so its light blow lands only inside its

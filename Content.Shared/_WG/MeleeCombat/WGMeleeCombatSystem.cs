@@ -363,6 +363,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
         combatant.Releasing = false;
         combatant.SwingStopped = false;
+        combatant.LightLanded = false;
         var now = _timing.CurTime;
 
         // An NPC holding a reflex guard keeps it up instead of swinging out of it.
@@ -435,8 +436,8 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             if (now >= combatant.LightChainResetAt)
                 combatant.LightChain = 0;
 
-            // Breaking walls and rocks is work, not a fight: it neither costs nor builds the chain.
-            if (!HitsObject(light))
+            // A blow that lands, on a body or a wall, neither costs nor builds the chain; a miss or a stopped one does.
+            if (!combatant.LightLanded)
             {
                 var cost = IsNpc(attacker) ? 0f : LightSwingCost(attacker, weapon, combatant) * swings;
                 if (cost > 0f)
