@@ -45,5 +45,9 @@
     FTLDriveFlatpack: 4294967295 # Infinite
     WGVendingMachineLuvvitsFlatpack: 4294967295 # WOLFGATE(BritishFood): the pie vendor is bought here, as tg's imported vendors are by cargo
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
+    # WOLFGATE(Billiards) START: billiards tables are furniture, and Marcus Delgado sells this list
+    WGBilliardsTableFlatpack: 4294967295 # Infinite
+    WGBilliardsTableLargeFlatpack: 4294967295 # Infinite
+    # WOLFGATE END
     AmmoLoaderSmallFlatpack: 4294967295 # Infinite
     AmmoLoaderFlatpack: 4294967295 # Infinite

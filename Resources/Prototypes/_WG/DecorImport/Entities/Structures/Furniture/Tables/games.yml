@@ -12,6 +12,11 @@
     layers:
     - state: nv_pooltable
       renderingStrategy: Default
+    # Billiards module: the balls, drawn across the whole table from the piece holding the game.
+    - sprite: _WG/Billiards/billiards_table.rsi
+      state: balls
+      map: ["enum.WGBilliardsTableLayers.Balls"]
+      visible: false
     snapCardinals: false
   - type: Icon
     sprite: _WG/DecorImport/Structures/Furniture/Tables/games.rsi
@@ -35,13 +40,18 @@
   - type: Construction
     graph: DecorBuildCoyoteTableSnooker
     node: built
-  # Pool module: the six pieces share one game, kept on the bottom left piece.
-  - type: WGPoolTable
+  # Billiards module: the six pieces share one game, kept on the bottom left piece.
+  - type: WGBilliardsTable
     multiTile: true
+    feltInsetMin: 0.34375,0.65625
+    feltInsetMax: 0.3125,0.5
+  # Only the bottom left piece, which holds the game, comes with cues.
+  - type: WGBilliardsCueRack
+    cues: 0
   - type: UserInterface
     interfaces:
-      enum.WGPoolUiKey.Key:
-        type: PoolBoundUserInterface
+      enum.WGBilliardsUiKey.Key:
+        type: BilliardsBoundUserInterface
         interactionRange: 6
 
 - type: entity
@@ -75,6 +85,8 @@
   components:
   - type: Sprite
     overrideDir: NorthEast
+  - type: WGBilliardsCueRack
+    cues: 8
 
 - type: entity
   parent: CoyoteTableSnooker
@@ -90,7 +102,12 @@
   components:
   - type: Sprite
     sprite: _WG/DecorImport/Structures/Furniture/Tables/games_32x48.rsi
-    state: billiard1
+    layers:
+    - state: billiard1
+    - sprite: _WG/Billiards/billiards_table.rsi
+      state: balls
+      map: ["enum.WGBilliardsTableLayers.Balls"]
+      visible: false
   - type: Icon
     sprite: _WG/DecorImport/Structures/Furniture/Tables/games_32x48.rsi
     state: billiard1
@@ -98,11 +115,14 @@
     key: DarkPackTableWoodBilliard
     base: state
     mode: NoSprite
-  - type: WGPoolTable
+  - type: WGBilliardsTable
+    felt: -0.375,-0.375,0.375,0.65625
+    feltUpright: true
+  - type: WGBilliardsCueRack
   - type: UserInterface
     interfaces:
-      enum.WGPoolUiKey.Key:
-        type: PoolBoundUserInterface
+      enum.WGBilliardsUiKey.Key:
+        type: BilliardsBoundUserInterface
   - type: Damageable
     damageModifierSet: Wood
   - type: Destructible

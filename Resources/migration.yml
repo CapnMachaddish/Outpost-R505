@@ -4103,9 +4103,9 @@ WFPoiFuelTrader: WGPoiFuelTrader
 WFPoiInnkeeper: WGPoiInnkeeper
 WFPoiMechanic: WGPoiMechanic
 WFPoiSignal: WGPoiSignal
-WFPoolCue: WGPoolCue
-WFPoolTableFlatpack: WGPoolTableFlatpack
-WFPoolTableKit: WGPoolTableKit
+WFPoolCue: WGBilliardsCue
+WFPoolTableFlatpack: WGBilliardsTableFlatpack
+WFPoolTableKit: WGBilliardsTableKit
 WFPowderLine: WGPowderLine
 WFPowerCordClampHV: WGPowerCordClampHV
 WFPowerCordClampLV: WGPowerCordClampLV
@@ -5295,6 +5295,12 @@ WGKitPdvAkinciRaider: WGKitPdvAkinci
 WGKitCratePdvAkinciRaider: WGKitPdvAkinci
 WGKitPdvTopcu: null
 WGKitCratePdvTopcu: null
+# WOLFGATE END
+
+# WOLFGATE(Billiards) START: the Pool module gave way to Billiards
+WGPoolCue: WGBilliardsCue
+WGPoolTableFlatpack: WGBilliardsTableFlatpack
+WGPoolTableKit: WGBilliardsTableKit
 # WOLFGATE END
 
 # WOLFGATE(EnergyShield) START: suit-integrated shields gave way to worn energy shield emitters

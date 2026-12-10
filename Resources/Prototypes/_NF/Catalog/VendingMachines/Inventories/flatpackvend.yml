@@ -37,3 +37,7 @@
     AtmosDeviceFanDirectionalFlatpack: 4294967295 # Infinite - Mono
     MaterialSiloFlatpack: 4294967295 # Infinite - Mono
     WGFlatpackShieldDeflector: 4294967295 # WOLFGATE(ShipShields): the Parasol deflector is an off-the-shelf fitting
+    # WOLFGATE(Billiards) START: billiards tables are furniture
+    WGBilliardsTableFlatpack: 4294967295 # Infinite
+    WGBilliardsTableLargeFlatpack: 4294967295 # Infinite
+    # WOLFGATE END

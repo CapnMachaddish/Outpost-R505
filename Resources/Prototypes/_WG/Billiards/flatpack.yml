@@ -1,0 +1,105 @@
+# Sold by John Wolfgate and the Wolfgate vendor, the flatpack vendors, Marcus Delgado and the Booze-O-Mat.
+- type: entity
+  parent: BaseNFFlatpack
+  id: WGBilliardsTableFlatpack
+  name: billiards table flatpack
+  description: A flatpack holding a billiards table, its rack stocked with cues. The table is three tiles wide.
+  components:
+  - type: Flatpack
+    entity: WGBilliardsTableKit
+  - type: WGFlatpackFootprint
+    tiles:
+    - 0,0
+    - -1,0
+    - 1,0
+  - type: Sprite
+    layers:
+    - state: service_music
+  - type: StaticPrice
+    price: 600
+
+# What the flatpack unpacks into: the table across three tiles.
+- type: entity
+  parent: MarkerBase
+  id: WGBilliardsTableKit
+  name: billiards table kit
+  categories: [ HideSpawnMenu ]
+  components:
+  # The table's footprint, which never collides: flatpacks only unpack what has fixtures, and check its middle tile is
+  # free for it. WGFlatpackFootprint on the flatpack checks the tiles either side.
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.45,-0.45,1.45,0.45"
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:AllSelector
+      children:
+      - id: WGBilliardsTable
+
+- type: entity
+  parent: BaseNFFlatpack
+  id: WGBilliardsTableLargeFlatpack
+  name: large billiards table flatpack
+  description: A flatpack holding a six-piece billiards table, its rack stocked with cues. It covers three tiles by two, unpacking up and to either side of where it lies.
+  components:
+  - type: Flatpack
+    entity: WGBilliardsTableLargeKit
+  # The flatpack's own tile too: the flatpack itself checks only that nothing is in the way there, not for floor.
+  - type: WGFlatpackFootprint
+    tiles:
+    - 0,0
+    - -1,0
+    - 1,0
+    - -1,1
+    - 0,1
+    - 1,1
+  - type: Sprite
+    layers:
+    - state: service_music
+  - type: StaticPrice
+    price: 800
+
+# The six pieces of the large table, the flatpack's tile at the bottom middle.
+- type: entity
+  parent: MarkerBase
+  id: WGBilliardsTableLargeKit
+  name: large billiards table kit
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: WGBilliardsKit
+    pieces:
+    - id: CoyoteTableSnookerBottomLeft
+      offset: -1,0
+    - id: CoyoteTableSnookerBottom
+      offset: 0,0
+    - id: CoyoteTableSnookerBottomRight
+      offset: 1,0
+    - id: CoyoteTableSnookerTopLeft
+      offset: -1,1
+    - id: CoyoteTableSnooker
+      offset: 0,1
+    - id: CoyoteTableSnookerTopRight
+      offset: 1,1
