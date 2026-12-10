@@ -11469,3 +11469,30 @@ Entries:
   id: 100716
   time: '2026-12-10T03:20:35.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1041
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Withdraw-only ATMs no longer take scratch tickets.
+    - type: Fix
+      message: The big cardboard box falls between levels on planets.
+    - type: Fix
+      message: Shadekin regeneration also closes wounds, not just damage.
+    - type: Tweak
+      message: >-
+        The TSF MARSOC and PDV Tarkhan roles need 34 hours in their own faction
+        instead of 4 hours in the other.
+    - type: Tweak
+      message: >-
+        The Aegis modsuit's description now admits its shield won't stop a
+        knife.
+    - type: Fix
+      message: >-
+        Zvezda's cargo request console delivers to its telepad without a
+        multitool.
+    - type: Fix
+      message: >-
+        Internet sounds no longer get stuck refusing every request as "too many
+        sounds".
+  id: 100717
+  time: '2026-12-10T03:22:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1049
