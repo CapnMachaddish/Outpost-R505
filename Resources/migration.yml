@@ -154,13 +154,17 @@ ClosetBase: ClosetSteelBase
 # TransmitterSubspaceStockPart: null # Frontier
 
 # 2024-01-10
-ClothingHeadHatHoodRad: null
+# WOLFGATE(LiveFixes) START: the radiation hood exists again; this deleted it from every loaded ship and save
+# ClothingHeadHatHoodRad: null
+# WOLFGATE END
 
 # 2024-01-12
 SpaceMedipen: null
 
 # 2024-01-18
-ClothingHeadHelmetVoidParamed: null
+# WOLFGATE(LiveFixes) START: the paramedic void helmet exists again; this deleted it from every loaded ship and save
+# ClothingHeadHelmetVoidParamed: null
+# WOLFGATE END
 
 # 2024-01-19
 DefaultStationBeaconTeslaEngine: null

@@ -17,6 +17,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Log;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.SafetyDepositBox;
 
@@ -38,6 +39,8 @@ public sealed class SafetyDepositBoxWithdrawTest
     private const string DelayedProto = "WGSafetyDepositWithdrawTestDelayed";
     private const string PouchProto = "WGSafetyDepositWithdrawTestPouch";
     private const string DelayedChildProto = "WGSafetyDepositWithdrawTestDelayedChild";
+    private const string PebbleProto = "WGSafetyDepositWithdrawTestPebble";
+    private const string SquareProto = "WGSafetyDepositWithdrawTestSquare";
 
     private static readonly string[] ItemProtos = { ChangedProto, KeptProto };
 
@@ -97,6 +100,22 @@ public sealed class SafetyDepositBoxWithdrawTest
     size: Tiny
   - type: UseDelay
     delay: 1
+
+- type: entity
+  id: WGSafetyDepositWithdrawTestPebble
+  parent: BaseItem
+  components:
+  - type: Item
+    size: Tiny
+
+- type: entity
+  id: WGSafetyDepositWithdrawTestSquare
+  parent: BaseItem
+  components:
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,2,2
 ";
 
     [Test]
@@ -187,6 +206,61 @@ public sealed class SafetyDepositBoxWithdrawTest
             var contents = entMan.GetComponent<StorageComponent>(pouches[0]).Container.ContainedEntities;
             Assert.That(contents, Has.Count.EqualTo(1), "The pouch lost what it held.");
             Assert.That(delays.IsDelayed(contents[0]), Is.False, "The item inside the pouch is still on its saved cooldown.");
+        });
+
+        await bench.Db.DeleteSafetyDepositBox(boxId);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Items packed around a big one come back where they were, so the big one still fits however they load.
+    /// </summary>
+    [Test]
+    public async Task WithdrawnItemsKeepTheirPlaces()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair);
+        var server = pair.Server;
+        var entMan = bench.EntMan;
+        var square = new ItemStorageLocation(Angle.Zero, new Vector2i(1, 1));
+
+        // The pebbles go in first, down the left edge and along the top, then the square in the corner they leave.
+        // Put back in that order wherever they first fit, the pebbles take the top two rows and the square has no room.
+        var boxId = await bench.DepositBox(new[] { PebbleProto, PebbleProto, PebbleProto, PebbleProto, PebbleProto,
+            PebbleProto, PebbleProto, SquareProto }, fill: (box, storage) =>
+        {
+            var at = new List<Vector2i>();
+            for (var y = 0; y < 4; y++)
+                at.Add(new Vector2i(0, y));
+            for (var x = 1; x < 4; x++)
+                at.Add(new Vector2i(x, 0));
+
+            foreach (var position in at)
+            {
+                var pebble = entMan.SpawnEntity(PebbleProto, bench.Coords);
+                Assert.That(storage.InsertAt(box, pebble, new ItemStorageLocation(Angle.Zero, position), out _, playSound: false),
+                    $"A pebble didn't go in at {position}.");
+            }
+
+            var big = entMan.SpawnEntity(SquareProto, bench.Coords);
+            Assert.That(storage.InsertAt(box, big, square, out _, playSound: false), "The square didn't go in.");
+        });
+
+        await bench.Send(new SafetyDepositWithdrawMessage(boxId));
+
+        var boxes = await bench.BoxesInWorld(boxId);
+        Assert.That(boxes, Has.Count.EqualTo(1), "The withdrawal didn't hand out exactly one box.");
+        Assert.That(await bench.ItemCount(boxes[0]), Is.EqualTo(8), "Not everything came back in the box.");
+
+        var squares = await bench.StoredItems(SquareProto);
+        Assert.That(squares, Has.Count.EqualTo(1), "The square didn't come out.");
+        await server.WaitAssertion(() =>
+        {
+            var storage = entMan.GetComponent<StorageComponent>(boxes[0]);
+            Assert.That(storage.StoredItems.TryGetValue(squares[0], out var location), "The square isn't in the box.");
+            Assert.That(location.Position, Is.EqualTo(square.Position), "The square came back somewhere else.");
+            Assert.That(entMan.HasComponent<SafetyDepositSlotComponent>(squares[0]), Is.False,
+                "The square kept its saved place after it was put back.");
         });
 
         await bench.Db.DeleteSafetyDepositBox(boxId);
@@ -299,7 +373,9 @@ public sealed class SafetyDepositBoxWithdrawTest
         /// <summary>
         /// Buys a box, fills it and deposits it through the console, so the saved data is what the game writes.
         /// </summary>
-        public async Task<Guid> DepositBox(string[]? protos = null, Action<EntityUid>? prepare = null)
+        /// <param name="fill">Fills the box in place of inserting <paramref name="protos"/>, which then only counts them.</param>
+        public async Task<Guid> DepositBox(string[]? protos = null, Action<EntityUid>? prepare = null,
+            Action<EntityUid, SharedStorageSystem>? fill = null)
         {
             protos ??= ItemProtos;
             var record = await Db.PurchaseSafetyDepositBox(UserId, Character, "Tester", BoxProto);
@@ -315,7 +391,8 @@ public sealed class SafetyDepositBoxWithdrawTest
                 comp.CharacterIndex = Character;
 
                 var storage = EntMan.System<SharedStorageSystem>();
-                foreach (var proto in protos)
+                fill?.Invoke(box, storage);
+                foreach (var proto in fill == null ? protos : Array.Empty<string>())
                 {
                     var item = EntMan.SpawnEntity(proto, Coords);
                     prepare?.Invoke(item);

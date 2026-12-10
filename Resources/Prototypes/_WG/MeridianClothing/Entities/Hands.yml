@@ -459,6 +459,11 @@
     state: icon
   - type: Clothing
     sprite: _WG/MeridianClothing/Hands/color_plasmaman_radio.rsi
+  - type: ClothingGrantComponent # signs over the radio, as the MOD glove translator module does
+    component:
+    - type: ModSignRadio
+      languages:
+      - Sign
 
 - type: entity
   parent: ClothingHandsBase
@@ -989,6 +994,11 @@
     state: icon
   - type: Clothing
     sprite: _WG/MeridianClothing/Hands/radio.rsi
+  - type: ClothingGrantComponent # signs over the radio, as the MOD glove translator module does
+    component:
+    - type: ModSignRadio
+      languages:
+      - Sign
 
 - type: entity
   parent: ClothingHandsBase

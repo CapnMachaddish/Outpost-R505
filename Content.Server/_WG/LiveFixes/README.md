@@ -37,6 +37,14 @@ Errors from the first day of the v295 live logs (2026-11-29):
   resolve it. That player's client draws the disguise from the object's prototype, as it did before. A test of the
   projector's sprite fix caught it (9 Dec); it was not seen in the live logs.
 
+`item-text.ftl` names items that didn't say what they are or what limits them: Mono's 90x630mm shell cases (all a
+plain "ammo case" at cargo) and the RGB staff, whose spell runs out after 25 lights.
+
+`migration.yml` no longer maps `ClothingHeadHatHoodRad` and `ClothingHeadHelmetVoidParamed` to null. Both exist again,
+and the stale entries deleted them from every loaded ship and save, leaving radiation suits without a hood. A suit
+loaded without a part it should have gets it back (`ToggleableClothingSystem.Repair.cs`, a tick after startup, once map
+init has spawned a new suit's parts), with its toggle action.
+
 Errors from the 8-9 Dec live logs, each thrown every tick or every hit until its cause went away:
 
 - A guided missile whose ship was deleted threw in `FireControlSystem` every tick (894 times in one burst).
@@ -65,11 +73,13 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 - [`Content.Shared/_WG/LiveFixes/SharedChameleonProjectorSystem.WGSource.cs`](../../../Content.Shared/_WG/LiveFixes/SharedChameleonProjectorSystem.WGSource.cs)
 - [`Content.Shared/_WG/LiveFixes/SharedGunSystem.WGRevolverState.cs`](../../../Content.Shared/_WG/LiveFixes/SharedGunSystem.WGRevolverState.cs)
+- [`Content.Shared/_WG/LiveFixes/ToggleableClothingSystem.Repair.cs`](../../../Content.Shared/_WG/LiveFixes/ToggleableClothingSystem.Repair.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
@@ -81,6 +91,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/LiveFixes/item-text.ftl`](../../../Resources/Locale/en-US/_WG/LiveFixes/item-text.ftl)
 - [`Resources/Locale/en-US/_WG/LiveFixes/live-fixes.ftl`](../../../Resources/Locale/en-US/_WG/LiveFixes/live-fixes.ftl)
 
 ## Non-modular edits
@@ -121,6 +132,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - a NaN or infinite multiplier made FixedPoint2 throw, so it deals no damage
 - [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../Weapons/Melee/MeleeWeaponSystem.cs): a hit that destroyed its target leaves no entity to flash and no coordinates to send from
 - [`Content.Shared/Chemistry/Reaction/ChemicalReactionSystem.cs`](../../../Content.Shared/Chemistry/Reaction/ChemicalReactionSystem.cs): name the entity and reagents, since the old message can't identify the reaction loop
+- [`Content.Shared/Clothing/EntitySystems/ToggleableClothingSystem.cs`](../../../Content.Shared/Clothing/EntitySystems/ToggleableClothingSystem.cs): restore the hood or helmet a loaded suit lost
 - [`Content.Shared/Damage/Components/DamageOnInteractComponent.cs`](../../../Content.Shared/Damage/Components/DamageOnInteractComponent.cs): reactor parts add this in code, and null failed the ship copy
 - [`Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs`](../../../Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs): not every disposal unit has signal ports
 - [`Content.Shared/DoAfter/SharedDoAfterSystem.cs`](../../../Content.Shared/DoAfter/SharedDoAfterSystem.cs): a user that can't do this just fails, which isn't an error
@@ -131,6 +143,9 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.Shared/Store/Components/StoreComponent.cs`](../../../Content.Shared/Store/Components/StoreComponent.cs): not saved; a ship copy can't reference the map it left, and a loaded copy has no refund map
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs): a round deleted in its slot goes out as empty instead of failing to resolve
 - [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Removed saved configurator lists that held invalid entity references.
+- [`Resources/migration.yml`](../../../Resources/migration.yml)
+  - the radiation hood exists again; this deleted it from every loaded ship and save
+  - the paramedic void helmet exists again; this deleted it from every loaded ship and save
 - [`Resources/Prototypes/_NF/Events/nf_bluespace_grids_events.yml`](../../../Resources/Prototypes/_NF/Events/nf_bluespace_grids_events.yml): guards always nearby kept the vault from ever leaving
 - [`Resources/Prototypes/_NF/Procedural/dungeon_configs.yml`](../../../Resources/Prototypes/_NF/Procedural/dungeon_configs.yml): NFPlanetBase needs this key, and its junction step was skipped with an error
 - [`Resources/Prototypes/Entities/Mobs/Player/guardian.yml`](../../../Resources/Prototypes/Entities/Mobs/Player/guardian.yml): the holoclown has hands and tried actions it couldn't start

@@ -4,6 +4,12 @@ Stamina-driven melee for every species, with no dice. Every option costs stamina
 unable to guard, swing or dodge. Nothing is rolled: the same inputs at the same moment always end the same way, and
 the attacker's client predicts the result.
 
+Cyborgs have no stamina and no guard, parry or dodge, but their swings aren't free: `WGMeleeCellPowered` (on
+`BaseBorgChassis`) makes each swing cost what it would cost a fighter's stamina, light chains included, converted to
+cell charge at `chargePerStamina` (1 J a point). A swing the cell can't pay is refused with a popup. The server pays
+and checks the cell (`WGMeleeCellSystem`); a client lets the swing through, as it doesn't know the charge. NPCs swing
+for free, as fighters' light swings do, and breaking walls and rocks costs nothing.
+
 Keys are in the human context (options, "Melee combat"), in combat mode only:
 
 | Key | Default | What it does |
@@ -154,6 +160,7 @@ scratch for SS14. No code was ported.
 
 ### Server
 
+- [`Content.Server/_WG/MeleeCombat/WGMeleeCellSystem.cs`](WGMeleeCellSystem.cs)
 - [`Content.Server/_WG/MeleeCombat/WGMeleeNpcGuardSystem.cs`](WGMeleeNpcGuardSystem.cs)
 
 ### Shared
@@ -161,7 +168,9 @@ scratch for SS14. No code was ported.
 - [`Content.Shared/_WG/MeleeCombat/BlockingSystem.Guard.cs`](../../../Content.Shared/_WG/MeleeCombat/BlockingSystem.Guard.cs)
 - [`Content.Shared/_WG/MeleeCombat/ReflectSystem.Guard.cs`](../../../Content.Shared/_WG/MeleeCombat/ReflectSystem.Guard.cs)
 - [`Content.Shared/_WG/MeleeCombat/StaminaSystem.Guard.cs`](../../../Content.Shared/_WG/MeleeCombat/StaminaSystem.Guard.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCellPoweredComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCellPoweredComponent.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatantComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatantComponent.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Cell.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Cell.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs)
@@ -188,6 +197,7 @@ scratch for SS14. No code was ported.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeCellTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeCellTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeCombatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeCombatTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeModeHudTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeleeCombat/WGMeleeModeHudTest.cs)
 
@@ -255,6 +265,7 @@ scratch for SS14. No code was ported.
   - the wield bonus's Shock moves to Heat, so a wielded heavy stays under the internal burn's 15
   - Shock stays under the internal burn's 15 through every melee multiplier, so a hit can't spasm-stun
 - [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): melee combat guide
+- [`Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml`](../../../Resources/Prototypes/Entities/Mobs/Cyborgs/base_borg_chassis.yml): melee swings cost cell charge in place of stamina
 - [`Resources/Prototypes/Entities/Mobs/Species/base.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/base.yml): species fight with guard, parry, dodge and windups
 - [`Resources/Prototypes/Entities/Objects/Weapons/Melee/stunprod.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Melee/stunprod.yml): batons are clubs in melee; only a thrown prod still stuns
 - [`Resources/Prototypes/Entities/Objects/Weapons/security.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/security.yml)

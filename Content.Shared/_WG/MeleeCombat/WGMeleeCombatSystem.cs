@@ -359,7 +359,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     public bool CanSwing(EntityUid attacker, EntityUid weapon, AttackEvent attack, bool fromInput)
     {
         if (!TryComp<WGMeleeCombatantComponent>(attacker, out var combatant))
-            return true;
+            return CanSwingOnCell(attacker, weapon, attack);
 
         combatant.Releasing = false;
         combatant.SwingStopped = false;
@@ -424,7 +424,10 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     public void OnSwing(EntityUid attacker, EntityUid weapon, AttackEvent attack, int swings)
     {
         if (!TryComp<WGMeleeCombatantComponent>(attacker, out var combatant))
+        {
+            PayCellSwing(attacker, weapon, attack, swings);
             return;
+        }
 
         if (attack is LightAttackEvent light)
         {

@@ -199,6 +199,10 @@
       - WGOrdnanceBeaconTactical # nuclear delivery beacon
       - WGNukeKey # its warhead's key
       - WGDeadManSwitch
+    - name: safety-deposit-refused-drone-loot
+      prototypes:
+      # Unopened, they would carry the stock parts, boards and flatpacks the box refuses inside.
+      - RogueSiliconGiftBox # drone blackbox data recorders and rogue unit bundles
     - name: safety-deposit-refused-mech-parts
       prototypes:
       - BaseMechPart # mech chassis, limbs and harnesses

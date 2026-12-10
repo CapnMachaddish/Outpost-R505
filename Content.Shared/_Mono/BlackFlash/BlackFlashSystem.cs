@@ -189,6 +189,10 @@ public sealed partial class BlackFlashSystem : EntitySystem
 
     private void Detonate(EntityUid user, BlackFlashComponent settings, EntityUid target, Vector2 direction)
     {
+        // WOLFGATE: don't launch the locker or crate the user is inside
+        if (_transform.IsParentOf(Transform(target), user))
+            return;
+
         _stun.TryParalyze(target, settings.StunTime, false);
 
         var hitstop = EnsureComp<BlackFlashHitstopComponent>(target);

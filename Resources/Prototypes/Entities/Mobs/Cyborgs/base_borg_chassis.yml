@@ -153,6 +153,7 @@
   - type: PowerCellSlot
     cellSlotId: cell_slot
     fitsInCharger: true
+  - type: WGMeleeCellPowered # WOLFGATE(MeleeCombat): melee swings cost cell charge in place of stamina
   # WOLFGATE(Cyborgs) START: recharge from APCs and loose cells, and a bank account for ATMs and pay
   - type: BatteryDrinker
     drinkSpeed: 2

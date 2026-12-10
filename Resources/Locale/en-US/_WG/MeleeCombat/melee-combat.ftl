@@ -1,4 +1,5 @@
 wg-melee-too-tired = Your stamina is too low.
+wg-melee-cell-drained = Your power cell is too low to swing.
 wg-melee-evaded = { CAPITALIZE(THE($target)) } dodges the attack!
 wg-melee-guard-broken-self = Your guard breaks!
 wg-melee-guard-broken = { CAPITALIZE(THE($target)) }'s guard breaks!

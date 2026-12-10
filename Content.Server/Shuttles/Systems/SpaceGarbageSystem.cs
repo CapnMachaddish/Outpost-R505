@@ -30,6 +30,10 @@ public sealed class SpaceGarbageSystem : EntitySystem
         if (ourXform.GridUid == otherXform.GridUid)
             return;
 
+        // WOLFGATE: only garbage adrift in space; food crossing between docked grids touched the other airlock and vanished
+        if (ourXform.GridUid != null)
+            return;
+
         QueueDel(uid);
     }
 }

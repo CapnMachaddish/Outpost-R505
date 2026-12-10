@@ -55,6 +55,12 @@ carry no markers; check them on an upstream merge:
   however deep, to the blacklist, the allow list and the limits, and hands back what fails. Stored items count first,
   so what goes over a limit comes out of the bags. A hardsuit's helmet is exempt, as it belongs to the suit. Inserting
   counts the same way, against what the box already holds.
+- `SafetyDepositBoxSystem.Layout.cs` is Wolfgate's own. On deposit each item is saved with its place in the grid
+  (`SafetyDepositSlotComponent`, removed again once saved); on withdrawal `PutBackStoredItems` puts each back in that
+  place, then anything without one largest first. Upstream filled the box first-fit in saved order, so small items
+  could take the room a suit or bag had, and it was dropped as refused.
+- Unopened drone blackbox recorders and rogue unit bundles (`RogueSiliconGiftBox`) are refused: they hold the stock
+  parts, boards and flatpacks the box refuses.
 - The guidebook lists the refused and allowed items from the box prototype (`SafetyDepositRefusedEmbed`,
   `List="Allowed"`). The implant string's key now matches its component, `SubdermalImplant`.
 
@@ -67,8 +73,10 @@ carry no markers; check them on an upstream merge:
 
 - [`Content.Server/_WG/SafetyDepositBox/BankSystem.Refresh.cs`](BankSystem.Refresh.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.cs`](SafetyDepositBoxSystem.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Layout.cs`](SafetyDepositBoxSystem.Layout.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Refused.cs`](SafetyDepositBoxSystem.Refused.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Timers.cs`](SafetyDepositBoxSystem.Timers.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositSlotComponent.cs`](SafetyDepositSlotComponent.cs)
 
 ### Shared
 
