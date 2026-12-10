@@ -11518,3 +11518,22 @@ Entries:
   id: 100719
   time: '2026-12-10T04:37:25.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1055
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Moyo can pick digitigrade legs in the character creator, with their
+        markings redrawn to fit.
+    - type: Add
+      message: >-
+        The abyssal hardsuit: lighter armour, no insulation, and it waters a
+        Moyo from water vapour tanks.
+    - type: Add
+      message: Moyo can eat raw plasma ore.
+    - type: Add
+      message: >-
+        The laminar cartel blade, a recolourable glowing sword in the contractor
+        and mercenary loadouts.
+  id: 100720
+  time: '2026-12-10T11:45:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1047
