@@ -11409,3 +11409,42 @@ Entries:
   id: 100714
   time: '2026-12-10T02:09:27.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1050
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: Scrap derelicts can be broken up at a drydock again.
+    - type: Fix
+      message: A drydock's reason for refusing a hull is readable.
+    - type: Fix
+      message: Guns on a used ship join the ship's gunnery.
+    - type: Fix
+      message: >-
+        Firing at a locked target from a gunnery console no longer releases the
+        lock.
+    - type: Fix
+      message: Lock-on no longer locks onto sounds in space.
+    - type: Fix
+      message: >-
+        Lock-on no longer locks onto loose items like cable, sheets and severed
+        limbs.
+    - type: Fix
+      message: The autopilot arrival cue plays when several ships fly on autopilot.
+    - type: Fix
+      message: Judges can redeem the Roswell with a Caelestinus T1 voucher.
+    - type: Fix
+      message: >-
+        The landing guide shows a building's upper floors under the hull as
+        blocked, and descending onto them is refused instead of crashing.
+    - type: Tweak
+      message: The VG Leviathan's own gunfire builds heat more slowly.
+    - type: Tweak
+      message: >-
+        Unanchorable ship guns are scrapped for materials when a hull is broken
+        up, not packed into flatpacks.
+    - type: Tweak
+      message: A guest whose ID can't be keyed to a ship's doors is told why.
+    - type: Tweak
+      message: The liftoff power warning names thrusters with no APC power as a cause.
+  id: 100715
+  time: '2026-12-10T03:19:57.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1039
