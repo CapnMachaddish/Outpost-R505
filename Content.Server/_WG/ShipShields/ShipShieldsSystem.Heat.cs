@@ -468,7 +468,7 @@ public sealed partial class ShipShieldsSystem
         if (hull.FireHeat <= 0f)
             return;
         var own = CompOrNull<WGShipGunHeatComponent>(gun);
-        var share = own?.DamageShare ?? hull.FireHeat;
+        var share = own?.DamageShare ?? CompOrNull<WGShipFireHeatComponent>(grid)?.DamageShare ?? hull.FireHeat;
         var heat = 0f;
         foreach (var (uid, shootable) in args.Ammo)
         {

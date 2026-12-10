@@ -43,6 +43,7 @@ drydock-ui-berth-lights = Berth lights
 drydock-ui-repair-key = Repair
 drydock-ui-book-repair-key = Book repair
 drydock-ui-salvage = Salvage
+drydock-ui-salvage-refused = Refused
 drydock-ui-break-key = Break hull
 drydock-ui-break-confirm = Confirm: break hull
 drydock-ui-refit-key = Refit { $mark }

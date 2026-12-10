@@ -144,6 +144,7 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs)
@@ -222,6 +223,10 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
   - the host can be grid B, since docking orders the pair by entity id.
   - the host can be grid B, since grid A is the side that undocked, usually the ship.
   - a ship loses only flags hosts added, once no host it is still docked to provides them.
+- [`Content.Server/_Mono/NPC/HTN/Operators/ShipMoveToOperator.cs`](../../_Mono/NPC/HTN/Operators/ShipMoveToOperator.cs)
+  - per-ship done flag on the blackboard
+  - the done flag is per ship, not on the shared operator
+  - every ship shares this operator, so its flag let one ship's stop silence another's arrival
 - [`Content.Server/Shuttles/Components/ShuttleConsoleComponent.cs`](../../Shuttles/Components/ShuttleConsoleComponent.cs): use the supplied quiet autopilot disengagement cue.
 - [`Content.Server/Shuttles/Systems/FTLAntiCollisionSystem.cs`](../../Shuttles/Systems/FTLAntiCollisionSystem.cs)
   - the docked grids arrive too, so check their hulls as well as the pilot's

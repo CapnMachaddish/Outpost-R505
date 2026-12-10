@@ -8,7 +8,10 @@ line above it sums up ("Landing: clear", "Landing: 3 blocked"). Nothing shows in
 **J** (`WGToggleLandingGuide`, rebindable under Shuttle in the controls) turns it off and on for the session.
 
 Red is what a gentle set-down refuses, anything hard and impassable anchored on the ground tile (walls, rock and the
-like), plus another grid parked there, which a hull coming down crushes. Amber is a tile with no ground:
+like), plus another grid parked there, which a hull coming down crushes, and any tile with a building's upper storey
+or roof above it on an air layer between the hull and the ground (`TryGetLandingGround` lists those layers,
+`FloorAbove` reads them). The server refuses the descend input over such floor
+(`CEZLevelsSystem.WgRefusesDescentOntoFloor`, using `FloorUnder`) and tells the pilots why. Amber is a tile with no ground:
 not loaded yet, outside a bounded world's circle or a hole such as a cavern mouth.
 
 Entry points: `WGLandingSurveySystem` (shared: which ground tiles are under a hull and what each holds; the server's
@@ -39,6 +42,7 @@ the hull would hide anything drawn in the ground's own pass beneath it.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/LandingGuide/LandingGuideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LandingGuide/LandingGuideTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LandingGuide/LandingGuideUpperFloorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LandingGuide/LandingGuideUpperFloorTest.cs)
 
 ### Localization
 

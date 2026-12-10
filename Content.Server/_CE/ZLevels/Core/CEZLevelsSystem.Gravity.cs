@@ -320,6 +320,11 @@ public sealed partial class CEZLevelsSystem
         else
         {
             var input = GetConvoyVerticalInput(convoy);
+            // WOLFGATE(Planets) START: no descending onto a building's upper floor, by the key or by settling
+            var wgFloorBelow = WgRefusesDescentOntoFloor(grid, transitSet, groundMapBelow, tell: input < 0f);
+            if (input < 0f && wgFloorBelow)
+                input = 0f;
+            // WOLFGATE END
             var accel = GetVerticalThrustAccel(grid);
             var damp = Math.Max(accel, HoverDampAccel);
 
@@ -332,7 +337,7 @@ public sealed partial class CEZLevelsSystem
             {
                 var target = 0f;
 
-                if (progress <= SettleZone && !(input >= 0f && WgHoldsOverGround(grid, groundMapBelow))) // WOLFGATE(Planets): only a held descend sets a hull down on a planet's ground.
+                if (progress <= SettleZone && !(input >= 0f && WgHoldsOverGround(grid, groundMapBelow)) && !wgFloorBelow) // WOLFGATE(Planets): only a held descend sets a hull down on a planet's ground, never on an upper floor.
                 {
                     if (progress <= TouchdownProgress && MathF.Abs(faller.Velocity) <= ExitTransitMaxSpeed
                         && !WgHoldsOffObstacles(grid, transitSet, groundMapBelow)) // WOLFGATE(Planets): no setting down on walls or rock.
@@ -381,10 +386,10 @@ public sealed partial class CEZLevelsSystem
                 faller.Velocity = 0f;
             }
 
-            // A hull coasting on after the key is let go stops short of the ground.
-            if (faller.Velocity > 0f && input >= 0f
+            // A hull coasting on after the key is let go stops short of the ground, and short of an upper floor anyway.
+            if (faller.Velocity > 0f
                 && progress - faller.Velocity * frameTime <= TouchdownProgress * 4f
-                && WgHoldsOverGround(grid, groundMapBelow))
+                && (input >= 0f && WgHoldsOverGround(grid, groundMapBelow) || wgFloorBelow && faller.Velocity < faller.GridCrashVelocity))
             {
                 faller.Velocity = 0f;
             }

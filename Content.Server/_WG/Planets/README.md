@@ -784,7 +784,8 @@ left dirty, and built again when someone comes near or a path is asked for acros
   - sets level with each other met on an earlier tick.
   - partial landing-thruster lift slows the sink, and this is where lift lost begins.
   - the sink uses the lift-adjusted gravity.
-  - only a held descend sets a hull down on a planet's ground.
+  - no descending onto a building's upper floor, by the key or by settling
+  - only a held descend sets a hull down on a planet's ground, never on an upper floor.
   - no setting down on walls or rock.
   - a gentle set-down onto walls or rock holds just above them; a crash still comes down.
   - planetary landings can clear, land hard, break up or skid instead of only crashing.

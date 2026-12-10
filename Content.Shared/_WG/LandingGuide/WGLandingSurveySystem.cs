@@ -89,7 +89,17 @@ public sealed partial class WGLandingSurveySystem : EntitySystem
     /// </summary>
     public bool TryGetLandingGround(EntityUid hull, out EntityUid ground)
     {
+        return TryGetLandingGround(hull, out ground, null);
+    }
+
+    /// <summary>
+    /// <see cref="TryGetLandingGround(EntityUid, out EntityUid)"/>, also listing the air layers between the hull and the
+    /// ground that are grids: where a multi-storey building's upper floors stand, which a descending hull meets first.
+    /// </summary>
+    public bool TryGetLandingGround(EntityUid hull, out EntityUid ground, List<EntityUid>? between)
+    {
         ground = EntityUid.Invalid;
+        between?.Clear();
 
         if (Transform(hull).MapUid is not { } map)
             return false;
@@ -118,6 +128,10 @@ public sealed partial class WGLandingSurveySystem : EntitySystem
                 return _gridQuery.HasComp(level);
             }
 
+            // The hull's own layer is where it flies, not something under it.
+            if (level != map && between != null)
+                between.Add(level);
+
             if (!_zLevels.TryMapOffset(level, -1, out var below))
                 return false;
 
@@ -125,6 +139,68 @@ public sealed partial class WGLandingSurveySystem : EntitySystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Whether an air layer holds floor under one of the hull's real tiles: an upper storey or roof of a building on the
+    /// ground, which a hull descending onto it would crash into.
+    /// </summary>
+    public bool FloorUnder(Entity<MapGridComponent> hull, EntityUid layer)
+    {
+        var bounds = _transform.GetWorldMatrix(hull).TransformBox(hull.Comp.LocalAABB);
+        _otherGrids.Clear();
+        // The layer's own floor, or a city level or other grid standing on it.
+        _map.FindGridsIntersecting(layer, bounds, ref _otherGrids, approx: false, includeMap: true);
+        foreach (var grid in _otherGrids)
+        {
+            if (grid.Owner == hull.Owner)
+                continue;
+
+            var tiles = _map.GetTilesIntersecting(grid, grid.Comp, new Box2Rotated(bounds, Angle.Zero));
+            while (tiles.MoveNext(out var tile))
+            {
+                if (UnderHull(hull, _map.GridTileToWorldPos(grid, grid.Comp, tile.GridIndices), grid.Comp.TileSize))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether any of the given air layers has floor, its own or another grid's, over a ground tile.</summary>
+    public bool FloorAbove(Entity<MapGridComponent> ground, Vector2i index, IReadOnlyList<EntityUid> between)
+    {
+        var centre = _map.GridTileToWorldPos(ground, ground.Comp, index);
+        // The whole ground tile, as FloorUnder takes a whole hull tile.
+        var half = new Vector2(ground.Comp.TileSize * 0.5f);
+        foreach (var layer in between)
+        {
+            _otherGrids.Clear();
+            // Far enough out to find a floor tile whose own obstacle box reaches this tile.
+            var search = new Box2(centre - half * 3f, centre + half * 3f);
+            _map.FindGridsIntersecting(layer, search, ref _otherGrids, approx: false, includeMap: true);
+            foreach (var grid in _otherGrids)
+            {
+                // Each floor tile's obstacle box against the whole tile, the overlap FloorUnder takes against each hull
+                // tile, so a floor offset from the ground's tile grid reads the same in both.
+                var floorHalf = new Vector2(grid.Comp.TileSize * ObstacleHalfExtent);
+                var tiles = _map.GetTilesIntersecting(grid, grid.Comp, new Box2(centre - half - floorHalf, centre + half + floorHalf));
+                while (tiles.MoveNext(out var tile))
+                {
+                    var offset = _map.GridTileToWorldPos(grid, grid.Comp, tile.GridIndices) - centre;
+                    if (MathF.Abs(offset.X) < half.X + floorHalf.X && MathF.Abs(offset.Y) < half.Y + floorHalf.Y)
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>What one ground tile holds for a hull setting down on it, an upper floor above it included.</summary>
+    public WGLandingTile Classify(Entity<MapGridComponent> ground, Vector2i index, IReadOnlyList<EntityUid> between)
+    {
+        return between.Count > 0 && FloorAbove(ground, index, between) ? WGLandingTile.Blocked : Classify(ground, index);
     }
 
     /// <summary>Whether anything hard and anchored on the ground stands under one of the hull's real tiles.</summary>

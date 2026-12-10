@@ -70,6 +70,9 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// <summary>Why a break posts a warrant, wrapped under the warrant readout.</summary>
     private readonly RichTextLabel _warrantHint = new() { HorizontalExpand = true, Margin = new Thickness(2, 0) };
 
+    /// <summary>Why the hull can't be broken, wrapped at a readable size under the salvage readout.</summary>
+    private readonly RichTextLabel _refusalHint = new() { HorizontalExpand = true, Margin = new Thickness(2, 0) };
+
     private readonly WGDrydockReadout _eta = new("drydock-ui-eta");
     private readonly WGDrydockReadout _expires = new("drydock-ui-expires");
     private readonly WGGlassGauge _progress;
@@ -152,7 +155,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Tint = Red;
         _warrant.Lit = true;
         _warrant.Value = Loc.GetString("drydock-ui-chop-warrant-text");
-        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
+        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
         var supplies = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, SetHeight = SupplyListHeight };
         supplies.AddChild(_supplyList);
         _suppliesPanel = Panel("drydock-ui-supplies", supplies, padding: 10, gap: 4);
@@ -338,13 +341,15 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
 
         // A chop shop pays in thalers, so it shows its payout in place of the salvage bill unless it refuses the hull.
         _salvage.Visible = state.CanBreak && !state.Working && (!state.BreakOnly || state.BreakRefusal != null);
-        // A refused ship shows why in place of the salvage bill.
+        // A refused ship shows why in place of the salvage bill, wrapped below it: the readout shrinks a sentence to fit.
+        _refusalHint.Visible = _salvage.Visible && state.BreakRefusal != null;
         if (state.BreakRefusal is { } refusal)
         {
             _salvage.SetRows(null);
-            _salvage.Value = refusal;
+            _salvage.Value = Loc.GetString("drydock-ui-salvage-refused");
             _salvage.Tint = Red;
             _salvage.Lit = true;
+            _refusalHint.SetMessage(refusal, Red);
         }
         else
         {
