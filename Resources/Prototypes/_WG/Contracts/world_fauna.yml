@@ -21,14 +21,29 @@
   heavy: [ CitadelRPMobBasilisk, PolarisMobSavik, CitadelRPMobSkallaxYoung, OnyxBayMobGoliath, ShiptestMobGoliathWhitesandsAncient ]
   boss: [ ShiptestMobAntlionQueen, OnyxBayMobGoliathAlpha, CitadelRPMobSkallaxMature ]
 
-# Dark glowing fungus world: lickers, floating nightmares and luminous things, geists and phantoms in the deep groves.
+# Dark glowing fungus world: lickers, floating nightmares and luminous things, geists and phantoms in the deep groves,
+# and the xenonids whose homeworld it is. The xenos are Xeno, not SimpleHostile; the planet natives' truce keeps the two
+# from fighting.
 - type: wgContractWorldFauna
   id: WGContractFaunaAerumna
   world: WGSurfaceAerumna
   hazardPay: 1.4
-  light: [ SojournMobLicker, SojournMobHoveringNightmare, OnyxBayMobHoverhead, MobLuminousEntity ]
-  heavy: [ WGMobGravityCrab, CitadelRPMobChameleon, CitadelRPMobGeist, CitadelRPMobPhantom, MobIronGolem ]
-  boss: [ CitadelRPMobDerelictHorror, OnyxBayMobBeholder ]
+  light:
+  - SojournMobLicker
+  - SojournMobHoveringNightmare
+  - OnyxBayMobHoverhead
+  - MobLuminousEntity
+  - WGXenoRunnerWild
+  - WGXenoDroneWild
+  heavy:
+  - WGMobGravityCrab
+  - CitadelRPMobChameleon
+  - CitadelRPMobGeist
+  - CitadelRPMobPhantom
+  - MobIronGolem
+  - WGXenoWarriorWild
+  - WGXenoDefenderWild
+  boss: [ CitadelRPMobDerelictHorror, OnyxBayMobBeholder, WGXenoPraetorianWild ]
 
 # Volcanic: the world's own Xeno-kin, cinder slimes, ash golems and laser raptors, with hellspawn at the worst.
 - type: wgContractWorldFauna

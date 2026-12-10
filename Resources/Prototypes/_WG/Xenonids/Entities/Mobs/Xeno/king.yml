@@ -13,6 +13,11 @@
   - type: PressureImmunity
   - type: MovedByPressure
     enabled: false
+  - type: WGXenoSpoils # a queen's or king's body: twelve chitin, two jars of jelly and the biggest heart
+    chitin: 12
+    extra: [ WGXenoRoyalJellyJar, WGXenoRoyalJellyJar ]
+    threat: 8
+    specimen: WGXenoHeartSpecimenTQ
   - type: Sprite
     sprite: _WG/Xenonids/Mobs/Xenonids/King/king.rsi
   - type: MobState

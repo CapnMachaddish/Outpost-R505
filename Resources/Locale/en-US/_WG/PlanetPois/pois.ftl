@@ -29,4 +29,3 @@ wg-poi-wreck = Crashed ship
 wg-poi-reaver-encampment = Reaver encampment
 wg-poi-ads-control-site = ADS control site
 wg-poi-crazy-camp = Camp
-wg-poi-xeno-hive = Xenonid hive

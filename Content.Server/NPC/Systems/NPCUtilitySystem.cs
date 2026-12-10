@@ -44,6 +44,8 @@ using Content.Shared.Atmos.Components;
 using System.Linq;
 using Content.Shared.StatusEffect; // Frontier
 using Content.Server._WG.Xenonids.Parasite.AI; // WOLFGATE(Xenonids)
+using Content.Server._WG.Xenonids.Wild; // WOLFGATE(Xenonids)
+using Content.Shared._WG.Xenonids.Construction.Nest; // WOLFGATE(Xenonids)
 using Content.Shared._WG.Xenonids.Parasite; // WOLFGATE(Xenonids)
 using Content.Server._WG.Fauna; // WOLFGATE(Fauna)
 using Content.Server._WG.NpcCrew.HTN; // WOLFGATE(NpcCrew)
@@ -463,6 +465,12 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 return TryComp<InfectableComponent>(targetUid, out var infectable)
                        && !infectable.BeingInfected
                        && !HasComp<VictimInfectedComponent>(targetUid) ? 1f : 0f;
+            }
+            // WOLFGATE END
+            // WOLFGATE(Xenonids) START: wild xenos leave nested hosts alone
+            case WGTargetNotNestedCon:
+            {
+                return HasComp<XenoNestedComponent>(targetUid) ? 0f : 1f;
             }
             // WOLFGATE END
             // WOLFGATE(Fauna) START: fauna pick items their corpse eater accepts, such as ore

@@ -80,6 +80,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     private EntityQuery<AffectableByWeedsComponent> _affectedQuery;
     private EntityQuery<XenoWeedsComponent> _weedsQuery;
+    private EntityQuery<WGXenoWildWeedsComponent> _wildWeedsQuery;
     private EntityQuery<ResinSlowdownModifierComponent> _slowResinQuery;
     private EntityQuery<ResinSpeedupModifierComponent> _fastResinQuery;
     private EntityQuery<XenoComponent> _xenoQuery;
@@ -91,6 +92,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     {
         _affectedQuery = GetEntityQuery<AffectableByWeedsComponent>();
         _weedsQuery = GetEntityQuery<XenoWeedsComponent>();
+        _wildWeedsQuery = GetEntityQuery<WGXenoWildWeedsComponent>();
         _slowResinQuery = GetEntityQuery<ResinSlowdownModifierComponent>();
         _fastResinQuery = GetEntityQuery<ResinSpeedupModifierComponent>();
         _xenoQuery = GetEntityQuery<XenoComponent>();
@@ -233,7 +235,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     private void OnWeedsStartCollide(Entity<XenoWeedsComponent> ent, ref StartCollideEvent args)
     {
         var other = args.OtherEntity;
-        if (_affectedQuery.TryComp(other, out var affected) && !affected.OnXenoWeeds)
+        // Wild weeds can turn hostile weeds friendly, so they refresh even a xeno already on weeds.
+        if (_affectedQuery.TryComp(other, out var affected) && (!affected.OnXenoWeeds || _wildWeedsQuery.HasComp(ent)))
             _toUpdate.Add(other);
     }
 
@@ -350,7 +353,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
             anyWeeds = true;
 
-            if (isXeno && hive != null && _hive.IsMember(contacting, hive.Hive))
+            // Aerumna's wild weeds nurture every xeno as its own hive's would
+            if (isXeno && (hive != null && _hive.IsMember(contacting, hive.Hive) || _wildWeedsQuery.HasComp(contacting)))
             {
                 speedWeeds += weeds.SpeedMultiplierXeno;
                 friendlyWeeds = true;
@@ -501,6 +505,9 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var weeds = GetWeedsOnFloor((gridUid, grid), coordinates);
         if (weeds == null)
             return false;
+
+        if (_wildWeedsQuery.HasComp(weeds.Value) && HasComp<XenoComponent>(entity))
+            return true;
 
         if (!_hive.FromSameHive(entity.Owner, weeds.Value.Owner))
             return false;

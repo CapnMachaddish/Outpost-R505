@@ -748,11 +748,14 @@ public sealed class ContractPlanetTest
             });
 
             // Every planetside template in the game starts on the site with its objective inside it, and gives the site back.
-            // Road sweeps, cavern contracts and ecology supply claim no surface site; their own tests cover them.
+            // Road sweeps, cavern contracts and ecology supply claim no surface site; their own tests cover them. Only
+            // this fixture's world is built, so a template kept to other worlds can't post here.
             await server.WaitAssertion(() =>
             {
                 var planetside = proto.EnumeratePrototypes<WGContractPrototype>()
-                    .Where(p => p.Objective.Planet is { Cavern: false } && p.Objective is not (WGContractSweep or WGContractSupply)).ToList();
+                    .Where(p => p.Objective.Planet is { Cavern: false } planet
+                                && (planet.Worlds.Count == 0 || planet.Worlds.Contains(PlanetFixture.SurfaceProto))
+                                && p.Objective is not (WGContractSweep or WGContractSupply)).ToList();
                 Assert.That(planetside, Has.Count.GreaterThan(10));
                 foreach (var template in planetside)
                 {

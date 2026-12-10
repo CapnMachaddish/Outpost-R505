@@ -204,8 +204,8 @@ overlap): dark crust under wild weeds, with small resin chambers (a ring of resi
 eggs), dormant eggs in clusters inside them, and thicker drone, runner and spitter wildlife than the rest of the planet
 (`WGFaunaAerumnaHive`). The wild weeds (`WGXenoWeedsWild`, `_WG/Xenonids/Wild`) never spread and any hive's own weeds replace them. A wild
 egg (`WGXenoEggWild`) comes grown and opens for whoever walks up to it, like any egg, so it is the real infection; it never turns fragile.
-A small hive site, a hive core in a broken ring of resin with eggs and drones about it, is one of Aerumna's
-camps (`WGCampXenoHive` in `WGPoisAerumna`). Mouths to the cavern may open on hive ground but never through a wall, door or egg.
+Aerumna's living hives grow in its cavern, each by a mouth with a resin spire on its lip (`_WG/Xenonids/Wild`). Mouths to
+the cavern may open on hive ground but never through a wall, door or egg.
 
 Fervidus is black basalt cut by lava channels. Lava has a crust of cooled ash rock round it (the lava noise at a lower
 threshold), and about a third of the surface is ashfields: ash flats, scrub ground, sparse ash flowers, shrooms, cacti,

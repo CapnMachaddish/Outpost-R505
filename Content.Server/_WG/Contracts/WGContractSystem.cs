@@ -385,8 +385,10 @@ public sealed partial class WGContractSystem : EntitySystem
 
         var crew = PaidCrew(holder);
         var pool = CrewPool((int) Math.Round(contract.Reward * contract.PayFactor), proto, crew.Count);
-        var share = pool / crew.Count;
-        var remainder = pool - share * crew.Count;
+        // A crew that shrank below the minimum is paid the minimum crew's shares; the missing members' go unpaid.
+        var shares = Shares(proto, crew.Count);
+        var share = pool / shares;
+        var remainder = pool - share * shares;
         foreach (var member in crew)
         {
             var earned = share + (member == holder ? remainder : 0);
@@ -418,7 +420,7 @@ public sealed partial class WGContractSystem : EntitySystem
         PostFollowUp(holder, proto, site);
 
         _adminLog.Add(LogType.Action, LogImpact.Low,
-            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {crew.Count} ways, deposit {contract.Deposit} returned");
+            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {shares} ways among {crew.Count}, deposit {contract.Deposit} returned");
     }
 
     /// <summary>Ends a live contract that failed: the deposit is lost and standing falls.</summary>
@@ -536,8 +538,14 @@ public sealed partial class WGContractSystem : EntitySystem
     {
         foreach (var contract in _contracts.Values.ToList())
         {
-            if (contract.Status != WGContractStatus.Offered || now < contract.Deadline && !TerminatingOrDeleted(contract.Home))
+            if (contract.Status != WGContractStatus.Offered)
                 continue;
+
+            if (now < contract.Deadline && !TerminatingOrDeleted(contract.Home) && !QuarryLost(contract))
+            {
+                PriceHunt(contract);
+                continue;
+            }
 
             // A follow-up never held a board slot, so its expiry doesn't hold the contractor back.
             if (contract.ReservedFor != null)

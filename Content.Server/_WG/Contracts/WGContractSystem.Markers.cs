@@ -77,6 +77,8 @@ public sealed partial class WGContractSystem
             case WGContractPicket:
             case WGContractConstruct:
                 return contract.Site;
+            case WGContractHunt:
+                return contract.Quarry is { } quarry && !TerminatingOrDeleted(quarry) ? _transform.GetMapCoordinates(quarry) : contract.Site;
             case WGContractClear:
             case WGContractRepair:
             case WGContractDownload:

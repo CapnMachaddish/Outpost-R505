@@ -587,9 +587,6 @@
   - camp: WGCampCrazies
     minCount: 1
     maxCount: 2
-  - camp: WGCampXenoHive
-    minCount: 1
-    maxCount: 1
   roamers:
   - id: WGStrangerRandomSpawner
     minCount: 4

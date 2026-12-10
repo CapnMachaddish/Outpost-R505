@@ -413,7 +413,7 @@ public sealed partial class WGContractSystem
         if (crewSize <= 1 && proto.MinCrew <= 1)
             return null;
 
-        var size = Math.Max(crewSize, proto.MinCrew);
+        var size = Shares(proto, crewSize);
         var pool = CrewPool(contract.Reward, proto, size);
         return Loc.GetString("wg-contract-share", ("size", size), ("pool", pool), ("each", pool / size));
     }

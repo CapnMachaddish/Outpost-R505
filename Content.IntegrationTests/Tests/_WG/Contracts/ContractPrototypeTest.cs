@@ -287,6 +287,11 @@ public sealed class ContractPrototypeTest
                             Check(kit.Count.X >= 1 && kit.Count.X <= kit.Count.Y, id, "bad kit count");
                         }
                         break;
+                    case WGContractHunt hunt:
+                        Check(factory.TryGetRegistration(hunt.Component, out _), id, $"unknown quarry component {hunt.Component}");
+                        Check(hunt.PerWorth >= 0 && hunt.MaxWorth >= 1 && hunt.MinWorth <= hunt.MaxWorth, id, "bad pay per worth");
+                        Check(hunt.Planet == null, id, "a hunt is bound to its quarry, not a planet site");
+                        break;
                     default:
                         Check(false, id, "objective the board cannot run");
                         break;

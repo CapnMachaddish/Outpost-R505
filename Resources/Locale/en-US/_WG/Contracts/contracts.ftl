@@ -343,6 +343,10 @@ wg-contract-location-planet = {$active ->
     [true] {$site} on {$world}. Its signal is marked in orbit; land and find it.
    *[false] A site on {$world}. Exact site on accepting.
 }
+wg-contract-location-hunt = {$active ->
+    [true] In the {$place}. It is marked on your ships.
+   *[false] In the {$place}. Marked on accepting.
+}
 wg-contract-world-unknown = an unknown world
 wg-contract-site-unknown = a site
 wg-contract-objective-construct = Set every kit down on the site, where it unfolds ({$done}/{$count})
