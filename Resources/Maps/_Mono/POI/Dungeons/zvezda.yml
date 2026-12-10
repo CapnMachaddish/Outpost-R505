@@ -25587,6 +25587,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 53.5,-20.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        3104:
+        - - OrderSender
+          - OrderReceiver
     - type: ApcPowerReceiver
       powerLoad: 5
     - type: Battery

@@ -23,6 +23,7 @@
             - MobLayer
           hard: true
     - type: Pullable
+    - type: CEZPhysics # WOLFGATE(Planets): no BaseStructure parent, so the box never fell between z-levels
     - type: CardboardBox
       effectSound: /Audio/Effects/chime.ogg
     - type: InputMover

@@ -4,12 +4,17 @@
   description: job-description-tsf-marsoc
   playTimeTracker: JobTsfMarsoc
   requirements:
-  - !type:DepartmentTimeRequirement # Requires time in both factions
-    department: Antag
-    time: 14400 # 4 hours # mono
-  - !type:DepartmentTimeRequirement # Requires time in both factions
+# WOLFGATE(FactionLock) START: faction lock bars PDV time, so the 4 hours move to the role's own faction
+#  - !type:DepartmentTimeRequirement # Requires time in both factions
+#    department: Antag
+#    time: 14400 # 4 hours # mono
+#  - !type:DepartmentTimeRequirement # Requires time in both factions
+#    department: Security
+#    time: 108000 # 30 hours # mono
+  - !type:DepartmentTimeRequirement
     department: Security
-    time: 108000 # 30 hours # mono
+    time: 122400 # 34 hours
+# WOLFGATE END
   - !type:TraitsRequirement # The trait is intended for members of the civilian population or other neutral groups. TSF are already all implicitly heretics.
     inverted: true
     traits:

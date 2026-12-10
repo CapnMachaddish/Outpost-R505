@@ -29,6 +29,7 @@ wg-scratch-ticket-pile-no-hand = You need a free hand to pull a ticket out.
 
 wg-scratch-ticket-atm-fresh = The ATM won't read a ticket with its foil still on.
 wg-scratch-ticket-atm-lost = The ATM spits the losing ticket back out.
+wg-scratch-ticket-atm-withdraw-only = This ATM only pays out; take the ticket to one that takes deposits.
 wg-scratch-ticket-atm-paid = The ATM takes the ticket and pays { $amount } into your account.
 wg-scratch-ticket-atm-paid-cash = The ATM takes the ticket and pays out { $amount } in cash.
 

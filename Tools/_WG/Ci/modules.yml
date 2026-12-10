@@ -502,6 +502,9 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/Dungeons/zvezda.yml
     module: TradeGoods
     reason: A trade-goods vendor in the cargo bay, beside the turn-in chute.
+  - path: Resources/Maps/_Mono/POI/Dungeons/zvezda.yml
+    module: null
+    reason: The cargo request console comes linked to the bay's cargo telepad.
   - path: Resources/Maps/_Mono/POI/tsfmchalcyon.yml
     module: TradeGoods
     reason: A trade-goods vendor in the reception lobby, by the turn-in chute.

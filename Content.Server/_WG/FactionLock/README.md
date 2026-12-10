@@ -63,5 +63,7 @@ Admin commands: `factionlock_get <player> [slot]`, `factionlock_reset <player> <
   - per-character faction lock
   - a character's faction lock goes with the character
 - [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs): the deleted character's lock goes with it
+- [`Resources/Prototypes/_Mono/Roles/Jobs/PDV/tarkhan.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/PDV/tarkhan.yml): faction lock bars TSF time, so the 4 hours move to the role's own faction
+- [`Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/marsoc.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/TSFMC/marsoc.yml): faction lock bars PDV time, so the 4 hours move to the role's own faction
 
 <!-- WOLFGATE-GENERATED END -->
