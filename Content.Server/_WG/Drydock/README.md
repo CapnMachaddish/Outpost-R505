@@ -49,7 +49,10 @@ travel included; longer work is sped up to fit, and lost power adds the time it 
 announces it at the console and to a payer elsewhere; it can also use a radio channel (`noticeChannel`), which no
 console sets. A rebuilt gun mounts on its hardpoint and rejoins the ship's fire control at the next hardpoint
 refresh, within a minute. A part whose spot now holds something else, such as a gun swapped onto its hardpoint, isn't
-rebuilt or charged, the same check the ship repair tool makes.
+rebuilt or charged, the same check the ship repair tool makes. A machine frame left where a snapshot machine stood (a
+thruster broken down to its frame, or a machine whose board or parts were taken out) doesn't count: the job deletes the
+frame, with whatever is in it, and rebuilds the machine. Frames of every size count; a frame on the spot of anything
+that isn't a machine, such as a pipe, still blocks it.
 
 ## Pricing
 
@@ -332,6 +335,7 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Content.IntegrationTests/Tests/_WG/Drydock/ChopShopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/ChopShopTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockDurasteelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockDurasteelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockHailTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockHailTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs)

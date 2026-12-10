@@ -645,6 +645,7 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FireAndRepair.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FireAndRepair.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Flight.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Flight.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FlightFixes.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FlightFixes.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ForeignHelm.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ForeignHelm.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HoldFacing.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HoldFacing.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HullSwaps.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HullSwaps.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HunterSpeed.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HunterSpeed.cs)

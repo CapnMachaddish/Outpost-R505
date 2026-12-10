@@ -8,6 +8,10 @@ hear. They keep Wolfgate's `Xeno` NPC faction and night vision. The spawn menu l
 Becoming a xeno: a ghost takes a burrowed larva from a hive with the Join Xeno action, and admins add larva with
 `xeno_larva <count>`. Admin-spawning any caste puts it in the default hive, which `WGXenoHiveBootstrapSystem` creates
 on demand. Unplayed xenos carry `GhostTakeoverAvailable`, and hive cores and pylons offer lesser drone ghost roles.
+Every player xeno is on the hive's team: `WGXenoAlignmentSystem` gives the mind of anyone who takes a xeno body the team
+antagonist mind role a tick after it arrives, so it outlasts a ghost role's own roles (reports 1907, 1919). A xeno can't
+found a crew in Crew Setup (`WGRoundSetupSystem.Xenos`). Reflective resin bounces hitscan beams such as lasers at the
+same chance and spread as bullets (`RMCReflectSystem`, report 1895).
 
 Roster: larva, drone (gardener, healer), lesser drone, parasite (watcher), runner (acider), lurker (vampire), warrior,
 ravager (berserker, hedgehog), praetorian (valkyrie, dancer, vanguard, oppressor), defender (steelcrest), crusher
@@ -90,6 +94,7 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.Server/_WG/Xenonids/Hive/XenoHiveSystem.cs`](Hive/XenoHiveSystem.cs)
 - [`Content.Server/_WG/Xenonids/Hive/XenoLarvaCommand.cs`](Hive/XenoLarvaCommand.cs)
 - [`Content.Server/_WG/Xenonids/HiveTeam/HiveTeamSystem.cs`](HiveTeam/HiveTeamSystem.cs)
+- [`Content.Server/_WG/Xenonids/HiveTeam/WGXenoAlignmentSystem.cs`](HiveTeam/WGXenoAlignmentSystem.cs)
 - [`Content.Server/_WG/Xenonids/Hud/XenoGhostHudSystem.cs`](Hud/XenoGhostHudSystem.cs)
 - [`Content.Server/_WG/Xenonids/JoinXeno/XenoLarvaRoleSystem.cs`](JoinXeno/XenoLarvaRoleSystem.cs)
 - [`Content.Server/_WG/Xenonids/Leap/XenoParasiteSystem.cs`](Leap/XenoParasiteSystem.cs)
@@ -1044,6 +1049,7 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/WildHiveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/WildHiveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidPillarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidPillarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidStructureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidStructureTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAlignmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAlignmentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoBiodomeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoBiodomeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoBloodTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoBloodTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoBurstRepairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoBurstRepairTest.cs)

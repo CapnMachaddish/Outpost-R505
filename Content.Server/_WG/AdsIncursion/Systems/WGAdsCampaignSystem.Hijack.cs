@@ -135,7 +135,10 @@ public sealed partial class WGAdsCampaignSystem
         var target = attacker ?? BoardersShip(grid);
         var sent = target is { } vessel && !AdsHull(vessel)
             ? Hunt(vessel, EmergencyHunters, true)
-            : Hunt(grid, 1, false);
+            : 0;
+        // No live vessel to go after, or it is already disabled or berthed: one sweep holds beside the ship instead.
+        if (sent == 0)
+            sent = Hunt(grid, 1, false);
         // Nobody could answer: the next report of it tries again.
         if (sent == 0)
             return;
@@ -153,7 +156,7 @@ public sealed partial class WGAdsCampaignSystem
 
     /// <summary>
     /// The nearest ship within <see cref="BoardersRange"/> of a boarded one, taken for the boarders' own: not an NPC
-    /// hull still in its crew's hands, not a station, and not berthed at one. Its crew may all be aboard the other.
+    /// hull still in its crew's hands, not a station, not berthed at one, and not disabled. Its crew may all be aboard the other.
     /// </summary>
     private EntityUid? BoardersShip(EntityUid boarded)
     {
@@ -166,7 +169,7 @@ public sealed partial class WGAdsCampaignSystem
         {
             if (ship == boarded || xform.MapID != map || HasComp<StationMemberComponent>(ship)
                 || HasComp<WGEncounterGridComponent>(ship) && !HasComp<WGCrewSeizedHullComponent>(ship)
-                || _encounters.DockedAtStation(ship))
+                || _encounters.DockedAtStation(ship) || _status.IsDisabled(ship))
                 continue;
 
             var distance = Vector2.DistanceSquared(_transform.GetWorldPosition(xform), at);
@@ -191,6 +194,10 @@ public sealed partial class WGAdsCampaignSystem
     {
         if (Held || Campaign is not { } campaign || State(true) is not { Finished: false } || TerminatingOrDeleted(target)
             || Transform(target).MapID != _territory.SectorMap)
+            return 0;
+
+        // A disabled or berthed vessel ends a hunt the next tick, so a sweep launched for it is only one more patrol.
+        if (_status.IsDisabled(target) || _encounters.DockedAtStation(target))
             return 0;
 
         var at = _transform.GetWorldPosition(target);
@@ -218,7 +225,9 @@ public sealed partial class WGAdsCampaignSystem
                 sent++;
         }
 
-        if (sent >= count || sweeps.Count(sweep => sweep.Comp1.Hunting) >= MaxHunting)
+        // Emergency launches go past the patrol cap, but only by as many as may hunt at once.
+        if (sent >= count || sweeps.Count(sweep => sweep.Comp1.Hunting) >= MaxHunting
+            || sweeps.Count >= SweepCap() + MaxHunting)
             return sent;
 
         foreach (var node in Nodes().OrderBy(node => Vector2.DistanceSquared(Position(node.Comp2, node.Comp1.Lead), at)))

@@ -341,7 +341,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     public bool TryFindHelm(EntityUid mob, out EntityUid console, bool squareFirst = true)
     {
         console = default;
-        if (Transform(mob).GridUid is not { } grid)
+        if (Transform(mob).GridUid is not { } grid || !_helmCrew.MayCrewGrid(mob, grid))
             return false;
 
         if (TryComp<PilotComponent>(mob, out var pilot) && pilot.Console is { } held && IsUsableHelm(held, grid))
@@ -389,6 +389,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     {
         if (!TryComp<WGPilotDutyComponent>(mob, out var duty)
             || Transform(mob).GridUid is not { } grid
+            || !_helmCrew.MayCrewGrid(mob, grid)
             || HasComp<WolfmedDownedComponent>(mob)
             || !HasComp<ShuttleComponent>(grid)
             || !IsUsableHelm(console, grid)

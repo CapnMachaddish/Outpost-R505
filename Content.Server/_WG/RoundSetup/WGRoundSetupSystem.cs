@@ -242,6 +242,12 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 success = SetPersonalTitle(own, user, msg.RoleName);
                 break;
             case WGRoundSetupAction.Create when own == null && msg.Scenario == WGRoundScenario.Formed && CanJoinLive(session):
+                // A xeno belongs to the hive, not a crew.
+                if (RefuseXenoCrew(session))
+                {
+                    error = XenoCrewRefused;
+                    break;
+                }
                 if (_lobbies.Count >= 64)
                     break;
                 if (!WGRoundSetupPolicy.TryNormalizeTitle(msg.Title, out var formedTitle))

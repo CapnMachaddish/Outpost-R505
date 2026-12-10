@@ -1,6 +1,9 @@
 using Content.Shared._RMC14.Random;
 using Content.Shared._WG.RMCCore.Random;
+using System.Numerics;
 using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Reflect;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
@@ -19,6 +22,7 @@ public sealed partial class RMCReflectSystem : EntitySystem
     {
         SubscribeLocalEvent<RMCReflectiveComponent, PreventCollideEvent>(OnProjectileReflect,  before: [typeof(RMCProjectileSystem)]);
         SubscribeLocalEvent<RMCReflectiveComponent, ProjectileReflectAttemptEvent>(OnProjectileReflectAttempt);
+        SubscribeLocalEvent<RMCReflectiveComponent, HitScanReflectAttemptEvent>(OnHitscanReflectAttempt);
 
         SubscribeLocalEvent<RMCReflectedProjectileComponent, ProjectileHitEvent>(OnProjectileHit);
     }
@@ -63,6 +67,34 @@ public sealed partial class RMCReflectSystem : EntitySystem
         _rmcProjectile.SetMaxRange(projectileEntity, ent.Comp.Range);
 
         args.Cancelled = true;
+    }
+
+    /// <summary>Hitscan beams such as lasers bounce off at the same chance and spread as projectiles.</summary>
+    private void OnHitscanReflectAttempt(Entity<RMCReflectiveComponent> ent, ref HitScanReflectAttemptEvent args)
+    {
+        if (args.Reflected || args.Reflective == ReflectType.None)
+            return;
+
+        if (!TryReflectDirection(ent, ent.Comp.Angle, ent.Comp.Chance, args.Direction, out var direction))
+            return;
+
+        args.Direction = direction;
+        args.Reflected = true;
+    }
+
+    /// <summary>Rolls a reflection off this reflector this tick, and turns a direction back the way it came within the spread.</summary>
+    public bool TryReflectDirection(EntityUid reflector, Angle reflectionAngle, float reflectChance, Vector2 direction, out Vector2 reflected)
+    {
+        var tick = _timing.CurTick.Value;
+        var seed = ((long)tick << 32) | (uint)GetNetEntity(reflector).Id;
+        var rng = new Xoroshiro64S(seed);
+        reflected = direction;
+        if (reflectChance < rng.NextFloat(0, 1))
+            return false;
+
+        var rotation = Angle.FromDegrees(reflectionAngle.Degrees / 2 * rng.NextFloat(-1f, 1f)).Opposite();
+        reflected = rotation.RotateVec(direction);
+        return true;
     }
 
     private void OnProjectileHit(Entity<RMCReflectedProjectileComponent> ent, ref ProjectileHitEvent args)
