@@ -11685,3 +11685,12 @@ Entries:
   id: 100724
   time: '2026-12-10T19:37:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/891
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Light melee attacks that hit no longer cost stamina. Misses and attacks
+        that are blocked or parried still do.
+  id: 100725
+  time: '2026-12-10T20:31:13.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1071
