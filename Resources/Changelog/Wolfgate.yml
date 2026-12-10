@@ -11537,3 +11537,56 @@ Entries:
   id: 100720
   time: '2026-12-10T11:45:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1047
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Safety deposit boxes put every item back where it was stored, so suits
+        and bags no longer get dropped on withdrawal.
+    - type: Fix
+      message: >-
+        Safety deposit boxes refuse unopened drone blackbox recorders and rogue
+        unit bundles.
+    - type: Fix
+      message: >-
+        MOD modules taken out of a lockbox or deposit box in a later round are
+        no longer stuck recharging.
+    - type: Fix
+      message: The MOD joint torsion ratchet charges the suit as you walk.
+    - type: Fix
+      message: Translation gloves let you sign over the radio.
+    - type: Fix
+      message: Engineering hardsuits' built-in tank works as internals.
+    - type: Fix
+      message: Tape recorders replay speech in the language it was spoken in.
+    - type: Fix
+      message: >-
+        Food and other small items no longer vanish when carried across docked
+        airlocks.
+    - type: Fix
+      message: Black Flash no longer launches the locker you're hiding in.
+    - type: Fix
+      message: Radiation suits on bought-back ships keep their hood.
+    - type: Fix
+      message: >-
+        Items in a modsuit's storage no longer show up on the floor for other
+        players.
+    - type: Tweak
+      message: >-
+        Cyborgs' melee swings drain their power cell, as a fighter's drain
+        stamina.
+    - type: Tweak
+      message: Turret flatpacks sell for as much as the turret they build.
+    - type: Fix
+      message: Air alarms show amber for warnings and red for danger.
+    - type: Fix
+      message: Machine frames list how many parts are still missing.
+    - type: Fix
+      message: The blue lobster plushie's interaction particle is no longer giant.
+    - type: Tweak
+      message: >-
+        The 90x630mm shell cases say which shell they hold, and the RGB staff
+        says how many lights it has.
+  id: 100721
+  time: '2026-12-10T17:24:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1040
