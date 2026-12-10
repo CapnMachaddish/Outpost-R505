@@ -11323,3 +11323,30 @@ Entries:
   id: 100710
   time: '2026-12-09T22:54:58.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1038
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        ADS emergencies no longer keep launching Wyrm sweeps at a ship that is
+        already disabled.
+    - type: Fix
+      message: >-
+        NPC crew stranded on another ship no longer take its helm or gunnery
+        console.
+    - type: Fix
+      message: >-
+        Anvilhold rebuilds machines that were broken down to a frame or had
+        their board or parts removed.
+    - type: Fix
+      message: Anvilhold's atmos mixer and distro pump start switched on.
+    - type: Fix
+      message: Upgraded barricades no longer sit crooked on rotated ships.
+    - type: Tweak
+      message: Xenos are now a team antagonist, and can't found a crew.
+    - type: Tweak
+      message: Reflective resin walls reflect lasers as well as bullets.
+    - type: Tweak
+      message: Zvezda is listed last in the station picker and described as a derelict.
+  id: 100711
+  time: '2026-12-10T00:11:01.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1042
