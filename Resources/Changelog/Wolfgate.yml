@@ -11583,3 +11583,38 @@ Entries:
   id: 100721
   time: '2026-12-10T17:24:32.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1040
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Every blood now has its own chemistry: a chemical that rebuilds it and a
+        natural way to regenerate it, such as eating well, sleeping or keeping
+        to the dark. The guidebook's Blood Chemistry page lists them all.
+    - type: Add
+      message: >-
+        You can pick your character's blood chemistry on the Body card of the
+        character creator, including seven new bloods.
+    - type: Add
+      message: >-
+        Health analyzers name the patient's blood and, while it is low, what
+        restores it.
+    - type: Tweak
+      message: >-
+        Iron only rebuilds red blood now. Other species' blood takes its own
+        chemical; packs and saline work as they did.
+    - type: Tweak
+      message: >-
+        Blood packs are now universal globin packs, in magenta. They work as
+        before, and one can be emptied into a beaker as universal globin, which
+        chemists can also make.
+    - type: Add
+      message: >-
+        Donor blood matters. Blood of the patient's own kind, by drip or
+        syringe, restores them better than a pack. The wrong blood clumps into
+        agglutinated blood, which poisons them and destroys their blood until it
+        is flushed out.
+    - type: Tweak
+      message: Amoxla treats Vox and Resomi as it does Avali.
+  id: 100722
+  time: '2026-12-10T18:48:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1002
