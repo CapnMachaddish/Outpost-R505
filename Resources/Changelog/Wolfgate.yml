@@ -11725,3 +11725,53 @@ Entries:
   id: 100726
   time: '2026-12-10T21:12:22.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1070
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        Farming: crops grow in real time with daylight, climate and water, roll
+        silver, gold or iridium quality, and take fertilizer, sprinklers, grow
+        lamps, scarecrows and planet-suited water collectors.
+    - type: Add
+      message: Farm animals have moods; happy animals produce more and better.
+    - type: Add
+      message: >-
+        Artisan machines: kegs, casks, preserves jars, cheese presses, mills,
+        looms, composters, bee hives, seed makers and more, all buildable from
+        the construction menu.
+    - type: Add
+      message: >-
+        Outpost order boards where NPC buyers pay for farm goods, more for
+        better quality.
+    - type: Tweak
+      message: >-
+        Cooking is hands-on: prep on a prep board, then fry, bake or stew on a
+        hearth, where food can burn. Station kitchens are converted, and every
+        old kitchen recipe still works.
+    - type: Add
+      message: Chopping and stirring minigames.
+    - type: Add
+      message: >-
+        Home-cooked meals give a buff that depends on the dish, its quality and
+        its freshness. Soups and stews gently mend your organs.
+    - type: Add
+      message: >-
+        Season dishes with salt, pepper, chili, garlic, soy sauce, vinegar,
+        barbecue sauce or honey.
+    - type: Add
+      message: >-
+        Spoon-feed someone who is lying down to tend them, and feel content or
+        cozy from good food, a warm hearth and shared meals.
+    - type: Add
+      message: Fishing with rods and bait at planet lakes and fish ponds.
+    - type: Add
+      message: Forage spots grow on planets.
+    - type: Add
+      message: Game animals to hunt on the planets; cleaner kills give better cuts.
+    - type: Add
+      message: >-
+        A mess kit with a folding camp stove is available in every job's
+        loadout.
+  id: 100727
+  time: '2026-12-10T23:35:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/740
