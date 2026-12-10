@@ -97,6 +97,16 @@ pool that decays at 5.5 a second instead of 5, so with half breath they recover 
 (a human 10). A weapon can pin its own modes with
 `WGMeleeModes`. Otherwise it gets the tuning's `autoModes` for its main damage type.
 
+Glowing weapons: `WGMeleeTintFromGags` on a weapon with a `WGGags` colour draws its light-strike target marks, its
+ghost frames (tinted 80% toward the colour instead of 35%), the heavy windup's mode mark and the released sweep in that
+colour instead of the mode's, through `WGMeleeCombatSystem.DisplayColor`; the windup wedge, the guard and parry rims,
+the sparks and the status icons keep theirs, and the modes still read by their shapes. `WGMeleeEcho` gives a weapon a
+crescent that replays a slash a beat behind it: `WGMeleeEffectsSystem` queues one for each light strike, riposte and
+(with `heavy`) released heavy in a mode that is not Stab or Strike, `delay` after the strike, and
+`WGMeleeImpactOverlay` draws its frames around the swinger for `duration`, turned from north to the swing's heading,
+mirrored for a weapon that swings left (`MeleeWeaponComponent.SwingLeft`, as the stock arc is) and tinted with the
+weapon's first `WGGags` colour. The Moyo's laminar cartel blade uses both.
+
 Shields: guarding with a switched-on hand shield in hand raises it (`HeldShield`). Upstream's block action, which
 rooted its user and covered every side, is no longer granted for hand shields. A raised shield widens the guard cone
 by `ShieldGuardArc` and multiplies its cost by `ShieldGuardCost`, both read with the shield as the weapon, so one
@@ -155,9 +165,11 @@ scratch for SS14. No code was ported.
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Defense.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Effects.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Glow.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Glow.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Moves.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Moves.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Shields.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeCombatSystem.Shields.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeEvents.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeEvents.cs)
+- [`Content.Shared/_WG/MeleeCombat/WGMeleeGlowComponents.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeGlowComponents.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeIconPrototype.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeIconPrototype.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleePrototypes.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleePrototypes.cs)
 - [`Content.Shared/_WG/MeleeCombat/WGMeleeStatModifiersComponent.cs`](../../../Content.Shared/_WG/MeleeCombat/WGMeleeStatModifiersComponent.cs)

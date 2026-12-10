@@ -395,6 +395,7 @@ public sealed partial class HumanoidAppearanceSystem : SharedHumanoidAppearanceS
                 var layer = sprite.AddLayer(markingSprite, targetLayer + slotOffset + 1); // WOLFGATE(Genitals): per-layer slot offset
                 sprite.LayerMapSet(layerId, layer);
                 humanoid.ClientMarkingLayers.Add(layerId); // WOLFGATE(Species): removed on the next rebuild whatever drew it
+                rsi = _legStyle.SwapMarking(humanoid, layerSlot, rsi); // WOLFGATE(LegStyle): leg markings redrawn for the picked legs
                 sprite.LayerSetSprite(layerId, rsi);
                 _legStyle.FitMarking((uid, humanoid, sprite), layerSlot, layerId, rsi.RsiPath); // WOLFGATE(LegStyle): reshape leg markings like clothing
             }

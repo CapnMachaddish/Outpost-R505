@@ -204,6 +204,16 @@ ent-WGBoxSurvivalMoyo = abyssal survival kit
     .desc = A survival box packed for a Moyo. Water for the membrane, Deep-Blue for the body, a plasma ration for the core, and the standard flare gun and tools.
     .suffix = Moyo
 
+# The abyssal hardsuit (Entities/Clothing/hardsuit.yml).
+ent-WGClothingOuterHardsuitAbyss = abyssal hardsuit
+    .desc = A light hardsuit cut for a Moyo. It holds a pressure seal but little armour, and no insulation, so the body inside can still shed its heat. A water vapour tank in its tank storage keeps a Moyo's membrane wet. Made in the Abyss.
+ent-WGClothingHeadHelmetHardsuitAbyss = abyssal hardsuit helmet
+    .desc = The abyssal hardsuit's helmet, with sleeves for the antennae.
+
+# The laminar cartel blade (Entities/Objects/Weapons/laminar_blade.yml).
+ent-WGMoyoLaminarBlade = laminar cartel blade
+    .desc = A thin curved blade of dark abyssal steel. Light runs along its grip, rings the pommel and climbs the base of the blade.
+
 # The Abyss wardrobe (Entities/Clothing/abyss.yml).
 ent-WGClothingOuterArmorAbyssScout = abyssal scout armour
     .desc = Scout armour that trades protection for mobility, cut for a Moyo with a large open midriff for cooling. Other species will find it breezy. Do not get shot in this. Made in the Abyss.

@@ -15,6 +15,13 @@ Purchased products can be returned to their original vendor to restore one stock
 removed, so the next customer receives a fresh item and can choose different colours. Returns restore stock but
 do not refund the original purchase.
 
+A loadout that packs a recolourable item into storage (a weapon in the backpack) offers its colours too: the spawned
+item is the newest of its prototype that the wearer carries.
+
+Glow parts drawn as their own states use `WGGlowPartnerLayers`: in hand and worn, each layer whose state has a
+`<state>-glow-c1` partner in its RSI (the suffix is configurable) gets that partner drawn above it, unshaded, before the
+colours tint it. The item's own sprite lists its partners itself. The Moyo's laminar cartel blade is the first user.
+
 Entry points: `WGGagsComponent`, `SharedWGGagsSystem` (`SetColors`, `ApplyLoadout`), the client `WGGagsSystem`
 that tints, `WGGagsColorRow` (the loadout window's swatches) and `WGGagsColors` (saving and checking colours). The
 MeridianClothing module is where the recolourable items come from.
@@ -35,11 +42,13 @@ MeridianClothing module is where the recolourable items come from.
 - [`Content.Shared/_WG/Gags/SharedWGGagsSystem.cs`](../../../Content.Shared/_WG/Gags/SharedWGGagsSystem.cs)
 - [`Content.Shared/_WG/Gags/WGGagsColors.cs`](../../../Content.Shared/_WG/Gags/WGGagsColors.cs)
 - [`Content.Shared/_WG/Gags/WGGagsComponent.cs`](../../../Content.Shared/_WG/Gags/WGGagsComponent.cs)
+- [`Content.Shared/_WG/Gags/WGGlowPartnerLayersComponent.cs`](../../../Content.Shared/_WG/Gags/WGGlowPartnerLayersComponent.cs)
 
 ### Client
 
 - [`Content.Client/_WG/Gags/WGGagsColorRow.cs`](../../../Content.Client/_WG/Gags/WGGagsColorRow.cs)
 - [`Content.Client/_WG/Gags/WGGagsSystem.cs`](../../../Content.Client/_WG/Gags/WGGagsSystem.cs)
+- [`Content.Client/_WG/Gags/WGGlowPartnerLayersSystem.cs`](../../../Content.Client/_WG/Gags/WGGlowPartnerLayersSystem.cs)
 
 ### Integration tests
 

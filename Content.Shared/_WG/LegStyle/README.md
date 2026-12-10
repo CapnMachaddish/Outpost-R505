@@ -2,8 +2,8 @@
 
 Digitigrade or plantigrade legs per character, after the Legs preference on Meridian Rift (Nova Sector). Species
 with both kinds get a "Digitigrade legs" checkbox in the character editor's Body card, saved with the profile.
-Human, Dwarf, Felinid, Oni, Feroxi, Goblin, Rodentia, Shadekin, Skrell, Slime Person, Tajaran and Thaven can switch
-to digitigrade; Vulpkanin, Canine, Reptilians and Synths, who are digitigrade by default, can switch to plantigrade.
+Human, Dwarf, Felinid, Oni, Feroxi, Goblin, Rodentia, Shadekin, Skrell, Slime Person, Tajaran, Thaven and Moyo can
+switch to digitigrade; Vulpkanin, Canine, Reptilians and Synths, who are digitigrade by default, can switch to plantigrade.
 Other species have no toggle.
 
 A `wgLegStyle` prototype (`Resources/Prototypes/_WG/LegStyle/leg_styles.yml`) lists the species that may pick it,
@@ -48,7 +48,11 @@ are reshaped with the jumpsuit and shoe maps, as clothing is (`LegStyleSystem.Fi
 are drawn for plantigrade legs. The `WGLegMarkingDisplaced` shader also cuts each one to the outline of its own leg and
 foot: a side view's two digitigrade legs both come from where the one plantigrade leg stood, so an uncut left-leg
 marking showed on both legs. Art reaching past the leg is cut off with it. A style's `fittedMarkings` lists sprite folders drawn for its legs, which are left
-alone (Starlight's vulpkanin markings). Wolfmed bandages and custom markings are not reshaped, and a marking with a
+alone (Starlight's vulpkanin markings). A style's `markingSwaps` maps a marking RSI to one redrawn for its legs under
+the same state names: on those legs a leg or foot marking takes its state from the redrawn RSI where it has it
+(`LegStyleSystem.SwapMarking`, called from the client's `HumanoidAppearanceSystem` before the sprite is set), and the
+redrawn art is not reshaped. The Moyo use it (the Moyo module's `leg_style.yml`), since thin rings and seams broke
+up when reshaped. Wolfmed bandages and custom markings are not reshaped, and a marking with a
 shader of its own keeps it instead.
 
 Leg and foot markings of either side draw above both base layers of their pair (`LegStyleSystem.MarkingAnchor`), on
@@ -121,6 +125,7 @@ reorder by direction, so a marking that draws its whole limb on the far side als
   - leg markings follow the picked legs
   - the picked legs replace the species' leg layers
   - side views overlap the limb pair, so its markings draw above both
+  - leg markings redrawn for the picked legs
   - reshape leg markings like clothing
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml): digitigrade or plantigrade legs, for species with both (HumanoidProfileEditor.LegStyle.cs)
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs): legs the new species lacks fall back to its own
