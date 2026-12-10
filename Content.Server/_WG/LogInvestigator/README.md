@@ -49,6 +49,28 @@ entity Logs verb and the Player Panel's Logs button open it).
 - Commands: `wglogs [round N] [player ID] [entity ID] [text ...]`, and `wginvestigate KEY` for an ahelp ticket, which
   adds the players the ticket names (whole names, or a capitalised part of a character's) and says why.
 
+Reports are built by `LogReportBuilder` on a `LogRoundContext` (the round's id, start and players), with no admin
+session, so the window (`LogInvestigatorEui`) and the SSymphony panel build the same report.
+
+**For the panel** (`Content.Server/Symphony/SymphonyInvestigateSystem.cs`, behind the admin API token like every
+Symphony endpoint):
+
+- `GET /symphony/investigate/meta` answers `types` and `impacts` (`{id, name}` for every `LogType` and `LogImpact`),
+  `categories` (`{id, name, order, types}` from the `wgLogCategory` prototypes, lowest order first) and `reports` (the
+  report kinds by name).
+- `POST /symphony/investigate/report` takes `{kind, round, fromSeconds, toSeconds, players, allPlayers,
+  excludePlayers, entities, grid, types, impacts, text, point, radius}`; only `kind` and `round` are always needed.
+  `point` is `{map, grid, x, y, at}` with `at` an ISO 8601 UTC time: a log's `wgPos` entry and its date. Encounter
+  reads `players`, `allPlayers`, `entities`, the window and `radius`; Timeline needs `players` and reads the window
+  and `types`; Deaths needs `players` (the first) and reads the window; Nearby needs `point` and reads `radius`; Ship
+  needs `grid` (or the ship's id first in `entities`) and reads the window. The other fields are ignored, as the
+  window's reports ignore those filters. It answers `{kind, round, title, sections: [{title, lines: [{text, logs}],
+  logs}]}`: a line's `logs` are the admin log ids behind it (null when it has none, or stands on a search instead of
+  ids, as a timeline's "more logs" line does), a section's are its rows'. Lines are plain text.
+- Refusals are `{error, message}`: 400 `bad_request` (no JSON object), 400 `invalid` (a field, or a kind without
+  what it needs), 404 `not_found` (no such round), 409 `busy` (one report at a time), 504 `timeout` (cancelled after
+  90 s).
+
 This module also carries the upstream log window's fixes: substring search on Postgres instead of English full text
 search (which never found ids), cursor paging in the cache, the requested order and impacts applied on the server,
 "all players" meaning every one of them, type tags on log lines, and non-player logs shown by default. Explosion hits
@@ -64,7 +86,9 @@ log their damage under the `damage` key.
 - [`Content.Server/_WG/LogInvestigator/AdminLogManager.WGPositions.cs`](AdminLogManager.WGPositions.cs)
 - [`Content.Server/_WG/LogInvestigator/LogInvestigatorCommands.cs`](LogInvestigatorCommands.cs)
 - [`Content.Server/_WG/LogInvestigator/LogInvestigatorEui.cs`](LogInvestigatorEui.cs)
+- [`Content.Server/_WG/LogInvestigator/LogReportBuilder.cs`](LogReportBuilder.cs)
 - [`Content.Server/_WG/LogInvestigator/LogReports.cs`](LogReports.cs)
+- [`Content.Server/_WG/LogInvestigator/LogRoundContext.cs`](LogRoundContext.cs)
 - [`Content.Server/_WG/LogInvestigator/ServerDbBase.LogInvestigator.cs`](ServerDbBase.LogInvestigator.cs)
 - [`Content.Server/_WG/LogInvestigator/ServerDbManager.LogInvestigator.cs`](ServerDbManager.LogInvestigator.cs)
 - [`Content.Server/_WG/LogInvestigator/WGPlayerPositionSystem.cs`](WGPlayerPositionSystem.cs)
@@ -91,6 +115,7 @@ log their damage under the `damage` key.
 
 - [`Content.IntegrationTests/Tests/_WG/LogInvestigator/LogInvestigatorLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LogInvestigator/LogInvestigatorLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LogInvestigator/LogInvestigatorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LogInvestigator/LogInvestigatorTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LogInvestigator/LogReportBuilderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LogInvestigator/LogReportBuilderTest.cs)
 
 ### Unit tests
 
