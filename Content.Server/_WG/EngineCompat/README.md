@@ -32,6 +32,10 @@ Keeps upstream content building on a newer RobustToolbox (v297) than upstream Mo
   so `WakeBody` turned collision on for open firelocks and airlocks leaving view, and players rubber-banded through
   them after they came back (live, 30 Nov). It now skips a detach (`AnchorStateChangedEvent.Detaching`).
   `WGDoorReentryTest` walks a player away from an open firelock and back.
+  The same detach takes a body's legs out of their containers, and `SharedBodySystem.RemoveLeg` laid a body with no
+  legs left down on that client, so a viewer saw people walk about lying on their sides until a reconnect (live, from
+  7 Dec). `AddLeg` and `RemoveLeg` now leave standing alone while a client applies server state; the server sends
+  the standing state itself. `WGBodyReentryTest` walks a player away from a standing body and back.
 - v288 builds a sprite's layers as the component is added, no longer in its deserialization hook (upstream #6911),
   so data copied onto a sprite that was just added leaves it with no layers. The chameleon projector did that: its
   disguise drew nothing, its user was invisible and a right-click found nobody (live, 9 Dec).
@@ -90,6 +94,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs)
@@ -719,6 +724,9 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Blocking/BlockingSystem.cs`](../../../Content.Shared/Blocking/BlockingSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Blocking/BlockingSystem.User.cs`](../../../Content.Shared/Blocking/BlockingSystem.User.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Shared/Blocking/Components/BlockingComponent.cs`](../../../Content.Shared/Blocking/Components/BlockingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Body/Systems/SharedBodySystem.Parts.cs`](../../../Content.Shared/Body/Systems/SharedBodySystem.Parts.cs)
+  - a client applying server state leaves standing to the server's own state
+  - legs leaving a client's view laid the body down there for good
 - [`Content.Shared/Buckle/SharedBuckleSystem.Strap.cs`](../../../Content.Shared/Buckle/SharedBuckleSystem.Strap.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Cargo/CargoOrderData.cs`](../../../Content.Shared/Cargo/CargoOrderData.cs): Engine v282 forbids [DataField] outside data definitions; network-only fields.
 - [`Content.Shared/Cargo/Components/CargoBountyConsoleComponent.cs`](../../../Content.Shared/Cargo/Components/CargoBountyConsoleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.

@@ -387,7 +387,11 @@ public partial class SharedBodySystem
             UpdateMovementSpeed(bodyEnt);
             Dirty(bodyEnt, bodyEnt.Comp);
             // Mono
-            Standing.Stand(bodyEnt, force: !HasComp<LayingDownComponent>(bodyEnt));
+            // WOLFGATE(EngineCompat) START: a client applying server state leaves standing to the server's own state
+            // Standing.Stand(bodyEnt, force: !HasComp<LayingDownComponent>(bodyEnt));
+            if (!_timing.ApplyingState)
+                Standing.Stand(bodyEnt, force: !HasComp<LayingDownComponent>(bodyEnt));
+            // WOLFGATE END
         }
     }
 
@@ -401,7 +405,12 @@ public partial class SharedBodySystem
             bodyEnt.Comp.LegEntities.Remove(legEnt);
             UpdateMovementSpeed(bodyEnt);
             Dirty(bodyEnt, bodyEnt.Comp);
-            if (bodyEnt.Comp.LegEntities.Count == 0 && bodyEnt.Comp.RequiredLegs > 0) // Mono
+            // WOLFGATE(EngineCompat) START: legs leaving a client's view laid the body down there for good
+            // A detach takes them out of their containers, and since engine v297 the standing state isn't re-applied
+            // when the body comes back into view.
+            // if (bodyEnt.Comp.LegEntities.Count == 0 && bodyEnt.Comp.RequiredLegs > 0) // Mono
+            if (!_timing.ApplyingState && bodyEnt.Comp.LegEntities.Count == 0 && bodyEnt.Comp.RequiredLegs > 0)
+            // WOLFGATE END
                 Standing.Down(bodyEnt); // Shitmed Change
         }
     }
