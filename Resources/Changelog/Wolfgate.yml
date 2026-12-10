@@ -11618,3 +11618,38 @@ Entries:
   id: 100722
   time: '2026-12-10T18:48:00.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1002
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Hemophages can drink any blood. Each blood has its own taste, and a
+        living donor's blood gives a boon and a cost for a while. The
+        guidebook's Hemophage page lists them all.
+    - type: Add
+      message: >-
+        Hemophages can Ask to Feed. The donor gets a prompt and is not held if
+        they agree.
+    - type: Add
+      message: >-
+        A hemophage's hunger now follows how hard they work, with four stages on
+        the gauge. Resting costs very little.
+    - type: Add
+      message: >-
+        Health analyzers show a hemophage's tumor and blood reserve, and a
+        bitten donor carries a mark for ten minutes.
+    - type: Tweak
+      message: >-
+        Master of the House no longer refills blood for free; it only keeps a
+        starving hemophage alive. Closets no longer pause the drain.
+    - type: Tweak
+      message: >-
+        Bottled and dripped blood is thinner for hemophages than a living
+        donor's blood. A universal globin pack fills them fully but turns their
+        stomach.
+    - type: Fix
+      message: >-
+        Hemophages no longer suffer blood-loss sickness while their gauge reads
+        half full.
+  id: 100723
+  time: '2026-12-10T18:50:05.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1005
