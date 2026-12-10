@@ -11350,3 +11350,12 @@ Entries:
   id: 100711
   time: '2026-12-10T00:11:01.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1042
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Hitting machines, lockers and crates with a melee weapon no longer
+        throws an error on your client.
+  id: 100712
+  time: '2026-12-10T00:12:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1046
