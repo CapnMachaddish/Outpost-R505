@@ -1462,4 +1462,26 @@ public sealed class WGMeleeCombatTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>A parried attacker that is deleted leaves no reference behind in the parrier's networked state.</summary>
+    [Test]
+    public async Task ADeletedAttackerLeavesNoAutoDefendSource()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(rig.Combat.TryRaiseGuard((rig.Defender, rig.Def)));
+            Assert.That(rig.Combat.TryDefend(rig.Attacker, rig.Defender, rig.AttackerKnife, rig.KnifeMelee, false));
+            Assert.That(rig.Def.AutoDefendSource, Is.EqualTo(rig.Attacker), "A parry remembers the attacker.");
+            rig.Entities.DeleteEntity(rig.Attacker);
+        });
+
+        await pair.Server.WaitRunTicks(2);
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(rig.Def.AutoDefendSource, Is.Null, "A deleted attacker is forgotten."));
+
+        await pair.CleanReturnAsync();
+    }
 }

@@ -104,7 +104,9 @@ Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRange
 
 ## Files
 
-None.
+### Docs
+
+- [`Docs/_WG/Engine/DOCKET.md`](DOCKET.md)
 
 ## Non-modular edits
 

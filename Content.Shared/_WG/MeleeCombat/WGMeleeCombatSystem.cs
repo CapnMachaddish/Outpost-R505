@@ -646,6 +646,20 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
 
     #region Update
 
+    /// <summary>
+    /// Drops the auto-defend attacker once its window has passed or it is gone. A networked reference to a deleted
+    /// entity makes every state sent for this fighter log an error.
+    /// </summary>
+    private void ForgetAutoDefendSource(EntityUid uid, WGMeleeCombatantComponent combatant, TimeSpan now)
+    {
+        if (!_net.IsServer || combatant.AutoDefendSource is not { } source ||
+            now < combatant.AutoDefendUntil && !TerminatingOrDeleted(source))
+            return;
+
+        combatant.AutoDefendSource = null;
+        Dirty(uid, combatant);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -668,6 +682,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
             // Set for one swing only; an attack refused after CanSwing never reaches OnSwing to clear it.
             combatant.Releasing = false;
             UpdateWinded(uid, combatant);
+            ForgetAutoDefendSource(uid, combatant, now);
 
             if (!combatant.Guarding && combatant.WindupWeapon == null)
             {
