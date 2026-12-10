@@ -11448,3 +11448,24 @@ Entries:
   id: 100715
   time: '2026-12-10T03:19:57.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1039
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Switching combat music on and off while a track is still fading out no
+        longer throws a client error and leaves the old track stuck.
+    - type: Fix
+      message: >-
+        A message that starts with ^small^ text is no longer mistaken for a
+        language prefix.
+    - type: Fix
+      message: >-
+        Fewer server errors from game objects that remember something already
+        deleted, which added to lag spikes.
+    - type: Fix
+      message: >-
+        Silencing background music near a jukebox or instrument now covers
+        boomboxes too.
+  id: 100716
+  time: '2026-12-10T03:20:35.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1041
