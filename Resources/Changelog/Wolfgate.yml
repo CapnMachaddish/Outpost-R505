@@ -11359,3 +11359,44 @@ Entries:
   id: 100712
   time: '2026-12-10T00:12:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1046
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Tapetum eyes' night vision now works on Shadekin in the light, and
+        switching it off gives the Shadekin its own night vision back.
+    - type: Fix
+      message: >-
+        Cleanup no longer deletes a severed limb that has a bought prosthetic or
+        implant on it.
+    - type: Fix
+      message: >-
+        Augment autosurgeons refuse bodies their implant can't go in, so the
+        Pain Editor no longer installs into an IPC.
+    - type: Fix
+      message: Importing a character no longer sells its augments.
+    - type: Fix
+      message: Radiation-resistant suits now protect IPCs.
+    - type: Fix
+      message: A cortical borer can relinquish control of an unconscious host.
+    - type: Fix
+      message: An IPC's warcry uses the voice of its pronouns.
+    - type: Fix
+      message: An AI driving a shell can use the crew radio.
+    - type: Fix
+      message: Harpy wings now draw over tanks and backpacks.
+    - type: Fix
+      message: Hugging a hot IPC no longer overheats you.
+    - type: Fix
+      message: Reptilians' digitigrade legs now show through suits.
+    - type: Add
+      message: >-
+        Added an Extract Augment surgery that takes a torso or head augment out
+        in its spent autosurgeon.
+    - type: Fix
+      message: >-
+        Moth wings no longer show twice in the marking picker, and the head's
+        marking points say which category they count.
+  id: 100713
+  time: '2026-12-10T02:02:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1037
