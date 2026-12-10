@@ -95,6 +95,7 @@ log their damage under the `damage` key.
 ### Unit tests
 
 - [`Content.Tests/_WG/LogInvestigator/LogInvestigatorTextTest.cs`](../../../Content.Tests/_WG/LogInvestigator/LogInvestigatorTextTest.cs)
+- [`Content.Tests/_WG/LogInvestigator/LogRefsTest.cs`](../../../Content.Tests/_WG/LogInvestigator/LogRefsTest.cs)
 
 ### Prototypes
 

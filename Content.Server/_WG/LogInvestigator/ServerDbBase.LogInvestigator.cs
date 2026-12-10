@@ -299,7 +299,7 @@ public abstract partial class ServerDbBase
             var value = property.Value;
             if (value.ValueKind != JsonValueKind.Object
                 || !value.TryGetProperty("id", out var idElement)
-                || !idElement.TryGetInt32(out var id))
+                || !TryInt(idElement, out var id))
                 continue;
 
             var name = value.TryGetProperty("name", out var nameElement) && nameElement.ValueKind == JsonValueKind.String
@@ -317,10 +317,10 @@ public abstract partial class ServerDbBase
                 && positions.TryGetProperty(property.Name, out var pos)
                 && pos.ValueKind == JsonValueKind.Object)
             {
-                map = pos.TryGetProperty("map", out var m) ? m.GetInt32() : null;
-                grid = pos.TryGetProperty("grid", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt32() : null;
-                x = pos.TryGetProperty("x", out var px) ? px.GetSingle() : null;
-                y = pos.TryGetProperty("y", out var py) ? py.GetSingle() : null;
+                map = pos.TryGetProperty("map", out var m) && TryInt(m, out var mapId) ? mapId : null;
+                grid = pos.TryGetProperty("grid", out var g) && TryInt(g, out var gridId) ? gridId : null;
+                x = pos.TryGetProperty("x", out var px) && TryFloat(px, out var posX) ? posX : null;
+                y = pos.TryGetProperty("y", out var py) && TryFloat(py, out var posY) ? posY : null;
             }
 
             var prototype = value.TryGetProperty("prototype", out var protoElement) && protoElement.ValueKind == JsonValueKind.String
@@ -332,6 +332,19 @@ public abstract partial class ServerDbBase
         }
 
         return refs.ToArray();
+    }
+
+    /// <summary>Reads a whole number; the Try getters throw on a value that is not a number, such as a prototype id.</summary>
+    private static bool TryInt(JsonElement element, out int value)
+    {
+        value = 0;
+        return element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out value);
+    }
+
+    private static bool TryFloat(JsonElement element, out float value)
+    {
+        value = 0;
+        return element.ValueKind == JsonValueKind.Number && element.TryGetSingle(out value);
     }
 
     /// <summary>The "damage" a log's JSON records, if any.</summary>
