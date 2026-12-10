@@ -975,6 +975,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("biotype");
 
+                    b.Property<string>("BloodChemistry")
+                        .HasColumnType("text")
+                        .HasColumnName("blood_chemistry");
+
                     b.Property<string>("BloodColor")
                         .HasColumnType("text")
                         .HasColumnName("blood_color");

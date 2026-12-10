@@ -166,10 +166,10 @@ Status values: `verbatim` (byte-identical), `modified` (vendored `_Onyx` file wi
 | - | `Resources/Prototypes/Entities/Mobs/Species/base.yml` | modified | **WP10-5** | P2-D7 `- type: PainShockTarget` + P2-D9 `- type: EmoteOnDamage` (`emotesThreshold: {50: [Scream], 80: [Scream, Crying]}`, `emoteChance: 0.6`, `withChat: true`, `hiddenFromChatWindow: true`, `emoteCooldown: 8`), both appended to the existing phase-1 `# WOLFGATE` block on `BaseMobSpeciesOrganic`. Onyx's `emotes:` key corrected to `emotesThreshold:`. `emotes:` deliberately left empty so the upstream `OnDamage` body still returns at its `Emotes.Count == 0` check - no double emote |
 | - | - | skipped | **WP10-5** | **No audio or locale assets were needed.** `Scream` (`Resources/Prototypes/Voice/speech_emotes.yml:3`) and `Crying` (`:110`) are existing upstream `Vocal`-category emote prototypes whose audio comes from each species' own `VocalComponent` `EmoteSounds` set. Nothing new was copied, so no `meta.json`/`attributions.yml` change was required |
 
-**Species included as wound hosts (17 of 18 `BaseMobSpeciesOrganic` descendants):** `arachnid`, `diona`,
+**Species included as wound hosts (16 of 17 `BaseMobSpeciesOrganic` descendants):** `arachnid`, `diona`,
 `dwarf`, `gingerbread`, `human`, `moth`, `reptilian`, `slime`, `vox` (base) · `chitinid`, `feroxi`,
-`rodentia`, `vulpkanin` (`_DV`) · `tajaran`, `yowie` (`_Goobstation`) · `asakim` (`_Mono`) · `hydrakin`
-(`_Obelisk`). Diona and slime ship on `OrganicBodyPartProfile` until phase 5 (Onyx-consistent, not
+`rodentia`, `vulpkanin` (`_DV`) · `tajaran`, `yowie` (`_Goobstation`) · `asakim` (`_Mono`).
+Diona and slime ship on `OrganicBodyPartProfile` until phase 5 (Onyx-consistent, not
 Onyx-equivalent — §8.1 item 1(a)).
 
 **Species excluded (1 of 18):** `protogen` (`_Mono`) — carries `prototype: SiliconDeathgasp`
@@ -983,7 +983,7 @@ to the WP section above that carries the full derivation.
   whole cybernetic/IPC profile.
 - **Did not touch** `Content.Server/_Onyx/Wounds/OrganDamageSystem.cs` (P3-D24: owned exclusively by WP11-1),
   `Resources/Prototypes/_Onyx/Wounds/wounds.yml` (`organDamage.chances` already ships), or any of the ~20
-  non-`OrganHuman*` organ roots (animal, arachnid, diona, slime, hydrakin, feroxi, chitinid) - those are silent
+  non-`OrganHuman*` organ roots (animal, arachnid, diona, slime, feroxi, chitinid) - those are silent
   no-ops, never crashes, until phase 4's data-driven option.
 - **Checkpoint:** `Content.Server`, `Content.Client` and `Content.IntegrationTests` all 0 errors; a 120 s
   headless server run reached `Ready` with **zero** `[ERRO]`/`[FATL]`/`Exception` lines (this is where an unknown
@@ -1194,7 +1194,7 @@ for the full question text.
 | **§8.6-4** | **Organ damage ships irreversible**, Onyx caps as-is. | **WP11-2** | Per-hit cap `MaxHealth × 0.3 = 4.5` organ HP — exactly 4 applications destroy any organ regardless of hit size. Expected hits to destroy: ~166 (lungs) to ~421 (kidneys) torso hits, ~100 head hits for the brain. `OrganHealthSystem.ChangeHealth(+x)` exists and is public, so a phase-4 chem/surgery regen path is ~15 lines |
 | **§8.6-5** | **Option B (severed-limb wound rendering) shipped in WP11-4**, package was otherwise green. | **WP11-4** | 156 texture files (`_Onyx/Wounds/{brute,burn}_damage.rsi`, CC-BY-SA-3.0 / Ubaser), HOOK 21 (1-word flag on `BodyPartComponent`), the `OnBodyPartState` consumer in `DamageVisualsSystem.Wolfmed.cs` |
 | **§8.6-6** | **Explosion amputation stays out.** | — (deferred) | `TryExplosionAmputate` is ported and reachable only through `WoundDamageRoutingSystem.TryRouteDistributedDamage(..., isExplosion: true)`; no `ExplosionSystem` hook. Phase 4/5 owns it, together with a plate regression test |
-| **§8.6-7** | **Organ damage covers human-lineage organs only** (7 `OrganHuman*` edits). | **WP11-2** | Human, gingerbread, dwarf, vox, yowie and the human-lineage organs of 8 more species. ~20 other organ roots (animal, arachnid, diona, slime, hydrakin, feroxi, chitinid) stay silent no-ops until phase 4's data-driven option |
+| **§8.6-7** | **Organ damage covers human-lineage organs only** (7 `OrganHuman*` edits). | **WP11-2** | Human, gingerbread, dwarf, vox, yowie and the human-lineage organs of 8 more species. ~20 other organ roots (animal, arachnid, diona, slime, feroxi, chitinid) stay silent no-ops until phase 4's data-driven option |
 | **§8.6-8** | **Hand and foot wounds fold onto the arm/leg** (P3-D25) rather than shipping invisible. | **WP11-4** | `GetLayerDamage` sums `LArm`+`LHand` (etc.) via `DamageSpecifier.operator+`; 4 lines, preserves today's look, needs no new art |
 
 ## Hazards
@@ -4794,7 +4794,7 @@ No marked C# edits (plan §12 M4: "Marked code edits: none"). Marked upstream YA
 | `Resources/Prototypes/Body/Organs/diona.yml:136, 158` | upstream YAML | WOLFGATE (M4): OD16, group C. `OrganDionaBrainNymph` + `WolfmedOrganBrain` (the nymph organ is the brain clock), `OrganDionaLungsNymph` + `WolfmedOrganLungs`. |
 | `Resources/Prototypes/Body/Organs/slime.yml:3, 47` | upstream YAML | WOLFGATE (M4): OD16, group C. `SentientSlimeCore` + `WolfmedOrganBrain` (the core is the brain), `OrganSlimeLungs` + `WolfmedOrganLungs`. |
 | `Resources/Prototypes/Body/Parts/slime.yml:40-42` | upstream YAML | WOLFGATE (M4): plan §9.3. `HeadSlime` `vital: false`: the core is in the torso, so a slime survives decapitation. |
-| `Resources/Prototypes/_DV/Body/Organs/feroxi.yml:34`, `_DV/Body/Organs/harpy.yml:3`, `_NF/Body/Organs/goblin_organs.yml:69`, `_Mono/Body/Organs/hydra.yml:93` | upstream YAML | WOLFGATE (M4): OD16, group A′. The Feroxi, Harpy, Goblin and Hydrakin lungs + `WolfmedOrganLungs`. |
+| `Resources/Prototypes/_DV/Body/Organs/feroxi.yml:34`, `_DV/Body/Organs/harpy.yml:3`, `_NF/Body/Organs/goblin_organs.yml:69` | upstream YAML | WOLFGATE (M4): OD16, group A′. The Feroxi, Harpy and Goblin lungs + `WolfmedOrganLungs`. |
 | `Resources/Prototypes/_Mono/Body/Organs/protogen.yml:40, 137, 176` | upstream YAML | WOLFGATE (M4): OD16, group C. `OrganProtogenBrain` + `WolfmedOrganBrain`, `OrganProtogenLungs` + `WolfmedOrganLungs`, `OrganProtogenHeart` + `WolfmedOrganHeart` (every Proto- heart parents it). |
 | `Resources/Prototypes/_HL/Body/Organs/skrell.yml:42, 89, 175` | upstream YAML | WOLFGATE (M4): OD16, group C. Skrell lungs, heart and brain + the Wolfmed abstracts. |
 | `Resources/Prototypes/_HL/Body/Organs/synth.yml:23, 121` | upstream YAML | WOLFGATE (M4): OD16, Synth mechanical. `OrganSynthBrain` + `WolfmedOrganPositronicBrain` (the ccu is the core), `OrganSynthHeart` + `WolfmedOrganIpcPump` (the coolant pump). |

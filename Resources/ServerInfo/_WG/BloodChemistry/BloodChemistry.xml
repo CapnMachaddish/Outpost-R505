@@ -1,0 +1,36 @@
+<Document>
+  # Blood Chemistry
+
+  Most blood has a chemistry: the chemical that rebuilds it and a natural condition that makes it regenerate faster. Your species sets your chemistry, and some characters can pick another on the Body card of the character editor. A zombie's blood and a machine's fluid have none, and a gingerbread person's gluten and a Moyo's deep-blue have no chemical or condition of their own; they are listed below with what does work.
+
+  A universal globin pack works whatever the blood, applied by hand or hung on an IV drip. It holds universal globin, a magenta fluid that any body turns into its own blood, a unit for a unit. Use a pack on an open beaker to empty it out; a chemist can also mix globin from saline, carbon, nitrogen and sugar over heat. By syringe or drip it goes straight into the blood, and swallowed or left in the bloodstream it turns into blood as it is metabolised.
+
+  Blood drawn from a donor is better than a pack when it matches: blood of the patient's own chemistry refills them and clears blood loss damage as it goes in. Blood of any other chemistry is dangerous. It clumps into agglutinated blood, which poisons the patient and destroys their own blood until it is flushed out, with charcoal or anything else that cleans the bloodstream. Check the patient's blood on a health analyzer before you transfuse. Saline works on everyone but an Avali, whom it poisons. A Moyo takes none of these, only deep-blue. A health analyzer names the patient's blood and, while it is low, what restores it.
+
+  A restoration chemical rebuilds blood when injected or taken as a pill, and rebuilds none in a body whose blood it doesn't restore. Copper, sulfur, ammonia, liquid nitrogen and Amoxla don't poison the bodies they restore and still hurt everyone else. 25 units or more of Amoxla in the body harms anyone, whatever their blood. The natural condition only speeds things up while blood is low.
+
+  ## Species bloods
+  - [bold]Haemoglobin[/bold], deep red. Most species. Restored by iron. Regenerates while your stomach is full, at the cost of some hunger.
+  - [bold]Haemocyanin[/bold], deep blue. Arachnids and Skrell. Restored by copper. Regenerates while you are fully hydrated, at the cost of some thirst.
+  - [bold]Haemolymph[/bold], olive green. Moths and Chitinids. Restored by sodium. Regenerates while there is sugar in you.
+  - [bold]Ammonoglobin[/bold]. Vox, Resomi and Avali. Restored by Amoxla, and more slowly by ammonia. Regenerates while there is protein in you, but an Avali only regenerates from its diet while its body is colder than usual, below -14 C.
+  - [bold]Cytoplasm[/bold], bright green. Slime people, who can't change it. Restored by nitrogen. Regenerates quickly while your stomach is full, and spends hunger quickly to do it.
+  - [bold]Phytoglobin[/bold], orange sap. Diona, who can't change it. Restored by E-Z Nutrient. Regenerates while you stand in bright light.
+  - [bold]Argentaglobin[/bold], jet black. Shadekin. Restored by silver. Regenerates while you are out of the light.
+  - [bold]Auroglobin[/bold], orange-red. Thaven. Restored by gold. Regenerates while there are vitamins in you, from fruit and vegetables.
+  - [bold]Sulfoglobin[/bold], dark olive. Goblins. Restored by sulfur. Regenerates while there is raw meat in you.
+  - [bold]Gluten[/bold]. Gingerbread people, who run on sugar and can't change it. Nothing restores it but saline, universal globin or an IV drip.
+  - [bold]Deep-blue[/bold]. Moyo, who can't change it. A Moyo makes its own, and copper helps a living one rebuild it. Only deep-blue tops it up: a deep-blue pack, a drip of it, or a syringe of it while the Moyo lives.
+
+  ## Bloods anyone can pick
+  - [bold]Haemoglobin[/bold] and [bold]Haemocyanin[/bold], as above. Avali can't pick Haemoglobin.
+  - [bold]Chlorocruorin[/bold], vivid green. Restored by iodine. Regenerates while there is salt in you.
+  - [bold]Haemerythrin[/bold], pale violet. Restored by phosphorus. Regenerates quickly while you sleep.
+  - [bold]Pinnaglobin[/bold], murky yellow. Restored by manganese. Regenerates while you lie down or sit buckled in a seat.
+  - [bold]Melanocruorin[/bold], near black. Restored by carbon. Regenerates while your body runs above 42 C. Avali can't pick it.
+  - [bold]Coboglobin[/bold], pale pink. Restored by cobalt. Regenerates quickly while any radiation reaches you.
+  - [bold]Haemovanadin[/bold], pale yellow-green. Restored by vanadium. Regenerates while there is vinegar, lemon juice or lime juice in you.
+  - [bold]Cryoglobin[/bold], almost clear. Restored by oxygen. Regenerates while your body is below 7 C. Asakim and Avali can't pick it.
+
+  Manganese, cobalt and vanadium come from the chemical dispenser. Gold and silver are ground from ingots, E-Z Nutrient comes from botany and Amoxla is mixed by a chemist.
+</Document>

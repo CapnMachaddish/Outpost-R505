@@ -457,7 +457,7 @@ wolfmed-treatment-avoid-cond-sepsis-1 = More than about 25 units of spaceacillin
 wolfmed-treatment-short-cond-blood-low = The patient is dangerously low on blood. Stop the loss first, then replace what is gone.
 wolfmed-treatment-step-cond-blood-low-1 = Work down this tab and stop every bleeding part. Replacing blood while it is still running out is wasted.
 wolfmed-treatment-step-cond-blood-low-2 = Gauze slows a bleed, sutures close it, a tourniquet stops a limb outright.
-wolfmed-treatment-step-cond-blood-low-3 = Then give a bloodpack to put back what was lost.
+wolfmed-treatment-step-cond-blood-low-3 = Then give a universal globin pack to put back what was lost.
 
 # Evisceration (EVISC).
 

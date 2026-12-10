@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/24/2026 01:14:37
-  entityCount: 224
+  entityCount: 223
 maps:
 - 1
 grids:
@@ -1297,14 +1297,6 @@ entities:
     - type: RandomSpawner
       prototypes:
       - MobHuman
-  - uid: 100
-    components:
-    - type: Transform
-      parent: 2
-      pos: 14.5,13.5
-    - type: RandomSpawner
-      prototypes:
-      - MobHydrakin
   - uid: 101
     components:
     - type: Transform

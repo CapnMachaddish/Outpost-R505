@@ -14,7 +14,6 @@
   - Diona
   - Gingerbread
   - Goblin
-  - Hydrakin
   - Moth
   - Resomi
   - Shadekin
@@ -27,6 +26,7 @@
   - Synthetic
   mutuallyExclusiveTraits:
   - WGHemophagiaMasquerade
+  nativeBloodOnly: true # the tumor only grows in ordinary Blood
   components:
   - type: WGHemophageTrait
 
@@ -43,7 +43,6 @@
   - Diona
   - Gingerbread
   - Goblin
-  - Hydrakin
   - Moth
   - Resomi
   - Shadekin
@@ -56,6 +55,7 @@
   - Synthetic
   mutuallyExclusiveTraits:
   - WGHemophagia
+  nativeBloodOnly: true
   components:
   - type: WGHemophageTrait
     masquerade: true

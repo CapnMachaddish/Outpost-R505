@@ -24,6 +24,7 @@ public sealed partial class InjectorSystem : SharedInjectorSystem
     [Dependency] private BloodstreamSystem _blood = default!;
     [Dependency] private ReactiveSystem _reactiveSystem = default!;
     [Dependency] private OpenableSystem _openable = default!;
+    [Dependency] private Content.Server._WG.BloodChemistry.WGBloodChemistrySystem _wgBloodChemistry = default!; // WOLFGATE(BloodChemistry)
 
     public override void Initialize()
     {
@@ -290,13 +291,19 @@ public sealed partial class InjectorSystem : SharedInjectorSystem
 
         _reactiveSystem.DoEntityReaction(targetEntity, removedSolution, ReactionMethod.Injection);
 
+        // WOLFGATE(BloodChemistry) START: globin and donor blood go into the blood, the rest on to the chemical stream
+        var wgInjected = removedSolution.Volume;
+        if (!asRefill && TryComp<BloodstreamComponent>(targetEntity, out var wgBloodstream))
+            _wgBloodChemistry.Transfuse((targetEntity, wgBloodstream), removedSolution);
+        // WOLFGATE END
+
         if (!asRefill)
             SolutionContainers.Inject(targetEntity, targetSolution, removedSolution);
         else
             SolutionContainers.Refill(targetEntity, targetSolution, removedSolution);
 
         Popup.PopupEntity(Loc.GetString("injector-component-transfer-success-message",
-            ("amount", removedSolution.Volume),
+            ("amount", wgInjected), // WOLFGATE(BloodChemistry): the amount injected, counted before the transfusion takes its share
             ("target", Identity.Entity(targetEntity, EntityManager))), injector.Owner, user);
 
         Dirty(injector);

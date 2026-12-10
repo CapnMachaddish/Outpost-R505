@@ -3190,3 +3190,42 @@ unmarked:
   - path: Resources/Textures/_NF/Clothing/Head/Hardsuits/scaf.rsi/
     module: null
     reason: Vulpkanin helmet for mercenary SCAF suit.
+  - path: "Resources/Textures/Clothing/Head/Hardsuits/**/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/Clothing/Head/Welding/welding.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/Clothing/Mask/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/Clothing/OuterClothing/Hardsuits/**/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Goobstation/Clothing/Armor/heavy_armor.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Goobstation/Clothing/Head/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Goobstation/Clothing/Head/Modsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Mono/Clothing/Head/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Mono/Clothing/Mask/gasdi-watchdog.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_Mono/Clothing/OuterClothing/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_NF/Clothing/Head/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_NF/Clothing/Head/Helmets/fsb_eva_helmet.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.
+  - path: "Resources/Textures/_NF/Clothing/OuterClothing/Hardsuits/*.rsi/meta.json"
+    module: null
+    reason: A removed species' equipped states dropped from the RSI.

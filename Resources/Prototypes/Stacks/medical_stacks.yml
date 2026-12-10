@@ -28,8 +28,12 @@
 
 - type: stack
   id: Bloodpack
-  name: bloodpack
-  icon: { sprite: "/Textures/Objects/Specific/Medical/medical.rsi", state: bloodpack }
+  # WOLFGATE(BloodChemistry) START: the universal globin pack, its name and its magenta icon
+  # name: bloodpack
+  # icon: { sprite: "/Textures/Objects/Specific/Medical/medical.rsi", state: bloodpack }
+  name: wg-stack-universal-globin-pack
+  icon: { sprite: "/Textures/_WG/BloodChemistry/globin_pack.rsi", state: icon }
+  # WOLFGATE END
   spawn: Bloodpack
   maxCount: 15 #Mono: Increased stacks from 10 to 15
 

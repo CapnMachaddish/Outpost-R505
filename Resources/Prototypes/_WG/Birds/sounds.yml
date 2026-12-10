@@ -4,8 +4,7 @@
 - type: soundCollection
   id: WGBirdTakeoff
   files:
-  - /Audio/_Mono/Voice/Hydrakin/hydrakin-flap1.ogg
-  - /Audio/_Mono/Voice/Hydrakin/hydrakin-flap2.ogg
+  - /Audio/_Goobstation/Effects/moth_wings.ogg
 
 - type: soundCollection
   id: WGBirdSongbirdCall

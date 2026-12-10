@@ -814,6 +814,9 @@ namespace Content.Server.Database
         // WOLFGATE(BloodColour): blood and flesh colour as hex, null for the species' own.
         [Column("blood_color")] public string? BloodColor { get; set; }
 
+        // WOLFGATE(BloodChemistry): the wgBloodChemistry prototype id, null for the species' own.
+        [Column("blood_chemistry")] public string? BloodChemistry { get; set; }
+
         // WOLFGATE(ChatFont): the wgChatFont prototype id, empty for the default.
         [Column("chat_font")] public string ChatFont { get; set; } = "";
 

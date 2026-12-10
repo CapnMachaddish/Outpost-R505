@@ -21,11 +21,7 @@
     Silver: 50
 
 # Translators
-- type: latheRecipe
-  id: HydraspeakTranslator
-  result: HydraspeakTranslator
-  parent: BaseTranslatorRecipe
-
+# WOLFGATE: dropped a removed language
 - type: latheRecipe
   id: ScratchTranslator
   result: ScratchTranslator
@@ -60,11 +56,6 @@
 - type: latheRecipe
   id: NovaCygniTranslatorImplanter
   result: NovaCygniTranslatorImplanter
-  parent: BaseTranslatorImplanterRecipe
-
-- type: latheRecipe
-  id: HydraspeakTranslatorImplanter
-  result: HydraspeakTranslatorImplanter
   parent: BaseTranslatorImplanterRecipe
 
 - type: latheRecipe

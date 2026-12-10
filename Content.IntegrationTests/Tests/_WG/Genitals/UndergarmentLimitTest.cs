@@ -170,7 +170,7 @@ public sealed class UndergarmentLimitTest
             {
                 "Oni", "Felinid", "Human", "Diona", "Gingerbread", "Arachnid", "Dwarf", "Skeleton", "Moth",
                 "SlimePerson", "IPC", "Skrell", "Shadekin", "Rodentia", "Feroxi", "Chitinid", "Avali", "Thaven",
-                "Yowie", "Tajaran", "Hydrakin", "Kobold", "Goblin", "Protogen", "Asakim",
+                "Yowie", "Tajaran", "Kobold", "Goblin", "Protogen", "Asakim",
             };
             var excludedSpecies = new[]
             {

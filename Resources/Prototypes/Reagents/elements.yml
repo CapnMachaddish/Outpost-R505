@@ -19,6 +19,15 @@
   color: "#22282b"
   boilingPoint: 4200.0
   meltingPoint: 3550.0
+  # WOLFGATE(BloodChemistry) START: carbon restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Chlorine
@@ -70,9 +79,13 @@
         - !type:OrganType # Goobstation - Yowie
           type: Yowie
           shouldHave: false
-        - !type:OrganType
-          type: Arachnid
-          shouldHave: false
+        # WOLFGATE(BloodChemistry) START: copper is harmless to the bodies it restores, not to arachnid organs
+        # - !type:OrganType
+        #   type: Arachnid
+        #   shouldHave: false
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
         # WOLFGATE(Moyo) START: copper is what a Moyo builds deep-blue from, and no poison to one
         - !type:OrganType
           type: WGMoyo
@@ -85,9 +98,12 @@
       effects:
       - !type:ModifyBloodLevel
         conditions:
-        - !type:OrganType
-          type: Arachnid
-          shouldHave: true
+        # WOLFGATE(BloodChemistry) START: copper restores the blood chemistries that name it, not arachnid organs
+        # - !type:OrganType
+        #   type: Arachnid
+        #   shouldHave: true
+        - !type:WGRestoresBlood
+        # WOLFGATE END
         amount: 0.4
       # WOLFGATE(Moyo) START: copper rebuilds a living Moyo's deep-blue, at the rate it rebuilds an arachnid's blood
       - !type:WGMoyoDeepBlueRefill
@@ -139,6 +155,15 @@
   color: "#F7C430"
   boilingPoint: 2700.0
   meltingPoint: 1064.76
+  # WOLFGATE(BloodChemistry) START: gold restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Hydrogen
@@ -161,6 +186,15 @@
   color: "#BC8A00"
   boilingPoint: 184.3
   meltingPoint: 113.7
+  # WOLFGATE(BloodChemistry) START: iodine restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Iron
@@ -184,6 +218,10 @@
         - !type:OrganType
           type: Arachnid
           shouldHave: true
+        # WOLFGATE(BloodChemistry) START: spares an arachnid whose picked blood iron restores
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
         damage:
           types:
             Poison: 0.1
@@ -201,9 +239,12 @@
       effects:
       - !type:ModifyBloodLevel
         conditions:
-        - !type:OrganType
-          type: Arachnid
-          shouldHave: false
+        # WOLFGATE(BloodChemistry) START: iron restores the blood chemistries that name it, not every non-arachnid
+        # - !type:OrganType
+        #   type: Arachnid
+        #   shouldHave: false
+        - !type:WGRestoresBlood
+        # WOLFGATE END
         # WOLFGATE(Species) START: iron doesn't build Avali blood either; it poisons them
         - !type:OrganType
           type: Avali
@@ -299,6 +340,15 @@
       amount: -0.5
     - !type:PlantAdjustWeeds
       amount: -2
+  # WOLFGATE(BloodChemistry) START: phosphorus restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Radium
@@ -344,6 +394,15 @@
   color: "#d0d0d0"
   boilingPoint: 2212.0
   meltingPoint: 960.5
+  # WOLFGATE(BloodChemistry) START: silver restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Sulfur
@@ -359,9 +418,20 @@
     Poison:
       effects:
       - !type:HealthChange
+        # WOLFGATE(BloodChemistry) START: sulfur doesn't burn the bodies it restores
+        conditions:
+        - !type:WGRestoresBlood
+          restores: false
+        # WOLFGATE END
         damage:
           types:
             Caustic: 0.1
+      # WOLFGATE(BloodChemistry) START: sulfur restores the blood chemistries that name it; in Poison so it isn't cleared faster
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+      # WOLFGATE END
 
 - type: reagent
   id: Sodium
@@ -373,6 +443,15 @@
   color: "#a7b3d6"
   meltingPoint: 97.8
   boilingPoint: 883.0
+  # WOLFGATE(BloodChemistry) START: sodium restores the blood chemistries that name it
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+  # WOLFGATE END
 
 - type: reagent
   id: Uranium

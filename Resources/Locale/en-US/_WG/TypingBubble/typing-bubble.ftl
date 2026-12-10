@@ -22,4 +22,3 @@ wg-typing-bubble-feroxi = Feroxi
 wg-typing-bubble-resomi = Resomi
 wg-typing-bubble-goblin = Goblin
 wg-typing-bubble-pal = Pal
-wg-typing-bubble-hydrakin = Hydrakin

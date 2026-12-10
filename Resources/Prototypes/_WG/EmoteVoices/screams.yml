@@ -108,16 +108,6 @@
     collection: HarpyScreams
 
 - type: emoteVoice
-  id: WGScreamHydrakin
-  emote: Scream
-  name: emote-voice-name-hydrakin
-  sound:
-    collection: HydrakinScream
-  params:
-    variation: 0.125
-    volume: -8
-
-- type: emoteVoice
   id: WGScreamIpc
   emote: Scream
   name: emote-voice-name-ipc

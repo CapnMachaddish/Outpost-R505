@@ -1,20 +1,4 @@
-- type: entity
-  id: HydraspeakTranslator
-  parent: [ TranslatorPoweredBase ]
-  name: hydraspeak translator
-  description: Translates speech between Hydraspeak and Andromeda Standard.
-  components:
-  - type: HandheldTranslator
-    spoken:
-    - TauCetiBasic
-    - Hydraspeak
-    understood:
-    - TauCetiBasic
-    - Hydraspeak
-    requires:
-    - TauCetiBasic
-    - Hydraspeak
-
+# WOLFGATE: dropped a removed language
 - type: entity
   id: ScratchTranslator
   parent: [ TranslatorPoweredBase ]

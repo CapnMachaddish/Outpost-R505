@@ -71,6 +71,8 @@ public sealed partial class WGHemophageComponent : Component
     public HashSet<ProtoId<ReagentPrototype>> ForeignBloods = new()
     {
         "AmmoniaBlood", "CopperBlood", "InsectBlood", "AvaliBlood", "DarkBlood", "ShimmeringBlood", "GoblinBlood",
+        "WGChlorocruorinBlood", "WGHaemerythrinBlood", "WGPinnaglobinBlood", "WGMelanocruorinBlood", "WGCoboglobinBlood",
+        "WGHaemovanadinBlood", "WGCryoglobinBlood",
     };
 
     /// <summary>Animal and foreign blood can't fill a hemophage past this.</summary>

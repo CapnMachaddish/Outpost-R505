@@ -150,7 +150,7 @@ public sealed class PodBloodTest : WolfmedGameTest
                 Assert.That(level, Is.EqualTo(0.95f).Within(0.005f), "the pod did not stop at its target.");
                 Assert.That(spent, Is.EqualTo(given).Within(0.5f), "the packs spent do not match the blood given.");
                 Assert.That(Autodoc.BloodRunning(pod), Is.False);
-                Assert.That(Readout(pod)?.Reservoir.Any(row => row.Name.Contains("blood pack")), Is.True,
+                Assert.That(Readout(pod)?.Reservoir.Any(row => row.Name.Contains("universal globin pack")), Is.True,
                     "the readout does not name what the blood slot holds.");
             });
         });

@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared._Obelisk.Species.Components;
 using Content.Shared.Actions;
 using Content.Shared.Camera;
 using Content.Shared.Damage.Systems;
@@ -84,12 +83,6 @@ public sealed partial class BlackFlashSystem : EntitySystem
         if (TryComp<BlackFlashLastHitComponent>(args.User, out var lastHitComponent))
         {
             blackFlashChance *= 10;
-        }
-
-        if (HasComp<HydrakinComponent>(args.User))
-        {
-            blackFlashChance *= _cfg.GetCVar<float>("mono.fun.blackflash_hydrakin_chance_multiplier");
-            damageMult *= 2; // the birds have cursed energy
         }
 
         if (SwingRoll(_timing.CurTick.Value, GetNetEntity(args.User).Id, GetNetEntity(args.Weapon).Id) >= blackFlashChance)

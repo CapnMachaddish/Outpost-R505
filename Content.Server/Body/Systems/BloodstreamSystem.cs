@@ -50,6 +50,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
     [Dependency] private WolfmedConsciousnessSystem _wolfmedConsciousness = default!; // WOLFGATE(Wolfmed): CONSC
     [Dependency] private WGBloodColourSystem _wgBloodColour = default!; // WOLFGATE(BloodColour)
     [Dependency] private Content.Server._WG.Wolfmed.Life.WolfmedLifeSystem _wolfmedLife = default!; // WOLFGATE(Wolfmed): M3
+    [Dependency] private Content.Server._WG.BloodChemistry.WGBloodChemistrySystem _wgBloodChemistry = default!; // WOLFGATE(BloodChemistry): natural blood routes
 
     public override void Initialize()
     {
@@ -146,6 +147,7 @@ public sealed partial class BloodstreamSystem : EntitySystem
             {
                 // WOLFGATE(Wolfmed): M3: an impaired heart regenerates at its band's factor (plan §8); 1 everywhere else.
                 TryModifyBloodLevel(uid, bloodstream.BloodRefreshAmount * _wolfmedLife.BloodRegenFactor(uid), bloodstream);
+                _wgBloodChemistry.NaturalRegen(uid, bloodstream); // WOLFGATE(BloodChemistry): the body's chemistry adds its natural route
             }
 
             // Removes blood from the bloodstream based on bleed amount (bleed rate)

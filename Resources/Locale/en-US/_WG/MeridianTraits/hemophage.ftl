@@ -1,7 +1,7 @@
 ## Traits
 
 trait-wg-hemophagia-name = Hemophagia
-trait-wg-hemophagia-desc = A tumor has replaced your heart. You don't eat or breathe anymore, but you're always losing blood and have to keep drinking it to stay alive, from a blood pack or from someone you're pulling. Your body throws up anything that isn't blood.
+trait-wg-hemophagia-desc = A tumor has replaced your heart. You don't eat or breathe anymore, but you're always losing blood and have to keep drinking it to stay alive, from a universal globin pack or from someone you're pulling. Your body throws up anything that isn't blood.
 trait-wg-hemophagia-masquerade-name = Hemophagia (Masquerade)
 trait-wg-hemophagia-masquerade-desc = Same as Hemophagia, but your tumor puts up with normal food and drink, so you can eat with everyone else without throwing up.
 
