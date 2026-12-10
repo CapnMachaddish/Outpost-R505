@@ -11653,3 +11653,35 @@ Entries:
   id: 100723
   time: '2026-12-10T18:50:05.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1005
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Billiards! Up to eight players and five games at any billiards table,
+        plus a new three-tile billiards table you can build from planks and
+        green carpet. Ported from OmuStation.
+    - type: Add
+      message: >-
+        Billiards tables hold eight cues; right-click one to take or return a
+        cue.
+    - type: Add
+      message: >-
+        A large billiards table flatpack. Billiards flatpacks are sold at the
+        flatpack vendors, the Booze-O-Mat and the Wolfgate vendor.
+    - type: Tweak
+      message: >-
+        Pool tables are now called billiards tables and show their balls in the
+        world.
+    - type: Add
+      message: Ramming a ship sends the balls on its billiards tables rolling.
+    - type: Add
+      message: >-
+        Solids & Stripes now calls fouls for hitting nothing or the wrong ball
+        first.
+    - type: Remove
+      message: >-
+        The old two-player pool game, replaced by billiards. Pool cues become
+        billiards cues.
+  id: 100724
+  time: '2026-12-10T19:37:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/891
