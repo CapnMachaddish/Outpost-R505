@@ -11496,3 +11496,12 @@ Entries:
   id: 100717
   time: '2026-12-10T03:22:21.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1049
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Other players no longer appear lying on their side while walking around
+        after they leave your view and come back.
+  id: 100718
+  time: '2026-12-10T04:08:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1052
