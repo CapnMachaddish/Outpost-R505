@@ -130,5 +130,6 @@ reorder by direction, so a marking that draws its whole limb on the far side als
   - copies keep the clothing fit of the copied legs
   - the picked legs replace the species' leg layers
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../Preferences/HumanoidCharacterProfile.cs): legs the species doesn't have fall back to its own
+- [`Resources/Prototypes/Entities/Mobs/Species/reptilian.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/reptilian.yml): suits fit the digitigrade legs, with the jumpsuit's leg map
 
 <!-- WOLFGATE-GENERATED END -->

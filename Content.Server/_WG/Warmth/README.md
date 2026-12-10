@@ -41,6 +41,7 @@ Entry points: `WGWarmthSystem.Tick`, `WGWarmthComponent`, `EntityRadiusHeaterSys
 
 ### Server
 
+- [`Content.Server/_WG/Warmth/ExchangeHeatOnInteractionSystem.Clamp.cs`](ExchangeHeatOnInteractionSystem.Clamp.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Clothing.cs`](WGWarmthSystem.Clothing.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.cs`](WGWarmthSystem.cs)
 - [`Content.Server/_WG/Warmth/WGWarmthSystem.Gauge.cs`](WGWarmthSystem.Gauge.cs)
@@ -65,6 +66,10 @@ Entry points: `WGWarmthSystem.Tick`, `WGWarmthComponent`, `EntityRadiusHeaterSys
 - [`Content.IntegrationTests/Tests/_WG/Warmth/WarmthHudTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warmth/WarmthHudTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Warmth/WarmthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Warmth/WarmthTest.cs)
 
+### Unit tests
+
+- [`Content.Tests/_WG/Warmth/HugHeatClampTest.cs`](../../../Content.Tests/_WG/Warmth/HugHeatClampTest.cs)
+
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Warmth/shaders.yml`](../../../Resources/Prototypes/_WG/Warmth/shaders.yml)
@@ -82,6 +87,7 @@ Entry points: `WGWarmthSystem.Tick`, `WGWarmthComponent`, `EntityRadiusHeaterSys
 - [`Content.Server/_Mono/Temperature/Systems/EntityRadiusHeaterSystem.cs`](../../_Mono/Temperature/Systems/EntityRadiusHeaterSystem.cs)
   - the activation checks moved into IsActive, which the warmth system shares
   - shared activation check, plus braziers that burn and heaters set to cool
+- [`Content.Server/_Mono/Temperature/Systems/ExchangeHeatOnInteractionSystem.cs`](../../_Mono/Temperature/Systems/ExchangeHeatOnInteractionSystem.cs): a hug never warms either body past its own heat-damage threshold
 - [`Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/barrels.yml`](../../../Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/barrels.yml): a burning barrel warms whoever stands by it
 - [`Resources/Prototypes/Entities/Structures/Decoration/bonfire.yml`](../../../Resources/Prototypes/Entities/Structures/Decoration/bonfire.yml): radiant warmth that holds off a blizzard, toward body temperature rather than past it
 - [`Resources/Prototypes/Entities/Structures/Decoration/fireplace.yml`](../../../Resources/Prototypes/Entities/Structures/Decoration/fireplace.yml): a fireplace warms whoever sits by it

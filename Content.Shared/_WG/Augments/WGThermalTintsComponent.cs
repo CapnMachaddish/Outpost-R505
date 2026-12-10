@@ -23,6 +23,10 @@ public sealed partial class WGThermalTintsComponent : Component
     [DataField, AutoNetworkedField]
     public int Index = -1;
 
+    /// <summary>The body's own night-vision phosphor while a cycled one replaces it, given back when the cycle turns off.</summary>
+    [DataField, AutoNetworkedField]
+    public Color? BodyPhosphor;
+
     [DataField]
     public EntProtoId Action = "WGActionCycleThermalTint";
 

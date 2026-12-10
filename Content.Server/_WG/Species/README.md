@@ -465,6 +465,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - was 0.2; Feroxi never get thirsty, so they never dry out either
   - no drain, a Kelotane overdose included, makes a Feroxi thirsty
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/harpy.yml)
+  - placed under the wings (RArmExtension); unplaced, it drew over them
   - moved above Hair, as on the in-game harpy
   - horns draw over hair in the character editor
 - [`Resources/Prototypes/_DV/Entities/Mobs/Species/rodentia.yml`](../../../Resources/Prototypes/_DV/Entities/Mobs/Species/rodentia.yml): HardLight balance, squeeze instead of walking under tables

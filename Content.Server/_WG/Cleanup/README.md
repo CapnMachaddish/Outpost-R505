@@ -11,7 +11,7 @@ Keeps Mono's cleanup systems (`Content.Server/_Mono/Cleanup`) safe and cheap at 
   compiled delegate instead of a reflection `Invoke` per contact.
 - Wall-stuck means stuck in a wall or window, with the centre at least 0.15 m inside it; a door, machine or table, or
   a crate resting against a wall, doesn't count (`SpaceCleanupSystem.Walls.cs`). Cyberware and parts with paid-for
-  augments are never swept up.
+  augments are never swept up, nor is a severed limb with either anywhere on it, such as a flesh leg on a bought foot.
 - `GridCleanupSystem` leaves a deeded ship alone while one of its owners is in the round
   (`GridCleanupSystem.Owners.cs`). Without that, a bought ship worth 30,000 or less with its IFF label hidden, no
   charged APC and nobody within 628 m was deleted after half an hour. An owner is any account in
@@ -83,6 +83,7 @@ the ramming was, wherever the ship is by then.
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupCVarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupCVarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupPlayerSnapshotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupPlayerSnapshotTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupRadiusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupRadiusTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupSeveredLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupSeveredLimbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupFieldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupFieldTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupOwnerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupOwnerTest.cs)
 

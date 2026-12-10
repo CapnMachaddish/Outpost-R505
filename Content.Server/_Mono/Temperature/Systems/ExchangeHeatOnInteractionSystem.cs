@@ -36,6 +36,10 @@ public sealed partial class ExchangeHeatOnInteractionSystem : EntitySystem
         var deltaDiff = tempDiff - tempDiffNew;
         var temp1New = t1 + deltaDiff * hc2 / (hc1 + hc2);
         var temp2New = t2 - deltaDiff * hc1 / (hc1 + hc2);
+        // WOLFGATE(Warmth) START: a hug never warms either body past its own heat-damage threshold
+        temp1New = WGClamp(tComp, t1, temp1New);
+        temp2New = WGClamp(tComp2, t2, temp2New);
+        // WOLFGATE END
 
         _temp.ForceChangeTemperature(uid, temp1New);
         _temp.ForceChangeTemperature(exchanger, temp2New);

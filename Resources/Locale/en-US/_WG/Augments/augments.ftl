@@ -40,6 +40,11 @@ wg-augments-forfeit-dead = {$name} didn't make it through the round alive in the
 wg-augments-stolen = Cyberware cut out of {$name} belongs to someone else now: {$augments}.
 wg-augments-severed = {$name} has lost a part carrying their cyberware: {$augments}. Get it reattached before the shift ends, or the cyberware is lost.
 wg-augments-destroyed = Cyberware cut out of {$name} was destroyed or sold off before it could be reattached: {$augments}. You'll have to buy it again in the character creator.
+wg-augments-extracted = Cyberware was taken out of {$name} by surgery, sealed in a spent autosurgeon: {$augments}. It can't be fitted again, so it's lost to this character at the end of the shift.
+wg-augments-extracted-surgeon = You draw the implant out into {THE($item)}.
+ent-WGSurgeryExtractAugment = Extract Augment
+ent-WGAugmentStepExtractUpgrade = Draw out the implant
+surgery-popup-step-WGAugmentStepExtractUpgrade = {$user} is drawing an implant out of {$target}'s {$part}.
 
 wg-augment-slot-head = Head
 wg-augment-slot-chest = Chest
@@ -137,3 +142,6 @@ wg-augment-iatric-monitor-desc = A readout behind the eye that shows you your ow
 wg-analyzer-cyberware = Cyberware
 
 wg-sandevistan-no-blood = You don't have the blood to feed the Sandevistan.
+
+wg-autosurgeon-needs-organic = { CAPITALIZE(THE($surgeon)) } beeps: its implant only takes in a flesh body.
+wg-autosurgeon-needs-synthetic = { CAPITALIZE(THE($surgeon)) } beeps: its implant only takes in a synthetic body.
