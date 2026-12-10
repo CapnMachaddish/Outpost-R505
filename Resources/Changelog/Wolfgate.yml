@@ -11505,3 +11505,16 @@ Entries:
   id: 100718
   time: '2026-12-10T04:08:32.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1052
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A PDA or other one-user machine no longer stays "in use" by someone who
+        isn't using it.
+    - type: Fix
+      message: >-
+        ColoTalk and other PDA apps no longer come up blank when you reopen your
+        PDA with the app still open.
+  id: 100719
+  time: '2026-12-10T04:37:25.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1055
