@@ -11400,3 +11400,12 @@ Entries:
   id: 100713
   time: '2026-12-10T02:02:25.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1037
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The Log Investigator no longer fails to load a page or report when a log
+        names a prototype.
+  id: 100714
+  time: '2026-12-10T02:09:27.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1050
