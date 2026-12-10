@@ -22,7 +22,7 @@ Moyo still takes nothing but deep-blue.
 **Transfusion.** `WGBloodChemistrySystem.Transfuse` (`WGBloodChemistrySystem.Transfusion.cs`) takes what a needle puts
 straight into the blood out of a solution, up to what fits, and leaves the rest for the chemical stream. The drip's
 `InjectSolution` and the syringe (`InjectorSystem.TryInject`, one marked hook) call it; the hypospray and the pod's
-beakers don't. It skips a hemophage, a Moyo, a body with no chemistry and one packs don't treat. `WGUniversalGlobin`
+beakers don't. It skips a hemophage (who takes globin and blood as blood meals), a Moyo, a body with no chemistry and one packs don't treat. `WGUniversalGlobin`
 becomes the body's own blood a unit for a unit, and in the chemical stream converts the same way as it metabolises
 (Medicine, `ModifyBloodLevel` equal to its rate). Matched donor blood, the chemistry's `reagent` or `otherReagents`,
 goes in as volume and heals `DonorBloodlossHealPerUnit` (0.3) Bloodloss a unit through `WolfmedDamageableSystem`, as
@@ -61,6 +61,18 @@ and records the pick and the native reagent in `WGBloodChemistryComponent`; it r
 records the reagent its colour was set for. A null pick on a mob without the component changes nothing, so the default
 profile every humanoid loads as it spawns is a no-op.
 
+**Blood meals.** What a blood does to something that drinks it is a `wgBloodMeal` prototype
+(`Resources/Prototypes/_WG/BloodChemistry/meals.yml`): the reagents it covers, how much of the volume fills the
+drinker (`fill`, `cap`, and `thin`, false only for universal globin, which fills fully by any route), `nausea`,
+whether a living donor's blood `satiates`, whether it is `refused`, a `taste` line,
+and a boon and a cost, each a list of effects run once a second plus components granted while it lasts. `always`
+effects run on every intake, scaled by the volume (deep-blue and zombie blood poison). Every chemistry's blood belongs
+to exactly one meal; `WGBloodMealAnimal` and `WGBloodMealUnknown` are found by ID. `WGBloodMealSystem` looks meals up
+(`GetMeal`) and runs one active meal per drinker (`Begin`, `End`, `TryGetActive`): the boon and the cost each have
+their own end, a granted component the drinker already had is left alone, and nothing ticks on a dead body. The
+system itself decides nothing about who drinks; the hemophage trait (`Content.Server/_WG/MeridianTraits`) is the
+caller, and reads `WGBloodMealDrainModifierComponent` for the meals that change its hunger.
+
 All amounts, costs and temperature bounds are first values for playtest. A chemistry id is saved on profiles, so
 renaming one needs an entry in `Content.Shared/_WG/Prototypes/WGLegacyPrototypeIds.cs`.
 
@@ -93,12 +105,18 @@ these names; the blood reagents keep their own.
 ### Server
 
 - [`Content.Server/_WG/BloodChemistry/EntityEffects/WGDestroyBlood.cs`](EntityEffects/WGDestroyBlood.cs)
+- [`Content.Server/_WG/BloodChemistry/EntityEffects/WGLightExposure.cs`](EntityEffects/WGLightExposure.cs)
+- [`Content.Server/_WG/BloodChemistry/EntityEffects/WGResting.cs`](EntityEffects/WGResting.cs)
 - [`Content.Server/_WG/BloodChemistry/EntityEffects/WGRestoresBlood.cs`](EntityEffects/WGRestoresBlood.cs)
 - [`Content.Server/_WG/BloodChemistry/HealthAnalyzerSystem.BloodChemistry.cs`](HealthAnalyzerSystem.BloodChemistry.cs)
 - [`Content.Server/_WG/BloodChemistry/WGBloodChemistryComponent.cs`](WGBloodChemistryComponent.cs)
 - [`Content.Server/_WG/BloodChemistry/WGBloodChemistrySystem.cs`](WGBloodChemistrySystem.cs)
 - [`Content.Server/_WG/BloodChemistry/WGBloodChemistrySystem.Routes.cs`](WGBloodChemistrySystem.Routes.cs)
 - [`Content.Server/_WG/BloodChemistry/WGBloodChemistrySystem.Transfusion.cs`](WGBloodChemistrySystem.Transfusion.cs)
+- [`Content.Server/_WG/BloodChemistry/WGBloodMealActiveComponent.cs`](WGBloodMealActiveComponent.cs)
+- [`Content.Server/_WG/BloodChemistry/WGBloodMealDrainModifierComponent.cs`](WGBloodMealDrainModifierComponent.cs)
+- [`Content.Server/_WG/BloodChemistry/WGBloodMealInsulationComponent.cs`](WGBloodMealInsulationComponent.cs)
+- [`Content.Server/_WG/BloodChemistry/WGBloodMealSystem.cs`](WGBloodMealSystem.cs)
 - [`Content.Server/_WG/BloodChemistry/WGGlobinPackComponent.cs`](WGGlobinPackComponent.cs)
 - [`Content.Server/_WG/BloodChemistry/WGGlobinPackSystem.cs`](WGGlobinPackSystem.cs)
 
@@ -109,6 +127,7 @@ these names; the blood reagents keep their own.
 - [`Content.Shared/_WG/BloodChemistry/WGBloodChemistryPrototype.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodChemistryPrototype.cs)
 - [`Content.Shared/_WG/BloodChemistry/WGBloodChemistryRules.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodChemistryRules.cs)
 - [`Content.Shared/_WG/BloodChemistry/WGBloodChemistryText.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodChemistryText.cs)
+- [`Content.Shared/_WG/BloodChemistry/WGBloodMealPrototype.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodMealPrototype.cs)
 - [`Content.Shared/_WG/BloodChemistry/WGBloodRoute.cs`](../../../Content.Shared/_WG/BloodChemistry/WGBloodRoute.cs)
 
 ### Client
@@ -125,6 +144,7 @@ these names; the blood reagents keep their own.
 - [`Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodChemistryRestorationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodChemistryRestorationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodChemistryRouteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodChemistryRouteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodChemistryTransfusionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodChemistryTransfusionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodMealPrototypeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BloodChemistry/BloodMealPrototypeTest.cs)
 
 ### Unit tests
 
@@ -135,6 +155,7 @@ these names; the blood reagents keep their own.
 - [`Resources/Prototypes/_WG/BloodChemistry/chemistries.yml`](../../../Resources/Prototypes/_WG/BloodChemistry/chemistries.yml)
 - [`Resources/Prototypes/_WG/BloodChemistry/guidebook.yml`](../../../Resources/Prototypes/_WG/BloodChemistry/guidebook.yml)
 - [`Resources/Prototypes/_WG/BloodChemistry/jugs.yml`](../../../Resources/Prototypes/_WG/BloodChemistry/jugs.yml)
+- [`Resources/Prototypes/_WG/BloodChemistry/meals.yml`](../../../Resources/Prototypes/_WG/BloodChemistry/meals.yml)
 - [`Resources/Prototypes/_WG/BloodChemistry/reactions.yml`](../../../Resources/Prototypes/_WG/BloodChemistry/reactions.yml)
 - [`Resources/Prototypes/_WG/BloodChemistry/reagents.yml`](../../../Resources/Prototypes/_WG/BloodChemistry/reagents.yml)
 
@@ -144,6 +165,7 @@ these names; the blood reagents keep their own.
 - [`Resources/Locale/en-US/_WG/BloodChemistry/blood-chemistry.ftl`](../../../Resources/Locale/en-US/_WG/BloodChemistry/blood-chemistry.ftl)
 - [`Resources/Locale/en-US/_WG/BloodChemistry/editor.ftl`](../../../Resources/Locale/en-US/_WG/BloodChemistry/editor.ftl)
 - [`Resources/Locale/en-US/_WG/BloodChemistry/effects.ftl`](../../../Resources/Locale/en-US/_WG/BloodChemistry/effects.ftl)
+- [`Resources/Locale/en-US/_WG/BloodChemistry/meals.ftl`](../../../Resources/Locale/en-US/_WG/BloodChemistry/meals.ftl)
 - [`Resources/Locale/en-US/_WG/BloodChemistry/reagents.ftl`](../../../Resources/Locale/en-US/_WG/BloodChemistry/reagents.ftl)
 - [`Resources/Locale/en-US/_WG/BloodChemistry/text.ftl`](../../../Resources/Locale/en-US/_WG/BloodChemistry/text.ftl)
 - [`Resources/Locale/en-US/_WG/BloodChemistry/transfusion.ftl`](../../../Resources/Locale/en-US/_WG/BloodChemistry/transfusion.ftl)

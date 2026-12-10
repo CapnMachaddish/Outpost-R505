@@ -60,6 +60,9 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     private static readonly ProtoId<DamageTypePrototype> Piercing = "Piercing";
     private static readonly ProtoId<ReagentPrototype> PackColourReagent = "WGUniversalGlobin";
 
+    /// <summary>What a pack gives a hemophage, who takes it as a blood meal rather than as their own blood.</summary>
+    private static readonly string PackReagent = Content.Server._WG.BloodChemistry.WGBloodChemistrySystem.UniversalGlobin.Id;
+
     [Dependency] private Content.Server._WG.MeridianTraits.Hemophage.WGHemophageSystem _wgHemophage = default!;
     [Dependency] private Content.Server._WG.Moyo.WGMoyoDeepBlueSystem _wgDeepBlue = default!;
     [Dependency] private Content.Server._WG.BloodChemistry.WGBloodChemistrySystem _wgBloodChemistry = default!;
@@ -297,7 +300,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
             return 0f;
 
         var room = (blood.MaxVolume - blood.Volume).Float();
-        if (_wgHemophage.BloodRoom(body) is { } reserveRoom) // MeridianTraits: a hemophage's reserve takes blood too
+        if (_wgHemophage.InfusionRoom(body, PackReagent) is { } reserveRoom) // MeridianTraits: a hemophage's reserve takes a pack's globin too
             room = reserveRoom.Float();
         units = MathF.Min(units, room);
         var given = 0f;
@@ -315,7 +318,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
             }
 
             var take = MathF.Min(units, opened);
-            if (!_wgHemophage.TryGiveBlood(body, FixedPoint2.New(take)) &&
+            if (!_wgHemophage.TryGiveBlood(body, FixedPoint2.New(take), PackReagent) && // MeridianTraits: as globin, full worth with nausea
                 !_bloodstream.TryModifyBloodLevel(body, FixedPoint2.New(take), bloodstream))
                 break;
 
@@ -422,7 +425,7 @@ public sealed partial class WolfmedIvDripSystem : EntitySystem
     /// </summary>
     private void GiveAsBlood(EntityUid patient, BloodstreamComponent bloodstream, Solution fluid, bool ownBlood = true)
     {
-        var room = (ownBlood ? _wgHemophage.BloodRoom(patient) : null) ?? // MeridianTraits: a hemophage's reserve takes blood too
+        var room = (ownBlood ? _wgHemophage.InfusionRoom(patient) : null) ?? // MeridianTraits: a hemophage's reserve takes blood too, thinned
             (_solutions.ResolveSolution(patient, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out var blood)
                 ? blood.AvailableVolume
                 : FixedPoint2.Zero);

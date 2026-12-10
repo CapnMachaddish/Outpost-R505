@@ -290,6 +290,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             BuildWoundDiagnostics(target), BuildOrganInfo(target), BuildChemicalInfo(target, bloodstream), BuildVitalDamage(target) // WOLFGATE(Wolfmed): HOOK 23
         ) { Conditions = _wgConditions.Build(target), // WOLFGATE(WolfChem): drug levels, held effects and dependence
             Augments = _wgAugments.ReadInstalled(target), // WOLFGATE(Augments): the cyberware in the body
-            BloodChemistry = WGScanBloodChemistry(target) }); // WOLFGATE(BloodChemistry): the body's blood chemistry
+            BloodChemistry = WGScanBloodChemistry(target), // WOLFGATE(BloodChemistry): the body's blood chemistry
+            HemophageReserve = WGScanHemophageReserve(target) }); // WOLFGATE(MeridianTraits): a hemophage's tumor and reserve
     }
 }

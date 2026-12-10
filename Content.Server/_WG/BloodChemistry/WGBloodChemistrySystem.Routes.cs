@@ -175,7 +175,7 @@ public sealed partial class WGBloodChemistrySystem
     /// Whether a body stands on the open, unroofed ground of a map whose day cycle is in its day. Point-light exposure
     /// misses daylight, which lights the whole map.
     /// </summary>
-    private bool Daylit(EntityUid uid)
+    public bool Daylit(EntityUid uid)
     {
         var xform = Transform(uid);
         if (xform.MapUid is not { } map

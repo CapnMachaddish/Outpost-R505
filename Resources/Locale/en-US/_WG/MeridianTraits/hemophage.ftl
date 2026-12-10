@@ -1,11 +1,11 @@
 ## Traits
 
 trait-wg-hemophagia-name = Hemophagia
-trait-wg-hemophagia-desc = A tumor has replaced your heart. You don't eat or breathe anymore, but you're always losing blood and have to keep drinking it to stay alive, from a universal globin pack or from someone you're pulling. Your body throws up anything that isn't blood.
+trait-wg-hemophagia-desc = A tumor has replaced your heart. You don't eat or breathe, but the tumor uses blood all the time, faster the harder you work, and you have to keep drinking it to stay alive. Any blood will do. Fresh from a living person it fills you best, and other species' blood leaves its own effects on you for a while. Bottled, injected and cooked blood fills you less, and universal globin fills you but turns your stomach. Your body throws up ordinary food and drink.
 trait-wg-hemophagia-masquerade-name = Hemophagia (Masquerade)
-trait-wg-hemophagia-masquerade-desc = Same as Hemophagia, but your tumor puts up with normal food and drink, so you can eat with everyone else without throwing up.
+trait-wg-hemophagia-masquerade-desc = Same as Hemophagia, but your tumor puts up with ordinary food and drink, so you can eat with everyone else without throwing up. It does nothing for you, though, and every meal leaves you a little queasy.
 
-wg-hemophage-spawn-text = You are a [color=#c00000]Hemophage[/color]. You're always slowly losing blood. Drink blood, or pull someone and use Drain Victim to feed on them. The blood alert shows how much you have left. Click it to see the exact amount.
+wg-hemophage-spawn-text = You are a [color=#c00000]Hemophage[/color]. Your tumor always uses blood, faster when you run or fight. Drink blood, or pull someone and use Drain Victim to feed on them; a living person's blood fills you best. The hunger alert shows how hungry you are and the blood alert how much you have. Click the blood alert to see the exact amount.
 
 ## Organs
 
@@ -29,24 +29,38 @@ wg-hemophage-action-dormant-exit = Exit Dormant State
 wg-hemophage-action-dormant-exit-desc = Wake your tumor back up. Once it's awake, you'll have to wait a while before you can put it to sleep again.
 
 ent-WGActionHemophageRegen = Hemokinetic Regeneration
-    .desc = Slowly heal your bruises, cuts and burns using your blood. Shuts off if you're too badly hurt.
+    .desc = Slowly heal your bruises, cuts and burns using your blood. It works more slowly when you're badly hurt, and not at all while you're starving.
 ent-WGActionHemophageClot = Hemokinetic Clot
-    .desc = Spend some blood to stop your worst bleeding wound. It's only a quick fix, and the wound opens up again if that limb gets hurt.
+    .desc = Spend some blood to stop your worst bleeding wound. It's only a quick fix, and the wound opens up again if that limb gets hurt. It doesn't work while you're starving.
 ent-WGActionHemophageMaster = Master of the House
-    .desc = Take your lungs back from the tumor. You'll need to breathe again, and you'll be slower with half your stamina, but your blood slowly builds back up.
+    .desc = Take your lungs back from the tumor. You'll need to breathe again, and you'll be slower with half your stamina. If you're starving, your blood slowly comes back up to a full bloodstream, but no further.
 ent-WGActionHemophageDrain = Drain Victim
-    .desc = Drink blood from the person you're pulling. They can't fight back while you feed.
+    .desc = Drink blood from the person you're pulling. They can't fight back while you feed. A living person's blood fills you best, and their kind of blood leaves its effects on you for a while.
 
 ## Alerts
 
-wg-alert-hemophage-blood-name = Blood Reserves
-wg-alert-hemophage-blood-desc = How much blood you have left. Click to see the exact amount.
-wg-alert-hemophage-satiated-name = Thirst Satiated
-wg-alert-hemophage-satiated-desc = You fed on a real person, and nothing else comes close. Your tumor uses blood more slowly for a while.
+wg-alert-hemophage-blood-name = Blood
+wg-alert-hemophage-blood-desc = How much blood you have, your reserve included. Click to see the exact amount.
+wg-alert-hemophage-sated-name = Sated
+wg-alert-hemophage-sated-desc = Your reserve is full and your tumor is quiet.
+wg-alert-hemophage-fed-name = Fed
+wg-alert-hemophage-fed-desc = You have blood to spare in your reserve.
+wg-alert-hemophage-hungry-name = Hungry
+wg-alert-hemophage-hungry-desc = Your reserve is nearly gone. Feed soon, or the tumor starts on your own blood.
+wg-alert-hemophage-starving-name = Starving
+wg-alert-hemophage-starving-desc = Your tumor is using up your own blood. You're slower, your powers don't work, and you'll start to feel the blood loss. Feed now.
+wg-alert-hemophage-satiated-name = Satiated
+wg-alert-hemophage-satiated-desc = Fresh human blood has quieted your tumor. It uses blood more slowly for a while.
+wg-alert-hemophage-dormant-name = Dormant
+wg-alert-hemophage-dormant-desc = Your tumor is asleep. It barely uses any blood, but you're slow and fragile, and your other powers don't work.
+wg-alert-hemophage-nausea-name = Nauseous
+wg-alert-hemophage-nausea-desc = Something you took in didn't agree with your tumor. It will pass.
+wg-alert-hemophage-meal-name = Blood Effects
+wg-alert-hemophage-meal-desc = The last blood you drank from a living person is still affecting you. Click to see how and for how long.
 wg-alert-hemophage-regen-name = Hemokinetic Regeneration
 wg-alert-hemophage-regen-desc = Your wounds are slowly closing. It's costing you blood.
 wg-alert-hemophage-master-name = Master of the House
-wg-alert-hemophage-master-desc = You've taken your lungs back from the tumor. You need air again and you're slower, but your blood is slowly coming back.
+wg-alert-hemophage-master-desc = You've taken your lungs back from the tumor. You need air again and you're slower, but if you starve, your blood comes back up to a full bloodstream.
 wg-alert-hemophage-slave-name = Slave to the Tumor
 wg-alert-hemophage-slave-desc = You gave your lungs back to the tumor. It needs a little time to fix them up.
 
@@ -54,8 +68,20 @@ wg-alert-hemophage-slave-desc = You gave your lungs back to the tumor. It needs 
 
 wg-hemophage-ran-out = You ran out of blood!
 wg-hemophage-convulse = { CAPITALIZE(THE($target)) } convulses as black veins bulge across { POSS-ADJ($target) } skin!
-wg-hemophage-blood-level = Blood: { $current }u of { $max }u.
-wg-hemophage-blood-too-low = You don't have enough blood for that!
+wg-hemophage-blood-level = Blood: { $current }u of { $max }u, { $reserve }u of it in your reserve.
+wg-hemophage-blood-too-low = You're starving. You don't have the blood for that!
+wg-hemophage-hungry-pang = Your stomach drops. Your tumor wants blood.
+wg-hemophage-starving-pang = Your veins ache as the tumor feeds on your own blood.
+
+wg-hemophage-meal-boon = { $name }: { $minutes ->
+        [1] 1 more minute.
+       *[other] { $minutes } more minutes.
+    }
+wg-hemophage-meal-cost = { $name }: { $minutes ->
+        [1] 1 more minute.
+       *[other] { $minutes } more minutes.
+    }
+wg-hemophage-meal-cost-later = { $name } will follow.
 
 wg-hemophage-dormant-entering = You start to calm your tumor...
 wg-hemophage-dormant-leaving = You start to wake your tumor...
@@ -65,7 +91,7 @@ wg-hemophage-dormant-end = Your tumor starts pumping again and blood rushes thro
 
 wg-hemophage-regen-on = You start pushing blood into your wounds.
 wg-hemophage-regen-off = You stop healing yourself.
-wg-hemophage-regen-too-damaged = You're too hurt to heal yourself this way!
+wg-hemophage-regen-starving = You're starving. You can't spare the blood to heal yourself any more.
 
 wg-hemophage-clot-nothing = You aren't bleeding anywhere!
 wg-hemophage-clot-done = The blood in your { $part } thickens and the bleeding stops.
@@ -89,14 +115,12 @@ wg-hemophage-drain-holy-victim = { CAPITALIZE(THE($user)) } goes to bite you, th
 wg-hemophage-drain-holy = { CAPITALIZE(THE($target)) } is blessed! You pull back before you burn yourself.
 wg-hemophage-drain-garlic-victim = { CAPITALIZE(THE($user)) } goes to bite you, then recoils in disgust!
 wg-hemophage-drain-garlic = { CAPITALIZE(THE($target)) } reeks of garlic! You can't bring yourself to bite.
-wg-hemophage-drain-animal-full = Blood like that won't fill you up any more than this.
+wg-hemophage-drain-capped = Blood like that won't fill you up any more than this.
 wg-hemophage-drain-stopped = You stop feeding.
 wg-hemophage-drain-held = { CAPITALIZE(THE($user)) } sinks { POSS-ADJ($user) } teeth into you! You can't break free!
 wg-hemophage-drain-victim = { CAPITALIZE(THE($user)) } drinks your blood!
-wg-hemophage-drain-animal = You choke down a mouthful of { THE($target) }'s blood. It's thin and tastes vile.
-wg-hemophage-drain-foreign = You force down some of { THE($target) }'s blood. It tastes wrong, and your tumor hates it.
-wg-hemophage-drain-person = You gulp down warm blood from { THE($target) }'s veins!
-wg-hemophage-drain-player = You gulp down warm blood from { THE($target) }'s veins. It's the best thing you've tasted in ages!
+wg-hemophage-feed-donor = { CAPITALIZE(THE($user)) } drinks from you.
+wg-hemophage-drain-drink = You drink from { THE($target) }. { $taste }
 wg-hemophage-drain-slaked = You're full. You can't drink any more.
 wg-hemophage-drain-pale = They're starting to look pale...
 wg-hemophage-drain-pale-victim = You feel cold, clammy and very tired...
@@ -143,3 +167,42 @@ wg-reagent-effect-guidebook-suppress-taste =
         [1] Dulls
        *[other] chance to dull
     } the sense of taste, so a hemophage's tumor accepts any food
+
+wg-reagent-effect-guidebook-hemophage-feed =
+    { $chance ->
+        [1] Feeds
+       *[other] chance to feed
+    } a hemophage's tumor, which takes it as a meal of blood
+
+wg-reagent-effect-condition-guidebook-hemophage =
+    the target { $hemophage ->
+        [true] is
+       *[false] isn't
+    } a hemophage
+
+## Ask to feed
+
+ent-WGActionHemophageAskFeed = Ask to Feed
+    .desc = Ask a person within reach to let you drink from them. If they agree, you feed for a few seconds, and they can step away to stop you. Blood given freely fills you a little better than a bite.
+wg-hemophage-ask-title = Someone asks to feed
+wg-hemophage-ask-text = { CAPITALIZE(THE($asker)) } is asking to drink from you. If you accept, { SUBJECT($asker) } will take some of your blood over a few seconds; step away at any time to stop.
+wg-hemophage-ask-accept = Let { OBJECT($asker) } drink
+wg-hemophage-ask-deny = Refuse
+wg-hemophage-ask-no-target = You can only ask a person.
+wg-hemophage-ask-pending = You're still waiting for an answer.
+wg-hemophage-ask-wait = You asked { THE($target) } not long ago. Give { OBJECT($target) } some time.
+wg-hemophage-ask-sent = You ask { THE($target) } if you can drink from { OBJECT($target) }.
+wg-hemophage-ask-declined = { CAPITALIZE(THE($target)) } doesn't let you drink.
+wg-hemophage-ask-accepted = { CAPITALIZE(THE($target)) } lets you drink.
+wg-hemophage-ask-out-of-reach = { CAPITALIZE(THE($target)) } is out of reach.
+wg-hemophage-ask-feeding-donor = { CAPITALIZE(THE($user)) } starts to drink from you. Step away to stop { OBJECT($user) }.
+
+## Examine
+
+wg-hemophage-examine-hungry = { CAPITALIZE(SUBJECT($target)) } { CONJUGATE-BE($target) } pale, with dark rings under { POSS-ADJ($target) } eyes.
+wg-hemophage-examine-starving = { CAPITALIZE(SUBJECT($target)) } { CONJUGATE-BE($target) } deathly pale, and { POSS-ADJ($target) } lips are grey.
+wg-hemophage-examine-bite-mark = { CAPITALIZE(SUBJECT($target)) } { CONJUGATE-HAVE($target) } two small puncture marks on { POSS-ADJ($target) } neck.
+
+## Health analyzer
+
+wg-hemophage-scan = A tumor beats where the heart should be. Blood held in reserve: { $reserve }u.

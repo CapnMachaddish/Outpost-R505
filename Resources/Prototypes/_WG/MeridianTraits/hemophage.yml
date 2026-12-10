@@ -22,6 +22,7 @@
   - SlimePerson
   - Thaven
   - Vox
+  - WGMoyo # no blood of its own for the tumor, only deep-blue
   biotypeBlacklist:
   - Synthetic
   mutuallyExclusiveTraits:
@@ -51,6 +52,7 @@
   - SlimePerson
   - Thaven
   - Vox
+  - WGMoyo # no blood of its own for the tumor, only deep-blue
   biotypeBlacklist:
   - Synthetic
   mutuallyExclusiveTraits:
@@ -157,6 +159,22 @@
       state: drain
     event: !type:WGHemophageDrainActionEvent
 
+# Asks a person in reach to be fed on. The same person can only be asked again after a cooldown on the drainer.
+- type: entity
+  id: WGActionHemophageAskFeed
+  components:
+  - type: EntityTargetAction
+    useDelay: 5
+    itemIconStyle: NoItem
+    canTargetSelf: false
+    whitelist:
+      components:
+      - HumanoidAppearance
+    icon:
+      sprite: _WG/MeridianTraits/hemophage_actions.rsi
+      state: drain
+    event: !type:WGHemophageAskFeedActionEvent
+
 # Alerts
 
 - type: alert
@@ -190,13 +208,75 @@
   name: wg-alert-hemophage-blood-name
   description: wg-alert-hemophage-blood-desc
 
+# Hunger stages. A hemophage has no hunger of its own, so these take the hunger alerts' place.
+- type: alert
+  id: WGHemophageSated
+  category: Hunger
+  icons:
+  - sprite: /Textures/_Crescent/Interface/Alerts/hunger.rsi
+    state: overfed
+  name: wg-alert-hemophage-sated-name
+  description: wg-alert-hemophage-sated-desc
+
+- type: alert
+  id: WGHemophageFed
+  category: Hunger
+  icons:
+  - sprite: /Textures/_WG/MeridianTraits/hemophage_alerts.rsi
+    state: blood6
+  name: wg-alert-hemophage-fed-name
+  description: wg-alert-hemophage-fed-desc
+
+- type: alert
+  id: WGHemophageHungry
+  category: Hunger
+  icons:
+  - sprite: /Textures/_Crescent/Interface/Alerts/hunger.rsi
+    state: peckish
+  name: wg-alert-hemophage-hungry-name
+  description: wg-alert-hemophage-hungry-desc
+
+- type: alert
+  id: WGHemophageStarving
+  category: Hunger
+  icons:
+  - sprite: /Textures/_Crescent/Interface/Alerts/hunger.rsi
+    state: starving
+  name: wg-alert-hemophage-starving-name
+  description: wg-alert-hemophage-starving-desc
+
 - type: alert
   id: WGHemophageSatiated
   icons:
-  - sprite: /Textures/Interface/Alerts/bleed.rsi
-    state: bleed10
+  - sprite: /Textures/_Crescent/Interface/Alerts/thirst.rsi
+    state: overhydrated
   name: wg-alert-hemophage-satiated-name
   description: wg-alert-hemophage-satiated-desc
+
+- type: alert
+  id: WGHemophageDormant
+  icons:
+  - sprite: /Textures/_WG/MeridianTraits/hemophage_actions.rsi
+    state: dormant_on
+  name: wg-alert-hemophage-dormant-name
+  description: wg-alert-hemophage-dormant-desc
+
+- type: alert
+  id: WGHemophageNausea
+  icons:
+  - sprite: /Textures/_WG/Xenonids/Interface/Alerts/xeno_toxins.rsi
+    state: tox1
+  name: wg-alert-hemophage-nausea-name
+  description: wg-alert-hemophage-nausea-desc
+
+- type: alert
+  id: WGHemophageMeal
+  clickEvent: !type:WGHemophageMealAlertEvent
+  icons:
+  - sprite: /Textures/_WG/MeridianTraits/hemophage_actions.rsi
+    state: drain
+  name: wg-alert-hemophage-meal-name
+  description: wg-alert-hemophage-meal-desc
 
 - type: alert
   id: WGHemophageRegen

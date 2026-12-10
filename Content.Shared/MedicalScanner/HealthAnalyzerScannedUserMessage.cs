@@ -27,6 +27,7 @@ public sealed class HealthAnalyzerScannedUserMessage : BoundUserInterfaceMessage
     public Content.Shared._WG.WolfChem.Narcotics.WGAnalyzerConditions? Conditions; // WOLFGATE(WolfChem): drug levels, held effects and dependence
     public List<Robust.Shared.Prototypes.ProtoId<Content.Shared._WG.Augments.WGAugmentPrototype>>? Augments; // WOLFGATE(Augments): the cyberware in the body, for the organs tab
     public Robust.Shared.Prototypes.ProtoId<Content.Shared._WG.BloodChemistry.WGBloodChemistryPrototype>? BloodChemistry; // WOLFGATE(BloodChemistry): the body's blood chemistry, null when its blood has none
+    public float? HemophageReserve; // WOLFGATE(MeridianTraits): a hemophage's blood reserve in units, null for anyone else
 
     // WOLFGATE(Wolfmed) START: EXT 2, the constructor takes four appended optional parameters.
     // public HealthAnalyzerScannedUserMessage(NetEntity? targetEntity, float temperature, float bloodLevel, bool? scanMode, bool? bleeding, bool? unrevivable, bool? uncloneable, Dictionary<TargetBodyPart, TargetIntegrity>? body, NetEntity? part = null) // Shitmed Change

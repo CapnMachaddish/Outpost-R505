@@ -1,12 +1,12 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server._WG.BloodChemistry;
 using Content.Server._WG.BloodChemistry.EntityEffects;
 using Content.Server.Body.Components;
 using Content.Server.Chemistry.Components;
 using Content.Server.EntityEffects.Effects;
 using Content.Shared._WG.BloodChemistry;
-using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared.Chemistry.Dispenser;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Humanoid.Prototypes;
@@ -155,22 +155,27 @@ public sealed class BloodChemistryPrototypeTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Every pickable blood belongs to a meal of its own that a blood drinker can drink and that fills.</summary>
     [Test]
     public async Task PickableBloodsFeedHemophagesTest()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var proto = server.ProtoMan;
+        var meals = server.EntMan.System<WGBloodMealSystem>();
 
         await server.WaitAssertion(() =>
         {
-            var foreign = new WGHemophageComponent().ForeignBloods;
             Assert.Multiple(() =>
             {
                 foreach (var chemistry in proto.EnumeratePrototypes<WGBloodChemistryPrototype>().Where(c => c.Pickable))
                 {
-                    Assert.That(chemistry.Reagent.Id == "Blood" || foreign.Contains(chemistry.Reagent), Is.True,
-                        $"{chemistry.ID} is pickable, but a hemophage can't drink its {chemistry.Reagent.Id}.");
+                    var reagent = chemistry.Reagent.Id;
+                    var meal = meals.GetMeal(reagent);
+                    Assert.That(meal.Reagents.Any(r => r.Id == reagent), Is.True,
+                        $"{chemistry.ID} is pickable, but no meal lists its {reagent}.");
+                    Assert.That(meal.Refused, Is.False, $"{chemistry.ID} is pickable, but {meal.ID} refuses its {reagent}.");
+                    Assert.That(meal.Fill, Is.GreaterThan(0f), $"{chemistry.ID} is pickable, but {meal.ID} gives no blood.");
                 }
             });
         });

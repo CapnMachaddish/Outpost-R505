@@ -148,7 +148,15 @@
     Medicine:
       metabolismRate: 1
       effects:
+      # A hemophage takes globin as a blood meal (WGBloodMealUniversalGlobin), not as its own blood.
       - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGHemophage
+          hemophage: false
+        amount: 1
+      - !type:WGHemophageFeed
+        conditions:
+        - !type:WGHemophage
         amount: 1
 
 # Another chemistry's donor blood, clumped on meeting the body. Per unit metabolised: 3 Poison and a unit of the body's
