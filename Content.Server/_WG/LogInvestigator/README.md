@@ -112,6 +112,7 @@ log their damage under the `damage` key.
 - [`Content.Client/Administration/UI/Logs/AdminLogsEui.cs`](../../../Content.Client/Administration/UI/Logs/AdminLogsEui.cs): filter impact on the server, not only the loaded page
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - where players were, for "who was nearby"
+  - a player's logs are read newest first, and this index hands them over in that order
   - position samples are read by round and time
   - where each player was every few seconds, pruned with the admin logs
 - [`Content.Server/Administration/Commands/OpenAdminLogsCommand.cs`](../../Administration/Commands/OpenAdminLogsCommand.cs): the investigator replaces the log window while it is on
