@@ -56,7 +56,7 @@
       required: false
     Tail:
       points: 1
-      required: false # WOLFGATE(Species): tails are optional so players can go without one
+      required: true # OUTPOST R505: Tails are mandatory again. Headass.
       defaultMarkings: [TailShadekin]
     HeadTop:
       points: 1
