@@ -508,14 +508,20 @@
     - sprite: _WG/Genitals/Mobs/Customization/TailSplit/_Starlight/Mobs/Customization/shadekin/tails64x32.rsi # WOLFGATE(Genitals): south frame on TailBehind
       state: shadekin_big_BEHIND
 
-# - type: marking
-#   id: TailShadekinBigFluff
-#   bodyPart: Tail
-#   markingCategory: Tail
-#   speciesRestriction: [Shadekin]
-#   sprites:
-#     - sprite: _Starlight/Mobs/Customization/shadekin/tails64x32.rsi
-#       state: shadekin_big_fluff
+- type: marking
+  id: TailShadekinBigFluff
+  bodyPart: Tail
+  markingCategory: Tail
+  speciesRestriction: [Shadekin] 
+  layering: # OUTPOST R505: Attempts to make this tail work with Wolfgate(genitals)'s tail layering split logic. Subsequent comments on this marking are mirrored from Wolfgate.
+    shadekin_big_BEHIND: TailBehind
+  colorLinks: # WOLFGATE(Genitals): both halves of a tail share one colour
+    shadekin_big_BEHIND: shadekin_big_fluff_FRONT
+  sprites:
+    - sprite: _WG/Genitals/Mobs/Customization/TailSplit/_Starlight/Mobs/Customization/shadekin/tails64x32.rsi # WOLFGATE(Genitals): split art
+      state: shadekin_big_fluff_FRONT
+    - sprite: _WG/Genitals/Mobs/Customization/TailSplit/_Starlight/Mobs/Customization/shadekin/tails64x32.rsi # WOLFGATE(Genitals): south frame on TailBehind
+      state: shadekin_big_fluff_BEHIND
 
 - type: marking
   id: TailShadekinShorter
