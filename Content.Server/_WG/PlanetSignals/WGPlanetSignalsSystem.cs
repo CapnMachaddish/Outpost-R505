@@ -23,7 +23,8 @@ namespace Content.Server._WG.PlanetSignals;
 
 /// <summary>
 /// Keeps each sector body's list of the vessels on its world's layers, the sites on its ground and the people on it:
-/// counted, and named only where a medical tracking implant gives them away.
+/// counted, and named only where a medical tracking implant gives them away. Things given away by
+/// <see cref="WGPlanetSignalRevealedComponent"/> are listed by name too.
 /// </summary>
 public sealed class WGPlanetSignalsSystem : EntitySystem
 {
@@ -82,6 +83,7 @@ public sealed class WGPlanetSignalsSystem : EntitySystem
         }
 
         AddPeople();
+        AddRevealed();
 
         var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
         while (grids.MoveNext(out var grid, out var gridComp, out var xform))
@@ -168,6 +170,20 @@ public sealed class WGPlanetSignalsSystem : EntitySystem
             };
             _found[at.Body].Add(new WGPlanetSignal(WGPlanetSignalKind.Person, Name(mob), _transform.GetWorldPosition(where).Floored(),
                 GetNetEntity(map), at.Layer, null, condition));
+        }
+    }
+
+    /// <summary>Everything something has given away on a world, wherever it is now; a paused one at a dormant site too.</summary>
+    private void AddRevealed()
+    {
+        var query = AllEntityQuery<WGPlanetSignalRevealedComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var revealed, out var xform))
+        {
+            if (xform.MapUid is not { } map || !_layers.TryGetValue(map, out var at))
+                continue;
+
+            _found[at.Body].Add(new WGPlanetSignal(WGPlanetSignalKind.Revealed, revealed.Name, _transform.GetWorldPosition(xform).Floored(),
+                GetNetEntity(map), at.Layer, null));
         }
     }
 

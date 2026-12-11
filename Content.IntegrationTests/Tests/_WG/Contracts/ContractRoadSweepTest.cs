@@ -15,6 +15,7 @@ using Content.Shared._WG.Planets;
 using Content.Shared._WG.Vehicles.Base;
 using Content.Shared.CCVar;
 using Content.Shared.Mind;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -112,6 +113,25 @@ public sealed class ContractRoadSweepTest
     range: 6
     roadSpacing: 24
     cacheChance: 1
+    planet:
+      worlds: [ WGSurfaceAsclepiu ]
+
+# The frontier recon chain's first link, on the test world's short roads.
+- type: wgContract
+  id: WGContractRoadSweepTestRecon
+  contractor: WGContractorColonialDevelopment
+  category: Science
+  tier: 2
+  title: wg-contract-recon-road
+  briefing: wg-contract-recon-road-brief
+  reward: 1000, 1000
+  minutes: 60
+  weight: 0
+  followUp: WGContractReconDen
+  objective: !type:WGContractSweep
+    points: 2, 2
+    range: 6
+    roadSpacing: 24
     planet:
       worlds: [ WGSurfaceAsclepiu ]
 ";
@@ -319,7 +339,11 @@ public sealed class ContractRoadSweepTest
             EntityUid crate = default;
             await server.WaitAssertion(() =>
             {
-                Assert.That(cache.Logged, Is.EquivalentTo(new[] { 0 }));
+                var at = xforms.GetMapCoordinates(mob);
+                Assert.That(cache.Logged, Is.EquivalentTo(new[] { 0 }),
+                    $"Walking to the cache sweep's first point did not log it: {cache.Status}, holder " +
+                    $"{(entMan.System<MobStateSystem>().IsAlive(mob) ? "alive" : "down")} on {at.MapId}, " +
+                    $"{Vector2.Distance(at.Position, cache.Points[0].Position):F1} m from the point on {cache.Points[0].MapId}.");
                 Assert.That(cache.Spawned, Has.Count.EqualTo(1), "The point turned up no cache.");
                 crate = cache.Spawned[0];
                 Assert.That(entMan.GetComponent<MetaDataComponent>(crate).EntityPrototype!.ID, Is.EqualTo("WGContractRoadsideCache"));
@@ -333,6 +357,34 @@ public sealed class ContractRoadSweepTest
                 Assert.That(entMan.EntityExists(crate), Is.True, "The cache went with the contract while the holder stood by it.");
                 Assert.That(cache.Spawned, Is.Empty);
                 Assert.That(cache.HeldChunks, Is.Empty, "The abandoned sweep still holds ground.");
+            });
+
+            // Frontier recon: the den link is held on the free site nearest where the sweep ended, and the black box
+            // link on the den's own site.
+            await server.WaitAssertion(() =>
+            {
+                var recon = Take(contracts, mob, board, "WGContractRoadSweepTestRecon");
+                var end = maps.WorldToTile(ground, grid, recon.Points[^1].Position);
+                var nearest = Enumerable.Range(0, record.Sites.Count)
+                    .Where(i => record.Sites[i] is { Expeditions: true, ExpeditionClaim: null, ContractClaim: null, City: false })
+                    .OrderBy(i => ((record.Sites[i].Bounds.BottomLeft + record.Sites[i].Bounds.TopRight) / 2 - end).Length)
+                    .First();
+                ContractPlanetTest.Complete.Invoke(contracts, new object[] { recon });
+
+                var den = contracts.All.Single(c => c.Prototype == "WGContractReconDen" && c.Status == WGContractStatus.Offered);
+                Assert.That(den.ReservedFor, Is.EqualTo(holder.User), "The den link was not held for the crew.");
+                Assert.That(den.PlanetGround, Is.EqualTo(ground), "The den link left the sweep's world.");
+                Assert.That(den.PreferredSite, Is.EqualTo(nearest), "The den link is not on the site nearest where the sweep ended.");
+                Assert.That(record.Sites[nearest].ContractClaim, Is.EqualTo(den.Home), "The den's site was not held for it.");
+
+                den.Deposit = 0;
+                Assert.That(contracts.ForceAccept(mob, den.Id, board), Is.True);
+                Assert.That(den.PlanetSite, Is.EqualTo(nearest));
+                ContractPlanetTest.Complete.Invoke(contracts, new object[] { den });
+
+                var box = contracts.All.Single(c => c.Prototype == "WGContractReconBlackBox" && c.Status == WGContractStatus.Offered);
+                Assert.That(box.PlanetGround, Is.EqualTo(ground), "The black box link left the den's world.");
+                Assert.That(box.PreferredSite, Is.EqualTo(nearest), "The black box link is not on the den's site.");
             });
         }
         finally

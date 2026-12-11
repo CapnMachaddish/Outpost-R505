@@ -12,7 +12,8 @@
 
   - [bold]Light attack[/bold] ([keybind="Use"]): a fast, low-cost attack. It hits immediately.
   - [bold]Heavy attack[/bold] ([keybind="UseSecondary"]): a strong attack with a windup. It hits when the windup ends.
-  - [bold]Guard[/bold] (hold [keybind="WGMeleeGuard"]): protects you from attacks in front of you.
+  - [bold]Guard[/bold] (hold [keybind="WGMeleeGuard"]): protects you from attacks in front of you. It also works
+    when you are on the floor, so you can stand up while you guard.
   - [bold]Parry[/bold] (tap [keybind="WGMeleeGuard"] just before a light attack hits you).
   - [bold]Feint[/bold] (push [keybind="WGMeleeGuard"] during your heavy windup): stops your attack. It catches an
     opponent who guards against it.
@@ -70,9 +71,10 @@
 
   ## Attacks
 
-  A light attack uses a small quantity of stamina. It hits immediately. Use light attacks to keep pressure on an
-  opponent, and to hit an opponent who is exposed. Each light attack made as soon as your weapon is ready again costs
-  more stamina than the one before. Wait a moment between attacks to reset the cost.
+  A light attack hits immediately. If it hits, it costs no stamina. If it misses, or a guard, parry or dodge stops it,
+  it uses a small quantity of stamina, so you must have that stamina to attack. Use light attacks to keep pressure on
+  an opponent, and to hit an opponent who is exposed. Each light attack that costs stamina, made as soon as your
+  weapon is ready again, costs more than the one before. Wait a moment between attacks to reset the cost.
 
   A [bold]heavy attack[/bold] causes 1.75 times the damage and goes through more armor. On the ground, you also move
   forward a small distance when it hits. But a heavy attack has a windup:
@@ -108,8 +110,14 @@
   If your stamina is gone while you guard, your [bold]guard breaks[/bold]. The attack hits, and you are exposed for
   two seconds.
 
-  [bold]Shields[/bold]: when you raise the block of a shield, you cannot move. But your guard covers a wider cone and
-  costs half as much. If an attack gets through your guard, the shield's protection still applies.
+  [bold]Shields[/bold]: hold a shield and guard to raise it. Your guard covers a wider cone and costs half as much.
+  A raised shield also stops shots that come from the front of your guard, and an energy or mirror shield can send
+  energy shots back. Each shot it stops costs stamina, as a blow does. If your stamina is gone, your guard breaks and
+  the shot hits you. A shield you do not raise does not protect you. The heavy ballistic shield is the exception: it
+  protects you when lowered, but you move at half speed.
+
+  [bold]Shoves[/bold]: a shove into the front of your guard only makes you tired, and cannot knock you down. A shove
+  from behind, or while you are exposed, can knock you down.
 
   [bold]Energy shields[/bold] stop bullets and beams. They do not stop blades, batons or fists. When a melee attack
   goes through the field, you hear the field ripple. Each melee attack delays the recharge of the field, as a shot
@@ -220,7 +228,7 @@
   - [bold]Slash[/bold]: hits in a wider arc and causes a little more damage. It is best against targets with no
     armor. It cuts arteries and tendons more easily.
   - [bold]Stab[/bold]: hits farther in a narrow line. It changes much of the slash damage of a blade to piercing damage.
-    It goes through some armor, winds up faster and drains guards less. It hits organs and causes deep bleeds more
+    It goes through some armor and drains guards less. It hits organs and causes deep bleeds more
     easily. It is weaker in a clash.
   - [bold]Strike[/bold]: each hit also causes stamina damage. It causes concussions and dislocations more easily. It
     is stronger in a clash.

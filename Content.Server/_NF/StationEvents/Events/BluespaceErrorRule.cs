@@ -126,7 +126,8 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 }
 
                 EntityManager.AddComponents(spawned, group.AddComponents);
-                EnsureComp<WGBluespaceEventGridComponent>(spawned); // WOLFGATE(Drydock): drydocks refuse to break event grids and their pieces
+                if (!HasComp<WGBreakableEventGridsComponent>(uid)) // WOLFGATE(Drydock): scrap derelict events stay breakable
+                    EnsureComp<WGBluespaceEventGridComponent>(spawned); // WOLFGATE(Drydock): drydocks refuse to break event grids and their pieces
 
                 component.GridsUid.Add(spawned);
                 // WOLFGATE(Performance) START: frontier#4800 extended, appraise at spawn only for the currency injection

@@ -40,6 +40,11 @@ wg-augments-forfeit-dead = {$name} didn't make it through the round alive in the
 wg-augments-stolen = Cyberware cut out of {$name} belongs to someone else now: {$augments}.
 wg-augments-severed = {$name} has lost a part carrying their cyberware: {$augments}. Get it reattached before the shift ends, or the cyberware is lost.
 wg-augments-destroyed = Cyberware cut out of {$name} was destroyed or sold off before it could be reattached: {$augments}. You'll have to buy it again in the character creator.
+wg-augments-extracted = Cyberware was taken out of {$name} by surgery, sealed in a spent autosurgeon: {$augments}. It can't be fitted again, so it's lost to this character at the end of the shift.
+wg-augments-extracted-surgeon = You draw the implant out into {THE($item)}.
+ent-WGSurgeryExtractAugment = Extract Augment
+ent-WGAugmentStepExtractUpgrade = Draw out the implant
+surgery-popup-step-WGAugmentStepExtractUpgrade = {$user} is drawing an implant out of {$target}'s {$part}.
 
 wg-augment-slot-head = Head
 wg-augment-slot-chest = Chest
@@ -92,7 +97,7 @@ wg-augment-deployable-stow = Stow the {$item}
 wg-augment-arm-laser = MMC HT-6 "Hotaru" arm laser
 wg-augment-arm-laser-desc = Mieyo close protection: a laser emitter that slides out of the forearm into your hand. It fires as fast as you can pull the trigger, but each shot is weak, and the cell in the arm runs dry after about twenty-five. With one in each arm, both fire together, but wilder. The cell recharges on its own, out or folded away, once you stop firing. An EMP locks it shut until it wears off. Needs a cybernetic arm.
 wg-augment-hand-shield = PD-VI ZS-3 "Zaslon" hand shield
-wg-augment-hand-shield-desc = A Vanguard breacher's shield, projected from the palm. Raised, it fills that hand, slows you a little and stops bullets, blows and bolts from the front, turning lasers aside. Like any shield, it leaves you only a sidearm or an arm laser to shoot with. Every hit drains it, and it only recharges while lowered. Drain it completely and it collapses, and it won't come back up until it's full again. You can only have one. Needs a cybernetic hand.
+wg-augment-hand-shield-desc = A Vanguard breacher's shield, projected from the palm. Raised, it fills that hand, slows you a little and stops bullets, blows and bolts from the front, turning lasers aside. Like any shield, it leaves you only a sidearm or an arm laser to shoot with. Every hit drains it, and it only recharges while lowered. Blows it stops tire you as a guard does, and when you are too winded to brace it they get through. Drain it completely and it collapses, and it won't come back up until it's full again. You can only have one. Needs a cybernetic hand.
 wg-augment-optical-camo = MMC KG-9 "Kasumi" optical camouflage
 wg-augment-optical-camo-desc = Light-bending cells under the skin. For twenty seconds, stand still and you're gone; move and you shimmer back into sight, fading again once you stop. Attacking, shooting or getting hurt drops it, and it needs a minute to come back. An EMP knocks it out for two.
 wg-augment-shoulder-cannon = TSF KR-40 "Grom" shoulder cannon
@@ -137,3 +142,6 @@ wg-augment-iatric-monitor-desc = A readout behind the eye that shows you your ow
 wg-analyzer-cyberware = Cyberware
 
 wg-sandevistan-no-blood = You don't have the blood to feed the Sandevistan.
+
+wg-autosurgeon-needs-organic = { CAPITALIZE(THE($surgeon)) } beeps: its implant only takes in a flesh body.
+wg-autosurgeon-needs-synthetic = { CAPITALIZE(THE($surgeon)) } beeps: its implant only takes in a synthetic body.

@@ -278,6 +278,8 @@
                             <PanelContainer StyleClasses="CreatorCard" HorizontalExpand="True">
                                 <BoxContainer Orientation="Vertical" SeparationOverride="6">
                                     <Label Text="{Loc 'wg-creator-body'}" StyleClasses="CreatorHeading" />
+                                    <!-- WOLFGATE(BodyRig): opens the custom body builder (HumanoidProfileEditor.BodyRig.cs) -->
+                                    <Button Name="BodyRigButton" ToolTip="{Loc 'wg-body-rig-creator-tooltip'}" />
                                     <BoxContainer HorizontalExpand="True" SeparationOverride="6">
                                         <Label Text="{Loc 'humanoid-profile-editor-height-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" MinWidth="60" />
                                         <Slider Name="HeightSlider" MinValue="0.5" MaxValue="2.0" Value="1.0" HorizontalExpand="True" VerticalAlignment="Center" />
@@ -319,10 +321,10 @@
                                     <!-- WOLFGATE(LegStyle): digitigrade or plantigrade legs, for species with both (HumanoidProfileEditor.LegStyle.cs) -->
                                     <CheckBox Name="DigitigradeLegsCheckBox" Text="{Loc 'wg-leg-style-digitigrade-toggle'}"
                                               ToolTip="{Loc 'wg-leg-style-digitigrade-tooltip'}" Visible="False" />
-                                    <!-- WOLFGATE(BodyRig): opens the custom body builder (HumanoidProfileEditor.BodyRig.cs) -->
-                                    <Button Name="BodyRigButton" ToolTip="{Loc 'wg-body-rig-creator-tooltip'}" Margin="0 6 0 0" />
                                     <!-- WOLFGATE(BloodColour): blood colour toggle and picker, filled in by HumanoidProfileEditor.BloodColour.cs -->
                                     <BoxContainer Name="BloodColourContainer" Orientation="Vertical" HorizontalExpand="True" />
+                                    <!-- WOLFGATE(BloodChemistry): blood chemistry dropdown, filled in by HumanoidProfileEditor.BloodChemistry.cs -->
+                                    <BoxContainer Name="BloodChemistryContainer" Orientation="Vertical" HorizontalExpand="True" Visible="False" />
                                 </BoxContainer>
                             </PanelContainer>
                         </BoxContainer>

@@ -158,7 +158,6 @@ outside and the gas station has none; their traders only breathe, which takes mo
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/MechanicShopAirTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/MechanicShopAirTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PdvCacheLootTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PdvCacheLootTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetCampTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetCampTest.cs)
-- [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetHiveCampTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetHiveCampTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiContentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiContentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiLegacyNetworkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiLegacyNetworkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiNetworkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetPois/PlanetPoiNetworkTest.cs)

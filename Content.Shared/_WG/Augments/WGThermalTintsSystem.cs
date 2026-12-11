@@ -1,3 +1,4 @@
+using Content.Shared._Starlight.Shadekin;
 using Content.Shared._White.Overlays;
 using Content.Shared.Actions;
 using Content.Shared.NightVision;
@@ -73,7 +74,10 @@ public sealed partial class WGThermalTintsSystem : EntitySystem
         RaiseLocalEvent(ent, ref swapped);
     }
 
-    /// <summary>Sets the night vision to a phosphor, or off for -1.</summary>
+    /// <summary>
+    /// Sets the night vision to a phosphor, or off for -1. Off hands the night vision back as the body had it: its own
+    /// phosphor, and on for a Shadekin in the dark.
+    /// </summary>
     public void SetPhosphor(Entity<WGThermalTintsComponent> ent, int index)
     {
         ent.Comp.Index = index;
@@ -83,12 +87,31 @@ public sealed partial class WGThermalTintsSystem : EntitySystem
             return;
 
         var on = index >= 0 && index < ent.Comp.Phosphors.Count;
-        if (on && night.PhosphorColor != ent.Comp.Phosphors[index])
+        var phosphor = on ? ent.Comp.Phosphors[index] : ent.Comp.BodyPhosphor;
+        if (on)
+            ent.Comp.BodyPhosphor ??= night.PhosphorColor;
+        else
+            ent.Comp.BodyPhosphor = null;
+
+        if (phosphor is { } color && night.PhosphorColor != color)
         {
-            night.PhosphorColor = ent.Comp.Phosphors[index];
+            night.PhosphorColor = color;
             Dirty(ent, night);
         }
 
-        _nightVision.SetEnabled((ent, night), on);
+        _nightVision.SetEnabled((ent, night), on || DarkShadekin(ent));
+    }
+
+    /// <summary>Whether the body's eyes are on a night-vision phosphor, which holds the night vision on in any light.</summary>
+    public bool InNightVision(EntityUid body)
+    {
+        return TryComp<WGThermalTintsComponent>(body, out var tints)
+               && tints.Index >= 0
+               && tints.Index < tints.Phosphors.Count;
+    }
+
+    private bool DarkShadekin(EntityUid body)
+    {
+        return TryComp<ShadekinComponent>(body, out var shadekin) && shadekin.CurrentState == ShadekinState.Dark;
     }
 }

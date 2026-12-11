@@ -1,0 +1,60 @@
+# Digitigrade legs for the Moyo, from the Digitigrade legs toggle in the character editor (see
+# Resources/Prototypes/_WG/LegStyle/leg_styles.yml). The art (Textures/_WG/Moyo/Mobs/Species/digitigrade_moyo.rsi) is
+# the Moyo's own greyscale, tinted by the skin colour, on the human digitigrade outline pixel for pixel, so the human
+# clothing maps fit. The leg and foot markings are redrawn for these legs (moyo_markings_digi.rsi, the same state
+# names): reshaping the plantigrade ones broke the thin rings and seams in side views.
+- type: wgLegStyle
+  id: WGLegsMoyoDigitigrade
+  species: [ WGMoyo ]
+  stance: Digitigrade
+  sprites:
+    LLeg: WGMobMoyoLLegDigi
+    RLeg: WGMobMoyoRLegDigi
+    LFoot: WGMobMoyoLFootDigi
+    RFoot: WGMobMoyoRFootDigi
+  displacementSlots: [ jumpsuit, outerClothing, shoes ]
+  displacements:
+    jumpsuit: &humanSuit
+      sizeMaps:
+        32:
+          sprite: _WG/LegStyle/displacement.rsi
+          state: suit_human
+    outerClothing: *humanSuit
+    shoes:
+      sizeMaps:
+        32:
+          sprite: _WG/LegStyle/displacement.rsi
+          state: shoes_human
+  femaleDisplacements:
+    # The human chest fit above the hip.
+    jumpsuit:
+      sizeMaps:
+        32:
+          sprite: _WG/LegStyle/displacement.rsi
+          state: jumpsuit_female_human
+  markingSwaps:
+    _WG/Moyo/Mobs/Customization/moyo_markings.rsi: _WG/Moyo/Mobs/Customization/moyo_markings_digi.rsi
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoLLegDigi
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/digitigrade_moyo.rsi
+    state: l_leg
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoRLegDigi
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/digitigrade_moyo.rsi
+    state: r_leg
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoLFootDigi
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/digitigrade_moyo.rsi
+    state: l_foot
+
+- type: humanoidBaseSprite
+  id: WGMobMoyoRFootDigi
+  baseSprite:
+    sprite: _WG/Moyo/Mobs/Species/digitigrade_moyo.rsi
+    state: r_foot

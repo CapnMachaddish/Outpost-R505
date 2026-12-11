@@ -1,5 +1,6 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Hands.Systems;
+using Content.Server._EinsteinEngines.Language; // WOLFGATE: a tape keeps the language it heard
 using Content.Server.Speech;
 using Content.Server.Speech.Components;
 using Content.Shared.Chat;
@@ -21,6 +22,7 @@ public sealed class TapeRecorderSystem : SharedTapeRecorderSystem
     [Dependency] private readonly HandsSystem _hands = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly PaperSystem _paper = default!;
+    [Dependency] private LanguageSystem _language = default!; // WOLFGATE: a tape keeps the language it heard
 
     public override void Initialize()
     {
@@ -50,7 +52,12 @@ public sealed class TapeRecorderSystem : SharedTapeRecorderSystem
             var verb = message.Verb ?? SharedChatSystem.DefaultSpeechVerb;
             speech.SpeechVerb = _proto.Index<SpeechVerbPrototype>(verb);
             //Play the message
-            _chat.TrySendInGameICMessage(ent, message.Message, InGameICChatType.Speak, false);
+            // WOLFGATE START: replay in the language it was spoken in; the recorder's own made it a universal translator
+            // _chat.TrySendInGameICMessage(ent, message.Message, InGameICChatType.Speak, false);
+            var language = message.Language is { } id ? _language.GetLanguagePrototype(id) : null;
+            _chat.TrySendInGameICMessage(ent, message.Message, InGameICChatType.Speak, ChatTransmitRange.Normal,
+                languageOverride: language);
+            // WOLFGATE END
         }
     }
 
@@ -79,7 +86,13 @@ public sealed class TapeRecorderSystem : SharedTapeRecorderSystem
         //Add a new entry to the tape
         var verb = _chat.GetSpeechVerb(args.Source, args.Message);
         var name = nameEv.VoiceName;
-        cassette.Comp.Buffer.Add(new TapeCassetteRecordedMessage(cassette.Comp.CurrentPosition, name, verb, args.Message));
+        // WOLFGATE START: keep the language it was spoken in
+        // cassette.Comp.Buffer.Add(new TapeCassetteRecordedMessage(cassette.Comp.CurrentPosition, name, verb, args.Message));
+        cassette.Comp.Buffer.Add(new TapeCassetteRecordedMessage(cassette.Comp.CurrentPosition, name, verb, args.Message)
+        {
+            Language = (args.Language ?? _language.GetLanguage(args.Source)).ID,
+        });
+        // WOLFGATE END
     }
 
     private void OnPrintMessage(Entity<TapeRecorderComponent> ent, ref PrintTapeRecorderMessage args)
@@ -117,10 +130,24 @@ public sealed class TapeRecorderSystem : SharedTapeRecorderSystem
             var name = message.Name ?? ent.Comp.DefaultName;
             var time = TimeSpan.FromSeconds((double) message.Timestamp);
 
+            // WOLFGATE START: a transcript is garbled in languages the one printing it doesn't understand
+            // text.AppendLine(Loc.GetString("tape-recorder-print-message-text",
+            //     ("time", time.ToString(@"hh\:mm\:ss")),
+            //     ("source", name),
+            //     ("message", message.Message)));
+            var spoken = message.Message;
+            if (message.Language is { } id
+                && _language.GetLanguagePrototype(id) is { } language
+                && (!Exists(player) || !_language.CanUnderstand(player, id)))
+            {
+                spoken = _language.ObfuscateSpeech(spoken, language);
+            }
+
             text.AppendLine(Loc.GetString("tape-recorder-print-message-text",
                 ("time", time.ToString(@"hh\:mm\:ss")),
                 ("source", name),
-                ("message", message.Message)));
+                ("message", spoken)));
+            // WOLFGATE END
         }
         text.AppendLine();
         text.Append(Loc.GetString("tape-recorder-print-end-text"));

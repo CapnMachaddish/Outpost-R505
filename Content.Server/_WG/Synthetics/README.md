@@ -79,6 +79,7 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGChassisVacuumTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGCoolantStarvationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGLooseCouplingPopupTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorArmorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGRadCollectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticChimeraTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Synthetics/WGSyntheticLimbTest.cs)

@@ -92,7 +92,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
     public bool TryFindConsole(EntityUid mob, out EntityUid console)
     {
         console = default;
-        if (Transform(mob).GridUid is not { } grid)
+        if (Transform(mob).GridUid is not { } grid || !_crew.MayCrewGrid(mob, grid))
             return false;
         var best = float.MaxValue;
         var query = EntityQueryEnumerator<FireControlConsoleComponent, TransformComponent>();

@@ -279,6 +279,11 @@ public sealed partial class ShuttleSystem
         // throw every entity on grid if the impulse is not negligible
         if (deltaV.Length() > _minImpulseVelocity)
             ThrowEntitiesOnGrid(ent, xform, -deltaV);
+
+        // WOLFGATE(Billiards) START: anchored furniture with loose parts feels the jolt that throws loose items
+        var wgJolt = new Content.Server._WG.Billiards.WGGridJoltEvent(ent, -deltaV);
+        RaiseLocalEvent(ref wgJolt);
+        // WOLFGATE END
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._Mono.Blocking.Components;
+using Content.Shared._WG.EnergyShield;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Events;
@@ -15,6 +16,7 @@ namespace Content.Shared._WG.Augments;
 /// </summary>
 public abstract class SharedWGHandShieldSystem : EntitySystem
 {
+    [Dependency] private WGEnergyShieldSystem _energyShield = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -50,7 +52,7 @@ public abstract class SharedWGHandShieldSystem : EntitySystem
 
     private void OnProjectile(Entity<WGHandShieldUserComponent> ent, ref ProjectileReflectAttemptEvent args)
     {
-        if (args.Cancelled)
+        if (args.Cancelled || FieldMeetsShot(ent, args.Component.Shooter, args.ProjUid))
             return;
 
         var travel = _physics.GetMapLinearVelocity(args.ProjUid) - _physics.GetMapLinearVelocity(ent);
@@ -59,6 +61,15 @@ public abstract class SharedWGHandShieldSystem : EntitySystem
 
         args.Cancelled = true;
         ProjectileBlocked(ent, shield, args.ProjUid, args.Component.Damage.GetTotal().Float());
+    }
+
+    /// <summary>
+    /// Whether a running energy field meets this shot first. The field sits outside the hand shield, so the shield only
+    /// gets the shots it lets through.
+    /// </summary>
+    protected bool FieldMeetsShot(EntityUid body, EntityUid? shooter, EntityUid? shot)
+    {
+        return shot is { } tool && _energyShield.MeetsShot(body, shooter, tool);
     }
 
     /// <summary>Whether the body's raised shield covers a hit coming at it from the given direction.</summary>

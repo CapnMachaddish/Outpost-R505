@@ -30,3 +30,22 @@
   id: WGLoadoutMoyoAbyssScoutArmour
   equipment:
     outerClothing: WGClothingOuterArmorAbyssScout
+
+# The abyssal hardsuit, offered beside the basic hardsuit to every species, behind the same gate.
+- type: loadout
+  id: WGLoadoutMoyoAbyssHardsuit
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
+  price: 0
+  equipment:
+    outerClothing: WGClothingOuterHardsuitAbyss
+
+# The laminar cartel blade, offered beside the machete in the civilian and mercenary weapon picks, to every species
+# and at the machete's price. Packed in the bag; the glow colour is picked in the loadout window.
+- type: loadout
+  id: WGLoadoutMoyoLaminarBlade
+  price: 0
+  storage:
+    back:
+    - WGMoyoLaminarBlade

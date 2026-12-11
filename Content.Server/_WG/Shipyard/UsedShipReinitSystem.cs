@@ -1,5 +1,6 @@
 using Content.Server._Mono.ShipShields.Components;
 using Content.Server._NF.Power.Components;
+using Content.Server._WG.ShipAdmin;
 using Content.Server._WG.ShipPa;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Pinpointer;
@@ -33,6 +34,7 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
     [Dependency] private NavMapSystem _navMap = default!;
     [Dependency] private PowerChargeSystem _powerCharge = default!;
     [Dependency] private ShipPaSystem _shipPa = default!;
+    [Dependency] private WGShipAdminSystem _shipAdmin = default!;
     [Dependency] private WiresSystem _wires = default!;
 
     /// <summary>
@@ -70,6 +72,9 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
         // Nav map chunks are rebuilt from the tiles, not saved, so the console has nothing to draw.
         RemComp<NavMapComponent>(grid);
         _navMap.EnsureGridNavMap(grid);
+
+        // A gun's hardpoint link is set on map init and not saved, so no gun aboard joined gunnery.
+        _shipAdmin.QueueGunneryRelink(grid);
     }
 
     private void ReinitEntity(EntityUid uid)

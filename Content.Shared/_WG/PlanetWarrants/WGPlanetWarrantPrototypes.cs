@@ -23,6 +23,18 @@ public sealed partial class WGPlanetWarrantWorldPrototype : IPrototype
     /// <summary>How long after a warrant closes, or a search finds nothing to post, before another is posted.</summary>
     [DataField]
     public TimeSpan RepostDelay = TimeSpan.FromMinutes(10);
+
+    /// <summary>What repairing the world's wrecked comms mast pays the crew that did it, inclusive, shared evenly.</summary>
+    [DataField]
+    public Vector2i RestorationBounty = new(25000, 45000);
+
+    /// <summary>Standing with Colonial Development each player paid for the repair gains.</summary>
+    [DataField]
+    public int RestorationStanding = 2;
+
+    /// <summary>How long after one paid repair before another on the world pays, so wrecking and repairing it pays once.</summary>
+    [DataField]
+    public TimeSpan RestorationCooldown = TimeSpan.FromMinutes(60);
 }
 
 /// <summary>

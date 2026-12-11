@@ -109,6 +109,8 @@
           Heat: 0.35
           Shock: 0.35
       passiveBlockFraction: 1
+    # WOLFGATE(MeleeCombat): walking cover still blocks lowered, paid for by halving its bearer's speed
+    - type: WGPassiveBlock
     - type: ClothingSpeedModifier
       sprintModifier: 0.3
       walkModifier: 0.5

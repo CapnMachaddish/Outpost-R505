@@ -5,3 +5,18 @@ ent-WGXenoWeedsWild = weeds
 ent-WGXenoEggWild = egg
     .desc = A leathery egg, warm to the touch. Something inside shifts when you come near.
     .suffix = Wild
+
+ent-WGHiveCoreXenoWild = hive core
+    .desc = A giant pulsating mound of mass, grown wild in the dark. The older it gets, the more it raises.
+    .suffix = Wild
+
+ent-WGXenoHiveWeedsCoreWild = weeds
+    .desc = Thick black weeds spreading from a wild hive's core.
+    .suffix = Wild
+
+ent-WGHivePylonXenoWild = hive pylon
+    .desc = A towering spike of resin. The weeds around it are thick and wet.
+    .suffix = Wild
+
+ent-WGHiveMarkerPylon = resin spire
+    .desc = A spike of resin pushed up through the ground. Something below is feeding it.

@@ -39,6 +39,9 @@
   biome: WGCavernBiomeAerumna
   mapName: wg-cavern-aerumna-map
   mapLight: "#2a1f3a"
+  # Wild xenonid hives grow by its mouths (Xenonids/Wild).
+  addedComponents:
+  - type: WGWildHiveRange
   atmosphere:
     volume: 2500
     immutable: true

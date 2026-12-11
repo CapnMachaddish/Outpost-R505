@@ -2,7 +2,7 @@
 # xeno builds. Names and descriptions are in Locale/en-US/_WG/Xenonids/wild-hive.ftl.
 
 # Weeds that came with the ground. They never spread, grow level 0 so any hive's weeds replace them, and slow outsiders
-# less than a hive's own would, so the region can be crossed on foot.
+# less than a hive's own would, so the region can be crossed on foot. Every xeno heals on them as on its own hive's.
 - type: entity
   parent: WGXenoWeedsBase
   id: WGXenoWeedsWild
@@ -12,6 +12,7 @@
     level: 0
     speedMultiplierOutsider: 0.7
     speedMultiplierOutsiderArmor: 0.75
+  - type: WGXenoWildWeeds
 
 # An egg that was never planted by anyone: grown, dormant, and opens for whatever walks up to it, as any egg does.
 - type: entity
@@ -25,3 +26,127 @@
     bodyType: Static
   - type: XenoEgg
     planted: true
+
+# A wild hive's core (WGWildHive, Content.Server/_WG/Xenonids/Wild): grown in Aerumna's cavern by a mouth, never
+# built. It has a core's body and weeds but none of a hive's roles; its brood, growth and spoils go by its level.
+- type: entity
+  parent: BaseHiveStructure
+  id: WGHiveCoreXenoWild
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-0.49,0.49,0.49"
+        layer:
+        - BulletImpassable
+        density: 200
+  - type: Sprite
+    sprite: _WG/Xenonids/Structures/Xenos/hive_structures.rsi
+    layers:
+    - sprite: _WG/Xenonids/Structures/Xenos/xeno_weeds.rsi
+      state: hive_weed0
+    - state: core
+  - type: RMCAlternateSprite
+    normalSprite: _WG/Xenonids/Structures/Xenos/hive_structures.rsi
+    alternateSprite: _WG/Xenonids/Structures/Xenos/hive_structures_old.rsi
+  # Its spoils are spawned by level on destruction.
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 300
+  - type: WGHiveHeart
+  - type: WGXenoHiveBounty # played brood raise its price
+  - type: WGXenoWildWeeds # the core is weeds on its own tile, friendly to any xeno like the rest
+  - type: XenoWeedsSpreading
+  - type: XenoWeeds
+    range: 7
+    spawns: WGXenoHiveWeedsCoreWild
+    level: 3
+    blockOtherWeeds: true
+    spreadsOnSemiWeedable: true
+  - type: WGWildHive
+    walls: [ WallXenoResin, WallXenoResin, WallXenoResinThick ]
+    pylon: WGHivePylonXenoWild
+    brood:
+    - entity: WGXenoRunnerWild
+      weight: 3
+    - entity: WGXenoDroneWild
+      weight: 3
+    - entity: WGXenoWarriorWild
+      minLevel: 2
+      weight: 2
+    - entity: WGXenoDefenderWild
+      minLevel: 3
+      weight: 2
+    - entity: WGXenoPraetorianWild
+      minLevel: 4
+      weight: 1
+
+# The wild core's weeds: a hive's, that any xeno heals on.
+- type: entity
+  parent: XenoHiveWeedsCore
+  id: WGXenoHiveWeedsCoreWild
+  components:
+  - type: XenoWeeds
+    range: 8
+    spawns: WGXenoHiveWeedsCoreWild
+    level: 3
+  - type: WGXenoWildWeeds
+
+# A wild hive's pylon, grown at its third level: it strengthens the weeds round it and raises no one.
+- type: entity
+  parent: BaseHiveStructure
+  id: WGHivePylonXenoWild
+  components:
+  - type: Sprite
+    sprite: _WG/Xenonids/Structures/Xenos/hive_structures.rsi
+    layers:
+    - sprite: _WG/Xenonids/Structures/Xenos/xeno_weeds.rsi
+      state: hive_weed0
+    - state: pylon
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 25
+  - type: WGHiveHeart
+    radius: 8
+    multiplier: 1.5
+
+# Pushed up through the lip of a cavern mouth with a wild hive below; it goes when the hive does.
+- type: entity
+  parent: BaseHiveStructure
+  id: WGHiveMarkerPylon
+  components:
+  - type: Sprite
+    sprite: _WG/Xenonids/Structures/Xenos/hive_structures.rsi
+    state: pylon
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 25

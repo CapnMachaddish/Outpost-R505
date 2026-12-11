@@ -1,0 +1,112 @@
+# Aerumna's wild xenos: hive castes the world grew by itself. They join no hive, hold their ground under AI and go for
+# anything hostile that comes near, but leave nested hosts alone. A player who takes one puts the AI to sleep.
+
+- type: utilityQuery
+  id: WGXenoGuardTargets
+  query:
+  - !type:NearbyHostilesQuery
+  considerations:
+  - !type:TargetIsAliveCon
+    curve: !type:BoolCurve
+  - !type:WGTargetNotNestedCon
+    curve: !type:BoolCurve
+  - !type:TargetDistanceCon
+    curve: !type:PresetCurve
+      preset: TargetDistance
+  - !type:TargetHealthCon
+    curve: !type:PresetCurve
+      preset: TargetHealth
+  - !type:TargetAccessibleCon
+    curve: !type:BoolCurve
+  - !type:TargetInLOSOrCurrentCon
+    curve: !type:BoolCurve
+
+# Attack the nearest intruder, otherwise idle close to where it stands.
+- type: htnCompound
+  id: WGXenoGuardCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: WGXenoGuardTargets
+    - !type:HTNCompoundTask
+      task: WGXenoGuardAttackCompound
+  - tasks:
+    - !type:HTNCompoundTask
+      task: IdleCompound
+
+# MeleeAttackTargetCompound with the guard query in its service, so the target it switches to is never nested.
+- type: htnCompound
+  id: WGXenoGuardAttackCompound
+  branches:
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: Target
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: PlanFinished
+        pathfindInPlanning: true
+        removeKeyOnFinish: false
+        brakeMaxVelocity: null
+        targetKey: TargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: MeleeRange
+    - !type:HTNPrimitiveTask
+      operator: !type:JukeOperator
+        jukeType: Away
+    - !type:HTNPrimitiveTask
+      operator: !type:MeleeOperator
+        targetKey: Target
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: Target
+      - !type:TargetInRangePrecondition
+        targetKey: Target
+        rangeKey: MeleeRange
+      services:
+      - !type:UtilityService
+        id: WGXenoGuardService
+        proto: WGXenoGuardTargets
+        key: Target
+
+- type: entity
+  abstract: true
+  id: WGXenoWildBase
+  components:
+  - type: WGXenoWild
+  - type: HTN
+    rootTask:
+      task: WGXenoGuardCompound
+    blackboard:
+      IdleRange: !type:Single
+        3
+      NavClimb: !type:Bool
+        true
+      NavInteract: !type:Bool
+        true
+
+- type: entity
+  parent: [ CMXenoRunner, WGXenoWildBase ]
+  id: WGXenoRunnerWild
+  suffix: Wild
+
+- type: entity
+  parent: [ CMXenoDrone, WGXenoWildBase ]
+  id: WGXenoDroneWild
+  suffix: Wild
+
+- type: entity
+  parent: [ CMXenoWarrior, WGXenoWildBase ]
+  id: WGXenoWarriorWild
+  suffix: Wild
+
+- type: entity
+  parent: [ CMXenoDefender, WGXenoWildBase ]
+  id: WGXenoDefenderWild
+  suffix: Wild
+
+- type: entity
+  parent: [ CMXenoPraetorian, WGXenoWildBase ]
+  id: WGXenoPraetorianWild
+  suffix: Wild

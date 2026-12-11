@@ -864,7 +864,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
 
         _setup.ClearCrew(ship.Grid, ship.Group, keepCorpses: true);
         // Anyone still aboard is left in space, not deleted with the hull.
-        _lifecycle.UnparentPlayersFromGrid(ship.Grid, true);
+        _lifecycle.UnparentPlayersFromGrid(ship.Grid, true, wgSpread: true);
     }
 
     /// <summary>Pushes an encounter's expiry and jump-out time forward by a span the event runner sat paused, so paused time does not count against it.</summary>

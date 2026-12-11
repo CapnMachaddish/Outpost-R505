@@ -98,7 +98,7 @@ public abstract partial class BaseCleanupSystem<TComp> : EntitySystem
             Log.Info($"Cleanup deleting entity {ToPrettyString(uid)} at {coord} (world {world})");
 
         _delCount += 1;
-        QueueDel(uid);
+        WGDelete(uid); // WOLFGATE(Cleanup): grid cleanup deletes a hull over several ticks; was QueueDel(uid)
     }
 
     protected abstract bool ShouldEntityCleanup(EntityUid uid);

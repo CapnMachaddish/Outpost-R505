@@ -126,6 +126,19 @@ public sealed partial class WGContractSystem
                 // Fixed when posted, so the board shows how many before anyone takes it.
                 contract.Count = RollTargets(clear);
                 return true;
+            case WGContractHunt hunt:
+            {
+                if (PickQuarry(hunt) is not { } quarry)
+                    return false;
+
+                contract.Quarry = quarry;
+                contract.QuarryBase = contract.Reward;
+                contract.QuarryWorld = WorldOf(quarry);
+                contract.Count = QuarryWorth(quarry, hunt);
+                // Build adds the world's hazard pay.
+                contract.Reward += hunt.PerWorth * contract.Count;
+                return true;
+            }
             case WGContractRepair repair:
                 return RollWreck(contract, repair.Wrecks, repair.MinDistance, repair.MaxDistance, repair.StationClearance);
             case WGContractDownload download:
@@ -143,6 +156,60 @@ public sealed partial class WGContractSystem
         }
 
         return null;
+    }
+
+    /// <summary>A live quarry for a hunt that no other contract has bound, or null if none stands.</summary>
+    private EntityUid? PickQuarry(WGContractHunt hunt)
+    {
+        if (!_factory.TryGetRegistration(hunt.Component, out var registration))
+            return null;
+
+        var bound = _contracts.Values.Select(c => c.Quarry).OfType<EntityUid>().ToHashSet();
+        var options = EntityManager.GetAllComponents(registration.Type, includePaused: true)
+            .Select(pair => pair.Uid)
+            .Where(uid => !bound.Contains(uid) && !Cleared(uid) && RawWorth(uid) >= hunt.MinWorth)
+            .ToList();
+        return options.Count == 0 ? null : _random.Pick(options);
+    }
+
+    /// <summary>What a quarry reports it is worth, uncapped.</summary>
+    private int RawWorth(EntityUid quarry)
+    {
+        var ev = new WGContractHuntWorthEvent(0);
+        RaiseLocalEvent(quarry, ref ev);
+        return ev.Worth;
+    }
+
+    /// <summary>What a quarry is worth to a hunt, from 1 to its most.</summary>
+    private int QuarryWorth(EntityUid quarry, WGContractHunt hunt)
+    {
+        return Math.Clamp(RawWorth(quarry), 1, Math.Max(1, hunt.MaxWorth));
+    }
+
+    /// <summary>Whether an offered hunt's quarry has gone, or fallen below the hunt's least worth, before anyone took it.</summary>
+    private bool QuarryLost(WGContract contract)
+    {
+        return _proto.Index(contract.Prototype).Objective is WGContractHunt hunt
+               && (contract.Quarry is not { } quarry || Cleared(quarry) || RawWorth(quarry) < hunt.MinWorth);
+    }
+
+    /// <summary>Sets a hunt's pay from what its quarry is worth now: while it is offered, and once more when taken.</summary>
+    private void PriceHunt(WGContract contract)
+    {
+        if (_proto.Index(contract.Prototype).Objective is not WGContractHunt hunt || contract.Quarry is not { } quarry
+            || Cleared(quarry))
+            return;
+
+        // A built core rides its ship between worlds and space.
+        contract.QuarryWorld = WorldOf(quarry);
+        var worth = QuarryWorth(quarry, hunt);
+        var reward = (int) Math.Round((contract.QuarryBase + hunt.PerWorth * worth) * HazardPay(contract) / 50.0) * 50;
+        if (worth == contract.Count && reward == contract.Reward)
+            return;
+
+        contract.Count = worth;
+        contract.Reward = reward;
+        _dirty = true;
     }
 
     private int RollTargets(WGContractClear clear)
@@ -212,7 +279,11 @@ public sealed partial class WGContractSystem
             }
             case WGContractConstruct construct:
             {
-                if (BoardDrop(board) is not { } drop || LoadWreck(contract, 0f, 0f, 0f) is null)
+                // A chain's next link, or one taken on its world nearer the site than any board, comes down by pod.
+                var site = LoadWreck(contract, 0f, 0f, 0f);
+                var pod = site is { } ground && DropPodWanted(contract) ? LandDropPod(contract, ground) : null;
+                var at = pod is { } landed ? Transform(landed).Coordinates : BoardDrop(board);
+                if (site == null || at is not { } drop)
                 {
                     DropWreck(contract);
                     return false;
@@ -222,7 +293,10 @@ public sealed partial class WGContractSystem
                 {
                     for (var i = 0; i < count; i++)
                     {
-                        Track(contract, Spawn(construct.Kits[line].Entity, drop));
+                        var kit = Spawn(construct.Kits[line].Entity, drop);
+                        Track(contract, kit);
+                        if (pod is { } inside)
+                            _entityStorage.Insert(kit, inside);
                     }
                 }
 
@@ -255,6 +329,14 @@ public sealed partial class WGContractSystem
                 Infest(contract, grid, clear.Infestation);
                 return true;
             }
+            case WGContractHunt:
+                // Its worth can fall below the hunt's least between offer refreshes.
+                if (contract.Quarry is not { } prey || QuarryLost(contract))
+                    return false;
+
+                PriceHunt(contract);
+                contract.Site = _transform.GetMapCoordinates(prey);
+                return true;
             case WGContractRepair repair:
                 return StartDevice(contract, repair.Device, repair.MinDistance, repair.MaxDistance, repair.StationClearance,
                     repair.Infestation, device =>
@@ -511,6 +593,10 @@ public sealed partial class WGContractSystem
                     Complete(contract);
                 else
                     BreedDens(contract);
+                return true;
+            case WGContractHunt:
+                if (contract.Quarry is not { } quarry || Cleared(quarry))
+                    Complete(contract);
                 return true;
             case WGContractRepair repair:
             {
@@ -774,6 +860,17 @@ public sealed partial class WGContractSystem
                     ("done", contract.Targets.Count(Cleared)), ("count", contract.Count),
                     ("planet", _proto.Index(contract.Prototype).Objective.Planet != null)), false));
                 break;
+            case WGContractHunt hunt:
+            {
+                view.Site = contract.QuarryWorld != null ? WGContractSite.Planet : WGContractSite.Space;
+                var place = contract.Quarry is { } at && !TerminatingOrDeleted(at) && Transform(at).MapUid is { } map
+                    ? Name(map)
+                    : Loc.GetString("wg-contract-world-unknown");
+                view.Location = Loc.GetString("wg-contract-location-hunt", ("place", place), ("active", active));
+                view.Objectives.Add(new WGContractObjectiveView(Loc.GetString(hunt.Objective, ("worth", contract.Count)),
+                    active && contract.Quarry is { } quarry && Cleared(quarry)));
+                break;
+            }
             case WGContractRepair:
             {
                 view.Site = WGContractSite.Space;
@@ -809,7 +906,9 @@ public sealed partial class WGContractSystem
                 break;
         }
 
-        if (active && PlanetDevice(contract) is { } planetDevice)
+        if (active && contract.Quarry is { } liveQuarry && !TerminatingOrDeleted(liveQuarry))
+            view.Coordinates = _transform.GetWorldPosition(liveQuarry);
+        else if (active && PlanetDevice(contract) is { } planetDevice)
             view.Coordinates = _transform.GetWorldPosition(planetDevice);
         else if (active && contract.WreckGrid is { } wreck && !TerminatingOrDeleted(wreck))
             view.Coordinates = _transform.GetWorldPosition(wreck);
@@ -943,8 +1042,11 @@ public sealed partial class WGContractSystem
             return;
         }
 
-        // The roll kept the held site unless the template doesn't allow its world.
-        if (held is { } keep && offer.PlanetGround == keep.Ground && offer.PreferredSite == keep.Index)
+        // The roll kept the held site unless the template doesn't allow its world. A cavern link keeps only the world:
+        // its chamber is under it, reached by the gate, so the surface site goes free.
+        if (template.Objective.Planet is { Cavern: true })
+            offer.PreferredSite = null;
+        else if (held is { } keep && offer.PlanetGround == keep.Ground && offer.PreferredSite == keep.Index)
             HoldSite(offer, keep.Ground, keep.World, keep.Index);
 
         // An outpost's supply link is handed in on the world the chain built on.

@@ -57,13 +57,6 @@ public sealed partial class WGHemophageSystem
         if (comp.Regenerating)
             TickRegen(ent, seconds);
 
-        if (comp.MasterOfTheHouse)
-        {
-            var ceiling = normal * comp.StartRatio;
-            if (TotalBlood(ent) < ceiling)
-                AddBlood(ent, normal * comp.MasterRegenPerSecond * seconds, ceiling);
-        }
-
         if (comp.SlaveUntil is not { } until)
             return;
 
@@ -141,8 +134,8 @@ public sealed partial class WGHemophageSystem
         comp.Dormant = dormant;
         Dirty(uid, comp);
 
-        var drain = CompOrNull<WGHemophageDrainerComponent>(uid)?.DrainAction;
-        foreach (var action in new[] { comp.RegenAction, comp.ClotAction, comp.MasterAction, drain })
+        var drainer = CompOrNull<WGHemophageDrainerComponent>(uid);
+        foreach (var action in new[] { comp.RegenAction, comp.ClotAction, comp.MasterAction, drainer?.DrainAction, drainer?.AskAction })
             _actions.SetEnabled(action, !dormant);
 
         _actions.SetToggled(comp.DormantAction, dormant);
@@ -162,6 +155,11 @@ public sealed partial class WGHemophageSystem
 
         ApplyStamina(ent);
         Movement.RefreshMovementSpeedModifiers(uid);
+
+        if (dormant)
+            _alerts.ShowAlert(uid, comp.DormantAlert);
+        else
+            _alerts.ClearAlert(uid, comp.DormantAlert);
 
         var message = dormant ? "wg-hemophage-dormant-start" : "wg-hemophage-dormant-end";
         if (TryComp<Robust.Shared.Player.ActorComponent>(uid, out var actor))
@@ -212,15 +210,9 @@ public sealed partial class WGHemophageSystem
             return;
         }
 
-        if (TotalBlood((ent, ent.Comp, blood)) <= blood.BloodMaxVolume * ent.Comp.PowerMinRatio)
+        if (PowersFail((ent, ent.Comp, blood)))
         {
             _popup.PopupEntity(Loc.GetString("wg-hemophage-blood-too-low"), ent, ent, PopupType.SmallCaution);
-            return;
-        }
-
-        if (BruteBurn(ent) >= ent.Comp.RegenDamageLimit)
-        {
-            _popup.PopupEntity(Loc.GetString("wg-hemophage-regen-too-damaged"), ent, ent, PopupType.SmallCaution);
             return;
         }
 
@@ -252,15 +244,15 @@ public sealed partial class WGHemophageSystem
 
     /// <summary>
     /// One tick of regeneration, as Avali stasis heals: stored damage thinned and wounds closed at topical strength from
-    /// the same budget, so the wounds a hit left close with its damage instead of outlasting it.
+    /// the same budget, so the wounds a hit left close with its damage instead of outlasting it. A badly hurt body heals
+    /// at a reduced rate, and a starving one not at all.
     /// </summary>
     private void TickRegen(Entity<WGHemophageComponent, BloodstreamComponent> ent, float seconds)
     {
         var (uid, comp, blood) = ent;
-        var before = BruteBurn(uid);
-        if (before >= comp.RegenDamageLimit)
+        if (PowersFail(ent))
         {
-            _popup.PopupEntity(Loc.GetString("wg-hemophage-regen-too-damaged"), uid, uid, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("wg-hemophage-regen-starving"), uid, uid, PopupType.SmallCaution);
             SetRegen((uid, comp), false);
             return;
         }
@@ -268,7 +260,9 @@ public sealed partial class WGHemophageSystem
         if (!TryComp<DamageableComponent>(uid, out var damageable))
             return;
 
-        var amount = FixedPoint2.New(comp.RegenPerSecond * seconds);
+        var before = BruteBurn(uid);
+        var rate = before >= comp.RegenDamageLimit ? comp.RegenPerSecond * comp.RegenOverLimitMultiplier : comp.RegenPerSecond;
+        var amount = FixedPoint2.New(rate * seconds);
         var heal = new DamageSpecifier();
         AddGroupHeal(heal, damageable, Brute, amount);
         AddGroupHeal(heal, damageable, Burn, amount);
@@ -319,7 +313,7 @@ public sealed partial class WGHemophageSystem
             return;
 
         var full = (ent.Owner, ent.Comp, blood);
-        if (TotalBlood(full) <= blood.BloodMaxVolume * ent.Comp.PowerMinRatio)
+        if (PowersFail(full))
         {
             _popup.PopupEntity(Loc.GetString("wg-hemophage-blood-too-low"), ent, ent, PopupType.SmallCaution);
             return;

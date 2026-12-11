@@ -192,7 +192,7 @@ public sealed partial class WGCargoZoneProjectorSystem : EntitySystem
             return true;
 
         // The player-run company, not the job faction everyone on one side shares.
-        return comp.PlacerCompany is { } company && _companies.CompanyIdOf(session) == company;
+        return comp.PlacerCompany is { } company && _companies.ActiveCompanyIdOf(session) == company;
     }
 
     /// <summary>Records who placed a corner, and their player-run company.</summary>
@@ -202,7 +202,7 @@ public sealed partial class WGCargoZoneProjectorSystem : EntitySystem
             return;
 
         comp.Placer = actor.PlayerSession.UserId;
-        comp.PlacerCompany = _companies.CompanyIdOf(actor.PlayerSession);
+        comp.PlacerCompany = _companies.ActiveCompanyIdOf(actor.PlayerSession);
     }
 
     /// <summary>Destroys the first corner a projector placed, if it still stands.</summary>

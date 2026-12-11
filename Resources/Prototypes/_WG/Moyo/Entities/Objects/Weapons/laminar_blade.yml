@@ -1,0 +1,47 @@
+# The laminar cartel blade: a thin, curved Moyo sword in near-black steel with three glow points (a line on the hilt,
+# a ring on the pommel, a line up the blade by the guard). The glow is its own greyscale layer (every state has a
+# -glow-c1 partner), drawn unshaded and recoloured in the loadout (WGGags colour 1). Its melee marks take the glow
+# (WGMeleeTintFromGags) and a slash leaves a crescent echo in it (WGMeleeEcho). One- or two-handed; on the back or
+# in suit storage. Stats are the large-blade baseline the machete sets: it is a sidegrade, not an upgrade.
+- type: entity
+  parent: BaseSword
+  id: WGMoyoLaminarBlade
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Objects/Weapons/Melee/laminar_blade.rsi
+    layers:
+    - state: icon
+    - state: icon-glow-c1
+      shader: unshaded
+      color: "#a855f7"
+  - type: Item
+    sprite: _WG/Moyo/Objects/Weapons/Melee/laminar_blade.rsi
+    size: Large
+  - type: Wieldable
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Slash: 32
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: DisarmMalus
+  - type: Clothing
+    sprite: _WG/Moyo/Objects/Weapons/Melee/laminar_blade.rsi
+    quickEquip: false
+    slots:
+    - back
+    - suitStorage
+  # Bodies have no suit storage layer, so the slot draws on top of everything, tails included.
+  - type: WGClothingLayer
+    layer: back
+  - type: WGGags
+    colors:
+    - "#a855f7"
+  - type: WGGlowPartnerLayers
+  - type: WGMeleeTintFromGags
+  - type: WGMeleeEcho
+    heavy: true
+    sprite:
+      sprite: _WG/Moyo/Effects/laminar_blade_echo.rsi
+      state: echo

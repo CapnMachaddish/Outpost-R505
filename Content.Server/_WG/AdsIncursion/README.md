@@ -30,7 +30,10 @@ every 30 s until it is broken or back in ADS hands; an ADS ship fired on, tamper
 crewman downed by a player has two sent after the attacking vessel, or the nearest ship within 1.5 km taken for the
 boarders', or one sent to hold beside it when there is none. With no sweep in reach the nearest node launches one, 3 to
 5 km from the fight on the node's side and clear of a battle hot enough to hold spawns back (`BattleLoad`), and it flies
-in; launched beside the node it would start inside the fight, where the encounter system refuses to spawn it. A
+in; launched beside the node it would start inside the fight, where the encounter system refuses to spawn it. Nothing
+is sent after a vessel already disabled or docked at a station (the emergency sends one to hold beside the ship
+instead), and an emergency launches no new sweep once six are hunting or the live sweeps number the patrol cap plus six;
+sweeps already out can still be pulled onto a hunt. A long fight can't pile up sweeps (report 2024). A
 hunt ends when its target is out of the fight, docked at a station or back in ADS hands, and one after anything but a
 stolen hull after ten minutes.
 

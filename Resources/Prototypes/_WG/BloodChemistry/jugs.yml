@@ -1,0 +1,46 @@
+# Dispenser jugs for the three restoration elements (ChemDispenserStandardInventory), as JugIodine.
+
+- type: entity
+  parent: Jug
+  suffix: manganese
+  id: WGJugManganese
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Label
+    currentLabel: reagent-name-wg-manganese
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        reagents:
+        - ReagentId: WGManganese
+          Quantity: 200
+
+- type: entity
+  parent: Jug
+  suffix: cobalt
+  id: WGJugCobalt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Label
+    currentLabel: reagent-name-wg-cobalt
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        reagents:
+        - ReagentId: WGCobalt
+          Quantity: 200
+
+- type: entity
+  parent: Jug
+  suffix: vanadium
+  id: WGJugVanadium
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Label
+    currentLabel: reagent-name-wg-vanadium
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        reagents:
+        - ReagentId: WGVanadium
+          Quantity: 200

@@ -21,34 +21,74 @@ and wound bleeding at 1.2x (marked in `WoundBleedingSystem`). The tumor corrupts
 (`WGTumorCorruptionSystem`), at once on spawn and 60 s after any later transplant; a corrupted organ in a body with no
 tumor withers.
 
-Blood is one pool of up to 1000/560 of a normal bloodstream: the bloodstream stays its usual size so Wolfmed reads a
-full one, and `WGHemophageComponent.Reserve` holds the rest and tops it up. The tumor uses blood all the time (not in
-a closet), and the host dies when the pool falls to a fifth. Blood drunk or injected goes straight into the pool, and
-so do blood packs (`HealingSystem.Hemophage.cs`, marked in `HealingSystem`) and an IV drip (`WolfmedIvDripSystem`
-asks `BloodRoom` and `TryGiveBlood`). The blood gauge alert stands in for Meridian's status tab line; clicking it
-gives the exact amount. Mail sometimes brings a hemophage four blood packs (`WGMailGoodiesEvent`, marked in the DeltaV
-`MailSystem`), as Meridian's quirk mail goodie does.
+Players read how it works on the Hemophages guidebook page (`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml`,
+under Medical).
 
-Actions: Drain Victim, granted by a corrupted tongue (`WGHemophageDrainerComponent`), so it goes with the tongue: a
+Blood is one pool of up to 1000/560 of a normal bloodstream (535.7u for a human's 300u): the bloodstream stays its
+usual size so Wolfmed reads a full one, and `WGHemophageComponent.Reserve` holds the rest and tops it up. A hemophage
+starts at 430u. Hunger stages follow the pool (`WGHemophageMath.Stage`): Sated from 450u, Fed from 360u, Hungry from
+300u, and Starving below one bloodstream, where the bloodstream itself falls, the powers fail, the body slows and
+Wolfmed's ordinary blood-loss effects follow. The tumor kills at 60u. Each stage has its alert, and the blood gauge
+(`WGHemophageMath.GaugeSeverity`) is laid over the same stages; clicking it gives the exact amount.
+
+Hunger follows exertion. The tumor reads `WGActivitySystem.GetLevel` from the Activity module, which the hemophage
+tracks, and interpolates the drain from 0.4u a minute at rest through 0.8u standing and 1.5u walking to 4u sprinting
+or fighting (`DrainLevels`, `DrainPerMinute`), capped at the old flat 3.96u. Satiation halves it, dormancy divides it
+by ten, and a blood meal's `WGBloodMealDrainModifierComponent` multiplies it. Nothing else pauses it: a body resting
+in a closet drains at the resting rate.
+
+Every blood, by every route, goes through one method, `WGHemophageSystem.Intake` (`WGHemophageSystem.Intake.cs`): the
+blood resolves to a `wgBloodMeal` from the BloodChemistry module, whose fill, cap, nausea and always-effects apply. A
+living donor (`WGBloodIntake.LivingDonor`) fills by the meal's full fill, satiates for 30 minutes when the meal does
+and the donor has a mind (`MindContainerComponent.HasMind`; whether the donor is a player never shows), and starts
+the meal's boon for 20 minutes and its cost for 10 through `WGBloodMealSystem.Begin`, one meal at a time. Everything
+else fills at 0.6 of the meal's fill (thin) and never starts a boon or a cost: cups, syringes, blood food and the
+chemical stream (`AbsorbBlood`, swallowed or infused) and a drip of blood (`WolfmedIvDripSystem` asks `BloodRoom`,
+`InfusionRoom` and `TryGiveBlood`). Universal globin is the one meal with `thin: false`: drunk, injected, dripped or
+from a universal globin pack (`HealingSystem.Hemophage.cs`, marked in `HealingSystem`, and the drip's pack, both
+naming `WGUniversalGlobin` to `TryGiveBlood`), it fills by its full worth with no boon, and costs 30 nausea a bite's
+worth. Globin metabolised in the chemical stream feeds through `WGHemophageFeed` instead of its `ModifyBloodLevel`,
+which the `WGHemophage` condition keeps for other bodies. Animal blood
+(monkeys and kobolds included) is the `WGBloodMealAnimal` meal whatever its reagent: half fill, capped at one
+bloodstream, and nauseating. A refused meal (hydraulic fluid) is declined by a bite and thrown up from a cup. Gluten's
+sugar is `donorOnly`: swallowed or infused it is no blood at all, so a soda feeds nothing. The meals, their fills,
+boons and costs are in `Resources/Prototypes/_WG/BloodChemistry/meals.yml`, and the guidebook page lists them. Mail
+sometimes brings a hemophage four universal globin packs (`WGMailGoodiesEvent`, marked in the DeltaV `MailSystem`), as Meridian's
+quirk mail goodie does.
+
+Feeding: Drain Victim, granted by a corrupted tongue (`WGHemophageDrainerComponent`), so it goes with the tongue: a
 3 s bite from a living body being pulled, on a 10 s cooldown so the victim gets a window to break free, and refused
-for players who turn off the `WGHemophageDrain` consent toggle. During the bite the victim can't move, break free, interact, attack, shoot or
-throw (`WGBeingDrainedSystem`, shared so the victim's client predicts it), refused for chaplains, garlic eaters and blood that isn't blood (sap,
-slime, sugar, a machine's fluids); animal blood (monkeys and kobolds included) and other species' blood
-(`ForeignBloods`: ammonia, copper, insect and the like) is foul, caps at normal, never satisfies and sickens; a player's blood is worth more and satiates the tumor for 30 minutes. Dormant State (a tenth
-of the blood use, but slow, three times the brute, burn and toxin damage, 1.5 times the stamina damage through a
-marked read-back in `StaminaSystem`, and no other powers), Hemokinetic Regeneration, Hemokinetic Clot (the clot
-reopens when the limb is hurt) and Master of the House (breathe again, half the stamina, slowly regain blood; ending
-it short of breath hands the lungs back over 40 s).
+for players who turn off the `WGHemophageDrain` consent toggle. During the bite the victim can't move, break free,
+interact, attack, shoot or throw (`WGBeingDrainedSystem`, shared so the victim's client predicts it). Ask to Feed
+(`WGHemophageSystem.Ask.cs`) asks a humanoid in reach instead: the donor gets a yes/no window (`WolfmedChoiceEui`) for
+20 s, and an accepted feed is a willing one (`WGHemophageSystem.Feed` with `WillingYield`, 1.1): a 3 s do-after on the
+hemophage that breaks if either moves away, with no hold on the donor and no consent-toggle check, since the prompt is
+the consent. The same person can be asked again only after 90 s (`AskCooldown`), whatever the answer. A no, no answer,
+a donor with no player or who can't answer, and a chaplain or garlic eater (who is never shown the prompt) all read the
+same to the asker, after a short random wait where nobody is asked, and nothing shows to anyone else. A bite refuses
+chaplains and garlic eaters openly, and both refuse the dead. A bitten or fed-from donor carries a bite mark
+(`WGBiteMarkComponent`) for ten minutes, an examine line seen from 1.5 tiles or closer. Hungry and starving hemophages
+look pale on examine, and the health analyzer shows a hemophage's tumor and reserve in units
+(`HealthAnalyzerSystem.Hemophage.cs`, the marked `HemophageReserve` field, `WGHemophageScanRow`).
+
+Powers: Dormant State (a tenth of the blood use, but slow, three times the brute, burn and toxin damage, 1.5 times
+the stamina damage through a marked read-back in `StaminaSystem`, and no other powers), Hemokinetic Regeneration (at
+half rate from 50 brute and burn), Hemokinetic Clot (the clot reopens when the limb is hurt) and Master of the House
+(breathe again, half the stamina, and slower; ending it short of breath hands the lungs back over 40 s). Master of the
+House is a safety net, not a refill: it regenerates blood only while the pool is below one bloodstream, and only up
+to it, so a hemophage with nobody to feed on doesn't starve.
 
 A corrupted stomach throws up any food not tagged `WGBloodyFood` (or the blood tomato), and a corrupted liver any
-drink under 75% blood, iron, Bloody Mary, Bloodshot or Taste Suppressor (`WGDrankEvent`, marked in `DrinkSystem`;
-pills and smoke are left alone). Dormancy, the masquerade variant and the Taste Suppressor reagent stop that. The
-blood dishes, Bloodshot and Taste Suppressor are in `Resources/Prototypes/_WG/MeridianTraits/hemophage_food.yml`.
+drink under 75% drinkable blood, iron, Bloody Mary, Bloodshot or Taste Suppressor (`WGDrankEvent`, marked in
+`DrinkSystem`; pills and smoke are left alone). Dormancy and the Taste Suppressor reagent stop that. The masquerade
+variant keeps ordinary food and drink down as cover: it gives nothing and adds 10 nausea a meal. The blood dishes,
+Bloodshot and Taste Suppressor are in `Resources/Prototypes/_WG/MeridianTraits/hemophage_food.yml`.
 
 Meridian's disgust is stood in for by `WGHemophageComponent.Nausea` (`WGHemophageSystem.Nausea.cs`), limited to what
-the tumor finds vile: animal blood and rejected food raise it to 40, a player's blood settles it, and it fades by 0.5 a
-second. From 25 it brings stutters and shakes, at Meridian's rates; like Meridian's, these sources stop at 40, short
-of the retching. Wolfgate has no
+the tumor finds vile: a blood meal's nausea (universal globin's 30 a bite's worth among them), rejected food (40) and
+masqueraded meals (10) raise it, satiating blood settles it, and it fades by 0.5 a second. From 25 it brings stutters
+and shakes, at Meridian's rates. Nausea alone never makes a hemophage throw up; only rejected food and drink and a
+meal's own vomit effects do. Wolfgate has no
 moods, diseases, blood types, lunchbox or Genetic Freak quirk, so Meridian's hooks into those have nothing to attach
 to. Peanut butter in the blood cake is sugar here.
 
@@ -60,11 +100,17 @@ to. Peanut butter in the blood cake is sugar here.
 ### Server
 
 - [`Content.Server/_WG/MeridianTraits/Hemophage/HealingSystem.Hemophage.cs`](Hemophage/HealingSystem.Hemophage.cs)
+- [`Content.Server/_WG/MeridianTraits/Hemophage/HealthAnalyzerSystem.Hemophage.cs`](Hemophage/HealthAnalyzerSystem.Hemophage.cs)
+- [`Content.Server/_WG/MeridianTraits/Hemophage/WGBiteMarkComponent.cs`](Hemophage/WGBiteMarkComponent.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageDrainerComponent.cs`](Hemophage/WGHemophageDrainerComponent.cs)
+- [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageFeed.cs`](Hemophage/WGHemophageFeed.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Abilities.cs`](Hemophage/WGHemophageSystem.Abilities.cs)
+- [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Ask.cs`](Hemophage/WGHemophageSystem.Ask.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.cs`](Hemophage/WGHemophageSystem.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Diet.cs`](Hemophage/WGHemophageSystem.Diet.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Drain.cs`](Hemophage/WGHemophageSystem.Drain.cs)
+- [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Examine.cs`](Hemophage/WGHemophageSystem.Examine.cs)
+- [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Intake.cs`](Hemophage/WGHemophageSystem.Intake.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageSystem.Nausea.cs`](Hemophage/WGHemophageSystem.Nausea.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGHemophageTraitComponent.cs`](Hemophage/WGHemophageTraitComponent.cs)
 - [`Content.Server/_WG/MeridianTraits/Hemophage/WGTumorCorruptionSystem.cs`](Hemophage/WGTumorCorruptionSystem.cs)
@@ -77,8 +123,10 @@ to. Peanut butter in the blood cake is sugar here.
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/SharedWGHemophageSystem.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/SharedWGHemophageSystem.cs)
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/WGBeingDrainedComponent.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGBeingDrainedComponent.cs)
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/WGBeingDrainedSystem.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGBeingDrainedSystem.cs)
+- [`Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophage.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophage.cs)
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageComponent.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageComponent.cs)
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageEvents.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageEvents.cs)
+- [`Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageMath.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageMath.cs)
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageTumorComponent.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGHemophageTumorComponent.cs)
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/WGSuppressTaste.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGSuppressTaste.cs)
 - [`Content.Shared/_WG/MeridianTraits/Hemophage/WGTasteSuppressedComponent.cs`](../../../Content.Shared/_WG/MeridianTraits/Hemophage/WGTasteSuppressedComponent.cs)
@@ -86,22 +134,31 @@ to. Peanut butter in the blood cake is sugar here.
 
 ### Client
 
+- [`Content.Client/_WG/MeridianTraits/Hemophage/WGHemophageScanRow.cs`](../../../Content.Client/_WG/MeridianTraits/Hemophage/WGHemophageScanRow.cs)
 - [`Content.Client/_WG/MeridianTraits/Hemophage/WGHemophageSystem.cs`](../../../Content.Client/_WG/MeridianTraits/Hemophage/WGHemophageSystem.cs)
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/MeridianTraits/HemophageFeedingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeridianTraits/HemophageFeedingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MeridianTraits/HemophageHungerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeridianTraits/HemophageHungerTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MeridianTraits/HemophageTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeridianTraits/HemophageTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MeridianTraits/MeridianTraitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MeridianTraits/MeridianTraitsTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/MeridianTraits/WGHemophageMathTest.cs`](../../../Content.Tests/_WG/MeridianTraits/WGHemophageMathTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/MeridianTraits/consent.yml`](../../../Resources/Prototypes/_WG/MeridianTraits/consent.yml)
+- [`Resources/Prototypes/_WG/MeridianTraits/guidebook.yml`](../../../Resources/Prototypes/_WG/MeridianTraits/guidebook.yml)
 - [`Resources/Prototypes/_WG/MeridianTraits/hemophage.yml`](../../../Resources/Prototypes/_WG/MeridianTraits/hemophage.yml)
 - [`Resources/Prototypes/_WG/MeridianTraits/hemophage_food.yml`](../../../Resources/Prototypes/_WG/MeridianTraits/hemophage_food.yml)
 - [`Resources/Prototypes/_WG/MeridianTraits/traits.yml`](../../../Resources/Prototypes/_WG/MeridianTraits/traits.yml)
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/MeridianTraits/hemophage-guidebook.ftl`](../../../Resources/Locale/en-US/_WG/MeridianTraits/hemophage-guidebook.ftl)
 - [`Resources/Locale/en-US/_WG/MeridianTraits/hemophage.ftl`](../../../Resources/Locale/en-US/_WG/MeridianTraits/hemophage.ftl)
 - [`Resources/Locale/en-US/_WG/MeridianTraits/traits.ftl`](../../../Resources/Locale/en-US/_WG/MeridianTraits/traits.ftl)
 
@@ -113,8 +170,16 @@ to. Peanut butter in the blood cake is sugar here.
 - [`Resources/Textures/_WG/MeridianTraits/hemophage_food.rsi/`](../../../Resources/Textures/_WG/MeridianTraits/hemophage_food.rsi/)
 - [`Resources/Textures/_WG/MeridianTraits/hemophage_organs.rsi/`](../../../Resources/Textures/_WG/MeridianTraits/hemophage_organs.rsi/)
 
+### Guidebook
+
+- [`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml`](../../../Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml)
+
 ## Non-modular edits
 
+- [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml)
+  - xmlns:hemophage on the window tag is the hemophage scan row's namespace.
+  - a hemophage's tumor and blood reserve, under the readings.
+- [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs): a hemophage's tumor and blood reserve
 - [`Content.Server/_DV/Mail/EntitySystems/MailSystem.cs`](../../_DV/Mail/EntitySystems/MailSystem.cs)
   - the recipient's body, so quirks can add mail goodies
   - quirks add their own mail goodies
@@ -122,8 +187,11 @@ to. Peanut butter in the blood cake is sugar here.
 - [`Content.Server/_Onyx/Wounds/WoundBleedingSystem.cs`](../../_Onyx/Wounds/WoundBleedingSystem.cs): a hemophage's thin blood runs faster
 - [`Content.Server/Body/Systems/BloodstreamSystem.cs`](../../Body/Systems/BloodstreamSystem.cs): a hemophage's blood only comes back by feeding
 - [`Content.Server/Medical/HealingSystem.cs`](../../Medical/HealingSystem.cs): a hemophage keeps a pack's blood past a full bloodstream
+- [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): a hemophage's tumor and reserve
 - [`Content.Server/Nutrition/EntitySystems/DrinkSystem.cs`](../../Nutrition/EntitySystems/DrinkSystem.cs): a hemophage's tumor judges what was drunk
 - [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs): handlers may scale the damage, as a dormant hemophage's tumor does
+- [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): a hemophage's blood reserve in units, null for anyone else
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): drop a trait that excludes one already taken, in either direction
+- [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): how a hemophage feeds, hungers and is treated
 
 <!-- WOLFGATE-GENERATED END -->

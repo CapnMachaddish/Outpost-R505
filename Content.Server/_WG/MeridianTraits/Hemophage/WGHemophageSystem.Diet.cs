@@ -58,6 +58,10 @@ public sealed partial class WGHemophageSystem
         return pending;
     }
 
+    /// <summary>
+    /// Whether a drink is mostly blood the tumor can take or another safe reagent. Any blood a meal lists counts unless
+    /// the meal is refused; a refused blood counts against the drink.
+    /// </summary>
     private bool IsSafeDrink(WGHemophageComponent comp, Solution solution)
     {
         if (solution.Volume <= FixedPoint2.Zero)
@@ -66,16 +70,18 @@ public sealed partial class WGHemophageSystem
         var safe = FixedPoint2.Zero;
         foreach (var quantity in solution.Contents)
         {
-            if (quantity.Reagent.Prototype == comp.RestorationReagent)
-                return true;
-
-            if (comp.SafeReagents.Contains(quantity.Reagent.Prototype))
+            var reagent = quantity.Reagent.Prototype;
+            if (comp.SafeReagents.Contains(reagent) || IsDrinkableBlood(reagent, out _))
                 safe += quantity.Quantity;
         }
 
         return safe >= solution.Volume * comp.SafeDrinkRatio;
     }
 
+    /// <summary>
+    /// Judges what the tumor saw go down this tick. A corrupted stomach throws up ordinary food and a corrupted liver an
+    /// unsafe drink; a masquerading tumor keeps them down but each such meal adds a little nausea.
+    /// </summary>
     private void UpdatePendingIngestion()
     {
         if (_pending.Count == 0)
@@ -92,6 +98,12 @@ public sealed partial class WGHemophageSystem
             if (!rejected)
                 continue;
 
+            if (TryComp<WGHemophageTraitComponent>(uid, out var trait) && trait.Masquerade)
+            {
+                AddNausea((uid, comp), comp.MasqueradeNausea);
+                continue;
+            }
+
             _popup.PopupEntity(Loc.GetString("wg-hemophage-tasted-awful"), uid, uid, PopupType.MediumCaution);
             Sicken((uid, comp), comp.VileNausea);
             _vomit.Vomit(uid, 0f, 0f);
@@ -100,13 +112,10 @@ public sealed partial class WGHemophageSystem
         _pending.Clear();
     }
 
-    /// <summary>The tumor ignores what goes down while dormant, under a taste suppressor, or once it has learned to.</summary>
+    /// <summary>The tumor ignores what goes down while dormant or under a taste suppressor.</summary>
     private bool Tolerates(EntityUid uid, WGHemophageComponent comp)
     {
         if (comp.Dormant)
-            return true;
-
-        if (TryComp<WGHemophageTraitComponent>(uid, out var trait) && trait.Masquerade)
             return true;
 
         return TryComp<WGTasteSuppressedComponent>(uid, out var suppressed) && _timing.CurTime < suppressed.Until;

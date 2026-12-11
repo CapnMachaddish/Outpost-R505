@@ -13,7 +13,7 @@ namespace Content.Server._HL.Traits.Physical;
 /// Applies passive per-type healing to shadekins with ShadekinRegenerationComponent, only in complete darkness.
 /// Used for both the default shadekin base healing and the optional regen traits.
 /// </summary>
-public sealed class ShadekinRegenerationSystem : EntitySystem
+public sealed partial class ShadekinRegenerationSystem : EntitySystem // WOLFGATE(Species): partial, for the wound mend
 {
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
@@ -36,12 +36,18 @@ public sealed class ShadekinRegenerationSystem : EntitySystem
 
             regen.NextUpdate = curTime + TimeSpan.FromSeconds(Math.Max(0.1f, regen.IntervalSeconds));
 
-            if (damageable.TotalDamage <= 0)
-                continue;
+            // WOLFGATE(Species) START: open wounds outlast the damage, and the regen mends them as Platelet Factories does
+            // if (damageable.TotalDamage <= 0)
+            //     continue;
 
             var healSpec = new DamageSpecifier();
             var critMult = _mobState.IsCritical(uid) ? regen.CritMultiplier : 1f;
             var amountPerTick = regen.HealPerSecond * regen.IntervalSeconds * critMult;
+            WgMendWounds(uid, regen, amountPerTick);
+
+            if (damageable.TotalDamage <= 0)
+                continue;
+            // WOLFGATE END
 
             foreach (var healType in regen.HealTypes)
             {

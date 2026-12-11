@@ -1,0 +1,7 @@
+# Each blood, what restores it and how it regenerates: a child of the Medical guide
+# (Resources/Prototypes/Guidebook/medical.yml).
+
+- type: guideEntry
+  id: WGBloodChemistry
+  name: guide-entry-wg-blood-chemistry
+  text: "/ServerInfo/_WG/BloodChemistry/BloodChemistry.xml"

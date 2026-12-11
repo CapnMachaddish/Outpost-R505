@@ -21,4 +21,12 @@ public abstract partial class SharedGasTankSystem
         internalsUid = wearer;
         return true;
     }
+
+    /// <summary>
+    /// Whether the tank has its own connect delay. A hardsuit's built-in tank has none, and isn't held up by it.
+    /// </summary>
+    private bool HasGasTankDelay(EntityUid tank)
+    {
+        return _delay.TryGetDelayInfo(tank, out _, id: GasTankDelay);
+    }
 }

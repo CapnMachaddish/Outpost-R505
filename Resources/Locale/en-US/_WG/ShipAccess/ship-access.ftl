@@ -41,6 +41,8 @@ ship-access-label-guest = Guest
 
 # Server popups
 ship-access-not-owner = Your ID is not an owner of this ship.
+wg-ship-access-guest-no-card = The doors can't be keyed to you: wear or hold your ID card and ask the owner to add it on the Access tab.
+wg-ship-access-guest-no-record = The doors can't be keyed to your ID card: it has no crew record. Ask the owner to let you in.
 ship-access-added = { $name }'s ID card may now open the ship.
 ship-access-add-no-card = They carry no ID card.
 ship-access-add-no-record = Their ID card has no crew record, so no door can be keyed to it.

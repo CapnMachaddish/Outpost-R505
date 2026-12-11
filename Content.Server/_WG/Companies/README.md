@@ -8,9 +8,13 @@ commands, and company identity in the round.
 
 Members whose character is in the lobby during a round get **Join the round as <rank>** in the Company window: they
 spawn at the first standard station with a free slot for the rank's base job (the owner uses the top rank's), with the
-rank title on their ID, mind and station record. Any member who spawns as their member character gets the company on
-their ID's examine text and the company radio channel (`:4`), named after the company tag; membership is checked on
-every send and receive, as for crew radio. A Crew Setup host whose rank has Field crews can fly the crew under the
+rank title on their ID, mind and station record. Any member who spawns as their member character in a Vagrant
+(factionless) job gets the company on their ID's examine text and the company radio channel (`:4`), named after the
+company tag; membership is checked on every send and receive, as for crew radio. Spawning into any faction job
+(including Caelestinus, MMC, TSF, PDV, etc.) temporarily suspends company identity, examine, `:4` comms, rank loadouts,
+payroll, cuts, ship access, the company's NanoChat group, cargo zones and company money (deposit, withdraw and the
+owner's payments) for that spawn while keeping the character's membership intact. Faction-ship crews in Crew Setup
+can't fly under a company. A Crew Setup host whose rank has Field crews can fly the crew under the
 company: its tag shows on crew rows, details and postings, members of the company see its crews first, and its ship
 carries `WGCompanyShipComponent`, which the IFF label shows as `[TAG] Name`.
 

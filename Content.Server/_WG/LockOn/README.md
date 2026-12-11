@@ -2,8 +2,8 @@
 
 One firing solution per ship, shared by the helm and every gunnery console aboard. Middle-click a radar contact to
 lock it; a gunnery console with no weapon selected also locks on a plain left click, so left click keeps firing when
-guns are picked. Free entities on the clicked tile take priority over the grid beneath them, so rocks, debris and
-loose items lock directly; anything on a grid locks that grid, so a ship or asteroid locks as one target. The
+guns are picked, and the release that ends a fire click never touches the lock. Free entities on the clicked tile take
+priority over the grid beneath them, so rocks, debris and loose items lock directly (a sound playing in space never); anything on a grid locks that grid, so a ship or asteroid locks as one target. The
 ship's own hull and everything aboard it are never valid targets. Clicking the same target again, or empty space,
 clears the lock.
 

@@ -75,7 +75,7 @@ public sealed class NanoChatGroupSystem : EntitySystem
         _nextCompanySync = _timing.CurTime + CompanySyncInterval;
         foreach (var (number, profile) in _profiles)
         {
-            SetCompany(number, _companies.GetCompanyOf(profile) is { } id && _companies.CompanyIdentity(id) is { } identity
+            SetCompany(number, _companies.ActiveCompanyOf(profile) is { } id && _companies.CompanyIdentity(id) is { } identity
                 ? (id, identity.Name)
                 : null);
         }

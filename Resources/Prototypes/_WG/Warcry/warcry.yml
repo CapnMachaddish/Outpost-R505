@@ -72,7 +72,6 @@
     - /Audio/Voice/Reptilian/reptilian_scream.ogg
     - /Audio/_WG/EmoteVoices/Scream/hiss6.ogg
     - WGScreamsLizard
-    - HydrakinScream
     sound: { collection: WGWarcryLizardMale }
     female: { collection: WGWarcryLizardFemale }
   - screams:

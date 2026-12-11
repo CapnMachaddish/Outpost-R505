@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client._WG.RoundSetup;
 using Content.Shared._WG.Companies;
+using Content.Shared._WG.FactionLock;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface;
@@ -208,7 +209,7 @@ public sealed partial class WGCompanyWindow
         var editable = IsOwner(own);
         var title = new LineEdit { Text = rank.Title, PlaceHolder = Text("rank-title"), HorizontalExpand = true, Editable = editable };
         var job = new OptionButton { MinWidth = 180, Disabled = !editable };
-        var jobs = WGShipCrewJobs.Jobs.Where(id => _prototypes.HasIndex<JobPrototype>(id)).ToArray();
+        var jobs = RankJobs();
         for (var i = 0; i < jobs.Length; i++)
             job.AddItem(_prototypes.Index<JobPrototype>(jobs[i]).LocalizedName, i);
         job.SelectId(Math.Max(0, Array.IndexOf(jobs, rank.BaseJob)));
@@ -256,6 +257,11 @@ public sealed partial class WGCompanyWindow
         return row;
     }
 
+    /// <summary>The base jobs a rank may take: ship crew jobs with no faction, as the server requires.</summary>
+    private string[] RankJobs() => WGShipCrewJobs.Jobs
+        .Where(id => _prototypes.TryIndex<JobPrototype>(id, out var job) && WGFactionLockPolicy.IsVagrant(job.AssignedCompany.Id))
+        .ToArray();
+
     /// <summary>One rank's fields; read-only unless the member may edit it.</summary>
     private Control RankEditor(WGCompanyDetail own, WGCompanyRank? rank, bool editable)
     {
@@ -266,7 +272,7 @@ public sealed partial class WGCompanyWindow
         wage.Editable = editable;
         cap.Editable = editable;
         var job = new OptionButton { MinWidth = 180, Disabled = !editable };
-        var jobs = WGShipCrewJobs.Jobs.Where(id => _prototypes.HasIndex<JobPrototype>(id)).ToArray();
+        var jobs = RankJobs();
         for (var i = 0; i < jobs.Length; i++)
             job.AddItem(_prototypes.Index<JobPrototype>(jobs[i]).LocalizedName, i);
         job.SelectId(Math.Max(0, Array.IndexOf(jobs, rank?.BaseJob ?? "Contractor")));

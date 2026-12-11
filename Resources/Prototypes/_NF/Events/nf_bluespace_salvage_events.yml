@@ -52,3 +52,4 @@
   - type: ActiveRadio
     channels:
     - Engineering
+  - type: WGBreakableEventGrids # WOLFGATE(Drydock): scrap derelicts are salvage, so drydocks may break them up

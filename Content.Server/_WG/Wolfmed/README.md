@@ -31,6 +31,11 @@ server on one. Infection files its work by body every 5 s (`WolfmedInfectionSyst
 by the time since its own last turn; a corpse or a limb off any body takes a turn every `wolfmed.infection_slow_seconds`
 (30; tests use 5). A step of 5 s or more handed to `Update`, as tests do, advances everything at once as before.
 
+A lung metabolises every gas of a breath, past its organ's three-reagent cap (`MetabolizerSystem.Breath.cs`). The lung
+is emptied at the next exhale, so a gas the cap skipped went out unused. Harpy lungs tick once a breath, and a fourth
+gas such as a trace of smoke cost them a quarter of their breaths, and suffocation damage on and off in station air
+(`WolfmedSmokyAirBreathingTest`).
+
 Design record, in `Docs/_WG/Wolfmed`: `DECISIONS.md` (every decision by milestone and playtest; append to it),
 the death plan (`WOLFMED_DEATH_PLAN.md`) and `WOLFMED_MANIFEST.md`, the port-time file manifest. The generated list below is the list of record for the
 files the module edits outside `_WG`.
@@ -58,6 +63,7 @@ Skipped ("dirty-disposed").
 - [`Content.Server/_WG/Wolfmed/Autodoc/AutodocSystem.Ui.cs`](Autodoc/AutodocSystem.Ui.cs)
 - [`Content.Server/_WG/Wolfmed/Autodoc/AutodocSystem.Undress.cs`](Autodoc/AutodocSystem.Undress.cs)
 - [`Content.Server/_WG/Wolfmed/Autodoc/AutodocSystem.Voice.cs`](Autodoc/AutodocSystem.Voice.cs)
+- [`Content.Server/_WG/Wolfmed/Body/MetabolizerSystem.Breath.cs`](Body/MetabolizerSystem.Breath.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOpticsSystem.cs`](Body/WolfmedOpticsSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOrganConsequenceSystem.cs`](Body/WolfmedOrganConsequenceSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOrganFailureSystem.cs`](Body/WolfmedOrganFailureSystem.cs)
@@ -493,6 +499,7 @@ Skipped ("dirty-disposed").
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlashBiteWoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlashBiteWoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSleepThroughDeathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSleepThroughDeathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlimeCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSlimeCoreTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSmokyAirBreathingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSmokyAirBreathingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSpawnedGearUnequipTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSpawnedGearUnequipTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSpeciesConformanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSpeciesConformanceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSpeciesOrganTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Wolfmed/WolfmedSpeciesOrganTest.cs)
@@ -1260,6 +1267,7 @@ Skipped ("dirty-disposed").
   - reused due list
   - reuse one list and buffer only the metabolizers that are due.
   - the loop below skips these anyway.
+  - a lung takes every gas of a breath, past the cap
 - [`Content.Server/Body/Systems/RespiratorSystem.cs`](../../Body/Systems/RespiratorSystem.cs)
   - M1a
   - M2
@@ -1848,10 +1856,6 @@ Skipped ("dirty-disposed").
   - runs on the IPC's fluid so the pack, IV and autodoc refill it
   - shock already short-circuits the chassis; the Cellular side effect had no repair
   - M4, OD16: Synth is mechanical. A wound host on the machine ladder (plan 3.11, 9.3): the ccu is its
-- [`Resources/Prototypes/_Mono/Body/Organs/hydra.yml`](../../../Resources/Prototypes/_Mono/Body/Organs/hydra.yml)
-  - Wolfmed stomach data, so the organ can be hurt, scanned and treated
-  - Wolfmed liver data, so the organ can be hurt, scanned and treated
-  - M4: OD16 parity, Wolfmed lung data (plan 9.2 group A-prime)
 - [`Resources/Prototypes/_Mono/Body/Organs/protogen.yml`](../../../Resources/Prototypes/_Mono/Body/Organs/protogen.yml)
   - M4: OD16 parity, brain clock (plan 9.2 group C)
   - Wolfmed eyes data, so the organ can be hurt, scanned and treated

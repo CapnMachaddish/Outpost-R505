@@ -30,4 +30,11 @@ public sealed class WGCleanupCVars
     /// </summary>
     public static readonly CVarDef<float> SpaceInterval =
         CVarDef.Create("wg.cleanup.space_interval", 600f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether grid cleanup leaves alone the asteroids and wrecks a world chunk owns. Their chunk deletes them when it
+    /// unloads; cleanup deleting them first only makes the chunk lay out a whole new field the next time it loads.
+    /// </summary>
+    public static readonly CVarDef<bool> KeepFieldDebris =
+        CVarDef.Create("wg.cleanup.keep_field_debris", true, CVar.SERVERONLY);
 }

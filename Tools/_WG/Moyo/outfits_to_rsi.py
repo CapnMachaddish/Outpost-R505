@@ -33,10 +33,14 @@ OUTFITS = {
     "cartel_overcoat": ("OuterClothing", "equipped-OUTERCLOTHING"),
     "hooded_cloak": ("Neck", "equipped-NECK"),
     "cloak_hood": ("Head", "equipped-HELMET"),
+    "abyss_hardsuit": ("OuterClothing", "equipped-OUTERCLOTHING"),
+    "abyss_hardsuit_helmet": ("Head", "equipped-HELMET"),
 }
 # Sheets drawn by hand outside the workbench: name -> (path under the art dir, credit).
 SHEETS = {
     "cartel_overcoat": (os.path.join("aseprite", "Cartel_Overcoat.png"), KIKI_CREDIT),
+    "abyss_hardsuit": (os.path.join("aseprite", "moyo_armor_1.png"), KIKI_CREDIT),
+    "abyss_hardsuit_helmet": (os.path.join("aseprite", "moyo_helmet_1.png"), KIKI_CREDIT),
 }
 
 

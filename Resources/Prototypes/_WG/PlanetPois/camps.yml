@@ -83,35 +83,3 @@
   maxResidents: 4
   # Whoever runs the camp, the first set round the fire; Planetary Warrants post a bounty on them.
   leader: true
-
-# A small xenonid hive, Aerumna's: a hive core in a broken ring of resin with a few doors, a nest of dormant eggs round
-# it and a few drones and runners about. No ship and no guards; the core spreads its own weeds once the ground exists.
-- type: wgPlanetCamp
-  id: WGCampXenoHive
-  name: wg-poi-xeno-hive
-  roadside: false
-  props:
-  - ids: [ HiveCoreXeno ]
-    min: 1
-    max: 1
-    distance: 0
-  - ids: [ WGXenoEggWild ]
-    min: 3
-    max: 4
-    distance: 2
-  - ids: [ WGXenoEggWild ]
-    min: 2
-    max: 3
-    distance: 3
-  - ids: [ WallXenoResin, WallXenoResin, WallXenoResinThick ]
-    min: 16
-    max: 22
-    distance: 5
-  - ids: [ DoorXenoResin ]
-    min: 2
-    max: 3
-    distance: 5
-  residents: !type:NestedSelector
-    tableId: WGFaunaAerumnaHive
-  minResidents: 2
-  maxResidents: 4

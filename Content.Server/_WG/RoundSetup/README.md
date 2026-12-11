@@ -88,6 +88,7 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Spawning.cs`](WGRoundSetupSystem.Spawning.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Status.cs`](WGRoundSetupSystem.Status.cs)
 - [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Titles.cs`](WGRoundSetupSystem.Titles.cs)
+- [`Content.Server/_WG/RoundSetup/WGRoundSetupSystem.Xenos.cs`](WGRoundSetupSystem.Xenos.cs)
 - [`Content.Server/_WG/RoundSetup/WGSafeSpawnSystem.cs`](WGSafeSpawnSystem.cs)
 - [`Content.Server/_WG/RoundSetup/WGShipScenarioComponent.cs`](WGShipScenarioComponent.cs)
 - [`Content.Server/_WG/RoundSetup/WGShipScenarioSystem.Assignment.cs`](WGShipScenarioSystem.Assignment.cs)

@@ -765,6 +765,50 @@
     planet:
       hostiles: 7, 10
 
+# A xenonid hive on Aerumna: put its core down. The core leaves royal jelly and chitin for the crew that does.
+- type: wgContract
+  id: WGContractMarshalsHivePurge
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 4
+  title: wg-contract-marshals-hive-purge
+  briefing: wg-contract-marshals-hive-purge-brief
+  reward: 120000, 140000
+  deposit: 4000
+  minutes: 90
+  weight: 0.6
+  minCrew: 3
+  crewBonus: 0.25
+  # One of the wild hives in Aerumna's cavern (Xenonids/Wild). Worth 2 per level, 2 for the core and each played
+  # xeno's threat (Xenonids/Bounty), times Aerumna's hazard pay; capped at the tier's ceiling.
+  objective: !type:WGContractHunt
+    component: WGWildHive
+    objective: wg-contract-objective-hive
+    perWorth: 20000
+    maxWorth: 19
+
+# A hive full of players, built or wild: priced by the threat of every played xeno in it, so a crowded hive pays a
+# fortune. Posted only for a hive with three or four players in it.
+- type: wgContract
+  id: WGContractMarshalsHiveBounty
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 5
+  title: wg-contract-marshals-hive-bounty
+  briefing: wg-contract-marshals-hive-bounty-brief
+  reward: 100000, 120000
+  deposit: 10000
+  minutes: 120
+  weight: 1
+  minCrew: 4
+  crewBonus: 0.25
+  objective: !type:WGContractHunt
+    component: WGXenoHiveBounty
+    objective: wg-contract-objective-hive-bounty
+    perWorth: 25000
+    minWorth: 14
+    maxWorth: 35
+
 - type: wgContract
   id: WGContractOutpostClaim
   contractor: WGContractorColonialDevelopment

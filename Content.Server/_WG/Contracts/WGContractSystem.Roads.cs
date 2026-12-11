@@ -376,6 +376,37 @@ public sealed partial class WGContractSystem
         contract.HeldChunks = _biome.WgHoldArea((ground, biome, grid), new Box2i(tile - reach, tile + reach + Vector2i.One));
     }
 
+    /// <summary>
+    /// For the next link of a chain after a road sweep: the free site on its world nearest where the sweep ended; null
+    /// for any other contract or if none is free.
+    /// </summary>
+    private int? SweepEndSite(WGContract contract)
+    {
+        if (_proto.Index(contract.Prototype).Objective is not WGContractSweep { Planet: not null } || contract.Points.Count == 0
+            || contract.PlanetGround is not { } ground || !TryComp<WGPlanetPoiComponent>(ground, out var record)
+            || !TryComp<MapGridComponent>(ground, out var grid))
+            return null;
+
+        var end = _map.WorldToTile(ground, grid, contract.Points[^1].Position);
+        int? best = null;
+        var bestDistance = float.MaxValue;
+        for (var i = 0; i < record.Sites.Count; i++)
+        {
+            var site = record.Sites[i];
+            if (site is not { Expeditions: true, ExpeditionClaim: null, ContractClaim: null, City: false })
+                continue;
+
+            var distance = ((site.Bounds.BottomLeft + site.Bounds.TopRight) / 2 - end).Length;
+            if (distance >= bestDistance)
+                continue;
+
+            best = i;
+            bestDistance = distance;
+        }
+
+        return best;
+    }
+
     /// <summary>Lets the chunks a road sweep holds go, but for those another contract or an expedition still holds.</summary>
     private void ReleaseRoadChunks(WGContract contract)
     {

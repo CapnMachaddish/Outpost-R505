@@ -15,7 +15,6 @@
   - SiikMaasTranslator
   # - MarishTranslator # Mono
   - NewKinPidginTranslator # Mono start
-  - HydraspeakTranslator
   - ScratchTranslator
   - SqueakishTranslator
   - NovaCygniClassicalTranslator
@@ -39,7 +38,7 @@
   - SiikMaasTranslatorImplanter
 #  - MarishTranslatorImplanter # Mono
   - NewKinPidginTranslatorImplanter
-  - HydraspeakTranslatorImplanter # Mono start
+  # Mono start # WOLFGATE: dropped a removed language's implanter
   - ScratchTranslatorImplanter
   - SqueakishTranslatorImplanter
   - NovaCygniClassicalTranslatorImplanter

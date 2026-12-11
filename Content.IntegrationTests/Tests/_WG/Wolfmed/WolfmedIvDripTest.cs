@@ -180,7 +180,7 @@ public sealed class WolfmedIvDripTest : WolfmedGameTest
 
             // The examine lines resolve, the plural pack line included.
             var examine = SEntMan.System<ExamineSystemShared>().GetExamineText(drip, patient).ToString();
-            Assert.That(examine, Does.Contain("injecting at 5").And.Contain("blood packs").And.Contain("is connected"),
+            Assert.That(examine, Does.Contain("injecting at 5").And.Contain("universal globin packs").And.Contain("is connected"),
                 examine);
         });
     }

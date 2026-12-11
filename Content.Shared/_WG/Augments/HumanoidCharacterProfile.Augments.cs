@@ -50,6 +50,21 @@ public sealed partial class HumanoidCharacterProfile
         return new(this) { AugmentFound = Among(found, AugmentUnlocks) };
     }
 
+    /// <summary>
+    /// Copy of this profile with another's augments: its picks, implants and owned copies. An imported character keeps
+    /// the slot's, as an import that left a bought augment out would sell it back.
+    /// </summary>
+    public HumanoidCharacterProfile WithAugmentsOf(HumanoidCharacterProfile other)
+    {
+        return new(this)
+        {
+            Augments = new(other.Augments),
+            AugmentImplants = new(other.AugmentImplants),
+            AugmentUnlocks = new(other.AugmentUnlocks),
+            AugmentFound = new(other.AugmentFound),
+        };
+    }
+
     /// <summary>Those of the copies that the others have one for.</summary>
     private static List<ProtoId<WGAugmentPrototype>> Among(IEnumerable<ProtoId<WGAugmentPrototype>> copies,
         List<ProtoId<WGAugmentPrototype>> others)

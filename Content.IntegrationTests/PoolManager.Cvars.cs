@@ -55,9 +55,11 @@ public static partial class PoolManager
         ("wg.ghost.orbit_share_seconds", "0"), // WOLFGATE(Ghost): tests read the orbit list right after changing the world
         ("wg.atmos.unattended_slowdown", "1"), // WOLFGATE(Performance): test grids have nobody near and expect full-speed atmos
         ("wg.shipyard.async_purchase", "false"), // WOLFGATE(Performance): purchase tests check the ship the moment they buy it
+        ("wg.grid_delete_budget_ms", "0"), // WOLFGATE(Performance): tests check a removed hull is gone the tick it goes; spread deletion has its own tests
         ("wolfmed.infection_slow_seconds", "5"), // WOLFGATE(Wolfmed): tests watch a corpse's infection over a few seconds of ticks
         ("wg.unstuck.auto_seconds", "0"), // WOLFGATE(Unstuck): tests put players in walls; the unstuck test turns it on
         ("wg.speech.vacuum_whisper", "false"), // WOLFGATE(Speech): test maps have no air; the vacuum speech test turns it on
+        ("wg.faction_lock.record", "false"), // WOLFGATE(FactionLock): a faction spawn would lock the pooled character for later tests
         (CCVars.StorageLimit.Name, "1")// Frontier: test failures with multiple storage
     };
 }

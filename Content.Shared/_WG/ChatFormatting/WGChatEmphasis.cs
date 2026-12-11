@@ -119,6 +119,28 @@ public static class WGChatEmphasis
         return spans;
     }
 
+    /// <summary>
+    /// Whether <paramref name="message"/> opens with a ^small^ stretch rather than a language prefix: its first ^ pairs
+    /// with a later one, and no ^ is left over for a prefix to have used.
+    /// </summary>
+    public static bool OpensSmall(string message)
+    {
+        if (message.Length == 0 || message[0] != SmallDelimiter)
+            return false;
+
+        if (Pair(message)[0] < 0)
+            return false;
+
+        var count = 0;
+        for (var i = 0; i < message.Length; i++)
+        {
+            if (message[i] == SmallDelimiter && !IsEscaped(message, i))
+                count++;
+        }
+
+        return count % 2 == 0;
+    }
+
     /// <summary>For each character, the index of the delimiter it pairs with, or -1.</summary>
     private static int[] Pair(string message)
     {

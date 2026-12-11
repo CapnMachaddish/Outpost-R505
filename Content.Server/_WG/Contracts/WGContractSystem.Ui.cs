@@ -309,8 +309,10 @@ public sealed partial class WGContractSystem
                         ("active", active)), packed >= count));
                 }
 
-                view.Objectives.Add(new WGContractObjectiveView(Loc.GetString("wg-contract-objective-crate",
-                    ("destination", StationName(contract.Destination))), false));
+                view.Objectives.Add(new WGContractObjectiveView(supply.Planet != null && contract.PlanetGround is { } world
+                    && !TerminatingOrDeleted(world)
+                    ? Loc.GetString("wg-contract-objective-crate-planet", ("world", Name(world)), ("destination", StationName(contract.Destination)))
+                    : Loc.GetString("wg-contract-objective-crate", ("destination", StationName(contract.Destination))), false));
                 break;
             }
             case WGContractBounty:
@@ -397,6 +399,10 @@ public sealed partial class WGContractSystem
         if (proto.Objective is WGContractSweep { Planet: not null })
             view.Location = RoadLocation(contract, active);
 
+        // A planetside supply has no site: its goods come from the world and go to its depots.
+        if (proto.Objective is WGContractSupply { Planet: not null } && contract.PlanetGround is { } ground && !TerminatingOrDeleted(ground))
+            view.Location = Loc.GetString("wg-contract-location-supply-planet", ("world", Name(ground)));
+
         return view;
     }
 
@@ -407,7 +413,7 @@ public sealed partial class WGContractSystem
         if (crewSize <= 1 && proto.MinCrew <= 1)
             return null;
 
-        var size = Math.Max(crewSize, proto.MinCrew);
+        var size = Shares(proto, crewSize);
         var pool = CrewPool(contract.Reward, proto, size);
         return Loc.GetString("wg-contract-share", ("size", size), ("pool", pool), ("each", pool / size));
     }

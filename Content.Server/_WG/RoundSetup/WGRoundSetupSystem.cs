@@ -242,6 +242,12 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 success = SetPersonalTitle(own, user, msg.RoleName);
                 break;
             case WGRoundSetupAction.Create when own == null && msg.Scenario == WGRoundScenario.Formed && CanJoinLive(session):
+                // A xeno belongs to the hive, not a crew.
+                if (RefuseXenoCrew(session))
+                {
+                    error = XenoCrewRefused;
+                    break;
+                }
                 if (_lobbies.Count >= 64)
                     break;
                 if (!WGRoundSetupPolicy.TryNormalizeTitle(msg.Title, out var formedTitle))
@@ -281,7 +287,7 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                     Code = NewCode(), Title = title, Description = description };
                 _lobbies.Add(created.Id, created);
                 RegisterMember(created, session, new Member { Name = session.Name });
-                if (msg.CompanyId is { } createdCompany && _companies.CanFieldCrew(session, createdCompany))
+                if (msg.Scenario != WGRoundScenario.FactionShip && msg.CompanyId is { } createdCompany && _companies.CanFieldCrew(session, createdCompany))
                     created.CompanyId = createdCompany;
                 success = true;
                 break;
@@ -488,6 +494,9 @@ public sealed partial class WGRoundSetupSystem : EntitySystem
                 lobby.ShipStart = WGShipStartLocation.RandomSpace;
                 if (lobby.Scenario == WGRoundScenario.FactionShip)
                 {
+                    // A faction crew serves its faction, never a player company.
+                    if (lobby.CompanyId != null)
+                        SetCrewCompany(lobby, session, null);
                     foreach (var entry in lobby.Members.Values)
                         entry.Title = string.Empty;
                     foreach (var entry in lobby.Roles.Values)

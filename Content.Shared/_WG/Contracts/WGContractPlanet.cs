@@ -34,6 +34,10 @@ public sealed partial class WGContractWorldFaunaPrototype : IPrototype
     [DataField(required: true)]
     public ProtoId<WGPlanetSurfacePrototype> World;
 
+    /// <summary>What planetside work on the world pays against its template: more on the harder worlds.</summary>
+    [DataField]
+    public float HazardPay = 1f;
+
     /// <summary>Common hostiles, the bulk of any site.</summary>
     [DataField(required: true)]
     public List<EntProtoId> Light = new();

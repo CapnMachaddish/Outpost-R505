@@ -93,10 +93,13 @@ public sealed partial class WGMiningBeamSystem : EntitySystem
         UpdateCockpits(true);
     }
 
-    /// <summary>The ship a working gunnery console speaks for.</summary>
+    /// <summary>The ship a working gunnery console speaks for, or null if it is off, loose or gone.</summary>
     private EntityUid? GunneryGrid(EntityUid console)
     {
-        var xform = Transform(console);
+        // A cockpit link can outlive its console for a tick.
+        if (!TryComp(console, out TransformComponent? xform))
+            return null;
+
         return xform.Anchored && this.IsPowered(console, EntityManager) ? xform.GridUid : null;
     }
 

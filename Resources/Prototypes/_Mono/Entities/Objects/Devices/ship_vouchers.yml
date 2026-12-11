@@ -775,6 +775,7 @@
     # WOLFGATE(Shipyard) START: new CASC T0 ships on the Colonial voucher
     - Arbiter
     - Magistrat
+    - Prosecutor
     # WOLFGATE END
 
 # Start T1
@@ -800,6 +801,6 @@
     vessels:
     - Petra
     # WOLFGATE(Shipyard) START: new CASC T1 ships on the Colonial voucher
-    - Prosecutor
     - Bailiff
+    - WGRoswell # the Judges' own T1; the guard voucher it was on is no longer issued
     # WOLFGATE END

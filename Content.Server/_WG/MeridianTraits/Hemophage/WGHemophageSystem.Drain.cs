@@ -2,6 +2,7 @@ using Content.Server.Bible.Components;
 using Content.Server.Body.Components;
 using Content.Shared._Common.Consent;
 using Content.Shared._NF.Implants.Components;
+using Content.Shared._WG.BloodChemistry;
 using Content.Shared._WG.MeridianTraits.Hemophage;
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
@@ -12,7 +13,6 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Popups;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.MeridianTraits.Hemophage;
@@ -40,19 +40,29 @@ public sealed partial class WGHemophageSystem
         SubscribeLocalEvent<WGHemophageDrainerComponent, ComponentShutdown>(OnDrainerShutdown);
         SubscribeLocalEvent<WGHemophageDrainerComponent, WGHemophageDrainActionEvent>(OnDrainAction);
         SubscribeLocalEvent<WGHemophageDrainerComponent, WGHemophageDrainDoAfterEvent>(OnDrainDoAfter);
+        InitializeAsk();
+        InitializeExamine();
     }
 
     private void OnDrainerStartup(Entity<WGHemophageDrainerComponent> ent, ref ComponentStartup args)
     {
         _actions.AddAction(ent, ref ent.Comp.DrainAction, ent.Comp.DrainActionId);
+        _actions.AddAction(ent, ref ent.Comp.AskAction, ent.Comp.AskActionId);
         if (TryComp<WGHemophageComponent>(ent, out var hemophage) && hemophage.Dormant)
+        {
             _actions.SetEnabled(ent.Comp.DrainAction, false);
+            _actions.SetEnabled(ent.Comp.AskAction, false);
+        }
     }
 
     private void OnDrainerShutdown(Entity<WGHemophageDrainerComponent> ent, ref ComponentShutdown args)
     {
-        if (!TerminatingOrDeleted(ent))
-            _actions.RemoveAction(ent, ent.Comp.DrainAction);
+        WithdrawAsksBy(ent);
+        if (TerminatingOrDeleted(ent))
+            return;
+
+        _actions.RemoveAction(ent, ent.Comp.DrainAction);
+        _actions.RemoveAction(ent, ent.Comp.AskAction);
     }
 
     private void OnDrainAction(Entity<WGHemophageDrainerComponent> ent, ref WGHemophageDrainActionEvent args)
@@ -67,7 +77,7 @@ public sealed partial class WGHemophageSystem
             return;
         }
 
-        if (!CanDrain(ent, blood, victim))
+        if (!CanDrain(ent, blood, victim, out _))
             return;
 
         if (!_consent.HasConsent(victim, DrainConsent))
@@ -93,7 +103,7 @@ public sealed partial class WGHemophageSystem
 
     private WGHemophageComponent Rules(EntityUid drinker) => CompOrNull<WGHemophageComponent>(drinker) ?? DrainDefaults;
 
-    /// <summary>The most blood this drinker can hold: a hemophage's reserve, or a full bloodstream for anyone else.</summary>
+    /// <summary>The most blood this drinker can hold: a hemophage's whole pool, or a full bloodstream for anyone else.</summary>
     private FixedPoint2 DrinkerMax(EntityUid drinker, BloodstreamComponent blood)
     {
         return TryComp<WGHemophageComponent>(drinker, out var hemophage)
@@ -101,9 +111,40 @@ public sealed partial class WGHemophageSystem
             : blood.BloodMaxVolume;
     }
 
-    /// <summary>Checks the victim is someone whose blood the tongue will take, explaining why not.</summary>
-    private bool CanDrain(EntityUid uid, BloodstreamComponent blood, EntityUid victim)
+    /// <summary>
+    /// Whether <paramref name="drinker"/> can ask to drink from <paramref name="donor"/> now, telling the drinker why
+    /// not. The consent toggle is not checked here: a willing donor has agreed. A donor the tongue won't touch, such as
+    /// a chaplain, is told nothing and sets <paramref name="declined"/>, so the ask can read as a plain no.
+    /// </summary>
+    public bool CanFeedOn(EntityUid drinker, EntityUid donor, out bool declined)
     {
+        declined = false;
+        return TryComp<BloodstreamComponent>(drinker, out var blood)
+               && CanDrain(drinker, blood, donor, true, out _, out declined);
+    }
+
+    /// <summary>The blood meal a donor's blood is to a drinker: an animal's whatever its blood, else its blood's own.</summary>
+    public WGBloodMealPrototype DonorMeal(EntityUid drinker, EntityUid donor, BloodstreamComponent donorBlood)
+    {
+        return IsAnimal(Rules(drinker), donor) ? _meals.GetAnimalMeal() : _meals.GetMeal(donorBlood.BloodReagent);
+    }
+
+    /// <summary>Checks the donor is someone whose blood the tongue will take, explaining why not.</summary>
+    private bool CanDrain(EntityUid uid, BloodstreamComponent blood, EntityUid victim, out WGBloodMealPrototype? meal)
+    {
+        return CanDrain(uid, blood, victim, false, out meal, out _);
+    }
+
+    /// <summary>
+    /// Checks the donor is someone whose blood the tongue will take, explaining why not. For an ask
+    /// (<paramref name="asked"/>), a blessed or garlic-laced donor is not a bite flinched from: neither of them is
+    /// told anything and <paramref name="declined"/> is set instead.
+    /// </summary>
+    private bool CanDrain(EntityUid uid, BloodstreamComponent blood, EntityUid victim, bool asked,
+        out WGBloodMealPrototype? meal, out bool declined)
+    {
+        meal = null;
+        declined = false;
         var rules = Rules(uid);
         if (BloodOf(uid, blood) >= DrinkerMax(uid, blood))
         {
@@ -117,15 +158,27 @@ public sealed partial class WGHemophageSystem
             return false;
         }
 
-        if (!TryComp<BloodstreamComponent>(victim, out var victimBlood)
-            || victimBlood.BloodReagent != blood.BloodReagent && !rules.ForeignBloods.Contains(victimBlood.BloodReagent)
-            || BloodOf(victim, victimBlood) <= FixedPoint2.Zero)
+        if (!TryComp<BloodstreamComponent>(victim, out var victimBlood) || BloodOf(victim, victimBlood) <= FixedPoint2.Zero)
         {
             _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-unsuitable", ("target", victim)), uid, uid, PopupType.SmallCaution);
             return false;
         }
 
-        if (HasComp<BibleUserComponent>(victim) || HasComp<BibleUserImplantComponent>(victim))
+        var found = DonorMeal(uid, victim, victimBlood);
+        if (found.Refused)
+        {
+            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-unsuitable", ("target", victim)), uid, uid, PopupType.SmallCaution);
+            return false;
+        }
+
+        var holy = HasComp<BibleUserComponent>(victim) || HasComp<BibleUserImplantComponent>(victim);
+        if (asked && (holy || HasRepellent(rules, victim, victimBlood)))
+        {
+            declined = true;
+            return false;
+        }
+
+        if (holy)
         {
             _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-holy-victim", ("user", uid)), victim, victim, PopupType.MediumCaution);
             _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-holy", ("target", victim)), uid, uid, PopupType.MediumCaution);
@@ -139,12 +192,13 @@ public sealed partial class WGHemophageSystem
             return false;
         }
 
-        if (IsFoul(rules, victim, blood, victimBlood) && BloodOf(uid, blood) >= blood.BloodMaxVolume * rules.AnimalBloodCapRatio)
+        if (found.Fill > 0f && BloodOf(uid, blood) >= BloodLimit(uid, blood, found))
         {
-            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-animal-full"), uid, uid, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-capped"), uid, uid, PopupType.SmallCaution);
             return false;
         }
 
+        meal = found;
         return true;
     }
 
@@ -154,17 +208,11 @@ public sealed partial class WGHemophageSystem
                && chemicals.GetTotalPrototypeQuantity(rules.RepellentReagent) > FixedPoint2.Zero;
     }
 
-    /// <summary>Anything but a person, monkeys included: its blood is thin, foul and never satisfies.</summary>
+    /// <summary>Anything but a person, monkeys and kobolds included: its blood is an animal's, whatever its reagent.</summary>
     private bool IsAnimal(WGHemophageComponent rules, EntityUid victim)
     {
         return !TryComp<HumanoidAppearanceComponent>(victim, out var humanoid)
                || rules.LesserSpecies.Contains(humanoid.Species);
-    }
-
-    /// <summary>Blood the tumor takes but scorns: an animal's, or another species' own kind.</summary>
-    private bool IsFoul(WGHemophageComponent rules, EntityUid victim, BloodstreamComponent blood, BloodstreamComponent victimBlood)
-    {
-        return IsAnimal(rules, victim) || victimBlood.BloodReagent != blood.BloodReagent;
     }
 
     private void OnDrainDoAfter(Entity<WGHemophageDrainerComponent> ent, ref WGHemophageDrainDoAfterEvent args)
@@ -195,66 +243,70 @@ public sealed partial class WGHemophageSystem
     /// <returns>The blood taken from the victim.</returns>
     public FixedPoint2 TryFeed(EntityUid drinker, EntityUid victim)
     {
-        if (!TryComp<BloodstreamComponent>(drinker, out var blood) || !TryComp<BloodstreamComponent>(victim, out var victimBlood)
-            || !CanDrain(drinker, blood, victim))
+        return Feed(drinker, victim, 1f, willing: false);
+    }
+
+    /// <summary>
+    /// One feed from a living donor, without any hold: up to a bite of their blood, of which
+    /// <paramref name="yield"/> times the meal's fill reaches the drinker. A willing feed passes
+    /// <see cref="WGHemophageComponent.WillingYield"/> and <paramref name="willing"/>, which changes only what the donor
+    /// reads. Checks the same refusals as a bite, but not the consent toggle.
+    /// </summary>
+    /// <returns>The blood taken from the donor.</returns>
+    public FixedPoint2 Feed(EntityUid drinker, EntityUid donor, float yield, bool willing)
+    {
+        if (!TryComp<BloodstreamComponent>(drinker, out var blood) || !TryComp<BloodstreamComponent>(donor, out var donorBlood))
             return FixedPoint2.Zero;
 
+        if (!CanDrain(drinker, blood, donor, willing, out var meal, out var declined) || meal == null)
+        {
+            if (declined)
+                Declined(drinker, donor);
+            return FixedPoint2.Zero;
+        }
+
         var rules = Rules(drinker);
-        var hemophage = CompOrNull<WGHemophageComponent>(drinker);
-        var normal = blood.BloodMaxVolume;
-        var animal = IsAnimal(rules, victim);
-        var foul = IsFoul(rules, victim, blood, victimBlood);
-        var player = !foul && HasComp<ActorComponent>(victim);
-        var cap = FixedPoint2.Min(DrinkerMax(drinker, blood), foul ? normal * rules.AnimalBloodCapRatio : DrinkerMax(drinker, blood));
-        var bite = normal * rules.BiteRatio;
-        var drained = FixedPoint2.Min(BloodOf(victim, victimBlood), FixedPoint2.Min(bite, cap - BloodOf(drinker, blood)));
+        var bite = blood.BloodMaxVolume * rules.BiteRatio;
+        var limit = BloodLimit(drinker, blood, meal);
+        var drained = FixedPoint2.Min(BloodOf(donor, donorBlood), bite);
+        var fill = meal.Fill * yield;
+        if (fill > 0f)
+            drained = FixedPoint2.Min(drained, (limit - BloodOf(drinker, blood)) / fill);
         if (drained <= FixedPoint2.Zero)
             return FixedPoint2.Zero;
 
-        TakeBlood(victim, victimBlood, drained);
-        var gained = drained * (player ? rules.PlayerBloodMultiplier : 1f);
-        if (hemophage != null)
-            AddBlood((drinker, hemophage, blood), gained, cap);
-        else
-            _bloodstream.TryModifyBloodLevel(drinker, FixedPoint2.Min(gained, cap - BloodOf(drinker, blood)), blood);
+        drained = TakeBlood(donor, donorBlood, drained);
+        Intake(drinker, meal, drained, WGBloodIntake.LivingDonor, donor, yield);
+        MarkBitten(donor, rules.BiteMarkDuration);
 
-        var victimLeft = BloodOf(victim, victimBlood);
+        var donorLeft = BloodOf(donor, donorBlood);
+        var how = willing ? "was given" : "drained";
+        var mealId = meal.ID;
         _adminLog.Add(LogType.Action, LogImpact.Medium,
-            $"{ToPrettyString(drinker):player} drained {drained}u of blood from {ToPrettyString(victim):target} (new blood volume: {victimLeft}u)");
+            $"{ToPrettyString(drinker):player} {how} {drained}u of blood from {ToPrettyString(donor):target} (meal {mealId}, new blood volume: {donorLeft}u)");
 
-        _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-victim", ("user", drinker)), victim, victim, PopupType.MediumCaution);
-        var message = animal ? "wg-hemophage-drain-animal"
-            : foul ? "wg-hemophage-drain-foreign"
-            : player ? "wg-hemophage-drain-player"
-            : "wg-hemophage-drain-person";
-        _popup.PopupEntity(Loc.GetString(message, ("target", victim)), drinker, drinker);
+        var donorMessage = willing ? "wg-hemophage-feed-donor" : "wg-hemophage-drain-victim";
+        _popup.PopupEntity(Loc.GetString(donorMessage, ("user", drinker)), donor, donor, PopupType.MediumCaution);
+
+        var taste = meal.Taste is { } tasteId ? Loc.GetString(tasteId) : string.Empty;
+        _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-drink", ("target", donor), ("taste", taste)), drinker, drinker);
         _audio.PlayPvs(DrinkSound, drinker, AudioParams.Default.WithVolume(-2f));
 
-        if (drained < bite && BloodOf(drinker, blood) >= DrinkerMax(drinker, blood) - bite)
+        if (drained < bite && BloodOf(drinker, blood) >= limit - bite * fill)
             _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-slaked"), drinker, drinker);
 
-        var victimNormal = victimBlood.BloodMaxVolume;
-        if (victimLeft <= victimNormal * rules.PaleRatio)
+        var donorNormal = donorBlood.BloodMaxVolume;
+        if (donorLeft <= donorNormal * rules.PaleRatio)
         {
             _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-pale"), drinker, drinker, PopupType.SmallCaution);
-            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-pale-victim"), victim, victim, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-pale-victim"), donor, donor, PopupType.MediumCaution);
         }
 
-        if (player && hemophage != null)
-        {
-            hemophage.SatiatedUntil = _timing.CurTime + hemophage.SatiatedDuration;
-            _alerts.ShowAlert(drinker, hemophage.SatiatedAlert);
-            hemophage.Nausea *= hemophage.PlayerBloodNauseaMultiplier;
-        }
-
-        if (foul && hemophage != null)
-            Sicken((drinker, hemophage), hemophage.VileNausea);
-
-        var deathLine = victimNormal * rules.DeathRatio;
-        if (victimLeft <= deathLine)
-            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-dry", ("target", victim)), drinker, drinker, PopupType.LargeCaution);
-        else if (victimLeft - bite <= deathLine)
-            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-hesitate", ("target", victim)), drinker, drinker, PopupType.MediumCaution);
+        var deathLine = donorNormal * rules.DeathRatio;
+        if (donorLeft <= deathLine)
+            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-dry", ("target", donor)), drinker, drinker, PopupType.LargeCaution);
+        else if (donorLeft - bite <= deathLine)
+            _popup.PopupEntity(Loc.GetString("wg-hemophage-drain-hesitate", ("target", donor)), drinker, drinker, PopupType.MediumCaution);
 
         return drained;
     }

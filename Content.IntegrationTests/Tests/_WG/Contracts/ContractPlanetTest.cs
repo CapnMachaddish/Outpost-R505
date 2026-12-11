@@ -15,13 +15,17 @@ using Content.Shared._WG.Contracts;
 using Content.Shared._WG.Planets;
 using Content.Shared._Mono.NoDeconstruct;
 using Content.Shared.CCVar;
+using Content.Shared.Damage.Systems;
 using Content.Shared.Doors.Components;
 using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
+using Content.Server.Storage.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Maps;
 using Content.Shared.Mind;
 using Content.Shared.Physics;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
@@ -268,6 +272,31 @@ public sealed class ContractPlanetTest
                 Assert.That(nests.CavernGrid, Is.Null, "The chamber was not given back.");
                 Assert.That(held.Any(chunk => biomes.WgIsHeld(cavern, chunk)), Is.False, "The chamber's rock is still held.");
             });
+
+            // Deep survey: once the surface survey completes, its core link is posted for the same crew on the same
+            // world, holding no surface site, and taken it claims a chamber in that world's cavern.
+            await server.WaitAssertion(() =>
+            {
+                var survey = Take(contracts, mob, board, "WGContractDeepSurvey", crewCheck: false);
+                Assert.That(survey.PlanetGround, Is.EqualTo(ground));
+                Assert.That(survey.PlanetSite, Is.Not.Null, "The survey claimed no surface site.");
+                var surveySite = survey.PlanetSite!.Value;
+                Complete.Invoke(contracts, new object[] { survey });
+
+                var core = contracts.All.Single(c => c.Prototype == "WGContractDeepSurveyCore" && c.Status == WGContractStatus.Offered);
+                Assert.That(core.ReservedFor, Is.EqualTo(pair.Player!.UserId), "The core link was not held for the crew.");
+                Assert.That(core.PlanetGround, Is.EqualTo(ground), "The core link left the survey's world.");
+                Assert.That(core.PreferredSite, Is.Null, "The cavern link held a surface site.");
+                Assert.That(entMan.GetComponent<WGPlanetPoiComponent>(ground).Sites[surveySite].ContractClaim, Is.Null,
+                    "The survey's surface site was not given back.");
+
+                core.Deposit = 0;
+                Assert.That(contracts.ForceAccept(mob, core.Id, board), Is.True);
+                Assert.That(core.CavernGrid, Is.EqualTo(cavern), "The core link did not go down into the world's cavern.");
+                Assert.That(core.Beacon, Is.Null, "A cavern recovery came with an extraction beacon.");
+                Assert.That(core.PlanetGround, Is.EqualTo(ground));
+                Assert.That(contracts.TryAbandon(contracts.HolderOf(mob)!.Value, core.Id), Is.True);
+            });
         }
         finally
         {
@@ -355,6 +384,14 @@ public sealed class ContractPlanetTest
                 Assert.That(entMan.GetComponent<WGPoiSignalComponent>(site.Signal).Revealed, Is.True, "The site's signal was not named.");
                 Assert.That(dens.Targets, Has.Count.InRange(2, 3));
                 Assert.That(dens.Spawned, Has.Count.InRange(4, 6), "The site was not armed with the world's wildlife.");
+
+                // Ecology supply takes no site: it starts on the world while its only site is held.
+                var ecology = Take(contracts, mob, board, "WGContractEcologyVerda", false);
+                Assert.That(ecology.PlanetGround, Is.EqualTo(ground));
+                Assert.That(ecology.PlanetWorld, Is.EqualTo(PlanetFixture.SurfaceProto));
+                Assert.That(ecology.PlanetSite, Is.Null, "Ecology supply claimed a site.");
+                Assert.That(contracts.TryAbandon(contracts.HolderOf(mob)!.Value, ecology.Id), Is.True);
+
                 foreach (var native in dens.Spawned)
                 {
                     var id = entMan.GetComponent<MetaDataComponent>(native).EntityPrototype!.ID;
@@ -528,6 +565,7 @@ public sealed class ContractPlanetTest
             WGContract claim = default!;
             EntityUid first = default, second = default;
             Vector2i clearA = default, clearB = default;
+            var standing = new HashSet<EntityUid>();
             await server.WaitAssertion(() =>
             {
                 claim = Take(contracts, mob, board, "WGContractOutpostClaim", crewCheck: false);
@@ -549,6 +587,15 @@ public sealed class ContractPlanetTest
                 var clear = ClearTiles(entMan, ground, site).Take(2).ToList();
                 Assert.That(clear, Has.Count.EqualTo(2), "The site has no two clear tiles.");
                 (clearA, clearB) = (clear[0], clear[1]);
+
+                // The site's own buildings may hold the same machines; only what the kits unfold counts.
+                var machines = entMan.EntityQueryEnumerator<MetaDataComponent>();
+                while (machines.MoveNext(out var uid, out var meta))
+                {
+                    if (meta.EntityPrototype?.ID is "WGContractOutpostBeacon" or "Autolathe")
+                        standing.Add(uid);
+                }
+
                 foreach (var kit in claim.Items)
                 {
                     xforms.SetCoordinates(kit, new EntityCoordinates(ground, new Vector2(clearA.X + 0.5f, clearA.Y + 0.5f)));
@@ -574,7 +621,8 @@ public sealed class ContractPlanetTest
                 var query = entMan.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
                 while (query.MoveNext(out var uid, out var meta, out var xform))
                 {
-                    if (meta.EntityPrototype?.ID is "WGContractOutpostBeacon" or "Autolathe" && xform.MapUid == ground && xform.Anchored)
+                    if (meta.EntityPrototype?.ID is "WGContractOutpostBeacon" or "Autolathe" && xform.MapUid == ground && xform.Anchored
+                        && !standing.Contains(uid) && site.Bounds.Contains(Tile(entMan, uid)))
                         built.Add(uid);
                 }
 
@@ -602,6 +650,69 @@ public sealed class ContractPlanetTest
                 Assert.That(contracts.TryAbandon(holder, next.Id), Is.True);
                 Assert.That(site.ContractClaim, Is.Null, "Abandoning the link did not give the site back.");
             });
+
+            // A chain's construct link comes down by drop pod beside its site, the kits inside, not at the board.
+            await server.WaitAssertion(() =>
+            {
+                var power = contracts.PostOffer("WGContractOutpostPower")!;
+                Assert.That(power, Is.Not.Null);
+                power.ReservedFor = holder.User;
+                power.Deposit = 0;
+                Assert.That(contracts.ForceAccept(mob, power.Id, board), Is.True);
+                var pods = new List<EntityUid>();
+                var query = entMan.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+                while (query.MoveNext(out var uid, out var meta, out var xform))
+                {
+                    if (meta.EntityPrototype?.ID == "WGContractDropPod")
+                        pods.Add(uid);
+                }
+
+                Assert.That(pods, Has.Count.EqualTo(1), "The chain link's kits did not come down by drop pod.");
+                Assert.That(entMan.GetComponent<TransformComponent>(pods[0]).MapUid, Is.EqualTo(power.PlanetGround), "The pod landed off the site's world.");
+                var bounds = power.SiteBounds!.Value;
+                var centre = (bounds.BottomLeft + bounds.TopRight) / 2;
+                Assert.That((Tile(entMan, pods[0]) - centre).Length,
+                    Is.InRange((float) WGContractSystem.DropPodMinRange, (float) WGContractSystem.DropPodMaxRange), "The pod landed out of range of the site.");
+                var storage = entMan.GetComponent<EntityStorageComponent>(pods[0]);
+                Assert.That(power.Items, Is.Not.Empty);
+                Assert.That(power.Items.All(kit => storage.Contents.Contains(kit)), Is.True, "The kits are not inside the pod.");
+                Assert.That(contracts.TryAbandon(holder, power.Id), Is.True);
+            });
+
+            // A planetside recovery comes with an extraction beacon: used by the find, it completes the job at 85% of its pay.
+            await server.WaitAssertion(() =>
+            {
+                var lift = Take(contracts, mob, board, "WGContractColonyPlanetRecorder", crewCheck: false);
+                Assert.That(lift.Items, Is.Not.Empty);
+                Entity<WGContractBeaconComponent>? beacon = null;
+                var query = entMan.EntityQueryEnumerator<WGContractBeaconComponent>();
+                while (query.MoveNext(out var uid, out var comp))
+                {
+                    if (comp.Contract == lift.Id)
+                        beacon = (uid, comp);
+                }
+
+                Assert.That(beacon, Is.Not.Null, "The recovery came with no extraction beacon.");
+                Assert.That(entMan.System<SharedHandsSystem>().IsHolding(mob, beacon!.Value.Owner), Is.True,
+                    "The beacon was not put in the taker's hand.");
+                var at = entMan.GetComponent<TransformComponent>(lift.Items[0]).Coordinates;
+                // Off the world's surface, it sends nothing up.
+                Assert.That(contracts.TryExtract(beacon.Value, mob), Is.False, "The beacon sent up a find from off its world.");
+                entMan.System<SharedContainerSystem>().TryRemoveFromContainer(beacon.Value.Owner, true);
+                foreach (var item in lift.Items)
+                {
+                    xforms.SetCoordinates(item, at);
+                }
+
+                xforms.SetCoordinates(beacon.Value, at);
+                var owed = contracts.Owed(holder);
+                var expected = WGContractSystem.CrewPool((int) System.Math.Round(lift.Reward * WGContractSystem.ExtractionPay),
+                    server.ResolveDependency<IPrototypeManager>().Index<WGContractPrototype>(lift.Prototype), 1);
+                Assert.That(contracts.TryExtract(beacon.Value, mob), Is.True, "The beacon did not send the find up.");
+                Assert.That(lift.Status, Is.EqualTo(WGContractStatus.Completed), "Extracting the find did not complete the recovery.");
+                Assert.That(contracts.Owed(holder) - owed, Is.EqualTo(expected), "The extraction did not pay 85% of the fee.");
+            });
+            await pair.RunTicksSync(5);
 
             // The chain's commission is handed in at its outpost: not at the board's station, but beside a built beacon.
             WGContract commission = default!;
@@ -637,11 +748,14 @@ public sealed class ContractPlanetTest
             });
 
             // Every planetside template in the game starts on the site with its objective inside it, and gives the site back.
-            // Road sweeps and cavern contracts claim no surface site; their own tests cover them.
+            // Road sweeps, cavern contracts and ecology supply claim no surface site; their own tests cover them. Only
+            // this fixture's world is built, so a template kept to other worlds can't post here.
             await server.WaitAssertion(() =>
             {
                 var planetside = proto.EnumeratePrototypes<WGContractPrototype>()
-                    .Where(p => p.Objective.Planet is { Cavern: false } && p.Objective is not WGContractSweep).ToList();
+                    .Where(p => p.Objective.Planet is { Cavern: false } planet
+                                && (planet.Worlds.Count == 0 || planet.Worlds.Contains(PlanetFixture.SurfaceProto))
+                                && p.Objective is not (WGContractSweep or WGContractSupply)).ToList();
                 Assert.That(planetside, Has.Count.GreaterThan(10));
                 foreach (var template in planetside)
                 {
@@ -683,6 +797,9 @@ public sealed class ContractPlanetTest
             {
                 archive = Take(contracts, mob, board, "WGContractSevPlanetArchive", crewCheck: false);
                 before = archive.Spawned.Count;
+                // The sites' guards maul whoever stands at the terminal, and a downed crew runs no download.
+                entMan.System<Content.Server.Administration.Systems.RejuvenateSystem>().PerformRejuvenate(mob);
+                entMan.System<SharedGodmodeSystem>().EnableGodmode(mob);
                 Assert.That(contracts.View(archive).Coordinates,
                     Is.EqualTo(entMan.System<SharedTransformSystem>().GetMapCoordinates(archive.Targets[0]).Position),
                     "The archive's app does not point at its terminal.");
@@ -730,6 +847,7 @@ public sealed class ContractPlanetTest
                 Assert.That(hold.Spawned.Count, Is.GreaterThan(before + 2), "The download's waves did not come.");
                 Assert.That(Bosses(entMan, fauna, hold.Spawned), Is.EqualTo(1), "A download wave brought another boss.");
                 Assert.That(contracts.TryAbandon(holder, hold.Id), Is.True);
+                entMan.System<SharedGodmodeSystem>().DisableGodmode(mob);
                 xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             });
 
@@ -889,6 +1007,9 @@ public sealed class ContractPlanetTest
             }
         }
     }
+
+    /// <summary>Completes a live contract at once, as its objective being met would.</summary>
+    internal static readonly MethodInfo Complete = typeof(WGContractSystem).GetMethod("Complete", BindingFlags.NonPublic | BindingFlags.Instance)!;
 
     private static WGContract Take(WGContractSystem contracts, EntityUid mob, EntityUid board, string id, bool crewCheck = true)
     {

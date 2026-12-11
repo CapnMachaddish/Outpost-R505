@@ -215,13 +215,27 @@ public sealed class AugmentCombatImplantsTest
             entities.EventBus.RaiseLocalEvent(mob, ref back);
             Assert.That(back.Reflected, Is.False, "A beam from behind was stopped.");
 
-            // A blow from in front is soaked; one from behind lands.
+            // A blow from in front is soaked, and tires the holder as a guard would; one from behind lands.
             var drained = shield.Charge;
             var position = transform.GetWorldPosition(mob);
+            var staminaComp = entities.GetComponent<StaminaComponent>(mob);
+            var rested = staminaComp.StaminaDamage;
             transform.SetWorldPosition(attacker, position + facing);
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 10),
                 origin: attacker, tool: attacker);
             Assert.That(shield.Charge, Is.EqualTo(drained - 10).Within(0.01), "A blow from in front wasn't blocked.");
+            Assert.That(staminaComp.StaminaDamage, Is.GreaterThan(rested), "A blocked blow didn't tire the holder.");
+
+            // A holder too winded to pay is broken through: the blow lands and the charge is spared.
+            var staminaSystem = server.System<StaminaSystem>();
+            staminaSystem.TakeStaminaDamage(mob, staminaComp.CritThreshold - 1 - staminaComp.StaminaDamage);
+            var hurt = entities.GetComponent<DamageableComponent>(mob).TotalDamage;
+            damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 10),
+                origin: attacker, tool: attacker);
+            Assert.That(shield.Charge, Is.EqualTo(drained - 10).Within(0.01), "A winded holder's shield still took the blow.");
+            Assert.That(entities.GetComponent<DamageableComponent>(mob).TotalDamage, Is.GreaterThan(hurt),
+                "A winded holder wasn't broken through.");
+            staminaSystem.TakeStaminaDamage(mob, -staminaComp.StaminaDamage);
             transform.SetWorldPosition(attacker, position - facing);
             damageable.TryChangeDamage(mob, new DamageSpecifier(proto.Index<DamageTypePrototype>("Blunt"), 10),
                 origin: attacker, tool: attacker);

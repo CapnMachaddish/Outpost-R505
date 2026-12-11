@@ -7,13 +7,20 @@ using System.Reflection;
 using Content.IntegrationTests.Pair;
 using Content.Server._NF.BountyContracts;
 using Content.Server._NF.SectorServices;
+using Content.Server._WG.PlanetComms;
+using Content.Server._WG.PlanetSignals;
 using Content.Server._WG.PlanetWarrants;
+using Content.Server._WG.Planets;
 using Content.Server._WG.RoundSetup;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
 using Content.Server.Preferences.Managers;
 using Content.Shared._NF.Bank.Components;
+using Content.Shared._WG.Planets;
+using Content.Shared._WG.PlanetSignals;
 using Content.Shared._WG.PlanetWarrants;
+using Content.Shared.Construction.Prototypes;
+using Content.IntegrationTests.Tests._WG.Planets;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -22,6 +29,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -190,6 +198,103 @@ public sealed class PlanetWarrantTest
             await EndRound(pair, preset, autoVote);
         }
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// Repairing a world's wrecked comms mast pays the repairer and their crew an even share once, marks the world's open
+    /// warrants on its signal list, and a second repair inside the cooldown pays nothing.
+    /// </summary>
+    [Test]
+    public async Task CommsRepairPaysOnceAndRevealsWarrants()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+        await PlanetFixture.EnableFeature(pair);
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var preset = ticker.Preset;
+        var autoVote = server.CfgMan.GetCVar(CCVars.AutoVoteEnabled);
+        var lobbies = Lobbies(server.System<WGRoundSetupSystem>());
+        var (_, players) = await StartRound(pair, 3);
+        var (repairer, mate, bystander) = (players[0], players[1], players[2]);
+        var (layers, body, _) = await PlanetFixture.BuildOwnedStack(pair);
+        var comms = server.System<WGPlanetCommsSystem>();
+        var warrants = server.System<WGPlanetWarrantSystem>();
+        var bounty = server.ResolveDependency<IPrototypeManager>()
+            .Index<WGPlanetWarrantWorldPrototype>(PlanetFixture.SurfaceProto).RestorationBounty;
+        EntityUid ground = default, target = default, wreck = default;
+        try
+        {
+            await server.WaitPost(() => ground = entMan.GetComponent<WGPlanetNetworkComponent>(
+                entMan.GetComponent<WGPlanetLayerComponent>(layers[0]).Network is { } net ? entMan.GetEntity(net) : default).GroundMap);
+            await PlanetFixture.LayTiles(pair, ground, new Vector2i(-2, -2), new Vector2i(6, 4));
+            await server.WaitAssertion(() =>
+            {
+                target = entMan.SpawnEntity("MobMouse", new EntityCoordinates(ground, 3.5f, 1.5f));
+                Assert.That(warrants.TryPostWarrant(target, TestTarget, ground), Is.True);
+                wreck = entMan.SpawnEntity("WGMassTransceiverBroken", new EntityCoordinates(ground, 0.5f, 0.5f));
+
+                lobbies[CrewId] = Crew((repairer.Session.UserId, repairer.Body), (mate.Session.UserId, mate.Body));
+                try
+                {
+                    comms.Repaired(wreck, repairer.Body);
+                    var paid = Balance(server, repairer);
+                    Assert.That(paid, Is.InRange(bounty.X / 2, bounty.Y / 2), "The repairer is paid a share.");
+                    Assert.That(Balance(server, mate), Is.EqualTo(paid), "Their crewmate is paid the same share.");
+                    Assert.That(Balance(server, bystander), Is.Zero, "A bystander gets nothing.");
+
+                    // Wrecked and repaired again inside the cooldown, it pays nothing more.
+                    comms.Repaired(wreck, repairer.Body);
+                    Assert.That(Balance(server, repairer), Is.EqualTo(paid), "A second repair inside the cooldown paid.");
+                    Assert.That(Balance(server, mate), Is.EqualTo(paid), "A second repair inside the cooldown paid.");
+                }
+                finally
+                {
+                    lobbies.Remove(CrewId);
+                }
+
+                Assert.That(entMan.GetComponent<WGPlanetSignalRevealedComponent>(target).Name,
+                    Is.EqualTo(entMan.GetComponent<WGPlanetWarrantTargetComponent>(target).Name), "The warrant target was not revealed.");
+            });
+
+            // The signal list is rebuilt every two seconds.
+            await pair.RunTicksSync(150);
+            await server.WaitAssertion(() =>
+            {
+                var signals = entMan.GetComponent<WGPlanetSignalsComponent>(body).Signals;
+                Assert.That(signals.Any(signal => signal.Kind == WGPlanetSignalKind.Revealed
+                        && signal.Position == new Vector2i(3, 1) && signal.Layer == WGPlanetSignalLayer.Ground),
+                    Is.True, "The world's signals do not mark the warrant target.");
+                Kill(server, target, repairer.Body);
+            });
+            await pair.RunTicksSync(5);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(entMan.HasComponent<WGPlanetSignalRevealedComponent>(target), Is.False,
+                    "A taken warrant is still marked on the world's radars.");
+            });
+        }
+        finally
+        {
+            await PlanetFixture.Teardown(pair, layers);
+            await EndRound(pair, preset, autoVote);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The repair step of the comms mast's graph raises the restoration.</summary>
+    [Test]
+    public async Task TransceiverRepairStepRaisesTheRestoration()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var graph = server.ResolveDependency<IPrototypeManager>().Index<ConstructionGraphPrototype>("WGMassTransceiverGraph");
+            Assert.That(graph.Nodes["broken"].Edges.Single().Completed.OfType<WGTransceiverRepaired>().Count(), Is.EqualTo(1));
+        });
         await pair.CleanReturnAsync();
     }
 

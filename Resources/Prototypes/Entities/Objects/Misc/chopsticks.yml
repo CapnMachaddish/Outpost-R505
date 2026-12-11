@@ -16,6 +16,7 @@
   - type: Tag
     tags:
     - Trash
+    - WGMessKitGear # WOLFGATE(Cooking): an eating utensil packs into the mess kit
 
 - type: entity
   parent: BaseItem

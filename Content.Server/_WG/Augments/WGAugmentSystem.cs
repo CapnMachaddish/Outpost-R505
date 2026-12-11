@@ -43,6 +43,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
         InitializePersistence();
         InitializePaid();
         InitializeScavenge();
+        InitializeExtract();
     }
 
     private void OnApplyAugments(Entity<BodyComponent> ent, ref WGApplyAugmentsEvent args)

@@ -9,7 +9,8 @@ namespace Content.IntegrationTests.Tests._WG.Contracts;
 
 /// <summary>
 /// Keeps contract pay inside the economy: every template's best possible pay (top base, most packages, the longest
-/// paid run, goods at their cap), shared by its minimum crew, stays under its tier's ceiling for one player.
+/// paid run, goods at their cap, the hardest world's hazard pay), shared by its minimum crew, stays under its tier's
+/// ceiling for one player.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGContractSystem))]
@@ -31,21 +32,26 @@ public sealed class ContractRewardCeilingTest
             foreach (var c in server.ProtoMan.EnumeratePrototypes<WGContractPrototype>().OrderBy(c => c.Contractor.Id).ThenBy(c => c.Tier))
             {
                 var (min, max) = Range(sys, c);
-                // The holder's pay, with the split's remainder, at every crew size that adds a bonus.
+                // Planetside work pays more on the harder worlds; held to the ceiling on the hardest it may stand on.
+                var hazard = sys.MaxHazardPayFor(c.Objective);
+                max = (int) System.Math.Round(max * hazard);
+                // The holder's pay, with the split's remainder, at every crew size up to the last that adds a bonus,
+                // including a crew that shrank below the minimum after taking the job.
                 var minCrew = System.Math.Max(1, c.MinCrew);
                 var crew = minCrew;
                 var each = 0;
-                for (var n = minCrew; n <= minCrew + WGContractSystem.MaxBonusCrew; n++)
+                for (var n = 1; n <= minCrew + WGContractSystem.MaxBonusCrew; n++)
                 {
                     var pool = WGContractSystem.CrewPool(max, c, n);
-                    var holderPay = pool / n + pool % n;
+                    var shares = WGContractSystem.Shares(c, n);
+                    var holderPay = pool / shares + pool % shares;
                     if (holderPay <= each)
                         continue;
 
                     each = holderPay;
                     crew = n;
                 }
-                table.AppendLine($"{c.Contractor.Id,-30} {c.ID,-36} {c.Category,-9} T{c.Tier} {min,7}-{max,7} crew {crew} each {each,7} +{c.CrewBonus:P0} dep {c.Deposit,6} {c.Minutes,3}m cr {c.Credits}");
+                table.AppendLine($"{c.Contractor.Id,-30} {c.ID,-36} {c.Category,-9} T{c.Tier} {min,7}-{max,7} x{hazard:0.##} crew {crew} each {each,7} +{c.CrewBonus:P0} dep {c.Deposit,6} {c.Minutes,3}m cr {c.Credits}");
                 if (each > Ceilings[c.Tier])
                     over.Add($"{c.ID}: up to {each} each for a crew of {crew}, tier {c.Tier} ceiling {Ceilings[c.Tier]}");
             }
@@ -96,6 +102,10 @@ public sealed class ContractRewardCeilingTest
             case WGContractSurvey v:
                 min += v.PerAnomaly * v.Count.X;
                 max += v.PerAnomaly * v.Count.Y;
+                break;
+            case WGContractHunt h:
+                min += h.PerWorth;
+                max += h.PerWorth * h.MaxWorth;
                 break;
             case WGContractEscort e:
                 min += WGContractSystem.DistancePay(e.PerKilometre, 1000f);

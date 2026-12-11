@@ -4,6 +4,7 @@ using Content.Shared.CombatMode;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -70,6 +71,7 @@ public sealed class WGMeleeImpactOverlay : Overlay
         _telegraphs.Reset();
 
         var eyeRotation = args.Viewport.Eye?.Rotation ?? Angle.Zero;
+        DrawEchoes(handle, args.MapId, bounds);
         DrawEffects(handle, args.MapId, bounds, eyeRotation);
         DrawCommitGlints(handle, args.MapId, bounds);
         DrawFighterTells(handle, args.MapId, bounds);
@@ -315,7 +317,7 @@ public sealed class WGMeleeImpactOverlay : Overlay
             var mode = _combat.CurrentMode(effect.Subject, weapon);
             mark = mode.Mark;
             if (mode.Mark != WGMeleeModeMark.None)
-                hue = mode.Color;
+                hue = _combat.DisplayColor(weapon, mode);
 
             // Brief fading weapon-sprite ghost smear along the swing or thrust path (skipped for fists).
             if (weapon != effect.Subject && _entities.TryGetComponent<SpriteComponent>(weapon, out var weaponSprite))
@@ -395,7 +397,9 @@ public sealed class WGMeleeImpactOverlay : Overlay
     {
         var dist = Math.Clamp((effect.TargetPos - effect.Origin).Length() * 0.68f, 0.35f, 0.78f);
         var flip = (effect.Seed & 1) == 0 ? 1f : -1f;
-        var tint = riposte ? RiposteGlintColor : Color.InterpolateBetween(Color.White, hue, 0.35f);
+        // A glowing weapon's ghosts read as its glow.
+        var share = _combat.TryGlowColor(weapon, out _) ? 0.8f : 0.35f;
+        var tint = riposte ? RiposteGlintColor : Color.InterpolateBetween(Color.White, hue, share);
 
         for (var ghost = 0; ghost < 2; ghost++)
         {
@@ -438,8 +442,44 @@ public sealed class WGMeleeImpactOverlay : Overlay
         shader.SetParameter("kind", 2f);
         shader.SetParameter("progress", t);
         shader.SetParameter("mode", (float) mode.Mark);
-        shader.SetParameter("mode_color", mode.Mark == WGMeleeModeMark.None ? SparkWhite : mode.Color);
+        shader.SetParameter("mode_color", mode.Mark == WGMeleeModeMark.None ? SparkWhite : _combat.DisplayColor(weapon, mode));
         WGMeleeTelegraphShaders.Draw(handle, shader, effect.Origin, effect.Direction, arc, reach, time);
+    }
+
+    /// <summary>
+    /// Slash echoes: the weapon's crescent frames around the swinger, turned from north to the swing's heading,
+    /// mirrored for a weapon that swings left and tinted with its glow.
+    /// </summary>
+    private void DrawEchoes(DrawingHandleWorld handle, MapId map, Box2 bounds)
+    {
+        var now = _timing.RealTime;
+        foreach (var echo in _effects.Echoes)
+        {
+            if (echo.Map != map || now < echo.Start)
+                continue;
+
+            var origin = _entities.TryGetComponent<TransformComponent>(echo.Subject, out var xform) && xform.MapID == map
+                ? _transform.GetWorldPosition(xform)
+                : echo.Origin;
+            if (!bounds.Contains(origin))
+                continue;
+
+            var frames = _sprite.GetState(echo.Sprite).GetFrames(RsiDirection.South);
+            if (frames.Length == 0)
+                continue;
+
+            var t = (float) (now - echo.Start).TotalSeconds / echo.Duration;
+            var frame = frames[Math.Clamp((int) (t * frames.Length), 0, frames.Length - 1)];
+            var dir = echo.Direction.LengthSquared() > 1e-4f ? Vector2.Normalize(echo.Direction) : Vector2.UnitY;
+            var rotation = new Angle(MathF.Atan2(dir.Y, dir.X) - MathF.PI / 2f);
+            var centre = new Vector2(MathF.Round(origin.X / Pixel), MathF.Round(origin.Y / Pixel)) * Pixel;
+            var size = new Vector2(frame.Width, frame.Height) * Pixel;
+
+            handle.SetTransform(Matrix3Helpers.CreateTransform(centre, rotation, new Vector2(echo.Mirrored ? -1f : 1f, 1f)));
+            handle.DrawTextureRect(frame, Box2.CenteredAround(Vector2.Zero, size), echo.Color);
+        }
+
+        handle.SetTransform(Matrix3x2.Identity);
     }
 
     private static void DrawPixel(DrawingHandleWorld handle, Vector2 origin, Vector2 offsetPx, Color color)

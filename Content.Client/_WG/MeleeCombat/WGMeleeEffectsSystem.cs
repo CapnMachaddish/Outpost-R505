@@ -1,10 +1,13 @@
 using System.Numerics;
+using Content.Shared._WG.Gags;
 using Content.Shared._WG.MeleeCombat;
 using Content.Shared.Camera;
+using Content.Shared.Weapons.Melee;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Client._WG.MeleeCombat;
 
@@ -37,6 +40,30 @@ public sealed class WGMeleeEffectInstance
 
     /// <summary>A dodger's recent positions, oldest first.</summary>
     public readonly List<Vector2> Trail = new();
+}
+
+/// <summary>A slash's echo being drawn: the weapon's crescent replaying the swing a beat behind it.</summary>
+public sealed class WGMeleeEchoInstance
+{
+    /// <summary>The swinger, whom the echo follows while it lasts.</summary>
+    public EntityUid Subject;
+    public MapId Map;
+
+    /// <summary>Where the swinger stood, for when it is gone.</summary>
+    public Vector2 Origin;
+
+    /// <summary>The swing's heading.</summary>
+    public Vector2 Direction;
+
+    /// <summary>Real time the frames start, after the swing's own arc.</summary>
+    public TimeSpan Start;
+    public float Duration;
+
+    /// <summary>Drawn sweeping right to left, for a weapon that swings left.</summary>
+    public bool Mirrored;
+
+    public Color Color;
+    public SpriteSpecifier.Rsi Sprite = default!;
 }
 
 /// <summary>A brief client-local glint fired at a fighter's front when a heavy windup commits.</summary>
@@ -85,6 +112,7 @@ public sealed partial class WGMeleeEffectsSystem : EntitySystem
 
     private readonly List<WGMeleeEffectInstance> _active = new();
     private readonly List<WGMeleeCommitGlint> _commitGlints = new();
+    private readonly List<WGMeleeEchoInstance> _echoes = new();
     private readonly Dictionary<EntityUid, TimeSpan> _cuedWindups = new();
     private readonly Dictionary<EntityUid, WGMeleeRecoilJolt> _recoils = new();
     private readonly Dictionary<EntityUid, Vector2> _appliedOffsets = new();
@@ -95,6 +123,7 @@ public sealed partial class WGMeleeEffectsSystem : EntitySystem
 
     public IReadOnlyList<WGMeleeEffectInstance> Active => _active;
     public IReadOnlyList<WGMeleeCommitGlint> CommitGlints => _commitGlints;
+    public IReadOnlyList<WGMeleeEchoInstance> Echoes => _echoes;
 
     public override void Initialize()
     {
@@ -116,6 +145,7 @@ public sealed partial class WGMeleeEffectsSystem : EntitySystem
         _recoils.Clear();
         _cuedWindups.Clear();
         _commitGlints.Clear();
+        _echoes.Clear();
         _active.Clear();
     }
 
@@ -168,7 +198,35 @@ public sealed partial class WGMeleeEffectsSystem : EntitySystem
             instance.Trail.Add(position);
 
         _active.Add(instance);
+        AddEcho(instance);
         ApplyImpactFeedback(ev.Effect, subject.Value, otherEnt, instance.Direction);
+    }
+
+    /// <summary>Queues the echo of a slash, for a weapon that has one.</summary>
+    private void AddEcho(WGMeleeEffectInstance strike)
+    {
+        var heavy = strike.Effect == WGMeleeEffect.HeavyReleased;
+        if (strike.Effect is not (WGMeleeEffect.LightStrike or WGMeleeEffect.RiposteStrike) && !heavy
+            || strike.Weapon is not { } weapon
+            || !TryComp<WGMeleeEchoComponent>(weapon, out var echo)
+            || heavy && !echo.Heavy
+            || _combat.CurrentMode(strike.Subject, weapon).Mark is WGMeleeModeMark.Stab or WGMeleeModeMark.Strike)
+        {
+            return;
+        }
+
+        _echoes.Add(new WGMeleeEchoInstance
+        {
+            Subject = strike.Subject,
+            Map = strike.Map,
+            Origin = strike.Origin,
+            Direction = strike.Direction,
+            Start = strike.Start + TimeSpan.FromSeconds(echo.Delay),
+            Duration = echo.Duration,
+            Mirrored = TryComp<MeleeWeaponComponent>(weapon, out var melee) && melee.SwingLeft,
+            Color = TryComp<WGGagsComponent>(weapon, out var gags) && gags.Colors.Count > 0 ? gags.Colors[0] : Color.White,
+            Sprite = echo.Sprite,
+        });
     }
 
     private void ApplyImpactFeedback(WGMeleeEffect effect, EntityUid subject, EntityUid? other, Vector2 direction)
@@ -279,6 +337,7 @@ public sealed partial class WGMeleeEffectsSystem : EntitySystem
         var now = _timing.RealTime;
         _active.RemoveAll(e => (now - e.Start).TotalSeconds > e.Duration || !Exists(e.Subject));
         _commitGlints.RemoveAll(g => (now - g.Start).TotalSeconds > g.Duration || !Exists(g.Subject));
+        _echoes.RemoveAll(e => (now - e.Start).TotalSeconds > e.Duration);
 
         UpdateDodgeTrails(frameTime, now);
         UpdateCommitGlints(now);

@@ -53,8 +53,8 @@ public readonly record struct WGPlanetSignal(
     }
 }
 
-/// <summary>A vessel, a site, or a person whose medical tracker gives them away.</summary>
-public enum WGPlanetSignalKind : byte { Vessel, Site, Person }
+/// <summary>A vessel, a site, a person whose medical tracker gives them away, or something else given away, such as a warrant target.</summary>
+public enum WGPlanetSignalKind : byte { Vessel, Site, Person, Revealed }
 
 /// <summary>Which layer of the world a signal is on.</summary>
 public enum WGPlanetSignalLayer : byte { Ground, Air, Orbit, Underground }

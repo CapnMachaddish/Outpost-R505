@@ -1,0 +1,64 @@
+# The abyssal hardsuit and its helmet (Kiki's art: Textures/_WG/Moyo/Clothing/OuterClothing/abyss_hardsuit.rsi and
+# Head/abyss_hardsuit_helmet.rsi, packed by Tools/_WG/Moyo/outfits_to_rsi.py). A light hardsuit for a Moyo: half the
+# protection of the basic hardsuit and its helmet, and no thermal insulation, so a Moyo still sheds its heat through
+# it. It keeps the pressure seal. A water vapour tank in its tank storage (the SuitTank grid) or its suit storage slot
+# keeps a Moyo's membrane wet: WGMoyoWaterFeed tops the wearer's thirst up from the tank while the suit is worn.
+- type: entity
+  parent: ClothingOuterHardsuitBase
+  id: WGClothingOuterHardsuitAbyss
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_hardsuit.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_hardsuit.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 1
+    coolingCoefficient: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.925
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.925
+        Caustic: 0.95
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: HeldSpeedModifier
+  - type: StaminaDamageResistance
+    coefficient: 0.8
+  - type: StaticPrice
+    price: 20
+    vendPrice: 2000
+  - type: ToggleableClothing
+    requiredSlot: outerclothing
+    blockUnequipWhenAttached: false
+    replaceCurrentClothing: true
+    clothingPrototypes:
+      head: WGClothingHeadHelmetHardsuitAbyss
+      helmetcover: ClothingHeadHelmetCoverBlock
+      helmetattachment: ClothingHeadHelmetAttachmentBlock
+  - type: WGMoyoWaterFeed
+
+- type: entity
+  parent: ClothingHeadHardsuitBase
+  id: WGClothingHeadHelmetHardsuitAbyss
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Head/abyss_hardsuit_helmet.rsi
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Head/abyss_hardsuit_helmet.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 1
+    coolingCoefficient: 1
+  - type: Armor
+    coverage: [Head]
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.975
+        Heat: 0.95
+        Radiation: 0.625

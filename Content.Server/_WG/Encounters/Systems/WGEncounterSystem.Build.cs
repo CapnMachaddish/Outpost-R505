@@ -164,7 +164,7 @@ public sealed partial class WGEncounterSystem
             return;
 
         _setup.ClearCrew(build.Grid, build.State.Group, keepCorpses: false);
-        _lifecycle.UnparentPlayersFromGrid(build.Grid, true);
+        _lifecycle.UnparentPlayersFromGrid(build.Grid, true, wgSpread: true);
     }
 
     /// <summary>Removes everything an abandoned build made: its hull and the stand-in it was to replace, orders and all.</summary>

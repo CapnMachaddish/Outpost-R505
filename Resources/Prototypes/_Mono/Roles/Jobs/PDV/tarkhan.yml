@@ -4,12 +4,17 @@
   description: job-description-pdv-tarkhan
   playTimeTracker: JobPDVTarkhan
   requirements:
-  - !type:DepartmentTimeRequirement # Requires time in both factions
-    department: Security
-    time: 14400 # 4 hours # mono
-  - !type:DepartmentTimeRequirement # Requires time in both factions
+# WOLFGATE(FactionLock) START: faction lock bars TSF time, so the 4 hours move to the role's own faction
+#  - !type:DepartmentTimeRequirement # Requires time in both factions
+#    department: Security
+#    time: 14400 # 4 hours # mono
+#  - !type:DepartmentTimeRequirement # Requires time in both factions
+#    department: Antag
+#    time: 108000 # 30 hours # mono
+  - !type:DepartmentTimeRequirement
     department: Antag
-    time: 108000 # 30 hours # mono
+    time: 122400 # 34 hours
+# WOLFGATE END
   - !type:TraitsRequirement # The trait doesn't do anything if you're PDV anyways, but this is 1 step closer to letting it actually give you points
     inverted: true
     traits:

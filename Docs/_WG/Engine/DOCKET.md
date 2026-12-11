@@ -1,0 +1,38 @@
+# Engine docket
+
+Engine topics waiting for work. Each is filed here before anyone patches the engine. A client-side fix can't go on
+Lupine's stack, because players run the stock engine (see the README); it goes upstream to space-wizards as a PR and
+reaches players at the next engine bump.
+
+## Client: `Collection was modified` in `ClientGameStateManager` during a resync
+
+- **Where:** `Robust.Client/GameStates/ClientGameStateManager.cs`, `PartialStateReset` (a `HashSet` enumerator) and
+  `PredictTicks` (a `Queue` enumerator). Both are client-side, so the fix has to go upstream.
+- **Evidence:** feedback 1925 (2026-12-07 06:41 UTC, round 467, engine 297.0.0) logged
+  `InvalidOperationException: Collection was modified` from `PartialStateReset` twice, 17 s apart. Before that came a
+  flood of `Encountered deleted entity while merging implicit data`, `system.physics: Found deleted entity ... on map`
+  and `Exceeded maximum state buffer size`. The player lost most of Caelestinus Central and nearby speech for about
+  30 s. Feedback 1871 (2026-12-06 09:50 UTC, round 463, engine 295.0.3) logged the same exception from `PredictTicks`
+  more than 40 times in 10 s.
+- **The same resync, without the exception:** 1853, 1967 and 1985 logged the `merging implicit data` flood followed by
+  a 30–60 s freeze. In 1985 the view stayed black until the client restarted.
+- **Server side, same moments:** in round 467, about 20 clients sent `requested full state` within 5 s (06:41:43 to
+  06:41:48). That points to a server stall that every client tried to recover from at once.
+- **Content work already done:** `WGStaleRefSweepSystem` and `WGDeletedRefStateSystem` stop networked references to
+  deleted entities from logging stack traces on every send, which was one source of server cost. #1004 fixed the
+  BodyRig exception during state application that set off 1852 and 1953.
+- **Wanted:** take a copy of the collection before enumerating it, or defer changes made during a reset or prediction
+  pass. Also find which handler changes the set mid-reset, probably an entity deleted while it was detached, and add a
+  regression test in `Robust.Client.IntegrationTests` that reproduces it.
+
+## Client: clamp a networked sound's playback position to its length
+
+- **Where:** `Robust.Client/Audio/Sources/BaseAudioSource.cs:325` (`PlaybackPosition` setter, which logs
+  `Tried to set invalid playback position of {value}`). The client's audio system sets it when it syncs a networked
+  sound to the server's time.
+- **Evidence:** feedback 2017 (2026-12-09 01:14 UTC, round 476, engine 297.0.0, fighting reavers)
+  logged `clyde.oal: [Tried to set invalid playback position of 1.87:325] AL error: InvalidValue` about 40 times a
+  second. The position climbed 1.09 → 2.21 s and restarted several times, alongside `MainLoop: Cannot keep up!`. Each
+  run is one short clip that the client kept trying to place past its end, about every frame, until it was deleted.
+- **Wanted:** clamp to the clip's length (or stop the source) when the computed offset is past the end, instead of
+  setting it and logging an AL error each frame. This is a client fix, so it goes upstream.

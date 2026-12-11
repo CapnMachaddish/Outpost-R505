@@ -9,6 +9,7 @@ using Content.Server._WG.ShipPa;
 using Content.Shared._WG.LockOn;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
@@ -59,6 +60,16 @@ public sealed class WGLockOnTest
             xform.SetParent(free, map.MapUid);
             Assert.That(lockOn.RequestLock(console, console, Net(em, xform, map.MapId, point)), Is.True);
             Assert.That(lockOn.GetTarget(ship), Is.EqualTo(free), "Debris on the tile must lock as itself.");
+
+            // #2018: a sound playing in space is an entity named for its file, and locked as one.
+            em.DeleteEntity(free);
+            lockOn.ClearLock(ship);
+            var sound = em.SpawnEntity(null, new MapCoordinates(point, map.MapId));
+            xform.SetParent(sound, map.MapUid);
+            em.AddComponent<AudioComponent>(sound);
+            Assert.That(lockOn.RequestLock(console, console, Net(em, xform, map.MapId, point)), Is.True);
+            Assert.That(lockOn.GetTarget(ship), Is.EqualTo(other), "A sound in space was locked instead of the hull under it.");
+            em.DeleteEntity(sound);
 
             // Clicking the ship's own hull clears the lock instead of locking it.
             var own = xform.GetWorldPosition(em.GetComponent<TransformComponent>(console));

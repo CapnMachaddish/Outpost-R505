@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Server._WG.Augments;
 using Content.Shared._Shitmed.Cybernetics;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
 using Content.Shared.Doors.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Physics.Collision.Shapes;
@@ -33,10 +35,33 @@ public sealed partial class SpaceCleanupSystem
 
     private static readonly PhysShapeCircle WGProbe = new(0.001f);
 
-    /// <summary>Cyberware and parts carrying paid-for augments, which price at next to nothing but aren't junk.</summary>
-    private bool WGKept(EntityUid uid)
+    [Dependency] private SharedBodySystem _wgBody = default!;
+
+    /// <summary>
+    /// Cyberware and parts carrying paid-for augments, which price at next to nothing but aren't junk. A severed limb
+    /// counts with everything still on it: a flesh leg is kept for the prosthetic foot or implant it carries.
+    /// </summary>
+    internal bool WGKept(EntityUid uid)
     {
-        return HasComp<CyberneticsComponent>(uid) || HasComp<WGAugmentPaidComponent>(uid);
+        if (HasComp<CyberneticsComponent>(uid) || HasComp<WGAugmentPaidComponent>(uid))
+            return true;
+
+        if (!TryComp<BodyPartComponent>(uid, out var part))
+            return false;
+
+        foreach (var (child, childComp) in _wgBody.GetBodyPartChildren(uid, part))
+        {
+            if (HasComp<CyberneticsComponent>(child) || HasComp<WGAugmentPaidComponent>(child))
+                return true;
+
+            foreach (var (organ, _) in _wgBody.GetPartOrgans(child, childComp))
+            {
+                if (HasComp<CyberneticsComponent>(organ) || HasComp<WGAugmentPaidComponent>(organ))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

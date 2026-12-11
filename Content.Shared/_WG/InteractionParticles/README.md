@@ -73,6 +73,7 @@ come from the ES spark system already under `Content.Shared/_ES/Sparks`; `ESSpar
 - [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../../Content.Server/Weapons/Melee/MeleeWeaponSystem.cs): the client does not predict disarms
 - [`Content.Server/Wires/WiresSystem.cs`](../../../Content.Server/Wires/WiresSystem.cs): only once the action is accepted
 - [`Content.Shared/_ES/Sparks/Components/ESSparkOnTriggerComponent.cs`](../../_ES/Sparks/Components/ESSparkOnTriggerComponent.cs): sparks when triggered, ported from Starlight's Visual Overdose
+- [`Content.Shared/_ES/Sparks/ESSparksSystem.Events.cs`](../../_ES/Sparks/ESSparksSystem.Events.cs): a rollback to the server's damage is not a hit
 - [`Content.Shared/Buckle/SharedBuckleSystem.Interaction.cs`](../../Buckle/SharedBuckleSystem.Interaction.cs)
 - [`Content.Shared/Doors/Components/DoorComponent.cs`](../../Doors/Components/DoorComponent.cs): one animation key per door state so animations do not stop each other
 - [`Content.Shared/Interaction/ActivateInWorldEvent.cs`](../../Interaction/ActivateInWorldEvent.cs): set to false when the interaction should not play a particle

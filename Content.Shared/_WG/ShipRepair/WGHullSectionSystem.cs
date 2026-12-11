@@ -185,9 +185,10 @@ public sealed partial class WGHullSectionSystem : EntitySystem
     /// <summary>
     /// Whether something anchored on the tile since would stop a wrench anchoring an entity of this prototype there.
     /// Only wrenchable entities are checked. What the snapshot holds on this tile was built to share it, such as a
-    /// window and its grille, so only something else blocks.
+    /// window and its grille, so only something else blocks. Anything <paramref name="ignore"/> accepts never blocks.
     /// </summary>
-    public bool IsSpotTaken(Entity<MapGridComponent> hull, EntProtoId proto, Vector2i index, ShipRepairDataComponent data, ShipRepairChunk chunk)
+    public bool IsSpotTaken(Entity<MapGridComponent> hull, EntProtoId proto, Vector2i index, ShipRepairDataComponent data, ShipRepairChunk chunk,
+        Func<EntityUid, bool>? ignore = null)
     {
         if (!_proto.TryIndex(proto, out var entProto) ||
             !entProto.TryComp<AnchorableComponent>(out _, _factory) ||
@@ -214,6 +215,9 @@ public sealed partial class WGHullSectionSystem : EntitySystem
                 continue;
 
             if ((body.CollisionMask & layer) == 0 && (body.CollisionLayer & mask) == 0)
+                continue;
+
+            if (ignore != null && ignore(uid.Value))
                 continue;
 
             if (Prototype(uid.Value)?.ID is { } other && other != proto.Id && InSnapshot(hull, data, chunk, uid.Value, other, index))

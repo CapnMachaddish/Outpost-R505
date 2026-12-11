@@ -33,6 +33,11 @@ public sealed partial class TapeCassetteRecordedMessage : IComparable<TapeCasset
     [DataField]
     public string Message = string.Empty;
 
+    // WOLFGATE START: the language it was spoken in, so a replay keeps it; null on tapes recorded before
+    [DataField]
+    public string? Language;
+    // WOLFGATE END
+
     public TapeCassetteRecordedMessage(float timestamp, string name, ProtoId<SpeechVerbPrototype> verb, string message)
     {
         Timestamp = timestamp;

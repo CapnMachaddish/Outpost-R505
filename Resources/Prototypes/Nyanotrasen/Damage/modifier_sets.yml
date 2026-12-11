@@ -1,9 +1,10 @@
 - type: damageModifierSet
   id: Oni
   coefficients:
-    Blunt: 0.85
-    Slash: 0.85
-    Piercing: 0.85
+    # WOLFGATE(MeleeCombat): was 0.85; oni lean on stamina instead
+    Blunt: 0.9
+    Slash: 0.9
+    Piercing: 0.9
 
 - type: damageModifierSet
   id: Felinid

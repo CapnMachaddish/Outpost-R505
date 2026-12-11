@@ -49,7 +49,10 @@ travel included; longer work is sped up to fit, and lost power adds the time it 
 announces it at the console and to a payer elsewhere; it can also use a radio channel (`noticeChannel`), which no
 console sets. A rebuilt gun mounts on its hardpoint and rejoins the ship's fire control at the next hardpoint
 refresh, within a minute. A part whose spot now holds something else, such as a gun swapped onto its hardpoint, isn't
-rebuilt or charged, the same check the ship repair tool makes.
+rebuilt or charged, the same check the ship repair tool makes. A machine frame left where a snapshot machine stood (a
+thruster broken down to its frame, or a machine whose board or parts were taken out) doesn't count: the job deletes the
+frame, with whatever is in it, and rebuilds the machine. Frames of every size count; a frame on the spot of anything
+that isn't a machine, such as a pipe, still blocks it.
 
 ## Pricing
 
@@ -192,8 +195,9 @@ A mobile console also breaks up the ship in its berth for materials (`WGDrydockS
 its Break hull key. Anything but a station can be broken: outposts and POIs (station members with no `ShuttleDeed` whose
 station isn't a vessel's, as `ExtraShuttleInformation` marks it) and the drydock's own grid are refused, and so is a
 grid with an indestructible wall, window or door, such as a vault or monolith fragment. The console says why in place
-of the salvage bill. Bluespace event grids (VGroids, UIVs) and the pieces split off them are refused too while they
-have no deed, so event loot stays with the event. Player ships, admin-spawned ships with or without an owner and
+of the salvage bill, wrapped under the readout. Bluespace event grids (VGroids, UIVs) and the pieces split off them are
+refused too while they have no deed, so event loot stays with the event; an event rule carrying
+`WGBreakableEventGrids`, such as the scrap derelicts of `BluespaceSalvage`, doesn't mark its grids, so they break up. Player ships, admin-spawned ships with or without an owner and
 encounter ships are fair game. Breaking a crewed
 ship is an attack on it, reported on start and with every tile through `WGCrewAlertSystem.ReportBreaking`, so its
 crew, escorts and allies respond. The attack is blamed on the breaker's vessel, the console's own grid when that is a
@@ -257,6 +261,7 @@ bought at a bargain less its discount, as a shipyard does.
 ### Server
 
 - [`Content.Server/_WG/Drydock/WGBluespaceEventGridComponent.cs`](WGBluespaceEventGridComponent.cs)
+- [`Content.Server/_WG/Drydock/WGBreakableEventGridsComponent.cs`](WGBreakableEventGridsComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBerth.cs`](WGDrydockBerth.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockBookingComponent.cs`](WGDrydockBookingComponent.cs)
 - [`Content.Server/_WG/Drydock/WGDrydockChopShopComponent.cs`](WGDrydockChopShopComponent.cs)
@@ -332,6 +337,7 @@ bought at a bargain less its discount, as a shipyard does.
 - [`Content.IntegrationTests/Tests/_WG/Drydock/ChopShopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/ChopShopTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockDurasteelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockDurasteelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockHailTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockHailTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockMachineFrameTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/DrydockTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/LupercalDockmasterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockBerthTest.cs)
@@ -388,12 +394,15 @@ bought at a bargain less its discount, as a shipyard does.
   - an entity deleted while tinted has no sprite to restore
   - gives an entity back its own colour, once
 - [`Content.Server/_Crescent/Hardpoint/HardpointSystem.cs`](../../_Crescent/Hardpoint/HardpointSystem.cs): a queued grid with no fire control (a station, debris) returned instead of skipping,
-- [`Content.Server/_NF/StationEvents/Events/BluespaceErrorRule.cs`](../../_NF/StationEvents/Events/BluespaceErrorRule.cs): drydocks refuse to break event grids and their pieces
+- [`Content.Server/_NF/StationEvents/Events/BluespaceErrorRule.cs`](../../_NF/StationEvents/Events/BluespaceErrorRule.cs)
+  - scrap derelict events stay breakable
+  - drydocks refuse to break event grids and their pieces
 - [`Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs`](../../../Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs): a destroyed gun leaves a dead entry behind, which blocked rebuilt guns
 - [`Content.Shared/Construction/SharedFlatpackSystem.cs`](../../../Content.Shared/Construction/SharedFlatpackSystem.cs): salvaged hardware unpacks damaged
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml): single use, so a drydock repair undercuts printing another card
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml): a drydock or repair tool rebuilds a destroyed LAPC like any APC
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/Generators/generators.yml): build cost the drydock prices the reactor's rebuild and salvage from
+- [`Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml`](../../../Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml): scrap derelicts are salvage, so drydocks may break them up
 - [`Resources/Prototypes/Catalog/Cargo/cargo_engines.yml`](../../../Resources/Prototypes/Catalog/Cargo/cargo_engines.yml): above the ~10k a drydock break pays for the controller, mostly its fissile; was 6000
 - [`Resources/Prototypes/Entities/Structures/Power/Generation/ame.yml`](../../../Resources/Prototypes/Entities/Structures/Power/Generation/ame.yml): build cost the drydock prices the controller's rebuild and salvage from
 - [`Resources/Prototypes/Recipes/Construction/Graphs/utilities/ame_shielding.yml`](../../../Resources/Prototypes/Recipes/Construction/Graphs/utilities/ame_shielding.yml): build cost the drydock prices the shielding's rebuild and salvage from; no recipe uses it

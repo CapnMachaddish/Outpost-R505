@@ -98,6 +98,7 @@ public sealed partial class WGContractSystem : EntitySystem
         InitializeObjectives();
         InitializeUi();
         InitializePersistence();
+        InitializeDropPods();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -242,7 +243,7 @@ public sealed partial class WGContractSystem : EntitySystem
             return Loc.GetString("wg-contract-locked-full", ("max", slots));
 
         // Kept on the board while every site is taken, rather than lost when it fails to start.
-        if (proto.Objective.Planet is { } planet && proto.Objective is not WGContractSweep && !SiteOpen(contract, planet))
+        if (proto.Objective.Planet is { } planet && proto.Objective is not (WGContractSweep or WGContractSupply) && !SiteOpen(contract, planet))
             return Loc.GetString("wg-contract-locked-no-site");
 
         return null;
@@ -296,7 +297,18 @@ public sealed partial class WGContractSystem : EntitySystem
         contract.Company = CompOrNull<CompanyComponent>(mob)?.CompanyName.Id;
         contract.Accepted = now;
         contract.Deadline = now + contract.Duration;
-        if (!TryStart(contract, board))
+        bool started;
+        _starting = mob;
+        try
+        {
+            started = TryStart(contract, board);
+        }
+        finally
+        {
+            _starting = null;
+        }
+
+        if (!started)
         {
             Log.Warning($"Contract #{contract.Id} {contract.Prototype} could not start for {ToPrettyString(mob)} on map {Transform(mob).MapID}: "
                         + $"world {contract.PlanetWorld ?? "none"}, held site {contract.PreferredSite?.ToString() ?? "none"}.");
@@ -368,13 +380,15 @@ public sealed partial class WGContractSystem : EntitySystem
         var proto = _proto.Index(contract.Prototype);
         // Read before End clears the contract's items and gives its site back.
         contract.Reward += ArtifactBonus(contract);
-        var site = (contract.PlanetGround, contract.PlanetWorld, contract.PlanetSite);
+        var site = (contract.PlanetGround, contract.PlanetWorld, contract.PlanetSite ?? SweepEndSite(contract));
         End(contract, WGContractStatus.Completed);
 
         var crew = PaidCrew(holder);
-        var pool = CrewPool(contract.Reward, proto, crew.Count);
-        var share = pool / crew.Count;
-        var remainder = pool - share * crew.Count;
+        var pool = CrewPool((int) Math.Round(contract.Reward * contract.PayFactor), proto, crew.Count);
+        // A crew that shrank below the minimum is paid the minimum crew's shares; the missing members' go unpaid.
+        var shares = Shares(proto, crew.Count);
+        var share = pool / shares;
+        var remainder = pool - share * shares;
         foreach (var member in crew)
         {
             var earned = share + (member == holder ? remainder : 0);
@@ -406,7 +420,7 @@ public sealed partial class WGContractSystem : EntitySystem
         PostFollowUp(holder, proto, site);
 
         _adminLog.Add(LogType.Action, LogImpact.Low,
-            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {crew.Count} ways, deposit {contract.Deposit} returned");
+            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {shares} ways among {crew.Count}, deposit {contract.Deposit} returned");
     }
 
     /// <summary>Ends a live contract that failed: the deposit is lost and standing falls.</summary>
@@ -524,8 +538,14 @@ public sealed partial class WGContractSystem : EntitySystem
     {
         foreach (var contract in _contracts.Values.ToList())
         {
-            if (contract.Status != WGContractStatus.Offered || now < contract.Deadline && !TerminatingOrDeleted(contract.Home))
+            if (contract.Status != WGContractStatus.Offered)
                 continue;
+
+            if (now < contract.Deadline && !TerminatingOrDeleted(contract.Home) && !QuarryLost(contract))
+            {
+                PriceHunt(contract);
+                continue;
+            }
 
             // A follow-up never held a board slot, so its expiry doesn't hold the contractor back.
             if (contract.ReservedFor != null)
@@ -636,7 +656,8 @@ public sealed partial class WGContractSystem : EntitySystem
         if (!TryRoll(contract, template, homes, board))
             return null;
 
-        contract.Reward = (int) Math.Round(contract.Reward / 50.0) * 50;
+        // Fixed with the rest of the pay, so the board shows what the job pays.
+        contract.Reward = (int) Math.Round(contract.Reward * HazardPay(contract) / 50.0) * 50;
         _nextId++;
         return contract;
     }

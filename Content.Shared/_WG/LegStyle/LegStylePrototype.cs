@@ -62,4 +62,11 @@ public sealed partial class LegStylePrototype : IPrototype
     /// </summary>
     [DataField]
     public List<string> FittedMarkings = new();
+
+    /// <summary>
+    /// Leg and foot markings redrawn for these legs, by RSI path under /Textures: a marking drawn from a key RSI takes
+    /// the same state from its value RSI instead, where that has it. Redrawn art is fitted already and isn't reshaped.
+    /// </summary>
+    [DataField]
+    public Dictionary<string, string> MarkingSwaps = new();
 }

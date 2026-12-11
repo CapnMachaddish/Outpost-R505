@@ -31,16 +31,6 @@
             Blunt: 0.98
             Slash: 0.98
             Piercing: 0.98 #Mono end
-      - !type:GenericStatusEffect # Mono edit
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
-        - !type:Temperature
-          max: 213.0
-        key: ForcedSleep
-        component: ForcedSleeping
-        refresh: true # WOLFGATE(WolfChem): held while it is in the blood instead of piling up each tick
-        type: Add
 
 - type: reagent
   id: Stelloxadone
@@ -73,14 +63,4 @@
           types:
             Poison: 0.98
             Radiation: 0.98 #Mono end
-      - !type:GenericStatusEffect # Mono edit
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
-        - !type:Temperature
-          max: 213.0
-        key: ForcedSleep
-        component: ForcedSleeping
-        refresh: true # WOLFGATE(WolfChem): held while it is in the blood instead of piling up each tick
-        type: Add
 

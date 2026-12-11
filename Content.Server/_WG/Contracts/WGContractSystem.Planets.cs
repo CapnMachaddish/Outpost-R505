@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Caverns;
 using Content.Server._WG.PlanetPois;
 using Content.Server._WG.Planets;
 using Content.Server.Ghost.Roles.Components;
@@ -52,6 +53,55 @@ public sealed partial class WGContractSystem
                && FaunaFor(world) != null;
     }
 
+    /// <summary>What the contract's world pays against its template, from the world's fauna pool; 1 off a planet.</summary>
+    public float HazardPay(WGContract contract)
+    {
+        return (contract.PlanetWorld ?? contract.QuarryWorld) is { } world && FaunaFor(world) is { } fauna ? fauna.HazardPay : 1f;
+    }
+
+    /// <summary>Most an objective's work may pay against its template; a hunt's quarry may stand on any world.</summary>
+    public float MaxHazardPayFor(WGContractObjective objective)
+    {
+        if (objective is not WGContractHunt)
+            return MaxHazardPay(objective.Planet);
+
+        return _proto.EnumeratePrototypes<WGContractWorldFaunaPrototype>()
+            .Where(fauna => !ExcludedWorlds.Contains(fauna.World.Id))
+            .Select(fauna => fauna.HazardPay)
+            .DefaultIfEmpty(1f)
+            .Max();
+    }
+
+    /// <summary>The world whose ground or one of whose layers, such as its cavern, holds an entity; null off the worlds.</summary>
+    private string? WorldOf(EntityUid uid)
+    {
+        if (Transform(uid).MapUid is not { } map)
+            return null;
+
+        var networks = EntityQueryEnumerator<WGPlanetNetworkComponent>();
+        while (networks.MoveNext(out var network))
+        {
+            if (network.GroundMap == map || network.Layers.Contains(map) || network.LowerLayers.Contains(map)
+                || TryComp<WGCavernGroundComponent>(network.GroundMap, out var cavern) && cavern.Cavern == map)
+                return network.Surface;
+        }
+
+        return null;
+    }
+
+    /// <summary>Most any world a planetside objective may stand on pays against its template; 1 for work off a planet.</summary>
+    public float MaxHazardPay(WGContractPlanet? planet)
+    {
+        if (planet == null)
+            return 1f;
+
+        return _proto.EnumeratePrototypes<WGContractWorldFaunaPrototype>()
+            .Where(fauna => WorldAllowed(planet, fauna.World.Id))
+            .Select(fauna => fauna.HazardPay)
+            .DefaultIfEmpty(1f)
+            .Max();
+    }
+
     /// <summary>The world's fauna pool; a world without one takes no planetside contracts.</summary>
     private WGContractWorldFaunaPrototype? FaunaFor(string world)
     {
@@ -74,6 +124,25 @@ public sealed partial class WGContractSystem
     private bool SiteOpen(WGContract contract, WGContractPlanet planet)
     {
         return HeldSite(contract) != null || PlanetGrounds(planet).Count > 0;
+    }
+
+    /// <summary>Picks the world a planetside supply is for: any allowed world that is up, since it needs no site.</summary>
+    private bool RollSupplyWorld(WGContract contract, WGContractPlanet planet)
+    {
+        var grounds = new List<(EntityUid Ground, string World)>();
+        var networks = EntityQueryEnumerator<WGPlanetNetworkComponent>();
+        while (networks.MoveNext(out var network))
+        {
+            string world = network.Surface;
+            if (WorldAllowed(planet, world) && TryComp<WGPlanetPoiComponent>(network.GroundMap, out var record) && record.NetworkReady)
+                grounds.Add((network.GroundMap, world));
+        }
+
+        if (grounds.Count == 0)
+            return false;
+
+        (contract.PlanetGround, contract.PlanetWorld) = _random.Pick(grounds);
+        return true;
     }
 
     /// <summary>Picks the world a planetside offer is posted for.</summary>

@@ -10,6 +10,7 @@ using Content.Shared._WG.Xenonids.Egg;
 using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Fortify;
 using Content.Shared._WG.Xenonids.Hive;
+using Content.Shared._WG.Xenonids.HiveHeart;
 using Content.Shared._WG.Xenonids.HiveLeader;
 using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared._WG.Xenonids.Pheromones;
@@ -66,6 +67,7 @@ public sealed partial class XenoSystem : EntitySystem
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private WGHiveHeartSystem _hiveHeart = default!;
     [Dependency] private HiveLeaderSystem _hiveLeader = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MobThresholdSystem _mobThresholds = default!;
@@ -575,11 +577,12 @@ public sealed partial class XenoSystem : EntitySystem
             var heal = GetWeedsHealAmount((uid, xeno));
             if (heal > FixedPoint2.Zero)
             {
-                HealDamage(uid, heal);
+                var heart = _hiveHeart.GetMultiplier(uid);
+                HealDamage(uid, heal * heart);
 
                 if (_xenoPlasmaQuery.TryComp(uid, out var plasma))
                 {
-                    var plasmaRestored = plasma.PlasmaRegenOnWeeds * plasma.MaxPlasma / 100 / 2;
+                    var plasmaRestored = plasma.PlasmaRegenOnWeeds * plasma.MaxPlasma / 100 / 2 * heart;
                     _xenoPlasma.RegenPlasma((uid, plasma), plasmaRestored);
 
                     if (_xenoRecoveryQuery.TryComp(uid, out var recovery))

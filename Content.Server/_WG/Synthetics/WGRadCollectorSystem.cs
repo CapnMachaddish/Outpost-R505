@@ -9,6 +9,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Content.Shared.Radiation.Events;
 using Content.Shared.Tools.Systems;
@@ -31,7 +32,6 @@ public sealed partial class WGRadCollectorSystem : EntitySystem
 
     /// <summary>Core corruption per rad when no collector is fitted.</summary>
     public const float BareCorruptionPerRad = 0.02f;
-
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private OrganHealthSystem _organs = default!;
     [Dependency] private SharedBodySystem _body = default!;
@@ -40,6 +40,7 @@ public sealed partial class WGRadCollectorSystem : EntitySystem
     [Dependency] private WolfmedLifeSystem _life = default!;
     [Dependency] private WolfmedRadiationSystem _radiation = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     private readonly Dictionary<EntityUid, TimeSpan> _nextWarning = new();
 
@@ -84,10 +85,30 @@ public sealed partial class WGRadCollectorSystem : EntitySystem
 
     private void OnIrradiated(EntityUid uid, WGChassisComponent comp, OnIrradiatedEvent args)
     {
-        _exposure[uid] = (args.RadsPerSecond, _timing.CurTime);
-        var rads = args.TotalRads;
+        var rads = Shielded(uid, args.TotalRads);
+        var share = args.TotalRads > 0f ? rads / args.TotalRads : 1f;
+        _exposure[uid] = (args.RadsPerSecond * share, _timing.CurTime);
         if (rads > 0f)
             Absorb(uid, rads);
+    }
+
+    /// <summary>
+    /// The rads that get through what the chassis wears. They skip the damage pass, where armour cuts a body's
+    /// radiation, so they are run through the worn armour here as that radiation would be.
+    /// </summary>
+    public float Shielded(EntityUid body, float rads)
+    {
+        if (rads <= 0f || !TryComp<InventoryComponent>(body, out var inventory))
+            return rads;
+
+        // At least one rad goes through, so a trickle isn't rounded away; what comes out scales back down.
+        var probe = MathF.Max(rads, 1f);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[Radiation] = FixedPoint2.New(probe);
+        var ev = new DamageModifyEvent(damage);
+        _inventory.RelayEvent((body, inventory), ev);
+        var share = Math.Clamp(ev.Damage.DamageDict.GetValueOrDefault(Radiation).Float() / probe, 0f, 1f);
+        return rads * share;
     }
 
     /// <summary>Takes the rads into the body's collector, and what it cannot hold into the core.</summary>

@@ -21,14 +21,24 @@ public sealed partial class WGHemophageMasterActionEvent : InstantActionEvent;
 /// <summary>Drinks from the living body being pulled.</summary>
 public sealed partial class WGHemophageDrainActionEvent : InstantActionEvent;
 
+/// <summary>Asks a person in reach to let the hemophage feed on them.</summary>
+public sealed partial class WGHemophageAskFeedActionEvent : EntityTargetActionEvent;
+
 [Serializable, NetSerializable]
 public sealed partial class WGHemophageDormantDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
 public sealed partial class WGHemophageDrainDoAfterEvent : SimpleDoAfterEvent;
 
+/// <summary>A feed a donor agreed to.</summary>
+[Serializable, NetSerializable]
+public sealed partial class WGHemophageWillingFeedDoAfterEvent : SimpleDoAfterEvent;
+
 /// <summary>Clicking the blood gauge shows the exact amount.</summary>
 public sealed partial class WGHemophageBloodAlertEvent : BaseAlertEvent;
+
+/// <summary>Clicking the blood meal alert tells what the last donor's blood is doing and for how long.</summary>
+public sealed partial class WGHemophageMealAlertEvent : BaseAlertEvent;
 
 /// <summary>Raised on a body by the Taste Suppressor reagent to dull its taste for a while.</summary>
 [ByRefEvent]

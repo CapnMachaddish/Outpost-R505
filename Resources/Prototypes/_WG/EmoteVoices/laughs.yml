@@ -94,16 +94,6 @@
     collection: HarpyLaugh
 
 - type: emoteVoice
-  id: WGLaughHydrakin
-  emote: Laugh
-  name: emote-voice-name-hydrakin
-  sound:
-    collection: HydrakinLaugh
-  params:
-    variation: 0.125
-    volume: -8
-
-- type: emoteVoice
   id: WGLaughIpc
   emote: Laugh
   name: emote-voice-name-ipc

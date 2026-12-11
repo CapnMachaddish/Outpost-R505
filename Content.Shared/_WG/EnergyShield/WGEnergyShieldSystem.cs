@@ -330,8 +330,8 @@ public sealed partial class WGEnergyShieldSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether the body's running field meets this shot before it lands, so armour that turns rounds aside lets the
-    /// field go first.
+    /// Whether the body's running field meets this shot before it lands, so ricochet plating and reflective gear let
+    /// the field go first.
     /// </summary>
     public bool MeetsShot(EntityUid body, EntityUid? origin, EntityUid tool)
     {

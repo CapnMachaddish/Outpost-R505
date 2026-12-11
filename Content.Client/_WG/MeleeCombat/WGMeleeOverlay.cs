@@ -130,7 +130,7 @@ public sealed class WGMeleeOverlay : Overlay
                 shader.SetParameter("mode", (float) mode.Mark);
                 shader.SetParameter("fill_color", committed ? CommittedFill : WindupFill);
                 shader.SetParameter("rim_color", WindupRim);
-                shader.SetParameter("mode_color", mode.Color.WithAlpha(0.95f));
+                shader.SetParameter("mode_color", _combat.DisplayColor(windup, mode).WithAlpha(0.95f));
                 WGMeleeTelegraphShaders.Draw(handle, shader, position, facing, arc, reach, time);
             }
         }

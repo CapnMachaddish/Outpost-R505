@@ -1,0 +1,188 @@
+# The bloods any character can pick (chemistries.yml), children of Blood as CopperBlood is.
+
+- type: reagent
+  parent: Blood
+  id: WGChlorocruorinBlood
+  name: reagent-name-wg-chlorocruorin-blood
+  group: Biological
+  desc: reagent-desc-wg-chlorocruorin-blood
+  flavor: metallic
+  color: "#9FF73B"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-ferrous
+
+- type: reagent
+  parent: Blood
+  id: WGHaemerythrinBlood
+  name: reagent-name-wg-haemerythrin-blood
+  group: Biological
+  desc: reagent-desc-wg-haemerythrin-blood
+  flavor: metallic
+  color: "#C978DD"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-metallic
+
+- type: reagent
+  parent: Blood
+  id: WGPinnaglobinBlood
+  name: reagent-name-wg-pinnaglobin-blood
+  group: Biological
+  desc: reagent-desc-wg-pinnaglobin-blood
+  flavor: metallic
+  color: "#CDC020"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-murky
+
+- type: reagent
+  parent: Blood
+  id: WGMelanocruorinBlood
+  name: reagent-name-wg-melanocruorin-blood
+  group: Biological
+  desc: reagent-desc-wg-melanocruorin-blood
+  flavor: bitter
+  color: "#333333"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-inky
+
+- type: reagent
+  parent: Blood
+  id: WGCoboglobinBlood
+  name: reagent-name-wg-coboglobin-blood
+  group: Biological
+  desc: reagent-desc-wg-coboglobin-blood
+  flavor: metallic
+  color: "#F2B8C6"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-wg-pearly
+
+- type: reagent
+  parent: Blood
+  id: WGHaemovanadinBlood
+  name: reagent-name-wg-haemovanadin-blood
+  group: Biological
+  desc: reagent-desc-wg-haemovanadin-blood
+  flavor: sour
+  color: "#C9D98A"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-acidic
+
+- type: reagent
+  parent: Blood
+  id: WGCryoglobinBlood
+  name: reagent-name-wg-cryoglobin-blood
+  group: Biological
+  desc: reagent-desc-wg-cryoglobin-blood
+  flavor: cold
+  color: "#DDEEF2"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-translucent
+
+# Restoration elements for three of those bloods. They do nothing in a body whose chemistry doesn't name them.
+
+- type: reagent
+  id: WGManganese
+  name: reagent-name-wg-manganese
+  group: Elements
+  desc: reagent-desc-wg-manganese
+  physicalDesc: reagent-physical-desc-wg-brittle
+  flavor: metallic
+  color: "#9C8F8A"
+  boilingPoint: 2061.0
+  meltingPoint: 1246.0
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+
+- type: reagent
+  id: WGCobalt
+  name: reagent-name-wg-cobalt
+  group: Elements
+  desc: reagent-desc-wg-cobalt
+  physicalDesc: reagent-physical-desc-shiny
+  flavor: metallic
+  color: "#3D59AB"
+  boilingPoint: 2927.0
+  meltingPoint: 1495.0
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+
+- type: reagent
+  id: WGVanadium
+  name: reagent-name-wg-vanadium
+  group: Elements
+  desc: reagent-desc-wg-vanadium
+  physicalDesc: reagent-physical-desc-metallic
+  flavor: metallic
+  color: "#8FA3AD"
+  boilingPoint: 3407.0
+  meltingPoint: 1910.0
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGRestoresBlood
+        amount: 0.4
+
+# Transfusion (WGBloodChemistrySystem.Transfusion.cs). Universal globin is what a universal globin pack holds. By needle
+# it goes straight into the blood; left in the chemical stream it turns into blood as it metabolises. The amount equals
+# the rate, and ModifyBloodLevel scales by the share of a tick's rate metabolised, so each unit is a unit of blood.
+- type: reagent
+  id: WGUniversalGlobin
+  name: reagent-name-wg-universal-globin
+  group: Medicine
+  desc: reagent-desc-wg-universal-globin
+  physicalDesc: reagent-physical-desc-wg-silky
+  flavor: metallic
+  color: "#B500B5"
+  metabolisms:
+    Medicine:
+      metabolismRate: 1
+      effects:
+      # A hemophage takes globin as a blood meal (WGBloodMealUniversalGlobin), not as its own blood.
+      - !type:ModifyBloodLevel
+        conditions:
+        - !type:WGHemophage
+          hemophage: false
+        amount: 1
+      - !type:WGHemophageFeed
+        conditions:
+        - !type:WGHemophage
+        amount: 1
+
+# Another chemistry's donor blood, clumped on meeting the body. Per unit metabolised: 3 Poison and a unit of the body's
+# own blood destroyed. Poison is metabolised by every organic species.
+- type: reagent
+  id: WGAgglutinatedBlood
+  name: reagent-name-wg-agglutinated-blood
+  group: Toxins
+  desc: reagent-desc-wg-agglutinated-blood
+  physicalDesc: reagent-physical-desc-clumpy
+  flavor: metallic
+  color: "#4A1E14"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.5
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: 1.5
+      - !type:WGDestroyBlood
+        amount: 0.5
+      - !type:PopupMessage
+        type: Local
+        visualType: MediumCaution
+        messages: [ "generic-reagent-effect-sick" ]
+        probability: 0.33
+      - !type:ChemVomit
+        probability: 0.05

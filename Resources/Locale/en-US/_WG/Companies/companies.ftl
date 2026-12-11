@@ -312,6 +312,7 @@ wg-company-error-rank = Check the wage, cap and base job.
 wg-company-error-ranks-full = The company has the most ranks it can have.
 wg-company-error-amount = Enter a valid amount.
 wg-company-error-frozen = The account is frozen.
+wg-company-error-faction = A character serving a faction this round can't move company money.
 wg-company-error-funds = Your bank doesn't have that much.
 wg-company-error-balance = The account doesn't have that much.
 wg-company-error-cap = That's over your rank's daily withdraw cap.

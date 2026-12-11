@@ -56,6 +56,7 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 ## Non-modular edits
 
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): the length is checked before the input is cleared, so a long message isn't lost
+- [`Content.Server/_EinsteinEngines/Language/LanguageSystem.cs`](../../_EinsteinEngines/Language/LanguageSystem.cs): ^small^ text at the start isn't a language prefix
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs)
   - typed markup escaped before the wraps take it
   - typed markup escaped, then emphasis; with the speech style

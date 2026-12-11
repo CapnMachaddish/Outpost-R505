@@ -11,7 +11,7 @@ Keeps Mono's cleanup systems (`Content.Server/_Mono/Cleanup`) safe and cheap at 
   compiled delegate instead of a reflection `Invoke` per contact.
 - Wall-stuck means stuck in a wall or window, with the centre at least 0.15 m inside it; a door, machine or table, or
   a crate resting against a wall, doesn't count (`SpaceCleanupSystem.Walls.cs`). Cyberware and parts with paid-for
-  augments are never swept up.
+  augments are never swept up, nor is a severed limb with either anywhere on it, such as a flesh leg on a bought foot.
 - `GridCleanupSystem` leaves a deeded ship alone while one of its owners is in the round
   (`GridCleanupSystem.Owners.cs`). Without that, a bought ship worth 30,000 or less with its IFF label hidden, no
   charged APC and nobody within 628 m was deleted after half an hour. An owner is any account in
@@ -20,7 +20,14 @@ Keeps Mono's cleanup systems (`Content.Server/_Mono/Cleanup`) safe and cheap at 
   abandoned hull goes `wg.cleanup.owned_ship_duration` (half an hour) later, however short the wait for other grids is.
   A ship kept for as long as cleanup waits is logged: `Kept owned ship ... from cleanup`.
 
-`CleanupRadiusTest`, `CleanupPlayerSnapshotTest`, `GridCleanupOwnerTest` and `CleanupCVarTest` cover it.
+- `GridCleanupSystem` leaves alone the asteroids and wrecks a world chunk owns (`GridCleanupSystem.Fields.cs`,
+  `wg.cleanup.keep_field_debris`). The chunk queues them for deletion when it unloads. Before, a short cleanup wait
+  emptied loaded fields within a minute or two, and every chunk that loaded again with none of its rocks left laid out
+  a whole new field.
+- A grid cleanup picks leaves its map at once and is emptied over several ticks under `wg.grid_delete_budget_ms`
+  (`WGGridDeleteSystem`), instead of the whole hull being deleted at the end of one tick.
+
+`CleanupRadiusTest`, `CleanupPlayerSnapshotTest`, `GridCleanupOwnerTest`, `GridCleanupFieldTest` and `CleanupCVarTest` cover it.
 
 ## CVars
 
@@ -33,6 +40,7 @@ started with.
 | `wg.cleanup.grid_interval` | 300 | Time between grid passes, and what each pass adds to a grid's timer. Zero or less turns grid cleanup off. |
 | `wg.cleanup.mob_interval` | 300 | Time between mob passes. Zero or less turns mob cleanup off. |
 | `wg.cleanup.space_interval` | 600 | Time between space passes, each of which walks every entity with physics. Zero or less turns them off; impact sweeps stay. |
+| `wg.cleanup.keep_field_debris` | true | Grid cleanup leaves the asteroids and wrecks a world chunk owns to the chunk, which deletes them when it unloads. |
 | `mono.cleanup.debug` | false | Every system starts a pass each 15 s, and a grid pass still counts as a whole `grid_interval`, so grid timers run 20 times fast at the defaults. For testing; on a live server set the intervals instead. |
 | `mono.cleanup.log` | true | An info line per deleted entity. |
 | `mono.grid_cleanup_duration` | 1800 | How long a grid must be free of players, power, a shown IFF label and value before it goes. It goes on the first pass after the timer is full, one interval later. Not a number: never. |
@@ -58,8 +66,10 @@ the ramming was, wherever the ship is by then.
 
 ### Server
 
+- [`Content.Server/_WG/Cleanup/BaseCleanupSystem.Delete.cs`](BaseCleanupSystem.Delete.cs)
 - [`Content.Server/_WG/Cleanup/BaseCleanupSystem.Interval.cs`](BaseCleanupSystem.Interval.cs)
 - [`Content.Server/_WG/Cleanup/CleanupHelperSystem.Players.cs`](CleanupHelperSystem.Players.cs)
+- [`Content.Server/_WG/Cleanup/GridCleanupSystem.Fields.cs`](GridCleanupSystem.Fields.cs)
 - [`Content.Server/_WG/Cleanup/GridCleanupSystem.Owners.cs`](GridCleanupSystem.Owners.cs)
 - [`Content.Server/_WG/Cleanup/SpaceCleanupSystem.Fast.cs`](SpaceCleanupSystem.Fast.cs)
 - [`Content.Server/_WG/Cleanup/SpaceCleanupSystem.Walls.cs`](SpaceCleanupSystem.Walls.cs)
@@ -73,6 +83,8 @@ the ramming was, wherever the ship is by then.
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupCVarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupCVarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupPlayerSnapshotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupPlayerSnapshotTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupRadiusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupRadiusTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cleanup/CleanupSeveredLimbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/CleanupSeveredLimbTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupFieldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupFieldTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupOwnerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cleanup/GridCleanupOwnerTest.cs)
 
 ## Non-modular edits
@@ -80,6 +92,7 @@ the ramming was, wherever the ship is by then.
 - [`Content.Server/_Mono/Cleanup/BaseCleanupSystem.cs`](../../_Mono/Cleanup/BaseCleanupSystem.cs)
   - an interval cvar of zero or less turns this system's passes off
   - the time this pass stands for, whatever the cvar does meanwhile
+  - grid cleanup deletes a hull over several ticks; was QueueDel(uid)
 - [`Content.Server/_Mono/Cleanup/CleanupHelperSystem.cs`](../../_Mono/Cleanup/CleanupHelperSystem.cs)
   - queries for the player snapshot
   - fail closed, an invalid protection radius must not permit cleanup or reach the spatial query
@@ -92,6 +105,8 @@ the ramming was, wherever the ship is by then.
   - a duration that isn't a number never ends, where it left the old one running
   - an owned ship's own wait
   - the hard-coded 300 s as a cvar
+  - world chunks' debris is left to its chunk
+  - a world chunk's asteroid or wreck goes when its chunk unloads
   - a wait that never ends
   - no tiles or a negative tile cvar would divide the timer step by zero or run it backwards
   - a max value that isn't a number keeps the grid

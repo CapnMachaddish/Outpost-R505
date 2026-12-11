@@ -14,14 +14,7 @@
   - type: Implanter
     implant: GaryTranslatorImplant
 
-- type: entity
-  id: HydraspeakTranslatorImplanter
-  parent: [ BaseTranslatorImplanter ]
-  name: hydraspeak translator implanter
-  components:
-  - type: Implanter
-    implant: HydraspeakTranslatorImplant
-
+# WOLFGATE: dropped a removed language
 - type: entity
   id: ScratchTranslatorImplanter
   parent: [ BaseTranslatorImplanter ]

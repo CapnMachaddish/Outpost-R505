@@ -65,6 +65,10 @@ Entry points: `BarricadeSystem` (placement, sandbags, entrenching tool), `Shared
 - [`Content.Client/_WG/Barricades/RMCFoldingBarricadeLinkingVisualizerSystem.cs`](../../../Content.Client/_WG/Barricades/RMCFoldingBarricadeLinkingVisualizerSystem.cs)
 - [`Content.Client/_WG/Barricades/RotationDrawDepthSystem.cs`](../../../Content.Client/_WG/Barricades/RotationDrawDepthSystem.cs)
 
+### Integration tests
+
+- [`Content.IntegrationTests/Tests/_WG/Barricades/BarricadeUpgradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Barricades/BarricadeUpgradeTest.cs)
+
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Barricades/base.yml`](../../../Resources/Prototypes/_WG/Barricades/base.yml)

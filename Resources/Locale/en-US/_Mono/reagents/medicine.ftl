@@ -21,7 +21,8 @@ reagent-name-protoletoferol = protoletoferol
 reagent-desc-protoletoferol = Letoferol neutralized via electrolysis. Used as a precursor for the chemicals to cure it. Its too dead to do anything to you now.
 
 reagent-name-peranol = peranol
-reagent-desc-peranol = A more stable version of Leporazine, reducing the body temperature and healing heat burns. It has amplified effect on Hydrakins.
+# WOLFGATE: dropped a removed species from the description
+reagent-desc-peranol = A more stable version of Leporazine, reducing the body temperature and healing heat burns.
 
 reagent-name-phenoxzine = phenoxzine
 reagent-desc-phenoxzine = A biochemical designed to promote the rapid growth of claws, including Reptilian claws.

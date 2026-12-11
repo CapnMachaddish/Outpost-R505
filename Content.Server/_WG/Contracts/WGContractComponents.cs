@@ -25,6 +25,14 @@ public sealed partial class WGContractItemComponent : Component
     public bool Delivered;
 }
 
+/// <summary>An extraction beacon handed out with a planetside recovery: lifts its finds off their world for less pay.</summary>
+[RegisterComponent]
+public sealed partial class WGContractBeaconComponent : Component
+{
+    [ViewVariables]
+    public int Contract;
+}
+
 /// <summary>Cargo an inspection contract asks to be searched; its holder's crew get a verb to do it.</summary>
 [RegisterComponent]
 public sealed partial class WGContractInspectableComponent : Component
