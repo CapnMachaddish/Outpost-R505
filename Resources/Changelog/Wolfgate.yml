@@ -11838,3 +11838,34 @@ Entries:
   id: 100732
   time: '2026-12-12T10:14:02.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/953
+- author: DriftingSkies
+  changes:
+    - type: Fix
+      message: >-
+        A ship carrying a Monolith Scion can no longer ram the Lattice's anchors
+        with impunity. The anchors' lances crack its Ward until it shatters,
+        even at the Crescendo.
+    - type: Add
+      message: >-
+        Lattice anchors now open fire on any ship carrying a piece of a Monolith
+        that comes within 1.5 km, crewed or not.
+    - type: Add
+      message: >-
+        Lattice anchors have new defences: painted strikes, the Hymnbreaker, a
+        glyph swarm that overloads shields, reality waves, a field that slows
+        ships they fight, live beams between anchors, neighbouring anchors that
+        join the fight, rammers thrown back through rifts, and cores that hold
+        and mend.
+    - type: Tweak
+      message: >-
+        Lattice anchors now fire back at a ship that keeps shooting their
+        shield, not only once the shield has fallen.
+    - type: Tweak
+      message: The anchors' warden lances barely heat their station.
+    - type: Add
+      message: >-
+        The Lattice now has its own violet, otherworldly effects and sounds when
+        it fights.
+  id: 100733
+  time: '2026-12-12T20:27:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1090
