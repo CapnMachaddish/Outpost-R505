@@ -68,12 +68,21 @@ public sealed partial class WGLatticeSystem : EntitySystem
             _fading.Clear();
             _implosions.Clear();
             _unstrungAt.Clear();
+            _latticeWaves.Clear();
+            _nextRally.Clear();
+            _nextBurn.Clear();
+            _rejects.Clear();
+            _rejected.Clear();
+            _loosed.Clear();
+            _damagedParts.Clear();
         });
         InitializeStations();
         InitializeDefence();
         InitializeFtl();
         InitializeRelayFuel();
         InitializeEndgame();
+        InitializeRejection();
+        InitializeWrath();
     }
 
     public override void Update(float frameTime)
@@ -81,6 +90,9 @@ public sealed partial class WGLatticeSystem : EntitySystem
         base.Update(frameTime);
         UpdateDefence(frameTime);
         HoldBarriers();
+        UpdateRejection();
+        ReseatCores();
+        UpdateMending();
         HoldScions();
         UpdateImplosions();
 

@@ -1,0 +1,50 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+// 0 to about 1.5: how hard the last close hit jolted the screen.
+uniform highp float strength;
+// Reduced motion: the violet flare and a little colour only, no bending or ghosting.
+uniform bool still;
+
+// A close hit: the view bows like a lens, splits its colours, shows a six-fold ghost and flares violet at the edges.
+
+highp vec2 rotate(highp vec2 p, highp float a) {
+    highp float c = cos(a);
+    highp float s = sin(a);
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+
+highp vec3 sampleAt(highp vec2 uv) {
+    highp vec2 safe = SCREEN_PIXEL_SIZE * 0.5;
+    return zTextureSpec(SCREEN_TEXTURE, clamp(uv, safe, vec2(1.0) - safe)).rgb;
+}
+
+void fragment() {
+    if (strength <= 0.001) {
+        discard;
+    }
+
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 off = uv - vec2(0.5);
+    highp float d = length(off);
+    highp float s = clamp(strength, 0.0, 1.5);
+
+    highp vec2 lensed = still ? uv : vec2(0.5) + off * (1.0 - 0.08 * s * d * d);
+    highp vec2 part = (still ? 0.3 : 1.0) * off * 0.02 * s;
+    highp vec3 col = vec3(sampleAt(lensed + part).r, sampleAt(lensed).g, sampleAt(lensed - part).b);
+
+    if (!still) {
+        // Six-fold ghost.
+        highp float wedge = 1.0471976;
+        highp float angle = atan(off.y, off.x) + TIME * 0.6;
+        highp float a = mod(angle, wedge);
+        a = min(a, wedge - a);
+        highp vec2 folded = vec2(0.5) + rotate(vec2(cos(a), sin(a)) * d, -TIME * 0.6);
+        col = mix(col, sampleAt(folded) * vec3(0.9, 0.75, 1.2), 0.22 * clamp(s, 0.0, 1.0));
+    }
+
+    highp float vignette = smoothstep(0.3, 0.75, d);
+    col += vec3(0.55, 0.15, 1.0) * vignette * s * 0.45;
+    col = mix(col, col * vec3(1.0, 0.82, 1.22), clamp(s, 0.0, 1.0) * 0.2);
+    COLOR = vec4(col, 1.0);
+}

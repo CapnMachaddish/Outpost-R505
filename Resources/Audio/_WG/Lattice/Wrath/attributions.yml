@@ -1,0 +1,35 @@
+# Sounds already in the game, distorted: repitched, stretched, reversed, layered, swept and given a diffuse reverb.
+- files: ["strike_charge.ogg", "hymn_charge.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Paragon-Moon's chrome pyramid laser charge (Audio/_WG/Pyramid; original source to confirm), with the tacet burst and drift pulse (Audio/_WG/Lattice, Wolfgate), distorted for Wolfgate"
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["strike_fire.ogg", "hymn_fire.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Paragon-Moon's chrome pyramid laser fire (original source to confirm), Laser Gun Ice Beam.wav by DrMinky (CC-BY-4.0, freesound 174436), and the Lattice's tacet burst and drift pulse (Wolfgate), distorted for Wolfgate"
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["glyph_launch.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "The Pyramid's swarm launch (Audio/_WG/Pyramid: vgstation explosions, tesla_consume.ogg by egomassive (CC0) and Paragon-Moon's laser), distorted for Wolfgate"
+  source: "https://github.com/vgstation-coders/vgstation13/tree/c5edbfd7179288080f081e2b8ac2496b7e4455db/sound/effects"
+
+- files: ["lance_fire.ogg", "lash.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Laser Gun Ice Beam.wav by DrMinky, distorted for Wolfgate"
+  source: "https://freesound.org/people/DrMinky/sounds/174436/"
+
+- files: ["tear_hull.ogg", "tear_shield.ogg", "rift.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "The Pyramid's shear (Audio/_WG/Pyramid: Wolfgate's ship shield impacts and tesla_consume.ogg by egomassive, CC0), Laser Gun Ice Beam.wav by DrMinky (CC-BY-4.0), CM-SS13's glass_break1.ogg and the Lattice's drift pulse (Wolfgate), distorted for Wolfgate"
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["shatter.ogg", "core_holds.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "CM-SS13's glass breaks (cmss13 at 84dc482572649ae7c2264c71ea1fe9fd169e4774), the Lattice's tacet burst and drift pulse (Wolfgate) and Laser Gun Ice Beam.wav by DrMinky (CC-BY-4.0), distorted for Wolfgate"
+  source: "https://github.com/cmss13-devs/cmss13"
+
+- files: ["wave.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "The Lattice's drift pulse and tacet burst (Audio/_WG/Lattice, Wolfgate), distorted for Wolfgate"
+  source: "https://github.com/VanguardControl/Wolfgate"
