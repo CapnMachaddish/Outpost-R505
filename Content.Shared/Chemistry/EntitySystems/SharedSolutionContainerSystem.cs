@@ -186,6 +186,15 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
             uid = containedSolution;
         }
+        // WOLFGATE(LazySolutions) START: one left as data until now is made here
+        else if (WGMake(container, name, out var wgMade))
+        {
+            var wgAttempt = new SolutionAccessAttemptEvent(name);
+            RaiseLocalEvent(container, ref wgAttempt);
+            entity = wgAttempt.Cancelled ? null : wgMade;
+            return entity != null;
+        }
+        // WOLFGATE END
         else
         {
             entity = null;
@@ -225,13 +234,18 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         return false;
     }
 
-    public IEnumerable<(string? Name, Entity<SolutionComponent> Solution)> EnumerateSolutions(Entity<SolutionContainerManagerComponent?> container, bool includeSelf = true)
+    public IEnumerable<(string? Name, Entity<SolutionComponent> Solution)> EnumerateSolutions(Entity<SolutionContainerManagerComponent?> container, bool includeSelf = true, bool wgMake = true) // WOLFGATE(LazySolutions): wgMake false leaves unmade solutions as data
     {
         if (includeSelf && TryComp(container, out SolutionComponent? solutionComp))
             yield return (null, (container.Owner, solutionComp));
 
         if (!Resolve(container, ref container.Comp, logMissing: false))
             yield break;
+
+        // WOLFGATE(LazySolutions) START: whoever asks for all of them gets all of them
+        if (wgMake)
+            WGMakeAll((container.Owner, container.Comp));
+        // WOLFGATE END
 
         foreach (var name in container.Comp.Containers)
         {
@@ -254,6 +268,10 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
         foreach (var (name, solution) in solutions)
         {
+            // WOLFGATE(LazySolutions): made already, whatever the list says
+            if (container.Containers.Contains(name))
+                continue;
+
             yield return (name, solution);
         }
     }
@@ -1076,12 +1094,17 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
         if (entity.Comp.Solutions is not { } prototypes)
             return;
 
+        // WOLFGATE(LazySolutions) START: solutions seldom touched stay data until something asks for them
+        // Put back before the rest are made: whatever that sets off may ask for one of them.
+        entity.Comp.Solutions = WGTakeWaiting(entity, prototypes);
+        // WOLFGATE END
+
         foreach (var (name, prototype) in prototypes)
         {
             EnsureSolutionEntity((entity.Owner, entity.Comp), name, out _, out _, prototype.MaxVolume, prototype);
         }
 
-        entity.Comp.Solutions = null;
+        // WOLFGATE(LazySolutions): Solutions was set to null here
         Dirty(entity);
     }
 
@@ -1121,6 +1144,20 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
             Dirty(uid, container);
         }
 
+        // WOLFGATE(LazySolutions) START: made from the data left at map init, if it has waited until now
+        Solution? wgUnmade = null;
+        var wgWaited = !existed && WGTakeUnmade(uid, container, name, out wgUnmade);
+        if (wgWaited)
+        {
+            maxVol = FixedPoint2.Max(maxVol, wgUnmade!.MaxVolume);
+            wgUnmade.MaxVolume = maxVol;
+            if (prototype is { Volume.Value: > 0 })
+                wgUnmade.AddSolution(prototype, PrototypeManager);
+
+            prototype = wgUnmade;
+        }
+        // WOLFGATE END
+
         var needsInit = false;
         SolutionComponent solutionComp;
         if (solutionSlot.ContainedEntity is not { } solutionId)
@@ -1153,6 +1190,8 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
 
         if (needsInit)
             EntityManager.InitializeAndStartEntity(solutionId, Transform(solutionId).MapID);
+
+        existed |= wgWaited; // WOLFGATE(LazySolutions): it was there all along as data, so whoever asks must not fill it as new
         solutionEntity = (solutionId, solutionComp);
         return true;
     }

@@ -214,7 +214,9 @@ public sealed partial class DeepFryerSystem : SharedDeepfryerSystem
                 _temperature.ChangeHeat(item, delta, false, tempComp);
         }
 
-        if (TryComp<SolutionContainerManagerComponent>(item, out var solutions) && solutions.Solutions != null)
+        // WOLFGATE(LazySolutions): this list was always empty on an item in play, and now holds the solutions not made yet
+        if (TryComp<SolutionContainerManagerComponent>(item, out var solutions) && solutions.Solutions != null
+            && LifeStage(item) < EntityLifeStage.MapInitialized)
         {
             foreach (var (_, solution) in solutions.Solutions)
             {
