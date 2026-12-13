@@ -12070,3 +12070,44 @@ Entries:
   id: 100741
   time: '2026-12-13T11:38:38.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1097
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A Photographer's album drops at your feet when you spawn with a full bag
+        and hands.
+    - type: Fix
+      message: >-
+        A new round no longer starts with a respawn timer left over from the
+        last one, and the respawn button says how long is left when it refuses.
+    - type: Fix
+      message: Mopping a catwalk washes the floor under it.
+    - type: Fix
+      message: Refined diamonds fit in construction boxes and bags.
+    - type: Fix
+      message: '"Your PDA vibrates" is only shown to whoever carries the PDA.'
+    - type: Fix
+      message: Sliced bread no longer slides across the room.
+    - type: Fix
+      message: >-
+        Crew from TSFMC Industry and ASF Lantern Post have crew records, so ship
+        doors can be keyed to their IDs.
+    - type: Fix
+      message: >-
+        Dropping an item past the edge of a bag's grid no longer leaves it stuck
+        to the cursor.
+    - type: Fix
+      message: Alt-click ejects a machine's beaker while its maintenance panel is open.
+    - type: Fix
+      message: Other players can no longer change a harpy's singing style.
+    - type: Fix
+      message: >-
+        Picking a job icon in the company rank editor no longer crashes the
+        game.
+    - type: Fix
+      message: A part exchanger keeps the parts it takes out of a machine frame.
+    - type: Tweak
+      message: Importing a marking drawn on a 64x64 body says that it needs one.
+  id: 100742
+  time: '2026-12-13T11:40:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1098
