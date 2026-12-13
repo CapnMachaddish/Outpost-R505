@@ -11904,3 +11904,12 @@ Entries:
   id: 100735
   time: '2026-12-13T01:12:03.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1085
+- author: Balls2zawall
+  changes:
+    - type: Fix
+      message: Fixed the docking ports on the TSF Cauterizer.
+    - type: Fix
+      message: Fixed the gas mixer on the TSF Cauterizer.
+  id: 100736
+  time: '2026-12-13T06:20:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1103
