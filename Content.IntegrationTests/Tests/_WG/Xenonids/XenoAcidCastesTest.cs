@@ -1,0 +1,245 @@
+#nullable enable
+using System.Linq;
+using System.Numerics;
+using Content.Shared._WG.RMCCore.Actions;
+using Content.Shared._WG.Xenonids.Leap;
+using Content.Shared._WG.Xenonids.Rest;
+using Content.Shared._WG.Xenonids;
+using Content.Shared._WG.Xenonids.Acid;
+using Content.Shared._WG.Xenonids.Hive;
+using Content.Shared._WG.Vehicles.Hardpoint;
+using Content.Shared._WG.Xenonids.Projectile.Spit.Charge;
+using Content.Shared.Damage;
+using Content.Shared.Projectiles;
+using Robust.Shared.Map;
+using Content.Shared._WG.Xenonids.Projectile.Spit;
+using Content.Shared._WG.Xenonids.Plasma;
+using Content.Shared._WG.RMCCore.Armor;
+using Content.Shared.Inventory;
+using Robust.Shared.GameObjects;
+
+namespace Content.IntegrationTests.Tests._WG.Xenonids;
+
+[TestFixture]
+public sealed class XenoAcidCastesTest
+{
+    /// <summary>Acid payloads share one coating, while paratoxin and point-blank barrage do nothing to machines.</summary>
+    [Test]
+    public async Task AcidPayloadsRespectChassisAndBarrageRange()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var ent = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var shooter = ent.SpawnAtPosition("RMCXenoDespoiler", map.GridCoords);
+            void Hit(string id, float range, bool coats)
+            {
+                var coords = map.GridCoords.Offset(new Vector2(range, 0));
+                var target = ent.SpawnAtPosition("MechGygax", coords);
+                var shot = ent.SpawnAtPosition(id, map.GridCoords);
+                ent.System<SharedTransformSystem>().SetCoordinates(shot, coords);
+                ent.GetComponent<ProjectileComponent>(shot).Shooter = shooter;
+                var ev = new ProjectileHitEvent(new DamageSpecifier(), target, shooter);
+                ent.EventBus.RaiseLocalEvent(shot, ref ev);
+                Assert.That(ent.HasComponent<WGMachineAcidComponent>(target), Is.EqualTo(coats), id);
+                Assert.That(ent.HasComponent<UserAcidedComponent>(target), Is.False);
+                ent.DeleteEntity(shot);
+                ent.DeleteEntity(target);
+            }
+
+            Hit("WGParatoxinSpit", 4, false);
+            Hit("WGBarrageSpit", 1, false);
+            // Advancing two tiles cannot retroactively invalidate a four-tile shot.
+            ent.System<SharedTransformSystem>().SetCoordinates(shooter, map.GridCoords.Offset(Vector2.UnitX * 2));
+            Hit("WGBarrageSpit", 4, true);
+            Hit("WGBarrageSpit", 7.8f, true);
+            Hit("WGBarrageSpit", 9, false);
+            Hit("WGPiercingSpit", 4, true);
+            Hit("WGAcidDroplet", 4, true);
+            Hit("WGAcidBlob", 4, true);
+            Assert.That(ent.GetComponent<WGDespoilerComponent>(shooter).Pressure, Is.Zero);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Charged spit during contact acid prevents a second payment and frame hit.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task TankRechecksCoatingAtCompletion(bool coatDuringAction)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var ent = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid tank = default, spitter = default;
+        var start = 0f;
+        await pair.Server.WaitAssertion(() =>
+        {
+            tank = ent.SpawnAtPosition("VehicleTank", map.GridCoords);
+            start = ent.GetComponent<HardpointIntegrityComponent>(tank).Integrity;
+            // The tank hull extends 1.2 tiles sideways. Overlap pushes the spitter and cancels the action.
+            spitter = ent.SpawnAtPosition("CMXenoSpitter", map.GridCoords.Offset(Vector2.UnitX * 2));
+            var plasma = ent.GetComponent<XenoPlasmaComponent>(spitter);
+            ent.System<XenoPlasmaSystem>().SetPlasma((spitter, plasma), plasma.MaxPlasma);
+            var action = ent.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoCorrosiveAcidEvent>(spitter).First();
+            var acid = new XenoCorrosiveAcidEvent
+            {
+                Performer = spitter,
+                Action = action,
+                Target = tank,
+                ApplyTimeMultiplier = 0.1f,
+            };
+            ent.EventBus.RaiseLocalEvent(spitter, acid);
+            Assert.That(acid.Handled);
+            if (coatDuringAction)
+                ent.System<SharedXenoAcidSystem>().CoatMachine(tank);
+        });
+
+        // After the shortened action, before the first coating tick.
+        await pair.Server.WaitRunTicks(pair.SecondsToTicks(0.75f));
+        await pair.Server.WaitAssertion(() =>
+        {
+            var plasma = ent.GetComponent<XenoPlasmaComponent>(spitter);
+            Assert.That(ent.System<XenoPlasmaSystem>().HasPlasma((spitter, plasma), plasma.MaxPlasma),
+                Is.EqualTo(coatDuringAction));
+            var loss = start - ent.GetComponent<HardpointIntegrityComponent>(tank).Integrity;
+            Assert.That(loss, Is.EqualTo(coatDuringAction ? 0f : 40f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Despoiler splash can coat nearby vehicles without applying biological acid.</summary>
+    [Test]
+    public async Task OozingWoundsCoatsNearbyTank()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var ent = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var despoiler = ent.SpawnAtPosition("RMCXenoDespoiler", map.GridCoords);
+            var tank = ent.SpawnAtPosition("VehicleTank", map.GridCoords.Offset(Vector2.UnitX));
+            var action = ent.System<SharedRMCActionsSystem>().GetActionsWithEvent<WGOozingWoundsEvent>(despoiler).Single();
+            var ooze = new WGOozingWoundsEvent { Performer = despoiler, Action = action };
+            ent.EventBus.RaiseLocalEvent(despoiler, ooze);
+            Assert.That(ooze.Handled);
+            Assert.That(ent.HasComponent<WGMachineAcidComponent>(tank));
+            Assert.That(ent.HasComponent<UserAcidedComponent>(tank), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A plasma shortage during the wind-up must not trigger a landing splash.</summary>
+    [Test]
+    public async Task UnpaidLeapNeverStarts()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var ent = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid xeno = default;
+        EntityUid victim = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            xeno = ent.SpawnAtPosition("RMCXenoDespoiler", map.GridCoords);
+            victim = ent.SpawnAtPosition("MobHuman", map.GridCoords.Offset(Vector2.UnitY));
+            var action = ent.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoLeapActionEvent>(xeno).Single();
+            var leap = new XenoLeapActionEvent
+            {
+                Performer = xeno,
+                Action = action,
+                Target = map.GridCoords.Offset(Vector2.UnitX * 4),
+            };
+            ent.EventBus.RaiseLocalEvent(xeno, leap);
+            Assert.That(leap.Handled);
+            var plasma = ent.GetComponent<XenoPlasmaComponent>(xeno);
+            ent.System<XenoPlasmaSystem>().SetPlasma((xeno, plasma), 0);
+        });
+
+        await pair.RunSeconds(1);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(ent.HasComponent<XenoLeapingComponent>(xeno), Is.False);
+            Assert.That(ent.HasComponent<UserAcidedComponent>(victim), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>One volley builds one pressure stack and splashes nearby enemies while sparing hive mates.</summary>
+    [Test]
+    public async Task BarrageRespectsHivePressureThrottleAndAcidCap()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var ent = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid victim = default, ally = default, bystander = default;
+        await pair.RunSeconds(1);
+        await pair.Server.WaitAssertion(() =>
+        {
+            var origin = map.GridCoords.Offset(Vector2.UnitX * 4);
+            var shooter = ent.SpawnAtPosition("RMCXenoDespoiler", origin);
+            victim = ent.SpawnAtPosition("MobHuman", map.GridCoords);
+            ally = ent.SpawnAtPosition("CMXenoRunner", map.GridCoords);
+            bystander = ent.SpawnAtPosition("MobHuman", map.GridCoords);
+            var hives = ent.System<SharedXenoHiveSystem>();
+            var hive = ent.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            hives.SetHive(shooter, hive);
+            hives.SetHive(ally, hive);
+            for (var i = 0; i < 7; i++)
+            {
+                var shot = ent.SpawnAtPosition("WGBarrageSpit", origin);
+                hives.SetSameHive(shooter, shot);
+                ent.GetComponent<ProjectileComponent>(shot).Shooter = shooter;
+                ent.System<SharedTransformSystem>().SetCoordinates(shot, map.GridCoords);
+                var hit = new ProjectileHitEvent(new DamageSpecifier(), victim, shooter);
+                ent.EventBus.RaiseLocalEvent(shot, ref hit);
+                ent.DeleteEntity(shot);
+            }
+            Assert.That(ent.GetComponent<WGDespoilerComponent>(shooter).Pressure, Is.EqualTo(1));
+        });
+        await pair.Server.WaitRunTicks(5);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(ent.GetComponent<DamageableComponent>(ally).TotalDamage.Float(), Is.Zero);
+            Assert.That(ent.GetComponent<DamageableComponent>(bystander).TotalDamage.Float(), Is.Positive);
+            var acid = ent.GetComponent<UserAcidedComponent>(victim);
+            Assert.That(acid.Combo, Is.False);
+            Assert.That(acid.ExpiresAt - acid.AppliedAt, Is.EqualTo(TimeSpan.FromSeconds(24)));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AcidReserveCostsArmorAndDespoilerIsTierThree()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var ent = pair.Server.ResolveDependency<IEntityManager>();
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var despoiler = ent.SpawnEntity("WGXenoDespoilerWild", map.GridCoords);
+            Assert.That(ent.GetComponent<XenoComponent>(despoiler).Tier, Is.EqualTo(3));
+            var uid = ent.SpawnEntity("RMCXenoSpitterDissolver", map.GridCoords);
+            var plasma = ent.GetComponent<XenoPlasmaComponent>(uid);
+            ent.System<XenoPlasmaSystem>().SetPlasma((uid, plasma), plasma.MaxPlasma);
+            var action = ent.System<SharedRMCActionsSystem>().GetActionsWithEvent<WGStoreAcidEvent>(uid).Single();
+            ent.EnsureComponent<XenoRestingComponent>(uid);
+            var resting = new WGStoreAcidEvent { Performer = uid, Action = action };
+            ent.EventBus.RaiseLocalEvent(uid, resting);
+            Assert.That(resting.Handled, Is.False);
+            ent.RemoveComponent<XenoRestingComponent>(uid);
+            var before = new CMGetArmorEvent(SlotFlags.NONE);
+            ent.EventBus.RaiseLocalEvent(uid, ref before);
+            for (var i = 0; i < 6; i++)
+            {
+                var store = new WGStoreAcidEvent { Performer = uid, Action = action };
+                ent.EventBus.RaiseLocalEvent(uid, store);
+                Assert.That(store.Handled, Is.EqualTo(i < 5));
+            }
+            var after = new CMGetArmorEvent(SlotFlags.NONE);
+            ent.EventBus.RaiseLocalEvent(uid, ref after);
+            Assert.That(before.XenoArmor - after.XenoArmor, Is.EqualTo(10));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+}

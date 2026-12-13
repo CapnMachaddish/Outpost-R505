@@ -102,6 +102,12 @@
     - entity: WGXenoPraetorianWild
       minLevel: 4
       weight: 1
+    - entity: WGXenoDissolverWild
+      minLevel: 4
+      weight: 1
+    - entity: WGXenoDespoilerWild
+      minLevel: 5
+      weight: 1
 
 # The wild core's weeds: a hive's, that any xeno heals on.
 - type: entity

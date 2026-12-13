@@ -123,3 +123,13 @@
   parent: [ CMXenoPraetorian, WGXenoWildBase ]
   id: WGXenoPraetorianWild
   suffix: Wild
+
+- type: entity
+  parent: [ RMCXenoDespoiler, WGXenoWildBase ]
+  id: WGXenoDespoilerWild
+  suffix: Wild
+
+- type: entity
+  parent: [ RMCXenoSpitterDissolver, WGXenoWildBase ]
+  id: WGXenoDissolverWild
+  suffix: Wild

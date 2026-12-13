@@ -1,0 +1,114 @@
+- type: entity
+  parent:
+  - CMXenoDeveloped
+  - CMXenoTail
+  - CMXenoFlammable
+  - RMCXenoSpeechSounds
+  # WOLFGATE: cut parent RMCXenoCommendationReceiver
+  - RMCXenoMobCollision
+  - RMCXenoVentCrawler
+  id: RMCXenoDespoiler
+  name: Despoiler
+  description: A hunched alien with swollen acid sacs down its spine.
+  components:
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleSpitter
+  - type: Sprite
+    sprite: _WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler.rsi
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Critical
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      380: Critical
+      470: Dead
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+    # WOLFGATE: cut RMCSynthGrabbable (synths)
+  - type: Xeno
+    role: RMCXenoDespoiler
+    actionIds:
+    - ActionXenoRest
+    - ActionXenoRegurgitate
+    - ActionXenoWatch
+    - ActionXenoTailStabCorrosive
+    - ActionXenoAcidNormal
+    - WGActionAcidBarrage
+    - WGActionCausticEmbrace
+    - WGActionOozingWounds
+    - WGActionCatalyze
+    - ActionXenoDevolve
+    tier: 3
+    hudOffset: -0.15,0.025
+    unlockAt: 900
+  - type: XenoHeavy
+  - type: XenoDevolve
+    devolvesTo:
+    - CMXenoSpitter
+  - type: XenoAcid
+  - type: XenoDevour
+  - type: XenoPlasma
+    plasma: 600
+    maxPlasma: 600
+    plasmaRegenOnWeeds: 4
+  - type: WGDespoiler
+  - type: XenoLeap
+    range: 5
+    delay: 0.3
+    plasmaCost: 75
+    knockdownTime: 0.5
+    leapSound: /Audio/_WG/Xenonids/Xeno/alien_pounce.ogg
+  - type: XenoTailStab
+    inject:
+      RMCMolecularAcid: 2
+    tailDamage:
+      types:
+        Piercing: 36
+  - type: CMArmor
+    xenoArmor: 12
+    explosionArmor: 20
+  - type: MeleeWeapon
+    armorPenetration: 0.3 # Wolfmed: higher castes' claws get through part of the armour
+    damage:
+      types:
+        Slash: 24
+        Piercing: 6
+  - type: Tackle
+    min: 2
+    max: 6
+    chance: 0.45
+    stunMin: 4
+    stunMax: 5
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2
+    baseSprintSpeed: 3.5
+  - type: SlowOnPull
+    slowdowns:
+    - multiplier: 0.6375
+      whitelist:
+        components:
+        - HumanoidAppearance # WOLFGATE: humanoids stand in for marines
+    - multiplier: 0.7075
+      whitelist:
+        components:
+        - XenoLight
+    - multiplier: 0.475
+      whitelist:
+        components:
+        - XenoHeavy
+  - type: RMCXenoDamageVisuals
+    prefix: despoiler
+  # WOLFGATE: cut TacticalMapIcon (tactical map)
+  - type: AcidTrap
+  # WOLFGATE: cut IntelRecoverCorpseObjectiveOnDeath (intel)
+  - type: FixedIdentity
+    name: wg-despoiler-name
+  # WOLFGATE: cut RMCSurgeryXenoHeart (RMC medical)
+  - type: VentCrawler
+    ventCrawlIcon: spitter
+  # WOLFGATE: cut RMCActionOrder

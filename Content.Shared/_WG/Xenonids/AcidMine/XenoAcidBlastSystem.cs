@@ -189,6 +189,7 @@ public sealed partial class XenoAcidBlastSystem : EntitySystem
         {
             var acided = EnsureComp<UserAcidedComponent>(target);
             acided.Duration = ent.Comp.AcidDuration;
+            acided.ExpiresAt = acided.AppliedAt + acided.Duration;
             acided.Damage = ent.Comp.AcidDamage;
             acided.ArmorPiercing = ent.Comp.AcidArmorPiercing;
             Dirty(target, acided);

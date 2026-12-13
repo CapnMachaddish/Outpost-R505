@@ -7,7 +7,8 @@
   # WOLFGATE: cut parent RMCXenoCommendationReceiver
   - RMCXenoMobCollision
   - RMCXenoVentCrawler
-  id: CMXenoSpitter
+  id: RMCXenoSpitterBase
+  abstract: true
   name: Spitter
   description: A gross, oozing alien of some kind.
   components:
@@ -32,16 +33,6 @@
     # WOLFGATE: cut RMCSynthGrabbable (synths)
   - type: Xeno
     role: CMXenoSpitter
-    actionIds:
-    - ActionXenoRest
-    - ActionXenoRegurgitate
-    - ActionXenoWatch
-    - ActionXenoTailStabCorrosive
-    - ActionXenoAcidNormal
-    - ActionXenoSpit
-    - ActionXenoChargeSpit
-    - ActionXenoSprayAcid
-    - ActionXenoDevolve
     tier: 2
     hudOffset: -0.15,0.025
     unlockAt: 540 # 9 minutes
@@ -60,6 +51,7 @@
     evolvesTo:
     - RMCXenoBoiler
     - CMXenoPraetorian
+    - RMCXenoDespoiler
   - type: XenoSpit
   - type: XenoChargeSpit
   - type: XenoScatteredSpit
@@ -116,3 +108,49 @@
   - type: VentCrawler
     ventCrawlIcon: spitter
   # WOLFGATE: cut RMCActionOrder
+
+- type: entity
+  parent: RMCXenoSpitterBase
+  id: CMXenoSpitter
+  components:
+  - type: Xeno
+    actionIds:
+    - ActionXenoRest
+    - ActionXenoRegurgitate
+    - ActionXenoWatch
+    - ActionXenoTailStabCorrosive
+    - ActionXenoAcidNormal
+    - ActionXenoSpit
+    - ActionXenoChargeSpit
+    - ActionXenoSprayAcid
+    - ActionXenoDevolve
+  - type: XenoEvolution
+    strains:
+    - RMCXenoSpitterDissolver
+
+- type: entity
+  parent: RMCXenoSpitterBase
+  id: RMCXenoSpitterDissolver
+  suffix: Dissolver
+  components:
+  - type: Sprite
+    sprite: _WG/Xenonids/Mobs/Xenonids/Spitter/dissolver_spitter.rsi
+  - type: XenoStrain
+    name: wg-dissolver-name
+    description: wg-dissolver-description
+    popup: wg-dissolver-popup
+  - type: CMArmor
+    xenoArmor: 10
+  - type: WGDissolver
+  - type: Xeno
+    actionIds:
+    - ActionXenoRest
+    - ActionXenoRegurgitate
+    - ActionXenoWatch
+    - ActionXenoTailStabCorrosive
+    - ActionXenoAcidNormal
+    - WGActionStoreAcid
+    - WGActionCorrosiveSpit
+    - WGActionAcidBlob
+    - WGActionEnzymaticBreath
+    - ActionXenoDevolve

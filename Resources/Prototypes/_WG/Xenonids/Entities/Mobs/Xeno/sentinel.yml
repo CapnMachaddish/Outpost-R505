@@ -39,8 +39,8 @@
     - ActionXenoTailStab
     - ActionXenoAcidWeak
     - ActionXenoSlowingSpit
-    - ActionXenoScatteredSpit
     - ActionXenoParalyzingSlash
+    - WGActionDrainingBite
     - ActionXenoDevolve
     tier: 1
     hudOffset: -0.15,0.157
@@ -66,8 +66,9 @@
     - CMXenoQueen
   - type: XenoAcid
   - type: XenoParalyzingSlash
+  - type: WGParatoxinClaws
   - type: XenoSlowingSpit
-  - type: XenoScatteredSpit
+    projectileId: WGParatoxinSpit
   - type: MeleeWeapon
     damage:
       types:

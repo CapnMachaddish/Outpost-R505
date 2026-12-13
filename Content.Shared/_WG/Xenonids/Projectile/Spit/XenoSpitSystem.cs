@@ -74,6 +74,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
     public override void Initialize()
     {
+        InitializeAcidCastes();
         _projectileQuery = GetEntityQuery<ProjectileComponent>();
 
         SubscribeLocalEvent<XenoSpitComponent, XenoSpitActionEvent>(OnXenoSpitAction);
@@ -426,6 +427,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
     private void OnUserAcidedMapInit(Entity<UserAcidedComponent> ent, ref MapInitEvent args)
     {
+        ent.Comp.AppliedAt = _timing.CurTime;
         ent.Comp.ExpiresAt = _timing.CurTime + ent.Comp.Duration;
         Dirty(ent);
         UpdateAppearance(ent);
@@ -561,6 +563,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
             }
         }
 
+        UpdateParatoxin(time);
         var acidedQuery = EntityQueryEnumerator<UserAcidedComponent>();
         while (acidedQuery.MoveNext(out var uid, out var acided))
         {
@@ -575,7 +578,8 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
             acided.NextDamageAt = time + acided.DamageEvery;
             // WOLFGATE: TryChangeDamage has no armor piercing argument here; the acid's armor piercing is not applied
-            _damageable.TryChangeDamage(uid, acided.Damage);
+            var age = (time - acided.AppliedAt).TotalSeconds;
+            _damageable.TryChangeDamage(uid, acided.Damage * (age >= 18 ? 2f : age >= 10 ? 1.5f : 1f));
         }
 
         var stacks = EntityQueryEnumerator<VictimXenoAcidStacksComponent>();

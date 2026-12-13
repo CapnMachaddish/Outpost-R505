@@ -177,9 +177,24 @@ public sealed partial class XenoLeapSystem : EntitySystem
         if (!_physicsQuery.TryGetComponent(xeno, out var physics))
             return;
 
-        if (EnsureComp<XenoLeapingComponent>(xeno, out var leaping))
+        // A leaping component's removal fires landing effects, even if launch failed.
+        if (HasComp<XenoLeapingComponent>(xeno))
             return;
 
+        var origin = _transform.GetMapCoordinates(xeno);
+        var target = _transform.ToMapCoordinates(args.Coordinates);
+        var direction = target.Position - origin.Position;
+
+        if (origin.MapId != target.MapId || direction == Vector2.Zero)
+            return;
+
+        if (xeno.Comp.PlasmaCost > FixedPoint2.Zero &&
+            !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))
+        {
+            return;
+        }
+
+        var leaping = AddComp<XenoLeapingComponent>(xeno);
         args.Handled = true;
 
         leaping.KnockdownRequiresInvisibility = xeno.Comp.KnockdownRequiresInvisibility;
@@ -192,20 +207,7 @@ public sealed partial class XenoLeapSystem : EntitySystem
         leaping.IgnoredCollisionGroupLarge = xeno.Comp.IgnoredCollisionGroupLarge;
         leaping.IgnoredCollisionGroupSmall = xeno.Comp.IgnoredCollisionGroupSmall;
 
-        if (xeno.Comp.PlasmaCost > FixedPoint2.Zero &&
-            !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))
-        {
-            return;
-        }
-
         _rmcPulling.TryStopAllPullsFromAndOn(xeno);
-
-        var origin = _transform.GetMapCoordinates(xeno);
-        var target = _transform.ToMapCoordinates(args.Coordinates);
-        var direction = target.Position - origin.Position;
-
-        if (direction == Vector2.Zero)
-            return;
 
         var length = direction.Length();
         var distance = Math.Clamp(length, 0.1f, xeno.Comp.Range.Float());

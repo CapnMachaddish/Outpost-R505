@@ -159,24 +159,6 @@ public abstract partial class SharedXenoAcidSystem : EntitySystem
         if (!xeno.Comp.CanMeltStructures && corrodible.Structure)
             return;
 
-        if (HasComp<HardpointSlotsComponent>(target))
-        {
-            if (args.PlasmaCost != 0 && !_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, args.PlasmaCost))
-                return;
-
-            if (args.EnergyCost != 0 && !_xenoEnergy.TryRemoveEnergyPopup(xeno.Owner, args.EnergyCost))
-                return;
-
-            if (_net.IsClient)
-                return;
-
-            args.Handled = true;
-
-            var vehicleDamage = args.VehicleDamage ?? GetDefaultVehicleAcidDamage(args.Strength);
-            _hardpoints.DamageHardpoint(target, target, vehicleDamage);
-            return;
-        }
-
         // Re-check if acid can be replaced at DoAfter end to prevent race conditions
         // (e.g., weak acid downgrading strong acid if both DoAfters were started before any completed)
         if (HasComp<WGMachineAcidComponent>(target) || IsMelted(target) && !CanReplaceAcid(target, args.Strength))
@@ -194,6 +176,13 @@ public abstract partial class SharedXenoAcidSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        if (HasComp<HardpointSlotsComponent>(target))
+        {
+            var vehicleDamage = args.VehicleDamage ?? GetDefaultVehicleAcidDamage(args.Strength);
+            _hardpoints.DamageHardpoint(target, target, vehicleDamage);
+            return;
+        }
 
         // Remove existing acid if present (we validated we can replace it above)
         if (_net.IsServer && IsMelted(target))

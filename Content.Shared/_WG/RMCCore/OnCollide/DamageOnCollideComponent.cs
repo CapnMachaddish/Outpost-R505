@@ -48,6 +48,10 @@ public sealed partial class DamageOnCollideComponent : Component
     [DataField]
     public CollisionGroup Collision = CollisionGroup.HighImpassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable | CollisionGroup.BulletImpassable | CollisionGroup.InteractImpassable;
 
+    /// <summary>Whether this splatter can intensify an existing acid coating.</summary>
+    [DataField]
+    public bool ApplyAcidCombo = true;
+
     [DataField]
     public TimeSpan AcidComboDuration;
 

@@ -19,8 +19,23 @@ same chance and spread as bullets (`RMCReflectSystem`, report 1895).
 
 Roster: larva, drone (gardener, healer), lesser drone, parasite (watcher), runner (acider), lurker (vampire), warrior,
 ravager (berserker, hedgehog), praetorian (valkyrie, dancer, vanguard, oppressor), defender (steelcrest), crusher
-(charger), boiler (sapper), spitter, sentinel, burrower, hivelord (resin whisperer, designer), carrier (eggsac), queen
+(charger), boiler (sapper), spitter (dissolver), despoiler, sentinel, burrower, hivelord (resin whisperer, designer), carrier (eggsac), queen
 and king. Tiers unlock over round time and evolve with points; the queen and king command the hive.
+
+### Acid castes
+
+Spitters can strain into a Dissolver or evolve into a tier 3 Despoiler. Store acid
+to exchange two armor per charge for rapid fire. Despoilers gain pressure from fighting
+and spend it through Catalyze. Wipe acid off from the context menu before its damage ramps up.
+Dissolver and Despoiler acid attacks share the removable machinery coating from charged spit.
+Barrage checks range from the launch point. Its splatter deals 12 Heat without paralysis or
+a combo, so repeated coatings on prey remain capped at 24 seconds. Paratoxin only affects living targets.
+Sentinels build paratoxin with spit and claws, then spend it with Draining Bite.
+Level 4 wild hives can spawn Dissolvers and level 5 hives can spawn Despoilers.
+The ordinary caste and tier rules handle heart specimens, chitin and threat.
+
+Adapted from RMC-14 [#10215](https://github.com/RMC-14/RMC-14/pull/10215) (Vermidia), [#10734](https://github.com/RMC-14/RMC-14/pull/10734) (Vermidia), [#11181](https://github.com/RMC-14/RMC-14/pull/11181) (Vermidia), [#11184](https://github.com/RMC-14/RMC-14/pull/11184) (DrSmugleaf), [#11560](https://github.com/RMC-14/RMC-14/pull/11560) (Vermidia).
+MIT code, Copyright (c) 2023-2026 RMC-14. CC BY-SA 3.0 Dissolver art by aleksh, .sigma_draconis and noctyrnal. Despoiler contributed by NikidodikYT, TheFairyKings and DrSmugleaf. CC BY-SA 3.0 sprites by TheFairyKings, with an ability icon based on Aleksh's work.
 
 The loop: drones plant weeds and order resin structures (walls, doors, nests, tunnels, hive cores, pylons, clusters,
 fruit), queens and carriers lay eggs, a facehugger infects a host, the incubated larva bursts out and joins the hive.
@@ -845,6 +860,8 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Shared/_WG/Xenonids/Projectile/Spit/Stacks/VictimXenoAcidStacksComponent.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/Spit/Stacks/VictimXenoAcidStacksComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Projectile/Spit/Standard/XenoSpitActionEvent.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/Spit/Standard/XenoSpitActionEvent.cs)
 - [`Content.Shared/_WG/Xenonids/Projectile/Spit/Standard/XenoSpitComponent.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/Spit/Standard/XenoSpitComponent.cs)
+- [`Content.Shared/_WG/Xenonids/Projectile/Spit/WGAcidCastes.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/Spit/WGAcidCastes.cs)
+- [`Content.Shared/_WG/Xenonids/Projectile/Spit/XenoSpitSystem.AcidCastes.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/Spit/XenoSpitSystem.AcidCastes.cs)
 - [`Content.Shared/_WG/Xenonids/Projectile/Spit/XenoSpitSystem.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/Spit/XenoSpitSystem.cs)
 - [`Content.Shared/_WG/Xenonids/Projectile/UncloakOnHitComponent.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/UncloakOnHitComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Projectile/XenoClientProjectileShotComponent.cs`](../../../Content.Shared/_WG/Xenonids/Projectile/XenoClientProjectileShotComponent.cs)
@@ -1148,6 +1165,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/WildHiveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/WildHiveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidCastesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidCastesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidPillarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidPillarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidStructureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidStructureTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAlignmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAlignmentTest.cs)
@@ -1200,6 +1218,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Xenonids/Access/xeno_access.yml`](../../../Resources/Prototypes/_WG/Xenonids/Access/xeno_access.yml)
+- [`Resources/Prototypes/_WG/Xenonids/Actions/Xeno/acid_castes.yml`](../../../Resources/Prototypes/_WG/Xenonids/Actions/Xeno/acid_castes.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Actions/Xeno/wg_actions.yml`](../../../Resources/Prototypes/_WG/Xenonids/Actions/Xeno/wg_actions.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Actions/Xeno/xeno_action_base.yml`](../../../Resources/Prototypes/_WG/Xenonids/Actions/Xeno/xeno_action_base.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Actions/Xeno/xeno_construction_actions.yml`](../../../Resources/Prototypes/_WG/Xenonids/Actions/Xeno/xeno_construction_actions.yml)
@@ -1264,6 +1283,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/carrier.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/carrier.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/crusher.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/crusher.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/defender.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/defender.yml)
+- [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/despoiler.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/despoiler.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/drone.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/drone.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/hive.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/hive.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/hivelord.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/hivelord.yml)
@@ -1280,6 +1300,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/spitter.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/spitter.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/warrior.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Mobs/Xeno/warrior.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Objects/Weapons/Projectiles/xeno_spike.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Objects/Weapons/Projectiles/xeno_spike.yml)
+- [`Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/acid_castes.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/acid_castes.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_impacts.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_impacts.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_projectiles.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_projectiles.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_smoke.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_smoke.yml)
@@ -1312,6 +1333,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/crusher.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/crusher.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/defender.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/defender.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/Departments/xeno_department.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/Departments/xeno_department.yml)
+- [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/despoiler.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/despoiler.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/drone.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/drone.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/hivelord.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/hivelord.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Roles/Xeno/king.yml`](../../../Resources/Prototypes/_WG/Xenonids/Roles/Xeno/king.yml)
@@ -1359,6 +1381,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Locale/en-US/_WG/Xenonids/xeno-surgery.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/xeno-surgery.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/xeno-toolshed-commands.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/xeno-toolshed-commands.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/xeno-tunnel.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/xeno-tunnel.ftl)
+- [`Resources/Locale/en-US/_WG/Xenonids/xeno/acid-castes.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/xeno/acid-castes.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/xeno/xeno-abilities.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/xeno/xeno-abilities.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/xeno/xeno-access.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/xeno/xeno-access.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/xeno/xeno-acid-blood.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/xeno/xeno-acid-blood.ftl)
@@ -1461,6 +1484,8 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Crusher/crusher.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Crusher/crusher.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Defender/defender.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Defender/defender.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Defender/steelcrest_defender.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Defender/steelcrest_defender.rsi/)
+- [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler.rsi/)
+- [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Drone/drone.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Drone/drone.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Drone/gardener_drone.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Drone/gardener_drone.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Drone/healer_drone.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Drone/healer_drone.rsi/)
@@ -1500,6 +1525,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Runner/acider_runner_primed.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Runner/acider_runner_primed.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Runner/runner.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Runner/runner.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Sentinel/sentinel.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Sentinel/sentinel.rsi/)
+- [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Spitter/dissolver_spitter.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Spitter/dissolver_spitter.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Spitter/spitter.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Spitter/spitter.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Warrior/warrior.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Warrior/warrior.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Wehny/wehny.rsi/`](../../../Resources/Textures/_WG/Xenonids/Mobs/Xenonids/Wehny/wehny.rsi/)

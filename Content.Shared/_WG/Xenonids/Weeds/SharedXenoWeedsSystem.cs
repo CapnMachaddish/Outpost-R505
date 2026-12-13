@@ -310,7 +310,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     /// <summary>The RMC tier marker can outlive the armor that granted it.</summary>
     private bool HasWeedProtection(EntityUid wearer)
     {
-        return TryComp<RMCArmorSpeedTierUserComponent>(wearer, out var tier) && tier.SpeedTier != null ||
+        return TryComp<RMCArmorSpeedTierUserComponent>(wearer, out var tier) && !string.IsNullOrEmpty(tier.SpeedTier) ||
                _inventory.TryGetSlotEntity(wearer, "outerClothing", out var suit) && HasComp<ArmorComponent>(suit);
     }
 

@@ -1,0 +1,77 @@
+- type: entity
+  parent: XenoSlowingSpitProjectile
+  id: WGParatoxinSpit
+  components:
+  - type: WGAcidPayload
+    toxin: true
+  - type: XenoSlowingSpitProjectile
+    paralyze: 0
+
+- type: entity
+  parent: XenoSpitProjectile
+  id: WGCorrosiveSpit
+  components:
+  - type: ProjectileMaxRange
+    max: 8
+  - type: WGAcidPayload
+  - type: Projectile
+    damage:
+      types:
+        Heat: 14
+
+- type: entity
+  parent: WGCorrosiveSpit
+  id: WGAcidBlob
+  components:
+  - type: WGAcidPayload
+    splash: true
+  - type: Projectile
+    damage:
+      types:
+        Heat: 6
+
+- type: entity
+  parent: WGCorrosiveSpit
+  id: WGAcidDroplet
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Heat: 3
+  - type: XenoSlowingSpitProjectile
+    slow: 1
+    paralyze: 0
+
+- type: entity
+  parent: WGCorrosiveSpit
+  id: WGBarrageSpit
+  components:
+  - type: WGAcidPayload
+    barrage: true
+  - type: Projectile
+    damage:
+      types:
+        Heat: 0
+
+- type: entity
+  parent: WGCorrosiveSpit
+  id: WGPiercingSpit
+  components:
+  - type: RMCPenetratingProjectile
+    range: 8
+    rangeLossPerHit: 3.5
+    damageMultiplierLossPerHit: 0.4
+
+# Multiple droplets can overlap. Keep the patch brief and leave the direct coating alone.
+- type: entity
+  parent: XenoAcidSprayWeak
+  id: WGBarrageSplatter
+  components:
+  - type: DamageOnCollide
+    applyAcidCombo: false
+    damage:
+      types:
+        Heat: 12
+    chainDamage:
+      types:
+        Heat: 12
