@@ -1,5 +1,5 @@
 - type: entity
-  name: Marian Messenger (.357 magnum)
+  name: Marian .357 (.357 magnum)
   parent: BaseWeaponRevolver
   id: R505WeaponRevolverMarian
   description: A flashy, expensive, heavy-frame revolver produced by the Marian Arms Corporation, chambered for .357 magnum rounds and sporting a chromium-plated finish. Despite its ornamental appearance and antiquated cased ammunition, the fabrication quality is superb and it hits like a truck.
@@ -13,7 +13,7 @@
     chambers: [ True, True, True, True, True, True ]
     ammoSlots: [ null, null, null, null, null, null ]
   - type: Gun
-    fireRate: 0.6
+    fireRate: 0.8
     soundGunshot:
       path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
     damageModifier: 2
@@ -22,7 +22,7 @@
   name: Marian Harbinger (.357 magnum)
   parent: R505WeaponRevolverMarian
   id: R505WeaponRevolverHarbinger
-  description: A unique, "militarized" variant of the Marian Messenger revolver with a novel piezoelectric coil-assisted barrel assembly that further amplifies its already-impressive firepower. Why a luxury "match piece" gun like the Messenger was chosen as the basis of this refit is a mystery.
+  description: A unique, "militarized" variant of the Marian .357 with a novel piezoelectric coil-assisted barrel assembly that further amplifies its already-impressive firepower. Why a luxury "match piece" gun like the Marian .357 was chosen as the basis of this refit is a mystery.
   components:
   - type: Sprite
     sprite: _R505/Weapons/Guns/Revolvers/harbinger.rsi
@@ -33,7 +33,28 @@
     chambers: [ True, True, True, True, True, True ]
     ammoSlots: [ null, null, null, null, null, null ]
   - type: Gun
-    fireRate: 0.6
+    fireRate: 0.8
     soundGunshot:
       path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
     damageModifier: 3
+
+- type: entity
+  name: Marian Herald (.357 magnum)
+  parent: R505WeaponRevolverMarian
+  id: R505WeaponRevolverHarbinger
+  description: A unique, decorated variant of the Marian .357 with intricate, golden engravings. This variant is the inverse to the slightly more common Marian Messanger, and the personal sidearm of one cervosin mercenary. If you aren't him and you have this, he either gave it to you (unlikely), or you did in fact manage to pry it from his cold, dead hands.
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Revolvers/herald.rsi
+  - type: Clothing
+    sprite: _R505/Weapons/Guns/Revolvers/herald.rsi
+  - type: RevolverAmmoProvider
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
+  - type: Gun
+    fireRate: 0.8
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
+    damageModifier: 2
+
