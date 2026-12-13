@@ -53,6 +53,10 @@ Errors from the 8-9 Dec live logs, each thrown every tick or every hit until its
   (`DamageOtherOnHitSystem`).
 - A cockpit's mining page whose gunnery console was deleted (`WGMiningBeamSystem.GunneryGrid`).
 
+Using the CPR verb again to stop CPR cancelled the do-after and was refused as a duplicate, but `CPRSystem` still
+started a new looping CPR sound that nothing stopped. It played on for everyone nearby, through reconnects (reported
+13 Dec). The sound now starts only with a do-after, and a rescuer keeps one loop at most.
+
 The `PendingAcks` race and transfer socket fixes that used to sit here as a patch file are now the first commit of the
 Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
@@ -78,6 +82,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/CprSoundLoopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CprSoundLoopTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs)
@@ -97,6 +102,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 ## Non-modular edits
 
 - [`Content.Server/_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs`](../../_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs): the speaker can be deleted with its map before this fires
+- [`Content.Server/_EinsteinEngines/Medical/CPR/CPRSystem.cs`](../../_EinsteinEngines/Medical/CPR/CPRSystem.cs): the CPR loop plays only for a do-after that started
 - [`Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs`](../../_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs): growth stages can't be extracted, so say so instead of failing silently
 - [`Content.Server/_Mono/FireControl/FireControlSystem.TargetGuided.cs`](../../_Mono/FireControl/FireControlSystem.TargetGuided.cs): a deleted shooter threw every tick; was Transform(shooter)
 - [`Content.Server/_Mono/StationEvents/AutoExtendRuleComponent.cs`](../../_Mono/StationEvents/AutoExtendRuleComponent.cs): guards near a vault kept it from ever leaving after its departure warning
