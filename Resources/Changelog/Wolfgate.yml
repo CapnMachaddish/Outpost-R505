@@ -11951,3 +11951,16 @@ Entries:
   id: 100738
   time: '2026-12-13T10:58:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1094
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed severe server lag that started when a wreck or ship was removed
+        with a ghost aboard, and lasted until the end of the round.
+    - type: Fix
+      message: Fixed the server freezing for a moment when an asteroid dungeon left.
+    - type: Fix
+      message: Station AIs with windows open no longer slow the server down.
+  id: 100739
+  time: '2026-12-13T11:28:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1095
