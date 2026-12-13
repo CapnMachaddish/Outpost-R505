@@ -12011,3 +12011,62 @@ Entries:
   id: 100740
   time: '2026-12-13T11:29:11.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1096
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Dexalin, dexalin plus, saline and iron poison anyone with Avali blood,
+        even with a cybernetic heart.
+    - type: Fix
+      message: >-
+        Being cold no longer leaves Reptilians drunk for good, and they are told
+        when they are too cold.
+    - type: Fix
+      message: >-
+        Rejuvenated characters come back at their species' normal body
+        temperature.
+    - type: Fix
+      message: Xenos can no longer switch thrusters on or off.
+    - type: Fix
+      message: Patients no longer bleed inside emergency medical pods.
+    - type: Fix
+      message: Xenos that evolved or joined as larvae understand their queen.
+    - type: Fix
+      message: >-
+        Surgical supplies crates hold a bonesetter instead of a second circular
+        saw.
+    - type: Fix
+      message: Acid pillars no longer attack wild xenos.
+    - type: Fix
+      message: >-
+        Rad Fiend, Fragility and Hardened Lymphocytes work on characters with
+        Dermal Armor.
+    - type: Fix
+      message: A synth's tongue can be put back in.
+    - type: Fix
+      message: >-
+        The health analyzer's blood treatment text no longer pushes the damage
+        list out of the window.
+    - type: Fix
+      message: The smartlink's ammo counter no longer counts spent revolver rounds.
+    - type: Fix
+      message: Mantis blades work again after their arm is reattached.
+    - type: Tweak
+      message: >-
+        EMPs damage a body's cyberware and machine parts at most once every 5
+        seconds, so a burst counts as one hit.
+    - type: Tweak
+      message: >-
+        Hardsuit helmets and sealed modsuit helmets keep two facehuggers off
+        before the next one tears them away.
+    - type: Tweak
+      message: >-
+        One-handed pistols, revolvers and SMGs, ballistic and energy, can be
+        fired beside a raised shield.
+    - type: Add
+      message: >-
+        A synth without its audio pack is deaf, and one without its tongue
+        garbles its speech, until the part is put back.
+  id: 100741
+  time: '2026-12-13T11:38:38.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1097
