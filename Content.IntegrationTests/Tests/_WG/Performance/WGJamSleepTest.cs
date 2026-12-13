@@ -81,4 +81,56 @@ public sealed class WGJamSleepTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>An item pinched in a wall that keeps jittering on the spot, so is never at rest, sleeps too (feedback 2140).</summary>
+    [Test]
+    public async Task JitteringItemSleeps()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var jam = server.System<WGJamSleepSystem>();
+        var map = await pair.CreateTestMap();
+        var grid = map.Grid.Owner;
+        EntityUid item = default;
+
+        await server.WaitPost(() =>
+        {
+            var maps = server.System<SharedMapSystem>();
+            for (var x = 0; x < 5; x++)
+            for (var y = 0; y < 5; y++)
+            {
+                maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
+                em.SpawnEntity("WallSolid", new EntityCoordinates(grid, x + 0.5f, y + 0.5f));
+            }
+
+            item = em.SpawnEntity(Item, new EntityCoordinates(grid, 2.6f, 2.7f));
+        });
+
+        // Shoved back and forth every tick, past the 10 seconds it must jitter for and the 5 between checks.
+        var ticks = pair.SecondsToTicks(16);
+        for (var i = 0; i < ticks; i++)
+        {
+            var shove = new Vector2(i % 2 == 0 ? 0.3f : -0.3f, 0f);
+            await server.WaitPost(() =>
+            {
+                physics.WakeBody(item);
+                physics.SetLinearVelocity(item, shove);
+            });
+            await pair.RunTicksSync(1);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            physics.WakeBody(item);
+            physics.SetLinearVelocity(item, new Vector2(0.3f, 0f));
+            var body = em.GetComponent<PhysicsComponent>(item);
+            Assert.That(body.SleepTime, Is.LessThan(1f), "The item came to rest, so the test proves nothing.");
+            Assert.That(jam.SleepJammed(), Is.GreaterThan(0));
+            Assert.That(body.Awake, Is.False, "The jittering item is still awake.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

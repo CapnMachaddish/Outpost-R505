@@ -12,6 +12,12 @@ public sealed partial class WGPlanetWeatherSystem
     [Dependency] private SharedLightCycleSystem _lightCycles = default!;
     [Dependency] private MetaDataSystem _metadata = default!;
 
+    /// <summary>The time a map's light cycle is at, as the client lights it (Content.Client.Light.LightCycleSystem).</summary>
+    public TimeSpan CycleTime(EntityUid map, LightCycleComponent cycle)
+    {
+        return _timing.CurTime + cycle.Offset - _ticker.RoundStartTimeSpan - _metadata.GetPauseTime(map);
+    }
+
     /// <summary>Drives a layer's light cycle from the world's clock.</summary>
     private void SynchronizeDaylight(EntityUid map, WGPlanetWeatherComponent state,
         WGPlanetWeatherPrototype profile, EntityUid? lowerMap = null)

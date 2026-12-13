@@ -107,6 +107,7 @@ the ramming was, wherever the ship is by then.
   - the hard-coded 300 s as a cvar
   - world chunks' debris is left to its chunk
   - a world chunk's asteroid or wreck goes when its chunk unloads
+  - a banner keeps its grid, as the guidebook says
   - a wait that never ends
   - no tiles or a negative tile cvar would divide the timer step by zero or run it backwards
   - a max value that isn't a number keeps the grid

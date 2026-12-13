@@ -18,6 +18,7 @@ using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Spawners;
@@ -280,9 +281,25 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
     }
 
     /// <summary>Where the guns are laid on a ship, in its own frame: off it by the gunner's error, and well clear for a warning shot.</summary>
-    private Vector2 Lay(EntityUid grid, EntityUid target, WGGunnerDutyComponent duty)
+    internal Vector2 Lay(EntityUid grid, EntityUid target, WGGunnerDutyComponent duty)
     {
-        return _alerts.IsWarningShot(grid, target) ? duty.AimError + WarningShotOffset : duty.AimError;
+        if (!_alerts.IsWarningShot(grid, target))
+            return duty.AimError;
+
+        var hull = CompOrNull<MapGridComponent>(target)?.LocalAABB ?? default;
+        var from = Vector2.Transform(_transform.GetWorldPosition(grid), _transform.GetInvWorldMatrix(target));
+        return duty.AimError + WarningShotAim(from, hull);
+    }
+
+    /// <summary>
+    /// Where a warning shot is laid, in its target's frame: abeam of the line of fire by the hull's radius and a margin,
+    /// so the shot passes the hull whichever way it points.
+    /// </summary>
+    public static Vector2 WarningShotAim(Vector2 from, Box2 hull)
+    {
+        var line = hull.Center - from;
+        var side = line.LengthSquared() > 1f ? Vector2.Normalize(new Vector2(-line.Y, line.X)) : Vector2.UnitX;
+        return hull.Center + side * (hull.Size.Length() / 2f + WarningShotMargin);
     }
 
     /// <summary>
@@ -399,8 +416,8 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
         return best;
     }
 
-    /// <summary>How far off a vessel a warning shot is laid, in its own frame.</summary>
-    private static readonly Vector2 WarningShotOffset = new(0f, 90f);
+    /// <summary>How far clear of a vessel's hull a warning shot is laid.</summary>
+    private const float WarningShotMargin = 60f;
 
     /// <summary>Whether a ship's standing policy keeps its gunners from opening fire on a ship that hasn't fired first.</summary>
     public bool HoldsFireByPolicy(EntityUid grid)

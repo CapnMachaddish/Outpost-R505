@@ -1,4 +1,5 @@
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.NpcIntents;
 using Content.Server.Construction;
 using Content.Server.Construction.Components;
 using Content.Server.NPC.Components;
@@ -30,6 +31,7 @@ public sealed partial class WGCrewRallySystem : EntitySystem
     [Dependency] private WGCrewSystem _crew = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGCrewWeaponSystem _weapons = default!;
+    [Dependency] private WGNpcIntentSystem _intents = default!;
 
     /// <summary>How recently a crewman must have been hit for his attacker to be taken for the one who downed him.</summary>
     private static readonly TimeSpan StruckWindow = TimeSpan.FromSeconds(10);
@@ -148,7 +150,13 @@ public sealed partial class WGCrewRallySystem : EntitySystem
                 continue;
 
             if (named is { } target)
+            {
+                // Someone he downed earlier and had finished with is fair game again, once back on their feet: a
+                // crewman bleeding out must not undo the mercy just shown to the one who shot him.
+                if (!_intents.IsDowned(target))
+                    _intents.Provoked(uid, target);
                 Turn(uid, target);
+            }
 
             // The alert already arms on-sight crew with its hostiles, and takes them back when it ends. Station crew
             // engage only an attacker they remember, so they are given the memory.

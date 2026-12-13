@@ -176,14 +176,13 @@ public sealed partial class WGCompanySystem
             return "wg-company-error-job";
         var query = EntityQueryEnumerator<StationJobsComponent, StationSpawningComponent>();
         EntityUid? station = null;
+        // Several stations take contractors, so the one first in the lobby's picker, Central, gets the member.
         while (query.MoveNext(out var candidate, out _, out _))
         {
             if (_roundSetup.IsStandardStation(candidate) && !HasComp<ExtraShuttleInformationComponent>(candidate) &&
-                _stationJobs.TryGetJobSlot(candidate, job, out var slots) && slots != 0)
-            {
+                _stationJobs.TryGetJobSlot(candidate, job, out var slots) && slots != 0 &&
+                (station is not { } best || _roundSetup.LobbyOrder(candidate) < _roundSetup.LobbyOrder(best)))
                 station = candidate;
-                break;
-            }
         }
         if (station == null)
             return "wg-company-error-no-slot";

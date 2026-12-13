@@ -1442,13 +1442,33 @@ public sealed partial class WGEncounterSystem : EntitySystem
     }
 
     /// <summary>
+    /// Whether a resolved encounter's ships have lingered long enough, counted from the last time players visited or
+    /// fought any of them: whoever is working through the wrecks one by one keeps the rest.
+    /// </summary>
+    private bool Overdue(WGEncounterComponent encounter)
+    {
+        if (encounter.ResolvedAt is not { } last)
+            return false;
+
+        foreach (var ship in encounter.Ships.Values)
+        {
+            if (ship.LastVisited is { } visited && visited > last)
+                last = visited;
+            if (ship.LastFought is { } fought && fought > last)
+                last = fought;
+        }
+
+        return _timing.CurTime - last >= _cleanupLinger;
+    }
+
+    /// <summary>
     /// Removes the ships of a resolved encounter that players have left alone, or that have lingered long enough
     /// with nobody aboard or docked, however near players are. False once none is left.
     /// </summary>
     private bool CleanUp(WGEncounterComponent encounter)
     {
         var now = _timing.CurTime;
-        var overdue = encounter.ResolvedAt is { } resolved && now - resolved >= _cleanupLinger;
+        var overdue = Overdue(encounter);
         var remaining = false;
         foreach (var ship in encounter.Ships.Values)
         {

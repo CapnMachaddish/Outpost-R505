@@ -65,7 +65,9 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   an item pinched inside walls lies still but awake for the rest of the round, solved every tick, and on a rotated hull
   far from the origin it raises move events every tick too. One that has been at rest for
   `wg.physics.jam_sleep_seconds` (5; 0 turns it off) is put to sleep. 1,000 of them cost about 34 ms a tick in a debug
-  build. Space cleanup used to delete most of them until #975 narrowed what it counts as stuck in a wall.
+  build. Space cleanup used to delete most of them until #975 narrowed what it counts as stuck in a wall. Items piled on
+  a console without gravity, or driven into a hull, jitter against each other and never come to rest (feedback 2140),
+  so an item touching something that hasn't got 0.1 m from where it was in 10 seconds sleeps too.
 - Things jammed on a belt sleep (`WGBeltJamSystem`). A belt stops pushing into a wall, but not into a directional
   window on its own tile, so the trash piled there jitters and is never still enough for the above. One a belt hasn't moved 0.25 m in `wg.physics.belt_jam_seconds`
   (10; 0 turns it off) is put to sleep, and tries again a minute later. Switching the belt wakes it at once, as does

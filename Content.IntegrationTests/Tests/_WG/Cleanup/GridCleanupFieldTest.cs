@@ -1,5 +1,6 @@
 #nullable enable
 using Content.Server._Mono.Cleanup;
+using Content.Server._Mono.GridClaimer;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Worldgen.Components.Debris;
 using Content.Server.Worldgen.Systems.Debris;
@@ -45,6 +46,34 @@ public sealed class GridCleanupFieldTest
             entMan.DeleteEntity(rock);
             entMan.DeleteEntity(loose);
             entMan.DeleteEntity(controller);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A rock a banner claims belongs to no chunk, and cleanup still leaves it alone until the banner lets it go.</summary>
+    [Test]
+    public async Task ClaimedGridIsKept()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var claims = server.System<GridClaimerSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(WGCleanupCVars.GridInterval, 0f);
+
+            var rock = CreateHull(entMan, map);
+            entMan.EnsureComponent<ClaimableGridComponent>(rock);
+            var banner = entMan.SpawnEntity("BannerNanotrasen", new EntityCoordinates(rock, 1.5f, 1.5f));
+            claims.ClaimGrid(rock, (banner, entMan.GetComponent<GridClaimerComponent>(banner)));
+            Assert.That(GetsCleaned(server, rock), Is.False, "Cleanup took a claimed grid.");
+
+            claims.UnclaimGrid((banner, entMan.GetComponent<GridClaimerComponent>(banner)));
+            Assert.That(GetsCleaned(server, rock), Is.True, "An unclaimed grid should go like any other.");
+            entMan.DeleteEntity(rock);
         });
 
         await pair.CleanReturnAsync();

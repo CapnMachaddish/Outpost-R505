@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._Mono.AlertLevel;
+using Content.Server._WG.CombatConsole;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
@@ -814,6 +815,10 @@ public sealed partial class WGEncounterZoneSystem : EntitySystem
         var query = EntityQueryEnumerator<ProjectileComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var projectile, out _))
         {
+            // Flares are countermeasures: they do no damage, so launching them is no attack.
+            if (HasComp<WGFlareLauncherComponent>(projectile.Weapon))
+                continue;
+
             _liveShots.Add(uid);
             var shooter = _alerts.IsShipWeapon(projectile.Weapon)
                 ? Transform(projectile.Weapon!.Value).GridUid

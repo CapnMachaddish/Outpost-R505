@@ -33,6 +33,7 @@ public sealed class WGFarmingSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedRoofSystem _roofs = default!;
     [Dependency] private WGPlanetClimateSystem _climate = default!;
+    [Dependency] private WGPlanetWeatherSystem _weather = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
@@ -135,7 +136,7 @@ public sealed class WGFarmingSystem : EntitySystem
         // Retaining soil waters a dry plant once a planet day.
         if (plot.Retain && holder.WaterLevel <= 10f && day != null)
         {
-            var today = (int) ((_timing.CurTime + day.Offset).TotalSeconds / Math.Max(1, day.Duration.TotalSeconds));
+            var today = (int) (_weather.CycleTime(map!.Value, day).TotalSeconds / Math.Max(1, day.Duration.TotalSeconds));
             if (today != plot.RetainDay)
             {
                 plot.RetainDay = today;
@@ -151,7 +152,7 @@ public sealed class WGFarmingSystem : EntitySystem
         // Without a day (stations, ships) the room's own lights grow plants; on a world, the sun or a lamp. A roof is a
         // greenhouse's: daylight still reaches the plants under it.
         var daylight = world == null
-            || SharedLightCycleSystem.CalculateLightLevel(world, (float) (_timing.CurTime + world.Offset).TotalSeconds) >= DayLight;
+            || SharedLightCycleSystem.CalculateLightLevel(world, (float) _weather.CycleTime(map!.Value, world).TotalSeconds) >= DayLight;
 
         string? reason = null;
         if (!daylight && !lamp)

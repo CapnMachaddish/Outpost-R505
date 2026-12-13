@@ -119,6 +119,61 @@ public sealed partial class WGEncounterTest
         await RunTicks(10);
     }
 
+    /// <summary>
+    /// A finished encounter's ships linger from the last visit to, or fight with, any one of them, so whoever is
+    /// working through the wrecks doesn't lose the rest (feedback 2132).
+    /// </summary>
+    [Test]
+    public async Task VisitingOneShipKeepsTheWholeGroup()
+    {
+        EntityUid encounter = default, lead = default, escort = default;
+        var timing = Server.ResolveDependency<IGameTiming>();
+        var linger = TimeSpan.FromSeconds(Server.ResolveDependency<IConfigurationManager>().GetCVar(EncountersCVars.CleanupLinger));
+        var fightGrace = TimeSpan.FromSeconds(Server.ResolveDependency<IConfigurationManager>().GetCVar(EncountersCVars.CombatGrace));
+        Assert.That(linger, Is.GreaterThan(fightGrace), "A fight alone keeps its ship as long as the linger, so the test proves nothing.");
+        await Server.WaitAssertion(() =>
+        {
+            var prototype = Server.ResolveDependency<IPrototypeManager>().Index<WGEncounterPrototype>(Convoy);
+            Assert.That(Server.System<WGEncounterSystem>().TrySpawn(prototype, new MapCoordinates(new Vector2(-43000, 43000), MapData.MapId), out encounter), Is.True);
+            var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
+            lead = comp.Ships["lead"].Grid;
+            escort = comp.Ships["escort"].Grid;
+            Server.System<WGEncounterSystem>().Resolve(encounter, WGEncounterResolution.Completed);
+            comp.JumpAt = null;
+            comp.ResolvedAt = timing.CurTime - linger * 2;
+            comp.Ships["lead"].LastVisited = timing.CurTime - linger / 2;
+        });
+        await RunSeconds(6);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Gone(lead), Is.False);
+            Assert.That(Gone(escort), Is.False, "The escort was removed while players were still working on the lead ship.");
+
+            // Past the grace that keeps the fought ship itself, but not yet past the linger.
+            var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
+            comp.Ships["lead"].LastVisited = timing.CurTime - linger * 2;
+            comp.Ships["lead"].LastFought = timing.CurTime - (linger + fightGrace) / 2;
+        });
+        await RunSeconds(6);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Gone(lead) || Gone(escort), Is.False, "A fight with one ship counts for the whole group.");
+            SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["lead"].LastFought = timing.CurTime - linger * 2;
+        });
+        // A poll, and then time for both hulls to be deleted piece by piece.
+        await RunSeconds(12);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Gone(lead) && Gone(escort), Is.True, "Left alone past the linger, the whole group goes.");
+            if (SEntMan.EntityExists(encounter))
+                Server.System<WGEncounterSystem>().End(encounter);
+        });
+        await RunTicks(10);
+        return;
+
+        bool Gone(EntityUid ship) => !SEntMan.EntityExists(ship) || SEntMan.IsQueuedForDeletion(ship);
+    }
+
     /// <summary>A player who downs a side's crewman in person shares that side's defeat like one whose ship hit it.</summary>
     [Test]
     public async Task DowningACrewmanCountsTowardTheReward()

@@ -1,4 +1,5 @@
 using Content.Server._WG.Farming;
+using Content.Server._WG.Planets;
 using Content.Server.Botany.Components;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared.Interaction;
@@ -6,7 +7,6 @@ using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
-using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Farming;
 
@@ -20,7 +20,7 @@ public sealed class GreenhouseRoofTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var entMan = server.ResolveDependency<IEntityManager>();
-        var timing = server.ResolveDependency<IGameTiming>();
+        var weather = entMan.System<WGPlanetWeatherSystem>();
         var map = await pair.CreateTestMap();
         EntityUid tray = default;
         Entity<LightCycleComponent> cycle = default;
@@ -38,7 +38,7 @@ public sealed class GreenhouseRoofTest
                     (best, bestLight) = (t, light);
             }
 
-            return TimeSpan.FromSeconds(best) - timing.CurTime;
+            return TimeSpan.FromSeconds(best) - (weather.CycleTime(map.MapUid, cycle.Comp) - cycle.Comp.Offset);
         }
 
         await server.WaitAssertion(() =>
@@ -88,7 +88,6 @@ public sealed class GreenhouseRoofTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var entMan = server.ResolveDependency<IEntityManager>();
-        var timing = server.ResolveDependency<IGameTiming>();
         var map = await pair.CreateTestMap();
         EntityUid tray = default;
 
@@ -105,7 +104,8 @@ public sealed class GreenhouseRoofTest
                 if (SharedLightCycleSystem.CalculateLightLevel(comp, t) < SharedLightCycleSystem.CalculateLightLevel(comp, darkest))
                     darkest = t;
             }
-            entMan.System<SharedLightCycleSystem>().SetOffset(cycle, TimeSpan.FromSeconds(darkest) - timing.CurTime);
+            var clock = entMan.System<WGPlanetWeatherSystem>().CycleTime(map.MapUid, comp) - comp.Offset;
+            entMan.System<SharedLightCycleSystem>().SetOffset(cycle, TimeSpan.FromSeconds(darkest) - clock);
 
             entMan.EnsureComponent<ShuttleDeedComponent>(map.Grid.Owner);
             tray = entMan.SpawnEntity("hydroponicsTray", map.GridCoords);

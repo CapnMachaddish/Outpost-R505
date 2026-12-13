@@ -1,7 +1,7 @@
 using Content.Server._Starlight.Shadekin;
+using Content.Server._WG.Planets;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
-using Content.Server.GameTicking;
 using Content.Server.Radiation.Components;
 using Content.Server.Temperature.Components;
 using Content.Shared._Starlight.Shadekin;
@@ -20,15 +20,12 @@ using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Standing;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Timing;
 
 namespace Content.Server._WG.BloodChemistry;
 
 public sealed partial class WGBloodChemistrySystem
 {
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private GameTicker _ticker = default!;
-    [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private WGPlanetWeatherSystem _weather = default!;
     [Dependency] private HungerSystem _hunger = default!;
     [Dependency] private ThirstSystem _thirst = default!;
     [Dependency] private StandingStateSystem _standing = default!;
@@ -201,8 +198,6 @@ public sealed partial class WGBloodChemistrySystem
             && _roof.IsRooved((grid, gridComp, roof), _maps.CoordinatesToTile(grid, gridComp, xform.Coordinates)))
             return false;
 
-        // The time the client's light cycle reads (Content.Client.Light.LightCycleSystem).
-        var time = (float) (_timing.CurTime + cycle.Offset - _ticker.RoundStartTimeSpan - _metadata.GetPauseTime(map)).TotalSeconds;
-        return SharedLightCycleSystem.CalculateLightLevel(cycle, time) >= DaylightLevel;
+        return SharedLightCycleSystem.CalculateLightLevel(cycle, (float) _weather.CycleTime(map, cycle).TotalSeconds) >= DaylightLevel;
     }
 }

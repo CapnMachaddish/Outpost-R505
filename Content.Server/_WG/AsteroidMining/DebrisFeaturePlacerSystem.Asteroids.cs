@@ -1,4 +1,5 @@
 using Content.Server._NF.Worldgen.Components.Debris;
+using Content.Server.Worldgen.Components;
 using Content.Server.Worldgen.Components.Debris;
 
 namespace Content.Server.Worldgen.Systems.Debris;
@@ -27,6 +28,15 @@ public sealed partial class DebrisFeaturePlacerSystem
         if (TryComp<DebrisFeaturePlacerControllerComponent>(controller, out var placer) &&
             placer.OwnedDebris.TryGetValue(key, out var held) && held == null)
             placer.OwnedDebris.Remove(key);
+    }
+
+    /// <summary>Gives released debris to the chunk it is in now, which may not be the one it came from. Nothing off a world map.</summary>
+    public void ReturnDebris(EntityUid debris)
+    {
+        if (Transform(debris).MapUid is { } map
+            && TryComp<WorldControllerComponent>(map, out var controller)
+            && GetOrCreateChunk(GetChunkCoords(debris), map, controller) is { } chunk)
+            AdoptDebris(chunk, debris);
     }
 
     /// <summary>Gives debris spawned from other debris to the same chunk, so it unloads and is collected with it.</summary>

@@ -4,6 +4,7 @@ using Content.Server.CartridgeLoader;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.Contracts;
 using Content.Shared.CartridgeLoader;
+using Content.Shared.Silicons.Borgs.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
 
@@ -141,7 +142,7 @@ public sealed partial class WGContractSystem
     /// <summary>Whose contracts a PDA shows: a cyborg's built-in one is the cyborg, any other its carrier.</summary>
     private EntityUid LoaderViewer(EntityUid loader)
     {
-        return HolderOf(loader) != null ? loader : Transform(loader).ParentUid;
+        return HasComp<BorgChassisComponent>(loader) && HolderOf(loader) != null ? loader : Transform(loader).ParentUid;
     }
 
     private void SendBoard(EntityUid board, EntityUid actor, Dictionary<string, EntityUid>? homes = null)

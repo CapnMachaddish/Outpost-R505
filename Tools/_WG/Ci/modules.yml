@@ -505,6 +505,9 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/Dungeons/zvezda.yml
     module: null
     reason: The cargo request console comes linked to the bay's cargo telepad.
+  - path: Resources/Maps/_Mono/POI/Dungeons/zvezda.yml
+    module: null
+    reason: An APC cable reaches the fuel vendor, which had no power.
   - path: Resources/Maps/_Mono/POI/tsfmchalcyon.yml
     module: TradeGoods
     reason: A trade-goods vendor in the reception lobby, by the turn-in chute.
