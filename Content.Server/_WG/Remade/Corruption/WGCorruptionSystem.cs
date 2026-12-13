@@ -41,6 +41,16 @@ public sealed partial class WGCorruptionSystem : EntitySystem
     private readonly HashSet<EntityUid> _decaying = new();
     private readonly List<EntityUid> _decayScratch = new();
 
+    /// <summary>How often tiles with nowhere they may grow are given another try.</summary>
+    private static readonly TimeSpan ParkTime = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Tiles taken off the spreader because a ward, scorched ground, a full hull or a Monolith at its limit stops them.
+    /// Left on it, every tile round the edge of the growth was looked at again each second for nothing.
+    /// </summary>
+    private readonly HashSet<EntityUid> _parked = new();
+    private TimeSpan _nextUnpark;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -135,8 +145,32 @@ public sealed partial class WGCorruptionSystem : EntitySystem
                 QueueDel(uid);
         }
 
+        Unpark(now);
         TickWalls();
         TickBlood();
+    }
+
+    /// <summary>Takes a tile off the spreader until the next <see cref="Unpark"/>.</summary>
+    private void Park(EntityUid tile)
+    {
+        RemCompDeferred<ActiveEdgeSpreaderComponent>(tile);
+        _parked.Add(tile);
+    }
+
+    /// <summary>Lets every parked tile try to grow again; those still stopped are parked again on their next turn.</summary>
+    private void Unpark(TimeSpan now)
+    {
+        if (now < _nextUnpark)
+            return;
+
+        _nextUnpark = now + ParkTime;
+        foreach (var tile in _parked)
+        {
+            if (TryComp<WGCorruptionComponent>(tile, out var comp) && comp.DecayAt == null && !TerminatingOrDeleted(tile))
+                EnsureComp<ActiveEdgeSpreaderComponent>(tile);
+        }
+
+        _parked.Clear();
     }
 
     /// <summary>Tiles a Monolith may hold at its stage: its stage's share of the floor it can reach on its hull.</summary>
@@ -175,20 +209,30 @@ public sealed partial class WGCorruptionSystem : EntitySystem
             return;
         }
 
-        if (ent.Comp.DecayAt != null || !TryComp<WGMonolithComponent>(ent.Comp.Source, out var monolith))
+        if (ent.Comp.DecayAt != null)
+        {
+            RemCompDeferred<ActiveEdgeSpreaderComponent>(ent);
+            return;
+        }
+
+        if (!TryComp<WGMonolithComponent>(ent.Comp.Source, out var monolith))
             return;
 
         if (!_random.Prob(Math.Min(1f, ent.Comp.SpreadChance * Pace(monolith.Stage))))
             return;
 
         var source = new Entity<WGMonolithComponent>(ent.Comp.Source.Value, monolith);
+        var stopped = true;
         foreach (var neighbor in args.NeighborFreeTiles)
         {
             if (IsWarded(neighbor.Tile.GridUid))
                 continue;
 
             if (GridFull(neighbor.Tile.GridUid))
+            {
+                Park(ent);
                 return;
+            }
 
             var attempt = new WGCorruptionGrowAttemptEvent(neighbor.Tile.GridIndices);
             RaiseLocalEvent(neighbor.Tile.GridUid, ref attempt);
@@ -199,6 +243,7 @@ public sealed partial class WGCorruptionSystem : EntitySystem
             if (!TryPay(source, coordinates, out var node, ent.Comp.Node))
                 continue;
 
+            stopped = false;
             Grow(source, coordinates, node);
             args.Updates--;
             if (args.Updates <= 0)
@@ -206,6 +251,9 @@ public sealed partial class WGCorruptionSystem : EntitySystem
         }
 
         SpreadThroughDoors(ent, source, xform, ref args.Updates);
+
+        if (stopped && !HasDoorway(ent, xform))
+            Park(ent);
     }
 
     /// <summary>Puts down a tile fed by a node, or by the Monolith itself when there is none.</summary>
@@ -231,6 +279,7 @@ public sealed partial class WGCorruptionSystem : EntitySystem
     private void OnTerminating(Entity<WGCorruptionComponent> ent, ref EntityTerminatingEvent args)
     {
         _decaying.Remove(ent);
+        _parked.Remove(ent);
         if (TryComp<WGMonolithComponent>(ent.Comp.Source, out var monolith))
             monolith.Corruption.Remove(ent);
 

@@ -709,9 +709,22 @@ namespace Content.Server.VendingMachines
             return component.Inventory.GetValueOrDefault(entryId);
         }
 
+        private float _wgElapsed; // WOLFGATE(Performance): time since the last walk, see Update
+        private int _wgTicks; // WOLFGATE(Performance)
+
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
+
+            // WOLFGATE(Performance) START: every third tick, with the time since the last
+            _wgElapsed += frameTime;
+            if (++_wgTicks < 3)
+                return;
+
+            frameTime = _wgElapsed;
+            _wgElapsed = 0f;
+            _wgTicks = 0;
+            // WOLFGATE END
 
             var query = EntityQueryEnumerator<VendingMachineComponent>();
             while (query.MoveNext(out var uid, out var comp))

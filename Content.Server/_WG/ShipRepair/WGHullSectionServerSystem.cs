@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._Mono.FireControl;
 using Content.Server._Mono.ShipRepair;
 using Content.Server._WG.EngineCompat;
+using Content.Server._WG.Performance;
 using Content.Server._WG.Shipyard;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Decals;
@@ -29,6 +30,7 @@ public sealed partial class WGHullSectionServerSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedGridTraversalSystem _traversal = default!;
     [Dependency] private ShipRepairSystem _repair = default!;
+    [Dependency] private WGAtmosFixMarkerSystem _atmosFix = default!;
     [Dependency] private WGGridSplitOriginSystem _splitOrigin = default!;
     [Dependency] private WGHullSectionSystem _sections = default!;
 
@@ -226,6 +228,7 @@ public sealed partial class WGHullSectionServerSystem : EntitySystem
             air[index + offset] = mixture;
         }
 
+        var fixTiles = CompOrNull<WGAtmosFixTilesComponent>(section);
         var motion = CarriedMotion(section);
 
         // The section's offset puts every tile back where it was on the hull. Splitting waits until the merge is done,
@@ -253,6 +256,7 @@ public sealed partial class WGHullSectionServerSystem : EntitySystem
         }
 
         _atmos.WgSeedGridAir(hull, air);
+        _atmosFix.Carry(fixTiles, hull, offset);
 
         // The move keeps each body's speed over the map; aboard the hull it keeps its speed relative to the deck instead.
         foreach (var (uid, linear, angular) in motion)

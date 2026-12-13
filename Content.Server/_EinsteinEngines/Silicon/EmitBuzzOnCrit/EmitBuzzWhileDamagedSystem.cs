@@ -23,9 +23,22 @@ public sealed partial class EmitBuzzWhileDamagedSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IRobustRandom _robustRandom = default!;
 
+    private float _wgElapsed; // WOLFGATE(Performance): time since the last walk, see Update
+    private int _wgTicks; // WOLFGATE(Performance)
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        // WOLFGATE(Performance) START: every fifth tick, with the time since the last
+        _wgElapsed += frameTime;
+        if (++_wgTicks < 5)
+            return;
+
+        frameTime = _wgElapsed;
+        _wgElapsed = 0f;
+        _wgTicks = 0;
+        // WOLFGATE END
 
         var query = EntityQueryEnumerator<EmitBuzzWhileDamagedComponent, MobStateComponent, MobThresholdsComponent, DamageableComponent>();
 

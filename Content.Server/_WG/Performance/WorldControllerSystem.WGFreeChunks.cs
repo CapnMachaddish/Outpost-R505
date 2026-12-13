@@ -13,7 +13,7 @@ public sealed class WGChunkFreeCVars
     /// upstream does. A chunk that still owns live debris is kept until that debris is gone.
     /// </summary>
     public static readonly CVarDef<float> ChunkFreeSeconds =
-        CVarDef.Create("wg.worldgen.chunk_free_seconds", 600f, CVar.SERVERONLY);
+        CVarDef.Create("wg.worldgen.chunk_free_seconds", 180f, CVar.SERVERONLY);
 }
 
 public sealed partial class WorldControllerSystem
