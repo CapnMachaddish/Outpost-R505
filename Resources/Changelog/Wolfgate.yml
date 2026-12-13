@@ -12111,3 +12111,10 @@ Entries:
   id: 100742
   time: '2026-12-13T11:40:39.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1098
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: The CPR sound no longer keeps playing after you stop giving CPR.
+  id: 100743
+  time: '2026-12-13T12:40:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1106
