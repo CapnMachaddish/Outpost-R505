@@ -19,6 +19,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.Tests._WG.Moyo;
 
@@ -82,6 +83,46 @@ public sealed class MoyoGlowTest : WolfmedGameTest
         });
     }
 
+    /// <summary>
+    /// A Moyo with rhinophore variants instead of the antennae still has its torch in their tips' colour (art handoff of
+    /// 2026-12-11). Every marking the torch reads has its tips as the layer it reads.
+    /// </summary>
+    [Test]
+    public async Task TorchTakesARhinophoreVariantTipColourTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var map = await CreateTestMap();
+        var humanoids = server.System<SharedHumanoidAppearanceSystem>();
+        var lights = server.System<SharedPointLightSystem>();
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+
+        EntityUid moyo = default;
+        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var glow = SEntMan.GetComponent<WGMoyoGlowComponent>(moyo);
+            Assert.Multiple(() =>
+            {
+                Assert.That(glow.Markings, Has.Count.EqualTo(7), "the antennae and the six rhinophore variants.");
+                foreach (var id in glow.Markings)
+                {
+                    var marking = prototypes.Index(id);
+                    Assert.That(marking.Sprites.ElementAtOrDefault(glow.Layer) is SpriteSpecifier.Rsi { RsiState: var state } &&
+                        state.EndsWith("_tips"), $"{id}: the torch reads layer {glow.Layer}, which is not the tips.");
+                }
+            });
+
+            humanoids.LoadProfile(moyo, WithTips(Orange, "WGMoyoRhinophoresLure"));
+            Assert.That(SEntMan.GetComponent<HumanoidAppearanceComponent>(moyo).MarkingSet
+                .TryGetMarking(MarkingCategories.HeadTop, "WGMoyoRhinophoresLure", out _), "The lure rhinophores did not go on.");
+            Assert.That(lights.TryGetLight(moyo, out var torch) && torch!.Color == Orange,
+                "The torch did not take the rhinophore variant's tip colour.");
+        });
+    }
+
     [Test]
     public async Task LightSpeechPulsesTest()
     {
@@ -141,52 +182,53 @@ public sealed class MoyoGlowTest : WolfmedGameTest
 
     /// <summary>
     /// Only the antennae and tail tips glow (playtest of 2026-12-03): the rest of either is lit like the skin, until
-    /// the creator's Glow switch lights the whole marking. The tail is optional, so the profile adds it.
+    /// the creator's Glow switch lights the whole marking. The tail is optional, so the profile adds it. The rhinophore
+    /// and tail variants of 2026-12-11 behave the same.
     /// </summary>
-    [Test]
-    public async Task OnlyTheTipsGlowTest()
+    [TestCase("WGMoyoAntennae", "WGMoyoTail")]
+    [TestCase("WGMoyoRhinophoresLeaf", "WGMoyoTailVeil")]
+    public async Task OnlyTheTipsGlowTest(string top, string tail)
     {
         var client = Pair.Client;
         var profile = HumanoidCharacterProfile.DefaultWithSpecies("WGMoyo");
-        var markings = profile.Appearance.Markings.Where(marking => marking.MarkingId != "WGMoyoTail").ToList();
-        markings.Add(new Marking("WGMoyoTail", Enumerable.Repeat(Color.White, 6).ToList()));
+        var markings = profile.Appearance.Markings.Where(marking => marking.MarkingId is not ("WGMoyoAntennae" or "WGMoyoTail")).ToList();
+        markings.Add(new Marking(top, Enumerable.Repeat(Color.White, 2).ToList()));
+        markings.Add(new Marking(tail, Enumerable.Repeat(Color.White, 6).ToList()));
         profile = profile.WithCharacterAppearance(profile.Appearance.WithMarkings(markings));
         await client.WaitAssertion(() =>
         {
             var entMan = client.EntMan;
-            var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
+            var prototypes = client.ResolveDependency<IPrototypeManager>();
+            var species = prototypes.Index<SpeciesPrototype>(profile.Species);
             var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
             var appearance = entMan.System<HumanoidAppearanceSystem>();
+            var worn = new[] { prototypes.Index<MarkingPrototype>(top), prototypes.Index<MarkingPrototype>(tail) };
 
             appearance.LoadProfile(doll, profile);
-            AssertTips(entMan, doll, false);
+            AssertTips(entMan, doll, worn, false);
 
-            appearance.LoadProfile(doll, profile.WithMarkingGlow("WGMoyoAntennae", true).WithMarkingGlow("WGMoyoTail", true));
-            AssertTips(entMan, doll, true);
+            appearance.LoadProfile(doll, profile.WithMarkingGlow(top, true).WithMarkingGlow(tail, true));
+            AssertTips(entMan, doll, worn, true);
             entMan.DeleteEntity(doll);
         });
     }
 
     /// <summary>The tips are unshaded; the rest is lit unless the whole marking glows.</summary>
-    private static void AssertTips(IEntityManager entMan, EntityUid doll, bool whole)
+    private static void AssertTips(IEntityManager entMan, EntityUid doll, MarkingPrototype[] markings, bool whole)
     {
         var sprites = entMan.System<SpriteSystem>();
         var sprite = entMan.GetComponent<SpriteComponent>(doll);
         ProtoId<ShaderPrototype>? unshaded = SpriteSystem.UnshadedId;
         var rest = whole ? unshaded : null;
         // Every layer of both markings, so a shader on the wrong one cannot slip through.
-        var expected = new Dictionary<string, ProtoId<ShaderPrototype>?>
+        var expected = new Dictionary<string, ProtoId<ShaderPrototype>?>();
+        foreach (var marking in markings)
         {
-            ["WGMoyoAntennae-antennae"] = rest,
-            ["WGMoyoAntennae-antennae_tips"] = unshaded,
-            ["WGMoyoTail-tail_FRONT"] = rest,
-            ["WGMoyoTail-tail_inner_FRONT"] = rest,
-            ["WGMoyoTail-tail_tips_FRONT"] = unshaded,
-            ["WGMoyoTail-tail_BEHIND"] = rest,
-            ["WGMoyoTail-tail_inner_BEHIND"] = rest,
-            ["WGMoyoTail-tail_tips_BEHIND"] = unshaded,
-        };
+            foreach (var state in marking.Sprites.OfType<SpriteSpecifier.Rsi>().Select(rsi => rsi.RsiState))
+                expected[$"{marking.ID}-{state}"] = state.Contains("_tips") ? unshaded : rest;
+        }
 
+        Assert.That(expected, Has.Count.EqualTo(8), "Two sprites for the rhinophores and six for the tail.");
         Assert.Multiple(() =>
         {
             foreach (var (layer, shader) in expected)
@@ -203,12 +245,12 @@ public sealed class MoyoGlowTest : WolfmedGameTest
         });
     }
 
-    /// <summary>A default Moyo whose antenna tips are this colour.</summary>
-    private static HumanoidCharacterProfile WithTips(Color tips)
+    /// <summary>A default Moyo whose antenna tips, on these antennae, are this colour.</summary>
+    private static HumanoidCharacterProfile WithTips(Color tips, string antennae = "WGMoyoAntennae")
     {
         var profile = HumanoidCharacterProfile.DefaultWithSpecies("WGMoyo");
         var markings = profile.Appearance.Markings.Where(marking => marking.MarkingId != "WGMoyoAntennae").ToList();
-        markings.Add(new Marking("WGMoyoAntennae", new List<Color> { Color.White, tips }));
+        markings.Add(new Marking(antennae, new List<Color> { Color.White, tips }));
         return profile.WithCharacterAppearance(profile.Appearance.WithMarkings(markings));
     }
 

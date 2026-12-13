@@ -107,6 +107,7 @@
     WeaponPistolMk32: 4294967295
 # Melee
     Machete: 4294967295
+    WGMoyoLaminarBlade: 4294967295 # WOLFGATE(Moyo): Infinite, the laminar cartel blade beside the machete
     ThrowingKnife: 4294967295
     KukriKnife: 4294967295
     CombatKnife: 4294967295

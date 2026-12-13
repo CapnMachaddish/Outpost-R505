@@ -27,6 +27,14 @@ public sealed partial class ShipShieldsSystem
         emitter.Shielded = null;
     }
 
+    /// <summary>Drops an emitter's field now rather than at its next update; it stays down while recharging or overloaded.</summary>
+    public void DropWolfgateField(EntityUid uid, ShipShieldEmitterComponent emitter, string reason)
+    {
+        RemoveWolfgateEmitterShield(uid, emitter, reason);
+        emitter.Shield = null;
+        emitter.Shielded = null;
+    }
+
     /// <summary>Removes only the field that the emitter owns, including after a grid move.</summary>
     private bool RemoveWolfgateEmitterShield(EntityUid uid, ShipShieldEmitterComponent emitter, string reason = "owner unavailable or stale field")
     {

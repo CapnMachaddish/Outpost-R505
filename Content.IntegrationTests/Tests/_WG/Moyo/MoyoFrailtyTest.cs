@@ -185,24 +185,24 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
             runningBefore = Thirst(running);
         });
 
-        // Each body's regulation drops it most of a kelvin for a few seconds about every half minute, each at its own
-        // phase, so a temperature is the mean over the whole minute, not a reading at its end.
+        // Measure the heat added by each exertion before independent thermal regulation runs.
+        float Exert(EntityUid uid)
+        {
+            var before = Temperature(uid);
+            exertion.Exert((uid, SEntMan.GetComponent<WGMoyoExertionComponent>(uid)), 1f);
+            return Temperature(uid) - before;
+        }
+
         const int seconds = 60;
-        float restingHeat = 0f, runningHeat = 0f, blockedHeat = 0f;
+        float runningHeat = 0f, blockedHeat = 0f;
         for (var second = 0; second < seconds; second++)
         {
             await server.WaitPost(() =>
             {
-                exertion.Exert((running, SEntMan.GetComponent<WGMoyoExertionComponent>(running)), 1f);
-                exertion.Exert((blocked, SEntMan.GetComponent<WGMoyoExertionComponent>(blocked)), 1f);
+                runningHeat += Exert(running);
+                blockedHeat += Exert(blocked);
             });
             await Pair.RunSeconds(1);
-            await server.WaitPost(() =>
-            {
-                restingHeat += Temperature(resting) / seconds;
-                runningHeat += Temperature(running) / seconds;
-                blockedHeat += Temperature(blocked) / seconds;
-            });
         }
 
         await server.WaitAssertion(() =>
@@ -213,10 +213,9 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
             {
                 Assert.That(runCost - restCost, Is.EqualTo(18f).Within(1f),
                     $"A minute of running cost {runCost} thirst against {restCost} at rest; it should cost 0.3 a second more.");
-                Assert.That(runningHeat, Is.EqualTo(restingHeat).Within(0.5f),
-                    $"The running Moyo is at {runningHeat} K against {restingHeat} K at rest; the steam should carry the heat off.");
+                Assert.That(runningHeat, Is.Zero, "A watered Moyo should shed all the heat of running as steam.");
                 Assert.That(blockedHeat, Is.GreaterThan(runningHeat + 1f),
-                    $"The Parched Moyo is at {blockedHeat} K against {runningHeat} K; with no water to shed it, the heat should stay.");
+                    $"Running added {blockedHeat} K to the Parched Moyo and {runningHeat} K to the watered one.");
             });
         });
     }

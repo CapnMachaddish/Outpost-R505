@@ -1,6 +1,7 @@
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Temperature.Components;
 using Content.Server.Temperature.Systems;
+using Content.Shared._WG.Moyo;
 using Content.Shared.Gravity;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
@@ -82,13 +83,15 @@ public sealed partial class WGMoyoExertionSystem : EntitySystem
 
     /// <summary>
     /// Whether the heat of running can leave the body, and whether the air is cold enough to take it without steam.
-    /// A sealed membrane sheds into vacuum and a suit's water carries the heat off anywhere; otherwise what the body
-    /// wears has to let heat through, and the air must not be hotter than the skin.
+    /// A sealed membrane sheds into vacuum, a suit's water carries the heat off anywhere and a cooling field is cold air
+    /// to steam into; otherwise what the body wears has to let heat through, and the air must not be hotter than the
+    /// skin.
     /// </summary>
     private bool CanShed(Entity<WGMoyoExertionComponent> ent, TemperatureComponent temperature, out bool free)
     {
         free = false;
-        if (TryComp(ent, out WGSealedMembraneComponent? membrane) && membrane.Sealed || _waterFeed.IsCooled(ent))
+        if (TryComp(ent, out WGSealedMembraneComponent? membrane) && membrane.Sealed || _waterFeed.IsCooled(ent) ||
+            HasComp<WGMoyoCoolingFieldWearerComponent>(ent))
             return true;
 
         // The same probe the vent reads: a hardsuit and helmet let a thousandth through.

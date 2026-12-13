@@ -11829,3 +11829,87 @@ Entries:
   id: 100731
   time: '2026-12-11T16:32:43.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1083
+- author: qwertythreeight
+  changes:
+    - type: Add
+      message: >-
+        Added a new T1 medical ship for the TSF. Shielded rapid reponse ship
+        designed to catch bodies in space and fly to safety.
+  id: 100732
+  time: '2026-12-12T10:14:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/953
+- author: DriftingSkies
+  changes:
+    - type: Fix
+      message: >-
+        A ship carrying a Monolith Scion can no longer ram the Lattice's anchors
+        with impunity. The anchors' lances crack its Ward until it shatters,
+        even at the Crescendo.
+    - type: Add
+      message: >-
+        Lattice anchors now open fire on any ship carrying a piece of a Monolith
+        that comes within 1.5 km, crewed or not.
+    - type: Add
+      message: >-
+        Lattice anchors have new defences: painted strikes, the Hymnbreaker, a
+        glyph swarm that overloads shields, reality waves, a field that slows
+        ships they fight, live beams between anchors, neighbouring anchors that
+        join the fight, rammers thrown back through rifts, and cores that hold
+        and mend.
+    - type: Tweak
+      message: >-
+        Lattice anchors now fire back at a ship that keeps shooting their
+        shield, not only once the shield has fallen.
+    - type: Tweak
+      message: The anchors' warden lances barely heat their station.
+    - type: Add
+      message: >-
+        The Lattice now has its own violet, otherworldly effects and sounds when
+        it fights.
+  id: 100733
+  time: '2026-12-12T20:27:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1090
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: The EVA vendor sells the abyssal hardsuit.
+    - type: Add
+      message: The Moyo outfits can be picked at character creation.
+    - type: Add
+      message: >-
+        The ClothesMate sells the Abyss clothing, and the PMC liberation station
+        sells the laminar cartel blade.
+    - type: Add
+      message: >-
+        Added six rhinophore and seven tail variants, open to most species with
+        those marking slots.
+  id: 100734
+  time: '2026-12-13T01:09:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1086
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Added the cold suit, a body glove that keeps a Moyo cool from a water
+        vapor tank, in open air or under any hardsuit.
+    - type: Add
+      message: >-
+        Added the cooling field emitter, a pendant that keeps hot air off its
+        wearer. It runs on a power cell and doesn't work in a sealed suit.
+    - type: Add
+      message: >-
+        Moyo clothing can now be recoloured in the loadout window and at the
+        ClothesMate. The abyssal hardsuit from the loadout can be recoloured
+        too.
+  id: 100735
+  time: '2026-12-13T01:12:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1085
+- author: Balls2zawall
+  changes:
+    - type: Fix
+      message: Fixed the docking ports on the TSF Cauterizer.
+    - type: Fix
+      message: Fixed the gas mixer on the TSF Cauterizer.
+  id: 100736
+  time: '2026-12-13T06:20:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1103

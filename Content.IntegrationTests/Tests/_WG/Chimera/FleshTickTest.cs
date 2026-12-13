@@ -135,21 +135,13 @@ public sealed class FleshTickTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var em = server.EntMan;
-        EntityUid tick = default;
-        EntityUid host = default;
-
-        await server.WaitPost(() =>
+        await server.WaitAssertion(() =>
         {
             server.System<SharedMapSystem>().CreateMap(out var mapId);
             var coordinates = new MapCoordinates(Vector2.Zero, mapId);
-            host = em.SpawnEntity("MobHuman", coordinates);
-            tick = em.SpawnEntity("WGMobFleshTick", coordinates);
-            em.GetComponent<WGFleshTickComponent>(tick).NextLeap = TimeSpan.MaxValue;
-        });
-        await pair.RunTicksSync(2);
-
-        await server.WaitAssertion(() =>
-        {
+            // Latch before the NPC gets a turn to bite the host on its own.
+            var host = em.SpawnEntity("MobHuman", coordinates);
+            var tick = em.SpawnEntity("WGMobFleshTick", coordinates);
             var system = server.System<WGFleshTickSystem>();
             var component = em.GetComponent<WGFleshTickComponent>(tick);
             Assert.That(system.TryLatch((tick, component), host), Is.True);

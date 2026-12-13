@@ -29,12 +29,18 @@ public sealed partial class WGMoyoGlowSystem : EntitySystem
     /// <summary>Raised once the profile's markings are on the body. A body with no such marking keeps its torch as it is.</summary>
     private void OnProfileLoaded(Entity<WGMoyoGlowComponent> ent, ref ProfileLoadFinishedEvent args)
     {
-        if (!TryComp(ent, out HumanoidAppearanceComponent? humanoid) ||
-            !humanoid.MarkingSet.TryGetMarking(ent.Comp.Category, ent.Comp.Marking, out var marking) ||
-            marking.MarkingColors.Count <= ent.Comp.Layer)
+        if (!TryComp(ent, out HumanoidAppearanceComponent? humanoid))
             return;
 
-        _light.SetColor(ent, AtLeast(marking.MarkingColors[ent.Comp.Layer], ent.Comp.MinimumBrightness));
+        foreach (var id in ent.Comp.Markings)
+        {
+            if (!humanoid.MarkingSet.TryGetMarking(ent.Comp.Category, id, out var marking))
+                continue;
+
+            if (marking.MarkingColors.Count > ent.Comp.Layer)
+                _light.SetColor(ent, AtLeast(marking.MarkingColors[ent.Comp.Layer], ent.Comp.MinimumBrightness));
+            return;
+        }
     }
 
     private void OnSpoke(Entity<WGMoyoGlowComponent> ent, ref EntitySpokeEvent args)

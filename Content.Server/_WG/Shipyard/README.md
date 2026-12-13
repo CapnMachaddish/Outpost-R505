@@ -98,6 +98,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_WG/Shipyard/srashakri.yml`](../../../Resources/Prototypes/_WG/Shipyard/srashakri.yml)
 - [`Resources/Prototypes/_WG/Shipyard/sunrise.yml`](../../../Resources/Prototypes/_WG/Shipyard/sunrise.yml)
 - [`Resources/Prototypes/_WG/Shipyard/tick.yml`](../../../Resources/Prototypes/_WG/Shipyard/tick.yml)
+- [`Resources/Prototypes/_WG/Shipyard/TSF/cauterizer.yml`](../../../Resources/Prototypes/_WG/Shipyard/TSF/cauterizer.yml)
 - [`Resources/Prototypes/_WG/Shipyard/TSF/welder.yml`](../../../Resources/Prototypes/_WG/Shipyard/TSF/welder.yml)
 - [`Resources/Prototypes/_WG/Shipyard/viscount.yml`](../../../Resources/Prototypes/_WG/Shipyard/viscount.yml)
 - [`Resources/Prototypes/_WG/Shipyard/vrakritatat.yml`](../../../Resources/Prototypes/_WG/Shipyard/vrakritatat.yml)
@@ -144,6 +145,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/srashakri.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/srashakri.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/sunrise.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/sunrise.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/tick.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/tick.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/cauterizer.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/cauterizer.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/welder.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/TSF/welder.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/viscount.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/viscount.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml)
@@ -174,6 +176,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/Prototypes/_FarHorizons/Entities/Structures/Power/Generation/FissionGenerator/turbine.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Structures/Power/Generation/FissionGenerator/turbine.yml): turbines respawn these every tick, so a saved ship must not keep duplicates that unanchor the turbine on reload
 - [`Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Devices/ship_vouchers.yml)
   - New WG T0 Ships
+  - new WG TSF T1 Ships
   - new CASC T0 ships on the Colonial voucher
   - add Bailiff to the Colonial voucher
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/Computers/shipyard.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/Computers/shipyard.yml): Mudskipper is a UBM ship, removes it from Zvezda

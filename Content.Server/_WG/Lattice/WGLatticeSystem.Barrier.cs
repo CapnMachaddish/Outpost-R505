@@ -45,7 +45,9 @@ public sealed partial class WGLatticeSystem
 
             _barrierFriendly.Clear();
             _shuttle.GetAllDockedShuttles(station, _barrierFriendly);
-            _ward.HoldOut(station, centre, radii, _barrierFriendly, people);
+            _pushed.Clear();
+            _ward.HoldOut(station, centre, radii, _barrierFriendly, people, _pushed);
+            RejectPushed(station);
         }
     }
 

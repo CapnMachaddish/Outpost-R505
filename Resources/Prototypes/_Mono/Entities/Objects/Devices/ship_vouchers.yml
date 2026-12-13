@@ -114,6 +114,9 @@
     - Calypso
     - Dagger
     - Fracture
+    # WOLFGATE(Shipyard) START: new WG TSF T1 Ships
+    - WGCauterizer
+    # WOLFGATE END
 
 - type: entity
   parent: ShipVoucherTsfT1

@@ -1,3 +1,4 @@
+using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
@@ -29,6 +30,38 @@ public abstract partial class SharedWGGagsSystem : EntitySystem
         ent.Comp.Colors = result;
         Dirty(ent);
         OnColorsChanged((ent, ent.Comp));
+        PassToParts((ent, ent.Comp), defaults);
+    }
+
+    /// <summary>
+    /// Recolours the pieces a suit attaches, as its <see cref="WGGagsPartsComponent"/> maps them: a piece's colour
+    /// follows its suit colour once that differs from the suit's default, else keeps the piece's own default.
+    /// </summary>
+    private void PassToParts(Entity<WGGagsComponent> suit, List<Color>? suitDefaults)
+    {
+        if (!TryComp<WGGagsPartsComponent>(suit, out var parts) ||
+            !TryComp<ToggleableClothingComponent>(suit, out var toggleable))
+            return;
+
+        foreach (var (part, slot) in toggleable.ClothingUids)
+        {
+            if (!parts.Parts.TryGetValue(slot, out var map) ||
+                !TryComp<WGGagsComponent>(part, out var partGags) ||
+                DefaultColors(MetaData(part).EntityPrototype) is not { } partDefaults)
+                continue;
+
+            var colors = new List<Color>(partDefaults.Count);
+            for (var i = 0; i < partDefaults.Count; i++)
+            {
+                var from = i < map.Count ? map[i] - 1 : -1;
+                var changed = from >= 0 && from < suit.Comp.Colors.Count &&
+                              (suitDefaults == null || from >= suitDefaults.Count ||
+                               suit.Comp.Colors[from].ToHexNoAlpha() != suitDefaults[from].ToHexNoAlpha());
+                colors.Add(changed ? suit.Comp.Colors[from] : partDefaults[i]);
+            }
+
+            SetColors((part, partGags), colors);
+        }
     }
 
     /// <summary>The colours an item prototype starts with, or null when it isn't recolourable.</summary>
