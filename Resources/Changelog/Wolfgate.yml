@@ -12168,3 +12168,50 @@ Entries:
   id: 100744
   time: '2026-12-13T15:18:22.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1107
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added the Despoiler, a new Tier 3 Xenonid caste specializing in acid
+        barrages, mobility and area denial.
+    - type: Add
+      message: >-
+        Added the Dissolver, a new Spitter strain that trades armor for
+        rapid-fire acid attacks.
+    - type: Add
+      message: Added paratoxin accumulation and Draining Bite to Sentinels.
+    - type: Add
+      message: >-
+        Players can now manually wipe acid off themselves through the context
+        menu.
+    - type: Add
+      message: Mature wild hives on Aerumna can now spawn Dissolvers and Despoilers.
+    - type: Add
+      message: >-
+        Charged Spitter spit and acid attacks from Dissolvers and Despoilers can
+        now corrode mechs and vehicle frames.
+    - type: Add
+      message: >-
+        Pilots and drivers get a corrosion warning. Crewmates outside the
+        vehicle can wipe off the acid in two seconds.
+    - type: Tweak
+      message: >-
+        Prolonged acid exposure now deals progressively more damage to living
+        targets.
+    - type: Tweak
+      message: >-
+        Acid on mechs and vehicles lasts eight seconds. Repeated hits do not
+        stack or extend the coating.
+    - type: Tweak
+      message: >-
+        Reworked Sentinel combat abilities around toxin accumulation and
+        debilitating prey.
+    - type: Remove
+      message: Removed Scattered Spit from the Sentinel's ability set.
+    - type: Fix
+      message: >-
+        Applying corrosive acid directly to a mech now wears down its integrity
+        and can no longer dissolve the entire mech.
+  id: 100745
+  time: '2026-12-13T15:18:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1108
