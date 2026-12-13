@@ -12118,3 +12118,53 @@ Entries:
   id: 100743
   time: '2026-12-13T12:40:00.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1106
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Xenonids can now reset their specialization without devolving to a lower
+        caste.
+    - type: Add
+      message: >-
+        Added hive chat watch links, Queen ovipositor notifications and a
+        Defender crest indicator.
+    - type: Add
+      message: >-
+        Carriers can now directly transfer eggs and parasites between their
+        storage and egg morphers.
+    - type: Add
+      message: Xenonids can now catch fish with their tails.
+    - type: Add
+      message: >-
+        Tanks, APCs and other grid vehicles can now traverse cavern stairs using
+        a new driver action.
+    - type: Tweak
+      message: >-
+        Consolidated the Queen's psychic communication abilities into a single
+        contextual action.
+    - type: Tweak
+      message: >-
+        Improved examination feedback for Xenonid structures, tunnels and resin
+        fruit.
+    - type: Tweak
+      message: >-
+        Xenonids now automatically stand up when attempting to move while
+        resting.
+    - type: Tweak
+      message: >-
+        Xenonid construction, weed growth and trap placement are now restricted
+        within four tiles of cavern openings on both levels.
+    - type: Tweak
+      message: >-
+        Xenonids must now use Devour to carry living non-Xenonids up or down
+        cavern stairs, even if the victim is unconscious or in critical
+        condition.
+    - type: Fix
+      message: Mechs can now traverse cavern stairs with their pilots aboard.
+    - type: Fix
+      message: >-
+        Egg morphers no longer lose excess parasites when a Carrier reaches
+        capacity.
+  id: 100744
+  time: '2026-12-13T15:18:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1107
