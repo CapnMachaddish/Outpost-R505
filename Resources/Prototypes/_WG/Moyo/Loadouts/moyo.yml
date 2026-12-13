@@ -49,3 +49,34 @@
   storage:
     back:
     - WGMoyoLaminarBlade
+
+# The art project's outfits (Entities/Clothing/outfits.yml). The cloak brings its hood.
+- type: loadout
+  id: WGLoadoutMoyoAbyssBasic
+  equipment:
+    jumpsuit: WGClothingUniformAbyssBasic
+
+- type: loadout
+  id: WGLoadoutMoyoAbyssCommoner
+  equipment:
+    jumpsuit: WGClothingUniformAbyssCommoner
+
+- type: loadout
+  id: WGLoadoutMoyoAbyssCartel
+  equipment:
+    jumpsuit: WGClothingUniformAbyssCartel
+
+- type: loadout
+  id: WGLoadoutMoyoAbyssSailor
+  equipment:
+    jumpsuit: WGClothingUniformAbyssSailor
+
+- type: loadout
+  id: WGLoadoutMoyoAbyssCartelOvercoat
+  equipment:
+    outerClothing: WGClothingOuterAbyssCartelOvercoat
+
+- type: loadout
+  id: WGLoadoutMoyoAbyssHoodedCloak
+  equipment:
+    neck: WGClothingNeckAbyssHoodedCloak

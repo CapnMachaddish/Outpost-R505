@@ -23,6 +23,87 @@ marking-WGMoyoTail-tail_BEHIND = Tail
 marking-WGMoyoTail-tail_inner_BEHIND = Inner
 marking-WGMoyoTail-tail_tips_BEHIND = Tips
 
+# The rhinophore and tail variants, open to every species.
+marking-WGMoyoRhinophoresSlimTubes = Rhinophores (Slim Tubes)
+marking-WGMoyoRhinophoresSlimTubes-slim_tubes = Rhinophores
+marking-WGMoyoRhinophoresSlimTubes-slim_tubes_tips = Tips
+
+marking-WGMoyoRhinophoresRinged = Rhinophores (Ringed)
+marking-WGMoyoRhinophoresRinged-ringed = Rhinophores
+marking-WGMoyoRhinophoresRinged-ringed_tips = Tips
+
+marking-WGMoyoRhinophoresLeaf = Rhinophores (Leaf)
+marking-WGMoyoRhinophoresLeaf-leaf = Rhinophores
+marking-WGMoyoRhinophoresLeaf-leaf_tips = Tips
+
+marking-WGMoyoRhinophoresLongSwept = Rhinophores (Long Swept)
+marking-WGMoyoRhinophoresLongSwept-long_swept = Rhinophores
+marking-WGMoyoRhinophoresLongSwept-long_swept_tips = Tips
+
+marking-WGMoyoRhinophoresLure = Rhinophores (Lure)
+marking-WGMoyoRhinophoresLure-lure = Rhinophores
+marking-WGMoyoRhinophoresLure-lure_tips = Tips
+
+marking-WGMoyoRhinophoresStubs = Rhinophores (Stubs)
+marking-WGMoyoRhinophoresStubs-stubs = Rhinophores
+marking-WGMoyoRhinophoresStubs-stubs_tips = Tips
+
+marking-WGMoyoTailSlimSlug = Moyo Tail (Slim Slug)
+marking-WGMoyoTailSlimSlug-slim_slug_FRONT = Tail
+marking-WGMoyoTailSlimSlug-slim_slug_inner_FRONT = Underside
+marking-WGMoyoTailSlimSlug-slim_slug_tips_FRONT = Glow Spots
+marking-WGMoyoTailSlimSlug-slim_slug_BEHIND = Tail
+marking-WGMoyoTailSlimSlug-slim_slug_inner_BEHIND = Underside
+marking-WGMoyoTailSlimSlug-slim_slug_tips_BEHIND = Glow Spots
+
+marking-WGMoyoTailSquid = Moyo Tail (Squid)
+marking-WGMoyoTailSquid-squid_FRONT = Tail
+marking-WGMoyoTailSquid-squid_inner_FRONT = Fins
+marking-WGMoyoTailSquid-squid_tips_FRONT = Glow Spots
+marking-WGMoyoTailSquid-squid_BEHIND = Tail
+marking-WGMoyoTailSquid-squid_inner_BEHIND = Fins
+marking-WGMoyoTailSquid-squid_tips_BEHIND = Glow Spots
+
+marking-WGMoyoTailTwinTentacles = Moyo Tail (Twin Tentacles)
+marking-WGMoyoTailTwinTentacles-twin_tentacles_FRONT = Tail
+marking-WGMoyoTailTwinTentacles-twin_tentacles_inner_FRONT = Underside
+marking-WGMoyoTailTwinTentacles-twin_tentacles_tips_FRONT = Suckers
+marking-WGMoyoTailTwinTentacles-twin_tentacles_BEHIND = Tail
+marking-WGMoyoTailTwinTentacles-twin_tentacles_inner_BEHIND = Underside
+marking-WGMoyoTailTwinTentacles-twin_tentacles_tips_BEHIND = Suckers
+
+marking-WGMoyoTailDumbo = Moyo Tail (Dumbo)
+marking-WGMoyoTailDumbo-dumbo_FRONT = Tail
+marking-WGMoyoTailDumbo-dumbo_inner_FRONT = Fins
+marking-WGMoyoTailDumbo-dumbo_tips_FRONT = Glow Spots
+marking-WGMoyoTailDumbo-dumbo_BEHIND = Tail
+marking-WGMoyoTailDumbo-dumbo_inner_BEHIND = Fins
+marking-WGMoyoTailDumbo-dumbo_tips_BEHIND = Glow Spots
+
+marking-WGMoyoTailRibbon = Moyo Tail (Ribbon)
+marking-WGMoyoTailRibbon-ribbon_FRONT = Tail
+marking-WGMoyoTailRibbon-ribbon_inner_FRONT = Crest
+marking-WGMoyoTailRibbon-ribbon_tips_FRONT = Glow Line
+marking-WGMoyoTailRibbon-ribbon_BEHIND = Tail
+marking-WGMoyoTailRibbon-ribbon_inner_BEHIND = Crest
+marking-WGMoyoTailRibbon-ribbon_tips_BEHIND = Glow Line
+
+marking-WGMoyoTailFrilled = Moyo Tail (Frilled)
+marking-WGMoyoTailFrilled-frilled_FRONT = Tail
+marking-WGMoyoTailFrilled-frilled_inner_FRONT = Frill
+marking-WGMoyoTailFrilled-frilled_tips_FRONT = Glow Spots
+marking-WGMoyoTailFrilled-frilled_BEHIND = Tail
+marking-WGMoyoTailFrilled-frilled_inner_BEHIND = Frill
+marking-WGMoyoTailFrilled-frilled_tips_BEHIND = Glow Spots
+
+marking-WGMoyoTailVeil = Moyo Tail (Veil)
+marking-WGMoyoTailVeil-veil_FRONT = Tail
+marking-WGMoyoTailVeil-veil_inner_FRONT = Bell Rim
+marking-WGMoyoTailVeil-veil_tips_FRONT = Filaments
+marking-WGMoyoTailVeil-veil_BEHIND = Tail
+marking-WGMoyoTailVeil-veil_inner_BEHIND = Bell Rim
+marking-WGMoyoTailVeil-veil_tips_BEHIND = Filaments
+
 # The body markings (Entities/Mobs/Customization/Markings/moyo.yml), marking first so the creator lists a marking's parts together.
 marking-WGMoyoCheekDotsHead = Moyo Cheek Dots (Head)
 marking-WGMoyoCheekDotsHead-cheek_dots_head = Cheek Dots

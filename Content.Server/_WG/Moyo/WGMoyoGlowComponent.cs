@@ -15,11 +15,20 @@ public sealed partial class WGMoyoGlowComponent : Component
     [DataField]
     public MarkingCategories Category = MarkingCategories.HeadTop;
 
-    /// <summary>The marking the torch takes its colour from.</summary>
+    /// <summary>The markings the torch can take its colour from; the first one the body has wins.</summary>
     [DataField]
-    public ProtoId<MarkingPrototype> Marking = "WGMoyoAntennae";
+    public List<ProtoId<MarkingPrototype>> Markings = new()
+    {
+        "WGMoyoAntennae",
+        "WGMoyoRhinophoresSlimTubes",
+        "WGMoyoRhinophoresRinged",
+        "WGMoyoRhinophoresLeaf",
+        "WGMoyoRhinophoresLongSwept",
+        "WGMoyoRhinophoresLure",
+        "WGMoyoRhinophoresStubs",
+    };
 
-    /// <summary>Which of the marking's colour layers: the antenna tips.</summary>
+    /// <summary>Which of the marking's colour layers: the antenna tips, the second sprite in all of them.</summary>
     [DataField]
     public int Layer = 1;
 

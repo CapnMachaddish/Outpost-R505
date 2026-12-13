@@ -9,6 +9,9 @@ the Pilot and Mercenary tabs would otherwise show every piece twice. Line ending
 
     python Tools/_WG/Moyo/loadouts.py          # write
     python Tools/_WG/Moyo/loadouts.py --check  # only list what would change
+
+The art project's outfits (OUTFITS) go in a block of their own ahead of the Meridian one, in every group a loadout
+window shows that offers a slot they fill. That block is written afresh each run.
 """
 import os
 import re
@@ -28,6 +31,14 @@ SLOTS = {
     "Gloves": ["WGLoadoutMoyoAbyssGloves"],
     "Suit": ["WGLoadoutMoyoAbyssFormal", "WGLoadoutMoyoAbyssScoutArmour"],
     "Shoes": ["WGLoadoutMoyoAbyssThighhighs"],
+}
+OUTFITS_START = "# WOLFGATE(Moyo) START: the Moyo outfits, for every species"
+# The same, for the art project's outfits.
+OUTFITS = {
+    "Under": ["WGLoadoutMoyoAbyssBasic", "WGLoadoutMoyoAbyssCommoner", "WGLoadoutMoyoAbyssCartel",
+              "WGLoadoutMoyoAbyssSailor"],
+    "Suit": ["WGLoadoutMoyoAbyssCartelOvercoat"],
+    "Neck": ["WGLoadoutMoyoAbyssHoodedCloak"],
 }
 
 
@@ -186,10 +197,65 @@ def dedupe(check):
     print(f"{total} groups {'would lose' if check else 'lost'} a duplicate block")
 
 
+def outfits_for(doc):
+    """The outfits for every slot a group offers Meridian clothing or the rest of the wardrobe in."""
+    listed = [l.strip()[2:].split()[0] for l in doc if l.strip().startswith("- WG")]
+    return [item for slot, items in OUTFITS.items() for item in items
+            if any(re.match(rf"WGMeridianLoadoutClothing{slot}(?![a-z])", l) or l in SLOTS.get(slot, []) for l in listed)]
+
+
+def without_outfits(doc):
+    """A group with its outfits block taken out."""
+    if not any(l.strip() == OUTFITS_START for l in doc):
+        return doc
+    start = next(i for i, l in enumerate(doc) if l.strip() == OUTFITS_START)
+    end = next(i for i in range(start, len(doc)) if doc[i].strip() == END)
+    return doc[:start] + doc[end + 1:]
+
+
+def outfits(check):
+    """Write the outfits block of every group a loadout window shows, unless one of its subgroups has it already."""
+    groups = {}
+    for path in loadout_files():
+        lines, _ = read(path)
+        groups.update((group_id(lines[a:b]), lines[a:b]) for a, b in documents(lines)
+                      if lines[a].strip() == "- type: loadoutGroup")
+    subgroups = {s for doc in groups.values() for s in subgroups_of(doc)}
+    offers = {gid: outfits_for(doc) for gid, doc in groups.items()
+              if gid in subgroups or not any(re.match(r"\s*hidden:\s*true\b", l) for l in doc)}
+
+    total = 0
+    for path in loadout_files():
+        lines, crlf = read(path)
+        docs = documents(lines)
+        out = lines[: docs[0][0]] if docs else lines[:]
+        for a, b in docs:
+            doc = lines[a:b]
+            if doc[0].strip() == "- type: loadoutGroup":
+                gid = group_id(doc)
+                inherited = {item for s in subgroups_of(doc) for item in offers.get(s, [])}
+                items = [item for item in offers.get(gid, []) if item not in inherited]
+                new = without_outfits(doc)
+                if items:
+                    at = next(i for mark in (MERIDIAN_START, MOYO_MARK) for i, l in enumerate(new) if mark in l)
+                    indent = new[at][: len(new[at]) - len(new[at].lstrip())]
+                    new = new[:at] + [indent + OUTFITS_START] + [f"{indent}- {item}" for item in items] + \
+                        [indent + END] + new[at:]
+                if new != doc:
+                    total += 1
+                    print(f"{rel(path)}: {gid}: outfits: {', '.join(items) or 'none'}")
+                doc = new
+            out.extend(doc)
+        if out != lines and not check:
+            write(path, out, crlf)
+    print(f"{total} groups {'would change' if check else 'changed'} their outfits block")
+
+
 def main():
     check = "--check" in sys.argv
     add(check)
     dedupe(check)
+    outfits(check)
     return 0
 
 

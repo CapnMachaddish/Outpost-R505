@@ -4,6 +4,12 @@
   loadouts:
   - ValetClothingUniformJumpsuitValet
   - ValetClothingUniformJumpskirtValet
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssBasic
+  - WGLoadoutMoyoAbyssCommoner
+  - WGLoadoutMoyoAbyssCartel
+  - WGLoadoutMoyoAbyssSailor
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingUnderRankCivilianBartenderBunnysuit
   - WGMeridianLoadoutClothingUnderRankCivilianCookBunnysuit
@@ -22,6 +28,9 @@
   name: loadout-group-contractor-outerclothing
   loadouts:
   - ValetClothingOuterVestValet
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronChef
   - WGMeridianLoadoutClothingSuitApronChefColorableApron
