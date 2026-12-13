@@ -4,7 +4,7 @@ meta:
   engineVersion: 291.0.4
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
-  time: 12/09/2026 12:12:29
+  time: 12/13/2026 06:13:36
   entityCount: 937
 maps: []
 grids:
@@ -1026,20 +1026,17 @@ entities:
     components:
     - type: Transform
       parent: 1
-      rot: 3.141592653589793 rad
       pos: 2.5,-30.5
   - uid: 21
     components:
     - type: Transform
       parent: 1
-      rot: 3.141592653589793 rad
-      pos: 1.5,-30.5
+      pos: 3.5,-30.5
   - uid: 22
     components:
     - type: Transform
       parent: 1
-      rot: 3.141592653589793 rad
-      pos: 3.5,-30.5
+      pos: 1.5,-30.5
 - proto: AirSensor
   entities:
   - uid: 926
@@ -3257,7 +3254,7 @@ entities:
       pos: -0.55746365,-20.46426
     - type: Physics
       canCollide: False
-- proto: GasMixerFlipped
+- proto: GasMixerOnFlipped
   entities:
   - uid: 409
     components:
@@ -3267,9 +3264,6 @@ entities:
       pos: 5.5,-4.5
     - type: GasMixer
       inletTwoConcentration: 0.21
-      inletOneConcentration: 0.79
-    - type: AtmosPipeColor
-      color: '#0055CCFF'
 - proto: GasPipeBend
   entities:
   - uid: 410
