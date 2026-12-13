@@ -1,10 +1,12 @@
 #nullable enable
 using Content.IntegrationTests.Tests._WG.Drydock;
 using Content.Server._Mono.FireControl;
+using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.Shipyard;
 using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.Economy.Components;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 
@@ -91,6 +93,49 @@ public sealed class UsedShipReinitTest
                 Assert.That(entMan.GetComponent<FireControllableComponent>(gun).ControllingServer, Is.EqualTo(serverUid),
                     "A resold ship's gun did not rejoin gunnery.");
             });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// #2108: a gun's fire rate is worked out on map init and not saved, so a resold ship's guns never shot.
+    /// </summary>
+    [Test]
+    public async Task GunsKeepTheirFireRate()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var shipyard = entMan.System<ShipyardSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var grid = entMan.System<SharedMapSystem>().CreateGridEntity(map.MapId).Owner;
+            DrydockTest.SetFloor(pair, grid, 3);
+            DrydockTest.SpawnAnchored(pair, grid, "HardpointEnergyHeavy", new Vector2i(1, 1));
+            DrydockTest.SpawnAnchored(pair, grid, "WeaponTurretSunder", new Vector2i(1, 1));
+
+            Assert.That(shipyard.TrySaveShip(grid, out var data), Is.True, "The ship should copy.");
+            Assert.That(shipyard.TryAddSavedShip(data!, out var loaded), Is.True, "The copy should load.");
+
+            GunComponent? gun = null;
+            var aboard = entMan.GetComponent<TransformComponent>(loaded!.Value).ChildEnumerator;
+            while (aboard.MoveNext(out var child))
+            {
+                if (entMan.TryGetComponent<GunComponent>(child, out var found))
+                    gun = found;
+            }
+
+            Assert.That(gun, Is.Not.Null, "The copy should carry its gun.");
+            Assert.That(gun!.FireRateModified, Is.Zero, "Precondition: a loaded gun has no working fire rate.");
+
+            entMan.System<UsedShipReinitSystem>().ReinitLoadedShip(loaded.Value);
+
+            Assert.That(gun.FireRateModified, Is.EqualTo(gun.FireRate).Within(0.001f), "A resold ship's gun can't shoot.");
+            entMan.DeleteEntity(loaded.Value);
+            entMan.DeleteEntity(grid);
         });
 
         await pair.CleanReturnAsync();

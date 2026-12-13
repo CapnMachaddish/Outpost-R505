@@ -72,6 +72,8 @@ the wall it hits, while 20 mm rounds are still stopped.
 
 A ship gun with `WGLoaderAutoFeed` refills from its linked ammo loaders after each shot, so a single-round gun such as
 the CHARON keeps firing without a click in the loader window per slug. `WGLoaderAutoFeedTest` covers the CHARON.
+The Echidna's salvaged one (`WGWeaponTurretCharonSalvaged`) has neither that nor a device link, so it is loaded by hand
+only. It is a prototype of its own because repairs rebuild a part from its prototype, not from edits made on the map.
 
 Guns above 5 shots/s play the networked gunshot sound at most once per 0.2 s. The shooter still hears every shot
 predicted on their own client; this only cuts the audio entities other players receive (`GunSystem.WGGunshotAudio.cs`,
@@ -144,6 +146,7 @@ keeps the bolas (`CatcherAmmoTest`).
 
 - [`Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml`](../../../Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml)
 - [`Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml`](../../../Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml)
+- [`Resources/Prototypes/_WG/Weapons/ship_guns.yml`](../../../Resources/Prototypes/_WG/Weapons/ship_guns.yml)
 - [`Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml`](../../../Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml)
 
 ### Textures

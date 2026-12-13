@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261117-170338-3118dcd-0c9797b9
   time: 11/18/2026 14:21:07
-  entityCount: 1407
+  entityCount: 1408
 maps: []
 grids:
 - 1
@@ -3805,6 +3805,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,-16.5
+- proto: ClosetRadiationSuitFilled
+  entities:
+  - uid: 1410
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-14.5
 - proto: ComputerAdvancedRadar
   entities:
   - uid: 598
@@ -3830,29 +3837,11 @@ entities:
       startingCharge: 0
 - proto: ComputerGunneryConsole
   entities:
-  - uid: 600
-    components:
-    - type: Transform
-      parent: 1
-      pos: 0.5,-1.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
-    - type: Battery
-      startingCharge: 0
   - uid: 601
     components:
     - type: Transform
       parent: 1
       pos: 0.5,1.5
-    - type: ApcPowerReceiver
-      powerLoad: 5
-    - type: Battery
-      startingCharge: 0
-  - uid: 602
-    components:
-    - type: Transform
-      parent: 1
-      pos: -1.5,1.5
     - type: ApcPowerReceiver
       powerLoad: 5
     - type: Battery
@@ -3864,6 +3853,17 @@ entities:
     - type: Transform
       parent: 1
       pos: -1.5,-1.5
+    - type: ApcPowerReceiver
+      powerLoad: 5
+    - type: Battery
+      startingCharge: 0
+- proto: ComputerPowerMonitoring
+  entities:
+  - uid: 602
+    components:
+    - type: Transform
+      parent: 1
+      pos: -1.5,1.5
     - type: ApcPowerReceiver
       powerLoad: 5
     - type: Battery
@@ -6701,6 +6701,17 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
+- proto: NuclearReactorMonitor
+  entities:
+  - uid: 600
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-1.5
+    - type: ApcPowerReceiver
+      powerLoad: 5
+    - type: Battery
+      startingCharge: 0
 - proto: NuclearReactorPDVSmall
   entities:
   - uid: 965
@@ -6708,6 +6719,11 @@ entities:
     - type: Transform
       parent: 1
       pos: -1.5,-20.5
+    - type: DeviceLinkSource
+      linkedPorts:
+        600:
+        - - NuclearReactorDataSender
+          - NuclearReactorDataReceiver
 - proto: OxygenCanister
   entities:
   - uid: 966

@@ -386,14 +386,17 @@ public sealed partial class WGDrydockSystem : EntitySystem
         return false;
     }
 
-    /// <summary>Adds a rebuild item for each snapshot entity the ship is missing.</summary>
+    /// <summary>Adds a rebuild item for each snapshot entity the ship is missing. Free work leaves a gun lying loose aboard alone, as a player may have unbolted it.</summary>
     private void AddMissingEntities(EntityUid ship, ShipRepairDataComponent data, WGDrydockConsoleComponent? comp, List<WGDrydockWorkItem> items)
     {
         foreach (var (chunkPos, chunk) in data.Chunks)
         {
             foreach (var (specId, spec) in chunk.Entities)
             {
-                if (!IsMissing(ship, spec) || IsSpotTaken(ship, data, chunk, spec))
+                if (!IsMissing(ship, spec) || IsSpotTaken(ship, data, spec))
+                    continue;
+
+                if (comp == null && TryGetOriginal(spec, out var loose) && _hull.IsLooseAboard(loose, ship))
                     continue;
 
                 var proto = _prototype.Index<EntityPrototype>(data.EntityPalette[spec.ProtoIndex].Id);
@@ -504,10 +507,10 @@ public sealed partial class WGDrydockSystem : EntitySystem
             !data.Chunks.TryGetValue(item.ChunkPos, out var chunk) ||
             !chunk.Entities.TryGetValue(item.SpecId, out var spec) ||
             !IsMissing(ship, spec) ||
-            IsSpotTaken(ship, data, chunk, spec))
+            IsSpotTaken(ship, data, spec))
             return;
 
-        // Only a drifting or debris original can still be here; remove it before rebuilding.
+        // Only a drifting original, a loose gun or debris can still be here; remove it before rebuilding.
         if (TryGetOriginal(spec, out var original))
             QueueDel(original);
 
@@ -1167,15 +1170,14 @@ public sealed partial class WGDrydockSystem : EntitySystem
         return false;
     }
 
-    /// <summary>Whether a snapshot entity is gone, or its original drifts in space or sits on debris of the ship.</summary>
+    /// <summary>Whether a snapshot entity is gone, or its original drifts in space, is a gun lying loose aboard or sits on debris of the ship.</summary>
     private bool IsMissing(EntityUid ship, ShipRepairEntitySpecifier spec)
     {
         if (!TryGetOriginal(spec, out var original))
             return true;
 
         // A part whose floor was blown out is deparented into space; it is lost, as the repair tool treats it.
-        var grid = Transform(original).GridUid;
-        return grid == null || grid != ship && _hull.IsDebrisOf(grid, ship);
+        return Transform(original).GridUid == null || _hull.IsDebrisOf(original, ship);
     }
 
     /// <summary>
@@ -1183,11 +1185,11 @@ public sealed partial class WGDrydockSystem : EntitySystem
     /// snapshot machine a machine frame doesn't: it is what is left of that machine broken or taken apart, and the
     /// rebuild replaces it. Anything else, such as a pipe, still counts a frame a player built there.
     /// </summary>
-    private bool IsSpotTaken(EntityUid ship, ShipRepairDataComponent data, ShipRepairChunk chunk, ShipRepairEntitySpecifier spec)
+    private bool IsSpotTaken(EntityUid ship, ShipRepairDataComponent data, ShipRepairEntitySpecifier spec)
     {
         var proto = data.EntityPalette[spec.ProtoIndex];
         return TryComp<MapGridComponent>(ship, out var grid) &&
-            _hull.IsSpotTaken((ship, grid), proto, _hull.TileOf(ship, spec.LocalPosition), data, chunk,
+            _hull.IsSpotTaken((ship, grid), spec, data,
                 IsMachine(proto) ? new Func<EntityUid, bool>(IsMachineFrame) : null);
     }
 

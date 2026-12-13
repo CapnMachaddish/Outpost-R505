@@ -724,7 +724,7 @@ entities:
       - ThrusterLarge
       - WGVehicleWindoor
       - Railing
-      - WeaponTurretCharonReload
+      - WGWeaponTurretCharonSalvaged
       - FaxMachineShip
       - ComputerTabletopGunneryConsole
       - ChairPilotSeat
@@ -17443,20 +17443,14 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: -1.5,30.5
-- proto: WeaponTurretCharonReload
+- proto: WGWeaponTurretCharonSalvaged
   entities:
   - uid: 1660
     components:
-    - type: MetaData
-      name: salvaged M381 CHARON mass driver
-      desc: A capital class railgun that fires a massive slug at extreme velocity, capable of catastrophic damage to enemy ships. This heavy linear accelerator is old and poorly maintained, and thus can only be loaded manually.
     - type: Transform
       parent: 1
       rot: 3.141592653589793 rad
       pos: 6.5,31.5
-    missingComponents:
-    - WGLoaderAutoFeed
-    - DeviceLinkSink
 - proto: WeaponTurretFlare
   entities:
   - uid: 1661

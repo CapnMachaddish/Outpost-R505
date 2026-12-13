@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.ShipRepair; // WOLFGATE(ShipRepair)
 using Content.Client._WG.Vehicles.Interaction; // WOLFGATE(Vehicles)
 using Content.Client.Clickable;
 using Content.Client.UserInterface;
@@ -251,6 +252,7 @@ namespace Content.Client.Gameplay
                 coordinates = _mapManager.TryFindGridAt(mousePosWorld, out var uid, out _) ?
                     mapSystem.MapToGrid(uid, mousePosWorld) :
                     transformSystem.ToCoordinates(mousePosWorld);
+                coordinates = _entitySystemManager.GetEntitySystem<WGRepairClickSystem>().HoldToShip(coordinates); // WOLFGATE(ShipRepair): a repair click into a hole moves with the ship
             }
             else
             {

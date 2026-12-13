@@ -50,6 +50,13 @@ rotation and anchor modes still start from each console's own defaults.
 Autopilot arrival, cancellation and manual takeover use the supplied disengagement cue credited to gandalf.
 The mono import supports positional audio and plays at -7 dB; other console and navigation cues retain their sounds.
 
+A helm's autopilot that can't get past what is in its way brakes, switches off and says why
+(`ShipSteeringSystem.NoPath.cs`). That is either every way blocked for 1.5 s, as deep in a rock field, or 25 s without
+coming 5 m closer while it spent at least 5 s of them dodging, as with a station straight between it and its destination:
+backing off one thing is always safe, so the first never happens there and it used to go back and forth for good. A slow
+ship with a clear way, or one working its way round, flies on. Ships docked to the helm's own are not dodged. NPC pilots
+steer as before, and "Dock at" is left out: it has its own tries and messages. `AutopilotNoPathTest` covers it.
+
 Entry points: the server `ShipStatusSystem`, `CollisionWarningSystem`, `ShuttleCameraSystem` and
 `ShuttleNavMapSystem`; the client `ShipScreen`, `ShipViewControl`, `CollisionWarningBanner` and `ShuttleCameraBar`,
 hooked into the upstream console by the `ShuttleConsoleWindow.Wolfgate` and
@@ -91,6 +98,8 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 - [`Content.Server/_WG/Shuttles/DockedHostIffFlagsComponent.cs`](DockedHostIffFlagsComponent.cs)
 - [`Content.Server/_WG/Shuttles/FTLAntiCollisionSystem.DockedGroup.cs`](FTLAntiCollisionSystem.DockedGroup.cs)
 - [`Content.Server/_WG/Shuttles/NavMapSystem.Wolfgate.cs`](NavMapSystem.Wolfgate.cs)
+- [`Content.Server/_WG/Shuttles/ShipSteeringSystem.NoPath.cs`](ShipSteeringSystem.NoPath.cs)
+- [`Content.Server/_WG/Shuttles/ShuttleConsoleAutopilotSystem.NoPath.cs`](ShuttleConsoleAutopilotSystem.NoPath.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleConsoleSystem.FtlDrive.cs`](ShuttleConsoleSystem.FtlDrive.cs)
 - [`Content.Server/_WG/Shuttles/ShuttleSystem.FtlMass.cs`](ShuttleSystem.FtlMass.cs)
 - [`Content.Server/_WG/Shuttles/Systems/CollisionWarningSystem.cs`](Systems/CollisionWarningSystem.cs)
@@ -145,6 +154,7 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotDoneFlagTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/AutopilotNoPathTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/CollisionWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/DockedShipIffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Shuttles/FTLDockedGroupArrivalTest.cs)
@@ -173,6 +183,7 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Shuttles/autopilot.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/autopilot.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/collision-warning.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/collision-warning.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/destination-search.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/destination-search.ftl)
 - [`Resources/Locale/en-US/_WG/Shuttles/ftl-drive.ftl`](../../../Resources/Locale/en-US/_WG/Shuttles/ftl-drive.ftl)
@@ -227,6 +238,9 @@ A jump's mass-scaled startup, travel and cooldown times use the mass of every gr
   - per-ship done flag on the blackboard
   - the done flag is per ship, not on the shared operator
   - every ship shares this operator, so its flag let one ship's stop silence another's arrival
+- [`Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs`](../../_Mono/NPC/HTN/ShipSteeringSystem.cs)
+  - a helm's autopilot that can't get past what's in its way brakes and switches off; NPC pilots fly on
+  - a helm's autopilot doesn't dodge what is docked to its own ship
 - [`Content.Server/Shuttles/Components/ShuttleConsoleComponent.cs`](../../Shuttles/Components/ShuttleConsoleComponent.cs): use the supplied quiet autopilot disengagement cue.
 - [`Content.Server/Shuttles/Systems/FTLAntiCollisionSystem.cs`](../../Shuttles/Systems/FTLAntiCollisionSystem.cs)
   - the docked grids arrive too, so check their hulls as well as the pilot's

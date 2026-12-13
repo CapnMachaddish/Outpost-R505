@@ -103,7 +103,7 @@ block it stands in and the blocks within `wg.planet_terrain_load_now_pad` (2) ti
 round it, `wg.planet_terrain_load_now_ring` 2, was thirty-six chunks in a pass, over a tenth of a second in a cavern.
 Unloaded ground is still ground to z-physics (`WgUnloadedGround`), so a body that lands on it does not fall. A hull that sets down flattens what is
 under it as an FTL arrival does, breaks the trees and rock it would rest against (`WgClearLandingObstacles`), and
-hurts a mob under it and shoves it clear instead of gibbing it (`ShuttleSystem.WGSetDown`). Only walls, windows and doors hold a landing off; trees, rocks, furniture, machines, tables and grilles under the footprint are flattened (`WGLandingSurveySystem.IsCrushable`). A hull is kept inside a world's circle by the middle of its bounds, not its origin, on every layer including orbit: it is pushed back in the last tiles and put back inside, docked grids and all, if it reaches the circle. One entering orbit from further out comes in over the edge on its own side, or further in if another ship is parked there. Every layer of a network has a name (`WGPlanetLayerNameSystem`) and the shuttle map labels sector space, surfaces and levels (`WGMapLabelSystem`).
+hurts a mob under it and shoves it clear instead of gibbing it (`ShuttleSystem.WGSetDown`). Only walls, windows and doors hold a landing off; trees, rocks, furniture, machines, tables and grilles under the footprint are flattened (`WGLandingSurveySystem.IsCrushable`). A ship holding just above the ground warns its pilot as they leave the helm, and everyone by an outer door as it opens, that it hasn't landed (`WGHoverWarningSystem`). A hull is kept inside a world's circle by the middle of its bounds, not its origin, on every layer including orbit: it is pushed back in the last tiles and put back inside, docked grids and all, if it reaches the circle. One entering orbit from further out comes in over the edge on its own side, or further in if another ship is parked there. Every layer of a network has a name (`WGPlanetLayerNameSystem`) and the shuttle map labels sector space, surfaces and levels (`WGMapLabelSystem`).
 Every world is a circle (`radius` on its `wgPlanetSurface`, 256 tiles unless the prototype or `wg.planet_radius` says
 otherwise): `WGPlanetBoundsSystem` marks each layer with `WGPlanetBoundsComponent` when the network is built, the loader
 never generates a chunk outside it (`BiomeSystem.WGBounds`), an impassable boundary rings the ground and the layers
@@ -312,6 +312,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Server/_WG/Planets/Flight/WGFlightSystem.Scar.cs`](Flight/WGFlightSystem.Scar.cs)
 - [`Content.Server/_WG/Planets/Flight/WGFlightSystem.Skid.cs`](Flight/WGFlightSystem.Skid.cs)
 - [`Content.Server/_WG/Planets/Flight/WGGridLiftLoadEvent.cs`](Flight/WGGridLiftLoadEvent.cs)
+- [`Content.Server/_WG/Planets/Flight/WGHoverWarningSystem.cs`](Flight/WGHoverWarningSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGLandingThrusterKitComponent.cs`](Flight/WGLandingThrusterKitComponent.cs)
 - [`Content.Server/_WG/Planets/Flight/WGLandingThrusterKitSystem.cs`](Flight/WGLandingThrusterKitSystem.cs)
 - [`Content.Server/_WG/Planets/Flight/WGLiftoffComponent.cs`](Flight/WGLiftoffComponent.cs)
@@ -483,6 +484,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.IntegrationTests/Tests/_WG/Planets/FlightSafetyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/FlightSafetyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/FlightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/FlightTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/GroundContactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/GroundContactTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Planets/HoverWarningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/HoverWarningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/KyphrusPlanetsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/KyphrusPlanetsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LandingCrushTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LandingCrushTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Planets/LandingHoldTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Planets/LandingHoldTest.cs)
@@ -880,6 +882,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
   - a hop moves the pinpointer's map like a jump
   - pinpointers find their target again after a hop
 - [`Content.Server/Salvage/RestrictedRangeSystem.cs`](../../Salvage/RestrictedRangeSystem.cs): one fixture per edge, not one chain fixture with many child edges
+- [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs): warn a pilot who leaves a hovering ship's helm
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.FasterThanLight.cs`](../../Shuttles/Systems/ShuttleSystem.FasterThanLight.cs)
   - a hull mid-hop can't jump, nor can a ship docked to one
   - the docking branch never calls TrySetupFTL, so it asks the same gate.

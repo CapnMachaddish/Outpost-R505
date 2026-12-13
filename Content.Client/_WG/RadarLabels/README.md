@@ -8,8 +8,8 @@ list splits back into separate tags as zooming in makes room. A stack shows only
 rows it keeps the highest priorities (hovered contact, player ships, encounters and waypoints) and sums up the rest.
 
 The scope is quiet by default. Only tags marked `always` show their name anywhere on it: ships and encounter
-ships within 750 m, the hovered contact, waypoints, beacons, your expedition, cities and depots, Lattice phantoms and
-admin crew tags. Every other contact is a blip, with a `×N` count where several crowd together. Round the cursor a faint lens
+ships within 750 m, the hovered contact, waypoints, beacons, your expedition, cities and depots, Lattice phantoms,
+admin crew tags and, once zoomed in, dock names. Every other contact is a blip, with a `×N` count where several crowd together. Round the cursor a faint lens
 (32 px) shows every tag, stacking as above, and the tag nearest the cursor alone shows its detail lines (company,
 coordinates, track ID, a world's signals). Tags fade in and out over 0.15 s. Only contacts on the scope get a tag:
 one pinned to the rim keeps its blip. Every radar marks docks as pink squares with a small minimum size on screen;

@@ -538,6 +538,7 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         _alertsSystem.ClearAlert(pilotUid, pilotComponent.PilotingAlert);
 
         _popup.PopupEntity(Loc.GetString("shuttle-pilot-end"), pilotUid, pilotUid);
+        EntityManager.System<Content.Server._WG.Planets.Flight.WGHoverWarningSystem>().OnHelmLeft(pilotUid, console.Value); // WOLFGATE(Planets): warn a pilot who leaves a hovering ship's helm
 
         if (pilotComponent.LifeStage < ComponentLifeStage.Stopping)
             EntityManager.RemoveComponent<PilotComponent>(pilotUid);

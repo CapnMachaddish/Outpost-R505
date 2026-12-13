@@ -166,7 +166,7 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
     // needed so it doesn't do it twice
     // WOLFGATE(Shuttles) START: per-ship done flag on the blackboard
     // private bool _raisedEvent = false;
-    private const string WgDoneRaisedKey = "WgShipSteeringDoneRaised";
+    public const string WgDoneRaisedKey = "WgShipSteeringDoneRaised";
     // WOLFGATE END
 
     public override void Initialize(IEntitySystemManager sysManager)

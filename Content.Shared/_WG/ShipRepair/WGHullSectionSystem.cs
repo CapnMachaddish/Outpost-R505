@@ -1,10 +1,12 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Crescent.Hardpoints;
 using Content.Shared._Mono.ShipRepair.Components;
 using Content.Shared.Charges.Components;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Construction.Components;
 using Content.Shared.DoAfter;
+using Content.Shared.Light.Components;
 using Content.Shared.Popups;
 using Content.Shared.Whitelist;
 using Robust.Shared;
@@ -23,6 +25,7 @@ namespace Content.Shared._WG.ShipRepair;
 public sealed partial class WGHullSectionSystem : EntitySystem
 {
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -48,6 +51,9 @@ public sealed partial class WGHullSectionSystem : EntitySystem
 
     /// <summary>Half the side of the box tested for another grid on a tile; it stays inside the tile at any rotation.</summary>
     private const float OccupancyHalfExtent = 0.35f;
+
+    /// <summary>How far a part must reach past a tile's centre to count as covering it, so fixtures that only touch don't.</summary>
+    private const float FootprintMargin = 0.05f;
 
     /// <summary>The four tiles that share an edge with a tile; grid splitting counts only these as joined.</summary>
     private static readonly Vector2i[] EdgeNeighbours = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
@@ -142,13 +148,27 @@ public sealed partial class WGHullSectionSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether a snapshot original standing on this grid is debris of the hull: on a section broken off it, or on
-    /// planet ground it was torn off onto. The SRD rebuilds such a fixture and takes the original away as it does, so
-    /// there is never a second one. On any other grid the original simply still exists.
+    /// Whether a snapshot original is debris of the hull: a gun loose aboard it, on a section broken off it, or on planet
+    /// ground it was torn off onto. A repair rebuilds such a fixture and takes the original away as it does, so there is
+    /// never a second one. Any other original on the hull, or on another grid, simply still exists.
     /// </summary>
-    public bool IsDebrisOf(EntityUid? grid, EntityUid hull)
+    public bool IsDebrisOf(EntityUid original, EntityUid hull)
     {
-        return grid is { } on && (IsGround(on) || TryGetHull(on, out var owner) && owner.Owner == hull);
+        if (Transform(original).GridUid is not { } on)
+            return false;
+
+        return on == hull ? IsLooseAboard(original, hull) : IsGround(on) || TryGetHull(on, out var owner) && owner.Owner == hull;
+    }
+
+    /// <summary>
+    /// Whether a snapshot original is a ship gun lying unanchored aboard its own hull, as one does once its hardpoint is
+    /// shot out from under it. Only guns count: a loose machine may hold things that would be deleted with it, such as
+    /// an ammo loader's rounds, a silo's stock or a patient.
+    /// </summary>
+    public bool IsLooseAboard(EntityUid original, EntityUid hull)
+    {
+        var xform = Transform(original);
+        return xform.GridUid == hull && !xform.Anchored && HasComp<HardpointAnchorableOnlyComponent>(original);
     }
 
     /// <summary>The tile index a hull-local position falls in.</summary>
@@ -173,26 +193,26 @@ public sealed partial class WGHullSectionSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Whether the SRD may rebuild an entity here: <see cref="CanRebuildAt"/>, and nothing anchored in its way.</summary>
-    public bool CanRebuildEntityAt(EntityUid tool, EntityUid user, EntityUid hull, EntProtoId proto, Vector2i index, ShipRepairDataComponent data, ShipRepairChunk chunk)
+    /// <summary>Whether the SRD may rebuild a snapshot entity: <see cref="CanRebuildAt"/>, and nothing anchored in its way.</summary>
+    public bool CanRebuildEntityAt(EntityUid tool, EntityUid user, EntityUid hull, ShipRepairEntitySpecifier spec, ShipRepairDataComponent data)
     {
-        if (!CanRebuildAt(tool, user, hull, index))
+        if (!CanRebuildAt(tool, user, hull, TileOf(hull, spec.LocalPosition)))
             return false;
 
-        return !IsSpotTaken((hull, Comp<MapGridComponent>(hull)), proto, index, data, chunk) || Refuse(tool, user, "wg-ship-repair-occupied");
+        return !IsSpotTaken((hull, Comp<MapGridComponent>(hull)), spec, data) || Refuse(tool, user, "wg-ship-repair-occupied");
     }
 
     /// <summary>
-    /// Whether something anchored on the tile since would stop a wrench anchoring an entity of this prototype there.
-    /// Only wrenchable entities are checked. What the snapshot holds on this tile was built to share it, such as a
-    /// window and its grille, so only something else blocks. Anything <paramref name="ignore"/> accepts never blocks.
+    /// Whether something anchored since stands where a snapshot entity goes. On the entity's own tile that is whatever
+    /// would stop a wrench, so only wrenchable entities are checked there. Where either one is bigger than a tile, such
+    /// as a large thruster over a torn-out wall, every tile they share counts, for any entity. What the snapshot holds
+    /// on a tile was built to share it, such as a window and its grille, so only something else blocks. Anything
+    /// <paramref name="ignore"/> accepts never blocks.
     /// </summary>
-    public bool IsSpotTaken(Entity<MapGridComponent> hull, EntProtoId proto, Vector2i index, ShipRepairDataComponent data, ShipRepairChunk chunk,
-        Func<EntityUid, bool>? ignore = null)
+    public bool IsSpotTaken(Entity<MapGridComponent> hull, ShipRepairEntitySpecifier spec, ShipRepairDataComponent data, Func<EntityUid, bool>? ignore = null)
     {
-        if (!_proto.TryIndex(proto, out var entProto) ||
-            !entProto.TryComp<AnchorableComponent>(out _, _factory) ||
-            !entProto.TryComp<FixturesComponent>(out var fixtures, _factory))
+        var proto = data.EntityPalette[spec.ProtoIndex];
+        if (!_proto.TryIndex(proto, out var entProto) || !entProto.TryComp<FixturesComponent>(out var fixtures, _factory))
             return false;
 
         var layer = 0;
@@ -208,19 +228,52 @@ public sealed partial class WGHullSectionSystem : EntitySystem
         if ((layer | mask) == 0)
             return false;
 
+        var index = TileOf(hull, spec.LocalPosition);
+        var wrenchable = entProto.TryComp<AnchorableComponent>(out _, _factory);
+        var mounted = entProto.TryComp<HardpointAnchorableOnlyComponent>(out _, _factory);
+        var tiles = Footprint(hull, fixtures, spec.LocalPosition, spec.Rotation, mounted);
+
+        var nearby = new HashSet<EntityUid>();
         var anchored = _map.GetAnchoredEntities(hull, hull.Comp, index);
         while (anchored.MoveNext(out var uid))
         {
-            if (!TryComp<PhysicsComponent>(uid, out var body) || !body.CanCollide || !body.Hard)
+            nearby.Add(uid.Value);
+        }
+
+        foreach (var tile in tiles)
+        {
+            _lookup.GetLocalEntitiesIntersecting(hull, tile, nearby, -FootprintMargin, LookupFlags.Static, hull.Comp);
+        }
+
+        foreach (var uid in nearby)
+        {
+            var xform = Transform(uid);
+            if (!xform.Anchored || xform.ParentUid != hull.Owner)
+                continue;
+
+            if (!TryComp<PhysicsComponent>(uid, out var body) || !body.CanCollide || !body.Hard || !TryComp<FixturesComponent>(uid, out var otherFixtures))
                 continue;
 
             if ((body.CollisionMask & layer) == 0 && (body.CollisionLayer & mask) == 0)
                 continue;
 
-            if (ignore != null && ignore(uid.Value))
+            var at = TileOf(hull, xform.LocalPosition);
+            var covered = Footprint(hull, otherFixtures, xform.LocalPosition, xform.LocalRotation, HasComp<HardpointAnchorableOnlyComponent>(uid));
+            if (tiles.Count == 1 && covered.Count == 1)
+            {
+                if (at != index || !wrenchable)
+                    continue;
+            }
+            else if (!tiles.Overlaps(covered) || HasComp<PoweredLightComponent>(uid))
+            {
+                // A light on the wall beside a big machine is no more in its way than it is in a wrench's.
+                continue;
+            }
+
+            if (ignore != null && ignore(uid))
                 continue;
 
-            if (Prototype(uid.Value)?.ID is { } other && other != proto.Id && InSnapshot(hull, data, chunk, uid.Value, other, index))
+            if (Prototype(uid)?.ID is { } other && (other != proto.Id || at != index) && InSnapshot(hull, data, uid, other, at))
                 continue;
 
             return true;
@@ -230,11 +283,49 @@ public sealed partial class WGHullSectionSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether the snapshot has this entity on the tile, or one of its prototype: a grille built by hand where the
-    /// ship's own stood still belongs under its window. The palette may hold a repair prototype, so identity counts too.
+    /// The hull tiles whose centre a part's hard fixtures cover, with the tile it stands on always among them. A
+    /// <paramref name="mounted"/> ship gun only takes the tile of its hardpoint: it overhangs the hull around it.
     /// </summary>
-    private bool InSnapshot(EntityUid hull, ShipRepairDataComponent data, ShipRepairChunk chunk, EntityUid entity, string proto, Vector2i index)
+    private HashSet<Vector2i> Footprint(Entity<MapGridComponent> hull, FixturesComponent fixtures, Vector2 position, Angle rotation, bool mounted)
     {
+        var tiles = new HashSet<Vector2i> { TileOf(hull, position) };
+        if (mounted)
+            return tiles;
+
+        var transform = new Transform(position, rotation);
+        float size = hull.Comp.TileSize;
+        foreach (var fixture in fixtures.Fixtures.Values)
+        {
+            if (!fixture.Hard)
+                continue;
+
+            for (var child = 0; child < fixture.Shape.ChildCount; child++)
+            {
+                var box = fixture.Shape.ComputeAABB(transform, child).Enlarged(-FootprintMargin);
+                for (var x = (int) MathF.Ceiling(box.Left / size - 0.5f); x <= (int) MathF.Floor(box.Right / size - 0.5f); x++)
+                {
+                    for (var y = (int) MathF.Ceiling(box.Bottom / size - 0.5f); y <= (int) MathF.Floor(box.Top / size - 0.5f); y++)
+                    {
+                        tiles.Add(new Vector2i(x, y));
+                    }
+                }
+            }
+        }
+
+        return tiles;
+    }
+
+    /// <summary>
+    /// Whether the snapshot has this entity on the tile it stands on, or one of its prototype: a grille built by hand
+    /// where the ship's own stood still belongs under its window. The palette may hold a repair prototype, so identity
+    /// counts too.
+    /// </summary>
+    private bool InSnapshot(EntityUid hull, ShipRepairDataComponent data, EntityUid entity, string proto, Vector2i index)
+    {
+        var chunkIndex = new Vector2i((int) MathF.Floor(index.X / (float) data.ChunkSize), (int) MathF.Floor(index.Y / (float) data.ChunkSize));
+        if (!data.Chunks.TryGetValue(chunkIndex, out var chunk))
+            return false;
+
         var net = GetNetEntity(entity);
         foreach (var spec in chunk.Entities.Values)
         {

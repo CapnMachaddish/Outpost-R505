@@ -13,6 +13,8 @@ using Content.Shared._WG.ShipPa;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.Pinpointer;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -33,6 +35,7 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private NavMapSystem _navMap = default!;
     [Dependency] private PowerChargeSystem _powerCharge = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private ShipPaSystem _shipPa = default!;
     [Dependency] private WGShipAdminSystem _shipAdmin = default!;
     [Dependency] private WiresSystem _wires = default!;
@@ -93,6 +96,10 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
 
         if (TryComp<PowerChargeComponent>(uid, out var charge))
             _powerCharge.ReinitLoadedCharge(uid, charge);
+
+        // A gun's modified stats are worked out on map init and not saved; a fire rate left at 0 never shoots.
+        if (TryComp<GunComponent>(uid, out var gun))
+            _gun.RefreshModifiers((uid, gun));
 
         ResetUpgradeBaselines(uid);
         EnsureCashSlot(uid);
