@@ -1096,8 +1096,19 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     private EntityUid TransferXeno(EntityUid xeno, EntProtoId proto)
     {
         var coordinates = _transform.GetMoverCoordinates(xeno);
-        var newXeno = Spawn(proto, coordinates);
-        _xenoHive.SetSameHive(xeno, newXeno);
+        EntityUid newXeno;
+        if (TryComp<WGBanishedXenoComponent>(xeno, out var outcast))
+        {
+            // MapInit would otherwise put the replacement in the default hive.
+            newXeno = EntityManager.CreateEntityUninitialized(proto.Id, coordinates);
+            EnsureComp<WGBanishedXenoComponent>(newXeno).Hive = outcast.Hive;
+            EntityManager.InitializeAndStartEntity(newXeno);
+        }
+        else
+        {
+            newXeno = Spawn(proto, coordinates);
+            _xenoHive.SetSameHive(xeno, newXeno);
+        }
 
         RemComp<CanBeLarvaQueuedComponent>(xeno);
 

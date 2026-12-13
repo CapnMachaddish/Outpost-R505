@@ -1,0 +1,204 @@
+- type: entity
+  parent:
+  - CMXenoDeveloped
+  - CMXenoTail
+  - CMXenoFlammable
+  - RMCXenoSpeechSounds
+  - RMCXenoMobCollision
+  id: RMCXenoQueenBlood
+  name: Blood Queen
+  description: A huge, looming alien creature. The biggest and the baddest.
+  components:
+  - type: PressureImmunity
+  - type: MovedByPressure
+    enabled: false
+  - type: WGXenoSpoils
+    chitin: 16
+    extra: [ WGXenoRoyalJellyJar, WGXenoRoyalJellyJar ]
+    threat: 12
+    specimen: WGXenoHeartBloodQueen
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleQueen
+  - type: GhostRole
+    name: wg-blood-queen-name
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    description: cm-xeno-description
+    raffle:
+      settings: short
+    rules: cm-xeno-rules
+  - type: Sprite
+    sprite: _WG/Xenonids/Mobs/Xenonids/Extras/blood_queen.rsi
+    layers:
+    - map: [ "enum.XenoVisualLayers.Base" ]
+      state: alive
+    - map: [ "enum.XenoVisualLayers.Ovipositor" ]
+      sprite: _WG/Xenonids/Mobs/Xenonids/Queen/ovipositor.rsi
+    - map: [ "enum.RMCDamageVisualLayers.Base" ]
+      visible: false
+    - map: [ "enum.XenoInhandVisualLayers.Left" ]
+      visible: false
+    - map: [ "enum.XenoInhandVisualLayers.Right" ]
+      visible: false
+    - map: [ "enum.RMCShieldVisuals.Base" ]
+      sprite: _WG/Xenonids/Effects/xeno_shields.rsi
+      visible: false
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Critical
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      700: Critical
+      840: Dead
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+    - FootstepSound
+    - CanPilot
+  - type: XenoConsoleUser
+    whitelist:
+      components:
+      - ShuttleConsole
+  - type: Xeno
+    role: CMXenoQueen
+    spawnAtLeaderPoint: false
+    actionIds:
+    - ActionXenoRest
+    - ActionXenoRegurgitate
+    - ActionXenoWatch
+    - ActionXenoTailStab
+    - ActionXenoAcidWeak
+    - ActionXenoPheromones
+    - ActionXenoDoom
+    - WGActionBloodBrace
+    - WGActionBloodDrain
+    - WGActionMassacre
+    tier: 0
+    bypassTierCount: true
+    unlockAt: 0
+    hudOffset: -0.1,0
+  - type: XenoHeavy
+  - type: XenoAcid
+  - type: WGBloodQueen
+  - type: XenoDoom
+    range: 4
+    slowTime: 3
+    removalPerReagent: 3
+  - type: CrusherShield
+    explosionResistance: 0
+    damageReduction: 5
+    amount: 140
+    shieldDuration: 5
+    plasmaCost: 150
+  - type: XenoDevour
+  - type: XenoPheromones
+    pheromonesMultiplier: 3
+    pheroSuffix: queen
+  - type: XenoPlasma
+    plasma: 1000
+    maxPlasma: 1000
+    plasmaRegenOnWeeds: 4
+    plasmaTransferDelay: 0
+  - type: CMArmor
+    xenoArmor: 16
+    explosionArmor: 100
+  - type: XenoClaws
+    clawType: VerySharp
+  - type: MeleeWeapon
+    armorPenetration: 0.4 # Wolfmed: higher castes' claws get through part of the armour
+    damage:
+      types:
+        Slash: 32
+        Piercing: 8
+  - type: XenoTailStab
+    tailDamage:
+      types:
+        Piercing: 54
+  - type: Tackle
+    chance: 0.55
+    stunMin: 5
+    stunMax: 6
+  - type: TunnelRenamer
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 185
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+      fix2:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.52
+        density: 185
+        layer:
+        - BulletImpassable
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.4
+    baseSprintSpeed: 3.6
+  - type: SlowOnPull
+    slowdowns:
+    - multiplier: 0.505
+      whitelist:
+        components:
+        - HumanoidAppearance # WOLFGATE: humanoids stand in for marines
+    - multiplier: 0.5475
+      whitelist:
+        components:
+        - XenoLight
+    - multiplier: 0.43
+      whitelist:
+        components:
+        - XenoHeavy
+  - type: MobMover
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: XenoFootstepLarge
+      params:
+        volume: 0
+  - type: SoundOnDeath
+    sound:
+      path: /Audio/_WG/Xenonids/Xeno/alien_queen_died.ogg
+      params:
+        volume: -6
+  - type: WhitelistPickup
+    whitelist:
+      components:
+      - XenoEgg
+      - XenoFruit
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_WG/Xenonids/Xeno/alien_queen_command.ogg
+      params:
+        volume: -8
+  - type: XenoAnnounceDeath
+    message: cm-xeno-death-queen
+    color: "#921992"
+  - type: RMCSize
+    size: Immobile
+  - type: RMCXenoDamageVisuals
+    prefix: queen
+  - type: PreventPulledWhileAlive
+    whitelist:
+      components:
+      - Xeno
+    exceptEffects:
+    - Stun
+    - KnockedDown
+  - type: AcidTrap
+  - type: XenoShield
+  - type: FixedIdentity
+    name: wg-blood-queen-name
+  - type: RemoveComponents
+    components:
+    - type: Gibbable
+    - type: CanBeLarvaQueued

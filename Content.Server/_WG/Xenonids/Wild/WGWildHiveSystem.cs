@@ -68,6 +68,8 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         var level = ent.Comp.Level;
         SpawnSpoils(ent.Comp.Jelly, 2 + level, coords);
         SpawnSpoils(ent.Comp.Chitin, 1 + level, coords);
+        if (level >= 3)
+            SpawnSpoils("WGXenoPlasmaSample", level - 2, coords);
 
         Unmark(ent.Comp);
     }

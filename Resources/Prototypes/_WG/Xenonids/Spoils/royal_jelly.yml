@@ -109,3 +109,36 @@
     price: 108000
   - type: WGXenoHeart
     points: 150000
+
+- type: entity
+  parent: WGXenoHeartSpecimenTQ
+  id: WGXenoHeartBloodQueen
+  components:
+  - type: StaticPrice
+    price: 150000
+  - type: WGXenoHeart
+    points: 200000
+
+- type: entity
+  parent: BaseItem
+  id: WGXenoBloodSample
+  components:
+  - type: WGXenoSample
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/beaker.rsi
+    state: beaker
+  - type: Item
+    size: Small
+  - type: StaticPrice
+    price: 3000
+  - type: WGXenoHeart
+    points: 7500
+
+- type: entity
+  parent: WGXenoBloodSample
+  id: WGXenoPlasmaSample
+  components:
+  - type: StaticPrice
+    price: 6500
+  - type: WGXenoHeart
+    points: 15000

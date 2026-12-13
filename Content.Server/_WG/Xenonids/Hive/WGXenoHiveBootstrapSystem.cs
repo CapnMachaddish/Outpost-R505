@@ -22,7 +22,8 @@ public sealed partial class WGXenoHiveBootstrapSystem : EntitySystem
 
     private void OnMemberMapInit(Entity<HiveMemberComponent> ent, ref MapInitEvent args)
     {
-        if (ent.Comp.Hive != null || !HasComp<XenoComponent>(ent) || HasComp<WGXenoWildComponent>(ent))
+        if (ent.Comp.Hive != null || !HasComp<XenoComponent>(ent) ||
+            HasComp<WGXenoWildComponent>(ent) || HasComp<WGBanishedXenoComponent>(ent))
             return;
 
         _hive.SetHive(ent.AsNullable(), EnsureDefaultHive());

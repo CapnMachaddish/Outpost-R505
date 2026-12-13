@@ -166,8 +166,7 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 }
 
                 var sourceLocal = _map.CoordinatesToTile(grid, gridComp, transform.Coordinates);
-                var diff = Vector2.Abs(neighbor - sourceLocal);
-                if (diff.X >= weeds.Range || diff.Y >= weeds.Range)
+                if (!InWeedRange(neighbor, sourceLocal, weeds.Range))
                 {
                     if (sourceWeeds != null && !sourceWeeds.HasHealed)
                     {

@@ -158,6 +158,13 @@ public sealed partial class WGXenoSpoilsSystem : EntitySystem
                 : MetaData(ent).EntityPrototype?.ID;
         }
 
+        // The boss shares the Queen job, but has a distinct specimen.
+        if (record != null && HasComp<Content.Shared._WG.Xenonids.Hive.WGBloodQueenComponent>(ent))
+            record.Caste = "WGXenoHeartBloodQueen";
+
+        var sample = Spawn("WGXenoBloodSample", Transform(ent).Coordinates);
+        if (record != null)
+            Comp<WGXenoHeartComponent>(sample).Caste = $"blood-{record.Caste}";
         return heart;
     }
 

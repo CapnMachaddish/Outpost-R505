@@ -33,7 +33,7 @@ ent-WGXenoHeartSpecimenTQ = royal heart specimen
 wg-xeno-dissect-verb = Dissect
 wg-xeno-dissect-need-scalpel = You need a scalpel or another slicing tool.
 wg-xeno-dissect-start = You start cutting into {THE($xeno)}.
-wg-xeno-dissect-done = You cut {THE($heart)} out of {THE($xeno)} whole. Nothing else on it is worth taking.
+wg-xeno-dissect-done = You extract {THE($heart)} and seal a blood sample from {THE($xeno)}.
 wg-xeno-dissected-examine = Its chest has been opened and its heart cut out.
 
 wg-xeno-heart-inserted = The server logs the heart: {$points} research points.
