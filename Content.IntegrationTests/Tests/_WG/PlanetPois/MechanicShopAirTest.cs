@@ -45,10 +45,10 @@ public sealed class MechanicShopAirTest
         .ToList();
 
     /// <summary>
-    /// With the vents, the generator runs ten minutes and the room's carbon dioxide levels off well under the poison
+    /// With the vents, the generator runs fifteen minutes and the room's carbon dioxide levels off well under the poison
     /// level. Without them (the shop as it was), nearly all the exhaust stays in the room.
     /// </summary>
-    [TestCase(true, 10)]
+    [TestCase(true, 15)]
     [TestCase(false, 5)]
     public async Task GeneratorExhaustLeavesTheShop(bool vented, int minutes)
     {
@@ -133,9 +133,9 @@ public sealed class MechanicShopAirTest
             baseline = new DamageSpecifier(entMan.GetComponent<DamageableComponent>(mechanic).Damage);
         });
 
-        // The exhaust takes several minutes to spread, and the vent lets it out in bursts, so the level is read over the second half.
-        var settle = minutes / 2;
-        var (midRoom, midExhaust, peak) = (0f, 0f, 0f);
+        // After five minutes of mixing, measure ten minutes of venting so a single burst doesn't dominate the result.
+        const int settleMinutes = 5;
+        var (startRoom, startExhaust, peak) = (0f, 0f, 0f);
         var peakTile = Vector2i.Zero;
         var (room, exhausted) = (0f, 0f);
         for (var minute = 1; minute <= minutes; minute++)
@@ -163,8 +163,8 @@ public sealed class MechanicShopAirTest
             TestContext.Out.WriteLine($"{(vented ? "Vented" : "Sealed")}, minute {minute}: {exhausted:F1} mol exhausted, " +
                                       $"{room:F1} mol in the room, peak {peak:F2} mol at {peakTile} (poison at {PoisonMoles:F2}).");
 
-            if (minute == settle)
-                (midRoom, midExhaust) = (room, exhausted);
+            if (minute == settleMinutes)
+                (startRoom, startExhaust) = (room, exhausted);
         }
 
         await server.WaitAssertion(() =>
@@ -181,8 +181,8 @@ public sealed class MechanicShopAirTest
 
             Assert.That(peak, Is.LessThan(PoisonMoles * 0.5f),
                 $"Carbon dioxide reached {peak:F2} mol at {peakTile}; a breath of it poisons from {PoisonMoles:F2}.");
-            Assert.That(room - midRoom, Is.LessThan((exhausted - midExhaust) * 0.4f),
-                $"The room's carbon dioxide kept climbing: {midRoom:F1} to {room:F1} mol while {exhausted - midExhaust:F1} mol was exhausted.");
+            Assert.That(room - startRoom, Is.LessThan((exhausted - startExhaust) * 0.4f),
+                $"The room's carbon dioxide kept climbing: {startRoom:F1} to {room:F1} mol while {exhausted - startExhaust:F1} mol was exhausted.");
 
             var damage = entMan.GetComponent<DamageableComponent>(mechanic).Damage;
             foreach (var type in new[] { "Poison", "Asphyxiation" })

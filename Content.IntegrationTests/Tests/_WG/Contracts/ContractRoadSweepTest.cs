@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using Content.IntegrationTests.Tests._WG.Planets;
+using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Contracts;
 using Content.Server._WG.PlanetPois;
 using Content.Server._WG.Planets;
@@ -166,7 +167,8 @@ public sealed class ContractRoadSweepTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
         });
 
-        var map = await pair.CreateTestMap();
+        // The holder waits at the station through preload and returns there while driving.
+        var map = await WolfmedGameTest.CreateTestMap(pair);
         var layers = new List<EntityUid>();
         EntityUid central = default, board = default, mob = default;
         WGContractHolder holder = default;
