@@ -161,6 +161,8 @@ wg-lattice-defence-under-fire = Reality anchor {$anchor} is under fire from {$at
 wg-lattice-defence = Reality anchor {$anchor}'s shield is down. Defensive protocols engaged against {$attacker}. Its drones and lances will answer.
 wg-lattice-defence-unknown = an unknown vessel
 wg-lattice-defence-struck = Reality anchor {$anchor} has been struck. Its defences are on alert.
+wg-lattice-defence-answering = Reality anchor {$anchor} warned {$attacker} to cease fire. Its lances answer now, shield or no shield.
+wg-lattice-defence-scion = Reality anchor {$anchor} has found a Monolith Scion aboard {$attacker}. Its lances are breaking the ward.
 wg-lattice-trespass = Trespassers aboard reality anchor {$anchor}: {$attacker}.
 wg-lattice-central-struck = {$attacker} is attacking Caelestinus Central's anchor.
 wg-lattice-central-struck-title = Central anchor under attack
@@ -338,3 +340,8 @@ wg-coda-rot-reminder = You can feel yourself changing. Get off the open space, n
 
 wg-lattice-warp-anchor = Reality anchor: {$station}
 wg-lattice-warp-central = Reality anchor: Caelestinus Central
+wg-lattice-strike-painted = The anchor has painted your hull. Move off the marks!
+wg-lattice-hymn-marked = The Hymnbreaker has your hull marked. Raise your shield!
+wg-lattice-swarm = A swarm of glyphs pours from the anchor towards your shield!
+wg-lattice-rejected = The anchor refuses you. Space tears, and you are somewhere else.
+wg-lattice-core-holds = The anchor core sets itself back down, cracking.

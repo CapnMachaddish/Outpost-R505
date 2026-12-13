@@ -6,6 +6,12 @@
   - NFDetectiveClothingUniformJumpskirtDetective
   - NFDetectiveClothingUniformJumpsuitDetectiveGrey
   - NFDetectiveClothingUniformJumpskirtDetectiveGrey
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssBasic
+  - WGLoadoutMoyoAbyssCommoner
+  - WGLoadoutMoyoAbyssCartel
+  - WGLoadoutMoyoAbyssSailor
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingUnderRankSecurityDetectiveBunnysuit
   - WGMeridianLoadoutClothingUnderRankSecurityDetectiveBunnysuitNoir
@@ -16,6 +22,7 @@
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   fallbacks:
   - NFDetectiveClothingUniformJumpsuitDetective

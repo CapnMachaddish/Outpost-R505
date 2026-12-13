@@ -1,0 +1,100 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec2 viewportMin;
+uniform highp vec2 viewportSize;
+uniform highp vec2 worldToScreenX;
+uniform highp vec2 worldToScreenY;
+// Up to four waves: where each left from, how far its front has run, and where it dies (0 for none).
+uniform highp vec2 centre0;
+uniform highp vec2 centre1;
+uniform highp vec2 centre2;
+uniform highp vec2 centre3;
+uniform highp vec4 radii;
+uniform highp vec4 reaches;
+uniform highp float width;
+// Reduced motion: the front still glows, but space doesn't shift or split.
+uniform bool still;
+
+// A hexagonal wavefront that refracts space and burns in thin-film colours.
+
+highp float hash1(highp vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+// Distance to the nearest hex cell edge; 0 on an edge.
+highp float hexEdge(highp vec2 p, highp float size) {
+    p = p / size;
+    highp vec2 r = vec2(1.0, 1.7320508);
+    highp vec2 h = r * 0.5;
+    highp vec2 a = mod(p, r) - h;
+    highp vec2 b = mod(p - h, r) - h;
+    highp vec2 g = dot(a, a) < dot(b, b) ? a : b;
+    highp vec2 q = abs(g);
+    return 0.5 - max(dot(q, vec2(0.5, 0.8660254)), q.x);
+}
+
+highp vec3 iris(highp float x) {
+    return vec3(0.60, 0.30, 0.92) + vec3(0.32, 0.24, 0.10) * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + x));
+}
+
+// Hexagonal distance: constant along a flat-sided hexagon.
+highp float hexNorm(highp vec2 p, highp float turn) {
+    highp float c = cos(turn);
+    highp float s = sin(turn);
+    highp vec2 q = abs(vec2(c * p.x - s * p.y, s * p.x + c * p.y));
+    return max(dot(q, vec2(0.8660254, 0.5)), q.y);
+}
+
+// One wave's push outward (xy, along the hexagon's normal), the glow of its edge (z) and the lattice inside it (w).
+highp vec4 wave(highp vec2 world, highp vec2 centre, highp float front, highp float reach) {
+    if (reach <= 0.0 || front <= 0.0 || front > reach) {
+        return vec4(0.0);
+    }
+
+    highp vec2 off = world - centre;
+    highp float turn = front * 0.002;
+    highp float d = hexNorm(off, turn);
+    highp float x = (d - front) / width;
+    highp float band = exp(-x * x);
+    highp float edge = exp(-x * x * 28.0);
+    highp float fade = 1.0 - smoothstep(reach * 0.75, reach, front);
+    highp vec2 away = off / max(length(off), 0.001);
+    highp float hexes = 1.0 - smoothstep(0.0, 0.05, hexEdge(off, 3.0));
+    return vec4(away * sin(x * 5.0) * band, edge, hexes * band) * fade;
+}
+
+void fragment() {
+    highp vec2 world = viewportMin + UV * viewportSize;
+    highp vec4 w0 = wave(world, centre0, radii.x, reaches.x);
+    highp vec4 w1 = wave(world, centre1, radii.y, reaches.y);
+    highp vec4 w2 = wave(world, centre2, radii.z, reaches.z);
+    highp vec4 w3 = wave(world, centre3, radii.w, reaches.w);
+    highp vec2 push = w0.xy + w1.xy + w2.xy + w3.xy;
+    highp float glow = w0.z + w1.z + w2.z + w3.z;
+    highp float lattice = w0.w + w1.w + w2.w + w3.w;
+    highp float strength = length(push);
+    if (strength < 0.002 && glow < 0.003 && lattice < 0.003) {
+        discard;
+    }
+
+    // Refraction, each lattice cell bending its own way.
+    highp vec2 cell = vec2(hash1(floor(world / 3.0)), hash1(floor(world / 3.0) + 7.0)) - 0.5;
+    highp vec2 displacement = still ? vec2(0.0) : (push * 4.0 + cell * lattice * 2.0);
+    highp vec2 pixels = worldToScreenX * displacement.x + worldToScreenY * displacement.y;
+    highp vec2 safe = SCREEN_PIXEL_SIZE * 0.5;
+    highp vec2 base = FRAGCOORD.xy - pixels;
+    highp vec2 split = still ? vec2(0.0) : normalize(pixels + vec2(0.0001, 0.0)) * strength * 7.0;
+    highp float r = zTextureSpec(SCREEN_TEXTURE, clamp((base + split) * SCREEN_PIXEL_SIZE, safe, vec2(1.0) - safe)).r;
+    highp float g = zTextureSpec(SCREEN_TEXTURE, clamp(base * SCREEN_PIXEL_SIZE, safe, vec2(1.0) - safe)).g;
+    highp float b = zTextureSpec(SCREEN_TEXTURE, clamp((base - split) * SCREEN_PIXEL_SIZE, safe, vec2(1.0) - safe)).b;
+    highp vec3 col = vec3(r, g, b);
+
+    highp vec3 film = iris(world.x * 0.004 + world.y * 0.003 + TIME * 0.5);
+    col += film * glow * 0.9;
+    col += vec3(1.0) * pow(clamp(glow, 0.0, 1.0), 6.0) * 0.6;
+    col += film * lattice * 0.55;
+    COLOR = vec4(col, 1.0);
+}

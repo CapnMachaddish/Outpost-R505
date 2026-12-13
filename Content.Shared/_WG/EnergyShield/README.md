@@ -46,6 +46,7 @@ A body runs one field at a time, and any emitter forms over any armour:
   off and bursting always show. The server
   sends the limb in `WGEnergyShieldHitEvent`; `WGEnergyShieldSkinSystem` (client) runs the `WGEnergyShieldSkin`
   shader as a post-shader pass on the wearer's sprite, for every personal shield. Mono's bubble overlay is off.
+  `PlaceSprite` is public: the Moyo's cooling field draws its rim with the same shader under its own pass.
 - On a custom body (`BodyRig`) a ripple lands on the part the hit would have struck, picked as wound routing picks
   it, and spreads by that part's size: the server sends the limb's part number and the client finds where that part
   shows in the facing and frame drawn (`BodyRigSystem.TryGetPartPlace`). Any other body ripples where a human has the

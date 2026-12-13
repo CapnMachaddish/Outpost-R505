@@ -3,6 +3,7 @@
   startingInventory:
     NFWeaponHoloflareGun: 5
     ClothingOuterHardsuitSpatio: 5
+    WGClothingOuterHardsuitAbyss: 5 # WOLFGATE(Moyo): the Moyo's hardsuit beside the spatio
     ClothingShoesBootsMag: 15
     ClothingOuterEVASuitContractor: 10
     RadioHandheldNF: 15
@@ -40,6 +41,7 @@
   startingInventory:
     NFWeaponHoloflareGun: 4294967295 # Infinite
     ClothingOuterHardsuitSpatio: 4294967295 # Infinite
+    WGClothingOuterHardsuitAbyss: 4294967295 # WOLFGATE(Moyo): Infinite, the Moyo's hardsuit beside the spatio
     ClothingShoesBootsMag: 4294967295 # Infinite
     ClothingOuterEVASuitContractor: 4294967295 # Infinite
     RadioHandheldNF: 4294967295 # Infinite

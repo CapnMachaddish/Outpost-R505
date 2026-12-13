@@ -97,6 +97,14 @@ public sealed partial class WGLatticeProfilePrototype : IPrototype
     [DataField]
     public float DefenceRange = 3000f;
 
+    /// <summary>How near a Monolith carrier may come before the lances open on it unprovoked, in metres.</summary>
+    [DataField]
+    public float ScionRange = 1500f;
+
+    /// <summary>The stations' heavier defences.</summary>
+    [DataField]
+    public WGLatticeArmoury Armoury = new();
+
     /// <summary>Seconds between the station's alerts.</summary>
     [DataField]
     public float AlertCooldown = 300f;

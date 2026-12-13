@@ -1,5 +1,6 @@
 # The art project's Abyss outfits, packed by Tools/_WG/Moyo/outfits_to_rsi.py: plain clothing for any species, with no
 # armour, warmth or speed of its own, sold by the ClothesMate (Catalog/VendingMachines/Inventories/clothesmate.yml).
+# Recolourable (WGGags): the art project split each sprite into grey colour layers whose default colours rebuild it.
 # Names and descriptions: Locale/en-US/_WG/Moyo/moyo.ftl.
 - type: entity
   parent: ClothingUniformBase
@@ -7,8 +8,23 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Uniforms/basic_suit.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#4e60ba"
+    - state: icon-2-c2
+      color: "#47e0ff"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Uniforms/basic_suit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#4e60ba"
+      - state: equipped-INNERCLOTHING-2-c2
+        color: "#47e0ff"
+  - type: WGGags
+    colors:
+    - "#4e60ba"
+    - "#47e0ff"
 
 - type: entity
   parent: ClothingUniformBase
@@ -16,8 +32,23 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#606088"
+    - state: icon-2-c2
+      color: "#ad7aff"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Uniforms/commoner_bodysuit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#606088"
+      - state: equipped-INNERCLOTHING-2-c2
+        color: "#ad7aff"
+  - type: WGGags
+    colors:
+    - "#606088"
+    - "#ad7aff"
 
 - type: entity
   parent: ClothingUniformBase
@@ -25,8 +56,23 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Uniforms/cartel_suit.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#606088"
+    - state: icon-2-c2
+      color: "#ad7aff"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Uniforms/cartel_suit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#606088"
+      - state: equipped-INNERCLOTHING-2-c2
+        color: "#ad7aff"
+  - type: WGGags
+    colors:
+    - "#606088"
+    - "#ad7aff"
 
 - type: entity
   parent: ClothingUniformBase
@@ -34,8 +80,28 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#7883ba"
+    - state: icon-2-c2
+      color: "#f9ffff"
+    - state: icon-3-c3
+      color: "#e63940"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Uniforms/sailor_uniform.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#7883ba"
+      - state: equipped-INNERCLOTHING-2-c2
+        color: "#f9ffff"
+      - state: equipped-INNERCLOTHING-3-c3
+        color: "#e63940"
+  - type: WGGags
+    colors:
+    - "#7883ba"
+    - "#f9ffff"
+    - "#e63940"
 
 # The overcoat has a coat's pockets.
 - type: entity
@@ -44,8 +110,28 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#5f5b79"
+    - state: icon-2-c2
+      color: "#ff6fed"
+    - state: icon-3-c3
+      color: "#d03af9"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/OuterClothing/cartel_overcoat.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING-1-c1
+        color: "#5f5b79"
+      - state: equipped-OUTERCLOTHING-2-c2
+        color: "#ff6fed"
+      - state: equipped-OUTERCLOTHING-3-c3
+        color: "#d03af9"
+  - type: WGGags
+    colors:
+    - "#5f5b79"
+    - "#ff6fed"
+    - "#d03af9"
 
 # The cloak carries its hood, as the stock hooded cloaks do: worn on the neck it offers the hood as a toggle.
 - type: entity
@@ -54,8 +140,26 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Neck/hooded_cloak.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#a2a2d5"
+    - state: icon-2-c2
+      color: "#0a0a12"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Neck/hooded_cloak.rsi
+    clothingVisuals:
+      neck:
+      - state: equipped-NECK-1-c1
+        color: "#a2a2d5"
+      - state: equipped-NECK-2-c2
+        color: "#0a0a12"
+  - type: WGGags
+    colors:
+    - "#a2a2d5"
+    - "#0a0a12"
+  - type: WGGagsParts
+    parts:
+      head: [ 1 ] # the hood follows the cloak's material once it is recoloured
   - type: ToggleableClothing
     clothingPrototypes:
       head: WGClothingHeadHatHoodAbyssCloak
@@ -77,8 +181,18 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Head/cloak_hood.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#606088"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Head/cloak_hood.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET-1-c1
+        color: "#606088"
+  - type: WGGags
+    colors:
+    - "#606088"
   - type: HideLayerClothing
     slots:
     - Hair

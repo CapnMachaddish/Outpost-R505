@@ -31,8 +31,6 @@ public sealed partial class WGMoyoWaterFeedSystem : EntitySystem
     [Dependency] private ThirstSystem _thirst = default!;
     [Dependency] private WolfmedBodyTemperatureSystem _bodyTemperature = default!;
 
-    private const string SuitSlot = "outerClothing";
-
     /// <summary>With less vapour than this the tank counts as empty.</summary>
     private const float EmptyMoles = 0.0001f;
 
@@ -61,20 +59,50 @@ public sealed partial class WGMoyoWaterFeedSystem : EntitySystem
     /// <summary>Whether a suit's water is cooling this body now.</summary>
     public bool IsCooled(EntityUid wearer)
     {
-        return _inventory.TryGetSlotEntity(wearer, SuitSlot, out var suit)
-            && HasComp<WGMoyoWaterFeedComponent>(suit)
-            && TryGetWater(wearer, out _);
+        return GetFeed(wearer) != null && TryGetWater(wearer, out _);
+    }
+
+    /// <summary>The suit whose feed runs for this body: of those worn in their own slots, the highest priority.</summary>
+    public Entity<WGMoyoWaterFeedComponent>? GetFeed(EntityUid wearer)
+    {
+        Entity<WGMoyoWaterFeedComponent>? found = null;
+        var slots = _inventory.GetSlotEnumerator(wearer);
+        while (slots.NextItem(out var item, out var slot))
+        {
+            if (TryComp(item, out WGMoyoWaterFeedComponent? feed) && feed.Slot == slot.Name &&
+                (found == null || feed.Priority > found.Value.Comp.Priority))
+                found = (item, feed);
+        }
+
+        return found;
     }
 
     /// <summary>
-    /// Heat coming in stops at the water while it flows. Heat going out is only what the body has over normal, so the
-    /// suit neither cooks a Moyo nor lets space freeze it: it holds pressure, so the membrane inside stays open.
+    /// An insulating suit: heat coming in stops at the water while it flows, and heat going out is only what the body
+    /// has over normal, so the suit neither cooks a Moyo nor lets space freeze it: it holds pressure, so the membrane
+    /// inside stays open. A suit that doesn't insulate lets heat out freely and takes heat coming in into its water,
+    /// from what is left of the feed's cooling, so the air's heat never reaches the skin in one lump.
     /// </summary>
     private void OnModifyTemperature(Entity<WGMoyoWaterFeedComponent> suit,
         ref InventoryRelayedEvent<ModifyChangedTemperatureEvent> args)
     {
         var wearer = Transform(suit).ParentUid;
         var change = args.Args;
+        if (!suit.Comp.Insulates)
+        {
+            // Flowing is a feed tick old, so a suit just put on over this one has to outrank it now.
+            if (change.TemperatureDelta > 0f && suit.Comp.Flowing && suit.Comp.Budget > 0f &&
+                GetFeed(wearer)?.Owner == suit.Owner && TryGetWater(wearer, out var tank))
+            {
+                var taken = MathF.Min(MathF.Min(change.TemperatureDelta, suit.Comp.Budget), MostJoules(suit, tank));
+                tank.Comp.Air.AdjustMoles(Gas.WaterVapor, -taken / 1000f * suit.Comp.MolesPerKilojoule);
+                suit.Comp.Budget -= taken;
+                change.TemperatureDelta -= taken;
+            }
+
+            return;
+        }
+
         if (change.TemperatureDelta > 0f)
         {
             if (TryGetWater(wearer, out _))
@@ -101,7 +129,15 @@ public sealed partial class WGMoyoWaterFeedSystem : EntitySystem
     private void Feed(Entity<WGMoyoWaterFeedComponent> suit)
     {
         var wearer = Transform(suit).ParentUid;
-        var worn = _inventory.TryGetSlotEntity(wearer, SuitSlot, out var item) && item == suit.Owner;
+        var worn = _inventory.TryGetSlotEntity(wearer, suit.Comp.Slot, out var item) && item == suit.Owner;
+
+        // Another suit's feed runs for this body: this one stands down without a word.
+        if (worn && GetFeed(wearer)?.Owner != suit.Owner)
+        {
+            suit.Comp.Flowing = false;
+            return;
+        }
+
         Entity<GasTankComponent> tank = default;
         var flowing = worn && TryGetWater(wearer, out tank);
         if (flowing != suit.Comp.Flowing)
@@ -118,6 +154,7 @@ public sealed partial class WGMoyoWaterFeedSystem : EntitySystem
             return;
 
         var seconds = (float) suit.Comp.Interval.TotalSeconds;
+        suit.Comp.Budget = suit.Comp.CoolingWatts * seconds;
         Water(suit, wearer, tank, seconds);
         Cool(suit, wearer, tank, seconds);
     }
@@ -147,16 +184,22 @@ public sealed partial class WGMoyoWaterFeedSystem : EntitySystem
 
         var line = regulator.NormalBodyTemperature + suit.Comp.CoolAbove;
         var excess = (temperature.CurrentTemperature - line) * _temperature.GetHeatCapacity(wearer, temperature);
-        var most = tank.Comp.Air.GetMoles(Gas.WaterVapor) / suit.Comp.MolesPerKilojoule * 1000f;
-        var shed = MathF.Min(MathF.Min(excess, suit.Comp.CoolingWatts * seconds), most);
+        var shed = MathF.Min(MathF.Min(excess, suit.Comp.Budget), MostJoules(suit, tank));
         if (shed > 0f)
         {
             tank.Comp.Air.AdjustMoles(Gas.WaterVapor, -shed / 1000f * suit.Comp.MolesPerKilojoule);
+            suit.Comp.Budget -= shed;
             _temperature.ChangeHeat(wearer, -shed, ignoreHeatResistance: true, temperature);
         }
 
         if (_bodyTemperature.GetCore(wearer) is { } core && core > line)
             _bodyTemperature.CoolCore(wearer, seconds, suit.Comp.CoreCoolSeconds);
+    }
+
+    /// <summary>The most heat, in joules, the vapour left in the tank can carry off.</summary>
+    private static float MostJoules(Entity<WGMoyoWaterFeedComponent> suit, Entity<GasTankComponent> tank)
+    {
+        return tank.Comp.Air.GetMoles(Gas.WaterVapor) / suit.Comp.MolesPerKilojoule * 1000f;
     }
 
     /// <summary>The tank of water vapour a living Moyo's internals draw on.</summary>

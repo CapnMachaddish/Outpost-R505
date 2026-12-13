@@ -1,4 +1,5 @@
-# The Abyss wardrobe: Crumpaloo's commissioned sprites, converted from the Equinox .dmi files.
+# The Abyss wardrobe: Crumpaloo's commissioned sprites, converted from the Equinox .dmi files. Recolourable (WGGags):
+# the art project split each sprite into grey colour layers whose default colours rebuild it.
 - type: entity
   parent: ClothingUniformBase
   id: WGClothingUniformAbyssSuit
@@ -7,8 +8,28 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Uniforms/abyss_suit.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#5e6887"
+    - state: icon-2-c2
+      color: "#1e1725"
+    - state: icon-3-c3
+      color: "#00b4eb"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Uniforms/abyss_suit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#5e6887"
+      - state: equipped-INNERCLOTHING-2-c2
+        color: "#1e1725"
+      - state: equipped-INNERCLOTHING-3-c3
+        color: "#00b4eb"
+  - type: WGGags
+    colors:
+    - "#5e6887"
+    - "#1e1725"
+    - "#00b4eb"
 
 - type: entity
   parent: ClothingHandsBase
@@ -18,8 +39,23 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Hands/abyss_gloves.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#45445f"
+    - state: icon-2-c2
+      color: "#00b3eb"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Hands/abyss_gloves.rsi
+    clothingVisuals:
+      gloves:
+      - state: equipped-HAND-1-c1
+        color: "#45445f"
+      - state: equipped-HAND-2-c2
+        color: "#00b3eb"
+  - type: WGGags
+    colors:
+    - "#45445f"
+    - "#00b3eb"
 
 - type: entity
   parent: ClothingShoesBase
@@ -31,8 +67,28 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#6a6a9d"
+    - state: icon-2-c2
+      color: "#34343c"
+    - state: icon-3-c3
+      color: "#00b0ed"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi
+    clothingVisuals:
+      shoes:
+      - state: equipped-FEET-1-c1
+        color: "#6a6a9d"
+      - state: equipped-FEET-2-c2
+        color: "#34343c"
+      - state: equipped-FEET-3-c3
+        color: "#00b0ed"
+  - type: WGGags
+    colors:
+    - "#6a6a9d"
+    - "#34343c"
+    - "#00b0ed"
 
 - type: entity
   parent: ClothingOuterStorageBase
@@ -42,8 +98,23 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#616089"
+    - state: icon-2-c2
+      color: "#00bfe2"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING-1-c1
+        color: "#616089"
+      - state: equipped-OUTERCLOTHING-2-c2
+        color: "#00bfe2"
+  - type: WGGags
+    colors:
+    - "#616089"
+    - "#00bfe2"
 
 - type: entity
   parent: ClothingOuterArmorBase
@@ -52,8 +123,28 @@
   components:
   - type: Sprite
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#454161"
+    - state: icon-2-c2
+      color: "#feb6ff"
+    - state: icon-3-c3
+      color: "#ff64ff"
   - type: Clothing
     sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING-1-c1
+        color: "#454161"
+      - state: equipped-OUTERCLOTHING-2-c2
+        color: "#feb6ff"
+      - state: equipped-OUTERCLOTHING-3-c3
+        color: "#ff64ff"
+  - type: WGGags
+    colors:
+    - "#454161"
+    - "#feb6ff"
+    - "#ff64ff"
   - type: Armor
     coverage: [ Torso, Leg ]
     modifiers:

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Moyo tail and rhinophore variants drawn for Wolfgate by the Moyo SS14 art project, 2026-12-11 (script-drawn, reviewed and approved by Kiki). The Moyo species and look are by Nemonian (RimWorld mod 'Moyo - From the Depth'), used with permission.",
+  "size": {
+    "x": 48,
+    "y": 48
+  },
+  "states": [
+    {
+      "name": "slim_tubes",
+      "directions": 4
+    },
+    {
+      "name": "slim_tubes_tips",
+      "directions": 4
+    },
+    {
+      "name": "ringed",
+      "directions": 4
+    },
+    {
+      "name": "ringed_tips",
+      "directions": 4
+    },
+    {
+      "name": "leaf",
+      "directions": 4
+    },
+    {
+      "name": "leaf_tips",
+      "directions": 4
+    },
+    {
+      "name": "long_swept",
+      "directions": 4
+    },
+    {
+      "name": "long_swept_tips",
+      "directions": 4
+    },
+    {
+      "name": "lure",
+      "directions": 4
+    },
+    {
+      "name": "lure_tips",
+      "directions": 4
+    },
+    {
+      "name": "stubs",
+      "directions": 4
+    },
+    {
+      "name": "stubs_tips",
+      "directions": 4
+    }
+  ]
+}

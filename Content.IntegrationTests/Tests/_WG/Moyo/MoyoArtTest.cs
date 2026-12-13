@@ -66,7 +66,11 @@ public sealed class MoyoArtTest
                 var markings = 0;
                 foreach (var marking in prototypes.EnumeratePrototypes<MarkingPrototype>())
                 {
-                    if (marking.SpeciesRestrictions is not { } restrictions || !restrictions.Contains(Species))
+                    // The rhinophore and tail variants are not tied to a species, so they carry no restriction.
+                    var moyo = marking.SpeciesRestrictions is { } restrictions
+                        ? restrictions.Contains(Species)
+                        : marking.ID.StartsWith("WGMoyo");
+                    if (!moyo)
                         continue;
 
                     markings++;
@@ -86,7 +90,8 @@ public sealed class MoyoArtTest
                     }
                 }
 
-                Assert.That(markings, Is.GreaterThanOrEqualTo(37), "the antennae, the tail and the 35 body markings.");
+                Assert.That(markings, Is.GreaterThanOrEqualTo(50),
+                    "the antennae, the tail, the 35 body markings and the 13 rhinophore and tail variants.");
             });
         });
 

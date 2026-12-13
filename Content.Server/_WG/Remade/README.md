@@ -137,6 +137,10 @@ motion or `wg.remade.dread.visuals` 0 turns off glimpses and the moving warp. Th
 lockdown and at the Crescendo (`WGDreadAlarmSystem`), with the Crescendo song played to the whole round. Ward is the fifth Gift dial:
 the Scion feeds the stock ship shield emitter for free, far above any generator. A rooted stone's field can't be broken, and
 `WGWardSystem` pushes any ship that isn't the stone's own or docked to it back to the field's edge, while people on foot cross freely.
+Its one weakness is a breaking gun (`WGWardBreaker`, on the Lattice's warden lances): each hit cracks the field whatever its strength
+(`WGWardSystem.Fracture`), and at `fractureLimit` (100) cracks, or `rootedFractureLimit` (250) at the Crescendo, it shatters and
+stays down for `shatterTime` (30 s), so the ship's hull takes rams and fire again. Cracks close at `fractureMend` a second after
+`fractureQuiet` without a hit. The numbers are on the Scion's `WGWard` component.
 
 Shards, the dark and the bed. A Scion's shard gives its parent's dread in a small way: whoever carries it feels a third to a half of
 the stone's strength, and anyone within 4 m (6 m rooted) less; none of it near CC. From Harvest a whisper bed plays in the player's own
@@ -385,8 +389,10 @@ does on its own. `wg_remade outbreak [uid]` forces an outbreak.
 - [`Content.Server/_WG/Remade/Vents/WGRemadeDirectorSystem.VentRun.cs`](Vents/WGRemadeDirectorSystem.VentRun.cs)
 - [`Content.Server/_WG/Remade/Vents/WGVentComponents.cs`](Vents/WGVentComponents.cs)
 - [`Content.Server/_WG/Remade/Vents/WGVentSystem.cs`](Vents/WGVentSystem.cs)
+- [`Content.Server/_WG/Remade/Ward/WGWardBreakerComponent.cs`](Ward/WGWardBreakerComponent.cs)
 - [`Content.Server/_WG/Remade/Ward/WGWardComponents.cs`](Ward/WGWardComponents.cs)
 - [`Content.Server/_WG/Remade/Ward/WGWardSystem.cs`](Ward/WGWardSystem.cs)
+- [`Content.Server/_WG/Remade/Ward/WGWardSystem.Fracture.cs`](Ward/WGWardSystem.Fracture.cs)
 
 ### Shared
 

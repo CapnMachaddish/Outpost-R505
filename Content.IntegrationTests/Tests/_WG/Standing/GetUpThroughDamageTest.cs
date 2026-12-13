@@ -2,6 +2,8 @@
 using System.Threading.Tasks;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._White.Standing;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -29,7 +31,9 @@ public sealed class GetUpThroughDamageTest : GameTest
             Assert.That(laying.TryLieDown(body), Is.True);
             Assert.That(laying.TryStandUp(body), Is.True);
             var blow = new DamageSpecifier(SProtoMan.Index<DamageTypePrototype>("Blunt"), 15);
-            SEntMan.System<DamageableSystem>().TryChangeDamage(body, blow, true);
+            // A random head hit can cause a concussion and a separate knockdown.
+            var dealt = SEntMan.System<DamageableSystem>().TryChangeDamage(body, blow, true, targetPart: TargetBodyPart.LeftArm);
+            Assert.That(dealt?.GetTotal().Float(), Is.GreaterThan(Server.CfgMan.GetCVar(WolfmedCVars.DoAfterInterruptDamage)));
         });
         await RunTicksSync(3);
 

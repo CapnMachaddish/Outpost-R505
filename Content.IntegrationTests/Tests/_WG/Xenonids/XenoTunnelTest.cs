@@ -1,6 +1,7 @@
 #nullable enable
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared._WG.RMCCore.Pulling;
 using Content.Shared._WG.Xenonids.Burrow;
@@ -37,7 +38,7 @@ public sealed class XenoTunnelTest
     {
         var pair = await PoolManager.GetServerClient();
         var entities = pair.Server.ResolveDependency<IEntityManager>();
-        var map = await pair.CreateTestMap();
+        var map = await WolfmedGameTest.CreateTestMap(pair);
         EntityUid hive = default;
         await pair.Server.WaitPost(() => hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace));
         return new Setup(pair, entities, map, hive);
@@ -180,24 +181,21 @@ public sealed class XenoTunnelTest
         await s.Pair.RunSeconds(22);
         await server.WaitAssertion(() => AssertEjectedAlive(s, tunnel, xeno));
 
-        // An unfolded entrenching tool digs too; the first human is suffocating by now, so a fresh one does it.
+        // Keep the ejected drone clear of the digger during the second fill.
         EntityUid second = default;
-        EntityUid digger = default;
-        await server.WaitPost(() =>
-        {
-            second = SpawnTunnel(s, spot, "second tunnel");
-            digger = s.Entities.SpawnEntity("MobHuman", new EntityCoordinates(s.Map.Grid, 1.5f, 0.5f));
-        });
         await server.WaitAssertion(() =>
         {
-            Assert.That(toggle.TryActivate(etool, digger), "Unfolds the entrenching tool.");
-            Assert.That(hands.TryPickupAnyHand(digger, etool), "Picks up the unfolded entrenching tool.");
+            s.Entities.DeleteEntity(xeno);
+            second = SpawnTunnel(s, spot, "second tunnel");
+            Assert.That(hands.TryDrop(human, shovel), "Drops the shovel.");
+            Assert.That(toggle.TryActivate(etool, human), "Unfolds the entrenching tool.");
+            Assert.That(hands.TryPickupAnyHand(human, etool), "Picks up the unfolded entrenching tool.");
         });
         await s.Pair.RunSeconds(1);
         await server.WaitAssertion(() =>
         {
-            Assert.That(interaction.InteractUsing(digger, etool, second, spot), "The entrenching tool is used on the tunnel.");
-            Assert.That(s.Entities.HasComponent<ActiveDoAfterComponent>(digger), "An unfolded entrenching tool starts the fill do-after.");
+            Assert.That(interaction.InteractUsing(human, etool, second, spot), "The entrenching tool is used on the tunnel.");
+            Assert.That(s.Entities.HasComponent<ActiveDoAfterComponent>(human), "An unfolded entrenching tool starts the fill do-after.");
         });
         await s.Pair.RunSeconds(32);
         await server.WaitAssertion(() => Assert.That(s.Entities.Deleted(second), "The second tunnel is filled."));
