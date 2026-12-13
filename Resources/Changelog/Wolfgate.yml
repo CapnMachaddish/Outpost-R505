@@ -11926,3 +11926,28 @@ Entries:
   id: 100737
   time: '2026-12-13T10:57:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/998
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: Rebalanced Xenonid health, armor, movement speed and regeneration.
+    - type: Tweak
+      message: Reduced movement penalties from Xenonid weeds.
+    - type: Tweak
+      message: >-
+        Xenonids must now avoid taking damage for five seconds before passive
+        healing resumes.
+    - type: Fix
+      message: Xenonid armor now responds to armor penetration.
+    - type: Fix
+      message: Armored outer clothing now properly reduces weed slowdown.
+    - type: Tweak
+      message: Increased Xenonid hive bounty payouts.
+    - type: Tweak
+      message: >-
+        Increased the selling prices of Xenonid chitin, royal jelly and sealed
+        eggs.
+    - type: Add
+      message: Dissected Xenonid hearts can now be sold for a tier-dependent premium.
+  id: 100738
+  time: '2026-12-13T10:58:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1094
