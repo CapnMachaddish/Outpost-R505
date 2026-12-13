@@ -11886,3 +11886,21 @@ Entries:
   id: 100734
   time: '2026-12-13T01:09:36.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1086
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Added the cold suit, a body glove that keeps a Moyo cool from a water
+        vapor tank, in open air or under any hardsuit.
+    - type: Add
+      message: >-
+        Added the cooling field emitter, a pendant that keeps hot air off its
+        wearer. It runs on a power cell and doesn't work in a sealed suit.
+    - type: Add
+      message: >-
+        Moyo clothing can now be recoloured in the loadout window and at the
+        ClothesMate. The abyssal hardsuit from the loadout can be recoloured
+        too.
+  id: 100735
+  time: '2026-12-13T01:12:03.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1085
