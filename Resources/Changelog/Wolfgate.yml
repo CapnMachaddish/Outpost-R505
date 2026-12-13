@@ -11964,3 +11964,50 @@ Entries:
   id: 100739
   time: '2026-12-13T11:28:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1095
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Asteroid bases claimed with a banner hold air, and no longer vanish when
+        everyone leaves the area.
+    - type: Fix
+      message: >-
+        Oxygen and nitrogen preset gas filters filter their gas instead of
+        passing everything through.
+    - type: Fix
+      message: >-
+        Linking a lathe to a material silo no longer destroys materials the silo
+        won't take.
+    - type: Fix
+      message: >-
+        Joining by company rank puts you on Central when it has room, not on
+        Zvezda.
+    - type: Fix
+      message: Ships no longer carry cavern pits off when they lift off.
+    - type: Fix
+      message: Zvezda's fuel vendor has power.
+    - type: Fix
+      message: >-
+        The Contracts app shows your own contracts again after an admin has
+        possessed your PDA.
+    - type: Fix
+      message: Items piled on consoles or wedged in hulls stop jittering.
+    - type: Fix
+      message: The round-end summary no longer counts money moved to savings as a loss.
+    - type: Fix
+      message: >-
+        NPC crews fight back when someone they downed earlier comes back to
+        sabotage their ship.
+    - type: Fix
+      message: Launching flares near a patrol no longer counts as attacking it.
+    - type: Fix
+      message: Warning shots no longer go through the ship they are meant to miss.
+    - type: Tweak
+      message: >-
+        Ships of a finished encounter stay for 20 minutes after anyone last
+        boarded or fought any of them, instead of 20 minutes after it ended.
+    - type: Fix
+      message: Crops grow and rest with the daylight you can see.
+  id: 100740
+  time: '2026-12-13T11:29:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1096
