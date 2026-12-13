@@ -4,7 +4,7 @@
   id: WGPearl
   parent: BaseVessel
   name: 'LIT Pearl'
-  description: 'Created by Lighthouse for its population of Moyos, the Pearl features numerous amenities for their captain, such as an medbay, a bar, two bedrooms, and a large swimming pool.'
+  description: 'Created by Lighthouse for its population of Moyos, the Pearl features numerous amenities for their captain, such as a medbay, a bar, two bedrooms, and a large swimming pool.'
   price: 80280 # appraised at 66900
   category: Medium # 419 tiles
   group: Shipyard
