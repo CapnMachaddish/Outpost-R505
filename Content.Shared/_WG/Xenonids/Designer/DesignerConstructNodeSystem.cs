@@ -155,6 +155,9 @@ public sealed partial class DesignerConstructNodeSystem : EntitySystem
         if (HasComp<DesignerConstructNodeBuildingComponent>(node.Owner))
             return false;
 
+        if (_weeds.BlocksCavernAccess(Transform(node.Owner).Coordinates, user))
+            return false;
+
         if (!_plasmaQuery.TryComp(user, out var plasma) || !_xenoPlasma.TryRemovePlasmaPopup((user, plasma), node.Comp.ConstructPlasmaCost))
             return false;
 
@@ -259,6 +262,9 @@ public sealed partial class DesignerConstructNodeSystem : EntitySystem
             return;
 
         var coords = nodeTransform.Coordinates;
+        if (_weeds.BlocksCavernAccess(coords, user))
+            return;
+
         if (_transform.GetGrid(coords) is { } gridUid && TryComp<MapGridComponent>(gridUid, out var gridComp))
             isThickVariant |= _weeds.IsOnHiveWeeds((gridUid, gridComp!), coords);
 

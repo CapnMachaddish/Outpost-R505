@@ -62,6 +62,25 @@ public sealed partial class WGCavernStairsSystem : SharedWGCavernStairsSystem
     }
 
     /// <inheritdoc/>
+    public override bool IsNearOpening(EntityUid grid, Vector2i tile)
+    {
+        const int clearance = 4;
+        var surface = TryComp<WGCavernLayerComponent>(grid, out var layer) ? layer.Ground : grid;
+        if (!TryComp<WGCavernGroundComponent>(surface, out var ground) || ground.Shades.Count == 0)
+            return false;
+
+        // The hole registry covers dug shafts and built stairs as well as natural mouths.
+        for (var x = -clearance; x <= clearance; x++)
+        for (var y = -clearance; y <= clearance; y++)
+        {
+            if (ground.Shades.ContainsKey(tile + new Vector2i(x, y)))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc/>
     public override bool CanBuild(EntityUid user, EntityCoordinates location, Direction direction)
     {
         if (!base.CanBuild(user, location, direction)

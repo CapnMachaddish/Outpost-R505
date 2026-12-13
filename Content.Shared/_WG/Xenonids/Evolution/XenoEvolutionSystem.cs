@@ -380,7 +380,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
     }
 
-    private bool ContainedCheckPopup(EntityUid xeno, bool doPopup = true)
+    public bool ContainedCheckPopup(EntityUid xeno, bool doPopup = true)
     {
         if (!_container.IsEntityInContainer(xeno))
             return true;
@@ -391,7 +391,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return false;
     }
 
-    private bool DamagedCheckPopup(EntityUid xeno, bool predicted = true, bool doPopup = true)
+    public bool DamagedCheckPopup(EntityUid xeno, bool predicted = true, bool doPopup = true)
     {
         if (!TryComp(xeno, out DamageableComponent? damageable) ||
             damageable.TotalDamage <= 1)
@@ -828,7 +828,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             Dirty(cand);
             reserved[tier] = reservedForTier + 1;
             _popup.PopupEntity(
-                Loc.GetString(reason, ("seconds", (int) _raffleGracePeriod.TotalSeconds)),
+                Loc.GetString(reason, ("seconds", (int)_raffleGracePeriod.TotalSeconds)),
                 cand.Owner,
                 cand.Owner,
                 PopupType.LargeCaution);
@@ -1164,13 +1164,19 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return null;
         }
 
+        return DevolveInto(xeno, to);
+    }
+
+    /// <summary>Transfers into a validated base caste or devolution choice.</summary>
+    public EntityUid DevolveInto(EntityUid xeno, EntProtoId to)
+    {
         var newXeno = TransferXeno(xeno, to);
         var ev = new XenoDevolvedEvent(xeno, newXeno);
         RaiseLocalEvent(newXeno, ref ev, true);
 
         _adminLog.Add(LogType.Action, $"Xenonid {ToPrettyString(xeno)} devolved into {ToPrettyString(newXeno)}");
 
-        Del(xeno.Owner);
+        Del(xeno);
 
         var afterEv = new AfterNewXenoEvolvedEvent();
         RaiseLocalEvent(newXeno, ref afterEv);

@@ -4,6 +4,7 @@
   abstract: true
   components:
   - type: MobMover
+  - type: CEZPhysics # WOLFGATE(Caverns): let the chassis walk between cavern levels
   - type: Mech
     maxEquipmentAmount: 2
   - type: MechAir

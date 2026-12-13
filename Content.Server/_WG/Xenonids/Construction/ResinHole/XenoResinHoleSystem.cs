@@ -149,6 +149,9 @@ public sealed partial class XenoResinHoleSystem : SharedXenoResinHoleSystem
         {
             return;
         }
+        if (_xenoWeeds.BlocksCavernAccess(location, xeno.Owner))
+            return;
+
         _xenoPlasma.TryRemovePlasma(xeno.Owner, args.PlasmaCost);
         PlaceResinHole(xeno, location, args.ResinHolePrototype);
         QueueDel(args.Target);

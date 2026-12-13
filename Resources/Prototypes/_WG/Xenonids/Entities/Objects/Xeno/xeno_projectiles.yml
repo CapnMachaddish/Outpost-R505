@@ -67,6 +67,7 @@
   id: XenoChargedSpitProjectile
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:

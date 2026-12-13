@@ -1,5 +1,6 @@
 using System.Numerics;
 
+using Content.Shared._WG.Caverns;
 using Content.Shared._WG.RMCCore.Armor;
 using Content.Shared._WG.Barricades;
 using Content.Shared._RMC14.CCVar;
@@ -66,6 +67,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedWGCavernStairsSystem _stairs = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private ITileDefinitionManager _tile = default!;
@@ -580,7 +582,10 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     public bool CanSpreadWeedsPopup(Entity<MapGridComponent> grid, Vector2 tile, EntityUid? user, EntityUid? spreadFrom, bool semiWeedable = false, bool source = false)
     {
-        var tileIndex = (Vector2i)tile;
+        var tileIndex = tile.Floored();
+        if (BlocksCavernAccess(grid.Owner, tileIndex, user))
+            return false;
+
         if (!_mapSystem.TryGetTileRef(grid, grid, tileIndex, out var tileRef) ||
             !_tile.TryGetDefinition(tileRef.Tile.TypeId, out var tileDef) ||
             tileDef.ID == ContentTileDefinition.SpaceID ||
@@ -624,12 +629,34 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         }
     }
 
+    /// <summary>Keep both sides of cavern entrances free of hive growth, including pre-existing weed beds.</summary>
+    public bool BlocksCavernAccess(EntityCoordinates target, EntityUid? user)
+    {
+        return _transform.GetGrid(target) is { } grid && TryComp<MapGridComponent>(grid, out var map) &&
+               BlocksCavernAccess(grid, _mapSystem.TileIndicesFor(grid, map, target), user);
+    }
+
+    /// <summary>Automatic spread and placement previews have no user to notify.</summary>
+    public bool BlocksCavernAccess(EntityUid grid, Vector2i tile, EntityUid? user)
+    {
+        if (!_stairs.IsNearOpening(grid, tile))
+            return false;
+
+        if (user is { } recipient)
+            _popup.PopupEntity(Loc.GetString("wg-xeno-cavern-access"), recipient, recipient, PopupType.SmallCaution);
+
+        return true;
+    }
+
     public bool CanPlaceWeedsPopup(EntityUid xeno,
         Entity<MapGridComponent> grid,
         EntityCoordinates coordinates,
         bool limitDistance,
         EntityCoordinates? popupAt = null)
     {
+        if (BlocksCavernAccess(coordinates, xeno))
+            return false;
+
         if (_rmcMap.HasAnchoredEntityEnumerator<XenoWeedsComponent>(coordinates, out var oldWeeds))
         {
             if (oldWeeds.Comp.IsSource)

@@ -27,6 +27,7 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MetaDataSystem _meta = default!;
+    [Dependency] private WGCavernStairsSystem _stairs = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private TurfSystem _turf = default!;
 
@@ -237,7 +238,7 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
         while (queue.TryDequeue(out var at))
         {
             var walked = steps[at];
-            if (walked >= minWalk)
+            if (walked >= minWalk && !_stairs.IsNearOpening(grid.Owner, at))
                 candidates.Add(at);
             if (walked >= maxWalk)
                 continue;

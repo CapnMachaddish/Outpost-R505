@@ -1,5 +1,6 @@
 using Content.Shared._WG.RMCCore.Map;
 using Content.Shared._WG.Xenonids.Hive;
+using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared._WG.Xenonids.Plasma;
 using Content.Shared._WG.Xenonids.Construction.Events;
 using Content.Shared.Actions;
@@ -27,6 +28,7 @@ public sealed partial class DesignerGreaterResinSurgeSystem : EntitySystem
     [Dependency] private SharedMapSystem _sharedMap = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedXenoWeedsSystem _weeds = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
@@ -110,7 +112,7 @@ public sealed partial class DesignerGreaterResinSurgeSystem : EntitySystem
                      Box2.CenteredAround(userCoords.Position, new(range * EffectSearchPaddingMultiplier, range * EffectSearchPaddingMultiplier)), false))
         {
             var tileCenter = _turf.GetTileCenter(turf);
-            if (!_transform.InRange(userCoords, tileCenter, range))
+            if (!_transform.InRange(userCoords, tileCenter, range) || _weeds.BlocksCavernAccess(tileCenter, null))
                 continue;
 
             var hasEligibleNode = false;
@@ -196,6 +198,9 @@ public sealed partial class DesignerGreaterResinSurgeSystem : EntitySystem
         foreach (var netTileCenter in pending.TileCenters)
         {
             var tileCenter = GetCoordinates(netTileCenter);
+            if (_weeds.BlocksCavernAccess(tileCenter, null))
+                continue;
+
             var nodesToConvert = new List<EntityUid>();
             using (var anchoredNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(tileCenter))
             {

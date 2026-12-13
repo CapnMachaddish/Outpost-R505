@@ -56,6 +56,8 @@ public sealed partial class XenoHiveChatSystem : EntitySystem
             ("name", FormattedMessage.EscapeText(Name(source))),
             ("message", FormattedMessage.EscapeText(text)));
 
+        wrapped = $"[wgxenowatch={GetNetEntity(source).Id}/] {wrapped}";
+
         var filter = Filter.Empty()
             .AddWhereAttachedEntity(e => _hive.IsMember(e, hive) || HasComp<GhostComponent>(e));
 

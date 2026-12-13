@@ -4,6 +4,8 @@
   name: resin wall
   description: Weird slime solidified into a wall.
   components:
+  - type: ExaminableDamage
+    messages: XenoStructureMessages
   - type: Sprite
     sprite: _WG/Xenonids/Structures/Xenos/xeno_resin_wall.rsi
   - type: Icon

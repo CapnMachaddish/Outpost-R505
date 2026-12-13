@@ -61,3 +61,16 @@
     raiseOnUser: true
     itemIconStyle: NoItem
     useDelay: 1
+
+- type: entity
+  id: WGActionVehicleStairs
+  categories: [ WGVehicles ]
+  components:
+  - type: InstantAction
+    icon:
+      sprite: _WG/Caverns/Stairs/steel.rsi
+      state: straight
+    event: !type:WGVehicleStairsActionEvent
+    raiseOnUser: true
+    itemIconStyle: NoItem
+    useDelay: 5

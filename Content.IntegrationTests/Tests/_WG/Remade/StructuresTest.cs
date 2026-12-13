@@ -5,6 +5,7 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Corruption;
+using Content.Server._WG.Remade.Counterplay;
 using Content.Server._WG.Remade.Director;
 using Content.Server._WG.Remade.Monolith;
 using Content.Server._WG.Remade.Structures;
@@ -123,6 +124,16 @@ public sealed class StructuresTest
             CorruptionTest.LayDeck(pair, map, 8);
             hull = entMan.System<WGCorruptionSystem>().HullTiles(map.Grid.Owner);
             limit = WGCorruptionSystem.Limit(WGMonolithStage.Growth, hull);
+
+            // Hold the first 64 tiles in a square. A random tendril can otherwise reach the deck edge before the node exists.
+            var scorched = entMan.EnsureComponent<WGScorchedGridComponent>(map.Grid.Owner);
+            for (var x = -5; x <= 4; x++)
+            for (var y = -5; y <= 4; y++)
+            {
+                if (x is -5 or 4 || y is -5 or 4)
+                    scorched.Tiles[new Vector2i(x, y)] = TimeSpan.MaxValue;
+            }
+
             scion = SpawnScion(entMan, At(map, 0, 0), 40f);
         });
 
@@ -133,40 +144,19 @@ public sealed class StructuresTest
         {
             Assert.That(monolith.Corruption.Count, Is.EqualTo(limit), "the Monolith didn't fill its own cap.");
             reach = FarthestTile(entMan, transforms, scion, monolith, out var edge);
+            entMan.RemoveComponent<WGScorchedGridComponent>(map.Grid.Owner);
             var def = server.ProtoMan.Index<WGRemadeGrowthPrototype>("WGCorruptionPropagator");
             node = growths.TryBuild(def, entMan.GetComponent<TransformComponent>(edge).Coordinates, scion, ready: true, pay: false) ?? default;
             Assert.That(node, Is.Not.EqualTo(default(EntityUid)), "the propagator wouldn't grow on the edge of the corruption.");
         });
 
         var nodeComp = entMan.GetComponent<WGCorruptionNodeComponent>(node);
-        // The corruption spreads at random, so on this small deck a node grown at its far edge may have fewer free
-        // tiles in reach than it could feed; it fills those.
-        var feedable = 0;
-        await server.WaitPost(() =>
-        {
-            var at = entMan.GetComponent<TransformComponent>(node).LocalPosition;
-            var taken = monolith.Corruption
-                .Select(c => entMan.GetComponent<TransformComponent>(c).LocalPosition)
-                .Select(p => new Vector2i((int) MathF.Floor(p.X), (int) MathF.Floor(p.Y)))
-                .ToHashSet();
-            var free = 0;
-            for (var x = -8; x < 8; x++)
-            for (var y = -8; y < 8; y++)
-            {
-                if (!taken.Contains(new Vector2i(x, y)) && (new Vector2(x + 0.5f, y + 0.5f) - at).Length() <= nodeComp.Reach - 0.5f)
-                    free++;
-            }
-
-            feedable = Math.Min(nodeComp.Capacity, free);
-            Assert.That(feedable, Is.GreaterThan(limit / 2), "the node had too little room to show it feeds past the Monolith.");
-        });
-
-        await RunUntil(pair, () => nodeComp.Tiles.Count >= feedable, 900);
+        // From the corner of the original square the propagator has room to fill its entire capacity.
+        await RunUntil(pair, () => nodeComp.Tiles.Count >= nodeComp.Capacity, 900);
 
         await server.WaitPost(() =>
         {
-            Assert.That(nodeComp.Tiles.Count, Is.GreaterThanOrEqualTo(feedable), "the node never filled what it could feed.");
-            Assert.That(nodeComp.Tiles.Count, Is.LessThanOrEqualTo(nodeComp.Capacity));
+            Assert.That(nodeComp.Tiles.Count, Is.EqualTo(nodeComp.Capacity), "the node never filled its capacity.");
             Assert.That(monolith.Corruption.Count, Is.EqualTo(limit + nodeComp.Tiles.Count), "the node's tiles didn't raise the cap.");
             Assert.That(monolith.Corruption.Count, Is.LessThanOrEqualTo(WGCorruptionSystem.Cap(WGMonolithStage.Growth, hull, nodeComp.Capacity)));
             Assert.That(entMan.System<WGCorruptionSystem>().GridTiles(map.Grid.Owner), Is.EqualTo(monolith.Corruption.Count), "the hull's tile count drifted from the real count.");

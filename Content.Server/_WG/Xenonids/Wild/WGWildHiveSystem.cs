@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Caverns;
 using Content.Server._WG.Contracts;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Events;
@@ -28,6 +29,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private WGCavernStairsSystem _stairs = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
@@ -328,6 +330,9 @@ public sealed partial class WGWildHiveSystem : EntitySystem
 
         if (!anchored)
             return true;
+
+        if (_stairs.IsNearOpening(grid.Owner, tile))
+            return false;
 
         var standing = _map.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
         while (standing.MoveNext(out var other))

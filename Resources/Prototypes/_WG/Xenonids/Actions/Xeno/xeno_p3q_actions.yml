@@ -100,53 +100,20 @@
   - type: RMCDazeableAction
 
 - type: entity
-  id: ActionXenoPsychicWhisper
+  id: ActionXenoPsychic
   parent: ActionXenoBase
-  name: Psychic Whisper
-  description: Whisper a psychic message to a nearby mind.
+  name: psychic communication
+  description: Target a sister to give orders, a host to whisper, or the ground to radiate a message.
   components:
-  - type: EntityTargetAction
+  - type: WorldTargetAction
     itemIconStyle: NoItem
     icon:
       sprite: _WG/Xenonids/Actions/xeno_actions.rsi
       state: psychic_whisper
     useDelay: 10
-    range: 7
-    canTargetSelf: false
-    whitelist:
-      components:
-      - MobState
-    event: !type:XenoPsychicWhisperActionEvent
-  - type: RMCDazeableAction
-
-- type: entity
-  id: ActionXenoPsychicRadiance
-  parent: ActionXenoBase
-  name: Psychic Radiance (100)
-  description: Radiate a psychic message to nearby minds.
-  components:
-  - type: InstantAction
-    itemIconStyle: NoItem
-    icon:
-      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
-      state: psychic_radiance
-    useDelay: 10
-    event: !type:XenoPsychicRadianceActionEvent
-  - type: RMCDazeableAction
-
-- type: entity
-  id: ActionXenoGiveOrder
-  parent: ActionXenoBase
-  name: Give Order (100)
-  description: Send a psychic order to the xenonid you are watching.
-  components:
-  - type: InstantAction
-    itemIconStyle: NoItem
-    icon:
-      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
-      state: queen_order
-    useDelay: 10
-    event: !type:XenoGiveOrderActionEvent
+    range: 12
+    checkCanAccess: false
+    event: !type:XenoPsychicActionEvent
   - type: RMCDazeableAction
 
 - type: entity

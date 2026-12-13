@@ -13,6 +13,9 @@ public abstract partial class SharedWGCavernStairsSystem : EntitySystem
         return HasComp<WGCavernLayerComponent>(_xform.GetMap(location));
     }
 
+    /// <summary>Whether a tile is on either landing of a cavern opening. Only the server tracks the holes.</summary>
+    public virtual bool IsNearOpening(EntityUid grid, Vector2i tile) => false;
+
     /// <summary>The ground tile at the top of stairs facing a direction: the one beside the hole they come up through.</summary>
     public static Vector2i ExitOf(Vector2i index, Direction direction)
     {

@@ -6,6 +6,11 @@ carrier). A vehicle is a grid-locked body that a driver steers from a walkable i
 (wheels, treads, armour, turrets and guns) are fitted to it and take the damage. Vehicles are admin-spawned; there is no
 supply console, lift or vendor.
 
+To drive between a planet and its caverns, stop in line with the stairs at the lip or foot, leave the engine
+running and the brake off, and use **Drive on cavern stairs**. SharedVehicleFallSystem checks the whole landing
+for floor, obstacles and occupants. A successful crossing keeps the heading and starts a five-second delay on
+the chassis. Driving off a ledge still uses normal fall damage.
+
 The game has no xenonids, marines, skills, squads or RMC power, so everything that depends on them was stripped.
 Wolfgate's own ride-on vehicles (`Content.Shared/Vehicle`: hoverbikes, janicarts, wheelchairs) are untouched; RMC's
 base layer is renamed `RMCVehicle*` so the two cannot clash.
@@ -221,6 +226,7 @@ The seat HUD also hosts hull and component health, vehicle switches, weapon sele
 - [`Content.Shared/_WG/Vehicles/Crushing/VehicleSmashRuleSystem.cs`](../../../Content.Shared/_WG/Vehicles/Crushing/VehicleSmashRuleSystem.cs)
 - [`Content.Shared/_WG/Vehicles/Falling/SharedVehicleFallSystem.cs`](../../../Content.Shared/_WG/Vehicles/Falling/SharedVehicleFallSystem.cs)
 - [`Content.Shared/_WG/Vehicles/Falling/SharedVehicleFallSystem.Landing.cs`](../../../Content.Shared/_WG/Vehicles/Falling/SharedVehicleFallSystem.Landing.cs)
+- [`Content.Shared/_WG/Vehicles/Falling/SharedVehicleFallSystem.Stairs.cs`](../../../Content.Shared/_WG/Vehicles/Falling/SharedVehicleFallSystem.Stairs.cs)
 - [`Content.Shared/_WG/Vehicles/Falling/VehicleFallComponent.cs`](../../../Content.Shared/_WG/Vehicles/Falling/VehicleFallComponent.cs)
 - [`Content.Shared/_WG/Vehicles/Falling/VehicleFellEvent.cs`](../../../Content.Shared/_WG/Vehicles/Falling/VehicleFellEvent.cs)
 - [`Content.Shared/_WG/Vehicles/Falling/WGVehicleParachuteSystem.cs`](../../../Content.Shared/_WG/Vehicles/Falling/WGVehicleParachuteSystem.cs)

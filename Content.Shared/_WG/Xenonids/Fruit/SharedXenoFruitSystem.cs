@@ -190,7 +190,7 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
         };
 
         args.PushMarkup(Loc.GetString("rmc-xeno-fruit-examine-base",
-            ("growthStatus", Loc.GetString(state))));
+            ("growthStatus", Loc.GetString(state))), -9);
 
         if (!HasComp<XenoComponent>(args.Examiner))
             return;
@@ -235,10 +235,17 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
 
     private void OnXenoSpeedFruitExamined(EntityUid uid, XenoFruitSpeedComponent fruit, ExaminedEvent args)
     {
-        if (!HasComp<XenoComponent>(args.Examiner))
+        if (!TryComp<XenoComponent>(args.Examiner, out var xenoComp) ||
+            !TryComp<MovementSpeedModifierComponent>(args.Examiner, out var movementSpeed) ||
+            !_prototype.TryIndex(xenoComp.Role, out var casteJob))
+        {
             return;
+        }
 
-        args.PushMarkup(Loc.GetString("rmc-xeno-fruit-speed", ("amount", fruit.SpeedModifier), ("time", fruit.Duration.TotalSeconds)), -12);
+        args.PushMarkup(Loc.GetString("rmc-xeno-fruit-speed",
+            ("caste", casteJob.LocalizedName),
+            ("amount", fruit.SpeedModifier / movementSpeed.BaseWalkSpeed * 100),
+            ("time", fruit.Duration.TotalSeconds)), -12);
     }
 
     private void OnXenoPlasmaFruitExamined(EntityUid uid, XenoFruitPlasmaComponent fruit, ExaminedEvent args)
@@ -419,6 +426,9 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
             return;
 
         // Check if target location valid
+        if (_xenoWeeds.BlocksCavernAccess(coordinates, xeno.Owner))
+            return;
+
         if (!CanPlantOnTilePopup(xeno, coordinates, args.CheckWeeds, out var popup))
         {
             _popup.PopupClient(popup, coordinates, xeno.Owner, PopupType.SmallCaution);
@@ -692,7 +702,7 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
         }
 
         // TODO: check for hive
-        if(!_hive.FromSameHive(fruit.Owner, user))
+        if (!_hive.FromSameHive(fruit.Owner, user))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-fruit-wrong-hive"), user, user, PopupType.SmallCaution);
             return false;

@@ -194,6 +194,8 @@
     name: rmc-xeno-acider-name
     description: rmc-xeno-acider-description
     popup: rmc-xeno-acider-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoRunner
   - type: CMArmor
     xenoArmor: 5
   - type: MovementSpeedModifier

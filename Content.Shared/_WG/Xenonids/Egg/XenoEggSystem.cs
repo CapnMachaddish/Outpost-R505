@@ -701,6 +701,9 @@ public sealed partial class XenoEggSystem : EntitySystem
             return false;
         }
 
+        if (_weeds.BlocksCavernAccess(coordinates, user))
+            return false;
+
         var tile = _map.TileIndicesFor(gridId, grid, coordinates);
         var anchored = _map.GetAnchoredEntities(gridId, grid, tile);
         hasHiveWeeds = _weeds.IsOnHiveWeeds((gridId, grid), coordinates);

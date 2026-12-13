@@ -6,6 +6,7 @@ using Content.Shared._WG.Xenonids.AcidMine;
 using Content.Shared._WG.Xenonids.Construction.DeployedTraps;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Insight;
+using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared._WG.Xenonids.Plasma;
 using Content.Shared.Coordinates;
 using Content.Shared.Coordinates.Helpers;
@@ -31,6 +32,7 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoWeedsSystem _weeds = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private XenoAcidMineSystem _acidMine = default!;
 
@@ -84,6 +86,9 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
             return;
         }
 
+        if (_weeds.BlocksCavernAccess(args.Target, xeno.Owner))
+            return;
+
         if (!_xenoPlasma.TryRemovePlasmaPopup((xeno.Owner, null), xeno.Comp.PlasmaCost))
             return;
 
@@ -123,7 +128,8 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
             {
                 var tileIndex = centerTile + orthoTile * i;
                 var tileCoords = new EntityCoordinates(gridId, _mapSystem.GridTileToLocal(gridId, grid, tileIndex).Position);
-                if(!_rmcMap.HasAnchoredEntityEnumerator<DeployTrapsBlockerComponent>(tileCoords, out _))
+                if (!_weeds.BlocksCavernAccess(gridId, tileIndex, null) &&
+                    !_rmcMap.HasAnchoredEntityEnumerator<DeployTrapsBlockerComponent>(tileCoords, out _))
                     DeployTraps(xeno, tileCoords, empowered);
             }
 

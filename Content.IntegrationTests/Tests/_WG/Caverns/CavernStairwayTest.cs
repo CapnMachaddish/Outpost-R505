@@ -6,7 +6,13 @@ using Content.IntegrationTests.Pair;
 using Content.Server._WG.Caverns;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._WG.Caverns;
+using Content.Shared._WG.Vehicles.Base;
+using Content.Shared._WG.Vehicles.Core;
+using Content.Shared._WG.Vehicles.Falling;
+using Content.Shared._WG.Xenonids.Construction;
+using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared.Damage;
+using Content.Shared.Mech.EntitySystems;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -66,6 +72,9 @@ public sealed class CavernStairwayTest
 
                     using (Assert.EnterMultipleScope())
                     {
+                        var access = server.System<WGCavernStairsSystem>();
+                        Assert.That(access.IsNearOpening(world.Ground, top), Is.True);
+                        Assert.That(access.IsNearOpening(world.Cavern, foot), Is.True);
                         Assert.That(ground.Stairways.ContainsKey(stairsTile), Is.True, $"{surfaceId}: the gate has no stairs under its edge.");
                         Assert.That(entMan.GetComponent<WGCavernStairsComponent>(ground.Stairways[stairsTile]).Open, Is.True,
                             $"{surfaceId}: the gate's stairs did not open the ground.");
@@ -140,8 +149,9 @@ public sealed class CavernStairwayTest
     /// A hole opened in the ground, as a blast or a shovel does, gets walkable stairs under it that come out on solid
     /// ground beside it, and a mob walks up and down them.
     /// </summary>
-    [Test]
-    public async Task AnOpenedHolesStairsAreWalked()
+    [TestCase(Mob)]
+    [TestCase("MechRipleyBattery")]
+    public async Task AnOpenedHolesStairsAreWalked(string walker)
     {
         const string surfaceId = "WGSurfaceMerak";
 
@@ -185,15 +195,121 @@ public sealed class CavernStairwayTest
                 }
             });
 
-            var mob = await SpawnSettled(pair, world.Cavern, TileCentre(foot));
+            var mob = await SpawnSettled(pair, world.Cavern, TileCentre(foot), walker);
+
+            var pilot = EntityUid.Invalid;
+            if (walker != Mob)
+            {
+                await server.WaitAssertion(() =>
+                {
+                    pilot = entMan.SpawnEntity(Mob, new EntityCoordinates(world.Cavern, TileCentre(foot)));
+                    Assert.That(server.System<SharedMechSystem>().TryInsert(mob, pilot), Is.True);
+                });
+            }
 
             var changes = await Walk(pair, mob, TileCentre(foot), TileCentre(exit));
             await server.WaitRunTicks(30);
             await AssertStands(pair, mob, world.Ground, exit, changes, "Walking up an opened hole's stairs");
+            if (pilot.Valid)
+                await server.WaitAssertion(() => Assert.That(entMan.GetComponent<TransformComponent>(pilot).MapUid, Is.EqualTo(world.Ground)));
 
             changes = await Walk(pair, mob, TileCentre(exit), TileCentre(foot));
             await server.WaitRunTicks(30);
             await AssertStands(pair, mob, world.Cavern, foot, changes, "Walking down an opened hole's stairs");
+            if (pilot.Valid)
+                await server.WaitAssertion(() => Assert.That(entMan.GetComponent<TransformComponent>(pilot).MapUid, Is.EqualTo(world.Cavern)));
+        }
+        finally
+        {
+            await Teardown(pair, world);
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Both approaches to a new shaft stay clear, and a driven tank can use it without crushing anyone.</summary>
+    [Test]
+    public async Task AerumnaStairAccess()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var vehicles = server.System<RMCVehicleSystem>();
+        var construction = server.System<SharedXenoConstructionSystem>();
+        var weeds = server.System<SharedXenoWeedsSystem>();
+
+        await EnableCaverns(pair);
+        await DisableClaims(pair);
+        var world = await BuildWorld(pair, "WGSurfaceAerumna");
+        try
+        {
+            foreach (var level in new[] { world.Ground, world.Cavern })
+                await LoadChunks(pair, level, Site - new Vector2i(8, 8), Site + new Vector2i(8, 8));
+
+            await ClearSite(pair, world, Site, 6);
+            await server.WaitPost(() => maps.SetTile(world.Ground, entities.GetComponent<MapGridComponent>(world.Ground), Site, Tile.Empty));
+            await server.WaitRunTicks(5);
+
+            await server.WaitAssertion(() =>
+            {
+                var ground = entities.GetComponent<WGCavernGroundComponent>(world.Ground);
+                var stairs = ground.Stairways[Site];
+                var down = entities.GetComponent<TransformComponent>(stairs).LocalRotation.GetCardinalDir().ToIntVec();
+                foreach (var level in new[] { world.Ground, world.Cavern })
+                {
+                    var side = level == world.Ground ? -down : down;
+                    var grid = entities.GetComponent<MapGridComponent>(level);
+                    var edge = new EntityCoordinates(level, TileCentre(Site + side * 4));
+                    var outside = new EntityCoordinates(level, TileCentre(Site + side * 5));
+                    var drone = entities.SpawnEntity("CMXenoDrone", edge);
+                    var builder = entities.GetComponent<XenoConstructionComponent>(drone);
+                    Assert.That(construction.CanSecreteOnTilePopup((drone, builder), "WallXenoResin", edge, true, false, false), Is.False);
+                    Assert.That(construction.CanPlaceXenoStructure(drone, edge, out var reason, false), Is.False);
+                    Assert.That(reason, Is.EqualTo("wg-xeno-cavern-access"));
+                    Assert.That(weeds.CanSpreadWeedsPopup((level, grid), edge.Position, null, null), Is.False);
+                    Assert.That(construction.CanPlaceXenoStructure(drone, outside, out _, false), Is.True);
+                    entities.DeleteEntity(drone);
+                }
+
+                var driver = entities.SpawnEntity(Mob, new EntityCoordinates(world.Ground, TileCentre(Site - down * 6)));
+                var tank = entities.SpawnEntity("VehicleTank", new EntityCoordinates(world.Ground, TileCentre(Site - down * 2)));
+                var chassis = entities.GetComponent<RMCVehicleComponent>(tank);
+                var fall = entities.GetComponent<VehicleFallComponent>(tank);
+                var engine = entities.GetComponent<WGVehicleEngineComponent>(tank);
+                var pose = entities.GetComponent<TransformComponent>(tank);
+                Assert.That(vehicles.TrySetOperator((tank, chassis), driver), Is.True);
+                Assert.That(fall.StairsAction, Is.Not.Null);
+                engine.Running = true;
+
+                bool Drive()
+                {
+                    var ev = new WGVehicleStairsActionEvent { Performer = driver };
+                    entities.EventBus.RaiseLocalEvent(driver, ev);
+                    return ev.Handled;
+                }
+
+                engine.ParkingBrake = true;
+                Assert.That(Drive(), Is.False, "A parked vehicle used the stairs.");
+                engine.ParkingBrake = false;
+                var wall = entities.SpawnEntity("WallSolid", new EntityCoordinates(world.Cavern, TileCentre(Site + down)));
+                Assert.That(Drive(), Is.False, "The vehicle skipped a wall at the foot of the stairs.");
+                entities.DeleteEntity(wall);
+
+                var blocker = entities.SpawnEntity(Mob, new EntityCoordinates(world.Cavern, TileCentre(Site + down * 2)));
+                Assert.That(Drive(), Is.False, "A tank should not be able to land on a mob.");
+                Assert.That(pose.MapUid, Is.EqualTo(world.Ground));
+                entities.DeleteEntity(blocker);
+                Assert.That(Drive(), Is.True, "The driver could not take the clear stairs down.");
+                Assert.That(pose.MapUid, Is.EqualTo(world.Cavern));
+                Assert.That(Drive(), Is.False, "The chassis immediately switched back.");
+                fall.NextStairs = TimeSpan.Zero;
+                Assert.That(Drive(), Is.True, "The driver could not take the clear stairs up.");
+                Assert.That(pose.MapUid, Is.EqualTo(world.Ground));
+                vehicles.TryRemoveOperator((tank, chassis));
+                Assert.That(fall.StairsAction, Is.Null);
+                entities.DeleteEntity(tank);
+            });
         }
         finally
         {
@@ -229,12 +345,12 @@ public sealed class CavernStairwayTest
     }
 
     /// <summary>Spawns a mob and gives it a second to settle.</summary>
-    private static async Task<EntityUid> SpawnSettled(TestPair pair, EntityUid map, Vector2 position)
+    private static async Task<EntityUid> SpawnSettled(TestPair pair, EntityUid map, Vector2 position, string prototype = Mob)
     {
         var server = pair.Server;
         var mob = EntityUid.Invalid;
 
-        await server.WaitPost(() => mob = server.EntMan.SpawnEntity(Mob, new EntityCoordinates(map, position)));
+        await server.WaitPost(() => mob = server.EntMan.SpawnEntity(prototype, new EntityCoordinates(map, position)));
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
         return mob;
     }
