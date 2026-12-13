@@ -318,6 +318,11 @@ public sealed partial class StorageUIController : UIController, IOnSystemChanged
                 var position = targetStorage.GetMouseGridPieceLocation(dragEnt, dragLoc);
                 var newLocation = new ItemStorageLocation(DraggingRotation, position);
 
+                // WOLFGATE START: a drop past the grid's edge threw in Reclaim and left the item stuck to the cursor, so it goes back
+                if (!_storage.ItemFitsInGridLocation((dragEnt, null), (sourceStorage, null), newLocation))
+                    newLocation = control.Location;
+                else
+                // WOLFGATE END
                 EntityManager.RaisePredictiveEvent(new StorageSetItemLocationEvent(
                     EntityManager.GetNetEntity(draggingGhost.Entity),
                     EntityManager.GetNetEntity(sourceStorage),

@@ -86,6 +86,29 @@ public sealed class AbilitiesTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A bullet can land after whoever fired it is gone, which threw while measuring the distance to them.</summary>
+    [Test]
+    public async Task AShotFromADeletedShooterIsIgnored()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitPost(() =>
+        {
+            LimbsTest.LayDeck(pair, map);
+            var shooter = entMan.SpawnEntity("MobCarp", LimbsTest.At(map, 8, 0));
+            var slasher = entMan.SpawnEntity("WGRemadeSlasher", LimbsTest.At(map, 0, 0));
+            entMan.DeleteEntity(shooter);
+
+            Assert.DoesNotThrow(() => LimbsTest.Hit(pair, slasher, "Piercing", 5, null, shooter));
+            Assert.That(entMan.System<WGAbilitySystem>().Find<WGDodgeAbility>(slasher)!.NextUse, Is.EqualTo(TimeSpan.Zero));
+            entMan.DeleteEntity(slasher);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ASlasherDodgesSidewaysWhenShotAndNotAgainAtOnce()
     {

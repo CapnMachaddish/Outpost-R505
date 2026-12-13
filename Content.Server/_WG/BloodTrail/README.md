@@ -44,7 +44,7 @@ a full stain lasts five prints, and a spot holds at most `MaxPrintsNearby` print
 ## Non-modular edits
 
 - [`Content.Server/Fluids/EntitySystems/AbsorbentSystem.cs`](../../Fluids/EntitySystems/AbsorbentSystem.cs)
-  - a mop used on bare floor washes the blood decals off the tile
+  - a mop used on bare floor, or a catwalk over it, washes the blood decals off the tile
   - the floor can drink all the water, so AddSolution may raise no change event
 
 <!-- WOLFGATE-GENERATED END -->

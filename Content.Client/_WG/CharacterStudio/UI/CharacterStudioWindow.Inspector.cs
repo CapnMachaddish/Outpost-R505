@@ -1028,7 +1028,7 @@ public sealed partial class CharacterStudioWindow
             }
             else if (PickedMarking is { } picked)
             {
-                var png = file.Length <= CustomMarkingPng.MaxFileBytesFor(canvas) ? file.CopyToArray() : null;
+                var png = file.Length <= CustomMarkingPng.MaxFileBytesFor(CustomMarkingRules.LargeFrameSize) ? file.CopyToArray() : null;
                 if (png != null && CustomMarkingPng.Read(png, Math.Min(canvas, CustomMarkingPng.CanvasOf(png))) is { } art)
                 {
                     // A saved marking's art keeps the size it was saved with.
@@ -1039,7 +1039,8 @@ public sealed partial class CharacterStudioWindow
                 }
                 else
                 {
-                    SetStatus(Loc.GetString("wg-custom-marking-error-import"), true);
+                    var needsLargeBody = png != null && CustomMarkingPng.NeedsLargeBody(png, canvas);
+                    SetStatus(Loc.GetString(needsLargeBody ? "wg-custom-marking-error-import-large" : "wg-custom-marking-error-import"), true);
                 }
             }
         }

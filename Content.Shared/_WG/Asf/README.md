@@ -5,7 +5,8 @@ sector. It coexists with the TSF rather than replacing or fighting it. Purple is
 good shields, lasers first and a few self-loading torpedoes.
 
 Players join at ASF Lantern Post (`WGAsfLantern`, `Resources/Prototypes/_WG/Asf/lantern.yml`) as Envoy, Enforcer,
-Field Researcher or Colonist. It is a base ship that spawns as a mobile POI (no ForceAnchor) with gyroscopes and a
+Field Researcher or Colonist. Their IDs are keyed to a crew record at the post, for ship doors, but they are left out of
+the sector's records and the bounty board's list of targets. It is a base ship that spawns as a mobile POI (no ForceAnchor) with gyroscopes and a
 station anchor. Its hull follows the Starsector Apogee at about Saturn size (35x74 tiles): a hammerhead bow, a narrow
 spine, flared shoulders with the docks, a pinched waist and a wide engineering stern. From bow to stern:
 
@@ -270,6 +271,9 @@ The wardrobe sprites and the seven hulls come from
 
 ## Non-modular edits
 
+- [`Content.Server/_NF/BountyContracts/BountyContractSystem.Ui.cs`](../../../Content.Server/_NF/BountyContracts/BountyContractSystem.Ui.cs)
+  - whose crew can't be picked as a contract's target
+  - ASF crew have a record at their station and on ships they buy, but aren't listed as targets
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/loot.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/loot.yml): ASF crystal bounties
 - [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml)
 - [`Resources/Prototypes/_Mono/Guidebook/shipyard.yml`](../../../Resources/Prototypes/_Mono/Guidebook/shipyard.yml)

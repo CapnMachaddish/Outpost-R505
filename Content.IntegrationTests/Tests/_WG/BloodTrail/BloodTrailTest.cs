@@ -345,6 +345,36 @@ public sealed class BloodTrailTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A catwalk takes the click meant for the floor under it, so mopping it washes that floor.</summary>
+    [Test]
+    public async Task MopWashesPrintsUnderCatwalk()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var decals = entMan.System<DecalSystem>();
+        var solutions = entMan.System<SharedSolutionContainerSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var human = SpawnOnFloor(entMan, map);
+            var spot = new EntityCoordinates(map.Grid, 2.5f, 0.5f);
+            Assert.That(decals.TryAddDecal(Paint, new EntityCoordinates(map.Grid, 2, 0), out _, cleanable: true), Is.True);
+            var catwalk = entMan.SpawnEntity("Catwalk", spot);
+
+            var mop = entMan.SpawnEntity(Mop, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            entMan.RemoveComponent<UseDelayComponent>(mop);
+            Assert.That(solutions.TryGetSolution(mop, AbsorbentComponent.SolutionName, out var soln, out _), Is.True);
+            Assert.That(solutions.TryAddReagent(soln!.Value, Water, 20), Is.True);
+
+            entMan.System<SharedInteractionSystem>().InteractDoAfter(human, mop, catwalk, spot, true);
+            Assert.That(decals.GetDecalsIntersecting(map.Grid, Floor).Select(entry => entry.Decal.Id), Does.Not.Contain(Paint));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// Mopping a small blood puddle on a printed tile: the floor drinks all the mop's water, and the emptied puddle
     /// must still go rather than stay as an unmoppable 0u puddle.

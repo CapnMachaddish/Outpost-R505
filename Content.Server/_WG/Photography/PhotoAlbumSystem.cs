@@ -329,6 +329,7 @@ public sealed partial class PhotoAlbumSystem : EntitySystem
             && _storage.Insert(back.Value, album, out _, playSound: false))
             return;
 
-        _hands.PickupOrDrop(mob, album, checkActionBlocker: false);
+        // A saved album loads outside any map, so with no room it has to be moved to the mob rather than left where it is.
+        _hands.PickupOrDrop(mob, album, checkActionBlocker: false, dropNear: true);
     }
 }

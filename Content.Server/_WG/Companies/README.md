@@ -37,7 +37,9 @@ character loadout. At every spawn as that character, the company pays for each e
 per member per round, so respawning can't farm it), then the member's bank, and anything neither can pay for is skipped. The items go into the bag, or the hands if it's full.
 Custom rank icons also replace the job icon on HUDs, the examine card, the ghost orbit menu, the crew manifest, crew
 monitoring and criminal records: the ID carries the rank, and the station record and suit sensor status copy it.
-Job icon presets in the rank icon editor are read by the server, because packaged clients pack RSIs into one file.
+Job icon presets in the rank icon editor are read by the client (`WGIconPixelReader`), which draws the icon once into a
+small render target. Reading single pixels off the loaded texture copies its whole atlas for each one and ran clients
+out of memory.
 
 Payroll counts a minute at a time while a member plays the character the membership belongs to: a living or critical
 body spawned from it, not a ghost, not AFK. Each full hour pays the rank's wage from the account into the character's
@@ -179,6 +181,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Client/_WG/Companies/WGCompanyWindow.Hangar.cs`](../../../Content.Client/_WG/Companies/WGCompanyWindow.Hangar.cs)
 - [`Content.Client/_WG/Companies/WGCompanyWindow.Join.cs`](../../../Content.Client/_WG/Companies/WGCompanyWindow.Join.cs)
 - [`Content.Client/_WG/Companies/WGCompanyWindow.Members.cs`](../../../Content.Client/_WG/Companies/WGCompanyWindow.Members.cs)
+- [`Content.Client/_WG/Companies/WGIconPixelReader.cs`](../../../Content.Client/_WG/Companies/WGIconPixelReader.cs)
 
 ### Integration tests
 
@@ -214,6 +217,7 @@ tables via `ServerDbBase.Companies`); it reloads at each round restart once pend
 - [`Content.Client/Lobby/UI/CharacterSetupGui.xaml.cs`](../../../Content.Client/Lobby/UI/CharacterSetupGui.xaml.cs): the character list names their company
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs)
 - [`Content.Client/Medical/CrewMonitoring/CrewMonitoringWindow.xaml.cs`](../../../Content.Client/Medical/CrewMonitoring/CrewMonitoringWindow.xaml.cs): rank icon
+- [`Content.Client/RoundEnd/RoundEndSummaryWindow.cs`](../../../Content.Client/RoundEnd/RoundEndSummaryWindow.cs): one bad tag in this text threw and lost the whole window
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs)
   - test players have no playtime
   - tests check balances without the creation fee

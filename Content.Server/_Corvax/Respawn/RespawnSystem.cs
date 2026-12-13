@@ -121,6 +121,11 @@ public sealed partial class RespawnSystem : EntitySystem
         if (e.Mind.Comp.UserId is null)
             return;
 
+        // WOLFGATE(Respawn) START: the round restart wipes every mind, which started a timer that ran on into the new round
+        if (_ticker.RunLevel == GameRunLevel.PreRoundLobby)
+            return;
+        // WOLFGATE END
+
         // Mob is dead, don't reset spawn timer twice
         if (TryComp<MobStateComponent>(entity, out var state) && state.CurrentState == MobState.Dead)
             return;

@@ -61,6 +61,7 @@ the window). UI files match wizden 2d25896763.
   - wizden#41272
   - wizden#41272, comma added
   - wizden#41272 MIDI min volume, plus a player check upstream lacks.
+- [`Content.Server/Instruments/SwappableInstrumentSystem.cs`](../../../Content.Server/Instruments/SwappableInstrumentSystem.cs): a mob that is its own instrument, such as a harpy, picks its style itself
 - [`Content.Shared/Instruments/SharedInstrumentComponent.cs`](../../../Content.Shared/Instruments/SharedInstrumentComponent.cs)
   - wizden#41272 MIDI min volume.
   - wizden#41272

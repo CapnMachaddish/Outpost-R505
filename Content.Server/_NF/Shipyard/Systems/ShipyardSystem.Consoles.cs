@@ -436,7 +436,7 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
             WGCreateBuyerRecord(shuttleStation.Value, targetId, player);
         // WOLFGATE END
         _records.Synchronize(shuttleStation!.Value);
-        // WOLFGATE(LiveFixes): a market outpost's console sells ships but keeps no records
+        // WOLFGATE(LiveFixes): a ship console can stand on a station that keeps no crew records
         // _records.Synchronize(station);
         if (HasComp<StationRecordsComponent>(station)) _records.Synchronize(station);
 

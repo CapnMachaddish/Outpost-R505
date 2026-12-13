@@ -304,6 +304,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - the client's GunPredictionSystem handles its predicted copies
   - a reflected projectile is no longer the shooter's predicted bullet, so stop hiding it from them
   - skip these for a shooter whose own predicted copy already played them
+  - an item that is only a projectile once shot, such as bread, drags on the floor unless it is in flight
 - [`Content.Shared/Weapons/Hitscan/Events/HitscanEvents.cs`](../../../Content.Shared/Weapons/Hitscan/Events/HitscanEvents.cs): predicted hitscan
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanBasicRaycastSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanBasicRaycastSystem.cs)
   - a chained beam passes through its shooter and the targets it already hit

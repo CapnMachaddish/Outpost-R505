@@ -2,15 +2,21 @@ using System.Numerics;
 using Content.Server._WG.Cleaning;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
+using Content.Shared.Tag;
 using Content.Shared.Timing;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.Fluids.EntitySystems;
 
 public sealed partial class AbsorbentSystem
 {
     [Dependency] private WGDecalCleaningSystem _decalCleaning = default!;
+    [Dependency] private TagSystem _tag = default!;
+
+    /// <summary>Entities that cover a floor without hiding it, so a click on one is meant for the floor.</summary>
+    private static readonly ProtoId<TagPrototype> CatwalkTag = "Catwalk";
 
     /// <summary>
     /// A mop used on bare floor washes the cleanable decals off that tile: footprints, drag marks, blood and dirt

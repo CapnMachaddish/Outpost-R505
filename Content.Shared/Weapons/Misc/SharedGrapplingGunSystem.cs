@@ -295,6 +295,14 @@ public abstract partial class SharedGrapplingGunSystem : VirtualController
             return;
 
 
+        // WOLFGATE(LiveFixes) START: the gun can be on another map when its hook lands, as on a ship that has gone to FTL, and no rope spans maps
+        if (Transform(args.Weapon).MapID != Transform(uid).MapID)
+        {
+            Ungrapple((args.Weapon, grapple), true);
+            return;
+        }
+        // WOLFGATE END
+
         var grapplePos = _transform.GetWorldPosition(args.Weapon);
         var hookPos = _transform.GetWorldPosition(uid);
         if ((grapplePos - hookPos).Length() >= grapple.RopeMaxLength)

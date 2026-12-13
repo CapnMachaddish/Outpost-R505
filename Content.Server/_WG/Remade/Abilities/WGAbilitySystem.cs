@@ -77,6 +77,7 @@ public sealed partial class WGAbilitySystem : EntitySystem
         if (!args.DamageIncreased
             || args.Origin is not { } origin
             || origin == ent.Owner
+            || TerminatingOrDeleted(origin) // Its shot can land after the shooter is gone.
             || ent.Comp.Active != null
             || _mobState.IsDead(ent))
         {

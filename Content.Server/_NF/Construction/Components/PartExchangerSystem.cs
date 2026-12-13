@@ -310,7 +310,7 @@ public sealed partial class PartExchangerSystem : EntitySystem
             foreach (var partState in partSet)
             {
                 if (!partState.state.InContainer)
-                    _storage.Insert(uid, partState.part, out _, playSound: false);
+                    _storage.Insert(storageEnt, partState.part, out _, playSound: false); // WOLFGATE(LiveFixes): into the exchanger; the frame has no storage, so the parts fell on the floor
             }
         }
     }

@@ -101,8 +101,8 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
 
     private void OnAfterInteract(EntityUid uid, AbsorbentComponent component, AfterInteractEvent args)
     {
-        // WOLFGATE(BloodTrail) START: a mop used on bare floor washes the blood decals off the tile
-        if (args.CanReach && !args.Handled && args.Target == null)
+        // WOLFGATE(BloodTrail) START: a mop used on bare floor, or a catwalk over it, washes the blood decals off the tile
+        if (args.CanReach && !args.Handled && (args.Target == null || _tag.HasTag(args.Target.Value, CatwalkTag)))
         {
             args.Handled = TryMopFloor(args.User, args.Used, component, args.ClickLocation);
             return;

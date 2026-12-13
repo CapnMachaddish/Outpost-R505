@@ -444,15 +444,17 @@ public sealed partial class CustomMarkingLibraryWindow : CustomMarkingWindow
             // A 64 sheet is only art for a character with a 64 custom body.
             CustomMarkingArt? art = null;
             var canvas = _system.BodyCanvas(_profile());
-            if (file.Length <= CustomMarkingPng.MaxFileBytesFor(canvas))
+            var needsLargeBody = false;
+            if (file.Length <= CustomMarkingPng.MaxFileBytesFor(CustomMarkingRules.LargeFrameSize))
             {
                 var png = file.CopyToArray();
                 art = CustomMarkingPng.Read(png, Math.Min(canvas, CustomMarkingPng.CanvasOf(png)));
+                needsLargeBody = CustomMarkingPng.NeedsLargeBody(png, canvas);
             }
 
             if (art == null)
             {
-                SetStatus("wg-custom-marking-error-import", true);
+                SetStatus(needsLargeBody ? "wg-custom-marking-error-import-large" : "wg-custom-marking-error-import", true);
                 return;
             }
 

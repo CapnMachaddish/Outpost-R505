@@ -16,6 +16,23 @@ namespace Content.IntegrationTests.Tests._WG.WolfChem.Narcotics;
 [TestOf(typeof(WGAnalyzerConditionsSystem))]
 public sealed class AnalyzerConditionsTest
 {
+    /// <summary>Simple mobs have no organs; asking for theirs logged an error every scan tick.</summary>
+    [Test]
+    public async Task MobWithoutABodyIsReadAsEmpty()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var carp = server.EntMan.SpawnEntity("MobCarp", map.GridCoords);
+            Assert.That(server.System<WGAnalyzerConditionsSystem>().Build(carp).Drugs, Is.Empty);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ConditionsTest()
     {

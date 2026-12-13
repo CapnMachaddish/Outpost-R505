@@ -185,6 +185,7 @@ wg-custom-marking-error-full = Your library is full. Delete a marking first.
 wg-custom-marking-error-blocked = An admin blocked this art.
 wg-custom-marking-error-daily = You cannot save more new drawings today. Try again tomorrow.
 wg-custom-marking-error-import = The file must be a 64x64 or 32x32 PNG, or an exported file of a marking.
+wg-custom-marking-error-import-large = This marking was drawn on a 64x64 body. To import it, select a character that has a 64x64 custom body.
 wg-custom-marking-error-export = The game cannot save the file.
 
 wg-custom-marking-admin-remove = Remove custom markings

@@ -15,7 +15,7 @@ Errors from the first day of the v295 live logs (2026-11-29):
 
 - A grappling gun whose hook is deleted without an ungrapple, such as one despawning in flight, kept pointing at it, so
   every state sent for the gun failed to resolve the hook. `WGGrapplingHookCleanupSystem` ungrapples it.
-- A ship bought at a console whose station keeps no records (a market outpost) no longer syncs that station's records.
+- A ship bought at a console whose station keeps no crew records no longer syncs that station's records.
 - A drop sent at coordinates on no entity is ignored instead of converted with an error.
 - A melee hit that destroys its target no longer flashes the deleted target.
 - An admin alert whose source was deleted goes out without a follow link.
@@ -104,7 +104,8 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - extensions are capped
   - a watched grid can be deleted before the rule ends
   - count each extension against the cap
-- [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): a market outpost's console sells ships but keeps no records
+- [`Content.Server/_NF/Construction/Components/PartExchangerSystem.cs`](../../_NF/Construction/Components/PartExchangerSystem.cs): into the exchanger; the frame has no storage, so the parts fell on the floor
+- [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): a ship console can stand on a station that keeps no crew records
 - [`Content.Server/_NF/StationEvents/Components/BluespaceErrorRuleComponent.cs`](../../_NF/StationEvents/Components/BluespaceErrorRuleComponent.cs): a vault guarded from nearby never left
 - [`Content.Server/_NF/StationEvents/Events/BluespaceCargoRule.cs`](../../_NF/StationEvents/Events/BluespaceCargoRule.cs)
   - with no free tile, the grid's own coordinates were on the map and could anchor to another grid
@@ -126,6 +127,8 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.GridMap.cs`](../../Explosion/EntitySystems/ExplosionSystem.GridMap.cs): a neighbour's change in the same batch may have added this tile already
 - [`Content.Server/Inventory/ServerInventorySystem.cs`](../../Inventory/ServerInventorySystem.cs): a polymorph to or from a body with no inventory has nothing to transfer, not an error
 - [`Content.Server/NPC/HTN/PrimitiveTasks/Operators/Interactions/AltInteractOperator.cs`](../../NPC/HTN/PrimitiveTasks/Operators/Interactions/AltInteractOperator.cs): the planned target can be eaten or deleted before the NPC reaches it
+- [`Content.Server/Procedural/DungeonSystem.Rooms.cs`](../../Procedural/DungeonSystem.Rooms.cs): a wall or grille over a tile the room leaves out has nothing to anchor to when the grid has none there
+- [`Content.Server/Shuttles/Systems/SpaceGarbageSystem.cs`](../../Shuttles/Systems/SpaceGarbageSystem.cs): an earlier handler of the same collision may have deleted either one
 - [`Content.Server/StationRecords/Components/GeneralStationRecordConsoleComponent.cs`](../../StationRecords/Components/GeneralStationRecordConsoleComponent.cs): not saved; a set filter has no serializer and failed the ship copy
 - [`Content.Server/Temperature/Systems/TemperatureSystem.cs`](../../Temperature/Systems/TemperatureSystem.cs)
   - a cold threshold at or below 0 K means no cold damage; the curve gave NaN there
@@ -141,6 +144,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.Shared/Species/Systems/GibActionSystem.cs`](../../../Content.Shared/Species/Systems/GibActionSystem.cs): a later state change tried to remove the old action again
 - [`Content.Shared/Station/SharedStationSpawningSystem.cs`](../../../Content.Shared/Station/SharedStationSpawningSystem.cs): a mob deleted during spawn can't take gear
 - [`Content.Shared/Store/Components/StoreComponent.cs`](../../../Content.Shared/Store/Components/StoreComponent.cs): not saved; a ship copy can't reference the map it left, and a loaded copy has no refund map
+- [`Content.Shared/Weapons/Misc/SharedGrapplingGunSystem.cs`](../../../Content.Shared/Weapons/Misc/SharedGrapplingGunSystem.cs): the gun can be on another map when its hook lands, as on a ship that has gone to FTL, and no rope spans maps
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs): a round deleted in its slot goes out as empty instead of failing to resolve
 - [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Removed saved configurator lists that held invalid entity references.
 - [`Resources/migration.yml`](../../../Resources/migration.yml)

@@ -2,6 +2,7 @@ using Content.Server.Body.Components;
 using Content.Server.EntityEffects.Effects;
 using Content.Server.EntityEffects.Effects.StatusEffects;
 using Content.Shared._WG.WolfChem.Narcotics;
+using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
@@ -171,6 +172,10 @@ public sealed class WGAnalyzerConditionsSystem : EntitySystem
     /// </summary>
     private List<Found> Contents(EntityUid body)
     {
+        // Simple mobs and mechs can be scanned and have no organs to ask for.
+        if (!HasComp<BodyComponent>(body))
+            return new List<Found>();
+
         var quantities = new Dictionary<(EntityUid, string), (FixedPoint2 Quantity, float Rate, bool Stomach)>();
         foreach (var organ in _body.GetBodyOrganEntityComps<MetabolizerComponent>(body))
         {

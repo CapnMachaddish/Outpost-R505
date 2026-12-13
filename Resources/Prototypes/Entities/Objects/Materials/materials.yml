@@ -425,6 +425,7 @@
       Diamond: 100
   - type: PirateBountyItem # Frontier
     id: MaterialDiamond # Frontier
+  - type: ConstructionMaterials # WOLFGATE: construction boxes and bags take diamonds like every other refined material
 
 - type: entity
   parent: MaterialDiamond

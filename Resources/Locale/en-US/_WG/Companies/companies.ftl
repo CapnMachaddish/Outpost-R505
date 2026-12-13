@@ -329,7 +329,7 @@ wg-company-error-job = You can't play your rank's base job.
 wg-company-error-no-slot = No station has a free slot for your rank's base job.
 
 wg-company-round-end-header = [bold]Companies[/bold]
-wg-company-round-end-company = [color={ $colour }][bold][{ $tag }] { $name }[/bold][/color]: { $members } { $members ->
+wg-company-round-end-company = [color={ $colour }][bold]\[{ $tag }\] { $name }[/bold][/color]: { $members } { $members ->
     [one] member
    *[other] members
 } played { $hours } h, { $joined } joined, { $crews } { $crews ->
