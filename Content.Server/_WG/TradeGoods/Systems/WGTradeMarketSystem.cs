@@ -69,6 +69,7 @@ public sealed partial class WGTradeMarketSystem : EntitySystem
     private void OnCleanup(RoundRestartCleanupEvent args)
     {
         _pending.Clear();
+        _buys.Clear();
         _exchange = null;
     }
 

@@ -1,0 +1,28 @@
+# A segment is a torso's worth of material, as it is the largest limb there is.
+- type: latheRecipe
+  id: WGSynthTail
+  result: WGBioSynthTail
+  completetime: 5
+  materials:
+    Biomass: 5
+
+- type: latheRecipe
+  id: WGSynthSegment
+  result: WGBioSynthSegment
+  completetime: 10
+  materials:
+    Biomass: 14
+
+- type: latheRecipe
+  parent: BaseIPCLimbRecipe
+  id: WGBodyRigTailIPC
+  result: WGBodyRigTailIPC
+
+- type: latheRecipe
+  parent: BaseIPCLimbRecipe
+  id: WGBodyRigSegmentIPC
+  result: WGBodyRigSegmentIPC
+  materials:
+    Steel: 500
+    Plastic: 200
+    Glass: 500

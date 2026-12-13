@@ -243,6 +243,16 @@
   - WGContractorClothingUniformJumpskirtBlueshieldOfficer
   - WGContractorClothingUniformJumpsuitBlueshieldShirt
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssBasic
+  - WGLoadoutMoyoAbyssCommoner
+  - WGLoadoutMoyoAbyssCartel
+  - WGLoadoutMoyoAbyssSailor
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
+  # WOLFGATE END
 
   fallbacks:
   - ContractorClothingUniformJumpsuitColorGrey
@@ -350,6 +360,7 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit # WOLFGATE(Moyo): the abyssal hardsuit, beside the basic one
   - ContractorClothingOuterHardsuitVoidParamed
   ## Mono start
   - ContractorClothingOuterHardsuitAtmos
@@ -385,6 +396,9 @@
   - WGLoadoutClothingSuitArmorCustom #WOLFGATE: Adds custom armor vest and armored labcoat for vagrants
   - WGLoadoutClothingSuitArmorLabCoat #WOLFGATE: Adds custom armor vest and armored labcoat for vagrants
   - WGLoadoutClothingSuitTacticalMaidApron #WOLFGATE(Clothing): Adding tactical maid clothes for vagrants
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronOveralls
   - WGMeridianLoadoutClothingSuitApronOverallsLoneskirt
@@ -534,6 +548,10 @@
   - WGMeridianLoadoutClothingSuitWarmSweater
   - WGMeridianLoadoutClothingSuitWoolcoat
   - WGMeridianLoadoutClothingSuitWornshirt
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
   # WOLFGATE END
 # - ContractorClothingOuterWinterCap # Mono: remove captain gear from contractor
   - ContractorClothingOuterWinterMusician
@@ -699,6 +717,9 @@
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingShoesCookflops
   - WGMeridianLoadoutClothingShoesWorkbootsMiningHeeled
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoAbyssThighhighs
   # WOLFGATE END
 #  - ContractorClothingShoesBootsWinterCMO # Temp removed for MOM. Will return if replaced.
   - ContractorClothingShoesBootsWinterQM
@@ -971,6 +992,9 @@
   - WGMeridianLoadoutClothingGlovesColorPlasmamanCargo
   - WGMeridianLoadoutClothingGlovesColorPlasmamanExplorer
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoAbyssGloves
+  # WOLFGATE END
 # - ContractorClothingHandsGlovesCaptain
   - ContractorClothingHandsGlovesColorWhite
   # WOLFGATE(ClownCosmetics) START
@@ -1033,6 +1057,9 @@
   - ContractorClothingNeckCloakCapFormal
   - ContractorClothingNeckCloakQm
   - ContractorClothingNeckMantleQM
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssHoodedCloak
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingAccessoryAntiSecPin
   - WGMeridianLoadoutClothingAccessoryArmbandCargo
@@ -1201,6 +1228,9 @@
   - WGMeridianLoadoutClothingNeckWreath
   - WGMeridianLoadoutClothingNeckWreathIcewing
   - WGMeridianLoadoutClothingNeckWreathMagmawing
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoCoolingField
   # WOLFGATE END
 #  - ContractorClothingCloakCmo # Temp removed for MOM. Will return if replaced.
 #  - ContractorClothingNeckMantleCMO # Temp removed for MOM. Will return if replaced.
@@ -1481,11 +1511,13 @@
   - ContractorBoxSurvivalNFNitrogenExtended
   - ContractorBoxSurvivalNFVaporExtended
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
   fallbacks:
   - ContractorBoxSurvivalNFOxygenExtended
   - ContractorBoxSurvivalNFNitrogenExtended
   - ContractorBoxSurvivalNFVaporExtended
   - WGContractorBoxSurvivalSynthetic # WOLFGATE(Synthetics): a synthetic body's box, in place of the breather ones
+  - WGContractorBoxSurvivalMoyo # WOLFGATE(Moyo): a Moyo's kit, in place of the breather boxes
 
 - type: loadoutGroup
   id: ContractorEncryptionKey

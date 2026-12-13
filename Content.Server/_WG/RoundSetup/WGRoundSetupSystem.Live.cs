@@ -83,7 +83,7 @@ public sealed partial class WGRoundSetupSystem
             Job = _liveJobs.MindTryGetJobId(mind, out var job) ? job?.Id : null };
         // The lobby portrait only matches when the character still selected is the one being played.
         if (_preferences.GetPreferencesOrNull(session.UserId)?.SelectedCharacter is HumanoidCharacterProfile profile && profile.Name == name)
-            member.Portrait = new WGCrewPortrait(profile.Name, profile.Species.Id, profile.Sex, profile.Appearance.Clone());
+            member.Portrait = new WGCrewPortrait(profile.Name, profile.Species.Id, profile.Sex, profile.Appearance.Clone(), profile.BodyRig);
         RegisterMember(lobby, session, member);
         CaptureCrewCard(member, session);
         SyncCrewShips();

@@ -52,6 +52,9 @@ public sealed partial class WGRoundSetupSystem
                && FindLobby(session.UserId) == null;
     }
 
+    /// <summary>Whether a player is being spawned at this moment.</summary>
+    public bool IsSpawning(ICommonSession session) => _pendingSpawns.ContainsKey(session.UserId);
+
     /// <summary>Whether a station isn't a private scenario station.</summary>
     public bool IsStandardStation(EntityUid station) => !IsScenarioStation(station);
 
@@ -397,17 +400,30 @@ public sealed partial class WGRoundSetupSystem
             station = selected.Value;
             return true;
         }
+        var best = int.MaxValue;
+        var found = false;
         var query = EntityQueryEnumerator<StationJobsComponent, StationSpawningComponent>();
         while (query.MoveNext(out var candidate, out _, out _))
         {
-            if (IsStandardStation(candidate) && !IsPlayerShip(candidate) &&
-                _jobs.TryGetJobSlot(candidate, member.Job, out var slots) && slots != 0)
-            {
-                station = candidate;
-                return true;
-            }
+            if (!IsStandardStation(candidate) || IsPlayerShip(candidate) ||
+                !_jobs.TryGetJobSlot(candidate, member.Job, out var slots) || slots == 0)
+                continue;
+            var order = LobbyOrder(candidate);
+            if (found && order >= best)
+                continue;
+            station = candidate;
+            best = order;
+            found = true;
         }
-        return false;
+        return found;
+    }
+
+    /// <summary>A station's place in the lobby's station picker, lowest first; one without a place comes last.</summary>
+    public int LobbyOrder(EntityUid station)
+    {
+        return TryComp<ExtraStationInformationComponent>(station, out var info) && info.LobbySortOrder != 0
+            ? info.LobbySortOrder
+            : int.MaxValue;
     }
 
     /// <summary>Places an authorized crew member on their scenario's surviving deck.</summary>

@@ -1,4 +1,5 @@
 using Content.Shared._EinsteinEngines.Language;
+using Content.Shared._WG.Modsuits.Systems;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -37,8 +38,12 @@ public sealed partial class ModJumpJetModuleComponent : Component
 [RegisterComponent, NetworkedComponent]
 public sealed partial class ModJointTorsionModuleComponent : Component
 {
+    /// <summary>
+    /// Joules a tile walked puts back: TG's 0.3 of the default drain, in the same units as the suit's drain, so one
+    /// module walking at full pace about covers an idle suit.
+    /// </summary>
     [DataField]
-    public float ChargePerTile = 0.4f;
+    public float ChargePerTile = 0.3f * ModSuitSystem.TgCostUnit * ModSuitSystem.PowerDrainScale;
 
     [DataField]
     public float MaxTilesPerUpdate = 2f;

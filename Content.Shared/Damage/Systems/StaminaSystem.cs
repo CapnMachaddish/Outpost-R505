@@ -80,7 +80,7 @@ public sealed partial class StaminaSystem : EntitySystem
         }
     }
 
-    private void OnShutdown(EntityUid uid, StaminaComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, StaminaComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (MetaData(uid).EntityLifeStage < EntityLifeStage.Terminating)
         {
@@ -127,6 +127,14 @@ public sealed partial class StaminaSystem : EntitySystem
             return;
 
         var damage = args.PushProbability * component.CritThreshold;
+        // WOLFGATE(MeleeCombat) START: a shove into a raised guard only winds its target, so it can't floor a guarding fighter
+        if (_wgMeleeCombat.TryGuardShove(uid, args.Source, damage))
+        {
+            args.PopupPrefix = "disarm-action-shove-";
+            args.Handled = true;
+            return;
+        }
+        // WOLFGATE END
         TakeStaminaDamage(uid, damage, component, source: args.Source);
 
         args.PopupPrefix = "disarm-action-shove-";

@@ -411,7 +411,7 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         if (!HasComp<ActorComponent>(body))
             return;
 
-        var id = strain == WGWarmthStrain.Cold ? "wg-warmth-cold-start" : "wg-warmth-heat-start";
+        var id = strain == WGWarmthStrain.Cold ? comp.ColdStart : comp.HeatStart;
         _popup.PopupEntity(Loc.GetString(id), body, body, PopupType.MediumCaution);
         comp.NextSign = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(15f, 25f));
     }
@@ -426,10 +426,9 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
         if (now >= comp.NextSign)
         {
             comp.NextSign = now + TimeSpan.FromSeconds(_random.NextFloat(20f, 35f));
-            var id = strain == WGWarmthStrain.Cold
-                ? _random.Pick(ColdSigns)
-                : _random.Pick(HeatSigns);
-            _popup.PopupEntity(Loc.GetString(id), body, body, PopupType.SmallCaution);
+            var signs = strain == WGWarmthStrain.Cold ? comp.ColdSigns : comp.HeatSigns;
+            if (signs.Count > 0)
+                _popup.PopupEntity(Loc.GetString(_random.Pick(signs)), body, body, PopupType.SmallCaution);
         }
 
         if (now < comp.NextVisibleSign)
@@ -442,15 +441,9 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
             return;
         }
 
-        _popup.PopupEntity(Loc.GetString("wg-warmth-sweat-others", ("target", Identity.Entity(body, EntityManager))),
+        _popup.PopupEntity(Loc.GetString(comp.SweatOthers, ("target", Identity.Entity(body, EntityManager))),
             body, Filter.PvsExcept(body), true);
     }
-
-    private static readonly string[] ColdSigns =
-        { "wg-warmth-cold-sign-1", "wg-warmth-cold-sign-2", "wg-warmth-cold-sign-3" };
-
-    private static readonly string[] HeatSigns =
-        { "wg-warmth-heat-sign-1", "wg-warmth-heat-sign-2", "wg-warmth-heat-sign-3" };
 
     /// <summary>A share rounded to the 5% steps the client is told about.</summary>
     private static int Quantize(float share) => (int) MathF.Round(share * 20f);

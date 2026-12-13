@@ -182,7 +182,8 @@ namespace Content.Server.Body.Systems
                 }
 
                 // Frontier: all cryogenic reagents in the solution should be processed, others should be limited (buff cryo meds)
-                if (reagents >= ent.Comp1.MaxReagentsProcessable && !proto.Metabolisms.ContainsKey("Cryogenic"))
+                // WOLFGATE(Wolfmed): a lung takes every gas of a breath, past the cap
+                if (reagents >= ent.Comp1.MaxReagentsProcessable && !proto.Metabolisms.ContainsKey("Cryogenic") && !WGBreathedGas(ent, proto))
                     continue;
                 // End Frontier
 

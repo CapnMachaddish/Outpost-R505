@@ -61,7 +61,7 @@ public sealed class AugmentRespawnTest
         }
 
         var augmented = HumanoidCharacterProfile.DefaultWithSpecies("Human")
-            .WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            .WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
             })
@@ -77,14 +77,14 @@ public sealed class AugmentRespawnTest
         ProtoId<WGAugmentPrototype> eyes = "WGAugmentCyberEyes";
         await server.WaitPost(() => augments.Track(userId,
             new WGAugmentSystem.PlayedCharacter(slot, EntityUid.Invalid, EntityUid.Invalid, new(augmented.Augments),
-                new HashSet<ProtoId<WGAugmentPrototype>>())));
-        var withEyes = new Dictionary<WGAugmentSlot, WGAugmentChoice>(augmented.Augments) { [WGAugmentSlot.Eyes] = new(eyes, null) };
+                new HashSet<WGAugmentPick>())));
+        var withEyes = new Dictionary<WGAugmentPlace, WGAugmentChoice>(augmented.Augments) { [WGAugmentSlot.Eyes] = new(eyes, null) };
         await Run(() => prefs.SetProfile(userId, slot,
             augmented.WithAugments(withEyes).WithAugmentUnlocks(new ProtoId<WGAugmentPrototype>[] { "WGAugmentCyberLeftArm", eyes })));
         await Run(() => augments.ForfeitAugments(session));
         await server.WaitAssertion(() =>
         {
-            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.Eyes }), "Only the arm the body carried is lost.");
+            Assert.That(Stored().Augments.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.Eyes }), "Only the arm the body carried is lost.");
             Assert.That(Stored().AugmentUnlocks, Is.EquivalentTo(new[] { eyes }), "Eyes bought in the creator after the spawn were taken.");
         });
 
@@ -111,7 +111,7 @@ public sealed class AugmentRespawnTest
         var userId = clientNet.ServerChannel!.UserId;
         const int slot = 0;
         ProtoId<WGAugmentPrototype> eyes = "WGAugmentCyberEyes";
-        var picked = new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new(eyes, null) };
+        var picked = new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new(eyes, null) };
         var bought = HumanoidCharacterProfile.DefaultWithSpecies("Human")
             .WithAugments(picked)
             .WithAugmentUnlocks(new[] { eyes });
@@ -174,7 +174,7 @@ public sealed class AugmentRespawnTest
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored().AugmentUnlocks, Is.EquivalentTo(new[] { eyes }), "A living character lost its eyes.");
-            Assert.That(Stored().Augments, Contains.Key(WGAugmentSlot.Eyes));
+            Assert.That(Stored().Augments, Contains.Key((WGAugmentPlace) WGAugmentSlot.Eyes));
         });
         await Clean(mind, mob);
 
@@ -226,7 +226,7 @@ public sealed class AugmentRespawnTest
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored().AugmentUnlocks, Is.EquivalentTo(new[] { eyes }), "A character that left from cryo lost its eyes.");
-            Assert.That(Stored().Augments, Contains.Key(WGAugmentSlot.Eyes));
+            Assert.That(Stored().Augments, Contains.Key((WGAugmentPlace) WGAugmentSlot.Eyes));
         });
 
         // Woke up from cryo and died: it is in play again, so everything is gone.
@@ -270,7 +270,7 @@ public sealed class AugmentRespawnTest
         const int slot = 0;
         ProtoId<WGAugmentPrototype> eyes = "WGAugmentCyberEyes";
         var bought = HumanoidCharacterProfile.DefaultWithSpecies("Human")
-            .WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new(eyes, null) })
+            .WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new(eyes, null) })
             .WithAugmentUnlocks(new[] { eyes });
 
         HumanoidCharacterProfile Stored() => (HumanoidCharacterProfile) prefs.GetPreferences(userId).Characters[slot];
@@ -320,7 +320,7 @@ public sealed class AugmentRespawnTest
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored().AugmentUnlocks, Is.EquivalentTo(new[] { eyes }), "Playing a borg took the character's paid-for eyes.");
-            Assert.That(Stored().Augments, Contains.Key(WGAugmentSlot.Eyes));
+            Assert.That(Stored().Augments, Contains.Key((WGAugmentPlace) WGAugmentSlot.Eyes));
         });
 
         // The same spawn as the character's own body is tracked, so respawning without cryo does take them.

@@ -70,7 +70,7 @@ namespace Content.Server.Power.EntitySystems
             });
         }
 
-        private void OnProviderShutdown(EntityUid uid, ApcPowerProviderComponent component, ComponentShutdown args)
+        private void OnProviderShutdown(EntityUid uid, ApcPowerProviderComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             foreach (var receiver in component.LinkedReceivers)
             {

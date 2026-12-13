@@ -23,6 +23,11 @@ The hooks for the SSymphony panel. It is the one module outside `_WG`: its files
 - Server log: `/symphony/logs?after=<seq>` answers the server's latest log lines (the last 5000, what its console
   prints), each with a sequence number so the panel asks only for what is new. A line repeated straight after itself is
   counted on one entry. Kept in memory by `SymphonyLogBuffer`; the panel's own polls are left out of it.
+- Log investigation (contract version 22): `GET /symphony/investigate/meta` names every log type and impact and lists
+  the investigator's categories with their types, and `POST /symphony/investigate/report` builds one of the
+  investigator's reports (Encounter, Timeline, Nearby, Deaths, Ship) for any round, with the admin log ids behind
+  each line and section. One report at a time (409 `busy`), cancelled after 90 s (504 `timeout`). The request and
+  answer are laid out in the [LogInvestigator module](../_WG/LogInvestigator/README.md).
 - `/status` reports the hook version, the round clock and the test merges the build carries (`SymphonyTestMerges`,
   read from `Resources/Symphony/testmerges.json`, which `Tools/_WG/Ci/test_merge.py` writes). On a test merge build,
   `SymphonyTestMergeSystem` also announces the merged pull requests at round start and to each player joining the
@@ -49,6 +54,7 @@ ticket table, the feedback table, the census tables or any of the endpoints chan
 - [`Content.Server/Symphony/SymphonyCVarsSystem.cs`](SymphonyCVarsSystem.cs)
 - [`Content.Server/Symphony/SymphonyFeedbackSystem.cs`](SymphonyFeedbackSystem.cs)
 - [`Content.Server/Symphony/SymphonyHubSystem.cs`](SymphonyHubSystem.cs)
+- [`Content.Server/Symphony/SymphonyInvestigateSystem.cs`](SymphonyInvestigateSystem.cs)
 - [`Content.Server/Symphony/SymphonyLinkTickets.cs`](SymphonyLinkTickets.cs)
 - [`Content.Server/Symphony/SymphonyLobbySystem.cs`](SymphonyLobbySystem.cs)
 - [`Content.Server/Symphony/SymphonyLogsSystem.cs`](SymphonyLogsSystem.cs)

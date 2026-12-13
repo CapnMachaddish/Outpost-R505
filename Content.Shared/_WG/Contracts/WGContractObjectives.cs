@@ -23,7 +23,10 @@ public sealed partial class WGContractMailRun : WGContractObjective
     public int PerKilometre;
 }
 
-/// <summary>Fly a crewmate within range of each of several points in open space, logging each.</summary>
+/// <summary>
+/// Fly a crewmate within range of each of several points in open space, logging each. With a planet, a road sweep: the
+/// points lie in order along one stretch of a world's roads, reached on foot or by a vehicle a crewmate drives.
+/// </summary>
 public sealed partial class WGContractSweep : WGContractObjective
 {
     /// <summary>How many points, rolled between the two.</summary>
@@ -44,6 +47,25 @@ public sealed partial class WGContractSweep : WGContractObjective
     /// <summary>Pay added per point.</summary>
     [DataField]
     public int PerPoint;
+
+    /// <summary>Road sweep: road tiles from one point to the next; a shorter road brings them closer.</summary>
+    [DataField]
+    public int RoadSpacing = 80;
+
+    /// <summary>Road sweep: chance a reached point sets off an ambush.</summary>
+    [DataField]
+    public float AmbushChance;
+
+    /// <summary>Road sweep: who ambushes; empty for the world's own wildlife, as many as the planet's hostiles.</summary>
+    [DataField]
+    public List<WGContractSpawn> Ambush = new();
+
+    /// <summary>Road sweep: chance a reached point with no ambush turns up a cache.</summary>
+    [DataField]
+    public float CacheChance;
+
+    [DataField]
+    public EntProtoId Cache = "WGContractRoadsideCache";
 }
 
 /// <summary>Destroy every target placed aboard a wreck, such as carp nests.</summary>
@@ -68,6 +90,34 @@ public sealed partial class WGContractClear : WGContractObjective
 
     [DataField]
     public float StationClearance = 2500f;
+}
+
+/// <summary>
+/// Destroy one quarry already standing in the world, such as a wild hive, bound when posted. Its pay grows with what the
+/// quarry is worth (<c>WGContractHuntWorthEvent</c>), followed while it is offered and fixed when taken, times the
+/// hazard pay of the world it stands on.
+/// </summary>
+public sealed partial class WGContractHunt : WGContractObjective
+{
+    /// <summary>The component every quarry has.</summary>
+    [DataField(required: true)]
+    public string Component = string.Empty;
+
+    /// <summary>The objective line, given the quarry's worth.</summary>
+    [DataField(required: true)]
+    public LocId Objective;
+
+    /// <summary>Pay added per point of worth.</summary>
+    [DataField]
+    public int PerWorth;
+
+    /// <summary>The least worth a quarry needs to be hunted; an offer whose quarry falls below it is withdrawn.</summary>
+    [DataField]
+    public int MinWorth = 1;
+
+    /// <summary>The most worth paid for.</summary>
+    [DataField]
+    public int MaxWorth = 5;
 }
 
 /// <summary>Repair a derelict beacon: weld it whole and fit a power cell. It jumps away a while after.</summary>

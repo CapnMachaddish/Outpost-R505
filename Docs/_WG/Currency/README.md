@@ -49,7 +49,6 @@ the number itself, not a preformatted string.
 - [`Resources/Prototypes/Entities/Objects/Misc/space_cash.yml`](../../../Resources/Prototypes/Entities/Objects/Misc/space_cash.yml): the currency is thalers
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/Signs/bar_sign.yml`](../../../Resources/Prototypes/Entities/Structures/Wallmounts/Signs/bar_sign.yml): the currency is thalers
 - [`Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml): the currency is thalers
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/viper_group.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/viper_group.xml): the currency is thalers
 - [`Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml): the currency is thalers
 - [`Resources/ServerInfo/_NF/Guidebook/Bank.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Bank.xml): the currency is thalers
 - [`Resources/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.xml): the currency is thalers

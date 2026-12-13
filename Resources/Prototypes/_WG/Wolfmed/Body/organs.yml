@@ -8,8 +8,8 @@
 # `# WOLFGATE` edit in Resources/Prototypes/Body/Organs/human.yml.
 #
 # Onyx keeps destructionWound/destructionWoundSeverity on its own OrganComponent; Wolfgate stays on
-# Shitmed's (D8), so they live on WolfmedOrgan here. Organ damage is irreversible (DECISIONS.md §8.6-4):
-# nothing in Wolfgate raises organ health, and Onyx's only healer is its own surgery (D7).
+# Shitmed's (D8), so they live on WolfmedOrgan here. Organ health comes back through the heal-organ surgeries,
+# cryoxadone and, for a lightly damaged flesh organ, slowly by itself (WolfmedOrganRecoverySystem).
 # Human lineage only (DECISIONS.md §8.6-7, P3-D7); the other ~20 organ roots stay silent no-ops.
 #
 # M3 (plan §8): OrganDamage's selectionWeight and damageMultipliers now drive a deterministic split (a hit
@@ -23,6 +23,10 @@
   abstract: true
   components:
   - type: WolfmedOrgan
+    # 12-05 gunfight feedback: at the global cap every bullet past the head's line took the same bite, so a pistol,
+    # a DMR and a round through armour all killed in four headshots. With the low Piercing multiplier below the
+    # bite follows the round instead, and this cap only bounds the heaviest.
+    hitCap: 5
   - type: WolfmedBrain
   - type: OrganDamage
     hitChance: 0.8
@@ -30,7 +34,7 @@
     damageMultipliers:
       Blunt: 0.115
       Slash: 0.25
-      Piercing: 0.42
+      Piercing: 0.054 # 12-05 gunfight feedback (was 0.42): unarmoured 9mm 7 headshots, .308 4, 9mm through 30% armour 11
       Heat: 0.15
       Cold: 0.05
       Shock: 0.3125

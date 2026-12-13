@@ -48,7 +48,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
     /// <summary>
     ///     Handles deleting chunks properly.
     /// </summary>
-    private void OnChunkShutdown(EntityUid uid, WorldChunkComponent component, ComponentShutdown args)
+    private void OnChunkShutdown(EntityUid uid, WorldChunkComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _wgUnneededSince.Remove(uid); // WOLFGATE(Performance): drop a deleted chunk's unload grace timer
         if (!TryComp<WorldControllerComponent>(component.Map, out var controller))
@@ -82,7 +82,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
     /// <summary>
     ///     Handles the inner logic of unloading a chunk, i.e. events.
     /// </summary>
-    private void OnChunkUnloadedCore(EntityUid uid, LoadedChunkComponent component, ComponentShutdown args)
+    private void OnChunkUnloadedCore(EntityUid uid, LoadedChunkComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp<WorldChunkComponent>(uid, out var chunk))
             return;
@@ -100,6 +100,8 @@ public sealed partial class WorldControllerSystem : EntitySystem
     /// <inheritdoc />
     public override void Update(float frameTime)
     {
+        WGLoadPending(); // WOLFGATE(Performance): loads the next few chunks the last sweep asked for
+
         _updateAccumulator += frameTime;
         if (_updateAccumulator < _updateInterval)
             return;
@@ -107,6 +109,7 @@ public sealed partial class WorldControllerSystem : EntitySystem
 
         //there was a to-do here about every frame alloc but it turns out it's a nothing burger here.
         _chunksToLoad.Clear();
+        WGClearLoads(); // WOLFGATE(Performance): this sweep asks again for whatever is still wanted
 
         var controllerEnum = EntityQueryEnumerator<WorldControllerComponent>();
         while (controllerEnum.MoveNext(out var uid, out _))
@@ -199,6 +202,10 @@ public sealed partial class WorldControllerSystem : EntitySystem
             var controller = controllerQuery.GetComponent(map);
             foreach (var (chunk, loaders) in chunks)
             {
+                // WOLFGATE(Performance): new chunks load over the next few ticks
+                if (WGQueueLoad(map, controller, chunk, loaders))
+                    continue;
+
                 var ent = GetOrCreateChunk(chunk, map, controller); // Ensure everything loads.
                 LoadedChunkComponent? c = null;
                 if (ent is not null && !loadedQuery.TryGetComponent(ent.Value, out c))
@@ -211,6 +218,8 @@ public sealed partial class WorldControllerSystem : EntitySystem
                     c.Loaders = loaders;
             }
         }
+
+        WGStartLoads(); // WOLFGATE(Performance): the nearest ones load now
 
         if (count > 0)
         {

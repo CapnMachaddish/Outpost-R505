@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "icon, icon-colors, icon-tsf and icon-tsf-colors drawn for Wolfgate. The equipped-NECK states are taken from Meridian Rift at https://github.com/Aphelion-Moon/Meridian-Rift/tree/5cec204da500c61fa94fdaf5c5a138764920e2c1 (modular_nova/modules/energy_shield/icons/energy_shield_worn.dmi), which carries the art of NovaSector, Skyrat-tg and tgstation, tinted per emitter for Wolfgate.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "icon-colors"
+    },
+    {
+      "name": "icon-tsf"
+    },
+    {
+      "name": "icon-tsf-colors"
+    },
+    {
+      "name": "civilian-equipped-NECK",
+      "directions": 4
+    },
+    {
+      "name": "military-equipped-NECK",
+      "directions": 4
+    },
+    {
+      "name": "bulwark-equipped-NECK",
+      "directions": 4
+    },
+    {
+      "name": "stamina-equipped-NECK",
+      "directions": 4
+    },
+    {
+      "name": "tsf-equipped-NECK",
+      "directions": 4
+    }
+  ]
+}

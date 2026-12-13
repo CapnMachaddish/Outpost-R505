@@ -12,18 +12,14 @@
       effects:
       - !type:HealthChange
         conditions:
-        - !type:OrganType
-          type: Avali
-          shouldHave: true
+        - !type:WGRestoresBlood
         damage:
           types:
             Asphyxiation: -3.5
             Bloodloss: -3
       - !type:ModifyBloodLevel
         conditions:
-        - !type:OrganType
-          type: Avali
-          shouldHave: true
+        - !type:WGRestoresBlood
         amount: 3
       - !type:AdjustReagent
         conditions:
@@ -42,9 +38,8 @@
             Cold: 3
       - !type:HealthChange # Ammonia is toxic injected straight into a non-ammonia bloodstream
         conditions:
-        - !type:OrganType
-          type: Avali
-          shouldHave: false
+        - !type:WGRestoresBlood
+          restores: false
         damage:
           types:
             Poison: 1.5

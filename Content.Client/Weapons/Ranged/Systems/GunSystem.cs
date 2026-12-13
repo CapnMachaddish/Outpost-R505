@@ -177,6 +177,9 @@ public sealed partial class GunSystem : SharedGunSystem
             if (a.Sprite is not SpriteSpecifier.Rsi rsi)
                 continue;
 
+            if (MathF.Abs(a.Distance) < 0.005f) // WOLFGATE(Weapons): a point-blank beam has no length to draw, and its scale logged an error
+                continue;
+
             var coords = GetCoordinates(a.coordinates);
 
             if (!TryComp(coords.EntityId, out TransformComponent? relativeXform))

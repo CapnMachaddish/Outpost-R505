@@ -44,7 +44,11 @@ public sealed partial class WolfmedConditionEmoteSystem : EntitySystem
     public static readonly ProtoId<EmotePrototype> Retch = "WGWolfmedRetch";
     public static readonly ProtoId<EmotePrototype> Shiver = "WGWolfmedShiver";
 
+    /// <summary>Ticks between walks of every wound host for the ones whose turn it is.</summary>
+    private const int WalkTicks = 5;
+
     [Dependency] private AutodocSystem _autodoc = default!;
+    [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _dormancy = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -71,25 +75,28 @@ public sealed partial class WolfmedConditionEmoteSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        var tick = _timing.CurTick;
+        if (tick.Value % WalkTicks != 0)
+            return;
+
         var chance = Math.Clamp(_cfg.GetCVar(WolfmedCVars.ConditionEmoteChance), 0f, 1f);
         if (chance <= 0f)
             return;
 
         var period = WGTickSpread.Period(_timing, MathF.Max(1f, _cfg.GetCVar(WolfmedCVars.ConditionEmoteInterval)));
-        var tick = _timing.CurTick;
 
         // Buffered: a vomit spills a puddle, and an emote runs other systems' handlers.
         _due.Clear();
         var query = EntityQueryEnumerator<WoundHostComponent>();
         while (query.MoveNext(out var uid, out _))
         {
-            if (WGTickSpread.Due(uid, tick, period))
+            if (WGTickSpread.DueSince(uid, tick, period, WalkTicks))
                 _due.Add(uid);
         }
 
         foreach (var body in _due)
         {
-            if (!TerminatingOrDeleted(body))
+            if (!TerminatingOrDeleted(body) && !_dormancy.BodySleeps(body))
                 Check(body, chance);
         }
     }

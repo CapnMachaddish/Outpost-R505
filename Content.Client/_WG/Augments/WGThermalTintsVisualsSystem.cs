@@ -6,7 +6,7 @@ using Robust.Client.Player;
 
 namespace Content.Client._WG.Augments;
 
-/// <summary>Keeps the thermal wash in step with the eyes' tint and plays the swap glitch for the local player.</summary>
+/// <summary>Gives the local player's thermal vision its pulse length and wash, and plays the swap glitch.</summary>
 public sealed partial class WGThermalTintsVisualsSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
@@ -17,7 +17,6 @@ public sealed partial class WGThermalTintsVisualsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<WGThermalTintsComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<WGThermalTintsComponent, WGThermalTintSwappedEvent>(OnSwapped);
 
         _glitch = new WGThermalGlitchOverlay();
@@ -30,10 +29,25 @@ public sealed partial class WGThermalTintsVisualsSystem : EntitySystem
         _overlays.RemoveOverlay(_glitch);
     }
 
-    private void OnState(Entity<WGThermalTintsComponent> ent, ref AfterAutoHandleStateEvent args)
+    /// <summary>
+    /// Copies the eyes' mirror of the thermal vision back onto it. The thermal vision arrives in its own state, in no set
+    /// order with the eyes', so this checks every frame instead of on state.
+    /// </summary>
+    public override void FrameUpdate(float frameTime)
     {
-        if (TryComp<ThermalVisionComponent>(ent, out var thermal))
-            WGThermalTintsSystem.ApplyTint(ent.Comp, thermal);
+        base.FrameUpdate(frameTime);
+
+        if (!TryComp<WGThermalTintsComponent>(_player.LocalEntity, out var eyes)
+            || !TryComp<ThermalVisionComponent>(_player.LocalEntity, out var thermal))
+            return;
+
+        thermal.Tint = eyes.ThermalTint;
+        if (thermal.PulseTime == eyes.ThermalPulseTime)
+            return;
+
+        // Starts idle: a pulse runs only while the accumulator is short of the pulse length.
+        thermal.PulseTime = eyes.ThermalPulseTime;
+        thermal.PulseAccumulator = eyes.ThermalPulseTime;
     }
 
     private void OnSwapped(Entity<WGThermalTintsComponent> ent, ref WGThermalTintSwappedEvent args)

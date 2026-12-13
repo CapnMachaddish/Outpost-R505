@@ -11,6 +11,9 @@ internals switch to the fullest other tank in the suit that isn't low, with a po
 storage, which takes any normal item, and tanks in it count too. The tank's own action button and pressure UI only
 work out of the suit; toggle internals with the alert or the verb.
 
+A tank built into a suit (the engineering hardsuits' Mono jetpack tank) has no `gasTank` use delay, which the connect
+and disconnect checks used to require, so it never connected; `HasGasTankDelay` lets a tank without one through.
+
 Entry points: `WGSuitTankStorageComponent` (marks a suit whose `Storage` feeds internals), `WGSuitTankStorageSystem`
 (stored tanks, wearer lookup, disconnect on unequip), `WGSuitTankSwitchSystem` (the switch-over), the `SharedInternalsSystem`, `SharedGasTankSystem` and
 `GasTankSystem` partials that teach internals about the suit, and `WGSuitTankVisualsSystem` (the mob overlay).
@@ -49,7 +52,10 @@ Entry points: `WGSuitTankStorageComponent` (marks a suit whose `Storage` feeds i
 ## Non-modular edits
 
 - [`Content.Server/Atmos/EntitySystems/GasTankSystem.cs`](../../Atmos/EntitySystems/GasTankSystem.cs): a tank in the user's worn suit stays connected
-- [`Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs`](../../../Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs): a tank in a worn suit's storage belongs to the suit's wearer
+- [`Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs`](../../../Content.Shared/Atmos/EntitySystems/SharedGasTankSystem.cs)
+  - a hardsuit's built-in tank has no connect delay, and connected never
+  - a tank in a worn suit's storage belongs to the suit's wearer
+  - a hardsuit's built-in tank has no connect delay, and disconnected never
 - [`Content.Shared/Body/Systems/SharedInternalsSystem.cs`](../../../Content.Shared/Body/Systems/SharedInternalsSystem.cs): a tank in the worn suit's storage comes next
 - [`Resources/Prototypes/_Mono/Entities/Clothing/base_shielding.yml`](../../../Resources/Prototypes/_Mono/Entities/Clothing/base_shielding.yml): tanks in its existing 2x2 storage feed internals
 - [`Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/base_clothingouter.yml): 2x2 storage for air tanks that feed internals

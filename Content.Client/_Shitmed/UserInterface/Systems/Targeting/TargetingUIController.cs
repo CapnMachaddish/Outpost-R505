@@ -40,6 +40,10 @@ public sealed partial class TargetingUIController : UIController, IOnStateEntere
 
         if (_targetingComponent != null)
             TargetingControl.SetBodyPartsVisible(_targetingComponent.Target);
+
+        // WOLFGATE(LimbTargeting): which of the zone's limbs
+        if (_targetingComponent != null)
+            WgShowTarget(_targetingComponent);
     }
 
     public void AddTargetingControl(TargetingComponent component)
@@ -52,6 +56,8 @@ public sealed partial class TargetingUIController : UIController, IOnStateEntere
 
             if (_targetingComponent != null)
                 TargetingControl.SetBodyPartsVisible(_targetingComponent.Target);
+
+            WgShowTarget(component); // WOLFGATE(LimbTargeting): which of the zone's limbs
         }
 
     }
@@ -72,11 +78,16 @@ public sealed partial class TargetingUIController : UIController, IOnStateEntere
             return;
 
         var player = _entManager.GetNetEntity(user);
-        if (bodyPart != targetingComponent.Target)
+        if (bodyPart != targetingComponent.Target || _wgAimed.Part != bodyPart) // WOLFGATE(LimbTargeting): the server's answer to the last pick may not be here yet
         {
             var msg = new TargetChangeEvent(player, bodyPart);
             _net.SendSystemNetworkMessage(msg);
             TargetingControl?.SetBodyPartsVisible(bodyPart);
+            WgTargeted(bodyPart); // WOLFGATE(LimbTargeting): any of the zone's limbs
         }
+        // WOLFGATE(LimbTargeting) START: the same zone again is the next of its limbs
+        else
+            WgCycleLimb(bodyPart);
+        // WOLFGATE END
     }
 }

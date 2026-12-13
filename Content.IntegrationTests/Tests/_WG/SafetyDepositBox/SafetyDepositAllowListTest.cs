@@ -38,6 +38,8 @@ public sealed class SafetyDepositAllowListTest
 
     [TestCase("ClothingOuterHardsuitM82c", true, TestName = "AnAllowedFactionSuitGoesIn")]
     [TestCase("ClothingOuterHardsuitUsspL10", true, TestName = "AnAllowedSuitWithAHelmetGoesIn")]
+    [TestCase("ClothingOuterHardsuitSalvage", true, TestName = "ACivilianHardsuitGoesIn")]
+    [TestCase("ClothingOuterHardsuitBasic", true, TestName = "ABasicHardsuitGoesIn")]
     [TestCase("ClothingOuterArmorBasic", true, TestName = "AHugeArmourVestGoesIn")]
     [TestCase("SpaceCash1000", true, TestName = "ThalersGoIn")]
     [TestCase("TreasureCoinGold", true, TestName = "CoinsGoIn")]

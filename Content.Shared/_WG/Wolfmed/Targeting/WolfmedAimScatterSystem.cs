@@ -1,3 +1,4 @@
+using Content.Shared._WG.LimbTargeting;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared.Body.Part;
@@ -20,6 +21,9 @@ public sealed partial class WolfmedAimScatterSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WoundTargetResolver _targets = default!;
+
+    private const float TorsoSize = 0.22f;
 
     /// <summary>Test seam: replaces the rolls (aim roll, then neighbour pick) with this value.</summary>
     public float? ForcedRoll;
@@ -63,17 +67,23 @@ public sealed partial class WolfmedAimScatterSystem : EntitySystem
         if (stray <= 0.0001f)
             return best;
 
-        return Math.Clamp(PartSize(aimed, aimedPart) / stray, worst, best);
+        var size = _targets.IsHidden(body, aimed) ? TorsoSize : PartSize(aimed, aimedPart);
+        return Math.Clamp(size / stray, worst, best);
     }
 
     private float PartSize(EntityUid part, BodyPartComponent comp)
+    {
+        return KindSize(part, comp) * (CompOrNull<WGLimbComponent>(part)?.Aim ?? 1f);
+    }
+
+    private float KindSize(EntityUid part, BodyPartComponent comp)
     {
         if (TryComp(part, out WolfmedBodyPartComponent? profile) && profile.AimSize > 0f)
             return profile.AimSize;
 
         return comp.PartType switch
         {
-            BodyPartType.Torso => 0.22f,
+            BodyPartType.Torso => TorsoSize,
             BodyPartType.Head => 0.1f,
             BodyPartType.Leg => 0.12f,
             BodyPartType.Arm => 0.1f,
@@ -90,6 +100,9 @@ public sealed partial class WolfmedAimScatterSystem : EntitySystem
         var total = 0f;
         foreach (var (id, part) in _body.GetBodyChildren(body))
         {
+            if (part == aimed || _targets.IsHidden(body, id))
+                continue;
+
             var weight = NeighbourWeight(aimed, part);
             if (weight <= 0f)
                 continue;
@@ -127,9 +140,23 @@ public sealed partial class WolfmedAimScatterSystem : EntitySystem
             (BodyPartType.Hand, BodyPartType.Torso) => 1f,
             (BodyPartType.Leg, BodyPartType.Torso) => 2f,
             (BodyPartType.Leg, BodyPartType.Foot) => sameSide ? 1f : 0f,
-            (BodyPartType.Leg, BodyPartType.Leg) => sameSide ? 0f : 1f,
+            (BodyPartType.Leg, BodyPartType.Leg) => 1f, // on either side; a custom body can have several
             (BodyPartType.Foot, BodyPartType.Leg) => sameSide ? 2f : 0f,
-            (BodyPartType.Foot, BodyPartType.Foot) => sameSide ? 0f : 1f,
+            (BodyPartType.Foot, BodyPartType.Foot) => 1f,
+            (BodyPartType.Tail, BodyPartType.Torso) => 2f,
+            (BodyPartType.Tail, BodyPartType.Leg) => 1f,
+            (BodyPartType.Tail, BodyPartType.Tail) => 1f,
+            (BodyPartType.Torso, BodyPartType.Tail) => 0.5f,
+            (BodyPartType.Leg, BodyPartType.Tail) => 0.5f,
+            (BodyPartType.Segment, BodyPartType.Torso) => 1f,
+            (BodyPartType.Segment, BodyPartType.Segment) => 1f,
+            (BodyPartType.Segment, BodyPartType.Leg) => 1f,
+            (BodyPartType.Segment, BodyPartType.Tail) => 0.5f,
+            (BodyPartType.Torso, BodyPartType.Segment) => 1f,
+            (BodyPartType.Leg, BodyPartType.Segment) => 1f,
+            (BodyPartType.Tail, BodyPartType.Segment) => 1f,
+            (BodyPartType.Arm, BodyPartType.Arm) => sameSide ? 1f : 0f,
+            (BodyPartType.Hand, BodyPartType.Hand) => sameSide ? 1f : 0f,
             _ => 0f,
         };
     }

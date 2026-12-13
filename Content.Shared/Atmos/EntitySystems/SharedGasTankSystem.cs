@@ -126,7 +126,9 @@ public abstract partial class SharedGasTankSystem : EntitySystem
         if (internalsUid == null || internalsComp == null)
             return false;
 
-        if (!_delay.TryResetDelay(ent.Owner, checkDelayed: true, id: GasTankDelay))
+        // WOLFGATE(SuitTank): a hardsuit's built-in tank has no connect delay, and connected never
+        // if (!_delay.TryResetDelay(ent.Owner, checkDelayed: true, id: GasTankDelay))
+        if (HasGasTankDelay(ent.Owner) && !_delay.TryResetDelay(ent.Owner, checkDelayed: true, id: GasTankDelay))
             return false;
 
         if (_internals.TryConnectTank((internalsUid.Value, internalsComp), owner))
@@ -195,7 +197,9 @@ public abstract partial class SharedGasTankSystem : EntitySystem
         if (component.User == null)
             return false;
 
-        if (!forced && !_delay.TryResetDelay(ent.Owner, checkDelayed: true, id: GasTankDelay))
+        // WOLFGATE(SuitTank): a hardsuit's built-in tank has no connect delay, and disconnected never
+        // if (!forced && !_delay.TryResetDelay(ent.Owner, checkDelayed: true, id: GasTankDelay))
+        if (!forced && HasGasTankDelay(ent.Owner) && !_delay.TryResetDelay(ent.Owner, checkDelayed: true, id: GasTankDelay))
             return false;
 
         TryGetInternalsComp(ent, out var internalsUid, out var internalsComp, component.User);

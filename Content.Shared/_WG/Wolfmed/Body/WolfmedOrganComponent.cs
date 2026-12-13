@@ -53,6 +53,15 @@ public sealed partial class WolfmedOrganComponent : Component
     /// <summary>Toxin clearance multiplier while this organ is not failed, on top of the impaired one (a scrubber liver: 3).</summary>
     [DataField] public float ClearanceFactor = 1f;
 
+    /// <summary>
+    /// This organ is the body's toxin clearance in place of a liver (the Moyo vent): the toxin system reads it, with
+    /// the two factors above, wherever it would read a LiverComponent organ.
+    /// </summary>
+    [DataField] public bool ClearsToxins;
+
+    /// <summary>Analyzer name in place of the slot's wolfmed-vitals-organ-{slot} (the Moyo's stomach slot holds a deep-blue sac).</summary>
+    [DataField] public LocId? Name;
+
     /// <summary>OK, impaired or failed, from health against <see cref="ImpairedBelow"/>.</summary>
     public WolfmedOrganBand Band =>
         Health <= FixedPoint2.Zero ? WolfmedOrganBand.Failed

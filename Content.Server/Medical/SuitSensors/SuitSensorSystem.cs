@@ -31,6 +31,7 @@ using Content.Server._Mono.Radar; // Monolith
 using Content.Server.Explosion.EntitySystems;
 using Content.Server._NF.Medical.SuitSensors; // Frontier modification
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 
 namespace Content.Server.Medical.SuitSensors;
 
@@ -52,6 +53,11 @@ public sealed partial class SuitSensorSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
+    // WOLFGATE(Performance) START: every sensor is looked over twice a second, and those due are spread over the ticks between
+    private const int WGWalkTicks = 15;
+    private readonly WGTickBuckets _wgDue = new();
+    // WOLFGATE END
+
     public override void Initialize()
     {
         base.Initialize();
@@ -72,16 +78,33 @@ public sealed partial class SuitSensorSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        // WOLFGATE(Performance): finding what's due walks every sensor; NextUpdate keeps the rate
-        if (_gameTiming.CurTick.Value % 3 != 1)
-            return;
-
         var curTime = _gameTiming.CurTime;
-        //var sensors = EntityManager.EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent>(); // Frontier modification
-        var sensors = EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent, TransformComponent>(); // Frontier modification
+        // WOLFGATE(Performance) START: a walk files the sensors due before the next one, each under its own tick
 
-        while (sensors.MoveNext(out var uid, out var sensor, out var device, out var xform)) // Frontier modification
+        var wgWalk = _gameTiming.TickPeriod * WGWalkTicks;
+        if (_wgDue.Begin(_gameTiming.CurTick, WGWalkTicks))
         {
+            var wgSensors = EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent>();
+            while (wgSensors.MoveNext(out var wgUid, out var wgSensor, out var wgDevice))
+            {
+                if (wgDevice.TransmitFrequency is not null && wgSensor.NextUpdate <= curTime + wgWalk)
+                    _wgDue.Add(wgUid);
+            }
+        }
+        // WOLFGATE END
+
+        //var sensors = EntityManager.EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent>(); // Frontier modification
+        // WOLFGATE(Performance) START: only the sensors filed for this tick
+        // var sensors = EntityQueryEnumerator<SuitSensorComponent, DeviceNetworkComponent, TransformComponent>(); // Frontier modification
+        //
+        // while (sensors.MoveNext(out var uid, out var sensor, out var device, out var xform)) // Frontier modification
+        foreach (var uid in _wgDue.Due)
+        {
+            if (!TryComp(uid, out SuitSensorComponent? sensor) || !TryComp(uid, out DeviceNetworkComponent? device) ||
+                !TryComp(uid, out TransformComponent? xform) || Paused(uid))
+                continue;
+        // WOLFGATE END
+
             if (device.TransmitFrequency is null)
                 continue;
 
@@ -95,7 +118,9 @@ public sealed partial class SuitSensorSystem : EntitySystem
             */
 
             // TODO: This would cause imprecision at different tick rates.
-            sensor.NextUpdate = curTime + sensor.UpdateRate;
+            // WOLFGATE(Performance): half a walk early, as a sensor is looked at within half a walk of when it is due
+            // sensor.NextUpdate = curTime + sensor.UpdateRate;
+            sensor.NextUpdate = curTime + sensor.UpdateRate - wgWalk / 2;
 
             // WOLFGATE(Performance) START: the status is built below, once a server is known to be there to take it.
             // // get sensor status

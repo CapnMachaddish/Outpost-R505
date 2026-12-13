@@ -103,6 +103,8 @@ def hub(slug: str, berths: int, gap: int, chute: str, vendor: str) -> tuple[PoiM
 
     m.entity(vendor, width - 4, base + 1)
     m.entity(chute, width - 6, base + 1)
+    # The field contracts board: every contractor's planetside work on this world, handed out here.
+    m.entity("WGContractBoardPlanetside", width - 10, base + 3)
     m.entity("SignCargo", width - 10, base)
     m.entity("TableReinforced", width - 5, base + 5)
     m.entity("TableReinforced", width - 4, base + 5)

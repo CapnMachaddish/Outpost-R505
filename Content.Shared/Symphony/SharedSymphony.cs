@@ -28,9 +28,11 @@ public static class SharedSymphony
     /// for players without giving a stealthed admin away. Version 16 added the census: wolfgate_census and
     /// wolfgate_census_response, which the panel reads, and /symphony/census, /symphony/census/delete. Version 19 added
     /// /symphony/logs: the server's own latest log lines, every level it logs at, for the panel's live server log (17 and
-    /// 18 are kept for the character creator).
+    /// 18 are kept for the character creator). Version 22 added /symphony/investigate/meta, the log types, impacts and
+    /// categories by name, and /symphony/investigate/report, the log investigator's scripted reports for any round (20
+    /// and 21 are kept for other work).
     /// </summary>
-    public const int ModuleVersion = 19;
+    public const int ModuleVersion = 22;
 
     /// <summary>
     /// Key of the one-time Discord link URL in a whitelist refusal's structured properties.

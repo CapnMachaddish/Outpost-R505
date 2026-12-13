@@ -117,9 +117,16 @@
         - ReagentId: Plasma
           Quantity: 10
         canReact: false
+  # WOLFGATE(Moyo) START: a Moyo eats plasma sheets, one sheet a bite, and other species refuse them
+  - type: Food
+    solution: plasma
+    transferAmount: 10
+    requiresSpecialDigestion: true
+  # WOLFGATE END
   - type: Tag
     tags:
     - Sheet
+    - WGMoyoEdible # WOLFGATE(Moyo): the Deep-Blue sac's whitelist
 
 - type: entity
   parent: SheetPlasma

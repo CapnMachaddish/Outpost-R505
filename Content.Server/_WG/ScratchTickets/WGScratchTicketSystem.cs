@@ -163,9 +163,11 @@ public sealed partial class WGScratchTicketSystem : EntitySystem
         if (EntityManager.IsQueuedForDeletion(args.Used) || TerminatingOrDeleted(args.Used))
             return;
 
-        if (!ticket.Scratched || ticket.Prize <= 0)
+        // A withdraw-only ATM's cash slot is locked: it takes nothing in, tickets included.
+        if (ent.Comp.CashSlot.Locked || !ticket.Scratched || ticket.Prize <= 0)
         {
-            var refusal = ticket.Scratched ? "wg-scratch-ticket-atm-lost" : "wg-scratch-ticket-atm-fresh";
+            var refusal = ent.Comp.CashSlot.Locked ? "wg-scratch-ticket-atm-withdraw-only"
+                : ticket.Scratched ? "wg-scratch-ticket-atm-lost" : "wg-scratch-ticket-atm-fresh";
             _popup.PopupEntity(Loc.GetString(refusal), ent, args.User);
             _audio.PlayPvs(ent.Comp.ErrorSound, ent);
             return;

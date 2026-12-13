@@ -130,7 +130,7 @@ hub's shield heal faster, then break the hub. A lost battery is rebuilt each rei
 not under fire. Later strongholds, flown out as convoys, get none, which keeps the NPC count down.
 
 USSP hulls suit the Reavers and join their pools: the Ledokol capital and Buran frigate as hubs (Ledokol listed twice
-from tier 3), Buran as a heavy reinforcement, Natisk, Drakon and Tayfun as batteries and gunships, Natisk and Sulak as
+from tier 3), Buran as a heavy reinforcement, Natisk, Drakon and Tayfun as batteries and gunships, Natisk as
 patrol leads, Natisk and Drakon as raiders, and Svinya and Strayk as wings. The hub refit sets their gun count like
 any other hull's.
 

@@ -252,6 +252,10 @@ public sealed partial class PullingSystem : EntitySystem
         if (!_blocker.CanMove(entity))
             return;
 
+        // WOLFGATE(Wolfmed): a Downed body can't crawl out of a grab; it resists instead (WolfmedGrabResistSystem)
+        if (HasComp<Content.Shared._WG.Wolfmed.Consciousness.WolfmedDownedComponent>(entity))
+            return;
+
         TryStopPull(uid, component, user: uid);
     }
 

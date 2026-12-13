@@ -73,6 +73,7 @@ keyed triggers that make missiles explode at the end of their flight (here they 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Xenoborgs/WizdenXenoborgModulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenoborgs/WizdenXenoborgModulesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenoborgs/XenoborgBagWhitelistTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenoborgs/XenoborgBagWhitelistTest.cs)
 
 ### Prototypes
 

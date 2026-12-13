@@ -27,7 +27,9 @@ public abstract partial class SharedHumanoidAppearanceSystem
         HumanoidAppearanceComponent humanoid,
         bool keepUnpicked = false)
     {
-        var picked = profile.Augments.Keys.SelectMany(WGAugmentRules.Layers).ToHashSet();
+        // The species' layers are drawn in its first limbs: a custom body, with any others, has art of its own.
+        var augments = profile.Augments.Where(a => a.Key.Index == 0).OrderBy(a => a.Key).ToList();
+        var picked = augments.SelectMany(a => WGAugmentRules.Layers(a.Key.Slot)).ToHashSet();
 
         foreach (var (layer, info) in humanoid.AugmentLayers.ToList())
         {
@@ -54,8 +56,9 @@ public abstract partial class SharedHumanoidAppearanceSystem
 
         var digitigrade = WGAugmentRules.Digitigrade(profile, _proto);
         // In slot order, so a hand's style draws over the one its arm put on that hand.
-        foreach (var (slot, choice) in profile.Augments.OrderBy(a => a.Key))
+        foreach (var (place, choice) in augments)
         {
+            var slot = place.Slot;
             if (!_proto.TryIndex(choice.Augment, out var augment))
                 continue;
 

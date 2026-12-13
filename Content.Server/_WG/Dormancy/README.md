@@ -45,7 +45,9 @@ the planet, so a pilot overhead wakes the ground below. A city block never sleep
 own level or the level above, which sees down into it. A player, a body with a mind and a vehicle with a cabin are never paused, nor anything they
 are in. A sleeping region is swept once a minute for anything that turned up since, such as an event's spawn.
 `NPCRetaliationSystem.WGPause` moves an NPC's attack memories on by however long it was paused, so a grudge outlasts
-the sleep. Pausing, not saving and deleting, was chosen: saving drops references held outside data fields (a
+the sleep. A proximity trigger's times, which sit at the end of time between flashes, are capped before it is paused,
+since waking adds the pause to them and overflowed (Gandalf2k15's fix, from
+[pull request 783](https://github.com/VanguardControl/Wolfgate/pull/783), AGPL-3.0). Pausing, not saving and deleting, was chosen: saving drops references held outside data fields (a
 stranger's home, a trader's counter), loading can't be spread over ticks without breaking links between the pieces,
 and taking walls away would disturb the air, power and navmesh round them. `wg.planet_site_stash` turns it off; tests
 run with it off unless they turn it on.
@@ -72,6 +74,7 @@ each system's update cost and what it walks; run it by hand when tuning.
 
 - [`Content.IntegrationTests/Tests/_WG/Dormancy/DormancyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/DormancyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Dormancy/PlanetIdleProfileTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/PlanetIdleProfileTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Dormancy/ProximityTriggerPauseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/ProximityTriggerPauseTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Dormancy/SiteStashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Dormancy/SiteStashTest.cs)
 
 ## Non-modular edits

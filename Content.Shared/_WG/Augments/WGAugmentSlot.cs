@@ -1,8 +1,8 @@
 namespace Content.Shared._WG.Augments;
 
 /// <summary>
-/// Where on the body an augment goes; a character holds at most one limb, organ or plating per slot, and implants in
-/// the slot's part up to what it holds. Augments are applied in this order, so a limb comes before the hand or foot
+/// Where on the body an augment goes; a character holds at most one limb, organ or plating per <see cref="WGAugmentPlace"/>
+/// (a slot and which of its limbs), and implants in the part there up to what it holds. Augments are applied in this order, so a limb comes before the hand or foot
 /// on it. Stored by name.
 /// </summary>
 public enum WGAugmentSlot : byte
@@ -22,6 +22,10 @@ public enum WGAugmentSlot : byte
     RightHand,
     LeftFoot,
     RightFoot,
+
+    /// <summary>Only custom bodies have a tail or segments that take augments.</summary>
+    Tail,
+    Segment,
 }
 
 /// <summary>What an augment does to its slot.</summary>

@@ -38,10 +38,10 @@ namespace Content.IntegrationTests.Tests._WG.Augments;
 [TestOf(typeof(WGDeployableImplantSystem))]
 public sealed class AugmentImplantsTest
 {
-    private static readonly ProtoId<WGAugmentPrototype>[] Implants =
+    private static readonly WGAugmentPick[] Implants =
         ["WGAugmentRightToolArm", "WGAugmentRightSmartlink", "WGAugmentLeftFingerLighter"];
 
-    private static readonly ProtoId<WGAugmentPrototype>[] Revived =
+    private static readonly WGAugmentPick[] Revived =
         ["WGAugmentAdrenalBooster", "WGAugmentPainEditor", "WGAugmentLeftThreatSole"];
 
     private static IEnumerable<Control> Descendants(Control control)
@@ -72,22 +72,22 @@ public sealed class AugmentImplantsTest
         await server.WaitAssertion(() =>
         {
             var noTraits = new ProtoId<TraitPrototype>[0];
-            var flesh = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
-            var cyber = new Dictionary<WGAugmentSlot, WGAugmentChoice>
+            var flesh = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
+            var cyber = new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.Liver] = new("WGAugmentScrubberLiver", null),
             };
 
             // The tool arm and the smartlink need a synthetic part, and a cybernetic arm's own hand is one.
-            Assert.That(WGAugmentRules.ValidateImplants("Human", flesh, Implants, noTraits, proto, factory).Select(i => i.Id),
+            Assert.That(WGAugmentRules.ValidateImplants("Human", flesh, Implants, noTraits, proto, factory).Select(i => i.Augment.Id),
                 Is.EquivalentTo(new[] { "WGAugmentLeftFingerLighter" }));
             Assert.That(WGAugmentRules.ValidateImplants("Human", cyber, Implants, noTraits, proto, factory),
                 Is.EquivalentTo(Implants));
 
             // A hand holds one implant, and the smartlink outranks the lighter.
-            var oneHand = new ProtoId<WGAugmentPrototype>[] { "WGAugmentRightFingerLighter", "WGAugmentRightSmartlink" };
-            Assert.That(WGAugmentRules.ValidateImplants("Human", cyber, oneHand, noTraits, proto, factory).Select(i => i.Id),
+            var oneHand = new WGAugmentPick[] { "WGAugmentRightFingerLighter", "WGAugmentRightSmartlink" };
+            Assert.That(WGAugmentRules.ValidateImplants("Human", cyber, oneHand, noTraits, proto, factory).Select(i => i.Augment.Id),
                 Is.EquivalentTo(new[] { "WGAugmentRightSmartlink" }));
 
             var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
@@ -223,7 +223,7 @@ public sealed class AugmentImplantsTest
             var message = new HealthAnalyzerScannedUserMessage(null, 0f, 0f, true, false, false, false, null)
             {
                 Organs = new List<HealthAnalyzerOrganInfo>(),
-                Augments = new List<ProtoId<WGAugmentPrototype>>(Implants),
+                Augments = new List<ProtoId<WGAugmentPrototype>>(Implants.Select(i => i.Augment)),
             };
             var panel = new WolfmedDiagnosticPanel();
             panel.Populate(message);
@@ -255,7 +255,7 @@ public sealed class AugmentImplantsTest
         await server.WaitAssertion(() =>
         {
             var noTraits = new ProtoId<TraitPrototype>[0];
-            var flesh = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
+            var flesh = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
 
             // The booster and the editor need flesh, an Oni takes no booster, and a Harpy no sole.
             Assert.That(WGAugmentRules.ValidateImplants("Human", flesh, Revived, noTraits, proto, factory), Is.EquivalentTo(Revived));

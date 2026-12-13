@@ -1,4 +1,5 @@
 using System.Text;
+using Content.Shared._WG.ChatInput;
 using Content.Shared.Input;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -45,6 +46,9 @@ public sealed class WGChatInputEdit : Control
 
     private string _draft = string.Empty;
     private bool _hadFocus;
+
+    /// <summary>Enter sent the text and is still down, so its key repeats don't send again.</summary>
+    private bool _submitHeld;
     private int _shownLines;
     private float _rowHeight;
     private float _topMargin;
@@ -98,6 +102,7 @@ public sealed class WGChatInputEdit : Control
         }
 
         _edit.OnKeyBindDown += EditKeyBindDown;
+        _edit.OnKeyBindUp += EditKeyBindUp;
         _edit.OnTextChanged += _ => TextChangedInner();
     }
 
@@ -247,38 +252,52 @@ public sealed class WGChatInputEdit : Control
 
     private void EditKeyBindDown(GUIBoundKeyEventArgs args)
     {
-        // Return raises both of these; neither puts a newline in a chat message.
-        if (args.Function == EngineKeyFunctions.TextSubmit)
+        // Return is bound to both of these at the same priority, and which the engine raises first depends on the
+        // player's saved keybinds: it stops at the first one handled. Either sends, so the order doesn't matter.
+        if (args.Function == EngineKeyFunctions.TextSubmit || args.Function == EngineKeyFunctions.TextNewline)
         {
-            Submit();
-            args.Handle();
-            return;
-        }
+            // A key goes to the control under the mouse when nothing has the keyboard, so an unfocused box still
+            // hears Enter; it neither sends nor takes the new line then.
+            if (!_submitHeld && _edit.HasKeyboardFocus())
+            {
+                _submitHeld = true;
+                Submit();
+            }
 
-        if (args.Function == EngineKeyFunctions.TextNewline)
-        {
             args.Handle();
             return;
         }
 
         if (args.Function == ContentKeyFunctions.WGChatNewline)
         {
-            _edit.InsertAtCursor("\n");
+            if (_edit.HasKeyboardFocus())
+                _edit.InsertAtCursor("\n");
+
             args.Handle();
             return;
         }
 
-        // History only while the text is one line, so Up and Down still move between lines of a long message.
-        if (TextLines() <= 1)
+        if (args.Function == EngineKeyFunctions.TextWordBackspace && WordBackspace(_edit))
         {
-            if (args.Function == EngineKeyFunctions.TextHistoryPrev || args.Function == EngineKeyFunctions.TextCursorUp)
+            _ignoreSnapshot = null;
+            TextChangedInner();
+            args.Handle();
+            return;
+        }
+
+        if (args.Function == EngineKeyFunctions.TextHistoryPrev || args.Function == EngineKeyFunctions.TextCursorUp)
+        {
+            if (UsesHistory(_edit.CursorPosition.Index == 0))
             {
                 StepHistory(-1);
                 args.Handle();
                 return;
             }
+        }
 
-            if (args.Function == EngineKeyFunctions.TextHistoryNext || args.Function == EngineKeyFunctions.TextCursorDown)
+        if (args.Function == EngineKeyFunctions.TextHistoryNext || args.Function == EngineKeyFunctions.TextCursorDown)
+        {
+            if (UsesHistory(_edit.CursorPosition.Index == _edit.TextLength))
             {
                 StepHistory(1);
                 args.Handle();
@@ -287,6 +306,43 @@ public sealed class WGChatInputEdit : Control
         }
 
         OnKeyBindDown?.Invoke(args);
+    }
+
+    private void EditKeyBindUp(GUIBoundKeyEventArgs args)
+    {
+        if (args.Function == EngineKeyFunctions.TextSubmit || args.Function == EngineKeyFunctions.TextNewline)
+            _submitHeld = false;
+    }
+
+    /// <summary>
+    /// Whether Up or Down steps through the history rather than moving between lines: on one line, while showing an
+    /// earlier message as it was sent, or with the caret already at that end of the text.
+    /// </summary>
+    private bool UsesHistory(bool atEnd)
+    {
+        var showingHistory = _historyIndex < _history.Count && Text == _history[_historyIndex];
+        return TextLines() <= 1 || showingHistory || atEnd;
+    }
+
+    /// <summary>
+    /// Deletes the word before the caret, as Ctrl+Backspace does. The engine's text box skips it with the caret at the
+    /// end of the text; a selection is left to the text box. True when it was done here; the caller raises the change,
+    /// as setting the text box's text doesn't.
+    /// </summary>
+    public static bool WordBackspace(TextEdit edit)
+    {
+        var caret = edit.CursorPosition.Index;
+        if (!edit.Editable || edit.SelectionStart.Index != caret || caret == 0)
+            return false;
+
+        var text = Rope.Collapse(edit.TextRope);
+        var start = WGTextWords.PrevWordStart(text, caret);
+        if (start == caret)
+            return false;
+
+        edit.TextRope = new Rope.Leaf(text.Remove(start, caret - start));
+        edit.CursorPosition = new TextEdit.CursorPos(start, TextEdit.LineBreakBias.Top);
+        return true;
     }
 
     private void StepHistory(int step)
@@ -329,6 +385,9 @@ public sealed class WGChatInputEdit : Control
         if (focused != _hadFocus)
         {
             _hadFocus = focused;
+            // A key-up missed while the box was away must not block the next Enter.
+            if (focused)
+                _submitHeld = false;
             var focusArgs = new WGChatInputEventArgs(this, Text);
             if (focused)
                 OnFocusEnter?.Invoke(focusArgs);

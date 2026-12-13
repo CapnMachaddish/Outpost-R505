@@ -242,7 +242,10 @@ public sealed partial class RadioDeviceSystem : SharedRadioDeviceSystem
             ("speaker", Name(uid)),
             ("originalName", nameEv.VoiceName));
 
-        var message = args.OriginalChatMsg.Message;
+        // WOLFGATE(ChatFormatting): the raw words; the chat message's text is already escaped and converted to markup,
+        // and saying it again escapes it a second time, so the tags show as typed
+        // var message = args.OriginalChatMsg.Message;
+        var message = args.WgRawMessage ?? args.OriginalChatMsg.Message;
         // WOLFGATE START: keep the speaker's own output type and the admin-safe ghost range the radio host port dropped
         // _chat.TrySendInGameICMessage(uid,
         //     message,

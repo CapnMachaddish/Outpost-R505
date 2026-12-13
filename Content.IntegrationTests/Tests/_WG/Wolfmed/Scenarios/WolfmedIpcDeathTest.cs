@@ -73,6 +73,9 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
     public async Task IpcFireScenarioTest()
     {
         await Pin();
+        // All three cross the pain-faint line at about 12 s, racing the patter's pat; when the reboot won, the pat came
+        // 10 s late and the core peaked past 530 K. The scenario is the core, so the faint stays out of it.
+        await OverrideCVar(Side.Server, WolfmedCVars.ConsciousnessPainOut, 100f);
         var s = new WolfmedScenario(SEntMan);
         var bodies = new EntityUid[3];
         for (var i = 0; i < bodies.Length; i++)

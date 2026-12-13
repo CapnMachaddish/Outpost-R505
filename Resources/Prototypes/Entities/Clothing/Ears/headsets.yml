@@ -79,7 +79,7 @@
   parent: ClothingHeadset
   id: ClothingHeadsetCentCom
   name: CentComm headset
-  description: A headset used by the upper echelons of the Trans-Solar Federation.
+  description: A headset used by the upper echelons of the United Nations Trans-Solar Federation. # WOLFGATE(LoreBook): the UN name; was "Trans-Solar Federation"
   components:
   - type: ContainerFill
     containers:

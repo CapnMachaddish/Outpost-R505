@@ -27,7 +27,6 @@
     Resomi: { Chest: "0,-4", Groin: "0,-3" }        # torso top 4 px lower, crotch 3 px lower
     Vox: { Chest: "0,-2" }                          # shoulders 2 px lower, crotch matches
     Felionoid: { Chest: "0,-2" }
-    Hydrakin: { Chest: "0,-2" }
     Arachnid: { Groin: "0,1" }                      # crotch 1 px higher, shoulders match
     Protogen: { Groin: "0,1" }
     Shadekin: { Groin: "0,1" }

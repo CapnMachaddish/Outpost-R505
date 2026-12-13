@@ -118,6 +118,38 @@ public sealed class WolfmedTemperatureTest : WolfmedGameTest
             $"{what}: {actual} against {derived} derived.");
 
     /// <summary>
+    /// A cooled core follows the skin as it is now, not as the last tick read it: what cools a core (a Moyo's vent,
+    /// membrane or hardsuit) has just cooled the skin. It never goes under normal.
+    /// </summary>
+    [Test]
+    public async Task CooledCoreFollowsTheSkinOfNowTest()
+    {
+        await Pin();
+        var map = await CreateTestMap();
+        EntityUid body = default;
+        await Server.WaitPost(() => body = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Pair.RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var core = Server.System<WolfmedBodyTemperatureSystem>();
+            var skin = Server.System<TemperatureSystem>();
+            skin.ForceChangeTemperature(body, 320f);
+            core.SetCore(body, 320f);
+            Assert.That(core.GetCore(body), Is.EqualTo(320f).Within(0.01f), "Precondition: skin and core are both 320 K.");
+
+            skin.ForceChangeTemperature(body, 315f);
+            core.CoolCore(body, 1f, 10f);
+            Assert.That(core.GetCore(body), Is.EqualTo(320f - 5f * (1f - MathF.Exp(-0.1f))).Within(0.01f),
+                "The core was cooled toward the skin as the last tick read it.");
+
+            skin.ForceChangeTemperature(body, 290f);
+            core.CoolCore(body, 1000f, 10f);
+            Assert.That(core.GetCore(body), Is.EqualTo(core.GetLines(body)!.Value.Normal).Within(0.01f), "A cooled core didn't stop at normal.");
+        });
+    }
+
+    /// <summary>
     /// <c>HypothermiaScenarioTest</c> (plan §3.10), with the lines from the M5 measurement: a human held at the 256 K
     /// surface of a 235 K freezer is Downed at the hypothermia line (290 K), Unconscious and breathing at 275 K, and
     /// the heart stops at 262 K with cause "cold", each at the time the core's cooling derives, ±20%. In the cold arrest

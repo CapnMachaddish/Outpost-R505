@@ -24,8 +24,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      210: Critical
+      270: Dead
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -70,12 +70,13 @@
   - type: XenoScatteredSpit
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 22.5
+      types:
+        Slash: 18
+        Piercing: 4.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: Tackle
     min: 4
     max: 4

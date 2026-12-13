@@ -1,5 +1,5 @@
 using Content.Shared._WG.Xenonids.Burrow;
-using Content.Shared._WG.Xenonids.Markers;
+using Content.Shared._WG.Xenonids.Vision;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Player;

@@ -1,12 +1,15 @@
 #nullable enable
+using System.Reflection;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mono.MonoCoins;
 using Content.Server._NF.Bank;
+using Content.Server._NF.GameRule;
 using Content.Server._WG.Savings;
 using Content.Server.Preferences.Managers;
 using Content.Shared._NF.Bank;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._WG.Savings;
+using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -42,6 +45,14 @@ public sealed class WGSavingsTest
         var atm = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
+            // The round-end summary notes the bank a character spawned with.
+            var handler = typeof(NFAdventureRuleSystem).GetMethod("OnPlayerSpawningEvent", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies().WithBankBalance(bank);
+            handler.Invoke(entMan.System<NFAdventureRuleSystem>(), new object[]
+            {
+                new PlayerSpawnCompleteEvent(bench.Body, pair.Player!, null, false, true, 0, EntityUid.Invalid, profile),
+            });
+
             atm = entMan.SpawnEntity("ComputerBankATM", bench.Coords);
             var message = new WGSavingsTransferMessage(amount, toSavings) { Actor = bench.Body, UiKey = BankATMMenuUiKey.ATM };
             entMan.EventBus.RaiseLocalEvent(atm, message);
@@ -63,6 +74,11 @@ public sealed class WGSavingsTest
                 Assert.That(entMan.GetComponent<BankAccountComponent>(bench.Body).Balance, Is.EqualTo(bankAfter),
                     "The bank component shows the wrong balance.");
                 Assert.That(bench.Savings(), Is.EqualTo(savingsAfter), "Savings hold the wrong amount.");
+                Assert.That(entMan.System<WGSavingsSystem>().NetMoved(bench.Body), Is.EqualTo(bank - bankAfter),
+                    "The wrong amount was noted as moved.");
+                var name = entMan.GetComponent<MetaDataComponent>(bench.Body).EntityName;
+                Assert.That(entMan.System<NFAdventureRuleSystem>().GetBankDataInfo(bench.User, name)?.Profit, Is.Zero,
+                    "The round-end summary counts the move as profit or loss.");
             });
         });
 

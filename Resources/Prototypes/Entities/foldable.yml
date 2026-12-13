@@ -21,3 +21,6 @@
   name: "deploy foldable"
   components:
   - type: DeployFoldable
+  # WOLFGATE(Planets): thrown folding chairs, body bags and tables fall through a planet's air layers like items.
+  - type: GravityAffected
+  - type: CEZPhysics

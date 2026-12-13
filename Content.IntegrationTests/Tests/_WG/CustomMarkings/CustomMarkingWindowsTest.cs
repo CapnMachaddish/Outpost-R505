@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.CustomMarkings;
 using Content.Client._WG.CustomMarkings.UI;
+using Content.IntegrationTests.Tests._WG.CharacterStudio;
 using Content.Shared._WG.CustomMarkings;
 using Content.Shared.Preferences;
 using Robust.Client.UserInterface;
@@ -13,10 +15,10 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.IntegrationTests.Tests._WG.CustomMarkings;
 
-/// <summary>The library and editor windows open, lay out and fill in from the server without errors.</summary>
+/// <summary>The library and the studio open, lay out and fill in from the server without errors.</summary>
 [TestFixture]
 [TestOf(typeof(CustomMarkingLibraryWindow))]
-[TestOf(typeof(CustomMarkingEditorWindow))]
+[TestOf(typeof(CharacterStudioWindow))]
 public sealed class CustomMarkingWindowsTest
 {
     [Test]
@@ -31,13 +33,14 @@ public sealed class CustomMarkingWindowsTest
         art.SetPixel(0, CustomMarkingArt.South, 16, 12, new Rgba32(10, 200, 10, 255));
 
         CustomMarkingLibraryWindow library = null;
-        CustomMarkingEditorWindow editor = null;
+        CharacterStudioWindow editor = null;
         await client.WaitPost(() =>
         {
             library = new CustomMarkingLibraryWindow(() => profile);
             library.OpenCentered();
-            editor = new CustomMarkingEditorWindow(null, art, "Leaf", profile);
+            editor = new CharacterStudioWindow(() => profile);
             editor.OpenCentered();
+            editor.OpenMarking(null, art, "Leaf");
             system.Save(0, "Leaf", CustomMarkingPlacement.Hair, art);
         });
 
@@ -56,8 +59,10 @@ public sealed class CustomMarkingWindowsTest
             var shared = Descendants(library).OfType<Button>()
                 .Single(button => button.Text == Loc.GetString("wg-custom-marking-library-all-characters"));
             Assert.That(shared.Pressed, Is.True, "saved with no character, the marking is offered to all of them");
-            Assert.That(Descendants(editor).OfType<CustomMarkingCanvas>().Count(), Is.EqualTo(2 + CustomMarkingRules.Facings),
-                "the editor shows the drawing, each facing and its one frame");
+            Assert.That(Descendants(editor).OfType<CustomMarkingCanvas>().Count(), Is.EqualTo(2),
+                "the studio shows the drawing and its one frame");
+            Assert.That(Descendants(editor).OfType<StudioDollView>().Count(view => view.Doll != null), Is.EqualTo(CustomMarkingRules.Facings),
+                "and the character in each facing");
 
             // A window opens at its own size, whatever the screen's: the text above the library's list wraps
             // instead of stretching the window, and every button fits in what the window asks for.
@@ -66,8 +71,9 @@ public sealed class CustomMarkingWindowsTest
             {
                 window.Measure(viewport);
                 var size = window.DesiredSize;
-                Assert.That(size.X, Is.LessThan(900), $"{window.GetType().Name} is no wider than what it shows needs");
-                Assert.That(size.Y, Is.LessThan(768), $"{window.GetType().Name} fits a small screen");
+                var most = window == library ? new Vector2(900, 768) : new Vector2(1331, 831);
+                Assert.That(size.X, Is.LessThan(most.X), $"{window.GetType().Name} is no wider than what it shows needs");
+                Assert.That(size.Y, Is.LessThan(most.Y), $"{window.GetType().Name} is no taller than what it shows needs");
 
                 window.Arrange(UIBox2.FromDimensions(Vector2.Zero, size));
                 foreach (var button in Descendants(window).OfType<BaseButton>())
@@ -110,7 +116,7 @@ public sealed class CustomMarkingWindowsTest
                 Assert.That(Icon(editor, "wg-custom-marking-editor-frame-remove").Disabled, Is.True);
                 Assert.That(Icon(editor, "wg-custom-marking-editor-frame-remove").ToolTip, Does.EndWith(needsTwo));
                 Assert.That(Icon(editor, "wg-custom-marking-editor-frame-play").Disabled, Is.True);
-                Assert.That(Descendants(editor).OfType<FloatSpinBox>().Single(box => box.Name != "OpacityValue").Parent!.Visible, Is.False);
+                Assert.That(Descendants(editor).OfType<FloatSpinBox>().Single(box => box.Name == "FrameTime").Parent!.Visible, Is.False);
 
                 // The front has no other side to be copied to.
                 var copy = icons.Single(icon => IsFor(icon, Loc.GetString("wg-custom-marking-editor-mirror", ("layer", "drawing"))));
@@ -124,12 +130,12 @@ public sealed class CustomMarkingWindowsTest
 
             // Opacity can be typed as well as dragged, and the two follow each other.
             var opacityBox = Descendants(editor).OfType<FloatSpinBox>().Single(box => box.Name == "OpacityValue");
-            var opacitySlider = Descendants(editor).OfType<Slider>().Single(slider => slider.MaxValue == 100);
+            var opacitySlider = Descendants(editor).OfType<Slider>().Single(slider => slider.Name == "Opacity");
             opacitySlider.Value = 40;
             Assert.That(opacityBox.Value, Is.EqualTo(40f));
 
             // The body's hair can be left out of the picture, to see what is under it; it is there to start with.
-            Assert.That(Descendants(editor).OfType<CheckBox>().Count(box => box.Text == Loc.GetString("wg-custom-marking-editor-show-hair")),
+            Assert.That(Descendants(editor).OfType<CheckBox>().Count(box => box.Text == Loc.GetString("wg-character-studio-view-hair")),
                 Is.EqualTo(1));
             Assert.That(Descendants(editor).OfType<CustomMarkingCanvas>().Select(canvas => canvas.HideHair), Has.All.False);
 
@@ -138,8 +144,10 @@ public sealed class CustomMarkingWindowsTest
 
             // A facing tile is picked by clicking anywhere on it, so its preview must not take the click itself.
             var canvases = Descendants(editor).OfType<CustomMarkingCanvas>().ToList();
-            Assert.That(canvases.Count(canvas => canvas.MouseFilter == Control.MouseFilterMode.Ignore), Is.EqualTo(CustomMarkingRules.Facings + 1),
-                "the facings and the frame strip are picked by their tiles");
+            Assert.That(canvases.Count(canvas => canvas.MouseFilter == Control.MouseFilterMode.Ignore), Is.EqualTo(1),
+                "the frame strip is picked by its tiles");
+            Assert.That(Descendants(editor).OfType<StudioDollView>().Select(view => view.MouseFilter), Has.All.EqualTo(Control.MouseFilterMode.Ignore),
+                "the facings are picked by their tiles");
             Assert.That(canvases.Count(canvas => canvas.MouseFilter == Control.MouseFilterMode.Stop), Is.EqualTo(1), "only the canvas is drawn on");
             Assert.That(Descendants(library).OfType<CustomMarkingIconButton>().All(icon => !string.IsNullOrEmpty(icon.ToolTip)), Is.True);
             Assert.That(Descendants(library).OfType<CustomMarkingIconButton>().Count(), Is.EqualTo(3), "a library row offers edit, export and delete");
@@ -149,7 +157,7 @@ public sealed class CustomMarkingWindowsTest
             Assert.That(Descendants(library).OfType<Button>().Any(button => button.Text == Loc.GetString("wg-custom-marking-library-take-off")),
                 Is.True, "a worn marking offers to come off");
 
-            editor.Close();
+            CharacterStudioTest.CloseStudio(editor);
             library.Close();
         });
 
@@ -171,8 +179,9 @@ public sealed class CustomMarkingWindowsTest
 
         await client.WaitAssertion(() =>
         {
-            var animated = new CustomMarkingEditorWindow(null, blinking, "Blink", profile);
+            var animated = new CharacterStudioWindow(() => profile);
             animated.OpenCentered();
+            animated.OpenMarking(null, blinking, "Blink");
             var tooMuch = Loc.GetString("wg-custom-marking-editor-erase-too-much", ("percent", CustomMarkingErase.MinKeptPercent));
             Assert.Multiple(() =>
             {
@@ -184,26 +193,28 @@ public sealed class CustomMarkingWindowsTest
                 Assert.That(Descendants(animated).OfType<CustomMarkingFrameStrip>().Single().Previews.Count(), Is.EqualTo(2),
                     "the strip shows each frame");
 
-                var time = Descendants(animated).OfType<FloatSpinBox>().Single(box => box.Name != "OpacityValue");
+                var time = Descendants(animated).OfType<FloatSpinBox>().Single(box => box.Name == "FrameTime");
                 Assert.That(time.Parent!.Visible, Is.True, "each frame of an animated marking has its time");
                 Assert.That(time.Value, Is.EqualTo(CustomMarkingRules.DefaultFrameTime / 1000f).Within(0.001f), "the first frame's");
                 Assert.That(Descendants(animated).OfType<Label>().Select(label => label.Text),
                     Does.Contain(Loc.GetString("wg-custom-marking-editor-frame-count", ("frame", 1), ("frames", 2))));
                 Assert.That(Descendants(animated).OfType<Label>().Select(label => label.Text), Does.Not.Contain(tooMuch));
+                Assert.That(Descendants(animated).OfType<Button>().Select(button => button.Text), Does.Not.Contain(tooMuch));
                 Assert.That(Descendants(animated).OfType<CustomMarkingCanvas>().Select(canvas => canvas.Erase), Has.All.Not.Null,
                     "the body is shown without what the marking erases");
             });
 
             var size = new Vector2(1920, 1080);
             animated.Measure(size);
-            Assert.That(animated.DesiredSize.Y, Is.LessThan(768), "the editor still fits a small screen with the frame time showing");
-            animated.Close();
+            Assert.That(animated.DesiredSize.Y, Is.LessThan(831), "the studio is no taller with the frame time showing");
+            CharacterStudioTest.CloseStudio(animated);
 
             // Erasing more than a body may lose is said as it happens, not only found out in a round.
-            var vanished = new CustomMarkingEditorWindow(null, vanishing, "Gone", profile);
+            var vanished = new CharacterStudioWindow(() => profile);
             vanished.OpenCentered();
-            Assert.That(Descendants(vanished).OfType<Label>().Select(label => label.Text), Does.Contain(tooMuch));
-            vanished.Close();
+            vanished.OpenMarking(null, vanishing, "Gone");
+            Assert.That(Descendants(vanished).OfType<Button>().Select(button => button.Text), Does.Contain(tooMuch));
+            CharacterStudioTest.CloseStudio(vanished);
         });
 
         await pair.RunTicksSync(5);
@@ -267,12 +278,13 @@ public sealed class CustomMarkingWindowsTest
                 .Single(button => button.ToolTip == Loc.GetString("wg-custom-marking-tile-new-tooltip"));
             Assert.That(draw.Disabled, Is.False);
 
-            // The creator's tiles and the library share one editor: opening another closes the first.
-            var controller = client.ResolveDependency<IUserInterfaceManager>().GetUIController<CustomMarkingUIController>();
-            Assert.That(controller.OpenEditor(entry, art, "Leaf", list.Profile!, _ => { }), Is.True);
-            Assert.That(controller.OpenEditor(null, new CustomMarkingArt(), string.Empty, list.Profile!, _ => { }), Is.True,
-                "an editor with nothing changed closes without asking");
-            controller.CloseEditor();
+            // The creator's tiles and the library share one studio: another marking opens beside the first.
+            var controller = client.ResolveDependency<IUserInterfaceManager>().GetUIController<CharacterStudioUIController>();
+            Assert.That(controller.OpenMarking(entry, art, "Leaf", list.Profile!, _ => { }), Is.True);
+            Assert.That(controller.OpenMarking(null, new CustomMarkingArt(), string.Empty, list.Profile!, _ => { }), Is.True);
+            Assert.That(controller.Studio?.Document.Markings, Has.Count.EqualTo(2));
+            controller.Close();
+            Assert.That(controller.Studio, Is.Null, "with nothing drawn it closes without asking");
 
             // Worn: its tile is pressed, and a worn marking the library doesn't hold gets a tile too.
             var stray = new CustomMarking(new string('d', CustomMarkingRules.HashLength), CustomMarkingPlacement.Skin);

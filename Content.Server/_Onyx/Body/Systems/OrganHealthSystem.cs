@@ -31,10 +31,22 @@ namespace Content.Shared._Onyx.Body.Systems
         [Dependency] private WoundSystem _wounds = default!;
         [Dependency] private MobStateSystem _mobState = default!;
         [Dependency] private Content.Server._WG.Wolfmed.Body.WolfmedOrganFailureSystem _wgFailure = default!; // WOLFGATE(Wolfmed): revival pass
-        // WOLFGATE(Performance) START: the failed-organ scan runs four times a second, not every tick
+        // WOLFGATE(Performance) START: the failed-organ scan runs once a second, and at once when an organ fails or a body revives
         [Dependency] private IGameTiming _wgTiming = default!;
-        private static readonly TimeSpan WGScanInterval = TimeSpan.FromSeconds(0.25);
+        private static readonly TimeSpan WGScanInterval = TimeSpan.FromSeconds(1);
         private TimeSpan _wgNextScan;
+
+        public override void Initialize()
+        {
+            base.Initialize();
+            SubscribeLocalEvent<MobStateChangedEvent>(WGOnMobStateChanged);
+        }
+
+        private void WGOnMobStateChanged(MobStateChangedEvent args)
+        {
+            if (args.OldMobState == MobState.Dead)
+                _wgNextScan = TimeSpan.Zero;
+        }
         // WOLFGATE END
 
         public override void Update(float frameTime)
@@ -42,7 +54,7 @@ namespace Content.Shared._Onyx.Body.Systems
             if (!_net.IsServer)
                 return;
 
-            // WOLFGATE(Performance) START: the failed-organ scan runs four times a second, not every tick
+            // WOLFGATE(Performance) START: the failed-organ scan runs once a second, not every tick
             if (_wgTiming.CurTime < _wgNextScan)
                 return;
             _wgNextScan = _wgTiming.CurTime + WGScanInterval;

@@ -2,7 +2,8 @@
   parent: OrganHumanHeart #, BaseSyndicateContraband ]
   id: OrganHeartSandevistan
   name: Sandevistan
-  description: Advanced cyberware that replaces the user's heart and allows them to greatly increase their agility for a short period, at the cost of their endurance.
+  # WOLFGATE(Augments): states the blood each burst costs
+  description: Advanced cyberware that replaces the user's heart and allows them to greatly increase their agility for a short period, at the cost of their endurance. Each burst drains 15% of the user's full blood volume.
   components:
   - type: Cybernetics
   - type: Sprite

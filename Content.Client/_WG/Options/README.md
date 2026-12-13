@@ -51,6 +51,7 @@ narrowed to its text. Only named checkboxes, sliders and drop-downs have keys, s
 - [`Content.Client/_WG/Options/UI/Tabs/WGAccessibilityTab.xaml.cs`](UI/Tabs/WGAccessibilityTab.xaml.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGAudioTab.xaml`](UI/Tabs/WGAudioTab.xaml)
 - [`Content.Client/_WG/Options/UI/Tabs/WGAudioTab.xaml.cs`](UI/Tabs/WGAudioTab.xaml.cs)
+- [`Content.Client/_WG/Options/UI/Tabs/WGChatTab.ChatInput.cs`](UI/Tabs/WGChatTab.ChatInput.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGChatTab.ChatTextSize.cs`](UI/Tabs/WGChatTab.ChatTextSize.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGChatTab.ChatWindow.cs`](UI/Tabs/WGChatTab.ChatWindow.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGChatTab.Notifications.cs`](UI/Tabs/WGChatTab.Notifications.cs)

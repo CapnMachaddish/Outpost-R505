@@ -31,6 +31,7 @@ namespace Content.Server._Shitmed.Medical.Surgery;
 public sealed partial class SurgerySystem : SharedSurgerySystem
 {
     [Dependency] private BodySystem _body = default!;
+    [Dependency] private Content.Shared._WG.Wolfmed.Targeting.WoundTargetResolver _wgTargets = default!; // WOLFGATE(LimbTargeting): names the limb operated on
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -95,6 +96,11 @@ public sealed partial class SurgerySystem : SharedSurgerySystem
         if (!TryComp<BodyPartComponent>(part, out var partComp))
             return;
 
+        // WOLFGATE(LimbTargeting) START: the limb operated on, not another of its zone
+        _wgTargets.Exact = part;
+        try
+        {
+            // WOLFGATE END
         _damageable.TryChangeDamage(body,
             damage,
             true,
@@ -102,6 +108,13 @@ public sealed partial class SurgerySystem : SharedSurgerySystem
             canSever: false,
             partMultiplier: partMultiplier,
             targetPart: _body.GetTargetBodyPart(partComp));
+            // WOLFGATE(LimbTargeting) START: the limb operated on, not another of its zone
+        }
+        finally
+        {
+            _wgTargets.Exact = null;
+        }
+        // WOLFGATE END
     }
 
     private void AttemptStartSurgery(Entity<SurgeryToolComponent> ent, EntityUid user, EntityUid target)

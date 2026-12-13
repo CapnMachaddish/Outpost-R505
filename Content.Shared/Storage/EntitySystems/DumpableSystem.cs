@@ -121,7 +121,7 @@ public sealed partial class DumpableSystem : EntitySystem
         _doAfterSystem.TryStartDoAfter(new DoAfterArgs(EntityManager, userUid, delay, new DumpableDoAfterEvent(), storageUid, target: targetUid, used: storageUid)
         {
             BreakOnMove = true,
-            NeedHand = true,
+            NeedHand = _itemQuery.HasComp(storageUid), // WOLFGATE(Cyborgs): only a carried container needs a hand, so borgs can dump structures and crates
         });
     }
 

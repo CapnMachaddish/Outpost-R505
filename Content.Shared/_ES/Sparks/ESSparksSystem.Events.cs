@@ -24,6 +24,9 @@ public sealed partial class ESSparksSystem
         if (args.DamageDelta is null)
             return;
 
+        if (_timing.ApplyingState) // WOLFGATE(InteractionParticles): a rollback to the server's damage is not a hit
+            return;
+
         if (args.DamageDelta.GetTotal() < ent.Comp.Threshold)
             return;
 

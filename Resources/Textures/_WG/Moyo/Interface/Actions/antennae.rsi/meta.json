@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made for Wolfgate (Moyo) by Tools/_WG/Moyo/gen_moyo_icons.py",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "antennae"
+    },
+    {
+      "name": "antennae-off"
+    }
+  ]
+}

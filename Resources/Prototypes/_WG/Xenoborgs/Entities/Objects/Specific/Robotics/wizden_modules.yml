@@ -318,8 +318,11 @@
         - FloorTile
     - id: DoorElectronics
       whitelist:
+        # Any circuit board. There is no Circuitboard component here; naming one logged an error whenever the slot was tried.
         components:
-        - Circuitboard
+        - DoorElectronics
+        - MachineBoard
+        - ComputerBoard
     - id: SpaceHeaterFlatpack
       whitelist:
         components:

@@ -43,7 +43,7 @@ public sealed class AugmentSpeciesTest
         {
             foreach (var species in proto.EnumeratePrototypes<SpeciesPrototype>().Where(s => s.RoundStart).OrderBy(s => s.ID))
             {
-                var choices = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
+                var choices = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
                 foreach (var slot in new[] { WGAugmentSlot.LeftArm, WGAugmentSlot.RightArm, WGAugmentSlot.LeftLeg, WGAugmentSlot.RightLeg })
                 {
                     if (WGAugmentRules.AugmentsFor(species.ID, slot, proto, factory).FirstOrDefault(a => a.Kind == WGAugmentKind.Limb) is { } limb)

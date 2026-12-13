@@ -1,0 +1,86 @@
+# Cavern contracts: a chamber in a world's cavern, a short walk from its gate mouth (planet: cavern: true). Paid somewhat
+# above the surface work of the same tier, for the dark, the fall and the walk back up.
+
+- type: wgContract
+  id: WGContractMarshalsCavernNests
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshals-cavern-nests
+  briefing: wg-contract-marshals-cavern-nests-brief
+  reward: 140000, 160000
+  deposit: 1500
+  minutes: 70
+  weight: 0.9
+  minCrew: 2
+  crewBonus: 0.25
+  objective: !type:WGContractClear
+    wrecks: []
+    targets:
+      entity: WGContractCavernNest
+      count: 2, 3
+    planet:
+      cavern: true
+      hostiles: 5, 7
+
+- type: wgContract
+  id: WGContractMarshalsCavernPurge
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 4
+  title: wg-contract-marshals-cavern-purge
+  briefing: wg-contract-marshals-cavern-purge-brief
+  reward: 190000, 215000
+  deposit: 2500
+  minutes: 80
+  weight: 0.5
+  minCrew: 3
+  crewBonus: 0.25
+  objective: !type:WGContractClear
+    wrecks: []
+    targets:
+      entity: WGContractCavernNest
+      count: 3, 4
+    planet:
+      cavern: true
+      hostiles: 7, 10
+
+- type: wgContract
+  id: WGContractLabCavernRelic
+  contractor: WGContractorAnomalousLab
+  category: Salvage
+  tier: 3
+  title: wg-contract-lab-cavern-relic
+  briefing: wg-contract-lab-cavern-relic-brief
+  reward: 107000, 125000
+  deposit: 1500
+  minutes: 70
+  weight: 0.8
+  crewBonus: 0.25
+  objective: !type:WGContractRecovery
+    wrecks: []
+    item: WGContractCavernRelicCore
+    count: 1, 1
+    planet:
+      cavern: true
+      hostiles: 4, 6
+
+- type: wgContract
+  id: WGContractColonialCavernBlackBox
+  contractor: WGContractorColonialDevelopment
+  category: Salvage
+  tier: 2
+  title: wg-contract-colonial-cavern-black-box
+  briefing: wg-contract-colonial-cavern-black-box-brief
+  reward: 64000, 75000
+  deposit: 1000
+  minutes: 70
+  weight: 1.0
+  crewBonus: 0.25
+  objective: !type:WGContractRecovery
+    wrecks: []
+    item: WGContractCavernBlackBox
+    count: 1, 1
+    planet:
+      cavern: true
+      hostiles: 3, 5

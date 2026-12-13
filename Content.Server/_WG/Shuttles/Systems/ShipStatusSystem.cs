@@ -37,6 +37,13 @@ public sealed partial class ShipStatusSystem : EntitySystem
     /// </summary>
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>Turns each interval is split into. A hull is swept on one of them, so they don't all land on one tick.</summary>
+    private const int SweepTurns = 5;
+
+    private static readonly TimeSpan TurnInterval = UpdateInterval / SweepTurns;
+
+    private int _turn;
+
     /// <summary>
     /// Ceiling on reported tiles per ship, so a catastrophically wrecked capital can't flood the wire.
     /// </summary>
@@ -117,9 +124,74 @@ public sealed partial class ShipStatusSystem : EntitySystem
         if (_timing.CurTime < _nextUpdate)
             return;
 
-        _nextUpdate = _timing.CurTime + UpdateInterval;
-        ForgetDeletedHulls();
+        _nextUpdate += TurnInterval;
+        if (_nextUpdate <= _timing.CurTime)
+            _nextUpdate = _timing.CurTime + TurnInterval;
 
+        var turn = _turn;
+        _turn = (turn + 1) % SweepTurns;
+        if (turn == 0)
+        {
+            ForgetDeletedHulls();
+            DropStaleListeners();
+        }
+
+        if (_listeners.Count == 0)
+        {
+            ReleaseSweepBuffers(null);
+            return;
+        }
+
+        // One sweep covers every console listening to a hull, so having several open costs no more than one.
+        var grids = new Dictionary<EntityUid, List<EntityUid>>();
+
+        foreach (var console in _listeners.Keys)
+        {
+            if (TerminatingOrDeleted(console) || GetConsoleGrid(console) is not { } grid)
+                continue;
+
+            grids.GetOrNew(grid).Add(console);
+        }
+
+        if (turn == 0)
+        {
+            ReleaseSweepBuffers(grids);
+            GatherFuel(grids.Keys.ToHashSet());
+        }
+
+        foreach (var grid in grids.Keys)
+        {
+            if ((uint) grid.Id % SweepTurns != turn)
+                grids.Remove(grid);
+        }
+
+        if (grids.Count == 0)
+            return;
+
+        var detailed = grids.Where(pair => pair.Value.Any(console => _listeners[console].Values.Any(request => !request.HullOnly)))
+            .Select(pair => pair.Key).ToHashSet();
+        GatherTiles(grids.Keys.ToHashSet(), detailed, fuel: false);
+
+        foreach (var (grid, consoles) in grids)
+        {
+            foreach (var console in consoles)
+            {
+                var request = GetRequest(console);
+                var message = BuildMessage(grid, request.Overlays, request.HullOnly);
+                if (_lastSent.TryGetValue(console, out var last)
+                    && _timing.CurTime - last.Sent < ResendInterval
+                    && SameStatus(last.Message, message))
+                    continue;
+
+                _lastSent[console] = (message, _timing.CurTime);
+                _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key, message);
+            }
+        }
+    }
+
+    /// <summary>Drops the consoles and viewers that have closed the window since they asked.</summary>
+    private void DropStaleListeners()
+    {
         // ShuttleConsoleSystem already owns the BoundUIClosedEvent subscription for these consoles, and
         // Robust only allows one per component, so drop stale listeners by checking the UI instead.
         foreach (var console in _listeners.Keys.ToArray())
@@ -139,47 +211,6 @@ public sealed partial class ShipStatusSystem : EntitySystem
 
         foreach (var console in _lastSent.Keys.Where(console => !_listeners.ContainsKey(console)).ToArray())
             _lastSent.Remove(console);
-
-        if (_listeners.Count == 0)
-        {
-            ReleaseSweepBuffers(null);
-            return;
-        }
-
-        // One sweep covers every listening console, so having several open costs no more than one.
-        var grids = new Dictionary<EntityUid, List<EntityUid>>();
-
-        foreach (var console in _listeners.Keys)
-        {
-            if (GetConsoleGrid(console) is not { } grid)
-                continue;
-
-            grids.GetOrNew(grid).Add(console);
-        }
-
-        ReleaseSweepBuffers(grids);
-        if (grids.Count == 0)
-            return;
-
-        var detailed = grids.Where(pair => pair.Value.Any(console => _listeners[console].Values.Any(request => !request.HullOnly)))
-            .Select(pair => pair.Key).ToHashSet();
-        GatherTiles(grids.Keys.ToHashSet(), detailed);
-
-        foreach (var (grid, consoles) in grids)
-        {
-            foreach (var console in consoles)
-            {
-                var request = GetRequest(console);
-                var message = BuildMessage(grid, request.Overlays, request.HullOnly);
-                if (_lastSent.TryGetValue(console, out var last)
-                    && _timing.CurTime - last.Sent < ResendInterval
-                    && SameStatus(last.Message, message))
-                    continue;
-
-                _lastSent[console] = (message, _timing.CurTime);
-                _ui.ServerSendUiMessage(console, ShuttleConsoleUiKey.Key, message);
-            }
-        }
     }
 
     /// <summary>
@@ -264,6 +295,12 @@ public sealed partial class ShipStatusSystem : EntitySystem
             _hullStructures.Remove(grid);
         }
         _staleSweepGrids.Clear();
+
+        foreach (var grid in _fuelReserves.Keys)
+        {
+            if (swept == null || !swept.ContainsKey(grid))
+                _fuelReserves.Remove(grid);
+        }
     }
 
     private void GatherTiles(HashSet<EntityUid> grids, HashSet<EntityUid> detailed, bool fuel = true)

@@ -95,7 +95,7 @@ public sealed class PlanetCargoHubTest
             Assert.That(hubs.CrateNote(station), Is.EqualTo(hubs.Notice(hub)));
 
             // The planet map marks it as a depot, by name, from orbit.
-            var marker = server.System<WGPlanetMapSystem>().Sites(record).Single(found => found.Name == "wg-planet-cargo-hub-a");
+            var marker = server.System<WGPlanetMapSystem>().Sites(ground, record).Single(found => found.Name == "wg-planet-cargo-hub-a");
             Assert.That(marker.Kind, Is.EqualTo(WGPlanetMapSiteKind.Depot));
 
             // The sector map has an FTL beacon by the world, named after the depot.

@@ -135,7 +135,9 @@ public sealed partial class PickerWindow : FancyWindow
             case PickerType.Station:
                 var stationPickerControl = new StationPickerControl();
                 _currentTab = new PickerTab(pickerType, stationPickerControl);
-                stationPickerControl.OnJobJoined ??= JoinGame;
+                // WOLFGATE(FactionLock): warn before a spawn that locks the character to a faction
+                // stationPickerControl.OnJobJoined ??= JoinGame;
+                stationPickerControl.OnJobJoined ??= ConfirmFactionLockAndJoin;
                 break;
             default:
                 throw new ArgumentOutOfRangeException(); // This will never happen. Trust.

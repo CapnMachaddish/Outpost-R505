@@ -327,8 +327,10 @@ five minutes, and only one crewman of a role on a ship is away at a time.
 Chefs (`WGCrewChef`, duty Chef, post `WGShipCrewPostChef`, `chef.yml`) keep a small menu (`WGCrewChefComponent.Menu`:
 a recipe and a count each) stocked on the galley's serving counter (`WGCrewChefServeSpot` markers, else tables beside
 the post) (`WGCrewChefSystem`). A dish that runs short is cooked for real: the recipe's solid ingredients come from the
-stores within 10 m (crates, lockers, the smart fridge or loose), go into a free powered appliance of the recipe's type,
-and the appliance is started with the recipe's own time; the result goes on the counter. Nothing is spawned as food.
+stores within 10 m (crates, lockers, the smart fridge or loose) and go to a free appliance: a hearth's oven (the
+microwave and the range, which cook by hand since the Cooking module), where he puts the dish together and bakes it,
+or a powered `Microwave` machine of the recipe's type, started with the recipe's own time; the result goes on the
+counter. Nothing is spawned as food.
 A `WGCrewChefPantry` crate gets one dish's worth of ingredients every four minutes while the chef works, up to two
 sets per dish, so the galley stops when its stores and its chef are gone. See `Docs/_WG/NpcCrew/chef.md`.
 
@@ -616,6 +618,7 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WarningShotLayTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WarningShotLayTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGBodyToolTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGBodyToolTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewBartenderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewBartenderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewLifeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewLifeTest.cs)
@@ -645,9 +648,11 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FireAndRepair.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FireAndRepair.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Flight.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Flight.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FlightFixes.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FlightFixes.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ForeignHelm.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ForeignHelm.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HoldFacing.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HoldFacing.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HullSwaps.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HullSwaps.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HunterSpeed.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.HunterSpeed.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Lapse.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Lapse.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.LineOfFire.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.LineOfFire.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Muster.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Muster.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Navigation.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Navigation.cs)
@@ -688,6 +693,7 @@ crew never turns on what it carries, such as the Remade aboard a flesh ship.
 ### Unit tests
 
 - [`Content.Tests/_WG/NpcCrew/WGTurbineTrimTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGTurbineTrimTest.cs)
+- [`Content.Tests/_WG/NpcCrew/WGWarningShotTest.cs`](../../../Content.Tests/_WG/NpcCrew/WGWarningShotTest.cs)
 
 ### Prototypes
 

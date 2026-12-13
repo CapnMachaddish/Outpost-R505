@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
@@ -12,6 +13,9 @@ public sealed partial class CleanupHelperSystem
 
     private List<MapCoordinates> _wgPlayers = new();
     private GameTick _wgPlayersTick = GameTick.Zero;
+
+    private EntityQuery<MindContainerComponent> _wgContainerQuery;
+    private EntityQuery<TransformComponent> _wgXformQuery;
 
     /// <summary>Distance to the nearest player-bound entity on the same map, or infinity if there is none.</summary>
     public float WGNearestPlayerDistance(EntityCoordinates coord)
@@ -49,16 +53,20 @@ public sealed partial class CleanupHelperSystem
         _wgPlayersTick = now;
         _wgPlayers.Clear();
 
-        // all, not just unpaused: the lookup it replaces found paused players too
-        var query = AllEntityQuery<MindContainerComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var container, out var xform))
+        // Walks the minds, a few hundred, to the bodies they own, not every mob's empty mind container. A mind's
+        // owned entity and that entity's container point at each other, so this finds the same bodies. All, not just
+        // unpaused: the lookup this replaced found paused players too.
+        var query = AllEntityQuery<MindComponent>();
+        while (query.MoveNext(out _, out var mind))
         {
-            if (!container.HasMind
-                || _ghostQuery.HasComp(uid)
-                || _mindQuery.CompOrNull(container.Mind.Value)?.OwnedEntity == null)
+            if (mind.OwnedEntity is not { } body
+                || _ghostQuery.HasComp(body)
+                || !_wgContainerQuery.TryComp(body, out var container)
+                || !container.HasMind
+                || !_wgXformQuery.TryComp(body, out var xform))
                 continue;
 
-            var pos = _transform.GetMapCoordinates(uid, xform);
+            var pos = _transform.GetMapCoordinates(body, xform);
             if (pos.MapId != MapId.Nullspace)
                 _wgPlayers.Add(pos);
         }

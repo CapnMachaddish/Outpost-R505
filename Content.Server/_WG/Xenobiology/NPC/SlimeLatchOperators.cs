@@ -14,8 +14,8 @@ using Content.Shared.Nutrition.EntitySystems;
 namespace Content.Server._WG.Xenobiology.NPC;
 
 /// <summary>
-/// Picks a hostile in range for a hungry or grown slime to latch onto. Tamers are spared unless the slime is grown and
-/// hungry.
+/// Picks a hostile in range for a hungry or grown slime to latch onto, never another slime. Tamers are spared unless the
+/// slime is grown and hungry.
 /// </summary>
 public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
 {
@@ -73,7 +73,9 @@ public sealed partial class PickSlimeLatchTargetOperator : HTNOperator
         var targets = new List<EntityUid>();
         foreach (var entity in _factions.GetNearbyHostiles(owner, range))
         {
-            if (_ent.HasComponent<BeingLatchedComponent>(entity)
+            // A wild slime is Passive, which tamed and lab slimes hunt; slimes don't feed on slimes.
+            if (_ent.HasComponent<SlimeComponent>(entity)
+                || _ent.HasComponent<BeingLatchedComponent>(entity)
                 || _ent.HasComponent<SlimeDamageOvertimeComponent>(entity)
                 || _mobState.IsDead(entity)
                 || entity == slime.Tamer && (full || growth.IsFirstStage))

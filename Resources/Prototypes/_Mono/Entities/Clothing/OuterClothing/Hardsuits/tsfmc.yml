@@ -55,9 +55,10 @@
   name: M82b hardsuit
   description: A corpsman variant of the M82c, outfitted with caustic and radiological shielding. Some of the blunt-absorbent gel layer is sacrificed for the NBC protection. # WOLFGATE(ArmorBalance): grammar pass.
   components:
-  # WOLFGATE(ArmorSpecialization): sealed spall liner, plasma reserve and sterile weave.
+  # WOLFGATE(ArmorSpecialization): sealed spall liner, plasma reserve, sterile weave and auto-tourniquet.
   - type: WGSterileWeave
   - type: WGPlasmaReserve
+  - type: WGAutoTourniquet
   - type: WGWoundWard
     examine: wg-armor-spec-sealed-spall-examine
     blocks:
@@ -188,7 +189,7 @@
   parent: [ClothingOuterHardsuitBaseNoPlateholder, MonoEnergyShieldClothing, BaseFactionGearTSFT3 ] # Jugger Suit
   id: ClothingOuterHardsuitNfsdExperimental
   name: TSFMC M92-X tacsuit
-  description: An experimental modification of the M92 tacsuit for TSFMC spec-ops units. Durable, with an integrated soft shield and numerous gadgets, at the cost of insulation and solid armor. # WOLFGATE(SoftShield): soft shield
+  description: An experimental modification of the M92 tacsuit for TSFMC spec-ops units. Durable, with an integrated hardlight shield and numerous gadgets, at the cost of insulation and solid armor. # WOLFGATE(EnergyShield): its built-in shield stops shots, not blades.
   components:
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Hardsuits/tsfmc_experimental.rsi # Mono
@@ -232,8 +233,36 @@
     coefficient: 0.25
   - type: PirateBountyItem # Mono
     id: ClothingOuterHardsuitTacsuitHighValue
-  - type: WGSoftShield # WOLFGATE(SoftShield): brute damage bleeds through the field dampened.
-  # Mono - Shielding comps
+  # WOLFGATE(EnergyShield) START: the built-in shield, at Aegis grade on the energy shield rules, with the field's sounds
+  # # Mono - Shielding comps
+  # - type: PersonalShield
+  #   visuals:
+  #     fillLevel: 0.2
+  #     hexDensity: 6
+  #     pixelGrid: 192
+  #     color: "#E0FFFF"
+  #     scale: 2.3
+  #   shield:
+  #     maxCharge: 200
+  #     regenRate: 5
+  #     spinupTime: 2.5
+  #     breakCooldown: 20
+  #     powerDraw: 0.5
+  #     blockModifier:
+  #       coefficients:
+  #         Piercing: 0.5
+  #         Heat: 1.5
+  #         Radiation: 2.5
+  #         Shock: 2.5
+  # - type: Battery
+  #   maxCharge: 100
+  #   startingCharge: 100
+  # - type: BatterySelfRecharger
+  #   autoRecharge: true
+  #   autoRechargeRate: 5
+  #   autoRechargePauseTime: 5
+  # - type: UseDelay
+  #   delay: 10
   - type: PersonalShield
     visuals:
       fillLevel: 0.2
@@ -242,17 +271,22 @@
       color: "#E0FFFF"
       scale: 2.3
     shield:
-      maxCharge: 200
-      regenRate: 5
-      spinupTime: 2.5
-      breakCooldown: 20
+      requiredSlot: OUTERCLOTHING
+      maxCharge: 300
+      regenRate: 12
+      spinupTime: 1
+      breakCooldown: 15
       powerDraw: 0.5
       blockModifier:
         coefficients:
-          Piercing: 0.5
-          Heat: 1.5
-          Radiation: 2.5
-          Shock: 2.5
+          Heat: 1.75
+          Shock: 1.75
+          Radiation: 1.5
+          Structural: 0
+  - type: WGEnergyShield
+    rechargeDelay: 3
+    empRetention: 0.25
+    speedModifier: 0.85
   - type: Battery
     maxCharge: 100
     startingCharge: 100
@@ -260,19 +294,36 @@
     autoRecharge: true
     autoRechargeRate: 5
     autoRechargePauseTime: 5
-  - type: UseDelay
-    delay: 10
+  - type: ItemToggle
+    onUse: false
+    onAltUse: true
+    onActivate: false
+    soundActivate:
+      path: /Audio/_WG/EnergyShield/field_up.ogg
+      params:
+        volume: -4
+    soundDeactivate:
+      path: /Audio/_WG/EnergyShield/field_down.ogg
+      params:
+        volume: -4
+    soundFailToActivate:
+      path: /Audio/Machines/button.ogg
+      params:
+        variation: 0.250
+  # WOLFGATE END
   - type: FootstepModifier # Mono
     footstepSoundCollection:
       path: /Audio/Mecha/sound_mecha_powerloader_step.ogg
-  - type: ExtendDescription
-    descriptionList:
-    - description: Alt-click or otherwise interact to toggle additional shielding.
-      color: "#4f94ad"
-      requireDetailRange: true
-    - description: The M92-x soft-shield lets blows and rounds through but bleeds off much of their force, and keeps its wearer from bleeding while it holds. It does nothing against lasers or fire. # WOLFGATE(SoftShield): soft shield
-      color: "#94768c"
-      requireDetailRange: true
+  # WOLFGATE(EnergyShield) START: the shield these lines described is retired.
+  # - type: ExtendDescription
+  #   descriptionList:
+  #   - description: Alt-click or otherwise interact to toggle additional shielding.
+  #     color: "#4f94ad"
+  #     requireDetailRange: true
+  #   - description: The M92-x soft-shield lets blows and rounds through but bleeds off much of their force, and keeps its wearer from bleeding while it holds. It does nothing against lasers or fire.
+  #     color: "#94768c"
+  #     requireDetailRange: true
+  # WOLFGATE END
 
 # MARSOC only
 

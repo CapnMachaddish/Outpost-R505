@@ -28,6 +28,9 @@ public sealed partial class CleanupHelperSystem : EntitySystem
 
         _ghostQuery = GetEntityQuery<GhostComponent>();
         _mindQuery = GetEntityQuery<MindComponent>();
+        // WOLFGATE(Cleanup): queries for the player snapshot
+        _wgContainerQuery = GetEntityQuery<MindContainerComponent>();
+        _wgXformQuery = GetEntityQuery<TransformComponent>();
     }
 
     /// <summary>
@@ -40,7 +43,7 @@ public sealed partial class CleanupHelperSystem : EntitySystem
             return true;
         // WOLFGATE END
 
-        // WOLFGATE(Cleanup) START: distance check against a player snapshot rebuilt each second, not a spatial lookup per call
+        // WOLFGATE(Cleanup) START: distance check against a player snapshot rebuilt each tick, not a spatial lookup per call
         return WGNearestPlayerDistance(coord) <= radius;
         /*
         var minds = _lookup.GetEntitiesInRange<MindContainerComponent>(coord, radius);

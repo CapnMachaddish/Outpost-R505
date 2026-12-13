@@ -1,0 +1,246 @@
+# Blood chemistries: the chemical that restores each blood and the natural route that regenerates it. A mob's
+# chemistry is found from its blood reagent, so species and mob prototypes are not edited. Each restoration chemical
+# carries a ModifyBloodLevel gated by WGRestoresBlood in its own reagent prototype.
+
+# Species bloods.
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryHaemoglobin
+  name: wg-blood-chemistry-haemoglobin-name
+  description: wg-blood-chemistry-haemoglobin-desc
+  advice: wg-blood-chemistry-haemoglobin-advice
+  reagent: Blood
+  pickable: true
+  fallback: true
+  speciesBlacklist: [ Avali ] # iron poisons them
+  restoration: [ Iron ]
+  routes:
+  - !type:WGBloodRouteFed
+    amount: 0.5
+    cost: 0.15
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryHaemocyanin
+  name: wg-blood-chemistry-haemocyanin-name
+  description: wg-blood-chemistry-haemocyanin-desc
+  advice: wg-blood-chemistry-haemocyanin-advice
+  reagent: CopperBlood
+  pickable: true
+  species: [ Arachnid, Skrell ]
+  restoration: [ Copper ]
+  routes:
+  - !type:WGBloodRouteHydrated
+    amount: 0.5
+    cost: 0.5
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryHaemolymph
+  name: wg-blood-chemistry-haemolymph-name
+  description: wg-blood-chemistry-haemolymph-desc
+  advice: wg-blood-chemistry-haemolymph-advice
+  reagent: InsectBlood
+  species: [ Moth, Chitinid ]
+  restoration: [ Sodium ]
+  routes:
+  - !type:WGBloodRouteDiet
+    reagents: [ Sugar ]
+
+# Avali keep their own AvaliBlood reagent. An Avali rests at 261 K and takes cold damage at 223 K; the regulator
+# shivers below 260 K and the cold slows one from 250 K, so 259.15 K (-14 C) needs genuinely cold air but stays clear
+# of both.
+- type: wgBloodChemistry
+  id: WGBloodChemistryAmmonoglobin
+  name: wg-blood-chemistry-ammonoglobin-name
+  description: wg-blood-chemistry-ammonoglobin-desc
+  advice: wg-blood-chemistry-ammonoglobin-advice
+  reagent: AmmoniaBlood
+  otherReagents: [ AvaliBlood ]
+  species: [ Vox, Resomi, Avali ]
+  restoration: [ Amoxla, Ammonia ] # Amoxla first: the primary treatment
+  routes:
+  - !type:WGBloodRouteDiet
+    reagents: [ Protein ]
+  speciesRequirements:
+  - species: [ Avali ]
+    condition: !type:WGBloodRouteTemperature
+      max: 259.15
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryCytoplasm
+  name: wg-blood-chemistry-cytoplasm-name
+  description: wg-blood-chemistry-cytoplasm-desc
+  advice: wg-blood-chemistry-cytoplasm-advice
+  reagent: Slime
+  species: [ SlimePerson ]
+  locked: true
+  restoration: [ Nitrogen ]
+  routes:
+  - !type:WGBloodRouteFed
+    amount: 1
+    cost: 0.3
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryPhytoglobin
+  name: wg-blood-chemistry-phytoglobin-name
+  description: wg-blood-chemistry-phytoglobin-desc
+  advice: wg-blood-chemistry-phytoglobin-advice
+  reagent: Sap
+  species: [ Diona ]
+  locked: true
+  restoration: [ EZNutrient ]
+  routes:
+  - !type:WGBloodRouteLight
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryArgentaglobin
+  name: wg-blood-chemistry-argentaglobin-name
+  description: wg-blood-chemistry-argentaglobin-desc
+  advice: wg-blood-chemistry-argentaglobin-advice
+  reagent: DarkBlood
+  species: [ Shadekin ]
+  restoration: [ Silver ]
+  routes:
+  - !type:WGBloodRouteDark
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryAuroglobin
+  name: wg-blood-chemistry-auroglobin-name
+  description: wg-blood-chemistry-auroglobin-desc
+  advice: wg-blood-chemistry-auroglobin-advice
+  reagent: ShimmeringBlood
+  species: [ Thaven ]
+  restoration: [ Gold ]
+  routes:
+  - !type:WGBloodRouteDiet
+    reagents: [ Vitamin ]
+
+- type: wgBloodChemistry
+  id: WGBloodChemistrySulfoglobin
+  name: wg-blood-chemistry-sulfoglobin-name
+  description: wg-blood-chemistry-sulfoglobin-desc
+  advice: wg-blood-chemistry-sulfoglobin-advice
+  reagent: GoblinBlood
+  species: [ Goblin ]
+  restoration: [ Sulfur ]
+  routes:
+  - !type:WGBloodRouteDiet
+    reagents: [ UncookedAnimalProteins ]
+
+# Locked with no chemical or route, so a gingerbread character has no other blood to pick. Its sugar is no donor
+# blood: injected into anyone, gingerbread included, it stays a chemical.
+- type: wgBloodChemistry
+  id: WGBloodChemistryGluten
+  name: wg-blood-chemistry-gluten-name
+  description: wg-blood-chemistry-gluten-desc
+  advice: wg-blood-chemistry-gluten-advice
+  reagent: Sugar
+  species: [ Gingerbread ]
+  locked: true
+  donor: false
+  restoration: []
+  routes: []
+
+# Locked with no chemical or route. The Moyo module owns deep-blue: a Moyo makes its own, copper speeds a living one
+# up (WGMoyoDeepBlueRefill) and no blood but deep-blue gets in, so a pick could never apply.
+- type: wgBloodChemistry
+  id: WGBloodChemistryDeepBlue
+  name: wg-blood-chemistry-deep-blue-name
+  description: wg-blood-chemistry-deep-blue-desc
+  advice: wg-blood-chemistry-deep-blue-advice
+  reagent: WGDeepBlue
+  species: [ WGMoyo ]
+  locked: true
+  donor: false # the Moyo module decides what deep-blue does in another body
+  restoration: []
+  routes: []
+
+# Bloods any character can pick.
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryChlorocruorin
+  name: wg-blood-chemistry-chlorocruorin-name
+  description: wg-blood-chemistry-chlorocruorin-desc
+  advice: wg-blood-chemistry-chlorocruorin-advice
+  reagent: WGChlorocruorinBlood
+  pickable: true
+  restoration: [ Iodine ]
+  routes:
+  - !type:WGBloodRouteDiet
+    reagents: [ TableSalt ]
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryHaemerythrin
+  name: wg-blood-chemistry-haemerythrin-name
+  description: wg-blood-chemistry-haemerythrin-desc
+  advice: wg-blood-chemistry-haemerythrin-advice
+  reagent: WGHaemerythrinBlood
+  pickable: true
+  restoration: [ Phosphorus ]
+  routes:
+  - !type:WGBloodRouteSleep
+    amount: 1
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryPinnaglobin
+  name: wg-blood-chemistry-pinnaglobin-name
+  description: wg-blood-chemistry-pinnaglobin-desc
+  advice: wg-blood-chemistry-pinnaglobin-advice
+  reagent: WGPinnaglobinBlood
+  pickable: true
+  restoration: [ WGManganese ]
+  routes:
+  - !type:WGBloodRouteRest
+
+# Heat damage starts at 325 K on most bodies and 320 K on moths, chitinids and resomi. Avali (310 K) would burn
+# before reaching the bound of 315.15 K (42 C).
+- type: wgBloodChemistry
+  id: WGBloodChemistryMelanocruorin
+  name: wg-blood-chemistry-melanocruorin-name
+  description: wg-blood-chemistry-melanocruorin-desc
+  advice: wg-blood-chemistry-melanocruorin-advice
+  reagent: WGMelanocruorinBlood
+  pickable: true
+  speciesBlacklist: [ Avali ]
+  restoration: [ Carbon ]
+  routes:
+  - !type:WGBloodRouteTemperature
+    min: 315.15
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryCoboglobin
+  name: wg-blood-chemistry-coboglobin-name
+  description: wg-blood-chemistry-coboglobin-desc
+  advice: wg-blood-chemistry-coboglobin-advice
+  reagent: WGCoboglobinBlood
+  pickable: true
+  restoration: [ WGCobalt ]
+  routes:
+  - !type:WGBloodRouteRadiation
+    amount: 1
+
+- type: wgBloodChemistry
+  id: WGBloodChemistryHaemovanadin
+  name: wg-blood-chemistry-haemovanadin-name
+  description: wg-blood-chemistry-haemovanadin-desc
+  advice: wg-blood-chemistry-haemovanadin-advice
+  reagent: WGHaemovanadinBlood
+  pickable: true
+  restoration: [ WGVanadium ]
+  routes:
+  - !type:WGBloodRouteDiet
+    reagents: [ Vinegar, JuiceLemon, JuiceLime ]
+
+# Cold damage starts at 260 K on most bodies. Asakim take it from 285 K, above the bound of 280.15 K (7 C). Avali
+# rest below it at 261 K, so the route would never switch off for them.
+- type: wgBloodChemistry
+  id: WGBloodChemistryCryoglobin
+  name: wg-blood-chemistry-cryoglobin-name
+  description: wg-blood-chemistry-cryoglobin-desc
+  advice: wg-blood-chemistry-cryoglobin-advice
+  reagent: WGCryoglobinBlood
+  pickable: true
+  speciesBlacklist: [ Asakim, Avali ]
+  restoration: [ Oxygen ]
+  routes:
+  - !type:WGBloodRouteTemperature
+    max: 280.15

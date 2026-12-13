@@ -2,12 +2,15 @@
 
 Subtle emotes, as in SS13 (after Meridian Rift's `subtle.dm`): emotes for the people right next to you. They are
 written in the chat composer, which opens in its Subtle mode from the **Subtle emote** verb on yourself, the Subtle key
-(`WGOpenSubtle`, `-` by default), **Subtle** in the channel list, or a line sent on the Subtle channel or with `%`. There
-the target list stands where the channel list is, and picks between:
+(`WGOpenSubtle`, `-` by default), the AGS key (`WGOpenAgs`, unbound by default, which opens it on an AGS), **Subtle** in
+the channel list, or a line sent on the Subtle channel or with `%`. There the target list stands where the channel list
+is, and picks between:
 
 - **Subtle**: every body within 1.5 tiles with an unblocked view (the eight tiles around), and the ghosts who hear the
-  living, as they see ordinary emotes.
-- **Subtler**, which no ghost ever sees and the dead don't receive:
+  living, as they see ordinary emotes. A ghost can opt out with "Hide Subtle emotes while a ghost" in Options
+  (`wg.chat.ghost_hide_subtle`, replicated so the server reads each player's choice).
+- **AGS** (Anti-Ghost Subtle, once called Subtler), which no ghost ever sees and the dead don't receive. It shows in its
+  own colour (`wg-ags-wrap-message`) so it is never mistaken for a Subtle:
   - **1-Tile Range**: the same bodies as a Subtle;
   - **Same Tile**: bodies on the sender's own tile;
   - a person: one living, player-controlled body within `SubtleSystem.ViewRange` with a clear view. The server lists
@@ -18,7 +21,8 @@ the target list stands where the channel list is, and picks between:
 
 Both use the chat emphasis, arrive on their own `ChatChannel.Subtle`, so they can be filtered, show as a tinted emote
 and are never recorded to replays. The admin log (Chat) keeps the text, the reach and who saw it. `/subtle <action>`
-sends a Subtle and `/subtler <near|tile|entity id> <action>` a Subtler; the composer uses the same commands.
+sends a Subtle and `/ags <near|tile|entity id> <action>` an AGS; the composer uses the same commands. `/subtler` still
+works as the old name of `/ags` (`SubtlerCommand`).
 
 Left out from Meridian Rift: portals, holograms and dullahan relays, which don't exist here, and the notification
 sound.
@@ -27,7 +31,7 @@ Subtle LOOC (SOOC) works the same way for out-of-character talk: pick the **SOOC
 or type `/sooc <message>`. It reaches the same adjacent players plus every online admin, who also see the sender's
 username. It follows the LOOC toggles (`looc.enabled`, admin, dead and crit LOOC) and goes to the admin log.
 
-Entry points: `SubtleSystem.TrySendSubtle` and `TrySendSubtler`, `GetTargets` and `CanTarget` for who can be named,
+Entry points: `SubtleSystem.TrySendSubtle` and `TrySendAgs`, `GetTargets` and `CanTarget` for who can be named,
 `InSubtleRange` and `OnSameTile` for who counts as adjacent, `SubtleOocSystem.TrySendSubtleOoc`, and on the client
 `WGSubtleClientSystem` (the key, the verb's request and the target list) with `WGSubtleChoice` (one entry of that list).
 
@@ -38,14 +42,15 @@ Entry points: `SubtleSystem.TrySendSubtle` and `TrySendSubtler`, `GetTargets` an
 
 ### Server
 
+- [`Content.Server/_WG/Subtle/AgsCommand.cs`](AgsCommand.cs)
 - [`Content.Server/_WG/Subtle/SubtleCommand.cs`](SubtleCommand.cs)
 - [`Content.Server/_WG/Subtle/SubtleOocCommand.cs`](SubtleOocCommand.cs)
 - [`Content.Server/_WG/Subtle/SubtleOocSystem.cs`](SubtleOocSystem.cs)
-- [`Content.Server/_WG/Subtle/SubtlerCommand.cs`](SubtlerCommand.cs)
 - [`Content.Server/_WG/Subtle/SubtleSystem.cs`](SubtleSystem.cs)
 
 ### Shared
 
+- [`Content.Shared/_WG/Subtle/WGSubtleCVars.cs`](../../../Content.Shared/_WG/Subtle/WGSubtleCVars.cs)
 - [`Content.Shared/_WG/Subtle/WGSubtleEvents.cs`](../../../Content.Shared/_WG/Subtle/WGSubtleEvents.cs)
 - [`Content.Shared/_WG/Subtle/WGSubtleKeys.cs`](../../../Content.Shared/_WG/Subtle/WGSubtleKeys.cs)
 - [`Content.Shared/_WG/Subtle/WGSubtleTargets.cs`](../../../Content.Shared/_WG/Subtle/WGSubtleTargets.cs)
@@ -71,8 +76,12 @@ Entry points: `SubtleSystem.TrySendSubtle` and `TrySendSubtler`, `GetTargets` an
 ## Non-modular edits
 
 - [`Content.Client/Chat/Managers/ChatManager.cs`](../../../Content.Client/Chat/Managers/ChatManager.cs): subtle emote channel
-- [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs): opens a new Subtle composer
-- [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs): opens a new Subtle composer
+- [`Content.Client/Input/ContentContexts.cs`](../../../Content.Client/Input/ContentContexts.cs)
+  - opens a new Subtle composer
+  - opens the composer on an AGS, unbound
+- [`Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs`](../../../Content.Client/Options/UI/Tabs/KeyRebindTab.xaml.cs)
+  - opens a new Subtle composer
+  - opens the composer on an AGS
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs)
 - [`Content.Client/UserInterface/Systems/Chat/Controls/ChannelFilterPopup.xaml.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChannelFilterPopup.xaml.cs)
 - [`Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorButton.cs`](../../../Content.Client/UserInterface/Systems/Chat/Controls/ChannelSelectorButton.cs)

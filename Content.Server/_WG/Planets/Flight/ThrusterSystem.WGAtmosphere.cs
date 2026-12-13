@@ -23,6 +23,7 @@ public sealed partial class ThrusterSystem
     private TimeSpan _wgNextAtmosphereUpdate;
     private TimeSpan _wgRestingAt;
     private readonly Dictionary<EntityUid, bool> _wgResting = new();
+    private readonly List<Entity<ThrusterComponent>> _wgAtmosphereThrusters = new();
 
     private bool WgRestingWreck(EntityUid grid)
     {
@@ -64,12 +65,39 @@ public sealed partial class ThrusterSystem
         if (_timing.CurTime < _wgNextAtmosphereUpdate)
             return;
         _wgNextAtmosphereUpdate = _timing.CurTime + TimeSpan.FromSeconds(0.25);
+        WgCollectAtmosphereThrusters();
         WgUpdatePowerPulses();
-        var query = EntityQueryEnumerator<ThrusterComponent>();
-        while (query.MoveNext(out var uid, out var thruster))
+        foreach (var (uid, thruster) in _wgAtmosphereThrusters)
+        {
+            WgRefreshAtmosphereThruster(uid, thruster);
+        }
+    }
+
+    /// <summary>
+    /// Lists the linear thrusters in atmosphere, and those that have been and may need their rating back. Asks once per
+    /// ship, not per thruster: most ships are in space.
+    /// </summary>
+    private void WgCollectAtmosphereThrusters()
+    {
+        _wgAtmosphereThrusters.Clear();
+        var known = EntityQueryEnumerator<WGAtmosphereThrusterComponent, ThrusterComponent>();
+        while (known.MoveNext(out var uid, out _, out var thruster))
         {
             if (thruster.Type == ThrusterType.Linear)
-                WgRefreshAtmosphereThruster(uid, thruster);
+                _wgAtmosphereThrusters.Add((uid, thruster));
+        }
+
+        foreach (var parent in _wgThrusterIndex.Parents)
+        {
+            if (TerminatingOrDeleted(parent) || !WgInAtmosphere(parent) || _wgThrusterIndex.ThrustersOn(parent) is not { } thrusters)
+                continue;
+
+            foreach (var uid in thrusters)
+            {
+                if (!HasComp<WGAtmosphereThrusterComponent>(uid) && !Paused(uid)
+                    && TryComp<ThrusterComponent>(uid, out var thruster) && thruster.Type == ThrusterType.Linear)
+                    _wgAtmosphereThrusters.Add((uid, thruster));
+            }
         }
     }
 

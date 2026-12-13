@@ -656,6 +656,11 @@ namespace Content.Server.Administration.Systems
                 {
                     if (eui.Target == entity.Owner)
                         eui.StateDirty();
+                    // WOLFGATE(Performance) START: a lung's gas isn't sent as it changes, so the window showing it asks for it
+                    if (eui.Target == entity.Owner && EntityManager.System<SharedSolutionContainerSystem>()
+                            .TryGetSolution(entity.AsNullable(), args.SolutionId, out var wgSolution))
+                        Dirty(wgSolution.Value);
+                    // WOLFGATE END
                 }
             }
         }
@@ -668,6 +673,13 @@ namespace Content.Server.Administration.Systems
             var eui = new EditSolutionsEui(uid);
             _euiManager.OpenEui(eui, session);
             eui.StateDirty();
+            // WOLFGATE(Performance) START: and once as it opens, for what the lung already holds
+            foreach (var (_, wgSolution) in EntityManager.System<SharedSolutionContainerSystem>().EnumerateSolutions(uid))
+            {
+                if (wgSolution.Comp.WGUnsent)
+                    Dirty(wgSolution);
+            }
+            // WOLFGATE END
 
             if (!_openSolutionUis.ContainsKey(session)) {
                 _openSolutionUis[session] = new List<EditSolutionsEui>();

@@ -43,7 +43,12 @@ public sealed class WolfgateColorPicker : BoxContainer
     /// <summary>Kept for callers written against the engine sliders; alpha is not editable here.</summary>
     public bool IsAlphaVisible { get; set; }
 
-    public WolfgateColorPicker()
+    public WolfgateColorPicker() : this(true)
+    {
+    }
+
+    /// <param name="palette">Whether the swatches are shown; without them it fits in a row.</param>
+    public WolfgateColorPicker(bool palette)
     {
         Orientation = LayoutOrientation.Horizontal;
         SeparationOverride = 6;
@@ -72,7 +77,8 @@ public sealed class WolfgateColorPicker : BoxContainer
             swatch.OnPressed += _ => Pick(color);
             swatches.AddChild(swatch);
         }
-        AddChild(swatches);
+        if (palette)
+            AddChild(swatches);
 
         _custom = new Button { Text = Loc.GetString("wg-color-custom"), VerticalAlignment = VAlignment.Center };
         _custom.OnPressed += _ => OpenPopup();

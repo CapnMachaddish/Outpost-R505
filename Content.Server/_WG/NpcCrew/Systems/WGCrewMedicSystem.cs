@@ -12,7 +12,6 @@ using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.Wolfmed.Consciousness;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.NPC.Components;
-using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -456,14 +455,13 @@ public sealed partial class WGCrewMedicSystem : EntitySystem
             if (refusal == null && now >= (care?.NextShock ?? TimeSpan.Zero)
                 && (medic.Comp.Rank == WGCrewMedicRank.Surgeon || (care?.Shocks ?? 0) < medic.Comp.ShocksOnSite || OnBed(patient)))
                 return WGCrewMedicAction.Shock;
-            if (!dead)
+            if (!dead && _revival.GetCprKind(medic, patient) != WolfmedCprKind.None)
                 return WGCrewMedicAction.Cpr;
         }
 
-        foreach (var (id, bodyPart) in _body.GetBodyChildren(patient))
+        foreach (var (id, _) in _body.WgSeverable(patient))
         {
-            if (bodyPart.PartType is BodyPartType.Arm or BodyPartType.Leg or BodyPartType.Hand or BodyPartType.Foot
-                && _bleeding.HasUndressableBleed(id) && !_bleeding.IsTiedOff(id))
+            if (_bleeding.HasUndressableBleed(id) && !_bleeding.IsTiedOff(id))
             {
                 part = id;
                 return WGCrewMedicAction.Tourniquet;
@@ -586,7 +584,9 @@ public sealed partial class WGCrewMedicSystem : EntitySystem
 
                 return true;
             case WGCrewMedicAction.Cpr:
-                return _revival.StartCpr(patient, CprLength);
+                // A medic or a patient without lungs makes it chest compressions alone.
+                var kind = _revival.GetCprKind(medic, patient);
+                return kind != WolfmedCprKind.None && _revival.StartCpr(patient, CprLength, kind == WolfmedCprKind.Full);
             case WGCrewMedicAction.Tourniquet:
                 return part is { } limb && _tourniquet.Apply(patient, limb);
             case WGCrewMedicAction.Dress:

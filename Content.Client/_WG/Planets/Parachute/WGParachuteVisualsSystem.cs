@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.BodyRig;
 using Content.Shared._WG.Planets.Parachute;
 using Robust.Client.GameObjects;
 using Robust.Shared.Utility;
@@ -8,6 +9,7 @@ namespace Content.Client._WG.Planets.Parachute;
 /// <summary>Draws a parachute on its wearer: the pack strapped to them, and the open canopy over them in a fall.</summary>
 public sealed partial class WGParachuteVisualsSystem : EntitySystem
 {
+    [Dependency] private BodyRigSystem _bodies = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
     private static readonly SpriteSpecifier Canopy =
@@ -58,7 +60,7 @@ public sealed partial class WGParachuteVisualsSystem : EntitySystem
         _sprite.LayerMapSet((ent, sprite), CanopyKey.Key, layer);
 
         // The canopy art has its harness at the bottom edge; sit that on the wearer's top.
-        _sprite.LayerSetOffset((ent, sprite), layer, new Vector2(0f, _sprite.GetLocalBounds((ent, sprite)).Height / 2f + 0.5f));
+        _sprite.LayerSetOffset((ent, sprite), layer, new Vector2(0f, _bodies.TopOf((ent, sprite)) + 0.5f));
     }
 
     private void OnShutdown(Entity<WGParachutedComponent> ent, ref ComponentShutdown args)

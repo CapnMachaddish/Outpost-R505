@@ -157,6 +157,10 @@
   - type: Tracer # Mono
     color: "#CCCCCCFF"
     length: 3
+  # WOLFGATE(Contracts): ammunition contracts refuse practice rounds
+  - type: Tag
+    tags:
+    - WGNonLethalAmmo
 
 - type: entity
   id: BaseBulletIncendiary
@@ -1244,6 +1248,10 @@
       path: /Audio/Weapons/Guns/Hits/snap.ogg
   - type: StaminaDamageOnCollide
     damage: 22 # 5 hits to stun sounds reasonable
+  # WOLFGATE(Contracts): ammunition contracts refuse rubber rounds
+  - type: Tag
+    tags:
+    - WGNonLethalAmmo
 
 - type: entity
   id: BaseBulletEmp

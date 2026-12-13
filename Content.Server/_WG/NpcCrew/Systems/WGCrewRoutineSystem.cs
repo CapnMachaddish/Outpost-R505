@@ -4,6 +4,7 @@ using Content.Server._WG.NpcCrew.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared._WG.Performance;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Shuttles.Components;
@@ -27,13 +28,19 @@ public sealed partial class WGCrewRoutineSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
 
+    /// <summary>How many ticks apart each crewman is looked at.</summary>
+    private const int UpdateTicks = 5;
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        var tick = _timing.CurTick;
         // Only awake crew: a sleeping one neither turns nor walks, and wakes when a player comes.
         var query = EntityQueryEnumerator<ActiveNPCComponent, WGCrewComponent, HTNComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var crew, out var htn, out var xform))
         {
+            if (!WGTickSpread.Due(uid, tick, UpdateTicks))
+                continue;
             if (!htn.Enabled || !_mobs.IsAlive(uid) || HasComp<ActorComponent>(uid) || !_dormancy.IsActive(uid, xform))
                 continue;
             if (TryComp<WGPilotDutyComponent>(uid, out var pilot) && pilot.AtHelm

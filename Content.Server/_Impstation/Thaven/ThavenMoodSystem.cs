@@ -427,7 +427,7 @@ public sealed partial class ThavenMoodsSystem : SharedThavenMoodSystem
         comp.Action = _actions.AddAction(uid, ActionViewMoods);
     }
 
-    private void OnThavenMoodShutdown(EntityUid uid, ThavenMoodsBoundComponent comp, ComponentShutdown args) // WOLFGATE(EngineCompat): by-value again, the engine is back on v295 (v297 rolled back)
+    private void OnThavenMoodShutdown(EntityUid uid, ThavenMoodsBoundComponent comp, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _actions.RemoveAction(uid, comp.Action);
     }

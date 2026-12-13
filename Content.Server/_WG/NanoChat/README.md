@@ -96,6 +96,7 @@ sources and licences are in `Resources/Textures/_WG/NanoChat/Icons/ATTRIBUTION.t
 
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatEffectTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatEffectTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatGroupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatGroupTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatReopenTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatReopenTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NanoChat/NanoChatTest.cs)
 
 ### Prototypes

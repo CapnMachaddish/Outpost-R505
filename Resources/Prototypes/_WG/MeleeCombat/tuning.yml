@@ -1,0 +1,95 @@
+# Base melee numbers. Every one is read through WGMeleeStatEvent, so traits, gear and skills adjust them per body.
+- type: wgMeleeTuning
+  id: WGMeleeDefault
+  stats:
+    # Guard: a frontal cone that turns blows into stamina loss.
+    GuardArc: 120
+    GuardStaminaRatio: 0.6 # heavy blows, and blows from bodies that don't pay to swing
+    LightGuardShare: 0.7 # a held guard pays this share of what the light blow it stops cost to swing, so it outlasts mashing
+    GuardHoldDrain: 2
+    GuardRaiseCost: 3 # so tapping for parries isn't free; a parry or deflect gives it back
+    GuardSpeed: 0.55 # slower than a windup, so backing off under guard doesn't outrun a heavy
+    # Breath: a fighter who stops spending stamina for a moment recovers faster than the usual 3 s wait allows.
+    BreathDelay: 1
+    BreathRegen: 5
+    # Winded: past this share of the bar a fighter slows, down to WindedSpeed at the edge of collapse, so losing the
+    # stamina fight can't be outrun.
+    WindedFrom: 0.3
+    WindedSpeed: 0.7
+    UnarmedGuardMultiplier: 2
+    GuardBreakTime: 2
+    # Parry: guard raised just before a light blow throws the attacker open.
+    ParryWindow: 0.25
+    ParryCooldown: 1
+    ParryRecovery: 0.4
+    ParryStaminaRefund: 5
+    ParryMinStamina: 10 # an exhausted fighter can still guard, but not parry
+    ParryAttackerStamina: 15
+    ParryAttackLock: 1
+    ExposedTime: 2
+    ExposedDamageBonus: 0.25
+    ExposedSpeed: 0.75
+    ParryAutoDefendTime: 0.3
+    RiposteTime: 1.5
+    RiposteDamageBonus: 0.3
+    # Swings: light blows are cheap and instant, heavy ones wind up first.
+    LightStaminaCost: 3
+    LightDamageStamina: 0.15 # so a heavier weapon tires its swinger and the guard it hits alike
+    # Mashing: a light swing made within its weapon's swing interval plus the grace of the last one costs more for
+    # each one before it in the chain; a pause resets it.
+    LightChainCost: 1
+    LightChainGrace: 0.4
+    HeavyStaminaCost: 10
+    WindupTime: 0.65
+    WindupMin: 0.48
+    WindupMax: 1
+    WindupSpeed: 0.9
+    HeavyDamageMultiplier: 1.75
+    HeavyArmorPenetration: 0.15
+    InterruptStamina: 10
+    WindupCommitShare: 0.75 # past this a blow still hurts but the heavy keeps coming, can't be feinted or dodged out of, and turns slowly
+    WindupTurnSpeed: 240
+    WindupCommitTurnSpeed: 90
+    HeavyLungeDistance: 0.65
+    HeavyLungeSpeed: 7
+    HeavyGuardDrain: 1.5 # a held guard pays more for a heavy blow; a fresh one deflects it
+    # Deflect: guard raised just before a heavy blow turns it aside.
+    DeflectGuardCost: 0.5
+    DeflectAttackerStamina: 8
+    DeflectAttackLock: 0.6
+    # Dodge
+    DodgeStaminaCost: 15
+    DodgeChainCost: 8
+    DodgeCooldown: 1.5
+    DodgeChainReset: 3
+    DodgeDistance: 1.4
+    DodgeSpeed: 9
+    DodgeEvadeTime: 0.3
+    DodgeEvadeRefund: 6
+    # Feint: break off a windup to catch a guard or dodge spent against it.
+    FeintStaminaCost: 4
+    FeintCooldown: 2.5
+    FeintVulnerableTime: 2.5
+    FeintGuardMemory: 0.2
+    FeintCatchRefund: 8
+    FeintCatchLock: 0.6
+    FeintReach: 0.5
+    # Clash: two heavy blows meet.
+    ClashMargin: 1.25
+    ClashWieldedBonus: 1.3
+    ClashReadyTime: 0.2 # a heavy started in answer to one meets it; one started at the last instant is broken
+    ClashDrawStamina: 15
+    ClashAttackLock: 0.8
+    # Shield: a raised shield block (which roots you) widens and cheapens the guard.
+    ShieldGuardArc: 60
+    ShieldGuardCost: 0.5
+    # Melee vs. guns: blows flinch a gunner's shooting, and crowding a two-handed long gun slows and widens its fire.
+    GunLightFlinchTime: 0.25
+    GunHeavyFlinchTime: 0.6
+    GunCqcRange: 1.35
+    GunCqcSpread: 15
+    GunCqcFireDelayMultiplier: 1.45
+  autoModes:
+    Slash: [ WGMeleeModeSlash, WGMeleeModeStab, WGMeleeModeSunder ]
+    Piercing: [ WGMeleeModeStab, WGMeleeModeSunder ]
+    Blunt: [ WGMeleeModeBlunt, WGMeleeModeSunder ]

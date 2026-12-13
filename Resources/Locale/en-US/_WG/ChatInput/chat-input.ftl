@@ -1,4 +1,3 @@
-wg-chat-input-compose-button = ✎
 wg-chat-input-compose-tooltip = Open a bigger editor for long messages. Click again to close it.
 wg-chat-input-help-tooltip = Prefixes, keys and formatting.
 wg-chat-input-filter-tooltip = Choose which channels this tab shows, and which words get a message highlighted.
@@ -6,7 +5,7 @@ wg-chat-input-filter-tooltip = Choose which channels this tab shows, and which w
 wg-chat-help-prefix-line = [bold]{ $prefix }[/bold]  { $channel }
 wg-chat-help-text =
     { "" }[bold]Writing in chat[/bold]
-    { "" }[color=#a0a0a0]Enter sends. Shift+Enter starts a new line, which emotes, subtle emotes and LOOC keep. Up and Down bring back earlier messages. Escape keeps your draft.[/color]
+    { "" }[color=#a0a0a0]Enter sends. Shift+Enter starts a new line, which emotes, subtle emotes and LOOC keep. Up and Down bring back earlier messages. Ctrl+Backspace deletes a word. Escape keeps your draft, unless Options says to clear it.[/color]
 
     { "" }[bold]Start a message with a prefix to pick its channel[/bold]
     { $prefixes }
@@ -22,7 +21,7 @@ wg-chat-help-text =
 
     { "" }[bold]Acting while you speak[/bold]
     { "" }sighs over the frequency*Hey, where is everyone?
-    { "" }[color=#a0a0a0]In Local or on the radio, what comes before the * takes the place of "says": Name sighs over the frequency, "Hey, where is everyone?"[/color]
+    { "" }[color=#a0a0a0]In Local, a whisper or on the radio, what comes before the * takes the place of "says": Name sighs over the frequency, "Hey, where is everyone?"[/color]
 
 wg-chat-compose-title = Compose message
 wg-chat-compose-placeholder = Write your message here. Pick its channel at the top right. A prefix at the start of the message overrides that.
@@ -48,6 +47,14 @@ wg-chat-selector-radio-row-tooltip = Send on { $name } until you pick another ch
 wg-chat-selector-override = → { $name }
 wg-chat-selector-override-tooltip = The prefix you typed sends this message here instead of { $selected }.
 wg-chat-selector-remaining-tooltip = { $remaining } characters left on { $channel }.
+
+ui-options-wg-chat-show-remaining = Show characters left in the channel button
+ui-options-wg-chat-show-remaining-low = Below a fifth of the limit
+ui-options-wg-chat-show-remaining-always = Always while typing
+ui-options-wg-chat-show-remaining-never = Never, only the bar
+ui-options-wg-chat-escape-clears = Escape clears what you typed
+ui-options-wg-chat-ghost-hide-subtle = Hide Subtle emotes while a ghost
+ui-options-wg-chat-ghost-hide-subtle-tooltip = As a ghost or observer you won't see other players' Subtle emotes. AGS emotes are never shown to ghosts anyway.
 
 wg-chat-refused-channel = You can't send on { $channel } right now. Your message is still in the box.
 wg-chat-refused-empty = There's nothing to send.

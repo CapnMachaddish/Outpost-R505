@@ -85,6 +85,7 @@ public abstract partial class ServerDbBase
                     FrameTimes = art.FrameTimes,
                     Erase = art.Erase,
                     Glow = art.Glow,
+                    Canvas = art.Canvas,
                     UploaderUserId = userId,
                     UploadedAt = DateTime.UtcNow,
                 });
@@ -176,10 +177,10 @@ public abstract partial class ServerDbBase
 
         var art = await db.DbContext.WolfgateCustomMarkingArt
             .Where(a => a.Hash == hash && !a.Blocked)
-            .Select(a => new { a.Png, a.FrameTimes, a.Erase, a.Glow })
+            .Select(a => new { a.Png, a.FrameTimes, a.Erase, a.Glow, a.Canvas })
             .SingleOrDefaultAsync(cancel);
 
-        return art == null ? null : new CustomMarkingStoredArt(art.Png, art.FrameTimes, art.Erase, art.Glow);
+        return art == null ? null : new CustomMarkingStoredArt(art.Png, art.FrameTimes, art.Erase, art.Glow, art.Canvas);
     }
 
     public async Task<(int Found, int Deleted)> PurgeUnusedCustomMarkingArtAsync(TimeSpan keep, CancellationToken cancel = default)

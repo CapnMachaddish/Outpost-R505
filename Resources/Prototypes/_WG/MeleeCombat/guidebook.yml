@@ -1,0 +1,5 @@
+- type: guideEntry
+  id: WGMeleeCombat
+  name: guide-entry-wg-melee-combat
+  text: "/ServerInfo/_WG/MeleeCombat/Guidebook/MeleeCombat.xml"
+  priority: 7

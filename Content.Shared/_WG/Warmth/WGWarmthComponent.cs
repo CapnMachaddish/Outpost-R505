@@ -45,6 +45,35 @@ public sealed partial class WGWarmthComponent : Component
     [DataField, AutoNetworkedField]
     public bool NearWarmth;
 
+    /// <summary>The first warning as the cold closes in, and the signs the body is shown now and then after it.</summary>
+    [DataField]
+    public LocId ColdStart = "wg-warmth-cold-start";
+
+    [DataField]
+    public List<LocId> ColdSigns = new() { "wg-warmth-cold-sign-1", "wg-warmth-cold-sign-2", "wg-warmth-cold-sign-3" };
+
+    /// <summary>The same for the heat. A species that does not sweat gives its own (the Moyo).</summary>
+    [DataField]
+    public LocId HeatStart = "wg-warmth-heat-start";
+
+    [DataField]
+    public List<LocId> HeatSigns = new() { "wg-warmth-heat-sign-1", "wg-warmth-heat-sign-2", "wg-warmth-heat-sign-3" };
+
+    /// <summary>What others see of the body as the heat closes in. Takes <c>$target</c>.</summary>
+    [DataField]
+    public LocId SweatOthers = "wg-warmth-sweat-others";
+
+    /// <summary>
+    /// For a body that cooks in its own heat (the Moyo): what clothing letting through less than
+    /// <see cref="OwnHeatBelow"/> of its heat says on examine to it, in place of the heat lines. Null for none.
+    /// </summary>
+    [DataField]
+    public LocId? OwnHeatTrapped;
+
+    /// <summary>The share of the body's heat clothing must let through to escape <see cref="OwnHeatTrapped"/>.</summary>
+    [DataField]
+    public float OwnHeatBelow = 0.5f;
+
     /// <summary>The share of the way to harm from the cold, as the last body feel read it.</summary>
     [ViewVariables]
     public float ColdShare;

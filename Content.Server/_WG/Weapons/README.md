@@ -4,7 +4,9 @@ Client-predicted guns and some weapon content. The shooter's client fires its ow
 beam, so shots appear the moment they're fired; the server links its copy to the prediction and hides it from the
 shooter. When the server fires fewer rounds than a request predicted (a burst it carried on itself, a late request it
 had already caught up), it names the unfired copies in `WGPredictedShotsRefusedEvent` and the shooter's client drops
-them, so no phantom round flies on. Also material bullet impact and punch sounds ported from Skyrat-tg, a Mosin loadout for the Contractor, and the Strix
+them, so no phantom round flies on. A shot the server fires without the shooter's client predicting it, such as
+an execution, sends `WGAmmoCounterRefreshEvent` so the client redraws that gun's ammo counter
+(`SharedGunSystem.RefreshUnpredictedAmmo`). Also material bullet impact and punch sounds ported from Skyrat-tg, a Mosin loadout for the Contractor, and the Strix
 .357 revolver with extra Vagrant gun loadouts. A revolver's reload and empty treat a chamber whose round is gone, or
 hasn't reached the client yet, as empty, where it used to throw and could take the client down mid-reload.
 
@@ -70,6 +72,8 @@ the wall it hits, while 20 mm rounds are still stopped.
 
 A ship gun with `WGLoaderAutoFeed` refills from its linked ammo loaders after each shot, so a single-round gun such as
 the CHARON keeps firing without a click in the loader window per slug. `WGLoaderAutoFeedTest` covers the CHARON.
+The Echidna's salvaged one (`WGWeaponTurretCharonSalvaged`) has neither that nor a device link, so it is loaded by hand
+only. It is a prototype of its own because repairs rebuild a part from its prototype, not from edits made on the map.
 
 Guns above 5 shots/s play the networked gunshot sound at most once per 0.2 s. The shooter still hears every shot
 predicted on their own client; this only cuts the audio entities other players receive (`GunSystem.WGGunshotAudio.cs`,
@@ -106,13 +110,16 @@ keeps the bolas (`CatcherAmmoTest`).
 ### Shared
 
 - [`Content.Shared/_WG/Weapons/Ranged/Components/WGLoaderAutoFeedComponent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Components/WGLoaderAutoFeedComponent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs)
 
 ### Client
 
 - [`Content.Client/_WG/Weapons/Melee/MeleeWeaponSystem.SecondaryKey.cs`](../../../Content.Client/_WG/Weapons/Melee/MeleeWeaponSystem.SecondaryKey.cs)
 - [`Content.Client/_WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs`](../../../Content.Client/_WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs)
+- [`Content.Client/_WG/Weapons/Ranged/Systems/WGAmmoCounterRefreshSystem.cs`](../../../Content.Client/_WG/Weapons/Ranged/Systems/WGAmmoCounterRefreshSystem.cs)
 - [`Content.Client/_WG/Weapons/Ranged/Systems/WGPredictedShotRefusalSystem.cs`](../../../Content.Client/_WG/Weapons/Ranged/Systems/WGPredictedShotRefusalSystem.cs)
 
 ### Integration tests
@@ -139,6 +146,7 @@ keeps the bolas (`CatcherAmmoTest`).
 
 - [`Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml`](../../../Resources/Prototypes/_WG/Weapons/Guns/revolvers.yml)
 - [`Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml`](../../../Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml)
+- [`Resources/Prototypes/_WG/Weapons/ship_guns.yml`](../../../Resources/Prototypes/_WG/Weapons/ship_guns.yml)
 - [`Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml`](../../../Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml)
 
 ### Textures
@@ -250,6 +258,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.Client/Weapons/Ranged/Systems/GunSystem.cs`](../../../Content.Client/Weapons/Ranged/Systems/GunSystem.cs)
   - predicted copies move on the tick they're fired, like the server's
   - also draws the beams this client predicts locally
+  - a point-blank beam has no length to draw, and its scale logged an error
   - keeps the Mono multi-shot offset in step with the server
   - no requests with the trigger up; the server finishes a started burst itself.
   - a burst still runs out
@@ -259,6 +268,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - fired as its own predicted copy
   - draw the beam now rather than waiting for the server's
   - the server fires the hitscan, so don't leak the client-side ammo
+- [`Content.Server/_DV/Execution/ExecutionSystem.cs`](../../_DV/Execution/ExecutionSystem.cs): redraw the executor's ammo counter after this unpredicted shot
 - [`Content.Server/_RMC14/Weapons/Ranged/Prediction/GunPredictionSystem.cs`](../../_RMC14/Weapons/Ranged/Prediction/GunPredictionSystem.cs)
   - unused, RequestShootEvent is handled by SharedGunSystem.OnShootRequest now
   - RequestShootEvent is handled once, by SharedGunSystem.OnShootRequest

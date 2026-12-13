@@ -96,11 +96,11 @@ namespace Content.Server.Atmos.EntitySystems
                     {
                         // Looks like someone opened an airlock to space!
 
-                        // WOLFGATE(Performance) START: a room refilling into a hole vents from the same tile forever; let it leak quietly
+                        // WOLFGATE(AtmosBreach) START: a room refilling into a hole vents forever; cut its air and let it leak quietly
                         if (!WGBreachLooping(ent.Owner, tile))
                             ExplosivelyDepressurize(ent, tile, cycleNum);
                         else
-                            WGMarkEqualized(tileCount, cycleNum);
+                            WGMarkEqualized(ent.Owner, tile, cycleNum);
                         // WOLFGATE END
                         return;
                     }
@@ -575,9 +575,14 @@ namespace Content.Server.Atmos.EntitySystems
                 _physics.ApplyAngularImpulse(owner, Vector2Helpers.Cross(tile.GridIndices - gridPhysics.LocalCenter, direction) * totalMolesRemoved, body: gridPhysics);
             }
 
-            if (tileCount > 10 && (totalMolesRemoved / tileCount) > 10)
+            // WOLFGATE(AtmosBreach) START: log a breach once a minute, naming a marker staff can follow to it
+            // if (tileCount > 10 && (totalMolesRemoved / tileCount) > 10)
+            //     _adminLog.Add(LogType.ExplosiveDepressurization, LogImpact.High,
+            //         $"Explosive depressurization removed {totalMolesRemoved} moles from {tileCount} tiles starting from position {tile.GridIndices:position} on grid ID {tile.GridIndex:grid}");
+            if (tileCount > 10 && (totalMolesRemoved / tileCount) > 10 && WGBreachToLog(owner, tile) is { } breach)
                 _adminLog.Add(LogType.ExplosiveDepressurization, LogImpact.High,
-                    $"Explosive depressurization removed {totalMolesRemoved} moles from {tileCount} tiles starting from position {tile.GridIndices:position} on grid ID {tile.GridIndex:grid}");
+                    $"Explosive depressurization at {ToPrettyString(breach):breach} removed {totalMolesRemoved} moles from {tileCount} tiles starting from position {tile.GridIndices:position} on {ToPrettyString(owner):grid}");
+            // WOLFGATE END
 
             Array.Clear(_depressurizeTiles, 0, Atmospherics.MonstermosHardTileLimit);
             Array.Clear(_depressurizeSpaceTiles, 0, Atmospherics.MonstermosHardTileLimit);

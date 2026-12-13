@@ -7,6 +7,7 @@ wg-round-setup-faction-ussp = USSP
 wg-round-setup-faction-underground = The Underground
 wg-round-setup-faction-start = Faction crew — { $faction }
 wg-round-setup-faction-unavailable = Select a character eligible for an available job in this faction. This map must offer faction jobs; job bans, qualifications and open station slots still apply.
+wg-round-setup-faction-no-company = Faction crews serve their faction and never fly under a player company.
 wg-round-setup-faction-rank-help = Your selected job sets the recruitment ceiling. Each recruit must qualify for their own job. Existing faction slots are used when you deploy, and official faction job titles are retained.
 wg-round-setup-faction-slot-unavailable = That faction job has no open station slot. Choose another available role before deploying.
 wg-round-setup-faction-balance = This faction currently has more players. Wait for the factions to balance before deploying.

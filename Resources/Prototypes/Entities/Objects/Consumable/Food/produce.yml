@@ -50,6 +50,11 @@
         reagents:
         - ReagentId: Flour
           Quantity: 10
+  # WOLFGATE START: one-stomach animals such as chickens can eat raw wheat, and so can players
+  # A tentative removal of the two-stomach rule that might be a balance concern; there wasn't enough data when it was chosen.
+  - type: Food
+    requiredStomachs: 1
+  # WOLFGATE END
   - type: Produce
     seedId: wheat
   - type: Tag
@@ -92,6 +97,11 @@
         reagents:
         - ReagentId: Oats
           Quantity: 10
+  # WOLFGATE START: one-stomach animals such as chickens can eat raw oats, and so can players
+  # A tentative removal of the two-stomach rule that might be a balance concern; there wasn't enough data when it was chosen.
+  - type: Food
+    requiredStomachs: 1
+  # WOLFGATE END
   - type: Produce
     seedId: oat
   - type: Extractable

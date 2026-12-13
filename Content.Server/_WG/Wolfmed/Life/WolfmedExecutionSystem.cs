@@ -124,18 +124,18 @@ public sealed partial class WolfmedExecutionSystem : EntitySystem
 
     private static readonly HashSet<string> EnergyTypes = new() { "Heat", "Shock", "Cold", "Caustic" };
 
-    // The first wound of each list the head's profile supports is the one it gets: flesh, slime, plant, chassis.
+    // The first wound of each list the head's profile supports is the one it gets: flesh, slime, moyo, plant, chassis.
     private static readonly ProtoId<WoundPrototype>[] Hole =
-        { "WGWolfmedGunshotWound", "SlimePiercingWound", "PlantPiercingWound", "WGWolfmedBreachWound" };
+        { "WGWolfmedGunshotWound", "SlimePiercingWound", "WGMoyoPiercingWound", "PlantPiercingWound", "WGWolfmedBreachWound" };
 
     private static readonly ProtoId<WoundPrototype>[] Cut =
-        { "SlashWound", "SlimeSlashWound", "PlantSlashWound", "WGWolfmedBreachWound" };
+        { "SlashWound", "SlimeSlashWound", "WGMoyoSlashWound", "PlantSlashWound", "WGWolfmedBreachWound" };
 
     private static readonly ProtoId<WoundPrototype>[] Burn =
-        { "BurnWound", "SlimeBurnWound", "PlantBurnWound", "WGWolfmedOverheatingWound" };
+        { "BurnWound", "SlimeBurnWound", "WGMoyoBurnWound", "PlantBurnWound", "WGWolfmedOverheatingWound" };
 
     private static readonly ProtoId<WoundPrototype>[] Bruise =
-        { "BluntWound", "SlimeBluntWound", "PlantBluntWound", "WGWolfmedDentWound" };
+        { "BluntWound", "SlimeBluntWound", "WGMoyoBluntWound", "PlantBluntWound", "WGWolfmedDentWound" };
 
     private static readonly ProtoId<WoundPrototype>[] Artery = { "WGWolfmedArterialBleedWound" };
 

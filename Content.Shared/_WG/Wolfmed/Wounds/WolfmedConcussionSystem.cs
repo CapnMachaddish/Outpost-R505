@@ -15,6 +15,7 @@ using Content.Shared.Stunnable;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._WG.Wolfmed.Wounds;
 
@@ -28,7 +29,11 @@ namespace Content.Shared._WG.Wolfmed.Wounds;
 public sealed partial class WolfmedConcussionSystem : EntitySystem
 {
     /// <summary>Recovery is applied on a slow tick; nothing here needs frame resolution.</summary>
-    private const float TickSeconds = 1f;
+    // At two seconds, rounding to hundredths takes less off every recovery rate in use than at one.
+    private const float TickSeconds = 2f;
+
+    /// <summary>How long after a concussion knockdown ends before another blow to the head can floor them again.</summary>
+    private static readonly TimeSpan KnockdownGrace = TimeSpan.FromSeconds(2);
 
     [Dependency] private BlurryVisionSystem _blurry = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -38,8 +43,14 @@ public sealed partial class WolfmedConcussionSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedStutteringSystem _stutter = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedSlurredSystem _slur = default!; // Playtest 5
     [Dependency] private WoundSystem _wounds = default!;
+
+    private readonly List<Entity<WolfmedConcussionComponent>> _due = new();
+
+    /// <summary>The body being recovered, whose state is recomputed once after all its wounds have faded.</summary>
+    private EntityUid? _recovering;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -63,10 +74,17 @@ public sealed partial class WolfmedConcussionSystem : EntitySystem
 
         var landed = args.Kind == WolfmedWoundLifecycle.Created ||
                      args.Kind == WolfmedWoundLifecycle.Changed && args.Severity > args.OldSeverity;
-        if (landed)
-            _stun.TryKnockdown(body, behavior.Knockdown, refresh: true);
+        if (!landed && body == _recovering)
+            return;
+
+        // Not while already down or just back up, so a fast blunt weapon can't keep someone on the floor.
+        var floored = landed && !HasComp<KnockedDownComponent>(body) &&
+                      _timing.CurTime >= (CompOrNull<WolfmedConcussionComponent>(body)?.KnockdownGraceUntil ?? TimeSpan.Zero) &&
+                      _stun.TryKnockdown(body, behavior.Knockdown, refresh: false);
 
         Refresh(body);
+        if (floored && TryComp<WolfmedConcussionComponent>(body, out var concussion))
+            concussion.KnockdownGraceUntil = _timing.CurTime + behavior.Knockdown + KnockdownGrace;
     }
 
     /// <inheritdoc/>
@@ -76,7 +94,7 @@ public sealed partial class WolfmedConcussionSystem : EntitySystem
             return;
 
         // Buffered: recovery raises wound events that can remove the component being enumerated.
-        var due = new List<Entity<WolfmedConcussionComponent>>();
+        _due.Clear();
         var query = EntityQueryEnumerator<WolfmedConcussionComponent>();
         while (query.MoveNext(out var uid, out var concussion))
         {
@@ -84,29 +102,31 @@ public sealed partial class WolfmedConcussionSystem : EntitySystem
             if (concussion.Accumulator < TickSeconds)
                 continue;
 
-            due.Add((uid, concussion));
+            _due.Add((uid, concussion));
         }
 
-        foreach (var body in due)
+        foreach (var body in _due)
         {
             var elapsed = body.Comp.Accumulator;
             body.Comp.Accumulator = 0f;
             if (!Deleted(body) && body.Comp.Stutter)
-                _stutter.DoStutter(body, TimeSpan.FromSeconds(elapsed * 2f + 2f), refresh: true);
+                _stutter.DoStutter(body, TimeSpan.FromSeconds(elapsed + 2f), refresh: true);
 
             // A concussed or brain-damaged patient loses their grip now and then. Playtest 5: a brain that far gone
             // (under SevereAt, which is what a destroyed brain comes back as) slurs on top of the stutter.
             if (!Deleted(body) && body.Comp.Drop)
             {
-                _slur.DoSlur(body, TimeSpan.FromSeconds(elapsed * 2f + 2f));
+                _slur.DoSlur(body, TimeSpan.FromSeconds(elapsed * 4f));
                 if (HasComp<HandsComponent>(body) && _random.Prob(Math.Clamp(body.Comp.DropChance * elapsed, 0f, 1f)))
                     _hands.TryDrop(body.Owner, checkActionBlocker: false);
             }
 
+            _recovering = body.Owner;
             Recover(body.Owner, elapsed);
+            _recovering = null;
 
             // Playtest 5: recomputed from its sources every tick, so a concussion whose sources went without an edge
-            // (a trauma that expired, a brain healed by hand) clears itself within a second instead of never.
+            // (a trauma that expired, a brain healed by hand) clears itself within two seconds instead of never.
             Refresh(body.Owner);
         }
     }

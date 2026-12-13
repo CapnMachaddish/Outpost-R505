@@ -90,6 +90,7 @@ namespace Content.Server.Atmos.EntitySystems
             SubscribeLocalEvent<ExtinguishOnInteractComponent, ActivateInWorldEvent>(OnExtinguishActivateInWorld);
 
             SubscribeLocalEvent<IgniteOnHeatDamageComponent, DamageChangedEvent>(OnDamageChanged);
+            WgInitializeActive(); // WOLFGATE(Performance): tracks what is burning, wet or resisting
         }
 
         private void OnExtinguishEvent(Entity<FlammableComponent> ent, ref ExtinguishEvent args)
@@ -364,6 +365,8 @@ namespace Content.Server.Atmos.EntitySystems
                 flammable.OnFire |= ignite;
                 UpdateAppearance(uid, flammable);
             }
+
+            WgTrack(uid, flammable); // WOLFGATE(Performance): it may have caught fire or got wet
         }
 
         public void Extinguish(EntityUid uid, FlammableComponent? flammable = null)
@@ -423,6 +426,7 @@ namespace Content.Server.Atmos.EntitySystems
                 RaiseLocalEvent(uid, ref extinguished);
             }
 
+            WgTrack(uid, flammable); // WOLFGATE(Performance): it may have caught fire
             UpdateAppearance(uid, flammable);
         }
 
@@ -497,8 +501,11 @@ namespace Content.Server.Atmos.EntitySystems
             // TODO: This needs cleanup to take off the crust from TemperatureComponent and shit.
             // WOLFGATE(Performance) START: burning can destroy things and spawn flammable debris, which broke the live query
             _wgDueFlammables.Clear();
+            // Only what is burning, wet or resisting has anything to do.
+            if (_wgTrackActive)
+                WgCollectDue(curTime);
             // Finding what's due walks every flammable entity, so only do it every third tick; NextUpdate keeps the rate.
-            if (_timing.CurTick.Value % 3 == 0)
+            else if (_timing.CurTick.Value % 3 == 0)
             {
                 var query = EntityQueryEnumerator<FlammableComponent, TransformComponent>();
                 while (query.MoveNext(out var dueUid, out var dueFlammable, out _))

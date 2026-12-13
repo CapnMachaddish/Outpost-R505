@@ -43,6 +43,9 @@ public sealed partial class GameTicker
     /// <summary>Keeps the ordinary spawn profile intact while authorizing a member's allocated job.</summary>
     private void WGSpawnAssignedPlayer(ICommonSession player, HumanoidCharacterProfile profile, EntityUid station, string job)
     {
+        if (WGWaitForBody(player, profile, () => WGSpawnAssignedPlayer(player, profile, station, job)))
+            return;
+
         var setup = EntityManager.System<WGRoundSetupSystem>();
         if (!setup.BeginAssignedSpawn(player, station, job))
             return;

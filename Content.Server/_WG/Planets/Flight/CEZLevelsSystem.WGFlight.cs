@@ -210,10 +210,20 @@ public sealed partial class CEZLevelsSystem
             _wgFlight.EnterLiftLost(member, ratio);
         }
 
-        if (ratio >= WGFullLiftRatio)
-            return gravity;
+        return gravity * WgSinkFactor(ratio);
+    }
 
-        return ratio >= WGPartialLiftRatio ? gravity * (1f - ratio) : gravity;
+    /// <summary>Least share of gravity a hull in the partial-lift band sinks at, so one just short of lift still comes down.</summary>
+    public const float WGMinPartialSink = 0.25f;
+
+    /// <summary>Share of gravity a lift-lost hull sinks at: 1 - ratio in the partial-lift band, but never under <see cref="WGMinPartialSink"/>.</summary>
+    public static float WgSinkFactor(float ratio)
+    {
+        // NaN fails both comparisons and falls freely, as before.
+        if (!(ratio >= WGPartialLiftRatio) || ratio >= WGFullLiftRatio)
+            return 1f;
+
+        return MathF.Max(1f - ratio, WGMinPartialSink);
     }
 
     /// <summary>

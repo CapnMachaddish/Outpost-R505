@@ -18,15 +18,20 @@
   - type: PlayerToolModifier
     pryTimeMultiplier: 0.6
   - type: PlayerAccuracyModifier
-    spreadMultiplier: 15
+    spreadMultiplier: 4 # WOLFGATE(MeleeCombat): was 15; oni no longer trade guns for a melee damage bonus
     maxSpreadAngle: 180
-  - type: BonusMeleeDamage
-    damageModifierSet:
-      coefficients:
-        Blunt: 1.2
-        Slash: 1.2
-        Piercing: 1.2
-        Asphyxiation: 1.2
+  # WOLFGATE(MeleeCombat) START: oni hold out longer in melee instead of hitting harder
+  # - type: BonusMeleeDamage
+  #   damageModifierSet:
+  #     coefficients:
+  #       Blunt: 1.2
+  #       Slash: 1.2
+  #       Piercing: 1.2
+  #       Asphyxiation: 1.2
+  - type: WGMeleeStatModifiers
+    multiply:
+      BreathRegen: 0.5
+  # WOLFGATE END
   - type: Damageable
     damageModifierSet: Oni
   - type: Body
@@ -44,6 +49,10 @@
         layer:
         - MobLayer
   - type: Stamina
+    # WOLFGATE(MeleeCombat) START: a deeper stamina pool; with half breath it recovers 8 a second in a fight
+    critThreshold: 125
+    decay: 5.5
+    # WOLFGATE END
   - type: NpcFactionMember
     factions:
     - NanoTrasen

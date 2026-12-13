@@ -14,6 +14,8 @@ namespace Content.Server._WG.Encounters.Systems;
 
 public sealed partial class WGEncounterSystem
 {
+    [Dependency] private WGPlayerShipSystem _playerShips = default!;
+
     /// <summary>How far clear of its prey a raider flies before it jumps out.</summary>
     private const float RaidExit = 2500f;
 
@@ -435,12 +437,10 @@ public sealed partial class WGEncounterSystem
         return false;
     }
 
-    /// <summary>Whether a grid is a station: a station member without a deed, or a grid that becomes one; a ship flying the flag is not.</summary>
+    /// <summary>Whether a grid is a station; see <see cref="WGPlayerShipSystem.IsStation"/>.</summary>
     private bool IsStationGrid(EntityUid grid)
     {
-        return HasComp<Content.Shared.Station.Components.StationMemberComponent>(grid)
-               && !HasComp<Content.Shared._NF.Shipyard.Components.ShuttleDeedComponent>(grid)
-               || HasComp<Content.Server.Station.Components.BecomesStationComponent>(grid);
+        return _playerShips.IsStation(grid);
     }
 
     /// <summary>
@@ -460,8 +460,7 @@ public sealed partial class WGEncounterSystem
         {
             if (xform.GridUid is not { } grid || grid == hunter || xform.MapID != here.MapId
                 || HasComp<GhostComponent>(uid) || _mobs.IsDead(uid) || HasComp<WGEncounterGridComponent>(grid)
-                || HasComp<Content.Shared.Station.Components.StationMemberComponent>(grid)
-                && !HasComp<Content.Shared._NF.Shipyard.Components.ShuttleDeedComponent>(grid)
+                || !_playerShips.IsPlayerShip(grid)
                 || DockedAtStation(grid)
                 || _stealth.ShipUnseen(grid)
                 || shunned != null && shunned.Contains(grid)

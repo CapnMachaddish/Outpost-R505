@@ -45,7 +45,8 @@ public sealed partial class CustomMarkingSystem
             art != null && art.HasErase() ? art.Erase : null,
             art?.PingPongs ?? false,
             art != null && art.HasGlow() ? art.Glow : null,
-            slot));
+            slot,
+            art?.Size ?? CustomMarkingRules.FrameSize));
         return request;
     }
 

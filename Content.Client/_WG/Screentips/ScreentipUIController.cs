@@ -83,16 +83,25 @@ public sealed class ScreentipUIController : UIController, IOnStateEntered<Gamepl
 
         var mode = (ScreentipMode) _cfg.GetCVar(ScreentipCVars.Mode);
         if (mode == ScreentipMode.Off
-            || UIManager.CurrentlyHovered is not IViewportControl viewport
-            || GetHovered(viewport) is not { } entity
-            || _darkness?.HiddenInDark(entity, viewport) == true
-            || !CanSee(entity))
+            || Visible(out var viewport) is not { } entity)
         {
             Hide();
             return;
         }
 
-        Show(entity, Identity.Name(entity, EntityManager, _player.LocalEntity), mode, (Control) viewport);
+        Show(entity, Identity.Name(entity, EntityManager, _player.LocalEntity), mode, (Control) viewport!);
+    }
+
+    /// <summary>The entity under the cursor, if the player can see it, and the view it is in.</summary>
+    public EntityUid? Visible(out IViewportControl? viewport)
+    {
+        viewport = UIManager.CurrentlyHovered as IViewportControl;
+        return viewport != null
+               && GetHovered(viewport) is { } entity
+               && _darkness?.HiddenInDark(entity, viewport) != true
+               && CanSee(entity)
+            ? entity
+            : null;
     }
 
     /// <summary>Shows the tip for <paramref name="entity"/>. Split from the frame update so tests can drive it.</summary>

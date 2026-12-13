@@ -20,6 +20,9 @@ public sealed partial class WolfmedBreathingAlertSystem : EntitySystem
 
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 
+    /// <summary>Ticks between walks of every body for the ones whose turn it is.</summary>
+    private const int WalkTicks = 5;
+
     [Dependency] private AlertsSystem _alerts = default!;
 
     [Dependency] private Content.Server._WG.Dormancy.WGDormancySystem _dormancy = default!;
@@ -47,16 +50,19 @@ public sealed partial class WolfmedBreathingAlertSystem : EntitySystem
         // Each body takes its own tick of the interval, so a full server doesn't assess every body at once.
         var period = WGTickSpread.Period(_timing, (float) TickInterval.TotalSeconds);
         var curTick = _timing.CurTick;
-        var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
-        while (query.MoveNext(out var body, out var consciousness))
+        if (curTick.Value % WalkTicks == 0)
         {
-            if (!WGTickSpread.Due(body, curTick, period) || _dormancy.BodySleeps(body))
-                continue;
-
-            if (!_mobState.IsDead(body) && NoLungsSource(body, consciousness))
+            var query = EntityQueryEnumerator<WolfmedConsciousnessComponent>();
+            while (query.MoveNext(out var body, out var consciousness))
             {
-                if (_noLungs.Add(body))
-                    _alerts.ShowAlert(body, NoLungs);
+                if (!WGTickSpread.DueSince(body, curTick, period, WalkTicks) || _dormancy.BodySleeps(body))
+                    continue;
+
+                if (!_mobState.IsDead(body) && NoLungsSource(body, consciousness))
+                {
+                    if (_noLungs.Add(body))
+                        _alerts.ShowAlert(body, NoLungs);
+                }
             }
         }
 

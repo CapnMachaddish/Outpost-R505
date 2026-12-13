@@ -1,0 +1,54 @@
+# Ported from OmuStation (ProjectOmu/OmuStation#2300 by Natch, MIT).
+- type: entity
+  parent: BaseItem
+  id: WGBilliardsCue
+  name: billiards cue
+  description: A tapered wooden stick, used to play billiards or as a weapon against people who beat you in billiards.
+  components:
+  - type: Sprite
+    sprite: _WG/Billiards/billiards_cue.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: MeleeWeapon
+    range: 1.75
+    angle: 0
+    animation: WeaponArcThrust
+    wideAnimation: WeaponArcThrust
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 8
+  - type: StaticPrice
+    price: 40
+  - type: Construction
+    graph: WGBilliardsCue
+    node: cue
+  - type: WGBilliardsCue
+
+- type: constructionGraph
+  id: WGBilliardsCue
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: cue
+      steps:
+      - material: WoodPlank
+        amount: 3
+        doAfter: 3
+  - node: cue
+    entity: WGBilliardsCue
+
+- type: construction
+  name: billiards cue
+  id: WGBilliardsCue
+  graph: WGBilliardsCue
+  startNode: start
+  targetNode: cue
+  category: construction-category-misc
+  description: A tapered wooden stick for billiards. Hold one at a billiards table to play.
+  icon:
+    sprite: _WG/Billiards/billiards_cue.rsi
+    state: icon
+  objectType: Item

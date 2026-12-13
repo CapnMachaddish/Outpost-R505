@@ -19,7 +19,7 @@ public sealed partial class XenoTantrumComponent : Component
     public FixedPoint2 PlasmaCost = FixedPoint2.New(100);
 
     [DataField, AutoNetworkedField]
-    public int SelfArmorBoost = 10;
+    public int SelfArmorBoost = 5;
 
     [DataField, AutoNetworkedField]
     public TimeSpan SelfArmorDuration = TimeSpan.FromSeconds(5);

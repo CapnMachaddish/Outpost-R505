@@ -160,8 +160,8 @@ public sealed class AvatarRestTest
     [Test]
     public async Task EveryRestPoseIsInItsSprite()
     {
-        // The client's systems only run once it is in the game. It gave every prototype's sprite its layers when it
-        // loaded the prototypes (the resource cache's AfterDeserialization), which is what the avatar copy reads too.
+        // The client's systems only run once it is in the game. Engine v297 leaves a prototype's sprite without layers
+        // when resources aren't preloaded, as in tests, so look at a copy made the way the avatar's is.
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var client = pair.Client;
 
@@ -169,6 +169,8 @@ public sealed class AvatarRestTest
         {
             var factory = client.ResolveDependency<IComponentFactory>();
             var sprites = client.System<SpriteSystem>();
+            var copy = client.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var copySprite = client.EntMan.AddComponent<SpriteComponent>(copy);
             var found = 0;
             Assert.Multiple(() =>
             {
@@ -184,7 +186,8 @@ public sealed class AvatarRestTest
                         continue;
                     }
 
-                    if (!sprites.TryGetLayer((EntityUid.Invalid, sprite), rest.Layer, out var layer, false))
+                    sprites.CopySprite((EntityUid.Invalid, sprite), (copy, copySprite));
+                    if (!sprites.TryGetLayer((copy, copySprite), rest.Layer, out var layer, false))
                     {
                         Assert.Fail($"{prototype.ID}: its sprite has no layer {rest.Layer}.");
                         continue;
@@ -195,6 +198,7 @@ public sealed class AvatarRestTest
                 }
             });
             Assert.That(found, Is.GreaterThan(0), "The holo-fox should have a rest pose.");
+            client.EntMan.DeleteEntity(copy);
         });
 
         await pair.CleanReturnAsync();

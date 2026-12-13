@@ -668,12 +668,17 @@ public sealed partial class NPCSteeringSystem
             }
         }
 
-        _entSetPool.Return(ents);
+        // WOLFGATE(Performance) START: Separation runs next, uses this lookup and returns it to the pool
+        // _entSetPool.Return(ents);
+        _wgSteerNearby = ents;
+        // WOLFGATE END
     }
 
     #endregion
 
     #region Dynamic Avoidance
+
+    private HashSet<EntityUid>? _wgSteerNearby; // WOLFGATE(Performance): CollisionAvoidance's lookup, on its way to Separation
 
     /// <summary>
     /// Tries to avoid mobs of the same faction.
@@ -693,8 +698,14 @@ public sealed partial class NPCSteeringSystem
         var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
         var ourVelocity = body.LinearVelocity;
         _factionQuery.TryGetComponent(uid, out var ourFaction);
-        var ents = _entSetPool.Get();
-        _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Approximate);
+        // WOLFGATE(Performance) START: the wider avoidance lookup holds all of this one; its static bodies have no velocity, so the loop skips them
+        // var ents = _entSetPool.Get();
+        // _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Approximate);
+        if (_wgSteerNearby is not { } ents)
+            return;
+
+        _wgSteerNearby = null;
+        // WOLFGATE END
 
         foreach (var ent in ents)
         {

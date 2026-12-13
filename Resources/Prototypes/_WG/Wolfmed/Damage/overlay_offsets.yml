@@ -47,16 +47,6 @@
       LLeg: 0, 1
       RLeg: 0, 1
     Human: {}
-    Hydrakin:
-      Head: 0, -1
-      LArm: 0, -2
-      RArm: 0, -2
-      LHand: 0, -2
-      RHand: 0, -2
-      LLeg: 0, 2
-      RLeg: 0, 2
-      LFoot: 0, 1
-      RFoot: 0, 1
     IPC: {}
     Moth:
       LHand: 0, 1

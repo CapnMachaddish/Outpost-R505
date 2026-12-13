@@ -154,6 +154,7 @@
     - StaticGrenades
     - MonoAttachmentsStatic # Mono
     - ReportingStatic # DeltaV
+    - WGEnergyShieldPatrolStatic # WOLFGATE(EnergyShield): civilian and patrol energy shield emitters
     dynamicPacks:
     - NFNfsdTechfabDeprecated
     - DynamicAmmoRecipePack

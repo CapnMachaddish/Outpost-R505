@@ -18,13 +18,19 @@ public static class CustomMarkingSections
     /// <summary>Size of a map: one byte for each pixel of each facing.</summary>
     public const int Size = Facings * FrameSize * FrameSize;
 
+    /// <summary>As <see cref="Size"/>, for a canvas size.</summary>
+    public static int SizeFor(int canvas)
+    {
+        return Facings * canvas * canvas;
+    }
+
     /// <summary>Steps to the pixels within <see cref="Margin"/> of a pixel, nearest first.</summary>
     private static readonly (int X, int Y)[] Nearby = BuildNearby();
 
     /// <summary>Where a pixel of a facing sits in a map.</summary>
-    public static int Index(int facing, int x, int y)
+    public static int Index(int facing, int x, int y, int canvas = FrameSize)
     {
-        return (facing * FrameSize + y) * FrameSize + x;
+        return (facing * canvas + y) * canvas + x;
     }
 
     /// <summary>
@@ -41,14 +47,26 @@ public static class CustomMarkingSections
     /// They only own what no limb does: a pixel on the body belongs to the body, whatever else is drawn there.
     /// </param>
     /// <param name="opaque">Whether a limb or an extra draws something at a pixel of a facing: its number less one, facing, x, y.</param>
-    public static byte[] Build(int limbs, int underArt, int extras, Func<int, int, int, int, bool> opaque)
+    /// <param name="canvas">The size of a facing of the art the map is for.</param>
+    public static byte[] Build(int limbs, int underArt, int extras, Func<int, int, int, int, bool> opaque, int canvas = FrameSize)
     {
-        var body = new byte[Size];
+        return Build(limbs, _ => underArt, extras, opaque, canvas);
+    }
+
+    /// <summary>
+    /// As the other overload, for a body whose parts draw in another order in each facing, such as a custom body:
+    /// the limbs are numbered in each facing's own order, lowest drawn first, and how many of them lie under the
+    /// marking is given per facing.
+    /// </summary>
+    public static byte[] Build(int limbs, Func<int, int> underArt, int extras, Func<int, int, int, int, bool> opaque, int canvas = FrameSize)
+    {
+        var body = new byte[SizeFor(canvas)];
         for (var facing = 0; facing < Facings; facing++)
         {
-            for (var y = 0; y < FrameSize; y++)
+            var underFacing = underArt(facing);
+            for (var y = 0; y < canvas; y++)
             {
-                for (var x = 0; x < FrameSize; x++)
+                for (var x = 0; x < canvas; x++)
                 {
                     byte under = None;
                     byte over = None;
@@ -57,7 +75,7 @@ public static class CustomMarkingSections
                         if (!opaque(part, facing, x, y))
                             continue;
 
-                        if (part < underArt)
+                        if (part < underFacing)
                             under = (byte) (part + 1);
                         else
                             over = (byte) (part + 1);
@@ -70,7 +88,7 @@ public static class CustomMarkingSections
                             owner = (byte) (part + 1);
                     }
 
-                    body[Index(facing, x, y)] = owner;
+                    body[Index(facing, x, y, canvas)] = owner;
                 }
             }
         }
@@ -79,21 +97,21 @@ public static class CustomMarkingSections
         var map = body.AsSpan().ToArray();
         for (var facing = 0; facing < Facings; facing++)
         {
-            for (var y = 0; y < FrameSize; y++)
+            for (var y = 0; y < canvas; y++)
             {
-                for (var x = 0; x < FrameSize; x++)
+                for (var x = 0; x < canvas; x++)
                 {
-                    var at = Index(facing, x, y);
+                    var at = Index(facing, x, y, canvas);
                     if (body[at] != None)
                         continue;
 
                     foreach (var step in Nearby)
                     {
                         var (nearX, nearY) = (x + step.X, y + step.Y);
-                        if (nearX < 0 || nearY < 0 || nearX >= FrameSize || nearY >= FrameSize)
+                        if (nearX < 0 || nearY < 0 || nearX >= canvas || nearY >= canvas)
                             continue;
 
-                        var owner = body[Index(facing, nearX, nearY)];
+                        var owner = body[Index(facing, nearX, nearY, canvas)];
                         if (owner == None)
                             continue;
 

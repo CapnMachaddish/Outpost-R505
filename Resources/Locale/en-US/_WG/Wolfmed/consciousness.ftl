@@ -241,3 +241,9 @@ alerts-wolfmed-pain-mechanical-desc = { $severity ->
         [8] Sensors overloaded: dropped. Repairs clear it.
        *[other] Sensor overload forced a reboot. Back online in seconds.
     }
+
+wolfmed-grab-resist-self = You struggle against {THE($puller)}'s grip!
+wolfmed-grab-resist-others = {CAPITALIZE(THE($user))} struggles against {THE($puller)}'s grip!
+wolfmed-grab-resist-fail = You can't break free!
+wolfmed-grab-resist-free = {CAPITALIZE(THE($user))} breaks free of {THE($puller)}'s grip!
+wolfmed-grab-resist-held = {CAPITALIZE(THE($puller))} has you pinned. You can't break free!

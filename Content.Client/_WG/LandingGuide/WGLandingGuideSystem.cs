@@ -60,6 +60,9 @@ public sealed partial class WGLandingGuideSystem : EntitySystem
     private readonly Dictionary<Vector2i, (WGLandingTile Status, TimeSpan Until)> _cache = new();
     private readonly HashSet<Vector2i> _footprint = new();
     private readonly HashSet<Vector2i> _hullTiles = new();
+
+    /// <summary>Air layers between the hull and the ground, where a building's upper floors stand.</summary>
+    private readonly List<EntityUid> _between = new();
     private Vector2 _surveyedAt;
     private Angle _surveyedRotation;
     private TimeSpan _lastSurvey;
@@ -96,7 +99,7 @@ public sealed partial class WGLandingGuideSystem : EntitySystem
     {
         base.FrameUpdate(frameTime);
 
-        if (!Enabled || PilotedHull() is not { } hull || !_survey.TryGetLandingGround(hull, out var ground)
+        if (!Enabled || PilotedHull() is not { } hull || !_survey.TryGetLandingGround(hull, out var ground, _between)
             || !TryComp<MapGridComponent>(hull, out var hullGrid) || !TryComp<MapGridComponent>(ground, out var groundGrid))
         {
             Reset();
@@ -152,7 +155,7 @@ public sealed partial class WGLandingGuideSystem : EntitySystem
         {
             if (!_cache.TryGetValue(index, out var cached) || now >= cached.Until)
             {
-                cached = (_survey.Classify(ground, index), now + TileExpiry);
+                cached = (_survey.Classify(ground, index, _between), now + TileExpiry);
                 _cache[index] = cached;
             }
 

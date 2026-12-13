@@ -1,0 +1,43 @@
+# Deep-blue: what a Moyo has instead of blood. A carrier for its energy, and a cell poison to everyone else.
+- type: reagent
+  id: WGDeepBlue
+  name: reagent-name-wg-deep-blue
+  group: Biological
+  desc: reagent-desc-wg-deep-blue
+  flavor: bitter
+  color: "#1c4fd1"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-viscous
+  viscosity: 0.2
+  tileReactions:
+    - !type:SpillTileReaction
+  metabolisms:
+    Poison:
+      effects:
+      - !type:HealthChange
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+          shouldHave: false
+        damage:
+          types:
+            Poison: 1.5
+      # A Moyo that takes deep-blue in, by taste, drink or syringe, gets it back as blood (WGMoyoDeepBlueSystem.Refill).
+      - !type:WGMoyoDeepBlueRefill
+        conditions:
+        - !type:OrganType
+          type: WGMoyo
+  footstepSound:
+    collection: FootstepBlood
+    params:
+      volume: 6
+
+# Ink: the deep-blue haze a Purge leaves behind. Inert; it is there to be seen.
+- type: reagent
+  id: WGMoyoInk
+  name: reagent-name-wg-moyo-ink
+  group: Biological
+  desc: reagent-desc-wg-moyo-ink
+  flavor: bitter
+  color: "#1c4fd1"
+  physicalDesc: reagent-physical-desc-cloudy

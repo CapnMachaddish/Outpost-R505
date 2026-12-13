@@ -36,6 +36,7 @@
     - WGWolfmedArterialBleedWound
     - WGWolfmedTendonCutWound
     - WGWolfmedAvulsionWound
+    - WGWolfmedClawLacerationWound # WOLFGATE(Wolfmed): raking claws, created only by wolfmedWoundRule
     # WOLFGATE(Wolfmed): W3: blunt trauma wounds, also created only by wolfmedWoundRule.
     - WGWolfmedCrushInjuryWound
     - WGWolfmedConcussionWound

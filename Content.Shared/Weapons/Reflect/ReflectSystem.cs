@@ -67,6 +67,10 @@ public sealed partial class ReflectSystem : EntitySystem
         if (args.Reflected)
             return;
 
+        // WOLFGATE(EnergyShield): a running energy field meets the beam before anything worn or held turns it
+        if (FieldMeetsShot(uid, args.Shooter, args.Beam))
+            return;
+
         // Get all reflective items - from hands and vest slot
         var reflectiveItems = new List<(EntityUid Entity, ReflectComponent Component)>();
 
@@ -84,6 +88,8 @@ public sealed partial class ReflectSystem : EntitySystem
                     _toggle.IsActivated((ent, null)) &&
                     (reflectComp.Reflects & args.Reflective) != 0x0)
                 {
+                    if (!HeldReflects(uid, ent, -args.Direction)) // WOLFGATE(MeleeCombat): a hand shield turns shots only raised in a guard facing them
+                        continue;
                     reflectiveItems.Add((ent, reflectComp));
                 }
             }
@@ -122,12 +128,17 @@ public sealed partial class ReflectSystem : EntitySystem
         {
             args.Direction = dir.Value;
             args.Reflected = true;
+            PayForReflect(uid, bestReflector.Entity, args.Damage, args.Shooter); // WOLFGATE(MeleeCombat): the guard pays for a shot its shield turned
         }
     }
     private void OnReflectUserCollide(EntityUid uid, ReflectUserComponent component, ref ProjectileReflectAttemptEvent args)
     {
         // First, check the projectile's reflective type
         if (!TryComp<ReflectiveComponent>(args.ProjUid, out var reflective))
+            return;
+
+        // WOLFGATE(EnergyShield): a running energy field meets the round before anything worn or held turns it
+        if (FieldMeetsShot(uid, args.Component.Shooter, args.ProjUid))
             return;
 
         // Get all reflective items - from hands and vest slot
@@ -147,6 +158,8 @@ public sealed partial class ReflectSystem : EntitySystem
                     _toggle.IsActivated((ent, null)) &&
                     (reflectComp.Reflects & reflective.Reflective) != 0x0)
                 {
+                    if (!HeldReflects(uid, ent, _wgMeleeCombat.IncomingDirection(uid, args.ProjUid, args.Component.Shooter))) // WOLFGATE(MeleeCombat): a hand shield turns shots only raised in a guard facing them
+                        continue;
                     reflectiveItems.Add((ent, reflectComp));
                 }
             }
@@ -181,8 +194,17 @@ public sealed partial class ReflectSystem : EntitySystem
         var bestReflector = reflectiveItems[0];
 
         // Try to reflect with the best reflector
+        // WOLFGATE(MeleeCombat) START: the guard pays for a shot its shield turned
+        // A reflection makes the reflector the shooter, so the real one is read first.
+        // if (TryReflectProjectile(uid, bestReflector.Entity, args.ProjUid, reflect: bestReflector.Component))
+        //     args.Cancelled = true;
+        var shooter = args.Component.Shooter;
         if (TryReflectProjectile(uid, bestReflector.Entity, args.ProjUid, reflect: bestReflector.Component))
+        {
             args.Cancelled = true;
+            PayForReflect(uid, bestReflector.Entity, args.Component.Damage, shooter);
+        }
+        // WOLFGATE END
     }
 
     private void OnReflectCollide(EntityUid uid, ReflectComponent component, ref ProjectileReflectAttemptEvent args)

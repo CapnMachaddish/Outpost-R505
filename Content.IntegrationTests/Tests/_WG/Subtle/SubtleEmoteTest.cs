@@ -18,7 +18,7 @@ using Robust.Shared.Localization;
 namespace Content.IntegrationTests.Tests._WG.Subtle;
 
 /// <summary>
-/// A subtle emote reaches the sender and the players next to it, and nobody further away; a Subtler reaches the
+/// A subtle emote reaches the sender and the players next to it, and nobody further away; an AGS reaches the
 /// tiles around, the sender's own tile, or one named player in view.
 /// </summary>
 [TestFixture]
@@ -73,16 +73,16 @@ public sealed class SubtleEmoteTest
         });
         await WaitForEmote(pair, chat, "leans in close", "an adjacent player to see a subtle emote");
 
-        // A Subtler for the tiles around reaches the same player; one for the sender's own tile doesn't, from the next
+        // An AGS for the tiles around reaches the same player; one for the sender's own tile doesn't, from the next
         // tile over.
         await server.WaitAssertion(() =>
         {
             Assert.That(subtle.OnSameTile(other, listener), Is.False);
             Assert.That(subtle.GetRecipients(other, sameTile: true, livingOnly: true), Is.Empty);
-            Assert.That(subtle.TrySendSubtler(other, "shifts closer", WGSubtlerReach.Near), Is.True);
-            Assert.That(subtle.TrySendSubtler(other, "whispers on the spot", WGSubtlerReach.SameTile), Is.True);
+            Assert.That(subtle.TrySendAgs(other, "shifts closer", WGAgsReach.Near), Is.True);
+            Assert.That(subtle.TrySendAgs(other, "whispers on the spot", WGAgsReach.SameTile), Is.True);
         });
-        await WaitForEmote(pair, chat, "shifts closer", "an adjacent player to see a Subtler for the tiles around");
+        await WaitForEmote(pair, chat, "shifts closer", "an adjacent player to see an AGS for the tiles around");
 
         // Only a living, player-controlled body in view can be named, under a name of its own.
         await server.WaitAssertion(() =>
@@ -97,10 +97,10 @@ public sealed class SubtleEmoteTest
             Assert.That(targets[0].Name, Is.Not.Empty);
             Assert.That(subtle.GetTargets(listener), Is.Empty);
 
-            Assert.That(subtle.TrySendSubtler(other, "catches your eye", WGSubtlerReach.Person, listener), Is.True);
-            Assert.That(subtle.TrySendSubtler(other, "names nobody", WGSubtlerReach.Person), Is.False);
+            Assert.That(subtle.TrySendAgs(other, "catches your eye", WGAgsReach.Person, listener), Is.True);
+            Assert.That(subtle.TrySendAgs(other, "names nobody", WGAgsReach.Person), Is.False);
         });
-        await WaitForEmote(pair, chat, "catches your eye", "the named player to see a Subtler");
+        await WaitForEmote(pair, chat, "catches your eye", "the named player to see an AGS");
 
         // On the same tile.
         await server.WaitAssertion(() =>
@@ -108,21 +108,21 @@ public sealed class SubtleEmoteTest
             xformSys.SetCoordinates(other, map.GridCoords);
             Assert.That(subtle.OnSameTile(other, listener), Is.True);
             Assert.That(subtle.GetRecipients(other, sameTile: true, livingOnly: true), Is.EquivalentTo(new[] { session }));
-            Assert.That(subtle.TrySendSubtler(other, "murmurs up close", WGSubtlerReach.SameTile), Is.True);
+            Assert.That(subtle.TrySendAgs(other, "murmurs up close", WGAgsReach.SameTile), Is.True);
         });
-        await WaitForEmote(pair, chat, "murmurs up close", "a player on the same tile to see a Subtler for that tile");
+        await WaitForEmote(pair, chat, "murmurs up close", "a player on the same tile to see an AGS for that tile");
 
-        // Two tiles away: out of a Subtle's reach, still in view for a named Subtler.
+        // Two tiles away: out of a Subtle's reach, still in view for a named AGS.
         await server.WaitAssertion(() =>
         {
             xformSys.SetCoordinates(other, map.GridCoords.Offset(new Vector2(2f, 0f)));
             Assert.That(subtle.InSubtleRange(other, listener), Is.False);
             Assert.That(subtle.GetRecipients(other), Is.Empty);
             Assert.That(subtle.TrySendSubtle(other, "mutters from afar"), Is.True);
-            Assert.That(subtle.TrySendSubtler(other, "mouths from afar", WGSubtlerReach.Near), Is.True);
-            Assert.That(subtle.TrySendSubtler(other, "signals across the room", WGSubtlerReach.Person, listener), Is.True);
+            Assert.That(subtle.TrySendAgs(other, "mouths from afar", WGAgsReach.Near), Is.True);
+            Assert.That(subtle.TrySendAgs(other, "signals across the room", WGAgsReach.Person, listener), Is.True);
         });
-        await WaitForEmote(pair, chat, "signals across the room", "a named player in view to see a Subtler from two tiles away");
+        await WaitForEmote(pair, chat, "signals across the room", "a named player in view to see an AGS from two tiles away");
 
         // Out of view, a named target fails and nothing is sent.
         await server.WaitAssertion(() =>
@@ -130,23 +130,23 @@ public sealed class SubtleEmoteTest
             xformSys.SetCoordinates(other, map.GridCoords.Offset(new Vector2(SubtleSystem.ViewRange + 5f, 0f)));
             Assert.That(subtle.CanTarget(other, listener), Is.False);
             Assert.That(subtle.GetTargets(other), Is.Empty);
-            Assert.That(subtle.TrySendSubtler(other, "waves from nowhere", WGSubtlerReach.Person, listener), Is.False);
+            Assert.That(subtle.TrySendAgs(other, "waves from nowhere", WGAgsReach.Person, listener), Is.False);
             xformSys.SetCoordinates(other, map.GridCoords.Offset(new Vector2(2f, 0f)));
         });
 
-        // A player's Subtler at a target that isn't there is refused, and the client is told so it keeps the text.
+        // A player's AGS at a target that isn't there is refused, and the client is told so it keeps the text.
         var refusals = chat.WgRefusals;
-        await pair.Client.WaitPost(() => clientConsole.ExecuteCommand("subtler 987654 reaches for nobody"));
+        await pair.Client.WaitPost(() => clientConsole.ExecuteCommand("ags 987654 reaches for nobody"));
         for (var i = 0; i < MaxWaitTicks && chat.WgRefusals == refusals; i++)
         {
             await pair.RunTicksSync(1);
         }
 
-        Assert.That(chat.WgRefusals, Is.GreaterThan(refusals), "The client wasn't told its Subtler was refused.");
+        Assert.That(chat.WgRefusals, Is.GreaterThan(refusals), "The client wasn't told its AGS was refused.");
 
-        // The player's own Subtler comes back to them, through the command.
-        await pair.Client.WaitPost(() => clientConsole.ExecuteCommand("subtler near drums their fingers"));
-        await WaitForEmote(pair, chat, "drums their fingers", "the sender to see their own Subtler");
+        // The player's own AGS comes back to them, through the command.
+        await pair.Client.WaitPost(() => clientConsole.ExecuteCommand("ags near drums their fingers"));
+        await WaitForEmote(pair, chat, "drums their fingers", "the sender to see their own AGS");
 
         // The player's own emote comes back to them, through the command and the chat limits.
         await pair.Client.WaitPost(() => clientConsole.ExecuteCommand("subtle taps the table"));

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.BodyRig;
 using Content.Client.Lobby;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared.Preferences;
@@ -23,7 +24,7 @@ public sealed partial class WGRoundSetupWindow
     }
 
     /// <summary>Owns a preview dummy only while its portrait is attached to the visible UI.</summary>
-    private sealed class LeaderPortrait : SpriteView
+    private sealed class LeaderPortrait : BodyRigSpriteView
     {
         private readonly WGCrewPortrait? _portrait;
         private readonly string? _job;
@@ -46,7 +47,8 @@ public sealed partial class WGRoundSetupWindow
             if (_portrait == null)
                 return;
             var profile = HumanoidCharacterProfile.DefaultWithSpecies(_portrait.Species)
-                .WithName(_portrait.Name).WithSex(_portrait.Sex).WithCharacterAppearance(_portrait.Appearance);
+                .WithName(_portrait.Name).WithSex(_portrait.Sex).WithCharacterAppearance(_portrait.Appearance)
+                .WithBodyRig(_portrait.BodyRig);
             var prototypes = IoCManager.Resolve<Robust.Shared.Prototypes.IPrototypeManager>();
             prototypes.TryIndex<JobPrototype>(_job ?? "Contractor", out var job);
             _dummy = UserInterfaceManager.GetUIController<LobbyUIController>().LoadProfileEntity(profile, job, job != null);

@@ -75,7 +75,9 @@ public sealed partial class FollowerSystem : EntitySystem
         // We need some way to store entity references in a way that doesn't imply that the entity still exists.
         // Then we wouldn't have to deal with this shit.
 
-        var maps = ev.Entities.Select(x => Transform(x).MapUid).ToHashSet();
+        // WOLFGATE(Ghost) START: only followers inside the saved entities let go; saving an item dropped every orbit on its map
+        // var maps = ev.Entities.Select(x => Transform(x).MapUid).ToHashSet();
+        // WOLFGATE END
 
         var query = AllEntityQuery<FollowerComponent, TransformComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var follower, out var xform, out var meta))
@@ -83,8 +85,12 @@ public sealed partial class FollowerSystem : EntitySystem
             if (meta.EntityPrototype == null || meta.EntityPrototype.MapSavable)
                 continue;
 
-            if (!maps.Contains(xform.MapUid))
+            // WOLFGATE(Ghost) START: only followers inside the saved entities let go; saving an item dropped every orbit on its map
+            // if (!maps.Contains(xform.MapUid))
+            //     continue;
+            if (!WGInSavedTree(uid, follower, ev.Entities))
                 continue;
+            // WOLFGATE END
 
             StopFollowingEntity(uid, follower.Following);
         }

@@ -6,6 +6,8 @@
   description: A standard-issue storage unit.
   abstract: true
   components:
+  # WOLFGATE(SprayPainting): closets and lockers accept furniture paint.
+  - type: SprayPaintable
   - type: Animateable
   - type: ResistLocker
   - type: Transform

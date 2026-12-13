@@ -5,18 +5,26 @@
   name: electric range
   description: A functional range with a range of functions.
   components:
-  - type: Microwave
-    capacity: 10
-    canMicrowaveIdsSafely: false
-    explosionChance: 0
-    lightningChance: 0
-    beginCookingSound: /Audio/_NF/Machines/egg-timer.ogg
-    foodDoneSound: /Audio/Machines/ding.ogg
-    loopingSound: /Audio/_NF/Effects/silence.ogg
-    validRecipeTypes: Oven
-    canHeat: true
-    canIrradiate: false
-    key: ElectricRangeKey
+  # WOLFGATE(Cooking) START: the range cooks hands-on as a hearth with a hob and an oven (Cooking module)
+  # - type: Microwave
+  #   capacity: 10
+  #   canMicrowaveIdsSafely: false
+  #   explosionChance: 0
+  #   lightningChance: 0
+  #   beginCookingSound: /Audio/_NF/Machines/egg-timer.ogg
+  #   foodDoneSound: /Audio/Machines/ding.ogg
+  #   loopingSound: /Audio/_NF/Effects/silence.ogg
+  #   validRecipeTypes: Oven
+  #   canHeat: true
+  #   canIrradiate: false
+  #   key: ElectricRangeKey
+  - type: WGHearth
+  # the hearth window watches what fries, stews, steeps and bakes, and holds the minigames for minding each
+  - type: UserInterface
+    interfaces:
+      enum.WGHearthUiKey.Key:
+        type: WGHearthBoundUserInterface
+  # WOLFGATE END
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -39,8 +47,17 @@
           Low: { visible: true, state: range_low }
           Medium: { visible: true, state: range_medium }
           High: { visible: true, state: range_high }
-  - type: ActivatableUI
-    key: enum.MicrowaveUiKey.ElectricRangeKey
+      # WOLFGATE(Cooking) START: show the pan or pot on the hob
+      enum.WGHobVisuals.Cookware:
+        wg-hob:
+          None: { visible: false }
+          Pan: { visible: true, state: hob-pan }
+          Pot: { visible: true, state: hob-pot }
+      # WOLFGATE END
+  # WOLFGATE(Cooking) START: no microwave screen; it cooks by hand
+  # - type: ActivatableUI
+  #   key: enum.MicrowaveUiKey.ElectricRangeKey
+  # WOLFGATE END
   - type: DeviceLinkSink
     ports:
     - On
@@ -49,10 +66,12 @@
     receiveFrequencyId: BasicDevice
   - type: WirelessNetworkConnection
     range: 200
-  - type: UserInterface
-    interfaces:
-      enum.MicrowaveUiKey.ElectricRangeKey:
-        type: MicrowaveBoundUserInterface
+  # WOLFGATE(Cooking) START: no microwave screen; it cooks by hand
+  # - type: UserInterface
+  #   interfaces:
+  #     enum.MicrowaveUiKey.ElectricRangeKey:
+  #       type: MicrowaveBoundUserInterface
+  # WOLFGATE END
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -91,6 +110,14 @@
       state: range_low
       shader: unshaded
       visible: false
+    # WOLFGATE(Cooking) START: the pan or pot on the hob
+    - sprite: _WG/Cooking/hearth_stove.rsi
+      state: hob-pan
+      map: ["wg-hob"]
+      offset: 0,0.3
+      scale: 0.6,0.6
+      visible: false
+    # WOLFGATE END
   - type: Destructible
     thresholds:
     - trigger:
@@ -119,9 +146,15 @@
       microwave_entity_container: !type:Container
       machine_board: !type:Container
       machine_parts: !type:Container
+      # WOLFGATE(Cooking): the hearth's hob and oven, declared so spawning doesn't add them
+      wg-hob: !type:ContainerSlot
+      wg-oven: !type:Container
   - type: EmptyOnMachineDeconstruct
     containers:
     - microwave_entity_container
+    # WOLFGATE(Cooking): taken apart, the range drops what was on its hob and in its oven
+    - wg-hob
+    - wg-oven
   - type: GuideHelp
     guides:
     - Chef
@@ -140,8 +173,12 @@
   parent: KitchenElectricRange
   name: donk co. electric range
   components:
-  - type: Microwave
-    cookTimeMultiplier: 0.5
+  # WOLFGATE(Cooking) START: a faster hearth like its parent; it alone bakes its secret recipes
+  # - type: Microwave
+  #   cookTimeMultiplier: 0.5
+  - type: WGHearth
+    heat: 2
+  # WOLFGATE END
   - type: Sprite
     sprite: _NF/Structures/Machines/oven_syndie.rsi
   - type: Machine
@@ -157,6 +194,11 @@
   name: food-o-mat
   description: Assembles and prepares NT-approved meals. You don't know what it's doing in there.
   components:
+  # WOLFGATE(Cooking) START: the food-o-mat only assembles; no oven from the microwave it is built on
+  - type: WGHearth
+    hob: false
+    ovenCapacity: 0
+  # WOLFGATE END
   - type: Microwave
     explosionChance: 0
     lightningChance: 0
@@ -225,6 +267,15 @@
     interfaces:
       enum.MicrowaveUiKey.AssemblerKey:
         type: AssemblerBoundUserInterface
+  # WOLFGATE(Cooking) START: automation keeps feeding the assembler's own container, not the oven its parent's now feeds
+  - type: AutomationSlots
+    slots:
+    - !type:AutomatedContainer
+      input: AutomationSlotInput
+      output: AutomationSlotInput
+      containerId: microwave_entity_container
+      maxItems: 10
+  # WOLFGATE END
 
 # POI versions of microwave machines
 

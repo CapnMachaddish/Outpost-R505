@@ -2,6 +2,7 @@ using System.Linq;
 using System.Text;
 using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared._WG.Biotype;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.LegStyle;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Prototypes;
@@ -23,6 +24,9 @@ public static class WGAugmentRules
     private const string FoundEntry = "Found";
     private const string FoundSuffix = ":" + FoundEntry;
 
+    /// <summary>The most unlocked copies read from a profile a client sent, far more than it can pick.</summary>
+    public const int MaxCopies = 1024;
+
     /// <summary>Slots implants were stored under before a part could hold several.</summary>
     private static readonly string[] LegacyImplantSlots = ["LeftArmImplant", "RightArmImplant", "Dermal", "Muscles"];
 
@@ -38,6 +42,8 @@ public static class WGAugmentRules
         WGAugmentSlot.RightHand => "right hand",
         WGAugmentSlot.LeftFoot => "left foot",
         WGAugmentSlot.RightFoot => "right foot",
+        WGAugmentSlot.Tail => "tail",
+        WGAugmentSlot.Segment => "segment",
         _ => "torso",
     };
 
@@ -46,12 +52,6 @@ public static class WGAugmentRules
 
     /// <summary>What a paid-for augment taken off in the creator pays back.</summary>
     public static int Refund(WGAugmentPrototype augment) => augment.Price * RefundPercent / 100;
-
-    /// <summary>What an augment the profile owns pays back when taken off: nothing for one kept from a round.</summary>
-    public static int Refund(HumanoidCharacterProfile profile, WGAugmentPrototype augment)
-    {
-        return profile.AugmentFound.Contains(augment.ID) ? 0 : Refund(augment);
-    }
 
     /// <summary>Implants a part the species was born with holds: two in the torso, one in any other part.</summary>
     public static int NaturalImplantSlots(WGAugmentSlot slot) => slot == WGAugmentSlot.Chest ? 2 : 1;
@@ -124,13 +124,39 @@ public static class WGAugmentRules
         _ => [],
     };
 
-    /// <summary>Whether the character's body has the part or organ this slot works on.</summary>
+    /// <summary>
+    /// Whether the character's body can have the part or organ at this place. A limb beyond a species' own is the
+    /// custom body's, whose limbs the server only counts when it spawns: one it lacks keeps the augment picked for it.
+    /// </summary>
+    private static bool PlaceAvailable(string species,
+        WGAugmentPlace place,
+        IPrototypeManager proto,
+        IComponentFactory factory,
+        WGBiotype biotype,
+        bool customBody)
+    {
+        if (!WGAugmentLayout.IsLimb(place.Slot))
+            return place.Index == 0 && SlotAvailable(species, place.Slot, proto, factory, biotype);
+
+        if (place.Index >= BodyRigRules.MaxPartsCap)
+            return false;
+
+        return place.Index > 0
+               || place.Slot is WGAugmentSlot.Tail or WGAugmentSlot.Segment
+               || SlotAvailable(species, place.Slot, proto, factory, biotype, customBody);
+    }
+
+    /// <summary>Whether the character's body has the part or organ this slot works on. A custom body may have any limb.</summary>
     public static bool SlotAvailable(string species,
         WGAugmentSlot slot,
         IPrototypeManager proto,
         IComponentFactory factory,
-        WGBiotype biotype = WGBiotype.Default)
+        WGBiotype biotype = WGBiotype.Default,
+        bool customBody = false)
     {
+        if (customBody && WGAugmentLayout.IsLimb(slot))
+            return true;
+
         if (Body(species, biotype, proto, factory) is not { } body
             || !body.Slots.TryGetValue(PartSlot(slot), out var part))
             return false;
@@ -224,9 +250,10 @@ public static class WGAugmentRules
         WGAugmentSlot slot,
         IPrototypeManager proto,
         IComponentFactory factory,
-        WGBiotype biotype = WGBiotype.Default)
+        WGBiotype biotype = WGBiotype.Default,
+        bool customBody = false)
     {
-        if (!SlotAvailable(species, slot, proto, factory, biotype))
+        if (!SlotAvailable(species, slot, proto, factory, biotype, customBody))
             return new List<WGAugmentPrototype>();
 
         return proto.EnumeratePrototypes<WGAugmentPrototype>()
@@ -241,9 +268,10 @@ public static class WGAugmentRules
         WGAugmentSlot slot,
         IPrototypeManager proto,
         IComponentFactory factory,
-        WGBiotype biotype = WGBiotype.Default)
+        WGBiotype biotype = WGBiotype.Default,
+        bool customBody = false)
     {
-        if (!SlotAvailable(species, slot, proto, factory, biotype))
+        if (!SlotAvailable(species, slot, proto, factory, biotype, customBody))
             return new List<WGAugmentPrototype>();
 
         return proto.EnumeratePrototypes<WGAugmentPrototype>()
@@ -256,16 +284,34 @@ public static class WGAugmentRules
     /// <summary>
     /// How many implants the slot's part holds with these choices: the picked limb's count, plating's if it holds
     /// more than the natural part, none for a missing one or a hand or foot whose limb is missing, one in a trait's
-    /// limb, else the natural part's.
+    /// limb, else the natural part's. On a custom body, <paramref name="above"/> is the limb a hand or foot is drawn on,
+    /// and <paramref name="spareHands"/> is how many it has beyond a human's, each of which takes a slot of the torso.
     /// </summary>
-    public static int ImplantSlots(WGAugmentSlot slot,
-        IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice> choices,
+    public static int ImplantSlots(WGAugmentPlace place,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
         IReadOnlyDictionary<WGAugmentSlot, ProtoId<TraitPrototype>> claimed,
-        IPrototypeManager proto)
+        IPrototypeManager proto,
+        bool customBody = false,
+        WGAugmentPlace? above = null,
+        int spareHands = 0)
     {
-        if (claimed.ContainsKey(slot))
+        var slots = PartImplantSlots(place, choices, claimed, proto, customBody, above);
+        return place.Slot == WGAugmentSlot.Chest ? Math.Max(0, slots - spareHands) : slots;
+    }
+
+    private static int PartImplantSlots(WGAugmentPlace place,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
+        IReadOnlyDictionary<WGAugmentSlot, ProtoId<TraitPrototype>> claimed,
+        IPrototypeManager proto,
+        bool customBody,
+        WGAugmentPlace? above)
+    {
+        var slot = place.Slot;
+        if (!customBody && LimbAbove(slot) is { } carrier)
+            above = new WGAugmentPlace(carrier, place.Index);
+        if (Claims(claimed, place))
             return 1;
-        if (choices.TryGetValue(slot, out var choice) && proto.TryIndex(choice.Augment, out var augment))
+        if (choices.TryGetValue(place, out var choice) && proto.TryIndex(choice.Augment, out var augment))
         {
             if (augment.Kind == WGAugmentKind.Limb)
                 return augment.ImplantSlots;
@@ -274,8 +320,8 @@ public static class WGAugmentRules
             if (augment.Kind == WGAugmentKind.Missing)
                 return 0;
         }
-        else if (LimbAbove(slot) is { } above
-                 && choices.TryGetValue(above, out var limb)
+        else if (above is { } on
+                 && choices.TryGetValue(on, out var limb)
                  && proto.TryIndex(limb.Augment, out var limbAugment)
                  && limbAugment.Kind == WGAugmentKind.Missing)
         {
@@ -288,31 +334,43 @@ public static class WGAugmentRules
     /// <summary>
     /// Whether the slot's part is synthetic with these choices: a picked or trait limb or plating is, a hand or foot not picked
     /// on its own is what its limb is, and a natural part is if its prototype is cybernetic or not built of flesh
-    /// (an IPC's, or the chassis of a synthetic biotype).
+    /// (an IPC's, or the chassis of a synthetic biotype). On a custom body, <paramref name="above"/> is the limb a
+    /// hand or foot is drawn on, and a limb the species has none of is made like its torso.
     /// </summary>
     public static bool Synthetic(string species,
-        WGAugmentSlot slot,
-        IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice> choices,
+        WGAugmentPlace place,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
         IReadOnlyDictionary<WGAugmentSlot, ProtoId<TraitPrototype>> claimed,
         IPrototypeManager proto,
         IComponentFactory factory,
-        WGBiotype biotype = WGBiotype.Default)
+        WGBiotype biotype = WGBiotype.Default,
+        bool customBody = false,
+        WGAugmentPlace? above = null)
     {
-        if (claimed.ContainsKey(slot))
+        if (Claims(claimed, place))
             return true;
-        if (choices.TryGetValue(slot, out var choice)
-            && proto.TryIndex(choice.Augment, out var augment)
-            && augment.Kind == WGAugmentKind.Limb)
-            return augment.Part is not { } part || SyntheticPart(part, proto, factory);
-        if (choices.TryGetValue(slot, out var plated)
-            && proto.TryIndex(plated.Augment, out var plating)
-            && plating.Kind == WGAugmentKind.Plating)
-            return true;
+        if (choices.TryGetValue(place, out var choice) && proto.TryIndex(choice.Augment, out var augment))
+        {
+            if (augment.Kind == WGAugmentKind.Limb)
+                return augment.Part is not { } picked || SyntheticPart(picked, proto, factory);
+            if (augment.Kind == WGAugmentKind.Plating)
+                return true;
+        }
 
-        if (LimbAbove(slot) is { } above && (claimed.ContainsKey(above) || choices.ContainsKey(above)))
-            return Synthetic(species, above, choices, claimed, proto, factory, biotype);
+        if (!customBody && LimbAbove(place.Slot) is { } carrier)
+            above = new WGAugmentPlace(carrier, place.Index);
+        if (above is { } limb && (Claims(claimed, limb) || choices.ContainsKey(limb)))
+            return Synthetic(species, limb, choices, claimed, proto, factory, biotype, customBody);
 
-        return NaturalPart(species, biotype, slot, proto, factory) is { } natural && SyntheticPart(natural, proto, factory);
+        var natural = NaturalPart(species, biotype, place.Slot, proto, factory)
+                      ?? NaturalPart(species, biotype, WGAugmentSlot.Chest, proto, factory);
+        return natural is { } part && SyntheticPart(part, proto, factory);
+    }
+
+    /// <summary>Whether a trait puts its own part at a place: only ever in the first limb of a slot.</summary>
+    public static bool Claims(IReadOnlyDictionary<WGAugmentSlot, ProtoId<TraitPrototype>> claimed, WGAugmentPlace place)
+    {
+        return place.Index == 0 && claimed.ContainsKey(place.Slot);
     }
 
     private static bool SyntheticPart(EntProtoId part, IPrototypeManager proto, IComponentFactory factory)
@@ -353,41 +411,48 @@ public static class WGAugmentRules
     /// <summary>
     /// Drops implants the species can't take, that don't fit the part the choices leave in their slot, those past
     /// what the part holds and those that share an exclusive group with one already kept, keeping the first by order.
+    /// What a custom body's hand or foot sits on is only known when it spawns, so any implant may be picked for one.
     /// </summary>
-    public static HashSet<ProtoId<WGAugmentPrototype>> ValidateImplants(string species,
-        IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice> choices,
-        IEnumerable<ProtoId<WGAugmentPrototype>>? implants,
+    public static HashSet<WGAugmentPick> ValidateImplants(string species,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
+        IEnumerable<WGAugmentPick>? implants,
         IEnumerable<ProtoId<TraitPrototype>> traits,
         IPrototypeManager proto,
         IComponentFactory factory,
-        WGBiotype biotype = WGBiotype.Default)
+        WGBiotype biotype = WGBiotype.Default,
+        bool customBody = false)
     {
-        var valid = new HashSet<ProtoId<WGAugmentPrototype>>();
+        var valid = new HashSet<WGAugmentPick>();
         if (implants == null)
             return valid;
 
         var claimed = ClaimedSlots(traits, proto);
-        var used = new Dictionary<WGAugmentSlot, int>();
+        var used = new Dictionary<WGAugmentPlace, int>();
         var groups = new HashSet<string>();
         var picked = implants
-            .Select(id => proto.TryIndex(id, out var augment) ? augment : null)
-            .OfType<WGAugmentPrototype>()
-            .Where(a => a.Kind == WGAugmentKind.Upgrade)
+            .Select(pick => (Pick: pick, Augment: proto.TryIndex(pick.Augment, out var augment) ? augment : null))
+            .Where(p => p.Augment is { Kind: WGAugmentKind.Upgrade })
             .Distinct()
-            .OrderBy(a => a.Order)
-            .ThenBy(a => a.ID);
-        foreach (var implant in picked)
+            .OrderBy(p => p.Augment!.Order)
+            .ThenBy(p => p.Augment!.ID)
+            .ThenBy(p => p.Pick.Index);
+        foreach (var (pick, augment) in picked)
         {
-            var slot = implant.Slot;
+            var implant = augment!;
+            var place = new WGAugmentPlace(implant.Slot, pick.Index);
+            var unknown = (customBody || place.Index > 0)
+                          && LimbAbove(place.Slot) != null
+                          && !choices.ContainsKey(place)
+                          && !Claims(claimed, place);
             if (implant.SpeciesBlacklist.Contains(species)
-                || !SlotAvailable(species, slot, proto, factory, biotype)
-                || !HostFits(implant, Synthetic(species, slot, choices, claimed, proto, factory, biotype))
-                || used.GetValueOrDefault(slot) >= ImplantSlots(slot, choices, claimed, proto)
+                || !PlaceAvailable(species, place, proto, factory, biotype, customBody)
+                || !unknown && !HostFits(implant, Synthetic(species, place, choices, claimed, proto, factory, biotype, customBody))
+                || used.GetValueOrDefault(place) >= ImplantSlots(place, choices, claimed, proto, customBody)
                 || implant.Exclusive is { } group && !groups.Add(group))
                 continue;
 
-            used[slot] = used.GetValueOrDefault(slot) + 1;
-            valid.Add(implant.ID);
+            used[place] = used.GetValueOrDefault(place) + 1;
+            valid.Add(pick);
         }
 
         return valid;
@@ -420,27 +485,29 @@ public static class WGAugmentRules
     /// their slot, styles that don't fit and hands or feet under a missing limb, and gives a styled augment without a
     /// style the first one that fits.
     /// </summary>
-    public static Dictionary<WGAugmentSlot, WGAugmentChoice> Validate(string species,
-        IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice>? choices,
+    public static Dictionary<WGAugmentPlace, WGAugmentChoice> Validate(string species,
+        IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice>? choices,
         IEnumerable<ProtoId<TraitPrototype>> traits,
         IPrototypeManager proto,
         IComponentFactory factory,
-        WGBiotype biotype = WGBiotype.Default)
+        WGBiotype biotype = WGBiotype.Default,
+        bool customBody = false)
     {
         var claimed = ClaimedSlots(traits, proto);
-        var valid = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
+        var valid = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
         if (choices == null)
             return valid;
 
-        foreach (var (slot, choice) in choices)
+        foreach (var (place, choice) in choices)
         {
+            var slot = place.Slot;
             if (!Enum.IsDefined(typeof(WGAugmentSlot), slot)
-                || claimed.ContainsKey(slot)
+                || Claims(claimed, place)
                 || !proto.TryIndex(choice.Augment, out var augment)
                 || augment.Slot != slot
                 || augment.Kind == WGAugmentKind.Upgrade
                 || augment.SpeciesBlacklist.Contains(species)
-                || !SlotAvailable(species, slot, proto, factory, biotype))
+                || !PlaceAvailable(species, place, proto, factory, biotype, customBody))
                 continue;
 
             ProtoId<WGAugmentStylePrototype>? style = null;
@@ -454,68 +521,149 @@ public static class WGAugmentRules
                     continue;
             }
 
-            valid[slot] = new WGAugmentChoice(augment.ID, style);
+            valid[place] = new WGAugmentChoice(augment.ID, style);
         }
 
+        // Which limb a custom body's hand or foot is on is only known when it spawns.
+        if (customBody)
+            return valid;
+
         // A hand or foot can't go on a limb that isn't there.
-        foreach (var slot in valid.Keys.ToList())
+        foreach (var place in valid.Keys.ToList())
         {
-            if (LimbAbove(slot) is { } above
-                && valid.TryGetValue(above, out var limb)
+            if (LimbAbove(place.Slot) is { } above
+                && valid.TryGetValue(new WGAugmentPlace(above, place.Index), out var limb)
                 && proto.TryIndex(limb.Augment, out var limbAugment)
                 && limbAugment.Kind == WGAugmentKind.Missing)
-                valid.Remove(slot);
+                valid.Remove(place);
         }
 
         return valid;
     }
 
-    /// <summary>Every augment the profile picked: its slot choices and its implants.</summary>
-    public static IEnumerable<ProtoId<WGAugmentPrototype>> Picked(HumanoidCharacterProfile profile)
+    /// <summary>Every augment the profile picked and the limb it is for: its choices and its implants.</summary>
+    public static IEnumerable<WGAugmentPick> Picked(HumanoidCharacterProfile profile)
     {
-        return profile.Augments.Values.Select(c => c.Augment).Concat(profile.AugmentImplants);
+        return profile.Augments.Select(c => new WGAugmentPick(c.Value.Augment, c.Key.Index)).Concat(profile.AugmentImplants);
     }
 
-    /// <summary>The price due for priced augments the profile picked but hasn't unlocked.</summary>
+    /// <summary>How many copies of each augment there are.</summary>
+    public static Dictionary<ProtoId<WGAugmentPrototype>, int> Copies(IEnumerable<ProtoId<WGAugmentPrototype>> augments)
+    {
+        var copies = new Dictionary<ProtoId<WGAugmentPrototype>, int>();
+        foreach (var id in augments)
+        {
+            copies[id] = copies.GetValueOrDefault(id) + 1;
+        }
+
+        return copies;
+    }
+
+    /// <summary>The first augments without one copy for each in the second.</summary>
+    public static List<ProtoId<WGAugmentPrototype>> Less(IEnumerable<ProtoId<WGAugmentPrototype>> augments,
+        IEnumerable<ProtoId<WGAugmentPrototype>> taken)
+    {
+        var left = augments.ToList();
+        foreach (var id in taken)
+        {
+            left.Remove(id);
+        }
+
+        return left;
+    }
+
+    /// <summary>Whether both hold as many copies of each augment.</summary>
+    public static bool SameCopies(IReadOnlyCollection<ProtoId<WGAugmentPrototype>> one, IReadOnlyCollection<ProtoId<WGAugmentPrototype>> other)
+    {
+        return one.Count == other.Count && Less(one, other).Count == 0;
+    }
+
+    /// <summary>The price due for the priced augments the profile picked more copies of than it has unlocked.</summary>
     public static int Due(HumanoidCharacterProfile profile, IPrototypeManager proto)
     {
         var due = 0;
-        foreach (var id in Picked(profile).Distinct())
+        foreach (var id in Less(Picked(profile).Select(p => p.Augment), profile.AugmentUnlocks))
         {
-            if (proto.TryIndex(id, out var augment) && augment.Price > 0 && !profile.AugmentUnlocks.Contains(id))
+            if (proto.TryIndex(id, out var augment) && augment.Price > 0)
                 due += augment.Price;
         }
 
         return due;
     }
 
-    /// <summary>The unlocked augments the profile no longer picks, which are sold back or scrapped when it is saved.</summary>
-    public static List<WGAugmentPrototype> Sold(HumanoidCharacterProfile profile, IPrototypeManager proto)
+    /// <summary>
+    /// The unlocked copies the profile no longer picks, which are sold back or scrapped when it is saved, and what
+    /// each pays. Paid-for copies go before those kept from a round, which pay nothing.
+    /// </summary>
+    public static List<(WGAugmentPrototype Augment, int Refund)> Sold(HumanoidCharacterProfile profile, IPrototypeManager proto)
     {
-        var picked = Picked(profile).ToHashSet();
-        return profile.AugmentUnlocks
-            .Where(u => !picked.Contains(u))
-            .Select(u => proto.TryIndex(u, out var augment) ? augment : null)
-            .OfType<WGAugmentPrototype>()
-            .OrderBy(a => a.ID)
-            .ToList();
+        var sold = new List<(WGAugmentPrototype Augment, int Refund)>();
+        var paid = Copies(Less(profile.AugmentUnlocks, profile.AugmentFound));
+        foreach (var id in Less(profile.AugmentUnlocks, Picked(profile).Select(p => p.Augment)).OrderBy(id => id.Id))
+        {
+            if (!proto.TryIndex(id, out var augment))
+                continue;
+
+            var left = paid.GetValueOrDefault(id);
+            paid[id] = left - 1;
+            sold.Add((augment, left > 0 ? Refund(augment) : 0));
+        }
+
+        return sold;
     }
 
-    /// <summary>Choices and implants as stored in the database: slot:augment[:style] and Implant:augment entries.</summary>
-    public static string ToStored(IReadOnlyDictionary<WGAugmentSlot, WGAugmentChoice> choices,
-        IEnumerable<ProtoId<WGAugmentPrototype>> implants)
+    /// <summary>
+    /// The profile without the given picks, each with one copy of its unlock. A priced augment picked more times than
+    /// it is then unlocked loses the picks past that: the copy taken is the one that was moved there.
+    /// </summary>
+    public static HumanoidCharacterProfile Without(HumanoidCharacterProfile profile,
+        IReadOnlyCollection<WGAugmentPick> picks,
+        IPrototypeManager proto)
+    {
+        var augments = profile.Augments
+            .Where(a => !picks.Contains(new WGAugmentPick(a.Value.Augment, a.Key.Index)))
+            .ToDictionary(a => a.Key, a => a.Value);
+        var implants = profile.AugmentImplants.Where(i => !picks.Contains(i)).ToHashSet();
+        var unlocks = Less(profile.AugmentUnlocks, picks.Select(p => p.Augment));
+
+        foreach (var id in picks.Select(p => p.Augment).Distinct())
+        {
+            if (!proto.TryIndex(id, out var augment) || augment.Price <= 0)
+                continue;
+
+            var owned = unlocks.Count(u => u == id);
+            foreach (var place in augments.Where(a => a.Value.Augment == id).Select(a => a.Key).Order().Skip(owned).ToList())
+            {
+                augments.Remove(place);
+            }
+
+            foreach (var implant in implants.Where(i => i.Augment == id).OrderBy(i => i.Index).Skip(owned).ToList())
+            {
+                implants.Remove(implant);
+            }
+        }
+
+        return profile.WithAugments(augments).WithAugmentImplants(implants).WithAugmentUnlocks(unlocks);
+    }
+
+    /// <summary>
+    /// Choices and implants as stored in the database: slot:augment[:style] and Implant:augment entries, the slot or
+    /// the implant followed by the number of its limb ("LeftArm#2") past the first.
+    /// </summary>
+    public static string ToStored(IReadOnlyDictionary<WGAugmentPlace, WGAugmentChoice> choices,
+        IEnumerable<WGAugmentPick> implants)
     {
         var builder = new StringBuilder();
-        foreach (var (slot, choice) in choices.OrderBy(c => c.Key))
+        foreach (var (place, choice) in choices.OrderBy(c => c.Key))
         {
             if (builder.Length > 0)
                 builder.Append(EntrySeparator);
-            builder.Append(slot).Append(FieldSeparator).Append(choice.Augment.Id);
+            builder.Append(place).Append(FieldSeparator).Append(choice.Augment.Id);
             if (choice.Style is { } style)
                 builder.Append(FieldSeparator).Append(style.Id);
         }
 
-        foreach (var implant in implants.Select(i => i.Id).Order())
+        foreach (var implant in implants.Select(i => i.ToString()).Order())
         {
             if (builder.Length > 0)
                 builder.Append(EntrySeparator);
@@ -525,64 +673,66 @@ public static class WGAugmentRules
         return builder.ToString();
     }
 
-    /// <summary>Reads the slot choices of <see cref="ToStored(IReadOnlyDictionary{WGAugmentSlot, WGAugmentChoice}, IEnumerable{ProtoId{WGAugmentPrototype}})"/> text. Entries it can't read are dropped.</summary>
-    public static Dictionary<WGAugmentSlot, WGAugmentChoice> FromStored(string? stored)
+    /// <summary>Reads the choices of <see cref="ToStored(IReadOnlyDictionary{WGAugmentPlace, WGAugmentChoice}, IEnumerable{WGAugmentPick})"/> text. Entries it can't read are dropped.</summary>
+    public static Dictionary<WGAugmentPlace, WGAugmentChoice> FromStored(string? stored)
     {
-        var choices = new Dictionary<WGAugmentSlot, WGAugmentChoice>();
+        var choices = new Dictionary<WGAugmentPlace, WGAugmentChoice>();
         if (string.IsNullOrEmpty(stored))
             return choices;
 
         foreach (var entry in stored.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var fields = entry.Split(FieldSeparator);
-            if (fields.Length < 2 || !Enum.TryParse<WGAugmentSlot>(fields[0], out var slot))
+            if (fields.Length < 2 || !WGAugmentPlace.TryParse(fields[0], out var place))
                 continue;
 
-            choices[slot] = new WGAugmentChoice(fields[1], fields.Length > 2 ? fields[2] : null);
+            choices[place] = new WGAugmentChoice(fields[1], fields.Length > 2 ? fields[2] : null);
         }
 
         return choices;
     }
 
     /// <summary>Reads the implants of stored choices, including those saved in the old one-per-slot implant slots.</summary>
-    public static HashSet<ProtoId<WGAugmentPrototype>> ImplantsFromStored(string? stored)
+    public static HashSet<WGAugmentPick> ImplantsFromStored(string? stored)
     {
-        var implants = new HashSet<ProtoId<WGAugmentPrototype>>();
+        var implants = new HashSet<WGAugmentPick>();
         if (string.IsNullOrEmpty(stored))
             return implants;
 
         foreach (var entry in stored.Split(EntrySeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var fields = entry.Split(FieldSeparator);
-            if (fields.Length >= 2 && (fields[0] == ImplantEntry || LegacyImplantSlots.Contains(fields[0])))
-                implants.Add(fields[1]);
+            if (fields.Length >= 2
+                && (fields[0] == ImplantEntry || LegacyImplantSlots.Contains(fields[0]))
+                && WGAugmentPick.TryParse(fields[1], out var pick))
+                implants.Add(pick);
         }
 
         return implants;
     }
 
-    /// <summary>Unlocked augments as stored in the database: augment or augment:Found entries.</summary>
-    public static string ToStored(IEnumerable<ProtoId<WGAugmentPrototype>> unlocks, HashSet<ProtoId<WGAugmentPrototype>> found)
+    /// <summary>Unlocked augments as stored in the database: an augment or augment:Found entry for each copy.</summary>
+    public static string ToStored(IEnumerable<ProtoId<WGAugmentPrototype>> unlocks, IReadOnlyCollection<ProtoId<WGAugmentPrototype>> found)
     {
         return string.Join(EntrySeparator,
-            unlocks.Select(u => found.Contains(u) ? u.Id + FoundSuffix : u.Id).Order());
+            Less(unlocks, found).Select(u => u.Id).Concat(found.Select(f => f.Id + FoundSuffix)).Order());
     }
 
     /// <summary>Reads stored unlocks, paid for and found.</summary>
-    public static HashSet<ProtoId<WGAugmentPrototype>> UnlocksFromStored(string? stored)
+    public static List<ProtoId<WGAugmentPrototype>> UnlocksFromStored(string? stored)
     {
         return UnlocksFromStored(stored, false);
     }
 
     /// <summary>Reads the stored unlocks that were found. One stored before this was tracked was paid for.</summary>
-    public static HashSet<ProtoId<WGAugmentPrototype>> FoundFromStored(string? stored)
+    public static List<ProtoId<WGAugmentPrototype>> FoundFromStored(string? stored)
     {
         return UnlocksFromStored(stored, true);
     }
 
-    private static HashSet<ProtoId<WGAugmentPrototype>> UnlocksFromStored(string? stored, bool foundOnly)
+    private static List<ProtoId<WGAugmentPrototype>> UnlocksFromStored(string? stored, bool foundOnly)
     {
-        var unlocks = new HashSet<ProtoId<WGAugmentPrototype>>();
+        var unlocks = new List<ProtoId<WGAugmentPrototype>>();
         if (string.IsNullOrEmpty(stored))
             return unlocks;
 

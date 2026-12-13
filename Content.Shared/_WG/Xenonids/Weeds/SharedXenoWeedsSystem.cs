@@ -16,6 +16,7 @@ using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.ManageHive.Boons;
 using Content.Shared._WG.Xenonids.Rest;
 using Content.Shared._WG.Xenonids.Designer;
+using Content.Shared.Armor;
 using Content.Shared.Climbing.Components;
 using Content.Shared.Coordinates;
 using Content.Shared.Tag;
@@ -23,6 +24,8 @@ using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
+using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
 using Content.Shared.Maps;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Physics;
@@ -55,6 +58,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
     [Dependency] private SharedGameTicker _gameTicker = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
@@ -80,6 +84,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     private EntityQuery<AffectableByWeedsComponent> _affectedQuery;
     private EntityQuery<XenoWeedsComponent> _weedsQuery;
+    private EntityQuery<WGXenoWildWeedsComponent> _wildWeedsQuery;
     private EntityQuery<ResinSlowdownModifierComponent> _slowResinQuery;
     private EntityQuery<ResinSpeedupModifierComponent> _fastResinQuery;
     private EntityQuery<XenoComponent> _xenoQuery;
@@ -91,6 +96,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     {
         _affectedQuery = GetEntityQuery<AffectableByWeedsComponent>();
         _weedsQuery = GetEntityQuery<XenoWeedsComponent>();
+        _wildWeedsQuery = GetEntityQuery<WGXenoWildWeedsComponent>();
         _slowResinQuery = GetEntityQuery<ResinSlowdownModifierComponent>();
         _fastResinQuery = GetEntityQuery<ResinSpeedupModifierComponent>();
         _xenoQuery = GetEntityQuery<XenoComponent>();
@@ -118,6 +124,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         SubscribeLocalEvent<AffectableByWeedsComponent, RefreshMovementSpeedModifiersEvent>(WeedsRefreshPassiveSpeed);
         SubscribeLocalEvent<AffectableByWeedsComponent, XenoOvipositorChangedEvent>(WeedsOvipositorChanged);
         SubscribeLocalEvent<AffectableByWeedsComponent, HiveChangedEvent>(OnAffectedHiveChanged);
+        SubscribeLocalEvent<AffectableByWeedsComponent, DidEquipEvent>(OnEquip);
+        SubscribeLocalEvent<AffectableByWeedsComponent, DidUnequipEvent>(OnUnequip);
         SubscribeLocalEvent<XenoWeedsComponent, HiveChangedEvent>(OnWeedsHiveChanged);
 
         SubscribeLocalEvent<XenoWeedsSpreadingComponent, MapInitEvent>(OnSpreadingMapInit);
@@ -225,7 +233,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
         foreach (var intersecting in _physics.GetEntitiesIntersectingBody(ent, (int)CollisionGroup.MobLayer))
         {
-            if (_affectedQuery.TryComp(intersecting, out var affected) && !affected.OnXenoWeeds)
+            if (_affectedQuery.HasComp(intersecting))
                 _toUpdate.Add(intersecting);
         }
     }
@@ -233,7 +241,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     private void OnWeedsStartCollide(Entity<XenoWeedsComponent> ent, ref StartCollideEvent args)
     {
         var other = args.OtherEntity;
-        if (_affectedQuery.TryComp(other, out var affected) && !affected.OnXenoWeeds)
+        // Adjacent weed types can have different healing and movement modifiers.
+        if (_affectedQuery.HasComp(other))
             _toUpdate.Add(other);
     }
 
@@ -284,6 +293,25 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
             _toUpdate.UnionWith(_physics.GetContactingEntities(ent, phys));
     }
 
+    private void OnEquip(Entity<AffectableByWeedsComponent> ent, ref DidEquipEvent args)
+    {
+        if (ent.Comp.OnXenoWeeds || ent.Comp.OnXenoSlowResin)
+            _toUpdate.Add(ent);
+    }
+
+    private void OnUnequip(Entity<AffectableByWeedsComponent> ent, ref DidUnequipEvent args)
+    {
+        if (ent.Comp.OnXenoWeeds || ent.Comp.OnXenoSlowResin)
+            _toUpdate.Add(ent);
+    }
+
+    /// <summary>The RMC tier marker can outlive the armor that granted it.</summary>
+    private bool HasWeedProtection(EntityUid wearer)
+    {
+        return TryComp<RMCArmorSpeedTierUserComponent>(wearer, out var tier) && tier.SpeedTier != null ||
+               _inventory.TryGetSlotEntity(wearer, "outerClothing", out var suit) && HasComp<ArmorComponent>(suit);
+    }
+
     private void WeedsRefreshPassiveSpeed(Entity<AffectableByWeedsComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
         if (!TryComp<PhysicsComponent>(ent, out var physicsComponent))
@@ -301,6 +329,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var anySlowResin = false;
         var anyFastResin = false;
         var friendlyWeeds = false;
+        var healing = 0f;
+        bool? protectedByArmor = null;
         var entriesResin = 0;
         var entriesWeeds = 0;
 
@@ -323,7 +353,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
             {
                 if (hive == null || !_hive.IsMember(contacting, hive.Hive))
                 {
-                    if (HasComp<RMCArmorSpeedTierUserComponent>(contacting))
+                    if (protectedByArmor ??= HasWeedProtection(ent.Owner))
                         speedResin += slowResin.OutsiderSpeedModifierArmor;
                     else
                         speedResin += slowResin.OutsiderSpeedModifier;
@@ -350,9 +380,11 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
             anyWeeds = true;
 
-            if (isXeno && hive != null && _hive.IsMember(contacting, hive.Hive))
+            // Aerumna's wild weeds nurture every xeno as its own hive's would
+            if (isXeno && (hive != null && _hive.IsMember(contacting, hive.Hive) || _wildWeedsQuery.HasComp(contacting)))
             {
                 speedWeeds += weeds.SpeedMultiplierXeno;
+                healing = MathF.Max(healing, weeds.HealingMultiplier);
                 friendlyWeeds = true;
                 entriesWeeds++;
             }
@@ -364,7 +396,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
             }
             else if (hive == null || !_hive.IsMember(contacting, hive.Hive))
             {
-                if (HasComp<RMCArmorSpeedTierUserComponent>(contacting))
+                if (protectedByArmor ??= HasWeedProtection(ent.Owner))
                     speedWeeds += weeds.SpeedMultiplierOutsiderArmor;
                 else
                     speedWeeds += weeds.SpeedMultiplierOutsider;
@@ -399,6 +431,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
         ent.Comp.OnXenoWeeds = anyWeeds;
         ent.Comp.OnFriendlyWeeds = friendlyWeeds;
+        ent.Comp.WeedHealingMultiplier = friendlyWeeds ? healing : 1f;
         ent.Comp.OnXenoSlowResin = anySlowResin;
         ent.Comp.OnXenoFastResin = anyFastResin;
         Dirty(ent);
@@ -501,6 +534,9 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var weeds = GetWeedsOnFloor((gridUid, grid), coordinates);
         if (weeds == null)
             return false;
+
+        if (_wildWeedsQuery.HasComp(weeds.Value) && HasComp<XenoComponent>(entity))
+            return true;
 
         if (!_hive.FromSameHive(entity.Owner, weeds.Value.Owner))
             return false;

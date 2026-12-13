@@ -102,7 +102,7 @@ public sealed partial class WGRoundSetupWindow
     /// <summary>A compact company picker on the crew's front page.</summary>
     private void BuildCrewCompanyRow(WGRoundSetupLobby lobby, WGRoundSetupState state)
     {
-        if (state.FieldCompanies.Length == 0 && lobby.CompanyId == null)
+        if (lobby.Scenario == WGRoundScenario.FactionShip || state.FieldCompanies.Length == 0 && lobby.CompanyId == null)
             return;
         _body.AddChild(Row(new Label { Text = Text("company-crew-heading"), VerticalAlignment = VAlignment.Center }, CompanyPicker(lobby, state)));
     }
@@ -127,7 +127,7 @@ public sealed partial class WGRoundSetupWindow
     /// <summary>Lets the host fly the crew under their player company.</summary>
     private void BuildCrewCompany(WGRoundSetupLobby lobby, WGRoundSetupState state)
     {
-        if (state.FieldCompanies.Length == 0 && lobby.CompanyId == null)
+        if (lobby.Scenario == WGRoundScenario.FactionShip || state.FieldCompanies.Length == 0 && lobby.CompanyId == null)
             return;
         var content = Column(6);
         content.AddChild(Heading("company-crew-heading"));

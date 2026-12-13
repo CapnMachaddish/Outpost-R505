@@ -2,8 +2,8 @@
 
 Digitigrade or plantigrade legs per character, after the Legs preference on Meridian Rift (Nova Sector). Species
 with both kinds get a "Digitigrade legs" checkbox in the character editor's Body card, saved with the profile.
-Human, Dwarf, Felinid, Oni, Feroxi, Goblin, Rodentia, Shadekin, Skrell, Slime Person, Tajaran and Thaven can switch
-to digitigrade; Vulpkanin, Canine, Reptilians and Synths, who are digitigrade by default, can switch to plantigrade.
+Human, Dwarf, Felinid, Oni, Feroxi, Goblin, Rodentia, Shadekin, Skrell, Slime Person, Tajaran, Thaven and Moyo can
+switch to digitigrade; Vulpkanin, Canine, Reptilians and Synths, who are digitigrade by default, can switch to plantigrade.
 Other species have no toggle.
 
 A `wgLegStyle` prototype (`Resources/Prototypes/_WG/LegStyle/leg_styles.yml`) lists the species that may pick it,
@@ -38,7 +38,11 @@ jumpsuit map of its own), run it, and add a style.
   Dream shoe map Reptilians already had, which is the one Starlight ships.
 - Jumpsuits and outer clothing (hardsuits, coats) use the leg rows of the White Dream jumpsuit map, mended per paw
   shape so no leg pixel is left bare under cloth that covers a human's legs. Starlight's legs take Starlight's own
-  outer clothing map, mended the same way. A species whose own map
+  outer clothing map, mended the same way. The foot rows of every map made from the White Dream one are then fitted to
+  the two feet (`port.py --feet`, which needs no checkout): that map was drawn for jumpsuits without boots and samples
+  straight through between the feet, so a hardsuit seen from the side smeared its boots into one long foot (reported
+  2026-12-11; `LegStyleSuitMapTest`). From the side each foot now wears a whole boot, fitted from the pixels every
+  stock hardsuit draws, and nothing is drawn between the feet from any side. A species whose own map
   fits the upper body (the human female chest, Thaven, Synth, female Reptilians) gets a map with its own rows above
   the hip and those leg rows, or untouched leg rows for a plantigrade option, below.
 
@@ -48,7 +52,11 @@ are reshaped with the jumpsuit and shoe maps, as clothing is (`LegStyleSystem.Fi
 are drawn for plantigrade legs. The `WGLegMarkingDisplaced` shader also cuts each one to the outline of its own leg and
 foot: a side view's two digitigrade legs both come from where the one plantigrade leg stood, so an uncut left-leg
 marking showed on both legs. Art reaching past the leg is cut off with it. A style's `fittedMarkings` lists sprite folders drawn for its legs, which are left
-alone (Starlight's vulpkanin markings). Wolfmed bandages and custom markings are not reshaped, and a marking with a
+alone (Starlight's vulpkanin markings). A style's `markingSwaps` maps a marking RSI to one redrawn for its legs under
+the same state names: on those legs a leg or foot marking takes its state from the redrawn RSI where it has it
+(`LegStyleSystem.SwapMarking`, called from the client's `HumanoidAppearanceSystem` before the sprite is set), and the
+redrawn art is not reshaped. The Moyo use it (the Moyo module's `leg_style.yml`), since thin rings and seams broke
+up when reshaped. Wolfmed bandages and custom markings are not reshaped, and a marking with a
 shader of its own keeps it instead.
 
 Leg and foot markings of either side draw above both base layers of their pair (`LegStyleSystem.MarkingAnchor`), on
@@ -81,6 +89,7 @@ reorder by direction, so a marking that draws its whole limb on the far side als
 - [`Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleMarkingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleMarkingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LegStyle/LegStylePreviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LegStyle/LegStylePreviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleRulesTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleSuitMapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleSuitMapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleVulpMarkingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LegStyle/LegStyleVulpMarkingTest.cs)
 
 ### Prototypes
@@ -121,6 +130,7 @@ reorder by direction, so a marking that draws its whole limb on the far side als
   - leg markings follow the picked legs
   - the picked legs replace the species' leg layers
   - side views overlap the limb pair, so its markings draw above both
+  - leg markings redrawn for the picked legs
   - reshape leg markings like clothing
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml): digitigrade or plantigrade legs, for species with both (HumanoidProfileEditor.LegStyle.cs)
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs): legs the new species lacks fall back to its own
@@ -130,5 +140,6 @@ reorder by direction, so a marking that draws its whole limb on the far side als
   - copies keep the clothing fit of the copied legs
   - the picked legs replace the species' leg layers
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../Preferences/HumanoidCharacterProfile.cs): legs the species doesn't have fall back to its own
+- [`Resources/Prototypes/Entities/Mobs/Species/reptilian.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/reptilian.yml): suits fit the digitigrade legs, with the jumpsuit's leg map
 
 <!-- WOLFGATE-GENERATED END -->

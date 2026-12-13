@@ -278,6 +278,7 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.FocusLocalChat);
             AddButton(ContentKeyFunctions.FocusEmote);
             AddButton(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenSubtle); // WOLFGATE(Subtle): opens a new Subtle composer
+            AddButton(Content.Shared._WG.Subtle.WGSubtleKeys.WGOpenAgs); // WOLFGATE(Subtle): opens the composer on an AGS
             AddButton(Content.Shared._WG.ChatTabs.WGChatTabsKeys.WGToggleChatCollapse); // WOLFGATE(ChatTabs): collapses the chat window
             AddButton(ContentKeyFunctions.FocusWhisperChat);
             AddButton(ContentKeyFunctions.FocusRadio);
@@ -328,6 +329,13 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.TargetRightLeg);
             AddButton(ContentKeyFunctions.TargetRightFoot);
             // Shitmed Change End
+
+            // WOLFGATE(MeleeCombat) START: guard, dodge and attack mode keys
+            AddHeader("ui-options-header-wg-melee");
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeGuard);
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeDodge);
+            AddButton(Content.Shared._WG.MeleeCombat.WGMeleeKeys.WGMeleeCycleMode);
+            // WOLFGATE END
 
             // WOLFGATE(Xenonids) START: RMC's xeno keys
             AddHeader("ui-options-header-rmc-xeno");

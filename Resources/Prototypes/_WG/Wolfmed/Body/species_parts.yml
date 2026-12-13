@@ -125,14 +125,15 @@
     fractureProfile: null
     maxDamage: 200 # revival pass: 250 -> 200, as the organic torso
     eviscerationProfile: WGWolfmedEviscerationDefault
-    # M3 (plan §8, OD10): penetrating torso hits reach the positronic core and the pump, on the same lines as
-    # an organic torso (_WG/Wolfmed/Body/parts.yml), restated because this torso never inherits WGWolfmedBaseTorso.
+    # M3 (plan §8, OD10): penetrating torso hits reach the positronic core and the pump. A chassis shell is
+    # thinner than a ribcage, so its lines sit at about 65% of an organic torso's (_WG/Wolfmed/Body/parts.yml);
+    # restated because this torso never inherits WGWolfmedBaseTorso.
     organReach:
-      Piercing: 10
-      Slash: 18
-      Blunt: 30
-      Heat: 20
-      Shock: 15
+      Piercing: 6
+      Slash: 12
+      Blunt: 20
+      Heat: 13
+      Shock: 10
 
 # Synthetics (lego limbs): a chassis limb's coupling gives way sooner than flesh and bone, so it comes off at 40% of
 # the organic thresholds in _WG/Wolfmed/Body/parts.yml, and goes back on by hand (WGSyntheticLimbSystem).

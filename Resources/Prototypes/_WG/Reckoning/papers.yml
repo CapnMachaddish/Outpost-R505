@@ -1,0 +1,46 @@
+# The sealed orders every marine arrives with.
+- type: entity
+  parent: Paper
+  id: WGPaperSealedOrdersUN
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Paper
+    content: wg-reckoning-orders-un
+    stampState: paper_stamp-centcom
+    stampedBy:
+    - stampedName: wg-reckoning-stamp-un-command
+      stampedColor: "#4b92db"
+
+- type: entity
+  parent: Envelope
+  id: WGSealedOrdersUN
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    layers:
+    - state: envelope_open
+      map: ["enum.EnvelopeVisualLayers.Open"]
+      visible: false
+    - state: envelope_closed
+      map: ["enum.EnvelopeVisualLayers.Sealed"]
+    - state: envelope_torn
+      map: ["enum.EnvelopeVisualLayers.Torn"]
+      visible: false
+    - state: paper_stamp-generic
+      map: ["enum.PaperVisualLayers.Stamp"]
+      visible: false
+  - type: Paper
+    content: wg-reckoning-orders-un-envelope
+  - type: Envelope
+    state: Sealed
+  - type: ItemSlots
+    slots:
+      letter_slot:
+        name: envelope-letter-slot
+        insertSound: /Audio/Effects/packetrip.ogg
+        ejectSound: /Audio/Effects/packetrip.ogg
+        startingItem: WGPaperSealedOrdersUN
+        whitelist:
+          components:
+          - Cash
+          - Paper

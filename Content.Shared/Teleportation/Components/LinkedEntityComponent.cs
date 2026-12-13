@@ -9,7 +9,10 @@ namespace Content.Shared.Teleportation.Components;
 ///     thrown into to teleport an entity.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(LinkedEntitySystem))]
+// WOLFGATE(Performance) START: the stale-reference sweep clears deleted entities
+[Access(typeof(LinkedEntitySystem), typeof(Content.Shared._WG.Performance.WGStaleRefSweepSystem))]
+// [Access(typeof(LinkedEntitySystem))]
+// WOLFGATE END
 public sealed partial class LinkedEntityComponent : Component
 {
     /// <summary>

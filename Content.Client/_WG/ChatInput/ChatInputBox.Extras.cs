@@ -57,7 +57,6 @@ public partial class ChatInputBox
         var compose = new Button
         {
             Name = "WGChatCompose",
-            Text = Loc.GetString("wg-chat-input-compose-button"),
             ToolTip = Loc.GetString("wg-chat-input-compose-tooltip"),
             StyleClasses = { StyleNano.StyleClassChatFilterOptionButton },
             // Held down while a composer is open.
@@ -93,6 +92,19 @@ public partial class ChatInputBox
         compose.StyleBoxOverride = WgStripBox(texture, false, true);
         WgHelpButton.StyleBoxOverride = WgStripBox(texture, true, true);
         FilterButton.StyleBoxOverride = WgStripBox(texture, true, false);
+
+        // Font Awesome glyphs in place of the ✎ and ? characters and the stock funnel, inside the same strip.
+        compose.AddChild(WGChatChannelIcons.Glyph(WGChatChannelIcons.Get(WGChatChannelIcons.Compose)));
+        WgHelpButton.Text = null;
+        WgHelpButton.AddChild(WGChatChannelIcons.Glyph(WGChatChannelIcons.Get(WGChatChannelIcons.Help)));
+        foreach (var child in FilterButton.Children)
+        {
+            if (child is not TextureRect funnel)
+                continue;
+
+            funnel.Texture = WGChatChannelIcons.Get(WGChatChannelIcons.Filter);
+            funnel.TextureScale = new Vector2(0.5f);
+        }
 
         _wgIconButtons = new Button[] { compose, WgHelpButton, FilterButton };
         ChannelSelector.VerticalAlignment = VAlignment.Bottom;
@@ -211,7 +223,7 @@ public partial class ChatInputBox
         var controller = UserInterfaceManager.GetUIController<ChatUIController>();
         var (prefixChannel, stripped, _, _) = controller.SplitInputContents(text);
         body = stripped;
-        return prefixChannel != ChatSelectChannel.None ? prefixChannel : ChannelSelector.SelectedChannel;
+        return controller.MapLocalIfGhost(prefixChannel != ChatSelectChannel.None ? prefixChannel : ChannelSelector.SelectedChannel);
     }
 
     /// <summary>How many more characters the text may have on the channel it will go to; negative when over.</summary>
@@ -222,21 +234,27 @@ public partial class ChatInputBox
     }
 
     /// <summary>
-    /// While there is text in the box, the channel selector shows how many characters are left for the channel the
-    /// message will go to, in place of the channel's name; the name comes back when the box is empty.
+    /// Tells the channel selector how many characters are left for the channel the message will go to, and of what
+    /// limit, for its bar and count; null while the box is empty.
     /// </summary>
     public void WgUpdateCounter()
     {
-        ChannelSelector.WgSetRemaining(Input.TextLength == 0 ? null : WgRemaining(Input.Text));
+        var text = Input.Text;
+        var channel = WgEffectiveChannel(text, out var body);
+        var limit = WGChatLimits.MaxFor(IoCManager.Resolve<IConfigurationManager>(), channel);
+        ChannelSelector.WgSetRemaining(Input.TextLength == 0 ? null : limit - body.Length, limit);
     }
 
     /// <summary>
-    /// Opens the composer, or brings the open one forward. It takes the box's draft, or <paramref name="text"/> when
-    /// given; <paramref name="subtle"/> opens it for a subtle emote, with the target list where the channel list is.
+    /// Opens the composer, or brings the open one forward. It starts from the draft it kept when last closed, else
+    /// takes the box's, or <paramref name="text"/> when given; <paramref name="subtle"/> opens it for a subtle emote,
+    /// with the target list where the channel list is.
     /// <paramref name="draft"/> sets it as it was when it sent a message that is now <paramref name="refused"/>.
+    /// <paramref name="ags"/> opens a subtle emote on an AGS.
     /// </summary>
-    public void WgOpenComposer(bool subtle = false, string? text = null, WGComposeDraft? draft = null, bool refused = false)
+    public void WgOpenComposer(bool subtle = false, string? text = null, WGComposeDraft? draft = null, bool refused = false, bool ags = false)
     {
+        subtle |= ags;
         if (_wgComposer != null)
         {
             _wgComposer.MoveToFront();
@@ -258,6 +276,9 @@ public partial class ChatInputBox
         }
 
         WgComposeButton.Pressed = true;
+        if (ags)
+            _wgComposer.PickAgs();
+
         if (refused)
             _wgComposer.FlashRefused();
     }

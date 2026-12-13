@@ -634,7 +634,8 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
             UpdateDamageLayerState(spriteComponent,
                 spriteLayer,
                 $"{layerState}",
-                threshold);
+                threshold,
+                damageVisComp.ShowZeroState); // WOLFGATE(Barricades): keep a body-only layer visible at zero damage
         }
     }
 
@@ -664,7 +665,8 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
             UpdateDamageLayerState(spriteComponent,
                 spriteLayer,
                 $"{layerState}_{damageGroup}",
-                threshold);
+                threshold,
+                damageVisComp.ShowZeroState); // WOLFGATE(Barricades): keep a body-only layer visible at zero damage
         }
     }
 
@@ -706,9 +708,9 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
     ///     function calls it), and what threshold
     ///     was passed into it.
     /// </summary>
-    private void UpdateDamageLayerState(SpriteComponent spriteComponent, int spriteLayer, string statePrefix, FixedPoint2 threshold)
+    private void UpdateDamageLayerState(SpriteComponent spriteComponent, int spriteLayer, string statePrefix, FixedPoint2 threshold, bool showZeroState = false) // WOLFGATE(Barricades): opt-in zero state
     {
-        if (threshold == 0)
+        if (threshold == 0 && !showZeroState) // WOLFGATE(Barricades): showZeroState sets {prefix}_0 below instead of hiding the layer
         {
             spriteComponent.LayerSetVisible(spriteLayer, false);
         }

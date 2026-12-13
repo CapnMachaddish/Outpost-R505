@@ -1,4 +1,4 @@
 [submodule "RobustToolbox"]
 	path = RobustToolbox
 	url = https://github.com/VanguardControl/Lupine.git
-	branch = wolfgate/v295
+	branch = wolfgate/v297

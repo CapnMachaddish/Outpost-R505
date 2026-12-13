@@ -22,6 +22,7 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
             return;
 
         target.Target = message.BodyPart;
+        target.Limb = 0; // WOLFGATE(LimbTargeting): a zone picked anew is any of its limbs
         Dirty(GetEntity(message.Uid), target);
     }
 

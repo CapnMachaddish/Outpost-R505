@@ -113,7 +113,7 @@ public sealed partial class TetherGunSystem : SharedTetherGunSystem
         }
     }
 
-    private void OnTetheredShutdown(EntityUid uid, TetheredComponent component, ComponentShutdown args)
+    private void OnTetheredShutdown(EntityUid uid, TetheredComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;

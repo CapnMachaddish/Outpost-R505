@@ -2,28 +2,28 @@
 
 # Back
 - type: entity
-  parent: [ClothingBackpack, BaseCentcommContraband]
+  parent: ClothingBackpack
   id: ClothingBackpackBlueshield
   components:
   - type: Sprite
     sprite: _WG/Blueshield/Clothing/Back/Backpacks/blueshield.rsi
 
 - type: entity
-  parent: [ClothingBackpackDuffel, BaseCentcommContraband]
+  parent: ClothingBackpackDuffel
   id: ClothingBackpackDuffelBlueshield
   components:
   - type: Sprite
     sprite: _WG/Blueshield/Clothing/Back/Duffels/blueshield.rsi
 
 - type: entity
-  parent: [ClothingBackpackSatchel, BaseCentcommContraband]
+  parent: ClothingBackpackSatchel
   id: ClothingBackpackSatchelBlueshield
   components:
   - type: Sprite
     sprite: _WG/Blueshield/Clothing/Back/Satchels/blueshield.rsi
 
 - type: entity
-  parent: [NFClothingMessenger, BaseCentcommContraband]
+  parent: NFClothingMessenger
   id: ClothingBackpackMessengerBlueshield
   components:
   - type: Sprite
@@ -60,20 +60,13 @@
 
 # Belt
 - type: entity
-  parent: [ClothingBeltStorageBase, ContentsExplosionResistanceBase, BaseCentcommContraband]
+  parent: ClothingBeltMilitaryWebbing
   id: ClothingBeltMilitaryWebbingBSO
   suffix: Empty
-  components:
-  - type: Sprite
-    sprite: Clothing/Belt/militarywebbing.rsi
-  - type: Clothing
-    sprite: Clothing/Belt/militarywebbing.rsi
-  - type: ExplosionResistance
-    damageCoefficient: 0.05
 
 # Ears
 - type: entity
-  parent: [ClothingHeadsetAlt, BaseCentcommContraband]
+  parent: ClothingHeadsetAlt
   id: ClothingHeadsetAltBlueshield
   components:
   - type: ContainerFill
@@ -87,24 +80,13 @@
 
 # Eyes
 - type: entity
-  parent: [ClothingEyesBase, BaseCentcommContraband, ClothingEyesGlassesSunglasses]
+  parent: ClothingEyesBallisticGogglesRed
   id: ClothingEyesGlassesBSO
   components:
   - type: Sprite
     sprite: _WG/Blueshield/Clothing/Eyes/Glasses/bsoglasses.rsi
   - type: Clothing
     sprite: _WG/Blueshield/Clothing/Eyes/Glasses/bsoglasses.rsi
-  - type: ShowHealthBars
-    damageContainers:
-    - Biological
-    - Inorganic
-  - type: ShowHealthIcons
-    damageContainers:
-    - Biological
-  - type: ShowJobIcons
-  - type: ShowMindShieldIcons
-  - type: ShowHungerIcons
-  - type: ShowThirstIcons
 
 # Head
 - type: entity
@@ -126,7 +108,7 @@
     damageCoefficient: 0.75
 
 - type: entity
-  parent: [WGClothingHeadHatArmoredCC, BaseCentcommContraband]
+  parent: ClothingHeadHatBeretMercenary
   id: ClothingHeadHatBeretBlueshield
   components:
   - type: Sprite
@@ -139,7 +121,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [WGClothingHeadHatArmoredCC, BaseCentcommContraband]
+  parent: ClothingHeadHatCowboyBlack
   id: ClothingHeadHatCowboyBlueshield
   components:
   - type: Sprite
@@ -152,7 +134,7 @@
     - WhitelistChameleon
 
 - type: entity
-  parent: [WGClothingHeadHatArmoredCC, BaseFoldable, BaseCentcommContraband]
+  parent: [ClothingHeadHatUshanka, BaseFoldable]
   id: ClothingHeadHatUshankaBlueshield
   components:
   - type: Clothing
@@ -210,7 +192,7 @@
 
 # Mask
 - type: entity
-  parent: [ClothingMaskGas, BaseCentcommContraband]
+  parent: ClothingMaskGas
   id: ClothingBSOMaskGasSwat
   components:
   - type: Sprite
@@ -229,7 +211,7 @@
 
 # Neck
 - type: entity
-  parent: [ClothingNeckBase, BaseCentcommContraband]
+  parent: ClothingNeckBase
   id: ClothingNeckMantleBlueshield
   components:
   - type: Sprite
@@ -238,7 +220,7 @@
     sprite: _WG/Blueshield/Clothing/Neck/Mantle/bsomantle.rsi
 
 - type: entity
-  parent: [ClothingNeckBase, BaseCentcommContraband]
+  parent: ClothingNeckBase
   id: ClothingNeckEnsembleBlueshield
   components:
   - type: Item
@@ -288,7 +270,7 @@
 
 # Outer clothing
 - type: entity
-  parent: [BaseCentcommContraband, ClothingOuterArmorCaptainCarapace]
+  parent: ClothingOuterArmorBPVestMedium
   id: ClothingBlueshieldArmourVest
   components:
   - type: Sprite
@@ -317,7 +299,7 @@
     sprite: _WG/Blueshield/Clothing/OuterClothing/Armor/blueshield_cowboy_jacket.rsi
 
 - type: entity
-  parent: [BaseCentcommContraband, ClothingOuterArmorCaptainCarapace, ClothingOuterWinterCoatToggleable]
+  parent: [ClothingOuterArmorBPVestMedium, ClothingOuterWinterCoatToggleable]
   id: ClothingOuterWinterBlueshield
   components:
   - type: Sprite
@@ -326,20 +308,12 @@
     sprite: _WG/Blueshield/Clothing/OuterClothing/Wintercoats/bso_winter_coat.rsi
   - type: Item
     size: Normal
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.4
-        Slash: 0.4
-        Piercing: 0.5
-        Heat: 0.4
-        Caustic: 0.65
   - type: ToggleableClothing
     clothingPrototypes:
       head: ClothingHeadHatHoodWinterBso
 
 - type: entity
-  parent: [ClothingOuterHardsuitBase, BaseCentcommContraband]
+  parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitBlueshieldLight
   components:
   - type: Sprite
@@ -372,21 +346,13 @@
 
 # Shoes
 - type: entity
-  parent: [ClothingShoesMilitaryBase, ClothingShoesBaseWinterBoots, BaseCentcommContraband]
+  parent: [ClothingShoesMilitaryBase, ClothingShoesBaseWinterBoots]
   id: ClothingShoesBootsWinterSnowjackBso
   components:
   - type: Sprite
     sprite: _WG/Blueshield/Clothing/Shoes/Boots/bso_snowjacks.rsi
   - type: Clothing
     sprite: _WG/Blueshield/Clothing/Shoes/Boots/bso_snowjacks.rsi
-  - type: ClothingSlowOnDamageModifier
-    modifier: 0.6
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Piercing: 0.95
 
 # Uniforms
 - type: entity

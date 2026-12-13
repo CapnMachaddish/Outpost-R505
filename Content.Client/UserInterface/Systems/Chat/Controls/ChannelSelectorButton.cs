@@ -18,6 +18,7 @@ public sealed partial class ChannelSelectorButton : ChatPopupButton<ChannelSelec
 
         Popup.Selected += OnChannelSelected;
         Popup.WgRadioSelected += WgSelectRadio; // WOLFGATE(ChatInput): a radio channel picked under Radio
+        WgBuildFace(); // WOLFGATE(ChatInput): the channel's icon and the characters-left bar
 
         if (Popup.FirstChannel is { } firstSelector)
         {
@@ -27,7 +28,7 @@ public sealed partial class ChannelSelectorButton : ChatPopupButton<ChannelSelec
 
     protected override UIBox2 GetPopupPosition()
     {
-        // WOLFGATE(ChatInput) START: the list is as tall as its channels and opens beside the chat window, not over it
+        // WOLFGATE(ChatInput) START: the list is as tall as its channels and opens left of the button, clear of the chat
         // var globalLeft = GlobalPosition.X;
         // var globalBot = GlobalPosition.Y + Height;
         // return UIBox2.FromDimensions(
@@ -112,6 +113,7 @@ public sealed partial class ChannelSelectorButton : ChatPopupButton<ChannelSelec
             Modulate = ChannelSelectColor(channel);
         }
 
+        WgSetIcon(channel, radio, collectiveMind);
         WgMarkOverride(channel, radio);
         // WOLFGATE END
     }

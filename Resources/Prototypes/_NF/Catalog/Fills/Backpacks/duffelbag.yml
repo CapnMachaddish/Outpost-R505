@@ -34,12 +34,29 @@
 - type: entity
   parent: ClothingBackpackDuffelMedical
   id: ClothingBackpackDuffelSurgeryAdvancedFilled
-  name: advanced surgical duffel bag
-  description: "A large duffel bag for holding extra medical supplies - this one seems to be designed for holding advanced surgical tools."
+  # WOLFGATE(Wolfmed) START: i suppose we're doing Fluent now, name and desc change for LARP
+  # name: advanced surgical duffel bag
+  # description: "A large duffel bag for holding extra medical supplies - this one seems to be designed for holding advanced surgical tools."
+  # WOLFGATE END
   components:
+  # WOLFGATE(Wolfmed) START: field surgery duffel sprites
+  - type: Sprite
+    sprite: _WG/Wolfmed/Clothing/Back/Duffels/field_surgery.rsi
+    state: icon
+  - type: Item
+    sprite: _WG/Wolfmed/Clothing/Back/Duffels/field_surgery.rsi
+  - type: Clothing
+    sprite: _WG/Wolfmed/Clothing/Back/Duffels/field_surgery.rsi
+  # WOLFGATE END
   - type: StorageFill
     contents:
-      - id: ScalpelAdvanced
+      # WOLFGATE(Wolfmed) START: stock surgical duffels for fracture care and anesthesia; and do we need two scalpels here
+      - id: Bonesetter
+      - id: ClothingHandsGlovesNitrile
+      - id: ClothingMaskBreath
+      - id: EmergencyRollerBedSpawnFolded
+      # - id: ScalpelAdvanced
+      # WOLFGATE END
       - id: ScalpelLaser
       - id: Cautery
       - id: SawElectric
@@ -47,6 +64,7 @@
       - id: Hemostat
       - id: Retractor
       - id: BoneGel # WOLFGATE(Wolfmed): the advanced bag had no bone gel for mending fractures
+      - id: WGWolfmedSkinGraft # WOLFGATE(Wolfmed): advanced surgical duffels  should probably also have a skin graft
       - id: NitrousOxideTankFilled # Mono
 
 - type: entity

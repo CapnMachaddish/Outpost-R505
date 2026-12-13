@@ -98,7 +98,10 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
         // TODO: Maybe handle the removals by making it seamless?
         _fadingIn.Remove(stream.Value);
         var diff = component.Volume - MinVolume;
-        _fadingOut.Add(stream.Value, diff / duration);
+        // WOLFGATE(Audio) START: a stream already fading out restarts its fade instead of throwing
+        _fadingOut[stream.Value] = diff / duration;
+        // _fadingOut.Add(stream.Value, diff / duration);
+        // WOLFGATE END
     }
 
     public void FadeIn(EntityUid? stream, AudioComponent? component = null, float duration = DefaultDuration)

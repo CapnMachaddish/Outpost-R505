@@ -46,7 +46,7 @@ public sealed partial class EyeLerpingSystem : EntitySystem
             AddEye(uid, component, true);
     }
 
-    private void OnEyeShutdown(EntityUid uid, EyeComponent component, ComponentShutdown args)
+    private void OnEyeShutdown(EntityUid uid, EyeComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         RemCompDeferred<LerpingEyeComponent>(uid);
     }

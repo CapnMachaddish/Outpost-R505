@@ -6,6 +6,7 @@ using Content.Server._WG.Lattice;
 using Content.Server._WG.Remade.Sector;
 using Content.Shared._WG.Remade.Sector;
 using Robust.Shared.Prototypes;
+using Content.Shared._WG.CodaSites;
 using Content.Shared._WG.DroneRings;
 using Content.Shared._WG.Lattice;
 using Robust.Shared.GameObjects;
@@ -29,6 +30,8 @@ public sealed class WGLatticeTest
         {
             // The shift is checked at once here; LostAnchorsFadeSlowly covers the fade.
             server.CfgMan.SetCVar(WGLatticeEndgameCVars.AnchorFade, 0f);
+            // A Coda site placed meanwhile brings anchors of its own.
+            server.CfgMan.SetCVar(WGCodaSiteCVars.AutoPlace, false);
             lattice.Setup(map.MapUid);
 
             var anchors = new List<EntityUid>();
@@ -75,7 +78,11 @@ public sealed class WGLatticeTest
             Assert.That(field.Strengths, Has.Count.EqualTo(5));
         });
 
-        await server.WaitPost(() => server.CfgMan.SetCVar(WGLatticeEndgameCVars.AnchorFade, WGLatticeEndgameCVars.AnchorFade.DefaultValue));
+        await server.WaitPost(() =>
+        {
+            server.CfgMan.SetCVar(WGLatticeEndgameCVars.AnchorFade, WGLatticeEndgameCVars.AnchorFade.DefaultValue);
+            server.CfgMan.SetCVar(WGCodaSiteCVars.AutoPlace, WGCodaSiteCVars.AutoPlace.DefaultValue);
+        });
         await pair.CleanReturnAsync();
     }
 

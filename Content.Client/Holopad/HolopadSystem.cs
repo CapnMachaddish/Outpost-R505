@@ -14,6 +14,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Content.Client._WG.BodyRig.BodyRigSystem _wgBodies = default!; // WOLFGATE(BodyRig)
     [Dependency] private SpriteSystem _sprite = default!; // WOLFGATE: post-shader flags are set through SpriteSystem since engine 291
 
     public override void Initialize()
@@ -79,7 +80,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
             // Otherwise copy the target's current physical appearance
             else
             {
-                hologramSprite.CopyFrom(targetSprite);
+                // WOLFGATE(BodyRig) START: what a custom body wears at anchors is copied as it is from the front
+                // hologramSprite.CopyFrom(targetSprite);
+                _wgBodies.CopyFacing((target.Value, targetSprite), (hologram, hologramSprite), Direction.South);
+                // WOLFGATE END
             }
         }
 
@@ -111,6 +115,7 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
                 hologramSprite.LayerSetShader(i, "unshaded");
         }
 
+        _wgBodies.KeepFire((hologram, hologramSprite)); // WOLFGATE(BodyRig): the flames fitted to a custom body keep their map too
         UpdateHologramShader(hologram, hologramSprite, holopadhologram);
     }
 

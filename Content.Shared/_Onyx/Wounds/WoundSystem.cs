@@ -409,7 +409,7 @@ public sealed partial class WoundSystem : EntitySystem
     private bool RemoveWoundInternal(Entity<WoundComponent> wound)
     {
         if (_containers.TryGetContainer(wound.Comp.HoldingPart, WoundableComponent.ContainerId, out var container))
-            _containers.Remove(wound.Owner, container);
+            _containers.Remove(wound.Owner, container, reparent: false); // WOLFGATE(Wolfmed): a wound about to be deleted is not dropped on the grid or into the body's locker
         var removed = new WoundRemovedEvent(wound.Comp.HoldingPart, wound, wound.Comp.Prototype);
         RaiseLocalEvent(wound.Comp.HoldingPart, ref removed);
         RaiseLocalEvent(wound, ref removed);

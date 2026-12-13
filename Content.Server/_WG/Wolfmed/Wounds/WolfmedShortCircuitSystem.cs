@@ -1,4 +1,3 @@
-using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.Stunnable;
@@ -54,7 +53,9 @@ public sealed partial class WolfmedShortCircuitSystem : EntitySystem
         if (behavior.Sound != null)
             _audio.PlayPvs(behavior.Sound, body);
 
+        // Refreshed, not added: one pulse shorts every part of a chassis at once, and each arc must not stack its
+        // lockup onto the last.
         if (behavior.Stun > TimeSpan.Zero)
-            _stun.TryUpdateParalyzeDuration(body, behavior.Stun);
+            _stun.TryParalyze(body, behavior.Stun, refresh: true);
     }
 }

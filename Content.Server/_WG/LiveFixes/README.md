@@ -30,6 +30,28 @@ Errors from the first day of the v295 live logs (2026-11-29):
   in every state.
 - A gardener deleted before its fruit no longer leaves them pointing at it (`SharedXenoFruitSystem`), and a sold hull's
   copy starts over when something aboard is deleted mid-copy (`WGHullRetireSystem`).
+- A polymorph that transfers the inventory, to or from a body with none (a polybolted shark or slime), and its revert
+  no longer log an error (`ServerInventorySystem.TransferEntityInventories`). The spawn-all test caught it at random.
+- A chameleon disguise forgets the object it copied as that object is deleted (`WGChameleonSourceCleanupSystem`). It
+  kept pointing at it, so every state sent for the disguise afterwards, such as to a player walking up to it, failed to
+  resolve it. That player's client draws the disguise from the object's prototype, as it did before. A test of the
+  projector's sprite fix caught it (9 Dec); it was not seen in the live logs.
+
+`item-text.ftl` names items that didn't say what they are or what limits them: Mono's 90x630mm shell cases (all a
+plain "ammo case" at cargo) and the RGB staff, whose spell runs out after 25 lights.
+
+`migration.yml` no longer maps `ClothingHeadHatHoodRad` and `ClothingHeadHelmetVoidParamed` to null. Both exist again,
+and the stale entries deleted them from every loaded ship and save, leaving radiation suits without a hood. A suit
+loaded without a part it should have gets it back (`ToggleableClothingSystem.Repair.cs`, a tick after startup, once map
+init has spawned a new suit's parts), with its toggle action.
+
+Errors from the 8-9 Dec live logs, each thrown every tick or every hit until its cause went away:
+
+- A guided missile whose ship was deleted threw in `FireControlSystem` every tick (894 times in one burst).
+- An encounter ship answering fire from a shooter cleanup had just deleted (`WGEncounterZoneSystem.AnswerFire`).
+- A thrown item that destroys what it hits no longer flashes, sounds or kicks the camera of the deleted target
+  (`DamageOtherOnHitSystem`).
+- A cockpit's mining page whose gunnery console was deleted (`WGMiningBeamSystem.GunneryGrid`).
 
 The `PendingAcks` race and transfer socket fixes that used to sit here as a patch file are now the first commit of the
 Lupine engine fork; see `Docs/_WG/Engine/README.md`.
@@ -41,6 +63,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Server
 
+- [`Content.Server/_WG/LiveFixes/WGChameleonSourceCleanupSystem.cs`](WGChameleonSourceCleanupSystem.cs)
 - [`Content.Server/_WG/LiveFixes/WGColdDamage.cs`](WGColdDamage.cs)
 - [`Content.Server/_WG/LiveFixes/WGGrapplingHookCleanupSystem.cs`](WGGrapplingHookCleanupSystem.cs)
 - [`Content.Server/_WG/LiveFixes/WGOrphanSolutionSweepSystem.cs`](WGOrphanSolutionSweepSystem.cs)
@@ -48,14 +71,19 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Shared
 
+- [`Content.Shared/_WG/LiveFixes/SharedChameleonProjectorSystem.WGSource.cs`](../../../Content.Shared/_WG/LiveFixes/SharedChameleonProjectorSystem.WGSource.cs)
 - [`Content.Shared/_WG/LiveFixes/SharedGunSystem.WGRevolverState.cs`](../../../Content.Shared/_WG/LiveFixes/SharedGunSystem.WGRevolverState.cs)
+- [`Content.Shared/_WG/LiveFixes/ToggleableClothingSystem.Repair.cs`](../../../Content.Shared/_WG/LiveFixes/ToggleableClothingSystem.Repair.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ToggleableClothingRepairTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGChameleonSourceCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs)
 
 ### Unit tests
 
@@ -63,12 +91,14 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/LiveFixes/item-text.ftl`](../../../Resources/Locale/en-US/_WG/LiveFixes/item-text.ftl)
 - [`Resources/Locale/en-US/_WG/LiveFixes/live-fixes.ftl`](../../../Resources/Locale/en-US/_WG/LiveFixes/live-fixes.ftl)
 
 ## Non-modular edits
 
 - [`Content.Server/_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs`](../../_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs): the speaker can be deleted with its map before this fires
 - [`Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs`](../../_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs): growth stages can't be extracted, so say so instead of failing silently
+- [`Content.Server/_Mono/FireControl/FireControlSystem.TargetGuided.cs`](../../_Mono/FireControl/FireControlSystem.TargetGuided.cs): a deleted shooter threw every tick; was Transform(shooter)
 - [`Content.Server/_Mono/StationEvents/AutoExtendRuleComponent.cs`](../../_Mono/StationEvents/AutoExtendRuleComponent.cs): guards near a vault kept it from ever leaving after its departure warning
 - [`Content.Server/_Mono/StationEvents/AutoExtendRuleSystem.cs`](../../_Mono/StationEvents/AutoExtendRuleSystem.cs)
   - extensions are capped
@@ -86,6 +116,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - a grid destroyed in play is normal and must not stop the rest of the cleanup
 - [`Content.Server/_NF/StationEvents/EventSystems/LinkedLifecycleGridSystem.cs`](../../_NF/StationEvents/EventSystems/LinkedLifecycleGridSystem.cs): observers and other mobs that can't pull have no puller
 - [`Content.Server/Administration/Commands/PlayTimeCommands.cs`](../../Administration/Commands/PlayTimeCommands.cs): this async void command threw unobserved while the player's times were loading
+- [`Content.Server/Damage/Systems/DamageOtherOnHitSystem.cs`](../../Damage/Systems/DamageOtherOnHitSystem.cs): the hit can destroy the target, and the effects below threw on it
 - [`Content.Server/Damage/Systems/ExaminableDamageSystem.cs`](../../Damage/Systems/ExaminableDamageSystem.cs): indestructible scenery has no damage level
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
   - a save that collided with another one retries once on the rows that save left
@@ -93,6 +124,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - the unique index allows each trait once
 - [`Content.Server/Database/UserDbDataManager.cs`](../../Database/UserDbDataManager.cs): a repeat disconnect has nothing left to clean up and shouldn't throw
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.GridMap.cs`](../../Explosion/EntitySystems/ExplosionSystem.GridMap.cs): a neighbour's change in the same batch may have added this tile already
+- [`Content.Server/Inventory/ServerInventorySystem.cs`](../../Inventory/ServerInventorySystem.cs): a polymorph to or from a body with no inventory has nothing to transfer, not an error
 - [`Content.Server/NPC/HTN/PrimitiveTasks/Operators/Interactions/AltInteractOperator.cs`](../../NPC/HTN/PrimitiveTasks/Operators/Interactions/AltInteractOperator.cs): the planned target can be eaten or deleted before the NPC reaches it
 - [`Content.Server/StationRecords/Components/GeneralStationRecordConsoleComponent.cs`](../../StationRecords/Components/GeneralStationRecordConsoleComponent.cs): not saved; a set filter has no serializer and failed the ship copy
 - [`Content.Server/Temperature/Systems/TemperatureSystem.cs`](../../Temperature/Systems/TemperatureSystem.cs)
@@ -100,6 +132,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - a NaN or infinite multiplier made FixedPoint2 throw, so it deals no damage
 - [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../Weapons/Melee/MeleeWeaponSystem.cs): a hit that destroyed its target leaves no entity to flash and no coordinates to send from
 - [`Content.Shared/Chemistry/Reaction/ChemicalReactionSystem.cs`](../../../Content.Shared/Chemistry/Reaction/ChemicalReactionSystem.cs): name the entity and reagents, since the old message can't identify the reaction loop
+- [`Content.Shared/Clothing/EntitySystems/ToggleableClothingSystem.cs`](../../../Content.Shared/Clothing/EntitySystems/ToggleableClothingSystem.cs): restore the hood or helmet a loaded suit lost
 - [`Content.Shared/Damage/Components/DamageOnInteractComponent.cs`](../../../Content.Shared/Damage/Components/DamageOnInteractComponent.cs): reactor parts add this in code, and null failed the ship copy
 - [`Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs`](../../../Content.Shared/Disposal/Unit/SharedDisposalUnitSystem.cs): not every disposal unit has signal ports
 - [`Content.Shared/DoAfter/SharedDoAfterSystem.cs`](../../../Content.Shared/DoAfter/SharedDoAfterSystem.cs): a user that can't do this just fails, which isn't an error
@@ -110,6 +143,9 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.Shared/Store/Components/StoreComponent.cs`](../../../Content.Shared/Store/Components/StoreComponent.cs): not saved; a ship copy can't reference the map it left, and a loaded copy has no refund map
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs): a round deleted in its slot goes out as empty instead of failing to resolve
 - [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Removed saved configurator lists that held invalid entity references.
+- [`Resources/migration.yml`](../../../Resources/migration.yml)
+  - the radiation hood exists again; this deleted it from every loaded ship and save
+  - the paramedic void helmet exists again; this deleted it from every loaded ship and save
 - [`Resources/Prototypes/_NF/Events/nf_bluespace_grids_events.yml`](../../../Resources/Prototypes/_NF/Events/nf_bluespace_grids_events.yml): guards always nearby kept the vault from ever leaving
 - [`Resources/Prototypes/_NF/Procedural/dungeon_configs.yml`](../../../Resources/Prototypes/_NF/Procedural/dungeon_configs.yml): NFPlanetBase needs this key, and its junction step was skipped with an error
 - [`Resources/Prototypes/Entities/Mobs/Player/guardian.yml`](../../../Resources/Prototypes/Entities/Mobs/Player/guardian.yml): the holoclown has hands and tried actions it couldn't start

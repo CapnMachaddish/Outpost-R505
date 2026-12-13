@@ -1,5 +1,6 @@
 using Content.Server._Mono.ShipShields.Components;
 using Content.Server._NF.Power.Components;
+using Content.Server._WG.ShipAdmin;
 using Content.Server._WG.ShipPa;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Pinpointer;
@@ -12,6 +13,8 @@ using Content.Shared._WG.ShipPa;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.Pinpointer;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -32,7 +35,9 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private NavMapSystem _navMap = default!;
     [Dependency] private PowerChargeSystem _powerCharge = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private ShipPaSystem _shipPa = default!;
+    [Dependency] private WGShipAdminSystem _shipAdmin = default!;
     [Dependency] private WiresSystem _wires = default!;
 
     /// <summary>
@@ -70,6 +75,9 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
         // Nav map chunks are rebuilt from the tiles, not saved, so the console has nothing to draw.
         RemComp<NavMapComponent>(grid);
         _navMap.EnsureGridNavMap(grid);
+
+        // A gun's hardpoint link is set on map init and not saved, so no gun aboard joined gunnery.
+        _shipAdmin.QueueGunneryRelink(grid);
     }
 
     private void ReinitEntity(EntityUid uid)
@@ -88,6 +96,10 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
 
         if (TryComp<PowerChargeComponent>(uid, out var charge))
             _powerCharge.ReinitLoadedCharge(uid, charge);
+
+        // A gun's modified stats are worked out on map init and not saved; a fire rate left at 0 never shoots.
+        if (TryComp<GunComponent>(uid, out var gun))
+            _gun.RefreshModifiers((uid, gun));
 
         ResetUpgradeBaselines(uid);
         EnsureCashSlot(uid);

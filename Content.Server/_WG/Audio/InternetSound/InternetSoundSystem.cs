@@ -200,6 +200,12 @@ public sealed partial class InternetSoundSystem : EntitySystem
                 case TrackState.Playing when track.Grid is { } grid && !Exists(grid):
                     Finish(track);
                     break;
+
+                // A PA track the PA dropped without a finished event (stopped, or its broadcast state removed) still held
+                // one of the server's few slots, until every request was turned away as too many.
+                case TrackState.Playing when track.Grid is { } paGrid && !_shipPa.IsAlarmActive(paGrid, TrackKey):
+                    Finish(track);
+                    break;
             }
         }
     }

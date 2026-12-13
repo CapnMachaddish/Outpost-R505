@@ -21,6 +21,7 @@ namespace Content.Client.Administration.UI.Tabs.AtmosTab
 
         protected override void EnteredTree()
         {
+            base.EnteredTree(); // WOLFGATE(EngineCompat): engine v296 requires the base call
             var entManager = IoCManager.Resolve<IEntityManager>();
             var playerManager = IoCManager.Resolve<IPlayerManager>();
 

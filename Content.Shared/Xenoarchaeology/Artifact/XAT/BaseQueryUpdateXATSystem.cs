@@ -1,5 +1,7 @@
 // WOLFGATE(Xenoarch) START: wizden's xenoarch rework
+using Content.Shared._WG.Performance;
 using Content.Shared.Xenoarchaeology.Artifact.Components;
+using Robust.Shared.Network;
 
 namespace Content.Shared.Xenoarchaeology.Artifact.XAT;
 
@@ -9,7 +11,12 @@ namespace Content.Shared.Xenoarchaeology.Artifact.XAT;
 /// <typeparam name="T">Type of XAT component that system will work with.</typeparam>
 public abstract class BaseQueryUpdateXATSystem<T> : BaseXATSystem<T> where T : Component
 {
+    [Dependency] private readonly INetManager _net = default!;
+
     protected EntityQuery<XenoArtifactComponent> _xenoArtifactQuery;
+
+    /// <summary>Ticks between the server's checks of a node, spread so they don't all land on one tick.</summary>
+    protected virtual int CheckPeriod => 10;
 
     /// <inheritdoc />
     public override void Initialize()
@@ -26,9 +33,13 @@ public abstract class BaseQueryUpdateXATSystem<T> : BaseXATSystem<T> where T : C
 
         // TODO: add a way to defer triggering artifacts to the end of the Update loop
 
+        var period = _net.IsServer ? CheckPeriod : 1;
         var query = EntityQueryEnumerator<T, XenoArtifactNodeComponent>();
         while (query.MoveNext(out var uid, out var comp, out var node))
         {
+            if (!WGTickSpread.Due(uid, Timing.CurTick, period))
+                continue;
+
             if (node.Attached == null)
                 continue;
 

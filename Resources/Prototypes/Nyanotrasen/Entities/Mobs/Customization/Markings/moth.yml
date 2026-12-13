@@ -288,7 +288,9 @@
   id: MothAntennasClassicSnow
   bodyPart: HeadTop
   markingCategory: HeadTop
-  forcedColoring: true
+  # WOLFGATE(Species) START: the snow art is greyscale, so players can tint it
+  # forcedColoring: true
+  # WOLFGATE END
   speciesRestriction: [Moth]
   coloring:
     default:
@@ -884,7 +886,9 @@
   id: MothWingsClassicSnow
   bodyPart: Tail
   markingCategory: Tail
-  forcedColoring: true
+  # WOLFGATE(Species) START: the snow art is greyscale, so players can tint it
+  # forcedColoring: true
+  # WOLFGATE END
   speciesRestriction: [Moth]
   coloring:
     default:

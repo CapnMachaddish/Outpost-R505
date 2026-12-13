@@ -54,11 +54,11 @@ public sealed partial class WGCompanySystem
         _unsavedTime.Clear();
     }
 
-    /// <summary>The member character a session is playing right now: alive or critical, not a ghost, not AFK.</summary>
+    /// <summary>The member character a session is playing right now in a Vagrant job: alive or critical, not a ghost, not AFK.</summary>
     private Character? PlayingCharacter(ICommonSession session)
     {
         if (session.Status != SessionStatus.InGame || !_spawnedSlots.TryGetValue(session.UserId, out var slot) ||
-            !PlaysSpawnedCharacter(session) ||
+            !PlaysSpawnedCharacter(session) || !IsPlayingVagrant(session) ||
             session.AttachedEntity is not { } body || HasComp<GhostComponent>(body) ||
             !TryComp<MobStateComponent>(body, out var state) || state.CurrentState == MobState.Dead || _afk.IsAfk(session) ||
             _preferences.GetPreferencesOrNull(session.UserId)?.Characters.GetValueOrDefault(slot) is not HumanoidCharacterProfile profile ||
@@ -134,10 +134,10 @@ public sealed partial class WGCompanySystem
         return _bank.TryBankDeposit(session, prefs, character.Profile, amount, out _);
     }
 
-    /// <summary>The company's share of a member's earnings, without taking it; 0 for non-members.</summary>
+    /// <summary>The company's share of a member's earnings, without taking it; 0 for non-members or non-Vagrant spawns.</summary>
     public int CutFor(ICommonSession? session, int amount)
     {
-        if (session == null || amount <= 0 || !PlaysSpawnedCharacter(session) || CurrentCharacter(session) is not { } character ||
+        if (session == null || amount <= 0 || !PlaysSpawnedCharacter(session) || !IsPlayingVagrant(session) || CurrentCharacter(session) is not { } character ||
             CompanyOf(character.ProfileId) is not { Frozen: false } company)
             return 0;
         return WGCompanyPolicy.CutOf(amount, company.Cut);

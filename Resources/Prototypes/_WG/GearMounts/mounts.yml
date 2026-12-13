@@ -1,0 +1,21 @@
+# Custom bodies are saved with these IDs: renaming one needs an entry in WGLegacyPrototypeIds.
+- type: wgGearMount
+  id: WGGearMountPack
+  name: wg-gear-mount-pack
+  description: wg-gear-mount-pack-desc
+  slotTexture: back
+  stripTime: 4
+  sample: WGClothingMountSaddlebags
+  sampleSprite:
+    sprite: _WG/GearMounts/saddlebags.rsi
+    state: equipped-MOUNT
+
+- type: wgGearMount
+  id: WGGearMountBand
+  name: wg-gear-mount-band
+  description: wg-gear-mount-band-desc
+  slotTexture: gloves
+  sample: WGClothingMountBand
+  sampleSprite:
+    sprite: _WG/GearMounts/band.rsi
+    state: equipped-MOUNT

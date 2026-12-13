@@ -16,7 +16,7 @@
     maxDuration: 1800 # 30 minutes
   - type: BluespaceErrorRule
     groups:
-      grid: !type:GridSpawnGroup
+      grid: !type:BluespaceGridSpawnGroup # WOLFGATE(EngineCompat): engine v297 matches !type tags by exact name
         nameDataset: NamesScrap
         nameDatasetType: Nanotrasen # they're shuttles
         minCount: 3 #Mono: 2 >> 3
@@ -52,3 +52,4 @@
   - type: ActiveRadio
     channels:
     - Engineering
+  - type: WGBreakableEventGrids # WOLFGATE(Drydock): scrap derelicts are salvage, so drydocks may break them up

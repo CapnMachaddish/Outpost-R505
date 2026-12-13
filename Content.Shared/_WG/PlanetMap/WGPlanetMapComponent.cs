@@ -95,5 +95,5 @@ public enum WGPlanetMapLineKind : byte { Road, Trail, Tunnel }
 [Serializable, NetSerializable]
 public readonly record struct WGPlanetMapSite(WGPlanetMapSiteKind Kind, Vector2i Position, Box2i Bounds, string Name);
 
-/// <summary>What a site is; <see cref="Depot"/> is a cargo depot built on the planet.</summary>
-public enum WGPlanetMapSiteKind : byte { Unknown, Building, House, Fuel, Vault, Facility, City, Camp, Wreck, Depot }
+/// <summary>What a site is; <see cref="Depot"/> is a cargo depot built on the planet, <see cref="Hive"/> a wild xeno hive.</summary>
+public enum WGPlanetMapSiteKind : byte { Unknown, Building, House, Fuel, Vault, Facility, City, Camp, Wreck, Depot, Hive }

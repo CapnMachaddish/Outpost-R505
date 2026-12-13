@@ -5,6 +5,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Systems;
+using Content.Shared._WG.BodyRig; // WOLFGATE(BodyRig)
 using Content.Shared._WG.Wolfmed.Wounds; // WOLFGATE(Wolfmed): W2
 using Content.Shared._WG.Wolfmed.Reagents; // WOLFGATE(Wolfmed): CONSC
 using Content.Shared._WG.Wolfmed.Compat; // WOLFGATE(Wolfmed): Onyx's OrganGotInserted/RemovedEvent are compat shims here.
@@ -110,7 +111,7 @@ public sealed partial class FractureEffectSystem : EntitySystem
 
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
-            if (!body.Comp.MobilityParts.Contains(bodyPart.PartType) ||
+            if (!WgMoves(body, part, bodyPart) || // WOLFGATE(BodyRig): a custom body may be carried by any part
                 !TryComp(part, out WoundableComponent? woundable))
                 continue;
 
@@ -121,6 +122,18 @@ public sealed partial class FractureEffectSystem : EntitySystem
             // on the body, so a foot that came off cost nothing while a loose one put back cost its wound. Feet only (a
             // missing leg is already charged by the body's leg count), and only feet the body's prototype fills: a
             // leg's socket that was always empty is not a loss.
+            // WOLFGATE(BodyRig): a custom body has only the feet it was made with, and notes the ones it lost
+            if (TryComp(part, out BodyRigSocketsComponent? sockets))
+            {
+                foreach (var lost in sockets.Open)
+                {
+                    if (lost.Type == BodyPartType.Foot)
+                        args.ModifySpeed(1f - body.Comp.PartEffectScales.GetValueOrDefault(lost.Type, 1f));
+                }
+
+                continue;
+            }
+
             foreach (var (slotId, slot) in bodyPart.Children)
             {
                 if (slot.Type != BodyPartType.Foot || !PrototypeFills(body, slotId) ||
@@ -142,6 +155,10 @@ public sealed partial class FractureEffectSystem : EntitySystem
 
     private void OnGetMultiplier(Entity<WoundHostComponent> body, ref GetManipulationDurationMultiplierEvent args)
     {
+        // WOLFGATE(BodyRig): a custom body's work is slowed by what holds the item, whatever and wherever that is
+        if (WgTryGetMultiplier(body, ref args))
+            return;
+
         if (!TryGetUsedHandSymmetry(body, args.Used, out var symmetry))
             return;
 
@@ -193,7 +210,7 @@ public sealed partial class FractureEffectSystem : EntitySystem
         BodyPartComponent bodyPart,
         EffectKind kind)
     {
-        var partScale = host.PartEffectScales.GetValueOrDefault(bodyPart.PartType, 1f);
+        var partScale = WgScale(host, bodyPart.PartType, kind); // WOLFGATE(BodyRig): as a leg or an arm, for what serves as one
 
         if (_fractures.GetFracture(part) is { } fracture &&
             fracture.Comp2.Treatment != FractureTreatment.Mended &&

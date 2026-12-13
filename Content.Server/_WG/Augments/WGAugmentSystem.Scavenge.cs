@@ -56,7 +56,8 @@ public sealed partial class WGAugmentSystem
     /// <summary>A marked autosurgeon that has been used on a body passes its marks to the part it upgraded.</summary>
     internal void PassMark(Entity<WGAugmentPaidComponent> ent, EntityUid body)
     {
-        if (!TryComp<AutoSurgeonComponent>(ent, out var surgeon) || _autoSurgeon.WgUpgradeTarget(body, surgeon) is not { } part)
+        if (!TryComp<AutoSurgeonComponent>(ent, out var surgeon)
+            || (surgeon.WgUpgraded ?? _autoSurgeon.WgUpgradeTarget(body, surgeon)) is not { } part)
             return;
 
         var marks = EnsureComp<WGAugmentPaidComponent>(part).Augments;

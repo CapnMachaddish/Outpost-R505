@@ -1,6 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server._WG.BloodChemistry;
 using Content.Server._WG.MeridianTraits;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared.ActionBlocker;
@@ -37,7 +38,8 @@ namespace Content.IntegrationTests.Tests._WG.MeridianTraits;
 /// <summary>
 /// The Hemophagia trait turns a human into a hemophage: the tumor replaces the heart, the body stops eating and
 /// breathing, blood drained from a victim fills the reserve, a dormant tumor makes the body fragile, ordinary food is
-/// thrown up, bloody food kept and plain drinks rejected, and running out of blood kills.
+/// thrown up, bloody food kept and plain drinks rejected, each species' blood feeds by its meal, and running out of
+/// blood kills.
 /// </summary>
 [TestFixture]
 public sealed class HemophageTest
@@ -54,6 +56,7 @@ public sealed class HemophageTest
         var entMan = server.EntMan;
         var protoMan = server.ProtoMan;
         var hemophages = entMan.System<WGHemophageSystem>();
+        var meals = entMan.System<WGBloodMealSystem>();
         var body = entMan.System<SharedBodySystem>();
         var solutions = entMan.System<SharedSolutionContainerSystem>();
         var damageable = entMan.System<DamageableSystem>();
@@ -174,23 +177,31 @@ public sealed class HemophageTest
         {
             Assert.That(StomachVolume(entMan, body, solutions, hemophage), Is.EqualTo(FixedPoint2.Zero), "Water should be thrown up.");
 
-            // Animal blood is foul: it feeds, but it sickens.
+            // Animal blood feeds poorly and sickens.
             FixedPoint2 normal = blood.BloodMaxVolume;
             hemophages.RemoveBlood(full, hemophages.TotalBlood(full) - normal * 0.8f);
             comp.Nausea = 0f;
             var monkey = entMan.SpawnEntity("MobMonkey", map.MapCoords);
             Assert.That(hemophages.TryFeed(hemophage, monkey), Is.GreaterThan(FixedPoint2.Zero));
-            Assert.That(comp.Nausea, Is.EqualTo(comp.VileNausea));
+            Assert.That(comp.Nausea, Is.EqualTo(meals.GetAnimalMeal().Nausea).Within(0.01f), "Animal blood should sicken.");
 
-            // Another species' blood is just as foul; sap isn't blood at all.
+            // Another species' blood fills by its own meal and starts that meal, without sickening.
             hemophages.RemoveBlood(full, hemophages.TotalBlood(full) - normal * 0.8f);
             comp.Nausea = 0f;
             var arachnid = entMan.SpawnEntity("MobArachnid", map.MapCoords);
-            Assert.That(hemophages.TryFeed(hemophage, arachnid), Is.GreaterThan(FixedPoint2.Zero), "Copper blood should feed.");
-            Assert.That(comp.Nausea, Is.EqualTo(comp.VileNausea), "Copper blood should sicken.");
-            Assert.That(hemophages.TotalBlood(full), Is.LessThanOrEqualTo(normal * comp.AnimalBloodCapRatio), "Foreign blood caps like an animal's.");
+            var copper = meals.GetMeal("CopperBlood");
+            var beforeCopper = hemophages.TotalBlood(full);
+            var drainedCopper = hemophages.TryFeed(hemophage, arachnid);
+            Assert.That(drainedCopper, Is.GreaterThan(FixedPoint2.Zero), "Copper blood should feed.");
+            Assert.That((hemophages.TotalBlood(full) - beforeCopper).Float(), Is.EqualTo(drainedCopper.Float() * copper.Fill).Within(0.02f),
+                "Copper blood should fill by its meal's fill.");
+            Assert.That(comp.Nausea, Is.EqualTo(copper.Nausea).Within(0.01f), "Copper blood should not sicken.");
+            Assert.That(meals.TryGetActive(hemophage, out var active, out _, out _) && active?.ID == copper.ID,
+                "Copper blood from a living donor should start its meal.");
+
+            // Sap is a blood too, if a thin one.
             var diona = entMan.SpawnEntity("MobDiona", map.MapCoords);
-            Assert.That(hemophages.TryFeed(hemophage, diona), Is.EqualTo(FixedPoint2.Zero), "Sap should be refused.");
+            Assert.That(hemophages.TryFeed(hemophage, diona), Is.GreaterThan(FixedPoint2.Zero), "Sap should feed.");
 
             // Out of blood, the tumor starves its host to death.
             hemophages.RemoveBlood(full, hemophages.TotalBlood(full) - normal * 0.1f);
@@ -356,23 +367,27 @@ public sealed class HemophageTest
             Assert.That(comp.Clotted, Has.Count.EqualTo(1));
             Assert.That(entMan.HasComponent<WoundBleedingComponent>(comp.Clotted[0].Wound), Is.False);
 
-            // Mail brings blood; IV blood fills the reserve past a full bloodstream.
+            // Mail brings blood; IV blood is thin, but enough of it fills the reserve past a full bloodstream.
             var parcels = new Dictionary<string, float>();
             var mail = new WGMailGoodiesEvent(parcels);
             entMan.EventBus.RaiseLocalEvent(hemophage, ref mail);
             Assert.That(parcels, Contains.Key("WGMailHemophageBlood"));
 
             var room = hemophages.BloodRoom(hemophage)!.Value;
+            var infusion = hemophages.InfusionRoom(hemophage)!.Value;
             Assert.That(room, Is.GreaterThan(FixedPoint2.Zero));
-            Assert.That(hemophages.TryGiveBlood(hemophage, room));
-            Assert.That(hemophages.TotalBlood((hemophage, comp, blood)), Is.EqualTo(hemophages.MaxBlood((hemophage, comp, blood))));
+            Assert.That(infusion, Is.GreaterThan(room), "Thin blood should need more units than the room it fills.");
+            Assert.That(hemophages.TryGiveBlood(hemophage, infusion));
+            Assert.That(hemophages.TotalBlood((hemophage, comp, blood)).Float(),
+                Is.EqualTo(hemophages.MaxBlood((hemophage, comp, blood)).Float()).Within(0.05f));
             Assert.That(hemophages.BloodRoom(control), Is.Null);
+            Assert.That(hemophages.InfusionRoom(control), Is.Null);
         });
 
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A blood pack used on a hemophage with a full bloodstream goes into the reserve.</summary>
+    /// <summary>A universal globin pack used on a hemophage with a full bloodstream goes into the reserve at full worth, and sickens.</summary>
     [Test]
     public async Task BloodpackFillsReserve()
     {
@@ -405,20 +420,24 @@ public sealed class HemophageTest
             Assert.That(stream!.Volume, Is.EqualTo(stream.MaxVolume), "The bloodstream should start full.");
             Assert.That(hemophages.BloodRoom(hemophage), Is.GreaterThan(FixedPoint2.Zero));
             before = comp.Reserve;
+            comp.Nausea = 0f;
 
             var pack = entMan.SpawnEntity("Bloodpack", map.MapCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(medic, pack));
             var click = new AfterInteractEvent(medic, pack, hemophage, map.GridCoords, canReach: true);
             entMan.EventBus.RaiseLocalEvent(pack, click);
-            Assert.That(click.Handled, "The blood pack should start on a hemophage with room in the reserve.");
+            Assert.That(click.Handled, "The globin pack should start on a hemophage with room in the reserve.");
         });
 
         await pair.RunSeconds(3);
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(comp.Reserve, Is.GreaterThan(before + FixedPoint2.New(20)),
-                "A blood pack's blood should go into the reserve past a full bloodstream.");
+            // One 30u pack lands in the 3 s (a 2 s do-after); globin is never thin, so it gives 30u, less a few seconds' drain.
+            var gained = (comp.Reserve - before).Float();
+            Assert.That(gained, Is.GreaterThan(28f), "A globin pack should fill by its full worth, not as thin blood.");
+            Assert.That(gained, Is.LessThanOrEqualTo(30.01f), "A globin pack gave more than its 30u.");
+            Assert.That(comp.Nausea, Is.GreaterThan(comp.MasqueradeNausea), "A globin pack should leave the hemophage nauseous, more than an ordinary meal does a masquerading one.");
         });
 
         await pair.CleanReturnAsync();

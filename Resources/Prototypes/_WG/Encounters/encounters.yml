@@ -2933,7 +2933,7 @@
   ships:
   - key: lead
     navigation: WGCrewNavigationWarship
-    vessels: [ Natisk, Akula, Tayfun, Sekunda ]
+    vessels: [ Natisk, WGAkula, Tayfun, Sekunda ]
     deckhands: 1
     guards: 1
     side: remnant

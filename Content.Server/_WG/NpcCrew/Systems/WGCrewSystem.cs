@@ -100,7 +100,7 @@ public sealed partial class WGCrewSystem : EntitySystem
         SubscribeLocalEvent<WGCrewComponent, WGStripAttemptEvent>(OnGettingStripped);
         SubscribeLocalEvent<NPCRetaliationComponent, BeforeDamageChangedEvent>(OnBeforeCrewDamage,
             before: [typeof(Content.Shared._Onyx.Wounds.WoundDamageRoutingSystem)]);
-        // Upstream de-aggroes expired memories every tick without removing them; prune right after it runs.
+        // Upstream de-aggroes expired memories without removing them; prune right after it runs, on the same tick.
         UpdatesAfter.Add(typeof(NPCRetaliationSystem));
     }
 
@@ -110,6 +110,18 @@ public sealed partial class WGCrewSystem : EntitySystem
         if (!Resolve(uid, ref crew, false))
             return null;
         return crew.Post?.EntityId ?? Transform(uid).GridUid;
+    }
+
+    /// <summary>
+    /// Whether a crewman may work a console on this grid: one with no post serves where he stands, one posted to a
+    /// grid serves only that grid, and one whose posted grid is gone serves none.
+    /// </summary>
+    public bool MayCrewGrid(EntityUid uid, EntityUid grid)
+    {
+        if (!TryComp<WGCrewComponent>(uid, out var crew) || crew.Post is not { } post || post.EntityId == grid)
+            return true;
+
+        return !TerminatingOrDeleted(post.EntityId) && !HasComp<Robust.Shared.Map.Components.MapGridComponent>(post.EntityId);
     }
 
     /// <summary>Whether the crewman's ship lets this attacker off (<see cref="WGCrewForgiveEvent"/>).</summary>
@@ -317,6 +329,11 @@ public sealed partial class WGCrewSystem : EntitySystem
             _nextKeep = now + TimeSpan.FromSeconds(1);
             UpdateWanted(now);
         }
+        // A memory pruned on any other tick would be gone before upstream dropped its hostility.
+        var prune = NPCRetaliationSystem.WGLapseTick(_timing);
+        if (!keep && !prune)
+            return;
+
         var query = EntityQueryEnumerator<WGCrewComponent, NPCRetaliationComponent>();
         while (query.MoveNext(out var uid, out var crew, out var retaliation))
         {
@@ -346,6 +363,8 @@ public sealed partial class WGCrewSystem : EntitySystem
                 foreach (var attacker in _kept)
                     memories[attacker] = now + Linger;
             }
+            if (!prune)
+                continue;
             _expired.Clear();
             foreach (var (attacker, until) in memories)
             {

@@ -57,7 +57,7 @@
       Heat: 15
     # M3 (plan §8): the head's reach lines. A Blunt hit of wolfmed.head_knockout_blunt also knocks out.
     organReach:
-      Piercing: 8
+      Piercing: 10 # 12-05 gunfight feedback (was 8): with the brain's Piercing multiplier, armour that strips a round to 10 keeps it off the brain
       Slash: 15
       Blunt: 15
       Heat: 20

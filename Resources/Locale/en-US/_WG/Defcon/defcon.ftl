@@ -19,6 +19,18 @@ wg-defcon-desc-3 = Sustained hostile activity. Arm up and fly in company.
 wg-defcon-desc-2 = The sector is under attack. Civilians keep close to stations.
 wg-defcon-desc-1 = The sector is overrun. All crews to battle stations.
 
+# The PDA's alert line, keyed alert-level-<id> by the PDA menu.
+alert-level-wgdefcon5 = DEFCON 5, { wg-defcon-name-5 }
+alert-level-wgdefcon5-instructions = { wg-defcon-desc-5 }
+alert-level-wgdefcon4 = DEFCON 4, { wg-defcon-name-4 }
+alert-level-wgdefcon4-instructions = { wg-defcon-desc-4 }
+alert-level-wgdefcon3 = DEFCON 3, { wg-defcon-name-3 }
+alert-level-wgdefcon3-instructions = { wg-defcon-desc-3 }
+alert-level-wgdefcon2 = DEFCON 2, { wg-defcon-name-2 }
+alert-level-wgdefcon2-instructions = { wg-defcon-desc-2 }
+alert-level-wgdefcon1 = DEFCON 1, { wg-defcon-name-1 }
+alert-level-wgdefcon1-instructions = { wg-defcon-desc-1 }
+
 wg-defcon-reason-ads = ADS incursion at {$tier}
 wg-defcon-reason-reaver = Reaver campaign at {$tier}
 wg-defcon-reason-war = Open war between the TSF and the PDV

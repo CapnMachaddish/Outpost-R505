@@ -330,7 +330,7 @@ public sealed class WGOperationSystem : EntitySystem
             }
 
             if (active.Grid is { } grid && Exists(grid))
-                _lifecycle.UnparentPlayersFromGrid(grid, true);
+                _lifecycle.UnparentPlayersFromGrid(grid, true, wgSpread: true);
             if (active.Ground is { } ground)
                 _pois.ReleaseOperationSite(ground, active.SiteIndex);
 

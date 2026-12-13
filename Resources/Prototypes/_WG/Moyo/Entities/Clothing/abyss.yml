@@ -1,0 +1,164 @@
+# The Abyss wardrobe: Crumpaloo's commissioned sprites, converted from the Equinox .dmi files. Recolourable (WGGags):
+# the art project split each sprite into grey colour layers whose default colours rebuild it.
+- type: entity
+  parent: ClothingUniformBase
+  id: WGClothingUniformAbyssSuit
+  name: abyss suit
+  description: Sleek and mobile, a skin-tight suit for all your slippery needs. Made in the Abyss.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Uniforms/abyss_suit.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#5e6887"
+    - state: icon-2-c2
+      color: "#1e1725"
+    - state: icon-3-c3
+      color: "#00b4eb"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Uniforms/abyss_suit.rsi
+    clothingVisuals:
+      jumpsuit:
+      - state: equipped-INNERCLOTHING-1-c1
+        color: "#5e6887"
+      - state: equipped-INNERCLOTHING-2-c2
+        color: "#1e1725"
+      - state: equipped-INNERCLOTHING-3-c3
+        color: "#00b4eb"
+  - type: WGGags
+    colors:
+    - "#5e6887"
+    - "#1e1725"
+    - "#00b4eb"
+
+- type: entity
+  parent: ClothingHandsBase
+  id: WGClothingHandsAbyssGloves
+  name: abyss gloves
+  description: Sleek and skin-tight, the staple work gloves of Moyo everywhere. About as insulating as a wetsuit. Made in the Abyss.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Hands/abyss_gloves.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#45445f"
+    - state: icon-2-c2
+      color: "#00b3eb"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Hands/abyss_gloves.rsi
+    clothingVisuals:
+      gloves:
+      - state: equipped-HAND-1-c1
+        color: "#45445f"
+      - state: equipped-HAND-2-c2
+        color: "#00b3eb"
+  - type: WGGags
+    colors:
+    - "#45445f"
+    - "#00b3eb"
+
+- type: entity
+  parent: ClothingShoesBase
+  id: WGClothingShoesAbyssThighhighs
+  name: abyss thigh-highs
+  description: A pair of sleek thigh-highs designed for deep ocean use. Made in the Abyss.
+  # No NoSlip here: the grip is the Moyo's own (NoSlip on the mob, "Born at crushing depth"), and shoes that carried it
+  # would be free no-slip boots for whoever a Moyo handed them to.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#6a6a9d"
+    - state: icon-2-c2
+      color: "#34343c"
+    - state: icon-3-c3
+      color: "#00b0ed"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Shoes/abyss_thighhighs.rsi
+    clothingVisuals:
+      shoes:
+      - state: equipped-FEET-1-c1
+        color: "#6a6a9d"
+      - state: equipped-FEET-2-c2
+        color: "#34343c"
+      - state: equipped-FEET-3-c3
+        color: "#00b0ed"
+  - type: WGGags
+    colors:
+    - "#6a6a9d"
+    - "#34343c"
+    - "#00b0ed"
+
+- type: entity
+  parent: ClothingOuterStorageBase
+  id: WGClothingOuterAbyssFormal
+  name: abyss formal dress
+  description: A light, open robe of the same sleek material Moyo usually wear, cut darker and more fanciful. Worthy of nobility.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#616089"
+    - state: icon-2-c2
+      color: "#00bfe2"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_formal.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING-1-c1
+        color: "#616089"
+      - state: equipped-OUTERCLOTHING-2-c2
+        color: "#00bfe2"
+  - type: WGGags
+    colors:
+    - "#616089"
+    - "#00bfe2"
+
+- type: entity
+  parent: ClothingOuterArmorBase
+  id: WGClothingOuterArmorAbyssScout
+  # Name and description: Locale/en-US/_WG/Moyo/moyo.ftl.
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#454161"
+    - state: icon-2-c2
+      color: "#feb6ff"
+    - state: icon-3-c3
+      color: "#ff64ff"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_scout_armour.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING-1-c1
+        color: "#454161"
+      - state: equipped-OUTERCLOTHING-2-c2
+        color: "#feb6ff"
+      - state: equipped-OUTERCLOTHING-3-c3
+        color: "#ff64ff"
+  - type: WGGags
+    colors:
+    - "#454161"
+    - "#feb6ff"
+    - "#ff64ff"
+  - type: Armor
+    coverage: [ Torso, Leg ]
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.95
+        Heat: 0.95
+  - type: ClothingSpeedModifier
+    walkModifier: 1.1
+    sprintModifier: 1.1
+  # Light armour recycles as cloth and a little steel, without the vest's plasteel plates, so it never scraps for more
+  # than its protection sells for (MaterialArbitrageTest).
+  - type: PhysicalComposition
+    materialComposition:
+      Durathread: 300
+      Steel: 100

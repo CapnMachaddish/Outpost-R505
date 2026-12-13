@@ -5,6 +5,8 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server._WG.Standing;
+using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Content.Shared._White.Standing;
 using Content.Shared.CCVar;
 using Content.Shared.Mind;
@@ -162,5 +164,29 @@ public sealed class AutoGetUpTest : GameTest
             Assert.That(tookOver, Is.EqualTo(StandingState.Lying), "a body got up with its new player's setting off.");
             Assert.That(left, Is.EqualTo(StandingState.Standing), "a body stayed down after its player left it.");
         });
+    }
+
+    /// <summary>
+    /// A body buckled into a bed stays in it when its knockdown ends. Standing up unbuckles, so a patient a medic laid
+    /// in bed got up and climbed out as they came round.
+    /// </summary>
+    [Test]
+    public async Task KnockdownInBedStaysInBedTest()
+    {
+        var map = await WolfmedGameTest.CreateTestMap(Pair);
+        EntityUid body = default, bed = default;
+        await Server.WaitPost(() =>
+        {
+            bed = SEntMan.SpawnEntity("MedicalBed", map.GridCoords);
+            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+        });
+        await RunSeconds(1f);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(body, body, bed, popup: false), Is.True));
+        await RunSeconds(1f);
+
+        await KnockDown(null, body);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(body).BuckledTo, Is.EqualTo(bed), "the body got up and out of its bed."));
     }
 }

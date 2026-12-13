@@ -64,6 +64,11 @@ public sealed partial class AutoSurgeonComponent : Component
 
     [ViewVariables(VVAccess.ReadOnly)]
     public EntityUid? ActiveSound;
+
+    // WOLFGATE(Augments) START: the part it upgraded, which takes its paid mark
+    [ViewVariables(VVAccess.ReadOnly)]
+    public EntityUid? WgUpgraded;
+    // WOLFGATE END
 }
 
 [Serializable, NetSerializable]

@@ -23,6 +23,7 @@ public abstract partial class SharedInternalsSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedGasTankSystem _gasTank = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
+    [Dependency] private Content.Shared.ActionBlocker.ActionBlockerSystem _wgBlocker = default!; // WOLFGATE(Wolfmed): the alert is the one unguarded path
 
     public override void Initialize()
     {
@@ -132,6 +133,10 @@ public abstract partial class SharedInternalsSystem : EntitySystem
     private void OnToggleInternalsAlert(Entity<InternalsComponent> ent, ref ToggleInternalsAlertEvent args)
     {
         if (args.Handled)
+            return;
+
+        // WOLFGATE(Wolfmed): a dead, critical or unconscious body can't reach for its own valve
+        if (!_wgBlocker.CanConsciouslyPerformAction(ent))
             return;
 
         args.Handled |= ToggleInternals(ent, ent, false, internals: ent.Comp);

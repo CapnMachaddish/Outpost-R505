@@ -1,6 +1,7 @@
 using Content.Shared.Humanoid;
 using Content.Shared.Overlays; // WOLFGATE(Species): Wolfgate already has NightVisionComponent here
 using Content.Shared.NightVision; // WOLFGATE(Species)
+using Content.Shared._WG.Augments; // WOLFGATE(Augments)
 using Content.Shared.Alert;
 using System.Linq;
 using Robust.Server.GameObjects;
@@ -50,6 +51,7 @@ public sealed partial class ShadekinSystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly EyeSystem _eye = default!;
     [Dependency] private SharedNightVisionSystem _nightVision = default!; // WOLFGATE(Species)
+    [Dependency] private WGThermalTintsSystem _wgThermalTints = default!; // WOLFGATE(Augments): augment night vision outranks the light check
 
     private TimeSpan _nextUpdate = TimeSpan.Zero;
     private TimeSpan _updateCooldown = TimeSpan.FromSeconds(1f);
@@ -81,7 +83,7 @@ public sealed partial class ShadekinSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ShadekinComponent, ComponentShutdown>((uid, _, _) => RemComp<BrighteyeComponent>(uid));
+        SubscribeLocalEvent<ShadekinComponent, ComponentShutdown>((Entity<ShadekinComponent> ent, ref ComponentShutdown _) => RemComp<BrighteyeComponent>(ent)); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         SubscribeLocalEvent<ShadekinComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovementSpeedModifiers);
         SubscribeLocalEvent<ShadekinComponent, NullSpaceShuntEvent>(NullSpaceShunt);
         SubscribeLocalEvent<ShadekinComponent, BeforeDamageChangedEvent>((uid, _, args) => args.Damage.DamageDict["Asphyxiation"] = 0);
@@ -140,8 +142,20 @@ public sealed partial class ShadekinSystem : EntitySystem
 
         var lightQuery = _lookup.GetEntitiesInRange<PointLightComponent>(Transform(uid).Coordinates, 10, LookupFlags.All | LookupFlags.Approximate);
 
+        var wgTargetPos = _transform.GetMapCoordinates(uid); // WOLFGATE(Performance): for the range test below
         foreach (var light in lightQuery)
         {
+            // WOLFGATE(Performance) START: cheap tests first, and no occlusion ray to a light whose radius can't reach
+            // InRangeUnOccluded below fails the same lights, after casting its ray; most lights in 10 m are out of reach.
+            if (!light.Comp.Enabled || light.Comp.Radius < 1 || light.Comp.Energy <= 0)
+                continue;
+
+            var wgLightPos = _transform.GetMapCoordinates(light.Owner);
+            if (wgLightPos.MapId != wgTargetPos.MapId
+                || (wgLightPos.Position - wgTargetPos.Position).Length() > light.Comp.Radius + 0.01f)
+                continue;
+            // WOLFGATE END
+
             if (HasComp<DarkLightComponent>(light.Owner) || HasComp<ShadegenAffectedComponent>(light.Owner))
                 continue;
 
@@ -248,7 +262,8 @@ public sealed partial class ShadekinSystem : EntitySystem
         // WOLFGATE(Species): Wolfgate's night vision starts disabled, so adding the component never showed anything.
         // Keep the component, and the look set in YAML, and switch it with the light level instead.
         var nightVision = EnsureComp<NightVisionComponent>(uid);
-        _nightVision.SetEnabled((uid, nightVision), shadekinState == ShadekinState.Dark);
+        // WOLFGATE(Augments): night-vision eyes on a phosphor keep it on in the light
+        _nightVision.SetEnabled((uid, nightVision), shadekinState == ShadekinState.Dark || _wgThermalTints.InNightVision(uid));
     }
 
     /// <summary>

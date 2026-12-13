@@ -10,4 +10,7 @@ public sealed partial class HumanoidAppearanceComponent
     /// </summary>
     [DataField, AutoNetworkedField]
     public List<CustomMarking> CustomMarkings = new();
+
+    /// <summary>The sprite layers the client draws them with now, lowest first.</summary>
+    public List<string> ClientCustomMarkingLayers = new();
 }

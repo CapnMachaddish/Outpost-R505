@@ -349,6 +349,14 @@
     Moderate: { description: wolfmed-look-avulsion-moderate, label: wolfmed-look-avulsion-moderate-short }
     Severe: { description: wolfmed-look-avulsion-severe, label: wolfmed-look-avulsion-severe-short, distant: true }
 
+- type: wolfmedWoundLook
+  id: WGWolfmedLookClawLaceration
+  wound: WGWolfmedClawLacerationWound
+  stages:
+    Minor: { description: wolfmed-look-claw-minor, label: wolfmed-look-claw-minor-short }
+    Moderate: { description: wolfmed-look-claw-moderate, label: wolfmed-look-claw-moderate-short }
+    Severe: { description: wolfmed-look-claw-severe, label: wolfmed-look-claw-severe-short, distant: true }
+
 # Blunt trauma wounds (W3). A rattled brain shows only in the eyes, and only once it is bad.
 
 - type: wolfmedWoundLook

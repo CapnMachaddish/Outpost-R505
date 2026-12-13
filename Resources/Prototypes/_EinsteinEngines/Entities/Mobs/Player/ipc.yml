@@ -14,6 +14,8 @@
   # IpcBodyPartProfile leaves canFeelPain at its default (true). EmoteOnDamage is deliberately NOT added:
   # Onyx's copy uses the broken `emotes:` key (DECISIONS 8.2-3) and MobIpc's allowedEmotes are Boop/Whirr.
   - type: PainShockTarget
+  # WOLFGATE(Wolfmed): an IPC gives CPR as chest compressions alone, having no lungs for the breaths.
+  - type: CPRTraining
   # WOLFGATE(Wolfmed): P5-2/P5-D4/U16: an IPC's bloodstream carries its own fluid.
   # Onyx's bloodReferenceSolution (Oil 250) maps onto Wolfgate's classic
   # bloodReagent + bloodMaxVolume; WG's BloodstreamComponent has no bloodReferenceSolution field.
@@ -199,10 +201,13 @@
   - type: WeldingHealable
   - type: WGChassisFilter # WOLFGATE(Synthetics): only contaminants stay in the chemical stream
   - type: RetroMonitorView # Mono
-  # WOLFGATE(Synthetics) START: clear speech under 40 damage and a lower ceiling; any scratch garbled it.
+  # WOLFGATE(Synthetics) START: clear speech until the chassis is badly wrecked, and only a nearly flat cell garbles it.
+  # The damage is every part's added up (about 940 at most on a wound host), so 250 is past a quarter of it.
   - type: DamagedSiliconAccent
-    damageAtStartCorruption: 40
+    damageAtStartCorruption: 250
+    damageAtMaxCorruption: 600
     maxDamageCorruption: 0.35
+    chargeThresholdForPowerCorruption: 0.05
   # WOLFGATE END
 
 - type: entity

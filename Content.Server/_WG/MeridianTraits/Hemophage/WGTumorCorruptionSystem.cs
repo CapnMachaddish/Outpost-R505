@@ -39,7 +39,7 @@ public sealed partial class WGTumorCorruptionSystem : EntitySystem
 
     private void OnAddedToBody(Entity<WGTumorCorruptedComponent> ent, ref OrganAddedToBodyEvent args)
     {
-        if (ent.Comp.Corrupted && IsTongue(ent))
+        if (ent.Comp.Corrupted && IsLiveTongue(ent))
             EnsureComp<WGHemophageDrainerComponent>(args.Body);
     }
 
@@ -86,12 +86,25 @@ public sealed partial class WGTumorCorruptionSystem : EntitySystem
                 continue;
             }
 
-            if (hosted || organ.Body == null || !TryComp<WolfmedOrganComponent>(uid, out var health) || health.Health <= FixedPoint2.Zero)
+            if (hosted || organ.Body is not { } host || !TryComp<WolfmedOrganComponent>(uid, out var health))
                 continue;
 
-            var loss = health.MaxHealth * corrupted.DecayPerSecond * (float) UpdateInterval.TotalSeconds;
-            _organHealth.ChangeHealth((uid, health), -loss);
+            if (health.Health > FixedPoint2.Zero)
+            {
+                var loss = health.MaxHealth * corrupted.DecayPerSecond * (float) UpdateInterval.TotalSeconds;
+                _organHealth.ChangeHealth((uid, health), -loss);
+            }
+
+            // A tongue that has withered away drinks no more.
+            if (health.Health <= FixedPoint2.Zero && IsTongue(uid) && HasComp<WGHemophageDrainerComponent>(host))
+                RemCompDeferred<WGHemophageDrainerComponent>(host);
         }
+    }
+
+    /// <summary>Whether the organ is a corrupted tongue that still works.</summary>
+    private bool IsLiveTongue(EntityUid organ)
+    {
+        return IsTongue(organ) && (!TryComp<WolfmedOrganComponent>(organ, out var health) || health.Health > FixedPoint2.Zero);
     }
 
     /// <summary>Organs put into a hemophage's tumor-bearing body start to turn after a while.</summary>

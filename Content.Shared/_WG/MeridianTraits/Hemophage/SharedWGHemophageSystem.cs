@@ -34,6 +34,9 @@ public abstract partial class SharedWGHemophageSystem : EntitySystem
             args.ModifySpeed(ent.Comp.DormantSpeedMultiplier);
         else if (ent.Comp.MasterOfTheHouse)
             args.ModifySpeed(ent.Comp.MasterSpeedMultiplier);
+
+        if (ent.Comp.Hunger == WGHemophageHunger.Starving)
+            args.ModifySpeed(ent.Comp.StarvingSpeedMultiplier);
     }
 
     private void OnDamageModify(Entity<WGHemophageComponent> ent, ref DamageModifyEvent args)

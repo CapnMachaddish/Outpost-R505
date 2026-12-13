@@ -35,7 +35,9 @@ public sealed partial class PrybarProstheticsSystem : EntitySystem
 
     private void OnStartup(Entity<PrybarProstheticsComponent> ent, ref ComponentStartup args)
     {
-        ReplaceArms(ent);
+        // WOLFGATE(Augments): a custom body's arms are replaced one by one, once it has them
+        if (!_wgAugments.FitTraitLimbs(ent, (WGAugmentSlot.LeftArm, "JawsOfLifeLeftArm"), (WGAugmentSlot.RightArm, "JawsOfLifeRightArm")))
+            ReplaceArms(ent);
     }
 
     private void ReplaceArms(Entity<PrybarProstheticsComponent> ent)

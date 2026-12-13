@@ -1,6 +1,7 @@
 // WOLFGATE(Species): ported from HardLight
 using Content.Shared.Inventory;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems; // WOLFGATE(BodyRig)
 using Content.Shared.Movement.Systems;
 using Content.Shared._Starlight.Movement.Components;
 
@@ -9,6 +10,7 @@ namespace Content.Shared._Starlight.Movement;
 public sealed class MovementHinderedByShoesSystem : EntitySystem
 {
     [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private SharedBodySystem _wgBody = default!; // WOLFGATE(BodyRig)
 
     public override void Initialize()
     {
@@ -32,6 +34,8 @@ public sealed class MovementHinderedByShoesSystem : EntitySystem
 
             hinderModifier += legModifier.HinderModifier;
         }
+
+        hinderModifier *= _wgBody.WgLegShare(uid, body); // WOLFGATE(BodyRig): shoes hinder a body of many legs no more than one of two
 
         if (hinderModifier > 0f)
         {

@@ -13,11 +13,18 @@ two seconds an idle chef (`WGCrewChefSystem`) counts each dish on the serving sp
 1. **Fetch.** He takes the recipe's solid ingredients from the stores in reach: loose on the deck or a table, or in an
    unlocked, unwelded crate, locker or smart fridge. Never from anyone's hands or pockets, from a machine, or off the
    counter. As many as his hands hold per trip.
-2. **Load.** He drops them into the nearest free appliance that cooks that recipe type (a `Microwave` component whose
-   `validRecipeTypes` match: the microwave for microwave recipes, the electric range's oven for oven ones). Free means
-   powered, not broken, not running and empty.
-3. **Cook.** With everything in, he sets the appliance's timer to the recipe's cook time and starts it through
-   `MicrowaveSystem.Wzhzhzh`, the same call as the appliance's Start button, and waits beside it.
+2. **Load.** He takes them to the nearest free appliance that cooks the recipe. Since the Cooking module the
+   microwave and the electric range are hearths (`WGHearth`) that cook by hand: at one he lays the ingredients out
+   beside it, and its oven is free when it is lit and empty. A machine that still has a `Microwave` component (the
+   food-o-mat) takes them inside as before, when its `validRecipeTypes` match and it is powered, not broken, not
+   running and empty.
+3. **Cook.** At a hearth, with everything laid out, he puts the dish together and slides it unbaked into the oven
+   (`WGCookingSystem.BakeFrom`), waits beside it, and lifts it out the moment it has baked (`TakeFromOven`: his own dish only, what a player slid
+   in beside it stays). His dish keeps in the oven once baked and doesn't burn, since he sleeps when no player is near.
+   Called off mid-bake (a fight, a shelter call, the deadline), he leaves it baking: the ingredients are already used,
+   and the next time he looks for work he lifts out what has finished and serves it before cooking anything new. At a
+   `Microwave` machine he sets the timer to the recipe's cook time and starts it through `MicrowaveSystem.Wzhzhzh`,
+   the same call as its Start button.
 4. **Collect and serve.** He picks up what came out and puts it on the serving spot with the fewest dishes.
 
 Without a serving spot marker (`WGCrewChefServeSpot`) the counter is every anchored table within `CounterRange`
@@ -32,14 +39,15 @@ death, a player taking him over, or a change of duty (a relieved roster post bec
 ## Cooking approach
 
 Real mechanics throughout. The ingredients are real items, the appliance is the real machine, and the recipe match,
-cook time, power check, result and leftovers all come from `MicrowaveSystem`. Driving the appliance by its container
+cook time, power check, result and leftovers all come from `MicrowaveSystem`, or at a hearth from `WGCookingSystem`
+(the hearth's own bake time, its fire or power, and the unbaked dish a player would put in). Driving the appliance by its container
 and its start call is not fragile: it needs no UI, and the only states that matter (unpowered, broken, busy, full) are
 checked before he commits and again when he loads.
 
 Recipes with reagent ingredients (dough from flour and water, for instance) are skipped with a warning: pouring
 reagents means beakers, a dispenser or a grinder, which is far more to drive for little gain. The default menu is solid
-recipes only: plain burger, hotdog and buttered toast from the range's oven, and the loaded baked potato from the
-microwave.
+recipes only: plain burger, hotdog, buttered toast and the loaded baked potato, each baked in a hearth's oven (the
+range's or the microwave's).
 
 ## Not food from nothing
 
@@ -54,7 +62,7 @@ chef. `WGCrewChefPantryFilled` comes stocked with two of each default dish.
 ## Placing one
 
 - A `WGShipCrewPostChef` inside the galley, beside the counter, facing it.
-- A powered microwave and, for oven recipes, an electric range within 10 m of the post.
+- A powered microwave or electric range within 10 m of the post; either one's oven bakes every menu dish.
 - A `WGCrewChefPantryFilled` within 10 m of the post, on a tile he can reach.
 - `WGCrewChefServeSpot` markers on the counter tiles players reach from the other side, or a counter table within 3 m
   of the post.

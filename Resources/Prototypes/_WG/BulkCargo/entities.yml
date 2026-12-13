@@ -34,4 +34,6 @@
     state: corner
     scale: 0.5, 0.5
   - type: WGCargoZoneCorner
+  # Clicking a corner with an empty hand removes its zone.
+  - type: Clickable
   - type: InteractionOutline

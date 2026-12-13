@@ -144,7 +144,7 @@ public sealed class SiteStashTest
             // Back again: all as it was left, the keeper still hurt and the mouse still angry.
             await server.WaitPost(() => xforms.SetCoordinates(viewer, new EntityCoordinates(ground, centre + new Vector2(0f, 2f))));
             for (var i = 0; i < 60 && region.State != WGStashState.Awake; i++)
-                await server.WaitRunTicks(1);
+                await pair.RunTicksSync(1);
             var after = await Snapshot(pair, region);
             var woken = 0f;
             await server.WaitPost(() => woken = entMan.GetComponent<DamageableComponent>(keeper).TotalDamage.Float());
@@ -227,7 +227,7 @@ public sealed class SiteStashTest
                             seen.Add(entMan.ToPrettyString(uid).ToString());
                     }
                 });
-                await server.WaitRunTicks(1);
+                await pair.RunTicksSync(1);
             }
 
             Assert.That(seen, Is.Empty, $"Paused things came into view: {string.Join(", ", seen.Distinct().Take(8))}");
@@ -411,7 +411,8 @@ public sealed class SiteStashTest
     {
         var xform = entMan.GetComponent<TransformComponent>(uid);
         var proto = entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID ?? "(none)";
-        return $"{proto} @ {xform.LocalPosition.X:F2},{xform.LocalPosition.Y:F2} r{xform.LocalRotation.Degrees:F0}";
+        // Invariant: the test thread and the server thread may not share a culture.
+        return FormattableString.Invariant($"{proto} @ {xform.LocalPosition.X:F2},{xform.LocalPosition.Y:F2} r{xform.LocalRotation.Degrees:F0}");
     }
 
     private static bool Paused(IEntityManager entMan, EntityUid uid)

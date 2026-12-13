@@ -1,3 +1,5 @@
+using Content.Shared._Onyx.Wounds; // WOLFGATE(Performance)
+using Content.Shared._Shitmed.Targeting; // WOLFGATE(Performance)
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Mobs.Components;
@@ -42,6 +44,11 @@ public sealed partial class PassiveDamageSystem : EntitySystem
 
             // Set the next time they can take damage
             comp.NextDamage = curTime + TimeSpan.FromSeconds(1f);
+
+            // WOLFGATE(Performance): healing has nothing to do on an unhurt body, unless its wounds or parts carry the damage
+            if (damage.TotalDamage <= FixedPoint2.Zero && !comp.Damage.AnyPositive()
+                && !HasComp<WoundHostComponent>(uid) && !HasComp<TargetingComponent>(uid))
+                continue;
 
             // Damage them
             foreach (var allowedState in comp.AllowedStates)

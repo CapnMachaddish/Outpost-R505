@@ -1,3 +1,5 @@
+using System.Linq;
+using Content.Server._NF.Medical.Components;
 using Content.Server.Body.Components;
 using Content.Server.Chat.Managers;
 using Content.Server.Polymorph.Components;
@@ -35,7 +37,6 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
@@ -51,9 +52,15 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
         SubscribeLocalEvent<ChimeraTurnCooldownComponent, ExaminedEvent>(OnCooldownExamined);
     }
 
-    /// <summary>Whether Letoferol may turn this body; false while its turn cooldown runs.</summary>
+    /// <summary>
+    /// Whether Letoferol may turn this body; false for a medical bounty patient, whose body comes back from every
+    /// fleshbeast it becomes, and while its turn cooldown runs.
+    /// </summary>
     public bool CanTurn(EntityUid uid)
     {
+        if (HasComp<MedicalBountyComponent>(uid))
+            return false;
+
         return !TryComp<ChimeraTurnCooldownComponent>(uid, out var cooldown) || _timing.CurTime >= cooldown.ReadyAt;
     }
 
@@ -76,13 +83,13 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
     private void OnMobStateChanged(Entity<DropOriginalBodyOnDeathComponent> ent, ref MobStateChangedEvent args)
     {
         if (args.NewMobState == MobState.Dead)
-            DropOriginal(ent);
+            DropOriginal(ent, false);
     }
 
     /// <summary>Gibbing a living mob skips its death, so the body drops before the gib instead.</summary>
     private void OnBeforeGibbed(Entity<DropOriginalBodyOnDeathComponent> ent, ref BeforeGibbedEvent args)
     {
-        DropOriginal(ent);
+        DropOriginal(ent, true);
     }
 
     /// <summary>
@@ -119,10 +126,10 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
     }
 
     /// <summary>
-    /// Puts the body the mob was polymorphed from next to it, purged and holding the mob's mind. The corpse stops being
-    /// a polymorph, so nothing reverts it later, and drops the person's name.
+    /// Puts the body the mob was polymorphed from next to it, purged and holding the mob's mind, then collapses the
+    /// husk so a body that can be turned again doesn't farm a corpse each time.
     /// </summary>
-    public void DropOriginal(Entity<DropOriginalBodyOnDeathComponent> ent)
+    private void DropOriginal(Entity<DropOriginalBodyOnDeathComponent> ent, bool gibbing)
     {
         if (!TryComp<PolymorphedEntityComponent>(ent, out var polymorphed))
             return;
@@ -156,10 +163,6 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
             }
         }
 
-        // The person's name leaves the corpse with them.
-        if (config.TransferName && Prototype(ent) is { } proto)
-            _metaData.SetEntityName(ent, proto.Name);
-
         var ev = new PolymorphedEvent(ent, original, true);
         RaiseLocalEvent(ent, ref ev);
 
@@ -167,6 +170,23 @@ public sealed partial class DropOriginalBodyOnDeathSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(ent.Comp.Popup, ("body", Identity.Entity(original, EntityManager))),
             original,
             PopupType.Medium);
+
+        Collapse(ent, gibbing);
+    }
+
+    /// <summary>
+    /// Deletes the husk's organs so nothing can be harvested or sold from it, then bursts it unless a gib is already
+    /// under way.
+    /// </summary>
+    private void Collapse(EntityUid husk, bool gibbing)
+    {
+        foreach (var organ in _body.GetBodyOrgans(husk).ToList())
+        {
+            Del(organ.Id);
+        }
+
+        if (!gibbing)
+            _body.GibBody(husk);
     }
 
     /// <summary>Removes the reagents from the body's own solutions and those of its organs, such as the stomach.</summary>

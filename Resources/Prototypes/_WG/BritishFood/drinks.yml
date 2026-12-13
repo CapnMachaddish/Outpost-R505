@@ -37,3 +37,30 @@
     tags:
     - DrinkCan
     - Recyclable
+
+- type: entity
+  parent: DrinkGlass
+  id: WGDrinkEggnogGlass
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: Eggnog
+          Quantity: 30
+  - type: Icon
+    sprite: _NF/Objects/Consumable/Drinks/eggnog.rsi
+    state: icon
+
+- type: entity
+  parent: DrinkKegPlastic
+  id: WGDrinkKegEggnog
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 300
+        reagents:
+        - ReagentId: Eggnog
+          Quantity: 300

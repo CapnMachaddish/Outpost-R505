@@ -78,6 +78,16 @@
   openingHours: 8
   # The sector's tick. Rates are crates an hour: see economy.yml for who makes what.
   economyInterval: 300
+  # Industries and outside supply run faster on a busy server: base rate to 30 players, 2% more per player over that, 2x
+  # at most (60 players 1.6x, 80 or more 2x).
+  populationBase: 30
+  populationStep: 0.02
+  populationMax: 2
+  # One buyer takes at most 8 crates of a luxury good from one station's vendors in 20 minutes, so a single crew can't empty
+  # the shelf the sector refills at about 10 an hour.
+  buyerCapGroup: Luxuries
+  buyerCap: 8
+  buyerCapWindow: 1200
   useRate: 2.4
   inputUse: 0.5
   minOutput: 0.25

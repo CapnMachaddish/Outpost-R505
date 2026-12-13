@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using System.Text;
+using Content.Client._WG.LimbTargeting;
 using Content.Shared._Onyx.Medical;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
@@ -34,6 +35,9 @@ public sealed partial class WolfmedDiagnosticPanel
     /// <summary>UI3: the local player's targeted body part, mirrored from the analyzer window.</summary>
     private TargetBodyPart? _targetedPart;
 
+    /// <summary>Which of that part's limbs, or 0 for any.</summary>
+    private byte _targetedLimb;
+
     /// <summary>UI3: the card to bring into view once layout has placed it.</summary>
     private Control? _scrollTo;
 
@@ -47,7 +51,7 @@ public sealed partial class WolfmedDiagnosticPanel
     private WolfmedTreatmentWindow? _treatmentWindow;
 
     /// <summary>UI3: raised when the medic picks a part from a card header. The window moves the target.</summary>
-    public event Action<TargetBodyPart>? OnPartSelected;
+    public event Action<WGLimbCard>? OnPartSelected;
 
     /// <summary>
     /// FIX1: what the cards were last built from, with every continuously varying number left out. The
@@ -69,15 +73,16 @@ public sealed partial class WolfmedDiagnosticPanel
     private RichTextLabel? _sedationLabel;
 
     /// <summary>FIX1: the pain/scar line of each card, the only per-card text with a varying number in it.</summary>
-    private readonly Dictionary<TargetBodyPart, Label> _painLabels = new();
+    private readonly Dictionary<WGLimbCard, Label> _painLabels = new();
 
     /// <summary>UI3: called by the window whenever the local player's body-part target moves.</summary>
-    public void SetTargetedPart(TargetBodyPart? part, bool scrollIntoView)
+    public void SetTargetedPart(TargetBodyPart? part, bool scrollIntoView, byte limb = 0)
     {
-        if (_targetedPart == part && !scrollIntoView)
+        if (_targetedPart == part && _targetedLimb == limb && !scrollIntoView)
             return;
 
         _targetedPart = part;
+        _targetedLimb = limb;
         _scrollToTargeted = scrollIntoView;
         RefreshWoundFilter();
         _scrollToTargeted = false;
@@ -278,18 +283,15 @@ public sealed partial class WolfmedDiagnosticPanel
         BuildCategoryStrip(msg.WoundDiagnostics);
 
         var cards = 0;
-        foreach (var part in SharedTargetingSystem.GetValidParts())
+        foreach (var (part, diagnostic) in WGLimbCard.All(msg.WoundDiagnostics))
         {
-            if (!msg.WoundDiagnostics.Parts.TryGetValue(part, out var diagnostic))
-                continue;
-
             if (_categoryFilter is { } filter &&
                 !diagnostic.VisibleWounds.Any(wound => wound.Category == filter))
                 continue;
 
             var card = CreatePartCard(part, diagnostic);
             WoundFindingsContainer.AddChild(card);
-            if (_scrollToTargeted && part == _targetedPart)
+            if (_scrollToTargeted && _scrollTo == null && part.IsTargeted(_targetedPart, _targetedLimb))
                 _scrollTo = card;
             cards++;
         }
@@ -319,7 +321,7 @@ public sealed partial class WolfmedDiagnosticPanel
     {
         var text = new StringBuilder();
         text.Append(_categoryFilter?.ToString() ?? "-").Append('|')
-            .Append(_targetedPart?.ToString() ?? "-").Append('|')
+            .Append(_targetedPart?.ToString() ?? "-").Append(_targetedLimb).Append('|')
             .Append(msg.ScanMode == true ? '1' : '0')
             .Append(msg.VitalDamage != null ? '1' : '0')
             .Append(IsDangerousBloodLevel(msg.BloodLevel) ? '1' : '0');
@@ -342,12 +344,9 @@ public sealed partial class WolfmedDiagnosticPanel
         // CONSC: only the presence of each banner, never the numbers on it.
         text.Append((int) diagnostics.PainRelief).Append(diagnostics.Sedation > 0f ? '1' : '0');
 
-        foreach (var part in SharedTargetingSystem.GetValidParts())
+        foreach (var (part, diagnostic) in WGLimbCard.All(diagnostics))
         {
-            if (!diagnostics.Parts.TryGetValue(part, out var diagnostic))
-                continue;
-
-            text.Append('|').Append((int) part).Append(':')
+            text.Append('|').Append((int) part.Zone).Append('.').Append(part.Limb).Append(part.Name(diagnostics)).Append(':')
                 .Append((int) diagnostic.Fracture).Append((int) diagnostic.FractureTreatment)
                 .Append((int) diagnostic.BleedingTreatment).Append((int) diagnostic.ClottingPhase)
                 .Append((int) diagnostic.Functionality).Append((int) diagnostic.Infection)
@@ -414,7 +413,7 @@ public sealed partial class WolfmedDiagnosticPanel
 
         foreach (var (part, label) in _painLabels)
         {
-            if (diagnostics.Parts.TryGetValue(part, out var diagnostic) && FooterText(diagnostic) is { } text)
+            if (part.Find(diagnostics) is { } diagnostic && FooterText(diagnostic) is { } text)
                 label.Text = text;
         }
     }
@@ -555,7 +554,7 @@ public sealed partial class WolfmedDiagnosticPanel
     private void BuildCategoryStrip(HealthAnalyzerWoundDiagnostics diagnostics)
     {
         var counts = new Dictionary<WolfmedWoundCategory, int>();
-        foreach (var diagnostic in diagnostics.Parts.Values)
+        foreach (var (_, diagnostic) in WGLimbCard.All(diagnostics))
         {
             foreach (var wound in diagnostic.VisibleWounds)
                 counts[wound.Category] = counts.GetValueOrDefault(wound.Category) + wound.Count;
@@ -667,10 +666,10 @@ public sealed partial class WolfmedDiagnosticPanel
         return Clickable(panel, null, title, condition, mechanical, title);
     }
 
-    private Control CreatePartCard(TargetBodyPart part, HealthAnalyzerWoundDiagnostic diagnostic)
+    private Control CreatePartCard(WGLimbCard part, HealthAnalyzerWoundDiagnostic diagnostic)
     {
         // UI3: the targeted part gets a full border in its accent colour rather than the left bar alone.
-        var targeted = part == _targetedPart;
+        var targeted = part.IsTargeted(_targetedPart, _targetedLimb);
         var accent = WolfmedWoundStyle.Accent(diagnostic);
         var card = new PanelContainer
         {
@@ -708,7 +707,7 @@ public sealed partial class WolfmedDiagnosticPanel
     }
 
     /// <summary>Part name on the left, the part's conditions as icon chips on the right.</summary>
-    private Control CreateCardHeader(TargetBodyPart part, HealthAnalyzerWoundDiagnostic diagnostic, bool targeted)
+    private Control CreateCardHeader(WGLimbCard part, HealthAnalyzerWoundDiagnostic diagnostic, bool targeted)
     {
         var header = new BoxContainer
         {
@@ -725,7 +724,7 @@ public sealed partial class WolfmedDiagnosticPanel
         };
         name.AddChild(new Label
         {
-            Text = Loc.GetString($"targeting-part-{PartKey(part)}"),
+            Text = part.Name(_lastMessage?.WoundDiagnostics),
             StyleClasses = { "LabelHeading" },
             VerticalAlignment = VAlignment.Center,
         });
@@ -755,7 +754,7 @@ public sealed partial class WolfmedDiagnosticPanel
     /// The part-level findings, in the order the old text line printed them. Wording is unchanged, so the
     /// W6 mechanical switch still picks the chassis variants.
     /// </summary>
-    private List<Control> CreateConditionChips(TargetBodyPart part, HealthAnalyzerWoundDiagnostic diagnostic)
+    private List<Control> CreateConditionChips(WGLimbCard part, HealthAnalyzerWoundDiagnostic diagnostic)
     {
         // W6: a chassis does not bleed or fracture, it leaks and deforms.
         var mech = diagnostic.Mechanical;
@@ -874,7 +873,7 @@ public sealed partial class WolfmedDiagnosticPanel
     }
 
     /// <summary>Visible wounds, one block per category, in the order the server sorted them.</summary>
-    private List<Control> CreateWoundRows(TargetBodyPart part, HealthAnalyzerWoundDiagnostic diagnostic)
+    private List<Control> CreateWoundRows(WGLimbCard part, HealthAnalyzerWoundDiagnostic diagnostic)
     {
         var rows = new List<Control>();
         foreach (var wound in diagnostic.VisibleWounds)
@@ -984,7 +983,7 @@ public sealed partial class WolfmedDiagnosticPanel
 
     /// <summary>A pill with a tinted pictogram, an optional short value, and the full wording on hover.</summary>
     private Control CreateChip(
-        TargetBodyPart part,
+        WGLimbCard part,
         string icon,
         Color colour,
         string? text,
@@ -1026,7 +1025,7 @@ public sealed partial class WolfmedDiagnosticPanel
     /// <summary>Wraps a condition's control so it hovers with advice and opens the procedure on click.</summary>
     private Control Clickable(
         Control content,
-        TargetBodyPart? part,
+        WGLimbCard? part,
         string title,
         string condition,
         bool mechanical,
@@ -1082,7 +1081,7 @@ public sealed partial class WolfmedDiagnosticPanel
         if (subject.Part is { } part)
             title = Loc.GetString("wolfmed-treatment-title",
                 ("finding", title),
-                ("part", Loc.GetString($"targeting-part-{PartKey(part)}")));
+                ("part", part.Name(_lastMessage?.WoundDiagnostics)));
 
         _treatmentWindow ??= new WolfmedTreatmentWindow(_prototypes, _spriteSystem, _icons);
         _treatmentWindow.Show(subject, title, summary, procedure, BuildProcedureState(subject));
@@ -1121,15 +1120,11 @@ public sealed partial class WolfmedDiagnosticPanel
         if (_lastMessage is not { } msg)
             return new WolfmedProcedureState(null);
 
-        HealthAnalyzerWoundDiagnostic? part = null;
-        if (subject.Part is { } target &&
-            msg.WoundDiagnostics != null &&
-            msg.WoundDiagnostics.Parts.TryGetValue(target, out var found))
-            part = found;
+        var part = subject.Part?.Find(msg.WoundDiagnostics);
 
         return new WolfmedProcedureState(
             part,
-            subject.Part != null && subject.Part == _targetedPart,
+            subject.Part?.IsTargeted(_targetedPart, _targetedLimb) == true,
             SubjectPresent(subject, part, msg),
             msg.WoundDiagnostics?.Sepsis ?? 0f,
             msg.BloodLevel,
@@ -1197,9 +1192,4 @@ public sealed partial class WolfmedDiagnosticPanel
     };
 
     internal static bool IsDangerousBloodLevel(float level) => !float.IsNaN(level) && level < DangerousBloodLevel;
-
-    private static string PartKey(TargetBodyPart part) => part.ToString()
-        .Replace("Left", "left-")
-        .Replace("Right", "right-")
-        .ToLowerInvariant();
 }

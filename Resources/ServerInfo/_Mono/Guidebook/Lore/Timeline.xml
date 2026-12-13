@@ -1,4 +1,4 @@
-<!-- WOLFGATE(LoreBook) START: the history, carried through the Collapse and the Caelestinus Accord; the upstream text is kept in the comment below -->
+<!-- WOLFGATE(LoreBook) START: the history in order of arrival: the Phaethon, the Round Table, the UN fleet, the Collapse and the Accord; the upstream text is kept in the comment below -->
 <!--
   ## Quick History
 
@@ -16,36 +16,59 @@
 -->
 <Document>
   # A Short History
-  Times are rough and counted back from today, the way spacers tell them.
+  Nobody in Colossus agrees on how long any of this took. Time does not run evenly here, and each people keeps its own count of the years. What follows is only the order in which things are said to have happened. Nobody can promise that even that much is consistent.
 
-  ## A century ago: the Corporate War
-  Nanotrasen and the Syndicate went to war, and the war ate them both. Nanotrasen was destroyed and the Syndicate broken. One badly damaged Syndicate battle group fled into an uncharted sector and died there. A local imperial house, the Phaethon Dynasty, found its wrecks and built a future out of them.
+  ## Before anyone's records
+  Six black pillars stood at the heart of the sector before anyone came to see them. No people living here claims to have raised them.
 
-  ## A century to fifty years ago: the Confederacy
-  In the vacuum Nanotrasen left, the Confederacy, a small government from Sol, seized corporate technology and built it into its fleets. Within fifty years it held more than half the galaxy, and it hunted down whatever the Syndicate had left behind.
+  ## Long ago: The Phaethon
+  The first to arrive were the passengers of a ship called the [italic]Phaethon[/italic]. She had carried them away from a dying planet. They settled the worlds they found and took the ship's name for their own. In time they became the [textlink="Phaethon Dynasty" link="PDV_Entry"].
 
-  ## Fifty years ago: the schism
-  Harsh laws drove the great workers' unions to break away as the United Soviet Socialist Planets. The Confederacy reformed as the [textlink="Trans-Solarian Federation" link="TSFMC_Entry"] and fought to bring them back. It won the civil war that followed.
+  The Dynasty counts its years from that landing. It holds that [textlink="the Sultan" link="WGLoreSultan"] who rules today is the same one who stepped off the ship.
 
-  ## Forty years ago: Colossus
-  In the peace, scouts reached the sector now called Colossus. They found worlds rich beyond reason, anomalies nobody could explain, and that they could not leave. Every ship that has tried since has turned back or been lost. People came anyway, and never stopped coming. A trade company built [textlink="Caelestinus Central" link="Caelestinus"] to shelter them, under the guns of TSF and USSP garrisons.
+  ## Generations ago: The Dead Ships
+  Some generations later, a Syndicate battle group drifted into Dynasty space. It had already been broken by a war between the great corporations, a war that ruined both sides. None of its crews survived. The Dynasty spent many years taking the wrecks apart, and it learned to build from what it found.
 
-  ## Thirty years ago: neutrality
-  The Federation tried to rule the sector's trade and ban the Syndicate technology that had spread through it. Caelestinus cut its ties with the TSF and declared itself neutral. It has stayed that way.
+  ## Within living memory: The Round Table
+  The [textlink="Union" link="USSP_Entry"] came next. It was a workers' state from the distant colony of Vetrograd, and it came to trade. The Dynasty gave it leave to build six Freeports and a seventh between them as a hub, on a plot the Dynasty chose itself. The venture was called Operation Roundtable, and the hub became [textlink="Caelestinus Central" link="Caelestinus"].
 
-  ## Five years ago: the war comes back
-  The TSF and the USSP fell out over who should govern Colossus, and the civil war reignited here, almost half a century after it ended. The [textlink="Phaethon Dynasty" link="PDV_Entry"], who call the sector their holy land, armed insurgents against both. Federation contractors sent to secure the colonies saw how the war was fought, laid down their contracts, and came to Caelestinus to guard it.
+  The [textlink="Viper Group" link="Viper_Group"] arrived alongside the Union as its hired escort. Settlers and fortune-seekers followed in a slow stream that has never quite dried up. Some came to find those lost before them. Some came for the salvage. Some came because nothing that enters ever comes back out.
 
-  ## Two years ago: the ceasefire
-  The TSF crushed the insurgents and drove most of the [textlink="USSP" link="USSP_Entry"] out. The Dynasty stepped into the open as the Vanguard. Neither side could win, and the fighting cooled into a ceasefire that nobody trusts.
+  ## Some years ago: The Fleet
+  Then a [textlink="United Nations fleet" link="TSFMC_Entry"] arrived, led by the carrier [italic]Mandate[/italic] and the battleship [italic]Halcyon[/italic]. It had been sent from an Earth lying under ash to find a home for its people. It believed it carried the authority of all humanity, and on that belief it claimed every human ship, port, and worker within the sector.
 
-  ## Last year: the Collapse
-  [textlink="Kyphrus collapsed" link="WGLoreCollapse"] into a black hole. Six pillars that Nanotrasen's first survey had logged and forgotten woke as [textlink="the Lattice" link="WGLoreLattice"], and [textlink="the Unmooring" link="WGLoreUnmooring"] stopped exactly at the edge of their reach.
+  The Union refused the claim. In what is now called the Requisition, the UN fleet took five of the Union's Freeports. Only two came out unscathed. Freeport Camelot stayed in the Union's hands. Caelestinus Central, placed within the heart of the sector thanks to the Dynasty, was able to remain neutral throughout. The fleet's own jurists, who would not serve the order, took refuge there.
 
-  ## Months ago: the Caelestinus Accord
-  Neither navy would let the other hold the anchors. Both signed the Caelestinus Accord, giving the anchors and the station to a third party sworn to neither. The station's guards became [textlink="the Bench" link="WGLoreJudges"], and the [textlink="Common Writ" link="WGCommonWrit"] became the sector's law.
+  ## Not long after: The Invasion
+  The worlds the UN fleet had come for belonged to the Dynasty, and in time it turned its gaze to them. The Dynasty answered openly, and its Vanguard came to defend its claim. The two fought a long and bitter war. The United Nations called it a pacification. The Dynasty called it the Invasion.
+
+  Years of bloody conflict followed, with rebellion in the Freeports rampant and hard to put down. Tens of thousands died, and the derelicts of that conflict still linger in rings wrapped around the various worlds.
+
+  ## The Collapse
+  Neither side had won when [textlink="Kyphrus" link="WGLoreCollapse"], the sector's sun, fell in on itself and became a black hole. [textlink="The Unmooring" link="WGLoreUnmooring"] followed, coming in from the edge of the sector like a tide. Most of the UN fleet was out there to meet it, strung along the edge on its way to Dynasty worlds.
+
+  The [italic]Mandate[/italic] was the first ship to go quiet. Others followed her, one by one. A few returned long afterwards, with crews who were certain they had been gone an hour. When it was over, navies were shattered. Thousands had been swallowed whole by the darkness, and most were never seen again.
+
+  ## The Long Night
+  The six pillars began to wake as [textlink="the Lattice" link="WGLoreLattice"], but they woke one at a time. For forty days, the Unmooring came in through the gaps between them. United Nations engineers and Vanguard artificers had been enemies only days before. Now they worked side by side to brace the sleeping pillars and feed them power. The [italic]Halcyon[/italic]'s foundries ran without pause to supply them.
+
+  Through all of it, the inner worlds stayed whole. Clocks still kept their tick, and compasses still pointed to the poles. The Vanguard claims this was [textlink="the Sultan" link="WGLoreSultan"]'s doing, holding the core worlds together as the darkness consumed the ones she could not hold. Nobody has offered a better explanation.
+
+  When the last pillar woke, the Unmooring stopped at the edge of their reach. The war did not end with a treaty. It simply stopped.
+
+  ## The Caelestinus Accord
+  Once the Lattice stood, neither side could bear the thought of the other holding it after spilling so much blood. The United Nations and the Dynasty agreed to give the anchors and the station to a third party, sworn to neither of them. The station's jurists became [textlink="the Bench" link="WGLoreJudges"], and their [textlink="Common Writ" link="WGCommonWrit"] became the law of the sector. The war was set aside [textlink="until reality is safe" link="WGLoreAccord"].
+
+  ## Of late: Lantern Post
+  More recently, envoys of the [textlink="Astraeus Star Federation" link="WGAsf"] have settled at the sector's edge. By their reckoning, far more time has passed outside than anyone here has lived through. They say they are looking for something.
 
   ## Now
-  The [textlink="Reavers" link="WGLoreReavers"] rise from the people the sector broke. The [textlink="ADS" link="WGLoreAds"] wakes in the dark. Past the anchors, someone is singing. This is where you play.
+  [textlink="Ships still wander in" link="WGLoreReinforcements"] from the dark and head for the [italic]Halcyon[/italic]. The people aboard all left the same Earth, yet they cannot agree on when.
+
+  The [textlink="Reavers" link="WGLoreReavers"] take in those the sector has broken, and the [textlink="ADS" link="WGLoreAds"] stirs among its derelicts. Hives spread beneath Aerumna, and Chimera flesh drifts in on dead ships.
+
+  Past the anchors, someone is singing.
+
+  If the Lattice falls, everyone dies, whatever flag they fly. This is where you play.
 <!-- WOLFGATE END -->
 </Document>

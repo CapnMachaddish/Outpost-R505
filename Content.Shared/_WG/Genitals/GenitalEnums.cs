@@ -14,6 +14,18 @@ public enum GenitalSlot : byte
     Breasts,
 }
 
+/// <summary>Several organ slots: bit i stands for the <see cref="GenitalSlot"/> numbered i.</summary>
+[Flags, Serializable, NetSerializable]
+public enum GenitalSlotFlags : byte
+{
+    None = 0,
+    Penis = 1 << GenitalSlot.Penis,
+    Testicles = 1 << GenitalSlot.Testicles,
+    Vagina = 1 << GenitalSlot.Vagina,
+    Womb = 1 << GenitalSlot.Womb,
+    Breasts = 1 << GenitalSlot.Breasts,
+}
+
 /// <summary>Body regions clothing and undergarments can cover.</summary>
 [Flags, Serializable, NetSerializable]
 public enum GenitalRegion : byte

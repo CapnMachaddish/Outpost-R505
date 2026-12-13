@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Shared._Obelisk.Species.Components;
 using Content.Shared.Actions;
 using Content.Shared.Camera;
 using Content.Shared.Damage.Systems;
@@ -84,12 +83,6 @@ public sealed partial class BlackFlashSystem : EntitySystem
         if (TryComp<BlackFlashLastHitComponent>(args.User, out var lastHitComponent))
         {
             blackFlashChance *= 10;
-        }
-
-        if (HasComp<HydrakinComponent>(args.User))
-        {
-            blackFlashChance *= _cfg.GetCVar<float>("mono.fun.blackflash_hydrakin_chance_multiplier");
-            damageMult *= 2; // the birds have cursed energy
         }
 
         if (SwingRoll(_timing.CurTick.Value, GetNetEntity(args.User).Id, GetNetEntity(args.Weapon).Id) >= blackFlashChance)
@@ -189,6 +182,10 @@ public sealed partial class BlackFlashSystem : EntitySystem
 
     private void Detonate(EntityUid user, BlackFlashComponent settings, EntityUid target, Vector2 direction)
     {
+        // WOLFGATE: don't launch the locker or crate the user is inside
+        if (_transform.IsParentOf(Transform(target), user))
+            return;
+
         _stun.TryParalyze(target, settings.StunTime, false);
 
         var hitstop = EnsureComp<BlackFlashHitstopComponent>(target);

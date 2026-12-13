@@ -10,6 +10,11 @@
     DrinkIceBucket: 2
     BarSpoon: 3
     DrinkKegSteel: 2 # Frontier: kegs
+    # WOLFGATE(Billiards) START: a bar has a billiards table
+    WGBilliardsCue: 4
+    WGBilliardsTableFlatpack: 2
+    WGBilliardsTableLargeFlatpack: 1
+    # WOLFGATE END
     DrinkKegWood: 2 # Frontier: kegs
     DrinkKegPlastic: 2 # Frontier: kegs
     CustomDrinkJug: 2 #to allow for custom drinks in the soda/booze dispensers

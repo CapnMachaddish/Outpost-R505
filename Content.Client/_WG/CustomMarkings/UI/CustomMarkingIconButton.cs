@@ -11,13 +11,14 @@ public sealed class CustomMarkingIconButton : ContainerButton
 {
     public static readonly ResPath Icons = new("/Textures/_WG/CustomMarkings/editor.rsi");
 
-    /// <summary>How many times its drawn size an icon is shown at. A whole number keeps the pixel art crisp.</summary>
+    /// <summary>How many times its drawn size an icon is shown at unless told otherwise. A whole number keeps the pixel art crisp.</summary>
     public const int IconScale = 2;
 
     private readonly TextureRect _icon;
 
     /// <param name="icon">A state of <see cref="Icons"/>.</param>
-    public CustomMarkingIconButton(string icon, string tooltip)
+    /// <param name="scale">How many times its drawn size the icon is shown at.</param>
+    public CustomMarkingIconButton(string icon, string tooltip, int scale = IconScale)
     {
         AddStyleClass(StyleClassButton);
         AddStyleClass(StyleWolfgate.StyleClassCreatorIconButton);
@@ -27,7 +28,7 @@ public sealed class CustomMarkingIconButton : ContainerButton
         _icon = new TextureRect
         {
             Texture = sprites.Frame0(new SpriteSpecifier.Rsi(Icons, icon)),
-            TextureScale = new Vector2(IconScale, IconScale),
+            TextureScale = new Vector2(scale, scale),
             Stretch = TextureRect.StretchMode.KeepCentered,
             HorizontalAlignment = HAlignment.Center,
             VerticalAlignment = VAlignment.Center,

@@ -1,7 +1,10 @@
+using Content.Server._WG.BodyRig;
 using Content.Shared._Onyx.Targeting;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
+using Content.Shared._WG.Wolfmed.Compat;
+using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.CCVar;
@@ -19,6 +22,7 @@ public sealed partial class WolfmedExplosionSystem : EntitySystem
     [Dependency] private WoundDamageRoutingSystem _routing = default!;
     [Dependency] private AmputationSystem _amputation = default!;
     [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private WolfmedBodySystem _wolfBody = default!;
     [Dependency] private IRobustRandom _random = default!;
 
     /// <summary>Test seam: replaces every blast dismemberment roll with this value.</summary>
@@ -78,21 +82,37 @@ public sealed partial class WolfmedExplosionSystem : EntitySystem
         var chance = Math.Clamp((total - min) / (full - min), 0f, 1f) * _cfg.GetCVar(WolfmedCVars.BlastDismemberChance);
         var heads = _cfg.GetCVar(WolfmedCVars.BlastDismemberHead);
 
-        var limbs = new List<EntityUid>();
+        // Of a custom body first a kind of limb is picked, so spare limbs of one kind don't shield those of the others.
+        var custom = HasComp<BodyRigLimbsComponent>(body);
+        var kinds = new List<(BodyPartType Kind, List<EntityUid> Limbs)>();
         foreach (var (id, part) in _body.GetBodyChildren(body))
         {
             if (part.PartType == BodyPartType.Torso || part.PartType == BodyPartType.Head && !heads ||
-                !HasComp<WoundableComponent>(id))
+                !HasComp<WoundableComponent>(id) || !_wolfBody.MayDetach(id))
                 continue;
 
-            limbs.Add(id);
+            var kind = custom ? part.PartType : BodyPartType.Other;
+            var index = kinds.FindIndex(k => k.Kind == kind);
+            if (index >= 0)
+                kinds[index].Limbs.Add(id);
+            else
+                kinds.Add((kind, new List<EntityUid> { id }));
         }
 
         var severed = 0;
-        for (var rolls = 1 + (int) (total / full); rolls > 0 && limbs.Count > 0; rolls--)
+        for (var rolls = 1 + (int) (total / full); rolls > 0 && kinds.Count > 0; rolls--)
         {
-            var limb = _random.PickAndTake(limbs);
-            if ((ForcedRoll ?? _random.NextFloat()) < chance && _amputation.TryAmputate(body, limb))
+            var picked = _random.Pick(kinds);
+            var limb = _random.PickAndTake(picked.Limbs);
+            if (picked.Limbs.Count == 0)
+                kinds.Remove(picked);
+
+            if ((ForcedRoll ?? _random.NextFloat()) >= chance)
+                continue;
+
+            var attempt = new WolfmedSeverAttemptEvent(limb, total) { IsExplosion = true };
+            RaiseLocalEvent(body, ref attempt);
+            if (!attempt.Cancelled && _amputation.TryAmputate(body, limb))
                 severed++;
         }
 

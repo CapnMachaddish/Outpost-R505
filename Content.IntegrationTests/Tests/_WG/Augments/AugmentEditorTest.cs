@@ -64,11 +64,11 @@ public sealed class AugmentEditorTest
         await client.WaitAssertion(() =>
         {
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
-                .WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>
+                .WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>
                 {
                     [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 })
-                .WithAugmentImplants(new HashSet<ProtoId<WGAugmentPrototype>> { "WGAugmentLeftToolArm" });
+                .WithAugmentImplants(new HashSet<WGAugmentPick> { "WGAugmentLeftToolArm" });
 
             var editor = new WGAugmentEditor();
             editor.SetProfile(profile);
@@ -76,7 +76,7 @@ public sealed class AugmentEditorTest
 
             // The loadout lists the arm and its implant; picking the arm lists its choices.
             Assert.That(Descendants(editor).OfType<WGAugmentRowButton>().Count(), Is.EqualTo(2));
-            Descendants(editor).OfType<WGAugmentDoll>().Single().Selected = WGAugmentRegion.LeftArm;
+            Descendants(editor).OfType<WGAugmentDoll>().Single().Selected = (WGAugmentPlace) WGAugmentSlot.LeftArm;
             editor.SetProfile(profile);
 
             var cards = Descendants(editor).OfType<WGAugmentRowButton>().Where(card => card.ToggleMode).ToList();

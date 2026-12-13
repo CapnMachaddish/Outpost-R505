@@ -1,4 +1,5 @@
 using Content.Server.Atmos.Components;
+using Content.Shared._WG.Performance;
 using Content.Shared.Atmos.Components;
 using Robust.Shared.Map.Components;
 
@@ -19,6 +20,8 @@ public sealed partial class AtmosphereSystem
     private void WGInitializeGridCache()
     {
         SubscribeLocalEvent<GridAtmosphereComponent, EntityUnpausedEvent>(OnWGGridUnpaused);
+        Subs.CVar(_cfg, WGPerformanceCVars.UnattendedAtmosSlowdown, value => _wgUnattendedSlowdown = value, true);
+        Subs.CVar(_cfg, WGPerformanceCVars.IdleAtmosDevicesRest, value => WGIdleDevicesRest = value, true);
     }
 
     private void OnWGGridUnpaused(Entity<GridAtmosphereComponent> ent, ref EntityUnpausedEvent args) => WGAtmospheresChanged();

@@ -6,6 +6,9 @@
   components:
   - type: StorageFill
     contents:
+      - id: Bonesetter # WOLFGATE(Wolfmed): stock surgical duffels for fracture care and anesthesia
+      - id: ClothingHandsGlovesNitrile # WOLFGATE(Wolfmed): stock surgical duffels for fracture care and anesthesia
+      - id: ClothingMaskBreath # WOLFGATE(Wolfmed): stock surgical duffels for fracture care and anesthesia
       - id: Hemostat
       - id: SawElectric # Shitmed Change
       - id: Drill
@@ -24,6 +27,8 @@
   components:
   - type: StorageFill
     contents:
+      - id: Bonesetter # WOLFGATE(Wolfmed): stock surgical duffels for fracture care and anesthesia
+      - id: ClothingMaskBreath # WOLFGATE(Wolfmed): stock surgical duffels for fracture care and anesthesia
       - id: Hemostat
       - id: SawAdvanced
       - id: Drill
@@ -33,6 +38,7 @@
       - id: ClothingHandsGlovesNitrile
       - id: EmergencyRollerBedSpawnFolded
       - id: BoneGel # Shitmed Change
+      - id: WGWolfmedSkinGraft # WOLFGATE(Wolfmed): advanced surgical duffels probably should also have a skin graft
       - id: NitrousOxideTankFilled # Mono
 
 - type: entity

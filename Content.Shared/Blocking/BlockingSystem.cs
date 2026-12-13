@@ -129,7 +129,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
 
     private void OnGetActions(EntityUid uid, BlockingComponent component, GetItemActionsEvent args)
     {
-        if (component.BlockAction) // Mono
+        if (component.BlockAction && component.IsClothing) // Mono // WOLFGATE(MeleeCombat): a hand shield is raised by the melee guard, not its own action
             args.AddAction(ref component.BlockingToggleActionEntity, component.BlockingToggleAction);
     }
 
@@ -179,7 +179,7 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         args.Handled = true;
     }
 
-    private void OnShutdown(EntityUid uid, BlockingComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, BlockingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         //In theory the user should not be null when this fires off
         if (component.User is { } user) // Mono - better nullable check
@@ -379,10 +379,18 @@ public sealed partial class BlockingSystem : SharedBlockingSystem // Mono
         if (!_toggle.IsActivated(uid)) // Goobstation
             fraction = 0f;
         var modifier = component.IsBlocking ? component.ActiveBlockDamageModifier : component.PassiveBlockDamageModifer;
+        // WOLFGATE(MeleeCombat) START: a hand shield blocks only raised in a guard, so it shows those numbers
+        var raisedOnly = !BlocksLowered(uid, component);
+        if (raisedOnly)
+        {
+            fraction = _toggle.IsActivated(uid) ? component.ActiveBlockFraction : 0f;
+            modifier = component.ActiveBlockDamageModifier;
+        }
+        // WOLFGATE END
 
         var msg = new FormattedMessage();
             msg.AddMarkupOrThrow(
-            Loc.GetString((component.IsClothing ? "blocking-fraction-armor" : "blocking-fraction"),
+            Loc.GetString(raisedOnly ? "wg-blocking-fraction-raised" : (component.IsClothing ? "blocking-fraction-armor" : "blocking-fraction"), // WOLFGATE(MeleeCombat)
             ("value", MathF.Round(fraction * 100, 1)))
         );
 

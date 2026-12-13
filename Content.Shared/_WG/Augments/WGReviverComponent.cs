@@ -66,6 +66,10 @@ public sealed partial class WGReviverComponent : Component
     [DataField]
     public float Infused;
 
+    /// <summary>It has told its owner it can't restart this arrest.</summary>
+    [DataField]
+    public bool Refused;
+
     /// <summary>When it can fire again.</summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan ReadyAt;

@@ -60,6 +60,7 @@ take a `defaultOn` field for this, and only the non-default state is stored. `Bo
 - [`Content.Shared/_Common/Consent/SharedConsentSystem.cs`](../../../Content.Shared/_Common/Consent/SharedConsentSystem.cs)
   - toggle defaults
   - an unset toggle takes its default
+- [`Resources/Prototypes/_Mono/Actions/cortical_borer.yml`](../../../Resources/Prototypes/_Mono/Actions/cortical_borer.yml): a borer driving a downed host can still let go
 - [`Resources/Prototypes/_NF/Events/events.yml`](../../../Resources/Prototypes/_NF/Events/events.yml)
   - the only borer event, stations only
   - borers spawn on stations, never ships or the central station

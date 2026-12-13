@@ -122,6 +122,10 @@ ent-WGDrinkIrnBruCan = Irn-Bru can
     .desc = A luminous orange soda. Nobody has ever managed to name the flavour.
 ent-WGDrinkDandelionBurdockCan = dandelion and burdock can
     .desc = A dark, fizzy root soda, sweet and herbal.
+ent-WGDrinkEggnogGlass = glass of eggnog
+    .desc = Creamy eggnog served in a glass.
+ent-WGDrinkKegEggnog = eggnog keg
+    .desc = A plastic keg filled to the brim with creamy eggnog.
 
 ## The vendor
 

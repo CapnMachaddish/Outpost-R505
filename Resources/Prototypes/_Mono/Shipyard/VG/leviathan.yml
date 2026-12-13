@@ -20,6 +20,11 @@
   - Frigate
   engine:
   - NFR
+  # WOLFGATE(ShipShields) START: its broadside guns heat the hull at 15% of their damage, as the RAC-30 and AC-35 do
+  addComponents:
+  - type: WGShipFireHeat
+    damageShare: 0.15
+  # WOLFGATE END
 
 - type: gameMap
   id: Leviathan

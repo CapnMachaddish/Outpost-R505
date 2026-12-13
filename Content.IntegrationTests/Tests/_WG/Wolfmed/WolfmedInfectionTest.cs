@@ -10,6 +10,7 @@ using Content.Shared._Onyx.Medical;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
+using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared._WG.Wolfmed.EntityEffects;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Alert;
@@ -19,6 +20,7 @@ using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Configuration;
@@ -586,6 +588,42 @@ public sealed class WolfmedInfectionTest : WolfmedGameTest
             // And the charred arm goes at its own 480.
             necrosis.Update(280f);
             Assert.That(necrosis.IsNecrotic(charred), Is.True);
+        });
+    }
+
+    /// <summary>A severed limb's examine says how far it has gone off, the same clock reattachment checks.</summary>
+    [Test]
+    public async Task SeveredLimbExamineShowsDecayTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var examine = entities.System<ExamineSystemShared>();
+            var timing = server.ResolveDependency<Robust.Shared.Timing.IGameTiming>();
+            var grace = entities.System<WolfmedInfectionSystem>().Profile.ReattachGrace;
+
+            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var onlooker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
+            Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(arm), Is.True, "the arm would not come off.");
+
+            string Look(TimeSpan off)
+            {
+                entities.GetComponent<WolfmedNecrosisComponent>(arm).DetachedAt = timing.CurTime - off;
+                return examine.GetExamineText(arm, onlooker).ToString();
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Look(TimeSpan.Zero), Does.Contain("still looks fresh"));
+                Assert.That(Look(grace * 0.5), Does.Contain("looks somewhat fresh"));
+                Assert.That(Look(grace * 0.9), Does.Contain("doesn't look very fresh"));
+                Assert.That(Look(grace + TimeSpan.FromMinutes(1)), Does.Contain("looks dead."));
+            });
         });
     }
 

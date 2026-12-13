@@ -46,13 +46,25 @@
   - type: Damageable
     damageContainer: StructuralInorganic
     damageModifierSet: StructuralMetallic
-  # A full-speed wall hit costs about 55 (WGVehicleImpactDamageSystem, Light), so a dozen wreck it.
+  # A full-speed wall hit costs about 55 (WGVehicleImpactDamageSystem, Light), so a dozen wreck it. A wrecked tug breaks
+  # up loudly into scrap where it stood rather than vanishing.
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
         damage: 600
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 2
+            max: 4
+          PartRodMetal1:
+            min: 1
+            max: 2
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   # Drawn over the rider when it faces up or down the screen, like the ride-on ATV (WGTugVisualsSystem).
@@ -65,8 +77,10 @@
     position: Stand
     buckleOffset: "0.1, -0.05"
     unbuckleDistanceSquared: 0.09
+  # A luggage cart, not a tank: it stops at furniture and machines instead of smashing them (WGVehicleSmash rules).
   - type: GridVehicleMover
     weightClass: Light
+    canSmash: false
     freeSteering: true
     maxRotationSpeedDegrees: 110
     rotationAccelerationDegrees: 220

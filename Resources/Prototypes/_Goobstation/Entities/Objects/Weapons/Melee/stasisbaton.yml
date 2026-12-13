@@ -25,9 +25,11 @@
       path: /Audio/Weapons/eblademiss.ogg
       params:
         variation: 0.250
-  - type: StaminaDamageOnHit
-    damage: 75
-    sound: /Audio/Weapons/egloves.ogg
+  # WOLFGATE(MeleeCombat) START: batons are clubs in melee
+  # - type: StaminaDamageOnHit
+  #   damage: 75
+  #   sound: /Audio/Weapons/egloves.ogg
+  # WOLFGATE END
   - type: UseDelay
   - type: Item
     size: Small

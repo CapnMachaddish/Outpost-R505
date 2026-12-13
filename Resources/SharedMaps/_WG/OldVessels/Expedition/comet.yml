@@ -6352,8 +6352,8 @@ entities:
     components:
     - type: Transform
       parent: 1
-      rot: 1.5707963267948966 rad
-      pos: 7.5,15.5
+      rot: -1.5707963267948966 rad
+      pos: 8.5,15.5
 - proto: GravityGeneratorMini
   entities:
   - uid: 792

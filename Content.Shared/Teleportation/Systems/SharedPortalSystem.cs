@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Shared.Ghost;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
@@ -47,8 +47,24 @@ public abstract partial class SharedPortalSystem : EntitySystem
     {
         SubscribeLocalEvent<PortalComponent, StartCollideEvent>(OnCollide);
         SubscribeLocalEvent<PortalComponent, EndCollideEvent>(OnEndCollide);
+        SubscribeLocalEvent<PortalComponent, ComponentShutdown>(OnPortalShutdown); // WOLFGATE: clear dangling EnteredPortal refs before PVS serializes them
         SubscribeLocalEvent<PortalComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
     }
+
+    // WOLFGATE START: clear dangling EnteredPortal references when a portal is deleted
+    private void OnPortalShutdown(EntityUid uid, PortalComponent component, ComponentShutdown args)
+    {
+        var query = EntityQueryEnumerator<PortalTimeoutComponent>();
+        while (query.MoveNext(out var ent, out var timeout))
+        {
+            if (timeout.EnteredPortal != uid)
+                continue;
+
+            timeout.EnteredPortal = null;
+            Dirty(ent, timeout);
+        }
+    }
+    // WOLFGATE END
 
     private void OnGetVerbs(EntityUid uid, PortalComponent component, GetVerbsEvent<AlternativeVerb> args)
     {

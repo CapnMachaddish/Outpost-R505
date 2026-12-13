@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Construction.Components;
 using Content.Shared._Goobstation.Construction;
+using Content.Shared._WG.Billiards; // WOLFGATE(Billiards)
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
@@ -294,6 +295,7 @@ namespace Content.Server.Construction
             {
                 Log.Error($"Initial construction does not have a valid target entity! It is missing a ConstructionComponent.\nGraph: {graph.ID}, Initial Target: {edge.Target}, Ent. Prototype: {newEntityProto}\nCreated Entity {ToPrettyString(newEntity)} will be deleted.");
                 Del(newEntity); // Screw you, make proper construction graphs.
+                FailCleanup(); // WOLFGATE(Cooking): left the material container behind, blocking every later craft
                 return null;
             }
 
@@ -546,6 +548,12 @@ namespace Content.Server.Construction
 
             var mapPos = _transformSystem.ToMapCoordinates(location);
             var predicate = GetPredicate(constructionPrototype.CanBuildInImpassable, mapPos);
+
+            // WOLFGATE(Billiards) START: a multi-tile footprint is in reach from its nearest tile
+            var reach = new WGConstructionReachEvent(constructionPrototype, user, location, angle);
+            RaiseLocalEvent(ref reach);
+            mapPos = _transformSystem.ToMapCoordinates(reach.Target);
+            // WOLFGATE END
 
             if (!_interactionSystem.InRangeUnobstructed(user, mapPos, predicate: predicate))
             {

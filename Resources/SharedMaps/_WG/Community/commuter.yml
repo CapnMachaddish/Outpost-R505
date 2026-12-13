@@ -347,12 +347,16 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -3.5,-2.5
+    - type: Docking
+      name: wg-dock-label-port
   - uid: 14
     components:
     - type: Transform
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 6.5,-2.5
+    - type: Docking
+      name: wg-dock-label-starboard
 - proto: APCBasic
   entities:
   - uid: 187

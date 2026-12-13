@@ -334,6 +334,25 @@ public sealed partial class WolfmedBodyTemperatureSystem : EntitySystem
         Tick(body, 0.0001f);
     }
 
+    /// <summary>
+    /// Pulls an overheated core toward the surface, closing the share of its gap that a time constant of
+    /// <paramref name="tau"/> seconds closes in <paramref name="seconds"/>, never under normal or under the surface. A
+    /// way out the recovery time does not model: the Moyo vent's exhaust. The inputs follow on the next tick.
+    /// </summary>
+    public void CoolCore(EntityUid body, float seconds, float tau)
+    {
+        if (!TryComp(body, out WolfmedBodyTemperatureComponent? comp) || float.IsNaN(comp.Core) ||
+            !TryComp(body, out TemperatureComponent? temperature) || GetLines(body) is not { } lines)
+            return;
+
+        // The skin as it is now: the caller has usually just cooled it, and comp.Surface is the last tick's reading.
+        var target = MathF.Max(temperature.CurrentTemperature, lines.Normal);
+        if (comp.Core <= target)
+            return;
+
+        comp.Core -= (comp.Core - target) * Fraction(seconds, tau);
+    }
+
     /// <summary>Heat stroke: the core past the heat line with no grace holding it off. Its brain drain runs.</summary>
     public bool InHeatStroke(EntityUid body) =>
         TryComp(body, out WolfmedBodyTemperatureComponent? comp) && comp.HeatOut >= 1f;

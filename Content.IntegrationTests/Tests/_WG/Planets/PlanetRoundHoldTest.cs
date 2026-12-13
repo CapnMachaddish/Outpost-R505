@@ -39,6 +39,8 @@ public sealed class PlanetRoundHoldTest
 
         await EnableSlowWorlds(pair, cap: 600f);
         var layers = await Prebuild(pair);
+        // The pooled server keeps its preset across tests, so the Sandbox one set below is put back.
+        var preset = ticker.Preset;
 
         try
         {
@@ -70,6 +72,7 @@ public sealed class PlanetRoundHoldTest
         }
         finally
         {
+            await server.WaitPost(() => ticker.SetGamePreset(preset));
             await Teardown(pair, layers);
         }
 
@@ -87,6 +90,8 @@ public sealed class PlanetRoundHoldTest
 
         await EnableSlowWorlds(pair, cap: 1f);
         var layers = await Prebuild(pair);
+        // The pooled server keeps its preset across tests, so the Sandbox one set below is put back.
+        var preset = ticker.Preset;
 
         try
         {
@@ -106,6 +111,7 @@ public sealed class PlanetRoundHoldTest
         }
         finally
         {
+            await server.WaitPost(() => ticker.SetGamePreset(preset));
             await Teardown(pair, layers);
         }
 

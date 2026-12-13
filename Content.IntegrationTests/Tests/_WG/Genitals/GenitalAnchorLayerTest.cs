@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text.Json;
+using Content.Client._WG.BodyRig;
 using Content.Client._WG.Genitals;
 using Content.Client.Humanoid;
 using Content.Client.Lobby;
@@ -346,6 +347,78 @@ public sealed class GenitalAnchorLayerTest
                     entMan.DeleteEntity(doll);
                 if (entMan.EntityExists(resomi))
                     entMan.DeleteEntity(resomi);
+            });
+        }
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A custom body draws a doll's anatomy its own way, and the shipped art is back once it is taken off.</summary>
+    [Test]
+    public async Task CustomBodyDrawsAnatomyTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var client = pair.Client;
+        var entMan = client.EntMan;
+        var sprites = client.System<SpriteSystem>();
+        var humanoid = client.System<HumanoidAppearanceSystem>();
+        var bodies = client.System<BodyRigSystem>();
+
+        await GenitalConsentTestHelpers.SetPlayerConsent(pair, MasterToggle);
+        EntityUid doll = default;
+
+        try
+        {
+            await client.WaitPost(() =>
+            {
+                doll = entMan.SpawnEntity(HumanDoll, MapCoordinates.Nullspace);
+                humanoid.LoadProfile(doll, MakeProfile().WithGenitals(FullProfile()));
+            });
+            await pair.RunTicksSync(1);
+            RSI shipped = null;
+            await client.WaitAssertion(() => shipped = Breasts());
+
+            await client.WaitPost(() =>
+            {
+                var rig = bodies.Template("Human", Sex.Male)!;
+                var hash = Content.Server._WG.BodyRig.BodyRigSystem.Hash(rig);
+                bodies.Remember(hash, rig);
+                entMan.GetComponent<HumanoidAppearanceComponent>(doll).BodyRig = hash;
+                bodies.Refresh(doll);
+            });
+            await pair.RunTicksSync(5);
+
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(bodies.IsWorn(doll), Is.True, "The doll isn't drawn with the custom body.");
+                Assert.That(Breasts(), Is.Not.SameAs(shipped));
+            });
+
+            await client.WaitPost(() =>
+            {
+                entMan.GetComponent<HumanoidAppearanceComponent>(doll).BodyRig = null;
+                bodies.Refresh(doll);
+            });
+            await pair.RunTicksSync(5);
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(bodies.IsWorn(doll), Is.False);
+                Assert.That(Breasts(), Is.SameAs(shipped));
+            });
+
+            RSI Breasts()
+            {
+                var sprite = DollSprite(entMan, doll);
+                AssertVisible(sprites, sprite, "wg-gen-under-breasts");
+                return sprites.TryGetLayer((sprite.Owner, sprite.Comp), "wg-gen-under-breasts", out var layer, false) ? layer.ActualRsi : null;
+            }
+        }
+        finally
+        {
+            await client.WaitPost(() =>
+            {
+                if (entMan.EntityExists(doll))
+                    entMan.DeleteEntity(doll);
             });
         }
 

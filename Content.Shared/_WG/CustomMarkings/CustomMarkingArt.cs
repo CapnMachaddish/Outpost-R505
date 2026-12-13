@@ -9,7 +9,8 @@ namespace Content.Shared._WG.CustomMarkings;
 /// <summary>
 /// A custom marking as it is drawn. Its pixels: one frame, or several for an animated marking, each four facings on
 /// a sheet laid out the way an RSI state is, south and north on the top row and east and west below. How long each
-/// frame shows. Which pixels of the body under it are erased. And which of its own pixels glow.
+/// frame shows. Which pixels of the body under it are erased. And which of its own pixels glow. A facing is
+/// <see cref="Size"/> pixels square: 32, or 64 for art drawn on a 64 pixel custom body.
 /// </summary>
 public sealed class CustomMarkingArt
 {
@@ -20,6 +21,18 @@ public sealed class CustomMarkingArt
 
     /// <summary>An art pixel at least this opaque hides what is under it.</summary>
     private const byte SolidAlpha = 128;
+
+    /// <summary>Width and height of one facing: <see cref="FrameSize"/>, or <see cref="LargeFrameSize"/>.</summary>
+    public int Size { get; private set; }
+
+    /// <summary>Width and height of one frame's sheet of four facings.</summary>
+    public int SheetWidth => SheetSizeFor(Size);
+
+    /// <summary>Size of one frame's sheet as raw RGBA bytes.</summary>
+    public int FrameBytes => PixelBytesFor(Size);
+
+    /// <summary>Size of an erase mask, and of one frame's glow mask.</summary>
+    public int MaskBytes => EraseBytesFor(Size);
 
     /// <summary>
     /// Straight-alpha RGBA, one frame's sheet after another, each row by row. A fully transparent pixel is always
@@ -34,7 +47,7 @@ public sealed class CustomMarkingArt
     /// The pixels of the body this marking hides, as a <see cref="CustomMarkingErase"/> mask. The same for every
     /// frame.
     /// </summary>
-    public readonly byte[] Erase = new byte[EraseBytes];
+    public byte[] Erase { get; private set; }
 
     /// <summary>
     /// The pixels that glow, drawn unshaded so they stay bright in the dark: a <see cref="CustomMarkingErase"/> mask
@@ -49,18 +62,27 @@ public sealed class CustomMarkingArt
     /// </summary>
     public bool PingPong;
 
-    public CustomMarkingArt()
+    /// <summary>A still, blank marking.</summary>
+    /// <param name="size">The canvas: <see cref="FrameSize"/>, or <see cref="LargeFrameSize"/>.</param>
+    public CustomMarkingArt(int size = FrameSize)
     {
-        Pixels = new byte[PixelBytes];
+        if (!IsValidCanvas(size))
+            throw new ArgumentOutOfRangeException(nameof(size));
+
+        Size = size;
+        Pixels = new byte[PixelBytesFor(size)];
         _frameTimes = new[] { DefaultFrameTime };
-        Glow = new byte[EraseBytes];
+        Erase = new byte[EraseBytesFor(size)];
+        Glow = new byte[EraseBytesFor(size)];
     }
 
-    private CustomMarkingArt(byte[] pixels, int[] frameTimes, byte[]? glow = null)
+    private CustomMarkingArt(int size, byte[] pixels, int[] frameTimes, byte[]? glow = null)
     {
+        Size = size;
         Pixels = pixels;
         _frameTimes = frameTimes;
-        Glow = glow ?? new byte[frameTimes.Length * EraseBytes];
+        Erase = new byte[EraseBytesFor(size)];
+        Glow = glow ?? new byte[frameTimes.Length * EraseBytesFor(size)];
     }
 
     public int Frames => _frameTimes.Length;
@@ -74,22 +96,29 @@ public sealed class CustomMarkingArt
     /// and null masks are a still marking's and no mask. Everything is copied; glow on an undrawn pixel is dropped.
     /// </summary>
     /// <param name="maxFrames">Most frames to accept.</param>
+    /// <param name="size">The canvas the sheets are for; null for any other size than 32 and 64.</param>
     public static CustomMarkingArt? FromPixels(
         byte[]? rgba,
         int[]? frameTimes = null,
         byte[]? erase = null,
         int maxFrames = MaxFrames,
         bool pingPong = false,
-        byte[]? glow = null)
+        byte[]? glow = null,
+        int size = FrameSize)
     {
-        if (rgba == null || rgba.Length == 0 || rgba.Length % PixelBytes != 0)
+        if (!IsValidCanvas(size))
             return null;
 
-        var frames = rgba.Length / PixelBytes;
+        var frameBytes = PixelBytesFor(size);
+        var maskBytes = EraseBytesFor(size);
+        if (rgba == null || rgba.Length == 0 || rgba.Length % frameBytes != 0)
+            return null;
+
+        var frames = rgba.Length / frameBytes;
         if (frames > Math.Min(maxFrames, MaxFrames)
             || frameTimes != null && frameTimes.Length != frames
-            || erase != null && erase.Length != EraseBytes
-            || glow != null && glow.Length != frames * EraseBytes)
+            || erase != null && erase.Length != maskBytes
+            || glow != null && glow.Length != frames * maskBytes)
             return null;
 
         var pixels = new byte[rgba.Length];
@@ -110,7 +139,7 @@ public sealed class CustomMarkingArt
             times[i] = frameTimes == null ? DefaultFrameTime : Math.Clamp(frameTimes[i], MinFrameTime, MaxFrameTime);
         }
 
-        var art = new CustomMarkingArt(pixels, times) { PingPong = pingPong && frames > 2 };
+        var art = new CustomMarkingArt(size, pixels, times) { PingPong = pingPong && frames > 2 };
         erase?.CopyTo(art.Erase, 0);
         if (glow != null)
             art.SetGlowMask(glow);
@@ -120,7 +149,7 @@ public sealed class CustomMarkingArt
 
     public CustomMarkingArt Clone()
     {
-        var copy = new CustomMarkingArt(Pixels.AsSpan().ToArray(), _frameTimes.AsSpan().ToArray(), Glow.AsSpan().ToArray())
+        var copy = new CustomMarkingArt(Size, Pixels.AsSpan().ToArray(), _frameTimes.AsSpan().ToArray(), Glow.AsSpan().ToArray())
         {
             PingPong = PingPong,
         };
@@ -131,11 +160,80 @@ public sealed class CustomMarkingArt
     /// <summary>Becomes a copy of other art: its frames, their times, its erase mask and what glows.</summary>
     public void Restore(CustomMarkingArt other)
     {
+        Size = other.Size;
         Pixels = other.Pixels.AsSpan().ToArray();
         _frameTimes = other._frameTimes.AsSpan().ToArray();
         Glow = other.Glow.AsSpan().ToArray();
-        other.Erase.CopyTo(Erase, 0);
+        Erase = other.Erase.AsSpan().ToArray();
         PingPong = other.PingPong;
+    }
+
+    /// <summary>
+    /// A copy on another canvas, every frame moved by an offset: art for a 32 frame goes into a larger canvas at
+    /// the frame's corner, and back by the negative offset. What falls off the canvas is lost, and so is the erase
+    /// mask, which only a 32 canvas uses.
+    /// </summary>
+    public CustomMarkingArt Resized(int size, int left, int top)
+    {
+        var times = _frameTimes.AsSpan().ToArray();
+        var resized = new CustomMarkingArt(size, new byte[Frames * PixelBytesFor(size)], times) { PingPong = PingPong };
+        for (var frame = 0; frame < Frames; frame++)
+        {
+            for (var facing = 0; facing < Facings; facing++)
+            {
+                for (var y = 0; y < Size; y++)
+                {
+                    for (var x = 0; x < Size; x++)
+                    {
+                        var (toX, toY) = (x + left, y + top);
+                        if (!InFrame(toX, toY, size) || GetPixel(frame, facing, x, y) is not { A: > 0 } pixel)
+                            continue;
+
+                        resized.SetPixel(frame, facing, toX, toY, pixel);
+                        resized.SetGlow(frame, facing, toX, toY, IsGlowing(frame, facing, x, y));
+                    }
+                }
+            }
+        }
+
+        return resized;
+    }
+
+    /// <summary>A copy with every drawn pixel's opacity multiplied by a scale, up to full. No pixel fades out entirely.</summary>
+    public CustomMarkingArt Faded(float scale)
+    {
+        var faded = Clone();
+        ScaleAlpha(faded.Pixels, scale);
+        return faded;
+    }
+
+    /// <summary>A copy of straight-alpha RGBA with every drawn pixel's opacity multiplied by a scale, up to full.</summary>
+    public static byte[] FadeAlpha(byte[] rgba, float scale)
+    {
+        var faded = (byte[]) rgba.Clone();
+        ScaleAlpha(faded, scale);
+        return faded;
+    }
+
+    private static void ScaleAlpha(byte[] rgba, float scale)
+    {
+        for (var i = 3; i < rgba.Length; i += 4)
+        {
+            if (rgba[i] != 0)
+                rgba[i] = (byte) Math.Clamp((int) MathF.Round(rgba[i] * scale), 1, byte.MaxValue);
+        }
+    }
+
+    /// <summary>The opacity of the most opaque pixel of straight-alpha RGBA; 0 when none is drawn.</summary>
+    public static byte MaxAlpha(byte[] rgba)
+    {
+        byte most = 0;
+        for (var i = 3; i < rgba.Length; i += 4)
+        {
+            most = Math.Max(most, rgba[i]);
+        }
+
+        return most;
     }
 
     /// <summary>Whether nothing is drawn on any facing of any frame. The erase mask doesn't count.</summary>
@@ -162,12 +260,19 @@ public sealed class CustomMarkingArt
 
     public bool SamePixels(CustomMarkingArt other)
     {
-        return Pixels.AsSpan().SequenceEqual(other.Pixels);
+        return Size == other.Size && Pixels.AsSpan().SequenceEqual(other.Pixels);
     }
 
-    public static bool InFrame(int x, int y)
+    /// <summary>Whether a point lies on a facing of a canvas of a size.</summary>
+    public static bool InFrame(int x, int y, int size)
     {
-        return x >= 0 && y >= 0 && x < FrameSize && y < FrameSize;
+        return x >= 0 && y >= 0 && x < size && y < size;
+    }
+
+    /// <summary>Whether a point lies on a facing of this art.</summary>
+    public bool OnCanvas(int x, int y)
+    {
+        return InFrame(x, y, Size);
     }
 
     /// <summary>The nearest pixel value to a colour. Rounds, where the colour's own byte properties cut off.</summary>
@@ -186,9 +291,9 @@ public sealed class CustomMarkingArt
         return new Color(pixel.R, pixel.G, pixel.B, pixel.A);
     }
 
-    private static int Offset(int frame, int facing, int x, int y)
+    private int Offset(int frame, int facing, int x, int y)
     {
-        return frame * PixelBytes + ((facing / 2 * FrameSize + y) * SheetSize + facing % 2 * FrameSize + x) * 4;
+        return frame * FrameBytes + ((facing / 2 * Size + y) * SheetWidth + facing % 2 * Size + x) * 4;
     }
 
     public Rgba32 GetPixel(int frame, int facing, int x, int y)
@@ -203,7 +308,7 @@ public sealed class CustomMarkingArt
         if (pixel.A == 0)
         {
             pixel = default;
-            CustomMarkingErase.Set(Glow.AsSpan(frame * EraseBytes, EraseBytes), facing, x, y, false);
+            CustomMarkingErase.Set(Glow.AsSpan(frame * MaskBytes, MaskBytes), facing, x, y, false, Size);
         }
 
         var i = Offset(frame, facing, x, y);
@@ -219,12 +324,12 @@ public sealed class CustomMarkingArt
 
     public void Clear(int frame, int facing)
     {
-        for (var y = 0; y < FrameSize; y++)
+        for (var y = 0; y < Size; y++)
         {
-            Pixels.AsSpan(Offset(frame, facing, 0, y), FrameSize * 4).Clear();
+            Pixels.AsSpan(Offset(frame, facing, 0, y), Size * 4).Clear();
         }
 
-        CustomMarkingErase.Clear(Glow.AsSpan(frame * EraseBytes, EraseBytes), facing);
+        CustomMarkingErase.Clear(Glow.AsSpan(frame * MaskBytes, MaskBytes), facing, Size);
     }
 
     /// <summary>
@@ -233,25 +338,25 @@ public sealed class CustomMarkingArt
     /// </summary>
     private void Redraw(int frame, int source, int target, Func<int, int, (int X, int Y)> from)
     {
-        var before = new Rgba32[FrameSize * FrameSize];
-        var glowed = new bool[FrameSize * FrameSize];
-        for (var y = 0; y < FrameSize; y++)
+        var before = new Rgba32[Size * Size];
+        var glowed = new bool[Size * Size];
+        for (var y = 0; y < Size; y++)
         {
-            for (var x = 0; x < FrameSize; x++)
+            for (var x = 0; x < Size; x++)
             {
-                before[y * FrameSize + x] = GetPixel(frame, source, x, y);
-                glowed[y * FrameSize + x] = IsGlowing(frame, source, x, y);
+                before[y * Size + x] = GetPixel(frame, source, x, y);
+                glowed[y * Size + x] = IsGlowing(frame, source, x, y);
             }
         }
 
-        for (var y = 0; y < FrameSize; y++)
+        for (var y = 0; y < Size; y++)
         {
-            for (var x = 0; x < FrameSize; x++)
+            for (var x = 0; x < Size; x++)
             {
                 var (fromX, fromY) = from(x, y);
-                var inFrame = InFrame(fromX, fromY);
-                SetPixel(frame, target, x, y, inFrame ? before[fromY * FrameSize + fromX] : default);
-                CustomMarkingErase.Set(Glow.AsSpan(frame * EraseBytes, EraseBytes), target, x, y, inFrame && glowed[fromY * FrameSize + fromX]);
+                var inFrame = OnCanvas(fromX, fromY);
+                SetPixel(frame, target, x, y, inFrame ? before[fromY * Size + fromX] : default);
+                CustomMarkingErase.Set(Glow.AsSpan(frame * MaskBytes, MaskBytes), target, x, y, inFrame && glowed[fromY * Size + fromX], Size);
             }
         }
     }
@@ -259,7 +364,7 @@ public sealed class CustomMarkingArt
     /// <summary>Copies one facing onto another, mirrored left to right when <paramref name="mirror"/> is set.</summary>
     public void CopyFacing(int frame, int from, int to, bool mirror)
     {
-        Redraw(frame, from, to, (x, y) => (mirror ? FrameSize - 1 - x : x, y));
+        Redraw(frame, from, to, (x, y) => (mirror ? Size - 1 - x : x, y));
     }
 
     /// <summary>
@@ -282,7 +387,7 @@ public sealed class CustomMarkingArt
     /// <param name="allowed">Where the fill may go, by x and y. Null lets it go anywhere on the facing.</param>
     public void Fill(int frame, int facing, int x, int y, Rgba32 pixel, Func<int, int, bool>? allowed = null)
     {
-        if (!InFrame(x, y) || allowed != null && !allowed(x, y))
+        if (!OnCanvas(x, y) || allowed != null && !allowed(x, y))
             return;
 
         var target = GetPixel(frame, facing, x, y);
@@ -301,7 +406,7 @@ public sealed class CustomMarkingArt
 
         void Spread(int nextX, int nextY)
         {
-            if (InFrame(nextX, nextY)
+            if (OnCanvas(nextX, nextY)
                 && (allowed == null || allowed(nextX, nextY))
                 && GetPixel(frame, facing, nextX, nextY) == target
                 && SetPixel(frame, facing, nextX, nextY, pixel))
@@ -315,11 +420,11 @@ public sealed class CustomMarkingArt
     /// </summary>
     public void FillGlow(int frame, int facing, int x, int y, bool glowing)
     {
-        if (!InFrame(x, y) || GetPixel(frame, facing, x, y) is not { A: > 0 } target)
+        if (!OnCanvas(x, y) || GetPixel(frame, facing, x, y) is not { A: > 0 } target)
             return;
 
-        var seen = new bool[FrameSize * FrameSize];
-        seen[y * FrameSize + x] = true;
+        var seen = new bool[Size * Size];
+        seen[y * Size + x] = true;
         var open = new Stack<(int X, int Y)>();
         open.Push((x, y));
         while (open.TryPop(out var at))
@@ -333,10 +438,10 @@ public sealed class CustomMarkingArt
 
         void Spread(int nextX, int nextY)
         {
-            if (!InFrame(nextX, nextY) || seen[nextY * FrameSize + nextX] || GetPixel(frame, facing, nextX, nextY) != target)
+            if (!OnCanvas(nextX, nextY) || seen[nextY * Size + nextX] || GetPixel(frame, facing, nextX, nextY) != target)
                 return;
 
-            seen[nextY * FrameSize + nextX] = true;
+            seen[nextY * Size + nextX] = true;
             open.Push((nextX, nextY));
         }
     }
@@ -350,9 +455,9 @@ public sealed class CustomMarkingArt
         var copy = Clone();
         for (var facing = 0; facing < Facings; facing++)
         {
-            for (var y = 0; y < FrameSize; y++)
+            for (var y = 0; y < Size; y++)
             {
-                for (var x = 0; x < FrameSize; x++)
+                for (var x = 0; x < Size; x++)
                 {
                     var drawn = false;
                     for (var frame = 0; frame < Frames && !drawn; frame++)
@@ -372,6 +477,49 @@ public sealed class CustomMarkingArt
         }
 
         return copy;
+    }
+
+    /// <summary>
+    /// A copy with every drawn pixel moved as a function says by facing and position, with what glows. Where two end
+    /// up in one place the one of the higher rank stays; what leaves the canvas is lost.
+    /// </summary>
+    public CustomMarkingArt Moved(Func<int, int, int, (Vector2i By, int Rank)> move)
+    {
+        var moved = new CustomMarkingArt(Size, new byte[Pixels.Length], (int[]) _frameTimes.Clone()) { PingPong = PingPong };
+        Erase.CopyTo(moved.Erase, 0);
+        var ranks = new int[Frames * Size * Size];
+        for (var facing = 0; facing < Facings; facing++)
+        {
+            Array.Fill(ranks, int.MinValue);
+            for (var y = 0; y < Size; y++)
+            {
+                for (var x = 0; x < Size; x++)
+                {
+                    (Vector2i By, int Rank)? to = null;
+                    for (var frame = 0; frame < Frames; frame++)
+                    {
+                        var pixel = GetPixel(frame, facing, x, y);
+                        if (pixel.A == 0)
+                            continue;
+
+                        to ??= move(facing, x, y);
+                        var (tx, ty) = new Vector2i(x, y) + to.Value.By;
+                        if (!OnCanvas(tx, ty))
+                            continue;
+
+                        var at = (frame * Size + ty) * Size + tx;
+                        if (ranks[at] > to.Value.Rank)
+                            continue;
+
+                        ranks[at] = to.Value.Rank;
+                        moved.SetPixel(frame, facing, tx, ty, pixel);
+                        moved.SetGlow(frame, facing, tx, ty, IsGlowing(frame, facing, x, y));
+                    }
+                }
+            }
+        }
+
+        return moved;
     }
 
     /// <summary>How long a frame shows, in milliseconds.</summary>
@@ -414,8 +562,8 @@ public sealed class CustomMarkingArt
             times[i] = _frameTimes[i < at ? i : i - 1];
         }
 
-        Pixels = CopyChunk(Pixels, PixelBytes, after);
-        Glow = CopyChunk(Glow, EraseBytes, after);
+        Pixels = CopyChunk(Pixels, FrameBytes, after);
+        Glow = CopyChunk(Glow, MaskBytes, after);
         _frameTimes = times;
         return at;
     }
@@ -433,8 +581,8 @@ public sealed class CustomMarkingArt
             times[i] = _frameTimes[i < frame ? i : i + 1];
         }
 
-        Pixels = RemoveChunk(Pixels, PixelBytes, frame);
-        Glow = RemoveChunk(Glow, EraseBytes, frame);
+        Pixels = RemoveChunk(Pixels, FrameBytes, frame);
+        Glow = RemoveChunk(Glow, MaskBytes, frame);
         _frameTimes = times;
         return true;
     }
@@ -454,8 +602,8 @@ public sealed class CustomMarkingArt
         }
 
         _frameTimes[to] = time;
-        MoveChunk(Pixels, PixelBytes, frame, to);
-        MoveChunk(Glow, EraseBytes, frame, to);
+        MoveChunk(Pixels, FrameBytes, frame, to);
+        MoveChunk(Glow, MaskBytes, frame, to);
         return true;
     }
 
@@ -469,8 +617,8 @@ public sealed class CustomMarkingArt
         for (var i = 0; i < frames / 2; i++)
         {
             var j = frames - 1 - i;
-            SwapChunks(Pixels, PixelBytes, i, j);
-            SwapChunks(Glow, EraseBytes, i, j);
+            SwapChunks(Pixels, FrameBytes, i, j);
+            SwapChunks(Glow, MaskBytes, i, j);
             (_frameTimes[i], _frameTimes[j]) = (_frameTimes[j], _frameTimes[i]);
         }
 
@@ -555,17 +703,17 @@ public sealed class CustomMarkingArt
             return this;
 
         var order = PlayOrder();
-        var pixels = new byte[order.Length * PixelBytes];
-        var glow = new byte[order.Length * EraseBytes];
+        var pixels = new byte[order.Length * FrameBytes];
+        var glow = new byte[order.Length * MaskBytes];
         var times = new int[order.Length];
         for (var i = 0; i < order.Length; i++)
         {
-            Pixels.AsSpan(order[i] * PixelBytes, PixelBytes).CopyTo(pixels.AsSpan(i * PixelBytes));
-            Glow.AsSpan(order[i] * EraseBytes, EraseBytes).CopyTo(glow.AsSpan(i * EraseBytes));
+            Pixels.AsSpan(order[i] * FrameBytes, FrameBytes).CopyTo(pixels.AsSpan(i * FrameBytes));
+            Glow.AsSpan(order[i] * MaskBytes, MaskBytes).CopyTo(glow.AsSpan(i * MaskBytes));
             times[i] = _frameTimes[order[i]];
         }
 
-        var played = new CustomMarkingArt(pixels, times, glow);
+        var played = new CustomMarkingArt(Size, pixels, times, glow);
         Erase.CopyTo(played.Erase, 0);
         return played;
     }
@@ -573,13 +721,13 @@ public sealed class CustomMarkingArt
     /// <summary>Whether the body's pixel at a point is erased.</summary>
     public bool IsErased(int facing, int x, int y)
     {
-        return CustomMarkingErase.Get(Erase, facing, x, y);
+        return CustomMarkingErase.Get(Erase, facing, x, y, Size);
     }
 
     /// <summary>Erases the body's pixel at a point, or brings it back. Returns whether that changed anything.</summary>
     public bool SetErased(int facing, int x, int y, bool erased)
     {
-        return CustomMarkingErase.Set(Erase, facing, x, y, erased);
+        return CustomMarkingErase.Set(Erase, facing, x, y, erased, Size);
     }
 
     public bool HasErase()
@@ -596,7 +744,7 @@ public sealed class CustomMarkingArt
     /// <summary>As <see cref="CopyFacing"/>, for the erase mask.</summary>
     public void CopyErase(int from, int to, bool mirror)
     {
-        RedrawErase(from, to, (x, y) => (mirror ? FrameSize - 1 - x : x, y));
+        RedrawErase(from, to, (x, y) => (mirror ? Size - 1 - x : x, y));
     }
 
     /// <summary>As <see cref="Flip"/>, for the erase mask.</summary>
@@ -613,21 +761,21 @@ public sealed class CustomMarkingArt
 
     private void RedrawErase(int source, int target, Func<int, int, (int X, int Y)> from)
     {
-        var before = new bool[FrameSize * FrameSize];
-        for (var y = 0; y < FrameSize; y++)
+        var before = new bool[Size * Size];
+        for (var y = 0; y < Size; y++)
         {
-            for (var x = 0; x < FrameSize; x++)
+            for (var x = 0; x < Size; x++)
             {
-                before[y * FrameSize + x] = IsErased(source, x, y);
+                before[y * Size + x] = IsErased(source, x, y);
             }
         }
 
-        for (var y = 0; y < FrameSize; y++)
+        for (var y = 0; y < Size; y++)
         {
-            for (var x = 0; x < FrameSize; x++)
+            for (var x = 0; x < Size; x++)
             {
                 var (fromX, fromY) = from(x, y);
-                SetErased(target, x, y, InFrame(fromX, fromY) && before[fromY * FrameSize + fromX]);
+                SetErased(target, x, y, OnCanvas(fromX, fromY) && before[fromY * Size + fromX]);
             }
         }
     }
@@ -635,7 +783,7 @@ public sealed class CustomMarkingArt
     /// <summary>Whether the pixel at a point of a frame glows.</summary>
     public bool IsGlowing(int frame, int facing, int x, int y)
     {
-        return CustomMarkingErase.Get(Glow.AsSpan(frame * EraseBytes, EraseBytes), facing, x, y);
+        return CustomMarkingErase.Get(Glow.AsSpan(frame * MaskBytes, MaskBytes), facing, x, y, Size);
     }
 
     /// <summary>
@@ -646,7 +794,7 @@ public sealed class CustomMarkingArt
         if (glowing && Pixels[Offset(frame, facing, x, y) + 3] == 0)
             return false;
 
-        return CustomMarkingErase.Set(Glow.AsSpan(frame * EraseBytes, EraseBytes), facing, x, y, glowing);
+        return CustomMarkingErase.Set(Glow.AsSpan(frame * MaskBytes, MaskBytes), facing, x, y, glowing, Size);
     }
 
     public bool HasGlow()
@@ -657,7 +805,7 @@ public sealed class CustomMarkingArt
     /// <summary>Stops every pixel of one facing of a frame glowing.</summary>
     public void ClearGlow(int frame, int facing)
     {
-        CustomMarkingErase.Clear(Glow.AsSpan(frame * EraseBytes, EraseBytes), facing);
+        CustomMarkingErase.Clear(Glow.AsSpan(frame * MaskBytes, MaskBytes), facing, Size);
     }
 
     /// <summary>
@@ -672,14 +820,14 @@ public sealed class CustomMarkingArt
         Glow.AsSpan().Clear();
         for (var frame = 0; frame < Frames; frame++)
         {
-            var mask = glow.Slice(frame * EraseBytes, EraseBytes);
+            var mask = glow.Slice(frame * MaskBytes, MaskBytes);
             for (var facing = 0; facing < Facings; facing++)
             {
-                for (var y = 0; y < FrameSize; y++)
+                for (var y = 0; y < Size; y++)
                 {
-                    for (var x = 0; x < FrameSize; x++)
+                    for (var x = 0; x < Size; x++)
                     {
-                        if (CustomMarkingErase.Get(mask, facing, x, y))
+                        if (CustomMarkingErase.Get(mask, facing, x, y, Size))
                             SetGlow(frame, facing, x, y, true);
                     }
                 }
@@ -701,9 +849,9 @@ public sealed class CustomMarkingArt
         {
             for (var facing = 0; facing < Facings; facing++)
             {
-                for (var y = 0; y < FrameSize; y++)
+                for (var y = 0; y < Size; y++)
                 {
-                    for (var x = 0; x < FrameSize; x++)
+                    for (var x = 0; x < Size; x++)
                     {
                         if (Pixels[Offset(frame, facing, x, y) + 3] == 0)
                             continue;
@@ -726,12 +874,12 @@ public sealed class CustomMarkingArt
     /// </summary>
     public byte[] Solid()
     {
-        var solid = new byte[EraseBytes];
+        var solid = new byte[MaskBytes];
         for (var facing = 0; facing < Facings; facing++)
         {
-            for (var y = 0; y < FrameSize; y++)
+            for (var y = 0; y < Size; y++)
             {
-                for (var x = 0; x < FrameSize; x++)
+                for (var x = 0; x < Size; x++)
                 {
                     var always = true;
                     for (var frame = 0; frame < Frames && always; frame++)
@@ -740,7 +888,7 @@ public sealed class CustomMarkingArt
                     }
 
                     if (always)
-                        CustomMarkingErase.Set(solid, facing, x, y, true);
+                        CustomMarkingErase.Set(solid, facing, x, y, true, Size);
                 }
             }
         }
@@ -782,6 +930,9 @@ public sealed class CustomMarkingArt
             }
         }
 
+        if (Size != FrameSize)
+            hash = unchecked((hash ^ (ulong) Size) * 1099511628211UL);
+
         return hash.ToString("x16");
     }
 
@@ -792,17 +943,17 @@ public sealed class CustomMarkingArt
     public byte[] ToPng()
     {
         var frames = Frames;
-        using var image = new Image<Rgba32>(SheetSize, SheetSize * frames);
+        using var image = new Image<Rgba32>(SheetWidth, SheetWidth * frames);
         for (var frame = 0; frame < frames; frame++)
         {
             for (var facing = 0; facing < Facings; facing++)
             {
                 var cell = facing * frames + frame;
-                var left = cell % 2 * FrameSize;
-                var top = cell / 2 * FrameSize;
-                for (var y = 0; y < FrameSize; y++)
+                var left = cell % 2 * Size;
+                var top = cell / 2 * Size;
+                for (var y = 0; y < Size; y++)
                 {
-                    for (var x = 0; x < FrameSize; x++)
+                    for (var x = 0; x < Size; x++)
                     {
                         image[left + x, top + y] = GetPixel(frame, facing, x, y);
                     }
@@ -820,46 +971,48 @@ public sealed class CustomMarkingArt
     /// still marking. Null for any other size. <paramref name="pixels"/> holds the image row by row. Frame times
     /// and the erase mask aren't in an image; they are left at their defaults.
     /// </summary>
-    public static CustomMarkingArt? FromImage(int width, int height, ReadOnlySpan<Rgba32> pixels)
+    /// <param name="size">The canvas the image is for.</param>
+    public static CustomMarkingArt? FromImage(int width, int height, ReadOnlySpan<Rgba32> pixels, int size = FrameSize)
     {
-        if (pixels.Length != width * height)
+        if (pixels.Length != width * height || !IsValidCanvas(size))
             return null;
 
-        if (width == FrameSize && height == FrameSize)
+        if (width == size && height == size)
         {
-            var single = new CustomMarkingArt();
-            for (var y = 0; y < FrameSize; y++)
+            var single = new CustomMarkingArt(size);
+            for (var y = 0; y < size; y++)
             {
-                for (var x = 0; x < FrameSize; x++)
+                for (var x = 0; x < size; x++)
                 {
-                    single.SetPixel(0, South, x, y, pixels[y * FrameSize + x]);
+                    single.SetPixel(0, South, x, y, pixels[y * size + x]);
                 }
             }
 
             return single;
         }
 
-        if (width != SheetSize || height == 0 || height % SheetSize != 0 || height / SheetSize > MaxFrames)
+        var sheet = SheetSizeFor(size);
+        if (width != sheet || height == 0 || height % sheet != 0 || height / sheet > MaxFrames)
             return null;
 
-        var frames = height / SheetSize;
+        var frames = height / sheet;
         var times = new int[frames];
         for (var i = 0; i < frames; i++)
         {
             times[i] = DefaultFrameTime;
         }
 
-        var art = new CustomMarkingArt(new byte[frames * PixelBytes], times);
+        var art = new CustomMarkingArt(size, new byte[frames * PixelBytesFor(size)], times);
         for (var frame = 0; frame < frames; frame++)
         {
             for (var facing = 0; facing < Facings; facing++)
             {
                 var cell = facing * frames + frame;
-                var left = cell % 2 * FrameSize;
-                var top = cell / 2 * FrameSize;
-                for (var y = 0; y < FrameSize; y++)
+                var left = cell % 2 * size;
+                var top = cell / 2 * size;
+                for (var y = 0; y < size; y++)
                 {
-                    for (var x = 0; x < FrameSize; x++)
+                    for (var x = 0; x < size; x++)
                     {
                         art.SetPixel(frame, facing, x, y, pixels[(top + y) * width + left + x]);
                     }

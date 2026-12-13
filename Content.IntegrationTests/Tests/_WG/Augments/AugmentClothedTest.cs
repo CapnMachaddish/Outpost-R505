@@ -20,7 +20,7 @@ public sealed class AugmentClothedTest : InteractionTest
     [Test]
     public async Task ClothedArmsTest()
     {
-        var profile = HumanoidCharacterProfile.DefaultWithSpecies("Vulpkanin").WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var profile = HumanoidCharacterProfile.DefaultWithSpecies("Vulpkanin").WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleXion2"),
             [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleXion2"),

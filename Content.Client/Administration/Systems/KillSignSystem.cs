@@ -13,7 +13,7 @@ public sealed class KillSignSystem : EntitySystem
         SubscribeLocalEvent<KillSignComponent, ComponentShutdown>(KillSignRemoved);
     }
 
-    private void KillSignRemoved(EntityUid uid, KillSignComponent component, ComponentShutdown args)
+    private void KillSignRemoved(EntityUid uid, KillSignComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;
@@ -32,7 +32,10 @@ public sealed class KillSignSystem : EntitySystem
         if (sprite.LayerMapTryGet(KillSignKey.Key, out var _))
             return;
 
-        var adj = sprite.Bounds.Height / 2 + ((1.0f/32) * 6.0f);
+        // WOLFGATE(BodyRig) START: a custom body's canvas is larger than what is drawn on it
+        // var adj = sprite.Bounds.Height / 2 + ((1.0f/32) * 6.0f);
+        var adj = EntityManager.System<Content.Client._WG.BodyRig.BodyRigSystem>().TopOf((uid, sprite)) + ((1.0f/32) * 6.0f);
+        // WOLFGATE END
 
         var layer = sprite.AddLayer(new SpriteSpecifier.Rsi(new ResPath("Objects/Misc/killsign.rsi"), "sign"));
         sprite.LayerMapSet(KillSignKey.Key, layer);

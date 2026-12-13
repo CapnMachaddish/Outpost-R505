@@ -154,6 +154,12 @@
   loadouts:
   - PalClothingUniformJumpsuitPublicAffairsLiaison
   - PalClothingUniformJumpskirtPublicAffairsLiaison
+  # WOLFGATE(Moyo) START: the Moyo outfits, for every species
+  - WGLoadoutMoyoAbyssBasic
+  - WGLoadoutMoyoAbyssCommoner
+  - WGLoadoutMoyoAbyssCartel
+  - WGLoadoutMoyoAbyssSailor
+  # WOLFGATE END
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingUnderBlastwave
   - WGMeridianLoadoutClothingUnderCamoGags
@@ -291,6 +297,10 @@
   - WGMeridianLoadoutClothingUnderTachawaiianGreen
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   fallbacks:
   - PalClothingUniformJumpsuitPublicAffairsLiaison

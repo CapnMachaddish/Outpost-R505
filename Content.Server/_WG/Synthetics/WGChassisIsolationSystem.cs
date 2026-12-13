@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server._WG.Wolfmed.Consciousness;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Body.Events;
@@ -29,9 +30,15 @@ public sealed partial class WGChassisIsolationSystem : EntitySystem
 
     private TimeSpan _nextSweep;
 
-    /// <summary>A limb the panel may isolate: an arm, hand, leg or foot. The head and torso run the chassis.</summary>
+    /// <summary>
+    /// A limb the panel may isolate: an arm, hand, leg or foot, or a custom body's tail or segment. The head and torso
+    /// run the chassis.
+    /// </summary>
     public static bool CanIsolate(BodyPartComponent part) =>
-        part.PartType is BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot;
+        part.PartType is BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot || Carries(part);
+
+    /// <summary>A part with no work of its own to lose, so isolating it cuts what hangs from it as well.</summary>
+    private static bool Carries(BodyPartComponent part) => part.PartType is BodyPartType.Tail or BodyPartType.Segment;
 
     /// <summary>Isolates an attached limb. False if it is not a limb, not attached or already isolated.</summary>
     public bool TryIsolate(EntityUid part)
@@ -107,7 +114,18 @@ public sealed partial class WGChassisIsolationSystem : EntitySystem
     {
         deferred = false;
         if (!TryComp(part, out WGLowPowerPartComponent? lowPower))
-            return isolate ? TryIsolate(part) : TryRestore(part);
+        {
+            if (!(isolate ? TryIsolate(part) : TryRestore(part)))
+                return false;
+
+            if (TryComp(part, out BodyPartComponent? carrier) && Carries(carrier))
+            {
+                foreach (var (limb, _) in _body.GetBodyPartChildren(part, carrier).Where(limb => limb.Id != part).ToList())
+                    TrySetUserIsolated(limb, isolate, out _);
+            }
+
+            return true;
+        }
 
         if (lowPower.UserIsolated == isolate)
             return false;
@@ -115,6 +133,18 @@ public sealed partial class WGChassisIsolationSystem : EntitySystem
         lowPower.UserIsolated = isolate;
         deferred = true;
         return true;
+    }
+
+    /// <summary>The isolated tail or segment a limb hangs from, which has to be restored first.</summary>
+    public EntityUid? IsolatedCarrier(EntityUid part)
+    {
+        for (var on = _body.GetParentPartOrNull(part); on is { } carrier; on = _body.GetParentPartOrNull(carrier))
+        {
+            if (TryComp(carrier, out BodyPartComponent? comp) && Carries(comp) && IsUserIsolated(carrier))
+                return carrier;
+        }
+
+        return null;
     }
 
     /// <summary>Cuts a limb for low power, as isolation does, remembering whether the user had isolated it already.</summary>
@@ -169,11 +199,21 @@ public sealed partial class WGChassisIsolationSystem : EntitySystem
 
         _nextSweep = _timing.CurTime + SweepInterval;
         var stale = new List<EntityUid>();
+        var carriers = new List<(EntityUid, BodyPartComponent)>();
         var query = EntityQueryEnumerator<WGIsolatedPartComponent, BodyPartComponent>();
         while (query.MoveNext(out var uid, out _, out var part))
         {
             if (part.Body == null)
                 stale.Add(uid);
+            else if (Carries(part) && IsUserIsolated(uid)) // low power says itself what it cuts
+                carriers.Add((uid, part));
+        }
+
+        // A limb put back on one that is isolated is cut like the rest.
+        foreach (var (uid, part) in carriers)
+        {
+            foreach (var (limb, _) in _body.GetBodyPartChildren(uid, part).Where(limb => limb.Id != uid).ToList())
+                TryIsolate(limb);
         }
 
         foreach (var uid in stale)

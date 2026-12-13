@@ -165,7 +165,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             _subscribedSessions.Remove(args.SenderSession);
     }
 
-    private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ComponentShutdown args)
+    private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // Cancel any active pathfinding jobs as they're irrelevant.
         component.PathfindToken?.Cancel();

@@ -14,8 +14,8 @@ wg-operation-ended = The {$site} {$location} is gone, with whatever was left on 
 
 wg-operation-site-left = Abandoned operation site
 
-wg-operation-name-vault-transfer = Solarian Vault Transfer
-wg-operation-desc-vault-transfer = Call a Solarian data vault into the sector. Haul its server home to the Halcyon for 250. The PDV is told where it is and gets the same 250 if they take it to Helios. PvP.
+wg-operation-name-vault-transfer = UN Vault Transfer
+wg-operation-desc-vault-transfer = Call a UN data vault into the sector. Haul its server home to the Halcyon for 250. The PDV is told where it is and gets the same 250 if they take it to Helios. PvP.
 wg-operation-name-arms-drop = Dynasty Arms Drop
 wg-operation-desc-arms-drop = Call a Phaethon weapons cache into the sector. Haul its three arms crates home to Helios for 80 each. The TSF is told where it is and gets the same if they seize them to the Halcyon. PvP.
 wg-operation-name-dead-drop = Dead Drop

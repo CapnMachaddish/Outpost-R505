@@ -54,7 +54,8 @@ public sealed class GridSplitReanchorTest
             gun = DrydockTest.SpawnAnchored(pair, grid, "WeaponTurretSunder", new Vector2i(0, 0));
             hardpoint = DrydockTest.SpawnAnchored(pair, grid, "HardpointEnergyHeavy", new Vector2i(0, 0));
             emitter = DrydockTest.SpawnAnchored(pair, grid, "Emitter", new Vector2i(1, 0));
-            microwave = DrydockTest.SpawnAnchored(pair, grid, "KitchenMicrowave", new Vector2i(1, 0));
+            // The food-o-mat is the machine that still holds things the way a microwave did; the microwave itself is a hearth now.
+            microwave = DrydockTest.SpawnAnchored(pair, grid, "KitchenAssembler", new Vector2i(1, 0));
             item = em.SpawnEntity("Crowbar", new EntityCoordinates(grid, 1.5f, 0.5f));
             server.System<SharedContainerSystem>().Insert(item, em.GetComponent<MicrowaveComponent>(microwave).Storage);
             server.System<EmitterSystem>().SwitchOn(emitter, em.GetComponent<EmitterComponent>(emitter));

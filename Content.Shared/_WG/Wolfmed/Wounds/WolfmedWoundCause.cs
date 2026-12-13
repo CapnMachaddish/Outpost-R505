@@ -39,4 +39,7 @@ public enum WolfmedWoundCause : ushort
 
     /// <summary>Deliberate surgical damage. Set by data on the surgery tool.</summary>
     Surgery = 1 << 9,
+
+    /// <summary>Raking claws: xenonids and chimera fleshbeasts. Set by data on the clawing mob.</summary>
+    Claw = 1 << 10,
 }

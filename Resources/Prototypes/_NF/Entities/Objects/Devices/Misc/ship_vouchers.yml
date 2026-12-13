@@ -88,7 +88,5 @@
   - type: ShipyardVoucher
     access:
     - Brig # odd, but potentially restricts cadets in lieu of a security guard-only access level
-    # WOLFGATE(Shipyard) START: Judges can redeem Roswell with the standard station guard voucher
-    vessels:
-    - WGRoswell
-    # WOLFGATE END
+    # WOLFGATE(Shipyard): keep the guard voucher empty instead of inheriting janitor ships
+    vessels: []

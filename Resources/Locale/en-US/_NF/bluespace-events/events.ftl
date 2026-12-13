@@ -7,7 +7,10 @@ station-event-bluespace-scrap-start-announcement = Storms detected in bluespace 
 station-event-bluespace-scrap-warning-announcement = Bluespace instability detected on wreckage, five minutes until expected departure.
 station-event-bluespace-scrap-end-announcement = Critical bluespace instability detected, storm wreckage has exited the sector.
 
-station-event-bluespace-vault-start-announcement = A Solarian armored supply-vault is inbound to the sector. The TSFMC may declare the vault a restricted No Fly Zone. The TSFMC will be rewarded for its safe return, and must under no circumstances allow the server on-board to be stolen.
+# WOLFGATE(LoreBook) START: the UN name
+# station-event-bluespace-vault-start-announcement = A Solarian armored supply-vault is inbound to the sector. The TSFMC may declare the vault a restricted No Fly Zone. The TSFMC will be rewarded for its safe return, and must under no circumstances allow the server on-board to be stolen.
+station-event-bluespace-vault-start-announcement = A United Nations armored supply-vault is inbound to the sector. The TSFMC may declare the vault a restricted No Fly Zone. The TSFMC will be rewarded for its safe return, and must under no circumstances allow the server on-board to be stolen.
+# WOLFGATE END
 station-event-bluespace-vault-warning-announcement = Remote FTL procedures initialized, five minutes until vault extraction.
 station-event-bluespace-vault-end-announcement = We have retrieved the vault from this area of Colossus space. TSFMC accounts have been subsidized.
 station-event-bluespace-cache-start-announcement = A weapons cache originating from the Phaethon Dynasty is inbound to the sector. The TSFMC may declare the cache a No Fly Zone.
@@ -41,5 +44,8 @@ station-event-bluespace-generic-ftl-end-announcement = To ensure safer passage i
 station-event-bluespace-name-BrokenMcDelivery = McDelivery
 station-event-bluespace-name-Cave = Cave
 station-event-bluespace-name-UnidentifiedVessel = Unidentified Vessel
-station-event-bluespace-name-SecureNTVault = Secure Solarian Vault
+# WOLFGATE(LoreBook) START: the UN name
+# station-event-bluespace-name-SecureNTVault = Secure Solarian Vault
+station-event-bluespace-name-SecureNTVault = Secure UN Vault
+# WOLFGATE END
 station-event-bluespace-name-SyndicateWeaponsCache = Phaethon Weapons Cache

@@ -4,7 +4,6 @@ using Content.Shared._WG.ArmorDeflection;
 using Content.Shared._WG.ArmorSpecialization;
 using Content.Shared._WG.NeckSuits;
 using Content.Shared._WG.RMCClothing.Ghillie;
-using Content.Shared._WG.SoftShield;
 using Content.Shared._WG.SuitTank;
 using Content.Shared.Armor;
 using Content.Shared.Clothing;
@@ -65,7 +64,6 @@ public sealed partial class WGNeckSuitSystem : EntitySystem
     {
         typeof(PressureProtectionComponent),
         typeof(ReflectComponent),
-        typeof(WGSoftShieldComponent),
         typeof(WGGhillieSuitComponent),
         typeof(WGSuitTankStorageComponent),
         typeof(WGLimbLockComponent),

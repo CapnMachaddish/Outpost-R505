@@ -36,6 +36,11 @@ public abstract partial class BaseCleanupSystem<TComp> : EntitySystem
     {
         base.Update(frameTime);
 
+        // WOLFGATE(Cleanup) START: an interval cvar of zero or less turns this system's passes off
+        if (WGSkipPasses())
+            return;
+        // WOLFGATE END
+
         // delete one queued entity per update
         if (_checkQueue.Count != 0)
         {
@@ -70,6 +75,7 @@ public abstract partial class BaseCleanupSystem<TComp> : EntitySystem
             return;
         var interval = !_doDebug ? _cleanupInterval : _debugCleanupInterval;
         _nextCleanup = curTime + interval;
+        _wgPassStep = _cleanupInterval; // WOLFGATE(Cleanup): the time this pass stands for, whatever the cvar does meanwhile
 
         _checkQueue.Clear();
         // queue the next batch
@@ -92,7 +98,7 @@ public abstract partial class BaseCleanupSystem<TComp> : EntitySystem
             Log.Info($"Cleanup deleting entity {ToPrettyString(uid)} at {coord} (world {world})");
 
         _delCount += 1;
-        QueueDel(uid);
+        WGDelete(uid); // WOLFGATE(Cleanup): grid cleanup deletes a hull over several ticks; was QueueDel(uid)
     }
 
     protected abstract bool ShouldEntityCleanup(EntityUid uid);

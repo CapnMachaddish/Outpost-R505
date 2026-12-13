@@ -5,6 +5,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Server.Ghost.Components;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Temperature.Components;
 using Content.Shared._Onyx.Body.Systems;
@@ -264,6 +265,31 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
             Assert.That(entities.HasComponent<WolfmedBrainTraumaComponent>(body), Is.False, "the trauma did not end on time.");
             Assert.That(entities.HasComponent<Content.Shared._WG.Wolfmed.Wounds.WolfmedConcussionComponent>(body), Is.False,
                 "the stutter and blur outlived the trauma.");
+        });
+    }
+
+    /// <summary>
+    /// A body spawned with its brain in its slot is not debrained, so the brain's arrival hands nothing over and the
+    /// body gets no ghost-on-move. Only a debrained body treats the brain just added as its own (MoyoTransplantTest).
+    /// </summary>
+    [Test]
+    public async Task SpawnLeavesTheBrainAloneTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(entities.System<WolfmedLifeSystem>().GetBrainOrgan(body), Is.Not.Null);
+            Assert.Multiple(() =>
+            {
+                Assert.That(entities.HasComponent<DebrainedComponent>(body), Is.False, "a spawned body read as debrained.");
+                Assert.That(entities.HasComponent<GhostOnMoveComponent>(body), Is.False,
+                    "a spawned body was given a ghost-on-move: its brain's arrival ran the mind hand-over.");
+            });
         });
     }
 

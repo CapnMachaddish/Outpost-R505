@@ -8603,6 +8603,10 @@ entities:
     - type: Transform
       parent: 2
       pos: -15.5,15.5
+    - type: GasMixer
+      enabled: True
+      inletTwoConcentration: 0.78
+      inletOneConcentration: 0.22
     - type: AtmosPipeLayers
       pipeLayer: Secondary
     - type: AtmosPipeColor
@@ -11506,6 +11510,8 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -14.5,16.5
+    - type: GasPressurePump
+      enabled: True
     - type: AtmosPipeColor
       color: '#0055CCFF'
 - proto: GasVentPump

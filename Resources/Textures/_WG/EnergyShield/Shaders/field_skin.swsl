@@ -1,0 +1,188 @@
+// A personal shield drawn as a hex lattice pulled tight over the wearer's sprite, as a post-shader pass on it.
+// Everything is worked out per sprite pixel, so the lattice stays crisp pixel art at any zoom.
+// UV2 runs over the pass's box from its bottom-left; the sprite's texture covers `sprite_box` inside it.
+light_mode unshaded;
+
+uniform highp float form;       // 0..1: how far the field has wrapped up the body from the feet
+uniform highp float disperse;   // 0..1: how far a switched-off field has flaked away
+uniform highp float collapse;   // 0..1: how far a knocked-out field has burst
+uniform highp float presence;   // 0..1: how much of an idle field shows; below 1 its cells drop out in no order
+uniform highp vec4 field_color;
+uniform highp float brightness;
+uniform highp float flare;      // 0..1: a hit just landed somewhere on the field
+uniform highp vec2 sprite_px;   // the sprite's size in its texture's pixels, whatever its scale
+uniform highp vec4 sprite_box;  // where that texture is drawn in UV2: xy its bottom-left, zw its size
+uniform highp float time;
+// One ripple each: xy its centre in sprite pixels, z its spread in pixels (negative = melee pass-through), w its age from 0 to 1 (1 is spent).
+uniform highp vec4 hit0;
+uniform highp vec4 hit1;
+uniform highp vec4 hit2;
+uniform highp vec4 hit3;
+
+const highp float CELL = 4.0;          // lattice cell width in sprite pixels
+const highp float RES = 2.0;           // lattice pixels per sprite pixel, so a small cell still reads as a hexagon
+// How close to a cell's border counts as its line, in cell widths: about 1.3 lattice pixels across both cells, so
+// every border lands on at least one pixel.
+const highp float LINE = 0.42;  // 0.5 - 1.3 / (2 * CELL * RES)
+const highp float PRESENT = 0.05;      // alpha above which a pixel is part of the body
+
+highp float hash21(highp vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// A pointy-topped hex lattice: xy is the offset from the cell's centre, zw the cell's id.
+highp vec4 hexGrid(highp vec2 p) {
+    highp vec2 r = vec2(1.0, 1.7320508);
+    highp vec2 h = r * 0.5;
+    highp vec2 a = mod(p, r) - h;
+    highp vec2 b = mod(p - h, r) - h;
+    highp vec2 g = dot(a, a) < dot(b, b) ? a : b;
+    return vec4(g, p - g);
+}
+
+// 0 at a cell's centre, 0.5 on its border.
+highp float hexEdge(highp vec2 g) {
+    g = abs(g);
+    return max(dot(g, vec2(0.5, 0.8660254)), g.x);
+}
+
+// Adds one hit's ripple: stopped shots flash white and ring outward; melee blows (negative z) flash the field red and part the lattice open.
+void ripple(highp vec4 hit, highp vec2 p, inout highp vec2 warp, inout highp float glow, inout highp float tear,
+    inout highp float breach, inout highp float breachEdge, inout highp float breachFlash) {
+    if (hit.w >= 1.0)
+        return;
+
+    if (hit.z < 0.0) {
+        // Whole-field red warning flash so a melee pass-through reads immediately across the whole shield.
+        breachFlash = max(breachFlash, 1.0 - smoothstep(0.0, 0.7, hit.w));
+    }
+
+    highp vec2 d = p - hit.xy;
+    highp float rad = max(abs(hit.z), 0.5);
+    highp float r = length(d) / rad;
+    if (r > 1.8)
+        return;
+
+    if (hit.z < 0.0) {
+        // Melee pass-through: the field parts quickly around the limb and seals back up.
+        highp float open = smoothstep(0.0, 0.16, hit.w) * (1.0 - smoothstep(0.35, 1.0, hit.w));
+        highp float openR = 1.1 * open;
+        highp float fade = 1.0 - hit.w;
+        if (openR > 0.01) {
+            breach = max(breach, smoothstep(openR + 0.1, max(openR * 0.45, 0.01), r) * fade);
+            highp float ring = 1.0 - smoothstep(0.0, 0.35, abs(r - openR));
+            breachEdge = max(breachEdge, ring * fade);
+            warp += normalize(d + vec2(0.001)) * ring * fade * 1.1;
+        }
+        return;
+    }
+
+    highp float strength = (1.0 - hit.w) * (1.0 - hit.w) * (1.0 - smoothstep(0.0, 1.8, r));
+    highp float wave = sin(r * 6.0 - hit.w * 20.0);
+    warp += normalize(d + vec2(0.001)) * wave * strength * 1.5;
+    glow += strength * (0.6 + 0.4 * wave);
+    tear = max(tear, strength);
+}
+
+void fragment() {
+    highp vec4 base = texture2D(TEXTURE, UV);
+
+    // One sprite pixel in texture coordinates. Its sign carries any flip between the texture and the box.
+    highp vec2 perBox = vec2(dFdx(UV.x) / dFdx(UV2.x), dFdy(UV.y) / dFdy(UV2.y));
+    highp vec2 texel = perBox * sprite_box.zw / sprite_px;
+
+    // This fragment in sprite pixels from the sprite's bottom-left, snapped to the pixel's centre.
+    highp vec2 sp = (UV2 - sprite_box.xy) / sprite_box.zw * sprite_px;
+    highp vec2 px = floor(sp) + 0.5;
+    highp vec2 at = UV + (px - sp) * texel;
+    highp float height = px.y / sprite_px.y;
+
+    // A field breaking away lifts in flakes; a bursting one blows outward from the body's middle.
+    highp float gone = max(disperse, collapse);
+    highp vec2 drift = vec2(0.0);
+    if (collapse > 0.0)
+        drift = normalize(px - sprite_px * 0.5 + vec2(0.001)) * collapse * 9.0;
+    else if (disperse > 0.0)
+        drift = vec2(sin(px.y * 0.9 + time * 7.0) * 1.2, disperse * 9.0);
+
+    highp vec2 from = px - floor(drift + 0.5);
+    highp vec2 fromAt = at - (px - from) * texel;
+
+    highp float body = step(PRESENT, texture2D(TEXTURE, fromAt).a);
+    highp float around = 0.0;
+    highp float inside = 1.0;
+    highp vec2 n[4];
+    n[0] = vec2(1.0, 0.0);
+    n[1] = vec2(-1.0, 0.0);
+    n[2] = vec2(0.0, 1.0);
+    n[3] = vec2(0.0, -1.0);
+    for (int i = 0; i < 4; i++) {
+        highp float a = step(PRESENT, texture2D(TEXTURE, fromAt + n[i] * texel).a);
+        around = max(around, a);
+        inside = min(inside, a);
+    }
+
+    // The rim hugs the outline from within; the halo is one pixel of glow just outside it.
+    highp float rim = body * (1.0 - inside);
+    highp float halo = (1.0 - body) * around;
+
+    highp vec2 warp = vec2(0.0);
+    highp float glow = 0.0;
+    highp float tear = 0.0;
+    highp float breach = 0.0;
+    highp float breachEdge = 0.0;
+    highp float breachFlash = 0.0;
+    ripple(hit0, from, warp, glow, tear, breach, breachEdge, breachFlash);
+    ripple(hit1, from, warp, glow, tear, breach, breachEdge, breachFlash);
+    ripple(hit2, from, warp, glow, tear, breach, breachEdge, breachFlash);
+    ripple(hit3, from, warp, glow, tear, breach, breachEdge, breachFlash);
+
+    // The lattice is drawn on its own finer pixel grid, drifting with the field.
+    highp vec2 fine = (floor(sp * RES) + 0.5) / RES - floor(drift + 0.5);
+    highp vec4 cell = hexGrid((fine + warp) / CELL);
+    highp float seed = hash21(cell.zw);
+    highp float line = step(LINE, hexEdge(cell.xy));
+
+    // Cells breathe a little out of step, and a faint band climbs the body.
+    highp float pulse = 0.85 + 0.15 * sin(time * 3.0 + seed * 6.2831);
+    highp float climb = 0.12 * smoothstep(0.75, 1.0, fract(height * 0.8 - time * 0.3));
+
+    highp float lit = (0.05 + 0.75 * line) * pulse + climb;
+    lit = max(lit, rim * 0.85);
+    lit += glow * 0.9;
+    // A hard hit knocks out a few cells for a moment.
+    lit *= 1.0 - step(seed, tear * 0.45) * (1.0 - line) * 0.8;
+
+    highp float shown = max(body, halo * 0.4);
+
+    // Wrapping up: the field climbs the body behind a wavering front, its cells joining it one by one.
+    highp float front = form * 1.25 - 0.1 + 0.02 * sin(px.x * 0.7 + time * 5.0);
+    highp float wrapped = step(height + seed * 0.08, front);
+    highp float edge = (1.0 - smoothstep(0.0, 0.05, abs(height - front))) * step(form, 0.999);
+    if (gone <= 0.0) {
+        highp float cellMask = step(1.0 - presence, seed);
+        // Even when an idle full field drops its interior hexes, keep a subtle shimmering rim so active shields stay readable.
+        highp float idleShimmer = 0.7 + 0.3 * sin(time * 2.2 - height * 3.0);
+        highp float idleRim = (rim * 0.38 + halo * 0.18) * idleShimmer;
+        shown = max(shown * cellMask, idleRim) * max(wrapped, edge);
+    }
+
+    // Breaking away: cells drop out in no order, each flashing as it goes.
+    if (gone > 0.0) {
+        highp float keep = step(gone, seed);
+        lit += (1.0 - step(gone + 0.15, seed)) * keep * 0.6;
+        shown *= keep * (1.0 - gone * gone);
+    }
+
+    lit += edge * body * 0.9 + flare * 0.35 * body + breachEdge * 0.95 * body + breachFlash * 0.45 * body;
+    // A melee blow parting the field opens a brief dark gap inside the breach ring.
+    shown *= 1.0 - breach * 0.85;
+
+    highp float alpha = clamp(lit * shown * brightness * field_color.a, 0.0, 1.0);
+    // Bright cells and fresh hits run hot towards white; melee pass-through flashes the shield red.
+    highp vec3 hot = mix(field_color.rgb, vec3(1.0), clamp(glow * 0.6 + flare * 0.3 + edge * 0.5, 0.0, 0.8));
+    hot = mix(hot, vec3(1.0, 0.12, 0.12), clamp(max(breachFlash * 0.95, breachEdge), 0.0, 1.0));
+
+    // The pass works in premultiplied alpha: add the glow over the lit sprite and let it cover a little outside it.
+    COLOR = vec4(base.rgb + hot * alpha, base.a + alpha * (1.0 - base.a));
+}

@@ -42,7 +42,7 @@ public sealed partial class DrunkSystem : SharedDrunkSystem
             _overlayMan.AddOverlay(_overlay);
     }
 
-    private void OnDrunkShutdown(EntityUid uid, DrunkComponent component, ComponentShutdown args)
+    private void OnDrunkShutdown(EntityUid uid, DrunkComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (_player.LocalEntity == uid)
         {

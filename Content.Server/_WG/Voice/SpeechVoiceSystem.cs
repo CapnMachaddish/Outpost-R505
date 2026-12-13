@@ -113,6 +113,11 @@ public sealed partial class SpeechVoiceSystem : EntitySystem
         if (!ent.Comp.Voice.Enabled || string.IsNullOrWhiteSpace(args.Message) || !args.Language.SpeechOverride.RequireSpeech)
             return;
 
+        var silence = new SpeechVoiceSilenceEvent();
+        RaiseLocalEvent(ent, ref silence);
+        if (silence.Silent)
+            return;
+
         var line = LineFor((ent, FormattedMessage.EscapeText(args.Message)));
         var voice = VoiceFor(ent, line);
         var range = args.IsWhisper ? SpeechVoice.WhisperRange : SpeechVoice.VoiceRange;

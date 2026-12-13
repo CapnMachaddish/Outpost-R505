@@ -213,9 +213,10 @@ public sealed class WGScratchTicketTest
         // The power net only updates every half second, so the ATM may not count as powered yet.
         await PoolManager.WaitUntil(server, () => entMan.GetComponent<ApcPowerReceiverComponent>(atm).Powered);
 
-        void Use(EntityUid ticket)
+        void Use(EntityUid ticket, EntityUid? at = null)
         {
-            entMan.EventBus.RaiseLocalEvent(atm, new InteractUsingEvent(body, ticket, atm, map.GridCoords));
+            var machine = at ?? atm;
+            entMan.EventBus.RaiseLocalEvent(machine, new InteractUsingEvent(body, ticket, machine, map.GridCoords));
         }
 
         int Bank()
@@ -242,6 +243,22 @@ public sealed class WGScratchTicketTest
         {
             Assert.That(entMan.Deleted(loser), Is.False, "The ATM took a losing ticket.");
             Assert.That(Bank(), Is.EqualTo(Balance), "A losing ticket paid out.");
+        });
+
+        // A withdraw-only ATM takes nothing in, a winning ticket included.
+        var withdrawOnly = EntityUid.Invalid;
+        await server.WaitPost(() =>
+        {
+            withdrawOnly = entMan.SpawnEntity("ComputerWithdrawBankATM", map.GridCoords);
+            entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(withdrawOnly, false);
+        });
+        await PoolManager.WaitUntil(server, () => entMan.GetComponent<ApcPowerReceiverComponent>(withdrawOnly).Powered);
+        await server.WaitPost(() => Use(winner, withdrawOnly));
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.Deleted(winner), Is.False, "A withdraw-only ATM took a winning ticket.");
+            Assert.That(Bank(), Is.EqualTo(Balance), "A withdraw-only ATM paid a ticket out.");
         });
 
         // Two uses in one tick, before the redeemed ticket is gone, pay once.

@@ -1,34 +1,45 @@
+<!-- WOLFGATE(SprayPainting) START: tabbed box-grid layout for decals, pipes and airlocks -->
 <DefaultWindow xmlns="https://spacestation14.io"
-               MinSize="500 300"
-               SetSize="500 500"
+               MinSize="640 420"
+               SetSize="700 520"
                Title="{Loc 'spray-painter-window-title'}">
-    <BoxContainer Orientation="Horizontal"
-                  HorizontalExpand="True"
-                  VerticalExpand="True"
-                  SeparationOverride="4"
-                  MinWidth="450">
+    <TabContainer Name="Tabs" VerticalExpand="True" HorizontalExpand="True">
         <BoxContainer Orientation="Vertical"
-                      HorizontalExpand="True"
-                      VerticalExpand="True"
                       SeparationOverride="4"
-                      MinWidth="200">
-            <Label Name="SelectedSpriteLabel"
-                   Text="{Loc 'spray-painter-selected-style'}">
-            </Label>
-            <ItemList Name="SpriteList"
-                      SizeFlagsStretchRatio="8"
-                      VerticalExpand="True"/>
+                      Margin="4"
+                      HorizontalExpand="True"
+                      VerticalExpand="True">
+            <LineEdit Name="DecalSearch" PlaceHolder="{Loc 'spray-painter-decal-search'}" HorizontalExpand="True"/>
+            <Label Name="SelectedDecalLabel" StyleClasses="LabelSubText"/>
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                <GridContainer Name="DecalGrid" Columns="10" HSeparationOverride="2" VSeparationOverride="2"/>
+            </ScrollContainer>
+            <Label Text="{Loc 'spray-painter-decal-color'}"/>
+            <ColorSelectorSliders Name="PaintColorPicker" IsAlphaVisible="False"/>
+            <Label Text="{Loc 'spray-painter-decal-color-hint'}" StyleClasses="LabelSubText"/>
+            <CheckBox Name="RemovePaintCheck" Text="{Loc 'spray-painter-remove-paint'}"/>
+            <CheckBox Name="AllowDuplicateDecalsCheck" Text="{Loc 'spray-painter-allow-duplicate-decals'}"/>
         </BoxContainer>
         <BoxContainer Orientation="Vertical"
-                      HorizontalExpand="True"
-                      VerticalExpand="True"
                       SeparationOverride="4"
-                      MinWidth="200">
-            <Label Name="SelectedColorLabel"
-                   Text="{Loc 'spray-painter-selected-color'}"/>
-            <ItemList Name="ColorList"
-                      SizeFlagsStretchRatio="8"
-                      VerticalExpand="True"/>
+                      Margin="4"
+                      HorizontalExpand="True"
+                      VerticalExpand="True">
+            <Label Text="{Loc 'spray-painter-pipe-color'}"/>
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                <GridContainer Name="ColorGrid" Columns="10" HSeparationOverride="2" VSeparationOverride="2"/>
+            </ScrollContainer>
         </BoxContainer>
-    </BoxContainer>
+        <BoxContainer Orientation="Vertical"
+                      SeparationOverride="4"
+                      Margin="4"
+                      HorizontalExpand="True"
+                      VerticalExpand="True">
+            <Label Text="{Loc 'spray-painter-selected-style'}"/>
+            <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                <GridContainer Name="StyleGrid" Columns="10" HSeparationOverride="2" VSeparationOverride="2"/>
+            </ScrollContainer>
+        </BoxContainer>
+    </TabContainer>
 </DefaultWindow>
+<!-- WOLFGATE END -->

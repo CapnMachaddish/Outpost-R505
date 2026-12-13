@@ -195,11 +195,15 @@ public sealed partial class SlimeLatchSystem : EntitySystem
         return ent.Comp.LatchedTarget == target;
     }
 
+    /// <summary>
+    /// Whether the slime can latch onto the target now. Slimes never feed on other slimes.
+    /// </summary>
     public bool CanLatch(Entity<SlimeComponent> ent, EntityUid target)
     {
         return !IsLatched(ent)
             && !_container.IsEntityInContainer(ent)
             && HasComp<MobStateComponent>(target)
+            && !HasComp<SlimeComponent>(target)
             && !_mobState.IsDead(target)
             && _actionBlocker.CanInteract(ent, target);
     }

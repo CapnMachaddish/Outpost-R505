@@ -9,6 +9,7 @@
     size: Small
     sprite: _DV/Objects/Specific/medical.rsi # DeltaV - Resprited some medical items
     heldPrefix: ointment
+  - type: WolfmedKitItem # WOLFGATE(Wolfmed): healing items and medical patches go in a first aid kit
   # Inherited
   - type: StaticPrice
     price: 0
@@ -229,8 +230,12 @@
     count: 1
 
 - type: entity
-  name: blood pack
-  description: Contains a groundbreaking universal blood replacement created by Nanotrasen's advanced medical science.
+  # WOLFGATE(BloodChemistry) START: the pack holds universal globin, a real fluid
+  # name: blood pack
+  # description: Contains a groundbreaking universal blood replacement created by Nanotrasen's advanced medical science.
+  name: universal globin pack
+  description: Holds universal globin, a synthetic carrier that any body turns into its own blood. It can be emptied into a beaker.
+  # WOLFGATE END
   parent: BaseHealingItem
   id: Bloodpack
   suffix: Full
@@ -239,7 +244,12 @@
     tags:
     - Bloodpack
   - type: Sprite
-    state: bloodpack
+    # WOLFGATE(BloodChemistry) START: the magenta globin pack
+    # state: bloodpack
+    sprite: _WG/BloodChemistry/globin_pack.rsi
+    state: icon
+    # WOLFGATE END
+  - type: WGGlobinPack # WOLFGATE(BloodChemistry): one pack pours into an open container as universal globin
   - type: Healing
     damageContainers:
     - Biological

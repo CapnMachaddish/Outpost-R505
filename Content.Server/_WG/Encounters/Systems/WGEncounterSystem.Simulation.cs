@@ -342,7 +342,7 @@ public sealed partial class WGEncounterSystem
         _objectives.Retarget(grid, proxy);
         RepointDocks(grid, proxy);
         _setup.ClearCrew(grid, state.Group, keepCorpses: false);
-        _lifecycle.UnparentPlayersFromGrid(grid, true);
+        _lifecycle.UnparentPlayersFromGrid(grid, true, wgSpread: true);
         Log.Info($"Encounter {prototype.ID} ship '{key}' went back to simulation.");
     }
 

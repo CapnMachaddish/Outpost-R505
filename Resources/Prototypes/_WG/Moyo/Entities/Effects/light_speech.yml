@@ -1,0 +1,15 @@
+# The pulse a Moyo gives off when it speaks in light. WGMoyoGlowSystem spawns it on the speaker in the colour of the
+# antenna torch, smaller for a whisper; bystanders see it whether or not they can read the words.
+- type: entity
+  id: WGMoyoLightSpeechFlash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 1.5
+    energy: 3
+    color: "#5ad7ff"
+  - type: LightFade
+    duration: 0.4
+  - type: TimedDespawn
+    lifetime: 0.4

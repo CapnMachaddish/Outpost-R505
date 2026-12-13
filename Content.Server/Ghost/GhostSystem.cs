@@ -74,6 +74,7 @@ namespace Content.Server.Ghost
         [Dependency] private IServerPreferencesManager _preferencesManager = default!;
         [Dependency] private GhostSpriteStateSystem _ghostState = default!;
         [Dependency] private Content.Server._WG.Wolfmed.Life.WolfmedDyingActionsSystem _wolfmedEndings = default!; // WOLFGATE(Wolfmed): M1a: honest endings
+        [Dependency] private Content.Server._WG.Performance.WGGridDeleteSystem _wgGridDelete = default!; // WOLFGATE(Performance): see IsValidSpawnPosition
 
         private EntityQuery<GhostComponent> _ghostQuery;
         private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -216,7 +217,7 @@ namespace Content.Server.Ghost
             Dirty(uid, component); // Frontier
         }
 
-        private void OnGhostShutdown(EntityUid uid, GhostComponent component, ComponentShutdown args)
+        private void OnGhostShutdown(EntityUid uid, GhostComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             // Perf: If the entity is deleting itself, no reason to change these back.
             if (Terminating(uid))
@@ -533,6 +534,9 @@ namespace Content.Server.Ghost
                 return false;
             // Test if the grid is being deleted
             if (gridUid != null && TerminatingOrDeleted(gridUid.Value))
+                return false;
+            // WOLFGATE(Performance): a hull being emptied over several ticks isn't terminating yet, and a ghost put back on it was deleted again without end
+            if (_wgGridDelete.IsGraveyard(mapUid.Value))
                 return false;
 
             return true;

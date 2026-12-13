@@ -76,8 +76,11 @@ public sealed partial class WGAdsCampaignSystem
         return TryLaunchSweep(node, out _);
     }
 
-    /// <summary>Sends a sweep from a node now, whatever the caps, through held cells and home; gives its encounter.</summary>
-    private bool TryLaunchSweep(EntityUid node, out EntityUid uid)
+    /// <summary>
+    /// Sends a sweep from a node now, whatever the caps, through held cells and home; gives its encounter. Sent to a
+    /// <paramref name="fight"/>, it starts out of sight of it and flies in (see <see cref="TryReinforcementPoint"/>).
+    /// </summary>
+    private bool TryLaunchSweep(EntityUid node, out EntityUid uid, Vector2? fight = null)
     {
         uid = default;
         if (Campaign is not { } campaign || State() is { Finished: true }
@@ -87,8 +90,17 @@ public sealed partial class WGAdsCampaignSystem
             return false;
 
         var map = Transform(node).MapID;
-        if (!TryClearPoint(map, Position(encounter, comp.Lead), LaunchMin, LaunchMax, SpawnClearance, out var home))
+        var source = Position(encounter, comp.Lead);
+        Vector2 home;
+        if (fight is { } at)
+        {
+            if (!TryReinforcementPoint(map, at, source, out home))
+                return false;
+        }
+        else if (!TryClearPoint(map, source, LaunchMin, LaunchMax, SpawnClearance, out home))
+        {
             return false;
+        }
 
         var route = BuildRoute(campaign, map, comp.Cell);
         if (route.Count == 0)

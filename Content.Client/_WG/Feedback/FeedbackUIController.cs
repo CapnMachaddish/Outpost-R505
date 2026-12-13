@@ -8,6 +8,7 @@ using Content.Shared.CCVar;
 using JetBrains.Annotations;
 using Robust.Client.Console;
 using Robust.Client.Graphics;
+using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.State;
 using Robust.Client.UserInterface.Controllers;
@@ -15,6 +16,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared;
 using Robust.Shared.Configuration;
+using Robust.Shared.Input;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
 using SixLabors.ImageSharp;
@@ -39,6 +41,7 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
     private static readonly TimeSpan ChipLifetime = TimeSpan.FromMinutes(2);
 
     [Dependency] private IClyde _clyde = default!;
+    [Dependency] private IInputManager _input = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IStateManager _state = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -391,6 +394,11 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
             .Where(window => window.Visible)
             .Select(window => window.GetType().Name));
 
+        // The order the engine tries the bindings on Enter and T, for chat keys that stop working: tied bindings fall
+        // in an order set by the player's saved keybinds. * is a rebound function, (down) one held down.
+        info["input.enter"] = KeyBindingOrder(Keyboard.Key.Return);
+        info["input.t"] = KeyBindingOrder(Keyboard.Key.T);
+
         var eye = _eye.CurrentEye;
         info["eye.map"] = ((int) eye.Position.MapId).ToString(invariant);
         info["eye.position"] = $"{eye.Position.X.ToString("F2", invariant)}, {eye.Position.Y.ToString("F2", invariant)}";
@@ -401,5 +409,21 @@ public sealed partial class FeedbackUIController : UIController, IOnSystemChange
             info["entity"] = netEntity.Value.Id.ToString(invariant);
 
         return info;
+    }
+
+    /// <summary>The bindings on <paramref name="key"/>, in the order the engine tries them.</summary>
+    private string KeyBindingOrder(Keyboard.Key key)
+    {
+        return string.Join(" > ", _input.AllBindings
+            .Where(binding => binding.BaseKey == key)
+            .Select(binding =>
+            {
+                var mods = string.Concat(new[] { binding.Mod1, binding.Mod2, binding.Mod3 }
+                    .Where(mod => mod != Keyboard.Key.Unknown)
+                    .Select(mod => $"{mod}+"));
+                var modified = _input.IsKeyFunctionModified(binding.Function) ? "*" : string.Empty;
+                var held = binding.State == BoundKeyState.Down ? " (down)" : string.Empty;
+                return $"{mods}{binding.Function.FunctionName}{modified}{held}";
+            }));
     }
 }

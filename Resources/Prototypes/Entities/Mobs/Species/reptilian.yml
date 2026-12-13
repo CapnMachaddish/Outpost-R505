@@ -85,6 +85,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit-female
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:
@@ -96,6 +103,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:
@@ -177,6 +191,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit-female
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:
@@ -188,6 +209,13 @@
           32:
             sprite: _White/Mobs/Species/displacement.rsi
             state: jumpsuit
+      # WOLFGATE(LegStyle): suits fit the digitigrade legs, with the jumpsuit's leg map
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _White/Mobs/Species/displacement.rsi
+            state: jumpsuit
+
       shoes:
         sizeMaps:
           32:

@@ -46,7 +46,15 @@ namespace Content.Server.Body.Systems
             if (TerminatingOrDeleted(uid) || TerminatingOrDeleted(args.Body))
                 return;
 
-            if (!CheckOtherBrains(args.Body))
+            // WOLFGATE(Wolfmed) START: a fresh brain must not count as the other brain on its own insertion
+            // The organ is already in its slot when this runs, and a brain that was never removed is Active, so the
+            // check below found the brain being inserted and left the body debrained: paddles refused, rejuvenate
+            // blocked, the mind left in the old brain. Only the original brain, inactive since its removal, worked.
+            // Only a debrained body leaves it out: a body spawned with its brain is not debrained, and excluding the
+            // brain there would hand the mind over at every spawn and give every body a ghost-on-move.
+            // if (!CheckOtherBrains(args.Body))
+            if (!CheckOtherBrains(args.Body, HasComp<DebrainedComponent>(args.Body) ? uid : null))
+            // WOLFGATE END
             {
                 RemComp<DebrainedComponent>(args.Body);
                 HandleMind(args.Body, uid, brain);
@@ -74,7 +82,7 @@ namespace Content.Server.Body.Systems
                 brain.Active = true;
         }
 
-        private bool CheckOtherBrains(EntityUid entity)
+        private bool CheckOtherBrains(EntityUid entity, EntityUid? except = null) // WOLFGATE(Wolfmed): the brain being inserted is not another brain
         {
             var hasOtherBrains = false;
             if (TryComp<BodyComponent>(entity, out var body))
@@ -85,6 +93,8 @@ namespace Content.Server.Body.Systems
                 {
                     foreach (var (organ, _) in _bodySystem.GetBodyOrgans(entity, body))
                     {
+                        if (organ == except) // WOLFGATE(Wolfmed)
+                            continue; // WOLFGATE(Wolfmed)
                         if (TryComp<BrainComponent>(organ, out var brain) && brain.Active)
                         {
                             hasOtherBrains = true;

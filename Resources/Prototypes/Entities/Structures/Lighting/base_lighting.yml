@@ -10,6 +10,9 @@
   description: "An always powered light."
   suffix: Always powered
   components:
+  # WOLFGATE(SprayPainting): wall lights accept coloured paint without tinting the fixture sprite.
+  - type: SprayPaintable
+    paintSprite: false
   - type: MeleeSound
     soundGroups:
       Brute:

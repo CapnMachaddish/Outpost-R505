@@ -18,10 +18,28 @@ public sealed partial class RadarBlipSystem
     [Dependency] private IGameTiming _wgTiming = default!;
 
     /// <summary>An enabled blip and where it is this tick.</summary>
-    public readonly record struct WGBlip(EntityUid Uid, RadarBlipComponent Blip, TransformComponent Xform, PhysicsComponent Physics, Vector2 Position);
+    public readonly record struct WGBlip(EntityUid Uid, RadarBlipComponent Blip, TransformComponent Xform, PhysicsComponent Physics, Vector2 Position)
+    {
+        /// <summary>The blip in its square.</summary>
+        internal WGEntry Entry { get; init; } = default!;
+    }
 
-    /// <summary>A blip in a square, with its world position as of tick At.</summary>
-    private record struct WGEntry(EntityUid Uid, RadarBlipComponent Blip, TransformComponent Xform, PhysicsComponent Physics, Vector2 Position, GameTick At);
+    /// <summary>A blip in a square, with its world position as of tick At and what is sent of it as of tick SentAt.</summary>
+    internal sealed class WGEntry(EntityUid uid, RadarBlipComponent blip, TransformComponent xform, PhysicsComponent physics)
+    {
+        public readonly EntityUid Uid = uid;
+        public readonly RadarBlipComponent Blip = blip;
+        public readonly TransformComponent Xform = xform;
+        public readonly PhysicsComponent Physics = physics;
+        public Vector2 Position;
+        public GameTick At;
+
+        public GameTick SentAt;
+        public NetEntity Net;
+        public NetCoordinates Coordinates;
+        public Vector2 Velocity;
+        public Angle Rotation;
+    }
 
     /// <summary>Side of a square, in metres. Most blips are seen from several of these away.</summary>
     private const float WGCellSize = 1024f;
@@ -184,7 +202,6 @@ public sealed partial class RadarBlipSystem
 
                 entry.Position = position;
                 entry.At = now;
-                blips[i] = entry;
                 maxRange = MathF.Max(maxRange, entry.Blip.MaxDistance);
             }
 
@@ -232,7 +249,7 @@ public sealed partial class RadarBlipSystem
         }
 
         cell.MaxRange = MathF.Max(cell.MaxRange, blip.MaxDistance);
-        cell.Blips.Add(new WGEntry(uid, blip, xform, physics, position, _wgTiming.CurTick));
+        cell.Blips.Add(new WGEntry(uid, blip, xform, physics) { Position = position, At = _wgTiming.CurTick });
     }
 
     /// <summary>
@@ -291,10 +308,9 @@ public sealed partial class RadarBlipSystem
         {
             entry.Position = _xform.GetWorldPosition(entry.Xform);
             entry.At = now;
-            entries[index] = entry;
         }
 
-        live = new WGBlip(entry.Uid, entry.Blip, entry.Xform, entry.Physics, entry.Position);
+        live = new WGBlip(entry.Uid, entry.Blip, entry.Xform, entry.Physics, entry.Position) { Entry = entry };
         return true;
     }
 

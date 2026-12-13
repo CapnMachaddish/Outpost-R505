@@ -42,6 +42,9 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
         if (ent.Comp.Used || args.User == null)
             return;
 
+        if (WgRefusesHost(ent, args.User.Value, args.User.Value)) // WOLFGATE(Augments): flesh-only implants refuse a synthetic part, as in the creator
+            return;
+
         if (!_doAfter.TryStartDoAfter(new DoAfterArgs(
                 EntityManager,
                 ent.Owner,
@@ -145,19 +148,31 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
         }
 
         // If we didn't replace it, then we upgrade it.
-        var part = isBodyPart
-            ? _body.GetBodyChildrenOfType(args.Target.Value, ent.Comp.TargetBodyPart, symmetry: ent.Comp.TargetBodyPartSymmetry)
-                .FirstOrDefault()
-                .Id
-            : _body.GetBodyOrgans(args.Target)
-                .FirstOrDefault(organ => organ.Component.SlotId == ent.Comp.TargetOrgan)
-                .Id;
+        // WOLFGATE(Augments) START: of several limbs the first without the upgrade, which its paid mark goes on
+        // var part = isBodyPart
+        //     ? _body.GetBodyChildrenOfType(args.Target.Value, ent.Comp.TargetBodyPart, symmetry: ent.Comp.TargetBodyPartSymmetry)
+        //         .FirstOrDefault()
+        //         .Id
+        //     : _body.GetBodyOrgans(args.Target)
+        //         .FirstOrDefault(organ => organ.Component.SlotId == ent.Comp.TargetOrgan)
+        //         .Id;
+        var part = WgUpgradeTarget(args.Target.Value, ent.Comp) ?? EntityUid.Invalid;
+        ent.Comp.WgUpgraded = part;
+        // WOLFGATE END
 
         if (!part.Valid)
         {
             _audio.Stop(ent.Comp.ActiveSound);
             return;
         }
+
+        // WOLFGATE(Augments) START: recheck the host on the part this completion actually upgrades; another kit may have taken the first
+        if (WgRefusesHost(ent, args.Target.Value, args.User))
+        {
+            _audio.Stop(ent.Comp.ActiveSound);
+            return;
+        }
+        // WOLFGATE END
 
         var addedToPart = AddComponents(part, ent.Comp.ComponentsToPart); // if none were actually added the part is probably already upgraded
 
@@ -200,6 +215,7 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
                 addedToOnAdd = comps;
             }
         }
+        WgSyncUpgradeKeys((part, partComp)); // WOLFGATE(Augments): OnAdd isn't networked; mirror its keys for the client's surgery checks
 
         var addedToUser = AddComponents(user, addedToOnAdd);
         if (addedToUser == null)

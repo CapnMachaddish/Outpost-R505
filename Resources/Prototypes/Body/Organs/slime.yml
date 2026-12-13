@@ -11,6 +11,10 @@
   - type: Organ
     slotId: core
   - type: Brain
+  # WOLFGATE(Wolfmed) START: the core sits in the torso, so it takes a smaller share of torso hits than a head's brain
+  - type: OrganDamage
+    selectionWeight: 0.4
+  # WOLFGATE END
   - type: Metabolizer
     maxReagents: 6
     metabolizerTypes: [ Slime ]

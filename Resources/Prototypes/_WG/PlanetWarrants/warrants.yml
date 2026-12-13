@@ -1,0 +1,152 @@
+# Planetary Warrants (_WG/PlanetWarrants): what the Warrants board posts on the planets, where and for how much. A
+# world keeps a few posted once its ground is preloaded and posts another a while after one closes. Bounties are base
+# figures; no world multiplier.
+
+# --- Worlds: a wgPlanetWarrantWorld's ID is its wgPlanetSurface's ---
+
+- type: wgPlanetWarrantWorld
+  id: WGSurfaceAsclepiu
+  minWarrants: 2
+  maxWarrants: 3
+
+- type: wgPlanetWarrantWorld
+  id: WGSurfaceMerak
+  minWarrants: 2
+  maxWarrants: 3
+
+- type: wgPlanetWarrantWorld
+  id: WGSurfaceFervidus
+  minWarrants: 2
+  maxWarrants: 3
+
+- type: wgPlanetWarrantWorld
+  id: WGSurfaceAerumna
+  minWarrants: 2
+  maxWarrants: 3
+
+- type: wgPlanetWarrantWorld
+  id: WGSurfaceThrascias
+  minWarrants: 2
+  maxWarrants: 3
+
+- type: wgPlanetWarrantWorld
+  id: WGSurfaceCarcinoma
+  minWarrants: 1
+  maxWarrants: 2
+  repostDelay: 15m
+
+# --- Camp leaders, on the standard worlds (`leader` on the camp) ---
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantReaverWarlord
+  name: wg-planet-warrant-reaver-warlord
+  description: wg-planet-warrant-reaver-warlord-desc
+  worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceAerumna, WGSurfaceThrascias ]
+  camp: WGCampReavers
+  minBounty: 30000
+  maxBounty: 40000
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantAdsOverseer
+  name: wg-planet-warrant-ads-overseer
+  description: wg-planet-warrant-ads-overseer-desc
+  worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceAerumna, WGSurfaceThrascias ]
+  camp: WGCampAds
+  minBounty: 30000
+  maxBounty: 40000
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantCrazyChief
+  name: wg-planet-warrant-crazy-chief
+  description: wg-planet-warrant-crazy-chief-desc
+  worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceAerumna, WGSurfaceThrascias ]
+  camp: WGCampCrazies
+  minBounty: 25000
+  maxBounty: 30000
+
+# --- Road patrols ---
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantReaverPatrol
+  name: wg-planet-warrant-reaver-patrol
+  description: wg-planet-warrant-reaver-patrol-desc
+  worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak ]
+  vehicleCrew: WGVehicleCrewReaverRoadPatrol
+  minBounty: 35000
+  maxBounty: 50000
+
+# --- Apex creatures, each where it lives. Those the world doesn't keep on its ground are set down for the hunt. ---
+
+# Merak's sand maws can't be killed (a static, undamageable structure), so its warrant is on the alpha goliath.
+- type: wgPlanetWarrantTarget
+  id: WGWarrantGoliathAlpha
+  name: wg-planet-warrant-goliath-alpha
+  description: wg-planet-warrant-goliath-alpha-desc
+  worlds: [ WGSurfaceMerak ]
+  entities: [ OnyxBayMobGoliathAlpha ]
+  spawn: true
+  minBounty: 45000
+  maxBounty: 55000
+  standing: 2
+  category: Other
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantLeviathan
+  name: wg-planet-warrant-leviathan
+  description: wg-planet-warrant-leviathan-desc
+  worlds: [ WGSurfaceAerumna ]
+  entities: [ WGAerumnaLeviathan ]
+  minBounty: 60000
+  maxBounty: 75000
+  standing: 2
+  category: Other
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantRatKing
+  name: wg-planet-warrant-rat-king
+  description: wg-planet-warrant-rat-king-desc
+  worlds: [ WGSurfaceAsclepiu ]
+  entities: [ WGMobVerdaRatKing ]
+  spawn: true
+  minBounty: 45000
+  maxBounty: 60000
+  standing: 2
+  category: Other
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantWendigoAlpha
+  name: wg-planet-warrant-wendigo
+  description: wg-planet-warrant-wendigo-desc
+  worlds: [ WGSurfaceThrascias ]
+  entities: [ VGMobWendigoAlpha ]
+  spawn: true
+  minBounty: 55000
+  maxBounty: 70000
+  standing: 2
+  category: Other
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantHellspawn
+  name: wg-planet-warrant-hellspawn
+  description: wg-planet-warrant-hellspawn-desc
+  worlds: [ WGSurfaceFervidus ]
+  entities: [ WGMobHellspawnFervidus ]
+  spawn: true
+  minBounty: 55000
+  maxBounty: 75000
+  standing: 2
+  category: Other
+
+# --- Carcinoma: its toughest native, the chimera horror (600 crit, 720 dead; claws that turn their victims) ---
+
+- type: wgPlanetWarrantTarget
+  id: WGWarrantChimeraHorror
+  name: wg-planet-warrant-chimera-horror
+  description: wg-planet-warrant-chimera-horror-desc
+  worlds: [ WGSurfaceCarcinoma ]
+  entities: [ MobLetoferolHorror ]
+  spawn: true
+  minBounty: 100000
+  maxBounty: 180000
+  standing: 2
+  category: Other

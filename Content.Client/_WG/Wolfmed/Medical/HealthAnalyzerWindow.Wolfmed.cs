@@ -27,6 +27,12 @@ public sealed partial class HealthAnalyzerWindow
     /// <summary>What the doll is currently showing as targeted, so the per-frame poll only redraws on a change.</summary>
     private TargetBodyPart? _wolfmedTargetedPart;
 
+    /// <summary>Which of that part's limbs, or 0 for any.</summary>
+    private byte _wolfmedTargetedLimb;
+
+    /// <summary>The patient on screen has a tail, so the groin isn't just the torso.</summary>
+    private bool _wolfmedTailed;
+
     private TargetingUIController? _wolfmedTargeting;
 
     /// <summary>Feeds the Wolfmed detail pane, or collapses it outright for anything that is not a wound host (D2).</summary>
@@ -38,6 +44,7 @@ public sealed partial class HealthAnalyzerWindow
             return;
         }
 
+        _wolfmedTailed = msg.WoundDiagnostics?.Tailed == true;
         WolfmedPanel.Visible = true;
         // The overview pane keeps its natural width while the tabs take the rest of the window.
         WolfmedOverviewPane.HorizontalExpand = false;
@@ -78,29 +85,29 @@ public sealed partial class HealthAnalyzerWindow
             _wolfmedTargetOverlays[part] = overlay;
         }
 
-        WolfmedPanel.OnPartSelected += SelectWolfmedTargetPart;
-        ApplyWolfmedTarget(ReadWolfmedTarget(), false);
+        WolfmedPanel.OnPartSelected += card => SelectWolfmedTargetPart(card.Zone, card.Limb);
+        ApplyWolfmedTarget(ReadWolfmedTarget(out var limb), false, limb);
     }
 
     /// <summary>A click on the doll, or on a wounds-tab card header, moves the player's target.</summary>
-    private void SelectWolfmedTargetPart(TargetBodyPart part)
+    private void SelectWolfmedTargetPart(TargetBodyPart part, byte limb = 0)
     {
         // Bit of the ole shitcode until we have Groins in the prototypes.
-        var target = part == TargetBodyPart.Groin ? TargetBodyPart.Torso : part;
+        var target = part == TargetBodyPart.Groin && !_wolfmedTailed ? TargetBodyPart.Torso : part;
 
         // An admin ghost has no target to move. The doll still picks the card, for this window only.
         if (!CanTarget())
         {
-            ApplyWolfmedTarget(target, true);
+            ApplyWolfmedTarget(target, true, limb);
             return;
         }
 
         _wolfmedTargeting ??= UserInterfaceManager.GetUIController<TargetingUIController>();
-        _wolfmedTargeting.CycleTarget(target);
+        _wolfmedTargeting.WgAim(target, limb);
 
         // Shown at once rather than waiting for the component to come back from the server. The poll below
         // reverts it if the change did not take.
-        ApplyWolfmedTarget(target, true);
+        ApplyWolfmedTarget(target, true, limb);
     }
 
     /// <summary>
@@ -115,27 +122,33 @@ public sealed partial class HealthAnalyzerWindow
         if (!CanTarget())
             return;
 
-        var target = ReadWolfmedTarget();
-        if (target != _wolfmedTargetedPart)
-            ApplyWolfmedTarget(target, false);
+        var target = ReadWolfmedTarget(out var limb);
+        if (target != _wolfmedTargetedPart || limb != _wolfmedTargetedLimb)
+            ApplyWolfmedTarget(target, false, limb);
     }
 
     private bool CanTarget() =>
         _wolfmedPlayers.LocalEntity is { } player && _entityManager.HasComponent<TargetingComponent>(player);
 
-    private TargetBodyPart? ReadWolfmedTarget() =>
-        _wolfmedPlayers.LocalEntity is { } player &&
-        _entityManager.TryGetComponent(player, out TargetingComponent? targeting)
-            ? targeting.Target
-            : null;
+    private TargetBodyPart? ReadWolfmedTarget(out byte limb)
+    {
+        limb = 0;
+        if (_wolfmedPlayers.LocalEntity is not { } player ||
+            !_entityManager.TryGetComponent(player, out TargetingComponent? targeting))
+            return null;
 
-    private void ApplyWolfmedTarget(TargetBodyPart? part, bool scrollIntoView)
+        limb = targeting.Limb;
+        return targeting.Target;
+    }
+
+    private void ApplyWolfmedTarget(TargetBodyPart? part, bool scrollIntoView, byte limb = 0)
     {
         _wolfmedTargetedPart = part;
+        _wolfmedTargetedLimb = limb;
 
         foreach (var (key, overlay) in _wolfmedTargetOverlays)
             overlay.Visible = key == part;
 
-        WolfmedPanel.SetTargetedPart(part, scrollIntoView);
+        WolfmedPanel.SetTargetedPart(part, scrollIntoView, limb);
     }
 }

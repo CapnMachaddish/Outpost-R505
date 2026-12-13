@@ -20,7 +20,7 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
         SubscribeLocalEvent<FireVisualsComponent, ComponentShutdown>(OnShutdown);
     }
 
-    private void OnShutdown(EntityUid uid, FireVisualsComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, FireVisualsComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (component.LightEntity != null)
         {

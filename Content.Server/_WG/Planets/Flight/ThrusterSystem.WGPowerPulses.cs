@@ -20,10 +20,9 @@ public sealed partial class ThrusterSystem
     private void WgUpdatePowerPulses()
     {
         var groups = new Dictionary<PowerState.Network, List<(EntityUid Uid, ThrusterComponent Engine, ApcPowerReceiverComponent Receiver)>>();
-        var query = EntityQueryEnumerator<ThrusterComponent, ApcPowerReceiverComponent>();
-        while (query.MoveNext(out var uid, out var engine, out var receiver))
+        foreach (var (uid, engine) in _wgAtmosphereThrusters)
         {
-            if (engine.Type != ThrusterType.Linear)
+            if (!TryComp<ApcPowerReceiverComponent>(uid, out var receiver))
                 continue;
             var xform = Transform(uid);
             if (engine.Enabled && xform.Anchored && xform.GridUid is { } grid && WgInAtmosphere(grid) && !WgRestingWreck(grid)

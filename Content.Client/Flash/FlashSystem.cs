@@ -46,7 +46,7 @@ public sealed partial class FlashSystem : SharedFlashSystem
         }
     }
 
-    private void OnShutdown(EntityUid uid, FlashedComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, FlashedComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (_player.LocalEntity == uid)
         {

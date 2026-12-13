@@ -1595,7 +1595,7 @@
   title: wg-contract-outpost-power
   briefing: wg-contract-outpost-power-brief
   reward: 105000, 119000
-  minutes: 25
+  minutes: 35
   weight: 0
   minCrew: 2
   crewBonus: 0.25
@@ -1617,7 +1617,7 @@
   title: wg-contract-outpost-fab
   briefing: wg-contract-outpost-fab-brief
   reward: 147000, 161000
-  minutes: 25
+  minutes: 40
   weight: 0
   minCrew: 2
   crewBonus: 0.25
@@ -1668,6 +1668,8 @@
   minCrew: 2
   crewBonus: 0.25
   objective: !type:WGContractSupply
+    # Set down at the outpost it commissions, or on a cargo depot on that world.
+    outpost: true
     goodsCap: 14000
     goods:
     - stack: Steel

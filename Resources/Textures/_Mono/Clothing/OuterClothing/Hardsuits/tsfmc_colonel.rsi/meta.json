@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC0-1.0",
-    "copyright": "Original work by TJohnson. lamia \u0026 segment by @noctyrnal, equipped-OUTERCLOTHING/equipped-OUTERCLOTHING-reptilian/hydrakin sprite by Zethine / @synthetic_086 (discord), Vox modifications by 10KE",
+    "copyright": "Original work by TJohnson. lamia \u0026 segment by @noctyrnal, equipped-OUTERCLOTHING/equipped-OUTERCLOTHING-reptilian sprite by Zethine / @synthetic_086 (discord), Vox modifications by 10KE",
     "size": {
         "x": 32,
         "y": 32
@@ -35,10 +35,6 @@
         },
         {
             "name": "equipped-OUTERCLOTHING-reptilian",
-            "directions": 4
-        },
-        {
-            "name": "equipped-OUTERCLOTHING-hydrakin",
             "directions": 4
         },
         {

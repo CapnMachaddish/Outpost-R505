@@ -5,6 +5,9 @@
   suffix: Always Powered
   parent: BaseStructure
   components:
+  # WOLFGATE(SprayPainting): post lights accept coloured paint without tinting the fixture sprite.
+  - type: SprayPaintable
+    paintSprite: false
   - type: Sprite
     sprite: Structures/Lighting/LightPosts/small_light_post.rsi
     snapCardinals: true

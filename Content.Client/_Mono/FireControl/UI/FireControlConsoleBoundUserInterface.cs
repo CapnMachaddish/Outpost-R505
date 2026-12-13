@@ -12,7 +12,7 @@ using Robust.Shared.Map;
 namespace Content.Client._Mono.FireControl.UI;
 
 [UsedImplicitly]
-public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
+public sealed partial class FireControlConsoleBoundUserInterface : BoundUserInterface // WOLFGATE(LockOn): the lock overlay and its middle-click input.
 {
     [ViewVariables]
     private FireControlWindow? _window;
@@ -28,6 +28,13 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
 
         _window.OnServerRefresh += OnRefreshServer;
         _window.CombatMessage += SendMessage; // WOLFGATE(CombatConsole): send group and flare commands through the console UI.
+
+        // WOLFGATE(LockOn): cursor tracking gets its own event so a throttled move never reads as a lock click.
+        _window.Radar.OnRadarCursorMove += (coords) =>
+        {
+            var netCoords = EntMan.GetNetCoordinates(coords);
+            SendCursorUpdateMessage(netCoords);
+        };
 
         _window.Radar.OnRadarClick += (coords) =>
         {
@@ -50,6 +57,7 @@ public sealed class FireControlConsoleBoundUserInterface : BoundUserInterface
 
         // Add event handler for when weapons are selected/deselected
         _window.OnWeaponSelectionChanged += UpdateSelectedWeapons;
+        WgLockOnOpen(); // WOLFGATE(LockOn): lock clicks and the shared lock overlay on the gunnery radar.
     }
 
     private void OnRefreshServer()

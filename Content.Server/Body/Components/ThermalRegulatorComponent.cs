@@ -61,14 +61,16 @@ public sealed partial class ThermalRegulatorComponent : Component
     [DataField]
     public float ThermalRegulationTemperatureThreshold;
 
+    // WOLFGATE: dropped a removed species from the credit
     /// <summary>
-    /// Process regulation while they're dead if there is a MobStateComponent? - Mono Hydrakin
+    /// Process regulation while they're dead if there is a MobStateComponent? - Mono
     /// </summary>
     [DataField]
     public bool ProcessWhileDead = false;
 
+    // WOLFGATE: dropped a removed species from the credit
     /// <summary>
-    /// Process regulation in critical condition if there is a MobStateComponent? - Mono Hydrakin
+    /// Process regulation in critical condition if there is a MobStateComponent? - Mono
     /// </summary>
     [DataField]
     public bool ProcessWhileCrit = true;

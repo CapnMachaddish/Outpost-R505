@@ -129,9 +129,13 @@ namespace Content.Server.Hands.Systems
                 _ => throw new ArgumentOutOfRangeException(nameof(part.Comp.Symmetry))
             };
 
-            if (part.Comp.Enabled
-                && _bodySystem.TryGetParentBodyPart(part, out var _, out var parentPartComp)
-                && parentPartComp.Enabled)
+            // WOLFGATE(BodyRig) START: only an arm that is off takes its hand along, so no other carrier that is keeps one from going on
+            // if (part.Comp.Enabled
+            //     && _bodySystem.TryGetParentBodyPart(part, out var _, out var parentPartComp)
+            //     && parentPartComp.Enabled)
+            if (_bodySystem.TryGetParentBodyPart(part, out _, out _)
+                && _bodySystem.WgHandWorks((part, part.Comp)))
+                // WOLFGATE END
                 AddHand(uid, slot, location);
         }
 

@@ -1,0 +1,4 @@
+- files: ["nocturne.ogg", "lament.ogg", "kyrie.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "The Choir's voices (Audio/_WG/CodaSong), made for Wolfgate by Drift, warped for the Field of Dreams by Tools/_WG/FieldOfDreams/warp_music.py."
+  source: "https://github.com/VanguardControl/Wolfgate"

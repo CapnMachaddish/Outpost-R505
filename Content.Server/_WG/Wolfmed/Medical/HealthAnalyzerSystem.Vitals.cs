@@ -54,6 +54,7 @@ public sealed partial class HealthAnalyzerSystem
             // words always agree with the blood % on the same line.
             BloodBand = _life.GetBloodBand(body),
             Heartless = consciousness.Heartless, // M4 (OD16)
+            Words = consciousness.Words,
         };
         (report.Breathing, report.BreathingSource) = _vitalsBreathing.Assess(body);
         report.Lungless = _vitalsBreathing.HasNoLungs(body);
@@ -115,6 +116,8 @@ public sealed partial class HealthAnalyzerSystem
                 : down >= 1f ? WolfmedToxinBand.High
                 : WolfmedToxinBand.Low;
             report.Liver = _vitalsToxin.GetLiver(body);
+            if (report.Liver == WolfmedLiverState.None)
+                report.ClearanceSlot = _vitalsToxin.GetClearanceSlot(body);
         }
 
         var radiation = _vitalsRadiation.GetRadiation(body);
@@ -186,7 +189,7 @@ public sealed partial class HealthAnalyzerSystem
                 continue;
 
             var slot = component.SlotId ?? string.Empty;
-            found.Add((OrganOrder(slot), new WolfmedOrganReading(slot, health.Band)));
+            found.Add((OrganOrder(slot), new WolfmedOrganReading(slot, health.Band, health.Name?.Id)));
         }
 
         found.Sort((left, right) => left.Order.CompareTo(right.Order));

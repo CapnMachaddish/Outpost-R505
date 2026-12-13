@@ -25,6 +25,7 @@ public sealed class DoAfterOverlay : Overlay
     private readonly ProgressColorSystem _progressColor;
     private readonly SharedContainerSystem _container;
     private readonly SpriteSystem _sprite;
+    private readonly Content.Client._WG.BodyRig.BodyRigSystem _wgBodies; // WOLFGATE(BodyRig)
 
     private readonly Texture _barTexture;
     private readonly ShaderInstance _unshadedShader;
@@ -58,6 +59,7 @@ public sealed class DoAfterOverlay : Overlay
         _meta = _entManager.EntitySysManager.GetEntitySystem<MetaDataSystem>();
         _container = _entManager.EntitySysManager.GetEntitySystem<SharedContainerSystem>();
         _progressColor = _entManager.System<ProgressColorSystem>();
+        _wgBodies = _entManager.System<Content.Client._WG.BodyRig.BodyRigSystem>(); // WOLFGATE(BodyRig)
         _sprite = _entManager.System<SpriteSystem>();
         var sprite = new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/progress_bar.rsi"), "icon");
         _barTexture = _entManager.EntitySysManager.GetEntitySystem<SpriteSystem>().Frame0(sprite);
@@ -143,8 +145,11 @@ public sealed class DoAfterOverlay : Overlay
 
                 // Use the sprite itself if we know its bounds. This means short or tall sprites don't get overlapped
                 // by the bar.
-                var spriteBounds = _sprite.GetLocalBounds((uid, sprite));
-                var yFinished = spriteBounds.Height / 2f + 0.05f;
+                // WOLFGATE(BodyRig) START: a custom body's canvas is larger than what is drawn on it
+                // var spriteBounds = _sprite.GetLocalBounds((uid, sprite));
+                // var yFinished = spriteBounds.Height / 2f + 0.05f;
+                var yFinished = _wgBodies.TopOf((uid, sprite)) + 0.05f;
+                // WOLFGATE END
                 var yStart = yFinished / 6f;
                 var yOffset = MathHelper.Lerp(yStart, yFinished, Easings.OutSine((float)Math.Clamp(elapsed / MaxYPosTime, 0.0, 1.0)));
 

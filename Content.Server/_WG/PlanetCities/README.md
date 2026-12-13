@@ -12,7 +12,8 @@ free to split would lose all but one of them. The street's holes over stairs on 
 stairwells, so the biome doesn't grow over them. The game map's station is created over the city's grids
 (the whole ground included), so it is joinable with the game map's jobs and spawn points; `joinable: false` (Crocus)
 drops the station's jobs, so the city stays off the join list. The prototype lists
-prototypes to swap on load (Crocus's indestructible rock and walls become ordinary ones, its observer spawns go)
+prototypes to swap on load (Crocus's indestructible rock and walls become ordinary ones, its observer spawns go, and
+the bare computer on its reception counter becomes a field contracts board)
 and road entrances cut from the city's streets to the edge of its footprint, where the world's roads join. A
 fixed city is placed before the world's other sites; one that finds no room is left out with a warning. Bare rock on
 the levels below the street (`terrain`) is dropped before loading where the layer under the world grows its own: the

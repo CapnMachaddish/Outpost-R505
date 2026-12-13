@@ -20,11 +20,13 @@ using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.StatusEffect;
 using Content.Shared.Stunnable;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Wolfmed;
 
@@ -312,6 +314,42 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
                     "it heals all the way out.");
                 Assert.That(entities.HasComponent<WolfmedConcussionComponent>(body), Is.False);
             });
+        });
+    }
+
+    /// <summary>
+    /// A blow to the head floors the patient, but not again while they are down or just back up, so a fast blunt
+    /// weapon can't chain knockdowns.
+    /// </summary>
+    [Test]
+    public async Task ConcussionKnockdownHasAGraceTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        var map = await CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var effects = entities.System<StatusEffectsSystem>();
+            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            Blunt(entities, body, TargetBodyPart.Head, 16);
+            Assert.That(entities.HasComponent<KnockedDownComponent>(body), Is.True, "the first blow floors them.");
+            var grace = entities.GetComponent<WolfmedConcussionComponent>(body).KnockdownGraceUntil;
+            Assert.That(grace, Is.GreaterThan(timing.CurTime + TimeSpan.FromSeconds(2)), "the grace outlasts the knockdown.");
+
+            Blunt(entities, body, TargetBodyPart.Head, 16);
+            Assert.That(entities.GetComponent<WolfmedConcussionComponent>(body).KnockdownGraceUntil, Is.EqualTo(grace),
+                "a blow to someone already down neither floors them again nor extends the grace.");
+
+            effects.TryRemoveStatusEffect(body, "KnockedDown");
+            Blunt(entities, body, TargetBodyPart.Head, 16);
+            Assert.That(entities.HasComponent<KnockedDownComponent>(body), Is.False, "just back up, a blow doesn't floor them.");
+
+            entities.GetComponent<WolfmedConcussionComponent>(body).KnockdownGraceUntil = timing.CurTime;
+            Blunt(entities, body, TargetBodyPart.Head, 16);
+            Assert.That(entities.HasComponent<KnockedDownComponent>(body), Is.True, "past the grace, it floors them again.");
         });
     }
 

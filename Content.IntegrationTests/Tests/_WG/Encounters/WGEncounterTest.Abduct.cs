@@ -499,7 +499,36 @@ public sealed partial class WGEncounterTest
                                                         && SEntMan.GetComponent<DoorBoltComponent>(door).BoltsDown);
         }
 
-        await WaitUntilServer(Sealed, 3000);
+        // This wait flakes on CI with no clue why, so a miss reports what kept the door from sealing.
+        var sealedUp = false;
+        for (var waited = 0; waited < 3000 && !sealedUp; waited += 20)
+        {
+            await RunTicks(20);
+            await Server.WaitPost(() => sealedUp = Sealed());
+        }
+
+        await Server.WaitAssertion(() =>
+        {
+            if (sealedUp)
+                return;
+
+            var at = SEntMan.GetComponent<TransformComponent>(cell).Coordinates;
+            var story = new System.Text.StringBuilder($"phase {abduct.Phase}, prisoner buckled to {SEntMan.GetComponent<BuckleComponent>(captive).BuckledTo}");
+            var doors = new HashSet<Entity<AirlockComponent>>();
+            lookup.GetEntitiesInRange(at, 2.5f, doors);
+            foreach (var door in doors)
+            {
+                var powered = SEntMan.GetComponentOrNull<Content.Server.Power.Components.ApcPowerReceiverComponent>(door)?.Powered;
+                story.Append($"; door {SEntMan.GetComponent<DoorComponent>(door).State}, bolted {SEntMan.GetComponent<DoorBoltComponent>(door).BoltsDown}, powered {powered}");
+            }
+
+            var crew = new HashSet<Entity<WGCrewComponent>>();
+            lookup.GetEntitiesInRange(at, 2.5f, crew);
+            foreach (var hand in crew)
+                story.Append($"; crewman {SEntMan.ToPrettyString(hand)} at {SEntMan.GetComponent<TransformComponent>(hand).LocalPosition}, duty {hand.Comp.Duty}, post {hand.Comp.Post}, grabbing {SEntMan.HasComponent<WGCrewGrabberComponent>(hand)}");
+
+            Assert.Fail($"The cell was never sealed: {story}");
+        });
 
         // Looked at in the chair: the test's bare home grid has no air, so a few ticks there hurt on their own.
         await Server.WaitAssertion(() =>

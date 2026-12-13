@@ -29,8 +29,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      270: Critical
+      345: Dead
   - type: Xeno
     role: CMXenoBurrower
     actionIds:
@@ -59,7 +59,7 @@
     plasmaRegenOnWeeds: 4.5
   - type: XenoAcid
   - type: CMArmor
-    xenoArmor: 25
+    xenoArmor: 12
     explosionArmor: 40
   - type: XenoDevour
   - type: XenoStomp
@@ -74,13 +74,15 @@
     debuffsHurtXenosMore: false
   - type: XenoBurrow
   - type: MeleeWeapon
+    armorPenetration: 0.15 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 27.5
+      types:
+        Slash: 22
+        Piercing: 5.5
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 36
+      types:
+        Piercing: 36
   - type: Tackle
     min: 3
     max: 5

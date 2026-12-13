@@ -15,7 +15,7 @@ public sealed class LogInvestigatorCVars
     /// </summary>
     public static readonly CVarDef<string> PositionTypes =
         CVarDef.Create("wg.admin_logs.position_types",
-            "Damaged,MeleeHit,BulletHit,HitScanHit,ThrowHit,ExplosionHit,Explosion,ShipgunFired,Chat,Mind,Gib,InteractUsing,Stamina,Pickup,Drop,Storage,ShipYardUsage",
+            "Damaged,MeleeHit,BulletHit,HitScanHit,ThrowHit,ExplosionHit,Explosion,ExplosiveDepressurization,ShipgunFired,Chat,Mind,Gib,InteractUsing,Stamina,Pickup,Drop,Storage,ShipYardUsage",
             CVar.SERVERONLY);
 
     /// <summary>Seconds between samples of where every player is; 0 turns sampling off.</summary>

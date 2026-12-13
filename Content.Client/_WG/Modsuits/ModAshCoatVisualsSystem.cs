@@ -1,3 +1,4 @@
+using Content.Client._WG.BodyRig;
 using Content.Shared._WG.Modsuits.Modules;
 using Robust.Client.GameObjects;
 using Robust.Shared.Utility;
@@ -7,6 +8,7 @@ namespace Content.Client._WG.Modsuits;
 public sealed partial class ModAshCoatVisualsSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!;
     [Dependency] private EntityQuery<ModAshCoatComponent> _coatQuery = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
@@ -36,6 +38,9 @@ public sealed partial class ModAshCoatVisualsSystem : EntitySystem
                 index = _sprite.AddLayer(ent, Coat);
                 _sprite.LayerMapSet(ent, LayerKey, index);
                 _coated.Add(uid);
+
+                // Drawn for a suit on the human frame, which a custom body's suit isn't.
+                _bodyRig.FollowBody(uid, LayerKey, null);
             }
 
             _sprite.LayerSetVisible(ent, index, alpha > 0f);
@@ -52,6 +57,7 @@ public sealed partial class ModAshCoatVisualsSystem : EntitySystem
         foreach (var uid in _stale)
         {
             _coated.Remove(uid);
+            _bodyRig.Unfollow(uid, LayerKey);
             if (_spriteQuery.TryComp(uid, out var sprite))
                 _sprite.RemoveLayer((uid, sprite), LayerKey, false);
         }

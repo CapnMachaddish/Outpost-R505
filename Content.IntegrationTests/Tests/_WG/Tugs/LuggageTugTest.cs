@@ -214,7 +214,8 @@ public sealed class LuggageTugTest
         await server.WaitRunTicks(2);
     }
 
-    /// <summary>Driving through a loose crate and over a bystander, the rider is neither hurt nor shoved off the seat.</summary>
+    /// <summary>Driving over a bystander, the rider is neither hurt nor shoved off the seat.</summary>
+    // The tug no longer smashes what it hits (#1730), so a crate would stop it; NonSmashingVehicleStopsTest covers that.
     [Test]
     public async Task TheTugNeverHurtsItsOwnRider()
     {
@@ -225,7 +226,6 @@ public sealed class LuggageTugTest
 
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(rig.Map.Grid.Owner, StartX, StartY - 3f));
             entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, StartX, StartY - 6f));
         });
         await Ride(pair, rig);

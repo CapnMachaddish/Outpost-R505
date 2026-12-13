@@ -216,6 +216,11 @@ namespace Content.Server.Atmos.Piping.Trinary.EntitySystems
 
         private void OnMapInit(EntityUid uid, GasFilterComponent filter, MapInitEvent args) // Frontier - Init on map
         {
+            // WOLFGATE START: preset filters set filteredGas, which the multigas filter never reads, so they filtered nothing
+            if (filter.FilterGases.Count == 0 && filter.FilteredGas is { } preset)
+                filter.FilterGases.Add(preset);
+            // WOLFGATE END
+
             if (filter.StartOnMapInit)
             {
                 filter.Enabled = true;

@@ -10,7 +10,7 @@ completed, one side left, nothing left) and removes its ships once no player is 
 round-start encounters once the stations exist, then starts weighted encounters that fit, in open space, beside a
 station or on a circuit of several. It is off until `wg.encounters.enabled` is set. `WGEncounterVoteSystem` has the
 lobby vote for the preset. `WGEncounterZoneSystem` warns player ships of another company off a ship's warning zone
-and has its crew fire on them inside its attack zone; the hail and the call to arms are made once for a side, by
+and has its crew fire on them inside its attack zone, until they leave the warning zone unless they fired back; the hail and the call to arms are made once for a side, by
 whichever of its ships speaks first, however many hold the zone, and the radar draws one pair of rings round a side
 (its widest ranges plus the spread of its ships) rather than a ring per hull. Whose side a vessel is on is judged by
 conduct as well as colours: `WGEncounterRewardSystem` answers the crews' friendly-fire query, vouching for a vessel
@@ -18,6 +18,9 @@ that the side took as an ally or that has hit the side's enemies at least twice 
 last half minute, so a stray round in a melee is not an attack. `WGEncounterMarkerSystem` sends every ship of every visible
 encounter to all players, each with its side and colour; the radar draws them, with their zones, sector-wide, and
 ghosts find them on the Encounters tab of the orbit menu.
+`WGPlayerShipSystem` decides what NPC logic counts as a player ship: a round-start faction ship (no deed, its
+station a vessel's) is one; a station, an outpost or unclaimed debris is not. A ship's hull loses every ghost role
+once it is set up, its vessel AI core's included.
 A ship's stores are stowed at spawn (`fuelStores` jars and stacks a generator, two by default). A persistent ship's crate
 is checked every five minutes and topped up while its engineer lives, it is refuelled like a fighter once he is dead or a
 machine of its plant has burned dry, and
@@ -82,9 +85,10 @@ and boarders, a hauler under attack, TSF and Dynasty backup requests, frigate an
 lying in wait, skirmishes (TSF or Dynasty against raiders, corsairs or each other; plain, and hostile ones that also
 fire on players who come close) and black market transports.
 
-The TSF and the Dynasty are under a ceasefire (see `ColdWar`): `standing.yml` lists them under `declaredWar`, which
+The TSF and the Dynasty keep the Caelestinus Accord, a peace (see `ColdWar`): `standing.yml` lists them under `declaredWar`, which
 only counts while the sector's war level is hot. Until then their patrols warn each other's ships off and fire only
-when fired on, and the encounters marked `requiresWar` (the navy against navy fights) are not scheduled.
+when fired on, and the encounters marked `requiresWar` (the navy against navy fights) are not scheduled. In peace the Dynasty gets
+the TSF's distress calls instead, with Reaver attackers (`vanguard_distress.yml`).
 
 Warships come in three tiers. Frigates (TSF Fujian, Altair, Andromeda; PDV Kortik, Europa, Saintie) are the common big
 ships, under attack or on patrol. Capitals (TSF Flyssa, PDV Saturn) are rare scheduled encounters. Supercapitals (the
@@ -98,7 +102,9 @@ their zones standing until cleanup, where every other resolved encounter's zones
 
 A resolved ship is never removed while players are aboard, while it is docked with a player-owned ship (one with a
 deed), or within `wg.encounters.cleanup_grace` (300 s) of the last time either was true, so stepping off a wreck to
-fetch tools doesn't lose it.
+fetch tools doesn't lose it. Otherwise it goes once no player has been within `wg.encounters.cleanup_range` (2500 m) for
+`wg.encounters.cleanup_delay` (300 s), or, however near players are, `wg.encounters.cleanup_linger` (1200 s) after the
+last visit to or fight with any ship of the encounter, so working through the wrecks one by one doesn't lose the rest.
 
 An encounter an admin starts, from the window or the command, is pinned unless told otherwise (the "Keep until ended"
 box, or `jump` on the command): it has no clock, takes no slot under the scheduler's cap, never jumps out, and its
@@ -246,6 +252,7 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.Server/_WG/Encounters/Components/WGEncounterDeedComponent.cs`](Components/WGEncounterDeedComponent.cs)
 - [`Content.Server/_WG/Encounters/Components/WGEncounterGridComponent.cs`](Components/WGEncounterGridComponent.cs)
 - [`Content.Server/_WG/Encounters/Components/WGExtortState.cs`](Components/WGExtortState.cs)
+- [`Content.Server/_WG/Encounters/Components/WGNoGhostRolesComponent.cs`](Components/WGNoGhostRolesComponent.cs)
 - [`Content.Server/_WG/Encounters/Components/WGSalvageClaimComponent.cs`](Components/WGSalvageClaimComponent.cs)
 - [`Content.Server/_WG/Encounters/Components/WGShipDisablerComponent.cs`](Components/WGShipDisablerComponent.cs)
 - [`Content.Server/_WG/Encounters/Systems/BountyContractSystem.Warrants.cs`](Systems/BountyContractSystem.Warrants.cs)
@@ -281,7 +288,9 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterTraderHailSystem.cs`](Systems/WGEncounterTraderHailSystem.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterVoteSystem.cs`](Systems/WGEncounterVoteSystem.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGEncounterZoneSystem.cs`](Systems/WGEncounterZoneSystem.cs)
+- [`Content.Server/_WG/Encounters/Systems/WGNoGhostRolesSystem.cs`](Systems/WGNoGhostRolesSystem.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGPirateRetrofitSystem.cs`](Systems/WGPirateRetrofitSystem.cs)
+- [`Content.Server/_WG/Encounters/Systems/WGPlayerShipSystem.cs`](Systems/WGPlayerShipSystem.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGSalvageClaimSystem.cs`](Systems/WGSalvageClaimSystem.cs)
 - [`Content.Server/_WG/Encounters/Systems/WGShipDisablerSystem.cs`](Systems/WGShipDisablerSystem.cs)
 - [`Content.Server/_WG/Encounters/WGEncounterEvents.cs`](WGEncounterEvents.cs)
@@ -329,6 +338,7 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Extort.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Extort.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.FriendlyFire.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.FriendlyFire.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Fuel.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Fuel.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.GunshipZone.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.GunshipZone.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.KillBounty.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.KillBounty.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.MapRoot.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Mechs.cs)
@@ -364,6 +374,7 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Resources/Prototypes/_WG/Encounters/presets.yml`](../../../Resources/Prototypes/_WG/Encounters/presets.yml)
 - [`Resources/Prototypes/_WG/Encounters/retrofits.yml`](../../../Resources/Prototypes/_WG/Encounters/retrofits.yml)
 - [`Resources/Prototypes/_WG/Encounters/standing.yml`](../../../Resources/Prototypes/_WG/Encounters/standing.yml)
+- [`Resources/Prototypes/_WG/Encounters/vanguard_distress.yml`](../../../Resources/Prototypes/_WG/Encounters/vanguard_distress.yml)
 - [`Resources/Prototypes/_WG/Encounters/vessels.yml`](../../../Resources/Prototypes/_WG/Encounters/vessels.yml)
 - [`Resources/Prototypes/_WG/Encounters/warrants.yml`](../../../Resources/Prototypes/_WG/Encounters/warrants.yml)
 

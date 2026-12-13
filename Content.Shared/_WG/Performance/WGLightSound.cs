@@ -9,8 +9,8 @@ namespace Content.Shared._WG.Performance;
 public sealed class WGLightSoundCVars
 {
     /// <summary>
-    /// Whether footsteps and gunfire reach clients as a message instead of a networked sound entity. Off plays them
-    /// the upstream way.
+    /// Whether short sounds (footsteps, gunfire, melee swings, emotes, speech) reach clients as a message instead of a
+    /// networked sound entity. Off plays them the upstream way.
     /// </summary>
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("wg.audio.light_sounds", true, CVar.SERVERONLY);
@@ -37,4 +37,10 @@ public abstract class SharedWGLightSoundSystem : EntitySystem
 
     /// <summary>Plays a sound on an entity for everyone in range.</summary>
     public abstract void PlayPvs(SoundSpecifier? sound, EntityUid source, AudioParams? audioParams = null);
+
+    /// <summary>
+    /// Whether any player is near enough an entity to hear a short sound there, so one nobody would hear can be left
+    /// out. Always true on a client. Not for loops, or for grid or map sounds.
+    /// </summary>
+    public abstract bool AnyoneNear(EntityUid source);
 }

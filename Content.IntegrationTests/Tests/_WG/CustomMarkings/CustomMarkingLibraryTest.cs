@@ -244,6 +244,59 @@ public sealed class CustomMarkingLibraryTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>The server refuses a canvas other than 32 and 64, and 64 art comes back whole from the database and the network.</summary>
+    [Test]
+    public async Task LargeMarkingIsSavedTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var cSystem = client.System<ClientCustomMarkingSystem>();
+
+        var art = new CustomMarkingArt(CustomMarkingRules.LargeFrameSize);
+        art.SetPixel(0, CustomMarkingArt.West, 63, 62, new Rgba32(17, 130, 64, 255));
+        var hash = ServerCustomMarkingSystem.Hash(art);
+
+        CustomMarkingSaveResultEvent answer = null;
+        void OnAnswer(CustomMarkingSaveResultEvent ev) => answer = ev;
+        await client.WaitPost(() => cSystem.SaveAnswered += OnAnswer);
+
+        foreach (var canvas in new[] { 0, -32, 48, 128 })
+        {
+            answer = null;
+            var pixels = new byte[CustomMarkingRules.Facings * canvas * canvas * 4];
+            Array.Fill(pixels, byte.MaxValue);
+            await client.WaitPost(() => client.EntMan.EntityNetManager.SendSystemNetworkMessage(
+                new CustomMarkingSaveEvent(1000, 0, "Odd", CustomMarkingPlacement.Skin, pixels, canvas: canvas)));
+            await WaitFor(pair, () => answer != null, $"the server to answer a save on a {canvas} canvas");
+            Assert.That(answer.Error, Is.EqualTo("wg-custom-marking-error-invalid"), $"a {canvas} canvas is refused");
+        }
+
+        answer = null;
+        await client.WaitPost(() => cSystem.Save(0, "Wide", CustomMarkingPlacement.Skin, art));
+        await WaitFor(pair, () => answer != null, "the server to answer the save");
+        await client.WaitPost(() => cSystem.SaveAnswered -= OnAnswer);
+        Assert.Multiple(() =>
+        {
+            Assert.That(answer.Error, Is.Null);
+            Assert.That(answer.Entry?.Hash, Is.EqualTo(hash));
+        });
+
+        var stored = await server.ResolveDependency<IServerDbManager>().GetCustomMarkingArtAsync(hash);
+        Assert.That(stored?.Canvas, Is.EqualTo(CustomMarkingRules.LargeFrameSize));
+
+        // The client asks for the art by hash and gets it at its own size.
+        await client.WaitPost(() => cSystem.TryGetArt(hash, out _));
+        await WaitFor(pair, () => cSystem.TryReadArt(hash, out _), "the client to get the art");
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(cSystem.TryReadArt(hash, out var read), Is.True);
+            Assert.That(read.Same(art), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task SavedMarkingIsDrawnTest()
     {

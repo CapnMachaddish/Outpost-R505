@@ -1,4 +1,6 @@
+using Content.Client._WG.BodyRig;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.BodyRig;
 using Robust.Client.GameObjects;
 using Robust.Shared.Utility;
 
@@ -11,6 +13,7 @@ namespace Content.Client._WG.Augments;
 public sealed class WGShoulderCannonVisualsSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!;
 
     private const string FrontKey = "wg-shoulder-cannon";
     private const string FrontGlowKey = "wg-shoulder-cannon-glow";
@@ -68,6 +71,12 @@ public sealed class WGShoulderCannonVisualsSystem : EntitySystem
         Set(BackKey, comp.State + "-back", true, false);
         Set(FrontGlowKey, comp.GlowState, comp.Charging, true);
         Set(BackGlowKey, comp.GlowState + "-back", comp.Charging, true);
+
+        // On a custom body it goes where what is worn on the back does.
+        foreach (var key in new[] { FrontKey, FrontGlowKey, BackKey, BackGlowKey })
+        {
+            _bodyRig.FollowBody(ent, key, BodyRigAnchorSlot.Back);
+        }
 
         void Set(string key, string state, bool visible, bool unshaded)
         {

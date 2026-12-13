@@ -31,6 +31,9 @@ public sealed partial class WolfmedVacuumSystem : EntitySystem
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan TellCooldown = TimeSpan.FromSeconds(30);
 
+    /// <summary>Ticks between walks of every body for the ones whose turn it is.</summary>
+    private const int WalkTicks = 5;
+
     private readonly List<(EntityUid Body, bool Exposed)> _read = new();
     private TimeSpan _nextTick;
 
@@ -45,14 +48,17 @@ public sealed partial class WolfmedVacuumSystem : EntitySystem
         var period = WGTickSpread.Period(_timing, (float) TickInterval.TotalSeconds);
         var curTick = _timing.CurTick;
         _read.Clear();
-        var query = EntityQueryEnumerator<WolfmedConsciousnessComponent, BarotraumaComponent>();
-        while (query.MoveNext(out var uid, out _, out var barotrauma))
+        if (curTick.Value % WalkTicks == 4)
         {
-            // An NPC body no player is near holds still until someone comes, as the life tick does.
-            if (!WGTickSpread.Due(uid, curTick, period) || _dormancy.BodySleeps(uid))
-                continue;
+            var query = EntityQueryEnumerator<WolfmedConsciousnessComponent, BarotraumaComponent>();
+            while (query.MoveNext(out var uid, out _, out var barotrauma))
+            {
+                // An NPC body no player is near holds still until someone comes, as the life tick does.
+                if (!WGTickSpread.DueSince(uid, curTick, period, WalkTicks) || _dormancy.BodySleeps(uid))
+                    continue;
 
-            _read.Add((uid, !_mobState.IsDead(uid) && FeelsVacuum(uid, barotrauma)));
+                _read.Add((uid, !_mobState.IsDead(uid) && FeelsVacuum(uid, barotrauma)));
+            }
         }
 
         foreach (var (body, exposed) in _read)

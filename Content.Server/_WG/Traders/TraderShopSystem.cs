@@ -10,9 +10,12 @@ using Content.Shared._NF.Bank.BUI;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._WG.Traders;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Item;
 using Content.Shared.Stacks;
 using Content.Shared.VendingMachines;
 using Robust.Server.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -144,16 +147,25 @@ public sealed partial class TraderShopSystem : EntitySystem
 
         var goods = new List<EntityUid>();
         var shares = new Dictionary<EntProtoId, int>();
+        var floorTaken = new HashSet<Vector2i>();
+        var handed = 0;
 
         for (var index = 0; index < sold.Count; index++)
         {
             var line = sold[index];
+            var bulky = IsBulky(line.Item);
             for (var i = 0; i < line.Count; i++)
             {
-                var item = Spawn(line.Item, _trader.GetOutputCoordinates(trader));
+                // A vehicle or other bulky good is set down on the floor by the buyer, where it can be driven or pushed
+                // off; on the desk it sticks in the table. With no clear floor it goes out in a parcel.
+                var spot = default(EntityCoordinates);
+                var onFloor = bulky && TryFindFloorSpot(trader, customer, floorTaken, out spot);
+                var item = Spawn(line.Item, onFloor ? spot : _trader.GetOutputCoordinates(trader));
                 _purchase.MarkAsPurchased(item, ent.Owner, line.Price);
                 _shipServices.MarkBargainGoods(item, lines[index].Price, line.Price);
-                goods.Add(item);
+                if (!onFloor)
+                    goods.Add(item);
+                handed++;
             }
 
             shares[line.Vendor] = shares.GetValueOrDefault(line.Vendor) + line.Price * line.Count;
@@ -171,7 +183,7 @@ public sealed partial class TraderShopSystem : EntitySystem
         var receipt = PrintReceipt(trader, customer, sold, total, tendered, change);
         Package(ent, trader, goods, receipt);
 
-        _shipServices.Record(ent.Owner, customer, WGShipServiceKind.Counter, Loc.GetString("wg-ship-service-shop", ("items", goods.Count)), basePrice, total, rule);
+        _shipServices.Record(ent.Owner, customer, WGShipServiceKind.Counter, Loc.GetString("wg-ship-service-shop", ("items", handed)), basePrice, total, rule);
         _trader.SayAndShow(trader, Loc.GetString("trader-shop-thanks"));
         return true;
     }
@@ -217,14 +229,16 @@ public sealed partial class TraderShopSystem : EntitySystem
     }
 
     /// <summary>
-    /// A single item goes out bare; anything larger is boxed, receipt in the first parcel.
+    /// A single hand item goes out bare; anything more, or a lone good that isn't an item, is boxed, receipt in the
+    /// first parcel.
     /// </summary>
     private void Package(Entity<TraderShopComponent> ent,
         Entity<TraderComponent> trader,
         List<EntityUid> goods,
         EntityUid receipt)
     {
-        if (goods.Count <= 1)
+        // A lone vehicle or machine left on the desk would wreck it when moved off; boxed, it unpacks at the buyer's feet.
+        if (goods.Count == 0 || (goods.Count == 1 && HasComp<ItemComponent>(goods[0])))
             return;
 
         Entity<TraderParcelComponent>? current = null;

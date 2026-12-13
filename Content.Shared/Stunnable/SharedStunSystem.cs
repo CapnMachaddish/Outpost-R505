@@ -60,7 +60,7 @@ public abstract partial class SharedStunSystem : EntitySystem
         SubscribeLocalEvent<SlowedDownComponent, ComponentShutdown>(OnSlowRemove);
 
         SubscribeLocalEvent<StunnedComponent, ComponentStartup>(UpdateCanMove);
-        SubscribeLocalEvent<StunnedComponent, ComponentShutdown>(UpdateCanMove);
+        SubscribeLocalEvent<StunnedComponent, ComponentShutdown>((Entity<StunnedComponent> ent, ref ComponentShutdown _) => _blocker.UpdateCanMove(ent)); // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
 
         SubscribeLocalEvent<StunOnContactComponent, ComponentStartup>(OnStunOnContactStartup);
         SubscribeLocalEvent<StunOnContactComponent, StartCollideEvent>(OnStunOnContactCollide);
@@ -157,7 +157,7 @@ public abstract partial class SharedStunSystem : EntitySystem
         _layingDown.TryLieDown(uid, null, null, DropHeldItemsBehavior.DropIfStanding); // WD EDIT
     }
 
-    private void OnKnockShutdown(EntityUid uid, KnockedDownComponent component, ComponentShutdown args)
+    private void OnKnockShutdown(EntityUid uid, KnockedDownComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         // WD EDIT START
         if (!TryComp(uid, out StandingStateComponent? standing))
@@ -165,7 +165,8 @@ public abstract partial class SharedStunSystem : EntitySystem
 
         if (TryComp(uid, out LayingDownComponent? layingDown))
         {
-            if (layingDown.AutoGetUp && !_container.IsEntityInContainer(uid))
+            if (layingDown.AutoGetUp && !_container.IsEntityInContainer(uid)
+                && !InBedWG(uid)) // WOLFGATE(Standing): standing up unbuckles, so a body coming round in a bed climbed out
                 _layingDown.TryStandUp(uid, layingDown);
             return;
         }
@@ -173,6 +174,16 @@ public abstract partial class SharedStunSystem : EntitySystem
         _standingState.Stand(uid, standing);
         // WD EDIT END
     }
+
+    // WOLFGATE(Standing) START: a body buckled into a bed stays lying when its knockdown ends
+    /// <summary>Whether the body is buckled into something it lies in, such as a bed.</summary>
+    private bool InBedWG(EntityUid uid)
+    {
+        return TryComp(uid, out Content.Shared.Buckle.Components.BuckleComponent? buckle)
+               && CompOrNull<Content.Shared.Buckle.Components.StrapComponent>(buckle.BuckledTo)?.Position
+               == Content.Shared.Buckle.Components.StrapPosition.Down;
+    }
+    // WOLFGATE END
 
     private void OnStandAttempt(EntityUid uid, KnockedDownComponent component, StandAttemptEvent args)
     {
@@ -185,7 +196,7 @@ public abstract partial class SharedStunSystem : EntitySystem
         _movementSpeedModifier.RefreshMovementSpeedModifiers(uid);
     }
 
-    private void OnSlowRemove(EntityUid uid, SlowedDownComponent component, ComponentShutdown args)
+    private void OnSlowRemove(EntityUid uid, SlowedDownComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         component.SprintSpeedModifier = 1f;
         component.WalkSpeedModifier = 1f;

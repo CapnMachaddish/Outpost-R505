@@ -61,7 +61,13 @@ public sealed partial class ChannelSelectorButton
     /// <summary>The space between the list and the chat window it opens beside.</summary>
     public const float WgPopupGap = 4;
 
-    /// <summary>As large as the list, beside the chat window so it covers none of the chat; see <see cref="WgPopupOrigin"/>.</summary>
+    /// <summary>
+    /// How far left of the button the chat window's edge may be and still count as the edge the button sits on: the
+    /// panel's border and padding.
+    /// </summary>
+    public const float WgWindowSlack = 24;
+
+    /// <summary>As large as the list, left of the button and clear of the chat window; see <see cref="WgPopupOrigin"/>.</summary>
     private UIBox2 WgPopupBox()
     {
         // The headset may have changed since the list was last open.
@@ -83,28 +89,38 @@ public sealed partial class ChannelSelectorButton
     }
 
     /// <summary>
-    /// Where a list of <paramref name="size"/> opens for a button at <paramref name="button"/>: left of the chat
-    /// <paramref name="window"/>, or right of it when the left has no room, with its foot level with the button's. With
-    /// no room either side, or no window, it opens below the button, or above it when below would run off the screen.
-    /// It is then moved as far as it takes to stay on the screen.
+    /// Where a list of <paramref name="size"/> opens for a button at <paramref name="button"/>: left of the button, its
+    /// foot level with the button's, so it covers none of the chat. It is placed by the button, not by the chat
+    /// <paramref name="window"/>, whose box can stand away from the button (docked in the cockpit, or shrunk while its
+    /// log is collapsed or popped out) and then put the list in the middle of the screen. The window only moves it
+    /// clear of its frame when its left edge is the one the button sits on. With no room on the left it opens right of
+    /// that window, or above the button, and it is then moved as far as it takes to stay on the screen.
     /// </summary>
     public static Vector2 WgPopupOrigin(Vector2 button, float buttonHeight, UIBox2? window, Vector2 size, Vector2 screen)
     {
-        Vector2 origin;
         var foot = button.Y + buttonHeight - size.Y;
-        if (window is { } chat && chat.Left - WgPopupGap - size.X >= 0)
+        var edge = button.X;
+        UIBox2? frame = null;
+        if (window is { } chat && chat.Left <= button.X && button.X - chat.Left <= WgWindowSlack)
         {
-            origin = new Vector2(chat.Left - WgPopupGap - size.X, foot);
+            edge = chat.Left;
+            frame = chat;
         }
-        else if (window is { } other && other.Right + WgPopupGap + size.X <= screen.X)
+
+        Vector2 origin;
+        if (edge - WgPopupGap - size.X >= 0)
+        {
+            origin = new Vector2(edge - WgPopupGap - size.X, foot);
+        }
+        else if (frame is { } other && other.Right + WgPopupGap + size.X <= screen.X)
         {
             origin = new Vector2(other.Right + WgPopupGap, foot);
         }
         else
         {
-            origin = new Vector2(button.X, button.Y + buttonHeight);
-            if (origin.Y + size.Y > screen.Y)
-                origin.Y = button.Y - size.Y;
+            origin = new Vector2(button.X, button.Y - size.Y);
+            if (origin.Y < 0 && button.Y + buttonHeight + size.Y <= screen.Y)
+                origin.Y = button.Y + buttonHeight;
         }
 
         origin.X = MathF.Max(0, MathF.Min(origin.X, screen.X - size.X));

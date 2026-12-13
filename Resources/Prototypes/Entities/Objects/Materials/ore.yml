@@ -157,6 +157,16 @@
           Quantity: 10
   - type: Item
     heldPrefix: plasma
+  # WOLFGATE(Moyo) START: a Moyo eats raw plasma ore as it eats plasma sheets, one ore a bite; others refuse it
+  - type: Food
+    solution: plasmaore
+    transferAmount: 10
+    requiresSpecialDigestion: true
+  - type: Tag
+    tags:
+    - Ore
+    - WGMoyoEdible
+  # WOLFGATE END
 
 - type: entity
   parent: PlasmaOre

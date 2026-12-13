@@ -23,6 +23,9 @@ public sealed class WGChassisPartEntry
     /// <summary>Loc key for the part's name (wolfmed-synthetic-part-*).</summary>
     public string Name = string.Empty;
 
+    /// <summary>What a custom body calls the limb, already a display string; empty for any other body's.</summary>
+    public string Label = string.Empty;
+
     public bool Attached;
 
     /// <summary>Isolated by the panel: no servos, no sensors.</summary>

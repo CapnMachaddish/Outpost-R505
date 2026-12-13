@@ -1,0 +1,102 @@
+# Short on-planet chains, 30-45 minutes for a small crew on one world: a lighter run than the outpost chain. Each link
+# after the first is posted only as the one before it completes (weight 0), held for that crew on the same world. Each
+# link pays at tier 2, and the chain about what separate contracts would pay for the same time.
+
+# Frontier recon: a road sweep, then a den by where the sweep ended, then a black box from that site.
+- type: wgContract
+  id: WGContractReconRoad
+  contractor: WGContractorColonialDevelopment
+  category: Science
+  tier: 2
+  title: wg-contract-recon-road
+  briefing: wg-contract-recon-road-brief
+  reward: 16000, 20000
+  minutes: 20
+  weight: 0.8
+  followUp: WGContractReconDen
+  objective: !type:WGContractSweep
+    points: 2, 3
+    perPoint: 3000
+    range: 10
+    roadSpacing: 60
+    ambushChance: 0.3
+    cacheChance: 0.2
+    planet:
+      worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceThrascias ]
+      hostiles: 2, 3
+
+- type: wgContract
+  id: WGContractReconDen
+  contractor: WGContractorColonialDevelopment
+  category: Bounty
+  tier: 2
+  title: wg-contract-recon-den
+  briefing: wg-contract-recon-den-brief
+  reward: 22000, 26000
+  minutes: 15
+  weight: 0
+  followUp: WGContractReconBlackBox
+  objective: !type:WGContractClear
+    wrecks: []
+    targets:
+      entity: WGContractCreatureDen
+      count: 1, 2
+    planet:
+      worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceThrascias ]
+      hostiles: 2, 3
+
+- type: wgContract
+  id: WGContractReconBlackBox
+  contractor: WGContractorColonialDevelopment
+  category: Salvage
+  tier: 2
+  title: wg-contract-recon-black-box
+  briefing: wg-contract-recon-black-box-brief
+  reward: 20000, 24000
+  minutes: 15
+  weight: 0
+  objective: !type:WGContractRecovery
+    wrecks: []
+    item: WGContractFlightRecorder
+    count: 1, 1
+    planet:
+      worlds: [ WGSurfaceAsclepiu, WGSurfaceMerak, WGSurfaceFervidus, WGSurfaceThrascias ]
+      hostiles: 1, 2
+
+# Deep survey: an anomaly survey on a site, then a core from the cavern under the same world.
+- type: wgContract
+  id: WGContractDeepSurvey
+  contractor: WGContractorAnomalousLab
+  category: Science
+  tier: 2
+  title: wg-contract-deep-survey
+  briefing: wg-contract-deep-survey-brief
+  reward: 22000, 26000
+  minutes: 20
+  weight: 0.8
+  followUp: WGContractDeepSurveyCore
+  objective: !type:WGContractSurvey
+    wrecks: []
+    count: 1, 2
+    perAnomaly: 3500
+    anomalies: [ AnomalyGravity, AnomalyElectricity, AnomalyIce, AnomalyFlora, AnomalyBluespace ]
+    planet:
+      hostiles: 2, 3
+
+- type: wgContract
+  id: WGContractDeepSurveyCore
+  contractor: WGContractorAnomalousLab
+  category: Salvage
+  tier: 2
+  title: wg-contract-deep-survey-core
+  briefing: wg-contract-deep-survey-core-brief
+  reward: 34000, 40000
+  minutes: 20
+  weight: 0
+  objective: !type:WGContractRecovery
+    wrecks: []
+    item: WGContractCavernRelicCore
+    count: 1, 1
+    planet:
+      cavern: true
+      hostiles: 3, 4

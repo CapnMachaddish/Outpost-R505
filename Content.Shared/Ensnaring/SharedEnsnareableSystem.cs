@@ -166,7 +166,7 @@ public abstract partial class SharedEnsnareableSystem : EntitySystem
         {
             BreakOnMove = breakOnMove,
             BreakOnDamage = false,
-            NeedHand = true,
+            NeedHand = user != target || !_body.WgIsHandless(user), // WOLFGATE(BodyRig): a custom body without hands still wriggles out
             BreakOnDropItem = false,
         };
 

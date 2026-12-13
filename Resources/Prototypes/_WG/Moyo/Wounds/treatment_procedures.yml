@@ -1,0 +1,43 @@
+# What treats a Moyo wound, as the analyzer's procedure window lists it: the slime procedures under Moyo names. The
+# summary keys follow WolfmedTreatmentAdvice.ShortKey (wolfmed-treatment-short-<id without WG>).
+- type: wolfmedTreatmentProcedure
+  id: WGMoyoBluntWound
+  summary: wolfmed-treatment-short-moyo-blunt-wound
+  steps:
+  - text: wolfmed-treatment-step-moyo-blunt-wound-1
+    done: [ PartTargeted ]
+  - text: wolfmed-treatment-step-moyo-blunt-wound-2
+    tool: Brutepack
+    done: [ SubjectGone ]
+
+- type: wolfmedTreatmentProcedure
+  id: WGMoyoSlashWound
+  summary: wolfmed-treatment-short-moyo-slash-wound
+  steps:
+  - text: wolfmed-treatment-step-moyo-slash-wound-1
+    tool: Gauze
+    done: [ BleedingStopped ]
+  - text: wolfmed-treatment-step-moyo-slash-wound-2
+    tool: MedicatedSuture
+    done: [ Sutured ]
+
+- type: wolfmedTreatmentProcedure
+  id: WGMoyoPiercingWound
+  summary: wolfmed-treatment-short-moyo-piercing-wound
+  steps:
+  - text: wolfmed-treatment-step-moyo-piercing-wound-1
+    tool: Hemostat
+    done: [ EmbeddedRemoved ]
+  - text: wolfmed-treatment-step-moyo-piercing-wound-2
+    tool: MedicatedSuture
+    done: [ Sutured ]
+
+- type: wolfmedTreatmentProcedure
+  id: WGMoyoBurnWound
+  summary: wolfmed-treatment-short-moyo-burn-wound
+  steps:
+  - text: wolfmed-treatment-step-moyo-burn-wound-1
+    tool: SprayBottleWater
+  - text: wolfmed-treatment-step-moyo-burn-wound-2
+    tool: Ointment
+    done: [ SubjectGone ]

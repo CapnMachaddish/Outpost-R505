@@ -207,6 +207,7 @@ public sealed partial class GeneticCloningSystem : EntitySystem
 
         var mob = Spawn(speciesPrototype.Prototype, _transformSystem.GetMapCoordinates(uid));
         ApplyAppearance(mob, record.Appearance);
+        _wgCloneTemplate.ApplyBody(mob, record.WgTemplate); // WOLFGATE(Cloning): the traits below replace limbs of the body the clone ends up with
 
         if (record.HasBankAccount)
             EnsureComp<BankAccountComponent>(mob);
@@ -272,6 +273,8 @@ public sealed partial class GeneticCloningSystem : EntitySystem
         targetHumanoid.CustomMarkings = new(source.CustomMarkings);
         targetHumanoid.LegStyle = source.LegStyle;
         targetHumanoid.CustomSpeciesName = source.CustomSpeciesName;
+        targetHumanoid.MarkingGlow = new(source.MarkingGlow);
+        targetHumanoid.BodyRig = source.BodyRig;
         // WOLFGATE END
 
         targetHumanoid.Gender = source.Gender;

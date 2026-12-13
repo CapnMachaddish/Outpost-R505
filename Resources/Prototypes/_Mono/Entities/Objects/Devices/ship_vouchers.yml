@@ -114,6 +114,9 @@
     - Calypso
     - Dagger
     - Fracture
+    # WOLFGATE(Shipyard) START: new WG TSF T1 Ships
+    - WGCauterizer
+    # WOLFGATE END
 
 - type: entity
   parent: ShipVoucherTsfT1
@@ -519,7 +522,6 @@
     - Strayk
     # WOLFGATE(OldVessels) START: classic ships returned at this tier
     - Natisk
-    - Akula
     - Gruznyk
     - Sekunda
     - Svinya
@@ -773,6 +775,11 @@
     vessels:
     - Hornet
     - Lightning
+    # WOLFGATE(Shipyard) START: new CASC T0 ships on the Colonial voucher
+    - Arbiter
+    - Magistrat
+    - Prosecutor
+    # WOLFGATE END
 
 # Start T1
 - type: entity
@@ -796,3 +803,6 @@
     companyName: Colonial
     vessels:
     - Petra
+    # WOLFGATE(Shipyard) START: add Bailiff to the Colonial voucher
+    - Bailiff
+    # WOLFGATE END

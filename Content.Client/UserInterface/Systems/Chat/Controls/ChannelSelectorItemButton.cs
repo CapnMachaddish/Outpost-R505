@@ -1,3 +1,4 @@
+using Content.Client._WG.ChatInput; // WOLFGATE(ChatInput)
 using Content.Client.Stylesheets;
 using Content.Shared.Chat;
 using Robust.Client.UserInterface.Controls;
@@ -26,6 +27,7 @@ public sealed class ChannelSelectorItemButton : Button
         Label.HorizontalAlignment = HAlignment.Left;
         if (Loc.TryGetString($"wg-chat-channel-desc-{selector}", out var description))
             ToolTip = description;
+        WGChatChannelIcons.AddIcon(this, WGChatChannelIcons.Get(selector), ((ChatChannel) selector).TextColor());
         // WOLFGATE END
     }
 }

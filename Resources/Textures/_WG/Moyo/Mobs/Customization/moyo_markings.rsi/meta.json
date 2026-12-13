@@ -1,0 +1,151 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Moyo markings for Wolfgate, white masters to be tinted in game, by the Moyo SS14 art project (script-drawn, reviewed and approved by Kiki). Based on art from the RimWorld mod \"Moyo - From the Depth\" by Nemonian, used with permission.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "cheek_dots_head",
+            "directions": 4
+        },
+        {
+            "name": "cheek_dashes_head",
+            "directions": 4
+        },
+        {
+            "name": "cheek_triple_head",
+            "directions": 4
+        },
+        {
+            "name": "cheek_streak_head",
+            "directions": 4
+        },
+        {
+            "name": "chest_spots_torso",
+            "directions": 4
+        },
+        {
+            "name": "rib_spots_torso",
+            "directions": 4
+        },
+        {
+            "name": "hip_spots_torso",
+            "directions": 4
+        },
+        {
+            "name": "shoulder_glow_r_arm",
+            "directions": 4
+        },
+        {
+            "name": "shoulder_glow_l_arm",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_torso",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_r_arm",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_l_arm",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_r_leg",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_l_leg",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_r_foot",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_l_foot",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_r_hand",
+            "directions": 4
+        },
+        {
+            "name": "membrane_rim_l_hand",
+            "directions": 4
+        },
+        {
+            "name": "thigh_rings_r_leg",
+            "directions": 4
+        },
+        {
+            "name": "thigh_rings_l_leg",
+            "directions": 4
+        },
+        {
+            "name": "knee_rings_r_leg",
+            "directions": 4
+        },
+        {
+            "name": "knee_rings_l_leg",
+            "directions": 4
+        },
+        {
+            "name": "leg_seam_r_leg",
+            "directions": 4
+        },
+        {
+            "name": "leg_seam_l_leg",
+            "directions": 4
+        },
+        {
+            "name": "arm_seam_r_arm",
+            "directions": 4
+        },
+        {
+            "name": "arm_seam_l_arm",
+            "directions": 4
+        },
+        {
+            "name": "stockings_fade_r_leg",
+            "directions": 4
+        },
+        {
+            "name": "stockings_fade_l_leg",
+            "directions": 4
+        },
+        {
+            "name": "stockings_fade_r_foot",
+            "directions": 4
+        },
+        {
+            "name": "stockings_fade_l_foot",
+            "directions": 4
+        },
+        {
+            "name": "gloves_fade_r_arm",
+            "directions": 4
+        },
+        {
+            "name": "gloves_fade_l_arm",
+            "directions": 4
+        },
+        {
+            "name": "gloves_fade_r_hand",
+            "directions": 4
+        },
+        {
+            "name": "gloves_fade_l_hand",
+            "directions": 4
+        },
+        {
+            "name": "hip_mark_torso",
+            "directions": 4
+        }
+    ]
+}

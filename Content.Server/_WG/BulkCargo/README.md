@@ -5,6 +5,9 @@ priced crate by crate down the market's own shelf curve (`WGTradeMarketSystem.Ca
 one transaction, and delivered a crate at a time into a rectangular zone that two placed markers define. Every tile takes
 one crate, and a zone is saved in grid-local tiles so it follows a ship as it moves. Several products can share one cart,
 and several queued orders can share one zone, while their reserved tiles fit; a new zone may not overlap an existing one.
+On a grid with a trade vendor (a station), both corners must stand within the projector's `vendorRange` (10 m) of one, and
+only the placer, their crew or their company may take a corner down; ship zones work as before. The vendor window opens
+on its own counter. One buyer's luxury orders count toward the market's per-buyer cap.
 
 The cart pricing and stock primitives live in the TradeGoods module (`WGTradeMarketSystem.Bulk.cs`), since they are the
 market's own curve. This module owns the rest: the zone corners and their cell classification and reservations

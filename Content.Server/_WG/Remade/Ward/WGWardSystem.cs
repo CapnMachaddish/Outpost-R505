@@ -19,7 +19,7 @@ namespace Content.Server._WG.Remade.Ward;
 /// <summary>
 /// The Ward gift. The stone is a ship shield generator that costs no power: it feeds the stock <c>ShipShieldEmitter</c>, so the
 /// field, what it blocks and how it breaks are the ship shield's own. The Ward dial and the stone's resonance set the
-/// emitter's capacity and mending; a rooted stone's field can't be dented. Rooted, the field also holds other ships out: any
+/// emitter's capacity and mending; a rooted stone's field can't be dented, though a breaking gun cracks any Ward. Rooted, the field also holds other ships out: any
 /// ship that isn't the stone's own or docked to it is pushed back to the edge, so nobody can fly in and fire from inside.
 /// People on foot, in jetpacks or in suits aren't ships and cross as they like. <see cref="HoldOut(EntityUid, Vector2, Vector2, HashSet{EntityUid}, bool)"/>
 /// is also how the Lattice's anchor shields hold out ships and people alike.
@@ -48,6 +48,7 @@ public sealed partial class WGWardSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WGWardComponent, MapInitEvent>(OnMapInit);
+        InitializeFracture();
     }
 
     private void OnMapInit(Entity<WGWardComponent> ent, ref MapInitEvent args)
@@ -79,7 +80,8 @@ public sealed partial class WGWardSystem : EntitySystem
             if (now >= ward.Next)
             {
                 ward.Next = now + TickRate;
-                Tick((uid, monolith), ward, emitter, receiver);
+                MendFracture(ward, now);
+                Tick((uid, monolith), ward, emitter, receiver, now);
             }
 
             if (ward.Walled)
@@ -88,10 +90,12 @@ public sealed partial class WGWardSystem : EntitySystem
     }
 
     /// <summary>Sets the emitter to what the dial and the stage give, and works out whether the wall is up.</summary>
-    private void Tick(Entity<WGMonolithComponent> scion, WGWardComponent ward, ShipShieldEmitterComponent emitter, ApcPowerReceiverComponent receiver)
+    private void Tick(Entity<WGMonolithComponent> scion, WGWardComponent ward, ShipShieldEmitterComponent emitter, ApcPowerReceiverComponent receiver, TimeSpan now)
     {
         var monolith = scion.Comp;
-        var barred = _monolith.IsBarred(scion);
+        // Shattered: down like a barred stone, back fresh.
+        var shattered = now < ward.ShatteredUntil;
+        var barred = shattered || _monolith.IsBarred(scion);
         var dial = _monolith.GetDial(scion, WGGift.Ward);
         var capacity = barred ? 0f : WGMonolithMath.WardStrength(monolith.Stage, dial, monolith.Resonance);
 
@@ -101,6 +105,9 @@ public sealed partial class WGWardSystem : EntitySystem
             receiver.PowerDisabled = true;
             ward.Capacity = 0f;
             ward.Walled = false;
+            // Overload keeps it down whatever the power does.
+            if (shattered)
+                emitter.OverloadAccumulator = MathF.Max(emitter.OverloadAccumulator, (float) (ward.ShatteredUntil - now).TotalSeconds);
             return;
         }
 
@@ -205,9 +212,11 @@ public sealed partial class WGWardSystem : EntitySystem
 
     /// <summary>
     /// Pushes every ship not in <paramref name="friendly"/> out of an oval in <paramref name="home"/>'s frame, and with
-    /// <paramref name="people"/> everyone loose in space too. Returns how many were turned back.
+    /// <paramref name="people"/> everyone loose in space too. Each ship turned back goes in <paramref name="pushed"/>, if
+    /// given, with the speed it was carrying into the wall. Returns how many were turned back.
     /// </summary>
-    public int HoldOut(EntityUid home, Vector2 centre, Vector2 radii, HashSet<EntityUid> friendly, bool people)
+    public int HoldOut(EntityUid home, Vector2 centre, Vector2 radii, HashSet<EntityUid> friendly, bool people,
+        List<(EntityUid Grid, float Into)>? pushed = null)
     {
         var turned = 0;
         var homeXform = Transform(home);
@@ -245,7 +254,8 @@ public sealed partial class WGWardSystem : EntitySystem
             if (worst >= 1f)
                 continue;
 
-            PushOut(other, otherXform, body, deepest, worst, centre, radii, toWorld, homeVelocity);
+            var into = PushOut(other, otherXform, body, deepest, worst, centre, radii, toWorld, homeVelocity);
+            pushed?.Add((other.Owner, into));
             turned++;
         }
 
@@ -283,8 +293,8 @@ public sealed partial class WGWardSystem : EntitySystem
         return MathF.Sqrt(offset.X * offset.X / (radii.X * radii.X) + offset.Y * offset.Y / (radii.Y * radii.Y));
     }
 
-    /// <summary>Moves something out along the oval's radius to its edge, and takes off the speed it carried into it.</summary>
-    private void PushOut(EntityUid uid, TransformComponent xform, PhysicsComponent body, Vector2 deepest, float depth,
+    /// <summary>Moves something to the oval's edge and removes its speed into it. Returns that speed.</summary>
+    private float PushOut(EntityUid uid, TransformComponent xform, PhysicsComponent body, Vector2 deepest, float depth,
         Vector2 centre, Vector2 radii, Matrix3x2 toWorld, Vector2 homeVelocity)
     {
         var from = deepest - centre;
@@ -304,6 +314,8 @@ public sealed partial class WGWardSystem : EntitySystem
         var into = Vector2.Dot(relative, outward);
         if (into < 0f)
             _physics.SetLinearVelocity(uid, relative - (1f + Bounce) * into * outward + homeVelocity, body: body);
+
+        return Math.Max(0f, -into);
     }
 
     /// <summary>The corners and the edge midpoints of a ship's box, in its own frame.</summary>

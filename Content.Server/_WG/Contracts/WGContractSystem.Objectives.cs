@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Encounters;
 using Content.Server._WG.Encounters.Systems;
+using Content.Server._Mono.Cleanup;
 using Content.Server.Anomaly.Components;
 using Content.Server.Storage.Components;
 using Content.Shared._WG.Contracts;
@@ -12,6 +13,8 @@ using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
+using Content.Shared.Light.Components;
+using Content.Shared.Light.EntitySystems;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
@@ -36,6 +39,7 @@ public sealed partial class WGContractSystem
     [Dependency] private Content.Server._WG.Lattice.WGLatticeSystem _lattice = default!;
     [Dependency] private SharedAnomalySystem _anomalies = default!;
     [Dependency] private Content.Shared.Storage.EntitySystems.SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private SharedRoofSystem _roof = default!;
 
     /// <summary>How close a player must be to a wreck to keep it in the world once its contract ends.</summary>
     private const float WreckKeepRange = 300f;
@@ -98,7 +102,7 @@ public sealed partial class WGContractSystem
             }
             case WGContractSupply supply:
             {
-                if (supply.Goods.Count == 0)
+                if (supply.Goods.Count == 0 || supply.Planet is { } planet && !RollSupplyWorld(contract, planet))
                     return false;
 
                 contract.Destination = contract.Home;
@@ -268,12 +272,44 @@ public sealed partial class WGContractSystem
             && HasComp(uid, registration.Type))
             return TryComp<StackComponent>(uid, out var count) ? count.Count : 1;
 
-        // Full only, so a magazine stripped to one round isn't worth a full one.
+        // Full only, so a magazine stripped to one round isn't worth a full one; practice and rubber rounds aren't ammunition.
         if (goods.Ammo && TryComp<BallisticAmmoProviderComponent>(uid, out var ammo) && ammo.Count >= ammo.Capacity
-            && !HasComp<GunComponent>(uid))
+            && !HasComp<GunComponent>(uid) && !NonLethal(ammo))
             return 1;
 
         return 0;
+    }
+
+    /// <summary>Rounds that fire a <c>WGNonLethalAmmo</c> projectile: practice, rubber and beanbag.</summary>
+    private static readonly ProtoId<TagPrototype> NonLethalAmmo = "WGNonLethalAmmo";
+
+    /// <summary>Whether a magazine or box holds any practice, rubber or beanbag rounds, loaded or still to spawn.</summary>
+    private bool NonLethal(BallisticAmmoProviderComponent ammo)
+    {
+        if (ammo.UnspawnedCount > 0 && ammo.Proto is { } unspawned && NonLethalRound(unspawned))
+            return true;
+
+        foreach (var round in ammo.Container.ContainedEntities)
+        {
+            if (_tags.HasTag(round, NonLethalAmmo)
+                || TryComp<CartridgeAmmoComponent>(round, out var cartridge) && NonLethalShot(cartridge.Prototype))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool NonLethalRound(EntProtoId round)
+    {
+        return _proto.TryIndex(round, out var proto)
+               && (proto.TryGetComponent<TagComponent>(out var tags, _factory) && _tags.HasTag(tags, NonLethalAmmo)
+                   || proto.TryGetComponent<CartridgeAmmoComponent>(out var cartridge, _factory) && NonLethalShot(cartridge.Prototype));
+    }
+
+    private bool NonLethalShot(EntProtoId shot)
+    {
+        return _proto.TryIndex(shot, out var proto) && proto.TryGetComponent<TagComponent>(out var tags, _factory)
+               && _tags.HasTag(tags, NonLethalAmmo);
     }
 
     /// <summary>How much of each supply line a parcel or crate holds, in manifest order. An entity counts for the first line it fits.</summary>
@@ -374,6 +410,9 @@ public sealed partial class WGContractSystem
 
                 contract.Count = contract.Items.Count;
                 Infest(contract, grid, recovery.Infestation);
+                // On a world's surface, a beacon comes with the job to send the find up from the site instead.
+                if (recovery.Planet is { Cavern: false } && BoardDrop(board) is { } gear)
+                    HandBeacon(contract, gear);
                 return true;
             }
             case WGContractTow tow:
@@ -441,8 +480,9 @@ public sealed partial class WGContractSystem
     private Entity<MapGridComponent>? LoadWreck(WGContract contract, float min, float max, float clearance)
     {
         var proto = _proto.Index(contract.Prototype);
+        // A construct site is only somewhere to set kits down; no boss guards it.
         if (proto.Objective.Planet is { } planet)
-            return ClaimSite(contract, planet, proto.Tier);
+            return ClaimSite(contract, planet, proto.Tier, boss: proto.Objective is not WGContractConstruct);
 
         if (contract.Wreck is not { } wreck || PickSite(contract.Home, min, max, clearance) is not { } site
             || !_mapLoader.TryLoadGrid(site.MapId, wreck, out var grid, offset: site.Position, rot: _random.NextAngle()))
@@ -451,6 +491,8 @@ public sealed partial class WGContractSystem
         contract.Site = site;
         contract.WreckGrid = grid.Value.Owner;
         _meta.SetEntityName(grid.Value.Owner, Loc.GetString("wg-contract-wreck-name", ("id", contract.Id)));
+        // Grid cleanup would take an unlit wreck nobody is near while the crew is still on the way.
+        EnsureComp<CleanupImmuneComponent>(grid.Value.Owner);
         return grid.Value;
     }
 
@@ -561,7 +603,7 @@ public sealed partial class WGContractSystem
                 foreach (var recovered in contract.Items)
                 {
                     if (TerminatingOrDeleted(recovered) || !TryComp<WGContractItemComponent>(recovered, out var comp) || comp.Delivered
-                        || !OnStation(recovered, contract.Destination))
+                        || !AtTurnIn(recovered, contract))
                         continue;
 
                     // Kept, not deleted, so an artifact's nodes can still be counted at completion.
@@ -640,7 +682,7 @@ public sealed partial class WGContractSystem
     private bool Delivers(WGContract contract, EntityUid crate)
     {
         if (TerminatingOrDeleted(crate) || TryComp<EntityStorageComponent>(crate, out var storage) && storage.Open
-            || !OnStation(crate, contract.Destination))
+            || !AtTurnIn(crate, contract))
             return false;
 
         var have = Packed(contract, crate);
@@ -688,6 +730,11 @@ public sealed partial class WGContractSystem
         }
 
         contract.Items.Clear();
+        if (contract.Beacon is { } beacon && !TerminatingOrDeleted(beacon))
+            QueueDel(beacon);
+
+        contract.Beacon = null;
+        ReleaseRoad(contract);
         ReleaseSite(contract);
         ReleaseHeld(contract);
         contract.Anomalies.Clear();
@@ -695,11 +742,20 @@ public sealed partial class WGContractSystem
         WithdrawRaiders(contract);
         foreach (var twin in contract.ExtraWrecks)
         {
-            if (!TerminatingOrDeleted(twin) && !PlayerNear(twin, WreckKeepRange))
-                QueueDel(twin);
+            if (!TerminatingOrDeleted(twin))
+                LetGo(twin);
         }
 
-        if (contract.WreckGrid is { } wreck && !TerminatingOrDeleted(wreck) && !PlayerNear(wreck, WreckKeepRange))
+        if (contract.WreckGrid is { } wreck && !TerminatingOrDeleted(wreck))
+            LetGo(wreck);
+    }
+
+    /// <summary>Deletes a finished contract's wreck unless a player is near; one kept goes back to grid cleanup.</summary>
+    private void LetGo(EntityUid wreck)
+    {
+        if (PlayerNear(wreck, WreckKeepRange))
+            RemComp<CleanupImmuneComponent>(wreck);
+        else
             QueueDel(wreck);
     }
 
@@ -715,6 +771,8 @@ public sealed partial class WGContractSystem
         // A member supplying their own faction could take goods back out of its receiving crate and deliver them again,
         // so only what its silo takes reaches the faction; the rest is used up.
         var ownFaction = companies != null && contract.Company is { } own && companies.Any(c => c.Id == own);
+        // A contractor that stocks its station's silo puts the materials there, faction station or not.
+        var stockAt = _proto.Index(_proto.Index(contract.Prototype).Contractor).StockSilo ? contract.Destination : null;
         EntityUid? received = null;
         foreach (var uid in Contents(crate).ToList())
         {
@@ -727,6 +785,9 @@ public sealed partial class WGContractSystem
                     continue;
 
                 needed[i] -= count;
+                if (stockAt is { } silo && Stock(silo, uid))
+                    break;
+
                 if (faction is not { } home || ownFaction && !Stock(home, uid))
                     Del(uid);
                 else if (!ownFaction)
@@ -758,8 +819,15 @@ public sealed partial class WGContractSystem
 
         using (args.PushGroup(nameof(WGContractItemComponent)))
         {
-            args.PushMarkup(Loc.GetString("wg-contract-item-examine", ("id", contract.Id), ("title", Title(contract)),
-                ("destination", StationName(contract.Destination)), ("holder", contract.Character)));
+            if (contract.PlanetGround != null && contract.Destination == null)
+            {
+                var (site, world) = PlanetNames(contract);
+                args.PushMarkup(Loc.GetString("wg-contract-item-examine-site", ("id", contract.Id), ("title", Title(contract)),
+                    ("site", site), ("world", world), ("holder", contract.Character)));
+            }
+            else
+                args.PushMarkup(Loc.GetString("wg-contract-item-examine", ("id", contract.Id), ("title", Title(contract)),
+                    ("destination", StationName(contract.Destination)), ("holder", contract.Character)));
             if (_proto.Index(contract.Prototype).Objective is not WGContractSupply supply)
                 return;
 
@@ -778,7 +846,7 @@ public sealed partial class WGContractSystem
     {
         if (!_contracts.TryGetValue(ent.Comp.Contract, out var contract) || contract.Status != WGContractStatus.Active
             || _proto.Index(contract.Prototype).Objective is not WGContractSupply supply
-            || !OnStation(ent, contract.Destination))
+            || !AtTurnIn(ent, contract))
             return;
 
         if (Delivers(contract, ent))
@@ -853,13 +921,13 @@ public sealed partial class WGContractSystem
         return PlayerNear(_transform.GetMapCoordinates(uid), range, ghosts: true);
     }
 
-    /// <summary>Whether a player is within range of a point; ghosts count only if asked.</summary>
-    private bool PlayerNear(MapCoordinates at, float range, bool ghosts = false)
+    /// <summary>Whether a player is within range of a point; ghosts count only if asked, the dead only unless asked.</summary>
+    private bool PlayerNear(MapCoordinates at, float range, bool ghosts = false, bool living = false)
     {
         var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
         while (players.MoveNext(out var player, out _, out var xform))
         {
-            if (!ghosts && HasComp<GhostComponent>(player))
+            if (!ghosts && HasComp<GhostComponent>(player) || living && _mobState.IsDead(player))
                 continue;
 
             if (xform.MapID == at.MapId && (_transform.GetWorldPosition(xform) - at.Position).Length() <= range)
@@ -931,53 +999,166 @@ public sealed partial class WGContractSystem
             : 0f;
     }
 
-    /// <summary>A random reachable floor tile of a wreck or site clear of tables and machines, else any reachable walkable one.</summary>
-    private EntityCoordinates? FreeTile(Entity<MapGridComponent> grid, Box2i? bounds = null)
+    /// <summary>
+    /// A random reachable walkable tile of a wreck or site. On a planet site the roof comes first: floor under the site's
+    /// roofs, then floor beside its buildings, then the open ground, and within each of those, floor clear of tables and
+    /// machines before cluttered floor. A wreck takes clear floor before cluttered. With <paramref name="near"/>, a tile a
+    /// short walk from that tile instead.
+    /// </summary>
+    private EntityCoordinates? FreeTile(Entity<MapGridComponent> grid, Box2i? bounds = null, Vector2i? near = null)
     {
-        // Spawns in the same tick share one scan, each taking its own tile.
-        if (_freeTiles is not { } cache || cache.Grid != grid.Owner || cache.Bounds != bounds || cache.Tick != _timing.CurTick)
-        {
-            cache = (grid.Owner, bounds, _timing.CurTick, new List<Vector2i>(), new List<Vector2i>());
-            var walkable = new HashSet<Vector2i>();
-            var doors = new HashSet<Vector2i>();
-            foreach (var tile in SiteTiles(grid, bounds))
-            {
-                if (_turf.IsSpace(tile))
-                    continue;
-
-                if (_turf.IsTileBlocked(grid, tile.GridIndices, CollisionGroup.Impassable, grid.Comp))
-                {
-                    if (HasDoor(grid, tile.GridIndices))
-                        doors.Add(tile.GridIndices);
-                    continue;
-                }
-
-                walkable.Add(tile.GridIndices);
-            }
-
-            foreach (var index in Reachable(walkable, doors, bounds))
-            {
-                cache.Walkable.Add(index);
-                if (!_turf.IsTileBlocked(grid, index, CargoBlockers, grid.Comp))
-                    cache.Clear.Add(index);
-            }
-
-            _freeTiles = cache;
-        }
+        var scan = ScanTiles(grid, bounds);
 
         // A cramped wreck may have no clear floor.
-        var pool = cache.Clear.Count > 0 ? cache.Clear : cache.Walkable;
-        if (pool.Count == 0)
+        if (scan.Walkable.Count == 0)
             return null;
 
-        var picked = _random.Pick(pool);
-        cache.Clear.Remove(picked);
-        if (cache.Walkable.Count > 1)
-            cache.Walkable.Remove(picked);
+        var picked = near is { } focus
+            ? PickNear(scan.Clear.Count > 0 ? scan.Clear.ToList() : scan.Walkable, focus)
+            : PickRanked(scan);
+        scan.Clear.Remove(picked);
+        if (scan.Walkable.Count > 1)
+            scan.Walkable.Remove(picked);
         return _map.GridTileToLocal(grid, grid.Comp, picked);
     }
 
-    private (EntityUid Grid, Box2i? Bounds, Robust.Shared.Timing.GameTick Tick, List<Vector2i> Clear, List<Vector2i> Walkable)? _freeTiles;
+    /// <summary>Tiles under a roof rank 0, tiles within this many of one rank 1, the rest of a site 2.</summary>
+    private const int BesideRoof = 6;
+
+    /// <summary>How far from an objective, in tiles, natives and waves are set down: out of arm's reach, within sight.</summary>
+    private const int NativeMin = 6;
+
+    private const int NativeMax = 16;
+
+    /// <summary>The tick's scan of a wreck or site: its reachable floor, the floor clear of cargo blockers and each tile's rank.</summary>
+    private sealed class FreeTileScan
+    {
+        public EntityUid Grid;
+        public Box2i? Bounds;
+        public Robust.Shared.Timing.GameTick Tick;
+        public readonly List<Vector2i> Walkable = new();
+        public readonly HashSet<Vector2i> Clear = new();
+        public readonly Dictionary<Vector2i, int> Rank = new();
+    }
+
+    private FreeTileScan? _freeTiles;
+
+    /// <summary>Scans a wreck or site once a tick; spawns in the same tick share it, each taking its own tile.</summary>
+    private FreeTileScan ScanTiles(Entity<MapGridComponent> grid, Box2i? bounds)
+    {
+        if (_freeTiles is { } cached && cached.Grid == grid.Owner && cached.Bounds == bounds && cached.Tick == _timing.CurTick)
+            return cached;
+
+        var cache = new FreeTileScan { Grid = grid.Owner, Bounds = bounds, Tick = _timing.CurTick };
+        var walkable = new HashSet<Vector2i>();
+        var doors = new HashSet<Vector2i>();
+        var roofed = new HashSet<Vector2i>();
+        var roof = bounds != null ? CompOrNull<RoofComponent>(grid) : null;
+        foreach (var tile in SiteTiles(grid, bounds))
+        {
+            if (_turf.IsSpace(tile))
+                continue;
+
+            if (roof != null && _roof.IsRooved((grid.Owner, grid.Comp, roof), tile.GridIndices))
+                roofed.Add(tile.GridIndices);
+
+            if (_turf.IsTileBlocked(grid, tile.GridIndices, CollisionGroup.Impassable, grid.Comp))
+            {
+                if (HasDoor(grid, tile.GridIndices))
+                    doors.Add(tile.GridIndices);
+                continue;
+            }
+
+            walkable.Add(tile.GridIndices);
+        }
+
+        var beside = Beside(roofed);
+        foreach (var index in Reachable(walkable, doors, bounds))
+        {
+            cache.Walkable.Add(index);
+            if (!_turf.IsTileBlocked(grid, index, CargoBlockers, grid.Comp))
+                cache.Clear.Add(index);
+            if (bounds != null)
+                cache.Rank[index] = roofed.Contains(index) ? 0 : beside.Contains(index) ? 1 : 2;
+        }
+
+        _freeTiles = cache;
+        return cache;
+    }
+
+    /// <summary>Tiles within <see cref="BesideRoof"/> of a roof's edge.</summary>
+    private static HashSet<Vector2i> Beside(HashSet<Vector2i> roofed)
+    {
+        var beside = new HashSet<Vector2i>();
+        foreach (var tile in roofed)
+        {
+            if (Steps.All(step => roofed.Contains(tile + step)))
+                continue;
+
+            for (var x = -BesideRoof; x <= BesideRoof; x++)
+            for (var y = -BesideRoof; y <= BesideRoof; y++)
+                beside.Add(tile + new Vector2i(x, y));
+        }
+
+        return beside;
+    }
+
+    /// <summary>A random tile of the best rank, clear floor before cluttered at the same rank.</summary>
+    private Vector2i PickRanked(FreeTileScan scan)
+    {
+        var best = int.MaxValue;
+        var candidates = new List<Vector2i>();
+        foreach (var tile in scan.Walkable)
+        {
+            var score = scan.Rank.GetValueOrDefault(tile) * 2 + (scan.Clear.Contains(tile) ? 0 : 1);
+            if (score > best)
+                continue;
+
+            if (score < best)
+            {
+                best = score;
+                candidates.Clear();
+            }
+
+            candidates.Add(tile);
+        }
+
+        return _random.Pick(candidates);
+    }
+
+    /// <summary>A random tile <see cref="NativeMin"/>-<see cref="NativeMax"/> tiles from a point, else the nearest band that has one.</summary>
+    private Vector2i PickNear(List<Vector2i> pool, Vector2i focus)
+    {
+        foreach (var (min, max) in new[] { (NativeMin, NativeMax), (0, NativeMax), (0, NativeMax * 2) })
+        {
+            var band = pool.Where(tile => (tile - focus).Length >= min && (tile - focus).Length <= max).ToList();
+            if (band.Count > 0)
+                return _random.Pick(band);
+        }
+
+        return _random.Pick(pool);
+    }
+
+    /// <summary>
+    /// The reachable roofed tile nearest the middle of a site's roofed floor (else of the floor beside its buildings),
+    /// where natives gather before its objective is placed; null if it has neither.
+    /// </summary>
+    private Vector2i? SiteFocus(Entity<MapGridComponent> grid, Box2i bounds)
+    {
+        var scan = ScanTiles(grid, bounds);
+        foreach (var rank in new[] { 0, 1 })
+        {
+            var tiles = scan.Walkable.Where(tile => scan.Rank.GetValueOrDefault(tile, 2) == rank).ToList();
+            if (tiles.Count == 0)
+                continue;
+
+            // The average can fall between two buildings; the tile itself stands on their floor.
+            var middle = new System.Numerics.Vector2((float) tiles.Average(t => t.X), (float) tiles.Average(t => t.Y));
+            return tiles.MinBy(tile => (new System.Numerics.Vector2(tile.X, tile.Y) - middle).LengthSquared());
+        }
+
+        return null;
+    }
 
     private bool HasDoor(Entity<MapGridComponent> grid, Vector2i index)
     {

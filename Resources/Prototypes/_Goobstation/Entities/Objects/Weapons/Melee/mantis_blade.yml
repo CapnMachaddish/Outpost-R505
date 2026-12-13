@@ -15,7 +15,10 @@
     swingLeft: true
     wideAnimationRotation: 135
     attackRate: 1.5
-    clickPartDamageMultiplier: 2
+    # WOLFGATE(MeleeCombat) START: a slight edge on light hits, so a pair with its follow-ups can't take a limb in two clicks
+    # clickPartDamageMultiplier: 2
+    clickPartDamageMultiplier: 1.25
+    # WOLFGATE END
     heavyPartDamageMultiplier: 1
     damage:
       types:

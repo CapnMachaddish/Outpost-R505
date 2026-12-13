@@ -24,6 +24,7 @@ using Content.Server._Mono.GridClaimer;
 using Content.Server._Mono.Store.Components;
 using Content.Server._Mono.Store;
 using Newtonsoft.Json;
+using Content.Server._WG.Drydock; // WOLFGATE(Drydock)
 
 namespace Content.Server._NF.StationEvents.Events;
 
@@ -46,6 +47,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     [Dependency] private SharedSalvageSystem _salvage = default!;
     [Dependency] private AutoExtendRuleSystem _autoExtend = default!;
     [Dependency] private CurrencyInjectionSystem _currencyInjection = default!;
+    [Dependency] private Content.Server._WG.Performance.WGGridDeleteSystem _wgGridDelete = default!; // WOLFGATE(Performance): see Ended
 
     public override void Initialize()
     {
@@ -125,6 +127,8 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 }
 
                 EntityManager.AddComponents(spawned, group.AddComponents);
+                if (!HasComp<WGBreakableEventGridsComponent>(uid)) // WOLFGATE(Drydock): scrap derelict events stay breakable
+                    EnsureComp<WGBluespaceEventGridComponent>(spawned); // WOLFGATE(Drydock): drydocks refuse to break event grids and their pieces
 
                 component.GridsUid.Add(spawned);
                 // WOLFGATE(Performance) START: frontier#4800 extended, appraise at spawn only for the currency injection
@@ -307,7 +311,12 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 // Mono end
 
                 // Deletion has to happen before grid traversal re-parents players.
-                Del(gridUid);
+                // WOLFGATE(Performance) START: a dungeon of 20,000 to 30,000 entities stalled the server for half a second, so it goes over several ticks
+                // Del(gridUid);
+                // One still on the map it generates on goes at once: its job would delete whatever map it finds the grid on.
+                if (component.MapsUid.Contains(Transform(gridUid).MapID) || !_wgGridDelete.TryQueueDel(gridUid))
+                    Del(gridUid);
+                // WOLFGATE END
 
                 foreach (var mob in playerMobs)
                 {

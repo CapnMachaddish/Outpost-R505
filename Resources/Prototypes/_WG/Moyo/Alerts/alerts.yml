@@ -1,0 +1,39 @@
+# The sealed membrane (WGSealedMembraneSystem). Severity 0 while the seal holds, 1 once the body is Parched and the
+# cold is coming in. A category of its own, so it never replaces another alert.
+- type: alertCategory
+  id: WGMoyoMembrane
+
+- type: alert
+  id: WGMoyoMembrane
+  category: WGMoyoMembrane
+  icons:
+  - sprite: /Textures/_WG/Moyo/Interface/Alerts/membrane.rsi
+    state: sealed
+  - sprite: /Textures/_WG/Moyo/Interface/Alerts/membrane.rsi
+    state: parched
+  minSeverity: 0
+  maxSeverity: 1
+  name: alerts-wg-moyo-membrane-name
+  description: alerts-wg-moyo-membrane-desc
+
+# The antennae's radiation sense (WGMoyoSensesSystem). Severity is the Geiger danger level of the field the body
+# stands in, 1 low to 4 extreme; no alert outside one.
+- type: alertCategory
+  id: WGMoyoRadiationSense
+
+- type: alert
+  id: WGMoyoRadiationSense
+  category: WGMoyoRadiationSense
+  icons:
+  - sprite: /Textures/_WG/Moyo/Interface/Alerts/radiation.rsi
+    state: low
+  - sprite: /Textures/_WG/Moyo/Interface/Alerts/radiation.rsi
+    state: med
+  - sprite: /Textures/_WG/Moyo/Interface/Alerts/radiation.rsi
+    state: high
+  - sprite: /Textures/_WG/Moyo/Interface/Alerts/radiation.rsi
+    state: extreme
+  minSeverity: 1
+  maxSeverity: 4
+  name: alerts-wg-moyo-radiation-name
+  description: alerts-wg-moyo-radiation-desc

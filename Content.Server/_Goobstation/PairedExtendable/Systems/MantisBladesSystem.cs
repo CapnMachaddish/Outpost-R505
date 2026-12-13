@@ -69,7 +69,7 @@ public sealed class MantisBladesSystem : EntitySystem
             ent.Comp.BladeProto,
             handLocation,
             out ent.Comp.BladeUid,
-            ent.Comp.BladeUid);
+            ent.Comp.BladeUid, part: ent); // WOLFGATE(Augments): the blade comes out of its own arm's hand
 
         if (args.Handled)
             _audio.PlayPvs(ent.Comp.BladeUid == null ? ent.Comp.RetractSound : ent.Comp.ExtendSound, ent);

@@ -90,6 +90,9 @@ public sealed partial class HumanoidProfileEditor
         RefreshTraits();
         RefreshLoadouts();
 
+        // A synthetic body runs on hydraulic fluid and has no blood chemistry to pick.
+        UpdateBloodChemistry();
+
         // The other biotype's body has other parts and organs.
         UpdateAugments();
     }

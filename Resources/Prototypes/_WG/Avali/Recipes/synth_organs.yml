@@ -1,0 +1,27 @@
+- type: latheRecipe
+  id: WGSynthAvaliHeart
+  result: WGBioSynthAvaliHeart
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGSynthAvaliLungs
+  result: WGBioSynthAvaliLungs
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGSynthAvaliLiver
+  result: WGBioSynthAvaliLiver
+  completetime: 10
+  materials:
+    Biomass: 7
+
+- type: latheRecipe
+  id: WGSynthAvaliStomach
+  result: WGBioSynthAvaliStomach
+  completetime: 10
+  materials:
+    Biomass: 7

@@ -44,6 +44,8 @@ using Content.Shared.Atmos.Components;
 using System.Linq;
 using Content.Shared.StatusEffect; // Frontier
 using Content.Server._WG.Xenonids.Parasite.AI; // WOLFGATE(Xenonids)
+using Content.Server._WG.Xenonids.Wild; // WOLFGATE(Xenonids)
+using Content.Shared._WG.Xenonids.Construction.Nest; // WOLFGATE(Xenonids)
 using Content.Shared._WG.Xenonids.Parasite; // WOLFGATE(Xenonids)
 using Content.Server._WG.Fauna; // WOLFGATE(Fauna)
 using Content.Server._WG.NpcCrew.HTN; // WOLFGATE(NpcCrew)
@@ -103,6 +105,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         _physicsQuery = GetEntityQuery<PhysicsComponent>(); // Mono
         _requireTargetQuery = GetEntityQuery<RequireProjectileTargetComponent>(); // Mono
         _factionQuery = GetEntityQuery<NpcFactionMemberComponent>(); // Mono
+        WgInitializeEmptySearch(); // WOLFGATE(Performance): how long an empty search is remembered
     }
 
     /// <summary>
@@ -117,6 +120,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         // TODO: PickHostilesop or whatever needs to juse be UtilityQueryOperator
 
         var weh = _proto.Index<UtilityQueryPrototype>(proto);
+        // WOLFGATE(Performance) START: a search that just found nothing isn't repeated at once
+        if (WgFoundNothing(blackboard, weh))
+            return UtilityResult.Empty;
+        // WOLFGATE END
         var ents = _entPool.Get();
 
         foreach (var query in weh.Query)
@@ -135,6 +142,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
         if (ents.Count == 0)
         {
             _entPool.Return(ents);
+            WgNoteNothing(blackboard, weh); // WOLFGATE(Performance): remember the search that found nothing
             return UtilityResult.Empty;
         }
 
@@ -172,6 +180,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             results.Add(ent, score);
         }
 
+        // WOLFGATE(Performance) START: nothing in view was wanted, which is as good as nothing in view
+        if (results.Count == 0)
+            WgNoteNothing(blackboard, weh);
+        // WOLFGATE END
         var result = new UtilityResult(results);
         blackboard.Remove<EntityUid>(NPCBlackboard.UtilityTarget);
         _entPool.Return(ents);
@@ -398,7 +410,8 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetIsAliveCon:
             {
-                return _mobState.IsAlive(targetUid) || WgIsOccupiedVehicle(targetUid) ? 1f : 0f; // WOLFGATE(Vehicles): an occupied vehicle is a live target.
+                // WOLFGATE(Pyramid): the Pyramid is a live target too
+                return _mobState.IsAlive(targetUid) || WgIsOccupiedVehicle(targetUid) || WgIsLivePyramid(targetUid) ? 1f : 0f; // WOLFGATE(Vehicles): an occupied vehicle is a live target.
             }
             case TargetIsCritCon:
             {
@@ -452,6 +465,12 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 return TryComp<InfectableComponent>(targetUid, out var infectable)
                        && !infectable.BeingInfected
                        && !HasComp<VictimInfectedComponent>(targetUid) ? 1f : 0f;
+            }
+            // WOLFGATE END
+            // WOLFGATE(Xenonids) START: wild xenos leave nested hosts alone
+            case WGTargetNotNestedCon:
+            {
+                return HasComp<XenoNestedComponent>(targetUid) ? 0f : 1f;
             }
             // WOLFGATE END
             // WOLFGATE(Fauna) START: fauna pick items their corpse eater accepts, such as ore

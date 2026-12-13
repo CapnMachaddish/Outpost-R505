@@ -174,6 +174,11 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
+            // WOLFGATE(BodyRig) START: a character spawns once its custom body is read
+            if (WGWaitForBody(player, character, () => SpawnPlayer(player, character, station, jobId, lateJoin, silent)))
+                return;
+            // WOLFGATE END
+
             if (station == EntityUid.Invalid)
             {
                 var stations = GetSpawnableStations();

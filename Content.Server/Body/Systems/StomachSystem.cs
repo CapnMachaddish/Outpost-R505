@@ -25,6 +25,7 @@ namespace Content.Server.Body.Systems
             SubscribeLocalEvent<StomachComponent, MapInitEvent>(OnMapInit);
             SubscribeLocalEvent<StomachComponent, EntityUnpausedEvent>(OnUnpaused);
             SubscribeLocalEvent<StomachComponent, ApplyMetabolicMultiplierEvent>(OnApplyMetabolicMultiplier);
+            SubscribeLocalEvent<StomachComponent, ComponentStartup>(WGOnStartup); // WOLFGATE(Performance): queued by its next update
             SubscribeLocalEvent<StomachComponent, SolutionRelayEvent<ReactionAttemptEvent>>(OnReactionAttempt); // WOLFGATE(Wolfmed): salted food and water must not form saline
         }
 
@@ -41,22 +42,31 @@ namespace Content.Server.Body.Systems
             // WOLFGATE(Wolfmed): a random first update spreads stomachs spawned together over the interval.
             // ent.Comp.NextUpdate = _gameTiming.CurTime + ent.Comp.UpdateInterval;
             ent.Comp.NextUpdate = _gameTiming.CurTime + ent.Comp.UpdateInterval * _wgRandom.NextDouble();
+            WGEnqueue(ent); // WOLFGATE(Performance)
         }
 
         private void OnUnpaused(Entity<StomachComponent> ent, ref EntityUnpausedEvent args)
         {
             ent.Comp.NextUpdate += args.PausedTime;
+            WGEnqueue(ent); // WOLFGATE(Performance): a paused stomach left the queue
         }
 
         public override void Update(float frameTime)
         {
-            var query = EntityQueryEnumerator<StomachComponent, OrganComponent, SolutionContainerManagerComponent>();
-            while (query.MoveNext(out var uid, out var stomach, out var organ, out var sol))
+            // WOLFGATE(Performance) START: only the due stomachs come off a queue, moved on already, instead of a walk of every one
+            // var query = EntityQueryEnumerator<StomachComponent, OrganComponent, SolutionContainerManagerComponent>();
+            // while (query.MoveNext(out var uid, out var stomach, out var organ, out var sol))
+            // {
+            //     if (_gameTiming.CurTime < stomach.NextUpdate)
+            //         continue;
+            //
+            //     stomach.NextUpdate += stomach.UpdateInterval;
+            foreach (var (uid, stomach) in WGTakeDue())
             {
-                if (_gameTiming.CurTime < stomach.NextUpdate)
+                if (!TryComp<OrganComponent>(uid, out var organ) || !TryComp<SolutionContainerManagerComponent>(uid, out var sol))
                     continue;
 
-                stomach.NextUpdate += stomach.UpdateInterval;
+            // WOLFGATE END
                 if (_wgDormancy.BodySleeps(uid)) continue; // WOLFGATE(Dormancy): an NPC body no player is near on a planet skips its upkeep
 
                 // Get our solutions
@@ -74,6 +84,7 @@ namespace Content.Server.Body.Systems
 
                 _wolfmedAbsorption.TrackUntracked(stomach, stomachSolution); // WOLFGATE(Wolfmed): reaction products were stuck in the stomach for good
 
+                var wgDigested = false; // WOLFGATE(Performance): see below
                 var queue = new RemQueue<StomachComponent.ReagentDelta>();
                 foreach (var delta in stomach.ReagentDeltas)
                 {
@@ -94,8 +105,13 @@ namespace Content.Server.Body.Systems
                         }
 
                         queue.Add(delta);
+                        wgDigested = true; // WOLFGATE(Performance): see below
                     }
                 }
+
+                // WOLFGATE(Performance): nothing left the stomach, so its chemistry hasn't changed
+                if (!wgDigested)
+                    continue;
 
                 foreach (var item in queue)
                 {

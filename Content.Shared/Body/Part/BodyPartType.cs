@@ -16,6 +16,7 @@ namespace Content.Shared.Body.Part
         Hand,
         Leg,
         Foot,
-        Tail
+        Tail,
+        Segment, // WOLFGATE(BodyRig): a large part of a custom body that is neither a limb nor the torso
     }
 }

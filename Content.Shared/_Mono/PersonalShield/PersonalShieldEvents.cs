@@ -12,6 +12,7 @@ public record struct GetPersonalShieldStatsEvent
     public float SpinupTime;
     public float BreakCooldown;
     public float PowerDraw;
+    public float SpinupChargeCap; // WOLFGATE(EnergyShield): most charge a field spinning up may hold
 
     public GetPersonalShieldStatsEvent(PersonalShieldSettings settings)
     {
@@ -20,5 +21,6 @@ public record struct GetPersonalShieldStatsEvent
         SpinupTime = settings.SpinupTime;
         BreakCooldown = settings.BreakCooldown;
         PowerDraw = settings.PowerDraw;
+        SpinupChargeCap = float.MaxValue; // WOLFGATE(EnergyShield): no cap unless a system sets one
     }
 }

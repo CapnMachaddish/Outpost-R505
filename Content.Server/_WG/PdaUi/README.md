@@ -41,6 +41,7 @@ states. The title mark is the `paw` glyph in `ui_icons.rsi`, tinted by the windo
 
 ### Shared
 
+- [`Content.Shared/_WG/PdaUi/ActivatableUISystem.StaleUser.cs`](../../../Content.Shared/_WG/PdaUi/ActivatableUISystem.StaleUser.cs)
 - [`Content.Shared/_WG/PdaUi/PdaToggleNotificationsMessage.cs`](../../../Content.Shared/_WG/PdaUi/PdaToggleNotificationsMessage.cs)
 
 ### Client
@@ -88,6 +89,8 @@ states. The title mark is the `paw` glyph in `ui_icons.rsi`, tinted by the windo
 
 - [`Content.Client/CartridgeLoader/CartridgeLoaderBoundUserInterface.cs`](../../../Content.Client/CartridgeLoader/CartridgeLoaderBoundUserInterface.cs)
   - expose the hosted cartridge to the PDA shell
+  - whether the hosted program has had a state of its own since it was set up
+  - the hosted program has its state
   - setting the same program up again built a fresh fragment the screen never showed, so
 - [`Content.Client/PDA/PdaBoundUserInterface.cs`](../../../Content.Client/PDA/PdaBoundUserInterface.cs)
   - TGUI-style shell
@@ -96,5 +99,8 @@ states. The title mark is the `paw` glyph in `ui_icons.rsi`, tinted by the windo
   - restyle the fragment's stock controls and title it with its own icon
 - [`Content.Server/PDA/PdaSystem.cs`](../../PDA/PdaSystem.cs): program notification setting
 - [`Content.Shared/PDA/PdaUpdateState.cs`](../../../Content.Shared/PDA/PdaUpdateState.cs): program notification setting
+- [`Content.Shared/UserInterface/ActivatableUISystem.cs`](../../../Content.Shared/UserInterface/ActivatableUISystem.cs)
+  - a recorded user without the UI open no longer holds it
+  - a client only sees its own open interfaces, so it logged this whenever someone else had the UI
 
 <!-- WOLFGATE-GENERATED END -->

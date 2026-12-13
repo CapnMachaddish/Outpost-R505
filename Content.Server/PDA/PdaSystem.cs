@@ -379,6 +379,8 @@ namespace Content.Server.PDA
 
         private void UpdateAlertLevel(EntityUid uid, PdaComponent pda)
         {
+            if (WgDefconAlertLevel(pda)) // WOLFGATE(Defcon): the sector DEFCON replaces the legacy alert level while it is on
+                return; // WOLFGATE(Defcon)
             //var station = _station.GetOwningStation(uid); // Frontier
             var station = _sectorService.GetServiceEntity(); // Frontier
             if (!TryComp(station, out AlertLevelComponent? alertComp) ||
@@ -396,7 +398,6 @@ namespace Content.Server.PDA
             if (!TryComp(station, out WarLevelComponent? warComp))
                 return;
             pda.WarLevel = warComp.PostWar ? Loc.GetString("comp-pda-ui-station-war-level-post") : Loc.GetString("comp-pda-ui-station-war-level-pre");
-            pda.WarLevel = WithDefcon(pda.WarLevel); // WOLFGATE(Defcon): DEFCON line under the war level
         }
 
         private string? GetDeviceNetAddress(EntityUid uid)

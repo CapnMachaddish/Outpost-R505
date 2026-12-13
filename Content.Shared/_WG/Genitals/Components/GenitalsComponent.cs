@@ -45,6 +45,10 @@ public sealed partial class GenitalsComponent : Component
     [DataField, AutoNetworkedField]
     public UndergarmentFlags Undergarments;
 
+    /// <summary>Organs on a part of the custom body that is lost: they are neither drawn nor described until it is back.</summary>
+    [DataField, AutoNetworkedField]
+    public GenitalSlotFlags Lost;
+
     /// <summary>Others cannot start removing an undergarment before this time.</summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan StripCooldownUntil;
@@ -94,9 +98,12 @@ public sealed partial class GenitalsComponent : Component
         };
     }
 
-    /// <summary>The slot holds an organ that can be exposed; the womb and internal testicles cannot.</summary>
+    /// <summary>The slot holds an organ that can be exposed; the womb, internal testicles and what is on a lost part cannot.</summary>
     public bool HasExternalOrgan(GenitalSlot slot)
     {
+        if ((Lost & (GenitalSlotFlags) (1 << (int) slot)) != 0)
+            return false;
+
         return slot switch
         {
             GenitalSlot.Testicles => Testicles is { } testicles && testicles.Testicles != TesticleType.Internal,

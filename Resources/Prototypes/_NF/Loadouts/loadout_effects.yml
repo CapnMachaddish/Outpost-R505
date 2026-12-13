@@ -35,7 +35,6 @@
     - IPC # Goob
     - Yowie # Goob
     - Tajaran # Goob
-    - Hydrakin # Mono
     # WOLFGATE(Species) START: the six species the earlier port missed
     - Felionoid
     - Avali
@@ -74,7 +73,6 @@
     - IPC # Goob
     - Tajaran # Goob
     - Diona # Mono
-    - Hydrakin # Mono
     - Feroxi # Mono/DV
     # WOLFGATE(Species) START: the six species the earlier port missed
     - Felionoid

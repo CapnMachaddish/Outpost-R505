@@ -411,6 +411,14 @@ public sealed partial class WGVehicleCrewSystem : EntitySystem
 
         UpdateBehaviour(uid, crew, proto, now);
         UpdateTrigger(uid, crew, proto, now);
+
+        // A driver down in the seat, unconscious or in crit, lets the vehicle stop; a dead one is replaced above.
+        if (crew.Driver is { } driver && _mobState.IsIncapacitated(driver))
+        {
+            Park(uid, crew);
+            return;
+        }
+
         Drive(uid, crew, now);
     }
 

@@ -8,8 +8,8 @@
   ## The flight panel
 
   - The top line says what the ship is doing: in orbit, landed, lifting off, climbing, hovering, descending, or [color=#ff3030]LIFT LOST[/color].
-  - [bold]Lift[/bold] is thrust against the ship's weight on this planet. You need [color=#3fe05a]100%[/color] to hover, climb or take off. Under 100% the ship sinks. Under 50% it falls.
-  - [bold]Power[/bold] says whether your grid can run every thruster. If it is short, thrusters cut out and lift drops.
+  - [bold]Lift[/bold] is thrust against the ship's weight on this planet. You need [color=#3fe05a]100%[/color] to hover, climb or take off. Under 100% the ship sinks, always at least a quarter as fast as a fall, so it comes down. Under 50% it falls.
+  - [bold]Power[/bold] says whether your grid can run every thruster. If it is short, thrusters cut out and lift drops; the Lift row then reads [color=#ffd23f]power-limited[/color].
   - When landed, the panel says [color=#3fe05a]READY FOR LIFTOFF[/color] or [color=#ff3030]NOT READY[/color], and why.
   - A [color=#ffd23f]Fix[/color] line tells you how many thrusters to convert or add, or how much power you are missing.
 

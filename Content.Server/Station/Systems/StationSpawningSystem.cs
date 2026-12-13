@@ -36,6 +36,7 @@ using Content.Shared.NameIdentifier; // Frontier
 using Content.Server._EinsteinEngines.Silicon.IPC;
 using Content.Shared.Radio.Components; // Goobstation
 using Content.Server._WG.Biotype; // WOLFGATE(Biotype)
+using Content.Server._WG.BodyRig; // WOLFGATE(BodyRig)
 
 namespace Content.Server.Station.Systems;
 
@@ -60,6 +61,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
     [Dependency] private IServerPreferencesManager _preferences = default!; // Frontier
     [Dependency] private InternalEncryptionKeySpawner _internalEncryption = default!; // Goobstation
     [Dependency] private WGBiotypeSystem _biotype = default!; // WOLFGATE(Biotype)
+    [Dependency] private BodyRigSystem _bodyRig = default!; // WOLFGATE(BodyRig)
 
     [Dependency] private BankSystem _bank = default!; // Frontier
     [Dependency] private MonoCoinsManager _coins = default!; // Mono
@@ -190,6 +192,11 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         // WOLFGATE(Biotype): converts the body before the loadout is equipped on it
         if (profile != null)
             _biotype.Apply(entity.Value, profile);
+
+        // WOLFGATE(BodyRig) START: the body has its limbs before anything is put on it
+        if (profile != null)
+            _bodyRig.Apply(entity.Value, profile);
+        // WOLFGATE END
 
 
 

@@ -129,7 +129,7 @@ public sealed partial class AutodocSystem
     /// </summary>
     private bool AlreadyStarted(EntityUid body, AutodocProcedureEntry entry)
     {
-        return ResolvePart(body, entry.Part) is { } part &&
+        return ResolvePart(body, entry.Part, entry.Surgery) is { } part &&
                IsProcedureStarted(body, part, entry.Surgery);
     }
 
@@ -149,7 +149,7 @@ public sealed partial class AutodocSystem
     private bool IsBlockedByEmbedded(Entity<AutodocComponent> ent, EntityUid body, AutodocProcedureEntry entry)
     {
         return entry.Surgery != RemoveEmbedded &&
-               ResolvePart(body, entry.Part) is { } part &&
+               ResolvePart(body, entry.Part, entry.Surgery) is { } part &&
                _embedded.GetPartCount(part) > 0;
     }
 

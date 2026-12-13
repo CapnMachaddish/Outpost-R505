@@ -10,6 +10,16 @@
   name: Urist McBeeper
   abstract: true
   components:
+  # WOLFGATE(Wolfmed) START: four battered limbs sum to MobDamageable's Blunt 400 and gibbed a living synth; as the IPC
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Blunt
+        damage: 1500
+      behaviors:
+      - !type:GibBehavior { }
+  # WOLFGATE END
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic # WOLFGATE(Species): HardLight's GalacticCommon is TauCetiBasic here
@@ -179,6 +189,7 @@
     # bloodRefreshAmount: 0.0
     bloodRefreshAmount: 0.5
     # WOLFGATE END
+    bloodlossThreshold: 0.5 # WOLFGATE(Synthetics): low fluid stutters under the Downed line, as on the IPC, not under 90%
     bloodlossDamage:
       types:
         Bloodloss: 0.5

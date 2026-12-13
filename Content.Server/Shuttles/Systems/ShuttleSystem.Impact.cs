@@ -98,7 +98,7 @@ public sealed partial class ShuttleSystem
 
         // Mono
         Subs.CVar(_cfg, MonoCVars.ImpactSweepAggression, val => _sweepAggression = val, true);
-        Subs.CVar(_cfg, MonoCVars.ImpactSweepDelay, val => _sweepDelay = val, true);
+        Subs.CVar(_cfg, MonoCVars.ImpactSweepDelay, val => _sweepDelay = float.IsFinite(val) ? Math.Clamp(val, 0f, 3600f) : 0f, true); // WOLFGATE(Cleanup): a delay that isn't a number threw in every impact
         Subs.CVar(_cfg, MonoCVars.ImpactSweepRadius, val => _sweepRadius = val, true);
 
         _platingMass = _protoManager.Index(_platingId).Mass;
@@ -279,6 +279,11 @@ public sealed partial class ShuttleSystem
         // throw every entity on grid if the impulse is not negligible
         if (deltaV.Length() > _minImpulseVelocity)
             ThrowEntitiesOnGrid(ent, xform, -deltaV);
+
+        // WOLFGATE(Billiards) START: anchored furniture with loose parts feels the jolt that throws loose items
+        var wgJolt = new Content.Server._WG.Billiards.WGGridJoltEvent(ent, -deltaV);
+        RaiseLocalEvent(ref wgJolt);
+        // WOLFGATE END
     }
 
     /// <summary>
@@ -315,7 +320,7 @@ public sealed partial class ShuttleSystem
             if (direction.LengthSquared() > minsq)
             {
                 _stuns.TryKnockdown(ent.Owner, knockdownTime, true);
-                var wgThrow = WgCapImpactThrow(direction); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
+                var wgThrow = WgCapImpactThrow(direction, ent.Comp); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
                 _throwing.TryThrow(ent, wgThrow, ent.Comp, Transform(ent), _projQuery, wgThrow.Length(), playSound: false); // WOLFGATE(ThrowSweep)
             }
             else
@@ -473,7 +478,7 @@ public sealed partial class ShuttleSystem
                 }
                 else
                 {
-                    var direction = WgCapImpactThrow(throwDirection * tileData.DistanceFactor); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
+                    var direction = WgCapImpactThrow(throwDirection * tileData.DistanceFactor, physics); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
                     _throwing.TryThrow(localEnt, direction, physics, localEnt.Comp, _projQuery, direction.Length(), playSound: false);
                 }
             }

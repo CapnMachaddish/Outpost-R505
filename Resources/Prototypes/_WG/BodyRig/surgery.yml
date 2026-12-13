@@ -1,0 +1,54 @@
+# Puts back whatever limb a custom body's part has lost: its own or another of that kind and side.
+- type: entity
+  parent: SurgeryBase
+  id: WGSurgeryReattachLimb
+  name: Reattach Limb
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Surgery
+    requirement: SurgeryOpenIncision
+    steps:
+    - WGSurgeryStepReattachLimb
+    - WGSurgeryStepSealLimb
+  - type: BodyRigReattachCondition
+
+- type: entity
+  parent: SurgeryStepBase
+  id: WGSurgeryStepReattachLimb
+  name: Attach the limb
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SurgeryStep
+    tool:
+    - type: BodyPart
+    duration: 6
+  - type: Sprite
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/manipulation.rsi
+    state: insertion
+  - type: BodyRigReattachStep
+
+- type: entity
+  parent: SurgeryStepBase
+  id: WGSurgeryStepSealLimb
+  name: Seal wounds
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SurgeryStep
+    tool:
+    - type: Cautery
+    remove:
+    - type: SkinRetracted
+    - type: BleedersClamped
+    - type: IncisionOpen
+    - type: InternalBleedersClamped
+    duration: 2
+  - type: BodyRigAffixStep
+  - type: Sprite
+    sprite: _Shitmed/Objects/Specific/Medical/Surgery/cautery.rsi
+    state: cautery
+  - type: SurgeryStepEmoteEffect
+  - type: SurgeryDamageChangeEffect
+    damage:
+      types:
+        Heat: -5
+    sleepModifier: 2

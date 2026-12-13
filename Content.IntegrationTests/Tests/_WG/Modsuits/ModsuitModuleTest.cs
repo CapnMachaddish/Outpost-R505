@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.Modsuits;
 using Content.Client.Overlays;
+using Content.IntegrationTests.Tests._WG.EngineCompat;
 using Content.Server.Cargo.Systems;
 using Content.Server.Damage.Systems;
 using Content.Server.Medical.Components;
@@ -50,6 +51,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Wires;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
@@ -411,6 +413,7 @@ public sealed class ModsuitModuleTest
         var client = pair.Client;
         var prototypes = client.ResolveDependency<IPrototypeManager>();
         var factory = client.ResolveDependency<IComponentFactory>();
+        var cache = client.ResolveDependency<IResourceCache>();
 
         await client.WaitAssertion(() =>
         {
@@ -446,9 +449,9 @@ public sealed class ModsuitModuleTest
                      })
             {
                 var proto = prototypes.Index<EntityPrototype>(id);
-                Assert.That(proto.TryGetComponent<SpriteComponent>(out var sprite, factory), Is.True,
+                Assert.That(proto.TryGetComponent<SpriteComponent>(out _, factory), Is.True,
                     $"{proto.ID} has no sprite");
-                var rsi = sprite!.BaseRSI;
+                var rsi = WGPrototypeRsi.BaseRsi(prototypes, cache, proto);
                 Assert.That(rsi, Is.Not.Null, $"{proto.ID} has no RSI");
 
                 if (proto.TryGetComponent<ModSuitSealedVisualsComponent>(out var sealedVisuals, factory))
@@ -917,7 +920,10 @@ public sealed class ModsuitModuleTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The sanitater suit's built-in passive gives its gauntlets a free, unremovable healing punch.</summary>
+    /// <summary>
+    /// The sanitater suit's built-in toggle gives its gauntlets a free, unremovable healing punch; switched off (#1601),
+    /// the gauntlets leave the wearer's own fists alone.
+    /// </summary>
     [Test]
     public async Task ParamedicSuitGrantsHealingGauntlets()
     {
@@ -930,6 +936,7 @@ public sealed class ModsuitModuleTest
 
         EntityUid wearer = default;
         EntityUid suit = default;
+        EntityUid module = default;
 
         await server.WaitPost(() =>
         {
@@ -942,7 +949,7 @@ public sealed class ModsuitModuleTest
         await server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<ModSuitComponent>(suit);
-            var module = comp.ModulesContainer.ContainedEntities.Single(m =>
+            module = comp.ModulesContainer.ContainedEntities.Single(m =>
                 entMan.GetComponent<MetaDataComponent>(m).EntityPrototype?.ID == "ModsuitModuleBuiltinHealingHands");
             var moduleComp = entMan.GetComponent<ModModuleComponent>(module);
             Assert.That(moduleComp.Removable, Is.False, "The healing hands module should be built in.");
@@ -951,6 +958,17 @@ public sealed class ModsuitModuleTest
             Assert.That(modSuit.TryDeployPart((suit, comp), "gloves", wearer), Is.True);
         });
         await server.WaitRunTicks(60);
+
+        // Off, the deployed gauntlets carry no attack of their own, so the wearer punches with their own fists.
+        await server.WaitAssertion(() =>
+        {
+            var gloves = modSuit.GetPart((suit, entMan.GetComponent<ModSuitComponent>(suit)), "gloves");
+            Assert.That(gloves, Is.Not.Null);
+            Assert.That(entMan.HasComponent<MeleeWeaponComponent>(gloves!.Value), Is.False,
+                "The healing punch is on before it was switched on.");
+            Assert.That(modSuit.TryUseModule(module, wearer), Is.True, "The healing hands module didn't toggle on.");
+        });
+        await server.WaitRunTicks(5);
 
         await server.WaitAssertion(() =>
         {
@@ -974,6 +992,16 @@ public sealed class ModsuitModuleTest
                 Is.True, "The healing gauntlets refused the punch.");
             var healed = entMan.GetComponent<DamageableComponent>(target).TotalDamage;
             Assert.That(healed, Is.LessThan(hurt), "The punch did not heal the target.");
+
+            Assert.That(modSuit.TryUseModule(module, wearer), Is.True, "The healing hands module didn't toggle off.");
+        });
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var gloves = modSuit.GetPart((suit, entMan.GetComponent<ModSuitComponent>(suit)), "gloves");
+            Assert.That(entMan.HasComponent<MeleeWeaponComponent>(gloves!.Value), Is.False,
+                "Switched off, the gauntlets still take the wearer's punches.");
         });
 
         await pair.CleanReturnAsync();

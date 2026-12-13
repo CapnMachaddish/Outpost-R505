@@ -4,6 +4,7 @@ using System.Linq;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._WG.ShipShields;
 using Content.Shared.Physics;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
@@ -27,6 +28,10 @@ public sealed partial class ShipShieldsSystem
     private const double ShieldFollowSlackRadians = 0.0001;
 
     [Dependency] private SharedMapSystem _wgShieldMap = default!;
+    [Dependency] private IConfigurationManager _wgShieldCfg = default!;
+
+    /// <summary>Fat-box margin for shield edges in the broadphase tree (<c>wg.shields.proxy_margin</c>).</summary>
+    private float _wgShieldProxyMargin;
     private readonly HashSet<EntityUid> _wgChangedShieldHulls = new();
     private float _wgHullAccumulator;
 
@@ -40,6 +45,20 @@ public sealed partial class ShipShieldsSystem
         SubscribeLocalEvent<ShipShieldedComponent, EntityTerminatingEvent>(OnWolfgateShieldGridTerminating);
         InitializeWolfgateDeflectors();
         InitializeWolfgateShieldCosts();
+        Subs.CVar(_wgShieldCfg, WGShipShieldCVars.ProxyMargin, SetWolfgateShieldProxyMargins, true);
+    }
+
+    /// <summary>
+    /// Shield edges keep a fat box in the broadphase tree, so a shield following its hull is reinserted only once it
+    /// leaves the box. Safe because the edges have an empty mask: only moving rounds pair with them, and those search
+    /// the tree on their own moves. Rays still test the exact boxes.
+    /// </summary>
+    private void SetWolfgateShieldProxyMargins(float margin)
+    {
+        _wgShieldProxyMargin = margin;
+        var query = EntityQueryEnumerator<ShipShieldComponent>();
+        while (query.MoveNext(out var shield, out _))
+            _wgShieldAudioLookup.SetProxyMargin(shield, margin);
     }
 
     private void OnWolfgateShieldGridMove(EntityUid uid, ShipShieldedComponent component, ref MoveEvent args)
@@ -181,6 +200,7 @@ public sealed partial class ShipShieldsSystem
         _fixtureSystem.FixtureUpdate(shield, body: physics);
         _physicsSystem.SetCanCollide(shield, index > 0, body: physics);
         _physicsSystem.WakeBody(shield, body: physics);
+        _wgShieldAudioLookup.SetProxyMargin(shield, _wgShieldProxyMargin);
         visuals.Grid = grid;
         visuals.Contours = contours;
         UpdateWolfgateShieldHealth(shield, visuals, Comp<ShipShieldComponent>(shield).Source);

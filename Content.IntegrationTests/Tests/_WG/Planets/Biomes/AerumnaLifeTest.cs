@@ -193,7 +193,7 @@ public sealed class AerumnaLifeTest
                 Assert.That(spawnable, Is.Not.Empty, id);
                 foreach (var animal in spawnable)
                 {
-                    Assert.That(animal, Does.Not.StartWith("MobXeno"), $"{id} spawns a xeno outside the hive.");
+                    Assert.That(animal, Does.Not.StartWith("MobXeno").And.Not.StartWith("WGXeno"), $"{id} spawns a xeno outside the hive.");
                     var uid = entMan.SpawnEntity(animal, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                     Assert.That(entMan.HasComponent<MobStateComponent>(uid), Is.True, $"{animal} is not a mob.");
                 }

@@ -61,6 +61,8 @@ public sealed class WolfmedFireHelplessnessTest : WolfmedGameTest
         await OverrideCVar(Side.Server, WolfmedCVars.BurnFluidRate, 1f);
         await OverrideCVar(Side.Server, WolfmedCVars.CharEscalation, 1f);
         await OverrideCVar(Side.Server, WolfmedCVars.PainkillerAbsorbSeconds, 4f);
+        // Reach wear lets a long fire fail the brain or lungs; this scenario is about what a burned body can still do.
+        await OverrideCVar(Side.Server, WolfmedCVars.OrganReachWear, 0f);
     }
 
     private bool HasCallAction(EntityUid body) =>
@@ -141,6 +143,9 @@ public sealed class WolfmedFireHelplessnessTest : WolfmedGameTest
     public async Task FireHelplessnessTest()
     {
         await Pin();
+        // The fire's hits overflow into the organs of whichever part they pile on, and a brain at 0 kills the body.
+        // This scenario is about what a Downed body can still do, so the fire stays out of its organs.
+        await OverrideCVar(Side.Server, WolfmedCVars.OrganDamageScale, 0f);
         var map = await CreateTestMap();
         var s = new WolfmedScenario(SEntMan);
         await Server.WaitPost(() =>

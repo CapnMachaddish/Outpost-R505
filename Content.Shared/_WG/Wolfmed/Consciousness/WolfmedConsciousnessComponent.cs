@@ -72,6 +72,14 @@ public sealed partial class WolfmedConsciousnessComponent : Component
     [AutoNetworkedField]
     public bool Heartless;
 
+    /// <summary>
+    /// The suffix of this species' own medical words, where it has them: the analyzer and the explanation card read a
+    /// key with "-{Words}" appended in place of the plain one (WolfmedVitalsText.Worded). The lungless Moyo says
+    /// "deep-blue starved" where the plain words say "no oxygen", and nothing where they say "Not breathing".
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string? Words;
+
     /// <summary>M1a: the input that sets the current state (plan §5.1). None while Up.</summary>
     [AutoNetworkedField]
     public WolfmedCause Cause = WolfmedCause.None;

@@ -18,6 +18,10 @@ public sealed partial class WGContractPlanet
     /// <summary>Native hostiles in each wave of a download, from the same pool.</summary>
     [DataField]
     public Vector2i WaveHostiles = new(2, 3);
+
+    /// <summary>Whether the site is a chamber in the world's cavern, a short walk from its gate mouth, instead of a surface site.</summary>
+    [DataField]
+    public bool Cavern;
 }
 
 /// <summary>A world's hostile wildlife for planetside contracts, by how dangerous it is.</summary>
@@ -29,6 +33,10 @@ public sealed partial class WGContractWorldFaunaPrototype : IPrototype
 
     [DataField(required: true)]
     public ProtoId<WGPlanetSurfacePrototype> World;
+
+    /// <summary>What planetside work on the world pays against its template: more on the harder worlds.</summary>
+    [DataField]
+    public float HazardPay = 1f;
 
     /// <summary>Common hostiles, the bulk of any site.</summary>
     [DataField(required: true)]

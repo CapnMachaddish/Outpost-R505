@@ -1,6 +1,7 @@
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared._Mono.CCVar;
+using Content.Shared._WG.Cleanup; // WOLFGATE(Cleanup)
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
 
@@ -29,6 +30,7 @@ public sealed partial class MobCleanupSystem : BaseCleanupSystem<HTNComponent>
 
         Subs.CVar(_cfg, MonoCVars.MobCleanupDistance, val => _maxDistance = val, true);
         Subs.CVar(_cfg, MonoCVars.CleanupMaxGridDistance, val => _maxGridDistance = val, true);
+        WGSubscribeInterval(WGCleanupCVars.MobInterval); // WOLFGATE(Cleanup): the hard-coded 300 s as a cvar
     }
 
     protected override bool ShouldEntityCleanup(EntityUid uid)

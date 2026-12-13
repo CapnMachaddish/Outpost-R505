@@ -46,8 +46,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Search Warrant[/head]
 
@@ -73,8 +74,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]After Action Report[/head]
 
@@ -117,8 +119,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Arrest Warrant[/head]
 
@@ -154,8 +157,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Arrest Report[/head]
 
@@ -191,8 +195,9 @@
   parent: Paper
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2 # If editing this, edit PaperWrittenFrontierEmployeePayHistory
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Duty Log[/head]
 
@@ -228,8 +233,9 @@
   parent: Paper
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2 # If updating this, update PaperWrittenFrontierContrabandTurnover
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Contraband Turnover Receipt[/head]
 
@@ -261,8 +267,9 @@
   parent: Paper
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2 # If updating this, update PaperWrittenFrontierContrabandAmnesty
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Contraband Amnesty Agreement[/head]
 
@@ -291,8 +298,9 @@
   parent: Paper
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2 # If updating this, update PaperWrittenFrontierContrabandPermit
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Class 2 Contraband Permit[/head]
 
@@ -319,8 +327,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Paper
+    # WOLFGATE(LoreBook): the UN name on the letterhead; was "Trans-Solar Federation Marine Corps"
     content: |2 # When updating this, update PaperWrittenFrontierAuthorization
-      [color=#40516e]◥[bold]N[/bold]◣ [bold]Trans-Solar Federation Marine Corps[/bold][/color]
+      [color=#40516e]◥[bold]N[/bold]◣ [bold]United Nations Trans-Solar Marine Corps[/bold][/color]
       [color=#40516e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]
       [head=2]Authorization for Bluespace Threats[/head]
 

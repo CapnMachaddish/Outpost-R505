@@ -1,3 +1,4 @@
+using Content.Server._WG.Planets;
 using Content.Server.Power.Components;
 using Content.Server.Radio;
 using Content.Shared._WG.CCVar;
@@ -223,6 +224,19 @@ public sealed partial class WGPlanetCommsSystem : EntitySystem
             _nextNoSignal.Clear();
         _nextNoSignal[target] = now + NoSignalCooldown;
         _popup.PopupEntity(Loc.GetString("wg-planet-comms-no-signal"), target, target, PopupType.SmallCaution);
+    }
+
+    /// <summary>
+    /// A wrecked transceiver has been repaired, just before it turns back into a working one: raises
+    /// <see cref="WGPlanetCommsRestoredEvent"/> for its world. Power coming back is not a repair.
+    /// </summary>
+    public void Repaired(EntityUid transceiver, EntityUid? actor)
+    {
+        if (!TryComp<WGMassTransceiverComponent>(transceiver, out var comp) || !comp.Broken
+            || !TryComp<WGPlanetNetworkComponent>(NetworkOf(Transform(transceiver).MapUid), out var network))
+            return;
+
+        RaiseLocalEvent(new WGPlanetCommsRestoredEvent(network.GroundMap, actor));
     }
 
     /// <summary>The planet network a map belongs to, or null for any map that is not a planet layer.</summary>

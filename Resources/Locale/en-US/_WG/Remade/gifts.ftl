@@ -37,3 +37,4 @@ wg-shard-cut-free = You cut the shard free. The threads go slack.
 wg-shard-stuck = It is rooted in the deck. You would have to cut it free.
 wg-shard-examine = A chip of the stone. Slot it where a power cell goes and it never runs down. Left still near a stone that has woken, it takes root.
 wg-shard-examine-rooted = Black threads hold it to the deck. You would need something sharp to cut it free.
+wg-ward-shattered = The Ward shatters!

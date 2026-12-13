@@ -1,3 +1,4 @@
+using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
@@ -10,6 +11,7 @@ public abstract partial class SharedWGGagsSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     /// <summary>Recolours an item. Missing colours keep the prototype's; extra ones are ignored.</summary>
     public void SetColors(Entity<WGGagsComponent?> ent, List<Color> colors)
@@ -28,6 +30,38 @@ public abstract partial class SharedWGGagsSystem : EntitySystem
         ent.Comp.Colors = result;
         Dirty(ent);
         OnColorsChanged((ent, ent.Comp));
+        PassToParts((ent, ent.Comp), defaults);
+    }
+
+    /// <summary>
+    /// Recolours the pieces a suit attaches, as its <see cref="WGGagsPartsComponent"/> maps them: a piece's colour
+    /// follows its suit colour once that differs from the suit's default, else keeps the piece's own default.
+    /// </summary>
+    private void PassToParts(Entity<WGGagsComponent> suit, List<Color>? suitDefaults)
+    {
+        if (!TryComp<WGGagsPartsComponent>(suit, out var parts) ||
+            !TryComp<ToggleableClothingComponent>(suit, out var toggleable))
+            return;
+
+        foreach (var (part, slot) in toggleable.ClothingUids)
+        {
+            if (!parts.Parts.TryGetValue(slot, out var map) ||
+                !TryComp<WGGagsComponent>(part, out var partGags) ||
+                DefaultColors(MetaData(part).EntityPrototype) is not { } partDefaults)
+                continue;
+
+            var colors = new List<Color>(partDefaults.Count);
+            for (var i = 0; i < partDefaults.Count; i++)
+            {
+                var from = i < map.Count ? map[i] - 1 : -1;
+                var changed = from >= 0 && from < suit.Comp.Colors.Count &&
+                              (suitDefaults == null || from >= suitDefaults.Count ||
+                               suit.Comp.Colors[from].ToHexNoAlpha() != suitDefaults[from].ToHexNoAlpha());
+                colors.Add(changed ? suit.Comp.Colors[from] : partDefaults[i]);
+            }
+
+            SetColors((part, partGags), colors);
+        }
     }
 
     /// <summary>The colours an item prototype starts with, or null when it isn't recolourable.</summary>
@@ -45,13 +79,25 @@ public abstract partial class SharedWGGagsSystem : EntitySystem
         return _prototype.TryIndex(id, out var proto) ? DefaultColors(proto) : null;
     }
 
-    /// <summary>The recolourable item a loadout puts on, if it has one: the first in slot order.</summary>
+    /// <summary>
+    /// The recolourable item a loadout puts on, if it has one: the first in slot order, else the first it packs into
+    /// storage, such as a weapon in the backpack.
+    /// </summary>
     public EntProtoId? ColorableItem(LoadoutPrototype loadout)
     {
         foreach (var (_, proto) in loadout.Equipment)
         {
             if (DefaultColors(proto) != null)
                 return proto;
+        }
+
+        foreach (var (_, protos) in loadout.Storage)
+        {
+            foreach (var proto in protos)
+            {
+                if (DefaultColors(proto) != null)
+                    return proto;
+            }
         }
 
         return null;
@@ -74,6 +120,22 @@ public abstract partial class SharedWGGagsSystem : EntitySystem
             SetColors(worn.Value, colors);
             return;
         }
+
+        // Packed into storage: the newest of its kind the wearer carries, which is the one just spawned.
+        EntityUid? packed = null;
+        var query = EntityQueryEnumerator<WGGagsComponent, MetaDataComponent>();
+        while (query.MoveNext(out var uid, out _, out var meta))
+        {
+            if (meta.EntityPrototype?.ID == item.Id
+                && (packed == null || uid.Id > packed.Value.Id)
+                && _transform.ContainsEntity(wearer, uid))
+            {
+                packed = uid;
+            }
+        }
+
+        if (packed != null)
+            SetColors(packed.Value, colors);
     }
 
     protected virtual void OnColorsChanged(Entity<WGGagsComponent> ent)

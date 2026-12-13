@@ -16,7 +16,6 @@ species-summary-felionoid = Silent on bare paws. Human durability.
 species-summary-feroxi = Tough build, cuts hurt more. Never needs to drink.
 species-summary-goblin = Small and poison hardy. Rummages bins. Sets off every mousetrap.
 species-summary-harpy = Sings. Flies where there is altitude. Takes more brute.
-species-summary-hydrakin = Iceworld bird. Immune to cold, hates heat. Cannot wear glasses.
 species-summary-ipc = Machine. No air, no food, runs on a power cell. Shock does double.
 species-summary-moth = Eats cloth, not food. Flies. Burns easily.
 species-summary-oni = Hits hard in melee, poor with guns. Takes less brute.

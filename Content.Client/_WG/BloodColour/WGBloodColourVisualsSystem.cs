@@ -16,7 +16,7 @@ public sealed partial class WGBloodColourVisualsSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WGBloodColourComponent, ComponentStartup>((uid, _, _) => Refresh(uid));
         SubscribeLocalEvent<WGBloodColourComponent, AfterAutoHandleStateEvent>((uid, _, _) => Refresh(uid));
-        SubscribeLocalEvent<WGBloodColourComponent, ComponentShutdown>((uid, _, _) => Refresh(uid, true));
+        SubscribeLocalEvent<WGBloodColourComponent, ComponentShutdown>((Entity<WGBloodColourComponent> ent, ref ComponentShutdown _) => Refresh(ent, true));
         SubscribeLocalEvent<DamageVisualsComponent, ComponentStartup>((uid, _, _) => Refresh(uid));
     }
 

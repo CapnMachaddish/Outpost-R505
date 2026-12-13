@@ -58,6 +58,7 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
     [Dependency] private WGCompanySystem _companies = default!;
     [Dependency] private WGEncounterSystem _encounters = default!;
     [Dependency] private WGEncounterSchedulerSystem _scheduler = default!;
+    [Dependency] private WGPlayerShipSystem _playerShips = default!;
 
     /// <summary>The encounter the responder flies as.</summary>
     public static readonly ProtoId<WGEncounterPrototype> Responder = "WGEncounterJudgeResponder";
@@ -91,12 +92,26 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
         SubscribeLocalEvent<WGCrewHullHitEvent>(OnHullHit);
         SubscribeLocalEvent<WGShipShieldAttackedEvent>(OnShieldHit);
+        SubscribeLocalEvent<WGPilotDockFailedEvent>(OnDockFailed);
         SubscribeLocalEvent<WGJudgeLineCallerComponent, DamageChangedEvent>(OnCallerDamaged);
         // Before the damage lands: Wolfmed routes a body's damage through its parts, and the body's own
         // DamageChangedEvent then has no origin.
         SubscribeLocalEvent<WGJudgeLineCallerComponent, BeforeDamageChangedEvent>(OnCallerHit,
             before: [typeof(Content.Shared._Onyx.Wounds.WoundDamageRoutingSystem)]);
         InitializeUi();
+    }
+
+    /// <summary>
+    /// Notes a drop-off station turning the responder away. The encounter swaps the failed order for a wait before the
+    /// next plan may read the queue, so the refusal is kept here.
+    /// </summary>
+    private void OnDockFailed(ref WGPilotDockFailedEvent ev)
+    {
+        foreach (var call in _calls)
+        {
+            if (call.Station == ev.TargetGrid && Ship(call)?.Grid == ev.Grid)
+                call.TurnedAway = true;
+        }
     }
 
     private void OnCleanup(RoundRestartCleanupEvent ev)
@@ -459,9 +474,9 @@ public sealed partial class WGJudgeLineSystem : EntitySystem
         return grid;
     }
 
-    /// <summary>A real station: a station member that is no player-bought shuttle.</summary>
+    /// <summary>A real station: a station member that is neither a player-bought shuttle nor a round-start faction ship.</summary>
     private bool IsStation(EntityUid grid)
     {
-        return HasComp<StationMemberComponent>(grid) && !HasComp<ShuttleDeedComponent>(grid);
+        return HasComp<StationMemberComponent>(grid) && _playerShips.IsStation(grid);
     }
 }

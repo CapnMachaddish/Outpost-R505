@@ -1,13 +1,16 @@
 using System.Numerics;
 using Content.Client._Common.Consent;
+using Content.Client._WG.BodyRig;
 using Content.Client.Humanoid;
 using Content.Shared._Common.Consent;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Components;
 using Content.Shared._WG.Genitals.Events;
 using Content.Shared._WG.Genitals.Prototypes;
 using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.MarkingGlow;
 using Content.Shared.Clothing;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -35,6 +38,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private BodyRigSystem _bodyRig = default!;
     [Dependency] private ClientGenitalConsentSystem _consent = default!;
     [Dependency] private GenitalCoverageSystem _coverage = default!;
     [Dependency] private HumanoidAppearanceSystem _humanoid = default!;
@@ -137,6 +141,7 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
 
         _consentManager.OnServerDataLoaded += RefreshAll;
         Subs.CVar(_cfg, WolfgateCVars.AnatomyEnabled, _ => _refreshPending = true);
+        Subs.CVar(_cfg, MarkingGlowCVars.Enabled, _ => _refreshPending = true);
     }
 
     public override void Shutdown()
@@ -268,9 +273,9 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         }
 
         HideLayer(uid, sprite, Key(Other(exposure.Layer), part));
-        ShowShape(uid, sprite, Key(exposure.Layer, part), shape, organ.Step, aroused, false, organ.Color, offset);
+        ShowShape(uid, sprite, slot, Key(exposure.Layer, part), shape, organ.Step, aroused, false, organ.Color, offset);
         if (behindKey != null)
-            ShowShape(uid, sprite, behindKey, shape, organ.Step, aroused, true, organ.Color, offset);
+            ShowShape(uid, sprite, slot, behindKey, shape, organ.Step, aroused, true, organ.Color, offset);
     }
 
     /// <summary>The penis and its sheath or slit. The sheath outer takes the sheath colour, every other layer the penis colour.</summary>
@@ -308,17 +313,17 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
             HideLayer(uid, sprite, Key(set, Part.Penis));
             HideLayer(uid, sprite, BehindKeys[BehindPenis]);
             var (outer, inner) = GenitalSpriteResolver.GetSheathStates(sheath, arousal);
-            SetLayer(uid, sprite, Key(set, Part.SheathOuter), sheath.Sprite, outer, organ.SheathColor, offset);
-            SetLayer(uid, sprite, Key(set, Part.SheathInner), sheath.Sprite, inner, organ.Color, offset);
+            SetLayer(uid, sprite, GenitalSlot.Penis, Key(set, Part.SheathOuter), sheath.Sprite, outer, organ.SheathColor, offset);
+            SetLayer(uid, sprite, GenitalSlot.Penis, Key(set, Part.SheathInner), sheath.Sprite, inner, organ.Color, offset);
             return;
         }
 
-        ShowShape(uid, sprite, Key(set, Part.Penis), shape, organ.Step, erect, false, organ.Color, offset);
-        ShowShape(uid, sprite, BehindKeys[BehindPenis], shape, organ.Step, erect, true, organ.Color, offset);
+        ShowShape(uid, sprite, GenitalSlot.Penis, Key(set, Part.Penis), shape, organ.Step, erect, false, organ.Color, offset);
+        ShowShape(uid, sprite, GenitalSlot.Penis, BehindKeys[BehindPenis], shape, organ.Step, erect, true, organ.Color, offset);
 
         // Erect: a sheath stays visible at the base (ErectOuter); a slit is not drawn.
         if (sheath != null && sheath.ErectOuter is { } erectOuter)
-            SetLayer(uid, sprite, Key(set, Part.SheathOuter), sheath.Sprite, erectOuter, organ.SheathColor, offset);
+            SetLayer(uid, sprite, GenitalSlot.Penis, Key(set, Part.SheathOuter), sheath.Sprite, erectOuter, organ.SheathColor, offset);
         else
             HideLayer(uid, sprite, Key(set, Part.SheathOuter));
 
@@ -354,11 +359,11 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         return new Vector2(pixels.X, pixels.Y) / EyeManager.PixelsPerMeter;
     }
 
-    private void ShowShape(EntityUid uid, SpriteComponent sprite, string key, GenitalShapePrototype shape, int step,
+    private void ShowShape(EntityUid uid, SpriteComponent sprite, GenitalSlot slot, string key, GenitalShapePrototype shape, int step,
         bool aroused, bool behind, Color color, Vector2 offset)
     {
         if (GetState(shape, step, aroused, behind) is { } state)
-            SetLayer(uid, sprite, key, shape.Sprite, state, color, offset);
+            SetLayer(uid, sprite, slot, key, shape.Sprite, state, color, offset, behind);
         else
             HideLayer(uid, sprite, key);
     }
@@ -376,8 +381,12 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         return state;
     }
 
-    /// <summary>Shows a keyed layer with the given art; hides it when the state is null or missing from the RSI.</summary>
-    private void SetLayer(EntityUid uid, SpriteComponent sprite, string key, ResPath rsiPath, string? state, Color color, Vector2 offset)
+    /// <summary>
+    /// Shows a keyed layer with the given art; hides it when the state is null or missing from the RSI. On a custom body it
+    /// goes where the body has the organ, whatever the species' offset.
+    /// </summary>
+    private void SetLayer(EntityUid uid, SpriteComponent sprite, GenitalSlot slot, string key, ResPath rsiPath, string? state, Color color,
+        Vector2 offset, bool behind = false)
     {
         if (!_sprite.TryGetLayer((uid, sprite), key, out var layer, false))
             return;
@@ -386,7 +395,21 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
             || !_resourceCache.TryGetResource<RSIResource>(GenitalSpriteResolver.RsiPath(rsiPath), out var rsi)
             || !rsi.RSI.TryGetState(state, out _))
         {
-            _sprite.LayerSetVisible(layer, false);
+            HideLayer(uid, sprite, key);
+            return;
+        }
+
+        var glows = Glows(uid, slot);
+        if (_bodyRig.IsWorn(uid))
+        {
+            if (!_bodyRig.ShowOrgan(uid, key, AnchorOf(slot), GenitalSpriteResolver.RsiPath(rsiPath), state, behind, color))
+            {
+                HideLayer(uid, sprite, key);
+                return;
+            }
+
+            SetGlow(uid, sprite, key, glows);
+            SetGlow(uid, sprite, BodyRigSystem.FrontOf(key), glows);
             return;
         }
 
@@ -396,10 +419,44 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         _sprite.LayerSetColor(layer, color);
         _sprite.LayerSetOffset(layer, offset);
         _sprite.LayerSetVisible(layer, true);
+        SetGlow(uid, sprite, key, glows);
+    }
+
+    /// <summary>Whether the player made an organ glow, as markings do (<see cref="MarkingGlowRules"/>).</summary>
+    private bool Glows(EntityUid uid, GenitalSlot slot)
+    {
+        return GenitalGlow.KeyOf(slot) is { } glowKey
+               && _cfg.GetCVar(MarkingGlowCVars.Enabled)
+               && TryComp<HumanoidAppearanceComponent>(uid, out var humanoid)
+               && humanoid.MarkingGlow.Contains(glowKey);
+    }
+
+    /// <summary>Draws a layer of anatomy unshaded while it glows, and lit again once it stops.</summary>
+    private void SetGlow(EntityUid uid, SpriteComponent sprite, string key, bool glows)
+    {
+        if (!_sprite.LayerMapTryGet((uid, sprite), key, out var index, false) || sprite[index] is not SpriteComponent.Layer layer)
+            return;
+
+        if (glows && layer.ShaderPrototype != SpriteSystem.UnshadedId)
+            sprite.LayerSetShader(index, SpriteSystem.UnshadedId.Id);
+        else if (!glows && layer.ShaderPrototype == SpriteSystem.UnshadedId)
+            sprite.LayerSetShader(index, (ShaderInstance?) null);
+    }
+
+    /// <summary>The anchor of a custom body an organ goes at. The testicles go where the penis does.</summary>
+    public static BodyRigAnchorSlot AnchorOf(GenitalSlot slot)
+    {
+        return slot switch
+        {
+            GenitalSlot.Breasts => BodyRigAnchorSlot.Breasts,
+            GenitalSlot.Vagina => BodyRigAnchorSlot.Vagina,
+            _ => BodyRigAnchorSlot.Penis,
+        };
     }
 
     private void HideLayer(EntityUid uid, SpriteComponent sprite, string key)
     {
+        _bodyRig.DropOrgan(uid, key);
         if (_sprite.TryGetLayer((uid, sprite), key, out var layer, false))
             _sprite.LayerSetVisible(layer, false);
     }
@@ -493,8 +550,14 @@ public sealed partial class GenitalsVisualizerSystem : EntitySystem
         genitals.LastHiddenUndergarments = hidden;
 
         // A rebuild in progress asks IsUndergarmentHidden itself, so it draws this value already.
-        if (!_refreshing)
-            RebuildMarkings(uid);
+        if (_refreshing)
+            return;
+
+        RebuildMarkings(uid);
+        // A custom body is put on anew, which redraws its organs' front layers without their glow. The redraw finds the
+        // removals unchanged, so it doesn't rebuild again.
+        if (_bodyRig.IsWorn(uid))
+            QueueVisuals(uid);
     }
 
     private void RebuildMarkings(EntityUid uid)

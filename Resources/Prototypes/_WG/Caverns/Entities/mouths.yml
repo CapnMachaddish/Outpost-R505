@@ -9,8 +9,10 @@
   placement:
     mode: SnapgridCenter
   components:
+  # A hull lifting off over it would otherwise take the pit along.
   - type: Transform
     anchored: false
+    gridTraversal: false
   # The whole tile, so the clear middle still examines.
   - type: Clickable
     bounds:

@@ -21,6 +21,10 @@ public sealed partial class WGChoirMemberComponent : Component
     /// <summary>Whether their body has been set turning. Server only.</summary>
     [ViewVariables]
     public bool Turning;
+
+    /// <summary>Whether the body could be revived before joining healed it, put back when they leave. Server only.</summary>
+    [ViewVariables]
+    public bool? AllowRevivesBefore;
 }
 
 /// <summary>Someone deep in Drift who has been offered the song, until it fades.</summary>

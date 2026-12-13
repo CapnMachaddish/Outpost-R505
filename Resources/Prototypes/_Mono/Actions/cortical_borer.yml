@@ -62,6 +62,9 @@
     icon: _Mono/Interface/Action/borer_eject.png
     event: !type:CorticalEndControlEvent
     useDelay: 5
+    # WOLFGATE(CorticalBorer): a borer driving a downed host can still let go
+    checkCanInteract: false
+    checkConsciousness: false
 
 - type: entity
   id: ActionLayEggHost

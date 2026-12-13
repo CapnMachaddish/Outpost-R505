@@ -1,3 +1,4 @@
+using Content.Server._WG.Xenonids.HiveTeam;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Shared._WG.Xenonids.JoinXeno;
@@ -59,6 +60,7 @@ public sealed partial class XenoLarvaRoleSystem : EntitySystem
             var role = EnsureComp<GhostRoleComponent>(larva);
             role.RoleName = "cm-job-name-xeno-larva";
             role.RoleDescription = "wg-xeno-larva-role-description";
+            role.MindRoles = new() { WGXenoAlignmentSystem.XenoMindRole };
         }
 
         foreach (var larva in _toClose)

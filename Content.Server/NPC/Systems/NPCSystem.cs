@@ -83,7 +83,7 @@ namespace Content.Server.NPC.Systems
             WakeNPC(uid, component);
         }
 
-        public void OnNPCShutdown(EntityUid uid, HTNComponent component, ComponentShutdown args)
+        public void OnNPCShutdown(EntityUid uid, HTNComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             SleepNPC(uid, component);
         }

@@ -30,6 +30,10 @@
     armorPenetration: -0.2
   - type: StaminaDamageOnCollide
     damage: 30 # 4 hits to stun
+  # WOLFGATE(Contracts): ammunition contracts refuse beanbags
+  - type: Tag
+    tags:
+    - WGNonLethalAmmo
 
 - type: entity
   id: Pellet12_gauge

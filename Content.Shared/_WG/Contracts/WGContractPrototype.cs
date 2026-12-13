@@ -49,6 +49,10 @@ public sealed partial class WGContractorPrototype : IPrototype
     [DataField]
     public List<ProtoId<CompanyPrototype>> Companies = new();
 
+    /// <summary>Whether materials delivered on its supply contracts go into the destination station's silo first.</summary>
+    [DataField]
+    public bool StockSilo;
+
     /// <summary>Standing points it drifts toward neutral each round a character plays, good or bad.</summary>
     [DataField]
     public int Drift = 1;
@@ -58,6 +62,9 @@ public static class WGContractBoards
 {
     /// <summary>The public board at Caelestinus Central.</summary>
     public const string Central = "Central";
+
+    /// <summary>A board on a planet: every contractor's planetside offers for its own world.</summary>
+    public const string Planetside = "Planetside";
 }
 
 /// <summary>A contract template; offers rolled from it fix their pay and ends when posted.</summary>
@@ -269,6 +276,13 @@ public sealed partial class WGContractSupply : WGContractObjective
     /// <summary>Pay added per kilometre from the board to the station.</summary>
     [DataField]
     public int PerKilometre;
+
+    /// <summary>
+    /// A chain link that builds on the last link's planet site: delivered there, at an outpost pad, or at a cargo hub on
+    /// that world, as well as at the contractor's station.
+    /// </summary>
+    [DataField]
+    public bool Outpost;
 }
 
 /// <summary>A supply line: a stack, entity, tag or component, and how many.</summary>

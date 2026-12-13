@@ -2,6 +2,7 @@
 using System.IO;
 using System.Linq;
 using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets; // WOLFGATE: the preset reset on recycle
 using Content.Server.Preferences.Managers;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
@@ -65,6 +66,12 @@ public sealed partial class TestPair
             await Server.WaitPost(() => gameTicker.RestartRound());
             await RunTicksSync(1);
         }
+
+        // WOLFGATE START: the ticker keeps its preset across tests, and one left set starts the next test's round with its rules
+        // A dummy ticker ignores the call, and it cannot have taken a preset since the last recycle either.
+        if (!gameTicker.DummyTicker)
+            await Server.WaitPost(() => gameTicker.SetGamePreset((GamePresetPrototype?) null));
+        // WOLFGATE END
 
         //Apply Cvars
         await testOut.WriteLineAsync($"Recycling: {Watch.Elapsed.TotalMilliseconds} ms: Setting CVar ");

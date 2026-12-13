@@ -99,7 +99,7 @@ public sealed partial class SuperBonkSystem : EntitySystem
         }
     }
 
-    private void OnBonkShutdown(EntityUid uid, SuperBonkComponent comp, ComponentShutdown ev)
+    private void OnBonkShutdown(EntityUid uid, SuperBonkComponent comp, ref ComponentShutdown ev) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (comp.RemoveClumsy)
             RemComp<ClumsyComponent>(comp.Target);

@@ -1,3 +1,4 @@
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.EmoteVoices;
 using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Voice;
@@ -20,4 +21,7 @@ public sealed class WGCloneTemplate
     public bool HasGenitals;
 
     public GenitalProfile? Genitals;
+
+    /// <summary>The custom body, whose hash is in the appearance.</summary>
+    public BodyRigData? Body;
 }

@@ -122,12 +122,12 @@ public sealed class WGPlanetMapSystem : EntitySystem
         {
             map.RoadsFrom = ground;
             DrawRoads(map, record);
-            map.Sites = Sites(record);
+            map.Sites = Sites(ground, record);
             Dirty(orbitUid, map);
             return;
         }
 
-        var sites = Sites(record);
+        var sites = Sites(ground, record);
         if (sites.SequenceEqual(map.Sites))
             return;
         map.Sites = sites;
@@ -155,10 +155,10 @@ public sealed class WGPlanetMapSystem : EntitySystem
     }
 
     /// <summary>
-    /// The map's markers for a ground's sites, in the record's order. <paramref name="all"/> names every one, identified
-    /// or not, for an admin's True IFF.
+    /// The map's markers for a ground's sites, in the record's order, then its other marked signals.
+    /// <paramref name="all"/> names every one, identified or not, for an admin's True IFF.
     /// </summary>
-    public List<WGPlanetMapSite> Sites(WGPlanetPoiComponent record, bool all = false)
+    public List<WGPlanetMapSite> Sites(EntityUid ground, WGPlanetPoiComponent record, bool all = false)
     {
         var sites = new List<WGPlanetMapSite>(record.Sites.Count);
         foreach (var site in record.Sites)
@@ -177,6 +177,22 @@ public sealed class WGPlanetMapSystem : EntitySystem
             sites.Add(new WGPlanetMapSite(kind, position, site.Bounds, site.Name.Id));
         }
 
+        // Signals no placed site owns, such as wild hives: by entity, so the order holds while none comes or goes.
+        var marked = new List<(EntityUid Uid, WGPlanetMapSite Site)>();
+        var markers = EntityQueryEnumerator<WGPlanetMapMarkerComponent, WGPoiSignalComponent>();
+        while (markers.MoveNext(out var uid, out var marker, out var signal))
+        {
+            if (signal.Ground != ground)
+                continue;
+
+            var bounds = new Box2i(signal.Origin, signal.Origin + Vector2i.One);
+            marked.Add((uid, signal.Revealed || all
+                ? new WGPlanetMapSite(marker.Kind, signal.Origin, bounds, signal.Name.Id)
+                : new WGPlanetMapSite(WGPlanetMapSiteKind.Unknown, signal.Origin, bounds, string.Empty)));
+        }
+
+        marked.Sort((a, b) => a.Uid.CompareTo(b.Uid));
+        sites.AddRange(marked.Select(m => m.Site));
         return sites;
     }
 

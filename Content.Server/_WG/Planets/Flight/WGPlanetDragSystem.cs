@@ -15,6 +15,7 @@ namespace Content.Server._WG.Planets.Flight;
 // A per-tick sweep, not subscriptions: grids change maps through transit, FTL and CE hops this module doesn't own.
 public sealed partial class WGPlanetDragSystem : EntitySystem
 {
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private WGPlanetBoundsSystem _bounds = default!;
@@ -25,8 +26,13 @@ public sealed partial class WGPlanetDragSystem : EntitySystem
     /// <summary>Metres a second a hull past the world's edge is pushed back towards its centre.</summary>
     public const float PushBackSpeed = 2f;
 
-    private readonly List<EntityUid> _leaving = new();
+    /// <summary>A box over the whole of any map.</summary>
+    private static readonly Box2 Everywhere = new(-1e6f, -1e6f, 1e6f, 1e6f);
 
+    private readonly List<EntityUid> _leaving = new();
+    private List<Entity<MapGridComponent>> _hulls = new();
+
+    private EntityQuery<PhysicsComponent> _bodyQuery;
     private EntityQuery<WGPlanetLayerComponent> _layerQuery;
     private EntityQuery<CEZTransitMapComponent> _transitQuery;
 
@@ -34,6 +40,7 @@ public sealed partial class WGPlanetDragSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        _bodyQuery = GetEntityQuery<PhysicsComponent>();
         _layerQuery = GetEntityQuery<WGPlanetLayerComponent>();
         _transitQuery = GetEntityQuery<CEZTransitMapComponent>();
     }
@@ -43,36 +50,19 @@ public sealed partial class WGPlanetDragSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        // Walk the grids, not the layers' children: a planet's ground is itself a grid, so every mob and item on it is a
-        // child of the layer.
-        var grids = EntityQueryEnumerator<MapGridComponent, PhysicsComponent, TransformComponent>();
-        while (grids.MoveNext(out var uid, out _, out var body, out var xform))
+        // Every layer of a bounded world turns hulls back at its edge, the ground too.
+        var layers = EntityQueryEnumerator<WGPlanetLayerComponent>();
+        while (layers.MoveNext(out var map, out _))
         {
-            // Only hulls that move under their own power are turned back or dragged.
-            if (body.BodyType != BodyType.Dynamic)
-                continue;
+            if (!_transitQuery.HasComp(map))
+                VisitHulls(map, true);
+        }
 
-            if (xform.ParentUid != xform.MapUid || xform.MapUid is not { } map || map == uid)
-                continue;
-
-            // The gaps between layers have no layer marker, and turn hulls back as well.
-            if (_transitQuery.HasComp(map))
-            {
-                TurnBack(uid, body, xform);
-                continue;
-            }
-
-            if (!_layerQuery.HasComp(map))
-                continue;
-
-            // Every layer of a bounded world turns hulls back at its edge, the ground too.
-            TurnBack(uid, body, xform);
-
-            if (!TryGetLimits(uid, xform, out var maxSpeed, out var damping))
-                continue;
-
-            Hold(uid, body, damping);
-            Clamp(uid, body, maxSpeed);
+        // The gaps between layers have no layer marker, and turn hulls back as well.
+        var gaps = EntityQueryEnumerator<CEZTransitMapComponent>();
+        while (gaps.MoveNext(out var map, out _))
+        {
+            VisitHulls(map, false);
         }
 
         // A hull that has left its layer gets its own damping back.
@@ -88,6 +78,34 @@ public sealed partial class WGPlanetDragSystem : EntitySystem
         {
             if (TryComp<PhysicsComponent>(uid, out var body))
                 Release(uid, body);
+        }
+    }
+
+    /// <summary>
+    /// Turns back, and on a layer drags, the hulls on one map. Asks the map for its own grids: walking every grid visits
+    /// each asteroid in space, and walking the map's children each mob and item on a planet's ground.
+    /// </summary>
+    private void VisitHulls(EntityUid map, bool drag)
+    {
+        _hulls.Clear();
+        _map.FindGridsIntersecting(map, Everywhere, ref _hulls, approx: true, includeMap: false);
+        foreach (var (uid, _) in _hulls)
+        {
+            // Only hulls that move under their own power are turned back or dragged.
+            if (!_bodyQuery.TryComp(uid, out var body) || body.BodyType != BodyType.Dynamic || Paused(uid))
+                continue;
+
+            var xform = Transform(uid);
+            if (xform.ParentUid != map)
+                continue;
+
+            TurnBack(uid, body, xform);
+
+            if (!drag || !TryGetLimits(uid, xform, out var maxSpeed, out var damping))
+                continue;
+
+            Hold(uid, body, damping);
+            Clamp(uid, body, maxSpeed);
         }
     }
 

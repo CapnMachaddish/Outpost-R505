@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.Humanoid;
 using Content.Client._WG.Stylesheets;
 using Content.Shared._WG.CustomMarkings;
@@ -38,7 +39,10 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
     /// <summary>Raised with the new list whenever a tile changes what the character wears.</summary>
     public Action<List<CustomMarking>>? OnWornChanged;
 
-    /// <summary>The character being edited, which the editor draws under the art.</summary>
+    /// <summary>Raised when the character studio opened from here changes the character's custom body.</summary>
+    public Action<string?>? OnBodyChanged;
+
+    /// <summary>The character being edited, which the studio draws the art on.</summary>
     public Func<HumanoidCharacterProfile?>? Profile;
 
     /// <summary>The slot of the character being edited: it is offered its own markings and the shared ones.</summary>
@@ -126,10 +130,10 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
         _grid.RemoveAllChildren();
 
         var library = _system.Library;
+        var slot = Slot?.Invoke();
         _grid.AddChild(NewTile(library));
         if (library != null)
         {
-            var slot = Slot?.Invoke();
             foreach (var entry in library)
             {
                 if (entry.OfferedTo(slot))
@@ -140,12 +144,12 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
         // Worn markings with no library entry offered here still get a tile, so they can come off.
         foreach (var marking in _worn)
         {
-            if (library == null || !library.Any(entry => entry.OfferedTo(Slot?.Invoke()) && entry.Hash == marking.Hash && entry.Placement == marking.Placement))
+            if (library == null || !library.Any(entry => entry.OfferedTo(slot) && entry.Hash == marking.Hash && entry.Placement == marking.Placement))
                 AddTile(marking, Loc.GetString("wg-custom-marking-default-name"), null);
         }
     }
 
-    /// <summary>The tile that opens the editor on a blank marking.</summary>
+    /// <summary>The tile that opens the studio on a blank marking.</summary>
     private Control NewTile(IReadOnlyCollection<CustomMarkingEntry>? library)
     {
         var limit = _cfg.GetCVar(CustomMarkingCVars.LibraryLimit);
@@ -202,7 +206,7 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
         if (loaded)
             sprites = new SpriteSpecifier[] { new SpriteSpecifier.Rsi(CustomMarkingResources.PathFor(marking.Hash), CustomMarkingResources.State) };
 
-        var placement = Loc.GetString(CustomMarkingEditorWindow.PlacementName(marking.Placement));
+        var placement = Loc.GetString(CustomMarkingPlacementNames.Name(marking.Placement));
         var worn = _worn.Contains(marking);
         var full = !worn && _worn.Count >= MaxWorn;
         var lines = new List<string>
@@ -244,8 +248,9 @@ public sealed partial class CustomMarkingQuickList : BoxContainer
         if (Profile == null)
             return;
 
-        UserInterfaceManager.GetUIController<CustomMarkingUIController>()
-            .OpenEditor(entry, art, name, Profile, worn => OnWornChanged?.Invoke(worn), replacing, Slot?.Invoke());
+        UserInterfaceManager.GetUIController<CharacterStudioUIController>()
+            .OpenMarking(entry, art, name, Profile, worn => OnWornChanged?.Invoke(worn), hash => OnBodyChanged?.Invoke(hash),
+                replacing, Slot?.Invoke());
     }
 
     private void Toggle(CustomMarking marking)

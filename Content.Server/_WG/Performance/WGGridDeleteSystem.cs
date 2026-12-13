@@ -1,7 +1,11 @@
 using System.Diagnostics;
+using System.Numerics;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._WG.CCVar;
 using Content.Shared.GameTicking;
+using Content.Shared.Ghost;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server._WG.Performance;
@@ -15,6 +19,7 @@ namespace Content.Server._WG.Performance;
 public sealed partial class WGGridDeleteSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private DockingSystem _docking = default!;
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -22,11 +27,20 @@ public sealed partial class WGGridDeleteSystem : EntitySystem
     /// <summary>Children taken off a grid per budget check; keeps the timer check cheap.</summary>
     private const int ChildBatch = 32;
 
+    /// <summary>Ticks in a row a grid may go without shrinking before it is deleted whole.</summary>
+    private const int StallTicks = 30;
+
     private readonly Queue<EntityUid> _queue = new();
     private readonly HashSet<EntityUid> _queued = new();
     private readonly List<EntityUid> _children = new();
+    private readonly List<(EntityUid Ghost, Vector2 Position)> _ghosts = new();
     private readonly Stopwatch _timer = new();
     private EntityUid? _graveyard;
+
+    /// <summary>The grid being emptied, the fewest children it has had, and the ticks since that fell.</summary>
+    private EntityUid? _head;
+    private int _fewestChildren;
+    private int _stalledTicks;
     private float _budgetMs;
 
     /// <summary>Grids still being emptied, for tests and admin tooling.</summary>
@@ -44,6 +58,7 @@ public sealed partial class WGGridDeleteSystem : EntitySystem
         _queue.Clear();
         _queued.Clear();
         _graveyard = null;
+        _head = null;
     }
 
     /// <summary>
@@ -55,19 +70,67 @@ public sealed partial class WGGridDeleteSystem : EntitySystem
         if (TerminatingOrDeleted(grid) || _queued.Contains(grid))
             return;
 
+        if (!TryQueueDel(grid))
+            EntityManager.QueueDeleteEntity(grid);
+    }
+
+    /// <summary>
+    /// Queues a grid for deletion over several ticks, as <see cref="QueueDel"/> does, and returns true. Returns false
+    /// and leaves the entity alone when it isn't a grid with children or the budget is 0, so the caller deletes it
+    /// its own way. A grid already queued or being deleted counts as queued.
+    /// </summary>
+    public bool TryQueueDel(EntityUid grid)
+    {
+        if (TerminatingOrDeleted(grid) || _queued.Contains(grid))
+            return true;
+
         if (_budgetMs <= 0f
             || !HasComp<MapGridComponent>(grid)
             || !TryComp(grid, out TransformComponent? xform)
             || xform.ChildCount == 0
             || EnsureGraveyard() is not { } graveyard)
         {
-            EntityManager.QueueDeleteEntity(grid);
-            return;
+            return false;
         }
 
+        // A ship docked to it would keep an airlock open to space until the hull's own airlock was deleted.
+        _docking.UndockDocks(grid);
+        var map = xform.MapUid;
+        CollectGhosts(grid);
         _transform.SetParent(grid, xform, graveyard);
+        LeaveGhosts(map);
         _queued.Add(grid);
         _queue.Enqueue(grid);
+        return true;
+    }
+
+    /// <summary>Whether a map is the one doomed grids wait on, where nothing may be spawned.</summary>
+    public bool IsGraveyard(EntityUid map) => _graveyard == map;
+
+    /// <summary>Notes every ghost over a grid and where it is.</summary>
+    private void CollectGhosts(EntityUid grid)
+    {
+        _ghosts.Clear();
+        var query = AllEntityQuery<GhostComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == grid)
+                _ghosts.Add((uid, _transform.GetWorldPosition(xform)));
+        }
+    }
+
+    /// <summary>Puts the noted ghosts back where they were once the grid has left, so none is deleted with it.</summary>
+    private void LeaveGhosts(EntityUid? map)
+    {
+        if (map is { } target && !TerminatingOrDeleted(target) && !IsGraveyard(target))
+        {
+            foreach (var (ghost, position) in _ghosts)
+            {
+                _transform.SetCoordinates(ghost, new EntityCoordinates(target, position));
+            }
+        }
+
+        _ghosts.Clear();
     }
 
     /// <summary>The paused map doomed grids wait on; made on first use and again after a round restart deletes it.</summary>
@@ -134,11 +197,39 @@ public sealed partial class WGGridDeleteSystem : EntitySystem
             }
         }
         while (_queue.Count > 0 && _timer.Elapsed.TotalMilliseconds < _budgetMs);
+
+        CheckStalled();
+    }
+
+    /// <summary>Deletes the grid being emptied whole once it stops shrinking, so it can't hold up those behind it.</summary>
+    private void CheckStalled()
+    {
+        if (!_queue.TryPeek(out var grid) || !TryComp(grid, out TransformComponent? xform))
+        {
+            _head = null;
+            return;
+        }
+
+        if (_head != grid || xform.ChildCount < _fewestChildren)
+        {
+            _head = grid;
+            _fewestChildren = xform.ChildCount;
+            _stalledTicks = 0;
+            return;
+        }
+
+        if (++_stalledTicks < StallTicks)
+            return;
+
+        Log.Warning($"{ToPrettyString(grid)} stopped shrinking at {xform.ChildCount} children; deleting it whole.");
+        Del(grid);
+        Dequeue(grid);
     }
 
     private void Dequeue(EntityUid grid)
     {
         _queue.Dequeue();
         _queued.Remove(grid);
+        _head = null;
     }
 }

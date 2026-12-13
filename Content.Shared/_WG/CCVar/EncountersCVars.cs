@@ -55,8 +55,8 @@ public sealed class EncountersCVars
         CVarDef.Create("wg.encounters.cleanup_delay", 300f, CVar.SERVERONLY);
 
     /// <summary>
-    /// Seconds after an encounter resolves before its ships are removed however near players are; only players
-    /// aboard or docked with a ship keep it longer. A trader that should jump out waits this long for its customers.
+    /// Seconds before a resolved encounter's ships are removed however near players are, counted from when it resolved
+    /// or from the last visit to or fight with any of them, whichever came last.
     /// </summary>
     public static readonly CVarDef<float> CleanupLinger =
         CVarDef.Create("wg.encounters.cleanup_linger", 1200f, CVar.SERVERONLY);

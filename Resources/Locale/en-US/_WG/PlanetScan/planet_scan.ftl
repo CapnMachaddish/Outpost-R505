@@ -26,6 +26,7 @@ wg-planet-scan-site-kind = {$kind ->
     [Camp] Camps
     [Wreck] Wrecks
     [Depot] Cargo depots
+    [Hive] Xenonid hives
    *[other] Unidentified
 }
 wg-planet-scan-depot = {$depot}: land on its berths

@@ -20,6 +20,10 @@ public abstract class CartridgeLoaderBoundUserInterface : BoundUserInterface
     [ViewVariables]
     private Control? _activeUiFragment;
 
+    // WOLFGATE(PdaUi): whether the hosted program has had a state of its own since it was set up
+    [ViewVariables]
+    private bool _programStateReceived;
+
     private IEntityManager _entManager;
 
     protected CartridgeLoaderBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
@@ -33,6 +37,7 @@ public abstract class CartridgeLoaderBoundUserInterface : BoundUserInterface
 
         if (state is not CartridgeLoaderUiState loaderUiState)
         {
+            _programStateReceived |= _activeCartridgeUI != null; // WOLFGATE(PdaUi): the hosted program has its state
             _activeCartridgeUI?.UpdateState(state);
             return;
         }
@@ -45,8 +50,18 @@ public abstract class CartridgeLoaderBoundUserInterface : BoundUserInterface
 
         // WOLFGATE(PdaUi) START: setting the same program up again built a fresh fragment the screen never showed, so
         // its updates went to a detached copy (ColoTalk showing #0000 and no chats)
+        // The server drops the ready message when it gets there before the open does, as on a predicted reopen that
+        // sets the program up from the state left in the interface, and a loader state can replace the answer before
+        // it is sent. Until the program has had a state, each loader state asks for it again.
         if (activeUI != null && activeUI == _activeProgram && _activeUiFragment != null)
+        {
+            if (!_programStateReceived)
+                SendCartridgeUiReadyEvent(activeUI.Value);
+
             return;
+        }
+
+        _programStateReceived = false;
         // WOLFGATE END
 
         _activeProgram = activeUI;

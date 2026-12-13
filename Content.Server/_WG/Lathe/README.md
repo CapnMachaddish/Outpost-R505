@@ -112,16 +112,22 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
   - a queued batch waiting for supplies is not being fabricated
   - add the printing batch and recipe readiness
   - count parts in the linked parts silo
+- [`Content.Server/Materials/MaterialStorageSystem.cs`](../../Materials/MaterialStorageSystem.cs): insertions were logged but not ejections
 - [`Content.Shared/Lathe/LatheComponent.cs`](../../../Content.Shared/Lathe/LatheComponent.cs): the queue isn't saved, since a batch can't serialize and a queued lathe made ship copies throw
 - [`Content.Shared/Lathe/LatheMessages.cs`](../../../Content.Shared/Lathe/LatheMessages.cs): partial for silo state
 - [`Content.Shared/Lathe/SharedLatheSystem.cs`](../../../Content.Shared/Lathe/SharedLatheSystem.cs): count the linked chemical silo
+- [`Content.Shared/Materials/OreSilo/SharedOreSiloSystem.cs`](../../../Content.Shared/Materials/OreSilo/SharedOreSiloSystem.cs): the client was emptied even when the silo refused its stock; move only what the silo takes
 - [`Resources/Locale/en-US/lathe/ui/lathe-menu.ftl`](../../../Resources/Locale/en-US/lathe/ui/lathe-menu.ftl)
   - skip no longer drops blocked jobs
   - name the ore silo now that lathes link several silos
-- [`Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml): parts go in by use
+- [`Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml)
+  - a robotic arm can feed parts into the storage that higher-tier recipes draw from
+  - parts go in by use
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Economy/economy.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Economy/economy.yml): super components had no recipe
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml): key matches the tank solution the other components use
-- [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): lathes link fabrication silos
+- [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml)
+  - lathes link fabrication silos
+  - the cutter draws from a material silo
 - [`Resources/Prototypes/Recipes/Lathes/Packs/cargo.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/cargo.yml): fabrication silos
 - [`Resources/Prototypes/Research/industrial.yml`](../../../Resources/Prototypes/Research/industrial.yml): fabrication silos
 

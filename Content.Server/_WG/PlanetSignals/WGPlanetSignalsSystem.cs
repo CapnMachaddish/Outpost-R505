@@ -1,6 +1,7 @@
 using Content.Shared._WG.PlanetCities;
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Contracts;
 using Content.Server._WG.PlanetCities;
 using Content.Server._WG.PlanetPois;
 using Content.Server._WG.Planets;
@@ -22,11 +23,13 @@ namespace Content.Server._WG.PlanetSignals;
 
 /// <summary>
 /// Keeps each sector body's list of the vessels on its world's layers, the sites on its ground and the people on it:
-/// counted, and named only where a medical tracking implant gives them away.
+/// counted, and named only where a medical tracking implant gives them away. Things given away by
+/// <see cref="WGPlanetSignalRevealedComponent"/> are listed by name too.
 /// </summary>
 public sealed class WGPlanetSignalsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private WGContractSystem _contracts = default!;
     [Dependency] private SharedStationSystem _station = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -80,6 +83,7 @@ public sealed class WGPlanetSignalsSystem : EntitySystem
         }
 
         AddPeople();
+        AddRevealed();
 
         var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
         while (grids.MoveNext(out var grid, out var gridComp, out var xform))
@@ -169,6 +173,20 @@ public sealed class WGPlanetSignalsSystem : EntitySystem
         }
     }
 
+    /// <summary>Everything something has given away on a world, wherever it is now; a paused one at a dormant site too.</summary>
+    private void AddRevealed()
+    {
+        var query = AllEntityQuery<WGPlanetSignalRevealedComponent, TransformComponent>();
+        while (query.MoveNext(out _, out var revealed, out var xform))
+        {
+            if (xform.MapUid is not { } map || !_layers.TryGetValue(map, out var at))
+                continue;
+
+            _found[at.Body].Add(new WGPlanetSignal(WGPlanetSignalKind.Revealed, revealed.Name, _transform.GetWorldPosition(xform).Floored(),
+                GetNetEntity(map), at.Layer, null));
+        }
+    }
+
     private bool HasMedicalTracker(EntityUid mob)
     {
         if (!TryComp<ImplantedComponent>(mob, out var implanted))
@@ -183,15 +201,19 @@ public sealed class WGPlanetSignalsSystem : EntitySystem
         return false;
     }
 
-    /// <summary>Every site on a ground, named once identified, with the grid of any ship running an expedition there.</summary>
+    /// <summary>
+    /// Every site on a ground, named once identified, with the grid of any ship running an expedition there and those
+    /// of the crew ships running a contract there.
+    /// </summary>
     private void AddSites(EntityUid ground, List<WGPlanetSignal> signals)
     {
         if (!TryComp<WGPlanetPoiComponent>(ground, out var record))
             return;
 
         var map = GetNetEntity(ground);
-        foreach (var site in record.Sites)
+        for (var index = 0; index < record.Sites.Count; index++)
         {
+            var site = record.Sites[index];
             if (!TryComp<WGPoiSignalComponent>(site.Signal, out var signal))
                 continue;
 
@@ -199,8 +221,15 @@ public sealed class WGPlanetSignalsSystem : EntitySystem
             if (site.ExpeditionClaim is { } station && _station.GetLargestGrid(station) is { } ship)
                 expedition = GetNetEntity(ship);
 
+            List<NetEntity>? contract = null;
+            if (site.ContractClaim != null && _contracts.SiteShips(ground, index) is { Count: > 0 } ships)
+            {
+                contract = ships.Select(crewShip => GetNetEntity(crewShip)).ToList();
+                contract.Sort();
+            }
+
             signals.Add(new WGPlanetSignal(WGPlanetSignalKind.Site, signal.Revealed ? site.Name.Id : string.Empty,
-                signal.Origin, map, WGPlanetSignalLayer.Ground, expedition));
+                signal.Origin, map, WGPlanetSignalLayer.Ground, expedition, Contract: contract));
         }
     }
 }

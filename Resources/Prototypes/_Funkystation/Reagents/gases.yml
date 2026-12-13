@@ -10,10 +10,7 @@
   metabolisms:
     Gas:
       effects:
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
+      # WOLFGATE: dropped a removed species
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -25,9 +22,6 @@
           min: 0.2
         - !type:OrganType
           type: Slime
-          shouldHave: false
-        - !type:OrganType
-          type: Hydrakin
           shouldHave: false
         - !type:OrganType
           type: IAS
@@ -42,9 +36,6 @@
           min: 0.5
         - !type:OrganType
           type: Slime
-          shouldHave: false
-        - !type:OrganType
-          type: Hydrakin
           shouldHave: false
         - !type:OrganType
           type: IAS
@@ -124,18 +115,6 @@
         component: ForcedSleeping
         time: 10
         type: Add
-      - !type:HealthChange
-        conditions:
-        - !type:ReagentThreshold
-          reagent: BZ
-          min: 0.5
-        - !type:OrganType
-          type: Hydrakin
-        ignoreResistances: true
-        damage:
-          types:
-            Poison: -2
-            Cellular: -0.5
 
 - type: reagent
   id: Healium
@@ -147,10 +126,6 @@
   metabolisms:
     Gas:
       effects:
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -166,20 +141,6 @@
           Burn: -2
           Toxin: -5
           Brute: -2
-      - !type:HealthChange
-        conditions:
-        - !type:ReagentThreshold
-          reagent: Healium
-          max: 24
-        - !type:OrganType
-          type: Hydrakin
-        scaleByQuantity: true
-        ignoreResistances: true
-        damage:
-          groups:
-            Burn: -2
-            Toxin: -1
-            Brute: -2
       - !type:EvenHealthChange # Mono: EvenHealthChange
         conditions:
         - !type:ReagentThreshold
@@ -252,10 +213,6 @@
   metabolisms:
     Gas:
       effects:
-      - !type:Oxygenate # Mono - Hydrakin
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       - !type:Oxygenate # Mono - IAS
         conditions:
         - !type:OrganType
@@ -272,9 +229,6 @@
         - !type:ReagentThreshold
           reagent: Nitrium
           min: 6
-        - !type:OrganType
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
@@ -293,9 +247,6 @@
         - !type:ReagentThreshold
           reagent: Nitrium
           min: 10
-        - !type:OrganType
-          type: Hydrakin
-          shouldHave: false
         - !type:OrganType
           type: IAS
           shouldHave: false
@@ -319,11 +270,6 @@
         conditions:
         - !type:OrganType
           type: Human
-      - !type:Oxygenate
-        factor: 8
-        conditions:
-        - !type:OrganType
-          type: Hydrakin
       - !type:Oxygenate # Mono - IAS
         factor: 8
         conditions:

@@ -8,7 +8,9 @@ using Content.Server.Body.Systems;
 using Content.Shared._Onyx.Medical;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
+using Content.Shared._WG.LimbTargeting;
 using Content.Shared._WG.Wolfmed.Body;
+using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Server._WG.Wolfmed.Wounds; // WOLFGATE (W5)
 using Content.Shared._WG.Wolfmed.Wounds; // WOLFGATE (W1)
 using Content.Shared._WG.Wolfmed.Reagents; // WOLFGATE (CONSC)
@@ -26,6 +28,7 @@ namespace Content.Server.Medical;
 public sealed partial class HealthAnalyzerSystem
 {
     [Dependency] private WoundSystem _wounds = default!; // WOLFGATE: HOOK 23
+    [Dependency] private WoundTargetResolver _wgTargets = default!;
     [Dependency] private PainSystem _pain = default!; // WOLFGATE: HOOK 23
     [Dependency] private BodyPartFunctionalitySystem _functionality = default!; // WOLFGATE: HOOK 23
     [Dependency] private MobThresholdSystem _mobThreshold = default!; // WOLFGATE: HOOK 23
@@ -48,12 +51,13 @@ public sealed partial class HealthAnalyzerSystem
             return null;
 
         var result = new Dictionary<TargetBodyPart, HealthAnalyzerWoundDiagnostic>();
+        var limbs = new List<WGLimbDiagnostic>();
         foreach (var (part, bodyPart) in _bodySystem.GetBodyChildren(body))
         {
             // WOLFGATE: SharedTargetingSystem.TryConvert does not exist in Wolfgate; Shitmed's
             // SharedBodySystem.GetTargetBodyPart is the equivalent conversion.
             if (!TryComp(part, out WoundableComponent? woundable) ||
-                _bodySystem.GetTargetBodyPart(bodyPart.PartType, bodyPart.Symmetry) is not { } target)
+                _wgTargets.GetZone(bodyPart) is not { } target)
                 continue;
 
             var fracture = FractureGrade.None;
@@ -166,8 +170,15 @@ public sealed partial class HealthAnalyzerSystem
                     ? partStage
                     : WolfmedInfectionStage.None);
 
-            if (diagnostic.HasFindings)
-                result[target] = diagnostic;
+            if (!diagnostic.HasFindings)
+                continue;
+
+            // A custom body's limbs each have their own card; by zone, the first stands for the others.
+            if (HasComp<WGLimbComponent>(part))
+                limbs.Add(LimbDiagnostic(body, part, target, diagnostic));
+
+            if (target != TargetBodyPart.Groin)
+                result.TryAdd(target, diagnostic);
         }
 
         // WOLFGATE (CONSC): what is masking the patient's pain, and how sedated it has left them.
@@ -200,7 +211,23 @@ public sealed partial class HealthAnalyzerSystem
             postShock?.GraceSeconds ?? 0f, // WOLFGATE (M1a)
             postShock?.SafeLine ?? 0f, // WOLFGATE (M1a)
             BuildVitals(body), // WOLFGATE (M1a): the vitals block, HealthAnalyzerSystem.Vitals.cs
-            BrainTraumaSeconds(body)); // Playtest 5: the repaired brain's trauma, so its stutter and blur are named
+            BrainTraumaSeconds(body)) // Playtest 5: the repaired brain's trauma, so its stutter and blur are named
+        {
+            Limbs = limbs.Count > 0 ? limbs.OrderBy(limb => limb.Limb).ToList() : null,
+            Tailed = _bodySystem.GetBodyChildren(body).Any(part => WGLimbTargeting.ExtraZone(part.Component.PartType) == TargetBodyPart.Groin),
+        };
+    }
+
+    /// <summary>A custom body's limb, numbered among its zone's, and by its number too where they share a name.</summary>
+    private WGLimbDiagnostic LimbDiagnostic(EntityUid body, EntityUid part, TargetBodyPart zone, HealthAnalyzerWoundDiagnostic diagnostic)
+    {
+        var limbs = _wgTargets.GetLimbs(body, zone);
+        var number = _wgTargets.NumberOf(body, part, zone);
+        var name = Name(part);
+        if (limbs.Count(limb => Name(limb) == name) > 1)
+            name = Loc.GetString("wg-limb-targeting-limb", ("part", name), ("limb", number));
+
+        return new WGLimbDiagnostic(zone, (byte) number, name, diagnostic);
     }
 
     /// <summary>Playtest 5: seconds left on a repaired brain's trauma, or -1 when the patient carries none.</summary>

@@ -10,8 +10,9 @@ grid's company. A locked port (`WGDockLockComponent` on the port) refuses:
 - undocking asked for at its own ship's helm, by either port of the joint, with a popup;
 - Undock All at its own ship's helm, which undocks the rest and says how many locked ports stayed docked.
 
-A ship docked to a locked port can still cast off from its own helm: the lock is not a clamp. FTL departure,
-unanchoring and destruction still break a locked joint.
+A ship docked to a locked port can still cast off from its own helm: the lock is not a clamp. A port locked by a Judge
+(`WGBenchSystem.IsJudge`) is one (`WGDockLockComponent.Clamp`): it also refuses undocking, and Undock All, from the
+other ship's helm. FTL departure, unanchoring and destruction still break a locked joint.
 
 `WGDockLockSystem` holds the rules and handles `WGDockLockToggleMessage` from the helm. Marked hooks in
 `DockingSystem` (dock, undock and Undock All requests, `CanDock`, the FTL docking configurations) and in

@@ -25,10 +25,18 @@ namespace Content.Server.Stunnable
 
             if (EntityManager.TryGetComponent<StatusEffectsComponent>(target, out var status))
             {
-                _stunSystem.TryStun(target, TimeSpan.FromSeconds(component.StunAmount), true, status);
+                // WOLFGATE(Moyo) START: the target may scale the stun and knockdown it takes; a conductive body takes longer
+                // _stunSystem.TryStun(target, TimeSpan.FromSeconds(component.StunAmount), true, status);
+                //
+                // _stunSystem.TryKnockdown(target, TimeSpan.FromSeconds(component.KnockdownAmount), true,
+                //     status);
+                var wgModify = new Content.Server._WG.Moyo.WGContactStunModifyEvent();
+                RaiseLocalEvent(target, ref wgModify);
+                _stunSystem.TryStun(target, TimeSpan.FromSeconds(component.StunAmount * wgModify.Multiplier), true, status);
 
-                _stunSystem.TryKnockdown(target, TimeSpan.FromSeconds(component.KnockdownAmount), true,
+                _stunSystem.TryKnockdown(target, TimeSpan.FromSeconds(component.KnockdownAmount * wgModify.Multiplier), true,
                     status);
+                // WOLFGATE END
 
                 _stunSystem.TrySlowdown(target, TimeSpan.FromSeconds(component.SlowdownAmount), true,
                     component.WalkSpeedMultiplier, component.RunSpeedMultiplier, status);

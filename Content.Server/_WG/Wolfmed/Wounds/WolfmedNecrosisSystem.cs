@@ -7,6 +7,7 @@ using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
+using Content.Shared.Examine;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Robust.Server.Audio;
@@ -49,6 +50,48 @@ public sealed partial class WolfmedNecrosisSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<WolfmedWoundLifecycleEvent>(OnWoundLifecycle);
         SubscribeLocalEvent<WoundHostComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
+        SubscribeLocalEvent<WolfmedNecrosisComponent, ExaminedEvent>(OnExamined);
+    }
+
+    private void OnExamined(Entity<WolfmedNecrosisComponent> part, ref ExaminedEvent args)
+    {
+        if (CompOrNull<BodyPartComponent>(part)?.Body != null || GetSeveredState(part) is not { } state)
+            return;
+
+        args.PushMarkup(Loc.GetString(SeveredLimbLocKey(state), ("target", part.Owner)));
+    }
+
+    private static string SeveredLimbLocKey(WolfmedSeveredLimbState state) => state switch
+    {
+        WolfmedSeveredLimbState.Fresh => "wolfmed-severed-limb-fresh",
+        WolfmedSeveredLimbState.SomewhatFresh => "wolfmed-severed-limb-somewhat-fresh",
+        WolfmedSeveredLimbState.Stale => "wolfmed-severed-limb-stale",
+        WolfmedSeveredLimbState.Necrotic => "wolfmed-severed-limb-necrotic",
+        _ => throw new ArgumentOutOfRangeException(nameof(state), state, null),
+    };
+
+    /// <summary>How far a severed limb has gone off, or null when it is not on the reattachment clock.</summary>
+    public WolfmedSeveredLimbState? GetSeveredState(Entity<WolfmedNecrosisComponent> part)
+    {
+        if (part.Comp.Necrotic)
+            return WolfmedSeveredLimbState.Necrotic;
+
+        if (part.Comp.DetachedAt is not { } detached || !_config.GetCVar(WolfmedCVars.NecrosisEnabled))
+            return null;
+
+        var off = _timing.CurTime - detached;
+        var grace = _infection.Profile.ReattachGrace;
+        if (off > grace)
+            return WolfmedSeveredLimbState.Necrotic;
+
+        // Thirds of the grace period, the same staging SharedRottingSystem.PerishStage gives a body.
+        var stage = (int) (3 * off.TotalSeconds / grace.TotalSeconds);
+        return stage switch
+        {
+            0 => WolfmedSeveredLimbState.Fresh,
+            1 => WolfmedSeveredLimbState.SomewhatFresh,
+            _ => WolfmedSeveredLimbState.Stale,
+        };
     }
 
     private void OnWoundLifecycle(ref WolfmedWoundLifecycleEvent args)
@@ -386,12 +429,12 @@ public sealed partial class WolfmedNecrosisSystem : EntitySystem
     public bool OnAttached(EntityUid part)
     {
         if (TerminatingOrDeleted(part) || !TryComp(part, out WolfmedNecrosisComponent? necrosis) ||
-            necrosis.DetachedAt is not { } detached)
+            necrosis.DetachedAt == null)
             return false;
 
+        var state = GetSeveredState((part, necrosis));
         necrosis.DetachedAt = null;
-        if (necrosis.Necrotic || !_config.GetCVar(WolfmedCVars.NecrosisEnabled) ||
-            _timing.CurTime - detached <= _infection.Profile.ReattachGrace)
+        if (necrosis.Necrotic || state != WolfmedSeveredLimbState.Necrotic)
             return false;
 
         necrosis.Source = WolfmedNecrosisSource.Reattachment;
@@ -430,4 +473,13 @@ public sealed partial class WolfmedNecrosisSystem : EntitySystem
         if (!TerminatingOrDeleted(part) && HasComp<WoundableComponent>(part) && _traits.IsOrganic(part))
             EnsureComp<WolfmedTourniquetComponent>(part);
     }
+}
+
+/// <summary>What a severed limb looks like while it waits to be put back on.</summary>
+public enum WolfmedSeveredLimbState : byte
+{
+    Fresh,
+    SomewhatFresh,
+    Stale,
+    Necrotic,
 }

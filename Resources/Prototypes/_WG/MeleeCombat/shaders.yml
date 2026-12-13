@@ -1,0 +1,5 @@
+# The windup, guard and sweep telegraphs the melee overlay draws under fighters.
+- type: shader
+  id: WGMeleeTelegraph
+  kind: source
+  path: "/Textures/_WG/MeleeCombat/Shaders/telegraph.swsl"

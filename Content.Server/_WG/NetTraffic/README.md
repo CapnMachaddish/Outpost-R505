@@ -80,6 +80,7 @@ event, component and prototype. It is in the pinned engine from `wolfgate/v295` 
 
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGGeneratorFuelNetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGGeneratorFuelNetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.NewGrids.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.NewGrids.cs)
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.Return.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.Return.cs)
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.Size.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGMapScopedPvsTest.Size.cs)
 - [`Content.IntegrationTests/Tests/_WG/NetTraffic/WGNetBroadcastTrimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NetTraffic/WGNetBroadcastTrimTest.cs)

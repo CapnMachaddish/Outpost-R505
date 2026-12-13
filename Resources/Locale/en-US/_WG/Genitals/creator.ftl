@@ -76,6 +76,8 @@ wg-genitals-visibility-hidden = Always hidden
 wg-genitals-visibility-hidden-tooltip = Never drawn or described to others. Can be changed during a round.
 wg-genitals-visibility-through = Show through clothing
 wg-genitals-visibility-through-tooltip = Drawn over clothing. Can be changed during a round.
+wg-genitals-glow = Glow
+wg-genitals-glow-tooltip = Draw this organ unshaded, so it stays bright in the dark.
 wg-genitals-load-failed = Stored anatomy settings could not be fully read. They are kept unless you change them.
 
 ## Save confirmation for characters that cannot have anatomy.

@@ -1,15 +1,25 @@
 # Unstuck
 
-An **Unstick me** button in the game menu (Escape) for players wedged inside a wall, door, window or other solid
-structure. The server moves them to the nearest clear floor within five tiles (ten if nothing is that close), on the
-side they were mostly on, and
-stops any pull. A tile behind another wall doesn't count, nor does one where the body would still overlap something
-(armor bolted to a hull reaches over the next tile), and breathable air only breaks a tie. A body already out over
-space, such as one wedged against a hull's armor, searches the grid it is stuck to and, with no floor in reach on its
-side, comes out in open space beside it. It only acts when the body really overlaps a static structure it collides with, so it can't be used
-to walk out of a locked room or a cell; anyone trapped another way is told to ahelp. Ghosts, bodies in a container and
-buckled bodies are refused. Each player can use it once every 30 seconds (active admins have no wait), and every use goes to the admin log as a
-`Teleport` entry.
+An **Unstick me** button in the game menu (Escape) for players wedged inside a wall, door, window, machine or other solid
+structure, and the same thing done for them when they are stuck for good.
+
+- **Which way out:** twice a second the server notes where each player is while they aren't stuck (`WGClearSpotComponent`),
+  as seen from the grid they are on or, in space, every grid within 32 m. A stuck player backs out in a straight line
+  towards that, to the first place they fit (`TryBackOut`). They came that way, so it doesn't matter how much wall is in
+  between, someone from outside comes out in space, and nobody is carried through a hull.
+- **When that isn't known**, such as someone who spawned in a wall: the nearest clear floor within five tiles, then ten, on
+  the side they were mostly on. A tile behind another wall, window or door doesn't count, nor does one where the body
+  would still overlap something; breathable air only breaks a tie. With no floor in reach, open space.
+- **Without asking:** a player whose middle has been inside something solid for `wg.unstuck.auto_seconds` (5; 0 turns it
+  off) is freed. The solver pushes a body out of a wall's edge, but not out of the middle of a row of them.
+- Only a body that really overlaps a static structure that would stop it is moved, so it can't be used to walk out of a
+  locked room or a cell. It is measured as a circle, so leaning on a wall doesn't count however the ship is turned, and
+  neither does a table climbed onto. Anyone trapped another way is told to ahelp. Ghosts, bodies in a container and buckled
+  bodies are refused.
+- Each player can use it once every 30 seconds (active admins have no wait). Every try, refused ones too, goes to the admin
+  log as a `Teleport` entry with what they were in, or why they weren't moved.
+
+The ThrowSweep module keeps people out of walls in the first place.
 
 Inside a vehicle (an APC or any other with an interior map), it puts the occupant back outside instead, through
 `VehicleInteriorSystem.TryExitVehicle`: unbuckled from their seat, at once, with no do-after. This works for the living,
@@ -26,10 +36,14 @@ Entry points: `WGUnstuckSystem.TryUnstuck` (server), the `UnstuckButton` in `Esc
 
 ### Server
 
+- [`Content.Server/_WG/Unstuck/WGClearSpotComponent.cs`](WGClearSpotComponent.cs)
 - [`Content.Server/_WG/Unstuck/WGUnstuckSystem.cs`](WGUnstuckSystem.cs)
+- [`Content.Server/_WG/Unstuck/WGUnstuckSystem.Solid.cs`](WGUnstuckSystem.Solid.cs)
+- [`Content.Server/_WG/Unstuck/WGUnstuckSystem.Watch.cs`](WGUnstuckSystem.Watch.cs)
 
 ### Shared
 
+- [`Content.Shared/_WG/Unstuck/WGUnstuckCVars.cs`](../../../Content.Shared/_WG/Unstuck/WGUnstuckCVars.cs)
 - [`Content.Shared/_WG/Unstuck/WGUnstuckRequestEvent.cs`](../../../Content.Shared/_WG/Unstuck/WGUnstuckRequestEvent.cs)
 
 ### Client
@@ -39,6 +53,7 @@ Entry points: `WGUnstuckSystem.TryUnstuck` (server), the `UnstuckButton` in `Esc
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Unstuck/UnstuckTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Unstuck/UnstuckTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Unstuck/UnstuckWayOutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Unstuck/UnstuckWayOutTest.cs)
 
 ### Localization
 
@@ -48,5 +63,6 @@ Entry points: `WGUnstuckSystem.TryUnstuck` (server), the `UnstuckButton` in `Esc
 
 - [`Content.Client/Options/UI/EscapeMenu.xaml`](../../../Content.Client/Options/UI/EscapeMenu.xaml): frees a player stuck inside a wall
 - [`Content.Client/UserInterface/Systems/EscapeMenu/EscapeUIController.cs`](../../../Content.Client/UserInterface/Systems/EscapeMenu/EscapeUIController.cs): asks the server to free a player stuck inside a wall
+- [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): tests put players in walls; the unstuck test turns it on
 
 <!-- WOLFGATE-GENERATED END -->

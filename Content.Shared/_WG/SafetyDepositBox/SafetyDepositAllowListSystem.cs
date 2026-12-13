@@ -151,8 +151,8 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether the item's solutions hold only reagents of the allowed groups, of the limited groups, or others no more
-    /// than it spawns with. What the limited groups hold past that goes in <paramref name="excess"/>.
+    /// Whether the item's solutions hold only allowed reagents, reagents of the allowed or limited groups, or others no
+    /// more than it spawns with. What the limited groups hold past that goes in <paramref name="excess"/>.
     /// </summary>
     private bool ReagentsAllowed(Entity<SafetyDepositAllowListComponent> box, EntityUid item,
         Dictionary<string, FixedPoint2>? excess)
@@ -166,6 +166,9 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
             foreach (var quantity in solution.Comp.Solution.Contents)
             {
                 var id = quantity.Reagent.Prototype;
+                if (box.Comp.Reagents.Contains(id))
+                    continue;
+
                 _prototype.TryIndex<ReagentPrototype>(id, out var reagent);
                 if (reagent != null && box.Comp.ReagentGroups.Contains(reagent.Group))
                     continue;

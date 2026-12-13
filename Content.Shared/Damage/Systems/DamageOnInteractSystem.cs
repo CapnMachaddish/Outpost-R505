@@ -9,6 +9,8 @@ using Robust.Shared.Network;
 using Robust.Shared.Timing;
 using Content.Shared._Shitmed.Targeting; // Shitmed Change
 using Content.Shared.Hands.Components; // Shitmed Change
+using Content.Shared._WG.Wolfmed.Targeting; // WOLFGATE(BodyRig)
+using Content.Shared.Body.Systems; // WOLFGATE(BodyRig)
 
 namespace Content.Shared.Damage.Systems;
 
@@ -19,6 +21,8 @@ public sealed partial class DamageOnInteractSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private InventorySystem _inventorySystem = default!;
+    [Dependency] private SharedBodySystem _wgBody = default!; // WOLFGATE(BodyRig)
+    [Dependency] private WoundTargetResolver _wgTargets = default!; // WOLFGATE(BodyRig)
 
     public override void Initialize()
     {
@@ -74,7 +78,21 @@ public sealed partial class DamageOnInteractSystem : EntitySystem
             };
         }
 
+        // WOLFGATE(BodyRig) START: the hand that touched it, as a custom body may have several on a side or one in the middle
+        if (hands?.ActiveHand is { } wgHand)
+            _wgTargets.Exact = _wgBody.WgPartOf(args.User, wgHand.Name);
+
+        try
+        {
+            // WOLFGATE END
         totalDamage = _damageableSystem.TryChangeDamage(args.User, totalDamage, origin: args.Target, targetPart: targetPart);
+            // WOLFGATE(BodyRig) START: the hand that touched it
+        }
+        finally
+        {
+            _wgTargets.Exact = null;
+        }
+        // WOLFGATE END
         // Shitmed Change End
 
         if (totalDamage != null && totalDamage.AnyPositive())

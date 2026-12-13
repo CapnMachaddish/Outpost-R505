@@ -1,6 +1,6 @@
 # EngineCompat
 
-Keeps upstream content building on a newer RobustToolbox (v295) than upstream Monolith uses (v277).
+Keeps upstream content building on a newer RobustToolbox (v297) than upstream Monolith uses (v277).
 
 - v292 removed `ReAnchorEvent`: a grid split, and an anchored entity anchored to another tile, now raise an unanchor
   and an anchor event. The upstream handlers follow space-wizards' port (wizden#45353, marked): airtightness
@@ -16,6 +16,32 @@ Keeps upstream content building on a newer RobustToolbox (v295) than upstream Mo
 - v292 removed the `TransformComponent.Anchored` setter (`AnchorEntity`, `Unanchor`) and made
   `BoundUserInterfaceMessageAttempt` a by-ref event; a by-value handler throws when the server starts.
 - v295 ships NetSerializer as a NuGet package; its project is commented out of `SpaceStation14.slnx`.
+- v296 marks `Control.EnteredTree`/`ExitedTree` `[MustCallBase]` and removed `ComponentTreeSystem.InitialCapacity`
+  (trees start at the minimum and grow). v297 raises `ComponentShutdown` by-ref, as a struct carrying the entity's
+  life stage: a by-value handler, or a lambda without `ref`, throws when the system subscribes, and a handler typed
+  `EntityEventArgs` no longer fits. v297 also removed `MathHelper.Pi`, `TwoPi` and `E` (now `MathF.PI`, `MathF.Tau`)
+  and stopped resolving prototype sprite RSIs in client integration tests. A test reads a prototype's RSI with
+  `WGPrototypeRsi.BaseRsi`, which loads the sprite's `sprite` path from the prototype data without creating an
+  entity, rather than `PreloadClientResources`, which costs an unpooled pair per test.
+- v297 matches a `!type:` tag's loose fallback on the whole type name, no longer on a suffix: `!type:GridSpawnGroup`
+  stopped meaning `BluespaceGridSpawnGroup`. A tag that doesn't resolve makes its prototype fail to read, and the
+  prototype manager logs it and drops the prototype, which the YAML linter doesn't report. Tags name the exact type.
+- v297 re-applies only the components the server changed when an entity re-enters a client's view (upstream #6807);
+  v295 re-applied all of them. Anything the client changes locally while detaching an entity therefore sticks.
+  Goobstation's `AutomationSystem` woke every body unanchored, and a client's detach to nullspace raises an unanchor,
+  so `WakeBody` turned collision on for open firelocks and airlocks leaving view, and players rubber-banded through
+  them after they came back (live, 30 Nov). It now skips a detach (`AnchorStateChangedEvent.Detaching`).
+  `WGDoorReentryTest` walks a player away from an open firelock and back.
+  The same detach takes a body's legs out of their containers, and `SharedBodySystem.RemoveLeg` laid a body with no
+  legs left down on that client, so a viewer saw people walk about lying on their sides until a reconnect (live, from
+  7 Dec). `AddLeg` and `RemoveLeg` now leave standing alone while a client applies server state; the server sends
+  the standing state itself. `WGBodyReentryTest` walks a player away from a standing body and back.
+- v288 builds a sprite's layers as the component is added, no longer in its deserialization hook (upstream #6911),
+  so data copied onto a sprite that was just added leaves it with no layers. The chameleon projector did that: its
+  disguise drew nothing, its user was invisible and a right-click found nobody (live, 9 Dec).
+  `ChameleonProjectorSystem.WGCopySprite` copies with `SpriteSystem.CopySprite` instead, from the source entity or
+  from its prototype once the client no longer has it, the way space-wizards fixed it (space-station-14#45689 by
+  xsainteer, MIT). `WGChameleonDisguiseSpriteTest` disguises a player as two items and a crate.
 
 - `PrototypeIdSerializers.cs`: engine v289 removed the `PrototypeId*Serializer` validators; these copies keep
   upstream `string` prototype ID fields and their YAML linter validation. Upstream files only swap their `using`
@@ -58,6 +84,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 
 ### Client
 
+- [`Content.Client/_WG/EngineCompat/ChameleonProjectorSystem.WGSprite.cs`](../../../Content.Client/_WG/EngineCompat/ChameleonProjectorSystem.WGSprite.cs)
 - [`Content.Client/_WG/EngineCompat/WGReanchorSystem.cs`](../../../Content.Client/_WG/EngineCompat/WGReanchorSystem.cs)
 
 ### Integration tests
@@ -67,7 +94,12 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ExpeditionConsoleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/GridSplitReanchorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/ShuttleProximityTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGBodyReentryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGChameleonDisguiseSpriteTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGDoorReentryTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGObsoleteTestApis.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeReadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeReadTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeRsi.cs`](../../../Content.IntegrationTests/Tests/_WG/EngineCompat/WGPrototypeRsi.cs)
 
 ### Prototypes
 
@@ -76,35 +108,72 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 ## Non-modular edits
 
 - [`.github/workflows/validate-rgas.yml`](../../../.github/workflows/validate-rgas.yml): use the engine's schema, which knows the engine fonts' licences, as upstream does
+- [`Content.Client/_CE/IconSmoothing/CEIconSmoothSystem.cs`](../../../Content.Client/_CE/IconSmoothing/CEIconSmoothSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/_CE/ZLevels/Core/Overlays/CEZGridConnectorOverlay.cs`](../../../Content.Client/_CE/ZLevels/Core/Overlays/CEZGridConnectorOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/_CE/ZLevels/Core/Overlays/CEZLevelShadowOverlay.cs`](../../../Content.Client/_CE/ZLevels/Core/Overlays/CEZLevelShadowOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/_CE/ZLevels/Core/ScalingViewport.CEZLevels.cs`](../../../Content.Client/_CE/ZLevels/Core/ScalingViewport.CEZLevels.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/_Crescent/DroneControl/DroneConsoleWindow.xaml.cs`](../../../Content.Client/_Crescent/DroneControl/DroneConsoleWindow.xaml.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/_DV/Overlays/UltraVisionSystem.cs`](../../../Content.Client/_DV/Overlays/UltraVisionSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/_FarHorizons/StarSystem/StarLightOverlay.cs`](../../../Content.Client/_FarHorizons/StarSystem/StarLightOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/_FarHorizons/StarSystem/StarSystemMapSystem.cs`](../../../Content.Client/_FarHorizons/StarSystem/StarSystemMapSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/_Mono/Blocking/BlockingVisualsSystem.cs`](../../../Content.Client/_Mono/Blocking/BlockingVisualsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/_Mono/Economy/CreditReceiverSystem.cs`](../../../Content.Client/_Mono/Economy/CreditReceiverSystem.cs): Engine v291 serialization generation cannot use a namespace named Component.
 - [`Content.Client/_Mono/NaniteOverlay/NaniteOverlaySystem.cs`](../../../Content.Client/_Mono/NaniteOverlay/NaniteOverlaySystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/_Mono/Radar/RadarBlipsSystem.cs`](../../../Content.Client/_Mono/Radar/RadarBlipsSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/_Mono/ShipRepair/ShipRepairSystem.cs`](../../../Content.Client/_Mono/ShipRepair/ShipRepairSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/_Mono/ShipRepair/ShipRepairSystem.Ghosts.cs`](../../../Content.Client/_Mono/ShipRepair/ShipRepairSystem.Ghosts.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Client/Administration/UI/SpawnExplosion/SpawnExplosionWindow.xaml.cs`](../../../Content.Client/Administration/UI/SpawnExplosion/SpawnExplosionWindow.xaml.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Client/Administration/UI/Tabs/AdminbusTab/LoadBlueprintsWindow.xaml.cs`](../../../Content.Client/Administration/UI/Tabs/AdminbusTab/LoadBlueprintsWindow.xaml.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/_Shitmed/Targeting/TargetingSystem.cs`](../../../Content.Client/_Shitmed/Targeting/TargetingSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Administration/Systems/HeadstandSystem.cs`](../../../Content.Client/Administration/Systems/HeadstandSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Administration/Systems/KillSignSystem.cs`](../../../Content.Client/Administration/Systems/KillSignSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Administration/UI/CustomControls/CommandButton.cs`](../../../Content.Client/Administration/UI/CustomControls/CommandButton.cs): engine v296 requires the base call
+- [`Content.Client/Administration/UI/SpawnExplosion/SpawnExplosionWindow.xaml.cs`](../../../Content.Client/Administration/UI/SpawnExplosion/SpawnExplosionWindow.xaml.cs)
+  - engine v296 requires the base call
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Administration/UI/Tabs/AdminbusTab/LoadBlueprintsWindow.xaml.cs`](../../../Content.Client/Administration/UI/Tabs/AdminbusTab/LoadBlueprintsWindow.xaml.cs)
+  - engine v296 requires the base call
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Administration/UI/Tabs/AdminTab/TeleportWindow.xaml.cs`](../../../Content.Client/Administration/UI/Tabs/AdminTab/TeleportWindow.xaml.cs): engine v296 requires the base call
+- [`Content.Client/Administration/UI/Tabs/AtmosTab/AddAtmosWindow.xaml.cs`](../../../Content.Client/Administration/UI/Tabs/AtmosTab/AddAtmosWindow.xaml.cs): engine v296 requires the base call
+- [`Content.Client/Administration/UI/Tabs/AtmosTab/AddGasWindow.xaml.cs`](../../../Content.Client/Administration/UI/Tabs/AtmosTab/AddGasWindow.xaml.cs): engine v296 requires the base call
+- [`Content.Client/Administration/UI/Tabs/AtmosTab/FillGasWindow.xaml.cs`](../../../Content.Client/Administration/UI/Tabs/AtmosTab/FillGasWindow.xaml.cs): engine v296 requires the base call
+- [`Content.Client/Administration/UI/Tabs/AtmosTab/SetTemperatureWindow.xaml.cs`](../../../Content.Client/Administration/UI/Tabs/AtmosTab/SetTemperatureWindow.xaml.cs): engine v296 requires the base call
+- [`Content.Client/Alerts/ClientAlertsSystem.cs`](../../../Content.Client/Alerts/ClientAlertsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Atmos/AlignAtmosPipeLayers.cs`](../../../Content.Client/Atmos/AlignAtmosPipeLayers.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Atmos/EntitySystems/FireVisualizerSystem.cs`](../../../Content.Client/Atmos/EntitySystems/FireVisualizerSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Atmos/Overlays/AtmosDebugOverlay.cs`](../../../Content.Client/Atmos/Overlays/AtmosDebugOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Atmos/Overlays/GasTileDangerousTemperatureOverlay.cs`](../../../Content.Client/Atmos/Overlays/GasTileDangerousTemperatureOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Atmos/Overlays/GasTileOverlay.cs`](../../../Content.Client/Atmos/Overlays/GasTileOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Audio/AmbientSoundSystem.cs`](../../../Content.Client/Audio/AmbientSoundSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Audio/AmbientSoundTreeSystem.cs`](../../../Content.Client/Audio/AmbientSoundTreeSystem.cs): engine v296 removed InitialCapacity
 - [`Content.Client/Chemistry/EntitySystems/ChemistryGuideDataSystem.cs`](../../../Content.Client/Chemistry/EntitySystems/ChemistryGuideDataSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Client/Construction/ConstructionSystem.cs`](../../../Content.Client/Construction/ConstructionSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Construction/UI/FlatpackCreatorMenu.xaml.cs`](../../../Content.Client/Construction/UI/FlatpackCreatorMenu.xaml.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/CriminalRecords/CriminalRecordsConsoleWindow.xaml.cs`](../../../Content.Client/CriminalRecords/CriminalRecordsConsoleWindow.xaml.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Client/Cuffs/CuffableSystem.cs`](../../../Content.Client/Cuffs/CuffableSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Decals/Overlays/DecalPlacementOverlay.cs`](../../../Content.Client/Decals/Overlays/DecalPlacementOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Drowsiness/DrowsinessSystem.cs`](../../../Content.Client/Drowsiness/DrowsinessSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Drugs/DrugOverlaySystem.cs`](../../../Content.Client/Drugs/DrugOverlaySystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Drunk/DrunkSystem.cs`](../../../Content.Client/Drunk/DrunkSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Explosion/ExplosionOverlaySystem.cs`](../../../Content.Client/Explosion/ExplosionOverlaySystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Eye/Blinding/BlindingSystem.cs`](../../../Content.Client/Eye/Blinding/BlindingSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Eye/Blinding/BlurryVisionSystem.cs`](../../../Content.Client/Eye/Blinding/BlurryVisionSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Eye/EyeLerpingSystem.cs`](../../../Content.Client/Eye/EyeLerpingSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Flash/FlashSystem.cs`](../../../Content.Client/Flash/FlashSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Gameplay/GameplayStateBase.cs`](../../../Content.Client/Gameplay/GameplayStateBase.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Guidebook/Controls/GuideReagentReaction.xaml.cs`](../../../Content.Client/Guidebook/Controls/GuideReagentReaction.xaml.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Client/Hands/Systems/HandsSystem.cs`](../../../Content.Client/Hands/Systems/HandsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs`](../../../Content.Client/HealthAnalyzer/UI/HealthAnalyzerWindow.xaml.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/IconSmoothing/IconSmoothComponent.cs`](../../../Content.Client/IconSmoothing/IconSmoothComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Client/IconSmoothing/IconSmoothSystem.cs`](../../../Content.Client/IconSmoothing/IconSmoothSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/IconSmoothing/IconSmoothSystem.Edge.cs`](../../../Content.Client/IconSmoothing/IconSmoothSystem.Edge.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Instruments/InstrumentSystem.cs`](../../../Content.Client/Instruments/InstrumentSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Interactable/Components/InteractionOutlineComponent.cs`](../../../Content.Client/Interactable/Components/InteractionOutlineComponent.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/Interaction/DragDropSystem.cs`](../../../Content.Client/Interaction/DragDropSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Client/Inventory/ClientInventorySystem.cs`](../../../Content.Client/Inventory/ClientInventorySystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Jittering/JitteringSystem.cs`](../../../Content.Client/Jittering/JitteringSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Light/AmbientOcclusionOverlay.cs`](../../../Content.Client/Light/AmbientOcclusionOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Light/EntitySystems/ExpendableLightSystem.cs`](../../../Content.Client/Light/EntitySystems/ExpendableLightSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Light/RgbLightControllerSystem.cs`](../../../Content.Client/Light/RgbLightControllerSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Light/RoofOverlay.cs`](../../../Content.Client/Light/RoofOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Light/SunShadowOverlay.cs`](../../../Content.Client/Light/SunShadowOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Light/TileEmissionOverlay.cs`](../../../Content.Client/Light/TileEmissionOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -116,6 +185,8 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Client/NodeContainer/NodeGroupSystem.cs`](../../../Content.Client/NodeContainer/NodeGroupSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/NodeContainer/NodeVisualizationOverlay.cs`](../../../Content.Client/NodeContainer/NodeVisualizationOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/NPC/PathfindingSystem.cs`](../../../Content.Client/NPC/PathfindingSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Nutrition/EntitySystems/InfantSystem.cs`](../../../Content.Client/Nutrition/EntitySystems/InfantSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Nyanotrasen/Overlays/DogVisionSystem.cs`](../../../Content.Client/Nyanotrasen/Overlays/DogVisionSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Outline/TargetOutlineSystem.cs`](../../../Content.Client/Outline/TargetOutlineSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/Overlays/ShowJobIconsSystem.cs`](../../../Content.Client/Overlays/ShowJobIconsSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/Overlays/StencilOverlay.cs`](../../../Content.Client/Overlays/StencilOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -124,10 +195,13 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Client/Parallax/BiomeDebugOverlay.cs`](../../../Content.Client/Parallax/BiomeDebugOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Parallax/ParallaxOverlay.cs`](../../../Content.Client/Parallax/ParallaxOverlay.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Parallax/ParallaxSystem.cs`](../../../Content.Client/Parallax/ParallaxSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Polymorph/Systems/ChameleonProjectorSystem.cs`](../../../Content.Client/Polymorph/Systems/ChameleonProjectorSystem.cs): a sprite added and then filled in has no layers, so the disguise drew nothing
 - [`Content.Client/Power/Generation/Teg/TegSystem.cs`](../../../Content.Client/Power/Generation/Teg/TegSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/RCD/AlignRCDConstruction.cs`](../../../Content.Client/RCD/AlignRCDConstruction.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/RCD/RCDMenu.xaml.cs`](../../../Content.Client/RCD/RCDMenu.xaml.cs): Engine v289 TryIndex no longer takes logError.
+- [`Content.Client/Revenant/RevenantOverloadedLightsSystem.cs`](../../../Content.Client/Revenant/RevenantOverloadedLightsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Sandbox/SandboxSystem.cs`](../../../Content.Client/Sandbox/SandboxSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../../Content.Client/Shuttles/Systems/ShuttleConsoleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/Shuttles/UI/MapScreen.xaml.cs`](../../../Content.Client/Shuttles/UI/MapScreen.xaml.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Shuttles/UI/ShuttleDockControl.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleDockControl.xaml.cs)
   - Draw rotated dock vertices because UIBox2 clamps inverted bounds.
@@ -135,13 +209,21 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Client/Shuttles/UI/ShuttleMapControl.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleMapControl.xaml.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Shuttles/UI/ShuttleNavControl.xaml.cs`](../../../Content.Client/Shuttles/UI/ShuttleNavControl.xaml.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Client/Silicons/Borgs/BorgSelectTypeMenu.xaml.cs`](../../../Content.Client/Silicons/Borgs/BorgSelectTypeMenu.xaml.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Client/Sprite/SpriteFadeSystem.cs`](../../../Content.Client/Sprite/SpriteFadeSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Stealth/StealthSystem.cs`](../../../Content.Client/Stealth/StealthSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Throwing/ThrownItemVisualizerSystem.cs`](../../../Content.Client/Throwing/ThrownItemVisualizerSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/UserInterface/Controls/MenuButton.cs`](../../../Content.Client/UserInterface/Controls/MenuButton.cs): engine v296 requires the base call
 - [`Content.Client/UserInterface/RichText/MonoTag.cs`](../../../Content.Client/UserInterface/RichText/MonoTag.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/UserInterface/Systems/Info/InfoUIController.cs`](../../../Content.Client/UserInterface/Systems/Info/InfoUIController.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Client/UserInterface/Systems/Storage/Controls/ItemGridPiece.cs`](../../../Content.Client/UserInterface/Systems/Storage/Controls/ItemGridPiece.cs): v291 Box2 collapses an inverted box
+- [`Content.Client/Vehicle/VehicleSystem.cs`](../../../Content.Client/Vehicle/VehicleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs`](../../../Content.Client/VendingMachines/VendingMachineBoundUserInterface.cs): Engine v291 serialization generation cannot use a namespace named Component.
 - [`Content.Client/VendingMachines/VendingMachineSystem.cs`](../../../Content.Client/VendingMachines/VendingMachineSystem.cs): Engine v291 serialization generation cannot use a namespace named Component.
-- [`Content.Client/Weapons/Misc/TetherGunSystem.cs`](../../../Content.Client/Weapons/Misc/TetherGunSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Client/Weapons/Marker/DamageMarkerSystem.cs`](../../../Content.Client/Weapons/Marker/DamageMarkerSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Client/Weapons/Misc/TetherGunSystem.cs`](../../../Content.Client/Weapons/Misc/TetherGunSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.IntegrationTests/Tests/Body/LegTest.cs`](../../../Content.IntegrationTests/Tests/Body/LegTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.IntegrationTests/Tests/Body/LungTest.cs`](../../../Content.IntegrationTests/Tests/Body/LungTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.IntegrationTests/Tests/Body/SaveLoadReparentTest.cs`](../../../Content.IntegrationTests/Tests/Body/SaveLoadReparentTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -153,6 +235,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.IntegrationTests/Tests/DeviceNetwork/DeviceNetworkTest.cs`](../../../Content.IntegrationTests/Tests/DeviceNetwork/DeviceNetworkTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.IntegrationTests/Tests/Doors/AirlockTest.cs`](../../../Content.IntegrationTests/Tests/Doors/AirlockTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.IntegrationTests/Tests/EntityTest.cs`](../../../Content.IntegrationTests/Tests/EntityTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.IntegrationTests/Tests/FillLevelSpriteTest.cs`](../../../Content.IntegrationTests/Tests/FillLevelSpriteTest.cs): engine v297 tests don't preload prototype RSIs
 - [`Content.IntegrationTests/Tests/Fluids/FluidSpillTest.cs`](../../../Content.IntegrationTests/Tests/Fluids/FluidSpillTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.IntegrationTests/Tests/Fluids/PuddleTest.cs`](../../../Content.IntegrationTests/Tests/Fluids/PuddleTest.cs): Engine v288 GetAllTiles enumerates lazily; tiles are collected before clearing.
 - [`Content.IntegrationTests/Tests/FollowerSystemTest.cs`](../../../Content.IntegrationTests/Tests/FollowerSystemTest.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -180,6 +263,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/_CE/ZLevels/Core/CEZGridConnectorSystem.cs`](../../_CE/ZLevels/Core/CEZGridConnectorSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_CE/ZLevels/Gravity/CEAutoGridGravitySystem.cs`](../../_CE/ZLevels/Gravity/CEAutoGridGravitySystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs`](../../_CorvaxNext/Silicons/Borgs/AiRemoteControlSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_Crescent/ShipShields/ShipShieldsSystem.cs`](../../_Crescent/ShipShields/ShipShieldsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_DV/Weapons/Ranged/Components/EnergyGunComponent.cs`](../../_DV/Weapons/Ranged/Components/EnergyGunComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_EinsteinEngines/Silicon/WeldingHealable/WeldingHealableComponent.cs`](../../_EinsteinEngines/Silicon/WeldingHealable/WeldingHealableComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_EinsteinEngines/Silicon/WeldingHealing/WeldingHealingComponent.cs`](../../_EinsteinEngines/Silicon/WeldingHealing/WeldingHealingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -190,17 +274,26 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/_Funkystation/EntityEffects/Effects/AddReagentToBlood.cs`](../../_Funkystation/EntityEffects/Effects/AddReagentToBlood.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_Goobstation/MobCaller/MobCallerSystem.cs`](../../_Goobstation/MobCaller/MobCallerSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_Goobstation/Teleportation/Systems/TeleportSystem.cs`](../../_Goobstation/Teleportation/Systems/TeleportSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/_Impstation/Thaven/ThavenMoodSystem.cs`](../../_Impstation/Thaven/ThavenMoodSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
+- [`Content.Server/_Impstation/Thaven/ThavenMoodSystem.cs`](../../_Impstation/Thaven/ThavenMoodSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_Mono/Cleanup/CleanupHelperSystem.cs`](../../_Mono/Cleanup/CleanupHelperSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_Mono/Cleanup/SpaceCleanupSystem.cs`](../../_Mono/Cleanup/SpaceCleanupSystem.cs)
   - reflection doesn't fill v291's optional ignoreShapeSkin
   - pass every parameter, optional ones at their defaults
   - v291 added an optional seventh parameter, which Invoke won't default
 - [`Content.Server/_Mono/Drill/ShipDrillSystem.cs`](../../_Mono/Drill/ShipDrillSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/_Mono/FireControl/FireControlSystem.Console.cs`](../../_Mono/FireControl/FireControlSystem.Console.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_Mono/FireControl/FireControlSystem.Console.cs`](../../_Mono/FireControl/FireControlSystem.Console.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_Mono/FireControl/FireControlSystem.cs`](../../_Mono/FireControl/FireControlSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_Mono/FireControl/FireControlSystem.TargetGuided.cs`](../../_Mono/FireControl/FireControlSystem.TargetGuided.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_Mono/GridGodModeSystem.cs`](../../_Mono/GridGodModeSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_Mono/GridPacifiedSystem.cs`](../../_Mono/GridPacifiedSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_Mono/GridRaiderSystem.cs`](../../_Mono/GridRaiderSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_Mono/NPC/HTN/ShipSteeringSystem.cs`](../../_Mono/NPC/HTN/ShipSteeringSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_Mono/Persistence/PersistentProfileSystem.Components.cs`](../../_Mono/Persistence/PersistentProfileSystem.Components.cs): Engine v278 ComponentRegistryEntry no longer holds a mapping.
+- [`Content.Server/_Mono/Radar/RadarBlipSystem.cs`](../../_Mono/Radar/RadarBlipSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_Mono/Research/PointDiskPrinter/Components/PointDiskConsoleComponent.cs`](../../_Mono/Research/PointDiskPrinter/Components/PointDiskConsoleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/_Mono/Research/PointDiskPrinter/Systems/PointDiskConsoleSystem.cs`](../../_Mono/Research/PointDiskPrinter/Systems/PointDiskConsoleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_Mono/ScuttleDevice/ScuttleDeviceSystem.cs`](../../_Mono/ScuttleDevice/ScuttleDeviceSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/_Mono/Shipyard/ShipyardDirectionSystem.cs`](../../_Mono/Shipyard/ShipyardDirectionSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_Mono/SpaceArtillery/Components/SpaceArtilleryComponent.cs`](../../_Mono/SpaceArtillery/Components/SpaceArtilleryComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -212,34 +305,47 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/_NF/Construction/Components/ComputerWallmountBoardComponent.cs`](../../_NF/Construction/Components/ComputerWallmountBoardComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_NF/CrateMachine/CrateMachineSystem.cs`](../../_NF/CrateMachine/CrateMachineSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_NF/CryoSleep/CryoSleepSystem.cs`](../../_NF/CryoSleep/CryoSleepSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_NF/PacifiedZone/PacifiedZoneGeneratorSystem.cs`](../../_NF/PacifiedZone/PacifiedZoneGeneratorSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_NF/Power/Components/UpgradeBatteryComponent.cs`](../../_NF/Power/Components/UpgradeBatteryComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_NF/Power/Components/UpgradePowerDrawComponent.cs`](../../_NF/Power/Components/UpgradePowerDrawComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_NF/Power/Components/UpgradePowerSupplierComponent.cs`](../../_NF/Power/Components/UpgradePowerSupplierComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_NF/Power/Components/UpgradePowerSupplyRampingComponent.cs`](../../_NF/Power/Components/UpgradePowerSupplyRampingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/_NF/PublicTransit/PublicTransitSystem.cs`](../../_NF/PublicTransit/PublicTransitSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_NF/Security/Components/ContrabandPriceGunComponent.cs`](../../_NF/Security/Components/ContrabandPriceGunComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): Engine v291 serialization generation cannot use a namespace named Component.
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_NF/Smuggling/Components/DeadDropComponent.cs`](../../_NF/Smuggling/Components/DeadDropComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Server/_NF/Smuggling/DeadDropSystem.cs`](../../_NF/Smuggling/DeadDropSystem.cs): ignore a grid split's re-anchor, as before engine v292
-- [`Content.Server/_NF/Solar/EntitySystems/NFPowerSolarSystem.cs`](../../_NF/Solar/EntitySystems/NFPowerSolarSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_NF/Smuggling/DeadDropSystem.cs`](../../_NF/Smuggling/DeadDropSystem.cs)
+  - ignore a grid split's re-anchor, as before engine v292
+  - engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_NF/Solar/EntitySystems/NFPowerSolarSystem.cs`](../../_NF/Solar/EntitySystems/NFPowerSolarSystem.cs)
+  - engine v297 removed MathHelper.TwoPi
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_NF/Speech/Components/AddAccentPickupComponent.cs`](../../_NF/Speech/Components/AddAccentPickupComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_NF/StationEvents/Components/BluespaceCargoRuleComponent.cs`](../../_NF/StationEvents/Components/BluespaceCargoRuleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/_NF/StationEvents/Events/BluespaceErrorRule.cs`](../../_NF/StationEvents/Events/BluespaceErrorRule.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/_NF/Storage/AnchorableStorageSystem.cs`](../../_NF/Storage/AnchorableStorageSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/_NF/Traits/Assorted/FriedTraitComponent.cs`](../../_NF/Traits/Assorted/FriedTraitComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Server/_Starlight/Actions/Stasis/StasisSystem.cs`](../../_Starlight/Actions/Stasis/StasisSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
+- [`Content.Server/_Rat/Overwatch/OverwatchSystem.cs`](../../_Rat/Overwatch/OverwatchSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_Starlight/Actions/Stasis/StasisSystem.cs`](../../_Starlight/Actions/Stasis/StasisSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/_Starlight/NullSpace/BluespacePulseOnTriggerSystem.cs`](../../_Starlight/NullSpace/BluespacePulseOnTriggerSystem.cs): ignore a grid split's re-anchor, as before engine v292
-- [`Content.Server/_Starlight/NullSpace/NullPhaseSystem.cs`](../../_Starlight/NullSpace/NullPhaseSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
-- [`Content.Server/_Starlight/NullSpace/NullSpaceSystem.cs`](../../_Starlight/NullSpace/NullSpaceSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/_Starlight/Shadekin/ShadekinSystem.Brighteye.cs`](../../_Starlight/Shadekin/ShadekinSystem.Brighteye.cs): by-value again, the engine is back on v295 (v297 rolled back)
-- [`Content.Server/_Starlight/Shadekin/ShadekinSystem.cs`](../../_Starlight/Shadekin/ShadekinSystem.cs): Engine v291 replaced PointLight mask paths with lightMask prototypes.
+- [`Content.Server/_Starlight/NullSpace/NullPhaseSystem.cs`](../../_Starlight/NullSpace/NullPhaseSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_Starlight/NullSpace/NullSpaceSystem.cs`](../../_Starlight/NullSpace/NullSpaceSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/_Starlight/Shadekin/ShadekinSystem.Brighteye.cs`](../../_Starlight/Shadekin/ShadekinSystem.Brighteye.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/_Starlight/Shadekin/ShadekinSystem.cs`](../../_Starlight/Shadekin/ShadekinSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v291 replaced PointLight mask paths with lightMask prototypes.
 - [`Content.Server/Abilities/Mime/MimePowersComponent.cs`](../../Abilities/Mime/MimePowersComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Abilities/Mime/MimePowersSystem.cs`](../../Abilities/Mime/MimePowersSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Actions/ActionOnInteractComponent.cs`](../../Actions/ActionOnInteractComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Administration/Commands/SetAdminOOC.cs`](../../Administration/Commands/SetAdminOOC.cs): Engine Color.TryFromHex returns bool with an out color.
 - [`Content.Server/Administration/Systems/AdminVerbSystem.Antags.cs`](../../Administration/Systems/AdminVerbSystem.Antags.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Administration/Systems/SuperBonkSystem.cs`](../../Administration/Systems/SuperBonkSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/AlertLevel/AlertLevelComponent.cs`](../../AlertLevel/AlertLevelComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Anomaly/AnomalySystem.cs`](../../Anomaly/AnomalySystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Anomaly/AnomalySystem.Vessel.cs`](../../Anomaly/AnomalySystem.Vessel.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Anomaly/Components/AnomalyGeneratorComponent.cs`](../../Anomaly/Components/AnomalyGeneratorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Anomaly/Components/ExplosionAnomalyComponent.cs`](../../Anomaly/Components/ExplosionAnomalyComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Anomaly/Components/ProjectileAnomalyComponent.cs`](../../Anomaly/Components/ProjectileAnomalyComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -258,12 +364,15 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Atmos/Monitor/Components/AirAlarmComponent.cs`](../../Atmos/Monitor/Components/AirAlarmComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Atmos/Monitor/Components/AtmosAlarmableComponent.cs`](../../Atmos/Monitor/Components/AtmosAlarmableComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Atmos/Monitor/Components/AtmosMonitorComponent.cs`](../../Atmos/Monitor/Components/AtmosMonitorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/Atmos/Monitor/Systems/AirAlarmSystem.cs`](../../Atmos/Monitor/Systems/AirAlarmSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Atmos/Piping/Binary/Components/GasRecyclerComponent.cs`](../../Atmos/Piping/Binary/Components/GasRecyclerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Atmos/Piping/Binary/Components/SignalControlledValveComponent.cs`](../../Atmos/Piping/Binary/Components/SignalControlledValveComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/Atmos/Piping/EntitySystems/AtmosPipeColorSystem.cs`](../../Atmos/Piping/EntitySystems/AtmosPipeColorSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Atmos/Piping/Unary/Components/GasVentPumpComponent.cs`](../../Atmos/Piping/Unary/Components/GasVentPumpComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Atmos/Portable/PortableScrubberComponent.cs`](../../Atmos/Portable/PortableScrubberComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Atmos/TileAtmosphere.cs`](../../Atmos/TileAtmosphere.cs): Engine v282 forbids [DataField] outside data definitions; runtime-only field.
 - [`Content.Server/Audio/ContentAudioSystem.cs`](../../Audio/ContentAudioSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Audio/Jukebox/JukeboxSystem.cs`](../../Audio/Jukebox/JukeboxSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Bed/Components/StasisBedComponent.cs`](../../Bed/Components/StasisBedComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Bible/Components/SummonableComponent.cs`](../../Bible/Components/SummonableComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Body/Commands/AddHandCommand.cs`](../../Body/Commands/AddHandCommand.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
@@ -303,10 +412,16 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/DeviceLinking/Components/DoorSignalControlComponent.cs`](../../DeviceLinking/Components/DoorSignalControlComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/DeviceLinking/Components/Overload/SpawnOnOverloadComponent.cs`](../../DeviceLinking/Components/Overload/SpawnOnOverloadComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/DeviceLinking/Components/SignallerComponent.cs`](../../DeviceLinking/Components/SignallerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/DeviceNetwork/Systems/DeviceListSystem.cs`](../../DeviceNetwork/Systems/DeviceListSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/DeviceNetwork/Systems/DeviceNetworkSystem.cs`](../../DeviceNetwork/Systems/DeviceNetworkSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/DeviceNetwork/Systems/NetworkConfiguratorSystem.cs`](../../DeviceNetwork/Systems/NetworkConfiguratorSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Disposal/Tube/DisposalTubeSystem.cs`](../../Disposal/Tube/DisposalTubeSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/Dragon/Components/DragonComponent.cs`](../../Dragon/Components/DragonComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Dragon/Components/DragonRiftComponent.cs`](../../Dragon/Components/DragonRiftComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Server/Dragon/DragonRiftSystem.cs`](../../Dragon/DragonRiftSystem.cs): ignore a grid split's re-anchor, as before engine v292
+- [`Content.Server/Dragon/DragonRiftSystem.cs`](../../Dragon/DragonRiftSystem.cs)
+  - ignore a grid split's re-anchor, as before engine v292
+  - engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Dragon/DragonSystem.cs`](../../Dragon/DragonSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Drowsiness/DrowsinessSystem.cs`](../../Drowsiness/DrowsinessSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Electrocution/ElectrocuteCommand.cs`](../../Electrocution/ElectrocuteCommand.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Electrocution/ElectrocutionSystem.cs`](../../Electrocution/ElectrocutionSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -328,6 +443,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.cs`](../../Explosion/EntitySystems/ExplosionSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.TileFill.cs`](../../Explosion/EntitySystems/ExplosionSystem.TileFill.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Explosion/EntitySystems/SmokeOnTriggerSystem.cs`](../../Explosion/EntitySystems/SmokeOnTriggerSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Explosion/EntitySystems/TriggerSystem.Proximity.cs`](../../Explosion/EntitySystems/TriggerSystem.Proximity.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Fluids/EntitySystems/PuddleDebugDebugOverlaySystem.cs`](../../Fluids/EntitySystems/PuddleDebugDebugOverlaySystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Fluids/EntitySystems/PuddleSystem.cs`](../../Fluids/EntitySystems/PuddleSystem.cs)
   - ignore a grid split's re-anchor, as before engine v292
@@ -338,9 +454,14 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/GameTicking/GameTicker.Spawning.cs`](../../GameTicking/GameTicker.Spawning.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/GameTicking/Presets/GamePresetPrototype.cs`](../../GameTicking/Presets/GamePresetPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/GameTicking/Rules/Components/DeathMatchRuleComponent.cs`](../../GameTicking/Rules/Components/DeathMatchRuleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Server/Gateway/Systems/GatewayGeneratorSystem.cs`](../../Gateway/Systems/GatewayGeneratorSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Gateway/Systems/GatewayGeneratorSystem.cs`](../../Gateway/Systems/GatewayGeneratorSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Gateway/Systems/GatewaySystem.cs`](../../Gateway/Systems/GatewaySystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Ghost/GhostSystem.cs`](../../Ghost/GhostSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Gravity/GravityGeneratorComponent.cs`](../../Gravity/GravityGeneratorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Guardian/GuardianCreatorComponent.cs`](../../Guardian/GuardianCreatorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/Guardian/GuardianSystem.cs`](../../Guardian/GuardianSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Holiday/Christmas/LimitedItemGiverComponent.cs`](../../Holiday/Christmas/LimitedItemGiverComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Holiday/Christmas/RandomGiftComponent.cs`](../../Holiday/Christmas/RandomGiftComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Holosign/HolosignProjectorComponent.cs`](../../Holosign/HolosignProjectorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -354,6 +475,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
   - ignore a grid split's re-anchor, as before engine v292
   - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Labels/Label/LabelSystem.cs`](../../Labels/Label/LabelSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Light/EntitySystems/HandheldLightSystem.cs`](../../Light/EntitySystems/HandheldLightSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Machines/EntitySystems/MultipartMachineSystem.cs`](../../Machines/EntitySystems/MultipartMachineSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/Mapping/MappingCommand.cs`](../../Mapping/MappingCommand.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Mapping/MappingManager.cs`](../../Mapping/MappingManager.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -361,20 +483,35 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Maps/PlanetCommand.cs`](../../Maps/PlanetCommand.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Mech/Components/MechAssemblyComponent.cs`](../../Mech/Components/MechAssemblyComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Medical/BiomassReclaimer/BiomassReclaimerComponent.cs`](../../Medical/BiomassReclaimer/BiomassReclaimerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Server/Medical/BiomassReclaimer/BiomassReclaimerSystem.cs`](../../Medical/BiomassReclaimer/BiomassReclaimerSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Medical/BiomassReclaimer/BiomassReclaimerSystem.cs`](../../Medical/BiomassReclaimer/BiomassReclaimerSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Medical/Components/HealingComponent.cs`](../../Medical/Components/HealingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Medical/Components/MedicalScannerComponent.cs`](../../Medical/Components/MedicalScannerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Medical/Stethoscope/Components/StethoscopeComponent.cs`](../../Medical/Stethoscope/Components/StethoscopeComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Medical/VomitSystem.cs`](../../Medical/VomitSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Mind/MindSystem.cs`](../../Mind/MindSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Mindshield/MindShieldSystem.cs`](../../Mindshield/MindShieldSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Mobs/DeathgaspComponent.cs`](../../Mobs/DeathgaspComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Server/NodeContainer/EntitySystems/NodeContainerSystem.cs`](../../NodeContainer/EntitySystems/NodeContainerSystem.cs): engine v292 removed ReAnchorEvent (wizden#45353)
+- [`Content.Server/Movement/StressTestMovementSystem.cs`](../../Movement/StressTestMovementSystem.cs): engine v297 removed MathHelper.TwoPi
+- [`Content.Server/Movement/Systems/JetpackSystem.cs`](../../Movement/Systems/JetpackSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/NameIdentifier/NameIdentifierSystem.cs`](../../NameIdentifier/NameIdentifierSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/NodeContainer/EntitySystems/NodeContainerSystem.cs`](../../NodeContainer/EntitySystems/NodeContainerSystem.cs)
+  - engine v292 removed ReAnchorEvent (wizden#45353)
+  - engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/NPC/HTN/HTNCompoundTask.cs`](../../NPC/HTN/HTNCompoundTask.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/NPC/HTN/HTNSystem.cs`](../../NPC/HTN/HTNSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/NPC/HTN/PrimitiveTasks/Operators/UtilityOperator.cs`](../../NPC/HTN/PrimitiveTasks/Operators/UtilityOperator.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/NPC/Pathfinding/PathfindingSystem.Grid.cs`](../../NPC/Pathfinding/PathfindingSystem.Grid.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/NPC/Queries/Curves/PresetCurve.cs`](../../NPC/Queries/Curves/PresetCurve.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/NPC/Queries/UtilityService.cs`](../../NPC/Queries/UtilityService.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/NPC/Systems/NPCCombatSystem.cs`](../../NPC/Systems/NPCCombatSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/NPC/Systems/NPCCombatSystem.Ranged.cs`](../../NPC/Systems/NPCCombatSystem.Ranged.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/NPC/Systems/NPCCombatSystem.Melee.cs`](../../NPC/Systems/NPCCombatSystem.Melee.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/NPC/Systems/NPCCombatSystem.Ranged.cs`](../../NPC/Systems/NPCCombatSystem.Ranged.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/NPC/Systems/NPCSteeringSystem.cs`](../../NPC/Systems/NPCSteeringSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/NPC/Systems/NPCSystem.cs`](../../NPC/Systems/NPCSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Nuke/NukeComponent.cs`](../../Nuke/NukeComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Nuke/NukeSystem.cs`](../../Nuke/NukeSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/Nutrition/Components/FatExtractorComponent.cs`](../../Nutrition/Components/FatExtractorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -385,6 +522,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Objectives/Components/StealTargetComponent.cs`](../../Objectives/Components/StealTargetComponent.cs): Engine v289 removed the PrototypeId serializers; drops their using.
 - [`Content.Server/Parallax/BiomeSystem.cs`](../../Parallax/BiomeSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Parallax/BiomeSystem.PlanetSetup.cs`](../../Parallax/BiomeSystem.PlanetSetup.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Physics/Controllers/ConveyorController.cs`](../../Physics/Controllers/ConveyorController.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Pinpointer/NavMapSystem.cs`](../../Pinpointer/NavMapSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Pointing/EntitySystems/PointingSystem.cs`](../../Pointing/EntitySystems/PointingSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Polymorph/Systems/PolymorphSystem.cs`](../../Polymorph/Systems/PolymorphSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -393,24 +531,37 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Power/Components/CablePlacerComponent.cs`](../../Power/Components/CablePlacerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Power/EntitySystems/CableSystem.cs`](../../Power/EntitySystems/CableSystem.cs): a grid split re-anchors through an unanchor since engine v292
 - [`Content.Server/Power/EntitySystems/ExtensionCableSystem.cs`](../../Power/EntitySystems/ExtensionCableSystem.cs): engine v292 removed ReAnchorEvent (wizden#45353)
+- [`Content.Server/Power/EntitySystems/PowerChargeSystem.cs`](../../Power/EntitySystems/PowerChargeSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Power/EntitySystems/PowerNetSystem.cs`](../../Power/EntitySystems/PowerNetSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Power/EntitySystems/PowerReceiverSystem.cs`](../../Power/EntitySystems/PowerReceiverSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Power/Generator/ChemicalFuelGeneratorAdapterComponent.cs`](../../Power/Generator/ChemicalFuelGeneratorAdapterComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Power/Generator/GeneratorSystem.cs`](../../Power/Generator/GeneratorSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/Power/Generator/SolidFuelGeneratorAdapterComponent.cs`](../../Power/Generator/SolidFuelGeneratorAdapterComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Procedural/DungeonSystem.cs`](../../Procedural/DungeonSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Procedural/DungeonSystem.Rooms.cs`](../../Procedural/DungeonSystem.Rooms.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/Radiation/Systems/RadiationSystem.Blockers.cs`](../../Radiation/Systems/RadiationSystem.Blockers.cs): engine v292 removed ReAnchorEvent (wizden#45353)
+- [`Content.Server/Radiation/Systems/RadiationProtectionSystem.cs`](../../Radiation/Systems/RadiationProtectionSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Radiation/Systems/RadiationSystem.Blockers.cs`](../../Radiation/Systems/RadiationSystem.Blockers.cs)
+  - engine v292 removed ReAnchorEvent (wizden#45353)
+  - engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Radiation/Systems/RadiationSystem.cs`](../../Radiation/Systems/RadiationSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Radiation/Systems/RadiationSystem.GridCast.cs`](../../Radiation/Systems/RadiationSystem.GridCast.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Research/Systems/ResearchSystem.Client.cs`](../../Research/Systems/ResearchSystem.Client.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Research/Systems/ResearchSystem.Server.cs`](../../Research/Systems/ResearchSystem.Server.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Research/TechnologyDisk/Components/DiskConsoleComponent.cs`](../../Research/TechnologyDisk/Components/DiskConsoleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/Research/TechnologyDisk/Systems/DiskConsoleSystem.cs`](../../Research/TechnologyDisk/Systems/DiskConsoleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Resist/EscapeInventorySystem.cs`](../../Resist/EscapeInventorySystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Revenant/EntitySystems/CorporealSystem.cs`](../../Revenant/EntitySystems/CorporealSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Revenant/EntitySystems/RevenantSystem.cs`](../../Revenant/EntitySystems/RevenantSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Rotatable/FlippableComponent.cs`](../../Rotatable/FlippableComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Rotatable/RotatableSystem.cs`](../../Rotatable/RotatableSystem.cs): engine v292 removed the Anchored setter
 - [`Content.Server/Salvage/Expeditions/SalvageExpeditionComponent.cs`](../../Salvage/Expeditions/SalvageExpeditionComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/Salvage/FultonSystem.cs`](../../Salvage/FultonSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Salvage/SalvageRulerCommand.cs`](../../Salvage/SalvageRulerCommand.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Salvage/SalvageSystem.cs`](../../Salvage/SalvageSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Salvage/SalvageSystem.ExpeditionConsole.cs`](../../Salvage/SalvageSystem.ExpeditionConsole.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/Salvage/SalvageSystem.Expeditions.cs`](../../Salvage/SalvageSystem.Expeditions.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Salvage/SalvageSystem.Expeditions.cs`](../../Salvage/SalvageSystem.Expeditions.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Salvage/SalvageSystem.Magnet.cs`](../../Salvage/SalvageSystem.Magnet.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields. Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Salvage/SalvageSystem.Runner.cs`](../../Salvage/SalvageSystem.Runner.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Salvage/SpawnSalvageMissionJob.cs`](../../Salvage/SpawnSalvageMissionJob.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -421,34 +572,46 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Shuttles/Systems/DockingSystem.cs`](../../Shuttles/Systems/DockingSystem.cs)
   - engine v292 removed ReAnchorEvent (wizden#45353)
   - redock on a move instead (wizden#45353)
+  - engine v297 raises ComponentShutdown by-ref
   - a grid split re-anchors it; OnDockingMove redocks instead
   - engine v292 removed ReAnchorEvent; redock on a move instead (wizden#45353)
   - Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Shuttles/Systems/DockingSystem.Shuttle.cs`](../../Shuttles/Systems/DockingSystem.Shuttle.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Shuttles/Systems/EmergencyShuttleSystem.Console.cs`](../../Shuttles/Systems/EmergencyShuttleSystem.Console.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
-- [`Content.Server/Shuttles/Systems/EmergencyShuttleSystem.cs`](../../Shuttles/Systems/EmergencyShuttleSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Shuttles/Systems/EmergencyShuttleSystem.cs`](../../Shuttles/Systems/EmergencyShuttleSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Shuttles/Systems/FTLAntiCollisionSystem.cs`](../../Shuttles/Systems/FTLAntiCollisionSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Shuttles/Systems/ShuttleConsoleSystem.FTL.cs`](../../Shuttles/Systems/ShuttleConsoleSystem.FTL.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/Shuttles/Systems/ShuttleSystem.cs`](../../Shuttles/Systems/ShuttleSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Shuttles/Systems/ShuttleSystem.cs`](../../Shuttles/Systems/ShuttleSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.FasterThanLight.cs`](../../Shuttles/Systems/ShuttleSystem.FasterThanLight.cs)
   - Translate both bounds together for v291 Box2 validation.
   - Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Shuttles/Systems/ShuttleSystem.GridFill.cs`](../../Shuttles/Systems/ShuttleSystem.GridFill.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Shuttles/Systems/StationAnchorSystem.cs`](../../Shuttles/Systems/StationAnchorSystem.cs): ignore a grid split's re-anchor, as before engine v292
+- [`Content.Server/Shuttles/Systems/ThrusterSystem.cs`](../../Shuttles/Systems/ThrusterSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Silicons/Borgs/BorgSystem.cs`](../../Silicons/Borgs/BorgSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Silicons/Laws/IonStormSystem.cs`](../../Silicons/Laws/IonStormSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Silicons/Laws/SiliconLawSystem.cs`](../../Silicons/Laws/SiliconLawSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Singularity/EntitySystems/ContainmentFieldGeneratorSystem.cs`](../../Singularity/EntitySystems/ContainmentFieldGeneratorSystem.cs): engine v292 removed ReAnchorEvent (wizden#45353)
 - [`Content.Server/Singularity/EntitySystems/EmitterSystem.cs`](../../Singularity/EntitySystems/EmitterSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Server/Singularity/EntitySystems/EventHorizonSystem.cs`](../../Singularity/EntitySystems/EventHorizonSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Singularity/EntitySystems/SingularitySystem.cs`](../../Singularity/EntitySystems/SingularitySystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Solar/EntitySystems/PowerSolarSystem.cs`](../../Solar/EntitySystems/PowerSolarSystem.cs): engine v297 removed MathHelper.TwoPi
 - [`Content.Server/Spawners/Components/SpawnOnDespawnComponent.cs`](../../Spawners/Components/SpawnOnDespawnComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Speech/Components/AddAccentClothingComponent.cs`](../../Speech/Components/AddAccentClothingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Speech/Components/ReplacementAccentComponent.cs`](../../Speech/Components/ReplacementAccentComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Speech/EntitySystems/RatvarianLanguageSystem.cs`](../../Speech/EntitySystems/RatvarianLanguageSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Speech/EntitySystems/SlurredSystem.cs`](../../Speech/EntitySystems/SlurredSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Speech/EntitySystems/VocalSystem.cs`](../../Speech/EntitySystems/VocalSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Spreader/KudzuSystem.cs`](../../Spreader/KudzuSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Station/Components/StationJobsComponent.cs`](../../Station/Components/StationJobsComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Station/Systems/StationBiomeSystem.cs`](../../Station/Systems/StationBiomeSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Station/Systems/StationJobsSystem.cs`](../../Station/Systems/StationJobsSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/Station/Systems/StationSystem.cs`](../../Station/Systems/StationSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/StationEvents/Components/AnomalySpawnRuleComponent.cs`](../../StationEvents/Components/AnomalySpawnRuleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/StationEvents/Components/BluespaceArtifactRuleComponent.cs`](../../StationEvents/Components/BluespaceArtifactRuleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/StationEvents/Components/ImmovableRodRuleComponent.cs`](../../StationEvents/Components/ImmovableRodRuleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -462,19 +625,29 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Store/Conditions/BuyerDepartmentCondition.cs`](../../Store/Conditions/BuyerDepartmentCondition.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Store/Conditions/BuyerJobCondition.cs`](../../Store/Conditions/BuyerJobCondition.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Store/Conditions/BuyerSpeciesCondition.cs`](../../Store/Conditions/BuyerSpeciesCondition.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/Store/Systems/StoreSystem.cs`](../../Store/Systems/StoreSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/StoreDiscount/Systems/StoreDiscountSystem.cs`](../../StoreDiscount/Systems/StoreDiscountSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/SurveillanceCamera/Components/SurveillanceCameraRouterComponent.cs`](../../SurveillanceCamera/Components/SurveillanceCameraRouterComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/SurveillanceCamera/Systems/SurveillanceCameraMonitorSystem.cs`](../../SurveillanceCamera/Systems/SurveillanceCameraMonitorSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Server/SurveillanceCamera/Systems/SurveillanceCameraSystem.cs`](../../SurveillanceCamera/Systems/SurveillanceCameraSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Tabletop/TabletopCheckerSetup.cs`](../../Tabletop/TabletopCheckerSetup.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Tabletop/TabletopChessSetup.cs`](../../Tabletop/TabletopChessSetup.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Tabletop/TabletopParchisSetup.cs`](../../Tabletop/TabletopParchisSetup.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Tabletop/TabletopSetup.cs`](../../Tabletop/TabletopSetup.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Server/Tabletop/TabletopSystem.cs`](../../Tabletop/TabletopSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Tabletop/TabletopSystem.cs`](../../Tabletop/TabletopSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Server/Tabletop/TabletopSystem.Map.cs`](../../Tabletop/TabletopSystem.Map.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
-- [`Content.Server/Temperature/Systems/TemperatureSystem.cs`](../../Temperature/Systems/TemperatureSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Temperature/Systems/TemperatureSystem.cs`](../../Temperature/Systems/TemperatureSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Tools/Innate/InnateToolSystem.cs`](../../Tools/Innate/InnateToolSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Traitor/Uplink/UplinkSystem.cs`](../../Traitor/Uplink/UplinkSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Server/Traits/Assorted/NarcolepsySystem.cs`](../../Traits/Assorted/NarcolepsySystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Server/Wagging/WaggingSystem.cs`](../../Wagging/WaggingSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Weapons/Melee/Balloon/BalloonPopperComponent.cs`](../../Weapons/Melee/Balloon/BalloonPopperComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Weapons/Ranged/Components/RangedDamageSoundComponent.cs`](../../Weapons/Ranged/Components/RangedDamageSoundComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Server/Weapons/Ranged/Systems/GunSystem.AutoFire.cs`](../../Weapons/Ranged/Systems/GunSystem.AutoFire.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Worldgen/Components/BiomeSelectionComponent.cs`](../../Worldgen/Components/BiomeSelectionComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Worldgen/Components/Carvers/NoiseRangeCarverComponent.cs`](../../Worldgen/Components/Carvers/NoiseRangeCarverComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Worldgen/Components/Debris/BlobFloorPlanBuilderComponent.cs`](../../Worldgen/Components/Debris/BlobFloorPlanBuilderComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -484,7 +657,10 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Server/Worldgen/Components/GC/GCAbleObjectComponent.cs`](../../Worldgen/Components/GC/GCAbleObjectComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Worldgen/Components/WorldControllerComponent.cs`](../../Worldgen/Components/WorldControllerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Server/Worldgen/Prototypes/NoiseChannelPrototype.cs`](../../Worldgen/Prototypes/NoiseChannelPrototype.cs): Engine v282 requires data definitions for [DataField] types.
-- [`Content.Server/Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs`](../../Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs`](../../Worldgen/Systems/Debris/DebrisFeaturePlacerSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Server/Worldgen/Systems/WorldControllerSystem.cs`](../../Worldgen/Systems/WorldControllerSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Server/Worldgen/Systems/WorldgenConfigSystem.cs`](../../Worldgen/Systems/WorldgenConfigSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Movement.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -495,6 +671,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs`](../../../Content.Shared/_Crescent/Hardpoints/SharedHardpointSystem.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Shared/_Crescent/SpaceBiomes/SpaceBiomeSourceComponent.cs`](../../../Content.Shared/_Crescent/SpaceBiomes/SpaceBiomeSourceComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_DV/Harpy/HarpySingerComponent.cs`](../../../Content.Shared/_DV/Harpy/HarpySingerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/_DV/Harpy/HarpySingerSystem.cs`](../../../Content.Shared/_DV/Harpy/HarpySingerSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/_EinsteinEngines/Language/Components/TranslatorImplantComponent.cs`](../../../Content.Shared/_EinsteinEngines/Language/Components/TranslatorImplantComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_EinsteinEngines/Language/Components/Translators/BaseTranslatorComponent.cs`](../../../Content.Shared/_EinsteinEngines/Language/Components/Translators/BaseTranslatorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_EinsteinEngines/Language/Systems/SharedLanguageSystem.cs`](../../../Content.Shared/_EinsteinEngines/Language/Systems/SharedLanguageSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
@@ -503,7 +680,9 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/_FarHorizons/Power/Generation/FissionGenerator/TurbineComponent.cs`](../../../Content.Shared/_FarHorizons/Power/Generation/FissionGenerator/TurbineComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_Funkystation/Atmos/Prototypes/CrystallizerRecipePrototype.cs`](../../../Content.Shared/_Funkystation/Atmos/Prototypes/CrystallizerRecipePrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_Goobstation/ChronoLegionnaire/Components/StasisBlinkProviderComponent.cs`](../../../Content.Shared/_Goobstation/ChronoLegionnaire/Components/StasisBlinkProviderComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Shared/_Goobstation/Factory/AutomationSystem.cs`](../../../Content.Shared/_Goobstation/Factory/AutomationSystem.cs): don't wake every body a grid split re-anchors
+- [`Content.Shared/_Goobstation/Factory/AutomationSystem.cs`](../../../Content.Shared/_Goobstation/Factory/AutomationSystem.cs)
+  - a detach to nullspace (leaving a client's view) isn't an unanchor; waking made open doors solid
+  - don't wake every body a grid split re-anchors
 - [`Content.Shared/_Goobstation/Factory/RoboticArmSystem.cs`](../../../Content.Shared/_Goobstation/Factory/RoboticArmSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/_Goobstation/Radio/Components/ActiveRadioComponent.cs`](../../../Content.Shared/_Goobstation/Radio/Components/ActiveRadioComponent.cs): Engine v289 removed the PrototypeId serializers; drops their using.
 - [`Content.Shared/_Impstation/Thaven/ThavenMoodPrototype.cs`](../../../Content.Shared/_Impstation/Thaven/ThavenMoodPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -523,20 +702,32 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/_NF/Pirate/Components/PirateBountyConsoleComponent.cs`](../../../Content.Shared/_NF/Pirate/Components/PirateBountyConsoleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_NF/Shipyard/Components/ShipyardListingComponent.cs`](../../../Content.Shared/_NF/Shipyard/Components/ShipyardListingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_Shitmed/Abilities/Goliath/GoliathTentacleComponent.cs`](../../../Content.Shared/_Shitmed/Abilities/Goliath/GoliathTentacleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/_Shitmed/Abilities/Goliath/GoliathTentacleSystem.cs`](../../../Content.Shared/_Shitmed/Abilities/Goliath/GoliathTentacleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/_Shitmed/Body/Organ/MarkingContainerComponent.cs`](../../../Content.Shared/_Shitmed/Body/Organ/MarkingContainerComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs`](../../../Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs): Engine v278 ComponentRegistryEntry is a struct without equality.
 - [`Content.Shared/_Shitmed/Surgery/Tools/ISurgeryToolComponent.cs`](../../../Content.Shared/_Shitmed/Surgery/Tools/ISurgeryToolComponent.cs): Engine v282 forbids [DataField] outside data definitions; interface members.
-- [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
-- [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs): by-value again, the engine is back on v295 (v297 rolled back)
+- [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisFrozenSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs`](../../../Content.Shared/_Starlight/Actions/Stasis/SharedStasisSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/_White/Overlays/SwitchableOverlaySystem.cs`](../../../Content.Shared/_White/Overlays/SwitchableOverlaySystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Access/Components/AccessComponent.cs`](../../../Content.Shared/Access/Components/AccessComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Access/Components/AccessReaderComponent.cs`](../../../Content.Shared/Access/Components/AccessReaderComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Actions/ActionContainerSystem.cs`](../../../Content.Shared/Actions/ActionContainerSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/Actions/SharedActionsSystem.cs`](../../../Content.Shared/Actions/SharedActionsSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/Administration/SharedAdminFrozenSystem.cs`](../../../Content.Shared/Administration/SharedAdminFrozenSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/Alert/AlertsSystem.cs`](../../../Content.Shared/Alert/AlertsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Atmos/Prototypes/GasPrototype.cs`](../../../Content.Shared/Atmos/Prototypes/GasPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Atmos/Rotting/RotIntoComponent.cs`](../../../Content.Shared/Atmos/Rotting/RotIntoComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Atmos/Rotting/SharedRottingSystem.cs`](../../../Content.Shared/Atmos/Rotting/SharedRottingSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Audio/AmbientMusicPrototype.cs`](../../../Content.Shared/Audio/AmbientMusicPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/BarricadeBlock/BarricadeBlockComponent.cs`](../../../Content.Shared/BarricadeBlock/BarricadeBlockComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Bed/Cryostorage/SharedCryostorageSystem.cs`](../../../Content.Shared/Bed/Cryostorage/SharedCryostorageSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Shared/Blocking/BlockingSystem.cs`](../../../Content.Shared/Blocking/BlockingSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Blocking/BlockingSystem.User.cs`](../../../Content.Shared/Blocking/BlockingSystem.User.cs): ignore a grid split's re-anchor, as before engine v292
 - [`Content.Shared/Blocking/Components/BlockingComponent.cs`](../../../Content.Shared/Blocking/Components/BlockingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Body/Systems/SharedBodySystem.Parts.cs`](../../../Content.Shared/Body/Systems/SharedBodySystem.Parts.cs)
+  - a client applying server state leaves standing to the server's own state
+  - legs leaving a client's view laid the body down there for good
+- [`Content.Shared/Buckle/SharedBuckleSystem.Strap.cs`](../../../Content.Shared/Buckle/SharedBuckleSystem.Strap.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Cargo/CargoOrderData.cs`](../../../Content.Shared/Cargo/CargoOrderData.cs): Engine v282 forbids [DataField] outside data definitions; network-only fields.
 - [`Content.Shared/Cargo/Components/CargoBountyConsoleComponent.cs`](../../../Content.Shared/Cargo/Components/CargoBountyConsoleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Cargo/Components/CargoShuttleComponent.cs`](../../../Content.Shared/Cargo/Components/CargoShuttleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -555,6 +746,8 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Cloning/CloningPodComponent.cs`](../../../Content.Shared/Cloning/CloningPodComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies. Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Cluwne/CluwneComponent.cs`](../../../Content.Shared/Cluwne/CluwneComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/CombatMode/CombatModeComponent.cs`](../../../Content.Shared/CombatMode/CombatModeComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/CombatMode/Pacification/PacificationSystem.cs`](../../../Content.Shared/CombatMode/Pacification/PacificationSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/CombatMode/SharedCombatModeSystem.cs`](../../../Content.Shared/CombatMode/SharedCombatModeSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Construction/Components/ComputerBoardComponent.cs`](../../../Content.Shared/Construction/Components/ComputerBoardComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Construction/Components/MachineBoardComponent.cs`](../../../Content.Shared/Construction/Components/MachineBoardComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Construction/ConstructionGraphNode.cs`](../../../Content.Shared/Construction/ConstructionGraphNode.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -573,6 +766,8 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Damage/DamageSpecifierDictionarySerializer.cs`](../../../Content.Shared/Damage/DamageSpecifierDictionarySerializer.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Damage/Prototypes/DamageContainerPrototype.cs`](../../../Content.Shared/Damage/Prototypes/DamageContainerPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Damage/Prototypes/DamageGroupPrototype.cs`](../../../Content.Shared/Damage/Prototypes/DamageGroupPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Damage/Systems/StaminaSystem.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/Damage/Systems/StaminaSystem.Modifier.cs`](../../../Content.Shared/Damage/Systems/StaminaSystem.Modifier.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Decals/PlaceDecalActionEvent.cs`](../../../Content.Shared/Decals/PlaceDecalActionEvent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Decals/SharedDecalSystem.cs`](../../../Content.Shared/Decals/SharedDecalSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/DeviceLinking/Components/SignalSwitchComponent.cs`](../../../Content.Shared/DeviceLinking/Components/SignalSwitchComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -590,7 +785,9 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Examine/ExamineSystemShared.cs`](../../../Content.Shared/Examine/ExamineSystemShared.cs): Engine v287 occluders expose LocalBounds instead of BoundingBox.
 - [`Content.Shared/Explosion/Components/ExplosionResistanceComponent.cs`](../../../Content.Shared/Explosion/Components/ExplosionResistanceComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Eye/Blinding/Components/EyeClosingComponent.cs`](../../../Content.Shared/Eye/Blinding/Components/EyeClosingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Shared/Eye/Blinding/Systems/TemporaryBlindnessSystem.cs`](../../../Content.Shared/Eye/Blinding/Systems/TemporaryBlindnessSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Shared/Eye/Blinding/Systems/TemporaryBlindnessSystem.cs`](../../../Content.Shared/Eye/Blinding/Systems/TemporaryBlindnessSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Fax/Components/FaxMachineComponent.cs`](../../../Content.Shared/Fax/Components/FaxMachineComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Fluids/Components/DrainComponent.cs`](../../../Content.Shared/Fluids/Components/DrainComponent.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/GameTicking/SharedGameTicker.cs`](../../../Content.Shared/GameTicking/SharedGameTicker.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
@@ -601,6 +798,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Humanoid/Prototypes/RandomHumanoidSettingsPrototype.cs`](../../../Content.Shared/Humanoid/Prototypes/RandomHumanoidSettingsPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Humanoid/Prototypes/SpeciesPrototype.cs`](../../../Content.Shared/Humanoid/Prototypes/SpeciesPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Shared/Interaction/SharedInteractionSystem.Blocking.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.Blocking.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs)
   - engine v292 made the event by-ref
   - Engine v280 removed IMapManager; uses SharedMapSystem.
@@ -619,18 +817,25 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Maps/TileSystem.cs`](../../../Content.Shared/Maps/TileSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Maps/TurfSystem.cs`](../../../Content.Shared/Maps/TurfSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Materials/PhysicalCompositionComponent.cs`](../../../Content.Shared/Materials/PhysicalCompositionComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Materials/SharedMaterialReclaimerSystem.cs`](../../../Content.Shared/Materials/SharedMaterialReclaimerSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Mech/Equipment/Systems/MechSoundboardSystem.cs`](../../../Content.Shared/Mech/Equipment/Systems/MechSoundboardSystem.cs): Engine SoundCollectionSpecifier.Collection is a ProtoId.
 - [`Content.Shared/Mind/Components/TransferMindOnGibComponent.cs`](../../../Content.Shared/Mind/Components/TransferMindOnGibComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Mobs/Systems/MobThresholdSystem.cs`](../../../Content.Shared/Mobs/Systems/MobThresholdSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Movement/Components/JetpackComponent.cs`](../../../Content.Shared/Movement/Components/JetpackComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Movement/Systems/FrictionContactsSystem.cs`](../../../Content.Shared/Movement/Systems/FrictionContactsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Movement/Systems/SharedMoverController.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
+- [`Content.Shared/Movement/Systems/SpeedModifierContactsSystem.cs`](../../../Content.Shared/Movement/Systems/SpeedModifierContactsSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/NameIdentifier/NameIdentifierComponent.cs`](../../../Content.Shared/NameIdentifier/NameIdentifierComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/NukeOps/NukeOperativeComponent.cs`](../../../Content.Shared/NukeOps/NukeOperativeComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
-- [`Content.Shared/Nutrition/EntitySystems/HungerSystem.cs`](../../../Content.Shared/Nutrition/EntitySystems/HungerSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
+- [`Content.Shared/Nutrition/EntitySystems/HungerSystem.cs`](../../../Content.Shared/Nutrition/EntitySystems/HungerSystem.cs)
+  - engine v297 raises ComponentShutdown by-ref
+  - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Nutrition/EntitySystems/ThirstSystem.cs`](../../../Content.Shared/Nutrition/EntitySystems/ThirstSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Nyanotrasen/Digging/EarthDiggingComponent.cs`](../../../Content.Shared/Nyanotrasen/Digging/EarthDiggingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Nyanotrasen/Item/PseudoItem/SharedPseudoItemSystem.cs`](../../../Content.Shared/Nyanotrasen/Item/PseudoItem/SharedPseudoItemSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Nyanotrasen/Kitchen/Components/SharedDeepFriedComponent.cs`](../../../Content.Shared/Nyanotrasen/Kitchen/Components/SharedDeepFriedComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/PAI/PAIComponent.cs`](../../../Content.Shared/PAI/PAIComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/PAI/SharedPAISystem.cs`](../../../Content.Shared/PAI/SharedPAISystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Parallax/Biomes/BiomeComponent.cs`](../../../Content.Shared/Parallax/Biomes/BiomeComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Parallax/Biomes/Layers/BiomeDecalLayer.cs`](../../../Content.Shared/Parallax/Biomes/Layers/BiomeDecalLayer.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Parallax/Biomes/Layers/BiomeEntityLayer.cs`](../../../Content.Shared/Parallax/Biomes/Layers/BiomeEntityLayer.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -655,10 +860,12 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Random/WeightedRandomSpeciesPrototype.cs`](../../../Content.Shared/Random/WeightedRandomSpeciesPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/RatKing/RatKingComponent.cs`](../../../Content.Shared/RatKing/RatKingComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/RatKing/RatKingRummageableComponent.cs`](../../../Content.Shared/RatKing/RatKingRummageableComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/RatKing/SharedRatKingSystem.cs`](../../../Content.Shared/RatKing/SharedRatKingSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Research/Components/TechnologyDatabaseComponent.cs`](../../../Content.Shared/Research/Components/TechnologyDatabaseComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Respawn/SpecialRespawnComponent.cs`](../../../Content.Shared/Respawn/SpecialRespawnComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Revenant/Components/RevenantComponent.cs`](../../../Content.Shared/Revenant/Components/RevenantComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Revenant/Components/RevenantOverloadedLightsComponent.cs`](../../../Content.Shared/Revenant/Components/RevenantOverloadedLightsComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Revenant/EntitySystems/SharedCorporealSystem.cs`](../../../Content.Shared/Revenant/EntitySystems/SharedCorporealSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Roles/JobPrototype.cs`](../../../Content.Shared/Roles/JobPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Salvage/Expeditions/Modifiers/SalvageAirMod.cs`](../../../Content.Shared/Salvage/Expeditions/Modifiers/SalvageAirMod.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Salvage/Expeditions/Modifiers/SalvageBiomeMod.cs`](../../../Content.Shared/Salvage/Expeditions/Modifiers/SalvageBiomeMod.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -669,6 +876,8 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Salvage/Expeditions/SalvageFactionPrototype.cs`](../../../Content.Shared/Salvage/Expeditions/SalvageFactionPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Salvage/Fulton/SharedFultonSystem.cs`](../../../Content.Shared/Salvage/Fulton/SharedFultonSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Sericulture/SericultureComponent.cs`](../../../Content.Shared/Sericulture/SericultureComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Sericulture/SericultureSystem.cs`](../../../Content.Shared/Sericulture/SericultureSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/Shuttles/Systems/SharedShuttleConsoleSystem.cs`](../../../Content.Shared/Shuttles/Systems/SharedShuttleConsoleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Shuttles/Systems/SharedShuttleSystem.cs`](../../../Content.Shared/Shuttles/Systems/SharedShuttleSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Silicons/Borgs/BorgTypePrototype.cs`](../../../Content.Shared/Silicons/Borgs/BorgTypePrototype.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Silicons/Borgs/Components/ItemBorgModuleComponent.cs`](../../../Content.Shared/Silicons/Borgs/Components/ItemBorgModuleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -682,6 +891,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Singularity/Components/SingularityGeneratorComponent.cs`](../../../Content.Shared/Singularity/Components/SingularityGeneratorComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Singularity/EntitySystems/SharedSingularitySystem.cs`](../../../Content.Shared/Singularity/EntitySystems/SharedSingularitySystem.cs): Engine v286 Box2 rejects negative sizes; a level-0 event horizon radius is clamped to zero.
 - [`Content.Shared/Species/Components/ReformComponent.cs`](../../../Content.Shared/Species/Components/ReformComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Species/Systems/ReformSystem.cs`](../../../Content.Shared/Species/Systems/ReformSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Speech/Components/MeleeSpeechComponent.cs`](../../../Content.Shared/Speech/Components/MeleeSpeechComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Speech/Components/VocalComponent.cs`](../../../Content.Shared/Speech/Components/VocalComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Speech/EntitySystems/SharedStutteringSystem.cs`](../../../Content.Shared/Speech/EntitySystems/SharedStutteringSystem.cs): Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
@@ -699,15 +909,20 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
   - Engine v289 removed [ValidatePrototypeId]; its constants became ProtoId fields.
 - [`Content.Shared/Store/CurrencyPrototype.cs`](../../../Content.Shared/Store/CurrencyPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Store/StorePresetPrototype.cs`](../../../Content.Shared/Store/StorePresetPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Stunnable/SharedStunSystem.cs`](../../../Content.Shared/Stunnable/SharedStunSystem.cs): engine v297 raises ComponentShutdown by-ref
+- [`Content.Shared/SubFloor/SharedSubFloorHideSystem.cs`](../../../Content.Shared/SubFloor/SharedSubFloorHideSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/SurveillanceCamera/Components/SurveillanceCameraComponent.cs`](../../../Content.Shared/SurveillanceCamera/Components/SurveillanceCameraComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Tabletop/SharedTabletopSystem.cs`](../../../Content.Shared/Tabletop/SharedTabletopSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Teleportation/Components/HandTeleporterComponent.cs`](../../../Content.Shared/Teleportation/Components/HandTeleporterComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Teleportation/Systems/LinkedEntitySystem.cs`](../../../Content.Shared/Teleportation/Systems/LinkedEntitySystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Tiles/FloorTileComponent.cs`](../../../Content.Shared/Tiles/FloorTileComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Tiles/FloorTileSystem.cs`](../../../Content.Shared/Tiles/FloorTileSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Tools/Systems/SharedToolSystem.cs`](../../../Content.Shared/Tools/Systems/SharedToolSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Tools/Systems/SharedToolSystem.Tile.cs`](../../../Content.Shared/Tools/Systems/SharedToolSystem.Tile.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Tools/ToolQualityPrototype.cs`](../../../Content.Shared/Tools/ToolQualityPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Traits/Assorted/LegsParalyzedSystem.cs`](../../../Content.Shared/Traits/Assorted/LegsParalyzedSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Vehicle/Components/VehicleComponent.cs`](../../../Content.Shared/Vehicle/Components/VehicleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Vehicle/SharedVehicleSystem.cs`](../../../Content.Shared/Vehicle/SharedVehicleSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/VendingMachines/SharedVendingMachineSystem.cs`](../../../Content.Shared/VendingMachines/SharedVendingMachineSystem.cs): Engine v291 serialization generation cannot use a namespace named Component.
 - [`Content.Shared/VendingMachines/VendingMachineComponent.cs`](../../../Content.Shared/VendingMachines/VendingMachineComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/VendingMachines/VendingMachineInventoryPrototype.cs`](../../../Content.Shared/VendingMachines/VendingMachineInventoryPrototype.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -720,6 +935,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Content.Shared/Weapons/Ranged/Components/ProjectileBatteryAmmoProviderComponent.cs`](../../../Content.Shared/Weapons/Ranged/Components/ProjectileBatteryAmmoProviderComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Weapons/Ranged/Components/RevolverAmmoProviderComponent.cs`](../../../Content.Shared/Weapons/Ranged/Components/RevolverAmmoProviderComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
 - [`Content.Shared/Weapons/Ranged/Components/SolutionAmmoProviderComponent.cs`](../../../Content.Shared/Weapons/Ranged/Components/SolutionAmmoProviderComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
+- [`Content.Shared/Weapons/Ranged/Systems/SharedFlyBySoundSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedFlyBySoundSystem.cs): engine v297 raises ComponentShutdown by-ref
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Weather/SharedWeatherSystem.cs`](../../../Content.Shared/Weather/SharedWeatherSystem.cs): Engine v280 removed IMapManager; uses SharedMapSystem.
 - [`Content.Shared/Whistle/WhistleComponent.cs`](../../../Content.Shared/Whistle/WhistleComponent.cs): Engine v289 removed the PrototypeId serializers; uses the EngineCompat copies.
@@ -741,6 +957,7 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/nuke.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/nuke.yml): Engine v291 replaced PointLight mask paths with lightMask prototypes.
 - [`Resources/Prototypes/_Mono/Entities/Structures/Storage/reagents.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Storage/reagents.yml): Engine v291 replaced Occluder boundingBox with a polygon.
 - [`Resources/Prototypes/_Mono/Entities/Structures/Wallmounts/addon_armor.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Wallmounts/addon_armor.yml): Engine v286 Box2 rejects inverted bounds; fixture bounds normalized.
+- [`Resources/Prototypes/_Mono/GameRules/monolithic.yml`](../../../Resources/Prototypes/_Mono/GameRules/monolithic.yml): engine v297 matches !type tags by exact name
 - [`Resources/Prototypes/_NF/Entities/Clothing/Head/softsuit-helmets.yml`](../../../Resources/Prototypes/_NF/Entities/Clothing/Head/softsuit-helmets.yml): Engine v291 replaced PointLight mask paths with lightMask prototypes.
 - [`Resources/Prototypes/_NF/Entities/Mobs/NPCs/mob_hostile_expeditions_explorers.yml`](../../../Resources/Prototypes/_NF/Entities/Mobs/NPCs/mob_hostile_expeditions_explorers.yml): Engine v291 replaced PointLight mask paths with lightMask prototypes.
 - [`Resources/Prototypes/_NF/Entities/Objects/Misc/paper.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Misc/paper.yml): Engine v286 Box2 rejects inverted bounds; paper margins are Thickness, values reordered.
@@ -750,6 +967,9 @@ listed under `unmarked` in `Tools/_WG/Ci/modules.yml` with the engine change it 
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/base_turret.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/base_turret.yml): Engine v291 replaced PointLight mask paths with lightMask prototypes.
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/material_reclaimer.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/material_reclaimer.yml): Engine v291 replaced PointLight mask paths with lightMask prototypes.
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/shredder.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/shredder.yml): Engine v291 replaced PointLight mask paths with lightMask prototypes.
+- [`Resources/Prototypes/_NF/Events/nf_bluespace_dungeons_events.yml`](../../../Resources/Prototypes/_NF/Events/nf_bluespace_dungeons_events.yml): engine v297 matches !type tags by exact name
+- [`Resources/Prototypes/_NF/Events/nf_bluespace_grids_events.yml`](../../../Resources/Prototypes/_NF/Events/nf_bluespace_grids_events.yml): engine v297 matches !type tags by exact name
+- [`Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml`](../../../Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml): engine v297 matches !type tags by exact name
 - [`Resources/Prototypes/_Nuclear14/Entities/Structures/Furniture/shelf.yml`](../../../Resources/Prototypes/_Nuclear14/Entities/Structures/Furniture/shelf.yml): Engine v286 Box2 rejects inverted bounds; fixture bounds normalized.
 - [`Resources/Prototypes/_Nuclear14/Entities/Structures/Walls/tall_obstacles.yml`](../../../Resources/Prototypes/_Nuclear14/Entities/Structures/Walls/tall_obstacles.yml): Engine v286 Box2 rejects inverted bounds; fixture bounds normalized.
 - [`Resources/Prototypes/Entities/Clothing/Head/base_clothinghead.yml`](../../../Resources/Prototypes/Entities/Clothing/Head/base_clothinghead.yml): Engine v291 replaced PointLight mask paths with lightMask prototypes.

@@ -32,9 +32,30 @@ public sealed class WGPerformanceCVars
         CVarDef.Create("wg.movers.park", true, CVar.SERVERONLY);
 
     /// <summary>
+    /// Whether a piloted hull whose pilots all give no input may sleep. Off keeps every piloted hull awake, as upstream
+    /// does, along with whatever is docked to it or touching it.
+    /// </summary>
+    public static readonly CVarDef<bool> IdleHelmSleep =
+        CVarDef.Create("wg.movers.idle_helm_sleep", true, CVar.SERVERONLY);
+
+    /// <summary>
     /// Whether space wind skips its search for entities on a tile whose pressure difference is too weak to throw
     /// anything. Off searches every high-pressure tile.
     /// </summary>
     public static readonly CVarDef<bool> WindSkipWeakTiles =
         CVarDef.Create("wg.atmos.wind_skip_weak", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// How many times slower atmos runs on a grid with no living player aboard, within 64 m or viewing it. 1 runs every
+    /// grid at full speed.
+    /// </summary>
+    public static readonly CVarDef<float> UnattendedAtmosSlowdown =
+        CVarDef.Create("wg.atmos.unattended_slowdown", 4f, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Whether a vent or scrubber leaves its tile asleep in a cycle it moves no gas. Off wakes it every cycle, as
+    /// upstream does.
+    /// </summary>
+    public static readonly CVarDef<bool> IdleAtmosDevicesRest =
+        CVarDef.Create("wg.atmos.idle_devices_rest", true, CVar.SERVERONLY);
 }

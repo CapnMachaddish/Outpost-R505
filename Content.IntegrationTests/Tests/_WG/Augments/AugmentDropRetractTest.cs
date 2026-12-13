@@ -11,7 +11,6 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Augments;
@@ -39,8 +38,8 @@ public sealed class AugmentDropRetractTest
         {
             var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
             humanoids.LoadProfile(mob, HumanoidCharacterProfile.DefaultWithSpecies("Human")
-                .WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>())
-                .WithAugmentImplants(new ProtoId<WGAugmentPrototype>[] { "WGAugmentLeftFingerLighter" }));
+                .WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>())
+                .WithAugmentImplants(new WGAugmentPick[] { "WGAugmentLeftFingerLighter" }));
             EntityUid Part(BodyPartType type, BodyPartSymmetry side) =>
                 bodies.GetBodyChildrenOfType(mob, type, symmetry: side).Single().Id;
             EntityUid? Held(HandLocation side) => hands.EnumerateHands(mob).Single(h => h.Location == side).HeldEntity;

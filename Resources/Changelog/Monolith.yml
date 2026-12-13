@@ -15241,13 +15241,6 @@ Entries:
   id: 1690
   time: '2025-12-27T21:09:15.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/2844
-- author: Redrover1760
-  changes:
-    - type: Add
-      message: Hydrakin
-  id: 1691
-  time: '2025-12-27T21:28:04.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/2644
 - author: Wuffindy
   changes:
     - type: Tweak
@@ -15281,20 +15274,14 @@ Entries:
 - author: Redrover1760
   changes:
     - type: Fix
-      message: Hydrakin now spawn with shoes and survival kits
-    - type: Fix
       message: Diona now can spawn with shoes
   id: 1696
   time: '2025-12-28T03:44:22.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/2878
 - author: Redrover1760
   changes:
-    - type: Tweak
-      message: Minor hydrakin tweakening
     - type: Fix
       message: Thermal body regulation actually works properly again.
-    - type: Fix
-      message: Hydrakin are actually effected by hydrakin specific chemicals now
   id: 1697
   time: '2025-12-28T06:52:35.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/2882
@@ -15371,13 +15358,6 @@ Entries:
   id: 1704
   time: '2025-12-30T13:39:44.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/2869
-- author: Redrover1760
-  changes:
-    - type: Fix
-      message: Various Hydrakin fixes
-  id: 1705
-  time: '2025-12-30T13:41:36.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/2893
 - author: Ilya246
   changes:
     - type: Add
@@ -15533,15 +15513,6 @@ Entries:
   id: 1723
   time: '2026-01-01T14:54:22.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/2907
-- author: NazrinNya
-  changes:
-    - type: Tweak
-      message: Cryo chemicals will force hydrakins to sleep on low temperatures.
-    - type: Tweak
-      message: 'Gas interactions for hydrakins were improved '
-  id: 1724
-  time: '2026-01-01T15:02:08.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/2903
 - author: tonotom1
   changes:
     - type: Tweak
@@ -15842,17 +15813,6 @@ Entries:
   id: 1757
   time: '2026-01-05T18:24:10.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/2947
-- author: Diggy0
-  changes:
-    - type: Add
-      message: More markings have been added to Hydrakin.
-    - type: Tweak
-      message: >-
-        Basic / Spatio / Vizier / TSF-Colonel / TSF-Experimental now have proper
-        / updated sprites for Hydrakin
-  id: 1758
-  time: '2026-01-05T18:39:20.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/2955
 - author: Avalon-Proto
   changes:
     - type: Tweak
@@ -16587,23 +16547,6 @@ Entries:
   id: 1837
   time: '2026-01-25T18:52:51.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3079
-- author: doktor-gonz0
-  changes:
-    - type: Tweak
-      message: >-
-        Hydrakin tail markings were updated, now you can add additional overlay
-        colours to some of them. The miscellaneous head markings were moved to
-        Head(Side) section, so you can actually combine eyes and other markings
-        now.
-    - type: Add
-      message: Hydrakin can trill and wurble now.
-    - type: Add
-      message: Hydrakin cooldown action has a proper icon now.
-    - type: Add
-      message: All hydrakin emotes have sounds now.
-  id: 1838
-  time: '2026-01-25T19:06:18.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3080
 - author: Ilya246
   changes:
     - type: Tweak
@@ -16878,15 +16821,6 @@ Entries:
   id: 1867
   time: '2026-02-01T18:58:00.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3136
-- author: doktor-gonz0
-  changes:
-    - type: Tweak
-      message: The volume of hydrakin talk sounds has been lowered.
-    - type: Fix
-      message: 'Hydrakin eye markings now layer over other markings. '
-  id: 1868
-  time: '2026-02-01T19:06:54.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3144
 - author: Corrupt142
   changes:
     - type: Add
@@ -16947,16 +16881,6 @@ Entries:
   id: 1876
   time: '2026-02-02T13:27:56.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/2988
-- author: tonotom1
-  changes:
-    - type: Add
-      message: >-
-        Adds idle chat bubbles that let you know when somebody has paused
-        typing. System written by Morb0. Port by Izk228. Hydrakin bubbles by
-        zethine_07.
-  id: 1877
-  time: '2026-02-03T07:36:52.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3158
 - author: tonotom1
   changes:
     - type: Tweak
@@ -17137,22 +17061,6 @@ Entries:
   url: https://github.com/Monolith-Station/Monolith/pull/3191
 - author: Redrover1760
   changes:
-    - type: Fix
-      message: Hydrakin right leg marking displays properly.
-  id: 1893
-  time: '2026-02-17T05:04:36.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3236
-- author: Redrover1760
-  changes:
-    - type: Fix
-      message: Hydrakin Character Creation visual displacements fixed.
-    - type: Fix
-      message: Hydrakin get hungry and thirsty now
-  id: 1894
-  time: '2026-02-18T00:09:27.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3243
-- author: Redrover1760
-  changes:
     - type: Tweak
       message: NLR rule clarifications.
   id: 1895
@@ -17187,15 +17095,6 @@ Entries:
   id: 1898
   time: '2026-02-19T19:41:07.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3230
-- author: doktor-gonz0
-  changes:
-    - type: Add
-      message: Most of ERT hardsuits now have hydrakin sprites.
-    - type: Fix
-      message: Seer head markings for hydrakin were slightly tweaked.
-  id: 1899
-  time: '2026-02-19T19:42:06.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3240
 - author: UnicornOnLSD
   changes:
     - type: Tweak
@@ -17317,17 +17216,6 @@ Entries:
   id: 1913
   time: '2026-02-23T05:18:37.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3263
-- author: Kiithnaras
-  changes:
-    - type: Fix
-      message: Added hunger and thirst to hydrakin for real.
-    - type: Fix
-      message: >-
-        Hydrakin species language definitions attached to species mob instead of
-        player mob for consistency.
-  id: 1914
-  time: '2026-02-23T13:24:55.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3278
 - author: Ilya246
   changes:
     - type: Fix
@@ -17342,15 +17230,6 @@ Entries:
   id: 1916
   time: '2026-02-24T04:31:52.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3284
-- author: Kiithnaras
-  changes:
-    - type: Fix
-      message: >-
-        Fixed Watchdog Respirator states being drawn reversed to their
-        mechanical state on Hydrakin.
-  id: 1917
-  time: '2026-02-24T12:49:18.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3281
 - author: Redrover1760
   changes:
     - type: Tweak
@@ -17526,13 +17405,6 @@ Entries:
   id: 1934
   time: '2026-02-28T05:08:11.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3167
-- author: Redrover1760
-  changes:
-    - type: Add
-      message: Adds Hydrakin Painted Ears markings, unpainted tails, and Seer eyes.
-  id: 1935
-  time: '2026-02-28T19:55:54.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3291
 - author: Redrover1760
   changes:
     - type: Tweak
@@ -17945,17 +17817,6 @@ Entries:
   url: https://github.com/Monolith-Station/Monolith/pull/3373
 - author: NazrinNya
   changes:
-    - type: Add
-      message: Added new reagent - Peranol, mostly designed for hydrakin use.
-    - type: Tweak
-      message: Hydrakin passive heat has been nerfed. 5500J -> 3900J
-    - type: Tweak
-      message: Hydrakin guidebook entry is now actually readable.
-  id: 1978
-  time: '2026-03-06T13:42:51.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3377
-- author: NazrinNya
-  changes:
     - type: Tweak
       message: >-
         VESPERA and VANYK damage have been severely lowered. (Almost divided by
@@ -18097,13 +17958,6 @@ Entries:
   id: 1994
   time: '2026-03-09T07:30:09.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3372
-- author: Kiithnaras
-  changes:
-    - type: Tweak
-      message: Hydra heating changed again, less aggressive, more consistent.
-  id: 1995
-  time: '2026-03-09T08:40:51.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3412
 - author: UnicornOnLSD
   changes:
     - type: Tweak
@@ -18727,8 +18581,6 @@ Entries:
   url: https://github.com/Monolith-Station/Monolith/pull/3520
 - author: Redrover1760
   changes:
-    - type: Tweak
-      message: Hydrakin no longer heat up in criticial.
     - type: Fix
       message: People no longer thermal regulate while dead.
   id: 2066
@@ -18913,13 +18765,6 @@ Entries:
   id: 2087
   time: '2026-03-27T05:49:14.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/3524
-- author: Redrover1760
-  changes:
-    - type: Fix
-      message: Hydrakin head displacement improved slightly
-  id: 2088
-  time: '2026-03-27T07:19:24.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/3575
 - author: Redrover1760
   changes:
     - type: Tweak
@@ -21503,13 +21348,6 @@ Entries:
   id: 2370
   time: '2026-06-12T16:05:42.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4098
-- author: KaylaSolace
-  changes:
-    - type: Fix
-      message: Fixed typos relating to VOX-Vrikaash ship, Hydrakin guidebook entry.
-  id: 2371
-  time: '2026-06-12T16:06:06.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/4095
 - author: kasature90
   changes:
     - type: Fix
@@ -22670,13 +22508,6 @@ Entries:
   id: 2503
   time: '2026-07-18T08:38:32.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4291
-- author: projectkepler-ru
-  changes:
-    - type: Fix
-      message: missing hydrakin & lizard sprite for marsoc fit
-  id: 2504
-  time: '2026-07-18T09:04:05.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/4307
 - author: kasature90
   changes:
     - type: Add
@@ -22914,21 +22745,6 @@ Entries:
   id: 2529
   time: '2026-07-23T15:33:17.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4304
-- author: thoughtlessuser
-  changes:
-    - type: Add
-      message: >-
-        Added all the cooler sprites for Hydrakin. Added outer clothing
-        displacement (finally). Allowed hydrakin to cool even when cuffed. Made
-        them sick from eating raw meat (no more carnivorousness mweheh).
-    - type: Tweak
-      message: >-
-        Altered Hydrakin heat systems (only a little). Adjusted displacement
-        mapping for the new hydrakin shape. Hydrakin no longer overheat while
-        sleeping. That doesn't mean it dissipates while sleeping, though!
-  id: 2530
-  time: '2026-07-23T22:01:30.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/4314
 - author: IronmoonHeathen
   changes:
     - type: Fix
@@ -22954,13 +22770,6 @@ Entries:
   id: 2533
   time: '2026-07-24T16:18:51.0000000+00:00'
   url: https://github.com/Monolith-Station/Monolith/pull/4354
-- author: thoughtlessuser
-  changes:
-    - type: Add
-      message: Added sprites for uh... Hydrakin... again. Thats cool.
-  id: 2534
-  time: '2026-07-24T21:56:27.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/4353
 - author: LassiH
   changes:
     - type: Fix
@@ -25502,13 +25311,6 @@ Entries:
   url: https://github.com/Monolith-Station/Monolith/pull/4793
 - author: Mrrpip
   changes:
-    - type: Add
-      message: Added hydrakin variants of the MMC suits.
-  id: 2774
-  time: '2026-09-29T15:29:15.0000000+00:00'
-  url: https://github.com/Monolith-Station/Monolith/pull/4792
-- author: Mrrpip
-  changes:
     - type: Tweak
       message: Whitelists are now enforced <20 pop.
   id: 2775
@@ -26881,10 +26683,6 @@ Entries:
   changes:
     - type: Remove
       message: All player-facing references to "Unathi" and "Asakim" have been killed.
-    - type: Add
-      message: >-
-        Added translators & their implants for Hydraspeak, Felyaic, Nova-Cygni
-        Classic, Scratch, and Squeakish.
     - type: Add
       message: Draconic and Azaziba are now trait-selectable languages.
     - type: Tweak

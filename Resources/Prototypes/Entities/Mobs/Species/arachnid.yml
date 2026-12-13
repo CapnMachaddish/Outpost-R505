@@ -32,6 +32,12 @@
         amount: 5
   - type: Reactive
     reactions:
+    # WOLFGATE(Wolfmed) START: antiseptics clean open wounds on touch, as on the humanoid base
+    - reagents: [Ethanol, Bleach, Spaceacillin]
+      methods: [Touch]
+      effects:
+      - !type:WolfmedCleanWounds
+    # WOLFGATE END
     - reagents: [Water]
       methods: [Touch]
       effects:
@@ -43,6 +49,7 @@
       effects:
       - !type:WashCreamPieReaction
       - !type:WashChemicalBurns # WOLFGATE(Wolfmed): rinses caustic residue off, as on the humanoid base
+      - !type:WolfmedCoolOverheating # WOLFGATE(Wolfmed): cools a cybernetic limb running hot, as on the humanoid base
   # Damage (Self)
   - type: Bloodstream
     bloodReagent: CopperBlood

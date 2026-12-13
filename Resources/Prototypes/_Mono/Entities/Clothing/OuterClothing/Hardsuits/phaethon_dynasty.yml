@@ -173,11 +173,17 @@
     - RogueHardsuit
 
 - type: entity
-  parent: [ ClothingOuterHardsuitBaseNoPlateholder, MonoEnergyShieldClothing ]
+  # WOLFGATE(EnergyShield) START: suit shields are retired; worn energy shield emitters replace them.
+  # parent: [ ClothingOuterHardsuitBaseNoPlateholder, MonoEnergyShieldClothing ]
+  parent: ClothingOuterHardsuitBaseNoPlateholder
+  # WOLFGATE END
   id: ClothingOuterHardsuitAshenElite
   name: PDV CV-53 combat tacsuit
-  description: Originally based on the CV-32 hardsuit, the CV-53 tacsuit sacrifices conventional armor plating for environmental protection and a rechargeable soft shield. # WOLFGATE(SoftShield): soft shield
+  description: Originally based on the CV-32 hardsuit, the CV-53 tacsuit sacrifices conventional armor plating for environmental protection and a blast liner. # WOLFGATE(EnergyShield): the blast liner replaces its retired shield.
   components:
+  # WOLFGATE(EnergyShield): blast liner and auto-tourniquet, in place of the retired shield.
+  - type: WGBlastLiner
+  - type: WGAutoTourniquet
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Hardsuits/syndieelite.rsi
   - type: Clothing
@@ -207,10 +213,10 @@
     modifiers:
       coefficients:
         # WOLFGATE(ArmorBalance): sidegrade pass.
-        Blunt: 0.75
-        Slash: 0.75
-        Piercing: 0.7
-        Heat: 0.7
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.55
+        Heat: 0.75
         Radiation: 0.1
         Caustic: 0.5
   - type: Item
@@ -221,47 +227,50 @@
   - type: Tag
     tags:
     - RogueHardsuit
-  - type: WGSoftShield # WOLFGATE(SoftShield): brute damage bleeds through the field dampened.
-  # Shielding
-  - type: PersonalShield
-    visuals:
-      color: "#FF5F1F"
-      scale: 2
-      fillLevel: 0.1
-      coreFade: 0.85
-    shield:
-      maxCharge: 100
-      regenRate: 5
-      spinupTime: 0.5
-      breakCooldown: 17
-      powerDraw: 1
-      blockModifier:
-        coefficients:
-          Piercing: 0.5
-          Heat: 1.5
-          Radiation: 2.5
-          Shock: 2.5
-  - type: Battery
-    maxCharge: 100
-    startingCharge: 100
-  - type: BatterySelfRecharger
-    autoRecharge: true
-    autoRechargeRate: 5
-  - type: UseDelay
-    delay: 10
+  # WOLFGATE(EnergyShield) START: suit shields are retired; worn energy shield emitters replace them.
+  # # Shielding
+  # - type: PersonalShield
+  #   visuals:
+  #     color: "#FF5F1F"
+  #     scale: 2
+  #     fillLevel: 0.1
+  #     coreFade: 0.85
+  #   shield:
+  #     maxCharge: 100
+  #     regenRate: 5
+  #     spinupTime: 0.5
+  #     breakCooldown: 17
+  #     powerDraw: 1
+  #     blockModifier:
+  #       coefficients:
+  #         Piercing: 0.5
+  #         Heat: 1.5
+  #         Radiation: 2.5
+  #         Shock: 2.5
+  # - type: Battery
+  #   maxCharge: 100
+  #   startingCharge: 100
+  # - type: BatterySelfRecharger
+  #   autoRecharge: true
+  #   autoRechargeRate: 5
+  # - type: UseDelay
+  #   delay: 10
+  # WOLFGATE END
   - type: PointLight
     enabled: false
     radius: 1.4
     energy: 2
     color: "#5dd439"
-  - type: ExtendDescription
-    descriptionList:
-    - description: Alt-click or otherwise interact to toggle additional shielding.
-      color: "#4f94ad"
-      requireDetailRange: true
-    - description: The CV-53 soft-shield lets blows and rounds through but bleeds off much of their force, and keeps its wearer from bleeding while it holds. It does nothing against lasers or fire. # WOLFGATE(SoftShield): soft shield
-      color: "#94768c"
-      requireDetailRange: true
+  # WOLFGATE(EnergyShield) START: the shield these lines described is retired.
+  # - type: ExtendDescription
+  #   descriptionList:
+  #   - description: Alt-click or otherwise interact to toggle additional shielding.
+  #     color: "#4f94ad"
+  #     requireDetailRange: true
+  #   - description: The CV-53 soft-shield lets blows and rounds through but bleeds off much of their force, and keeps its wearer from bleeding while it holds. It does nothing against lasers or fire.
+  #     color: "#94768c"
+  #     requireDetailRange: true
+  # WOLFGATE END
 
 - type: entity
   parent: ClothingOuterHardsuitAshen

@@ -5,6 +5,8 @@
   description: A little bit of nature contained in a pot.
   abstract: true
   components:
+  # WOLFGATE(SprayPainting): potted plants accept decoration paint.
+  - type: SprayPaintable
   - type: SpriteFade
   - type: Transform
     noRot: true

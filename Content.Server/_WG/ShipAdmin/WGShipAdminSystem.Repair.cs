@@ -359,7 +359,7 @@ public sealed partial class WGShipAdminSystem
     /// Mounts every gun aboard that sits on a hardpoint but isn't linked to one, then relinks gunnery a tick
     /// later, once parts a fix replaced are really gone.
     /// </summary>
-    private void QueueGunneryRelink(EntityUid grid)
+    public void QueueGunneryRelink(EntityUid grid)
     {
         MountUnlinkedGuns(grid);
         _gunneryRelinks[grid] = new GunneryRelink(_timing.CurTick, TimeSpan.Zero, 0);

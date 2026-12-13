@@ -111,7 +111,7 @@ public sealed record WGRoundSetupShipChoice(NetUserId Owner, string OwnerName, W
 
 /// <summary>Only the visible character appearance used by a crew leader portrait.</summary>
 [Serializable, NetSerializable]
-public sealed record WGCrewPortrait(string Name, string Species, Sex Sex, HumanoidCharacterAppearance Appearance);
+public sealed record WGCrewPortrait(string Name, string Species, Sex Sex, HumanoidCharacterAppearance Appearance, string? BodyRig = null);
 
 /// <summary>A sanitized player-lobby listing; codes and requests are sent only to its host.</summary>
 [Serializable, NetSerializable]

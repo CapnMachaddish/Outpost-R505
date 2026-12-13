@@ -9,7 +9,9 @@ public sealed partial class PersonalShieldSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        _overlayMan.AddOverlay(new PersonalShieldOverlay());
+        // WOLFGATE(EnergyShield) START: the hex skin on the wearer's sprite replaces the bubble overlay
+        // _overlayMan.AddOverlay(new PersonalShieldOverlay());
+        // WOLFGATE END
     }
 
     public override void Shutdown()

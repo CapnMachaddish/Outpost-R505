@@ -362,3 +362,20 @@
     count: 1, 1
     planet:
       hostiles: 2, 3
+
+# A live xenonid egg, sealed in a stasis case (Xenonids/EggStasis) and brought in before its cell runs dry. The goods'
+# value adds the case's market price, so the job beats selling it.
+- type: wgContract
+  id: WGContractLabLiveEgg
+  contractor: WGContractorAnomalousLab
+  category: Supply
+  tier: 3
+  title: wg-contract-lab-live-egg
+  briefing: wg-contract-lab-live-egg-brief
+  reward: 45000, 55000
+  minutes: 90
+  weight: 0.8
+  objective: !type:WGContractSupply
+    goods:
+    - entity: WGXenoEggStasisCaseSealed
+      count: 1, 1

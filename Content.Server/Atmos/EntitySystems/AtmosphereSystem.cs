@@ -39,9 +39,10 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
     [Dependency] private MapSystem _map = default!;
     [Dependency] public PuddleSystem Puddle = default!;
     [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private Content.Shared._WG.BodyRig.BodyRigShapeSystem _wgShape = default!; // WOLFGATE(BodyRig)
 
     private const float ExposedUpdateDelay = 1f;
-    private float _exposedTimer = 0f;
+    // private float _exposedTimer = 0f; // WOLFGATE(Performance): no shared timer
 
     private EntityQuery<GridAtmosphereComponent> _atmosQuery;
     private EntityQuery<MapAtmosphereComponent> _mapAtmosQuery;
@@ -63,6 +64,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
         InitializeGridAtmosphere();
         WGInitializeGridCache(); // WOLFGATE(Performance): an unpaused grid rejoins the cached grid atmosphere list
         InitializeMap();
+        WGInitializeExposed(); // WOLFGATE(Performance): exposed entities are spread over the second
 
         _mapAtmosQuery = GetEntityQuery<MapAtmosphereComponent>();
         _atmosQuery = GetEntityQuery<GridAtmosphereComponent>();
@@ -103,14 +105,20 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
         UpdateProcessing(frameTime);
         UpdateHighPressure(frameTime);
 
-        _exposedTimer += frameTime;
-
-        if (_exposedTimer < ExposedUpdateDelay)
-            return;
-
-        var query = EntityQueryEnumerator<AtmosExposedComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var transform))
+        // WOLFGATE(Performance) START: each exposed entity takes its own tick of the second, not all on one
+        // _exposedTimer += frameTime;
+        //
+        // if (_exposedTimer < ExposedUpdateDelay)
+        //     return;
+        //
+        // var query = EntityQueryEnumerator<AtmosExposedComponent, TransformComponent>();
+        // while (query.MoveNext(out var uid, out _, out var transform))
+        foreach (var uid in WGExposedDue())
         {
+            if (!HasComp<AtmosExposedComponent>(uid) || Paused(uid) || !TryComp(uid, out TransformComponent? transform))
+                continue;
+            // WOLFGATE END
+
             var air = GetContainingMixture((uid, transform));
 
             if (air == null)
@@ -120,7 +128,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
             RaiseLocalEvent(uid, ref updateEvent);
         }
 
-        _exposedTimer -= ExposedUpdateDelay;
+        // _exposedTimer -= ExposedUpdateDelay; // WOLFGATE(Performance): no shared timer
     }
 
     private void CacheDecals()

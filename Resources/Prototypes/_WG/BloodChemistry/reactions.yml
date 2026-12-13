@@ -1,0 +1,17 @@
+# Universal globin: saline for the carrier, carbon and nitrogen for the globin, sugar to feed it, all heated. No other
+# reaction runs on any part of these four.
+- type: reaction
+  id: WGUniversalGlobin
+  impact: Medium
+  minTemp: 340
+  reactants:
+    Saline:
+      amount: 2
+    Carbon:
+      amount: 1
+    Nitrogen:
+      amount: 1
+    Sugar:
+      amount: 1
+  products:
+    WGUniversalGlobin: 4

@@ -28,7 +28,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      160: Dead # TODO RMC14 gib on death
+      100: Dead # TODO RMC14 gib on death
   - type: Xeno
     role: CMXenoLesserDrone
     actionIds:
@@ -64,12 +64,13 @@
     plasmaRegenOnWeeds: 4
   - type: MeleeWeapon
     damage:
-      groups:
-        Brute: 20
+      types:
+        Slash: 16
+        Piercing: 4
   - type: XenoTailStab
     tailDamage:
-      groups:
-        Brute: 24
+      types:
+        Piercing: 24
   - type: Tackle
     min: 4
     max: 5

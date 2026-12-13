@@ -44,6 +44,9 @@ public sealed partial class WolfmedBreathingSystem : EntitySystem
     /// <summary>The respirator's own cycle: a breathing body recovers once in each.</summary>
     private static readonly TimeSpan RecoveryInterval = TimeSpan.FromSeconds(2);
 
+    /// <summary>Ticks between walks of every body for the ones whose turn it is.</summary>
+    private const int WalkTicks = 5;
+
     private readonly List<EntityUid> _breathless = new();
     private readonly List<EntityUid> _lungScratch = new();
 
@@ -74,11 +77,14 @@ public sealed partial class WolfmedBreathingSystem : EntitySystem
         var period = WGTickSpread.Period(_timing, (float) RecoveryInterval.TotalSeconds);
         var seconds = period / (float) _timing.TickRate;
         var curTick = _timing.CurTick;
+        if (curTick.Value % WalkTicks != 1)
+            return;
+
         _breathless.Clear();
         var query = EntityQueryEnumerator<WolfmedConsciousnessComponent, DamageableComponent>();
         while (query.MoveNext(out var uid, out _, out var damageable))
         {
-            if (WGTickSpread.Due(uid, curTick, period) &&
+            if (WGTickSpread.DueSince(uid, curTick, period, WalkTicks) &&
                 damageable.Damage.DamageDict.GetValueOrDefault(Asphyxiation) > FixedPoint2.Zero &&
                 IsBreathless(uid) && !_dormancy.BodySleeps(uid))
                 _breathless.Add(uid);

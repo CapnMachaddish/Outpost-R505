@@ -94,7 +94,6 @@ module that grips the void like magboots grip a hull.
 - [`Content.Shared/_WG/Modsuits/Modules/ModDnaLockModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModDnaLockModuleSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModEmpPulseModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModEmpPulseModuleSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModEmpShieldModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModEmpShieldModuleSystem.cs)
-- [`Content.Shared/_WG/Modsuits/Modules/ModEnergyShieldModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModEnergyShieldModuleSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModGrantComponentsModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModGrantComponentsModuleSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModGunModulesSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModGunModulesSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModHolsterModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModHolsterModuleSystem.cs)

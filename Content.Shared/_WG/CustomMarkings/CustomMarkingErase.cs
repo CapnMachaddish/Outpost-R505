@@ -6,7 +6,8 @@ using static Content.Shared._WG.CustomMarkings.CustomMarkingRules;
 namespace Content.Shared._WG.CustomMarkings;
 
 /// <summary>
-/// Masks over a body: a bit for each pixel of each facing, <see cref="EraseBytes"/> bytes in all. A marking's
+/// Masks over a body: a bit for each pixel of each facing, <see cref="EraseBytes"/> bytes in all, or
+/// <see cref="CustomMarkingRules.EraseBytesFor"/> for a larger canvas. A marking's
 /// <see cref="CustomMarkingArt.Erase"/> is one, holding the pixels of the body it hides, and each frame of its
 /// <see cref="CustomMarkingArt.Glow"/> is another.
 /// </summary>
@@ -18,23 +19,22 @@ public static class CustomMarkingErase
     /// </summary>
     public const int MinKeptPercent = 50;
 
-    private const int FacingBytes = EraseBytes / Facings;
-
-    private static int Bit(int facing, int x, int y)
+    private static int Bit(int facing, int x, int y, int size)
     {
-        return (facing * FrameSize + y) * FrameSize + x;
+        return (facing * size + y) * size + x;
     }
 
-    public static bool Get(ReadOnlySpan<byte> mask, int facing, int x, int y)
+    /// <param name="size">The canvas the mask is for: <see cref="FrameSize"/> or larger art's.</param>
+    public static bool Get(ReadOnlySpan<byte> mask, int facing, int x, int y, int size = FrameSize)
     {
-        var bit = Bit(facing, x, y);
+        var bit = Bit(facing, x, y, size);
         return (mask[bit >> 3] & 1 << (bit & 7)) != 0;
     }
 
     /// <summary>Sets or clears one pixel. Returns whether it changed.</summary>
-    public static bool Set(Span<byte> mask, int facing, int x, int y, bool on)
+    public static bool Set(Span<byte> mask, int facing, int x, int y, bool on, int size = FrameSize)
     {
-        var bit = Bit(facing, x, y);
+        var bit = Bit(facing, x, y, size);
         var flag = 1 << (bit & 7);
         var before = mask[bit >> 3];
         var after = (byte) (on ? before | flag : before & ~flag);
@@ -55,15 +55,17 @@ public static class CustomMarkingErase
     }
 
     /// <summary>Whether a mask holds any pixel of one facing.</summary>
-    public static bool Any(ReadOnlySpan<byte> mask, int facing)
+    public static bool Any(ReadOnlySpan<byte> mask, int facing, int size = FrameSize)
     {
-        return Any(mask.Slice(facing * FacingBytes, FacingBytes));
+        var bytes = EraseBytesFor(size) / Facings;
+        return Any(mask.Slice(facing * bytes, bytes));
     }
 
     /// <summary>Clears every pixel of one facing.</summary>
-    public static void Clear(Span<byte> mask, int facing)
+    public static void Clear(Span<byte> mask, int facing, int size = FrameSize)
     {
-        mask.Slice(facing * FacingBytes, FacingBytes).Clear();
+        var bytes = EraseBytesFor(size) / Facings;
+        mask.Slice(facing * bytes, bytes).Clear();
     }
 
     /// <summary>Adds every pixel of one mask to another.</summary>
@@ -96,11 +98,12 @@ public static class CustomMarkingErase
     /// <param name="covered">The pixels a marking draws over solidly, in every frame.</param>
     public static bool LeavesEnough(ReadOnlySpan<byte> body, ReadOnlySpan<byte> erase, ReadOnlySpan<byte> covered)
     {
+        var facingBytes = body.Length / Facings;
         for (var facing = 0; facing < Facings; facing++)
         {
             var total = 0;
             var kept = 0;
-            for (var i = facing * FacingBytes; i < (facing + 1) * FacingBytes; i++)
+            for (var i = facing * facingBytes; i < (facing + 1) * facingBytes; i++)
             {
                 total += Count(body[i]);
                 kept += Count(body[i] & (~erase[i] | covered[i]));
@@ -131,19 +134,20 @@ public static class CustomMarkingErase
     /// each facing's mask sits in the middle of its cell, as a body sits in the middle of a larger sprite. Masked
     /// pixels are opaque, the rest clear.
     /// </summary>
-    public static byte[] ToPng(ReadOnlySpan<byte> mask, int width, int height)
+    /// <param name="size">The size of the canvas the mask is for.</param>
+    public static byte[] ToPng(ReadOnlySpan<byte> mask, int width, int height, int size = FrameSize)
     {
         using var image = new Image<Rgba32>(width * 2, height * 2);
-        var left = (width - FrameSize) / 2;
-        var top = (height - FrameSize) / 2;
+        var left = (width - size) / 2;
+        var top = (height - size) / 2;
         for (var facing = 0; facing < Facings; facing++)
         {
-            for (var y = 0; y < FrameSize; y++)
+            for (var y = 0; y < size; y++)
             {
-                for (var x = 0; x < FrameSize; x++)
+                for (var x = 0; x < size; x++)
                 {
                     var (cellX, cellY) = (left + x, top + y);
-                    if (cellX < 0 || cellY < 0 || cellX >= width || cellY >= height || !Get(mask, facing, x, y))
+                    if (cellX < 0 || cellY < 0 || cellX >= width || cellY >= height || !Get(mask, facing, x, y, size))
                         continue;
 
                     image[facing % 2 * width + cellX, facing / 2 * height + cellY] = new Rgba32(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue);

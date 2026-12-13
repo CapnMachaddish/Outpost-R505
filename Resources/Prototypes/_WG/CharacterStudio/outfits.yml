@@ -1,0 +1,37 @@
+# What the studio's dolls wear as plain clothes: something in each slot a body bends to its shape.
+- type: startingGear
+  id: WGStudioPlainGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGrey
+    outerClothing: ClothingOuterCoatLab
+    gloves: ClothingHandsGlovesColorBlue
+    shoes: ClothingShoesColorBlack
+
+# What the dolls of the clothing mode wear, a garment of each sort.
+- type: startingGear
+  id: WGStudioUniformGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitEngineering
+    gloves: ClothingHandsGlovesColorYellow
+    shoes: ClothingShoesBootsWork
+
+- type: startingGear
+  id: WGStudioArmorGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGrey
+    outerClothing: ClothingOuterArmorBasic
+    gloves: ClothingHandsGlovesCombat
+    shoes: ClothingShoesBootsJack
+
+- type: startingGear
+  id: WGStudioHardsuitGear
+  equipment:
+    outerClothing: ClothingOuterHardsuitEngineering
+    shoes: ClothingShoesBootsMag
+
+- type: startingGear
+  id: WGStudioCoatGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitScientist
+    outerClothing: ClothingOuterCoatLab
+    shoes: ClothingShoesColorBlack

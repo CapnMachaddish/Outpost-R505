@@ -280,6 +280,14 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         }
         // WOLFGATE END
 
+        // WOLFGATE(BodyRig) START: a custom body's part takes only the limbs it lost
+        if (WgHasNoPlaceFor(args.Body, args.Part, ent.Comp))
+        {
+            args.Cancelled = true;
+            return;
+        }
+        // WOLFGATE END
+
         // Get any existing body parts of the specified type/symmetry
         var results = _body.GetBodyChildrenOfType(args.Body, ent.Comp.Part, symmetry: ent.Comp.Symmetry);
 

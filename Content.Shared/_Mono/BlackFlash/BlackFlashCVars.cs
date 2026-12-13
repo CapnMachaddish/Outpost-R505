@@ -16,7 +16,5 @@ public sealed partial class BlackFlashCVars
     /// </summary>
     public static readonly CVarDef<float> DamageMultiplier =
         CVarDef.Create("mono.fun.blackflash_damage_mult", 2.5f, CVar.REPLICATED);
-
-    public static readonly CVarDef<float> HydrakinChanceMultiplier =
-        CVarDef.Create("mono.fun.blackflash_hydrakin_chance_multiplier", 5f, CVar.REPLICATED);
+    // WOLFGATE: dropped a removed species
 }

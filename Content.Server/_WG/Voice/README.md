@@ -17,7 +17,7 @@ nothing. Only characters from the normal spawn and their clones get a voice.
 Entry points: `SpeechVoice` (settings, saved in the profile as JSON in `speech_voice`), the server
 `SpeechVoiceSystem` (sets the voice and sends each listener the line), the client `SpeechVoiceSystem` (plays it, at
 most 8 at once, 4 of them radio and 2 from one source) and `SpeechVoiceSynth` (renders the audio). `SpeechVoiceModifyEvent`, raised on the speaker once per line, lets another system change
-the voice for that line; WolfChem uses it to speed up or slow down a high speaker. No audio is sent over the network. CVar:
+the voice for that line; WolfChem uses it to speed up or slow down a high speaker. `SpeechVoiceSilenceEvent`, raised first, lets a system say a line with no voice at all; Warcry uses it for the line shouted over a cry. No audio is sent over the network. CVar:
 `wg.voice.enabled`.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -29,6 +29,7 @@ the voice for that line; WolfChem uses it to speed up or slow down a high speake
 
 - [`Content.Server/_WG/Voice/SpeechVoiceJson.cs`](SpeechVoiceJson.cs)
 - [`Content.Server/_WG/Voice/SpeechVoiceModifyEvent.cs`](SpeechVoiceModifyEvent.cs)
+- [`Content.Server/_WG/Voice/SpeechVoiceSilenceEvent.cs`](SpeechVoiceSilenceEvent.cs)
 - [`Content.Server/_WG/Voice/SpeechVoiceSystem.cs`](SpeechVoiceSystem.cs)
 
 ### Shared

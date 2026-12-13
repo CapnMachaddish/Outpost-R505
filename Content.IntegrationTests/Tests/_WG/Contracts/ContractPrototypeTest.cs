@@ -120,7 +120,8 @@ public sealed class ContractPrototypeTest
                 if (contract.Objective.Planet is { } planet)
                 {
                     Check(contract.Objective is WGContractRecovery or WGContractClear or WGContractRepair or WGContractDownload
-                        or WGContractInspect or WGContractSurvey or WGContractConstruct, id, "this objective can't run on a planet");
+                        or WGContractInspect or WGContractSurvey or WGContractConstruct or WGContractSweep or WGContractSupply, id,
+                        "this objective can't run on a planet");
                     Check(planet.Hostiles.X >= 0 && planet.Hostiles.X <= planet.Hostiles.Y, id, "bad planet hostile count");
                     foreach (var world in planet.Worlds)
                     {
@@ -222,6 +223,9 @@ public sealed class ContractPrototypeTest
                     case WGContractSweep sweep:
                         Check(sweep.Points.X >= 1 && sweep.Points.X <= sweep.Points.Y && sweep.Range > 0f, id, "bad points");
                         Check(sweep.MinDistance > 0 && sweep.MinDistance <= sweep.MaxDistance, id, "bad range");
+                        CheckInfestation(sweep.Ambush);
+                        Check(protos.HasIndex<EntityPrototype>(sweep.Cache), id, "unknown cache");
+                        Check(sweep.Planet == null || sweep.RoadSpacing >= WGContractSystem.MinRoadSpacing, id, "road points too close");
                         break;
                     case WGContractClear clear:
                         CheckWrecks(clear.Wrecks);
@@ -282,6 +286,11 @@ public sealed class ContractPrototypeTest
                                   && protos.HasIndex<EntityPrototype>(unfold.Unfold), id, $"{kit.Entity} is not a kit that unfolds into something");
                             Check(kit.Count.X >= 1 && kit.Count.X <= kit.Count.Y, id, "bad kit count");
                         }
+                        break;
+                    case WGContractHunt hunt:
+                        Check(factory.TryGetRegistration(hunt.Component, out _), id, $"unknown quarry component {hunt.Component}");
+                        Check(hunt.PerWorth >= 0 && hunt.MaxWorth >= 1 && hunt.MinWorth <= hunt.MaxWorth, id, "bad pay per worth");
+                        Check(hunt.Planet == null, id, "a hunt is bound to its quarry, not a planet site");
                         break;
                     default:
                         Check(false, id, "objective the board cannot run");

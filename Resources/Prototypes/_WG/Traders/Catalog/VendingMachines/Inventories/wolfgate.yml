@@ -12,6 +12,7 @@
     WGRopeSteelCableCoil: 4
     WGRopeTowCableCoil: 2
     WGTetherInstaller: 3
+    WGEnergyShieldCivilian: 6
     WGPowerCordCoilLV: 4
     WGPowerCordCoilMV: 4
     WGPowerCordCoilHV: 4
@@ -25,8 +26,9 @@
     WGFreedoom2ArcadeFlatpack: 3
     WGMameArcadeFlatpack: 3
     WGBoombox: 4
-    WGPoolCue: 6
-    WGPoolTableFlatpack: 2
+    WGBilliardsCue: 6
+    WGBilliardsTableFlatpack: 2
+    WGBilliardsTableLargeFlatpack: 2
     WGSettlersBoard: 4
     # Wolfmed field medicine.
     WGWolfmedSplint: 6

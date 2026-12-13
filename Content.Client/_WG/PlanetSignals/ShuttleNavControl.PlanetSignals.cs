@@ -19,6 +19,8 @@ public partial class ShuttleNavControl
     private static readonly Color WgPersonColor = Color.FromHex("#7fe0ff");
     private static readonly Color WgPersonHurtColor = Color.FromHex("#ff4b4b");
     private static readonly Color WgExpeditionColor = Color.FromHex("#3fe05a");
+    private static readonly Color WgContractColor = Color.FromHex("#d58cff");
+    private static readonly Color WgRevealedColor = Color.FromHex("#ff6a3d");
 
     /// <summary>Where each world was drawn this frame, in pixels: its blip, the circle round it and its name.</summary>
     private readonly List<(EntityUid Body, Vector2 Centre, float Radius, UIBox2 Label)> _wgPlanetHits = new();
@@ -33,8 +35,8 @@ public partial class ShuttleNavControl
 
     /// <summary>
     /// On a world's layers, marks its sites, the vessels on its other layers and the people a medical tracker gives
-    /// away, wherever they are; the ship's own expedition site is
-    /// marked in green, with an arrow at the rim while it is off the scope.
+    /// away, wherever they are; the ship's own expedition site is marked in green and its contract site in violet, with
+    /// an arrow at the rim while it is off the scope.
     /// </summary>
     private void DrawWgPlanetSignals(DrawingHandleScreen handle, Matrix3x2 worldToView, TransformComponent xform)
     {
@@ -56,8 +58,11 @@ public partial class ShuttleNavControl
             if (signal.Kind == WGPlanetSignalKind.Vessel && signal.Map == map)
                 continue;
 
-            var mine = ours != null && signal.Expedition == ours;
-            // The planet map marks sites by kind; only the ship's own expedition site keeps its marker here.
+            var expedition = ours != null && signal.Expedition == ours;
+            var contract = !expedition && signal.ContractOf(ours);
+            var mine = expedition || contract;
+            var mineColor = contract ? WgContractColor : WgExpeditionColor;
+            // The planet map marks sites by kind; only the ship's own expedition or contract site keeps its marker here.
             if (signal.Kind == WGPlanetSignalKind.Site && !mine && _wgMapDrewSites)
                 continue;
 
@@ -73,25 +78,32 @@ public partial class ShuttleNavControl
                 var direction = offset / offset.Length();
                 var tip = centre + direction * rim;
                 var side = new Vector2(-direction.Y, direction.X) * size;
-                handle.DrawLine(tip, tip - direction * size * 2f + side, WgExpeditionColor);
-                handle.DrawLine(tip, tip - direction * size * 2f - side, WgExpeditionColor);
+                handle.DrawLine(tip, tip - direction * size * 2f + side, mineColor);
+                handle.DrawLine(tip, tip - direction * size * 2f - side, mineColor);
                 var distance = offset.Length() / MathF.Max(_wgViewScale, 0.0001f);
-                var arrowLabel = Loc.GetString("wg-planet-signals-marker-distance", ("distance", distance.ToString("0")));
+                var arrowLabel = Loc.GetString(contract ? "wg-planet-signals-marker-contract-distance" : "wg-planet-signals-marker-distance",
+                    ("distance", distance.ToString("0")));
                 var arrowSize = handle.GetDimensions(Font, arrowLabel, UIScale * 0.8f);
-                handle.DrawString(Font, tip - direction * size * 4f - arrowSize / 2f, arrowLabel, UIScale * 0.8f, WgExpeditionColor);
+                handle.DrawString(Font, tip - direction * size * 4f - arrowSize / 2f, arrowLabel, UIScale * 0.8f, mineColor);
                 continue;
             }
 
-            var color = mine ? WgExpeditionColor : signal.Kind switch
+            var color = mine ? mineColor : signal.Kind switch
             {
                 WGPlanetSignalKind.Site => WGPlanetCargoHubSites.IsHub(signal.Name) ? WGPlanetCargoHubSites.Colour : WgSiteColor,
                 WGPlanetSignalKind.Person => signal.Condition == WGPlanetSignalCondition.Alive ? WgPersonColor : WgPersonHurtColor,
+                WGPlanetSignalKind.Revealed => WgRevealedColor,
                 _ => WgVesselColor,
             };
             if (signal.Kind == WGPlanetSignalKind.Person)
             {
                 handle.DrawLine(point - new Vector2(size, 0f), point + new Vector2(size, 0f), color);
                 handle.DrawLine(point - new Vector2(0f, size), point + new Vector2(0f, size), color);
+            }
+            else if (signal.Kind == WGPlanetSignalKind.Revealed)
+            {
+                handle.DrawLine(point - new Vector2(size, size), point + new Vector2(size, size), color);
+                handle.DrawLine(point - new Vector2(size, -size), point + new Vector2(size, -size), color);
             }
             else if (signal.Kind == WGPlanetSignalKind.Site)
             {
@@ -108,9 +120,12 @@ public partial class ShuttleNavControl
 
             var label = signal.Kind == WGPlanetSignalKind.Person
                 ? Loc.GetString("wg-planet-signals-marker-person", ("name", signal.Name), ("condition", WGPlanetSignalsWindow.ConditionOf(signal)))
+                : signal.Kind == WGPlanetSignalKind.Revealed
+                ? Loc.GetString("wg-planet-signals-marker-revealed", ("name", signal.Name))
                 : signal.Kind == WGPlanetSignalKind.Site
                 ? mine
-                    ? Loc.GetString("wg-planet-signals-marker-expedition", ("site", WGPlanetSignalsWindow.NameOf(signal)))
+                    ? Loc.GetString(contract ? "wg-planet-signals-marker-contract" : "wg-planet-signals-marker-expedition",
+                        ("site", WGPlanetSignalsWindow.NameOf(signal)))
                     : WGPlanetSignalsWindow.NameOf(signal)
                 : Loc.GetString("wg-planet-signals-marker-vessel", ("name", WGPlanetSignalsWindow.NameOf(signal)),
                     ("layer", WGPlanetSignalsWindow.LayerOf(signal)));
@@ -144,6 +159,7 @@ public partial class ShuttleNavControl
         int vessels = 0, sites = 0;
         var ours = WgOurGrid();
         var mine = false;
+        var contract = false;
         _wgDepots.Clear();
         foreach (var signal in signals.Signals)
         {
@@ -156,6 +172,7 @@ public partial class ShuttleNavControl
                     _wgDepots.Add(signal.Name);
             }
             mine |= ours != null && signal.Expedition == ours;
+            contract |= signal.ContractOf(ours);
         }
 
         if (vessels == 0 && sites == 0 && signals.People == 0)
@@ -175,6 +192,8 @@ public partial class ShuttleNavControl
 
         if (mine)
             WgTagAbove(handle, Loc.GetString("wg-planet-signals-tag-expedition"), UIScale * 0.7f, WgExpeditionColor);
+        if (contract)
+            WgTagAbove(handle, Loc.GetString("wg-planet-signals-tag-contract"), UIScale * 0.7f, WgContractColor);
     }
 
     /// <summary>

@@ -117,6 +117,12 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
     /// <summary>Raised by the "Choose undergarments" button.</summary>
     public event Action? OnOpenMarkingsRequested;
 
+    /// <summary>Raised with an organ's glow key (<see cref="GenitalGlow"/>) when its Glow box is ticked or cleared.</summary>
+    public event Action<string, bool>? OnGlowChanged;
+
+    /// <summary>The Glow box beside each drawn organ's visibility.</summary>
+    private readonly Dictionary<GenitalSlot, CheckBox> _glow = new();
+
     public WolfgateGenitalEditor()
     {
         RobustXamlLoader.Load(this);
@@ -157,6 +163,10 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         AddVisibilityOptions(_testicleVisibility, TesticleVisibilityRow);
         AddVisibilityOptions(_vaginaVisibility, VaginaVisibilityRow);
         AddVisibilityOptions(_breastVisibility, BreastVisibilityRow);
+        AddGlow(GenitalSlot.Penis, PenisVisibilityRow);
+        AddGlow(GenitalSlot.Testicles, TesticleVisibilityRow);
+        AddGlow(GenitalSlot.Vagina, VaginaVisibilityRow);
+        AddGlow(GenitalSlot.Breasts, BreastVisibilityRow);
 
         _penisColour = new ColourRow(Loc.GetString("wg-genitals-colour"));
         PenisColourRow.AddChild(_penisColour);
@@ -515,6 +525,34 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
             if (!_syncing)
                 EditBreasts(b => b.With(visibility: visibility));
         };
+    }
+
+    private void AddGlow(GenitalSlot slot, Control row)
+    {
+        var box = new CheckBox
+        {
+            Text = Loc.GetString("wg-genitals-glow"),
+            ToolTip = Loc.GetString("wg-genitals-glow-tooltip"),
+            Margin = new Thickness(8, 0, 0, 0),
+            Visible = false,
+        };
+        box.OnToggled += args =>
+        {
+            if (GenitalGlow.KeyOf(slot) is { } key)
+                OnGlowChanged?.Invoke(key, args.Pressed);
+        };
+        _glow[slot] = box;
+        row.AddChild(box);
+    }
+
+    /// <summary>Ticks the Glow boxes of the organs that glow, or hides them all for null (glow is turned off).</summary>
+    public void SetGlow(IReadOnlyCollection<string>? glow)
+    {
+        foreach (var (slot, box) in _glow)
+        {
+            box.Visible = glow != null;
+            box.Pressed = glow != null && GenitalGlow.KeyOf(slot) is { } key && glow.Contains(key);
+        }
     }
 
     private static void AddVisibilityOptions(Segmented<GenitalVisibility> segmented, Control row)

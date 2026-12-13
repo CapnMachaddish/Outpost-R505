@@ -1,0 +1,119 @@
+# Ecology supply: what a world grows, picked wild on that world, and handed in at one of its cargo depots or outposts or
+# at the contractor's station. Each asks for produce only its world has; nothing needs a lab or a garden.
+
+- type: wgContract
+  id: WGContractEcologyVerda
+  contractor: WGContractorColonyCouncil
+  category: Supply
+  tier: 1
+  title: wg-contract-ecology-verda
+  briefing: wg-contract-ecology-verda-brief
+  reward: 12000, 16000
+  minutes: 60
+  weight: 2
+  objective: !type:WGContractSupply
+    planet:
+      worlds: [ WGSurfaceAsclepiu ]
+    pick: 2
+    goods:
+    - entity: WGVerdaLotusBlossom
+      count: 3, 5
+      value: 300
+    - entity: WGVerdaGlowroot
+      count: 3, 5
+      value: 300
+    - entity: WGVerdaShoreSage
+      count: 4, 6
+      value: 200
+
+- type: wgContract
+  id: WGContractEcologyMerak
+  contractor: WGContractorColonialDevelopment
+  category: Supply
+  tier: 1
+  title: wg-contract-ecology-merak
+  briefing: wg-contract-ecology-merak-brief
+  reward: 13000, 17000
+  minutes: 60
+  weight: 2
+  objective: !type:WGContractSupply
+    planet:
+      worlds: [ WGSurfaceMerak ]
+    goods:
+    - entity: WGAgaveSap
+      count: 3, 5
+      value: 300
+    - entity: WGMerakDates
+      count: 4, 6
+      value: 250
+
+- type: wgContract
+  id: WGContractEcologyFervidus
+  contractor: WGContractorAnomalousLab
+  category: Supply
+  tier: 2
+  title: wg-contract-ecology-fervidus
+  briefing: wg-contract-ecology-fervidus-brief
+  reward: 20000, 26000
+  minutes: 70
+  weight: 2
+  objective: !type:WGContractSupply
+    planet:
+      worlds: [ WGSurfaceFervidus ]
+    pick: 2
+    goods:
+    - entity: WGFireBlossomBloom
+      count: 3, 5
+      value: 450
+    - entity: WGAshShroom
+      count: 4, 6
+      value: 350
+    - entity: WGCactusWaterPod
+      count: 3, 5
+      value: 400
+
+- type: wgContract
+  id: WGContractEcologyThrascias
+  contractor: WGContractorColonialDevelopment
+  category: Supply
+  tier: 2
+  title: wg-contract-ecology-thrascias
+  briefing: wg-contract-ecology-thrascias-brief
+  reward: 20000, 26000
+  minutes: 70
+  weight: 2
+  objective: !type:WGContractSupply
+    planet:
+      worlds: [ WGSurfaceThrascias ]
+    goods:
+    - entity: WGFrostbelleBloom
+      count: 3, 5
+      value: 450
+    - entity: WGFrozenFungus
+      count: 4, 6
+      value: 350
+
+- type: wgContract
+  id: WGContractEcologyAerumna
+  contractor: WGContractorAnomalousLab
+  category: Supply
+  tier: 2
+  title: wg-contract-ecology-aerumna
+  briefing: wg-contract-ecology-aerumna-brief
+  reward: 22000, 28000
+  minutes: 70
+  weight: 2
+  objective: !type:WGContractSupply
+    planet:
+      worlds: [ WGSurfaceAerumna ]
+    pick: 2
+    goods:
+    - entity: WGAerumnaGlowcap
+      count: 3, 5
+      value: 450
+    - entity: WGAerumnaSapPod
+      count: 3, 5
+      value: 450
+    - entity: WGAerumnaMindFogCap
+      count: 2, 4
+      value: 600

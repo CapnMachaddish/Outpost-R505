@@ -3,7 +3,7 @@
 - type: vessel
   id: WGSnakeEater
   parent: BaseVessel
-  name: 'Snake Eater'
+  name: 'VG Snake Eater'
   description: 'A salvage vessel doubling as a broadsiding corvette. Comes with a salvage dock, clinic, and dormitory. The broadside is armed with two Dravon 57x460mm and two AK57s autocannons. Point defense systems and rear towing harpoon included.'
   price: 250000 # appraised at 208018, close to 20% markup
   category: Medium # 703 tiles

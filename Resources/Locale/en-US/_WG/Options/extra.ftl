@@ -14,4 +14,4 @@ ui-options-wg-synthetic-hud-scale = Diagnostics readout text size
 ui-options-wg-audio = Audio
 ui-options-wg-internet-sound-volume = Admin radio volume
 ui-options-wg-jukebox-volume = Jukebox and boombox volume
-ui-options-wg-soundtrack-mute = Silence background music near a jukebox or instrument
+ui-options-wg-soundtrack-mute = Silence background music near a jukebox, boombox or instrument

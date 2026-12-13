@@ -52,10 +52,10 @@ public sealed partial class WGBurstLauncherSystem : EntitySystem
     {
         SubscribeLocalEvent<T, ComponentInit>((uid, comp, _) =>
             _actions.AddAction(uid, ref comp.ActionEntity, comp.Action));
-        SubscribeLocalEvent<T, ComponentShutdown>((_, comp, _) =>
+        SubscribeLocalEvent<T, ComponentShutdown>((Entity<T> ent, ref ComponentShutdown _) =>
         {
-            QueueDel(comp.ActionEntity);
-            comp.ActionEntity = null;
+            QueueDel(ent.Comp.ActionEntity);
+            ent.Comp.ActionEntity = null;
         });
         SubscribeLocalEvent<T, WGFireBurstLauncherEvent>((uid, comp, args) => OnFire((uid, comp), args));
     }

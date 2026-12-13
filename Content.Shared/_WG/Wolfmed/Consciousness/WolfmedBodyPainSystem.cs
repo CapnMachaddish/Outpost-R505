@@ -137,9 +137,9 @@ public sealed partial class WolfmedBodyPainSystem : EntitySystem
     {
         return type switch
         {
-            BodyPartType.Arm => _partPainCapArm,
+            BodyPartType.Arm or BodyPartType.Tail => _partPainCapArm,
             BodyPartType.Hand => _partPainCapHand,
-            BodyPartType.Leg => _partPainCapLeg,
+            BodyPartType.Leg or BodyPartType.Segment => _partPainCapLeg,
             BodyPartType.Foot => _partPainCapFoot,
             _ => 0f,
         };

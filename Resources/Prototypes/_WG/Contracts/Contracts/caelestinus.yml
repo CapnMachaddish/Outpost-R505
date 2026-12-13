@@ -765,11 +765,56 @@
     planet:
       hostiles: 7, 10
 
+# A xenonid hive on Aerumna: put its core down. The core leaves royal jelly and chitin for the crew that does.
+- type: wgContract
+  id: WGContractMarshalsHivePurge
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 4
+  title: wg-contract-marshals-hive-purge
+  briefing: wg-contract-marshals-hive-purge-brief
+  reward: 150000, 165000
+  deposit: 4000
+  minutes: 90
+  weight: 0.6
+  minCrew: 3
+  crewBonus: 0.25
+  # One of the wild hives in Aerumna's cavern (Xenonids/Wild). Worth 2 per level, 2 for the core and each played
+  # xeno's threat (Xenonids/Bounty), times Aerumna's hazard pay; capped at the tier's ceiling.
+  objective: !type:WGContractHunt
+    component: WGWildHive
+    objective: wg-contract-objective-hive
+    perWorth: 24000
+    maxWorth: 15
+
+# A hive full of players, built or wild: priced by the threat of every played xeno in it, so a crowded hive pays a
+# fortune. Posted only for a hive with three or four players in it.
+- type: wgContract
+  id: WGContractMarshalsHiveBounty
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 5
+  title: wg-contract-marshals-hive-bounty
+  briefing: wg-contract-marshals-hive-bounty-brief
+  reward: 170000, 188000
+  deposit: 10000
+  minutes: 120
+  weight: 1
+  minCrew: 4
+  crewBonus: 0.25
+  objective: !type:WGContractHunt
+    component: WGXenoHiveBounty
+    objective: wg-contract-objective-hive-bounty
+    perWorth: 28000
+    minWorth: 14
+    maxWorth: 29
+
 - type: wgContract
   id: WGContractOutpostClaim
   contractor: WGContractorColonialDevelopment
   category: Salvage
-  tier: 3
+  # The office's way in: Applicants take it, so its chain can be reached.
+  tier: 2
   title: wg-contract-outpost-claim
   briefing: wg-contract-outpost-claim-brief
   reward: 77000, 91000
@@ -814,7 +859,7 @@
   title: wg-contract-outpost-power
   briefing: wg-contract-outpost-power-brief
   reward: 105000, 119000
-  minutes: 25
+  minutes: 35
   weight: 0
   minCrew: 2
   crewBonus: 0.25
@@ -836,7 +881,7 @@
   title: wg-contract-outpost-fab
   briefing: wg-contract-outpost-fab-brief
   reward: 147000, 161000
-  minutes: 25
+  minutes: 40
   weight: 0
   minCrew: 2
   crewBonus: 0.25
@@ -887,6 +932,8 @@
   minCrew: 2
   crewBonus: 0.25
   objective: !type:WGContractSupply
+    # Set down at the outpost it commissions, or on a cargo depot on that world.
+    outpost: true
     goodsCap: 14000
     goods:
     - stack: Steel

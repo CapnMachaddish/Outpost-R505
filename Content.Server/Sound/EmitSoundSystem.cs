@@ -13,11 +13,13 @@ public sealed partial class EmitSoundSystem : SharedEmitSoundSystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
 
+    private const int WGWalkTicks = 15; // WOLFGATE(Performance): half a second between walks
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         // WOLFGATE(Performance): finding what's due walks every spammer; NextSound keeps the rate
-        if (_timing.CurTick.Value % 3 != 1)
+        if (_timing.CurTick.Value % WGWalkTicks != 1)
             return;
 
         var query = EntityQueryEnumerator<SpamEmitSoundComponent>();
@@ -69,6 +71,7 @@ public sealed partial class EmitSoundSystem : SharedEmitSoundSystem
         entity.Comp.NextSound = _timing.CurTime + ((entity.Comp.MinInterval < entity.Comp.MaxInterval)
             ? Random.Next(entity.Comp.MinInterval, entity.Comp.MaxInterval)
             : entity.Comp.MaxInterval);
+        entity.Comp.NextSound -= _timing.TickPeriod * WGWalkTicks / 2; // WOLFGATE(Performance): walks come this late on average
 
         Dirty(entity);
     }

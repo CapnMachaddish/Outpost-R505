@@ -29,4 +29,36 @@ public sealed partial class WGWardComponent : Component
 
     [ViewVariables]
     public TimeSpan Next;
+
+    /// <summary>Cracks from breaking guns (<see cref="WGWardBreakerComponent"/>); at the limit it shatters.</summary>
+    [ViewVariables]
+    public float Fracture;
+
+    /// <summary>Cracks that shatter the field below the Crescendo.</summary>
+    [DataField]
+    public float FractureLimit = 100f;
+
+    /// <summary>Cracks that shatter a rooted stone's field.</summary>
+    [DataField]
+    public float RootedFractureLimit = 250f;
+
+    /// <summary>Cracks closed a second once quiet for <see cref="FractureQuiet"/>.</summary>
+    [DataField]
+    public float FractureMend = 4f;
+
+    /// <summary>Seconds without a breaking hit before the cracks start to close.</summary>
+    [DataField]
+    public TimeSpan FractureQuiet = TimeSpan.FromSeconds(5);
+
+    /// <summary>How long a shattered field stays down before the stone raises it again, fresh.</summary>
+    [DataField]
+    public TimeSpan ShatterTime = TimeSpan.FromSeconds(30);
+
+    /// <summary>When the last breaking hit landed.</summary>
+    [ViewVariables]
+    public TimeSpan LastFracture;
+
+    /// <summary>Until when the field is shattered and down.</summary>
+    [ViewVariables]
+    public TimeSpan ShatteredUntil;
 }

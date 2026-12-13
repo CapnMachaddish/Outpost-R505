@@ -119,7 +119,7 @@ public sealed class WolfmedHydraulicFluidTest : WolfmedGameTest
                 Assert.That(fluid.TileReactions, Is.Null.Or.Empty, "hydraulic fluid reacts with the tile it lands on.");
                 Assert.That(fluid.SlipData, Is.Not.Null, "a hydraulic fluid spill is not a slip hazard.");
 
-                foreach (var inventory in new[] { "WGWolfgateVendInventory", "NanoMedInventory", "CiviMedVendInventory" })
+                foreach (var inventory in new[] { "WGWolfgateVendInventory", "NanoMedInventory", "NanoMedPlusInventory", "CiviMedVendInventory" })
                 {
                     Assert.That(protos.Index<VendingMachineInventoryPrototype>(inventory).StartingInventory
                         .ContainsKey("WGWolfmedHydraulicFluidPack"), Is.True, $"{inventory} does not stock the pack.");

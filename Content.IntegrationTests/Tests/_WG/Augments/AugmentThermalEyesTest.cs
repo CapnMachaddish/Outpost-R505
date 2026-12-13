@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 using Content.Client._White.Overlays;
 using Content.Client.Overlays;
@@ -11,12 +10,14 @@ using Content.Shared.Overlays;
 using Content.Shared.Preferences;
 using Robust.Client.Graphics;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.Augments;
 
 /// <summary>
-/// The Tapetum eyes: a body that gets them gets thermal and night vision and the cycle action, and each use steps the
-/// vision through every band, thermal or night vision, and then off, on the server and on the owner's client.
+/// The Tapetum eyes: a body that gets them gets night vision with the eyes' cycle action, stepping through every phosphor
+/// and then off, and a thermal pulse on the thermal vision's own action, like a PDV helmet's. The pulse shows on the
+/// owner's client, fades out, and runs alongside the night vision.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGThermalTintsSystem))]
@@ -32,35 +33,42 @@ public sealed class AugmentThermalEyesTest
         var map = await pair.CreateTestMap();
 
         EntityUid body = default;
-        List<WGThermalTint> tints = default!;
+        List<Color> phosphors = default!;
+        float pulseTime = default;
+        Color thermalColor = default;
+        Vector3 thermalTint = default;
         await server.WaitAssertion(() =>
         {
             body = entities.SpawnEntity("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(
-                new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new("WGAugmentThermalTintEyes", null) });
+                new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new("WGAugmentThermalTintEyes", null) });
             var ev = new WGApplyAugmentsEvent(profile);
             entities.EventBus.RaiseLocalEvent(body, ref ev);
 
             Assert.That(entities.TryGetComponent<WGThermalTintsComponent>(body, out var eyes), "The eyes gave no tints.");
             Assert.That(entities.TryGetComponent<ThermalVisionComponent>(body, out var thermal), "The eyes gave no thermal vision.");
-            Assert.That(eyes!.ActionEntity, Is.Not.Null, "The eyes gave no cycle action.");
-            Assert.That(thermal!.ToggleActionEntity, Is.Null, "The thermal vision kept its own toggle.");
+            Assert.That(eyes!.ActionEntity, Is.Not.Null, "The eyes gave no night-vision action.");
+            Assert.That(thermal!.ToggleActionEntity, Is.Not.Null, "The thermal vision has no pulse action.");
+            Assert.That(thermal.PulseTime, Is.GreaterThan(0f), "The thermal vision doesn't pulse.");
             Assert.That(thermal.IsActive, Is.False);
+            Assert.That(eyes.ThermalPulseTime, Is.EqualTo(thermal.PulseTime), "The eyes don't mirror the pulse length.");
             Assert.That(entities.TryGetComponent<NightVisionComponent>(body, out var night), "The eyes gave no night vision.");
             Assert.That(night!.Enabled, Is.False);
             Assert.That(night.ActionEntity, Is.Null, "The night vision has its own toggle.");
             Assert.That(entities.HasComponent<EyeProtectionComponent>(body));
             Assert.That(entities.HasComponent<FlashImmunityComponent>(body), Is.False, "The eyes are flash-proof.");
-            Assert.That(eyes.Tints, Has.Count.GreaterThan(1));
-            Assert.That(eyes.Tints[0].NightVision, Is.False, "The first band isn't thermal.");
-            Assert.That(eyes.Tints.Skip(1).All(t => t.NightVision), "A later band isn't night vision.");
-            tints = eyes.Tints;
+            Assert.That(eyes.Phosphors, Has.Count.GreaterThan(1));
+            phosphors = eyes.Phosphors;
+            pulseTime = thermal.PulseTime;
+            thermalColor = thermal.Color;
+            thermalTint = thermal.Tint;
         });
         await pair.RunTicksSync(5);
 
         var overlays = client.ResolveDependency<IOverlayManager>();
         var clientBody = pair.ToClientUid(body);
+        var clientThermal = client.EntMan.GetComponent<ThermalVisionComponent>(clientBody);
 
         async Task Cycle()
         {
@@ -69,56 +77,76 @@ public sealed class AugmentThermalEyesTest
             await pair.RunTicksSync(5);
         }
 
-        async Task AssertBand(int index)
+        async Task AssertNight(int index)
         {
-            var isThermal = index >= 0 && !tints[index].NightVision;
-            var isNight = index >= 0 && tints[index].NightVision;
+            var isNight = index >= 0;
             await server.WaitAssertion(() =>
             {
-                var thermal = entities.GetComponent<ThermalVisionComponent>(body);
                 var night = entities.GetComponent<NightVisionComponent>(body);
                 Assert.That(entities.GetComponent<WGThermalTintsComponent>(body).Index, Is.EqualTo(index));
-                Assert.That(thermal.IsActive, Is.EqualTo(isThermal), $"Thermal is wrong at band {index}.");
-                Assert.That(night.Enabled, Is.EqualTo(isNight), $"Night vision is wrong at band {index}.");
-                if (isThermal)
-                    Assert.That(thermal.Color, Is.EqualTo(tints[index].Color));
+                Assert.That(night.Enabled, Is.EqualTo(isNight), $"Night vision is wrong at phosphor {index}.");
                 if (isNight)
-                    Assert.That(night.PhosphorColor, Is.EqualTo(tints[index].Color));
+                    Assert.That(night.PhosphorColor, Is.EqualTo(phosphors[index]));
             });
             await client.WaitAssertion(() =>
             {
-                var thermal = client.EntMan.GetComponent<ThermalVisionComponent>(clientBody);
                 var night = client.EntMan.GetComponent<NightVisionComponent>(clientBody);
-                Assert.That(thermal.IsActive, Is.EqualTo(isThermal), $"The client's thermal is wrong at band {index}.");
-                Assert.That(overlays.HasOverlay<ThermalVisionOverlay>(), Is.EqualTo(isThermal), $"The thermal overlay is wrong at band {index}.");
-                Assert.That(night.Enabled, Is.EqualTo(isNight), $"The client's night vision is wrong at band {index}.");
-                Assert.That(overlays.HasOverlay<NightVisionOverlay>(), Is.EqualTo(isNight), $"The night overlay is wrong at band {index}.");
-                if (isNight)
-                {
-                    Assert.That(night.PhosphorColor, Is.EqualTo(tints[index].Color), $"The client's phosphor is wrong at band {index}.");
-                    // The phosphor is only drawn by the goggle shader.
-                    Assert.That(overlays.TryGetOverlay<NightVisionOverlay>(out var drawn));
-                    Assert.That(drawn!.GogglesEnabled, $"Band {index} draws no phosphor tint.");
-                    Assert.That(drawn.PhosphorColor, Is.EqualTo(tints[index].Color));
-                }
-                if (!isThermal)
+                Assert.That(night.Enabled, Is.EqualTo(isNight), $"The client's night vision is wrong at phosphor {index}.");
+                Assert.That(overlays.HasOverlay<NightVisionOverlay>(), Is.EqualTo(isNight), $"The night overlay is wrong at phosphor {index}.");
+                if (!isNight)
                     return;
-                Assert.That(thermal.Color, Is.EqualTo(tints[index].Color));
-                Assert.That(Vector3.Distance(thermal.Tint, tints[index].Tint), Is.LessThan(0.001f), $"The client's wash is wrong at band {index}.");
+                Assert.That(night.PhosphorColor, Is.EqualTo(phosphors[index]), $"The client's phosphor is wrong at {index}.");
+                // The phosphor is only drawn by the goggle shader.
+                Assert.That(overlays.TryGetOverlay<NightVisionOverlay>(out var drawn));
+                Assert.That(drawn!.GogglesEnabled, $"Phosphor {index} draws no tint.");
+                Assert.That(drawn.PhosphorColor, Is.EqualTo(phosphors[index]));
             });
         }
 
-        await AssertBand(-1);
-        for (var i = 0; i < tints.Count; i++)
+        await AssertNight(-1);
+        for (var i = 0; i < phosphors.Count; i++)
         {
             await Cycle();
-            await AssertBand(i);
+            await AssertNight(i);
         }
 
         await Cycle();
-        await AssertBand(-1);
+        await AssertNight(-1);
+
+        // The client has the thermal vision's pulse length and wash, and nothing shows until a pulse.
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(clientThermal.PulseTime, Is.EqualTo(pulseTime), "The client's thermal vision doesn't pulse.");
+            Assert.That(clientThermal.PulseAccumulator, Is.GreaterThanOrEqualTo(pulseTime), "The thermal pulsed on its own.");
+            Assert.That(clientThermal.Color, Is.EqualTo(thermalColor));
+            Assert.That(Vector3.Distance(clientThermal.Tint, thermalTint), Is.LessThan(0.001f), "The client's wash is wrong.");
+            Assert.That(overlays.HasOverlay<ThermalVisionOverlay>(), Is.False, "Thermal shows before a pulse.");
+        });
+
+        // The pulse action, predicted on the client as a player's would be, shows heat alongside the night vision.
+        await server.WaitPost(() =>
+            entities.EventBus.RaiseLocalEvent(body, new ToggleThermalVisionEvent { Performer = body }));
+        await client.WaitPost(() =>
+            client.EntMan.EventBus.RaiseLocalEvent(clientBody, new ToggleThermalVisionEvent { Performer = clientBody }));
+        await pair.RunTicksSync(5);
         await Cycle();
-        await AssertBand(0);
+        await AssertNight(0);
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(clientThermal.PulseAccumulator, Is.LessThan(pulseTime), "The pulse didn't fire.");
+            Assert.That(clientThermal.IsActive, Is.False, "The pulse switched thermal on for good.");
+            Assert.That(overlays.HasOverlay<ThermalVisionOverlay>(), "The pulse showed nothing.");
+        });
+
+        // It fades out by itself, and the night vision stays.
+        var tickSeconds = (float) client.Timing.TickPeriod.TotalSeconds;
+        await pair.RunTicksSync((int) MathF.Ceiling((pulseTime + 0.2f) / tickSeconds));
+        await client.WaitAssertion(() =>
+        {
+            Assert.That(clientThermal.PulseAccumulator, Is.GreaterThanOrEqualTo(pulseTime), "The pulse didn't fade.");
+            Assert.That(overlays.HasOverlay<ThermalVisionOverlay>(), Is.False, "Thermal stayed after the pulse.");
+        });
+        await AssertNight(0);
 
         await server.WaitPost(() => entities.DeleteEntity(body));
         await pair.CleanReturnAsync();

@@ -154,8 +154,9 @@
   name: USSP M-10 scoutsuit
   description: A new prototype combat suit using the old L-10 as a baseline. It has an integrated mass scanner in its helmet. # WOLFGATE(ArmorBalance): grammar pass.
   components:
-  # WOLFGATE(ArmorSpecialization): pain dampener.
+  # WOLFGATE(ArmorSpecialization): pain dampener and auto-tourniquet.
   - type: WGPainDampener
+  - type: WGAutoTourniquet
   - type: Sprite
     sprite: _Mono/Clothing/OuterClothing/Hardsuits/ussp_combat_lightmk2.rsi
   - type: Item

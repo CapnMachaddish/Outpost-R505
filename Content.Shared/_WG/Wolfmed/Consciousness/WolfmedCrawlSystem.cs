@@ -1,5 +1,6 @@
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Body.Events;
+using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._White.Standing;
 using Content.Shared.Body.Components;
@@ -38,6 +39,7 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
     [Dependency] private BodyPartFunctionalitySystem _functionality = default!;
     [Dependency] private WolfmedBodyPainSystem _bodyPain = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private SharedWolfmedConsciousnessSystem _consciousness = default!;
 
     /// <summary>The base a legless wound host gets in place of Shitmed's 0: a healthy body's.</summary>
     public static (float Walk, float Sprint, float Acceleration) LeglessBase =>
@@ -47,6 +49,8 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
     /// <summary>Bodies whose limbs were switched on or off this tick, refreshed once the switch has landed.</summary>
     private readonly HashSet<EntityUid> _refresh = new();
 
+    private readonly List<EntityUid> _refreshing = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -55,8 +59,9 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
     }
 
     /// <summary>
-    /// An arm switching on or off moves the legless crawl. The part's own flag is set by another subscriber, maybe
-    /// after this one, so the refresh waits for the update.
+    /// An arm switching on or off moves the legless crawl, and a leg or whatever else carries the body decides whether
+    /// it is Downed for lost legs. The part's own flag is set by another subscriber, maybe after this one, so the
+    /// refresh waits for the update.
     /// </summary>
     private void OnPartEnableChanged(Entity<WoundableComponent> part, ref BodyPartEnableChangedEvent args)
     {
@@ -70,13 +75,20 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
         if (_refresh.Count == 0)
             return;
 
-        foreach (var body in _refresh)
-        {
-            if (!TerminatingOrDeleted(body))
-                _movement.RefreshMovementSpeedModifiers(body);
-        }
-
+        // Copied out first: what a refresh sets off may switch another part.
+        _refreshing.Clear();
+        _refreshing.AddRange(_refresh);
         _refresh.Clear();
+        foreach (var body in _refreshing)
+        {
+            if (TerminatingOrDeleted(body))
+                continue;
+
+            _movement.RefreshMovementSpeedModifiers(body);
+            // A part switched off with no damage to go with it (an EMP, a custom body's switch) raises nothing else
+            // consciousness reads, so the lost legs would wait for some unrelated change.
+            _consciousness.Refresh(body);
+        }
     }
 
     private void OnSpeedFloor(Entity<WoundHostComponent> ent, ref WolfmedSpeedFloorEvent args)
@@ -89,11 +101,11 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
         if (!downed)
             return;
 
-        var legs = HasWorkingLimb(ent, BodyPartType.Leg);
+        var legs = HasWorkingLimb(ent, BodyPartType.Leg, body.LegEntities);
         if (!legs)
         {
-            // Arms only: exactly the floor, or nothing with no arm to pull with.
-            var arms = HasWorkingLimb(ent, BodyPartType.Arm);
+            // Arms only, or what a custom body grasps with: exactly the floor, or nothing with none to pull with.
+            var arms = HasWorkingLimb(ent, BodyPartType.Arm, _body.WgGraspers((ent, body)));
             var (walk, sprint) = arms ? Floor(ent, downed) : (0f, 0f);
             args.Walk = walk / args.BaseWalk;
             args.Sprint = sprint / args.BaseSprint;
@@ -117,12 +129,14 @@ public sealed partial class WolfmedCrawlSystem : EntitySystem
             share * MovementSpeedModifierComponent.DefaultBaseSprintSpeed);
     }
 
-    /// <summary>A limb of this type is attached, switched on, and not disabled by its wounds.</summary>
-    public bool HasWorkingLimb(EntityUid body, BodyPartType type)
+    /// <summary>
+    /// A limb of this type, or one of <paramref name="others"/>, is attached, switched on, and not disabled by its wounds.
+    /// </summary>
+    public bool HasWorkingLimb(EntityUid body, BodyPartType type, HashSet<EntityUid>? others = null)
     {
         foreach (var (part, bodyPart) in _body.GetBodyChildren(body))
         {
-            if (bodyPart.PartType == type && bodyPart.Enabled &&
+            if ((bodyPart.PartType == type || others?.Contains(part) == true) && bodyPart.Enabled &&
                 _functionality.GetState(part) != BodyPartFunctionalityState.Disabled)
                 return true;
         }
@@ -154,5 +168,30 @@ public static class WolfmedLimbIntegrity
         }
 
         return FixedPoint2.Max(total, FixedPoint2.Zero);
+    }
+
+    /// <summary>
+    /// Share of a limb's max damage at which it switches off. Shitmed's flat 90 is out of reach of a hand or a foot,
+    /// which store at most 60.
+    /// </summary>
+    public const float DisableFraction = 0.8f;
+
+    /// <summary>
+    /// Lowers Shitmed's switch-off and switch-on lines for an arm, hand, leg or foot to
+    /// <see cref="DisableFraction"/> of its max damage, keeping the gap between them in proportion.
+    /// </summary>
+    public static void ScaleLines(IEntityManager entities, Entity<BodyPartComponent> part, ref float disableLine, ref float enableLine)
+    {
+        if (part.Comp.PartType is not (BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot) ||
+            !entities.TryGetComponent(part, out WolfmedBodyPartComponent? data) || data.MaxDamage <= FixedPoint2.Zero ||
+            disableLine <= 0f)
+            return;
+
+        var scaled = data.MaxDamage.Float() * DisableFraction;
+        if (scaled >= disableLine)
+            return;
+
+        enableLine *= scaled / disableLine;
+        disableLine = scaled;
     }
 }

@@ -25,7 +25,8 @@ namespace Content.Server.Inventory
 
         public void TransferEntityInventories(Entity<InventoryComponent?> source, Entity<InventoryComponent?> target)
         {
-            if (!Resolve(source.Owner, ref source.Comp) || !Resolve(target.Owner, ref target.Comp))
+            // WOLFGATE(LiveFixes): a polymorph to or from a body with no inventory has nothing to transfer, not an error
+            if (!Resolve(source.Owner, ref source.Comp, false) || !Resolve(target.Owner, ref target.Comp, false))
                 return;
 
             var enumerator = new InventorySlotEnumerator(source.Comp);

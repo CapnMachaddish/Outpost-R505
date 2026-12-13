@@ -232,8 +232,11 @@ public sealed partial class WGPlanetFaunaSystem : EntitySystem
                 if (_living.Count >= MaxTotal || local >= MaxPerPlanet || nearby >= MaxNearby || spawned >= 4)
                     break;
                 var uid = EntityManager.CreateEntityUninitialized(prototype, spawnCoordinates);
-                RemComp<GhostRoleComponent>(uid);
-                RemComp<GhostTakeoverAvailableComponent>(uid);
+                if (!HasComp<WGPlanetWildlifeKeepsRoleComponent>(uid))
+                {
+                    RemComp<GhostRoleComponent>(uid);
+                    RemComp<GhostTakeoverAvailableComponent>(uid);
+                }
                 EntityManager.InitializeAndStartEntity(uid);
                 if (!HasComp<MobStateComponent>(uid))
                 {

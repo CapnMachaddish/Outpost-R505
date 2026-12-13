@@ -34,7 +34,7 @@ public sealed partial class AutodocSystem
     /// <summary>The part the procedure at the head of the queue is working on, and its type.</summary>
     private (EntityUid Part, BodyPartType Type)? BlockedPart(Entity<AutodocComponent> ent, EntityUid body)
     {
-        if (ent.Comp.Queue.Count == 0 || ResolvePart(body, ent.Comp.Queue[0].Part) is not { } part ||
+        if (ent.Comp.Queue.Count == 0 || ResolvePart(body, ent.Comp.Queue[0]) is not { } part ||
             !TryComp(part, out BodyPartComponent? comp))
             return null;
 

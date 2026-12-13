@@ -166,6 +166,10 @@ public sealed partial class WGNpcIntentSystem
             }
         }
 
+        // A custom body may have none of those, and something else to take.
+        if (limbs.Count == 0 && set.HarvestLimbs.Count > 0 && _body.WgHasCustomBody(victim))
+            limbs.AddRange(_body.WgSeverable(victim).ConvertAll(part => part.Id));
+
         while (limbs.Count > 0)
         {
             var limb = _random.PickAndTake(limbs);

@@ -13,6 +13,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Stunnable;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Wolfmed.Wounds;
 
@@ -35,8 +36,12 @@ public sealed partial class WolfmedElectricalBurnSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private const string Shock = "Shock";
+
+    /// <summary>How long after a spasm ends before another worsening burn can lock the patient up again.</summary>
+    private static readonly TimeSpan SpasmGrace = TimeSpan.FromSeconds(2);
 
     /// <summary>The Shitmed organ slot the current reaches. A body with nothing there takes no heart damage.</summary>
     public const string HeartSlot = "heart";
@@ -58,7 +63,14 @@ public sealed partial class WolfmedElectricalBurnSystem : EntitySystem
             CompOrNull<BodyPartComponent>(args.Part)?.Body is not { } body)
             return;
 
+        // Not while already stunned or just back up, so a fast shock weapon can't keep someone locked up.
+        var now = _timing.CurTime;
+        if (HasComp<StunnedComponent>(body) ||
+            now < (CompOrNull<WolfmedSpasmGraceComponent>(body)?.Until ?? TimeSpan.Zero))
+            return;
+
         Spasm(body, behavior.Spasm, behavior.DropHeld);
+        EnsureComp<WolfmedSpasmGraceComponent>(body).Until = now + behavior.Spasm + SpasmGrace;
     }
 
     /// <summary>

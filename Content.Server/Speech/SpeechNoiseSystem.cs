@@ -17,6 +17,7 @@ namespace Content.Server.Speech
         [Dependency] private IPrototypeManager _protoManager = default!;
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private SharedAudioSystem _audio = default!;
+        [Dependency] private Content.Shared._WG.Performance.SharedWGLightSoundSystem _wgLightSound = default!; // WOLFGATE(Performance): plays the speech sound
 
         public override void Initialize()
         {
@@ -77,7 +78,8 @@ namespace Content.Server.Speech
 
             var sound = GetSpeechSound((uid, component), args.Message);
             component.LastTimeSoundPlayed = currentTime;
-            _audio.PlayPvs(sound, uid);
+            // _audio.PlayPvs(sound, uid);
+            _wgLightSound.PlayPvs(sound, uid); // WOLFGATE(Performance): speech makes no sound entity
         }
     }
 }

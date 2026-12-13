@@ -1,5 +1,4 @@
 using Content.Shared._Onyx.Wounds;
-using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.Targeting;
 using Content.Shared.Body.Systems;
 using Content.Shared.DoAfter;
@@ -105,8 +104,7 @@ public sealed partial class WolfmedDislocationSystem : EntitySystem
     /// </summary>
     public Entity<WoundComponent>? FindDislocation(EntityUid body, EntityUid user)
     {
-        if (TryComp(user, out TargetingComponent? targeting) &&
-            _targeting.TryResolveExact(body, targeting.Target, out var selected) &&
+        if (_targeting.TryResolveTreatment(body, user, limb => FindOnPart(limb) != null, out var selected) &&
             FindOnPart(selected) is { } chosen)
             return chosen;
 

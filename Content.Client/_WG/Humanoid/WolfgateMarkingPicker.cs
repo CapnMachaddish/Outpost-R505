@@ -358,10 +358,35 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     /// </summary>
     private IEnumerable<MarkingPrototype> ValidMarkings()
     {
-        return _allCategories.Where(c => !_ignoreCategories.Contains(c))
+        var valid = _allCategories.Where(c => !_ignoreCategories.Contains(c))
             .SelectMany(c => GetMarkings(c).Values)
             .Where(m => !_hiddenMarkings.Contains(m.ID))
             .Where(m => MismatchedPartsRules.Drawable(m, _species, _prototypeManager));
+        return IgnoreSpecies || MismatchedParts ? WithoutCopies(valid) : valid;
+    }
+
+    /// <summary>
+    /// One marking per look when every species' markings are offered: another species' copy of the same art, such as
+    /// the Shadekin's moth wings, is dropped in favour of the one the species takes, else the first by id. Copies on
+    /// different body parts are kept apart, as each takes its own part's points.
+    /// </summary>
+    private IEnumerable<MarkingPrototype> WithoutCopies(IEnumerable<MarkingPrototype> markings)
+    {
+        return markings.GroupBy(m => (m.BodyPart, ArtKey(m)))
+            .Select(copies => copies.OrderBy(m => Native(m) ? 0 : 1).ThenBy(m => m.ID, StringComparer.Ordinal).First());
+    }
+
+    /// <summary>The art a marking draws, as one key; a marking that draws nothing is its own.</summary>
+    private static string ArtKey(MarkingPrototype marking)
+    {
+        return marking.Sprites.Count == 0
+            ? marking.ID
+            : string.Join('|', marking.Sprites.Select(s => s is SpriteSpecifier.Rsi rsi ? $"{rsi.RsiPath}/{rsi.RsiState}" : s.ToString()));
+    }
+
+    private bool Native(MarkingPrototype marking)
+    {
+        return marking.SpeciesRestrictions == null || marking.SpeciesRestrictions.Contains(_species);
     }
 
     private IEnumerable<MarkingPrototype> PartMarkings(HumanoidVisualLayers part)
@@ -458,18 +483,21 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     /// </summary>
     private void UpdatePoints()
     {
-        var counts = PartMarkings(_part)
+        var categories = PartMarkings(_part)
             .Select(m => m.MarkingCategory)
             .Distinct()
             .Where(c => c != MarkingCategories.Chassis)
+            .ToList();
+        var counts = categories
             .Select(c => (category: c, left: _current.PointsLeft(c)))
             .Where(p => p.left != -1)
             .ToList();
 
         _points.Visible = counts.Count > 0;
-        if (counts.Count == 1)
+        // A part that also draws from an unlimited category names the limited one, so its count isn't read as the part's.
+        if (counts.Count == 1 && categories.Count == 1)
             _points.Text = Loc.GetString("marking-points-remaining", ("points", counts[0].left));
-        else if (counts.Count > 1)
+        else if (counts.Count > 0)
             _points.Text = string.Join("   ", counts.Select(p => Loc.GetString("wg-marking-points-category",
                 ("category", Loc.GetString($"markings-category-{p.category}")), ("points", p.left))));
     }

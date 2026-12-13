@@ -40,7 +40,7 @@ public sealed partial class WeldingHealableSystem
             !CanUseRepairTool(body, args.User, args.Used, healing))
             return;
 
-        if (!_woundHealing.TryGetTargetedPart(body, args.User, out var requested))
+        if (!_woundHealing.TryGetTargetedPart(body, args.User, out var requested, limb => CanRepairPart(body, limb, healing)))
             return;
 
         var selected = _woundHealing.ResolveHealingPart(body, requested, healing.Damage,

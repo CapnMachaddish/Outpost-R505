@@ -24,7 +24,8 @@ public sealed class WGRadioOnJoinTest
     [TestCase("MMCLiason")]
     public async Task ArrivalReachesFactionRadioTest(string job)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        // Dirty: the faked spawn stays recorded (savings, for one) until the round restarts.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var entMan = server.ResolveDependency<IEntityManager>();
         var proto = server.ResolveDependency<IPrototypeManager>();

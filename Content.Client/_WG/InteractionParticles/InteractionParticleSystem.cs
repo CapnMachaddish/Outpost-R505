@@ -111,11 +111,13 @@ public sealed partial class InteractionParticleSystem : EntitySystem
         var sprite = Comp<SpriteComponent>(particle);
         sprite.NoRotation = true;
         var spriteColor = sprite.Color;
+        // The copied sprite's own scale, so a huge sprite drawn small (the blue lobster plushie) stays small.
+        var spriteScale = sprite.Scale;
         var animation = type switch
         {
-            InteractionParticleType.Use => GetUseAnimation(performerTargetDelta, spriteColor),
+            InteractionParticleType.Use => GetUseAnimation(performerTargetDelta, spriteColor, spriteScale),
             InteractionParticleType.Pull => GetPullAnimation(performerTargetDelta, spriteColor),
-            InteractionParticleType.InHand => GetUseAnimation(inHandDelta, spriteColor),
+            InteractionParticleType.InHand => GetUseAnimation(inHandDelta, spriteColor, spriteScale),
             _ => throw new ArgumentOutOfRangeException(nameof(ev), $"Interaction particle event has unknown particle type {type}"),
         };
         _animation.Play(particle, animation, AnimateKey);
@@ -123,12 +125,12 @@ public sealed partial class InteractionParticleSystem : EntitySystem
         EnsureComp<InteractionParticleTrackerComponent>(performer).ExpireTime = _timing.CurTime + ev.Cooldown;
     }
 
-    private Animation GetUseAnimation(Vector2 endOffset, Color color)
+    private Animation GetUseAnimation(Vector2 endOffset, Color color, Vector2 scale)
     {
         var startRotation = _random.NextAngle(Angle.FromDegrees(-40), Angle.FromDegrees(40));
         var endRotation = Angle.Zero;
-        var startScale = new Vector2(0.3f, 0.3f);
-        var endScale = new Vector2(1f, 1f);
+        var startScale = scale * 0.3f;
+        var endScale = scale;
         var rotationLength = TimeSpan.FromMilliseconds(600);
 
         var startOffset = new Vector2();

@@ -413,6 +413,7 @@
   components:
   - type: VendingMachine
     pack: WinterDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1590,6 +1591,7 @@
   components:
   - type: VendingMachine
     pack: LawDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1616,6 +1618,7 @@
   components:
   - type: VendingMachine
     pack: SecDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1648,6 +1651,7 @@
   components:
   - type: VendingMachine
     pack: BarDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1673,6 +1677,7 @@
   components:
   - type: VendingMachine
     pack: PietyVendInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1700,6 +1705,7 @@
   components:
   - type: VendingMachine
     pack: CargoDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1732,6 +1738,7 @@
   components:
   - type: VendingMachine
     pack: MediDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1876,6 +1883,7 @@
   components:
   - type: VendingMachine
     pack: ChefDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -1928,6 +1936,7 @@
   components:
   - type: VendingMachine
     pack: JaniDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -2044,6 +2053,7 @@
   components:
   - type: VendingMachine
     pack: GeneDrobeInventory
+    canRecolor: true # WOLFGATE(Gags): its recolourable items get the colour picker
     offState: off
     brokenState: broken
     normalState: normal-unshaded

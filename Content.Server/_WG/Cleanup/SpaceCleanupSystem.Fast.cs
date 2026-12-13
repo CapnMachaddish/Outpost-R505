@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Robust.Shared.Map;
 using Robust.Shared.Physics.Collision.Shapes;
 using PhysTransform = Robust.Shared.Physics.Transform;
 
@@ -22,8 +23,46 @@ public sealed partial class SpaceCleanupSystem
     internal bool WGTestOverlap(IPhysShape shapeA, PhysShapeCircle shapeB, PhysTransform xfA, PhysTransform xfB)
         => _wgTestOverlap!(shapeA, shapeB, xfA, xfB);
 
+    /// <summary>Whether a wall-stuck entity goes: nothing bought or traded, and priced at or under the cap.</summary>
+    internal bool WGCleansIfStuck(EntityUid uid)
+    {
+        return !WgPaidFor(uid) && (float) _pricing.GetPrice(uid) <= _maxPrice;
+    }
+
     /// <summary>The full cleanup decision at an aggression, for tests.</summary>
     internal bool WGShouldEntityCleanup(EntityUid uid, float aggression) => ShouldEntityCleanup(uid, aggression);
+
+    /// <summary>Impact sweeps waiting for their time, for tests.</summary>
+    internal int WGPendingSweeps => _sweepQueue.Count;
+
+    /// <summary>
+    /// Whether a sweep is worth queuing: a real radius, an aggression that isn't negative, and no waiting sweep, due
+    /// no later, that already covers its centre. One ramming raises a run of impacts a few tiles apart. The centre is fixed to the
+    /// map, since the hull it was given on has moved on by the time the sweep runs.
+    /// </summary>
+    private bool WGAcceptSweep(ref EntityCoordinates coordinates, TimeSpan time, float radius, float aggression)
+    {
+        if (!float.IsFinite(radius) || radius <= 0f || !float.IsFinite(aggression) || aggression < 0f)
+            return false;
+
+        var centre = _transform.ToMapCoordinates(coordinates);
+        if (centre.MapId == MapId.Nullspace)
+            return false;
+
+        coordinates = new EntityCoordinates(_map.GetMapOrInvalid(centre.MapId), centre.Position);
+
+        foreach (var (coord, queuedTime, queuedRadius, queuedAggression) in _sweepQueue)
+        {
+            if (coord.EntityId == coordinates.EntityId
+                && queuedTime <= time
+                && queuedRadius >= radius
+                && queuedAggression <= aggression
+                && (coord.Position - coordinates.Position).LengthSquared() <= radius * radius * 0.25f)
+                return false;
+        }
+
+        return true;
+    }
 
     /// <summary>Compiles the internal IManifoldManager.TestOverlap call into a typed delegate, optional parameters at their defaults.</summary>
     private void WGCompileTestOverlap()
@@ -75,6 +114,10 @@ public sealed partial class SpaceCleanupSystem
     {
         cleanup = false;
 
+        // upstream floors a negative radius to the minimum, which would clean right up to players and hulls
+        if (_maxDistance < 0f || _maxGridDistance < 0f || aggression < 0f)
+            return true;
+
         var playerScale = _maxDistance * aggression;
         var gridScale = _maxGridDistance * aggression;
         if (!float.IsFinite(_maxPrice) || _maxPrice <= 0f
@@ -92,13 +135,13 @@ public sealed partial class SpaceCleanupSystem
         if (!inSpace && (xform.Anchored || xform.GridUid is not { } grid || xform.ParentUid != grid))
             return true;
 
-        if (_htnQuery.HasComp(uid) || _immuneQuery.HasComp(uid) || _mindQuery.HasComp(uid))
+        if (_htnQuery.HasComp(uid) || _immuneQuery.HasComp(uid) || _mindQuery.HasComp(uid) || WGKept(uid))
             return true;
 
         // wall-stuck entities skip the radius checks and go on price alone; a bought item or trade crate is kept
         if (!inSpace)
         {
-            cleanup = !WgPaidFor(uid) && GetWallStuck((uid, xform)) && (float) _pricing.GetPrice(uid) <= _maxPrice;
+            cleanup = !WgPaidFor(uid) && GetWallStuck((uid, xform)) && WGCleansIfStuck(uid);
             return true;
         }
 

@@ -7,6 +7,7 @@ using Content.Server.Chat.Systems;
 using Content.Server.Nutrition.Components;
 using Content.Server._WG.Wolfmed.Sounds;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.Performance;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Sounds;
 using Content.Shared.Body.Part;
@@ -120,9 +121,12 @@ public sealed class WolfmedBobSoundsTest : WolfmedGameTest
                 Assert.That(sounds.GetEmoteSound(ipc, "Gasp"), Is.Null, "or gasp.");
             });
 
+            // Light sounds make no entity to look for.
+            server.CfgMan.SetCVar(WGLightSoundCVars.Enabled, false);
             chat.TryEmoteWithoutChat(male, "WGWolfmedSneeze", ignoreActionBlocker: true);
             chat.TryEmoteWithoutChat(female, "WGWolfmedSneeze", ignoreActionBlocker: true);
             chat.TryEmoteWithoutChat(ipc, "WGWolfmedSneeze", ignoreActionBlocker: true);
+            server.CfgMan.SetCVar(WGLightSoundCVars.Enabled, WGLightSoundCVars.Enabled.DefaultValue);
 
             Assert.Multiple(() =>
             {

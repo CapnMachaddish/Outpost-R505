@@ -134,7 +134,6 @@ the species' own when there is none. `MessageSoundTest` fails when a playable sp
   - an unknown message sound becomes the species' own
 - [`Resources/Audio/_FarHorizons/Voice/`](../../../Resources/Audio/_FarHorizons/Voice/): Robotic voice packs for the scream and laugh picker, ported from HardLight (Far Horizons).
 - [`Resources/Prototypes/_HL/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/_HL/Voice/speech_emote_sounds.yml): Meridian weh
-- [`Resources/Prototypes/_Mono/Voice/speech_emote_sounds.yml`](../../../Resources/Prototypes/_Mono/Voice/speech_emote_sounds.yml): Meridian weh
 - [`Resources/Prototypes/Entities/Mobs/Species/moth.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/moth.yml): HardLight's moth chatter as the species' message sound
 - [`Resources/Prototypes/SoundCollections/emotes.yml`](../../../Resources/Prototypes/SoundCollections/emotes.yml): Meridian weh for every species
 - [`Resources/Prototypes/Voice/speech_emotes.yml`](../../../Resources/Prototypes/Voice/speech_emotes.yml): *weh triggers, ported from Meridian

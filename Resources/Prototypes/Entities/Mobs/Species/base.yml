@@ -114,6 +114,7 @@
     slowModifier: 2
     superSlowModifier: 4
   - type: AffectableByWeeds
+  - type: WGMeleeCombatant # WOLFGATE(MeleeCombat): species fight with guard, parry, dodge and windups
   - type: HumanoidAppearance
     species: Human
   - type: SlowOnDamage
@@ -277,6 +278,8 @@
   # Mono
   - type: ShipNpcTarget
     needGrid: NoGrid
+  # WOLFGATE(Wolfmed): every species gives CPR; one with no lungs gives chest compressions alone.
+  - type: CPRTraining
 
 - type: entity
   save: false

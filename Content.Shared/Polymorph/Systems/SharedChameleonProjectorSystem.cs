@@ -261,7 +261,11 @@ public abstract partial class SharedChameleonProjectorSystem : EntitySystem
         xform.NoLocalRotation = false;
         WGUnanchorUser(ent, xform); // WOLFGATE: unanchoring left the mob a Dynamic body it could not walk
 
-        Del(ent.Comp.Disguise);
+        // WOLFGATE START: a disguise already going with its user's map was deleted a second time
+        // Del(ent.Comp.Disguise);
+        if (!TerminatingOrDeleted(ent.Comp.Disguise))
+            Del(ent.Comp.Disguise);
+        // WOLFGATE END
         RemComp<ChameleonDisguisedComponent>(ent);
         return true;
     }

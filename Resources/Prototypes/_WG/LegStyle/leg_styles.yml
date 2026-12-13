@@ -242,7 +242,8 @@
     RLeg: MobReptilianRLeg
     LFoot: MobReptilianLFoot
     RFoot: MobReptilianRFoot
-  displacementSlots: [ jumpsuit, shoes ]
+  # outerClothing with no map: the species' digitigrade suit map isn't for these legs
+  displacementSlots: [ jumpsuit, shoes, outerClothing ]
   femaleDisplacements:
     jumpsuit:
       sizeMaps:

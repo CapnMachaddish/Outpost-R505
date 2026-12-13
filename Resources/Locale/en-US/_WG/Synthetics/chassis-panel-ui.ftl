@@ -79,6 +79,7 @@ wg-chassis-ui-tip-band-charge = Charge left in the power cell. At zero the chass
 wg-chassis-ui-tip-vital = Pulling this stops the chassis (pump) or ends the mind (core).
 
 wg-chassis-ui-tip-isolate = Cuts the limb's servos and sensors. The limb does nothing and its wounds put no pain on the chassis. RESTORE reverses it.
+wg-chassis-ui-tip-isolate-carrier = Disconnects the servos and sensors of this part and of all limbs attached to it. These limbs do not operate, and their wounds put no pain on the chassis. To connect them again, use RESTORE.
 wg-chassis-ui-tip-restore = Powers the limb's servos and sensors again. Its wounds count towards the sensor load once more.
 wg-chassis-ui-tip-detach = Releases the limb's coupling so it comes off in one piece. Click it on the body to seat it again; it runs loose until a cable coil recouples it.
 wg-chassis-ui-tip-disconnect = Pulls the component out of the chassis. Needs the bay open. A vital one asks you to confirm.

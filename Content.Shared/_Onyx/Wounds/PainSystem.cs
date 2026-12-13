@@ -175,6 +175,9 @@ public sealed partial class PainSystem : EntitySystem
     // private FixedPoint2 GetPainBeforeAdrenaline(Entity<PainComponent> entity)
     private FixedPoint2 GetPainBeforeAdrenaline(Entity<PainComponent> entity, bool wgThroughNumbness = false)
     {
+        if (entity.Comp.Value <= FixedPoint2.Zero) // WOLFGATE(Performance): no pain reads zero whatever numbs or suppresses it
+            return FixedPoint2.Zero;
+
         // if (IsPainNumb(entity.Owner))
         if (!wgThroughNumbness && IsPainNumb(entity.Owner))
             return FixedPoint2.Zero;
@@ -290,7 +293,7 @@ public sealed partial class PainSystem : EntitySystem
         }
 
         var pain = GetPain((entity.Owner, entity.Comp));
-        var rearmPain = GetPainBeforeAdrenaline(entity);
+        var rearmPain = pain; // WOLFGATE(Performance): the same reading as GetPainBeforeAdrenaline(entity) since adrenaline stopped counting
 
         if (rearmPain < _wolfmedPain.ShockRearm) // WOLFGATE(Wolfmed): M1a: CVar
         {

@@ -59,7 +59,11 @@ public sealed partial class ProjectileSystem
     {
         SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(WgOnBeforeSolve);
         SubscribeLocalEvent<WGSweepHoldComponent, PreventCollideEvent>(WgOnHeldPreventCollide);
+        Subs.CVar(_wgCfg, CVars.MaxLinVelocity, value => _wgMaxLinVelocity = value, true);
     }
+
+    /// <summary>The physics speed limit, read once instead of per round per pass.</summary>
+    private float _wgMaxLinVelocity;
 
     /// <summary>A held round hits only what the sweep found first in its way, not what stands behind it.</summary>
     private void WgOnHeldPreventCollide(Entity<WGSweepHoldComponent> ent, ref PreventCollideEvent args)
@@ -264,7 +268,7 @@ public sealed partial class ProjectileSystem
         // A grid can reach the path from as far as it moves in a tick at the physics speed limit.
         var world = velocity + frameVelocity;
         var bounds = Box2.FromTwoPoints(from.Position, from.Position + world * frameTime)
-            .Enlarged(_wgCfg.GetCVar(CVars.MaxLinVelocity) * frameTime);
+            .Enlarged(_wgMaxLinVelocity * frameTime);
         _wgMap.FindGridsIntersecting(from.MapId, bounds, ref _wgSweepGrids);
 
         foreach (var grid in _wgSweepGrids)

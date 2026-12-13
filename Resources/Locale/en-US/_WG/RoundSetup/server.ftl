@@ -7,3 +7,4 @@ wg-round-setup-error-wreck = No surviving floor is available on this group's wre
 wg-round-setup-request-sent = Your join request has been sent to the host.
 wg-round-setup-invited = You have been invited to a crew. Open Crew Setup to respond.
 wg-round-setup-error-round-mode = This round mode controls its own spawns and cannot support a crash start.
+wg-round-setup-error-xeno = Xenos belong to the hive and can't found a crew.

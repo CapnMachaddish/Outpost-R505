@@ -190,12 +190,15 @@
   organ: WGAugmentScrubberLiver
   price: 150000
 
+# The hearts: a Moyo's macrochondria sits in the heart slot, and without it the membrane never seals against vacuum and
+# the plasma diet is gone, so a Moyo can't pick one.
 - type: wgAugment
   id: WGAugmentPDVHeart
   slot: Heart
   kind: Organ
   organ: OrganPDVAdvancedHeart
   price: 250000
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentSakimotoHeart
@@ -204,6 +207,7 @@
   organ: OrganHeartMMCSakimoto
   price: 500000
   order: 10
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentShuntHeart
@@ -212,6 +216,7 @@
   organ: OrganHeartTSFShunt
   price: 750000
   order: 10
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentLeukoSandevistan
@@ -220,6 +225,7 @@
   organ: OrganHeartTSFSandevistan
   price: 1500000
   order: 20
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentSandevistan
@@ -228,6 +234,7 @@
   organ: OrganHeartSandevistan
   price: 2500000
   order: 20
+  speciesBlacklist: [ WGMoyo ]
 
 - type: wgAugment
   id: WGAugmentLeftMantisBlade

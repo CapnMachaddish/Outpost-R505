@@ -14,6 +14,7 @@
   - Goblin # Frontier
   - Vulpkanin # DeltaV
   - WGCanine # WOLFGATE(Species)
+  - WGMoyo # WOLFGATE(Moyo)
   - Harpy # DeltaV
   - Felinid # DeltaV
   - Felionoid # WOLFGATE(Species): ported from HardLight/Starlight
@@ -29,7 +30,6 @@
   - IPC # EE
   - Rodentia # DeltaV
   - Tajaran # Goobstation
-  - Hydrakin # Monolith/Obelisk
   - Feroxi
   - Flight # CE
 
@@ -92,8 +92,3 @@
   id: Tajaran
   name: species-name-tajaran
   text: "/ServerInfo/Guidebook/Mobs/Tajaran.xml"
-
-- type: guideEntry
-  id: Hydrakin
-  name: species-name-hydrakin
-  text: "/ServerInfo/Guidebook/Mobs/Hydrakin.xml"

@@ -5,7 +5,8 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.Chimera;
 
 /// <summary>
-/// Passes unless the target is a body still on its <see cref="ChimeraTurnCooldownComponent"/> cooldown.
+/// Passes unless the target is a medical bounty patient or a body still on its
+/// <see cref="ChimeraTurnCooldownComponent"/> cooldown.
 /// </summary>
 [UsedImplicitly]
 public sealed partial class ChimeraTurnReady : EntityEffectCondition

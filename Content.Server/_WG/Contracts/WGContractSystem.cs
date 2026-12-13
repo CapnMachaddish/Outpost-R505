@@ -98,6 +98,7 @@ public sealed partial class WGContractSystem : EntitySystem
         InitializeObjectives();
         InitializeUi();
         InitializePersistence();
+        InitializeDropPods();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -241,6 +242,10 @@ public sealed partial class WGContractSystem : EntitySystem
         if (held >= slots)
             return Loc.GetString("wg-contract-locked-full", ("max", slots));
 
+        // Kept on the board while every site is taken, rather than lost when it fails to start.
+        if (proto.Objective.Planet is { } planet && proto.Objective is not (WGContractSweep or WGContractSupply) && !SiteOpen(contract, planet))
+            return Loc.GetString("wg-contract-locked-no-site");
+
         return null;
     }
 
@@ -252,12 +257,14 @@ public sealed partial class WGContractSystem : EntitySystem
 
         // Only at a board its contractor posts on, since cargo spawns beside the board.
         if (!_contracts.TryGetValue(id, out var contract) || contract.Status != WGContractStatus.Offered
-            || _proto.Index(_proto.Index(contract.Prototype).Contractor).Board
-               != (CompOrNull<WGContractBoardComponent>(board)?.Board ?? WGContractBoards.Central))
+            || !BoardPosts(board, contract))
             return Loc.GetString("wg-contract-error-gone");
 
         if (Locked(holder, contract, mob) is { } locked)
             return locked;
+
+        if (!FieldSiteOpen(board, contract))
+            return Loc.GetString("wg-contract-locked-no-site");
 
         if (contract.Deposit > 0 && !_bank.TryBankWithdraw(mob, contract.Deposit))
             return Loc.GetString("wg-contract-error-deposit", ("deposit", contract.Deposit));
@@ -280,14 +287,33 @@ public sealed partial class WGContractSystem : EntitySystem
     private string? Begin(EntityUid mob, WGContractHolder holder, WGContract contract, EntityUid board)
     {
         var now = _timing.CurTime;
+        var offerDeadline = contract.Deadline;
+        // A start that rolls another world must not leave the offer pointing there when it fails.
+        var offerGround = contract.PlanetGround;
+        var offerWorld = contract.PlanetWorld;
         contract.Status = WGContractStatus.Active;
         contract.User = holder.User;
         contract.Character = holder.Character;
         contract.Company = CompOrNull<CompanyComponent>(mob)?.CompanyName.Id;
         contract.Accepted = now;
         contract.Deadline = now + contract.Duration;
-        if (!TryStart(contract, board))
+        bool started;
+        _starting = mob;
+        try
         {
+            started = TryStart(contract, board);
+        }
+        finally
+        {
+            _starting = null;
+        }
+
+        if (!started)
+        {
+            Log.Warning($"Contract #{contract.Id} {contract.Prototype} could not start for {ToPrettyString(mob)} on map {Transform(mob).MapID}: "
+                        + $"world {contract.PlanetWorld ?? "none"}, held site {contract.PreferredSite?.ToString() ?? "none"}.");
+            _adminLog.Add(LogType.Action, LogImpact.Low,
+                $"{ToPrettyString(mob):player} could not start contract #{contract.Id} {contract.Prototype}: world {contract.PlanetWorld ?? "none"}, held site {contract.PreferredSite?.ToString() ?? "none"}");
             if (contract.Deposit > 0)
                 _bank.TryBankDeposit(mob, contract.Deposit);
 
@@ -296,17 +322,38 @@ public sealed partial class WGContractSystem : EntitySystem
             contract.Status = WGContractStatus.Offered;
             contract.User = null;
             contract.Character = string.Empty;
+            contract.Company = null;
+
+            // A planetside offer whose sites are all taken stays up for when one comes free.
+            if (_proto.Index(contract.Prototype).Objective.Planet != null)
+            {
+                contract.Deadline = offerDeadline;
+                contract.Site = null;
+                contract.SiteBounds = null;
+                contract.PlanetGround = offerGround;
+                contract.PlanetWorld = offerWorld;
+                // Cleanup let a chain link's held site go; it keeps it while it stays on the board.
+                RestoreHeld(contract);
+                _dirty = true;
+                return Loc.GetString("wg-contract-error-no-site");
+            }
+
             RemoveOffer(contract);
             return Loc.GetString("wg-contract-error-start");
         }
 
+        // Read before a parcel is handed over: where the cargo was just left, which a PDA taker may be far from.
+        contract.Pickup = contract.Items.Select(item => _station.GetOwningStation(item)).FirstOrDefault(station => station != null);
         if (contract.Items.FirstOrDefault() is { Valid: true } parcel && HasComp<WGContractParcelComponent>(parcel))
             HandParcel(parcel, mob);
 
         _nextOffer[_proto.Index(contract.Prototype).Contractor] = now + RefillDelay;
         _adminLog.Add(LogType.Action, LogImpact.Low,
-            $"{ToPrettyString(mob):player} accepted contract #{contract.Id} {contract.Prototype} for {contract.Reward}, deposit {contract.Deposit}");
+            $"{ToPrettyString(mob):player} accepted contract #{contract.Id} {contract.Prototype} for {contract.Reward}, deposit {contract.Deposit}, "
+            + $"cargo at {(contract.Pickup is { } pickup ? ToPrettyString(pickup) : "none")}");
         Tell(holder, Loc.GetString("wg-contract-accepted", ("title", Title(contract)), ("deadline", (int) contract.Duration.TotalMinutes)));
+        if (contract.Pickup is { } cargo && contract.Items.Any(item => !HasComp<WGContractParcelComponent>(item)))
+            Tell(holder, Loc.GetString("wg-contract-accepted-cargo", ("station", StationName(cargo))));
         _dirty = true;
         return null;
     }
@@ -333,13 +380,15 @@ public sealed partial class WGContractSystem : EntitySystem
         var proto = _proto.Index(contract.Prototype);
         // Read before End clears the contract's items and gives its site back.
         contract.Reward += ArtifactBonus(contract);
-        var site = (contract.PlanetGround, contract.PlanetWorld, contract.PlanetSite);
+        var site = (contract.PlanetGround, contract.PlanetWorld, contract.PlanetSite ?? SweepEndSite(contract));
         End(contract, WGContractStatus.Completed);
 
         var crew = PaidCrew(holder);
-        var pool = CrewPool(contract.Reward, proto, crew.Count);
-        var share = pool / crew.Count;
-        var remainder = pool - share * crew.Count;
+        var pool = CrewPool((int) Math.Round(contract.Reward * contract.PayFactor), proto, crew.Count);
+        // A crew that shrank below the minimum is paid the minimum crew's shares; the missing members' go unpaid.
+        var shares = Shares(proto, crew.Count);
+        var share = pool / shares;
+        var remainder = pool - share * shares;
         foreach (var member in crew)
         {
             var earned = share + (member == holder ? remainder : 0);
@@ -371,7 +420,7 @@ public sealed partial class WGContractSystem : EntitySystem
         PostFollowUp(holder, proto, site);
 
         _adminLog.Add(LogType.Action, LogImpact.Low,
-            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {crew.Count} ways, deposit {contract.Deposit} returned");
+            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {shares} ways among {crew.Count}, deposit {contract.Deposit} returned");
     }
 
     /// <summary>Ends a live contract that failed: the deposit is lost and standing falls.</summary>
@@ -383,6 +432,8 @@ public sealed partial class WGContractSystem : EntitySystem
         var holder = new WGContractHolder(user, contract.Character);
         End(contract, WGContractStatus.Failed);
         Tell(holder, Loc.GetString("wg-contract-failed", ("title", Title(contract)), ("reason", Loc.GetString(reason))));
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"Contract #{contract.Id} {contract.Prototype} held by {holder.Character} ({user}) failed: {reason}, deposit {contract.Deposit} lost");
     }
 
     /// <summary>Calls off a live contract through no fault of its holder and returns the deposit.</summary>
@@ -398,6 +449,8 @@ public sealed partial class WGContractSystem : EntitySystem
 
         Tell(holder, Loc.GetString("wg-contract-void", ("title", Title(contract)), ("reason", Loc.GetString(reason)),
             ("deposit", contract.Deposit)));
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"Contract #{contract.Id} {contract.Prototype} held by {holder.Character} ({user}) was called off: {reason}, deposit {contract.Deposit} returned");
     }
 
     /// <summary>Closes a live contract, clears what it put in the world and files it in its holder's history.</summary>
@@ -485,8 +538,14 @@ public sealed partial class WGContractSystem : EntitySystem
     {
         foreach (var contract in _contracts.Values.ToList())
         {
-            if (contract.Status != WGContractStatus.Offered || now < contract.Deadline && !TerminatingOrDeleted(contract.Home))
+            if (contract.Status != WGContractStatus.Offered)
                 continue;
+
+            if (now < contract.Deadline && !TerminatingOrDeleted(contract.Home) && !QuarryLost(contract))
+            {
+                PriceHunt(contract);
+                continue;
+            }
 
             // A follow-up never held a board slot, so its expiry doesn't hold the contractor back.
             if (contract.ReservedFor != null)
@@ -566,8 +625,12 @@ public sealed partial class WGContractSystem : EntitySystem
         return contract;
     }
 
-    /// <summary>An offer from a template with its ends, counts and pay fixed, or null if the round cannot give it.</summary>
-    private WGContract? Build(WGContractPrototype template, Dictionary<string, EntityUid> homes, EntityUid board, TimeSpan now)
+    /// <summary>
+    /// An offer from a template with its ends, counts and pay fixed, or null if the round cannot give it. A chain link
+    /// passes the site its last link held, so a planetside roll keeps it.
+    /// </summary>
+    private WGContract? Build(WGContractPrototype template, Dictionary<string, EntityUid> homes, EntityUid board, TimeSpan now,
+        (EntityUid Ground, string World, int Index)? held = null)
     {
         if (!homes.TryGetValue(template.Contractor, out var home))
             return null;
@@ -583,10 +646,18 @@ public sealed partial class WGContractSystem : EntitySystem
             Deadline = now + OfferLifetimeMin + (OfferLifetimeMax - OfferLifetimeMin) * _random.NextDouble(),
         };
 
+        if (held is { } site)
+        {
+            contract.PlanetGround = site.Ground;
+            contract.PlanetWorld = site.World;
+            contract.PreferredSite = site.Index;
+        }
+
         if (!TryRoll(contract, template, homes, board))
             return null;
 
-        contract.Reward = (int) Math.Round(contract.Reward / 50.0) * 50;
+        // Fixed with the rest of the pay, so the board shows what the job pays.
+        contract.Reward = (int) Math.Round(contract.Reward * HazardPay(contract) / 50.0) * 50;
         _nextId++;
         return contract;
     }

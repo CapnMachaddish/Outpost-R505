@@ -157,8 +157,9 @@ public sealed partial class WGEncounterTest
             var raiderAt = Server.System<SharedTransformSystem>().GetWorldPosition(ship.Grid);
             var bearing = ClearBearing(guns);
             Assert.That(bearing, Is.Not.Null, "No bearing clears the raider's own hull for both of its guns.");
+            // Turned square to the shot: a harpoon glances off a face it strikes at a slant.
             Assert.That(SEntMan.System<MapLoaderSystem>().TryLoadGrid(MapData.MapId, path, out var loaded,
-                offset: raiderAt + bearing!.Value * 120f), Is.True);
+                offset: raiderAt + bearing!.Value * 120f, rot: bearing.Value.ToAngle()), Is.True);
             target = loaded!.Value.Owner;
             Server.System<WGShipDisablerSystem>().SetTarget(ship.Grid, target);
         });

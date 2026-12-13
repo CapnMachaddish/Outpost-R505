@@ -4,7 +4,7 @@
   id: QJ490classic
   parent: BaseVessel
   name: GS QJ-490 Classic
-  description: Comes with 4 Type-54 autopulsars and a bomb bay. Rather fast to accelerate but lacking in missile countermeasures. After it's decomissioning from the TSFMC fleet, GS purchased and... Wait, isn't this just the Solarian variant?
+  description: Comes with 4 Type-54 autopulsars and a bomb bay. Rather fast to accelerate but lacking in missile countermeasures. After it's decomissioning from the TSFMC fleet, GS purchased and... Wait, isn't this just the UN variant? # WOLFGATE(LoreBook): the UN name; was "Solarian"
   price: 43000 # Appraisal was at 32K
   category: Small
   shuttlePath: /SharedMaps/_Mono/Shuttles/CivilianMil/qj490.yml

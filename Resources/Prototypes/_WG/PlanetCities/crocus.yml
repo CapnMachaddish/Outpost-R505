@@ -34,6 +34,8 @@
     SpawnMobWeaponTurretLaserPDVCrocus: WGWeaponTurretLaserPDV
     SpawnMobWeaponTurretLaserTSFMCCrocus: WeaponTurretLaserTSFMC
     SpawnMobWeaponTurretPDV: WeaponTurretPDV
+    # The bare computer on the reception counter by the north-west glass door becomes the world's field contracts board.
+    ComputerTabletopFrame: WGContractBoardPlanetsideTabletop
   # Crocus's streets get the world's road surface.
   replaceTiles:
     FloorAsphalt: RMCPlanetHybrisaAsphalt

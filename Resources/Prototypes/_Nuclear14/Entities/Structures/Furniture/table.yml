@@ -281,19 +281,31 @@
 - type: entity
   parent: N14TableCasinoCards
   id: N14TableCasinoPool
-  name: pool table
+  # WOLFGATE(Billiards) START: named and drawn as a playable billiards table, its balls on the felt
+  # name: pool table
+  name: billiards table
+  # WOLFGATE END
   description: A fancy table for playing pool at.
   components:
   - type: Sprite
     sprite: _Nuclear14/Structures/Furniture/64x64_furniture.rsi
-    state: table_pool
-  # WOLFGATE(Pool): playable 8-ball
-  - type: WGPoolTable
-    range: 2.5
+    # WOLFGATE(Billiards) START: a balls layer over the felt
+    # state: table_pool
+    layers:
+    - state: table_pool
+    - sprite: _WG/Billiards/billiards_table.rsi
+      state: balls
+      map: ["enum.WGBilliardsTableLayers.Balls"]
+      visible: false
+    # WOLFGATE END
+  # WOLFGATE(Billiards): playable billiards
+  - type: WGBilliardsTable
+    felt: -0.65625,-0.1875,0.65625,0.4375 # WOLFGATE(Billiards): where its felt is
+  - type: WGBilliardsCueRack # WOLFGATE(Billiards): a rack of cues
   - type: UserInterface
     interfaces:
-      enum.WGPoolUiKey.Key:
-        type: PoolBoundUserInterface
+      enum.WGBilliardsUiKey.Key:
+        type: BilliardsBoundUserInterface
         interactionRange: 2.5
 
 - type: entity

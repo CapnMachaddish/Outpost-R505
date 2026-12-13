@@ -8,5 +8,5 @@ namespace Content.Shared._WG.Xenonids.CriticalGrace;
 public sealed partial class CriticalGraceTimeComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public TimeSpan GraceDuration = TimeSpan.FromSeconds(1);
+    public TimeSpan GraceDuration = TimeSpan.FromSeconds(0.5);
 }

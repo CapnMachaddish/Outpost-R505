@@ -43,6 +43,7 @@ public static partial class PoolManager
         ("wg.planet_site_stash", "false"), // WOLFGATE(Dormancy): tests look at a formed world's sites with nobody near
         ("wg.planet_cargo_hub_chance", "0"), // WOLFGATE(PlanetCargoHubs): a hub would take the room other tests' sites expect
         ("wg.caverns", "false"), // WOLFGATE(Caverns): tests that want a cavern turn caverns on themselves
+        ("wg.planet_warrants", "false"), // WOLFGATE(PlanetWarrants): warrants would spawn hunted creatures on other tests' worlds
         ("wg.net.map_scoped_grids", "false"), // WOLFGATE(NetTraffic): test maps have no viewer, and the pair waits for the client to get them
         ("wg.encounters.vote", "false"), // WOLFGATE(Encounters): a round-restart vote throws on a dummy session's join
         (CCVars.AutoVoteEnabled.Name, "false"), // WOLFGATE: a round-restart vote throws on a dummy session's join
@@ -52,9 +53,14 @@ public static partial class PoolManager
         ("wolfmed.arrest_collapse_seconds", "0"), // WOLFGATE(Wolfmed): arrest tests expect the collapse at once; the collapse test turns it on
         ("wg.companies.create_fee", "0"), // WOLFGATE(Companies): tests check balances without the creation fee
         ("wg.ghost.orbit_share_seconds", "0"), // WOLFGATE(Ghost): tests read the orbit list right after changing the world
+        ("wg.atmos.unattended_slowdown", "1"), // WOLFGATE(Performance): test grids have nobody near and expect full-speed atmos
         ("wg.shipyard.async_purchase", "false"), // WOLFGATE(Performance): purchase tests check the ship the moment they buy it
+        ("wg.solutions.lazy", "true"), // WOLFGATE(LazySolutions): off by default, on here so every test runs against it
+        ("wg.grid_delete_budget_ms", "0"), // WOLFGATE(Performance): tests check a removed hull is gone the tick it goes; spread deletion has its own tests
         ("wolfmed.infection_slow_seconds", "5"), // WOLFGATE(Wolfmed): tests watch a corpse's infection over a few seconds of ticks
+        ("wg.unstuck.auto_seconds", "0"), // WOLFGATE(Unstuck): tests put players in walls; the unstuck test turns it on
         ("wg.speech.vacuum_whisper", "false"), // WOLFGATE(Speech): test maps have no air; the vacuum speech test turns it on
+        ("wg.faction_lock.record", "false"), // WOLFGATE(FactionLock): a faction spawn would lock the pooled character for later tests
         (CCVars.StorageLimit.Name, "1")// Frontier: test failures with multiple storage
     };
 }

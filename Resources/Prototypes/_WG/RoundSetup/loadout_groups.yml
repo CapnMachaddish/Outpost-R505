@@ -79,11 +79,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewMedicalDoctorOuterClothing
@@ -118,11 +123,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewAtmosphericTechnicianOuterClothing
@@ -136,11 +146,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewChemistOuterClothing
@@ -176,11 +191,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewParamedicOuterClothing
@@ -214,11 +234,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewSalvageSpecialistOuterClothing
@@ -234,11 +259,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewScientistOuterClothing
@@ -254,11 +284,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewCargoTechnicianOuterClothing
@@ -274,11 +309,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewBotanistOuterClothing
@@ -291,11 +331,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewChefOuterClothing
@@ -312,11 +357,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewBartenderOuterClothing
@@ -330,11 +380,16 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour
 
 - type: loadoutGroup
   id: WGShipCrewJanitorOuterClothing
@@ -347,8 +402,13 @@
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
+  - WGLoadoutMoyoAbyssHardsuit
   - ContractorClothingOuterHardsuitVoidParamed
   - ContractorClothingOuterHardsuitAtmos
   - ContractorClothingOuterHardsuitEngineering
   - ContractorClothingOuterHardsuitSalvage
   - ContractorClothingOuterHardsuitSpatio
+  # The Moyo wardrobe, for every species (kept in step with the job outer groups).
+  - WGLoadoutMoyoAbyssCartelOvercoat
+  - WGLoadoutMoyoAbyssFormal
+  - WGLoadoutMoyoAbyssScoutArmour

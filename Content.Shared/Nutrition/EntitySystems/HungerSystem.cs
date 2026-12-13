@@ -24,6 +24,7 @@ public sealed partial class HungerSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
     [Dependency] private SharedJetpackSystem _jetpack = default!;
+    [Dependency] private Robust.Shared.Network.INetManager _wgNet = default!; // WOLFGATE(Performance): tells the server's walk from the client's
 
     private static readonly ProtoId<SatiationIconPrototype> HungerIconOverfedId = "HungerIconOverfed";
 
@@ -49,7 +50,7 @@ public sealed partial class HungerSystem : EntitySystem
         SetHunger(uid, amount, component);
     }
 
-    private void OnShutdown(EntityUid uid, HungerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, HungerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         _alerts.ClearAlertCategory(uid, component.HungerAlertCategory);
     }
@@ -159,7 +160,7 @@ public sealed partial class HungerSystem : EntitySystem
 
         if (component.HungerThresholdDecayModifiers.TryGetValue(component.CurrentThreshold, out var modifier))
         {
-            component.ActualDecayRate = component.BaseDecayRate * modifier;
+            component.ActualDecayRate = component.BaseDecayRate * modifier * _wgShape.Needs(uid); // WOLFGATE(BodyRig): a large body eats more
             SetAuthoritativeHungerValue((uid, component), GetHunger(component));
         }
 
@@ -262,12 +263,20 @@ public sealed partial class HungerSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // WOLFGATE(Performance) START: every third tick, as finding what's due walks them all and the timer keeps the rate
+        // Not on a client, which predicts its own threshold, and the speed that goes with it, afresh each tick.
+        if (_wgNet.IsServer && _timing.CurTick.Value % 3 != 2)
+            return;
+        // WOLFGATE END
+
         var query = EntityQueryEnumerator<HungerComponent>();
         while (query.MoveNext(out var uid, out var hunger))
         {
             if (_timing.CurTime < hunger.NextThresholdUpdateTime)
                 continue;
-            hunger.NextThresholdUpdateTime = _timing.CurTime + hunger.ThresholdUpdateRate;
+            // WOLFGATE(Performance): a tick early, as a visit comes a tick late on average
+            // hunger.NextThresholdUpdateTime = _timing.CurTime + hunger.ThresholdUpdateRate;
+            hunger.NextThresholdUpdateTime = _timing.CurTime + hunger.ThresholdUpdateRate - _timing.TickPeriod;
 
             UpdateCurrentThreshold(uid, hunger);
             DoContinuousHungerEffects(uid, hunger);

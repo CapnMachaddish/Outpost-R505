@@ -31,6 +31,9 @@ public sealed class WGPlanetExpeditionActive
     /// <summary>The hostiles spawned with them, removed if the mission ends unfinished.</summary>
     public List<EntityUid> Hostiles = new();
 
+    /// <summary>The ground chunks under the site, held loaded until the mission ends.</summary>
+    public List<Vector2i> HeldChunks = new();
+
     /// <summary>Whether the crew has reached the site; the clock runs from then, to <see cref="EndTime"/>.</summary>
     public bool Arrived;
 

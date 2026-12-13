@@ -5,4 +5,5 @@
   keycode: "]"
   frequency: 6907
   color: "#1fb0ff"
+  wgIcon: /Textures/_WG/ChatInput/Icons/microchip.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   longRange: true

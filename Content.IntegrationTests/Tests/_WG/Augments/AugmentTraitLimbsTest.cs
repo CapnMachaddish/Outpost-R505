@@ -37,13 +37,13 @@ public sealed class AugmentTraitLimbsTest
         {
             var traits = new[] { Trait };
             var choices = WGAugmentRules.Validate("Human",
-                new Dictionary<WGAugmentSlot, WGAugmentChoice> { [WGAugmentSlot.LeftHand] = new(Hand, "WGAugmentStyleCyborg") },
+                new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.LeftHand] = new(Hand, "WGAugmentStyleCyborg") },
                 traits,
                 proto,
                 factory);
-            var implants = WGAugmentRules.ValidateImplants("Human", choices, new[] { Blade }, traits, proto, factory);
-            Assert.That(choices.Keys, Is.EquivalentTo(new[] { WGAugmentSlot.LeftHand }));
-            Assert.That(implants, Is.EquivalentTo(new[] { Blade }), "The trait's arm didn't take the mantis blade.");
+            var implants = WGAugmentRules.ValidateImplants("Human", choices, new WGAugmentPick[] { Blade }, traits, proto, factory);
+            Assert.That(choices.Keys, Is.EquivalentTo(new WGAugmentPlace[] { WGAugmentSlot.LeftHand }));
+            Assert.That(implants, Is.EquivalentTo(new WGAugmentPick[] { Blade }), "The trait's arm didn't take the mantis blade.");
 
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human")
                 .WithTraitPreference(Trait, proto)

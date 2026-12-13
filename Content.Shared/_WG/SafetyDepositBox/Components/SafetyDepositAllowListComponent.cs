@@ -1,3 +1,4 @@
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Contraband;
 using Content.Shared.FixedPoint;
 using Content.Shared.Item;
@@ -10,7 +11,8 @@ namespace Content.Shared._WG.SafetyDepositBox.Components;
 
 /// <summary>
 /// What a safety deposit box takes beyond its storage blacklist, which stays absolute: refused prototypes never,
-/// restricted items only through the allow list, and reagents only of the listed groups or as the item spawns with them.
+/// restricted items only through the allow list, and reagents only those listed, of the listed groups or as the item
+/// spawns with them.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class SafetyDepositAllowListComponent : Component
@@ -51,6 +53,12 @@ public sealed partial class SafetyDepositAllowListComponent : Component
     /// </summary>
     [DataField]
     public HashSet<string> ReagentGroups = new();
+
+    /// <summary>
+    /// Reagents an item's solutions may hold in any amount, whatever their group.
+    /// </summary>
+    [DataField]
+    public HashSet<ProtoId<ReagentPrototype>> Reagents = new();
 
     /// <summary>
     /// Reagent groups items may hold beyond what they spawn with, up to this many units across the whole box.

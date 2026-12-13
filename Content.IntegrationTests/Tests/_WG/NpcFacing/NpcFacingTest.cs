@@ -2,11 +2,13 @@
 using System.Numerics;
 using System.Text;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server.CombatMode;
 using Content.Server.NPC.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Movement.Components;
 using Content.Shared.NPC;
+using Content.Shared.Standing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -25,7 +27,7 @@ public sealed class NpcFacingTest
     private static async Task<(TestMapData Map, EntityUid Player)> Rig(TestPair pair, int size = 12)
     {
         var server = pair.Server;
-        var map = await pair.CreateTestMap();
+        var map = await WolfmedGameTest.CreateTestMap(pair);
         EntityUid player = default;
         await server.WaitPost(() =>
         {
@@ -114,9 +116,8 @@ public sealed class NpcFacingTest
         var hits = 0;
         var lastDamage = 0f;
         var trace = new StringBuilder();
-        // NPC plans are made off the main thread, so a loaded machine can spend ticks waiting on one; run until the
-        // zombie has landed a few swings rather than for a fixed count, with a cap.
-        for (var tick = 0; tick < 1200 && (tick < 420 || hits < 3); tick++)
+        // Sample the approach and three swings before injuries can put the target on the floor.
+        for (var tick = 0; tick < 1200 && hits < 3; tick++)
         {
             await server.WaitRunTicks(1);
             await server.WaitPost(() =>
@@ -131,13 +132,14 @@ public sealed class NpcFacingTest
                 if (tick >= 15 && speed > 1.5f)
                     worstWalk = Math.Max(worstWalk, Off(pair, zombie, entMan.GetComponent<PhysicsComponent>(zombie).LinearVelocity));
 
-                // A zombie swing lands for far more than the airless room's wear on the player.
+                // Count a bite in melee range.
                 if (damage - lastDamage > 5f && toPlayer.Length() < 1.6f)
                 {
                     // The first swing can land as the zombie is still coming round from wherever it spawned looking.
                     if (hits++ > 0)
                         worstHit = Math.Max(worstHit, offPlayer);
-                    trace.Append($"\n tick {tick} hit: looking {offPlayer:0} degrees off the player, speed {speed:0.0}, {toPlayer.Length():0.0} tiles off");
+                    var down = server.System<StandingStateSystem>().IsDown(player) ? ", player down" : "";
+                    trace.Append($"\n tick {tick} hit: looking {offPlayer:0} degrees off the player, speed {speed:0.0}, {toPlayer.Length():0.0} tiles off{down}");
                 }
 
                 lastDamage = damage;
@@ -148,7 +150,7 @@ public sealed class NpcFacingTest
         {
             var noRotate = entMan.HasComponent<NoRotateOnMoveComponent>(zombie);
             Assert.That(entMan.HasComponent<ActiveNPCComponent>(zombie), Is.True, "The zombie never woke.");
-            Assert.That(hits, Is.GreaterThan(1), "The zombie never kept hitting the player.");
+            Assert.That(hits, Is.EqualTo(3), "The zombie never kept hitting the player.");
             Assert.That(worstWalk, Is.LessThan(60), $"The zombie walked up to {worstWalk:0} degrees off the way it looked (NoRotateOnMove: {noRotate}).");
             Assert.That(worstHit, Is.LessThan(60), $"The zombie hit the player looking up to {worstHit:0} degrees away (NoRotateOnMove: {noRotate}).{trace}");
         });

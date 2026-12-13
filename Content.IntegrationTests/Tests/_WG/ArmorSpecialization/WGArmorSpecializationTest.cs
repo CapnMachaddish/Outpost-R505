@@ -3,7 +3,7 @@ using System.Linq;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.ArmorSpecialization;
-using Content.Shared._WG.SoftShield;
+using Content.Shared._Mono.PersonalShield;
 using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
@@ -285,7 +285,7 @@ public sealed class WGArmorSpecializationTest
     }
 
     [Test]
-    public async Task LastHardShieldsAreSoft()
+    public async Task RetiredShieldSuitsCarrySpecializations()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -294,8 +294,57 @@ public sealed class WGArmorSpecializationTest
 
         await server.WaitAssertion(() =>
         {
-            foreach (var id in new[] { "ClothingOuterHardsuitViperGroupShield", "ClothingOuterHardsuitUIEnforcerMKII" })
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<WGSoftShieldComponent>(out _, factory), Is.True, id);
+            // The M92-X and MEDUSA keep built-in shields on the energy shield rules; WGEnergyShieldTest covers them.
+            var suits = new (string Id, string Specialization)[]
+            {
+                ("ClothingOuterHardsuitAshenElite", "WGBlastLiner"),
+                ("ClothingOuterHardsuitAshenElite", "WGAutoTourniquet"),
+                ("ClothingOuterHardsuitUIEnforcerMKII", "WGWoundWard"),
+            };
+
+            foreach (var (id, specialization) in suits)
+            {
+                var proto = prototypes.Index<EntityPrototype>(id);
+                Assert.That(proto.TryComp<PersonalShieldComponent>(out _, factory), Is.False, $"{id} still has a suit shield");
+                Assert.That(proto.Components.ContainsKey(specialization), Is.True, $"{id} lacks {specialization}");
+            }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Each main faction has a combat suit that clamps or prevents arterial bleeds.</summary>
+    [Test]
+    public async Task EveryFactionHasABleedSuit()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var prototypes = server.ResolveDependency<IPrototypeManager>();
+        var factory = server.ResolveDependency<IComponentFactory>();
+
+        await server.WaitAssertion(() =>
+        {
+            var suits = new[]
+            {
+                "ClothingOuterHardsuitM82b", // TSF
+                "ClothingOuterHardsuitPDVMedic", // PDV
+                "ClothingOuterHardsuitAshenElite", // PDV
+                "ClothingOuterHardsuitViperGroupStandard", // VG
+                "ClothingOuterHardsuitUsspM10", // USSP
+                "ClothingOuterHardsuitUIEnforcerMKII", // UI
+            };
+
+            Assert.Multiple(() =>
+            {
+                foreach (var id in suits)
+                {
+                    var proto = prototypes.Index<EntityPrototype>(id);
+                    var tourniquet = proto.TryComp<WGAutoTourniquetComponent>(out _, factory);
+                    var gel = proto.TryComp<WGWoundWardComponent>(out var ward, factory) &&
+                              ward.Blocks.Contains("WGWolfmedArterialBleedWound");
+                    Assert.That(tourniquet || gel, Is.True, $"{id} has neither an auto-tourniquet nor trauma gel");
+                }
+            });
         });
 
         await pair.CleanReturnAsync();

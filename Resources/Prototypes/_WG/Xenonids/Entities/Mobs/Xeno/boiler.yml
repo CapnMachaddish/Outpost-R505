@@ -43,8 +43,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      360: Critical
+      460: Dead
   - type: Xeno
     role: CMXenoBoiler
     actionIds:
@@ -72,7 +72,7 @@
     plasmaRegenOnWeeds: 7
   - type: XenoAcid
   - type: CMArmor
-    xenoArmor: 20
+    xenoArmor: 10
     explosionArmor: 20
   - type: XenoDevour
   - type: XenoZoom
@@ -88,17 +88,19 @@
     inject:
       RMCMolecularAcid: 6
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: XenoSprayAcid
     acid: XenoAcidSprayStrong
     barricadeDamage:
       types:
         Heat: 5
   - type: MeleeWeapon
+    armorPenetration: 0.3 # Wolfmed: higher castes' claws get through part of the armour
     damage:
-      groups:
-        Brute: 22.5
+      types:
+        Slash: 18
+        Piercing: 4.5
   - type: Tackle
     chance: 0.25
     stunMin: 3
@@ -219,8 +221,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      590: Critical
-      690: Dead
+      320: Critical
+      420: Dead
   - type: XenoZoom
     zoom: 1.8, 1.8
     offsetLength: 0
@@ -231,8 +233,8 @@
     inject:
       RMCMolecularAcid: 6
     tailDamage:
-      groups:
-        Brute: 30
+      types:
+        Piercing: 30
   - type: XenoAcidMine
   - type: XenoAcidShotgun
   - type: XenoDeployTraps

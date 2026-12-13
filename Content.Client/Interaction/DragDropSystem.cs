@@ -43,6 +43,7 @@ public sealed partial class DragDropSystem : SharedDragDropSystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private Content.Client._WG.BodyRig.BodyRigSystem _wgBodies = default!; // WOLFGATE(BodyRig)
 
     // how often to recheck possible targets (prevents calling expensive
     // check logic each update)
@@ -253,7 +254,7 @@ public sealed partial class DragDropSystem : SharedDragDropSystem
             dragSprite.Color = dragSprite.Color.WithAlpha(0.7f);
             // keep it on top of everything
             dragSprite.DrawDepth = (int) DrawDepth.Overlays;
-            if (!dragSprite.NoRotation)
+            if (!dragSprite.NoRotation || _wgBodies.IsWorn(_draggedEntity.Value)) // WOLFGATE(BodyRig): what a custom body wears at anchors is where it is in the facing copied
             {
                 _transformSystem.SetWorldRotationNoLerp(_dragShadow.Value, _transformSystem.GetWorldRotation(_draggedEntity.Value));
             }

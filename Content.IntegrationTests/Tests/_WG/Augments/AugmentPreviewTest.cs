@@ -32,7 +32,7 @@ public sealed class AugmentPreviewTest
         var humanoids = entities.System<SharedHumanoidAppearanceSystem>();
 
         var plain = HumanoidCharacterProfile.DefaultWithSpecies("Human");
-        var augmented = plain.WithAugments(new Dictionary<WGAugmentSlot, WGAugmentChoice>
+        var augmented = plain.WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>
         {
             [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleEEZengHu"),
             [WGAugmentSlot.LeftArm] = new("WGTestPreviewMissingLeftArm", null),

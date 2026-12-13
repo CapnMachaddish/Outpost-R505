@@ -12,7 +12,7 @@ public partial class ShuttleNavControl
     private const float WgDockHideHalfSize = 0.75f;
 
     /// <summary>The half-width a dock marker must reach on screen before dock names are drawn.</summary>
-    private const float WgDockNameHalfSize = 4f;
+    private const float WgDockNameHalfSize = 2f;
 
     /// <summary>
     /// A dock's square at its true size, or a minimum-size square on screen when that would be smaller. Null when the

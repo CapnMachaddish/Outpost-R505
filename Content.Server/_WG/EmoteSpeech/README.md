@@ -13,7 +13,7 @@ most 16 segments are made. `ChatSystem.WgTrySendEmoteSpeech` builds the line onc
 deaf) and sends it on the Emotes channel to everyone in voice range. Radio isn't involved: quotes in an emote don't
 transmit.
 
-The other way round, an action typed before speech takes the speech verb's place, on Local and on the radio:
+The other way round, an action typed before speech takes the speech verb's place, on Local, in a whisper and on the radio:
 `sighs over the frequency*Hey, where is everyone?` shows as `Name sighs over the frequency, "Hey, where is everyone?"`.
 - **Syntax (`WGSpeechAction`, Shared):** the text before a single asterisk, or between a leading pair
   (`*sighs* Hey`). A line with two asterisks and no leading one (`I *really* mean it`) is left alone. The action loses
@@ -23,8 +23,10 @@ The other way round, an action typed before speech takes the speech verb's place
   action has its own admin log line.
 - **How:** `ChatSystem.WgBeginSpeechAction` takes it off the message at the top of `SendEntitySpeak` and
   `SendEntityWhisper` (the radio path) and holds it for that one message; `ChatSystem.WrapMessage` and
-  `RadioSystem.WrapRadioMessage` use it as the verb. A whisper's own line has no verb, so whispering nearby shows only
-  the words.
+  `RadioSystem.WrapRadioMessage` use it as the verb. A whisper's wrap has "whispers" written into it rather than a verb,
+  so a whisper with an action swaps to a wrap that takes the action there (`ChatSystem.WgWhisperActionWrap`,
+  `wg-emote-speech-whisper-action-wrap`). A radio speaker repeating what it hears takes no action of its own: the
+  sender's was already taken off, and an asterisk left in the words is text.
 - **Emotes:** typing `*sighs*Hey` with Local selected goes to the Emotes channel as `sighs*Hey`; an emote without quotes
   that splits this way has the words after the asterisk quoted, so it speaks them. The composer's preview shows both.
 
@@ -63,6 +65,7 @@ The other way round, an action typed before speech takes the speech verb's place
   - the action was for this message only
   - an action before the words takes the radio verb's place
   - words in quotes in a typed emote are spoken aloud
+  - a whisper's action takes the place of "whispers"
 - [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs): an action typed before the words takes the verb's place
 
 <!-- WOLFGATE-GENERATED END -->

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Moyo leg and foot markings redrawn for the Moyo digitigrade legs, made for Wolfgate (Moyo art project). Same state names as moyo_markings.rsi.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "knee_rings_l_leg",
+      "directions": 4
+    },
+    {
+      "name": "knee_rings_r_leg",
+      "directions": 4
+    },
+    {
+      "name": "leg_seam_l_leg",
+      "directions": 4
+    },
+    {
+      "name": "leg_seam_r_leg",
+      "directions": 4
+    },
+    {
+      "name": "membrane_rim_l_foot",
+      "directions": 4
+    },
+    {
+      "name": "membrane_rim_l_leg",
+      "directions": 4
+    },
+    {
+      "name": "membrane_rim_r_foot",
+      "directions": 4
+    },
+    {
+      "name": "membrane_rim_r_leg",
+      "directions": 4
+    },
+    {
+      "name": "stockings_fade_l_foot",
+      "directions": 4
+    },
+    {
+      "name": "stockings_fade_l_leg",
+      "directions": 4
+    },
+    {
+      "name": "stockings_fade_r_foot",
+      "directions": 4
+    },
+    {
+      "name": "stockings_fade_r_leg",
+      "directions": 4
+    },
+    {
+      "name": "thigh_rings_l_leg",
+      "directions": 4
+    },
+    {
+      "name": "thigh_rings_r_leg",
+      "directions": 4
+    }
+  ]
+}

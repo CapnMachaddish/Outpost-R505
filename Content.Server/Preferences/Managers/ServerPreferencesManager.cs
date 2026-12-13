@@ -4,6 +4,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Database;
 using Content.Server.GameTicking; // WOLFGATE(InRoundCreator)
+using Content.Server._WG.BodyRig; // WOLFGATE(BodyRig)
+using Content.Server._WG.FactionLock; // WOLFGATE(FactionLock)
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
 using Robust.Server.Player;
@@ -184,6 +186,11 @@ namespace Content.Server.Preferences.Managers
             prefsData.Prefs = new PlayerPreferences(profiles, selected, curPrefs.AdminOOCColor);
             // WOLFGATE END
 
+            // WOLFGATE(BodyRig) START: its custom body is at hand when it spawns
+            if (profile is HumanoidCharacterProfile wgBodied)
+                _entityManager.System<BodyRigSystem>().Preload(wgBodied, session);
+            // WOLFGATE END
+
             if (ShouldStorePrefs(session.Channel.AuthType))
                 await _db.SaveCharacterSlotAsync(userId, profile, slot);
 
@@ -234,6 +241,7 @@ namespace Content.Server.Preferences.Managers
             arr.Remove(slot);
 
             prefsData.Prefs = new PlayerPreferences(arr, nextSlot ?? curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor);
+            _entityManager.System<WGFactionLockSystem>().ForgetSlot(userId, slot); // WOLFGATE(FactionLock): the deleted character's lock goes with it
 
             if (ShouldStorePrefs(message.MsgChannel.AuthType))
             {

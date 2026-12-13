@@ -82,6 +82,12 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
     /// </summary>
     public Action<EntityCoordinates>? OnRadarClick;
 
+    // WOLFGATE(LockOn): cursor moves raise their own event, apart from clicks.
+    /// <summary>
+    /// Raised on throttled cursor moves over the radar, separate from clicks so they cannot trigger lock requests.
+    /// </summary>
+    public Action<EntityCoordinates>? OnRadarCursorMove;
+
     private List<Entity<MapGridComponent>> _grids = new();
 
     // Mono - set if we want this to detect not from itself
@@ -1243,6 +1249,11 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
             case RadarBlipShape.Arrow:
                 DrawArrow(handle, position, bounds, color);
                 break;
+            // WOLFGATE(Pyramid) START: the Pyramid's own signature
+            case RadarBlipShape.WGPyramid:
+                WgDrawPyramidBlip(handle, position, bounds, color);
+                break;
+            // WOLFGATE END
         }
     }
 
@@ -1376,7 +1387,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 var labelDimensions = handle.GetDimensions(Font, state.LabelName, 0.9f);
                 // WOLFGATE(RadarLabels) START: dock names join the scope's shared tag layout.
                 // handle.DrawString(Font, (uiPosition / UIScale - labelDimensions / 2) * UIScale, state.LabelName, UIScale * 0.9f, _dockLabelColor);
-                WgBeginTag(uiPosition, (uiPosition / UIScale - labelDimensions / 2) * UIScale);
+                WgBeginTag(uiPosition, (uiPosition / UIScale - labelDimensions / 2) * UIScale, always: true); // a pilot lining up needs every berth's name
                 WgTagLine(handle, state.LabelName, UIScale * 0.9f, _dockLabelColor);
                 // WOLFGATE END
             }

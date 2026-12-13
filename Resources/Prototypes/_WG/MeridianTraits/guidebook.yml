@@ -1,0 +1,7 @@
+# How a hemophage feeds, hungers and is treated: a child of the Medical guide
+# (Resources/Prototypes/Guidebook/medical.yml).
+
+- type: guideEntry
+  id: WGHemophage
+  name: guide-entry-wg-hemophage
+  text: "/ServerInfo/_WG/MeridianTraits/Hemophage.xml"

@@ -9,7 +9,8 @@ namespace Content.Client._WG.Humanoid;
 
 /// <summary>
 /// Full-size editor for the character description, opened from the small box under the preview so long
-/// text is workable without the creator's preview column having to grow.
+/// text is workable without the creator's preview column having to grow. Other descriptions of the character, such as
+/// the cyborg one, use it with their own title.
 /// </summary>
 public sealed class WolfgateDescriptionWindow : DefaultWindow
 {
@@ -20,9 +21,9 @@ public sealed class WolfgateDescriptionWindow : DefaultWindow
     /// <summary>Raised on every keystroke, so the small box and the profile stay in step while typing.</summary>
     public Action<string>? OnTextChanged;
 
-    public WolfgateDescriptionWindow(string text, string placeholder)
+    public WolfgateDescriptionWindow(string text, string placeholder, string? title = null)
     {
-        Title = Loc.GetString("humanoid-profile-editor-flavortext-tab");
+        Title = title ?? Loc.GetString("humanoid-profile-editor-flavortext-tab");
         MinSize = new Vector2(620, 460);
 
         _edit = new TextEdit

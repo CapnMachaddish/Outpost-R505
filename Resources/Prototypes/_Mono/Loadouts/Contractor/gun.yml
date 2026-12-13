@@ -21,6 +21,7 @@
   - MercenaryKukriKnifeLoadout
   - MercenaryMacheteLoadout
   #WOLFGATE END
+  - WGLoadoutMoyoLaminarBlade # WOLFGATE(Moyo): the laminar cartel blade, beside the machete
   fallbacks:
   - ContractorMk32Loadout
 
