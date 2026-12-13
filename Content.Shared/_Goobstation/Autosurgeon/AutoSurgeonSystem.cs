@@ -269,8 +269,16 @@ public sealed partial class AutoSurgeonSystem : EntitySystem // WOLFGATE(Augment
         foreach (var (name, data) in comps)
         {
             var newComp = (Component)_componentFactory.GetComponent(name);
+            // WOLFGATE(Augments) START: an implant's damage buff joins the one a trait or a drug gave
+            // if (HasComp(ent, newComp.GetType()))
+            //     continue;
             if (HasComp(ent, newComp.GetType()))
+            {
+                if (_wgDamageBuffs.Merge(ent, data.Component))
+                    result.Add(name, data);
                 continue;
+            }
+            // WOLFGATE END
 
             newComp.Owner = ent;
             object? temp = newComp;

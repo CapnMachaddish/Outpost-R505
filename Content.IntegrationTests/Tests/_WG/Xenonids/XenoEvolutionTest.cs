@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Server._EinsteinEngines.Language;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Hive;
@@ -79,6 +80,7 @@ public sealed class XenoEvolutionTest
             Assert.That(entities.HasComponent<XenoComponent>(drone));
             Assert.That(entities.GetComponent<HiveMemberComponent>(drone).Hive, Is.EqualTo(hive), "The drone stays in the hive.");
             Assert.That(minds.TryGetMind(drone, out var droneMind, out _) && droneMind == mind, "The mind moves to the drone.");
+            Assert.That(entities.System<LanguageSystem>().CanUnderstand(drone, "TauCetiBasic"), "The drone understands its queen.");
         });
 
         await server.WaitAssertion(() =>

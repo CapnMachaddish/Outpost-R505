@@ -56,6 +56,7 @@ public sealed partial class TraitSystem : EntitySystem
 
             // Add all components required by the prototype
             EntityManager.AddComponents(args.Mob, traitPrototype.Components, false);
+            _wgDamageBuffs.Merge(args.Mob, traitPrototype.Components); // WOLFGATE(Traits): a second damage buff joins the first instead of being dropped
             EnsureComp<AppliedTraitsComponent>(args.Mob).Traits.Add(traitPrototype.ID); // Mono cloning trait reapply
 
             WgApplyTraitEffects(args.Mob, traitPrototype); // WOLFGATE(Traits): run the trait's data-driven effects

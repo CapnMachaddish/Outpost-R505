@@ -28,6 +28,13 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> EmpBodyDamage =
         CVarDef.Create("wolfmed.emp_body_damage", 120f, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Seconds after an EMP hurts a body's machine parts and cyberware before another one can, so a burst of EMP
+    /// rounds counts as one. Later pulses still switch cybernetics off. Zero lets every pulse hurt.
+    /// </summary>
+    public static readonly CVarDef<float> EmpBodyInterval =
+        CVarDef.Create("wolfmed.emp_body_interval", 5f, CVar.SERVERONLY);
+
     /// <summary>Health an EMP takes from each cybernetic organ in a body (25 is a whole organ). Zero turns it off.</summary>
     public static readonly CVarDef<float> EmpCyberOrganDamage =
         CVarDef.Create("wolfmed.emp_cyber_organ_damage", 5f, CVar.SERVERONLY);

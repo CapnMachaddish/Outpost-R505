@@ -53,7 +53,10 @@ public partial class SharedGunSystem
 
     private void OnRevolverGetAmmoCount(EntityUid uid, RevolverAmmoProviderComponent component, ref GetAmmoCountEvent args)
     {
-        args.Count += GetRevolverCount(component);
+        // WOLFGATE(Augments) START: rounds left to fire; the smartlink's count included spent casings
+        // args.Count += GetRevolverCount(component);
+        args.Count += GetRevolverUnspentCount(component);
+        // WOLFGATE END
         args.Capacity += component.Capacity;
     }
 

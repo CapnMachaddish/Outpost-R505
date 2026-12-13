@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Content.Client.UserInterface.Systems.Chat;
+using Content.Server._EinsteinEngines.Language;
 using Content.Server.Chat.Systems;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
@@ -55,6 +56,15 @@ public sealed class XenoHiveFixesTest
 
         await server.WaitAssertion(() =>
         {
+            // Before MakeSentient, which evolution and the larva queue never call.
+            var languages = entities.System<LanguageSystem>();
+            var queens = languages.GetLanguage(spawned.Single(xeno => xeno.Id == "CMXenoQueen").Uid).ID;
+            Assert.That(queens, Is.EqualTo(Basic), "The queen speaks the crew's language.");
+            foreach (var (id, uid) in spawned)
+            {
+                Assert.That(languages.CanUnderstand(uid, queens), $"{id} understands the queen.");
+            }
+
             foreach (var (id, uid) in spawned)
             {
                 MakeSentientCommand.MakeSentient(uid, entities, true, true);

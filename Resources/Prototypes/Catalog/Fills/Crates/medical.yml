@@ -72,7 +72,10 @@
     - id: ClothingMaskSterile
     - id: NitrousOxideTankFilled # Frontier
     - id: ClothingMaskBreathMedical # Frontier
-    - id: SawElectric # Frontier
+    # WOLFGATE(Wolfmed) START: a bonesetter in place of a second saw; the crate had nothing to set a bone with
+    # - id: SawElectric # Frontier
+    - id: Bonesetter
+    # WOLFGATE END
     # Shitmed Change
     - id: BoneGel
     - id: WGWolfmedSkinGraft # WOLFGATE(Wolfmed): W4: the graft step's tool, beside the bone gel it mirrors.

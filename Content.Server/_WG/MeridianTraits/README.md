@@ -7,8 +7,9 @@ Rad Fiend, Hardened Soles and the Canine and Avian speech traits.
 Entry points: the trait prototypes in `Resources/Prototypes/_WG/MeridianTraits/traits.yml`, and
 `WGPermanentDeafSystem`, which puts `DeafComponent` back after a knockout or a deaf status removes it.
 
-Fragility and Rad Fiend each add a `DamageProtectionBuff`, as Dermal Armor and Hardened Lymphocytes do. A mob only
-holds one, so these four are mutually exclusive.
+Fragility and Rad Fiend each add a `DamageProtectionBuff`, as Dermal Armor and Hardened Lymphocytes do. A mob holds
+one such component, so `WGDamageBuffSystem` (Traits) merges a second buff's modifiers into it under their own keys. The
+three traits are still mutually exclusive; the Dermal Armor implant goes with any of them.
 
 ## Hemophagia
 

@@ -97,6 +97,7 @@
     price: 50 # Frontier: 75<50 - TODO: material value rework
   - type: RequireProjectileTarget
   - type: AntiRottingContainer
+  - type: WolfmedBleedHoldContainer # WOLFGATE(Wolfmed): the patient inside doesn't bleed
   - type: Construction
     graph: MedicalPod
     node: medicalpod

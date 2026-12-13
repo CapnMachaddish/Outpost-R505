@@ -59,6 +59,8 @@
     - TauCetiBasic
     understands:
     - TauCetiBasic
+  # WOLFGATE: an evolved xeno or a queued larva is never made sentient, and without this it understands no language
+  - type: LanguageSpeaker
   - type: MobThresholds
     thresholds:
       0: Alive

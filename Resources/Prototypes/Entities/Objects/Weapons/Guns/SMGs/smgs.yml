@@ -5,6 +5,7 @@
   description: A rooty tooty point and shooty.
   abstract: true
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): no SMG needs both hands, so all of them fire beside a shield
   - type: Sprite
   - type: Item
     size: Large

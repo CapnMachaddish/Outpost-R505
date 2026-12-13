@@ -48,6 +48,7 @@ them free under Quirks.
 - [`Content.Shared/_WG/Traits/Effects/SpawnItemInHandEffect.cs`](../../../Content.Shared/_WG/Traits/Effects/SpawnItemInHandEffect.cs)
 - [`Content.Shared/_WG/Traits/TraitConditionEvaluator.cs`](../../../Content.Shared/_WG/Traits/TraitConditionEvaluator.cs)
 - [`Content.Shared/_WG/Traits/TraitPrototype.WG.cs`](../../../Content.Shared/_WG/Traits/TraitPrototype.WG.cs)
+- [`Content.Shared/_WG/Traits/WGDamageBuffSystem.cs`](../../../Content.Shared/_WG/Traits/WGDamageBuffSystem.cs)
 - [`Content.Shared/_WG/Traits/WGTraitLayoutPrototype.cs`](../../../Content.Shared/_WG/Traits/WGTraitLayoutPrototype.cs)
 
 ### Client
@@ -87,10 +88,15 @@ them free under Quirks.
   - keep the card-based editor in step with the profile
   - the flat list is hidden behind the card-based editor, so don't build it
   - a saved trait the character's conditions no longer allow is dropped
+- [`Content.Server/_Mono/Cloning/GeneticCloningSystem.cs`](../../_Mono/Cloning/GeneticCloningSystem.cs): a second damage buff joins the first, as at spawn
 - [`Content.Server/_Mono/Traits/Physical/PlateletFactoriesSystem.cs`](../../_Mono/Traits/Physical/PlateletFactoriesSystem.cs): each group's heal goes to the damage present; split over every type it truncated to 0.
 - [`Content.Server/Traits/TraitSystem.cs`](../../Traits/TraitSystem.cs)
   - a condition-gated trait is only applied when its conditions hold for this spawn
+  - a second damage buff joins the first instead of being dropped
   - run the trait's data-driven effects
+- [`Content.Shared/_Shitmed/BodyEffects/BodyPartEffectSystem.cs`](../../../Content.Shared/_Shitmed/BodyEffects/BodyPartEffectSystem.cs)
+  - a part's damage buff joins the one a trait or a drug gave
+  - a part that is lost or switched off takes only its own damage modifiers
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): drop a trait whose known conditions the character does not meet
 - [`Content.Shared/Traits/TraitPrototype.cs`](../../../Content.Shared/Traits/TraitPrototype.cs): effect-only traits have no components list
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_pdv.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_pdv.yml): the Bionic Legs trait is removed.
@@ -101,6 +107,7 @@ them free under Quirks.
   - removed; Wolfmed doesn't read the crit threshold or the old bleeding, so these were free points.
   - removed; its slow-on-damage is skipped because every species already has one, so it was free points.
   - Feeble is removed.
+  - its own key, since Dermal Armor is dermal and two modifiers under one key would not merge
   - Hemophilia is removed; Hemophagia already regenerates and clots.
   - 0.3 a second, not 3.5; it was an always-on heal and wound mend that outhealed a medic.
   - 0.3 a second, not 3.5, and a quarter of it while down rather than double.

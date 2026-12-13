@@ -64,12 +64,15 @@ Skipped ("dirty-disposed").
 - [`Content.Server/_WG/Wolfmed/Autodoc/AutodocSystem.Undress.cs`](Autodoc/AutodocSystem.Undress.cs)
 - [`Content.Server/_WG/Wolfmed/Autodoc/AutodocSystem.Voice.cs`](Autodoc/AutodocSystem.Voice.cs)
 - [`Content.Server/_WG/Wolfmed/Body/MetabolizerSystem.Breath.cs`](Body/MetabolizerSystem.Breath.cs)
+- [`Content.Server/_WG/Wolfmed/Body/WolfmedMissingEarsComponent.cs`](Body/WolfmedMissingEarsComponent.cs)
+- [`Content.Server/_WG/Wolfmed/Body/WolfmedMissingTongueComponent.cs`](Body/WolfmedMissingTongueComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOpticsSystem.cs`](Body/WolfmedOpticsSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOrganConsequenceSystem.cs`](Body/WolfmedOrganConsequenceSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOrganFailureSystem.cs`](Body/WolfmedOrganFailureSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOrganRecoverySystem.cs`](Body/WolfmedOrganRecoverySystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOrganThresholdSystem.cs`](Body/WolfmedOrganThresholdSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedPartCeilingSystem.cs`](Body/WolfmedPartCeilingSystem.cs)
+- [`Content.Server/_WG/Wolfmed/Body/WolfmedSenseOrganSystem.cs`](Body/WolfmedSenseOrganSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Commands/DamageCommand.Wolfmed.cs`](Commands/DamageCommand.Wolfmed.cs)
 - [`Content.Server/_WG/Wolfmed/Compat/WolfmedBedHealMarkerSystem.cs`](Compat/WolfmedBedHealMarkerSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Consciousness/WolfmedCallForHelpSystem.cs`](Consciousness/WolfmedCallForHelpSystem.cs)
@@ -82,6 +85,7 @@ Skipped ("dirty-disposed").
 - [`Content.Server/_WG/Wolfmed/Damage/WolfmedHealCheck.cs`](Damage/WolfmedHealCheck.cs)
 - [`Content.Server/_WG/Wolfmed/Damage/WolfmedTreatmentVisualsSystem.cs`](Damage/WolfmedTreatmentVisualsSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Damage/WolfmedWoundOverlaySystem.cs`](Damage/WolfmedWoundOverlaySystem.cs)
+- [`Content.Server/_WG/Wolfmed/Emp/WolfmedEmpRecoveryComponent.cs`](Emp/WolfmedEmpRecoveryComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Emp/WolfmedEmpSystem.cs`](Emp/WolfmedEmpSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Explosion/WolfmedExplosionSystem.cs`](Explosion/WolfmedExplosionSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Gore/WolfmedBleedSpurtSystem.cs`](Gore/WolfmedBleedSpurtSystem.cs)
@@ -140,6 +144,9 @@ Skipped ("dirty-disposed").
 - [`Content.Server/_WG/Wolfmed/Sounds/WolfmedBleedDripComponent.cs`](Sounds/WolfmedBleedDripComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Sounds/WolfmedBleedDripSystem.cs`](Sounds/WolfmedBleedDripSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Sounds/WolfmedBodySoundSystem.cs`](Sounds/WolfmedBodySoundSystem.cs)
+- [`Content.Server/_WG/Wolfmed/Stasis/WolfmedBleedHeldComponent.cs`](Stasis/WolfmedBleedHeldComponent.cs)
+- [`Content.Server/_WG/Wolfmed/Stasis/WolfmedBleedHoldContainerComponent.cs`](Stasis/WolfmedBleedHoldContainerComponent.cs)
+- [`Content.Server/_WG/Wolfmed/Stasis/WolfmedBleedHoldContainerSystem.cs`](Stasis/WolfmedBleedHoldContainerSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Stasis/WolfmedStasisHoldComponent.cs`](Stasis/WolfmedStasisHoldComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Stasis/WolfmedStasisSystem.cs`](Stasis/WolfmedStasisSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Surgery/SurgerySystem.Autodoc.cs`](Surgery/SurgerySystem.Autodoc.cs)
@@ -1231,6 +1238,7 @@ Skipped ("dirty-disposed").
   - M1a
   - M1a: P22. A per-frame amount (0.2 u/s is 0.0067 u at 30 Hz) rounds to nothing in FixedPoint2,
   - M1a: P22, once a second; see TickInterval.
+  - a medical pod holds internal bleeds too
   - Wolfgate's TryModifyBloodLevel takes (EntityUid, amount, component?); the tuple
 - [`Content.Server/_Shitmed/DelayedDeath/DelayedDeathSystem.cs`](../../_Shitmed/DelayedDeath/DelayedDeathSystem.cs)
   - BRAIN
@@ -1352,6 +1360,7 @@ Skipped ("dirty-disposed").
 - [`Content.Server/Nutrition/EntitySystems/FoodSystem.cs`](../../Nutrition/EntitySystems/FoodSystem.cs)
   - using a severed limb in hand does not eat it
   - clicking a severed limb on someone does not force-feed it to them
+- [`Content.Server/Temperature/Systems/TemperatureSystem.cs`](../../Temperature/Systems/TemperatureSystem.cs): the body's own temperature; room temperature left a warm body chilled
 - [`Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs`](../../../Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs)
   - playtest 1: ChargeState networked
   - playtest 1: the client predicts the low-power crawl from it; it sat at 10 there
@@ -1937,6 +1946,7 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/_NF/Entities/Objects/Tools/tools.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Tools/tools.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/caveman_club.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/caveman_club.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/wizard_staff.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Melee/wizard_staff.yml): this staff cuts, so it speaks the throat lines its shovel parent replaced
+- [`Resources/Prototypes/_NF/Entities/Structures/Storage/Crates/emergency_pod.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Crates/emergency_pod.yml): the patient inside doesn't bleed
 - [`Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/Packs/medical.yml): AUTODOC: behind High-End Surgery research
 - [`Resources/Prototypes/_Onyx/Alerts/alerts.yml`](../../../Resources/Prototypes/_Onyx/Alerts/alerts.yml): WP7: only BrokenBones is ported; ModsuitPower/Centered/HierophantBeat/DragonPower/SneakAttack/LossOfSurprise are unrelated features.
 - [`Resources/Prototypes/_Onyx/Chemistry/circulatory_streams.yml`](../../../Resources/Prototypes/_Onyx/Chemistry/circulatory_streams.yml): ported from Onyx for Wolfmed.
@@ -2061,6 +2071,7 @@ Skipped ("dirty-disposed").
 - [`Resources/Prototypes/Body/Organs/human.yml`](../../../Resources/Prototypes/Body/Organs/human.yml)
   - WP11-2, D8: Wolfmed organ health + organ-damage policy
   - WP11-2, D8
+  - names its slot, so a removed tongue can go back in
 - [`Resources/Prototypes/Body/Organs/slime.yml`](../../../Resources/Prototypes/Body/Organs/slime.yml)
   - M4: OD16 parity, the core is the brain clock (plan 9.2 group C)
   - the core sits in the torso, so it takes a smaller share of torso hits than a head's brain
@@ -2084,6 +2095,7 @@ Skipped ("dirty-disposed").
   - advanced surgical duffels probably should also have a skin graft
 - [`Resources/Prototypes/Catalog/Fills/Crates/medical.yml`](../../../Resources/Prototypes/Catalog/Fills/Crates/medical.yml)
   - W7: infection cure, orderable without chemistry.
+  - a bonesetter in place of a second saw; the crate had nothing to set a bone with
   - W4: the graft step's tool, beside the bone gel it mirrors.
 - [`Resources/Prototypes/Catalog/Fills/Items/belt.yml`](../../../Resources/Prototypes/Catalog/Fills/Items/belt.yml)
   - playtest 5: a tourniquet and a suture. Fifteen of the belt's sixteen cells.

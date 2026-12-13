@@ -147,8 +147,21 @@
     temperatureEffects:
     - maximumTemperature: 295
       effects:
-      - !type:Drunk
-        boozePower: 1
+      # WOLFGATE(Species) START: the cold holds a short drunkenness instead of adding to the timer for as long as it lasts, and a popup says they are too cold
+      # - !type:Drunk
+      #   boozePower: 1
+      - !type:GenericStatusEffect
+        key: Drunk
+        component: Drunk
+        time: 2
+      - !type:GenericStatusEffect
+        key: SlurredSpeech
+        component: SlurredAccent
+        time: 2
+      - !type:PopupMessage
+        probability: 0.03
+        messages: [ wg-reptilian-cold-1, wg-reptilian-cold-2 ]
+      # WOLFGATE END
     - maximumTemperature: 285
       effects:
       - !type:GenericStatusEffect

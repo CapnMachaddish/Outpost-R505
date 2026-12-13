@@ -79,6 +79,10 @@
   components:
   - type: Sprite
     state: tongue
+  # WOLFGATE(Synthetics) START: without its slot the tongue came out and never went back in
+  - type: Organ
+    slotId: tongue
+  # WOLFGATE END
 
 - type: entity
   id: OrganSynthAppendix

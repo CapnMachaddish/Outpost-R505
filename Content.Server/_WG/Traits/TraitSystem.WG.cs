@@ -8,6 +8,8 @@ namespace Content.Server.Traits;
 
 public sealed partial class TraitSystem
 {
+    [Dependency] private WGDamageBuffSystem _wgDamageBuffs = default!;
+
     /// <summary>
     /// Checks the trait's conditions against the job and body it is about to be applied to.
     /// </summary>

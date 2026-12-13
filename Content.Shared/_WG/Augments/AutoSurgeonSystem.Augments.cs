@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Shared._Shitmed.Cybernetics;
 using Content.Shared._WG.Augments;
 using Content.Shared._WG.LimbTargeting;
+using Content.Shared._WG.Traits;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage;
@@ -14,6 +15,7 @@ public sealed partial class AutoSurgeonSystem
 {
     [Dependency] private IPrototypeManager _wgProto = default!;
     [Dependency] private SharedPopupSystem _wgPopup = default!;
+    [Dependency] private WGDamageBuffSystem _wgDamageBuffs = default!;
 
     /// <summary>
     /// The part or organ an upgrading autosurgeon works on in a body, if it has one. Of several limbs it is the first,

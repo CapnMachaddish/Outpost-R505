@@ -121,6 +121,10 @@
   name: tongue
   description: "A fleshy muscle mostly used for lying."
   components:
+  # WOLFGATE(Wolfmed) START: names its slot, so a removed tongue can go back in
+  - type: Organ
+    slotId: tongue
+  # WOLFGATE END
   - type: Sprite
     state: tongue
 

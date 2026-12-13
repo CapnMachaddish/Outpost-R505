@@ -182,7 +182,7 @@ public sealed class AugmentCombatImplantsTest
             var shield = entities.GetComponent<WGHandShieldComponent>(shieldHand);
             Assert.That(entities.GetComponent<WGHandShieldUserComponent>(mob).Part, Is.EqualTo(shieldHand));
 
-            // Up, it leaves only a sidearm to shoot with, as a held shield does.
+            // Up, it leaves only a one-handed gun to shoot with, as a held shield does.
             bool Refused(EntityUid gun)
             {
                 var ev = new ShotAttemptedEvent { User = mob, Used = (gun, entities.GetComponent<GunComponent>(gun)) };
@@ -194,7 +194,7 @@ public sealed class AugmentCombatImplantsTest
             Toggle(entities.GetComponent<WGArmLaserComponent>(Part(BodyPartType.Arm, BodyPartSymmetry.Right)).ActionEntity);
             foreach (var (gunProto, refused) in new[]
                      {
-                         ("WeaponPistolHawk4", false), ("WeaponSubMachineGunDrozd", true), ("WeaponRifleAk", true),
+                         ("WeaponPistolHawk4", false), ("WeaponSubMachineGunDrozd", false), ("WeaponRifleAk", true),
                      })
             {
                 var gun = entities.SpawnEntity(gunProto, map.GridCoords);

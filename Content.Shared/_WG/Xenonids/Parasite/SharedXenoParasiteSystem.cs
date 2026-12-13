@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.RMCCore.Actions;
 
 using Content.Shared._WG.RMCCore.Damage;
@@ -426,9 +427,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (ent.Comp.MaxCount <= 0)
             return;
 
-        var remaining = (int)(ent.Comp.MaxCount - ent.Comp.Count);
-        var color = remaining > 0 ? "green" : "red";
-        args.PushMarkup($"It can take [color={color}]{remaining}[/color] more hit{(remaining == 1 ? "" : "s")}.");
+        // WOLFGATE: RMC's line was not localized and didn't say what it counted
+        var remaining = (int) (ent.Comp.MaxCount - ent.Comp.Count);
+        args.PushMarkup(Loc.GetString("wg-parasite-resistance-examine", ("count", remaining)));
     }
 
     private void OnVictimInfectedMapInit(Entity<VictimInfectedComponent> victim, ref MapInitEvent args)
@@ -974,7 +975,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             {
                 TryComp(containedEntity, out ParasiteResistanceComponent? resistance);
 
-                if (resistance != null && resistance.Count < resistance.MaxCount)
+                // WOLFGATE: a modsuit's helmet only keeps a parasite out while it is sealed
+                if (resistance != null && resistance.Count < resistance.MaxCount &&
+                    (!TryComp(containedEntity, out ModPartComponent? part) || part.Sealed))
                 {
                     resistance.Count += 1;
                     Dirty(containedEntity, resistance);

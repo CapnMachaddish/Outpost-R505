@@ -1,3 +1,4 @@
+using Content.Server._WG.Wolfmed.Stasis; // WOLFGATE(Wolfmed)
 using Content.Server.Body.Components; // WOLFGATE(Wolfmed): D13, BloodstreamComponent is server-only in Wolfgate.
 using Content.Shared.Body.Part;
 using Content.Server.Body.Systems; // WOLFGATE(Wolfmed): D13, BloodstreamSystem is server-only in Wolfgate.
@@ -76,6 +77,11 @@ public sealed partial class WoundInternalBleedingSystem : EntitySystem
 
             if (TryGetBody(core.HoldingPart, out var body) && TryComp(body, out BloodstreamComponent? bloodstream))
             {
+                // WOLFGATE(Wolfmed) START: a medical pod holds internal bleeds too
+                if (HasComp<WolfmedBleedHeldComponent>(body))
+                    continue;
+                // WOLFGATE END
+
                 var amount = FixedPoint2.New(internalBleeding.Rate * internalBleeding.Severity.Float() * seconds); // WOLFGATE(Wolfmed): M1a
                 if (amount > FixedPoint2.Zero)
                     // WOLFGATE(Wolfmed): Wolfgate's TryModifyBloodLevel takes (EntityUid, amount, component?); the tuple

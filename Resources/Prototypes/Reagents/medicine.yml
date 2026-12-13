@@ -313,10 +313,10 @@
       metabolismRate: 0.2 # Mono
       effects:
       - !type:HealthChange
-        # WOLFGATE(Species) START: dexalin doesn't heal Avali; their blood is ammonia-based (Starlight)
+        # WOLFGATE(Species) START: dexalin doesn't heal a body on Avali blood, which is ammonia-based, whatever its heart (Starlight)
         conditions:
-        - !type:OrganType
-          type: Avali
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: false
         # WOLFGATE END
         damage:
@@ -334,11 +334,11 @@
           types:
             Asphyxiation: 3
             Cold: 1
-      # WOLFGATE(Species) START: dexalin poisons Avali (Starlight), scaled to Mono's 0.2 rate so a unit still does 3/2/2
+      # WOLFGATE(Species) START: dexalin poisons a body on Avali blood (Starlight), scaled to Mono's 0.2 rate so a unit still does 3/2/2
       - !type:HealthChange
         conditions:
-        - !type:OrganType
-          type: Avali
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: true
         damage:
           types:
@@ -359,10 +359,10 @@
     Medicine:
       effects:
       - !type:HealthChange
-        # WOLFGATE(Species) START: dexalin plus doesn't heal Avali; their blood is ammonia-based (Starlight)
+        # WOLFGATE(Species) START: dexalin plus doesn't heal a body on Avali blood, which is ammonia-based, whatever its heart (Starlight)
         conditions:
-        - !type:OrganType
-          type: Avali
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: false
         # WOLFGATE END
         damage:
@@ -387,11 +387,11 @@
           types:
             Asphyxiation: 5
             Cold: 3
-      # WOLFGATE(Species) START: dexalin plus poisons Avali harder than dexalin (Starlight; lethal dose 15u)
+      # WOLFGATE(Species) START: dexalin plus poisons a body on Avali blood harder than dexalin (Starlight; lethal dose 15u)
       - !type:HealthChange
         conditions:
-        - !type:OrganType
-          type: Avali
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: true
         damage:
           types:
@@ -831,27 +831,27 @@
           factor: 2
         - !type:ModifyBloodLevel
           amount: 6
-    # WOLFGATE(Species) START: saline is lethal to Avali (Starlight); the heart pass doubles the blood restore for everyone else
+    # WOLFGATE(Species) START: saline is lethal to a body on Avali blood (Starlight); the heart pass doubles the blood restore for everyone else
     # so saline metabolises twice as fast with the same blood per unit, as in HardLight
     Medicine:
       metabolismRate: 0.5
       effects:
         - !type:ModifyBloodLevel
           conditions:
-          - !type:OrganType
-            type: Avali
+          - !type:WGBloodReagent
+            reagent: AvaliBlood
             shouldHave: false
           amount: 6
         - !type:ModifyBleedAmount
           conditions:
-          - !type:OrganType
-            type: Avali
+          - !type:WGBloodReagent
+            reagent: AvaliBlood
             shouldHave: true
           amount: 2
         - !type:HealthChange
           conditions:
-          - !type:OrganType
-            type: Avali
+          - !type:WGBloodReagent
+            reagent: AvaliBlood
             shouldHave: true
           damage:
             types:

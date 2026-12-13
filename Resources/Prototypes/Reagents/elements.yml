@@ -225,11 +225,11 @@
         damage:
           types:
             Poison: 0.1
-      # WOLFGATE(Species) START: iron poisons Avali (Starlight)
+      # WOLFGATE(Species) START: iron poisons a body on Avali blood, whatever its heart (Starlight)
       - !type:HealthChange
         conditions:
-        - !type:OrganType
-          type: Avali
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: true
         damage:
           types:
@@ -245,9 +245,9 @@
         #   shouldHave: false
         - !type:WGRestoresBlood
         # WOLFGATE END
-        # WOLFGATE(Species) START: iron doesn't build Avali blood either; it poisons them
-        - !type:OrganType
-          type: Avali
+        # WOLFGATE(Species) START: iron doesn't build Avali blood either; it poisons a body on it
+        - !type:WGBloodReagent
+          reagent: AvaliBlood
           shouldHave: false
         # WOLFGATE END
         amount: 0.4

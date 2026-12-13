@@ -16,8 +16,10 @@ claim.
 
 There are no blood groups (the 2026-09-27 decision in `Docs/_WG/Wolfmed/DECISIONS.md`): the chemistry decides what
 rebuilds blood and which donor blood a body takes. The pack (entity, tag and stack `Bloodpack`) is the universal globin
-pack; by hand, on the drip and in the pod it gives the body's own blood as before. Saline still poisons an Avali, and a
-Moyo still takes nothing but deep-blue.
+pack; by hand, on the drip and in the pod it gives the body's own blood as before. Saline, dexalin,
+dexalin plus and iron poison a body whose blood is `AvaliBlood` (the `WGBloodReagent` condition), whatever heart
+metabolises them and whatever its species; Vox and Resomi share the chemistry but not the reagent, so none of the four
+harms them. A Moyo still takes nothing but deep-blue.
 
 **Transfusion.** `WGBloodChemistrySystem.Transfuse` (`WGBloodChemistrySystem.Transfusion.cs`) takes what a needle puts
 straight into the blood out of a solution, up to what fits, and leaves the rest for the chemical stream. The drip's
@@ -104,6 +106,7 @@ these names; the blood reagents keep their own.
 
 ### Server
 
+- [`Content.Server/_WG/BloodChemistry/EntityEffects/WGBloodReagent.cs`](EntityEffects/WGBloodReagent.cs)
 - [`Content.Server/_WG/BloodChemistry/EntityEffects/WGDestroyBlood.cs`](EntityEffects/WGDestroyBlood.cs)
 - [`Content.Server/_WG/BloodChemistry/EntityEffects/WGLightExposure.cs`](EntityEffects/WGLightExposure.cs)
 - [`Content.Server/_WG/BloodChemistry/EntityEffects/WGResting.cs`](EntityEffects/WGResting.cs)

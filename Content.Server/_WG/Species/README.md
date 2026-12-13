@@ -153,6 +153,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Locale/en-US/_WG/Species/mismatched-parts.ftl`](../../../Resources/Locale/en-US/_WG/Species/mismatched-parts.ftl)
 - [`Resources/Locale/en-US/_WG/Species/reagents/meta/medicine.ftl`](../../../Resources/Locale/en-US/_WG/Species/reagents/meta/medicine.ftl)
 - [`Resources/Locale/en-US/_WG/Species/reagents/meta/physical-desc.ftl`](../../../Resources/Locale/en-US/_WG/Species/reagents/meta/physical-desc.ftl)
+- [`Resources/Locale/en-US/_WG/Species/reptilian.ftl`](../../../Resources/Locale/en-US/_WG/Species/reptilian.ftl)
 - [`Resources/Locale/en-US/_WG/Species/shitmed-species.ftl`](../../../Resources/Locale/en-US/_WG/Species/shitmed-species.ftl)
 - [`Resources/Locale/en-US/_WG/Species/species.ftl`](../../../Resources/Locale/en-US/_WG/Species/species.ftl)
 
@@ -241,6 +242,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - open wounds outlast the damage, and the regen mends them as Platelet Factories does
 - [`Content.Server/_Impstation/Thaven/ThavenMoodsEui.cs`](../../_Impstation/Thaven/ThavenMoodsEui.cs): ported from HardLight
 - [`Content.Server/_Impstation/Thaven/ThavenMoodSystem.cs`](../../_Impstation/Thaven/ThavenMoodSystem.cs): ported from HardLight
+- [`Content.Server/_Mono/Temperature/Systems/TemperatureStatusEffectsSystem.cs`](../../_Mono/Temperature/Systems/TemperatureStatusEffectsSystem.cs): an effect's own probability and conditions count, for an occasional popup
 - [`Content.Server/_Starlight/Actions/Stasis/StasisFrozenSystem.cs`](../../_Starlight/Actions/Stasis/StasisFrozenSystem.cs): ported from HardLight
 - [`Content.Server/_Starlight/Actions/Stasis/StasisSystem.cs`](../../_Starlight/Actions/Stasis/StasisSystem.cs)
   - ported from HardLight
@@ -753,6 +755,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_head.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_head.yml): ported from HardLight
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_limbs.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_limbs.yml): ported from HardLight
 - [`Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_tail.yml`](../../../Resources/Prototypes/Entities/Mobs/Customization/Markings/Vulpkanin/vulpkanin_tail.yml): ported from HardLight
+- [`Resources/Prototypes/Entities/Mobs/Species/reptilian.yml`](../../../Resources/Prototypes/Entities/Mobs/Species/reptilian.yml): the cold holds a short drunkenness instead of adding to the timer for as long as it lasts, and a popup says they are too cold
 - [`Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml`](../../../Resources/Prototypes/Floof/Entities/Mobs/Customization/Markings/reptilian.yml)
   - ported from HardLight
   - Wolfgate species in the list
@@ -775,15 +778,15 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - ammonia isn't caustic to Avali (Starlight)
   - ammonia heals Avali airloss (Starlight); kept in the Poison group so nobody else metabolises it faster
 - [`Resources/Prototypes/Reagents/elements.yml`](../../../Resources/Prototypes/Reagents/elements.yml)
-  - iron poisons Avali (Starlight)
-  - iron doesn't build Avali blood either; it poisons them
+  - iron poisons a body on Avali blood, whatever its heart (Starlight)
+  - iron doesn't build Avali blood either; it poisons a body on it
 - [`Resources/Prototypes/Reagents/gases.yml`](../../../Resources/Prototypes/Reagents/gases.yml): thaven breathe every gas safely, as in HardLight; the port left these out and they suffocated in station air
 - [`Resources/Prototypes/Reagents/medicine.yml`](../../../Resources/Prototypes/Reagents/medicine.yml)
-  - dexalin doesn't heal Avali; their blood is ammonia-based (Starlight)
-  - dexalin poisons Avali (Starlight), scaled to Mono's 0.2 rate so a unit still does 3/2/2
-  - dexalin plus doesn't heal Avali; their blood is ammonia-based (Starlight)
-  - dexalin plus poisons Avali harder than dexalin (Starlight; lethal dose 15u)
-  - saline is lethal to Avali (Starlight); the heart pass doubles the blood restore for everyone else
+  - dexalin doesn't heal a body on Avali blood, which is ammonia-based, whatever its heart (Starlight)
+  - dexalin poisons a body on Avali blood (Starlight), scaled to Mono's 0.2 rate so a unit still does 3/2/2
+  - dexalin plus doesn't heal a body on Avali blood, which is ammonia-based, whatever its heart (Starlight)
+  - dexalin plus poisons a body on Avali blood harder than dexalin (Starlight; lethal dose 15u)
+  - saline is lethal to a body on Avali blood (Starlight); the heart pass doubles the blood restore for everyone else
 - [`Resources/Prototypes/Species/arachnid.yml`](../../../Resources/Prototypes/Species/arachnid.yml)
   - tails are optional so players can go without one
   - was 1, more marking slots

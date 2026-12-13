@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Inventory;
 using Robust.Shared.GameObjects;
@@ -41,6 +42,47 @@ public sealed class XenoParasiteTest
             }
         });
         await pair.RunTicksSync(5);
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Feedback #2131: a hardsuit helmet, or a modsuit's while it is sealed, keeps two parasites off and goes with the third.</summary>
+    [TestCase("ClothingHeadHelmetHardsuitAtmos", true)]
+    [TestCase("ClothingModsuitHelmetStandard", true)]
+    [TestCase("ClothingModsuitHelmetStandard", false)]
+    public async Task SealedHelmetKeepsParasitesOff(string helmetProto, bool holds)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var parasites = entities.System<SharedXenoParasiteSystem>();
+        var inventory = entities.System<InventorySystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var host = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var parasite = entities.SpawnEntity("CMXenoParasite", map.GridCoords);
+            var helmet = entities.SpawnEntity(helmetProto, map.GridCoords);
+            Assert.That(inventory.TryEquip(host, helmet, "head", silent: true, force: true), "The helmet didn't go on.");
+            if (entities.TryGetComponent(helmet, out ModPartComponent? part))
+            {
+#pragma warning disable RA0002
+                part.Sealed = holds;
+#pragma warning restore RA0002
+            }
+
+            bool Infect() => parasites.Infect((parasite, entities.GetComponent<XenoParasiteComponent>(parasite)), host, false, true);
+
+            for (var attempt = 1; holds && attempt <= 2; attempt++)
+            {
+                Assert.That(Infect(), Is.False, $"The helmet let attempt {attempt} through.");
+                Assert.That(inventory.TryGetSlotEntity(host, "head", out var worn) && worn == helmet, $"Attempt {attempt} took the helmet off.");
+            }
+
+            Assert.That(Infect(), "The parasite should get past a helmet that can't hold it.");
+            Assert.That(inventory.TryGetSlotEntity(host, "head", out _), Is.False, "The helmet should have been torn off.");
+        });
 
         await pair.CleanReturnAsync();
     }

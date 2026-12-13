@@ -4,6 +4,7 @@
   id: WeaponFlareGun
   description: A compact, single-shot flare launcher. Used for firing signal flares.
   components:
+  - type: CanShootWithShield # WOLFGATE(Weapons): a one-handed sidearm fires beside a shield
   - type: Sprite
     sprite: Objects/Weapons/Guns/Shotguns/flaregun.rsi
     layers:

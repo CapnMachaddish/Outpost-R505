@@ -12,6 +12,7 @@ using Content.Server.Materials;
 using Content.Shared._EinsteinEngines.Silicon.Components;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.Cloning;
+using Content.Shared._WG.Traits; // WOLFGATE(Traits)
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Cloning;
@@ -59,6 +60,7 @@ public sealed partial class GeneticCloningSystem : EntitySystem
     [Dependency] private TransformSystem _transformSystem = default!;
     [Dependency] private GrammarSystem _grammar = default!;
     [Dependency] private WGCloneTemplateSystem _wgCloneTemplate = default!; // WOLFGATE(Cloning)
+    [Dependency] private WGDamageBuffSystem _wgDamageBuffs = default!; // WOLFGATE(Traits)
 
     /// <summary>
     /// body check for ui
@@ -223,8 +225,15 @@ public sealed partial class GeneticCloningSystem : EntitySystem
         {
             foreach (var traitId in traits.Traits)
             {
-                if (_prototype.TryIndex(traitId, out var trait))
-                    EntityManager.AddComponents(mob, trait.Components, removeExisting: false);
+                // WOLFGATE(Traits) START: a second damage buff joins the first, as at spawn
+                // if (_prototype.TryIndex(traitId, out var trait))
+                //     EntityManager.AddComponents(mob, trait.Components, removeExisting: false);
+                if (!_prototype.TryIndex(traitId, out var trait))
+                    continue;
+
+                EntityManager.AddComponents(mob, trait.Components, removeExisting: false);
+                _wgDamageBuffs.Merge(mob, trait.Components);
+                // WOLFGATE END
             }
         }
 

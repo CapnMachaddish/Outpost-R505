@@ -14,6 +14,7 @@ using Content.Shared.Emp;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WG.Wolfmed.Emp;
 
@@ -25,11 +26,13 @@ namespace Content.Server._WG.Wolfmed.Emp;
 /// <remarks>
 /// The pulse reaches body parts one at a time (the EMP lookup includes contained entities), so parts are collected
 /// per body and resolved together at the end of the tick. That is what lets one pulse share a per-body budget: a
-/// whole chassis takes a hard hit rather than ten separate ones, and a single cybernetic arm takes it all.
+/// whole chassis takes a hard hit rather than ten separate ones, and a single cybernetic arm takes it all. After that
+/// the body takes no more from pulses for wolfmed.emp_body_interval, so a burst of EMP rounds counts as one hit.
 /// </remarks>
 public sealed partial class WolfmedEmpSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private OrganHealthSystem _organHealth = default!;
     [Dependency] private PainSystem _pain = default!;
@@ -76,6 +79,7 @@ public sealed partial class WolfmedEmpSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
+        DropRecovering();
         if (_feedback.Count > 0)
         {
             var reached = new List<EntityUid>(_feedback);
@@ -117,6 +121,34 @@ public sealed partial class WolfmedEmpSystem : EntitySystem
 
             // A pulse also switches cybernetics off without wounding them; the spark system has to look either way.
             _sparks.QueueRefresh(body);
+        }
+    }
+
+    /// <summary>Takes out the bodies an earlier pulse hurt too recently, and starts the wait for the rest.</summary>
+    private void DropRecovering()
+    {
+        if (_feedback.Count == 0 && _pending.Count == 0)
+            return;
+
+        var interval = TimeSpan.FromSeconds(_config.GetCVar(WolfmedCVars.EmpBodyInterval));
+        var reached = new HashSet<EntityUid>(_feedback);
+        reached.UnionWith(_pending.Keys);
+        foreach (var body in reached)
+        {
+            if (TerminatingOrDeleted(body))
+                continue;
+
+            if (TryComp(body, out WolfmedEmpRecoveryComponent? recovery) && _timing.CurTime < recovery.NextHit)
+            {
+                _feedback.Remove(body);
+                // The pulse still switched its cybernetics off, which the spark system has to look at.
+                if (_pending.Remove(body))
+                    _sparks.QueueRefresh(body);
+                continue;
+            }
+
+            recovery ??= AddComp<WolfmedEmpRecoveryComponent>(body);
+            recovery.NextHit = _timing.CurTime + interval;
         }
     }
 
