@@ -12215,3 +12215,36 @@ Entries:
   id: 100745
   time: '2026-12-13T15:18:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1108
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added the Blood Queen, a combat-oriented Xenonid boss available for
+        administrative events.
+    - type: Add
+      message: >-
+        Wild Xenonids can now use caste-specific abilities against their
+        enemies.
+    - type: Add
+      message: Queens can now banish and readmit individual hive members.
+    - type: Add
+      message: >-
+        Xenonid dissections now provide caste-specific blood samples for
+        research or sale.
+    - type: Add
+      message: Mature wild hive cores now drop valuable plasma samples.
+    - type: Add
+      message: >-
+        Added a unique Blood Queen heart worth 200,000 research points or
+        150,000 credits.
+    - type: Tweak
+      message: >-
+        Overlapping weed nodes belonging to the same hive can now preserve weed
+        coverage when another node is destroyed.
+    - type: Tweak
+      message: >-
+        Expanded the research and monetary rewards available from Xenonid
+        expeditions.
+  id: 100746
+  time: '2026-12-13T15:19:26.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1109
