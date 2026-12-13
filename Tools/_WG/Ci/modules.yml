@@ -2515,6 +2515,9 @@ unmarked:
   - path: Resources/SharedMaps/_Mono/Shuttles/VG/venom.yml
     module: Shipyard
     reason: VG shipyard shuttle map with restored job-specific crew spawns.
+  - path: Resources/SharedMaps/_Mono/Shuttles/MMC/senkusha.yml
+    module: null
+    reason: fixing the shield, shuffling some machines around and adding fire extinguishers and a defib
   - path: Resources/SharedMaps/_Mono/Shuttles/MMC/akasono.yml
     module: AsteroidMining
     reason: Its M25 mining pulsar is swapped for the M12 Prospector, the light asteroid mining laser.
