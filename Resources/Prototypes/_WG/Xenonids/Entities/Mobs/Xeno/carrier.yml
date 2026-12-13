@@ -20,8 +20,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      325: Critical
+      400: Dead
   - type: Xeno
     role: CMXenoCarrier
     tier: 2

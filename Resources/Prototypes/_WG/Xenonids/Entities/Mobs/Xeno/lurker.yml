@@ -25,8 +25,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      450: Critical
-      550: Dead
+      240: Critical
+      315: Dead
   - type: Xeno
     role: CMXenoLurker
     actionIds:
@@ -154,8 +154,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      390: Critical
-      490: Dead
+      210: Critical
+      285: Dead
   - type: XenoLeap
     delay: 0
     range: 4
@@ -195,7 +195,7 @@
     description: rmc-xeno-vampire-description
     popup: rmc-xeno-vampire-popup
   - type: CMArmor
-    xenoArmor: 20
+    xenoArmor: 10
     explosionArmor: 20
   - type: XenoPlasma
     plasma: 0

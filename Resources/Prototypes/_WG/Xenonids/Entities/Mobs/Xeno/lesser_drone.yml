@@ -28,7 +28,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      160: Dead # TODO RMC14 gib on death
+      100: Dead # TODO RMC14 gib on death
   - type: Xeno
     role: CMXenoLesserDrone
     actionIds:

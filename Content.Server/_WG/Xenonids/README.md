@@ -31,6 +31,11 @@ level 0, so a hive's weeds replace it; `WGXenoEggWild` sets `XenoEgg.Planted`, s
 on it. `WildHiveTest` covers both. The hive ground's wildlife (`WGFaunaAerumnaHive`) and the cavern nest's (`WGCavernFaunaAerumnaNest`)
 are wild castes too (`WGXeno*Wild`): hiveless, under the guard AI, and kept open to ghosts as wildlife (`WGPlanetWildlifeKeepsRole`).
 
+Combat uses the caste and strain thresholds in `Entities/Mobs/Xeno`. `CMArmorSystem` applies fractional penetration
+to the xeno's remaining Brute armor, including stance and facing bonuses. A Defender has 350 health before critical
+and 20 armor. Fortifying adds 10 armor and 5 more from the front. Steelcrest can move and gets 5 and 8 instead.
+Runners sprint at 7.5 tiles per second. `XenoBalanceTest` checks damage, movement, healing and sale prices.
+
 Aerumna is the xenos' homeworld. Its wild hives grow in the cavern below (`WGWildHiveDirectorSystem`, on caverns whose
 level adds `WGWildHiveRange`): up to two, each 12 to 30 steps from a cavern mouth other than the gate, with a resin
 spire (`WGHiveMarkerPylon`) on the mouth's lip above and a site signal over the spire on the planet map, a "?" until someone
@@ -48,22 +53,27 @@ Hives are priced for the Marshals' hunts (`Bounty`, `WGXenoHiveBountySystem`): a
 wild one, plus the threat of every living xeno a player has in it (its brood, or a built core's hive): 1, 3, 4 or 5 by
 tier and 8 for a queen or king. The hive purge (`WGContractMarshalsHivePurge`, tier 4) binds a wild hive; the
 infestation bounty (`WGContractMarshalsHiveBounty`, tier 5, four crew) binds any core worth 14 or more, which takes three
-or four players. Each pays per point of worth, times Aerumna's hazard pay, and follows the hive's worth until taken:
-a queen and five other players in a hive on Aerumna pay about 1.2 million.
+or four players in a built hive. The purge adds 24,000 per point up to 15 points. Infestation adds 28,000 per
+point up to 29. Both follow the hive's worth until taken and include the world's hazard pay.
 
 The brood are wild castes (`WGXeno*Wild` in `Xenonids/Wild`) that join no hive and run a guard AI
 (`WGXenoGuardCompound`): they go for anything hostile nearby but never a nested host (`WGTargetNotNestedCon`, and
-`WGXenoGuardSystem` drops a target the moment it is nested), and the AI sleeps when a player takes the body. Wild weeds heal any xeno as its own hive's would (`WGXenoWildWeeds`). Hive cores
-and pylons strengthen the weeds round them (`WGHiveHeartSystem`): weed healing and plasma run up to twice as fast beside
-a core and 1.5 times beside a pylon, fading out over 12 and 8 tiles, for their own hive or, if they have none, for any
-xeno.
+`WGXenoGuardSystem` drops a target the moment it is nested), and the AI sleeps when a player takes the body.
+
+Outsiders move at 90% speed on natural weeds, 80% on ordinary weeds and 65% on hive weeds. An armored outer
+suit raises these to 95%, 85% and 75%. All xenos can heal on wild weeds. Natural patches heal at half rate.
+Passive healing pauses for five seconds after damage while plasma keeps regenerating. Critical grace starts at
+half a second. Critical xenos can still recover on friendly weeds after the delay. `WGHiveHeartSystem` applies
+the strongest nearby bonus to health and plasma, up to 1.5 times beside a core or 1.25 beside a pylon,
+fading over 12 or 8 tiles respectively. A heart with a hive only helps its own xenos.
 
 A dead xeno (`WGXenoSpoilsSystem`) is either butchered with a knife for chitin (two per tier, twelve and two jars of
 jelly for a queen or king) or dissected with a scalpel (Dissect verb) for a heart specimen. A research server takes the
-heart (`WGXenoHeartSystem`) as 10,000, 20,000, 35,000 or 75,000 points for tier 1, 2, 3 or a queen or king, and half
+heart (`WGXenoHeartSystem`) as 20,000, 40,000, 70,000 or 150,000 points for tier 1, 2, 3 or a queen or king, and half
 as much as the last for each heart of a caste its ship's servers have already had this round (`WGXenoHeartLogComponent`,
 kept on the grid). Dissecting removes the butchering, and butchering leaves
-no body.
+no body. Cargo values xenonid chitin at 6,000 per chunk, jelly at 13,500 per jar and sealed eggs at 22,500.
+Intact hearts can instead be sold for 13,500, 27,000, 45,000 or 108,000 by tier.
 
 Off Aerumna: a xeno walks any grid that supports gravity even with it off, as with magboots (`WGXenoGripSystem`), but
 low pressure hurts it: after 5 seconds it takes any caste to critical in about 25 more (`WGXenoVacuumSystem`). An egg
@@ -1115,6 +1125,7 @@ take half burn damage in place of RMC's tile fire immunity.
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidPillarTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidPillarTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidStructureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAcidStructureTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoAlignmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoAlignmentTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoBalanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoBalanceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoBiodomeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoBiodomeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoBloodTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoBloodTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoBurstRepairTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoBurstRepairTest.cs)

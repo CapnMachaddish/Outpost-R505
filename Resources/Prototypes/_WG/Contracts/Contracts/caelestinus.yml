@@ -773,7 +773,7 @@
   tier: 4
   title: wg-contract-marshals-hive-purge
   briefing: wg-contract-marshals-hive-purge-brief
-  reward: 120000, 140000
+  reward: 150000, 165000
   deposit: 4000
   minutes: 90
   weight: 0.6
@@ -784,8 +784,8 @@
   objective: !type:WGContractHunt
     component: WGWildHive
     objective: wg-contract-objective-hive
-    perWorth: 20000
-    maxWorth: 19
+    perWorth: 24000
+    maxWorth: 15
 
 # A hive full of players, built or wild: priced by the threat of every played xeno in it, so a crowded hive pays a
 # fortune. Posted only for a hive with three or four players in it.
@@ -796,7 +796,7 @@
   tier: 5
   title: wg-contract-marshals-hive-bounty
   briefing: wg-contract-marshals-hive-bounty-brief
-  reward: 100000, 120000
+  reward: 170000, 188000
   deposit: 10000
   minutes: 120
   weight: 1
@@ -805,9 +805,9 @@
   objective: !type:WGContractHunt
     component: WGXenoHiveBounty
     objective: wg-contract-objective-hive-bounty
-    perWorth: 25000
+    perWorth: 28000
     minWorth: 14
-    maxWorth: 35
+    maxWorth: 29
 
 - type: wgContract
   id: WGContractOutpostClaim

@@ -19,10 +19,14 @@ public sealed partial class XenoWeedsComponent : Component
     public float SpeedMultiplierXeno = 1.05f; //MOVE_DELAY * 0.95
 
     [DataField]
-    public float SpeedMultiplierOutsider = 0.5714f;
+    public float SpeedMultiplierOutsider = 0.8f;
 
     [DataField]
-    public float SpeedMultiplierOutsiderArmor = 0.6666f;
+    public float SpeedMultiplierOutsiderArmor = 0.85f;
+
+    /// <summary>Scales passive health recovery without changing plasma regeneration.</summary>
+    [DataField]
+    public float HealingMultiplier = 1f;
 
     /// <summary>
     /// How much health is healed when the weeds stop spreading.

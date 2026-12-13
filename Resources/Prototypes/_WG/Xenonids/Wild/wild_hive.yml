@@ -2,7 +2,7 @@
 # xeno builds. Names and descriptions are in Locale/en-US/_WG/Xenonids/wild-hive.ftl.
 
 # Weeds that came with the ground. They never spread, grow level 0 so any hive's weeds replace them, and slow outsiders
-# less than a hive's own would, so the region can be crossed on foot. Every xeno heals on them as on its own hive's.
+# less than a hive's own would, so the region can be crossed on foot. Every xeno heals on them at half speed.
 - type: entity
   parent: WGXenoWeedsBase
   id: WGXenoWeedsWild
@@ -10,8 +10,9 @@
   - type: XenoWeeds
     isSource: false
     level: 0
-    speedMultiplierOutsider: 0.7
-    speedMultiplierOutsiderArmor: 0.75
+    speedMultiplierOutsider: 0.9
+    speedMultiplierOutsiderArmor: 0.95
+    healingMultiplier: 0.5
   - type: WGXenoWildWeeds
 
 # An egg that was never planted by anyone: grown, dormant, and opens for whatever walks up to it, as any egg does.
@@ -138,7 +139,7 @@
         Slash: 25
   - type: WGHiveHeart
     radius: 8
-    multiplier: 1.5
+    multiplier: 1.25
 
 # Pushed up through the lip of a cavern mouth with a wild hive below; it goes when the hive does.
 - type: entity

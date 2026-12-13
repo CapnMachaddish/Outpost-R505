@@ -24,8 +24,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      700: Critical
-      800: Dead
+      475: Critical
+      575: Dead
   - type: Xeno
     role: CMXenoCrusher
     actionIds:
@@ -56,7 +56,7 @@
     maxPlasma: 400
     plasmaRegenOnWeeds: 4
   - type: CMArmor
-    xenoArmor: 30
+    xenoArmor: 18
     explosionArmor: 100
   - type: XenoClaws
     clawType: VerySharp
@@ -145,8 +145,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      780: Critical
-      880: Dead
+      500: Critical
+      600: Dead
   - type: Xeno
     ignorePheromones: Frenzy
     actionIds:
@@ -160,9 +160,9 @@
     - ActionXenoRam
     - ActionXenoDevolve
   - type: CMArmor
-    xenoArmor: 20
-    frontalArmor: 30
-    sideArmor: 15
+    xenoArmor: 10
+    frontalArmor: 14
+    sideArmor: 7
   - type: MeleeWeapon
     damage:
       types:

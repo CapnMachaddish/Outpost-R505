@@ -6,7 +6,7 @@ namespace Content.Shared._WG.Xenonids.Tantrum;
 public sealed partial class TantrumingComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public int ArmorGain = 15;
+    public int ArmorGain = 7;
 
     [DataField, AutoNetworkedField]
     public TimeSpan ExpireAt;

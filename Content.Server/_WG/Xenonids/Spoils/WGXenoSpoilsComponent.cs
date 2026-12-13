@@ -19,7 +19,7 @@ public sealed partial class WGXenoSpoilsComponent : Component
     public int? Chitin;
 
     [DataField]
-    public EntProtoId ChitinEntity = "ChitinChunk";
+    public EntProtoId ChitinEntity = "WGXenoChitinChunk";
 
     /// <summary>Butchered besides the chitin.</summary>
     [DataField]

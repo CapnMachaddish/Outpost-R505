@@ -20,8 +20,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      220: Critical
+      280: Dead
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -185,7 +185,7 @@
     - ActionXenoTransferPlasma
     - ActionXenoDevolve
   - type: XenoRegen
-    critHealMultiplier: 0.3465  # 5% increased regeneration
+    critHealMultiplier: 0.21  # 5% increased regeneration
     standHealingMultiplier: 0.42
     restHealMultiplier: 1.05
   - type: XenoStrain

@@ -308,7 +308,7 @@ public sealed partial class CMArmorSystem : EntitySystem
         var ev = new CMGetArmorEvent(SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING);
         RaiseLocalEvent(ent, ref ev);
 
-        // WOLFGATE: DamageModifyEvent carries Goob's fractional ArmorPenetration here, not RMC's armor points; RMC piercing comes from the tool below
+        // The tool supplies flat RMC piercing. Fractional penetration applies to the remaining xeno armor.
         var armorPiercing = 0;
         var ignoreXenoArmor = false;
         if (args.Tool is { } tool && Exists(tool))
@@ -393,6 +393,10 @@ public sealed partial class CMArmorSystem : EntitySystem
         }
         else
         {
+            // Include directional bonuses. Negative penetration increases resistance as on ordinary armor.
+            if (!immuneToAP && args.ArmorPenetration != 0)
+                ev.XenoArmor = (int) MathF.Round(ev.XenoArmor * (1f - MathF.Min(1f, args.ArmorPenetration)));
+
             Resist(args.Damage, ev.XenoArmor, ArmorGroup, mod.RangedArmorModifier);
         }
     }

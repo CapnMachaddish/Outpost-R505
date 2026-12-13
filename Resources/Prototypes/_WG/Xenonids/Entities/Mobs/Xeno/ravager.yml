@@ -36,8 +36,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      400: Critical
+      500: Dead
   - type: Xeno
     role: CMXenoRavager
     actionIds:
@@ -64,7 +64,7 @@
     maxPlasma: 300
     plasmaRegenOnWeeds: 5
   - type: CMArmor
-    xenoArmor: 25
+    xenoArmor: 15
     explosionArmor: 80
   - type: XenoClaws
     clawType: VerySharp
@@ -195,10 +195,10 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      590: Critical
-      690: Dead
+      360: Critical
+      460: Dead
   - type: CMArmor
-    xenoArmor: 30
+    xenoArmor: 16
     explosionArmor: 80
   - type: MovementSpeedModifier # This is not actually faster in 13 at base if you test it
   - type: XenoShield
@@ -218,6 +218,7 @@
     damageMult: 1
     speed: 1.2
   - type: XenoRage
+    armorPerRage: 2
   - type: XenoEviscerate
     damageAtRageLevels:
     - types:
@@ -267,10 +268,10 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      400: Critical
+      500: Dead
   - type: CMArmor
-    xenoArmor: 25
+    xenoArmor: 12
     explosionArmor: 100
   - type: XenoStrain
     name: rmc-xeno-hedgehog-name
@@ -298,6 +299,7 @@
     maxProjectiles: 8
     maxDeviation: 60
   - type: XenoShard
+    armorPerShard: 1.5
   - type: Appearance
   - type: MovementSpeedModifier
     baseWalkSpeed: 1.8

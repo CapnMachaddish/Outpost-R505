@@ -91,7 +91,7 @@ public sealed partial class WGWildHiveComponent : Component
     public EntProtoId Jelly = "WGXenoRoyalJellyJar";
 
     [DataField]
-    public EntProtoId Chitin = "ChitinChunk";
+    public EntProtoId Chitin = "WGXenoChitinChunk";
 
     /// <summary>The surface pylon over the cavern mouth it grew by.</summary>
     [ViewVariables]

@@ -24,8 +24,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      500: Critical
-      600: Dead
+      210: Critical
+      270: Dead
   - type: Tag
     tags:
     - DoorBumpOpener

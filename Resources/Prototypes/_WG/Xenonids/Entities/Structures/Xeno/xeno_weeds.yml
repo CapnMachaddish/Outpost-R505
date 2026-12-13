@@ -222,8 +222,8 @@
     range: 7
     spawns: XenoHiveWeeds
     level: 3
-    speedMultiplierOutsider: 0.338
-    speedMultiplierOutsiderArmor: 0.4856
+    speedMultiplierOutsider: 0.65
+    speedMultiplierOutsiderArmor: 0.75
     blockOtherWeeds: true
     spreadsOnSemiWeedable: true
   - type: Sprite
@@ -425,8 +425,8 @@
     spawns: XenoHardyWeeds
     spreadsOnSemiWeedable: true
     fruitGrowthMultiplier: 0.8
-    speedMultiplierOutsider: 0.508
-    speedMultiplierOutsiderArmor: 0.6177
+    speedMultiplierOutsider: 0.75
+    speedMultiplierOutsiderArmor: 0.8
   - type: XenoWeedsSpreading
     spreadDelay: 3.125
   - type: Destructible

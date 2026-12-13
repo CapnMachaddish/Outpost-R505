@@ -28,8 +28,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1500: Critical
-      1600: Dead
+      850: Critical
+      950: Dead
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -61,7 +61,7 @@
     maxPlasma: 1000
     plasmaRegenOnWeeds: 2
   - type: CMArmor
-    xenoArmor: 45
+    xenoArmor: 25
     explosionArmor: 70
   # WOLFGATE: cut InnateCommandSpeech (RMC command speech)
   - type: XenoClaws
