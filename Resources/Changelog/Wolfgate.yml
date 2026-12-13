@@ -11913,3 +11913,16 @@ Entries:
   id: 100736
   time: '2026-12-13T06:20:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1103
+- author: antanananat
+  changes:
+    - type: Add
+      message: >-
+        added two (2) fire extinguishers and a defibrillator to the MMC
+        Senku-sha 
+    - type: Fix
+      message: >-
+        the shield on the Senku-sha should now actually work with its brand new
+        LAPC
+  id: 100737
+  time: '2026-12-13T10:57:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/998
