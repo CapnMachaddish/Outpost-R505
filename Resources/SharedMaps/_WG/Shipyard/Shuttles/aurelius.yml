@@ -4,7 +4,7 @@ meta:
   engineVersion: 291.0.4
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
-  time: 12/13/2026 07:03:23
+  time: 12/13/2026 07:11:17
   entityCount: 718
 maps: []
 grids:
@@ -187,6 +187,7 @@ entities:
       devices:
       - 434
       - 454
+      - 389
   - uid: 587
     components:
     - type: Transform
@@ -196,6 +197,7 @@ entities:
       devices:
       - 492
       - 509
+      - 499
   - uid: 660
     components:
     - type: Transform
@@ -208,6 +210,7 @@ entities:
       - 331
       - 311
       - 288
+      - 341
   - uid: 674
     components:
     - type: Transform
@@ -228,6 +231,9 @@ entities:
       devices:
       - 351
       - 374
+      - 389
+      - 341
+      - 499
 - proto: AirCanister
   entities:
   - uid: 38
@@ -1896,6 +1902,8 @@ entities:
       deviceLists:
       - 680
       - 608
+      - 660
+      - 718
   - uid: 389
     components:
     - type: Transform
@@ -1906,6 +1914,8 @@ entities:
       deviceLists:
       - 682
       - 680
+      - 718
+      - 576
   - uid: 499
     components:
     - type: Transform
@@ -1916,6 +1926,8 @@ entities:
       deviceLists:
       - 534
       - 680
+      - 718
+      - 587
 - proto: FlippoEngravedLighter
   entities:
   - uid: 654
