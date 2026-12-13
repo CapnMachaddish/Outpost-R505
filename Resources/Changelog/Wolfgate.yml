@@ -11869,3 +11869,20 @@ Entries:
   id: 100733
   time: '2026-12-12T20:27:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1090
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: The EVA vendor sells the abyssal hardsuit.
+    - type: Add
+      message: The Moyo outfits can be picked at character creation.
+    - type: Add
+      message: >-
+        The ClothesMate sells the Abyss clothing, and the PMC liberation station
+        sells the laminar cartel blade.
+    - type: Add
+      message: >-
+        Added six rhinophore and seven tail variants, open to most species with
+        those marking slots.
+  id: 100734
+  time: '2026-12-13T01:09:36.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1086
