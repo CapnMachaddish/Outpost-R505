@@ -161,6 +161,11 @@ public sealed partial class DungeonJob : Job<List<Dungeon>>
         var dungeons = await GetDungeons(position, _gen, _gen.Data, _gen.Layers, reservedTiles, _seed, random);
         // To make it slightly more deterministic treat this RNG as separate ig.
 
+        // WOLFGATE(Performance) START: the event that asked for it ended and deleted the grid
+        if (!ValidateResume())
+            return dungeons;
+        // WOLFGATE END
+
         // Post-processing after finishing loading.
         if (_targetCoordinates != null)
         {

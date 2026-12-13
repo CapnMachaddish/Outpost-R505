@@ -458,7 +458,7 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
         comp.Remade.Clear();
 
         if (comp.Grid is { } grid && Exists(grid))
-            _lifecycle.UnparentPlayersFromGrid(grid, true);
+            _lifecycle.UnparentPlayersFromGrid(grid, true, wgSpread: true);
         comp.Grid = null;
     }
 

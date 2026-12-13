@@ -47,6 +47,7 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
     [Dependency] private SharedSalvageSystem _salvage = default!;
     [Dependency] private AutoExtendRuleSystem _autoExtend = default!;
     [Dependency] private CurrencyInjectionSystem _currencyInjection = default!;
+    [Dependency] private Content.Server._WG.Performance.WGGridDeleteSystem _wgGridDelete = default!; // WOLFGATE(Performance): see Ended
 
     public override void Initialize()
     {
@@ -310,7 +311,12 @@ public sealed partial class BluespaceErrorRule : StationEventSystem<BluespaceErr
                 // Mono end
 
                 // Deletion has to happen before grid traversal re-parents players.
-                Del(gridUid);
+                // WOLFGATE(Performance) START: a dungeon of 20,000 to 30,000 entities stalled the server for half a second, so it goes over several ticks
+                // Del(gridUid);
+                // One still on the map it generates on goes at once: its job would delete whatever map it finds the grid on.
+                if (component.MapsUid.Contains(Transform(gridUid).MapID) || !_wgGridDelete.TryQueueDel(gridUid))
+                    Del(gridUid);
+                // WOLFGATE END
 
                 foreach (var mob in playerMobs)
                 {

@@ -29,6 +29,7 @@ using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._CorvaxNext.Silicons.Borgs;
+using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 
 namespace Content.Shared.Silicons.StationAi;
 
@@ -167,6 +168,15 @@ public abstract partial class SharedStationAiSystem : EntitySystem
     {
         if (!HasComp<StationAiHeldComponent>(args.Actor))
             return;
+
+        // WOLFGATE(Performance) START: camera vision is worked out only on the tick the player's windows are checked
+        // Same tick and period as SharedInteractionSystem.HandleUserInterfaceRangeCheck, which passes the rest.
+        if (_net.IsServer && !WGTickSpread.Due(args.Actor.Owner, _timing.CurTick, 5))
+        {
+            args.Result = BoundUserInterfaceRangeResult.Pass;
+            return;
+        }
+        // WOLFGATE END
 
         args.Result = BoundUserInterfaceRangeResult.Fail;
 
