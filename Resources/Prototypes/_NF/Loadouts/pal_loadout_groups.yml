@@ -300,6 +300,7 @@
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   fallbacks:
   - PalClothingUniformJumpsuitPublicAffairsLiaison
@@ -349,9 +350,6 @@
   - WGMeridianLoadoutClothingGlovesTacklerRocket
   - WGMeridianLoadoutClothingGlovesTheSleepingCarp
   - WGMeridianLoadoutClothingGlovesTinkerer
-  # WOLFGATE END
-  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
-  - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
   fallbacks:
   - PalClothingHandsGlovesHop

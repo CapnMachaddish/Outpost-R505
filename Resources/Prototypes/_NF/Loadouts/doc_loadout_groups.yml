@@ -37,6 +37,7 @@
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   fallbacks:
   - ChiefMedicalOfficerJumpsuit
@@ -119,6 +120,9 @@
   - WGMeridianLoadoutClothingNeckTieBunnytieCoroner
   - WGMeridianLoadoutClothingNeckTieBunnytieDoctor
   - WGMeridianLoadoutClothingNeckTieBunnytieParamedic
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
+  - WGLoadoutMoyoCoolingField
   # WOLFGATE END
 
 - type: loadoutGroup

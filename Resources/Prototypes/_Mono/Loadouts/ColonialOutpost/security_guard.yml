@@ -179,6 +179,7 @@
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, for every species
   - WGLoadoutMoyoAbyssSuit
+  - WGLoadoutMoyoColdSuit
   # WOLFGATE END
   # WOLFGATE(Judges) START: additional security jumpsuits for judges
   - WGMeridianLoadoutClothingUnderRankSecurityHeadOfSecurityBunnysuit

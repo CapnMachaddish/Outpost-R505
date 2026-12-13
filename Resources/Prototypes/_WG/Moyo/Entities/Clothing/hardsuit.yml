@@ -23,6 +23,7 @@
       helmetcover: ClothingHeadHelmetCoverBlock
       helmetattachment: ClothingHeadHelmetAttachmentBlock
   - type: WGMoyoWaterFeed
+    priority: 1 # over a cold suit worn under it
 
 - type: entity
   parent: ClothingHeadHelmetHardsuitBasic
@@ -35,3 +36,70 @@
   - type: TemperatureProtection
     heatingCoefficient: 1
     coolingCoefficient: 1
+
+# The same suit and helmet, recolourable (WGGags), from the loadout window and the ClothesMate: the art project split
+# Kiki's sprites into grey colour layers whose default colours rebuild them. The helmet follows the suit's trim and
+# lights once they are recoloured (WGGagsParts). The suit above stays as it is, for the EVA vendor.
+- type: entity
+  parent: WGClothingOuterHardsuitAbyss
+  id: WGClothingOuterHardsuitAbyssRecolour
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_hardsuit_recolour.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#d9f6fb"
+    - state: icon-2-c2
+      color: "#33355b"
+    - state: icon-3-c3
+      color: "#9effff"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/OuterClothing/abyss_hardsuit_recolour.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING-1-c1
+        color: "#d9f6fb"
+      - state: equipped-OUTERCLOTHING-2-c2
+        color: "#33355b"
+      - state: equipped-OUTERCLOTHING-3-c3
+        color: "#9effff"
+  - type: WGGags
+    colors:
+    - "#d9f6fb"
+    - "#33355b"
+    - "#9effff"
+  - type: WGGagsParts
+    parts:
+      head: [ 2, 3 ] # the helmet's shell follows the suit's trim, its lights the suit's lights
+  - type: ToggleableClothing
+    requiredSlot: outerclothing
+    blockUnequipWhenAttached: false
+    replaceCurrentClothing: true
+    clothingPrototypes:
+      head: WGClothingHeadHelmetHardsuitAbyssRecolour
+      helmetcover: ClothingHeadHelmetCoverBlock
+      helmetattachment: ClothingHeadHelmetAttachmentBlock
+
+- type: entity
+  parent: WGClothingHeadHelmetHardsuitAbyss
+  id: WGClothingHeadHelmetHardsuitAbyssRecolour
+  components:
+  - type: Sprite
+    sprite: _WG/Moyo/Clothing/Head/abyss_hardsuit_helmet_recolour.rsi
+    layers:
+    - state: icon-1-c1
+      color: "#424475"
+    - state: icon-2-c2
+      color: "#b4ffff"
+  - type: Clothing
+    sprite: _WG/Moyo/Clothing/Head/abyss_hardsuit_helmet_recolour.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET-1-c1
+        color: "#424475"
+      - state: equipped-HELMET-2-c2
+        color: "#b4ffff"
+  - type: WGGags
+    colors:
+    - "#424475"
+    - "#b4ffff"

@@ -188,9 +188,7 @@ public sealed partial class WGEnergyShieldSkinSystem : EntitySystem
         shader.SetParameter("field_color", skin.Color);
         shader.SetParameter("brightness", Brightness(shield));
         shader.SetParameter("flare", Flare(shield, now));
-        // Each draw places the sprite exactly (OnBeforeDraw); these stand in for a draw that doesn't say.
-        shader.SetParameter("sprite_px", art.Size * EyeManager.PixelsPerMeter);
-        shader.SetParameter("sprite_box", new Vector4(Margin, Margin, 1f - 2f * Margin, 1f - 2f * Margin));
+        PlaceSpriteDefault((uid, sprite), shader);
         shader.SetParameter("time", (float) (_timing.RealTime.TotalSeconds % 600d));
         SetHits((uid, skin, sprite), shader, art, now);
 
@@ -207,6 +205,16 @@ public sealed partial class WGEnergyShieldSkinSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Where a skin shader takes the sprite to be until a draw places it exactly (<see cref="PlaceSprite"/>): the
+    /// sprite's texture size, centred in the pass box with the engine's margin.
+    /// </summary>
+    public void PlaceSpriteDefault(Entity<SpriteComponent> sprite, ShaderInstance shader)
+    {
+        shader.SetParameter("sprite_px", ArtBounds(sprite).Size * EyeManager.PixelsPerMeter);
+        shader.SetParameter("sprite_box", new Vector4(Margin, Margin, 1f - 2f * Margin, 1f - 2f * Margin));
+    }
+
     /// <summary>The sprite's layers before its scale, in metres from its origin: its texture pixels, 32 to a metre.</summary>
     private Box2 ArtBounds(Entity<SpriteComponent> sprite)
     {
@@ -219,15 +227,19 @@ public sealed partial class WGEnergyShieldSkinSystem : EntitySystem
         return bounds.Scale(Vector2.One / scale);
     }
 
-    /// <summary>
-    /// Tells the shader where the sprite's texture pixels land in this draw's pass box, so the rim follows them at any
-    /// character scale, zoom or position. Mirrors how the engine sizes and places that box around the sprite.
-    /// </summary>
     private void OnBeforeDraw(Entity<WGEnergyShieldSkinComponent> ent, ref BeforePostShaderRenderEvent args)
     {
-        if (args.Id != Pass)
-            return;
+        if (args.Id == Pass)
+            PlaceSprite(ent, args);
+    }
 
+    /// <summary>
+    /// Tells a skin shader where the sprite's texture pixels land in this draw's pass box, so the rim follows them at
+    /// any character scale, zoom or position. Mirrors how the engine sizes and places that box around the sprite. Also
+    /// used by other skins drawn with this shader, such as the Moyo's cooling field.
+    /// </summary>
+    public void PlaceSprite(EntityUid ent, BeforePostShaderRenderEvent args)
+    {
         var sprite = args.Sprite;
         var scale = Vector2.Abs(sprite.Scale);
         if (scale.X <= 0f || scale.Y <= 0f)

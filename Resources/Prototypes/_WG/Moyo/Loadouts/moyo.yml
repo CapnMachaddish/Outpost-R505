@@ -11,6 +11,19 @@
   equipment:
     jumpsuit: WGClothingUniformAbyssSuit
 
+# The cold suit (Entities/Clothing/heat_gear.yml), beside the abyss suit.
+- type: loadout
+  id: WGLoadoutMoyoColdSuit
+  equipment:
+    jumpsuit: WGClothingUniformMoyoColdSuit
+
+# The cooling field emitter, in the neck picks at its own price: it is a powered device, not an accessory.
+- type: loadout
+  id: WGLoadoutMoyoCoolingField
+  price: 400
+  equipment:
+    neck: WGClothingNeckMoyoCoolingField
+
 - type: loadout
   id: WGLoadoutMoyoAbyssGloves
   equipment:
@@ -31,7 +44,8 @@
   equipment:
     outerClothing: WGClothingOuterArmorAbyssScout
 
-# The abyssal hardsuit, offered beside the basic hardsuit to every species, behind the same gate.
+# The abyssal hardsuit, offered beside the basic hardsuit to every species, behind the same gate. The recolourable
+# copy, so its colours can be picked here; the EVA vendor sells the suit as it is.
 - type: loadout
   id: WGLoadoutMoyoAbyssHardsuit
   effects:
@@ -39,7 +53,7 @@
     proto: ContractorT1
   price: 0
   equipment:
-    outerClothing: WGClothingOuterHardsuitAbyss
+    outerClothing: WGClothingOuterHardsuitAbyssRecolour
 
 # The laminar cartel blade, offered beside the machete in the civilian and mercenary weapon picks, to every species
 # and at the machete's price. Packed in the bag; the glow colour is picked in the loadout window.

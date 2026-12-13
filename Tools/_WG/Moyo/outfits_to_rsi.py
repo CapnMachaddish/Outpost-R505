@@ -6,9 +6,14 @@ Each outfit is one worn sheet: 64x64, four 32x32 tiles in the RSI direction orde
 east and west on the bottom). The sheets come from the art project's workbench
 (aseprite-workbench/items/<name>/<name>.rsi) unless SHEETS names a hand-drawn one. No icons were drawn, so the icon
 is the south tile with its empty rows closed up, centred. The RSI folders are overwritten on every run.
+
+Since 2026-12-12 the outfit and abyssal hardsuit RSIs the prototypes name hold the art project's recolourable grey
+layers (<state>-<n>-c<N>, read by the Gags module) split from this script's output. The script leaves an RSI folder
+that holds such layers alone, since its single-colour sprites would drop the states the prototypes name.
 """
 import json
 import os
+import re
 import sys
 
 from PIL import Image
@@ -84,13 +89,26 @@ def icon(worn):
     return tile
 
 
+def layered(rsi):
+    """Whether an RSI folder already holds recolourable layers (<state>-<n>-c<N>)."""
+    path = os.path.join(rsi, "meta.json")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as handle:
+        return any(re.search(r"-\d+-c\d+$", s["name"]) for s in json.load(handle).get("states", []))
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     art = sys.argv[1]
     for name, (folder, state) in OUTFITS.items():
-        worn, credit = sheet(art, name, state)
         rsi = os.path.join(OUT, folder, name + ".rsi")
+        if layered(rsi):
+            print("kept", os.path.relpath(rsi, os.path.join(OUT, "..", "..", "..", "..", "..")),
+                  "- it holds the recolourable layers")
+            continue
+        worn, credit = sheet(art, name, state)
         os.makedirs(rsi, exist_ok=True)
         worn.save(os.path.join(rsi, state + ".png"), optimize=True)
         icon(worn).save(os.path.join(rsi, "icon.png"), optimize=True)

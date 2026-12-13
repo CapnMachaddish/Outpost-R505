@@ -22,6 +22,11 @@ Glow parts drawn as their own states use `WGGlowPartnerLayers`: in hand and worn
 `<state>-glow-c1` partner in its RSI (the suffix is configurable) gets that partner drawn above it, unshaded, before the
 colours tint it. The item's own sprite lists its partners itself. The Moyo's laminar cartel blade is the first user.
 
+A suit that attaches pieces (`ToggleableClothing`: a hardsuit's helmet, a cloak's hood) passes its colours on to
+them with `WGGagsParts`, which maps each of a piece's colours to a suit colour. A piece colour follows its suit colour
+once that differs from the suit's default, and keeps the piece's own default until then, so an untouched suit looks
+as it was drawn. The Moyo's recolourable abyssal hardsuit and hooded cloak use it.
+
 Entry points: `WGGagsComponent`, `SharedWGGagsSystem` (`SetColors`, `ApplyLoadout`), the client `WGGagsSystem`
 that tints, `WGGagsColorRow` (the loadout window's swatches) and `WGGagsColors` (saving and checking colours). The
 MeridianClothing module is where the recolourable items come from.
@@ -42,6 +47,7 @@ MeridianClothing module is where the recolourable items come from.
 - [`Content.Shared/_WG/Gags/SharedWGGagsSystem.cs`](../../../Content.Shared/_WG/Gags/SharedWGGagsSystem.cs)
 - [`Content.Shared/_WG/Gags/WGGagsColors.cs`](../../../Content.Shared/_WG/Gags/WGGagsColors.cs)
 - [`Content.Shared/_WG/Gags/WGGagsComponent.cs`](../../../Content.Shared/_WG/Gags/WGGagsComponent.cs)
+- [`Content.Shared/_WG/Gags/WGGagsPartsComponent.cs`](../../../Content.Shared/_WG/Gags/WGGagsPartsComponent.cs)
 - [`Content.Shared/_WG/Gags/WGGlowPartnerLayersComponent.cs`](../../../Content.Shared/_WG/Gags/WGGlowPartnerLayersComponent.cs)
 
 ### Client

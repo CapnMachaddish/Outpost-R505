@@ -1,11 +1,14 @@
 """Offer the Moyo wardrobe wherever the Meridian clothing is offered.
 
 Every loadout group under Resources/Prototypes/{Loadouts,_NF/Loadouts,_Mono/Loadouts} that carries a
-WOLFGATE(MeridianClothing) block for a slot the Abyss clothing fills (jumpsuit, gloves, outer clothing, shoes) gets
-a WOLFGATE(Moyo) block with the matching Abyss pieces right after it. Groups that already list a Moyo loadout are
-left alone, so the script can run again after an upstream merge adds groups. A group whose subgroup already carries
+WOLFGATE(MeridianClothing) block for a slot the Moyo wardrobe fills (jumpsuit, gloves, outer clothing, shoes, neck)
+gets a WOLFGATE(Moyo) block with the matching pieces right after it. A group that already has the block gets the
+pieces it lacks for each slot it offers, by its Meridian blocks or the Moyo pieces it already lists, so the script can
+run again after an upstream merge adds groups or a new piece joins the wardrobe. A group whose subgroup already carries
 the pieces loses its own block again: the loadout window lists a group's own loadouts and then each subgroup's, so
-the Pilot and Mercenary tabs would otherwise show every piece twice. Line endings are kept.
+the Pilot and Mercenary tabs would otherwise show every piece twice. A hidden group that is no other group's subgroup
+gets no block and loses one it has: neither loadout interface shows it, so its badge is picked by default. Line
+endings are kept.
 
     python Tools/_WG/Moyo/loadouts.py          # write
     python Tools/_WG/Moyo/loadouts.py --check  # only list what would change
@@ -27,10 +30,11 @@ MOYO_START = MOYO_MARK + ", for every species"
 END = "# WOLFGATE END"
 # Meridian loadout id prefix -> the Moyo loadouts for the same slot.
 SLOTS = {
-    "Under": ["WGLoadoutMoyoAbyssSuit"],
+    "Under": ["WGLoadoutMoyoAbyssSuit", "WGLoadoutMoyoColdSuit"],
     "Gloves": ["WGLoadoutMoyoAbyssGloves"],
     "Suit": ["WGLoadoutMoyoAbyssFormal", "WGLoadoutMoyoAbyssScoutArmour"],
     "Shoes": ["WGLoadoutMoyoAbyssThighhighs"],
+    "Neck": ["WGLoadoutMoyoCoolingField"],
 }
 OUTFITS_START = "# WOLFGATE(Moyo) START: the Moyo outfits, for every species"
 # The same, for the art project's outfits.
@@ -91,21 +95,98 @@ def subgroups_of(doc):
     return ids
 
 
+def is_hidden(doc):
+    return any(re.match(r"\s*hidden:\s*true\b", l) for l in doc)
+
+
 def scan():
-    """Every loadout group: id -> (path, carries a Moyo block, subgroup ids)."""
+    """Every loadout group: id -> (path, carries a Moyo block, subgroup ids, hidden)."""
     groups = {}
     for path in loadout_files():
         lines, _ = read(path)
         for a, b in documents(lines):
             doc = lines[a:b]
             if doc[0].strip() == "- type: loadoutGroup":
-                groups[group_id(doc)] = (path, any(MOYO_MARK in l for l in doc), subgroups_of(doc))
+                groups[group_id(doc)] = (path, any(MOYO_MARK in l for l in doc), subgroups_of(doc), is_hidden(doc))
     return groups
+
+
+def unseen(groups):
+    """Hidden groups that are no group's subgroup: no loadout window lists their loadouts."""
+    subgroups = {s for _, _, subs, _ in groups.values() for s in subs}
+    return {gid for gid, (_, _, _, hidden) in groups.items() if hidden and gid not in subgroups}
+
+
+def carries(groups, gid):
+    """Whether a group's Moyo block reaches a loadout window."""
+    return gid in groups and groups[gid][1] and gid not in unseen(groups)
+
+
+def wanted_items(doc):
+    """The Moyo pieces a group calls for, in wardrobe order: each slot its Meridian blocks offer or its Moyo pieces fill."""
+    prefixes = set()
+    inside = False
+    for line in doc:
+        if line.strip().startswith(MERIDIAN_START):
+            inside = True
+        elif line.strip() == END:
+            inside = False
+        elif inside:
+            m = re.match(r"\s*- WGMeridianLoadoutClothing([A-Z][a-z]+)", line)
+            if m:
+                prefixes.add(m.group(1))
+    listed = {l.strip()[2:].split()[0] for l in doc if l.strip().startswith("- WGLoadoutMoyo")}
+    prefixes |= {slot for slot, items in SLOTS.items() if listed & set(items)}
+    return [item for p in sorted(prefixes) if p in SLOTS for item in SLOTS[p]]
+
+
+def extend(check):
+    """Add the pieces a group's own Moyo wardrobe block lacks, at its end."""
+    skip = unseen(scan())
+    total = 0
+    for path in loadout_files():
+        lines, crlf = read(path)
+        if not any(MOYO_MARK in l for l in lines):
+            continue
+
+        docs = documents(lines)
+        out = lines[: docs[0][0]] if docs else lines[:]
+        added = []
+        for a, b in docs:
+            doc = lines[a:b]
+            if doc[0].strip() != "- type: loadoutGroup" or not any(MOYO_MARK in l for l in doc) or \
+                    group_id(doc) in skip:
+                out.extend(doc)
+                continue
+
+            listed = {l.strip()[2:].split()[0] for l in doc if l.strip().startswith("- WGLoadoutMoyo")}
+            missing = [item for item in wanted_items(doc) if item not in listed]
+            inside = False
+            for line in doc:
+                if MOYO_MARK in line:
+                    inside = True
+                    indent = line[: len(line) - len(line.lstrip())]
+                elif inside and line.strip() == END:
+                    out.extend(f"{indent}- {item}" for item in missing)
+                    inside = False
+                    if missing:
+                        added.append((group_id(doc), missing))
+                out.append(line)
+
+        if not added:
+            continue
+        total += len(added)
+        for group, items in added:
+            print(f"{rel(path)}: {group}: adds {', '.join(items)}")
+        if not check:
+            write(path, out, crlf)
+    print(f"{total} groups {'would get' if check else 'got'} new pieces in their Moyo wardrobe")
 
 
 def add(check):
     """Give every group with a Meridian block for a wardrobe slot the matching Moyo block, once."""
     groups = scan()
+    skip = unseen(groups)
     total = 0
     for path in loadout_files():
         lines, crlf = read(path)
@@ -117,9 +198,9 @@ def add(check):
         added = []
         for a, b in docs:
             doc = lines[a:b]
-            # Not a group, has the block already, or a subgroup carries it (see dedupe): nothing to add.
+            # Not a group, has the block already, shown nowhere, or a subgroup carries it (see dedupe): nothing to add.
             if doc[0].strip() != "- type: loadoutGroup" or any("WGLoadoutMoyo" in l for l in doc) or \
-                    any(groups.get(s, ("", False, []))[1] for s in subgroups_of(doc)):
+                    group_id(doc) in skip or any(carries(groups, s) for s in subgroups_of(doc)):
                 out.extend(doc)
                 continue
 
@@ -163,11 +244,15 @@ def add(check):
 
 
 def dedupe(check):
-    """Strip the Moyo block from a group whose subgroup carries one: the window would list the pieces twice."""
+    """
+    Strip the Moyo block from a group whose subgroup carries one, as the window would list the pieces twice, and from a
+    hidden group no window shows.
+    """
     groups = scan()
+    skip = unseen(groups)
     strip = {}
-    for gid, (path, has, subgroups) in groups.items():
-        if has and any(groups.get(s, ("", False, []))[1] for s in subgroups):
+    for gid, (path, has, subgroups, _) in groups.items():
+        if has and (gid in skip or any(carries(groups, s) for s in subgroups)):
             strip.setdefault(path, []).append(gid)
 
     total = 0
@@ -188,13 +273,13 @@ def dedupe(check):
                     out.append(doc[i])
                     i += 1
                 total += 1
-                print(f"{rel(path)}: {group_id(doc)}: a subgroup carries the wardrobe, own block "
-                      f"{'would be ' if check else ''}removed")
+                why = "hidden from both loadout windows" if group_id(doc) in skip else "a subgroup carries the wardrobe"
+                print(f"{rel(path)}: {group_id(doc)}: {why}, own block {'would be ' if check else ''}removed")
             else:
                 out.extend(doc)
         if not check:
             write(path, out, crlf)
-    print(f"{total} groups {'would lose' if check else 'lost'} a duplicate block")
+    print(f"{total} groups {'would lose' if check else 'lost'} their own Moyo block")
 
 
 def outfits_for(doc):
@@ -254,6 +339,7 @@ def outfits(check):
 def main():
     check = "--check" in sys.argv
     add(check)
+    extend(check)
     dedupe(check)
     outfits(check)
     return 0
