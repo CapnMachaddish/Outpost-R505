@@ -139,7 +139,7 @@ public partial class ShuttleNavControl
         if (EntManager.TryGetComponent<WGSectorPlanetComponent>(body, out var sector) && !sector.Sanctioned)
         {
             _wgOrbitConfirm ??= new WGUnsanctionedOrbitConfirmWindow();
-            _wgOrbitConfirm.Ask(name, () => WgSendWaypointMessage(new WGAutoOrbitRequestMessage(net, true)));
+            _wgOrbitConfirm.Ask(name, () => WgSendWaypointMessage(new WGAutoOrbitRequestMessage(net, true)), body);
             return;
         }
 

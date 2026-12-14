@@ -1,0 +1,382 @@
+# Pocket kinds: the star system behind a Rest's rift, one kind to a Rest on a map. A world can be landed on only if its
+# planet type has a wgPlanetSurface (Planets).
+
+# The pockets' suns: the stock classes' mass and colour, so their worlds are lit as before, drawn by star.swsl
+# (shaders.yml). rotation leans the axis the face turns on.
+- type: starType
+  id: WGStarBlue
+  name: White Star
+  shader: WGSunBlue
+  solarMass: 1.75
+  color: '#70BDFF'
+  rotation: 0.25
+
+- type: starType
+  id: WGStarPale
+  name: Yellow-White Dwarf
+  shader: WGSunPale
+  solarMass: 1.22
+  color: '#F2FAFF'
+  rotation: -0.2
+
+- type: starType
+  id: WGStarYellow
+  name: Yellow Dwarf
+  shader: WGSunYellow
+  solarMass: 0.92
+  color: '#FFD13B'
+  rotation: 0.4
+
+- type: starType
+  id: WGStarOrange
+  name: Orange Dwarf
+  shader: WGSunOrange
+  solarMass: 0.62
+  color: '#FF8A1C'
+  rotation: -0.5
+
+# Vorago: a ringed violet gas giant far out from a blue-white star, whose light keeps its ice world blue.
+- type: planetType
+  id: WGPlanetVorago
+  name: Vorago
+  # The gas giant shader with a closer look (Resources/Textures/_WG/Rests/Shaders/gas_giant.swsl).
+  shader: WGGasGiant
+  earthMass: 480.0
+  rotation: 0.6
+  palette: PaletteGasGiantPurple
+  rings: StandardRings
+  customData:
+    floats:
+      bandFrequency: 6.0
+      turbulenceScale: 0.6
+      polarGlowStrength: 0.6
+      polarGlowExtent: 0.8
+
+- type: starSystem
+  id: WGSystemVorago
+  star: WGStarBlue
+  planets:
+  - planet: WGPlanetVorago
+    distance: 11000
+    angle: 0.9
+  # Hiems, a tundra world that can be landed on (Worlds/hiems.yml).
+  - planet: WGPlanetHiems
+    distance: 6500
+    angle: 3.6
+
+- type: wgPocket
+  id: WGPocketVorago
+  system: WGSystemVorago
+  name: wg-pocket-vorago-name
+  # What its rift glows, and shows as on a scanner.
+  riftColor: "#70BDFF"
+  parallax: WGPocketSkyVorago
+  song: site-mercy
+  # Union hulls of the convoy that was on the Vorago roads.
+  derelicts: [Strayk, Drakon, Tayfun]
+  derelictTheme: WGWreckThemeAdrift
+  orbit:
+    radius: 225
+    period: 160
+    phase: 20
+
+# Pallor: a pale ice giant round a white star; a red dwarf left it and its jungle world too dark to make out.
+- type: planetType
+  id: WGPlanetPallor
+  name: Pallor
+  # The gas giant shader with its belts turned down: an ice giant's faint bands, and pale storms.
+  shader: WGGasGiant
+  earthMass: 22.0
+  rotation: 0.3
+  palette: PaletteIceGiantMint
+  customData:
+    floats:
+      bandFrequency: 5.0
+      turbulenceScale: 0.35
+      polarGlowStrength: 0.45
+      polarGlowExtent: 0.8
+      bandContrast: 0.45
+      fineTurbulence: 0.2
+      storms: 1.0
+
+- type: starSystem
+  id: WGSystemPallor
+  star: WGStarPale
+  planets:
+  - planet: WGPlanetPallor
+    distance: 10000
+    angle: 4.1
+  # Silva, a jungle world that can be landed on (Worlds/silva.yml).
+  - planet: WGPlanetSilva
+    distance: 6500
+    angle: 1.2
+
+- type: wgPocket
+  id: WGPocketPallor
+  system: WGSystemPallor
+  name: wg-pocket-pallor-name
+  # What its rift glows, and shows as on a scanner.
+  riftColor: "#BFEEE0"
+  parallax: WGPocketSkyPallor
+  song: site-mercy
+  songTurned: 0.1
+  # The United Nations ships that brought the survey party.
+  derelicts: [Ocelot, Paladin, Seax, Xiphos, Shiv, Mercury]
+  derelictTheme: WGWreckThemeAdriftUn
+  orbit:
+    radius: 175
+    period: 100
+    phase: 110
+
+# Oculus: a world that keeps one face to its star, burnt under it and frozen behind. Seen only.
+- type: planetaryAtmosphereType
+  id: WGAtmosphereOculus
+  color: '#C9A77A'
+  thickness: 0.09
+  density: 0.7
+  cloudColor: '#EDE6DA'
+  cloudCoverage: 0.2
+  cloudScale: 0.7
+  cloudDensity: 0.5
+
+- type: planetType
+  id: WGPlanetOculus
+  name: Oculus
+  shader: WGEyePlanet
+  earthMass: 0.9
+  rotation: 0.0
+  palette: PaletteDesertMars
+  atmosphere: WGAtmosphereOculus
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.0
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 3.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.0
+
+# Vestigia: the unraised world, round a yellow dwarf like the one the sector never had (Worlds/vestigia.yml), with
+# Oculus further out, watching the same sun.
+- type: starSystem
+  id: WGSystemVestigia
+  star: WGStarYellow
+  planets:
+  - planet: WGPlanetVestigia
+    distance: 6500
+    angle: 2.0
+  - planet: WGPlanetOculus
+    distance: 10500
+    angle: 5.3
+
+- type: wgPocket
+  id: WGPocketVestigia
+  system: WGSystemVestigia
+  name: wg-pocket-vestigia-name
+  # What its rift glows, and shows as on a scanner.
+  riftColor: "#FFD13B"
+  parallax: WGPocketSkyVestigia
+  song: site-fear
+  songTurned: 0.1
+  # The fortress's own squadron.
+  derelicts: [Bazalt, Gadfly, Kresta, Kynda, Ontos, Tethys]
+  derelictTheme: WGWreckThemeAdriftDynasty
+  orbit:
+    radius: 125
+    period: 60
+    phase: 200
+
+# Noctis: the sunless planet, round an ember that gives no day, under a black sky (Worlds/noctis.yml).
+- type: starType
+  id: WGStarEmber
+  name: Ember
+  shader: WGSunEmber
+  solarMass: 0.09
+  color: '#7a2a12'
+
+- type: starSystem
+  id: WGSystemNoctis
+  star: WGStarEmber
+  planets:
+  - planet: WGPlanetNoctis
+    distance: 6000
+    angle: 5.2
+
+- type: wgPocket
+  id: WGPocketNoctis
+  system: WGSystemNoctis
+  name: wg-pocket-noctis-name
+  # What its rift glows, and shows as on a scanner.
+  riftColor: "#FF5A2A"
+  # Dynasty hulls that were in orbit when the sun went out.
+  derelicts: [Bazalt, Gadfly, Kynda, Ontos, Tethys]
+  derelictTheme: WGWreckThemeAdriftDynasty
+  orbit:
+    radius: 250
+    period: 200
+    phase: 300
+    # An ember is too small to make out at the others' scale.
+    size: 2.5
+  parallax: WGPocketSkyNoctis
+  song: site-fear
+  songTurned: 0.25
+
+# Ignis: a small world close in, its crust in plates on its own magma. Seen only.
+- type: planetType
+  id: WGPlanetIgnis
+  name: Ignis
+  shader: WGMoltenPlanet
+  earthMass: 0.5
+  rotation: 1.4
+  palette: PaletteBarrenRocky
+  liquid: LiquidMagma
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 4.5
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 4.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.0
+
+# Fracta: the shattered planet and the belt of what broke off it, round an orange dwarf (Worlds/fracta.yml), with
+# Ignis close in to the star.
+- type: starSystem
+  id: WGSystemFracta
+  star: WGStarOrange
+  planets:
+  - planet: WGPlanetIgnis
+    distance: 3600
+    angle: 3.4
+  - planet: WGPlanetFracta
+    distance: 7000
+    angle: 0.4
+  asteroidBelt:
+    type: StandardAsteroidBelt
+    radiusInner: 9000
+    radiusOuter: 10500
+
+- type: wgPocket
+  id: WGPocketFracta
+  system: WGSystemFracta
+  name: wg-pocket-fracta-name
+  # What its rift glows, and shows as on a scanner.
+  riftColor: "#FF8A1C"
+  parallax: WGPocketSkyFracta
+  song: site-fear
+  songTurned: 0.35
+  # Ore haulers caught lifting when the world broke.
+  derelicts: [Strayk, Tayfun, Bazalt]
+  derelictTheme: WGWreckThemeAdrift
+  orbit:
+    radius: 200
+    period: 130
+    phase: 250
+
+# Pelagus: a great world that is nearly all sea, with storms the size of countries. Seen only.
+- type: planetaryAtmosphereType
+  id: WGAtmospherePelagus
+  color: '#4C8FE0'
+  thickness: 0.11
+  density: 0.9
+  cloudColor: '#F2F6FA'
+  cloudCoverage: 0.3
+  cloudScale: 0.8
+  cloudDensity: 0.6
+
+- type: planetaryLiquidType
+  id: WGLiquidPelagus
+  color: '#06285E'
+  shallowColor: '#2FA8B8'
+  level: 0.66
+  riverFrequency: 0.0
+  riverThreshold: 0.0
+  specularity: 64.0
+  emissive: false
+  emission: 0.0
+
+- type: planetType
+  id: WGPlanetPelagus
+  name: Pelagus
+  shader: WGOceanPlanet
+  earthMass: 2.6
+  rotation: 0.8
+  palette: PaletteHabitableOcean
+  atmosphere: WGAtmospherePelagus
+  liquid: WGLiquidPelagus
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.2
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 2.5
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.12
+
+# Amoena: the garden world, under a white sun that keeps its seas blue (Worlds/amoena.yml), with Pelagus beyond it.
+- type: starSystem
+  id: WGSystemAmoena
+  star: WGStarPale
+  planets:
+  - planet: WGPlanetAmoena
+    distance: 6500
+    angle: 3.0
+  - planet: WGPlanetPelagus
+    distance: 10800
+    angle: 0.3
+
+- type: wgPocket
+  id: WGPocketAmoena
+  system: WGSystemAmoena
+  name: wg-pocket-amoena-name
+  # What its rift glows, and shows as on a scanner.
+  riftColor: "#FFF0B8"
+  parallax: WGPocketSkyAmoena
+  song: site-mercy
+  # United Nations ships that never took their crews off.
+  derelicts: [Ocelot, Paladin, Seax, Xiphos]
+  derelictTheme: WGWreckThemeAdriftUn
+  orbit:
+    radius: 150
+    period: 80
+    phase: 330
+
+# How a named hull is found adrift in a pocket (wgPocket.derelicts). The crews are in ruins_entities.yml.
+- type: wgWreckTheme
+  id: WGWreckThemeAdrift
+  crew: !type:EntSelector
+    id: WGWreckZombieAdrift
+  minCrew: 3
+  maxCrew: 5
+  loot: !type:NestedSelector
+    tableId: WGWreckLoot
+  lootChance: 0.35
+
+- type: wgWreckTheme
+  id: WGWreckThemeAdriftUn
+  crew: !type:EntSelector
+    id: WGWreckZombieUn
+  minCrew: 4
+  maxCrew: 7
+  loot: !type:NestedSelector
+    tableId: WGWreckLoot
+  lootChance: 0.35
+
+- type: wgWreckTheme
+  id: WGWreckThemeAdriftDynasty
+  crew: !type:EntSelector
+    id: WGWreckZombieDynasty
+  minCrew: 4
+  maxCrew: 7
+  loot: !type:NestedSelector
+    tableId: WGWreckLoot
+  lootChance: 0.35

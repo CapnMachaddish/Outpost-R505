@@ -1,0 +1,201 @@
+# Noctis: the sunless planet, round an ember of a star that gives no day. Aerumna's shadow ground and groves with
+# nothing else among them, lit by what grows there. Thin air. Built the first time a ship comes for it.
+
+# From orbit: black ground that can just be made out by starlight, thin violet air at the limb, and the groves' own
+# light lying on it in patches and threads.
+- type: planetPalette
+  id: WGPaletteNoctis
+  color1: '#2A2740'
+  color2: '#3D3658'
+  color3: '#5A4E80'
+  color4: '#8C7CB8'
+
+- type: planetaryLiquidType
+  id: WGLiquidNoctis
+  color: '#7A2AD8'
+  shallowColor: '#F0A0FF'
+  level: 0.035
+  riverFrequency: 2.4
+  riverThreshold: 0.17
+  specularity: 0.0
+  emissive: true
+  emission: 0.5
+
+- type: planetaryAtmosphereType
+  id: WGAtmosphereNoctis
+  color: '#5A3A9A'
+  thickness: 0.08
+  density: 0.45
+  cloudColor: '#1B1630'
+  cloudCoverage: 0.25
+  cloudScale: 0.8
+  cloudDensity: 0.5
+
+- type: planetType
+  id: WGPlanetNoctis
+  name: Noctis
+  # The rocky planet shader with a closer look (Resources/Textures/_WG/Rests/Shaders/rocky_planet.swsl).
+  shader: WGRockyPlanet
+  earthMass: 0.6
+  rotation: 0.1
+  palette: WGPaletteNoctis
+  atmosphere: WGAtmosphereNoctis
+  # Its ember lights nothing, so the world is seen by its own glow and by the stars.
+  liquid: WGLiquidNoctis
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.0
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 5.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.0
+      starlight: 0.55
+
+- type: wgPlanetSurface
+  id: WGSurfaceNoctis
+  planetType: WGPlanetNoctis
+  ground: WGNoctisSurface
+  # Its ruins (ruins.yml).
+  pois: WGPoisNoctis
+  airLayers: 2
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: false
+  # Nobody has charted it: entering its orbit asks first.
+  sanctioned: false
+  climate: wg-planet-scan-climate-noctis
+  hazards:
+  - wg-planet-scan-hazard-air
+  - wg-planet-scan-hazard-cold
+  - wg-planet-scan-hazard-wildlife
+  gravity: 0.8
+  radius: 192
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 262.15
+      moles: [4, 72, 24]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#2a2440"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2a3340"
+
+- type: planet
+  id: WGNoctisSurface
+  biome: WGBiomeNoctis
+  mapName: wg-planet-noctis-surface
+  mapLight: "#352c4d"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 262.15
+    moles: [4, 72, 24]
+
+- type: biomeTemplate
+  id: WGBiomeNoctis
+  layers:
+  # A guaranteed floor below the borrowed templates prevents incidental noise gaps.
+  - !type:BiomeTileLayer
+    threshold: -1
+    tile: FloorChromite
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGShadowClearings
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGShadowGrove
+  # Its own animals (Rests/life.yml): moths and bats by the groves' light, and now and then a light that is not a grove's.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorChromite, WGFloorAerumnaClay, WGFloorAerumnaDusk]
+    entities: [WGFaunaNoctis]
+    threshold: 0.955
+    noise: { seed: 464, noiseType: OpenSimplex2, frequency: 3 }
+
+- type: wgPlanetWeather
+  id: WGPlanetWeatherNoctis
+  planetType: WGPlanetNoctis
+  storms:
+  - main: WGFogMist
+  - telegraph: WGFogMist
+    main: WGFog
+    end: WGFogMist
+  wolfWeathers:
+    WGFogMist: WGFogWisps
+    WGFog: WGFogBank
+  initialHour: 0
+  dayTemperatureSwing: 1
+  weatherTemperature:
+    WGFogMist: -1
+    WGFog: -2
+
+- type: wgPlanetAmbience
+  id: WGPlanetAmbienceNoctis
+  planetType: WGPlanetNoctis
+  loops:
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_ambience_loop_1.ogg
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_ambience_loop_3.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/xen_outdoor1_mix.ogg
+  oneShots:
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_random_sound_1.ogg
+  - path: /Audio/_WG/Planets/Worlds/aerumna/aerumna_random_sound_3.ogg
+  loopVolume: -8
+  hullVolumeOffset: -6
+  oneShotVolume: -9
+  minInterval: 50
+  maxInterval: 120
+
+# Under it: the Under-Dark, cut like Aerumna's caverns.
+- type: wgCavern
+  id: WGCavernNoctis
+  surface: WGSurfaceNoctis
+  name: wg-cavern-noctis-name
+  level: WGCavernNoctisLevel
+  seedOffset: 8053
+  roofColor: "#050408"
+  ambience: WGPlanetAmbienceAerumnaCavern
+  shaftLight: 0.3
+  mouths:
+    style: Rift
+    minTiles: 9
+    maxTiles: 22
+    riftWidth: 2
+    cellSize: 128
+    groundTiles: [FloorChromite, WGFloorAerumnaClay, WGFloorAerumnaClayRock, WGFloorAerumnaDusk]
+    avoid: [MonoFloorWaterEntity, MonoPlanetmapOreChromite]
+    landingTile: WGCavernFloorChromiteScree
+    shade: WGCavernShadeAerumna
+    stairs: WGCavernStairsAerumna
+    rim: [ShadowBasaltOne, ShadowBasaltThree, CrystalPink]
+
+- type: planet
+  id: WGCavernNoctisLevel
+  biome: WGCavernBiomeNoctis
+  mapName: wg-cavern-noctis-map
+  mapLight: "#2a1f3a"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 277.15
+    moles: [4, 72, 24]
+
+- type: biomeTemplate
+  id: WGCavernBiomeNoctis
+  layers:
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGCavernBiomeAerumna

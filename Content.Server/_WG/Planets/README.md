@@ -2,7 +2,7 @@
 
 Planets you can fly to, land on and crash into. Each world of the sector's star system that has a Wolfgate surface is
 a stack of CE z-levels: an orbit layer, air layers and the ground. Ships hop into orbit from the sector with the
-shuttle console's orbit button (an unsanctioned world asks first), descend through the atmosphere on landing
+shuttle console's orbit button (an unsanctioned world asks first, in the surface's own words if it has an `entryWarning`), descend through the atmosphere on landing
 thrusters, lift off again, and land hard, skid, break up or crash when lift is lost. Hulls that stop keeping station
 fall out of orbit, and a world's gravity well pulls adrift hulls in from the sector. A crash section still skidding
 8 s after the breakup (`WGFlightSystem.DebrisSettleTime`) is wedged against the others; it is stopped and made static
@@ -61,7 +61,7 @@ of day, weather and gravity, and `wgplanet` to build a star system's worlds.
 Seasons and climate: a world's `wgPlanetWeather` lists `seasons`, looped in order from a random one each round (one
 season is perpetual, none means no seasons). Asclepiu runs spring, summer, autumn and winter, 90 minutes each (a year is
 six local days; winter snows and fogs, summer storms); Merak dry and dust seasons, Aerumna dry and monsoon, Thrascias a
-perpetual deep winter, Fervidus and Carcinoma none. A season weights the world's storms or brings its own, stretches
+perpetual deep winter, Fervidus and Carcinoma none. A world whose `wgPlanetWeather` is `perpetual` never clears: storm follows storm, and its cycle runs whether or not `wg.planet_weather` is on (Vallum, where it always rains). A season weights the world's storms or brings its own, stretches
 clear spells and shifts the temperature. `WGPlanetWeatherSystem` rolls each world's weather three hours ahead
 (`WGPlanetWeatherComponent.Upcoming`, `TryGetSchedule`), rolled again when an admin sets the weather or the season,
 so the forecast is what happens. `WGPlanetClimateSystem` sets the outdoor air: the ground's air temperature plus the

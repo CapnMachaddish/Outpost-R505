@@ -94,6 +94,11 @@
         weight: 1 # WOLFGATE(ScratchTickets)
       - id: WGScratchTicketTycoon # WOLFGATE(ScratchTickets)
         weight: 0.25 # WOLFGATE(ScratchTickets)
+      # WOLFGATE(LostWorlds) START: found records of worlds on no chart turn up in maintenance
+      - !type:NestedSelector
+        tableId: WGLostWorldsScrapsSector
+        weight: 3
+      # WOLFGATE END
     # Uncommon Group
     - !type:GroupSelector
       weight: 23

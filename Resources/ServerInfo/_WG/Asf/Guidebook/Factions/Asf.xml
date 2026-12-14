@@ -30,12 +30,25 @@
 
   All ASF crew answer to the Envoy, and the Envoy to the Federation council.
 
+  ## Surveying the Coda
+
+  The Federation builds its own fittings for flying out past the Lattice. They run on bluespace crystal, which can be mined in safe space, where the sector's own run on exotic matter from the Coda itself. Research them on the lab's server and print them at the fabricator. Each machine comes as a flatpack, so it can be handed to any crew that docks.
+
+  - [color=#A66BE0]Lantern-pattern stabiliser[/color]: keeps three fifths of the Drift off the ship. An exotic matter stabiliser keeps all of it off, so bring shards home when you find them.
+  - [color=#A66BE0]Lantern pendant[/color] and [color=#A66BE0]lodestar pens[/color]: for the surveyor's own head.
+  - [color=#A66BE0]Surge bus[/color]: the Coda can no longer trip the ship's breakers or make its power stutter.
+  - [color=#A66BE0]Watch lamp[/color]: nothing comes aboard within its light, and it sounds when something comes aboard elsewhere.
+  - [color=#A66BE0]Hull scrubber[/color]: bleeds off the Drift a hull has soaked in, once the ship is back out of the Coda.
+  - [color=#A66BE0]Survey array[/color]: lets the ship's scopes read through the Coda's static near the ship. Nobody at Lantern Post has the plans for one. Fallowstone did.
+
+  Fallowstone's transponder can still be heard on the Federation's channel. It gives a bearing and no distance, and it says that all is well.
+
   ## Astraeus Reward Grants
 
   <Box>
     <GuideEntityEmbed Entity="WGAsfRewardGrant" Caption="Astraeus Reward Grant"/>
   </Box>
 
-  The bounty console in Lantern Post's cargo bay offers ASF bounties. They pay in Astraeus Reward Grants (ARG), which can be traded for valuables from home.
+  The bounty console in Lantern Post's cargo bay offers ASF bounties. They pay in Astraeus Reward Grants (ARG), which can be traded for valuables from home. The envoys pay most of all for anything written at Fallowstone.
 
 </Document>

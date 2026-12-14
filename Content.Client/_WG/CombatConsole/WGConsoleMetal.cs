@@ -30,7 +30,7 @@ public static class WGConsoleMetal
         Bevel(handle, box, scale, fill, WGInstrumentTheme.Skin.EdgeLight);
         if (box.Width <= 6 * scale || box.Height <= 6 * scale)
             return;
-        var inner = new UIBox2(box.TopLeft + new Vector2(2 * scale), box.BottomRight - new Vector2(2 * scale));
+        var inner = WGGaugeScale.Inset(box, 2 * scale);
         var bands = Math.Clamp((int) (inner.Height / (2 * scale)), 8, 64);
         for (var i = 0; i < bands; i++)
         {

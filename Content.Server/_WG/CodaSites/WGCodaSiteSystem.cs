@@ -79,6 +79,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         _placed.Clear();
         _placeTries.Clear();
         _hospiceVisits.Clear();
+        _hospiceSweeps.Clear();
         _dead.Clear();
         ResetFear();
         ResetRefine();
@@ -106,6 +107,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         base.Update(frameTime);
         var now = _timing.CurTime;
         Walk(frameTime, now);
+        UpdateSongs(now);
         if (now >= _nextPlacement)
         {
             _nextPlacement = now + TimeSpan.FromSeconds(10);
@@ -120,6 +122,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
         UpdateLighthouses(now);
         UpdateLastAnchors(now);
         UpdateHospice(now);
+        UpdateFallowstone(now);
         UpdateFear(now);
         UpdateEcho(now);
         UpdateRefine(now);
@@ -187,14 +190,16 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
             if (_lattice.Locate(map, position).Band < site.Band || !Clear(map, position, site.Clearance))
                 continue;
 
+            // A site with variants is a different one of them each time.
+            var path = site.Variants.Count == 0 ? site.Map : _random.Pick(site.Variants.Prepend(site.Map).ToList());
             if (site.WholeMap)
             {
-                if (!TryLoadWholeMap(map, site.Map, position, out grid))
+                if (!TryLoadWholeMap(map, path, position, out grid))
                     return false;
             }
             else
             {
-                if (!_mapLoader.TryLoadGrid(mapId, site.Map, out var loaded, offset: position))
+                if (!_mapLoader.TryLoadGrid(mapId, path, out var loaded, offset: position))
                     return false;
 
                 grid = loaded.Value.Owner;
@@ -213,6 +218,9 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
                 PrepareHospice(grid);
             else if (site.Kind == "Lighthouse")
                 PrepareLighthouse(grid);
+            else if (site.Kind == "Fallowstone")
+                PrepareFallowstone(grid);
+            PrepareSong(grid, site);
             Log.Info($"Coda site {site.ID} placed at {position} on {ToPrettyString(map)}.");
             return true;
         }
@@ -305,7 +313,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
             {
                 house.NextBeacon = now + house.BeaconEvery;
                 var bearing = _transform.GetWorldPosition(xform);
-                var degrees = (int) MathF.Round((MathF.Atan2(bearing.X, bearing.Y) * 180f / MathF.PI + 360f) % 360f);
+                var degrees = (int) MathF.Round(MathF.Atan2(bearing.X, bearing.Y) * 180f / MathF.PI + 360f) % 360;
                 _radio.SendRadioMessage(grid, Loc.GetString("wg-codasite-lighthouse-beacon", ("bearing", degrees),
                     ("km", (int) (bearing.Length() / 1000f))), "Common", grid);
             }
@@ -369,6 +377,11 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
                 _receiver.SetNeedsPower(uid, !anchor.Holding, receiver);
                 SetSiteLights(xform.GridUid, anchor, anchor.Holding);
                 AnchorTurned(uid, anchor.Holding);
+                // Its singers go wrong for as long as it fails.
+                if (anchor.Holding)
+                    ReleaseSong(xform.GridUid);
+                else
+                    TurnSong(xform.GridUid, 1f);
             }
 
             if (anchor.Holding || now < anchor.NextDrift)
@@ -420,6 +433,7 @@ public sealed partial class WGCodaSiteSystem : EntitySystem
 
     private void UpdateHospice(TimeSpan now)
     {
+        SweepHospiceGang(now);
         var cots = EntityQueryEnumerator<WGHospiceCotComponent, StrapComponent>();
         while (cots.MoveNext(out var uid, out var cot, out var strap))
         {

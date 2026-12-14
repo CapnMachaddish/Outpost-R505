@@ -1,0 +1,951 @@
+# The lost worlds' found records (LostWorlds): a prototype for each record, a table for each place they are found
+# and a spawner for each table. Their words are in scraps.ftl.
+
+- type: entity
+  parent: Paper
+  id: WGLostWorldsScrap
+  abstract: true
+  components:
+  - type: Sprite
+    color: "#d9c7a0"
+  # A slate's seal still blinks, and a wet page shines: enough to catch the eye on open ground at night.
+  - type: PointLight
+    radius: 1.6
+    energy: 0.6
+    color: "#ffd28a"
+  # The Writ's Schedule of Unlawful Material lists them (Bench): examining one says to surrender it.
+  - type: Contraband
+    severity: WGUnlawful
+  # The envoys at Lantern Post pay for these (Asf bounty WGAsfBountyRecords), as the Bench seizes them.
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+
+- type: Tag
+  id: WGLostWorldsRecord
+
+# The lore book's page on them: a found record's examine has a button to it.
+- type: guideEntry
+  id: WGLoreLostWorlds
+  name: wg-lore-entry-lost-worlds
+  text: "/ServerInfo/_WG/LostWorlds/LostWorlds.xml"
+  unease: 0.2
+
+- type: wgLoreLink
+  id: WGLoreLinkLostWorlds
+  entry: WGLoreLostWorlds
+  entities:
+  - WGLostWorldsScrap
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapCharts
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-charts
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapRhyme
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-rhyme
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapNotice
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-notice
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapBeacon
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-beacon
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapShrine
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-shrine
+  - type: WGLostWorldsLetter
+    world: WGSurfaceHiems
+    reply: WGLostWorldsScrapAnswerHiems
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapSurvey
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-survey
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapEnvoy
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-envoy
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapHymn
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-hymn
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapInquiry
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-inquiry
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapStillWater
+  suffix: coda
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-still-water
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapToll
+  suffix: coda
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-toll
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapReceipt
+  suffix: coda
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-receipt
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapChart
+  suffix: coda
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-chart
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapHiemsPost
+  suffix: Hiems
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-hiems-post
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapHiemsDoor
+  suffix: Hiems
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-hiems-door
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVoragoManifest
+  suffix: Hiems, Vorago
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vorago-manifest
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapSilvaLane
+  suffix: Silva
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-silva-lane
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapSilvaStake
+  suffix: Silva
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-silva-stake
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapPallorStorms
+  suffix: Silva, Pallor
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-pallor-storms
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVestigiaCoast
+  suffix: Vestigia
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vestigia-coast
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVestigiaSky
+  suffix: Vestigia
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vestigia-sky
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVestigiaPriest
+  suffix: Vestigia
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vestigia-priest
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapOculusLog
+  suffix: Vestigia, Oculus
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-oculus-log
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapOculusMast
+  suffix: Vestigia, Oculus
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-oculus-mast
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapNoctisTally
+  suffix: Noctis
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-noctis-tally
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapNoctisFire
+  suffix: Noctis
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-noctis-fire
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFractaGrant
+  suffix: Fracta
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fracta-grant
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFractaShift
+  suffix: Fracta
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fracta-shift
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapIgnisNote
+  suffix: Fracta, Ignis
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-ignis-note
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapAmoenaLetter
+  suffix: Amoena
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-amoena-letter
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapAmoenaDoor
+  suffix: Amoena
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-amoena-door
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapPelagusLine
+  suffix: Amoena, Pelagus
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-pelagus-line
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumDispatch
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-dispatch
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumLetter
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-letter
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumPaper
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-paper
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumShield
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-shield
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapReturned
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-returned
+  - type: WGLostWorldsLetter
+    world: WGSurfaceFracta
+    reply: WGLostWorldsScrapAnswerFracta
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapPetition
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-petition
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapMarine
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-marine
+  - type: WGLostWorldsLetter
+    world: WGSurfaceVallum
+    reply: WGLostWorldsScrapAnswerVallum
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapBoard
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-board
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapCasualty
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-casualty
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapDrawing
+  suffix: sector
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-drawing
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapOneShort
+  suffix: coda
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-one-short
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapStrangers
+  suffix: coda
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-strangers
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapHumming
+  suffix: coda
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-humming
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapHiemsLetter
+  suffix: Hiems
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-hiems-letter
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapHiemsTally
+  suffix: Hiems
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-hiems-tally
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapSilvaLetter
+  suffix: Silva
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-silva-letter
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapSilvaTree
+  suffix: Silva
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-silva-tree
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVestigiaDoor
+  suffix: Vestigia
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vestigia-door
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVestigiaRites
+  suffix: Vestigia
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vestigia-rites
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapNoctisLetter
+  suffix: Noctis
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-noctis-letter
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapNoctisGrave
+  suffix: Noctis
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-noctis-grave
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFractaLetter
+  suffix: Fracta
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fracta-letter
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFractaNotice
+  suffix: Fracta
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fracta-notice
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapAmoenaKitchen
+  suffix: Amoena
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-amoena-kitchen
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapAmoenaDiary
+  suffix: Amoena
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-amoena-diary
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumReturn
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-return
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumParcels
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-parcels
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumSurgeon
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-surgeon
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumCrate
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-crate
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumGrandson
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-grandson
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapAnswerFracta
+  suffix: answer
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-answer-fracta
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapAnswerVallum
+  suffix: answer
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-answer-vallum
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapAnswerHiems
+  suffix: answer
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-answer-hiems
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapVallumPaperTwo
+  suffix: Vallum
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-vallum-paper-two
+
+- type: entityTable
+  id: WGLostWorldsScrapsSector
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapCharts
+    - id: WGLostWorldsScrapRhyme
+    - id: WGLostWorldsScrapNotice
+    - id: WGLostWorldsScrapBeacon
+    - id: WGLostWorldsScrapShrine
+    - id: WGLostWorldsScrapSurvey
+    - id: WGLostWorldsScrapEnvoy
+    - id: WGLostWorldsScrapHymn
+    - id: WGLostWorldsScrapInquiry
+    - id: WGLostWorldsScrapReturned
+    - id: WGLostWorldsScrapPetition
+    - id: WGLostWorldsScrapMarine
+    - id: WGLostWorldsScrapBoard
+    - id: WGLostWorldsScrapCasualty
+    - id: WGLostWorldsScrapDrawing
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerSector
+  suffix: sector
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsSector
+
+- type: entityTable
+  id: WGLostWorldsScrapsCoda
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapStillWater
+    - id: WGLostWorldsScrapToll
+    - id: WGLostWorldsScrapReceipt
+    - id: WGLostWorldsScrapChart
+    - id: WGLostWorldsScrapOneShort
+    - id: WGLostWorldsScrapStrangers
+    - id: WGLostWorldsScrapHumming
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerCoda
+  suffix: coda
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsCoda
+
+- type: entityTable
+  id: WGLostWorldsScrapsHiems
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapHiemsPost
+    - id: WGLostWorldsScrapHiemsDoor
+    - id: WGLostWorldsScrapVoragoManifest
+    - id: WGLostWorldsScrapHiemsLetter
+    - id: WGLostWorldsScrapHiemsTally
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerHiems
+  suffix: Hiems
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsHiems
+
+- type: entityTable
+  id: WGLostWorldsScrapsSilva
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapSilvaLane
+    - id: WGLostWorldsScrapSilvaStake
+    - id: WGLostWorldsScrapPallorStorms
+    - id: WGLostWorldsScrapSilvaLetter
+    - id: WGLostWorldsScrapSilvaTree
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerSilva
+  suffix: Silva
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsSilva
+
+- type: entityTable
+  id: WGLostWorldsScrapsVestigia
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapVestigiaCoast
+    - id: WGLostWorldsScrapVestigiaSky
+    - id: WGLostWorldsScrapVestigiaPriest
+    - id: WGLostWorldsScrapOculusLog
+    - id: WGLostWorldsScrapOculusMast
+    - id: WGLostWorldsScrapVestigiaDoor
+    - id: WGLostWorldsScrapVestigiaRites
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerVestigia
+  suffix: Vestigia
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsVestigia
+
+- type: entityTable
+  id: WGLostWorldsScrapsNoctis
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapNoctisTally
+    - id: WGLostWorldsScrapNoctisFire
+    - id: WGLostWorldsScrapNoctisLetter
+    - id: WGLostWorldsScrapNoctisGrave
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerNoctis
+  suffix: Noctis
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsNoctis
+
+- type: entityTable
+  id: WGLostWorldsScrapsFracta
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapFractaGrant
+    - id: WGLostWorldsScrapFractaShift
+    - id: WGLostWorldsScrapIgnisNote
+    - id: WGLostWorldsScrapFractaLetter
+    - id: WGLostWorldsScrapFractaNotice
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerFracta
+  suffix: Fracta
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsFracta
+
+- type: entityTable
+  id: WGLostWorldsScrapsAmoena
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapAmoenaLetter
+    - id: WGLostWorldsScrapAmoenaDoor
+    - id: WGLostWorldsScrapPelagusLine
+    - id: WGLostWorldsScrapAmoenaKitchen
+    - id: WGLostWorldsScrapAmoenaDiary
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerAmoena
+  suffix: Amoena
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsAmoena
+
+- type: entityTable
+  id: WGLostWorldsScrapsVallum
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapVallumDispatch
+    - id: WGLostWorldsScrapVallumLetter
+    - id: WGLostWorldsScrapVallumPaper
+    - id: WGLostWorldsScrapVallumShield
+    - id: WGLostWorldsScrapVallumReturn
+    - id: WGLostWorldsScrapVallumParcels
+    - id: WGLostWorldsScrapVallumSurgeon
+    - id: WGLostWorldsScrapVallumCrate
+    - id: WGLostWorldsScrapVallumGrandson
+    - id: WGLostWorldsScrapVallumPaperTwo
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerVallum
+  suffix: Vallum
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsVallum
+
+# Fallowstone: the Federation colony that went dark. Its records lie on whichever piece of it the Coda holds this
+# round (CodaSites), and the envoys pay more for them than for any other (Asf bounty WGAsfBountyFallowstone).
+- type: Tag
+  id: WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneCharter
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-charter
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneRegister
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-register
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneLesson
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-lesson
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneTransponder
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-transponder
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneLetter
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-letter
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneTable
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-table
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneMinute
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-minute
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+- type: entity
+  parent: WGLostWorldsScrap
+  id: WGLostWorldsScrapFallowstoneSearch
+  suffix: Fallowstone
+  components:
+  - type: Paper
+    content: wg-lost-worlds-scrap-fallowstone-search
+  - type: Tag
+    tags:
+    - Document
+    - Paper
+    - WGLostWorldsRecord
+    - WGFallowstoneRecord
+
+# The papers that could be anywhere in the colony.
+- type: entityTable
+  id: WGLostWorldsScrapsFallowstone
+  table: !type:GroupSelector
+    children:
+    - id: WGLostWorldsScrapFallowstoneCharter
+    - id: WGLostWorldsScrapFallowstoneMinute
+    - id: WGLostWorldsScrapFallowstoneSearch
+
+- type: entity
+  parent: MarkerBase
+  id: WGLostWorldsScrapSpawnerFallowstone
+  suffix: Fallowstone
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - sprite: Objects/Misc/bureaucracy.rsi
+      state: paper_words
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGLostWorldsScrapsFallowstone

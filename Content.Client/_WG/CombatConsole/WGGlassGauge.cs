@@ -162,7 +162,7 @@ public sealed class WGGlassGauge : Control
         handle.DrawRect(readout, WGInstrumentTheme.Skin.Ink);
         if (Powered)
             WGInstrumentText.DrawFitted(handle, _dialDigits, _reading.Text,
-            new UIBox2(readout.TopLeft + new Vector2(UIScale), readout.BottomRight - new Vector2(UIScale)), UIScale, color);
+            WGGaugeScale.Box(readout.Left + UIScale, readout.Top + UIScale, readout.Right - UIScale, readout.Bottom - UIScale), UIScale, color);
         if (Powered)
             TextInBox(handle, _small, _minimumText, minimum, WGInstrumentTheme.Muted);
         if (Powered)
@@ -204,7 +204,7 @@ public sealed class WGGlassGauge : Control
         TextInBox(handle, _small, _caption, UIBox2.FromDimensions(header.TopLeft, new Vector2(captionWidth, header.Height)),
             digital ? skin.TextMuted : skin.Text);
         // Keeps the figures clear of the strip's right edge and of the caption.
-        Readout(handle, new UIBox2(header.Left + captionWidth + 4 * UIScale, header.Top + 2 * UIScale,
+        Readout(handle, WGGaugeScale.Box(header.Left + captionWidth + 4 * UIScale, header.Top + 2 * UIScale,
             header.Right - 3 * UIScale, header.Bottom - 2 * UIScale), color);
 
         var left = 10 * UIScale;
@@ -253,12 +253,12 @@ public sealed class WGGlassGauge : Control
         var labelsTop = top + tall + 2 * UIScale;
         var labelsBottom = y + content - 3 * UIScale;
         if (Powered)
-            TextInBox(handle, _small, _minimumText, new UIBox2(inset, labelsTop, PixelWidth * 0.32f, labelsBottom), skin.TextMuted, true);
+            TextInBox(handle, _small, _minimumText, WGGaugeScale.Box(inset, labelsTop, PixelWidth * 0.32f, labelsBottom), skin.TextMuted, true);
         if (Powered)
-            TextInBox(handle, _small, _middleText, new UIBox2(PixelWidth * 0.34f, labelsTop, PixelWidth * 0.66f, labelsBottom),
+            TextInBox(handle, _small, _middleText, WGGaugeScale.Box(PixelWidth * 0.34f, labelsTop, PixelWidth * 0.66f, labelsBottom),
             digital ? skin.TextMuted : skin.Text, true);
         if (Powered)
-            TextInBox(handle, _small, _maximumText, new UIBox2(PixelWidth * 0.68f, labelsTop, PixelWidth - inset, labelsBottom), skin.TextMuted, true);
+            TextInBox(handle, _small, _maximumText, WGGaugeScale.Box(PixelWidth * 0.68f, labelsTop, PixelWidth - inset, labelsBottom), skin.TextMuted, true);
         if (!digital)
             WGInstrumentGlass.Window(handle, bounds, UIScale);
     }

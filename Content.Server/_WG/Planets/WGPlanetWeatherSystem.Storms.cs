@@ -39,7 +39,7 @@ public sealed partial class WGPlanetWeatherSystem
     private void Fill(WGPlanetWeatherComponent state, WGPlanetWeatherPrototype profile)
     {
         // With the cycle off nothing is coming: an admin's weather holds, then the world stays clear.
-        if (!_cfg.GetCVar(PlanetCVars.PlanetWeather))
+        if (!_cfg.GetCVar(PlanetCVars.PlanetWeather) && !profile.Perpetual)
             return;
 
         var end = state.NextChange;
@@ -57,7 +57,8 @@ public sealed partial class WGPlanetWeatherSystem
             var season = GetSeason(state, profile, end);
             var count = state.Upcoming.Count;
 
-            if (!clear || !RollWeather(profile, season, state.Upcoming))
+            // A storm follows a clear spell; where it never clears, storm follows storm.
+            if (!(clear || profile.Perpetual) || !RollWeather(profile, season, state.Upcoming))
             {
                 var seconds = _random.NextFloat(profile.ClearMinSeconds, profile.ClearMaxSeconds) * (season?.ClearScale ?? 1f);
                 state.Upcoming.Add(new WGWeatherPhase { Phase = WGStormPhase.None, Seconds = MathF.Max(1f, seconds) });

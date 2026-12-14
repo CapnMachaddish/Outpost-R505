@@ -60,10 +60,12 @@ public sealed class GunneryChipTest
                 Assert.That(packed.Count(id => id.StartsWith("WGFlatpackTurret")), Is.EqualTo(1), "An armament crate holds one gun.");
                 Assert.That(packed.Count(id => id.StartsWith("WGFlatpackHardpoint")), Is.EqualTo(1), "...and the hardpoint it mounts on.");
 
+                // A found record (LostWorlds) may lie among them.
                 var chips = entMan.SpawnEntity("WGWreckGunneryChipCrate", map.GridCoords);
-                Assert.That(containers.GetContainer(chips, "entity_storage").ContainedEntities
-                    .All(chip => entMan.HasComponent<WGGunneryChipComponent>(chip)), Is.True);
-                Assert.That(containers.GetContainer(chips, "entity_storage").ContainedEntities, Has.Count.InRange(1, 2));
+                var boards = containers.GetContainer(chips, "entity_storage").ContainedEntities
+                    .Where(item => !entMan.GetComponent<MetaDataComponent>(item).EntityPrototype!.ID.StartsWith("WGLostWorlds")).ToList();
+                Assert.That(boards.All(chip => entMan.HasComponent<WGGunneryChipComponent>(chip)), Is.True);
+                Assert.That(boards, Has.Count.InRange(1, 2));
             }
         });
         await pair.CleanReturnAsync();

@@ -1254,6 +1254,11 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
                 WgDrawPyramidBlip(handle, position, bounds, color);
                 break;
             // WOLFGATE END
+            // WOLFGATE(Rests) START: a rift's own signature
+            case RadarBlipShape.WGRift:
+                WgDrawRiftBlip(handle, position, bounds, color);
+                break;
+            // WOLFGATE END
         }
     }
 

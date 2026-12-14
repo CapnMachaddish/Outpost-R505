@@ -1,0 +1,331 @@
+# Vallum: a shielded world of trenches where it always rains. WGTrenchWorldSystem lays the trench tiles before the
+# ground forms; the biome below grows the banks, bags and wire on them.
+
+- type: planetPalette
+  id: WGPaletteVallum
+  color1: '#17130F'
+  color2: '#362C20'
+  color3: '#5A4A36'
+  color4: '#8E887A'
+
+# Unbroken storm from pole to pole.
+- type: planetaryAtmosphereType
+  id: WGAtmosphereVallum
+  color: '#7C8590'
+  thickness: 0.13
+  density: 1.1
+  cloudColor: '#8E949B'
+  cloudCoverage: 1.0
+  cloudScale: 0.5
+  cloudDensity: 1.15
+
+# Flooded lowland, the brown of what runs off the battlefield.
+- type: planetaryLiquidType
+  id: WGLiquidVallum
+  color: '#2B2A22'
+  shallowColor: '#4D4838'
+  level: 0.4
+  riverFrequency: 4.5
+  riverThreshold: 0.22
+  specularity: 20.0
+  emissive: false
+  emission: 0.0
+
+- type: planetType
+  id: WGPlanetVallum
+  name: Vallum
+  # A rocky world under a shield (Resources/Textures/_WG/TrenchWar/Shaders/shielded_planet.swsl).
+  shader: WGShieldedPlanet
+  earthMass: 1.1
+  rotation: 0.4
+  palette: WGPaletteVallum
+  atmosphere: WGAtmosphereVallum
+  liquid: WGLiquidVallum
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.75
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 2.5
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.6
+      polarCapCoverage: 0.0
+
+- type: starSystem
+  id: WGSystemVallum
+  # A white sun: under anything dimmer the storm is a black disc from orbit.
+  star: WGStarPale
+  planets:
+  - planet: WGPlanetVallum
+    distance: 6500
+    angle: 4.4
+
+- type: wgPocket
+  id: WGPocketVallum
+  system: WGSystemVallum
+  name: wg-pocket-vallum-name
+  # What its rift glows, and shows as on a scanner.
+  riftColor: "#F2FAFF"
+  parallax: WGPocketSkyVallum
+  song: site-fear
+  songTurned: 0.2
+  # Ships of both navies that reached the shield and stood off too long.
+  derelicts: [Dagger, Banshee, Calypso, Ocelot, Neptune, MotleyAnne, Tethys, Kresta]
+  derelictTheme: WGWreckThemeAdrift
+  minDerelicts: 2
+  maxDerelicts: 3
+  orbit:
+    radius: 275
+    period: 230
+    phase: 70
+
+- type: wgPlanetSurface
+  id: WGSurfaceVallum
+  planetType: WGPlanetVallum
+  ground: WGVallumSurface
+  airLayers: 2
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: false
+  # Entering its orbit asks first, and says what the shield does.
+  sanctioned: false
+  entryWarning: wg-planet-shield-entry
+  climate: wg-planet-scan-climate-vallum
+  hazards:
+  - wg-planet-scan-hazard-shield
+  - wg-planet-scan-hazard-war
+  - wg-planet-scan-hazard-thunderstorms
+  gravity: 1.0
+  radius: 192
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 279.15
+      moles: [21.824879, 82.10312]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  - type: WGTrenchWorld
+  # The war: who fights it. Which army holds which side of the front is rolled with the trenches.
+  - type: WGTrenchWar
+    # The lines are manned for 140 m either way of anyone there, by squads already on their steps when they are found.
+    squadsPerSide: 4
+    forget: 140
+    standing: 45
+    linger: 300
+    raidMin: 150
+    raidMax: 280
+    armies:
+    - profile: WGCrewProfileTsf
+      rifleman: WGTrenchTsfRifleman
+      leader: WGTrenchTsfLeader
+      faction: TSFMC
+      riflemanTitle: wg-trench-rank-un-rifleman
+      leaderTitle: wg-trench-rank-un-leader
+      voice: tsf
+    - profile: WGCrewProfilePdv
+      rifleman: WGTrenchPdvRifleman
+      leader: WGTrenchPdvLeader
+      faction: WGPdvNavy
+      riflemanTitle: wg-trench-rank-dynasty-rifleman
+      leaderTitle: wg-trench-rank-dynasty-leader
+      voice: pdv
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#6f7872"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2a3340"
+  # Nothing that enters this orbit leaves it.
+  - type: WGPlanetShield
+
+- type: planet
+  id: WGVallumSurface
+  biome: WGBiomeVallum
+  mapName: wg-planet-vallum-surface
+  mapLight: "#7b847c"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 279.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGBiomeVallum
+  layers:
+  # Mud everywhere, deep mud in wide blots, and shell holes full of water in small ones.
+  - !type:BiomeTileLayer
+    threshold: -1
+    tile: WGFloorVallumMud
+  - !type:BiomeTileLayer
+    tile: WGFloorVallumMire
+    threshold: 0.35
+    noise: { seed: 611, noiseType: OpenSimplex2, frequency: 0.03 }
+  - !type:BiomeTileLayer
+    tile: WGFloorVallumFlooded
+    threshold: 0.72
+    noise: { seed: 612, noiseType: OpenSimplex2, frequency: 0.11 }
+  # Shell holes.
+  - !type:BiomeDecalLayer
+    allowedTiles: [WGFloorVallumMud, WGFloorVallumMire, WGFloorVallumWireMud]
+    divisions: 1
+    threshold: 0.62
+    noise: { seed: 613, noiseType: OpenSimplex2, frequency: 1.4 }
+    decals: [WGTrenchCraterSmall, WGTrenchCraterSmall2, WGTrenchCrater, WGTrenchCrater2]
+  # What is left of the woods, and of the men.
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorVallumMud, WGFloorVallumMire]
+    entities: [WGTrenchStakes]
+    threshold: 0.9
+    noise: { seed: 614, noiseType: OpenSimplex2, frequency: 2 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorVallumMud, WGFloorVallumMire]
+    entities: [MaterialBones1]
+    threshold: 0.955
+    noise: { seed: 615, noiseType: OpenSimplex2, frequency: 3 }
+  # Stray wire, off the belts.
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorVallumMud]
+    entities: [WGTrenchWire]
+    threshold: 0.965
+    noise: { seed: 616, noiseType: OpenSimplex2, frequency: 2.5 }
+  # What is in a dugout: a candle that someone keeps lit, somewhere to sleep and sit, now and then a tin of something.
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchDugout]
+    entities: [Mattress]
+    threshold: 0.5
+    noise: { seed: 621, noiseType: OpenSimplex2, frequency: 1.9 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchDugout]
+    entities: [ChairWood]
+    threshold: 0.66
+    noise: { seed: 622, noiseType: OpenSimplex2, frequency: 2.3 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchDugout]
+    entities: [FoodTinBeans]
+    threshold: 0.84
+    noise: { seed: 624, noiseType: OpenSimplex2, frequency: 3.1 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchDugout]
+    entities: [CandleInfinite]
+    threshold: 0.6
+    noise: { seed: 623, noiseType: OpenSimplex2, frequency: 2.7 }
+  # Here and there a field telephone on a plank, its wire going up through the roof.
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchDugout]
+    entities: [WGTrenchFieldTelephone]
+    threshold: 0.9
+    noise: { seed: 626, noiseType: OpenSimplex2, frequency: 2.9 }
+  # Now and then something written down and left where it was dry (LostWorlds).
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchDugout]
+    entities: [WGLostWorldsScrapVallumDispatch, WGLostWorldsScrapVallumLetter, WGLostWorldsScrapVallumPaper, WGLostWorldsScrapVallumShield, WGLostWorldsScrapVallumReturn, WGLostWorldsScrapVallumParcels, WGLostWorldsScrapVallumSurgeon, WGLostWorldsScrapVallumCrate, WGLostWorldsScrapVallumGrandson, WGLostWorldsScrapVallumPaperTwo]
+    threshold: 0.93
+    noise: { seed: 625, noiseType: OpenSimplex2, frequency: 3.7 }
+  # The earthworks, on the tiles the trench plan lays: last, so nothing above is ever picked over them.
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorVallumWireMud]
+    entities: [WGTrenchWire]
+    threshold: -1
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchBags]
+    entities: [WGTrenchSandbags]
+    threshold: -1
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorTrenchBank]
+    entities: [WGTrenchBank]
+    threshold: -1
+
+# It always rains: the cycle never clears and runs whether or not planet weather is switched on.
+- type: wgPlanetWeather
+  id: WGPlanetWeatherVallum
+  planetType: WGPlanetVallum
+  perpetual: true
+  storms:
+  - main: WGRainMed
+  - main: WGRainLow
+  - telegraph: WGRainMed
+    main: WGRainHigh
+    end: WGRainMed
+  wolfWeathers:
+    WGRainLow: WGRainLight
+    WGRainMed: WGRainModerate
+    WGRainHigh: WGThunderstorm
+  weatherMinSeconds: 180
+  weatherMaxSeconds: 420
+  initialHour: 16
+  dayTemperatureSwing: 3
+  weatherTemperature:
+    WGRainLow: -1
+    WGRainMed: -2
+    WGRainHigh: -4
+
+# Wind over open ground, and guns a long way off.
+- type: wgPlanetAmbience
+  id: WGPlanetAmbienceVallum
+  planetType: WGPlanetVallum
+  loops:
+  - path: /Audio/_WG/Planets/Worlds/thrascias/thracias_ambience_loop_1.ogg
+  - path: /Audio/_WG/Planets/Worlds/thrascias/thracias_ambience_loop_2.ogg
+  oneShots:
+  - path: /Audio/Effects/explosionfar.ogg
+  - path: /Audio/Magic/rumble.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/o_ambience_disaster_rumble1.ogg
+  loopVolume: -10
+  hullVolumeOffset: -6
+  oneShotVolume: -6
+  minInterval: 12
+  maxInterval: 40
+
+# Under it: the Saps, the mines both sides drove under each other, cut like Asclepiu's caverns.
+- type: wgCavern
+  id: WGCavernVallum
+  surface: WGSurfaceVallum
+  name: wg-cavern-vallum-name
+  level: WGCavernVallumLevel
+  seedOffset: 8087
+  roofColor: "#0a0806"
+  ambience: WGCavernAmbienceAsclepiu
+  shaftLight: 0.4
+  mouths:
+    style: Blob
+    minTiles: 10
+    maxTiles: 22
+    elongation: 1.5
+    roughness: 0.4
+    cellSize: 112
+    # Open mud only: a mine never comes up inside a trench.
+    groundTiles: [WGFloorVallumMud, WGFloorVallumMire, WGFloorVallumFlooded]
+    avoid: [WGTrenchBank, WGTrenchSandbags, WGTrenchWire]
+    landingTile: WGCavernFloorPoolbed
+    landingEntity: MonoFloorWaterEntity
+    shade: WGCavernShadeAsclepiu
+    stairs: WGCavernStairsAsclepiu
+    rim: [WGTrenchStakes]
+    rimCount: 2
+
+- type: planet
+  id: WGCavernVallumLevel
+  biome: WGCavernBiomeVallum
+  mapName: wg-cavern-vallum-map
+  mapLight: "#5d6a62"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 281.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGCavernBiomeVallum
+  layers:
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGCavernBiomeAsclepiu

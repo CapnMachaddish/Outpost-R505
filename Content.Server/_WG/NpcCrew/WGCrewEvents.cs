@@ -122,3 +122,7 @@ public readonly record struct WGCrewShipTamperedEvent(EntityUid Grid, EntityUid 
 /// </summary>
 [ByRefEvent]
 public readonly record struct WGCrewAttackAnsweredEvent(string Group, EntityUid Attacker, bool Sighting = false);
+
+/// <summary>Raised on a crewman as he does something he would report aloud: reload, empty, fallback, engage, patrol.</summary>
+[ByRefEvent]
+public readonly record struct WGCrewActionEvent(EntityUid Uid, string Action);

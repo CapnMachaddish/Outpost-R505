@@ -162,6 +162,22 @@ public sealed partial class WGLatticeViewSystem : EntitySystem
         return _player.LocalEntity is { } mob && HasComp<WGChoirMemberComponent>(mob);
     }
 
+    /// <summary>Whether the local player's ship has a working survey array, and where and how far its scopes read clear.</summary>
+    public bool SurveyScope(out Vector2 centre, out float range)
+    {
+        centre = default;
+        range = 0f;
+        if (_player.LocalEntity is not { } mob || Transform(mob).GridUid is not { } grid
+            || !TryComp<WGSurveyScopeComponent>(grid, out var scope))
+            return false;
+
+        centre = TryComp<Robust.Shared.Map.Components.MapGridComponent>(grid, out var gridComp)
+            ? Vector2.Transform(gridComp.LocalAABB.Center, _transform.GetWorldMatrix(grid))
+            : _transform.GetWorldPosition(grid);
+        range = scope.Range;
+        return true;
+    }
+
     /// <summary>Whether the local player's ship, or they themselves, are out where the Coda's hazards reach.</summary>
     public bool InHazardBand()
     {

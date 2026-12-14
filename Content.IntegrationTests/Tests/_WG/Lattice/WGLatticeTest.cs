@@ -32,6 +32,8 @@ public sealed class WGLatticeTest
             server.CfgMan.SetCVar(WGLatticeEndgameCVars.AnchorFade, 0f);
             // A Coda site placed meanwhile brings anchors of its own.
             server.CfgMan.SetCVar(WGCodaSiteCVars.AutoPlace, false);
+            // And a Rest is an anchor.
+            server.CfgMan.SetCVar(Content.Shared._WG.Rests.WGRestCVars.Count, 0);
             lattice.Setup(map.MapUid);
 
             var anchors = new List<EntityUid>();
@@ -82,6 +84,7 @@ public sealed class WGLatticeTest
         {
             server.CfgMan.SetCVar(WGLatticeEndgameCVars.AnchorFade, WGLatticeEndgameCVars.AnchorFade.DefaultValue);
             server.CfgMan.SetCVar(WGCodaSiteCVars.AutoPlace, WGCodaSiteCVars.AutoPlace.DefaultValue);
+            server.CfgMan.SetCVar(Content.Shared._WG.Rests.WGRestCVars.Count, Content.Shared._WG.Rests.WGRestCVars.Count.DefaultValue);
         });
         await pair.CleanReturnAsync();
     }

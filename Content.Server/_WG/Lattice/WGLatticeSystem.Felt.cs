@@ -91,8 +91,10 @@ public sealed partial class WGLatticeSystem
         if (!HasComp<MapGridComponent>(carrier))
             return;
 
+        // A stabiliser keeps the same share of the soak off the hull as it keeps of the Drift.
+        var kept = Math.Clamp(CompOrNull<WGLatticeShelterComponent>(carrier)?.Shelter ?? 0f, 0f, 1f);
         if (band >= profile.HazardBand && drift.Residue < profile.ResidueMax)
-            drift.Residue = Math.Min(profile.ResidueMax, drift.Residue + profile.ResidueRate * seconds / 60f);
+            drift.Residue = Math.Min(profile.ResidueMax, drift.Residue + profile.ResidueRate * (1f - kept) * seconds / 60f);
 
         if (drift.Drift < drift.Residue)
             drift.Drift = drift.Residue;

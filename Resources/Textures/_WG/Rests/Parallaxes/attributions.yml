@@ -1,0 +1,6 @@
+- files: [ vorago.png, pallor.png, vestigia.png, noctis.png, fracta.png, amoena.png,
+           vorago_stars.png, pallor_stars.png, vestigia_stars.png, noctis_stars.png, fracta_stars.png, amoena_stars.png,
+           vorago_bright.png, pallor_bright.png, vestigia_bright.png, noctis_bright.png, fracta_bright.png, amoena_bright.png ]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"

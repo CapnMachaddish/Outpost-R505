@@ -1,0 +1,74 @@
+# What can still be read in the fallen Helios on Vestigia (helios_ruin.yml): four papers, scattered by the tool that
+# ruined the map. Their words are in rests.ftl.
+- type: entity
+  parent: Paper
+  id: WGHeliosRuinLedger
+  suffix: Helios ruin, ledger
+  components:
+  - type: Paper
+    content: wg-helios-ruin-ledger
+
+- type: entity
+  parent: Paper
+  id: WGHeliosRuinOrder
+  suffix: Helios ruin, order
+  components:
+  - type: Paper
+    content: wg-helios-ruin-order
+
+- type: entity
+  parent: Paper
+  id: WGHeliosRuinLetter
+  suffix: Helios ruin, letter
+  components:
+  - type: Paper
+    content: wg-helios-ruin-letter
+
+- type: entity
+  parent: Paper
+  id: WGHeliosRuinLastLog
+  suffix: Helios ruin, last log
+  components:
+  - type: Paper
+    content: wg-helios-ruin-last-log
+
+# What is left of the crew of a hull found adrift in a pocket (pockets.yml), risen as a wreck's crew is
+# (PlanetPois/wreck_crew.yml): spacers, United Nations marines, Vanguard soldiers. They carry no arms.
+- type: startingGear
+  id: WGWreckCrewGearUn
+  equipment:
+    jumpsuit: ClothingUniformTSFMC
+    outerClothing: ClothingOuterArmorBulletproof
+    head: ClothingHeadHelmetBasic
+    gloves: ClothingHandsGlovesColorBlack
+    shoes: ClothingShoesBootsCombat
+
+- type: startingGear
+  id: WGWreckCrewGearDynasty
+  equipment:
+    jumpsuit: ClothingUniformPDVInfantry
+    outerClothing: ClothingOuterArmorBulletproof
+    head: ClothingHeadHelmetCombatPDV
+    gloves: ClothingHandsGlovesColorBlack
+    shoes: ClothingShoesBootsCombat
+
+- type: entity
+  parent: WGWreckZombieBase
+  id: WGWreckZombieAdrift
+  components:
+  - type: Loadout
+    prototypes: [ WGWreckCrewGearThrascias, WGWreckCrewGearMerakHauler ]
+
+- type: entity
+  parent: WGWreckZombieBase
+  id: WGWreckZombieUn
+  components:
+  - type: Loadout
+    prototypes: [ WGWreckCrewGearUn ]
+
+- type: entity
+  parent: WGWreckZombieBase
+  id: WGWreckZombieDynasty
+  components:
+  - type: Loadout
+    prototypes: [ WGWreckCrewGearDynasty ]

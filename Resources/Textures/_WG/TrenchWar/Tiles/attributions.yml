@@ -1,0 +1,50 @@
+- files: ["mud.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["mire.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["flooded.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["duckboard.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["dugout.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["parapet.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["flooded_edge.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["flooded_corner.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["mire_edge.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["mire_corner.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Made for Wolfgate by Drift."
+  source: "https://github.com/VanguardControl/Wolfgate"
+

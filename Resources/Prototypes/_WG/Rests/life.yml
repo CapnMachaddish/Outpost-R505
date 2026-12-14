@@ -1,0 +1,229 @@
+# The pocket worlds' own wildlife, beside what comes with their borrowed ground. Each table has a spawner the world's
+# biome places (Worlds/*.yml). Names are in Resources/Locale/en-US/_WG/Rests/life.ftl.
+
+# ---- Hiems: what the cold kept. The Thrascias animals stand its air and its cold as they are. -------------------
+
+- type: entityTable
+  id: WGFaunaHiems
+  table: !type:GroupSelector
+    children:
+    # Foxes go in pairs.
+    - !type:AllSelector
+      weight: 5
+      children:
+      - id: WGMobThrasciasSnowFox
+        rolls: !type:RangeNumberSelector
+          range: 1, 2
+    # A huddle of penguins by the meltwater.
+    - !type:AllSelector
+      weight: 3
+      children:
+      - id: WGMobThrasciasPenguin
+        rolls: !type:RangeNumberSelector
+          range: 2, 4
+    # Something large in the pines. It only fights back.
+    - id: WGMobThrasciasYeti
+      weight: 1
+
+- type: entity
+  id: WGFaunaHiems
+  parent: MarkerBase
+  name: hiems wildlife spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPlanetFaunaSpawner
+    table: WGFaunaHiems
+
+# ---- Silva: the jungle's own, most of it harmless and some of it not. --------------------------------------------
+
+- type: entityTable
+  id: WGFaunaSilva
+  table: !type:GroupSelector
+    children:
+    - id: MobParrot
+      weight: 3
+    - id: MobFrog
+      weight: 3
+    - id: MobSnake
+      weight: 3
+    - id: MobMonkey
+      weight: 2
+    # What spins between the old survey stakes.
+    - id: MobGiantSpider
+      weight: 1
+
+- type: entity
+  id: WGFaunaSilva
+  parent: MarkerBase
+  name: silva wildlife spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPlanetFaunaSpawner
+    table: WGFaunaSilva
+
+# ---- Vestigia: Verda's animals gone grey with the grass, and the birds that follow an empty world. ---------------
+
+# The herd's buck and does, the colour of the ground they graze. They do not charge and do not glow.
+- type: entity
+  parent: MobReindeerBuck
+  id: WGMobVestigiaDeer
+  components:
+  - type: Sprite
+    color: "#8f8f99"
+
+- type: entity
+  parent: MobReindeerDoe
+  id: WGMobVestigiaDoe
+  components:
+  - type: Sprite
+    color: "#9a9aa3"
+
+- type: entityTable
+  id: WGFaunaVestigia
+  table: !type:GroupSelector
+    children:
+    # A bird flock (_WG/Birds); the leader spawns the rest.
+    - id: WGMobBirdCarrion
+      weight: 4
+    - !type:AllSelector
+      weight: 3
+      children:
+      - id: WGMobVestigiaDeer
+      - id: WGMobVestigiaDoe
+        rolls: !type:RangeNumberSelector
+          range: 1, 2
+    - id: MobBat
+      weight: 2
+
+- type: entity
+  id: WGFaunaVestigia
+  parent: MarkerBase
+  name: vestigia wildlife spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPlanetFaunaSpawner
+    table: WGFaunaVestigia
+
+# ---- Noctis: what lives by the groves' light. --------------------------------------------------------------------
+
+- type: entityTable
+  id: WGFaunaNoctis
+  table: !type:GroupSelector
+    children:
+    # They gather wherever anything glows.
+    - !type:AllSelector
+      weight: 5
+      children:
+      - id: MobMothroach
+        rolls: !type:RangeNumberSelector
+          range: 2, 4
+    - id: MobBat
+      weight: 3
+    # A light that is not a grove's, and comes closer.
+    - id: MobLuminousEntity
+      weight: 1
+
+- type: entity
+  id: WGFaunaNoctis
+  parent: MarkerBase
+  name: noctis wildlife spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPlanetFaunaSpawner
+    table: WGFaunaNoctis
+
+# ---- Fracta: the ore itself, up and walking. Heat-proofed like the basalt argocytes. ------------------------------
+
+- type: entity
+  parent: MobIronGolem
+  id: WGMobFractaIronGolem
+  suffix: Fracta
+  components:
+  - type: Temperature
+    heatDamageThreshold: 500
+    coldDamageThreshold: 0
+    currentTemperature: 373.15
+
+- type: entity
+  parent: MobCoalGolem
+  id: WGMobFractaCoalGolem
+  suffix: Fracta
+  components:
+  - type: Temperature
+    heatDamageThreshold: 500
+    coldDamageThreshold: 0
+    currentTemperature: 373.15
+
+- type: entityTable
+  id: WGFaunaFracta
+  table: !type:GroupSelector
+    children:
+    - id: WGMobFractaCoalGolem
+      weight: 3
+    - id: WGMobFractaIronGolem
+      weight: 2
+
+- type: entity
+  id: WGFaunaFracta
+  parent: MarkerBase
+  name: fracta wildlife spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPlanetFaunaSpawner
+    table: WGFaunaFracta
+
+# ---- Amoena: nothing here has ever hurt anyone. Its spawners stand where Verda's would (Worlds/amoena.yml), so the
+# borrowed meadow's chargers, bees and snakes never appear. ----------------------------------------------------------
+
+# A deer that comes up to whoever stands still. It does not run and does not charge.
+- type: entity
+  parent: MobReindeerBuck
+  id: WGMobAmoenaDeer
+
+- type: entity
+  parent: MobReindeerDoe
+  id: WGMobAmoenaDoe
+
+- type: entityTable
+  id: WGFaunaAmoena
+  table: !type:GroupSelector
+    children:
+    - !type:AllSelector
+      weight: 4
+      children:
+      - id: WGMobAmoenaDeer
+      - id: WGMobAmoenaDoe
+        rolls: !type:RangeNumberSelector
+          range: 1, 2
+    # A bird flock (_WG/Birds); the leader spawns the rest.
+    - id: WGMobBirdVerdaSongbird
+      weight: 3
+    - id: MobFrog
+      weight: 2
+
+# Where the meadow's flowers are: butterflies, and nothing with a sting.
+- type: entityTable
+  id: WGFaunaAmoenaFlowers
+  table: !type:AllSelector
+    children:
+    - id: MobButterfly
+      rolls: !type:RangeNumberSelector
+        range: 2, 4
+
+- type: entity
+  id: WGFaunaAmoena
+  parent: MarkerBase
+  name: amoena wildlife spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPlanetFaunaSpawner
+    table: WGFaunaAmoena
+
+- type: entity
+  id: WGFaunaAmoenaFlowers
+  parent: MarkerBase
+  name: amoena butterfly spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGPlanetFaunaSpawner
+    table: WGFaunaAmoenaFlowers

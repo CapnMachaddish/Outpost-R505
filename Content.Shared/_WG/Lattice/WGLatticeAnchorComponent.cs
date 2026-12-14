@@ -19,6 +19,10 @@ public sealed partial class WGLatticeAnchorComponent : Component
     /// <summary>How far round it corruption can't grow while it stands, in metres; 0 for none.</summary>
     [DataField]
     public float Ward;
+
+    /// <summary>Whether FTL drives work in the space it holds. A Rest's doesn't: it calms the Coda without mending drives.</summary>
+    [DataField]
+    public bool MendsFtl = true;
 }
 
 /// <summary>Caelestinus Central's own anchor: keeps corruption off the station while it stands.</summary>

@@ -58,6 +58,10 @@ public sealed partial class WGPlanetPoiTablePrototype : IPrototype
     [DataField]
     public WGPlanetWrecks? Wrecks;
 
+    /// <summary>A second set of crashed ships beside the first: named hulls with a theme of their own, such as a navy's derelicts.</summary>
+    [DataField]
+    public WGPlanetWrecks? Derelicts;
+
     /// <summary>Armed camps round ships set down off the roads, such as Reaver encampments.</summary>
     [DataField]
     public List<WGPlanetCampEntry> Camps = new();

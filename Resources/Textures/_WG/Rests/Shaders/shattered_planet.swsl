@@ -1,0 +1,297 @@
+light_mode unshaded;
+
+// A rocky world broken into pieces that stand apart round a molten heart. The ground on each piece is the rocky
+// planet's (rocky_planet.swsl); the pieces, their broken faces, the heart and the rubble between them are drawn here.
+
+#include "/Textures/_FarHorizons/Shaders/shader_utils.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_rings.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_utils.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_liquids.swsl"
+
+// The rocky planet's terrain inputs
+uniform highp float terrainScale;
+uniform highp float roughness;
+uniform highp float macroFrequency;
+uniform highp float macroAmplitude;
+uniform highp float ridgeFrequency;
+uniform highp float ridgeAmplitude;
+uniform highp float detailFrequency;
+uniform highp float detailAmplitude;
+
+// How far the pieces stand from where they broke, in radii; the heart's size in radii and how bright it burns.
+uniform highp float shatterSpread;
+uniform highp float coreSize;
+uniform highp float coreGlow;
+
+// Where a piece broke from, on the unbroken disc: a sunflower spread, so the seven are of a size.
+highp vec2 pieceSeed(highp float i) {
+    highp float angle = i * 2.39996 + 0.7;
+    highp float radius = sqrt((i + 0.35) / 7.0) * 0.82;
+    return vec2(cos(angle), sin(angle)) * radius;
+}
+
+// How far a piece has moved out from where it broke. It breathes slowly; nothing here is falling apart further.
+highp vec2 pieceDrift(highp float i) {
+    highp float own = 0.75 + 0.5 * fract(sin(i * 12.9898) * 43758.5453);
+    highp float breathe = 1.0 + 0.05 * sin(TIME * 0.04 + i * 1.7);
+    highp vec2 seed = pieceSeed(i);
+    // Every piece stands clear of the middle, so the heart shows between them.
+    return (seed * own + normalize(seed) * 0.4) * shatterSpread * breathe;
+}
+
+// The piece a point of the unbroken disc belongs to, and how near that point is to the piece's broken edge.
+highp float pieceAt(highp vec2 q, out highp float edge) {
+    // Ragged breaks, not straight ones.
+    highp vec2 ragged = q + vec2(noise(q * 5.0 + 3.1), noise(q * 5.0 - 7.3)) * 0.07;
+    highp float best = 100.0;
+    highp float second = 100.0;
+    highp float cell = 0.0;
+    for (highp int j = 0; j < 7; j++) {
+        highp float d = length(ragged - pieceSeed(float(j)));
+        if (d < best) {
+            second = best;
+            best = d;
+            cell = float(j);
+        } else if (d < second) {
+            second = d;
+        }
+    }
+    edge = second - best;
+    return cell;
+}
+
+// The terrain does not turn under the breaks: a piece keeps the ground it broke off with.
+highp vec2 getTerrainUV(highp vec2 sphereCoord) {
+    highp float r2 = dot(sphereCoord, sphereCoord);
+    highp float z = sqrt(max(0.0, 1.0 - r2));
+
+    highp float c = cos(rotationAngle);
+    highp float s = sin(rotationAngle);
+    highp vec2 surfaceCoord = mat2(c, -s, s, c) * sphereCoord;
+
+    highp float longitude = atan(surfaceCoord.x, max(z, 0.001));
+    highp float latitude = asin(clamp(surfaceCoord.y, -0.999, 0.999));
+
+    highp float pitchScale = 1.0 + sin(axialPitch) * 0.8;
+    highp float latitudeCurve = mix(latitude, latitude * pitchScale, 1.0 - z);
+
+    return vec2(longitude * 0.8, latitudeCurve * 1.5);
+}
+
+highp float getElevation(highp vec2 uv) {
+    highp vec2 scaledUV = (uv + planetPos / 1000.0) * terrainScale;
+
+    highp float macro = (fbm(scaledUV * macroFrequency) + 0.5) * macroAmplitude;
+
+    highp float rNoise = fbm(scaledUV * ridgeFrequency);
+    highp float ridges = 1.0 - abs(rNoise * 2.0 - 1.0);
+    ridges = pow(ridges, 3.0);
+    highp float mountainLayer = ridges * ridgeAmplitude;
+
+    highp float detail = (fbm(scaledUV * detailFrequency) - 0.5) * detailAmplitude;
+
+    highp float finalHeight = macro + (mountainLayer * smoothstep(0.1, 0.6, macro)) + detail;
+
+    return clamp(finalHeight, 0.0, 1.0);
+}
+
+highp float carvedElevation(highp vec2 uv) {
+    highp float h = getElevation(uv);
+    return mix(h, min(h, liquidLevel - 0.02), getRiverMask(uv));
+}
+
+// The rocky planet's ground at a point of the unbroken disc, lit by the star.
+highp vec3 shadeGround(highp vec2 sphereCoord, highp vec3 lightDir3D, highp vec3 incomingLight) {
+    highp float r2 = dot(sphereCoord, sphereCoord);
+    highp float z = sqrt(max(0.0, 1.0 - r2));
+
+    highp vec3 baseNormal = vec3(sphereCoord, z);
+    highp vec3 viewDir = vec3(0.0, 0.0, 1.0);
+
+    highp vec2 uv = getTerrainUV(sphereCoord);
+    highp float carvedH = carvedElevation(uv);
+
+    highp float eps = 0.005;
+
+    highp vec2 rightCoord = sphereCoord + vec2(eps, 0.0);
+    if (length(rightCoord) >= 1.0) rightCoord = normalize(rightCoord) * 0.99;
+    highp float hRight = carvedElevation(getTerrainUV(rightCoord));
+
+    highp vec2 upCoord = sphereCoord + vec2(0.0, eps);
+    if (length(upCoord) >= 1.0) upCoord = normalize(upCoord) * 0.99;
+    highp float hUp = carvedElevation(getTerrainUV(upCoord));
+
+    highp float dx = clamp((hRight - carvedH) * roughness, -0.75, 0.75);
+    highp float dy = clamp((hUp - carvedH) * roughness, -0.75, 0.75);
+
+    highp vec3 terrainNormal = baseNormal;
+    terrainNormal.x -= dx;
+    terrainNormal.y -= dy;
+    terrainNormal = normalize(terrainNormal);
+
+    highp float liquidMask = smoothstep(liquidLevel + 0.005, liquidLevel - 0.005, carvedH);
+    highp vec3 finalNormal = mix(terrainNormal, baseNormal, liquidMask);
+
+    highp float NdotL = dot(terrainNormal, lightDir3D);
+
+    highp float slopeShadow = smoothstep(-shadowSoftness - 0.2, shadowSoftness + 0.3, NdotL);
+    highp float baseNdotL = dot(baseNormal, lightDir3D);
+    highp float terminatorMask = smoothstep(-shadowSoftness - 0.05, shadowSoftness + 0.05, baseNdotL);
+    highp float shadowFactor = slopeShadow * terminatorMask;
+
+    highp float slope = 1.0 - clamp(dot(terrainNormal, baseNormal), 0.0, 1.0);
+    slope = smoothstep(0.01, 0.2, slope);
+
+    highp float mineralNoise = (fbm(uv * 2.5) - 0.5) * 0.35;
+    highp float paletteIndex = carvedH + mineralNoise;
+    paletteIndex = mix(paletteIndex, 0.0, slope * 0.9);
+    paletteIndex = clamp(paletteIndex, 0.0, 1.0) * 0.75;
+
+    highp vec3 landColor = samplePlanetPalette(paletteIndex);
+    highp vec3 capColor = samplePlanetPalette(polarCapColor);
+    landColor = applyPolarCaps(landColor, capColor, sphereCoord, z, carvedH);
+    landColor *= mix(0.7, 1.0, 1.0 - slope);
+
+    landColor = applyColorShifts(
+        landColor, hueShift, saturationShift,
+        hueShiftMultiplier, saturationShiftMultiplier
+    );
+
+    highp float limbDarkening = pow(z, 0.5);
+    highp vec3 ambientLight = vec3(0.03, 0.03, 0.05);
+    highp vec3 litLand = (landColor * limbDarkening) * mix(ambientLight, incomingLight, shadowFactor);
+
+    highp float rim = 1.0 - z;
+    highp float rimLightMask = smoothstep(-0.2, 0.5, baseNdotL);
+    highp float rimGlow = pow(rim, 4.0) * rimLightMask * rimGlowStrength;
+    litLand += color3 * rimGlow * incomingLight;
+
+    highp float liquidDepth = clamp((liquidLevel - carvedH) / max(0.01, liquidLevel), 0.0, 1.0);
+    highp vec3 litLiquid = shadeLiquid(
+        liquidDepth, finalNormal, viewDir,
+        lightDir3D, incomingLight, shadowFactor
+    );
+
+    return mix(litLand, litLiquid, liquidMask);
+}
+
+void fragment() {
+    highp vec2 offset;
+    highp float dist;
+    highp float coreRadius;
+    calculatePlanetParallax(UV, offset, dist, coreRadius);
+
+    highp vec2 lightDir2D;
+    highp vec3 lightDir3D;
+    highp vec3 incomingLight;
+    calculateLightingSetup(lightDir2D, lightDir3D, incomingLight);
+
+    highp vec4 composite = vec4(0.0);
+
+    if (hasRings) {
+        composite = renderRingPass(
+            offset, coreRadius, lightDir3D, incomingLight,
+            ringsRadiusInner, ringsRadiusOuter, axialPitch, rotationAngle,
+            ringsColor1, ringsColor2, ringsColor3,
+            ringDensity, ringsBandFrequency, shadowSoftness, perspectiveStrength, false, false
+        );
+    }
+
+    highp vec2 p = offset / coreRadius;
+    highp float r = dist / coreRadius;
+    // Nothing of the world itself lies past its furthest piece.
+    highp float reach = 1.0 + shatterSpread * 1.8;
+
+    if (r <= reach) {
+        highp vec3 hot = liquidShallowColor;
+        highp vec3 deep = liquidColor;
+        // How strongly the heart lights whatever faces it here.
+        highp float heat = smoothstep(1.25, 0.25, r) * coreGlow;
+
+        // The heart's light in the gaps.
+        highp float halo = exp(-4.0 * max(r - coreSize, 0.0)) * coreGlow;
+        composite = compositeOver(composite, vec4(mix(deep, hot, halo) * 1.1, clamp(halo * 0.75, 0.0, 1.0)));
+
+        // The heart: what is left molten in the middle, with crust forming on it.
+        if (r < coreSize) {
+            highp vec2 c = p / coreSize;
+            highp float cz = sqrt(max(0.0, 1.0 - dot(c, c)));
+            highp float churn = fbm(c * 3.0 + vec2(TIME * 0.015, -TIME * 0.01)) + 0.5;
+            highp float crust = smoothstep(0.52, 0.7, fbm(c * 5.5 + 9.0) + 0.5);
+            highp vec3 molten = mix(deep, hot, clamp(churn, 0.0, 1.0)) * (0.8 + 0.7 * cz) * coreGlow;
+            highp vec3 heart = mix(molten, color2 * 0.12, crust * 0.85);
+            composite = compositeOver(composite, vec4(heart, smoothstep(0.0, 0.12, cz)));
+        }
+
+        // Rubble adrift between the pieces, turning slowly round the heart.
+        highp float turn = TIME * 0.006;
+        highp vec2 rubbleUV = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * p;
+        highp float rubble = noise(rubbleUV * 26.0 + 17.0) * 0.6 + noise(rubbleUV * 53.0 - 5.0) * 0.4;
+        highp float rubbleMask = smoothstep(0.2, 0.3, rubble) * smoothstep(reach, reach - 0.25, r) * smoothstep(coreSize, coreSize + 0.15, r);
+        highp float rubbleLit = smoothstep(-0.3, 0.6, dot(normalize(p + vec2(0.0001)), lightDir2D));
+        highp vec3 rubbleColor = color1 * 0.55 * mix(vec3(0.05), incomingLight, rubbleLit) + hot * heat * 0.12;
+        composite = compositeOver(composite, vec4(rubbleColor, rubbleMask * 0.85));
+
+        // The pieces. A later piece draws over an earlier one where two just touch.
+        highp float ground = -1.0;
+        highp vec2 groundAt = vec2(0.0);
+        highp float groundEdge = 0.0;
+        highp float face = -1.0;
+        highp float faceDepth = 0.0;
+        for (highp int i = 0; i < 7; i++) {
+            highp float fi = float(i);
+            highp vec2 q = p - pieceDrift(fi);
+            highp float edge;
+
+            if (dot(q, q) <= 1.0 && abs(pieceAt(q, edge) - fi) < 0.5) {
+                ground = fi;
+                groundAt = q;
+                groundEdge = edge;
+            }
+
+            // Its broken face shows on the side that looks at the heart, three steps deep.
+            highp vec2 inward = -normalize(pieceSeed(fi));
+            for (highp int k = 1; k <= 3; k++) {
+                highp vec2 under = q - inward * (0.03 * float(k));
+                if (dot(under, under) <= 1.0 && abs(pieceAt(under, edge) - fi) < 0.5) {
+                    face = fi;
+                    faceDepth = float(k) / 3.0;
+                    break;
+                }
+            }
+        }
+
+        if (face >= 0.0 && ground < 0.0) {
+            // Bare broken rock, darker with depth, lit from below by the heart.
+            highp float strata = noise(p * vec2(40.0, 9.0) + face * 3.0) * 0.5 + 0.5;
+            highp vec3 rock = color2 * mix(0.5, 0.16, faceDepth) * (0.6 + 0.8 * strata);
+            highp vec3 faceColor = rock * (vec3(0.12) + incomingLight * 0.4) + hot * heat * mix(0.04, 0.55, faceDepth * faceDepth);
+            composite = compositeOver(composite, vec4(faceColor, 1.0));
+        }
+
+        if (ground >= 0.0) {
+            highp vec3 lit = shadeGround(groundAt, lightDir3D, incomingLight);
+            // The lip of the break: cracked dark, and glowing where it overhangs the heart.
+            highp float lip = smoothstep(0.05, 0.0, groundEdge);
+            lit = mix(lit, lit * 0.45 + hot * heat * 0.28, lip);
+            composite = vec4(lit, 1.0);
+        }
+    }
+
+    if (hasRings) {
+        highp vec4 fgRing = renderRingPass(
+            offset, coreRadius, lightDir3D, incomingLight,
+            ringsRadiusInner, ringsRadiusOuter, axialPitch, rotationAngle,
+            ringsColor1, ringsColor2, ringsColor3,
+            ringDensity, ringsBandFrequency, shadowSoftness, perspectiveStrength, true, false
+        );
+
+        composite = compositeOver(composite, fgRing);
+    }
+
+    if (composite.a <= 0.001) {
+        discard;
+    }
+
+    COLOR = composite;
+}

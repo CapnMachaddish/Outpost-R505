@@ -370,10 +370,11 @@ public sealed partial class WGLatticeSystem : EntitySystem
                 : Math.Clamp(drift.Drift + rate * seconds, 0f, cap);
             Soak(carrier, drift, index, profile, seconds);
             var level = (int) (drift.Drift / WGDriftComponent.LevelStep);
-            if (drift.Band != index || drift.Level != level || MathF.Abs(drift.Depth - depth) >= 0.05f || drift.NoFtl == band.Ftl)
+            var noFtl = !band.Ftl || FtlDeadBeneath(map, position, map.Comp, profile);
+            if (drift.Band != index || drift.Level != level || MathF.Abs(drift.Depth - depth) >= 0.05f || drift.NoFtl != noFtl)
             {
                 drift.Band = index;
-                drift.NoFtl = !band.Ftl;
+                drift.NoFtl = noFtl;
                 drift.Level = level;
                 drift.Depth = depth;
                 Dirty(carrier, drift);
@@ -466,10 +467,31 @@ public sealed partial class WGLatticeSystem : EntitySystem
         return !TerminatingOrDeleted(body);
     }
 
+    /// <summary>The anchors gathered last whose hold doesn't mend FTL drives.</summary>
+    private readonly List<(Vector2 Position, float Strength)> _unmending = new();
+
+    /// <summary>The map whose anchors were gathered last.</summary>
+    private EntityUid _gathered;
+
+    /// <summary>Whether drives are dead at a point of a map; a well that doesn't mend drives leaves them dead.</summary>
+    private bool FtlDeadBeneath(EntityUid map, Vector2 position, WGLatticeFieldComponent field, WGLatticeProfilePrototype profile)
+    {
+        if (_gathered != map)
+            GatherAnchors(map);
+
+        if (_unmending.Count == 0 || profile.Bands.Count == 0)
+            return false;
+
+        var beneath = WGLatticeMath.Field(position, _anchors, profile.Reach) - WGLatticeMath.Field(position, _unmending, profile.Reach);
+        return !profile.Bands[Math.Min(WGLatticeMath.Band(beneath, field.Thresholds), profile.Bands.Count - 1)].Ftl;
+    }
+
     private void GatherAnchors(EntityUid map)
     {
         _anchors.Clear();
+        _unmending.Clear();
         _primaries = 0;
+        _gathered = map;
 
         // Unstrung, only a mobile relay still holds; a station's own anchor doesn't. What held fades out below.
         var unstrung = TryComp<WGLatticeFieldComponent>(map, out var field) && field.Unstrung;
@@ -481,6 +503,8 @@ public sealed partial class WGLatticeSystem : EntitySystem
 
             // Secondary anchors carry their strength negated: they hold a local well, not the bands.
             _anchors.Add((_transform.GetWorldPosition(xform), anchor.Primary ? anchor.Strength : -anchor.Strength));
+            if (!anchor.MendsFtl)
+                _unmending.Add(_anchors[^1]);
             if (anchor.Primary)
                 _primaries++;
         }

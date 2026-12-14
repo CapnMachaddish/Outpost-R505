@@ -147,6 +147,18 @@ public sealed partial class WGPlanetHopSystem : EntitySystem
         if (!CanHop(_group, out reason))
             return false;
 
+        // From the sector into a world's orbit, however she got the order: something may refuse it, with a reason.
+        if (arriving && body is { } world && !HasComp<WGPlanetLayerComponent>(Transform(hull.Owner).MapUid))
+        {
+            var entering = new WGOrbitEntryAttemptEvent(hull.Owner, targetMap, world, false, string.Empty);
+            RaiseLocalEvent(ref entering);
+            if (entering.Cancelled)
+            {
+                reason = entering.Reason;
+                return false;
+            }
+        }
+
         var group = new HashSet<EntityUid>(_group);
         UndockOutsiders(group);
 

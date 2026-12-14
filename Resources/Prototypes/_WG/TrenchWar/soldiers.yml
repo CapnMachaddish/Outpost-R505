@@ -1,0 +1,97 @@
+# What Vallum's two armies carry. The NpcCrew navy guards' kit (profiles.yml) with a grenade in the webbing, since a
+# trench is all corners; a squad's leader wears his service's sergeant's card.
+
+- type: startingGear
+  id: WGTrenchTsfRifleman
+  equipment:
+    jumpsuit: ClothingUniformTSFMC
+    outerClothing: ClothingOuterArmorBulletproof
+    head: ClothingHeadHelmetBasic
+    shoes: ClothingShoesBootsCombat
+    gloves: ClothingHandsGlovesColorBlack
+    back: WeaponRifleLecter
+    belt: ClothingBeltSecurityWebbing
+    pocket1: Magazine68x52mmCaseless
+    pocket2: WeaponPistolMk58
+    ears: WGCrewHeadsetTsf
+    id: DeputyIDCard
+  storage:
+    belt:
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine45_ACPPistolFMJ
+    - ExGrenade
+
+- type: startingGear
+  id: WGTrenchTsfLeader
+  equipment:
+    jumpsuit: ClothingUniformTSFMC
+    outerClothing: ClothingOuterArmorBulletproof
+    head: ClothingHeadHelmetBasic
+    shoes: ClothingShoesBootsCombat
+    gloves: ClothingHandsGlovesColorBlack
+    back: WeaponRifleLecter
+    belt: ClothingBeltSecurityWebbing
+    pocket1: Magazine68x52mmCaseless
+    pocket2: WeaponPistolMk58
+    # The mark of the man who leads: whoever takes it off him is taken for one of his army (WGTrenchBrassard).
+    neck: WGTrenchBrassardUn
+    ears: WGCrewHeadsetTsf
+    id: SergeantIDCard
+  storage:
+    belt:
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine68x52mmCaseless
+    - Magazine45_ACPPistolFMJ
+    - ExGrenade
+
+- type: startingGear
+  id: WGTrenchPdvRifleman
+  equipment:
+    jumpsuit: ClothingUniformPDVInfantry
+    outerClothing: ClothingOuterArmorBulletproof
+    head: ClothingHeadHelmetCombatPDV
+    shoes: ClothingShoesBootsCombat
+    gloves: ClothingHandsGlovesColorBlack
+    back: WeaponRifleVympel
+    belt: ClothingBeltPDVInfantry
+    pocket1: Magazine556x45mmFMJ
+    pocket2: WeaponPistolViper
+    ears: WGCrewHeadsetPdv
+    id: PDVAsvaranIDCard
+  storage:
+    belt:
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine9x19mmPistolFMJ
+    - ExGrenade
+
+- type: startingGear
+  id: WGTrenchPdvLeader
+  equipment:
+    jumpsuit: ClothingUniformPDVInfantry
+    outerClothing: ClothingOuterArmorBulletproof
+    head: ClothingHeadHelmetCombatPDV
+    shoes: ClothingShoesBootsCombat
+    gloves: ClothingHandsGlovesColorBlack
+    back: WeaponRifleVympel
+    belt: ClothingBeltPDVInfantry
+    pocket1: Magazine556x45mmFMJ
+    pocket2: WeaponPistolViper
+    neck: WGTrenchBrassardDynasty
+    ears: WGCrewHeadsetPdv
+    id: PDVDenasvarIDCard
+  storage:
+    belt:
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine556x45mmFMJ
+    - Magazine9x19mmPistolFMJ
+    - ExGrenade

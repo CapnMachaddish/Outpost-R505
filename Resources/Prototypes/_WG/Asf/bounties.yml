@@ -278,3 +278,34 @@
       components:
       - XenoArtifact
       - Stealth
+
+# Found records of the lost worlds (LostWorlds): the envoys pay for what the Bench seizes, so a crew chooses who gets
+# its finds.
+- type: cargoBounty
+  id: WGAsfBountyRecords
+  reward: 40
+  rewardSuffix: ARG
+  rewardProto: WGAsfRewardGrant
+  description: wg-asf-bounty-desc-records
+  idPrefix: LTN
+  entries:
+  - name: wg-asf-bounty-name-record
+    amount: 3
+    whitelist:
+      tags:
+      - WGLostWorldsRecord
+
+# A record of Fallowstone, the envoys' second errand: one is worth what three of any other are.
+- type: cargoBounty
+  id: WGAsfBountyFallowstone
+  reward: 40
+  rewardSuffix: ARG
+  rewardProto: WGAsfRewardGrant
+  description: wg-asf-bounty-desc-fallowstone
+  idPrefix: LTN
+  entries:
+  - name: wg-asf-bounty-name-fallowstone
+    amount: 1
+    whitelist:
+      tags:
+      - WGFallowstoneRecord

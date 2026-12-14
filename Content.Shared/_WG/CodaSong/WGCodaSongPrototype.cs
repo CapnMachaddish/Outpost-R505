@@ -65,6 +65,10 @@ public sealed partial class WGSongSourceComponent : Component
     /// <summary>Gone quiet for good.</summary>
     [DataField, AutoNetworkedField]
     public bool Silent;
+
+    /// <summary>How near it sounds from anywhere in its range, 0 to 1, for one that fills a place; by distance when unset.</summary>
+    [DataField]
+    public float? Presence;
 }
 
 /// <summary>

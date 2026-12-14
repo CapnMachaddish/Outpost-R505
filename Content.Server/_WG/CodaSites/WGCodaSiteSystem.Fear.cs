@@ -154,6 +154,7 @@ public sealed partial class WGCodaSiteSystem
         if (ent.Comp.Index >= dead.Count)
             return;
 
+        TurnSong(Transform(ent).GridUid, 0.8f, TimeSpan.FromSeconds(30));
         var coords = Transform(ent).Coordinates;
         var nearest = Players()
             .Where(p => Transform(p.Mob).GridUid == Transform(ent).GridUid)
@@ -199,6 +200,7 @@ public sealed partial class WGCodaSiteSystem
             board.Number++;
             var (session, mob) = living[(board.Number - 1) % living.Count];
             board.Called.Add(session.UserId);
+            TurnSong(boardXform.GridUid, 0.8f, TimeSpan.FromSeconds(20));
             _driftMind.Add(mob, board.Drift, WGDriftFlavour.Unmooring);
             _popup.PopupEntity(Loc.GetString("wg-codasite-waiting-called", ("number", board.Number)), mob, session,
                 PopupType.LargeCaution);

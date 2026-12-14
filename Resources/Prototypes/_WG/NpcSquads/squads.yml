@@ -1,0 +1,23 @@
+# A squad: the entity that holds a group of NPC crewmen's order and what they know of the enemy (WGSquadSystem).
+- type: entity
+  id: WGSquad
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGSquad
+
+# A squad member's plan: somewhere the squad has sent him comes before anything, his fight included, so a man told to
+# bound forward, go round or fall back runs there. Otherwise he is a crewman like any other.
+- type: htnCompound
+  id: WGSquadCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:WGSquadMoveOperator
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        targetKey: WGSquadMove
+        rangeKey: WGSquadMoveRange
+        removeKeyOnFinish: false
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGCrewCompound

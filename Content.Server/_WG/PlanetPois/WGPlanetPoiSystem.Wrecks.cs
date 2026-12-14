@@ -18,6 +18,7 @@ using Robust.Shared.Map.Components;
 using Content.Shared.Physics;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.PlanetPois;
@@ -51,9 +52,9 @@ public sealed partial class WGPlanetPoiSystem
     }
 
     private async Task PlaceWrecksAsync(EntityUid ground, MapGridComponent grid, BiomeComponent biome, EntityUid orbit, Vector2 centre, float radius,
-        WGPlanetPoiTablePrototype table, WGPlanetPoiComponent record, HashSet<EntityUid> created)
+        WGPlanetPoiTablePrototype table, WGPlanetPoiComponent record, HashSet<EntityUid> created, WGPlanetWrecks? wrecks)
     {
-        if (table.Wrecks is not { } wrecks)
+        if (wrecks == null)
             return;
         if (!_proto.TryIndex(wrecks.Theme, out var theme))
         {
@@ -61,10 +62,20 @@ public sealed partial class WGPlanetPoiSystem
             return;
         }
 
-        var pool = _proto.EnumeratePrototypes<VesselPrototype>()
-            .Where(vessel => !vessel.Abstract && vessel.Purchasable && wrecks.Sizes.Contains(vessel.Category) && vessel.ShuttlePath != default)
-            .OrderBy(vessel => vessel.ID)
-            .ToList();
+        foreach (var id in wrecks.Vessels)
+        {
+            if (!_proto.HasIndex(id))
+                Log.Error($"Unknown vessel {id} among the wrecks of {table.ID}.");
+        }
+
+        // Named hulls crash whether or not a shipyard sells them: a navy's ships are mostly not for sale.
+        var pool = wrecks.Vessels.Count > 0
+            ? wrecks.Vessels.Where(id => _proto.HasIndex(id)).Select(id => _proto.Index(id))
+                .Where(vessel => !vessel.Abstract && vessel.ShuttlePath != default).OrderBy(vessel => vessel.ID).ToList()
+            : _proto.EnumeratePrototypes<VesselPrototype>()
+                .Where(vessel => !vessel.Abstract && vessel.Purchasable && wrecks.Sizes.Contains(vessel.Category) && vessel.ShuttlePath != default)
+                .OrderBy(vessel => vessel.ID)
+                .ToList();
         if (pool.Count == 0)
             return;
 
@@ -295,6 +306,43 @@ public sealed partial class WGPlanetPoiSystem
         }
     }
 
+    /// <summary>
+    /// Makes a hull loaded in open space a derelict: breached, consoles and deed gone, crew and loot aboard. Returns
+    /// whether any deck is left.
+    /// </summary>
+    public bool WreckAdrift(Entity<MapGridComponent> ship, ProtoId<WGWreckThemePrototype> themeId, float breach)
+    {
+        if (!_proto.TryIndex(themeId, out var theme))
+        {
+            Log.Error($"Unknown wreck theme {themeId} for {ToPrettyString(ship)}.");
+            return false;
+        }
+
+        WreckHull(ship, theme, breach);
+        RemComp<ShuttleDeedComponent>(ship);
+        var open = OpenDeck(ship);
+        if (open.Count == 0)
+            return false;
+
+        if (theme.Loot is { } loot && _random.Prob(theme.LootChance))
+        {
+            foreach (var id in _entityTables.GetSpawns(loot, _random))
+                Spawn(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
+        }
+
+        if (theme.Crew is not { } crew)
+            return true;
+
+        var survivors = _random.Next(theme.MinCrew, theme.MaxCrew + 1);
+        for (var i = 0; i < survivors; i++)
+        {
+            foreach (var id in _entityTables.GetSpawns(crew, _random))
+                Spawn(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(open) + new Vector2(0.5f)));
+        }
+
+        return true;
+    }
+
     /// <summary>A wreck is ground now: it doesn't fly, fall, belong to anyone or count as a vessel, and it has gravity and a roof.</summary>
     private void SettleWreck(Entity<MapGridComponent> ship)
     {
@@ -357,14 +405,14 @@ public sealed partial class WGPlanetPoiSystem
     /// <summary>The wildlife that moved in, what's left in the hold and what's left of the crew.</summary>
     private async Task SpawnWreckFaunaAsync(Entity<MapGridComponent> ship, WGWreckThemePrototype theme)
     {
-        if (theme.Fauna is not { } fauna)
-            return;
         var open = OpenDeck(ship);
         if (open.Count == 0)
             return;
 
-        var count = _random.Next(theme.MinFauna, theme.MaxFauna + 1);
-        for (var i = 0; i < count; i++)
+        // A theme with no wildlife still has its hold and its crew.
+        var count = theme.Fauna == null ? 0 : _random.Next(theme.MinFauna, theme.MaxFauna + 1);
+        var fauna = theme.Fauna;
+        for (var i = 0; i < count && fauna != null; i++)
         {
             foreach (var id in _entityTables.GetSpawns(fauna, _random))
             {

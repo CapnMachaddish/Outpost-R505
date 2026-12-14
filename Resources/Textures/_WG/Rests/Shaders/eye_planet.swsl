@@ -1,0 +1,249 @@
+light_mode unshaded;
+
+// A world that keeps one face to its star: burnt under it, a ring of desert, a green twilight band and ice on the far
+// side. Terrain and atmosphere are rocky_planet.swsl's.
+
+#include "/Textures/_FarHorizons/Shaders/shader_utils.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_rings.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_utils.swsl" // Majority of uniforms come from here
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_atmosphere.swsl"
+#include "/Textures/_FarHorizons/Shaders/StarSystem/planet_liquids.swsl" 
+
+// Custom data
+uniform highp float terrainScale;
+uniform highp float roughness;
+uniform highp float macroFrequency;
+uniform highp float macroAmplitude;
+uniform highp float ridgeFrequency;
+uniform highp float ridgeAmplitude;
+uniform highp float detailFrequency;
+uniform highp float detailAmplitude;
+
+// How far out from under the star the burnt middle and the desert reach (as the cosine of the angle from it), and how
+// brightly the far side's ice shows by starlight
+uniform highp float pupilEdge;
+uniform highp float irisEdge;
+uniform highp float iceGlow;
+
+const highp vec3 PUPIL = vec3(0.05, 0.03, 0.03);
+const highp vec3 GLASS = vec3(1.0, 0.55, 0.18);
+const highp vec3 IRIS_DARK = vec3(0.42, 0.16, 0.06);
+const highp vec3 IRIS_PALE = vec3(0.86, 0.60, 0.28);
+const highp vec3 TWILIGHT = vec3(0.16, 0.42, 0.24);
+const highp vec3 SHALLOWS = vec3(0.10, 0.30, 0.45);
+const highp vec3 ICE = vec3(0.72, 0.84, 0.95);
+const highp vec3 ICE_DEEP = vec3(0.30, 0.46, 0.66);
+
+highp vec2 getTerrainUV(highp vec2 sphereCoord) {
+    highp float r2 = dot(sphereCoord, sphereCoord);
+    highp float z = sqrt(max(0.0, 1.0 - r2));
+
+    highp float c = cos(rotationAngle);
+    highp float s = sin(rotationAngle);
+    highp vec2 surfaceCoord = mat2(c, -s, s, c) * sphereCoord;
+
+    highp float longitude = atan(surfaceCoord.x, max(z, 0.001)); 
+    highp float latitude = asin(clamp(surfaceCoord.y, -0.999, 0.999));
+
+    highp float pitchScale = 1.0 + sin(axialPitch) * 0.8;
+    highp float latitudeCurve = mix(latitude, latitude * pitchScale, 1.0 - z);
+
+    return vec2(longitude * 0.8, latitudeCurve * 1.5);
+}
+
+highp float getElevation(highp vec2 uv) {
+    highp vec2 scaledUV = (uv + planetPos / 1000.0) * terrainScale;
+
+    highp float macro = (fbm(scaledUV * macroFrequency) + 0.5) * macroAmplitude;
+
+    highp float rNoise = fbm(scaledUV * ridgeFrequency);
+    highp float ridges = 1.0 - abs(rNoise * 2.0 - 1.0);
+    ridges = pow(ridges, 3.0);
+    highp float mountainLayer = ridges * ridgeAmplitude;
+
+    highp float detail = (fbm(scaledUV * detailFrequency) - 0.5) * detailAmplitude;
+
+    highp float finalHeight = macro + (mountainLayer * smoothstep(0.1, 0.6, macro)) + detail;
+
+    return clamp(finalHeight, 0.0, 1.0);
+}
+
+void fragment() {
+    highp vec2 offset;
+    highp float dist;
+    highp float coreRadius;
+    calculatePlanetParallax(UV, offset, dist, coreRadius);
+
+    // setup lighting
+    highp vec2 lightDir2D;
+    highp vec3 lightDir3D;
+    highp vec3 incomingLight;
+    calculateLightingSetup(lightDir2D, lightDir3D, incomingLight);
+
+    highp vec4 finalComposite = vec4(0.0);
+    highp vec4 bgRing = vec4(0.0);
+
+    // background rings
+    if (hasRings) {
+        bgRing = renderRingPass(
+            offset, coreRadius, lightDir3D, incomingLight,
+            ringsRadiusInner, ringsRadiusOuter, axialPitch, rotationAngle,
+            ringsColor1, ringsColor2, ringsColor3,
+            ringDensity, ringsBandFrequency, shadowSoftness, perspectiveStrength, false, false
+        );
+    }
+
+    // atmosphere
+    if (hasAtmosphere && dist > coreRadius) {
+        highp vec2 sphereCoord = offset / coreRadius;
+        highp vec4 halo = renderAtmosphereHalo(
+            sphereCoord, dist / coreRadius, lightDir3D, incomingLight,
+            atmosphereColor, atmosphereThickness, atmosphereDensity, 
+            atmosphereHeightFalloff, atmosphereSunScattering
+        );
+
+        finalComposite = compositeOver(bgRing, halo);
+    } else if (hasRings) {
+        finalComposite = bgRing;
+    }
+
+    // planet surface
+    if (dist <= coreRadius) {
+        highp vec2 sphereCoord = offset / coreRadius;
+        highp float r2 = dot(sphereCoord, sphereCoord);
+        highp float z = sqrt(max(0.0, 1.0 - r2));
+        
+        highp vec3 baseNormal = vec3(sphereCoord, z);
+        highp vec3 viewDir = vec3(0.0, 0.0, 1.0);
+
+        highp vec2 uv = getTerrainUV(sphereCoord);
+
+        highp float rawH = getElevation(uv);
+        highp float riverVal = getRiverMask(uv);
+        highp float carvedH = mix(rawH, min(rawH, liquidLevel - 0.02), riverVal);
+
+        highp float eps = 0.005;
+        
+        highp vec2 rightCoord = sphereCoord + vec2(eps, 0.0);
+        if(length(rightCoord) >= 1.0) rightCoord = normalize(rightCoord) * 0.99;
+        highp vec2 uvRight = getTerrainUV(rightCoord);
+        highp float hRight = mix(getElevation(uvRight), min(getElevation(uvRight), liquidLevel - 0.02), getRiverMask(uvRight));
+
+        highp vec2 upCoord = sphereCoord + vec2(0.0, eps);
+        if(length(upCoord) >= 1.0) upCoord = normalize(upCoord) * 0.99;
+        highp vec2 uvUp = getTerrainUV(upCoord);
+        highp float hUp = mix(getElevation(uvUp), min(getElevation(uvUp), liquidLevel - 0.02), getRiverMask(uvUp));
+
+        highp float dx = clamp((hRight - carvedH) * roughness, -0.75, 0.75);
+        highp float dy = clamp((hUp - carvedH) * roughness, -0.75, 0.75);
+        
+        highp vec3 terrainNormal = baseNormal;
+        terrainNormal.x -= dx;
+        terrainNormal.y -= dy;
+        terrainNormal = normalize(terrainNormal);
+
+        highp float liquidMask = smoothstep(liquidLevel + 0.005, liquidLevel - 0.005, carvedH);
+        highp vec3 finalNormal = mix(terrainNormal, baseNormal, liquidMask);
+
+        highp float NdotL = dot(terrainNormal, lightDir3D); 
+        
+        highp float slopeShadow = smoothstep(-shadowSoftness - 0.2, shadowSoftness + 0.3, NdotL);
+        highp float baseNdotL = dot(baseNormal, lightDir3D);
+        highp float terminatorMask = smoothstep(-shadowSoftness - 0.05, shadowSoftness + 0.05, baseNdotL);
+        highp float shadowFactor = slopeShadow * terminatorMask;
+
+        highp float slope = 1.0 - clamp(dot(terrainNormal, baseNormal), 0.0, 1.0);
+        slope = smoothstep(0.01, 0.2, slope);
+
+        highp float mineralNoise = (fbm(uv * 2.5) - 0.5) * 0.35;
+        highp float paletteIndex = carvedH + mineralNoise;
+        paletteIndex = mix(paletteIndex, 0.0, slope * 0.9);
+        paletteIndex = clamp(paletteIndex, 0.0, 1.0) * 0.75;
+
+        // Where on the face this is: 1 under the star, 0 on the terminator, -1 at the middle of the far side; and the
+        // angle round the line to the star, for the iris's streaks.
+        highp float facing = dot(baseNormal, lightDir3D);
+        highp vec3 side = normalize(cross(lightDir3D, vec3(0.0, 0.0, 1.0) + lightDir3D.yzx * 0.001));
+        highp vec3 up = cross(lightDir3D, side);
+        highp float around = atan(dot(baseNormal, side), dot(baseNormal, up));
+        highp float streaks = fbm(vec2(around * 5.0, facing * 2.0)) + 0.5 * fbm(vec2(around * 19.0, facing * 6.0));
+        highp float rough = fbm(uv * 4.0);
+
+        highp vec3 iris = mix(IRIS_DARK, IRIS_PALE, clamp(0.5 + streaks * 1.5, 0.0, 1.0));
+        // Paler toward the pupil, as an iris is.
+        iris *= mix(0.8, 1.25, smoothstep(irisEdge, pupilEdge, facing));
+        highp vec3 pupil = PUPIL + GLASS * smoothstep(0.55, 0.9, fbm(uv * 9.0 + TIME * 0.03) + 0.5) * 0.45;
+        highp vec3 twilight = mix(TWILIGHT, SHALLOWS, smoothstep(0.0, 0.25, rough + 0.1));
+        highp vec3 ice = mix(ICE_DEEP, ICE, clamp(0.55 + rough * 0.9 + carvedH * 0.4, 0.0, 1.0));
+        // Cracks across the ice, darker.
+        ice *= 1.0 - 0.35 * smoothstep(0.02, 0.0, abs(fbm(uv * 6.0)));
+
+        highp float pupilMask = smoothstep(pupilEdge - 0.025, pupilEdge + 0.02, facing + rough * 0.025);
+        highp float irisMask = smoothstep(irisEdge - 0.06, irisEdge + 0.06, facing + streaks * 0.06);
+        highp float dayMask = smoothstep(-0.06, 0.08, facing + rough * 0.08);
+        highp vec3 landColor = mix(ice, twilight, dayMask);
+        landColor = mix(landColor, iris, irisMask);
+        landColor = mix(landColor, pupil, pupilMask);
+        // A dark ring where the iris ends, as an eye has.
+        landColor *= 1.0 - 0.35 * smoothstep(0.07, 0.0, abs(facing - irisEdge + 0.02));
+        landColor *= mix(0.7, 1.0, 1.0 - slope);
+
+        landColor = applyColorShifts(
+            landColor, hueShift, saturationShift, 
+            hueShiftMultiplier, saturationShiftMultiplier
+        );
+
+        highp float limbDarkening = pow(z, 0.5);
+        highp vec3 ambientLight = vec3(0.03, 0.03, 0.05);
+        highp vec3 litLand = (landColor * limbDarkening) * mix(ambientLight, incomingLight, shadowFactor);
+
+        highp float rim = 1.0 - z;
+        highp float rimLightMask = smoothstep(-0.2, 0.5, baseNdotL); 
+        highp float rimGlow = pow(rim, 4.0) * rimLightMask * rimGlowStrength;
+        litLand += color3 * rimGlow * incomingLight;
+
+        highp float liquidDepth = clamp((liquidLevel - carvedH) / max(0.01, liquidLevel), 0.0, 1.0);
+        highp vec3 litLiquid = shadeLiquid(
+            liquidDepth, finalNormal, viewDir, 
+            lightDir3D, incomingLight, shadowFactor
+        );
+
+        // No seas: what water there is lies in the twilight, and is drawn with the land. The far side never sees its
+        // star, so its ice is shown by starlight alone.
+        highp vec3 litColor = litLand + ice * iceGlow * (1.0 - dayMask) * limbDarkening;
+
+        if (hasAtmosphere) {
+            highp float cloudShadow = calculateCloudShadow(sphereCoord, z, lightDir3D);
+            litColor *= cloudShadow;
+
+            highp vec4 clouds = renderCloudLayer(sphereCoord, z, lightDir3D, incomingLight, baseNormal);
+            litColor = mix(litColor, clouds.rgb, clouds.a);
+
+            litColor = applySurfaceAtmosphere(
+                litColor, z, carvedH, lightDir3D, incomingLight,
+                baseNormal, atmosphereColor, atmosphereDensity, atmosphereSunScattering
+            );
+        }
+
+        finalComposite.rgb = mix(finalComposite.rgb, litColor, 1.0 - finalComposite.a * 0.0);
+        finalComposite.a = 1.0;
+    }
+
+    // foreground rings
+    if (hasRings) {
+        highp vec4 fgRing = renderRingPass(
+            offset, coreRadius, lightDir3D, incomingLight,
+            ringsRadiusInner, ringsRadiusOuter, axialPitch, rotationAngle,
+            ringsColor1, ringsColor2, ringsColor3,
+            ringDensity, ringsBandFrequency, shadowSoftness, perspectiveStrength, true, false
+        );
+
+        finalComposite = compositeOver(finalComposite, fgRing);
+    }
+
+    if (finalComposite.a <= 0.001) {
+        discard;
+    }
+
+    COLOR = finalComposite;
+}

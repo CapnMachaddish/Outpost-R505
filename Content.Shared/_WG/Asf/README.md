@@ -68,6 +68,22 @@ spine, flared shoulders with the docks, a pinched waist and a wide engineering s
   paid by the reward only. ASF crew spend ARG at the grant kiosk (`WGAsfGrantKiosk`, the MMC requisition kiosk in
   purple): hull vouchers (civilian 30, escort 60, Lodestar 250), coil arms and ammo, both modsuits and
   xenoarchaeology tools. ARG has no cash payout. Checked by `AsfGrantsTest`.
+- Coda survey fittings (`coda_survey.yml`, `coda_survey.ftl`): the Federation's own answers to the Coda, built on
+  bluespace crystal where the sector's take exotic matter, so the post can outfit an expedition from a mining run in
+  safe space. They are weaker than the exotic matter versions on purpose, so those stay worth bringing home.
+  - `WGAsfCodaShelter` (tier 1): the lantern-pattern stabiliser (`WGAsfLatticeStabiliser`: keeps 60% of Drift gain and
+    hull soak off its ship for 9 kW, against the exotic matter stabiliser's 100% for 6 kW), the lantern pendant
+    (`WGAsfLatticePendant`: 35% off its wearer, against the anchor charm's 50%) and lodestar pens (`WGAsfLodestarPen`).
+  - `WGAsfCodaHardening` (tier 2): the surge bus (`WGAsfSurgeBus`: no tripped breakers and no flicker), the watch lamp
+    (`WGAsfWatchLamp`: nothing boards within 5 tiles of it, and it sounds when something boards elsewhere) and the
+    hull scrubber (`WGAsfHullScrubber`: a point of soaked-in Drift a minute, once the ship is out of the Coda).
+  - The survey array (`WGAsfSurveyArray`: scopes read clear for 1.5 km round the ship, and no blind wedges) is never
+    researched. Its plans (`WGAsfBlueprintSurveyArray`) lie on each piece of Fallowstone (CodaSites), and only
+    `WGAsfLathe` takes them.
+  - The machines print as flatpacks, so anyone can be handed or sold one; only the ASF can make them. What each does
+    is in the Lattice module (`WGCodaGearSystem`), tested by `WGCodaGearTest`. Their sprites are existing ones
+    recoloured, standing in until they are drawn.
+  - `WGAsfBountyFallowstone` pays 40 ARG for one record of Fallowstone (LostWorlds), what three of any other earn.
 - Lantern Post clears drones within 1.5 km and keeps world-gen debris out of 800 m, like Hokkaido and Camelot.
 - Access (`faction.yml`): every role has `WGAsf` (private rooms), all but the Colonist have `WGAsfBridge`, the
   Enforcer and Envoy have `WGAsfSecurity` (the post and its lockers), and only the Envoy has `WGAsfCommand` (the
@@ -153,6 +169,7 @@ The wardrobe sprites and the seven hulls come from
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Asf/bounties.yml`](../../../Resources/Prototypes/_WG/Asf/bounties.yml)
+- [`Resources/Prototypes/_WG/Asf/coda_survey.yml`](../../../Resources/Prototypes/_WG/Asf/coda_survey.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/armory.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/armory.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/banners.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/banners.yml)
 - [`Resources/Prototypes/_WG/Asf/Entities/clothing.yml`](../../../Resources/Prototypes/_WG/Asf/Entities/clothing.yml)
@@ -174,6 +191,7 @@ The wardrobe sprites and the seven hulls come from
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Asf/coda_survey.ftl`](../../../Resources/Locale/en-US/_WG/Asf/coda_survey.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/faction.ftl`](../../../Resources/Locale/en-US/_WG/Asf/faction.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/grants.ftl`](../../../Resources/Locale/en-US/_WG/Asf/grants.ftl)
 - [`Resources/Locale/en-US/_WG/Asf/modsuit.ftl`](../../../Resources/Locale/en-US/_WG/Asf/modsuit.ftl)

@@ -1,0 +1,190 @@
+# Amoena: the garden world. Verda's meadows with nothing wrong with them: open grass, copses and clear lakes under a
+# mild sky, and only showers for weather. Built the first time a ship comes for it.
+
+- type: planetType
+  id: WGPlanetAmoena
+  name: Amoena
+  # The rocky planet shader with a closer look (Resources/Textures/_WG/Rests/Shaders/rocky_planet.swsl).
+  shader: WGRockyPlanet
+  earthMass: 0.9
+  rotation: 0.5
+  palette: PaletteHabitableEarth
+  atmosphere: StandardAtmosphere
+  liquid: LiquidWater
+  customData:
+    floats:
+      terrainScale: 1.0
+      macroFrequency: 3.0
+      macroAmplitude: 0.75
+      ridgeFrequency: 1.0
+      ridgeAmplitude: 2.0
+      detailFrequency: 7.5
+      detailAmplitude: 0.25
+      polarCapColor: 0.875
+      polarCapCoverage: 0.08
+
+- type: wgPlanetSurface
+  id: WGSurfaceAmoena
+  planetType: WGPlanetAmoena
+  ground: WGAmoenaSurface
+  # Its ruins (ruins.yml).
+  pois: WGPoisAmoena
+  airLayers: 2
+  cloudLayer: false
+  orbitRange: 2000
+  buildAtRoundStart: false
+  # Nobody has charted it: entering its orbit asks first.
+  sanctioned: false
+  climate: wg-planet-scan-climate-amoena
+  hazards:
+  - wg-planet-scan-hazard-wildlife
+  gravity: 0.95
+  radius: 192
+  networkComponents:
+  - type: MapAtmosphere
+    space: false
+    mixture:
+      volume: 2500
+      immutable: true
+      temperature: 295.15
+      moles: [21.824879, 82.10312]
+  groundComponents:
+  - type: CEZLevelRoof
+  - type: CEZGroundLayer
+  airComponents:
+  - type: MapLight
+    ambientLightColor: "#d8f0ff"
+  - type: Gravity
+    enabled: true
+    inherent: true
+  orbitComponents:
+  - type: MapLight
+    ambientLightColor: "#2a3340"
+
+- type: planet
+  id: WGAmoenaSurface
+  biome: WGBiomeAmoena
+  mapName: wg-planet-amoena-surface
+  mapLight: "#e2f4ff"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 295.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGBiomeAmoena
+  layers:
+  # A guaranteed floor below the borrowed templates prevents incidental noise gaps.
+  - !type:BiomeTileLayer
+    threshold: -1
+    tile: FloorPlanetGrass
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGTemperatePlains
+  # Copses.
+  - !type:BiomeMetaLayer
+    template: WGTemperateWoodland
+    threshold: 0.5
+    noise: { seed: 451, noiseType: OpenSimplex2, frequency: 0.006 }
+  # Clear lakes.
+  - !type:BiomeMetaLayer
+    template: WGTemperateLake
+    threshold: 0.75
+    noise: { seed: 452, noiseType: OpenSimplex2, frequency: 0.008 }
+  # Its own animals (Rests/life.yml). Same noise and threshold as WGTemperatePlains's wildlife layers and listed after
+  # them, so these spawners stand in for Verda's.
+  - !type:BiomeEntityLayer
+    allowedTiles: [FloorPlanetGrass, FloorPlanetDirt, WGFloorVerdaMeadowGrass]
+    entities: [WGFaunaAmoena]
+    threshold: 0.95
+    noise: { seed: 37, noiseType: OpenSimplex2, frequency: 3 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorVerdaForestGrass]
+    entities: [WGFaunaAmoena]
+    threshold: 0.95
+    noise: { seed: 37, noiseType: OpenSimplex2, frequency: 3 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorVerdaMeadowGrass]
+    entities: [WGFaunaAmoenaFlowers]
+    threshold: 0.97
+    noise: { seed: 201, noiseType: OpenSimplex2, frequency: 5 }
+  - !type:BiomeEntityLayer
+    allowedTiles: [WGFloorVerdaMeadowGrass]
+    entities: [WGFaunaAmoenaFlowers]
+    threshold: 0.97
+    noise: { seed: 206, noiseType: OpenSimplex2, frequency: 5 }
+
+- type: wgPlanetWeather
+  id: WGPlanetWeatherAmoena
+  planetType: WGPlanetAmoena
+  storms:
+  - main: WGRainLow
+  wolfWeathers:
+    WGRainLow: WGRainLight
+  initialHour: 10
+  dayTemperatureSwing: 4
+  weatherTemperature:
+    WGRainLow: -1
+
+- type: wgPlanetAmbience
+  id: WGPlanetAmbienceAmoena
+  planetType: WGPlanetAmoena
+  dayLoops:
+  - path: /Audio/_WG/Planets/Worlds/asclepiu/asclepiu_ambience_day_loop_1.ogg
+  nightLoops:
+  - path: /Audio/_WG/Planets/Worlds/asclepiu/asclepiu_ambience_night_loop_1.ogg
+  oneShots:
+  - path: /Audio/Effects/plant_rustle.ogg
+  - path: /Audio/Effects/waterswirl.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/hawk1.ogg
+  - path: /Audio/_WG/LivingWorld/ambience/eagle1.ogg
+  loopVolume: -8
+  hullVolumeOffset: -6
+  oneShotVolume: -7
+  minInterval: 40
+  maxInterval: 95
+
+# Under it: the Quiet Wells, cut like Asclepiu's caverns.
+- type: wgCavern
+  id: WGCavernAmoena
+  surface: WGSurfaceAmoena
+  name: wg-cavern-amoena-name
+  level: WGCavernAmoenaLevel
+  seedOffset: 8069
+  roofColor: "#070a08"
+  ambience: WGCavernAmbienceAsclepiu
+  shaftLight: 0.5
+  mouths:
+    style: Blob
+    minTiles: 14
+    maxTiles: 30
+    elongation: 1.6
+    roughness: 0.35
+    cellSize: 96
+    groundTiles: [FloorPlanetGrass, FloorPlanetDirt, WGFloorVerdaMeadowGrass, WGFloorVerdaForestGrass]
+    avoid: [MonoFloorWaterEntity, MonoPlanetmapOreBase]
+    landingTile: WGCavernFloorPoolbed
+    landingEntity: MonoFloorWaterEntity
+    shade: WGCavernShadeAsclepiu
+    stairs: WGCavernStairsAsclepiu
+    rim: [FloraRockSolid]
+    rimCount: 2
+
+- type: planet
+  id: WGCavernAmoenaLevel
+  biome: WGCavernBiomeAmoena
+  mapName: wg-cavern-amoena-map
+  mapLight: "#6f8f86"
+  atmosphere:
+    volume: 2500
+    immutable: true
+    temperature: 285.15
+    moles: [21.824879, 82.10312]
+
+- type: biomeTemplate
+  id: WGCavernBiomeAmoena
+  layers:
+  - !type:BiomeMetaLayer
+    threshold: -1
+    template: WGCavernBiomeAsclepiu

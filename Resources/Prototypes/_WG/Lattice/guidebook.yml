@@ -22,6 +22,9 @@
   name: guide-entry-wg-lattice
   text: "/ServerInfo/_WG/Lattice/Guidebook/Lattice.xml"
   priority: 9
+  children:
+  # Rests, rifts and the worlds behind them (Rests module).
+  - WGRestsGuide
 
 # A Lore button on examine for the Lattice's things.
 - type: wgLoreLink

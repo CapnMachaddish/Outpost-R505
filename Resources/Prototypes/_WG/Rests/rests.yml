@@ -1,0 +1,123 @@
+# A Rest: a Lattice anchor with no station, so Drift, hazards and radar static stop inside its well. It sings Compline
+# as far as the well reaches (WGRestSystem).
+- type: entity
+  id: WGRest
+  categories: [ HideSpawnMenu ]
+  components:
+  # It stays where it is; a grid passing over must not pick it up and carry it off.
+  - type: Transform
+    gridTraversal: false
+  # Radar only reports blips with a body.
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  # It is worth nothing and nobody is near it for most of a round: space cleanup would take it.
+  - type: CleanupImmune
+  - type: WGRest
+  - type: WGLatticeAnchor
+    strength: 0.12
+    # It calms the Coda but mends no drives: ships still fly in and out.
+    mendsFtl: false
+  - type: WGSongSource
+    source: rest
+    range: 2000
+
+# What sings a pocket's piece through the pocket and on each layer of its worlds (WGRestSystem.Worlds).
+- type: entity
+  id: WGPocketSinger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGSongSource
+    source: site-mercy
+
+# A rift: a ship that holds inside it for three seconds is carried through. A Rest's takes a piece of exotic matter; its
+# pocket's leads back free.
+- type: entity
+  id: WGRift
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WGRift
+  # A rift stays where it opened; a grid passing over must not pick it up and carry it off.
+  - type: Transform
+    gridTraversal: false
+  # Radar only reports blips with a body.
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  # Space cleanup would take it as it would a Rest.
+  - type: CleanupImmune
+  # A small twin of Kyphrus, 84 m across, drawn on the client by the black hole's own shader in the colour of its
+  # light (WGRiftOverlay): the shadow and its ring inside the 40 m it takes ships from, the disk reaching out past that.
+  - type: WGRiftVisuals
+  # Space bends round it, as round the Pyramid.
+  - type: SingularityDistortion
+    intensity: 2500
+    falloffPower: 2
+  # It holds one unresolved chord (the Fermata) for anyone close, the Rest's own piece giving way to it.
+  - type: WGSongSource
+    source: rift
+    range: 300
+  - type: PointLight
+    color: "#c98cff"
+    radius: 50
+    energy: 4
+  - type: RadarBlip
+    visibleFromOtherGrids: true
+    maxDistance: 15000
+    # Its own signature: a shadow in a ring of light with a tilted disc, and space falling in (ShuttleNavControl.Rift.cs).
+    config:
+      color: "#E0B0FF"
+      shape: WGRift
+      bounds: "-9,-9,9,9"
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+# Records a pocket once it has been kept there three minutes; each pocket is recorded once a round. It sells for what
+# it holds. Made at the lathes that make the drift logger (the Lattice module's WGLatticeStatic pack).
+- type: entity
+  parent: BaseItem
+  id: WGSurveyLogger
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/geiger.rsi
+    color: "#9fc4ff"
+    layers:
+    - state: geiger_base
+  - type: Item
+    sprite: Objects/Tools/geiger.rsi
+    size: Small
+  - type: StaticPrice
+    price: 150
+  # What a survey pays. The trip is a flight across the Coda, a piece of exotic matter and, for a world, a landing on
+  # ground nobody has charted: the pay is set to be worth all of that.
+  - type: WGSurveyLogger
+    pricePerSurvey: 200000
+    pricePerWorld: 150000
+
+# The title to a hull brought home out of a pocket (WGRestSystem.GrantSalvage): a card that holds the hull's deed, as
+# a captain's ID holds a bought ship's. A shipyard console takes it like any deed.
+- type: entity
+  parent: IDCardStandard
+  id: WGSalvageTitle
+  components:
+  - type: Sprite
+    color: "#c9b27c"
+    layers:
+    - state: default
+
+- type: latheRecipe
+  id: WGSurveyLogger
+  result: WGSurveyLogger
+  categories:
+  - Tools
+  completetime: 4
+  materials:
+    Steel: 300
+    Glass: 100
+
+# The how-to page for rests, rifts, pockets and the survey logger, under the Lattice's.
+- type: guideEntry
+  id: WGRestsGuide
+  name: guide-entry-wg-rests
+  text: "/ServerInfo/_WG/Rests/Rests.xml"

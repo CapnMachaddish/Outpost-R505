@@ -218,6 +218,13 @@
   - WGAsfBoxCoilSlug
   - WGAsfClothingModsuitField
   - WGAsfClothingModsuitAegis
+  # Coda survey fittings (coda_survey.yml)
+  - WGAsfFlatpackLatticeStabiliser
+  - WGAsfLatticePendant
+  - WGAsfLodestarPen
+  - WGAsfFlatpackSurgeBus
+  - WGAsfFlatpackWatchLamp
+  - WGAsfFlatpackHullScrubber
 
 - type: entity
   id: WGAsfResearchServer
@@ -235,8 +242,13 @@
 
 - type: entity
   id: WGAsfLathe
-  parent: [BaseLatheLube, BaseStructureDisableToolUse]
+  parent: [BlueprintReceiverBase, BaseLatheLube, BaseStructureDisableToolUse]
   components:
+  # Takes the plans found at Fallowstone (coda_survey.yml).
+  - type: BlueprintReceiver
+    whitelist:
+      tags:
+      - WGAsfBlueprint
   - type: Sprite
     sprite: _Mono/Structures/Machines/techfab.rsi
     layers:

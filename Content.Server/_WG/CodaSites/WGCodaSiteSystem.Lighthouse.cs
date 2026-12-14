@@ -47,6 +47,36 @@ public sealed partial class WGCodaSiteSystem
     }
 
     /// <summary>
+    /// Turns every docking airlock on a grid to face the open space beside it, so a dock drawn the wrong way round
+    /// still takes a ship. One with open space on no side, or on more than one, is left as drawn.
+    /// </summary>
+    public int FaceDocksOut(EntityUid grid, MapGridComponent gridComp)
+    {
+        var sides = new (Vector2i Out, Angle Rotation)[]
+        {
+            (new Vector2i(0, -1), Angle.Zero), (new Vector2i(1, 0), Angle.FromDegrees(90)),
+            (new Vector2i(0, 1), Angle.FromDegrees(180)), (new Vector2i(-1, 0), Angle.FromDegrees(270)),
+        };
+        var turned = 0;
+        var docks = EntityQueryEnumerator<Content.Server.Shuttles.Components.DockingComponent, TransformComponent>();
+        while (docks.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid != grid)
+                continue;
+
+            var tile = _map.CoordinatesToTile(grid, gridComp, xform.Coordinates);
+            var open = sides.Where(side => _map.GetTileRef(grid, gridComp, tile + side.Out).Tile.IsEmpty).ToList();
+            if (open.Count != 1 || xform.LocalRotation.EqualsApprox(open[0].Rotation, 0.01))
+                continue;
+
+            _transform.SetLocalRotation(uid, open[0].Rotation, xform);
+            turned++;
+        }
+
+        return turned;
+    }
+
+    /// <summary>
     /// Makes a grid the Lighthouse: self-powered, aired and protected, its relay anchor made a station's own, its
     /// anchors and stabiliser warded, and the keeper set down in the middle of it if the map didn't bring him.
     /// </summary>
@@ -71,6 +101,8 @@ public sealed partial class WGCodaSiteSystem
         guard.PreventFloorPlacement = true;
         guard.PreventRCDUse = true;
         Dirty(grid, guard);
+
+        FaceDocksOut(grid, gridComp);
 
         var keeper = false;
         var wards = 0;
@@ -198,6 +230,7 @@ public sealed partial class WGCodaSiteSystem
         }
 
         _warned[user] = now;
+        TurnSong(grid, 0.5f, TimeSpan.FromSeconds(20));
         if (ResidentOn<WGLighthouseKeeperComponent>(grid) is { } keeper)
             Say(keeper, "wg-codasite-rule-warn", ("name", Name(offender)));
         _popup.PopupEntity(Loc.GetString("wg-codasite-rule-warned"), offender, actor.PlayerSession, PopupType.LargeCaution);
@@ -232,6 +265,7 @@ public sealed partial class WGCodaSiteSystem
         }
 
         _popup.PopupEntity(Loc.GetString("wg-codasite-rule-taken"), offender, actor.PlayerSession, PopupType.LargeCaution);
+        TurnSong(grid, 1f, TimeSpan.FromSeconds(90));
         Log.Info($"{ToPrettyString(offender)} broke a rule of the Lighthouse ({rule}) and was sent to the Field of Dreams.");
         return _dreams.Banish(offender);
     }

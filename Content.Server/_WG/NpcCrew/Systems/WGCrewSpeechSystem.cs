@@ -17,9 +17,15 @@ public sealed partial class WGCrewSpeechSystem : EntitySystem
     /// <summary>Whether crew report their actions aloud.</summary>
     public bool Enabled;
 
-    /// <summary>Says an action at most once per minute, with fifteen seconds between any two lines.</summary>
+    /// <summary>
+    /// Says an action at most once per minute, with fifteen seconds between any two lines. Every call raises
+    /// <see cref="WGCrewActionEvent"/>, spoken or not, so a handler paces itself.
+    /// </summary>
     public bool Say(EntityUid uid, string action)
     {
+        var acted = new WGCrewActionEvent(uid, action);
+        RaiseLocalEvent(uid, ref acted);
+
         // TODO: voicelines. Until then crew say nothing aloud about what they are doing.
         if (!Enabled)
             return false;

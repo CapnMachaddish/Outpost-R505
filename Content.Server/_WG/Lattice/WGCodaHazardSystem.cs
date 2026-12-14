@@ -50,6 +50,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private WGLatticeSystem _lattice = default!;
     [Dependency] private WGCodaFleshSystem _flesh = default!;
+    [Dependency] private WGCodaGearSystem _gear = default!;
 
     private static readonly ProtoId<DamageTypePrototype> Structural = "Structural";
     private static readonly SoundSpecifier BoardSound = new SoundCollectionSpecifier("WGDreadMenace");
@@ -279,6 +280,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
 
         ship.HuntersAfter = now + TimeSpan.FromSeconds(profile.HunterCooldown);
         _audio.PlayPvs(BoardSound, at);
+        _gear.Alarm(grid);
         foreach (var mob in crew)
         {
             _popup.PopupEntity(Loc.GetString("wg-coda-hunters"), mob, mob, PopupType.LargeCaution);
@@ -304,6 +306,10 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
 
             var coords = _maps.GridTileToLocal(grid.Owner, grid.Comp, tile.GridIndices);
             if (crew.Any(mob => _transform.InRange(Transform(mob).Coordinates, coords, BoardDistance)))
+                continue;
+
+            // Nothing comes aboard in a watch lamp's light.
+            if (_gear.Watched(grid.Owner, coords))
                 continue;
 
             at = coords;
@@ -353,7 +359,12 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
             return;
 
         var until = now + TimeSpan.FromSeconds(_random.NextFloat(profile.FailureSeconds.X, profile.FailureSeconds.Y));
-        var message = Fail(grid, _random.Pick(FailureKinds), until);
+        var kind = _random.Pick(FailureKinds);
+        // A surge bus holds the power: the breakers stay in and the flicker never starts.
+        if (kind is 2 or 3 && _gear.HoldsPower(grid))
+            return;
+
+        var message = Fail(grid, kind, until);
 
         if (message == null)
             return;

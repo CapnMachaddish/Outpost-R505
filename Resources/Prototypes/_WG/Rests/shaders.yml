@@ -1,0 +1,271 @@
+# A rocky world in pieces round a molten heart (Fracta). Takes everything the rocky planet shader takes, so a planet
+# type only has to name it; the three inputs of its own can be overridden in the planet type's customData.
+- type: shader
+  id: WGShatteredPlanet
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/shattered_planet.swsl"
+  params:
+    parallaxFactor: 0.1
+    planetaryRadiusFactor: 5.0
+    hueShiftMultiplier: 0.1
+    saturationShiftMultiplier: 0.1
+    shadowSoftness: 0.25
+    rotationSpeed: 0.005
+    rimGlowStrength: 0.75
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    roughness: 0.5
+    polarCapNoiseScale: 0.5
+    shatterSpread: 0.36
+    coreSize: 0.34
+    coreGlow: 1.0
+
+# A world whose crust floats in plates on its own magma (Ignis): seams of fire between the plates, brightest on the
+# night side, and vents that erupt. Takes everything the rocky planet shader takes.
+- type: shader
+  id: WGMoltenPlanet
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/molten_planet.swsl"
+  params:
+    parallaxFactor: 0.1
+    planetaryRadiusFactor: 5.0
+    hueShiftMultiplier: 0.1
+    saturationShiftMultiplier: 0.1
+    shadowSoftness: 0.25
+    rotationSpeed: 0.005
+    rimGlowStrength: 0.75
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    roughness: 0.5
+    atmosphereSunScattering: 2.5
+    atmosphereHeightFalloff: 3.5
+    cloudSpeed: 0.01
+    cloudHeight: 0.02
+    cloudShadowStrength: 0.8
+    polarCapNoiseScale: 0.5
+    plateScale: 3.2
+    seamWidth: 0.07
+    seamGlow: 1.2
+    eruptions: 1.0
+
+# A world that is nearly all sea (Pelagus): the sun's road on the water, pale shelves round its islands and great
+# storms turning over it. Takes everything the rocky planet shader takes.
+- type: shader
+  id: WGOceanPlanet
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/ocean_planet.swsl"
+  params:
+    parallaxFactor: 0.1
+    planetaryRadiusFactor: 5.0
+    hueShiftMultiplier: 0.1
+    saturationShiftMultiplier: 0.1
+    shadowSoftness: 0.25
+    rotationSpeed: 0.005
+    rimGlowStrength: 0.75
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    roughness: 0.5
+    atmosphereSunScattering: 2.5
+    atmosphereHeightFalloff: 3.5
+    cloudSpeed: 0.01
+    cloudHeight: 0.02
+    cloudShadowStrength: 0.8
+    polarCapNoiseScale: 0.5
+    stormScale: 2.2
+    stormDensity: 0.9
+    glint: 1.4
+
+# A world that keeps one face to its star (Oculus): burnt black under it, streaked desert round that, a green
+# twilight, and ice over the far side. It does not turn. Takes everything the rocky planet shader takes.
+- type: shader
+  id: WGEyePlanet
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/eye_planet.swsl"
+  params:
+    parallaxFactor: 0.1
+    planetaryRadiusFactor: 5.0
+    hueShiftMultiplier: 0.1
+    saturationShiftMultiplier: 0.1
+    shadowSoftness: 0.25
+    rotationSpeed: 0.005
+    rimGlowStrength: 0.75
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    roughness: 0.5
+    atmosphereSunScattering: 2.5
+    atmosphereHeightFalloff: 3.5
+    cloudSpeed: 0.01
+    cloudHeight: 0.02
+    cloudShadowStrength: 0.8
+    polarCapNoiseScale: 0.5
+    pupilEdge: 0.86
+    irisEdge: 0.42
+    iceGlow: 0.09
+
+# The rocky planet shader with a closer look (the landable pocket worlds): finer ground, the sun on the sea, clouds
+# that swirl and stand in relief, twilight, and a night side seen by starlight.
+- type: shader
+  id: WGRockyPlanet
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/rocky_planet.swsl"
+  params:
+    parallaxFactor: 0.1
+    planetaryRadiusFactor: 5.0
+    hueShiftMultiplier: 0.1
+    saturationShiftMultiplier: 0.1
+    shadowSoftness: 0.25
+    rotationSpeed: 0.005
+    rimGlowStrength: 0.75
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    roughness: 0.5
+    atmosphereSunScattering: 2.5
+    atmosphereHeightFalloff: 3.5
+    cloudSpeed: 0.01
+    cloudHeight: 0.02
+    cloudShadowStrength: 0.8
+    polarCapNoiseScale: 0.5
+    cloudSwirl: 0.3
+    cloudRelief: 1.6
+    glint: 1.0
+    starlight: 0.05
+    twilight: 0.13
+
+# The gas giant shader with a closer look (Vorago, Pallor): finer turbulence, belts of two widths, and storms.
+- type: shader
+  id: WGGasGiant
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/gas_giant.swsl"
+  params:
+    parallaxFactor: 0.05
+    planetaryRadiusFactor: 1.0
+    hueShiftMultiplier: 0.1
+    saturationShiftMultiplier: 0.1
+    shadowSoftness: 0.25
+    rotationSpeed: 0.005
+    rimGlowStrength: 0.75
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    bandContrast: 1.0
+    fineTurbulence: 0.35
+    storms: 1.0
+
+# A rift: the black hole's shader, tilted the other way and spun faster, bending no light of its own (the rift's
+# SingularityDistortion does that). WGRiftOverlay gives it the rest.
+- type: shader
+  id: WGRift
+  kind: source
+  path: "/Textures/_WG/BlackHole/Shaders/black_hole.swsl"
+  params:
+    diskTilt: 0.3
+    rotationSpeed: 0.5
+    lensStrength: 0.0
+
+# The pockets' suns (star.swsl): a turning face of granules, spots and bright regions, prominences and a corona in
+# streamers. Each takes everything the stock star shader takes; the rest is its look.
+- type: shader
+  id: WGSunBlue
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/star.swsl"
+  params:
+    parallaxFactor: 0.05
+    solarRadiusFactor: 25.0
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    granules: 64
+    contrast: 0.1
+    spots: 0.12
+    activity: 0.35
+    corona: 1.9
+    streamers: 2.4
+    spin: 0.012
+    heat: 0.95
+    ember: 0.0
+
+- type: shader
+  id: WGSunPale
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/star.swsl"
+  params:
+    parallaxFactor: 0.05
+    solarRadiusFactor: 25.0
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    granules: 54
+    contrast: 0.16
+    spots: 0.28
+    activity: 0.45
+    corona: 1.5
+    streamers: 3.0
+    spin: 0.016
+    heat: 0.8
+    ember: 0.0
+
+- type: shader
+  id: WGSunYellow
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/star.swsl"
+  params:
+    parallaxFactor: 0.05
+    solarRadiusFactor: 25.0
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    granules: 46
+    contrast: 0.22
+    spots: 0.5
+    activity: 0.6
+    corona: 1.3
+    streamers: 3.4
+    spin: 0.018
+    heat: 0.55
+    ember: 0.0
+
+- type: shader
+  id: WGSunOrange
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/star.swsl"
+  params:
+    parallaxFactor: 0.05
+    solarRadiusFactor: 25.0
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    granules: 36
+    contrast: 0.28
+    spots: 0.75
+    activity: 0.85
+    corona: 1.1
+    streamers: 4.0
+    spin: 0.022
+    heat: 0.3
+    ember: 0.0
+
+# Noctis's ember: a failed star, dark plates of crust with the seams between them alight in patches.
+- type: shader
+  id: WGSunEmber
+  kind: source
+  path: "/Textures/_WG/Rests/Shaders/star.swsl"
+  params:
+    parallaxFactor: 0.05
+    solarRadiusFactor: 25.0
+    axialPitch: 1.7
+    ringDensity: 0.85
+    perspectiveStrength: 0.013
+    granules: 15
+    contrast: 0.5
+    spots: 0.0
+    activity: 0.12
+    corona: 0.4
+    streamers: 3.0
+    spin: 0.02
+    heat: 0.0
+    ember: 1.0

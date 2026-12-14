@@ -17,6 +17,8 @@ public sealed partial class WGPlanetWeatherPrototype : IPrototype
     [DataField] public List<WGPlanetStorm> Storms = new();
     /// <summary>How each weather looks, sounds, blows and strikes on this world; a weather left out takes another world's, else shows nothing.</summary>
     [DataField] public Dictionary<ProtoId<WeatherPrototype>, ProtoId<WolfWeatherPrototype>> WolfWeathers = new();
+    /// <summary>It never clears: one storm follows another, whether or not the weather cycle is switched on.</summary>
+    [DataField] public bool Perpetual;
     [DataField] public float ClearMinSeconds = 180f;
     [DataField] public float ClearMaxSeconds = 420f;
     [DataField] public float WeatherMinSeconds = 120f;

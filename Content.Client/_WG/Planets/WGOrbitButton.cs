@@ -486,7 +486,8 @@ public sealed partial class WGOrbitButton : BoxContainer
 
         _unsanctionedConfirm ??= new WGUnsanctionedOrbitConfirmWindow();
         _unsanctionedConfirm.Ask(target.PlanetName,
-            () => _ui.ClientSendUiMessage(console, ShuttleConsoleUiKey.Key, new WGEnterPlanetOrbitMessage(netConsole, planet, true)));
+            () => _ui.ClientSendUiMessage(console, ShuttleConsoleUiKey.Key, new WGEnterPlanetOrbitMessage(netConsole, planet, true)),
+            _entMan.TryGetEntity(planet, out var body) ? body : null);
     }
 
     /// <summary>Drops out of orbit, confirming first on low lift or a power deficit; the server enforces the same gate.</summary>

@@ -59,7 +59,11 @@ and reclaimed by the world, with its wildlife and what's left of the crew inside
 rise as zombies when spawned (`WGZombifyOnSpawn`, `wreck_crew.yml`). A hull torn down to no open deck is dropped and
 another vessel drawn, up to four in all. About half the wrecks still have something in the hold
 (`wreck_loot.yml`): a crate with a ship gun flatpack and the hardpoint it mounts on, or a crate of gunnery co-processor
-chips (`_WG/GunneryChips`).
+chips (`_WG/GunneryChips`). The hulls are any a shipyard sells in the sizes given, unless `vessels` names them, as a
+navy's ships are named whether or not they are for sale. A table may have a second set, `derelicts`, with a theme and
+hulls of its own beside the first; the pocket worlds use it (Rests module). A theme with no wildlife still has its
+hold and its crew. `WreckAdrift` does a wreck's damage to a hull loaded in open space and leaves it a ship: Rests
+uses it for the derelicts in its pockets.
 
 A placed wreck or camp hull is settled into the ground (`SettleWreck`): a city grid and z-level anchor with a static
 body, inherent gravity and a roof over every tile, and no shuttle. If one leaves its world's layers however it got out,

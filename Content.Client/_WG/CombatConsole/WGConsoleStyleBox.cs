@@ -62,7 +62,7 @@ public sealed class WGConsoleStyleBox : StyleBox
             pressed ? skin.ButtonPressed : _hover ? skin.ButtonHovered : skin.ButtonDefault;
         WGConsoleMetal.Bevel(handle, box, uiScale, skin.Ink, metal);
         var inset = new Vector2(3 * uiScale);
-        var cap = new UIBox2(box.TopLeft + inset, box.BottomRight - inset);
+        var cap = WGGaugeScale.Box(box.Left + inset.X, box.Top + inset.Y, box.Right - inset.X, box.Bottom - inset.Y);
         WGConsoleMetal.MetalPanel(handle, cap, uiScale, face);
         if (pressed)
         {
@@ -89,7 +89,7 @@ public sealed class WGConsoleStyleBox : StyleBox
         var half = new Vector2(7 * scale, MathF.Min(13 * scale, box.Height / 2 - 3 * scale));
         var socket = new UIBox2(center - half, center + half);
         WGConsoleMetal.Bevel(handle, socket, scale, skin.Ink, skin.EdgeLight, true);
-        var rock = new UIBox2(socket.TopLeft + new Vector2(2 * scale), socket.BottomRight - new Vector2(2 * scale));
+        var rock = WGGaugeScale.Inset(socket, 2 * scale);
         var hingeY = center.Y + (pressed ? -2 : 2) * scale;
         handle.DrawRect(new UIBox2(rock.Left, rock.Top, rock.Right, hingeY),
             _disabled ? skin.ButtonDisabled : pressed ? skin.GlassRaised : skin.TextMuted);
@@ -104,7 +104,7 @@ public sealed class WGConsoleStyleBox : StyleBox
                 _disabled ? skin.EdgeSoft : skin.EdgeLight);
         }
         var indicatorY = pressed ? rock.Top + 2 * scale : rock.Bottom - 3 * scale;
-        handle.DrawRect(new UIBox2(rock.Left + 2 * scale, indicatorY, rock.Right - 2 * scale, indicatorY + scale),
+        handle.DrawRect(WGGaugeScale.Box(rock.Left + 2 * scale, indicatorY, rock.Right - 2 * scale, indicatorY + scale),
             _disabled ? skin.EdgeSoft : pressed ? accent : skin.EdgeLight);
     }
 }

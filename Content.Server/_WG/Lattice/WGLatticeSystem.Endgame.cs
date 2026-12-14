@@ -43,14 +43,14 @@ public sealed partial class WGLatticeSystem
     /// <summary>Unstrung maps whose centre the Coda has reached, so Tacet is close.</summary>
     private readonly HashSet<EntityUid> _codaAtCentre = new();
 
-    /// <summary>An anchor's hold letting go: where it was, its signed strength, and when it started fading.</summary>
-    private readonly record struct Fading(Vector2 Position, float Strength, TimeSpan Start);
+    /// <summary>An anchor's hold letting go: where it was, its signed strength, when it started fading, and whether it mended drives.</summary>
+    private readonly record struct Fading(Vector2 Position, float Strength, TimeSpan Start, bool MendsFtl);
 
     /// <summary>Holds still fading on each map.</summary>
     private readonly Dictionary<EntityUid, List<Fading>> _fading = new();
 
     /// <summary>Starts an anchor's hold fading out where it stood, unless fading is off.</summary>
-    private void StartFade(EntityUid map, Vector2 position, float strength)
+    private void StartFade(EntityUid map, Vector2 position, float strength, bool mendsFtl)
     {
         if (_config.GetCVar(WGLatticeEndgameCVars.AnchorFade) <= 0f)
             return;
@@ -58,7 +58,7 @@ public sealed partial class WGLatticeSystem
         if (!_fading.TryGetValue(map, out var list))
             _fading[map] = list = new List<Fading>();
 
-        list.Add(new Fading(position, strength, _timing.CurTime));
+        list.Add(new Fading(position, strength, _timing.CurTime, mendsFtl));
     }
 
     /// <summary>Adds what is still fading to the gathered anchors, weaker the longer it has faded, and forgets what is gone.</summary>
@@ -74,6 +74,8 @@ public sealed partial class WGLatticeSystem
         {
             var left = 1f - (float) (now - f.Start).TotalSeconds / fade;
             _anchors.Add((f.Position, f.Strength * left));
+            if (!f.MendsFtl)
+                _unmending.Add(_anchors[^1]);
         }
     }
 
@@ -157,7 +159,7 @@ public sealed partial class WGLatticeSystem
 
         // The bands don't snap in: the lost anchor's hold fades where it stood.
         if (TryComp<WGLatticeAnchorComponent>(args.Anchor, out var lost))
-            StartFade(map, _transform.GetWorldPosition(args.Anchor), lost.Strength);
+            StartFade(map, _transform.GetWorldPosition(args.Anchor), lost.Strength, lost.MendsFtl);
 
         if (field.Unstrung)
             return;
@@ -184,7 +186,7 @@ public sealed partial class WGLatticeSystem
         while (holding.MoveNext(out var holder, out var anchor, out var anchorXform))
         {
             if (anchorXform.MapUid == map.Owner && anchor.Active && !IsMobileRelay(holder))
-                StartFade(map, _transform.GetWorldPosition(anchorXform), anchor.Primary ? anchor.Strength : -anchor.Strength);
+                StartFade(map, _transform.GetWorldPosition(anchorXform), anchor.Primary ? anchor.Strength : -anchor.Strength, anchor.MendsFtl);
         }
 
         _unstrungAt[map] = _timing.CurTime;

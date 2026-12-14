@@ -96,6 +96,13 @@ public sealed partial class WGPlanetSurfacePrototype : IPrototype
     [DataField]
     public bool Sanctioned = true;
 
+    /// <summary>
+    /// What the entry confirmation says of an unsanctioned world in place of the usual warning, with the planet's name
+    /// as $planet.
+    /// </summary>
+    [DataField]
+    public LocId? EntryWarning;
+
     /// <summary>Fixed ground biome seed so terrain repeats every round; null rolls a new seed each start.</summary>
     [DataField]
     public int? Seed;

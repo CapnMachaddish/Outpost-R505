@@ -1,6 +1,7 @@
 # What a crashed ship sometimes still has in its hold (a wreck theme's `loot`, WGPlanetPoiSystem.Wrecks): a crate of
 # salvaged armament, one ship gun flatpack with the hardpoint it mounts on, or a crate of gunnery co-processor chips.
-# The flatpacks are the exotic traders' (_WG/Traders/exotic_flatpacks.yml); the big guns turn up rarest.
+# The flatpacks are the exotic traders' (_WG/Traders/exotic_flatpacks.yml); the big guns turn up rarest. Half the
+# crates also hold a found record of the lost worlds (LostWorlds), packed in with the rest.
 
 - type: entityTable
   id: WGWreckLoot
@@ -23,8 +24,13 @@
     sprite: Structures/Storage/Crates/weapon.rsi
   - type: EntityTableContainerFill
     containers:
-      entity_storage: !type:NestedSelector
-        tableId: WGWreckShipgunBundles
+      entity_storage: !type:AllSelector
+        children:
+        - !type:NestedSelector
+          tableId: WGWreckShipgunBundles
+        - !type:NestedSelector
+          tableId: WGLostWorldsScrapsSector
+          prob: 0.5
 
 - type: entity
   parent: CrateGenericSteel
@@ -34,8 +40,13 @@
   components:
   - type: EntityTableContainerFill
     containers:
-      entity_storage: !type:NestedSelector
-        tableId: WGWreckGunneryChips
+      entity_storage: !type:AllSelector
+        children:
+        - !type:NestedSelector
+          tableId: WGWreckGunneryChips
+        - !type:NestedSelector
+          tableId: WGLostWorldsScrapsSector
+          prob: 0.5
 
 - type: entityTable
   id: WGWreckGunneryChips

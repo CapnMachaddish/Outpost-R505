@@ -133,6 +133,6 @@ public sealed class WGWeaponRowStyleBox : StyleBox
         handle.DrawLine(new Vector2(box.Left, box.Bottom - uiScale), box.BottomRight - Vector2.UnitY * uiScale,
             selected ? skin.Accent.WithAlpha(0.45f) : skin.EdgeSoft);
         if (selected)
-            handle.DrawRect(new UIBox2(box.Left, box.Top + 2 * uiScale, box.Left + 2 * uiScale, box.Bottom - 2 * uiScale), skin.Accent);
+            handle.DrawRect(WGGaugeScale.Box(box.Left, box.Top + 2 * uiScale, box.Left + 2 * uiScale, box.Bottom - 2 * uiScale), skin.Accent);
     }
 }

@@ -4,7 +4,7 @@ Each site is a floor plan in text, one character to a tile, or (the two rock fie
 its buildings stamped on. A site's legend says what each character is: a floor tile and whatever stands on it. The
 Lighthouse, the Hospice and the Echo are not here: the first is drawn by hand and the others are maps the game
 already has.
-Run from the repository root:  python Tools/_WG/CodaSites/sites.py
+Run from the repository root:  python Tools/_WG/CodaSites/sites.py [site ...]
 """
 
 import base64
@@ -15,6 +15,7 @@ import os
 import random
 import re
 import struct
+import sys
 
 OUT = os.path.join("Resources", "Maps", "_WG", "CodaSites")
 PROTOTYPES = os.path.join("Resources", "Prototypes")
@@ -183,16 +184,17 @@ def waiting_room():
         "T": Piece(dark, "TableReinforced"), "R": Piece(white, "WGWaitingClerk"),
         "f": Piece(white, "filingCabinet"), "h": Piece(white, "ChairOfficeDark"),
         "b": Piece(white, "WGCodaBones"), "w": Piece(white, "Cobweb1"),
+        "o": Piece(dark, "PottedPlantRandom"),
     }
     site.plan([
         "###############################",
-        "#l....N....l...#f,,,L,,#,,L,,,#",
+        "#l....N....l..o#f,,,L,,#,,L,,,#",
         "#.cccccc.ccccc.#,,,,,,,#,CCCC,#",
         "D..............T,R,,,,,S,,,,,,#",
         "#.cccccc.ccccc.T,,,h,,,#,CCCC,#",
         "#....k.........#,,,,,,f#,,b,,w#",
         "#.cccccc.ccccc.####d####,,,,,,#",
-        "#l.........l......l....########",
+        "#l.........l......l...o########",
         "####d#####d#####d######        ",
         "#,L,,,#,L,,,#,L,,,,,,,#        ",
         "#,C,,,#,C,,,#,C,,,,b,,#        ",
@@ -219,24 +221,28 @@ def broadcast_tower():
         "t": Piece(floor, "TableReinforced"), "C": Piece(floor, "ComputerBroken"),
         "b": Piece(floor, "Bed"), "h": Piece(floor, "ChairOfficeDark"),
         "g": Piece(floor, "GeneratorRTGDamaged"), "r": Piece(floor, "Rack"),
+        "e": Piece(floor, "Bed", "BedsheetBrown"), "k": Piece(floor, "LockerWoodenGeneric"),
+        "u": Piece(floor, "TableReinforced", "DrinkMugOne"), "m": Piece(floor, "Carpet"),
+        "o": Piece(floor, "PottedPlantRandom"), "j": Piece(floor, "Stool"),
     }
     site.plan([
         "#########################",
-        "#l..b.#l....t....l#l.g..#",
-        "#..h..d....CtC....d..g..#",
-        "#.....#.....O.....#.....#",
-        "#.....#...........#..r..#",
+        "#lk.e.#l....t....l#l.g..#",
+        "#u.h..d....CtC....d..g..#",
+        "#.mm.e#.....O.....#.....#",
+        "#o....#...........#..r..#",
         "##d####.....M.....####d##",
         "D.....=.....x.....=.....D",
-        "#l....=...........=....l#",
+        "#l.j..=...........=....l#",
         "#########################",
     ], legend)
     return site
 
 
 def last_anchor():
-    """A stone chapel round a dying anchor: its tender's cell on one side, a store on the other, a porch and a dock."""
-    site = Site("last_anchor", "The Last Anchor", "WGCodaSiteLastAnchor", air=THIN, guarded=True)
+    """A stone chapel round a dying anchor, kept by one man for a long time: pews turned to the core, his cell on one
+    side with its bed, stove, books and rug, his store on the other, and a porch with a bench and a dock."""
+    site = Site("last_anchor", "The Last Anchor", "WGCodaSiteLastAnchor", air=FULL, guarded=True)
     stone, rough, wood = "WGCodaFloorStone", "WGCodaFloorRough", "WGCodaFloorWood"
     legend = {
         "#": Piece("Plating", "WGCodaStoneWall", solid=True),
@@ -247,25 +253,36 @@ def last_anchor():
         "c": Piece(stone, "WGCodaCandleStand"), "B": Piece(wood, "WGCodaBrazier"),
         "A": Piece(stone, "WGLastAnchorCore"),
         "K": Piece(wood, "WGLastAnchorTender"),
-        "b": Piece(wood, "Bed"), "T": Piece(wood, "TableWood"), "h": Piece(wood, "ChairWood"),
-        "r": Piece(wood, "Rack"),
+        "p": Piece(stone, "WoodenBench"), "m": Piece(stone, "Carpet"),
+        "l": Piece(wood, "WGCodaWallTorch", light=True),
+        # The tender's cell.
+        "e": Piece(wood, "Bed", "BedsheetBrown"), "t": Piece(wood, "TableWood", "CandleInfinite"),
+        "u": Piece(wood, "TableWood", "DrinkMugOne"), "h": Piece(wood, "ChairWood"),
+        "S": Piece(wood, "Bookshelf"), "F": Piece(wood, "Fireplace"), "w": Piece(wood, "Carpet"),
+        "o": Piece(wood, "PottedPlantRandom"),
+        # His store.
+        "r": Piece(wood, "Rack"), "x": Piece(wood, "WoodenBarrel"), "y": Piece(wood, "CrateWood"),
+        # The porch.
+        "j": Piece(rough, "WoodenBench"), "O": Piece(rough, "PottedPlantRandom"),
     }
     site.plan([
-        "        ###=====###        ",
-        "      ###.........###      ",
-        "     ##....c...c....##     ",
-        " #####...............##### ",
-        " #b:T#...............#r:r# ",
-        " #::h#.......A.......#:::# ",
-        " #K::d...............d::B# ",
-        " #:::#...............#:::# ",
-        " #####....c.....c....##### ",
-        "     ##.............##     ",
-        "      ###.........###      ",
-        "        ###=,,,=###        ",
-        "          #=,,,=#          ",
-        "          ##,,,##          ",
-        "           ##D##           ",
+        "           ###=====###           ",
+        "         ###.........###         ",
+        "        ##....c...c....##        ",
+        " ########.......m.......######## ",
+        " #eSl:F:#..pp...m...pp..#rrl:xx# ",
+        " #t:www:#.......m.......#::::::# ",
+        " #::wwwo#.......A.......#y::::B# ",
+        " #K:www:d...............d::::::# ",
+        " #S:::hu#..pp.......pp..#rr::yy# ",
+        " ########....c.....c....######## ",
+        "        ##.............##        ",
+        "         ###.........###         ",
+        "           ###=,,,=###           ",
+        "             #=,,O=#             ",
+        "             #=j,,=#             ",
+        "             ##,,,##             ",
+        "              ##D##              ",
     ], legend)
     return site
 
@@ -406,14 +423,138 @@ def orchard():
     return site
 
 
+# Fallowstone: the two pieces of the lost colony that are drawn for it (its other pieces are homes from the sector's
+# worlds, set up as they are placed). Each is a slab of its ground, broken off along the back wall of a building, so
+# that wall faces open space and takes the dock.
+
+# Seats face south unturned.
+FACE_NORTH, FACE_WEST = math.pi, 3 * math.pi / 2
+COOL = ("101.3", "288.15", 22.193, 83.503)
+
+
+def slab(site, wide, high, seed, tile, keep):
+    """A ragged oval of ground, kept only where the colony didn't break."""
+    rng = random.Random(seed)
+    phases = [rng.uniform(0, math.tau) for _ in range(3)]
+    for x in range(-int(wide) - 4, int(wide) + 5):
+        for y in range(-int(high) - 4, int(high) + 5):
+            angle = math.atan2(y, x)
+            edge = 1 + 0.07 * math.sin(3 * angle + phases[0]) + 0.05 * math.sin(5 * angle + phases[1]) \
+                + 0.03 * math.sin(9 * angle + phases[2])
+            if keep(x, y) and inside(x, y, wide * edge, high * edge):
+                site.floor(x, y, tile)
+
+
+def path(site, spots, tile="FloorDirt"):
+    for spot in spots:
+        if spot in site.tiles:
+            site.tiles[spot] = tile
+
+
+def fallowstone(name):
+    return Site("fallowstone_" + name, "Fallowstone", "WGCodaSiteFallowstone", air=COOL, powered=True, guarded=True)
+
+
+def fallowstone_school():
+    """The schoolhouse: desks in their rows, the register on the teacher's table, the bean rows in the yard."""
+    site = fallowstone("school")
+    slab(site, 13.4, 11.4, 31, "FloorGrass", lambda x, y: x <= 9)
+    path(site, [(4, y) for y in range(-9, -4)] + [(x, -9) for x in range(-7, 5)])
+    wood = "FloorWood"
+    legend = {
+        "#": Piece("Plating", "WallWood", solid=True), "=": Piece("Plating", "Window", solid=True),
+        ".": Piece(wood), "d": Piece(wood, "WoodDoor"),
+        "D": Piece("Plating", "AirlockGlassShuttle", dock=True),
+        "l": Piece(wood, "PoweredSmallLight", light=True),
+        "T": Piece(wood, "TableWood"), "c": Piece(wood, "ChairWood", turn=FACE_WEST),
+        "E": Piece(wood, "TableWood", "WGLostWorldsScrapFallowstoneLesson"),
+        "p": Piece(wood, "TableWood", "Paper"), "m": Piece(wood, "TableWood", "PlushieMoth"),
+        "R": Piece(wood, "TableWood", "WGLostWorldsScrapFallowstoneRegister"), "P": Piece(wood, "TableWood", "Pen"),
+        "h": Piece(wood, "ChairWood", turn=FACE_NORTH),
+        "B": Piece(wood, "Bookshelf"), "k": Piece(wood, "LockerWoodenGeneric"),
+        "b": Piece(wood, "TableWood", "WGAsfBlueprintSurveyArray"),
+        "s": Piece(wood, "WGLostWorldsScrapSpawnerFallowstone"),
+    }
+    # The classroom, with the cloakroom on the broken side.
+    site.plan([
+        "##=#=#=#######",
+        "#Bl.mcTc.l#kk#",
+        "=.........#.l#",
+        "#P..TcEc..#..#",
+        "#R........d..D",
+        "#h..pcTc..#..#",
+        "=.........#s.#",
+        "#Bl.Tcpc.l#.b#",
+        "##=#=#=#d#####",
+    ], legend, left=-4, bottom=-4)
+    for x in (-3, -2, -1, 0):
+        site.put("hydroponicsSoil", x, -7)
+    site.put("Bucket", 1, -7)
+    site.put("HydroponicsToolMiniHoe", -4, -7)
+    site.put("WGCodaLanternPost", 6, -6)
+    site.put("WGFallowstoneBeacon", -8, 1)
+    site.put("WoodenBench", -6, -2)
+    for spot in ((-9, 6), (-8, -5), (2, 8), (-3, 9), (7, 8)):
+        site.put("FloraTree", *spot)
+    return site
+
+
+def fallowstone_landing():
+    """The landing ground: an empty pad with a lamp at each corner, stores set out for a ship that never called, and
+    the control hut where the colony's transponder still runs."""
+    site = fallowstone("landing")
+    slab(site, 16.4, 12.4, 47, "FloorDirt", lambda x, y: x <= 13)
+    for x in range(-9, 8):
+        for y in range(-6, 7):
+            site.floor(x, y, "FloorConcrete")
+    steel = "FloorSteel"
+    legend = {
+        "#": Piece("Plating", "WallSolid", solid=True), "=": Piece("Plating", "Window", solid=True),
+        ".": Piece(steel), "d": Piece(steel, "Airlock"),
+        "D": Piece("Plating", "AirlockGlassShuttle", dock=True),
+        "l": Piece(steel, "PoweredSmallLight", light=True),
+        "C": Piece(steel, "ComputerBroken"), "M": Piece(steel, "WGFallowstoneBeacon"),
+        "t": Piece(steel, "TableReinforced", "WGLostWorldsScrapFallowstoneTransponder"),
+        "m": Piece(steel, "TableReinforced", "DrinkMugOne"),
+        "h": Piece(steel, "ChairOfficeDark", turn=FACE_NORTH),
+        "b": Piece(steel, "TableReinforced", "WGAsfBlueprintSurveyArray"),
+        "k": Piece(steel, "LockerWoodenGeneric"),
+        "s": Piece(steel, "WGLostWorldsScrapSpawnerFallowstone"),
+    }
+    site.plan([
+        "##=###",
+        "=CtmM#",
+        "#lh..#",
+        "d....D",
+        "#..s.#",
+        "=lb.k#",
+        "##=###",
+    ], legend, left=8, bottom=-3)
+    for spot in ((-9, -6), (-9, 6), (7, -6), (7, 6)):
+        site.put("WGCodaLanternPost", *spot)
+    for spot in ((-8, 4), (-7, 4), (-8, 3), (-5, 5)):
+        site.put("CrateGenericSteel", *spot)
+    site.put("WGLostWorldsScrapFallowstoneCharter", -6, 4)
+    site.put("WoodenBench", 5, -5)
+    for spot in ((-12, 8), (3, 10), (-13, -6), (9, -9), (10, 9)):
+        site.put("FloraTree", *spot)
+    return site
+
+
+
 def main():
     known = set()
     for path in glob.glob(os.path.join(PROTOTYPES, "**", "*.yml"), recursive=True):
         with open(path, encoding="utf-8", errors="ignore") as file:
             known.update(re.findall(r"^  id: (\S+)", file.read(), re.M))
 
-    for build in (waiting_room, broadcast_tower, last_anchor, graveyard, orchard):
-        build().write(known)
+    builders = (waiting_room, broadcast_tower, last_anchor, graveyard, orchard,
+                fallowstone_school, fallowstone_landing)
+    # Named sites only, if any are named: a rewritten map changes its timestamp.
+    wanted = sys.argv[1:]
+    for build in builders:
+        if not wanted or build.__name__ in wanted:
+            build().write(known)
 
 
 if __name__ == "__main__":

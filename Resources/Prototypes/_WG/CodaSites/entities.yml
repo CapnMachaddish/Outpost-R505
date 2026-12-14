@@ -25,7 +25,7 @@
     answers: wg-codasite-keeper-says
     # What he can be asked about. Where what was said fits two equally, the earlier one is taken.
     topics: [ whoyou, knowme, dying, wayhome, howare, rude, sorry, lastanchor, builders, lattice, drones, kyphrus,
-      charts, coda, monolith, song, remade, choir, hospice, pyramid, central, bench, survey, exotic, waiting, tower,
+      charts, stillwater, coda, monolith, song, remade, choir, hospice, pyramid, central, bench, survey, exotic, waiting, tower,
       graveyard, orchard, carcinoma, relief, garb, flare, round, food, ship, stay, lightout, drift, fear, dreams,
       door, tide, stars, book, cat, harrow, escape, jump, faith, reavers, ads, envoy, hives, crocus, worlds,
       weapons, smile, secret, visitors, joke, money, rules, tree, light, tea, others, name, years, leave, dead, sleep, anchor,
@@ -810,6 +810,18 @@
     head: ClothingHeadHatBeret
     shoes: ClothingShoesBootsWork
 
+# What sings a site's piece of the Coda's song, put at the middle of the site as it is placed (PrepareSong), which
+# also gives it the site's own source and range.
+- type: entity
+  id: WGCodaSiteSinger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: WGCodaSiteSinger
+  - type: WGSongSource
+    source: site-mercy
+
 # The Lighthouse's lamp: a beam that sweeps round the tower, and a mark that blinks on radar from far off.
 - type: entity
   id: WGLighthouseLamp
@@ -1095,3 +1107,20 @@
   - type: WGOrchardFruit
   - type: StaticPrice
     price: 200
+
+# Fallowstone: the colony's transponder, still calling on the Federation's channel.
+- type: entity
+  parent: BaseStructure
+  id: WGFallowstoneBeacon
+  components:
+  - type: Sprite
+    sprite: _WG/CodaSites/transmitter.rsi
+    state: mast
+    color: "#d8c8f0"
+    offset: 0,0.5
+    noRot: true
+  - type: PointLight
+    radius: 2.5
+    energy: 1.5
+    color: "#c79dff"
+  - type: WGFallowstoneBeacon

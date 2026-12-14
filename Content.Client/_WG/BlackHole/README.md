@@ -15,6 +15,10 @@ scale for the existing radius and lighting calculations, not a physical black-ho
 The Lattice (`_WG/Lattice`) feeds the shader's `unmooring` uniform: as anchors fall, or out in the Deep, Kyphrus
 lenses harder, its disk stutters and turns violet, a ghost image appears and the shadow's edge tears.
 
+The Rests module draws its rifts with this shader too (`WGRiftOverlay`). For them the shader has a `riftLight`
+input, which recasts the hole's warm colours in another light and keeps its white heat; left black, as for Kyphrus,
+it changes nothing.
+
 The partial `StarOverlay.BlackHole.cs` captures parallax before world geometry and supplies camera-aware
 refraction offsets. Planets and asteroid belts draw afterward, as do ships and stations. The shader uses
 analytic disk images and a bounded background displacement instead of a ray march or additional textures.
