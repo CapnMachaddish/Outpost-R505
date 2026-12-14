@@ -1,0 +1,162 @@
+# Avali reagents, ported from NovaSector (originally Skyrat PR #16138 and #16852).
+
+- type: reagent
+  id: WGPiruFlour
+  name: reagent-name-wg-piru-flour
+  group: Foods
+  desc: reagent-desc-wg-piru-flour
+  physicalDesc: reagent-physical-desc-powdery
+  flavor: WGPiruFlour
+  color: "#c499bc"
+  recognizable: true
+  metabolisms:
+    Food:
+      effects:
+      - !type:AdjustReagent
+        reagent: Nutriment
+        amount: 0.1
+      - !type:SatiateThirst
+        factor: -0.2
+
+- type: reagent
+  id: WGKiriJelly
+  name: reagent-name-wg-kiri-jelly
+  group: Foods
+  desc: reagent-desc-wg-kiri-jelly
+  physicalDesc: reagent-physical-desc-sticky
+  flavor: WGKiriJelly
+  color: "#993c5c"
+  recognizable: true
+  metabolisms:
+    Food:
+      effects:
+      - !type:SatiateHunger
+        factor: 4
+      - !type:AdjustReagent
+        reagent: Sugar
+        amount: 0.25
+
+- type: reagent
+  id: WGMuliJuice
+  name: reagent-name-wg-muli-juice
+  parent: BaseJuice
+  desc: reagent-desc-wg-muli-juice
+  physicalDesc: reagent-physical-desc-refreshing
+  flavor: WGMuliJuice
+  color: "#6f83a6"
+
+- type: reagent
+  id: WGNakatiSpice
+  name: reagent-name-wg-nakati-spice
+  group: Foods
+  desc: reagent-desc-wg-nakati-spice
+  physicalDesc: reagent-physical-desc-aromatic
+  flavor: WGNakatiSpice
+  color: "#735c45"
+  recognizable: true
+  metabolisms:
+    Food:
+      effects:
+      - !type:AdjustReagent
+        reagent: Nutriment
+        amount: 0.05
+
+# Caramel is an upstream reagent Wolfgate does not carry yet, and a toasted Avali dish needs it.
+# Heating sugar caramelises it.
+- type: reagent
+  id: WGCaramel
+  name: reagent-name-wg-caramel
+  group: Foods
+  desc: reagent-desc-wg-caramel
+  physicalDesc: reagent-physical-desc-sticky
+  flavor: sweet
+  color: "#a86b2f"
+  viscosity: 0.55
+  recognizable: true
+  tileReactions:
+  - !type:SpillTileReaction
+  metabolisms:
+    Food:
+      effects:
+      - !type:SatiateHunger
+        factor: 5
+
+- type: reagent
+  id: WGShakiri
+  name: reagent-name-wg-shakiri
+  parent: BaseAlcohol
+  desc: reagent-desc-wg-shakiri
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: WGShakiri
+  color: "#cf3c3c"
+  metamorphicSprite:
+    sprite: _WG/AvaliCuisine/Drinks/shakiri.rsi
+    state: icon
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.1
+
+- type: reagent
+  id: WGShakiriSpritz
+  name: reagent-name-wg-shakiri-spritz
+  parent: BaseAlcohol
+  desc: reagent-desc-wg-shakiri-spritz
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: WGShakiriSpritz
+  color: "#cf863c"
+  metamorphicSprite:
+    sprite: _WG/AvaliCuisine/Drinks/shakiri_spritz.rsi
+    state: icon
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.1
+
+- type: reagent
+  id: WGCrimsonHurricane
+  name: reagent-name-wg-crimson-hurricane
+  parent: BaseAlcohol
+  desc: reagent-desc-wg-crimson-hurricane
+  physicalDesc: reagent-physical-desc-strong-smelling
+  flavor: WGCrimsonHurricane
+  color: "#b86637"
+  metamorphicSprite:
+    sprite: _WG/AvaliCuisine/Drinks/crimson_hurricane.rsi
+    state: icon
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.14
+
+- type: reagent
+  id: WGShakiriRogers
+  name: reagent-name-wg-shakiri-rogers
+  parent: BaseAlcohol
+  desc: reagent-desc-wg-shakiri-rogers
+  physicalDesc: reagent-physical-desc-fizzy
+  flavor: WGShakiriRogers
+  color: "#6F2B1A"
+  metamorphicSprite:
+    sprite: _WG/AvaliCuisine/Drinks/shakiri_rogers.rsi
+    state: icon
+  metabolisms:
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 2
+      - !type:AdjustReagent
+        reagent: Ethanol
+        amount: 0.1

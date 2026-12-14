@@ -1,0 +1,54 @@
+# Glasses of the Avali drinks, sold by the pantry vendor. A metamorphic glass takes its name and description from
+# the reagent it holds.
+
+- type: entity
+  parent: DrinkGlass
+  id: WGDrinkGlassShakiri
+  suffix: shakiri
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGShakiri
+          Quantity: 30
+
+- type: entity
+  parent: DrinkGlass
+  id: WGDrinkGlassShakiriSpritz
+  suffix: shakiri spritz
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGShakiriSpritz
+          Quantity: 30
+
+- type: entity
+  parent: DrinkGlass
+  id: WGDrinkGlassCrimsonHurricane
+  suffix: crimson hurricane
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGCrimsonHurricane
+          Quantity: 30
+
+- type: entity
+  parent: DrinkGlass
+  id: WGDrinkGlassShakiriRogers
+  suffix: shakiri rogers
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGShakiriRogers
+          Quantity: 30

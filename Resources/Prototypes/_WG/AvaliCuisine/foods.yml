@@ -1,0 +1,523 @@
+# Avali dishes, ported from NovaSector (originally Skyrat PR #16138).
+
+- type: entity
+  parent: FoodInjectableBase
+  id: WGFoodAvaliBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _WG/AvaliCuisine/foods.rsi
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodPiruDough
+  components:
+  - type: Sprite
+    state: piru_dough
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - dough
+  - type: Tag
+    tags:
+    - Ingredient
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 6
+  - type: Construction
+    graph: WGPiruDough
+    node: start
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodPiruLoaf
+  components:
+  - type: Sprite
+    state: piru_loaf
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - bread
+  - type: Tag
+    tags:
+    - Ingredient
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 24
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 20
+  - type: SliceableFood
+    count: 4
+    slice: WGFoodPiruBreadSlice
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodPiruBreadSlice
+  components:
+  - type: Sprite
+    state: piru_bread_slice
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - bread
+  - type: Tag
+    tags:
+    - Ingredient
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodFlatPiruDough
+  components:
+  - type: Sprite
+    state: flat_piru_dough
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - dough
+  - type: Tag
+    tags:
+    - Ingredient
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 12
+  - type: SliceableFood
+    count: 3
+    slice: WGFoodPiruPasta
+  - type: Construction
+    graph: WGPiruDough
+    node: flattened
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodGrilledPiruFlatbread
+  components:
+  - type: Sprite
+    state: grilled_piru_flatbread
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - bread
+  - type: Tag
+    tags:
+    - Ingredient
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodPiruPasta
+  components:
+  - type: Sprite
+    state: piru_pasta
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - pasta
+  - type: Tag
+    tags:
+    - Ingredient
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodBakedKiri
+  components:
+  - type: Sprite
+    state: baked_kiri
+  - type: FlavorProfile
+    flavors:
+    - WGKiriJelly
+    - sugary
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 6
+        - ReagentId: WGKiriJelly
+          Quantity: 6
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodBakedMuli
+  components:
+  - type: Sprite
+    state: baked_muli
+  - type: FlavorProfile
+    flavors:
+    - WGMuliJuice
+    - minty
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Vitamin
+          Quantity: 4
+        - ReagentId: WGMuliJuice
+          Quantity: 4
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodSpicedJerky
+  components:
+  - type: Sprite
+    state: spiced_jerky
+  - type: FlavorProfile
+    flavors:
+    - chewy
+    - WGNakatiSpice
+    - meaty
+  - type: Tag
+    tags:
+    - Meat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 24
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: Protein
+          Quantity: 6
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodSirisaiWrap
+  components:
+  - type: Sprite
+    state: sirisai_wrap
+  - type: FlavorProfile
+    flavors:
+    - cabbage
+    - WGNakatiSpice
+    - minty
+    - meaty
+  - type: Tag
+    tags:
+    - Meat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 24
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: Protein
+          Quantity: 6
+        - ReagentId: Vitamin
+          Quantity: 6
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodSweetPiruNoodles
+  components:
+  - type: Sprite
+    state: sweet_piru_noodles
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - pasta
+    - WGMuliJuice
+    - WGKiriJelly
+    - carrot
+  - type: Food
+    utensil: Spoon
+    trash:
+    - FoodBowlBig
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: WGKiriJelly
+          Quantity: 4
+        - ReagentId: WGMuliJuice
+          Quantity: 4
+        - ReagentId: Vitamin
+          Quantity: 4
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodKiriCurry
+  components:
+  - type: Sprite
+    state: kiri_curry
+  - type: FlavorProfile
+    flavors:
+    - WGNakatiSpice
+    - meaty
+    - minty
+    - spicy
+  - type: Tag
+    tags:
+    - Meat
+  - type: Food
+    utensil: Spoon
+    trash:
+    - FoodBowlBig
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: Protein
+          Quantity: 4
+        - ReagentId: WGKiriJelly
+          Quantity: 6
+        - ReagentId: Vitamin
+          Quantity: 4
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodSirisaiFlatbread
+  components:
+  - type: Sprite
+    state: sirisai_flatbread
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - WGMuliJuice
+    - tomato
+    - WGNakatiSpice
+    - meaty
+  - type: Tag
+    tags:
+    - Meat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 70
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 24
+        - ReagentId: Protein
+          Quantity: 16
+        - ReagentId: WGMuliJuice
+          Quantity: 12
+        - ReagentId: Vitamin
+          Quantity: 16
+  - type: SliceableFood
+    count: 4
+    slice: WGFoodSirisaiFlatbreadSlice
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodSirisaiFlatbreadSlice
+  components:
+  - type: Sprite
+    state: sirisai_flatbread_slice
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - WGMuliJuice
+    - tomato
+    - WGNakatiSpice
+    - meaty
+  - type: Tag
+    tags:
+    - Meat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 18
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 6
+        - ReagentId: Protein
+          Quantity: 4
+        - ReagentId: WGMuliJuice
+          Quantity: 3
+        - ReagentId: Vitamin
+          Quantity: 4
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodBluefeatherCrisp
+  components:
+  - type: Sprite
+    state: bluefeather_crisp
+  - type: FlavorProfile
+    flavors:
+    - chewy
+    - WGNakatiSpice
+    - minty
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Vitamin
+          Quantity: 2
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodBluefeatherCrispsAndDip
+  components:
+  - type: Sprite
+    state: bluefeather_crisps_and_dip
+  - type: FlavorProfile
+    flavors:
+    - chewy
+    - WGMuliJuice
+    - tomato
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 12
+        - ReagentId: WGMuliJuice
+          Quantity: 8
+        - ReagentId: Vitamin
+          Quantity: 6
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodStewedMuli
+  components:
+  - type: Sprite
+    state: stewed_muli
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - WGNakatiSpice
+    - carrot
+    - cabbage
+    - WGMuliJuice
+  - type: Tag
+    tags:
+    - Meat
+  - type: Food
+    utensil: Spoon
+    trash:
+    - FoodBowlBig
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 34
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Protein
+          Quantity: 8
+        - ReagentId: Vitamin
+          Quantity: 6
+        - ReagentId: WGMuliJuice
+          Quantity: 6
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodStuffedMuliPod
+  components:
+  - type: Sprite
+    state: stuffed_muli_pod
+  - type: FlavorProfile
+    flavors:
+    - WGNakatiSpice
+    - meaty
+    - WGMuliJuice
+    - WGKiriJelly
+    - spicy
+  - type: Tag
+    tags:
+    - Meat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 22
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: Protein
+          Quantity: 4
+        - ReagentId: Vitamin
+          Quantity: 4
+        - ReagentId: WGMuliJuice
+          Quantity: 4
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodCaramelJellyToast
+  components:
+  - type: Sprite
+    state: caramel_jelly_toast
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - bread
+    - sweet
+    - WGKiriJelly
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 16
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: Vitamin
+          Quantity: 6
+
+- type: entity
+  parent: WGFoodAvaliBase
+  id: WGFoodKiriJellypuff
+  components:
+  - type: Sprite
+    state: kiri_jellypuff
+  - type: FlavorProfile
+    flavors:
+    - minty
+    - bread
+    - creamy
+    - WGKiriJelly
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: Vitamin
+          Quantity: 6
+        - ReagentId: WGKiriJelly
+          Quantity: 4

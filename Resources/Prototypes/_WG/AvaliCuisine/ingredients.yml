@@ -1,0 +1,62 @@
+# Avali ingredients, sold by the pantry vendor so the recipes can be cooked without growing or grinding first.
+# The produce they come from is vendored too.
+
+- type: entity
+  parent: ReagentContainerBase
+  id: WGFoodBottlePiruFlour
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/ingredients.rsi
+    state: flour-big
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGPiruFlour
+          Quantity: 30
+
+- type: entity
+  parent: ReagentContainerBase
+  id: WGFoodBottleKiriJelly
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/condiments.rsi
+    state: bottle-empty
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGKiriJelly
+          Quantity: 30
+
+- type: entity
+  parent: ReagentContainerBase
+  id: WGFoodBottleMuliJuice
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/condiments.rsi
+    state: bottle-empty
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 30
+        reagents:
+        - ReagentId: WGMuliJuice
+          Quantity: 30
+
+- type: entity
+  parent: ReagentContainerBase
+  id: WGFoodShakerNakatiSpice
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/ingredients.rsi
+    state: spice
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: WGNakatiSpice
+          Quantity: 20

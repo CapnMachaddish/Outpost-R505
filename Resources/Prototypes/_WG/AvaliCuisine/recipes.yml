@@ -1,0 +1,226 @@
+# Recipes for the Avali dishes. NovaSector cooks them at a table or in an oven; the cold assemblies run through the
+# food-o-mat (the Assembler recipe type) and the baked or simmered ones through the electric range (Oven).
+
+- type: constructionGraph
+  id: WGPiruDough
+  start: start
+  graph:
+  - node: start
+    entity: WGFoodPiruDough
+    edges:
+    - to: flattened
+      steps:
+      - tool: Rolling
+        doAfter: 1
+  - node: flattened
+    entity: WGFoodFlatPiruDough
+
+- type: microwaveMealRecipe
+  id: WGRecipePiruLoaf
+  name: wg-recipe-piru-loaf
+  result: WGFoodPiruLoaf
+  time: 15
+  group: Avali
+  solids:
+    WGFoodPiruDough: 1
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeGrilledPiruFlatbread
+  name: wg-recipe-grilled-piru-flatbread
+  result: WGFoodGrilledPiruFlatbread
+  time: 15
+  group: Avali
+  solids:
+    WGFoodFlatPiruDough: 1
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeBakedKiri
+  name: wg-recipe-baked-kiri
+  result: WGFoodBakedKiri
+  time: 20
+  group: Avali
+  solids:
+    WGFoodKiri: 1
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeBakedMuli
+  name: wg-recipe-baked-muli
+  result: WGFoodBakedMuli
+  time: 20
+  group: Avali
+  solids:
+    WGFoodMuli: 1
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeCaramelJellyToast
+  name: wg-recipe-caramel-jelly-toast
+  result: WGFoodCaramelJellyToast
+  time: 10
+  group: Avali
+  solids:
+    WGFoodPiruBreadSlice: 1
+  reagents:
+    WGKiriJelly: 5
+    WGCaramel: 5
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeKiriJellypuff
+  name: wg-recipe-kiri-jellypuff
+  result: WGFoodKiriJellypuff
+  time: 15
+  group: Avali
+  solids:
+    WGFoodPiruBreadSlice: 1
+  reagents:
+    WGKiriJelly: 5
+    Cream: 5
+    WGPiruFlour: 5
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeStewedMuli
+  name: wg-recipe-stewed-muli
+  result: WGFoodStewedMuli
+  time: 20
+  group: Avali
+  solids:
+    FoodBowlBig: 1
+    FoodMeatCutlet: 2
+    FoodCabbage: 1
+    FoodCarrot: 1
+  reagents:
+    WGMuliJuice: 10
+    WGNakatiSpice: 5
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeKiriCurry
+  name: wg-recipe-kiri-curry
+  result: WGFoodKiriCurry
+  time: 20
+  group: Avali
+  solids:
+    FoodBowlBig: 1
+    WGFoodPiruPasta: 1
+    FoodMeatCutlet: 1
+    FoodChiliPepper: 1
+  reagents:
+    WGNakatiSpice: 5
+    WGKiriJelly: 5
+  recipeType:
+  - Oven
+
+- type: microwaveMealRecipe
+  id: WGRecipeSpicedJerky
+  name: wg-recipe-spiced-jerky
+  result: WGFoodSpicedJerky
+  time: 10
+  group: Avali
+  solids:
+    FoodMeatCutlet: 1
+  reagents:
+    WGNakatiSpice: 2
+  recipeType:
+  - Assembler
+
+- type: microwaveMealRecipe
+  id: WGRecipeSirisaiWrap
+  name: wg-recipe-sirisai-wrap
+  result: WGFoodSirisaiWrap
+  time: 10
+  group: Avali
+  solids:
+    WGFoodPiruBreadSlice: 1
+    FoodMeatCutlet: 1
+    FoodCabbage: 1
+  reagents:
+    WGNakatiSpice: 5
+  recipeType:
+  - Assembler
+
+- type: microwaveMealRecipe
+  id: WGRecipeSweetPiruNoodles
+  name: wg-recipe-sweet-piru-noodles
+  result: WGFoodSweetPiruNoodles
+  time: 10
+  group: Avali
+  solids:
+    FoodBowlBig: 1
+    WGFoodPiruPasta: 1
+    WGFoodKiri: 1
+    WGFoodMuli: 1
+    FoodCarrot: 1
+  recipeType:
+  - Assembler
+
+- type: microwaveMealRecipe
+  id: WGRecipeSirisaiFlatbread
+  name: wg-recipe-sirisai-flatbread
+  result: WGFoodSirisaiFlatbread
+  time: 15
+  group: Avali
+  solids:
+    WGFoodGrilledPiruFlatbread: 1
+    FoodMeatCutlet: 3
+    WGFoodMuli: 1
+    FoodTomato: 1
+  reagents:
+    WGNakatiSpice: 5
+  recipeType:
+  - Assembler
+
+- type: microwaveMealRecipe
+  id: WGRecipeBluefeatherCrisp
+  name: wg-recipe-bluefeather-crisp
+  result: WGFoodBluefeatherCrisp
+  time: 10
+  group: Avali
+  solids:
+    WGFoodPiruBreadSlice: 1
+  reagents:
+    WGNakatiSpice: 2
+  recipeType:
+  - Assembler
+
+- type: microwaveMealRecipe
+  id: WGRecipeBluefeatherCrispsAndDip
+  name: wg-recipe-bluefeather-crisps-and-dip
+  result: WGFoodBluefeatherCrispsAndDip
+  time: 10
+  group: Avali
+  solids:
+    WGFoodBluefeatherCrisp: 2
+    FoodTomato: 1
+  reagents:
+    WGMuliJuice: 5
+    WGNakatiSpice: 5
+  recipeType:
+  - Assembler
+
+- type: microwaveMealRecipe
+  id: WGRecipeStuffedMuliPod
+  name: wg-recipe-stuffed-muli-pod
+  result: WGFoodStuffedMuliPod
+  time: 10
+  group: Avali
+  solids:
+    WGFoodMuli: 1
+    FoodMeatCutlet: 1
+    WGFoodKiri: 1
+    FoodChiliPepper: 1
+  reagents:
+    WGNakatiSpice: 2
+  recipeType:
+  - Assembler

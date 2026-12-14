@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Food sprites by MidoriWroth for Skyrat PR #16138 and #16852, carried by NovaSector. CC-BY-SA-3.0.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "piru_dough"
+    },
+    {
+      "name": "flat_piru_dough"
+    },
+    {
+      "name": "piru_loaf"
+    },
+    {
+      "name": "piru_bread_slice"
+    },
+    {
+      "name": "grilled_piru_flatbread"
+    },
+    {
+      "name": "piru_pasta"
+    },
+    {
+      "name": "baked_kiri"
+    },
+    {
+      "name": "baked_muli"
+    },
+    {
+      "name": "spiced_jerky"
+    },
+    {
+      "name": "sirisai_wrap"
+    },
+    {
+      "name": "sweet_piru_noodles"
+    },
+    {
+      "name": "kiri_curry"
+    },
+    {
+      "name": "sirisai_flatbread"
+    },
+    {
+      "name": "sirisai_flatbread_slice"
+    },
+    {
+      "name": "bluefeather_crisp"
+    },
+    {
+      "name": "bluefeather_crisps_and_dip"
+    },
+    {
+      "name": "stewed_muli"
+    },
+    {
+      "name": "stuffed_muli_pod"
+    },
+    {
+      "name": "caramel_jelly_toast"
+    },
+    {
+      "name": "kiri_jellypuff"
+    }
+  ]
+}
