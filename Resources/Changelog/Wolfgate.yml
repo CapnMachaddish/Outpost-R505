@@ -12248,3 +12248,19 @@ Entries:
   id: 100746
   time: '2026-12-13T15:19:26.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1109
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Wild xenonid hives replace one body every eight minutes. Each loss
+        restarts the wait. Ghosts can still take the hive's guards, but roaming
+        wildlife stays AI-controlled.
+    - type: Tweak
+      message: >-
+        Built cores and pylons need a living queen to offer lesser drones and
+        take longer to replace losses.
+    - type: Fix
+      message: Wild drones now respect the five-minute wait after a queen dies.
+  id: 100747
+  time: '2026-12-14T13:49:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1115
