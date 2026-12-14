@@ -1,0 +1,35 @@
+#Author: GooglyFox/Portal (Discord)
+
+- type: vessel
+  id: WGAurelius
+  parent: BaseVessel
+  name: 'CFL Aurelius'
+  description: 'An aging luxury corporate shuttle originally manufactured by a long-forgotten corporation, designed to accommodate high-ranking executives and corporate CEOs during long-distance travel. Despite its outdated origins, it features a private secretary desk, dedicated executive meeting room, and comfortable accommodations, serving as both a mobile workplace and personal transport. Equipped with an MS-100 shield generator, four L-85 14mm defensive autocannons, and powerful thrusters for rapid acceleration, it offers a respectable level of protection and mobility should its occupants find themselves in hostile territory.'
+  price: 92000
+  category: Small
+  group: Shipyard
+  shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml
+  guidebookPage: null
+  class:
+  - Civilian
+  - Escort
+  engine:
+  - Plasma
+
+- type: gameMap
+  id: WGAurelius
+  mapName: 'CFL Aurelius'
+  mapPath: /SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml
+  minPlayers: 0
+  stations:
+    WGAurelius:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Aurelius CIV{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ 0, 0 ]

@@ -49,6 +49,8 @@
         - /Maps/_NF/Shuttles/Scrap/scrap-sprinter.yml
         #Mono: One day we'll have enough to decommission all the Frontier ones!!
         - /Maps/_Mono/ShuttleEvent/Scrap/scrap-medicus.yml
+        # WOLFGATE: First scrap ship!
+        - /SharedMaps/_WG/Scrap/scrap-aurelius.yml
   - type: ActiveRadio
     channels:
     - Engineering

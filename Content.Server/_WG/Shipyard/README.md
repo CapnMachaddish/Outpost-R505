@@ -66,6 +66,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Shipyard/arbiter.yml`](../../../Resources/Prototypes/_WG/Shipyard/arbiter.yml)
+- [`Resources/Prototypes/_WG/Shipyard/aurelius.yml`](../../../Resources/Prototypes/_WG/Shipyard/aurelius.yml)
 - [`Resources/Prototypes/_WG/Shipyard/bailiff.yml`](../../../Resources/Prototypes/_WG/Shipyard/bailiff.yml)
 - [`Resources/Prototypes/_WG/Shipyard/baron.yml`](../../../Resources/Prototypes/_WG/Shipyard/baron.yml)
 - [`Resources/Prototypes/_WG/Shipyard/brute.yml`](../../../Resources/Prototypes/_WG/Shipyard/brute.yml)
@@ -114,6 +115,7 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 ### Shared maps
 
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/arbiter.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/arbiter.yml)
+- [`Resources/SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/bailiff.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/bailiff.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/baron.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/baron.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/brute.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/brute.yml)
