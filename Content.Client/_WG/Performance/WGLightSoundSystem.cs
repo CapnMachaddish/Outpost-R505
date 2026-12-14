@@ -10,8 +10,8 @@ public sealed class WGLightSoundSystem : SharedWGLightSoundSystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
 
-    /// <summary>Sounds played from server messages; for tests.</summary>
-    public int Played { get; private set; }
+    /// <summary>Reports the source when a sound from a server message plays.</summary>
+    public event Action<NetEntity>? SoundPlayed;
 
     public override void Initialize()
     {
@@ -26,7 +26,7 @@ public sealed class WGLightSoundSystem : SharedWGLightSoundSystem
             return;
 
         _audio.PlayEntity(ev.Sound, Filter.Local(), source.Value, false, ev.Params);
-        Played++;
+        SoundPlayed?.Invoke(ev.Source);
     }
 
     public override void PlayPredicted(SoundSpecifier? sound, EntityUid source, EntityUid? user, AudioParams? audioParams = null)

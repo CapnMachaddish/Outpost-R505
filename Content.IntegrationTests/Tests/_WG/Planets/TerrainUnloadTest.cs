@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Caverns;
+using Content.Server._WG.Foraging;
 using Content.Server.Atmos.Components;
 using Content.Server.Decals;
 using Content.Server.Parallax;
@@ -736,7 +737,12 @@ public sealed class TerrainUnloadTest
         await pair.RunTicksSync(2);
     }
 
-    /// <summary>Whether a tile's chunk is loaded, and the tiles and anchored entities in the 24 tiles square round it.</summary>
+    /// <summary>Spills and forage can appear near the viewer independently of biome generation.</summary>
+    private static bool IsTerrain(IEntityManager em, EntityUid uid)
+    {
+        return !em.HasComponent<PuddleComponent>(uid) && !em.HasComponent<WGForageNodeComponent>(uid);
+    }
+
     /// <summary>The anchored things in the counted square, as prototype ids with their tiles, for a failure message.</summary>
     private static async Task<string> Describe(TestPair pair, EntityUid map, Vector2i centre)
     {
@@ -753,7 +759,7 @@ public sealed class TerrainUnloadTest
             {
                 var index = centre + new Vector2i(x, y);
                 foreach (var uid in maps.GetAnchoredEntities(map, grid, index))
-                    if (!entMan.HasComponent<PuddleComponent>(uid))
+                    if (IsTerrain(entMan, uid))
                         names.Add($"{entMan.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID}@{index}");
             }
             names.Sort();
@@ -762,6 +768,7 @@ public sealed class TerrainUnloadTest
         return result;
     }
 
+    /// <summary>Whether a tile's chunk is loaded, and the tiles and anchored terrain in the 24 tile square round it.</summary>
     private static async Task<(bool Loaded, int Tiles, int Entities)> Count(TestPair pair, EntityUid map, Vector2i centre)
     {
         var server = pair.Server;
@@ -784,8 +791,7 @@ public sealed class TerrainUnloadTest
                 if (maps.TryGetTileRef(map, grid, index, out var tile) && !tile.Tile.IsEmpty)
                     tiles++;
 
-                // Spills left by the viewer or the wildlife it met are not the ground's own.
-                entities += maps.GetAnchoredEntities(map, grid, index).Count(uid => !entMan.HasComponent<PuddleComponent>(uid));
+                entities += maps.GetAnchoredEntities(map, grid, index).Count(uid => IsTerrain(entMan, uid));
             }
 
             result = (server.System<BiomeSystem>().WgIsChunkLoaded(biome, centre), tiles, entities);

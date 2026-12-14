@@ -319,6 +319,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs)
   - one path for both sides that links predicted projectiles
   - a shot at a target on the shooter's own spot has no direction to trace
+  - unequipping during deletion must not add attachment components back to a terminating entity
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Revolver.cs)
   - a cancelled transfer still moved rounds
   - a slot can hold a round that is gone or not yet received; clear it without touching it

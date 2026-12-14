@@ -306,7 +306,8 @@ public sealed class CrashReattachTest
             em.GetComponent<ShipRepairToolComponent>(tool).RepairTimeMultiplier = 0.02f;
         });
 
-        // Reattach every section; one lying in another's place goes after it.
+        // A skid can leave two sections blocking each other's place. Tow them back if a pass made no progress.
+        var previousCount = 0;
         for (var round = 0; round < 8; round++)
         {
             var sections = new List<EntityUid>();
@@ -314,6 +315,8 @@ public sealed class CrashReattachTest
             if (sections.Count == 0)
                 break;
 
+            var stalled = sections.Count == previousCount;
+            previousCount = sections.Count;
             foreach (var section in sections)
             {
                 await server.WaitPost(() =>
@@ -323,8 +326,7 @@ public sealed class CrashReattachTest
 
                     var grid = em.GetComponent<MapGridComponent>(section);
                     var sectionSystem = server.System<WGHullSectionSystem>();
-                    // Now and then a section is thrown past the SRD's reach mid-skid; a crew would tow it back first.
-                    if (!sectionSystem.InReattachRange(hull, (section, grid)))
+                    if (stalled || !sectionSystem.InReattachRange(hull, (section, grid)))
                     {
                         var home = Vector2.Transform((Vector2) sectionSystem.OffsetOf(section) * grid.TileSize, xforms.GetWorldMatrix(hull));
                         xforms.SetWorldPositionRotation(section, home, xforms.GetWorldRotation(hull));

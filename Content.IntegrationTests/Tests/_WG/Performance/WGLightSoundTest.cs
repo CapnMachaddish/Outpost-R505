@@ -31,17 +31,26 @@ public sealed class WGLightSoundTest
 
         EntityUid listener = default;
         EntityUid source = default;
+        NetEntity sourceNet = default;
         await server.WaitPost(() =>
         {
             listener = entMan.SpawnEntity("MobHuman", map.GridCoords);
             source = entMan.SpawnEntity("CrowbarRed", map.GridCoords);
+            sourceNet = entMan.GetNetEntity(source);
             server.PlayerMan.SetAttachedEntity(session, listener);
         });
         await pair.RunTicksSync(10);
 
+        var played = 0;
+        void OnSound(NetEntity from)
+        {
+            if (from == sourceNet)
+                played++;
+        }
+
+        await pair.Client.WaitPost(() => heard.SoundPlayed += OnSound);
         try
         {
-            var played = heard.Played;
             await server.WaitAssertion(() =>
             {
                 var sounds = entMan.Count<AudioComponent>();
@@ -52,11 +61,15 @@ public sealed class WGLightSoundTest
                 // The one who predicts it is not sent it, and with nobody else in range nothing goes out.
                 light.PlayPredicted(Sound, source, listener);
                 Assert.That(light.Sent, Is.EqualTo(sent + 1));
+
+                // An unrelated sound in the same tick must not count as a second playback from the source.
+                light.PlayPvs(Sound, listener);
+                Assert.That(light.Sent, Is.EqualTo(sent + 2));
                 Assert.That(entMan.Count<AudioComponent>(), Is.EqualTo(sounds), "A light sound made a sound entity.");
             });
 
             await pair.RunTicksSync(10);
-            Assert.That(heard.Played, Is.EqualTo(played + 1), "The client in range did not play the sound.");
+            Assert.That(played, Is.EqualTo(1), "The client should play the source's sound exactly once.");
 
             await server.WaitAssertion(() =>
             {
@@ -70,6 +83,7 @@ public sealed class WGLightSoundTest
         }
         finally
         {
+            await pair.Client.WaitPost(() => heard.SoundPlayed -= OnSound);
             await server.WaitPost(() =>
             {
                 server.CfgMan.SetCVar(WGLightSoundCVars.Enabled, true);

@@ -27,6 +27,27 @@ public sealed class AttachmentWieldBonusTest
     private const string Pistol = "WeaponPistolViper";
     private const string Suppressor = "GunAttachmentSuppressorMulticalPistol";
 
+    /// <summary>Recursive deletion must not add components to a terminating held item.</summary>
+    [Test]
+    public async Task DeletingHolderCleansUpAttachments()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var holder = em.SpawnEntity(Wielder, map.GridCoords);
+            var item = em.SpawnEntity("WeaponRifleMR3CRegistered", map.GridCoords);
+            Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(holder, item), Is.True);
+            em.DeleteEntity(holder);
+            Assert.That(em.Deleted(item), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>
     /// The spread of a wielded gun right after an attachment goes on or comes off is already what a refresh gives,
     /// and taking the attachment off again restores what the gun had before.

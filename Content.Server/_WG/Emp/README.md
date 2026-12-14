@@ -19,6 +19,6 @@ breaker lockout, so an EMP can't take a ship's helm or power offline. `EmpImmuni
 
 ## Non-modular edits
 
-None.
+- [`Content.Shared/Emp/SharedEmpSystem.cs`](../../../Content.Shared/Emp/SharedEmpSystem.cs): a container can release a pulse while its other contents still have a terminating parent
 
 <!-- WOLFGATE-GENERATED END -->
