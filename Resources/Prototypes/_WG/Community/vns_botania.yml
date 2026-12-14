@@ -9,7 +9,7 @@
   parent: BaseVessel
   name: 'VNS-Botania'
   description: 'Hard days for our space farmers, ain''t it...? Well, at VNS, we''ve got the solution: making a home out of your workplace! Feeling good and staying happy is our main goal! And we always think about you. We never forget! Equipped with two hydroponics rooms and a central lab, VNS comes with everything you need to keep your plants in the best shape possible! And let''s not forget our resting area, with a breathtaking view of the stars!  And so much more to discover!'
-  price: 127747 # appraised at 60204
+  price: 127747 # appraised at 59542
   category: Medium # 494 tiles
   group: Shipyard
   shuttlePath: /SharedMaps/_WG/Community/vns_botania.yml
