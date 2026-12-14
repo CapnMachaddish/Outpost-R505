@@ -12329,3 +12329,16 @@ Entries:
   id: 100748
   time: '2026-12-14T13:49:42.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1114
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Loadout items too large for your bag, such as a sword with a modsuit on
+        your back, spawn in your hand instead of on the floor.
+    - type: Fix
+      message: >-
+        The laminar cartel blade keeps the color picked in the loadout when it
+        doesn't fit in your bag.
+  id: 100749
+  time: '2026-12-14T18:15:37.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1119
