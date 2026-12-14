@@ -2440,6 +2440,9 @@ unmarked:
   - path: Resources/Textures/_Impstation/Structures/
     module: Resprites
     reason: Impstation structure resprites (thermomachines, cryo pod, cryosleep, hydro tray, conveyor, fax, stasis bed, suit storage).
+  - path: Resources/Textures/_NF/Structures/Storage/wall_locker_color.rsi/
+    module: Resprites
+    reason: Wall lockers resprited as four-directional sprites that match the walls.
   - path: Resources/Audio/_Goobstation/RadioStation/
     module: null
     reason: Radio host tracks (Monolith#4833) re-encoded to mono Vorbis q0 to cut download size.

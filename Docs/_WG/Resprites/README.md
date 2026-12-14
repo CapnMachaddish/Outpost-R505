@@ -434,6 +434,8 @@ The chief engineer's white and green ensembles and the chief medical officer's e
 - [`Resources/Prototypes/_Mono/Entities/Objects/Tools/repair.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Tools/repair.yml)
   - SRD uses the shipyard RCD sprite
   - keep the old SRD inhands, the base now uses the shipyard RCD
+- [`Resources/Prototypes/_Mono/Entities/Structures/Storage/Closets/wall_departments.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Storage/Closets/wall_departments.yml): Changed shader to unshaded to make the locker's lock glow in the dark.
+- [`Resources/Prototypes/_Mono/Entities/Structures/Storage/Closets/wall_departments_eva.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Storage/Closets/wall_departments_eva.yml): Changed shader to unshaded to make the locker's lock glow in the dark.
 - [`Resources/Prototypes/_Mono/Turf/generated.yml`](../../../Resources/Prototypes/_Mono/Turf/generated.yml)
   - Port floor sprite updates from upstream respritening batches.
   - Repathed
@@ -448,7 +450,18 @@ The chief engineer's white and green ensembles and the chief medical officer's e
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/jukebox.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Machines/jukebox.yml): Needed
 - [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/closets.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/closets.yml): Repath Frontier closet prototypes for the new closet sprites.
 - [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/Lockers/lockers.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/Lockers/lockers.yml): Fixes shit NF lockers
-- [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers.yml): Fixes shit NF lockers
+- [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers.yml)
+  - Fixes shit NF lockers
+  - Changed color of the locker to match plasma fuel canisters.
+  - Changed shader to unshaded to make the locker's lock glow in the dark.
+  - Changed color of the locker to match IRE fuel canisters.
+  - Changed the displayed decal to better fit with the resprited icon.
+- [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers_department.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers_department.yml)
+  - Changed shader to unshaded to make the locker's lock glow in the dark.
+  - Changed the displayed decal to better fit with the resprited icon.
+- [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers_department_eva.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wall_lockers_department_eva.yml)
+  - Changed shader to unshaded to make the locker's lock glow in the dark.
+  - Changed the displayed decal to better fit with the resprited icon.
 - [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wardrobe.yml`](../../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/wardrobe.yml): Repathed
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml): CMO neckwear restored and the resprited HOS set added to the Vagrant neck group
 - [`Resources/Prototypes/_NF/Loadouts/Jobs/Contractor/neck.yml`](../../../Resources/Prototypes/_NF/Loadouts/Jobs/Contractor/neck.yml)
@@ -535,5 +548,6 @@ The chief engineer's white and green ensembles and the chief medical officer's e
   - Wizden resprite; variant count kept so saved maps don't show error tiles.
   - Added variants
 - [`Resources/Textures/_Impstation/Structures/`](../../../Resources/Textures/_Impstation/Structures/): Impstation structure resprites (thermomachines, cryo pod, cryosleep, hydro tray, conveyor, fax, stasis bed, suit storage).
+- [`Resources/Textures/_NF/Structures/Storage/wall_locker_color.rsi/`](../../../Resources/Textures/_NF/Structures/Storage/wall_locker_color.rsi/): Wall lockers resprited as four-directional sprites that match the walls.
 
 <!-- WOLFGATE-GENERATED END -->
