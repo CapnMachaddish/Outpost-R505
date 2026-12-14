@@ -12342,3 +12342,20 @@ Entries:
   id: 100749
   time: '2026-12-14T18:15:37.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1119
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: There is still water in the Coda, for those who can find it.
+    - type: Add
+      message: Some doors want paying. What is behind them is worth the fare.
+    - type: Add
+      message: Old paper is turning up in odd places. Somebody meant it to be found.
+    - type: Add
+      message: Somewhere it has not stopped raining, and nobody has stopped shooting.
+    - type: Add
+      message: A hull you drag home from far enough away is yours.
+    - type: Fix
+      message: Fixed a client crash in the combat console, and assorted smaller fixes.
+  id: 100750
+  time: '2026-12-14T20:49:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1067
