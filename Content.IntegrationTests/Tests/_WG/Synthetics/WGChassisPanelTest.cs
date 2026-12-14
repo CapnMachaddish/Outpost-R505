@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.IntegrationTests.Tests._WG.Wolfmed.Scenarios;
 using Content.Server._WG.Synthetics;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Station.Systems;
@@ -271,6 +272,7 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
             Assert.That(SEntMan.HasComponent<WGChassisRebootComponent>(body), "the reboot ended early.");
             Assert.That(SEntMan.GetComponent<WolfmedSyntheticHudComponent>(body).Shutdown,
                 "the readout is not on standby during the reboot.");
+            Assert.That(new WolfmedScenario(SEntMan).AnalyzerLines(body)[0], Is.EqualTo("REBOOTING"));
             before = SEntMan.System<PainSystem>().GetPain(body);
             Assert.That(before, Is.GreaterThan(FixedPoint2.Zero));
         });

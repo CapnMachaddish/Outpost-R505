@@ -1321,6 +1321,8 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("wolfmed-arrest-collapse-start"), body, body, PopupType.LargeCaution);
 
         UpdateCollapse(body, false, 0f);
+        if (arrest.CollapseSeconds > 0f)
+            _consciousness.Refresh(body);
         return true;
     }
 
@@ -1395,6 +1397,7 @@ public sealed partial class WolfmedLifeSystem : EntitySystem
         RemComp<WolfmedCardiacArrestComponent>(body);
         _dyingActions.Revoke(body);
         _consciousness.SetExternalPressure(body, ArrestPressure, 0f);
+        _consciousness.Refresh(body);
         _movement.RefreshMovementSpeedModifiers(body);
         _bleeding.RefreshBody(body);
         UpdateVitalSigns(body);

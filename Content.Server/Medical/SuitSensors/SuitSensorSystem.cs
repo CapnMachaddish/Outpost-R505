@@ -31,6 +31,7 @@ using Content.Server._Mono.Radar; // Monolith
 using Content.Server.Explosion.EntitySystems;
 using Content.Server._NF.Medical.SuitSensors; // Frontier modification
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared._WG.Wolfmed.Consciousness; // WOLFGATE(Wolfmed)
 using Content.Shared._WG.Performance; // WOLFGATE(Performance)
 
 namespace Content.Server.Medical.SuitSensors;
@@ -454,9 +455,22 @@ public sealed partial class SuitSensorSystem : EntitySystem
         if (_mobThresholdSystem.TryGetThresholdForState(sensor.User.Value, MobState.Critical, out var critThreshold))
             totalDamageThreshold = critThreshold.Value.Int();
 
+        // WOLFGATE(Wolfmed) START: use functional reserve for vitals and legacy percentage consumers.
+        WolfmedReading? reading = null;
+        if (sensor.Mode is SuitSensorMode.SensorVitals or SuitSensorMode.SensorCords &&
+            TryComp<WolfmedConsciousnessComponent>(sensor.User.Value, out var consciousness) &&
+            EntityManager.System<SharedWolfmedConsciousnessSystem>().OwnsMobState(sensor.User.Value))
+        {
+            reading = consciousness.Reading;
+            totalDamage = 100 - consciousness.Reading.Reserve;
+            totalDamageThreshold = 100;
+        }
+        // WOLFGATE END
+
         // finally, form suit sensor status
         // will additonally check the grid and name if it exists, as well if its expedition
         var status = new SuitSensorStatus(GetNetEntity(uid), userName, userJob, userJobIcon, userJobDepartments, userLocationName);
+        status.Reading = reading; // WOLFGATE(Wolfmed): no reading in binary mode
         // WOLFGATE(Companies) START: the company rank on the ID, for its custom job icon
         if (card.Owner.Valid && TryComp<Content.Shared._WG.Companies.WGCompanyRankIconComponent>(card, out var wgRankIcon))
             status.WGCompanyRank = wgRankIcon.RankId;
@@ -539,6 +553,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
             [SuitSensorConstants.NET_SUIT_SENSOR_UID] = status.SuitSensorUid,
         };
 
+        // WOLFGATE(Wolfmed) START: keep the optional reading out of binary packets.
+        if (status.Reading is { } reading && status.TotalDamage != null)
+            payload.Add(SuitSensorConstants.NET_WOLFMED, reading);
+        // WOLFGATE END
         if (status.TotalDamage != null)
             payload.Add(SuitSensorConstants.NET_TOTAL_DAMAGE, status.TotalDamage);
         if (status.TotalDamageThreshold != null)
@@ -583,6 +601,10 @@ public sealed partial class SuitSensorSystem : EntitySystem
             TotalDamageThreshold = totalDamageThreshold,
             Coordinates = coords,
         };
+        // WOLFGATE(Wolfmed) START: old packets still work without the reading.
+        if (totalDamage != null && payload.TryGetValue(SuitSensorConstants.NET_WOLFMED, out WolfmedReading reading))
+            status.Reading = reading;
+        // WOLFGATE END
         if (payload.TryGetValue(SuitSensorConstants.NET_WG_COMPANY_RANK, out int wgCompanyRank)) // WOLFGATE(Companies)
             status.WGCompanyRank = wgCompanyRank; // WOLFGATE(Companies)
         return status;

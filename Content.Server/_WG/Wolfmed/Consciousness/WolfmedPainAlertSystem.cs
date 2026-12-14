@@ -2,7 +2,6 @@ using Content.Server._WG.Wolfmed.Life;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Consciousness;
-using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared.Alert;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Systems;
@@ -39,9 +38,7 @@ public sealed partial class WolfmedPainAlertSystem : EntitySystem
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private PainSystem _pain = default!;
     [Dependency] private WolfmedConsciousnessSystem _consciousness = default!;
-    [Dependency] private WolfmedPainReliefSystem _relief = default!;
     [Dependency] private WolfmedShutdownSystem _shutdown = default!;
 
     /// <summary>Shows, moves or clears the body's pain alert.</summary>
@@ -71,8 +68,7 @@ public sealed partial class WolfmedPainAlertSystem : EntitySystem
         if (consciousness.State == WolfmedConsciousness.Unconscious && _consciousness.IsFainted(body))
             return FaintSeverity;
 
-        // The effective pain the Downed line reads: the body's value, min(soft cap, sum of the parts), less relief.
-        var effective = MathF.Max(0f, _pain.GetPain((body, pain)).Float() - _relief.GetRelief(body));
+        var effective = _consciousness.EffectivePain(body, pain, false);
         if (effective <= _cfg.GetCVar(WolfmedCVars.PainHudFrom))
             return null;
 

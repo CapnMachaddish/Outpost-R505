@@ -186,6 +186,7 @@ public sealed partial class WolfmedWoundLadderSystem : EntitySystem
         var replacing = new WolfmedWoundLadderReplacingEvent(part.Owner, old.Owner);
         RaiseLocalEvent(ref replacing);
 
+        var prior = TraumaSeverity(old);
         _wounds.RemoveWound(old.AsNullable());
         EntityUid? created;
         _creating = true;
@@ -201,13 +202,30 @@ public sealed partial class WolfmedWoundLadderSystem : EntitySystem
         if (created is not { } wound || !TryComp(wound, out WoundComponent? comp))
             return created;
 
+        // A more severe diagnosis can use a smaller scale. Carry its prior load until treated.
+        if (prior > start.Float() && start > FixedPoint2.Zero)
+        {
+            var carried = EnsureComp<WolfmedCarriedTraumaComponent>(wound);
+            carried.Previous = prior;
+            carried.Entry = start.Float();
+        }
+
         if (lodged is { } objects)
             _embedded.Add(wound, objects.Item, objects.Count, objects.MaxCount);
 
         return severity > maximum ? Grow(part, (wound, comp), ladder, tier, severity - maximum) : wound;
     }
 
-    /// <summary>The next rung above <paramref name="tier"/> this part can carry, or -1.</summary>
+    /// <summary>Retain the previous injury across promotion and reduce it proportionally with treatment.</summary>
+    public float TraumaSeverity(Entity<WoundComponent> wound)
+    {
+        var current = wound.Comp.Severity.Float();
+        if (!TryComp(wound, out WolfmedCarriedTraumaComponent? carry) || carry.Entry <= 0f)
+            return current;
+
+        return MathF.Max(current, carry.Previous * MathF.Min(1f, current / carry.Entry));
+    }
+
     /// <summary>
     /// The next rung the part can take, or -1. A rung that holds an object (a lodged round, shrapnel) is only climbed into
     /// with something to carry; a gunshot that just gets worse used to become a lodged round with nothing to pull out.
@@ -242,4 +260,12 @@ public sealed partial class WolfmedWoundLadderSystem : EntitySystem
         var fromMax = _prototypes.Index(from).MaximumSeverity;
         return fromMax <= FixedPoint2.Zero ? severity : severity * _prototypes.Index(to).MaximumSeverity.Float() / fromMax.Float();
     }
+}
+
+/// <summary>Physical trauma carried across a change in wound severity scale.</summary>
+[RegisterComponent]
+public sealed partial class WolfmedCarriedTraumaComponent : Component
+{
+    public float Previous;
+    public float Entry;
 }

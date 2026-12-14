@@ -249,6 +249,8 @@ public sealed class WolfmedPlaytestTwoTest : WolfmedGameTest
     public async Task CrawlFloorTest()
     {
         await Pin();
+        // Keep the all-limbs-disabled patient conscious to measure voluntary crawl speed.
+        await OverrideCVar(Side.Server, WolfmedCVars.TraumaThreshold, 600f);
         await OverrideCVar(Side.Server, WolfmedCVars.ConsciousnessPainOut, 0f);
         await OverrideCVar(Side.Server, WolfmedCVars.PainShockThreshold, 100000f);
         var map = await CreateTestMap();

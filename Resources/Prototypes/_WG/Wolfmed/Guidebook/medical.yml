@@ -1,4 +1,9 @@
 - type: guideEntry
+  id: WGWolfmedHealthBars
+  name: guide-entry-wolfmed-health-bars
+  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/HealthBars.xml"
+
+- type: guideEntry
   id: WGWounds
   name: guide-entry-wounds
   text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Wounds.xml"

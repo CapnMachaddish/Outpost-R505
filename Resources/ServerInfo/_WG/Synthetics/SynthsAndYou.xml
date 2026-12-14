@@ -23,7 +23,13 @@ Painkillers do nothing either. A synth's "pain" is sensor load: damage readings 
 
 ## Reading one
 
-A [bold]health analyzer[/bold] works on a synth and reports mechanical findings instead of wounds. The state line at the top says what is going on: [bold]ONLINE[/bold], [bold]LOW POWER: cell empty[/bold], or [bold]SHUTDOWN[/bold] with the reason. A medical HUD shows its health bar like anyone else's.
+Use a [bold]diagnostic HUD[/bold] to see the chassis bar and a [bold]health analyzer[/bold] to read the faults. See [textlink="Health Bars and Crew Monitoring" link="WGWolfmedHealthBars"] for the full key.
+
+[bold]Rebooting[/bold] shows a blue bolt with pulsing lights. A sensor overload usually clears on its own after at least ten seconds. A damaged frame takes longer, especially after repeated overloads. Listen for a beep as it comes back online.
+
+[bold]Offline[/bold] shows a red power symbol. There is no countdown. Scan for faults before trying a manual reboot. A third overload on a damaged frame can force a shutdown until you repair it.
+
+[bold]Dying[/bold] shows a purple flatline. Check the pump, fluid level and core temperature immediately. A badly damaged chassis can shut down after the impact as hydraulic fluid leaks away. Stop the leak, refill the chassis and repair the damaged parts. A grey skull means the core has failed.
 
 The synth sees its own readout: a list of faults on its screen. You can see the same list. Put a [bold]multitool[/bold] on the body (two seconds, hold still) and you link into its [bold]chassis panel[/bold], the window it opens for itself, showing every part, every component and every control. It knows you are there.
   <Box>
@@ -93,7 +99,7 @@ An empty or missing cell is [bold]low power[/bold], not death. The synth stays u
 
 Seat a charged cell through the bay and it is back to normal.
 
-Only a missing [bold]pump[/bold] shuts a synth down. A shut-down synth is unconscious, with nothing running out, until the pump is back.
+A missing [bold]pump[/bold] shuts the chassis down and puts the core at risk. Restore circulation as soon as possible.
   <Box>
     <GuideEntityEmbed Entity="PowerCellMedium"/>
   </Box>
@@ -127,13 +133,13 @@ A repaired core is the same person. A replacement core is a new one. A chassis h
 
 So you know what you are looking at. Every synthetic has a [bold]chassis panel[/bold] action, and it works even while the synth is downed.
 
-[bold]Isolate a limb.[/bold] The synth cuts the servos and sensors to an arm, hand, leg or foot. The limb goes dead and stops hurting; the panel says ISOLATED. It is not damage and nobody should repair it. The synth restores it from the panel.
+[bold]Isolate a limb.[/bold] The synth cuts the servos and sensors to an arm, hand, leg or foot. The limb goes dead and stops hurting; the panel says ISOLATED. The synth can restore the limb from the panel. Isolation silences its sensors, but any actual damage to the limb still counts toward structural failure.
 
 [bold]Detach a limb.[/bold] The limb comes off whole, with no stump, and can be put back the same way you would any other.
 
 [bold]Disconnect a component.[/bold] Once the bay is open, the synth can pull its own parts from the panel.
 
-[bold]Reboot.[/bold] The chassis goes down for four seconds and spends a tenth of its charge. It comes back with its sensor load cleared and any lockup gone. A synth that is aching from a stack of old readings will use this. A reboot also kills any [bold]neuroware[/bold] running on the core, the synthetic's drugs; the Narcotics and Neuroware page covers them.
+[bold]Reboot.[/bold] The chassis goes down for four seconds and spends a tenth of its charge. A successful reboot clears sensor load and lockups. If the panel refuses a reboot because of structural damage, repair the frame first. Damage during the restart can also interrupt it. A reboot also kills any [bold]neuroware[/bold] running on the core, the synthetic's drugs; the Narcotics and Neuroware page covers them.
 
 [bold]Overclock.[/bold] The servos run 25% faster and burn about three times their normal draw on top. They heat up as they go, and as they heat they throw sparks, then short out limbs, then cook the torso. It cuts out on its own at 15% charge or when the torso overheats, and it will not start on low power. Expect a synth that has overclocked for a while to need a welder, a cable coil and a cold room.
 

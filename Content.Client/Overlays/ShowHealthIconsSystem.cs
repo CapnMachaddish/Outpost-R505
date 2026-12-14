@@ -80,6 +80,10 @@ public sealed partial class ShowHealthIconsSystem : EquipmentHudSystem<ShowHealt
                 // Since there is no MobState for a rotting mob, we have to deal with this case first.
                 if (HasComp<RottingComponent>(entity) && _prototypeMan.TryIndex(damageableComponent.RottingIcon, out var rottingIcon))
                     result.Add(rottingIcon);
+                // WOLFGATE(Wolfmed) START: the meter already carries its own condition badge.
+                else if (WolfmedMeterVisible(entity))
+                    return result;
+                // WOLFGATE END
                 // WOLFGATE(Wolfmed): ARREST: a stopped heart reads as a flatline, not as ordinary crit.
                 else if (WolfmedArrestIcon(entity.Owner) is { } arrestIcon)
                     result.Add(arrestIcon);

@@ -2,6 +2,8 @@
 
 # Wound treatment
 
+For the difference between a faint, severe trauma and cardiac arrest, see [textlink="Health Bars and Crew Monitoring" link="WGWolfmedHealthBars"].
+
 1. Restore breathing and stabilize critical condition.
 
 2. Stop major external bleeding - a tourniquet buys time on a limb that will not stop bleeding on its own.
@@ -19,17 +21,17 @@ Every wound, every condition chip and every category chip on the analyzer says w
 
 ## Painkillers
 
-Painkillers treat nothing. They buy a patient time and a way to walk to you, and every one of them is still standing on the wound underneath.
+Painkillers can help a patient move while the wound still needs treatment. Each additional painkiller adds less relief. Even with a suit that dampens pain, a badly injured patient may stay down.
 
-[bold]Weak[/bold] - analgesic, ibuprofen, ketorolac. Takes enough pain off to get a downed crewman back on their feet. It can never keep anybody conscious.
+[bold]Weak[/bold] - Analgesic, ibuprofen and ketorolac ease moderate pain. They cannot end a faint.
 
-[bold]Strong[/bold] - opiate, tramadol, oxycodone. Enough to pull a patient out of unconsciousness when pain was the only thing holding them there, and enough to mask the limp, so they will walk on a broken leg and make it worse. It sedates: whatever is in the blood pulls the sedation meter toward a level and holds it there, and the patient slows down. One ordinary dose stays under 60%; two put the patient on the floor; past 60% they stop breathing properly. That is how an overdose kills. The patient feels it coming: drowsy, then breathing slowing, then barely awake. [bold]Naloxone[/bold] reverses it at once; it wears off before the painkiller does, so a big overdose can need a second pen.
+[bold]Strong[/bold] - Opiate, tramadol and oxycodone may wake a patient who fainted from pain. They may still be unable to stand. These drugs mask limping, so walking on a fracture can make it worse. Sedation slows movement. Repeated doses can suppress breathing. [bold]Naloxone[/bold] reverses sedation but can wear off first.
 
-[bold]Stimulants[/bold] - ephedrine, desoxyephedrine, epinephrine. Holds somebody upright however much it hurts, and does nothing else.
+[bold]Stimulants[/bold] - Ephedrine, desoxyephedrine and epinephrine can keep a patient on their feet through pain. Combining them with opiates removes this advantage.
 
-[bold]Emergency[/bold] - the stim pen. Thirty seconds up on your feet whatever the pain says, and then the bill: the pain comes back a third worse and you are on the floor for ten seconds.
+[bold]Emergency[/bold] - A stim pen suppresses pain for 15 seconds. The following crash keeps the patient down for 15 seconds. More doses will not extend the window.
 
-None of it touches blood, and none of it touches air. A patient who has bled out goes down through any dose you care to give them, which is the point.
+[bold]Severe trauma[/bold] keeps a patient unconscious until enough injuries have been treated. Stabilize the worst wounds first. Check blood volume and breathing. A patient who starts to stir may still need help to stand.
 
 The analyzer names the tier and the time left at the top of the wounds tab, with the sedation beside it. The patient feels a dose take hold and feels it wear off. Swallowed, a painkiller takes a few seconds to reach the blood; a pen works at once, and you can use one on yourself while you are down. The [bold]analgesic pen[/bold] is the weak rung, the [bold]opiate pen[/bold] the strong one, dosed to stay under the breathing line if you take one at a time.
   <Box>
@@ -260,11 +262,11 @@ A chassis cannot become infected, cannot go septic and cannot become necrotic. A
 
 Damage totals no longer kill anybody with a body. Two things do: the heart stopping, and the brain running out of oxygen behind it.
 
-[bold]Cardiac arrest[/bold] is the heart stopping. The analyzer says CARDIAC ARREST and [bold]pulse: none[/bold], the patient is unconscious, the bleeding drops to a trickle because there is no pressure behind it, and the heartbeat you can hear in your own ears goes flat. It comes from a destroyed or missing heart, from blood under 30%, from a brain that is already out of oxygen, from a pain shock on somebody who has already bled out, and from a big enough electric shock.
+[bold]Cardiac arrest[/bold] is the heart stopping. The analyzer says CARDIAC ARREST and [bold]pulse: none[/bold], the bleeding drops to a trickle because there is no pressure behind it, and the heartbeat you can hear in your own ears goes flat. It comes from a destroyed or missing heart, from blood under 30%, from a brain that is already out of oxygen, from a pain shock on somebody who has already bled out, and from a big enough electric shock.
 
 An organ shot or burned to nothing is [bold]failed[/bold], not gone. It stays where it is and does nothing until it is healed: open the ribcage and heal it in place, no spare needed. A failed heart is an arrest that will not end until it is healed.
 
-An arrested patient [bold]looks dead[/bold], and that is the point. They do not gasp, they do not move, and examining them says they appear to be dead and are not breathing; a hand on the neck finds no pulse. Nothing you can see tells them apart from a corpse. A [bold]medical HUD[/bold] shows a flatline icon over them instead of the crit icon, and a [bold]health analyzer[/bold] gives you the truth. If you are not wearing one, assume every body is worth a shock.
+The medical HUD shows [bold]Dying[/bold] with a purple flatline as soon as the heart stops. The patient may stay conscious for up to 20 seconds. Some causes bring them down immediately. Once they collapse, they can look dead to the naked eye. Check the analyzer and start care immediately. The grey skull means [bold]Dead[/bold].
 
 [bold]Brain oxygenation[/bold] is the clock. It drains fastest with the heart stopped - about three minutes from full to empty - more slowly when the patient simply is not breathing, more slowly still on low blood. Below 40% the brain organ itself starts dying, and organ damage does not heal. The analyzer reads out [bold]brain activity[/bold] and, while the clock is running, an estimate of how long is left.
 
@@ -283,6 +285,8 @@ Nothing Wolfmed does makes a body permanently unrevivable. [bold]Rot[/bold] is s
     <GuideEntityEmbed Entity="Hemostat"/>
   </Box>
 
-An [bold]IPC[/bold] has none of this. It does not bleed oxygen. Pull its cell and it [bold]shuts down[/bold] - unconscious, indefinitely, with nothing running out - until the power is put back. Break its micro pump or let it bleed out its hydraulic fluid and it shuts down too, but its core slowly burns out: about seven and a half minutes from a full core, so fix the pump or refill the fluid in time. Enough pain overloads its sensors and it [bold]reboots[/bold], out for ten seconds. Destroy its positronic core and it is dead. The way back is [bold]core repair[/bold] on the torso - unbolt the housing with a wrench, re-flash the core with a multitool, weld the housing shut - and then the [bold]restart button[/bold]. The button checks what the chassis needs to run: a head, a core, a pump and a charged cell, and it says which is missing. A repaired core carries no trauma; the chassis reads CORE RESTORED for a while.
+[bold]IPCs and Synths[/bold] need a working pump and hydraulic fluid. If circulation fails, the core starts to burn out. Repair the pump, stop leaks and refill the chassis. A sensor overload can clear on its own. Structural failure needs repairs. See [textlink="Synths and You" link="WGSynthsAndYou"] for the tools and the difference between a reboot and a restart after core repair.
+
+[bold]IPC core repair[/bold]. A destroyed positronic core means the IPC is dead. Unbolt the housing in the torso with a wrench, re-flash the core with a multitool and weld the housing shut. Then use the [bold]restart button[/bold]. The button checks what the chassis needs to run: a head, a core, a pump and a charged cell, and it says which is missing. A repaired core carries no trauma; the chassis reads CORE RESTORED for a while.
 
 </Document>

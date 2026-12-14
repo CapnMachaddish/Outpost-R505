@@ -113,7 +113,8 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
         var consciousness = CompOrNull<WolfmedConsciousnessComponent>(local);
         var depth = consciousness?.Depth ?? 0f;
         var dead = CompOrNull<MobStateComponent>(local)?.CurrentState == MobState.Dead;
-        var standby = !dead && (hud.Shutdown || consciousness?.State == WolfmedConsciousness.Unconscious);
+        var standby = !dead && (hud.Shutdown || consciousness?.State == WolfmedConsciousness.Unconscious ||
+            consciousness?.Reading.Condition == WolfmedCondition.Rebooting);
         var downed = !dead && !standby && consciousness?.State == WolfmedConsciousness.Downed;
 
         var tier = WolfmedSyntheticHudLineSystem.Tier(depth, hud.Integrity);
@@ -266,8 +267,9 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
             ? Loc.GetString(hud.CauseLine, ("source", (consciousness?.CauseSource ?? WolfmedCauseSource.None).ToString()))
             : null;
         _hud.StandbyTitle = causeLine ?? Loc.GetString("wolfmed-synthetic-banner-standby");
-        _hud.RebootText = Loc.GetString("wolfmed-synthetic-banner-reboot");
-        _hud.RebootVisible = (int) (_time * 1.6f) % 2 == 0;
+        var restarting = consciousness?.Reading.Condition == WolfmedCondition.Rebooting;
+        _hud.RebootText = Loc.GetString(restarting ? "wolfmed-reboot-active" : "wolfmed-reboot-offline");
+        _hud.RebootVisible = !restarting || (int) (_time * 1.6f) % 2 == 0;
 
         if (dead || standby)
         {

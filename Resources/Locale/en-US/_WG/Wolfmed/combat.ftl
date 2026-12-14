@@ -1,0 +1,54 @@
+wolfmed-wake-near = { CAPITALIZE(THE($target)) } begins to stir.
+wolfmed-reboot-near = { CAPITALIZE(THE($target)) } starts to power back up.
+wolfmed-reboot-damaged = Structural damage prevents a reboot. Repair the chassis first.
+wolfmed-reboot-offline = OFFLINE
+wolfmed-reboot-active = REBOOTING
+wolfmed-cause-trauma = severe trauma
+wolfmed-cause-trauma-title = Incapacitated
+wolfmed-cause-trauma-symptom = Your body is too badly injured to move.
+wolfmed-cause-trauma-help = Treat major open wounds and restore lost blood. Painkillers cannot wake you.
+wolfmed-cause-structural = structural failure
+wolfmed-cause-structural-title = Protective shutdown
+wolfmed-cause-structural-symptom = The chassis has shut down to protect its core.
+wolfmed-cause-structural-help = Repair the damaged frame and restore hydraulic pressure. A reboot cannot repair damage.
+wolfmed-monitor = { $state } { $trend }
+wolfmed-monitor-rising = ↑
+wolfmed-monitor-steady = →
+wolfmed-monitor-falling = ↓
+wolfmed-monitor-Functional = Functional
+wolfmed-monitor-Wounded = Wounded
+wolfmed-monitor-Severe = Severe
+wolfmed-monitor-Downed = Downed
+wolfmed-monitor-KnockedOut = Knocked out
+wolfmed-monitor-Incapacitated = Incapacitated
+wolfmed-monitor-Dying = Dying
+wolfmed-monitor-Rebooting = Rebooting
+wolfmed-monitor-Offline = Offline
+wolfmed-monitor-Dead = Dead
+wolfmed-reserve = Functional reserve { $value }%
+wolfmed-look-knockout = { CAPITALIZE(THE($target)) } stirs intermittently but does not respond.
+wolfmed-look-held = { CAPITALIZE(THE($target)) } lies limp and unresponsive.
+wolfmed-look-downed = { CAPITALIZE(THE($target)) } is conscious but unable to stand.
+wolfmed-look-reboot = The indicators on { THE($target) } flash in sequence.
+wolfmed-look-offline = The indicators on { THE($target) } have gone dark.
+
+ent-WGWolfmedStimPen = stim pen
+    .desc = { reagent-desc-wolfmed-stim }
+
+ent-WGWolfmedAnalgesicPen = analgesic pen
+    .desc = { reagent-desc-wolfmed-analgesic }
+
+ent-WGWolfmedOpiatePen = opiate pen
+    .desc = { reagent-desc-wolfmed-opiate }
+
+wolfmed-vitals-cause-trauma = severe trauma
+wolfmed-vitals-cause-structuralfailure = structural damage
+wolfmed-vitals-cause-painfaint-mechanical = sensor overload
+wolfmed-monitor-detail = { $reserve } · { $cause }
+wolfmed-monitor-restarting = Restart sequence in progress
+wolfmed-monitor-arrest = Circulatory arrest
+wolfmed-monitor-pump = Coolant pump offline
+wolfmed-monitor-dry = Hydraulic fluid depleted
+wolfmed-monitor-power = No power
+wolfmed-monitor-trauma = Treat severe wounds
+wolfmed-monitor-structural = Repair structural damage

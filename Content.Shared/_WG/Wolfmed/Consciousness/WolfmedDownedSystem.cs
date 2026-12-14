@@ -52,6 +52,8 @@ public sealed partial class WolfmedDownedSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<WolfmedRecoveringComponent, RefreshMovementSpeedModifiersEvent>(OnRecoverSpeed);
+        SubscribeLocalEvent<WolfmedRecoveringComponent, GetDoAfterDelayMultiplierEvent>(OnRecoverDelay);
         SubscribeLocalEvent<WolfmedDownedComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<WolfmedDownedComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<WolfmedDownedComponent, StandAttemptEvent>(OnStandAttempt);
@@ -253,7 +255,12 @@ public sealed partial class WolfmedDownedSystem : EntitySystem
         args.Cancel();
     }
 
-    /// <summary>Slower on your back, unless a pain shock's adrenaline is running (OD5).</summary>
+    private void OnRecoverSpeed(Entity<WolfmedRecoveringComponent> ent, ref RefreshMovementSpeedModifiersEvent args) =>
+        args.ModifySpeed(0.65f, 0.65f);
+
+    private void OnRecoverDelay(Entity<WolfmedRecoveringComponent> ent, ref GetDoAfterDelayMultiplierEvent args) =>
+        args.Multiplier *= 1.4f;
+
     private void OnGetDelayMultiplier(Entity<WolfmedDownedComponent> ent, ref GetDoAfterDelayMultiplierEvent args)
     {
         if (!_bodyPain.HasAdrenaline(ent))

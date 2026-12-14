@@ -19,7 +19,7 @@ namespace Content.Client.Overlays;
 /// <summary>
 /// Overlay that shows a health bar on mobs.
 /// </summary>
-public sealed class EntityHealthBarOverlay : Overlay
+public sealed partial class EntityHealthBarOverlay : Overlay // WOLFGATE(Wolfmed): functional bar and condition glyphs
 {
     private readonly IEntityManager _entManager;
     private readonly IPrototypeManager _prototype;
@@ -81,6 +81,11 @@ public sealed class EntityHealthBarOverlay : Overlay
 
             if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
                 continue;
+
+            // WOLFGATE(Wolfmed) START: draw the reserve and state rather than a legacy damage ratio.
+            if (DrawWolfmed(uid, handle, bounds, worldPos, rotationMatrix))
+                continue;
+            // WOLFGATE END
 
             // we are all progressing towards death every day
             if (CalcProgress(uid, mobStateComponent, damageableComponent, mobThresholdsComponent) is not { } deathProgress)

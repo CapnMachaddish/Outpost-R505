@@ -7,8 +7,10 @@ the character's profile. Nothing keys on a species or a mob prototype.
 - **Chassis panel** (`WGActionChassisPanel`, `WGChassisPanelSystem`): the body's own window onto its parts and
   components. A part can be *isolated* (servos and sensors cut: the limb does nothing and its wounds put no pain on
   the body) and restored, or *detached* in one piece. A custom body's tail or segment cuts the limbs on it along. A component can be *disconnected* once the bay is open.
-  *Reboot* takes the chassis down for a few seconds and clears its sensor load and lockups. *Overclock* runs the
-  servos faster for charge and heat. A mechanic opens someone else's panel with a multitool.
+  *Reboot* takes four seconds and clears sensor load and lockups. Structural failure or protective shutdown
+  blocks the reset both at startup and at completion. Isolated limbs still contribute to structural damage.
+  A third overload at 65% damage or higher requires repair below 45%. *Overclock* runs the servos faster
+  for charge and heat. A mechanic opens someone else's panel with a multitool.
 - **Chassis bay** (`WGChassisBaySystem`): the torso plating opened by the owner from the panel or by anyone with the
   verb. While open, components are pulled and seated by hand - no surgery - and the chassis is slower and its
   components exposed. The owner sees it on their HUD.

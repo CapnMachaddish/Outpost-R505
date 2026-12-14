@@ -1,0 +1,42 @@
+- type: wolfmedConsciousnessCause
+  id: Trauma
+  alertOut: WGWolfmedOutTrauma
+  blockerName: wolfmed-cause-trauma
+  titleOut: wolfmed-cause-trauma-title
+  symptom: wolfmed-cause-trauma-symptom
+  helpOut: wolfmed-cause-trauma-help
+  helpOutBlocked: wolfmed-cause-trauma-help
+  out: wolfmed-cause-trauma-symptom
+  wake: wolfmed-condition-wake
+
+- type: wolfmedConsciousnessCause
+  id: StructuralFailure
+  alertOut: WGWolfmedOutStructuralFailure
+  blockerName: wolfmed-cause-structural
+  titleOut: wolfmed-cause-structural-title
+  symptom: wolfmed-cause-structural-symptom
+  helpOut: wolfmed-cause-structural-help
+  helpOutBlocked: wolfmed-cause-structural-help
+  out: wolfmed-cause-structural-symptom
+  wake: wolfmed-condition-wake
+  syntheticHudLine: wolfmed-cause-structural-title
+
+- type: alert
+  id: WGWolfmedOutTrauma
+  category: Health
+  clickEvent: !type:WolfmedConditionAlertEvent
+  icons:
+  - sprite: /Textures/_WG/Wolfmed/Interface/Alerts/downed.rsi
+    state: downed
+  name: wolfmed-cause-trauma-title
+  description: wolfmed-cause-trauma-help
+
+- type: alert
+  id: WGWolfmedOutStructuralFailure
+  category: Health
+  clickEvent: !type:WolfmedConditionAlertEvent
+  icons:
+  - sprite: /Textures/Interface/Alerts/borg_critical.rsi
+    state: critical
+  name: wolfmed-cause-structural-title
+  description: wolfmed-cause-structural-help

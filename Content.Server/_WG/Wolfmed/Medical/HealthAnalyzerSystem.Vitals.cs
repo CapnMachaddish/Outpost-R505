@@ -47,6 +47,7 @@ public sealed partial class HealthAnalyzerSystem
             Source = consciousness.CauseSource,
             Blockers = consciousness.Blockers,
             Mechanical = mechanical,
+            Rebooting = consciousness.Reading.Condition == WolfmedCondition.Rebooting,
             LowPower = HasComp<Content.Shared._WG.Synthetics.WGLowPowerComponent>(body),
             Sedation = CompOrNull<WolfmedPainReliefComponent>(body)?.Sedation ?? 0f,
             PumpRunning = mechanical && _shutdown.HasPump(body),

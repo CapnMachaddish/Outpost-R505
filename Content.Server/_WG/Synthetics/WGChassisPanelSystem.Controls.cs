@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Server._WG.BodyRig;
 using Content.Server.Power.EntitySystems;
 using Content.Shared._EinsteinEngines.Silicon.Components;
@@ -85,6 +86,7 @@ public sealed partial class WGChassisPanelSystem
     private static readonly SoundSpecifier OverclockSound = new SoundPathSpecifier("/Audio/Machines/beep.ogg");
     private static readonly SoundSpecifier SparkSound = new SoundCollectionSpecifier("sparks");
 
+    [Dependency] private SharedWolfmedConsciousnessSystem _frameCondition = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private BodyRigSystem _bodyRig = default!;
     [Dependency] private BatterySystem _battery = default!;
@@ -223,6 +225,12 @@ public sealed partial class WGChassisPanelSystem
     /// <summary>Takes the frame down for a few seconds; on completion its sensor load and lockups are cleared.</summary>
     public bool TryReboot(EntityUid body, EntityUid user)
     {
+        if (_mobState.IsDead(body) || !CanResetFrame(body))
+        {
+            _popup.PopupEntity(Loc.GetString("wolfmed-reboot-damaged"), body, user);
+            return false;
+        }
+
         if (_shutdown.IsShutDown(body))
         {
             _popup.PopupEntity(Loc.GetString("wg-chassis-reboot-refuse-shutdown"), body, user);
@@ -254,11 +262,30 @@ public sealed partial class WGChassisPanelSystem
             _battery.ChangeCharge(cell.Value.Owner, -cell.Value.Comp.MaxCharge * RebootCost, cell.Value.Comp);
 
         EnsureComp<WGChassisRebootComponent>(body).EndTime = _timing.CurTime + RebootTime;
+        SetRebootWindow(body, _timing.CurTime + RebootTime);
         _stun.TryParalyze(body, RebootTime, true);
         _audio.PlayPvs(RebootStartSound, body);
         _popup.PopupEntity(Loc.GetString("wg-chassis-reboot-start", ("target", body)), body, PopupType.Medium);
         PushState(body);
         return true;
+    }
+
+    private bool CanResetFrame(EntityUid body)
+    {
+        if (!TryComp(body, out WolfmedConsciousnessComponent? comp))
+            return true;
+
+        _frameCondition.Refresh(body);
+        return !comp.TraumaLocked;
+    }
+
+    private void SetRebootWindow(EntityUid body, TimeSpan end)
+    {
+        if (!TryComp(body, out WolfmedConsciousnessComponent? comp))
+            return;
+
+        comp.ManualRebootUntil = end;
+        _frameCondition.Refresh(body);
     }
 
     private void UpdateReboots(TimeSpan now)
@@ -280,6 +307,10 @@ public sealed partial class WGChassisPanelSystem
     {
         RemComp<WGChassisRebootComponent>(body);
         if (TerminatingOrDeleted(body))
+            return;
+
+        SetRebootWindow(body, TimeSpan.Zero);
+        if (_shutdown.IsShutDown(body) || _mobState.IsDead(body) || !CanResetFrame(body))
             return;
 
         foreach (var (part, _) in _body.GetBodyChildren(body))

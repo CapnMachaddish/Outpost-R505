@@ -66,6 +66,8 @@ public sealed class WolfmedAutodocFaintTest : WolfmedGameTest
         await OverrideCVar(Side.Server, WolfmedCVars.Consciousness, true);
         await OverrideCVar(Side.Server, WolfmedCVars.ConsciousnessPainOut, 1.4f);
         await OverrideCVar(Side.Server, WolfmedCVars.PainFaintSeconds, 20f);
+        // Keep the three fractures below the trauma threshold to isolate the pod's timed faint handling.
+        await OverrideCVar(Side.Server, WolfmedCVars.TraumaThreshold, 400f);
     }
 
     private Entity<AutodocComponent> Pod(TestMapData map)

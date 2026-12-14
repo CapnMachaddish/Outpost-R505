@@ -5,6 +5,7 @@
   children:
   - DirectorOfCare # Frontier
   - MedicalDoctor
+  - WGWolfmedHealthBars # WOLFGATE(Wolfmed): visual key for HUD and crew monitor readings
   # WOLFGATE(Wolfmed): PROTO L (WP12-10) - wounds guidebook entries
   - WGWounds
   - WGWoundTreatment

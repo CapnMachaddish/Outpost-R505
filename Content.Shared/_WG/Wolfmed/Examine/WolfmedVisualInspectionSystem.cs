@@ -308,6 +308,24 @@ public sealed partial class WolfmedVisualInspectionSystem : EntitySystem
             added++;
         }
 
+        if (!dead && !arrested && vitals != null && (detailed || !HasComp<WolfmedPlayingDeadComponent>(examined)))
+        {
+            var sign = vitals.Reading.Condition switch
+            {
+                WolfmedCondition.KnockedOut => "wolfmed-look-knockout",
+                WolfmedCondition.Incapacitated => "wolfmed-look-held",
+                WolfmedCondition.Downed when !detailed || machine => "wolfmed-look-downed",
+                WolfmedCondition.Rebooting => "wolfmed-look-reboot",
+                WolfmedCondition.Offline => "wolfmed-look-offline",
+                _ => null,
+            };
+            if (sign != null)
+            {
+                report.Notes.Add(Loc.GetString(sign, ("target", identity)));
+                added++;
+            }
+        }
+
         if (machine || !detailed || dead || vitals == null)
             return added;
 
