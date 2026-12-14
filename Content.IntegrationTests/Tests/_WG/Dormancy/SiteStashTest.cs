@@ -13,6 +13,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.Systems;
 using Content.Server.Spawners.Components;
 using Content.Shared._WG.CCVar;
+using Content.Shared._WG.Wolfmed.Gore;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Item;
@@ -402,7 +403,13 @@ public sealed class SiteStashTest
         await pair.Server.WaitPost(() =>
         {
             foreach (var uid in Contents(pair, region))
+            {
+                // A bleeding keeper can spray a short-lived visual effect on the wake tick.
+                if (pair.Server.EntMan.HasComponent<WolfmedHitSplatterComponent>(uid))
+                    continue;
+
                 result.Add(Describe(pair.Server.EntMan, uid));
+            }
         });
         return result;
     }

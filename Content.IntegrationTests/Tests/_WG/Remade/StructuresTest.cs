@@ -643,7 +643,8 @@ public sealed class StructuresTest
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             Corrupt(entMan, At(map, 3, 0));
             eye = entMan.SpawnEntity("WGRemadeEye", At(map, 3, 0));
-            remade = entMan.SpawnEntity("WGRemadeSlasher", At(map, 14, 0));
+            // A hunter with a combat target ignores noise. Stay beyond sight but within the eye's 28 m alert.
+            remade = entMan.SpawnEntity("WGRemadeSlasher", At(map, 22, 0));
             entMan.System<WGRemadeDirectorSystem>().Enlist(remade, scion);
             var behaviour = entMan.GetComponent<WGRemadeBehaviourComponent>(remade);
             behaviour.NextDrift = TimeSpan.FromDays(1);
