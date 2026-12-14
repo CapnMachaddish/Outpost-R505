@@ -75,13 +75,12 @@
   id: WGXenoWildBase
   components:
   - type: WGXenoWild
-  # Out of the hive, any ghost may take one; the base xeno's GhostTakeoverAvailable gives it up once taken.
+  # A released brood member keeps its role. Planet fauna spawners strip it from ambient wildlife.
   - type: GhostRole
     name: wg-wild-xeno-role-name
     description: wg-wild-xeno-role-description
     rules: cm-xeno-rules
     mindRoles: [ MindRoleGhostRoleTeamAntagonist ]
-  - type: WGPlanetWildlifeKeepsRole # the hive ground's and the cavern nest's fauna stay open to ghosts too
   - type: HTN
     rootTask:
       task: WGXenoGuardCompound

@@ -88,7 +88,8 @@ public sealed partial class XenoPylonSystem : SharedXenoPylonSystem
     private void UpdateGhostRoles(Entity<HiveLesserSpawnerComponent, GhostRoleMobSpawnerComponent> coreEnt)
     {
         var (uid, core, spawner) = coreEnt;
-        for (var i = core.LiveLesserDrones.Count - 1; i >= 0; i--)
+        var previousCount = core.LiveLesserDrones.Count;
+        for (var i = previousCount - 1; i >= 0; i--)
         {
             var drone = core.LiveLesserDrones[i];
             if (TerminatingOrDeleted(drone) ||
@@ -102,23 +103,25 @@ public sealed partial class XenoPylonSystem : SharedXenoPylonSystem
 
         _ghostRole.SetCurrent((uid, spawner), core.LiveLesserDrones.Count);
 
-        if (!_evolution.HasLiving<XenoComponent>(1) &&
-            !_evolution.HasLiving<XenoEvolutionGranterComponent>(1))
+        if (_hive.GetHive(uid) is not { } hive || hive.Comp.CurrentQueen is not { } queen ||
+            TerminatingOrDeleted(queen) || _mobState.IsDead(queen))
         {
             _ghostRole.SetAvailable((uid, spawner), 0);
             return;
         }
 
-        var living = _evolution.GetLiving<XenoComponent>(x => x.Comp.CountedInSlots);
-        var available = Math.Max(core.MinimumLesserDrones, living / core.XenosPerLesserDrone);
-        core.MaxLesserDrones = available;
-
         var time = _timing.CurTime;
-        if (time > core.NextLesserDroneAt)
+        var lostDrone = core.LiveLesserDrones.Count < previousCount;
+        if (lostDrone || time >= core.NextLesserDroneAt)
         {
-            var hasOvipositor = _evolution.HasLiving<XenoAttachedOvipositorComponent>(1);
+            var hasOvipositor = HasComp<XenoAttachedOvipositorComponent>(queen);
             core.NextLesserDroneAt = time + (hasOvipositor ? core.NextLesserDroneOviCooldown : core.NextLesserDroneCooldown * 2);
-            core.CurrentLesserDrones = Math.Min(core.MaxLesserDrones, core.CurrentLesserDrones + 1);
+            if (!lostDrone)
+            {
+                var living = _evolution.GetLiving<XenoComponent>(x => x.Comp.CountedInSlots && _hive.IsMember(x.Owner, hive));
+                core.MaxLesserDrones = Math.Max(core.MinimumLesserDrones, living / core.XenosPerLesserDrone);
+                core.CurrentLesserDrones = Math.Min(core.MaxLesserDrones, core.CurrentLesserDrones + 1);
+            }
         }
 
         _ghostRole.SetAvailable((uid, spawner), core.CurrentLesserDrones);
@@ -133,7 +136,6 @@ public sealed partial class XenoPylonSystem : SharedXenoPylonSystem
 
         // TODO RMC14 lesser drone job bans
         // TODO RMC14 30 second delay to grabbing the next lesser drone role
-        // TODO RMC14 hive specific
         var time = _timing.CurTime;
         var query = EntityQueryEnumerator<HiveLesserSpawnerComponent>();
         while (query.MoveNext(out var uid, out var core))

@@ -3,6 +3,7 @@ using Content.Server._WG.Caverns;
 using Content.Server._WG.Contracts;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Events;
+using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Wild;
 using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared.Destructible;
@@ -45,6 +46,8 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         SubscribeLocalEvent<WGWildHiveComponent, DestructionEventArgs>(OnDestruction);
         SubscribeLocalEvent<WGWildHiveComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<WGXenoWildComponent, GhostRoleSpawnerUsedEvent>(OnTaken);
+        SubscribeLocalEvent<NewXenoEvolvedEvent>(OnEvolved);
+        SubscribeLocalEvent<XenoDevolvedEvent>(OnDevolved);
         SubscribeLocalEvent<WGWildHiveComponent, WGContractHuntWorthEvent>(OnHuntWorth);
     }
 
@@ -112,6 +115,25 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         // The spawner takes the next one from the brood, even before the counts are set again.
         if (TryComp<GhostRoleMobSpawnerComponent>(args.Spawner, out var spawner) && hive.Stored.Count > 0)
             spawner.Prototype = hive.Stored[^1];
+    }
+
+    private void OnEvolved(ref NewXenoEvolvedEvent ev) => ReplaceResident(ev.OldXeno.Owner, ev.NewXeno);
+
+    private void OnDevolved(ref XenoDevolvedEvent ev) => ReplaceResident(ev.OldXeno, ev.NewXeno);
+
+    /// <summary>A caste change keeps the same brood slot until the new body dies.</summary>
+    private void ReplaceResident(EntityUid previous, EntityUid current)
+    {
+        var hives = AllEntityQuery<WGWildHiveComponent>();
+        while (hives.MoveNext(out _, out var hive))
+        {
+            var index = hive.Residents.IndexOf(previous);
+            if (index < 0)
+                continue;
+
+            hive.Residents[index] = current;
+            return;
+        }
     }
 
     /// <summary>Offers ghosts one slot for each xeno kept inside, each the next to come out.</summary>
@@ -202,10 +224,10 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     private void UpdateBrood(Entity<WGWildHiveComponent> ent, TimeSpan now)
     {
         var hive = ent.Comp;
-        hive.Residents.RemoveAll(r => TerminatingOrDeleted(r) || _mobState.IsDead(r));
-        if (hive.Residents.Count + hive.Stored.Count >= Capacity(hive))
+        var lost = hive.Residents.RemoveAll(r => TerminatingOrDeleted(r) || _mobState.IsDead(r));
+        if (lost > 0 || hive.Residents.Count + hive.Stored.Count >= Capacity(hive))
         {
-            // The clock starts when one is lost, not when the hive last raised one.
+            // Each casualty interrupts the next replacement, even when the brood was already depleted.
             hive.NextBrood = now + hive.BroodInterval;
             return;
         }
@@ -285,8 +307,9 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         for (var i = hive.Residents.Count - 1; i >= 0; i--)
         {
             var xeno = hive.Residents[i];
-            // One a player has taken over stays out, and stays in the brood for bounties until it dies.
-            if (TryComp<MindContainerComponent>(xeno, out var mind) && mind.HasMind)
+            // Only untouched wild guards can go back into storage.
+            if (!HasComp<WGXenoWildComponent>(xeno) ||
+                TryComp<MindContainerComponent>(xeno, out var mind) && mind.HasMind)
                 continue;
 
             if (MetaData(xeno).EntityPrototype is { } proto)

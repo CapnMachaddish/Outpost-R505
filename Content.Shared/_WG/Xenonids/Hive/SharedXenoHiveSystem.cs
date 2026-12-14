@@ -29,6 +29,9 @@ namespace Content.Shared._WG.Xenonids.Hive;
 
 public abstract partial class SharedXenoHiveSystem : EntitySystem
 {
+    /// <summary>The hive a wild xeno joins when it evolves into a regular caste.</summary>
+    public const string DefaultHiveName = "xenonid hive";
+
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private SharedBroadphaseSystem _broadphase = default!;
     [Dependency] private IComponentFactory _compFactory = default!;

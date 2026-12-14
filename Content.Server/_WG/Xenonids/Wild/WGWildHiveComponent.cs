@@ -61,9 +61,9 @@ public sealed partial class WGWildHiveComponent : Component
     [DataField]
     public int BroodBase = 1;
 
-    /// <summary>How long a lost xeno takes to replace.</summary>
+    /// <summary>Time without a loss before the next replacement.</summary>
     [DataField]
-    public TimeSpan BroodInterval = TimeSpan.FromMinutes(3);
+    public TimeSpan BroodInterval = TimeSpan.FromMinutes(8);
 
     [ViewVariables]
     public TimeSpan NextBrood;

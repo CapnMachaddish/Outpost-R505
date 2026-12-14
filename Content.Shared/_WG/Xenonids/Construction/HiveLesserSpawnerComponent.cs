@@ -28,7 +28,7 @@ public sealed partial class HiveLesserSpawnerComponent : Component
     public TimeSpan NextLesserDroneAt;
 
     [DataField]
-    public TimeSpan NextLesserDroneOviCooldown = TimeSpan.FromSeconds(10);
+    public TimeSpan NextLesserDroneOviCooldown = TimeSpan.FromMinutes(2);
 
     [DataField]
     public TimeSpan NextLesserDroneCooldown = TimeSpan.FromSeconds(125);

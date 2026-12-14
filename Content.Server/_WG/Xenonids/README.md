@@ -11,7 +11,10 @@ tile, including each tile of area effects. Opening a shaft leaves existing struc
 
 Becoming a xeno: a ghost takes a burrowed larva from a hive with the Join Xeno action, and admins add larva with
 `xeno_larva <count>`. Admin-spawning any caste puts it in the default hive, which `WGXenoHiveBootstrapSystem` creates
-on demand. Unplayed xenos carry `GhostTakeoverAvailable`, and hive cores and pylons offer lesser drone ghost roles.
+on demand. Built cores and pylons offer lesser drones while their own queen lives. Each structure replaces
+a lost lesser drone after 2 minutes with the queen on her ovipositor or 4 minutes 10 seconds otherwise.
+Another loss at that structure restarts the wait. Wild drones must wait out the default hive's 5-minute
+queen succession cooldown before evolving into its next queen.
 Every player xeno is on the hive's team: `WGXenoAlignmentSystem` gives the mind of anyone who takes a xeno body the team
 antagonist mind role a tick after it arrives, so it outlasts a ghost role's own roles (reports 1907, 1919). A xeno can't
 found a crew in Crew Setup (`WGRoundSetupSystem.Xenos`). Reflective resin bounces hitscan beams such as lasers at the
@@ -52,7 +55,8 @@ plasma and chasm tiles take none of it (`BlockWeeds`, `BlockXenoConstruction`). 
 Aerumna's hive region lays wild weeds and eggs by itself (`Resources/Prototypes/_WG/Xenonids/Wild`): `WGXenoWeedsWild` never spreads and is
 level 0, so a hive's weeds replace it; `WGXenoEggWild` sets `XenoEgg.Planted`, so it comes grown and cultivated and opens for anyone who steps
 on it. `WildHiveTest` covers both. The hive ground's wildlife (`WGFaunaAerumnaHive`) and the cavern nest's (`WGCavernFaunaAerumnaNest`)
-are wild castes too (`WGXeno*Wild`): hiveless, under the guard AI, and kept open to ghosts as wildlife (`WGPlanetWildlifeKeepsRole`).
+are wild castes too (`WGXeno*Wild`). The planet fauna system strips their ghost roles so ambient wildlife
+cannot supply extra bodies when the brood runs out.
 
 Combat uses the caste and strain thresholds in `Entities/Mobs/Xeno`. `CMArmorSystem` applies fractional penetration
 to the xeno's remaining Brute armor, including stance and facing bonuses. A Defender has 350 health before critical
@@ -65,12 +69,13 @@ spire (`WGHiveMarkerPylon`) on the mouth's lip above and a site signal over the 
 reaches the spire and a hive glyph after. A destroyed hive grows back by an eligible mouth, possibly the same one,
 30 to 45 minutes later. A wild core (`WGHiveCoreXenoWild`, `WGWildHiveSystem`) gains a level every 20 minutes up to 5. While a player is
 within 40 tiles it lays out two eggs and five resin walls per level, plus a pylon at level 3, and lets out its brood:
-one xeno plus one per level, tougher castes from higher levels. It replaces a lost xeno every 3 minutes and takes the
-brood back inside 2 minutes after the last player leaves; a xeno a player has taken stays out and stays in the brood.
+one xeno plus one per level, tougher castes from higher levels. Each loss restarts an 8-minute wait for the next
+replacement. The core then raises one xeno every 8 minutes until full. It takes unplayed guards back inside
+2 minutes after the last player leaves. A played xeno keeps its brood slot through caste changes until it dies.
 Destroyed, it leaves 2 + level jars of royal jelly, a strong brute and burn healer that strains the heart
 (`Spoils/royal_jelly.yml`), and 1 + level chitin chunks; a built core leaves one jar and one or two chunks.
 Ghosts take wild xenos: the core offers one slot per xeno kept inside (`GhostRoleMobSpawner`, the next caste out), and
-each wild xeno outside is a ghost role of its own.
+each guard released from the core is a ghost role of its own.
 
 Hives are priced for the Marshals' hunts (`Bounty`, `WGXenoHiveBountySystem`): a core is worth 2, plus 2 per level for a
 wild one, plus the threat of every living xeno a player has in it (its brood, or a built core's hive): 1, 3, 4 or 5 by
