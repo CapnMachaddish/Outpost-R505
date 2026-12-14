@@ -12264,3 +12264,68 @@ Entries:
   id: 100747
   time: '2026-12-14T13:49:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1115
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Severe physical injuries can now leave you incapacitated until you
+        receive treatment.
+    - type: Add
+      message: >-
+        Reworked health bars with distinct indicators for injuries, knockouts,
+        incapacitation, dying and death.
+    - type: Add
+      message: >-
+        Crew monitoring now displays patient conditions, functional health and
+        recovery trends.
+    - type: Add
+      message: Characters show visible and audible signs of regaining consciousness.
+    - type: Add
+      message: Synthetics and IPCs can suffer structural failure requiring repairs.
+    - type: Add
+      message: >-
+        Added an illustrated health bar and crew monitoring guide to the Medical
+        guidebook.
+    - type: Tweak
+      message: Significant new injuries can extend knockouts and interrupt recovery.
+    - type: Tweak
+      message: >-
+        Recently awakened characters temporarily move and perform actions more
+        slowly.
+    - type: Tweak
+      message: >-
+        Repeated synthetic overloads increase reboot duration and can cause
+        persistent shutdowns.
+    - type: Tweak
+      message: >-
+        Painkillers are less effective against severe injuries and have reduced
+        stacking effectiveness.
+    - type: Tweak
+      message: Stim pens now last 15 seconds and cause a 15-second crash.
+    - type: Tweak
+      message: >-
+        Reduced the availability of opiates and stimulants and increased their
+        prices.
+    - type: Tweak
+      message: >-
+        Reduced the delay before collapsing during cardiac arrest from 45 to 20
+        seconds.
+    - type: Tweak
+      message: >-
+        Updated the Wounds, Wound Treatment and Synths and You guidebook
+        entries.
+    - type: Fix
+      message: >-
+        Worsening injuries could sometimes cause unconscious patients to wake
+        up.
+    - type: Fix
+      message: >-
+        Isolating damaged synthetic limbs no longer conceals their structural
+        damage.
+    - type: Fix
+      message: >-
+        Health bars no longer display zero functional reserve on otherwise
+        upright patients.
+  id: 100748
+  time: '2026-12-14T13:49:42.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1114
