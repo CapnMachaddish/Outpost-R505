@@ -16,7 +16,7 @@ removed, so the next customer receives a fresh item and can choose different col
 do not refund the original purchase.
 
 A loadout that packs a recolourable item into storage (a weapon in the backpack) offers its colours too: the spawned
-item is the newest of its prototype that the wearer carries.
+item is the newest of its prototype that the wearer carries, or that lies at their feet because nothing could hold it.
 
 Glow parts drawn as their own states use `WGGlowPartnerLayers`: in hand and worn, each layer whose state has a
 `<state>-glow-c1` partner in its RSI (the suffix is configurable) gets that partner drawn above it, unshaded, before the

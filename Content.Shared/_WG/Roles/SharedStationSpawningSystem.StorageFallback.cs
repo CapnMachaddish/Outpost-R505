@@ -8,17 +8,24 @@ namespace Content.Shared.Station;
 public abstract partial class SharedStationSpawningSystem
 {
     /// <summary>
-    /// Starting gear meant for a slot that has no storage, such as a modsuit worn on the back: each item goes into the
-    /// first worn storage that takes it, else into a hand, else at the feet.
+    /// Starting gear meant for a slot that has no storage, such as a modsuit worn on the back.
     /// </summary>
     private void WgStoreElsewhere(EntityUid entity, List<EntProtoId> entProtos, MapCoordinates coords)
     {
         foreach (var entProto in entProtos)
         {
-            var spawned = Spawn(entProto, coords);
-            if (!WgInsertIntoWornStorage(entity, spawned))
-                _handsSystem.PickupOrDrop(entity, spawned, checkActionBlocker: false);
+            WgStoreElsewhere(entity, Spawn(entProto, coords));
         }
+    }
+
+    /// <summary>
+    /// A starting item its own slot can't store, such as a sword too large for a modsuit's compact storage: it goes into
+    /// the first worn storage that takes it, else into a hand, else at the feet.
+    /// </summary>
+    private void WgStoreElsewhere(EntityUid entity, EntityUid item)
+    {
+        if (!WgInsertIntoWornStorage(entity, item))
+            _handsSystem.PickupOrDrop(entity, item, checkActionBlocker: false);
     }
 
     private bool WgInsertIntoWornStorage(EntityUid entity, EntityUid item)

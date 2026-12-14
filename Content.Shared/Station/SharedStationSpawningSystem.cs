@@ -217,7 +217,9 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
                     {
                         var spawnedEntity = Spawn(entProto, coords);
 
-                        _storage.Insert(slotEnt.Value, spawnedEntity, out _, storageComp: storage, playSound: false);
+                        // WOLFGATE(Roles): an item the bag won't take (too large, or it is full) isn't left on the floor
+                        if (!_storage.Insert(slotEnt.Value, spawnedEntity, out _, storageComp: storage, playSound: false))
+                            WgStoreElsewhere(entity, spawnedEntity);
                     }
                 }
                 // WOLFGATE(Roles) START: a slot without storage (a modsuit on the back) no longer loses its starting items
