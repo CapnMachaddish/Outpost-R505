@@ -12407,3 +12407,10 @@ Entries:
   id: 100753
   time: '2026-12-15T13:13:09.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1111
+- author: NEWSUI
+  changes:
+    - type: Tweak
+      message: fully Remapped the UBM Lurker
+  id: 100754
+  time: '2026-12-15T15:14:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1128
