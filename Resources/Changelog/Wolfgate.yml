@@ -12378,3 +12378,32 @@ Entries:
   id: 100752
   time: '2026-12-15T02:02:34.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1125
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added Bioaugments, a persistent biological alternative to cyberware
+        featuring 14 mutations with three evolutionary stages each.
+    - type: Add
+      message: >-
+        Added black goo extraction from xenonid specimens, persistent banking
+        and royal jelly conversion.
+    - type: Add
+      message: >-
+        Added nine active biological abilities covering combat, mobility,
+        reconnaissance and medical support.
+    - type: Add
+      message: >-
+        Added stem cell serum, craftable serum medipens, metabolic upkeep and
+        progressive mutation rejection.
+    - type: Add
+      message: Added serum injector and mutagen suppressant crates to Medical cargo.
+    - type: Add
+      message: Added a serum reserve HUD with consumption and depletion estimates.
+    - type: Add
+      message: >-
+        Added mutation detection to health analyzers, autodocs and character
+        examination.
+  id: 100753
+  time: '2026-12-15T13:13:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1111
