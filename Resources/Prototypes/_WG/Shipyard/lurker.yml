@@ -3,9 +3,9 @@
   id: WGLurker
   parent: BaseVessel
   name: 'UBM Lurker'
-  description: 'The Lurker is an unarmed, stealth cargo ship designed to let you transport plenty of "legal" goods without attracting the attention of unwanted parties. Equipped with a multitude of thrusters, it allows you to make a quick getaway with ease. Furthermore, the Lurker utilizes a solar sail, so you need not worry about your generator giving away the presence of your cargo.'
-  price: 67202 # appraised at 33601, stealths get 200%
-  category: Small # 167 tiles
+  description: 'A unarmed stealth cargo ship designed to help you transport "legal" goods without the wrong people noticing, The Lurker is equiped with a CTLA-25 leting you flee the with ease, decent armor to help with the slow nature of stealth ships and has 40 minute of cloaking time.'
+  price: 110816 # appraised at 55408, stealths get 200%
+  category: Small # 248 tiles
   group: Syndicate # Underground
   access: Underground
   shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/lurker.yml
@@ -15,7 +15,7 @@
   - Mercenary
   - Stealth
   engine:
-  - Solar
+  - Uranium
 
 - type: gameMap
   id: WGLurker
