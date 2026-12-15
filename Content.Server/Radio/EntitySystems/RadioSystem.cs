@@ -151,6 +151,7 @@ public sealed partial class RadioSystem : EntitySystem
         message = transformEv.Message;
         messageSource = transformEv.MessageSource;
         // End Frontier
+        WgTagShipName(ref transformEv); // WOLFGATE(Shuttles): shortband calls from a player ship carry its name
 
         var name = transformEv.Name; // Frontier: evt.VoiceName<transformEv.Name
         name = FormattedMessage.EscapeText(name);
