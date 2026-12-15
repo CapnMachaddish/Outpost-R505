@@ -82,6 +82,9 @@ public sealed class WGDrydockConsoleState : BoundUserInterfaceState
     /// <summary>Whether this console charges materials instead of credits.</summary>
     public bool PaysWithMaterials;
 
+    /// <summary>What Anvilhold would charge in credits for the next repair, for a console that charges materials (#1291).</summary>
+    public int AnvilholdQuote;
+
     /// <summary>Bill of the next repair when paying with materials.</summary>
     public Dictionary<string, int> RepairMaterials = new();
 
@@ -237,6 +240,9 @@ public sealed class WGDrydockUpgradeEntry
 
     /// <summary>Price of the next refit, units the ship owns at its tier restored at the repair share.</summary>
     public int NextPrice;
+
+    /// <summary>What Anvilhold would charge in credits for the next refit, on a console that charges materials (#1291).</summary>
+    public int AnvilholdPrice;
 
     /// <summary>Bill of the next refit when paying with materials.</summary>
     public Dictionary<string, int> NextMaterials = new();

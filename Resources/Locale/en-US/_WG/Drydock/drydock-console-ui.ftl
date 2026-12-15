@@ -128,3 +128,5 @@ drydock-ui-modules-free = Free to fit.
 drydock-ui-modules-kit-needed = Needs research: { $technology }. Bring a { $kit } aboard to fit it.
 drydock-ui-modules-kit-aboard = Research: { $technology }. A { $kit } is aboard.
 drydock-ui-modules-slot-taken = Empty slot { $slot } first
+drydock-ui-repair-estimate = Repair estimate
+drydock-ui-refit-estimate = Refit estimate

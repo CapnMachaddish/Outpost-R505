@@ -216,6 +216,46 @@ public sealed class MobileDrydockTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A console that charges materials also shows what Anvilhold would charge for the same repair (#1291): priced by an
+    /// Anvilhold berth console, a credits console on the unbreakable drydock station.
+    /// </summary>
+    [Test]
+    public async Task MaterialConsoleShowsAnvilholdQuote()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var drydock = server.System<WGDrydockSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            var anvilhold = DrydockTest.CreateShip(pair, map.MapId, new Vector2(3000, 3000));
+            DrydockTest.SetFloor(pair, anvilhold, 3);
+            em.AddComponent<WGDrydockUnbreakableComponent>(anvilhold);
+            DrydockTest.SpawnAnchored(pair, anvilhold, "WGComputerDrydock", new Vector2i(0, 0));
+
+            var (console, _, ship, _) = SetUpMobileRepair(pair, map.MapId);
+            var wall = DrydockTest.SpawnAnchored(pair, ship, PlastitaniumWall, new Vector2i(2, 2));
+            server.System<ShipRepairSystem>().GenerateRepairData(ship);
+            em.DeleteEntity(wall);
+
+            var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
+            drydock.UpdateUi(console, comp, force: true);
+            Assert.That(server.System<SharedUserInterfaceSystem>().TryGetUiState<WGDrydockConsoleState>(console,
+                WGDrydockConsoleUiKey.Key, out var state), Is.True, "The console should have a state.");
+            Assert.Multiple(() =>
+            {
+                Assert.That(state!.PaysWithMaterials, Is.True);
+                Assert.That(state.RepairMaterials, Is.Not.Empty, "The repair should be billed in materials.");
+                Assert.That(state.AnvilholdQuote, Is.GreaterThan(0), "Anvilhold's credit price should be shown beside it.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A mobile crane with no stock of its own draws a repair's bill from a silo it is linked to.</summary>
     [Test]
     public async Task MaterialConsoleDrawsFromSilo()

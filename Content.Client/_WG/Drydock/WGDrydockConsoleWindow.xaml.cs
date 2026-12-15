@@ -63,6 +63,9 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     private readonly WGDrydockReadout _parts = new("drydock-ui-count-parts", counter: true);
     private readonly WGDrydockReadout _damage = new("drydock-ui-count-damage", counter: true);
     private readonly WGDrydockReadout _quote = new("drydock-ui-quote");
+
+    /// <summary>On a console that charges materials, the credit estimate for the same repair (#1291).</summary>
+    private readonly WGDrydockReadout _anvilholdQuote = new("drydock-ui-repair-estimate");
     private readonly WGDrydockReadout _salvage = new("drydock-ui-salvage");
     private readonly WGDrydockReadout _cash = new("drydock-ui-chop-cash");
     private readonly WGDrydockReadout _warrant = new("drydock-ui-chop-warrant");
@@ -155,7 +158,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Tint = Red;
         _warrant.Lit = true;
         _warrant.Value = Loc.GetString("drydock-ui-chop-warrant-text");
-        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
+        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _anvilholdQuote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
         var supplies = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, SetHeight = SupplyListHeight };
         supplies.AddChild(_supplyList);
         _suppliesPanel = Panel("drydock-ui-supplies", supplies, padding: 10, gap: 4);
@@ -315,12 +318,16 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
             _quote.SetRows(BillRows(state.RepairMaterials, state.RepairParts, state.StoredMaterials));
             _quote.Lit = billed;
             _quote.Tint = null;
+            _anvilholdQuote.Visible = !state.Working && state.AnvilholdQuote > 0;
+            _anvilholdQuote.Value = Loc.GetString("drydock-ui-credits", ("price", state.AnvilholdQuote.ToString("N0", CultureInfo.InvariantCulture)));
+            _anvilholdQuote.Lit = billed;
             RepairButton.Disabled = state.ShipName is null || state.Working || !billed || blocked;
         }
         else
         {
             // The usual price says whether there is work; the viewer is shown what they would pay for it.
             var repairPrice = ViewerQuote(state)?.RepairPrice ?? state.RepairPrice;
+            _anvilholdQuote.Visible = false;
             _quote.SetRows(null);
             _quote.Value = Loc.GetString("drydock-ui-credits", ("price", repairPrice.ToString("N0", CultureInfo.InvariantCulture)));
             _quote.Lit = state.RepairPrice > 0;
@@ -602,7 +609,14 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
             // The cost goes below the key, which is too narrow for it, one row per material.
             if (state.PaysWithMaterials)
             {
-                row.Bill.SetRows(BillRows(entry.NextMaterials, entry.NextParts, state.StoredMaterials));
+                var bill = BillRows(entry.NextMaterials, entry.NextParts, state.StoredMaterials).ToList();
+                if (entry.AnvilholdPrice > 0)
+                {
+                    bill.Add(new WGDrydockReadoutRow(Loc.GetString("drydock-ui-refit-estimate"),
+                        Loc.GetString("drydock-ui-credits", ("price", entry.AnvilholdPrice.ToString("N0", CultureInfo.InvariantCulture))), Muted));
+                }
+
+                row.Bill.SetRows(bill);
             }
             else
             {
