@@ -43,10 +43,11 @@
   id: WGMachinePartsSilo
   parent: WGBaseFabricationSilo
   name: parts silo
-  description: Stores precursor components and supplies them to linked fabrication machines. Use a component on it, or dump a bag into it, to deposit components that fabrication machines use.
+  description: Stores up to 500 stacks of precursor components and supplies them to linked fabrication machines. Use a component on it, or dump a bag into it, to deposit components that fabrication machines use.
   components:
   - type: FabricationSilo
     kind: Parts
+    maxParts: 500
   - type: Sprite
     sprite: _WG/Lathe/parts_silo.rsi
   - type: ContainerContainer

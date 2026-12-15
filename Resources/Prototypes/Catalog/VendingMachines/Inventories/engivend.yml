@@ -22,6 +22,7 @@
     NaniteApplicator: 10 # Monolith edit - Nanite applicator
     AirGrenade: 6 # Mono
     ConstructionBag: 6 # Mono
+    WGComponentBag: 6 # WOLFGATE(TradeGoods): the component bag is sold beside the construction bag (#33)
     ClothingHeadHatCone: 10 # Frontier: 4<10
   contrabandInventory:
     CowToolboxFilled: 1

@@ -180,6 +180,9 @@ public sealed partial class MagnetPickupSystem : EntitySystem
                 if (_whitelistSystem.IsWhitelistFail(storage.Whitelist, near))
                     continue;
 
+                if (_whitelistSystem.IsBlacklistPass(storage.Blacklist, near)) // WOLFGATE(TradeGoods): a blacklisted item ended the scan
+                    continue;
+
                 if (!TryComp<ItemComponent>(near, out var item))
                     continue;
 

@@ -50,5 +50,6 @@
     WGBilliardsTableFlatpack: 4294967295 # Infinite
     WGBilliardsTableLargeFlatpack: 4294967295 # Infinite
     # WOLFGATE END
+    WGFlatpackLargeAPC: 4294967295 # WOLFGATE(Power): the LAPC substation is sold ready to unpack (#1640)
     AmmoLoaderSmallFlatpack: 4294967295 # Infinite
     AmmoLoaderFlatpack: 4294967295 # Infinite

@@ -160,6 +160,12 @@
   id: WGAugmentFingerLighterFlame
   name: finger lighter
   description: A lighter built into a fingertip.
+  components:
+  # Comes out lit, so flicking the implant on gives a flame and its light at once, as bright as a zippo.
+  - type: ItemToggle
+    activated: true
+  - type: PointLight
+    radius: 1.2
 
 # The Hotaru's beam: a light laser with a little more bite.
 - type: entity

@@ -13,6 +13,10 @@
     - TauCetiBasic
     - Scratch
    # Einstein Engines - End
+  # WOLFGATE(Avali) START: Resomi preen and shed feathers like Avali (#1407)
+  - type: Preenable
+    featherPrototype: AvaliFeather
+  # WOLFGATE END
   - type: Fixtures
     fixtures:
       fix1:

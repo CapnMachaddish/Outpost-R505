@@ -477,6 +477,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Server/_Goobstation/PairedExtendable/PairedExtendableSystem.cs`](../../_Goobstation/PairedExtendable/PairedExtendableSystem.cs)
   - adds the part the extendable comes out of
   - a custom body's limb uses its own hand
+  - a busy hand is refused before the spawn, as a lit lighter heats the tile on spawning
 - [`Content.Server/_Goobstation/PairedExtendable/Systems/MantisBladesSystem.cs`](../../_Goobstation/PairedExtendable/Systems/MantisBladesSystem.cs)
   - the arm hears this one; the added and removed events are raised on the body
   - raised on the arm as it joins or leaves a body, and as it is switched on or off

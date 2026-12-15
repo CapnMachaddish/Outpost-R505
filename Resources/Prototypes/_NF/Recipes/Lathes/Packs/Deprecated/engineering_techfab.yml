@@ -94,6 +94,7 @@
   ## Clothing
     - UtilityBelt
     - ConstructionBag
+    - WGComponentBag # WOLFGATE(TradeGoods): printed beside the construction bag (#33)
     - MaterialBoxFlatpack # Mono
   ## EVA
     - ClothingOuterEVASuitEngineer

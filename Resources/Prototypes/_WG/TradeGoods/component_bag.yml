@@ -1,0 +1,61 @@
+# A construction bag for trade components: microprocessors, capacitors, bricks, electromagnets and the rest (#33, #962).
+# Sold, printed and offered as a loadout wherever the construction bag is, at the same price.
+- type: entity
+  parent: ConstructionBag
+  id: WGComponentBag
+  name: component bag
+  description: A robust bag for carrying trade components such as microprocessors, capacitors and component bricks. Magnetises any nearby components when attached to a belt.
+  components:
+  - type: Sprite
+    sprite: _NF/Objects/Specific/Engineering/construction_bag.rsi
+    layers:
+    - state: icon
+      color: "#7fb0c8"
+    - state: icon-on
+      visible: false
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: Item
+    size: Ginormous
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#7fb0c8"
+      right:
+      - state: inhand-right
+        color: "#7fb0c8"
+  - type: Clothing
+    sprite: _NF/Objects/Specific/Engineering/construction_bag.rsi
+    quickEquip: false
+    slots:
+    - belt
+    clothingVisuals:
+      belt:
+      - state: equipped-BELT
+        color: "#7fb0c8"
+  - type: Storage
+    whitelist:
+      tags:
+      - EconomyGood
+    # Matter bins are the only components that hold reagents; they stay out.
+    blacklist:
+      tags:
+      - PrizeTicket
+      components:
+      - SolutionContainerManager
+
+- type: latheRecipe
+  id: WGComponentBag
+  parent: NFBaseToolsRecipe
+  result: WGComponentBag
+  materials:
+    Steel: 500
+    Cloth: 500
+
+- type: loadout
+  id: WGContractorComponentBag
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
+  price: 0
+  equipment:
+    belt: WGComponentBag

@@ -475,6 +475,10 @@
     speed: 2
   - type: Tending
     speed: 2
+  # WOLFGATE(Wolfmed) START: the multitool can do the skin graft step, so charring needs no separate graft (#1701)
+  - type: WolfmedSkinGraft
+    speed: 2
+  # WOLFGATE END
   - type: StaticPrice # Mono
     price: 200
 

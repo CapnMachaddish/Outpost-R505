@@ -656,6 +656,7 @@
   - ContractorOreBag
   - ContractorPlantBag
   - ContractorConstructionBag
+  - WGContractorComponentBag # WOLFGATE(TradeGoods): offered beside the construction bag (#33)
   - ContractorClothingBeltMartialBlack
   - ContractorClothingBeltPunkRandomized # Punkish (Randomized visuals)
   - ContractorClothingBeltPunkRandomizedFilled # Punkish (Randomized visuals)

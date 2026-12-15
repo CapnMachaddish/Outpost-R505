@@ -168,6 +168,7 @@
   - TsfmcGlassesColonel
   - TsfmcBelt
   - TsfmcEarsCommander
+  - ContractorEncryptionKey # WOLFGATE: the colonel can pick extra keys, medical included, like the captain (#1496)
   - NfsdBoxSurvival
   - SheriffPDA
   - ContractorWallet

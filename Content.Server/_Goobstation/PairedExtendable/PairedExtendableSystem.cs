@@ -50,6 +50,14 @@ public sealed class PairedExtendableSystem : EntitySystem
             return true;
         }
 
+        // WOLFGATE(Augments) START: a busy hand is refused before the spawn, as a lit lighter heats the tile on spawning
+        if (hand.HeldEntity != null)
+        {
+            _popup.PopupEntity(Loc.GetString("paired-extendable-hand-busy"), user, user);
+            return false;
+        }
+        // WOLFGATE END
+
         newExtendable = Spawn(protoId, Transform(user).Coordinates);
         if (!_hands.TryPickup(user, newExtendable.Value, hand.Name))
         {

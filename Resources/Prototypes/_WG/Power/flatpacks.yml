@@ -1,0 +1,12 @@
+# A Large APC sold ready to unpack at Central's premium flatpack vendor (#1640).
+- type: entity
+  parent: BaseFlatpack
+  id: WGFlatpackLargeAPC
+  name: LAPC substation flatpack
+  description: A flatpack used for constructing an LAPC substation.
+  components:
+  - type: Flatpack
+    entity: LargeAPC
+  - type: StaticPrice
+    price: 1000
+    vendPrice: 10000

@@ -35,6 +35,13 @@
       - NFShipyardVoucher
       - Card # single cards
       - WGHeavyVehicleLicence # WOLFGATE(Vehicles): driving liscences go in wallets
+      # WOLFGATE START: ID cards, vehicle keys and radio encryption keys go in wallets (#454)
+      - IdCard
+      - VehicleKey # RMC vehicle keys
+      - EncryptionKey
+      tags:
+      - VehicleKey # hoverbike and ATV keys
+      # WOLFGATE END
     blacklist:
       tags:
       - Book

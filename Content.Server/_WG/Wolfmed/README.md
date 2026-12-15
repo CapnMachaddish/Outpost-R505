@@ -2161,6 +2161,7 @@ Skipped ("dirty-disposed").
   - playtest 5: the combat kit had no tourniquet. Thirteen of its fourteen cells.
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/medical.yml)
   - a chassis's blood pack, as the wall NanoMed stocks it
+  - anaesthetic gas for surgery without a trip to atmos (#1739)
   - W7: the only cure for a spread infection (W5).
   - W7: the only treatment for charring (W4).
   - the topical way to clean a wound (W5 antiseptics work by touch).
@@ -2269,6 +2270,7 @@ Skipped ("dirty-disposed").
   - ITEMS, playtest 5: 7x2, room for the tourniquet, splint, suture and painkillers.
   - medical gear only, so a kit is no longer a 7x2 pouch for anything small
   - playtest 5: 7x2 like the other kits, room for a tourniquet, a splint and an epinephrine pen.
+- [`Resources/Prototypes/Entities/Objects/Specific/Medical/surgery.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Medical/surgery.yml): the multitool can do the skin graft step, so charring needs no separate graft (#1701)
 - [`Resources/Prototypes/Entities/Objects/Specific/Research/anomaly.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Research/anomaly.yml): a blunt weapon can execute, with bludgeoning lines in place of the throat-slitting ones
 - [`Resources/Prototypes/Entities/Objects/Specific/Robotics/borg_modules.yml`](../../../Resources/Prototypes/Entities/Objects/Specific/Robotics/borg_modules.yml)
   - the field items Wolfmed's wound and IPC treatments call for

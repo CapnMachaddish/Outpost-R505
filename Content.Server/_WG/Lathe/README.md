@@ -123,6 +123,7 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/lathe.yml)
   - a robotic arm can feed parts into the storage that higher-tier recipes draw from
   - parts go in by use
+  - the hammer press plays 3.5 dB quieter, a third less loud (#38)
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Economy/economy.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/Economy/economy.yml): super components had no recipe
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml`](../../../Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml): key matches the tank solution the other components use
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml)
