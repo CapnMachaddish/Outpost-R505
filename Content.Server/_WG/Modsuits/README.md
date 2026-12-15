@@ -125,6 +125,7 @@ module that grips the void like magboots grip a hull.
 - [`Content.Shared/_WG/Modsuits/Modules/ModUtilityModuleComponents.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModUtilityModuleComponents.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModUtilityModuleSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModUtilityModuleSystem.cs)
 - [`Content.Shared/_WG/Modsuits/Modules/ModWearerEffectsSystem.cs`](../../../Content.Shared/_WG/Modsuits/Modules/ModWearerEffectsSystem.cs)
+- [`Content.Shared/_WG/Modsuits/Modules/SharedJetpackSystem.Modsuits.cs`](../../../Content.Shared/_WG/Modsuits/Modules/SharedJetpackSystem.Modsuits.cs)
 - [`Content.Shared/_WG/Modsuits/RadialSelector/RadialSelectorUi.cs`](../../../Content.Shared/_WG/Modsuits/RadialSelector/RadialSelectorUi.cs)
 - [`Content.Shared/_WG/Modsuits/Support/ClothingAutoInjectComponent.cs`](../../../Content.Shared/_WG/Modsuits/Support/ClothingAutoInjectComponent.cs)
 - [`Content.Shared/_WG/Modsuits/Support/ModifyStandingUpTimeComponent.cs`](../../../Content.Shared/_WG/Modsuits/Support/ModifyStandingUpTimeComponent.cs)
@@ -164,6 +165,7 @@ module that grips the void like magboots grip a hull.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/Modsuits/ModJetpackAtmosphereTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Modsuits/ModJetpackAtmosphereTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Modsuits/ModsuitModulesContentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Modsuits/ModsuitModulesContentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Modsuits/ModsuitModuleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Modsuits/ModsuitModuleTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Modsuits/ModSuitWindowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Modsuits/ModSuitWindowTest.cs)
