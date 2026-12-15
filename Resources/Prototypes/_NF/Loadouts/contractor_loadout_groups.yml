@@ -1469,6 +1469,7 @@
   - ContractorBasketball
   - ContractorFootball
   - ContractorBeachBall
+  - WGContractorTennisBall # WOLFGATE(TennisBall): a free trinket like the other balls
   - ContractorCrayonBox
   #- ContractorSoapNT
   # Frontier - try to mirror the upstream trinkets here, but only if they arent job role restricted in some weird way
