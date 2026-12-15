@@ -692,6 +692,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_NF/Events/events.yml`](../../Resources/Prototypes/_NF/Events/events.yml)
   - gas leak event disabled
   - vent clog event disabled
+- [`Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml`](../../Resources/Prototypes/_NF/Events/nf_bluespace_salvage_events.yml): First scrap ship!
 - [`Resources/Prototypes/_NF/Guidebook/rules.yml`](../../Resources/Prototypes/_NF/Guidebook/rules.yml): Frontier ruleset is unused, only MonolithRuleset is shown in-game and on Symphony
 - [`Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml`](../../Resources/Prototypes/_NF/Loadouts/contractor_loadout_groups.yml)
   - Adds custom armor vest and armored labcoat for vagrants

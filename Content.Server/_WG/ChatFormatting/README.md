@@ -25,6 +25,9 @@ A radio speaker, such as an intercom or a ship console, says what it hears again
 (`RadioReceiveEvent.WgRawMessage`), not the chat message's text: that is already escaped and converted, and saying it
 again would escape it a second time, so `[italic]` showed as typed.
 
+Chat no longer expands abbreviations such as omg or wtf into words: `SanitizeMessageReplaceWords` skips the upstream
+`chatsanitize` accent. Its list is left in `Resources/Prototypes/Accents/word_replacements.yml` unused.
+
 Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToBBCode`, called from `SendEntitySpeak`,
 `SendEntityWhisper`, `SendEntityDirect`, `SendEntityEmote`, `WgDeafHeard` and `SubtleSystem.TrySendSubtle`.
 
@@ -66,6 +69,7 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
   - typed markup escaped; with the speech style
   - permissive, so a stray [ no longer throws and drops the message
   - markup stripped without throwing, what's left escaped, then emphasis converted
+  - chat no longer turns abbreviations like omg into words
   - the verb reads the words, not their emphasis tags
   - callers pass player text through WgSafeSpeech first, so its only tags are emphasis
 - [`Content.Server/Radio/EntitySystems/RadioDeviceSystem.cs`](../../Radio/EntitySystems/RadioDeviceSystem.cs): the raw words; the chat message's text is already escaped and converted to markup,

@@ -1175,7 +1175,9 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         var msg = message;
 
-        msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize_Accent);
+        // WOLFGATE(ChatFormatting) START: chat no longer turns abbreviations like omg into words
+        // msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize_Accent);
+        // WOLFGATE END
 
         return msg;
     }
