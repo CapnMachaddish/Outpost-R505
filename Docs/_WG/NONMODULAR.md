@@ -444,7 +444,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - the company is passed through the constructor
   - copies keep the company
   - Synths name themselves like IPCs
-  - digits are allowed in names, as the validation regex above already allows them
+  - digits and apostrophes are allowed in names, as the validation regex above already allows them
   - count downsides first so a positive trait isn't dropped by set order
   - MemberwiseEquals - Equals(other) resolved to this override and recursed forever.
   - hash only what MemberwiseEquals compares by value
