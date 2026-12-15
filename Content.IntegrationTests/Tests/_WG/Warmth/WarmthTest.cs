@@ -16,6 +16,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
 using Content.Shared.Maps;
+using Content.Shared.Medical.Cryogenics;
 using Content.Shared.Movement.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -321,6 +322,64 @@ public sealed class WarmthTest : WolfmedGameTest
             ev = new Content.Shared.Temperature.ModifyChangedTemperatureEvent(-100f);
             SEntMan.EventBus.RaiseLocalEvent(open, ev);
             Assert.That(wetLoss, Is.GreaterThan(-ev.TemperatureDelta * 1.3f), "Wet clothes insulated as well as dry ones.");
+        });
+    }
+
+    /// <summary>
+    /// Vulpkanin and canine fur (0.6) slows only their cooling, cryo pod or not; heating and other bodies' own
+    /// protection are left alone.
+    /// </summary>
+    [Test]
+    public async Task FurSlowsOnlyAVulpkaninsCooling()
+    {
+        // No weather, so no wind chill or wetness scales the deltas.
+        var map = await Outdoors(WinterNight, null);
+        EntityUid vulpkanin = default, canine = default, human = default;
+        await Server.WaitPost(() =>
+        {
+            vulpkanin = SEntMan.SpawnEntity("MobVulpkanin", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            canine = SEntMan.SpawnEntity("WGMobCanine", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
+            human = Spawn(map, 4.5f, 0.5f);
+            var coat = SEntMan.SpawnEntity(Coat, new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
+            SEntMan.CopyComponent(coat, human, SEntMan.GetComponent<TemperatureProtectionComponent>(coat));
+            SEntMan.DeleteEntity(coat);
+        });
+
+        await Server.WaitAssertion(() =>
+        {
+            float Delta(EntityUid body, float delta)
+            {
+                if (WarmthOf(body) is { } warmth)
+                {
+                    warmth.Wetness = 0f;
+                    warmth.WindChill = 1f;
+                }
+
+                var ev = new Content.Shared.Temperature.ModifyChangedTemperatureEvent(delta);
+                SEntMan.EventBus.RaiseLocalEvent(body, ev);
+                return ev.TemperatureDelta;
+            }
+
+            var cooled = Delta(vulpkanin, -100f);
+            var warmed = Delta(vulpkanin, 100f);
+            SEntMan.AddComponent<InsideCryoPodComponent>(vulpkanin);
+            var inPod = Delta(vulpkanin, -100f);
+            SEntMan.RemoveComponent<InsideCryoPodComponent>(vulpkanin);
+            var canineCooled = Delta(canine, -100f);
+            var humanCoefficient = SEntMan.GetComponent<TemperatureProtectionComponent>(human).CoolingCoefficient;
+            var humanCooled = Delta(human, -100f);
+
+            _notes.Add($"per -100/+100 J: vulpkanin {cooled:F1}/{warmed:F1}, in a cryo pod {inPod:F1}; " +
+                       $"canine {canineCooled:F1}; human with {humanCoefficient:F2} body protection {humanCooled:F1}");
+            Assert.Multiple(() =>
+            {
+                Assert.That(cooled, Is.EqualTo(-60f).Within(0.01f), "Fur did not slow a vulpkanin's cooling to 0.6.");
+                Assert.That(warmed, Is.EqualTo(100f).Within(0.01f), "Fur changed a vulpkanin's heating.");
+                Assert.That(inPod, Is.EqualTo(-60f).Within(0.01f), "Fur did not apply inside a cryo pod.");
+                Assert.That(canineCooled, Is.EqualTo(-60f).Within(0.01f), "Fur did not slow a canine's cooling to 0.6.");
+                Assert.That(humanCoefficient, Is.LessThan(1f), "The human's copied body protection does nothing.");
+                Assert.That(humanCooled, Is.EqualTo(-100f).Within(0.01f), "A non-vulpkanin body's own protection applied.");
+            });
         });
     }
 }

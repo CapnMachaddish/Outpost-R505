@@ -122,7 +122,10 @@
   - type: Damageable
     damageModifierSet: Vulpkanin
   - type: TemperatureProtection
-    coolingCoefficient: 0.1 # fur is insulating
+    # WOLFGATE(Warmth) START: fur at 0.1 kept vulpkanin out of cryo-med range; 0.6 still gets them through a blizzard
+    # coolingCoefficient: 0.1 # fur is insulating
+    coolingCoefficient: 0.6 # fur is insulating
+    # WOLFGATE END
   - type: Vocal
     sounds:
       Male: MaleVulpkanin

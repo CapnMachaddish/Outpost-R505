@@ -116,6 +116,7 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
 
     private void OnFlatpackExamined(Entity<FlatpackComponent> ent, ref ExaminedEvent args)
     {
+        ExamineContents(ent, args); // WOLFGATE(Construction): say what the flatpack builds (#350)
         if (!args.IsInDetailsRange)
             return;
     args.PushMarkup(Loc.GetString("flatpack-examine", ("required-quality", ent.Comp.QualityNeeded))); // Mono: Not all packs use multitool

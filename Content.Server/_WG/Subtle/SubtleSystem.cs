@@ -64,7 +64,7 @@ public sealed partial class SubtleSystem : EntitySystem
     {
         if (args.User != args.Target
             || !TryComp<ActorComponent>(args.User, out var actor)
-            || !_actionBlocker.CanEmote(args.User))
+            || !CanSubtle(args.User))
             return;
 
         var session = actor.PlayerSession;
@@ -149,7 +149,7 @@ public sealed partial class SubtleSystem : EntitySystem
                 return false;
         }
 
-        if (!_actionBlocker.CanEmote(source))
+        if (!CanSubtle(source))
         {
             _popup.PopupEntity(Loc.GetString("wg-subtle-cannot-emote"), source, source);
             _refusal.Refuse(player);
