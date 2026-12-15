@@ -12467,3 +12467,14 @@ Entries:
   id: 100757
   time: '2026-12-15T16:03:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1060
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: >-
+        Added a tennis ball, sold by the Cuddly Critter vendor and in the
+        Vagrant trinkets. Hold it in your mouth, or give it to a corgi.
+    - type: Add
+      message: Chew the tennis ball while it's in your mouth. Mind your tongue.
+  id: 100758
+  time: '2026-12-15T16:04:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1069
