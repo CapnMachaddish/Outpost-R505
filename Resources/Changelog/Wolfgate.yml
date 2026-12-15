@@ -12452,3 +12452,18 @@ Entries:
   id: 100756
   time: '2026-12-15T16:03:00.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1058
+- author: FurmanSak
+  changes:
+    - type: Add
+      message: Shortband calls from a ship show the ship's name, unless its IFF is off.
+    - type: Fix
+      message: >-
+        The crew monitor no longer lists NPCs, and keeps showing disconnected
+        and dead players.
+    - type: Add
+      message: >-
+        Examining someone who has gone SSD tells you roughly how long they've
+        been gone.
+  id: 100757
+  time: '2026-12-15T16:03:49.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1060
