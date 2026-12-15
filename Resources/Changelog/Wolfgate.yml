@@ -12478,3 +12478,28 @@ Entries:
   id: 100758
   time: '2026-12-15T16:04:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1069
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Cavern stairs now take 1.5 seconds to ascend and 1 second to descend,
+        with a 3-second cooldown before turning back.
+    - type: Add
+      message: >-
+        Players can now hear and see when someone is crossing cavern stairs from
+        either level.
+    - type: Tweak
+      message: >-
+        Offensive ship weapons are disabled below planetary orbit. Mining beams
+        and defensive flares remain operational.
+    - type: Fix
+      message: >-
+        Xenonid pounces and dashes now travel their intended distance on planets
+        and in caverns.
+    - type: Tweak
+      message: >-
+        Healer salves heal up to 50 HP and cost less for smaller wounds. Resin
+        fruits now heal 25 HP for Lesser, 90 for Greater and 40 for Unstable.
+  id: 100759
+  time: '2026-12-15T17:53:02.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1133
