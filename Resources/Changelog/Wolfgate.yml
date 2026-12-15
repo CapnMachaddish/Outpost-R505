@@ -12421,3 +12421,34 @@ Entries:
   id: 100755
   time: '2026-12-15T15:26:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1131
+- author: FurmanSak
+  changes:
+    - type: Tweak
+      message: The finger lighter comes out lit and glows like a zippo.
+    - type: Tweak
+      message: Industrial presses are a third quieter.
+    - type: Tweak
+      message: The parts silo holds 500 components.
+    - type: Tweak
+      message: Wallets hold ID cards, vehicle keys and encryption keys.
+    - type: Add
+      message: Resomi can preen their feathers.
+    - type: Tweak
+      message: The TSFMC colonel can take extra encryption keys, medical included.
+    - type: Add
+      message: >-
+        An LAPC substation flatpack is sold at Central's premium flatpack
+        vendor.
+    - type: Tweak
+      message: NanoMed Plus vendors stock nitrous oxide tanks.
+    - type: Add
+      message: A camera film crate can be ordered from cargo consoles.
+    - type: Add
+      message: >-
+        A component bag for trade components, sold and printed wherever the
+        construction bag is.
+    - type: Tweak
+      message: The medical multitool can graft skin in surgery.
+  id: 100756
+  time: '2026-12-15T16:03:00.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1058
