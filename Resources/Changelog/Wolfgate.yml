@@ -12414,3 +12414,10 @@ Entries:
   id: 100754
   time: '2026-12-15T15:14:54.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1128
+- author: Layla-Veridian
+  changes:
+    - type: Tweak
+      message: Reverted the Lurker remap pending maptainer review.
+  id: 100755
+  time: '2026-12-15T15:26:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1131
