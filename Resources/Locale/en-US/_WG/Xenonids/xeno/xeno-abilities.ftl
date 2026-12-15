@@ -326,13 +326,15 @@ rmc-xeno-respawn-corpse-self = The hive has no core! We manage to emerge from ou
 rmc-xeno-respawn-corpse-others = A larva suddenly emerges from a dead husk!
 
 # Apply Salve
+ent-ActionXenoApplySalve = Apply Salve (up to 100)
+    .desc = Spend health and 2 plasma per point to heal up to 50 damage over 5 seconds. Salves stack until they cover all wounds.
 rmc-xeno-apply-salve-target-not-xeno-failure = The target cannot be healed!
 rmc-xeno-apply-salve-target-self-failure = We can't heal ourself with our own resin salve!
 rmc-xeno-apply-salve-target-hostile-failure = {$target_xeno} is hostile to our hive!
 rmc-xeno-apply-salve-target-too-far-away-failure = We can't apply our resin salve from here!
 rmc-xeno-apply-salve-target-dead-failure = {$target_xeno} is dead!
 rmc-xeno-apply-salve-target-on-fire-failure = Extinguish {$target_xeno} first or the flames will burn our resin salve away!
-rmc-xeno-apply-salve-target-full-health-failure = {$target_xeno} is already at full health!
+rmc-xeno-apply-salve-no-wounds = {$target_xeno} has no wounds that need more salve.
 
 rmc-xeno-apply-salve-self = We regurgitate our vital fluids and some plasma to create a regenerative resin salve and apply it to {$target_xeno}'s wounds. We feel weakened...
 rmc-xeno-apply-salve-target = {$healer_xeno} covers our wounds with a regenerative resin salve. We feel reinvigorated!

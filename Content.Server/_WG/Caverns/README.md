@@ -53,7 +53,10 @@ jelly patch keeps that floor at its edge. In the cavern a pinned, rock-free pad 
 the world's landing tile under the hole and, under the hole tile at the edge on the stairs side, walkable stairs up to the lip
 (rock-cut steps, ice steps or flesh ridges, CE's stone stairs recoloured per world). Players walk in and take a small fall whose damage depends on the landing tile;
 examining a shade tells them where it goes, what the air below is like and how hard the landing is. Falling is the way down;
-walking the stairs is the way back up, and down again without a fall. Pulled cargo and rescued crew follow over stairs in either direction.
+walking the stairs is the way back up, and down again without a fall. A walker takes 1.5 seconds to climb or one
+second to descend. Both landings get a sound and popup. Damage alone does not interrupt the crossing. For three
+seconds after crossing, the walker can move away but cannot start back on any cavern stairs.
+`WGCavernStairsSystem.WaitForCrossing` times the step. Pulled cargo and rescued crew follow in either direction.
 Xenonids must use Devour to carry a living non-Xenonid across levels, including a critical patient. Admins use `wgcavern` to list caverns, teleport to a gate (`tp <planet> [pad|mouth]`), list mouths,
 carve one by hand (`open`) and measure the terrain around them (`stats <planet>`: open share, connectivity on foot,
 ore share and how much of the tunnel floor is within a short walk of a light, over a 192-tile square, read from noise
@@ -139,6 +142,7 @@ the driver's stair action. The far landing loads before the hull check and can u
 - [`Content.Server/_WG/Caverns/WGCavernMouthSystem.Preclaim.cs`](WGCavernMouthSystem.Preclaim.cs)
 - [`Content.Server/_WG/Caverns/WGCavernMouthSystem.Stairs.cs`](WGCavernMouthSystem.Stairs.cs)
 - [`Content.Server/_WG/Caverns/WGCavernSampler.cs`](WGCavernSampler.cs)
+- [`Content.Server/_WG/Caverns/WGCavernStairsSystem.Crossing.cs`](WGCavernStairsSystem.Crossing.cs)
 - [`Content.Server/_WG/Caverns/WGCavernStairsSystem.cs`](WGCavernStairsSystem.cs)
 - [`Content.Server/_WG/Caverns/WGCavernStairsSystem.Pulled.cs`](WGCavernStairsSystem.Pulled.cs)
 - [`Content.Server/_WG/Caverns/WGCavernSystem.cs`](WGCavernSystem.cs)
@@ -152,6 +156,7 @@ the driver's stair action. The far landing loads before the hull check and can u
 - [`Content.Shared/_WG/Caverns/SharedWGCavernShaftSystem.cs`](../../../Content.Shared/_WG/Caverns/SharedWGCavernShaftSystem.cs)
 - [`Content.Shared/_WG/Caverns/SharedWGCavernStairsSystem.cs`](../../../Content.Shared/_WG/Caverns/SharedWGCavernStairsSystem.cs)
 - [`Content.Shared/_WG/Caverns/WGCavernAir.cs`](../../../Content.Shared/_WG/Caverns/WGCavernAir.cs)
+- [`Content.Shared/_WG/Caverns/WGCavernCrossingComponent.cs`](../../../Content.Shared/_WG/Caverns/WGCavernCrossingComponent.cs)
 - [`Content.Shared/_WG/Caverns/WGCavernLayerComponent.cs`](../../../Content.Shared/_WG/Caverns/WGCavernLayerComponent.cs)
 - [`Content.Shared/_WG/Caverns/WGCavernMouthSpec.cs`](../../../Content.Shared/_WG/Caverns/WGCavernMouthSpec.cs)
 - [`Content.Shared/_WG/Caverns/WGCavernPrototype.cs`](../../../Content.Shared/_WG/Caverns/WGCavernPrototype.cs)
@@ -300,8 +305,10 @@ the driver's stair action. The far landing loads before the hull check and can u
   - track the level above the next eye.
 - [`Content.Server/Chemistry/TileReactions/PryTileReaction.cs`](../../Chemistry/TileReactions/PryTileReaction.cs): acid never opens ground over a cavern that no tool can dig, such as Aerumna's chromite.
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs)
+  - time a stair descent without delaying falls
   - stepping down onto stairs is not a fall
   - ground over a cavern is a ceiling even where it isn't loaded
+  - wait at the top until the climb finishes
 - [`Resources/Prototypes/Entities/Mobs/NPCs/elemental.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/elemental.yml): no BaseMob parent, so crabs and golems couldn't walk up stairs
 - [`Resources/Prototypes/Entities/Mobs/NPCs/silicon.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/silicon.yml): no BaseMob parent, so bots couldn't walk up stairs
 - [`Resources/Prototypes/Entities/Mobs/Player/guardian.yml`](../../../Resources/Prototypes/Entities/Mobs/Player/guardian.yml): no BaseMob parent, so guardians couldn't walk up stairs

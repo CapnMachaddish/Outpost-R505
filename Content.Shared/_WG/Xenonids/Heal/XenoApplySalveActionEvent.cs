@@ -28,7 +28,7 @@ public sealed partial class XenoApplySalveActionEvent : EntityTargetActionEvent
     public FixedPoint2 DamageTakenModifier = 0.75F;
 
     [DataField]
-    public FixedPoint2 StandardHealAmount = 100F;
+    public FixedPoint2 StandardHealAmount = 50F;
 
     [DataField]
     public FixedPoint2 SmallHealAmount = 15F;

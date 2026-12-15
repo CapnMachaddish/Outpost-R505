@@ -283,7 +283,7 @@
     chance: 0.30
   - type: XenoEnergy
     alert: XenoEnergyHealer
-    max: 7500
+    max: 5000 # 100 full salves, measured in health transferred
     gain: 0
     gainAttack: 0
     gainAttackDowned: 0

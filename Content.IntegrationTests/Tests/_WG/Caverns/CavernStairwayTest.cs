@@ -87,6 +87,7 @@ public sealed class CavernStairwayTest
                 await server.WaitRunTicks(30);
                 await AssertStands(pair, mob, world.Ground, top, changes, $"{surfaceId}: walking up the gate stairs");
 
+                await server.WaitRunTicks(pair.SecondsToTicks(3f));
                 changes = await Walk(pair, mob, TileCentre(top), TileCentre(foot));
                 await server.WaitRunTicks(30);
                 await AssertStands(pair, mob, world.Cavern, foot, changes, $"{surfaceId}: walking down the gate stairs");
@@ -213,6 +214,7 @@ public sealed class CavernStairwayTest
             if (pilot.Valid)
                 await server.WaitAssertion(() => Assert.That(entMan.GetComponent<TransformComponent>(pilot).MapUid, Is.EqualTo(world.Ground)));
 
+            await server.WaitRunTicks(pair.SecondsToTicks(3f));
             changes = await Walk(pair, mob, TileCentre(exit), TileCentre(foot));
             await server.WaitRunTicks(30);
             await AssertStands(pair, mob, world.Cavern, foot, changes, "Walking down an opened hole's stairs");
@@ -373,6 +375,7 @@ public sealed class CavernStairwayTest
 
             await server.WaitPost(() => transform.SetWorldPosition(mob, position));
             await server.WaitRunTicks(2);
+            await WaitForStep(pair, mob);
             await server.WaitPost(() =>
             {
                 var now = entMan.GetComponent<TransformComponent>(mob).MapUid;

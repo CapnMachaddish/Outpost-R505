@@ -11,6 +11,7 @@ using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._WG.Caverns;
 using Content.Shared._WG.Planets.Parachute;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
@@ -110,6 +111,7 @@ public sealed class CavernRampTest
                 await server.WaitRunTicks(30);
                 await AssertStands(pair, mob, world.Ground, index + up, changes, $"{facing}: walking up");
 
+                await server.WaitRunTicks(pair.SecondsToTicks(3f));
                 changes = await Walk(pair, mob, top, foot);
                 await server.WaitRunTicks(30);
                 await AssertStands(pair, mob, world.Cavern, index - up, changes, $"{facing}: walking down");
@@ -200,6 +202,71 @@ public sealed class CavernRampTest
             await Teardown(pair, world);
         }
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Walkers commit on their original map, keep climbing through damage and cannot immediately reverse.</summary>
+    [TestCase(Mob)]
+    [TestCase("CMXenoRunner")]
+    public async Task TimedCrossing(string prototype)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var transform = server.System<SharedTransformSystem>();
+        var blocker = server.System<ActionBlockerSystem>();
+        await EnableCaverns(pair);
+        await DisableClaims(pair);
+        var world = await BuildWorld(pair, Surface);
+        try
+        {
+            await LoadBoth(pair, world, Site - new Vector2i(8, 8), Site + new Vector2i(8, 8));
+            await ClearSite(pair, world, Site, 3);
+            await SpawnStairs(pair, world, Site, Direction.South);
+            var foot = TileCentre(Site - new Vector2i(0, 1));
+            var high = TileCentre(Site) + Vector2.UnitY * 0.2f;
+            var low = TileCentre(Site) - Vector2.UnitY * 0.2f;
+            EntityUid walker = default;
+            await server.WaitPost(() => walker = em.SpawnEntity(prototype, new EntityCoordinates(world.Cavern, foot)));
+            await server.WaitRunTicks(5);
+
+            async Task Check(EntityUid level, bool held)
+            {
+                await server.WaitAssertion(() =>
+                {
+                    Assert.That(em.GetComponent<TransformComponent>(walker).MapUid, Is.EqualTo(level));
+                    Assert.That(em.HasComponent<WGCavernCrossingComponent>(walker), Is.EqualTo(held));
+                    Assert.That(blocker.CanMove(walker), Is.EqualTo(!held));
+                });
+            }
+
+            await server.WaitPost(() => transform.SetWorldPosition(walker, high));
+            await server.WaitRunTicks(pair.SecondsToTicks(0.5f));
+            await Check(world.Cavern, true);
+            await server.WaitPost(() => transform.SetWorldPosition(walker, foot));
+            await server.WaitRunTicks(5);
+            await Check(world.Cavern, false);
+
+            await server.WaitPost(() => transform.SetWorldPosition(walker, high));
+            await server.WaitRunTicks(pair.SecondsToTicks(1.2f));
+            await Check(world.Cavern, true);
+            await server.WaitPost(() => server.System<DamageableSystem>().TryChangeDamage(walker,
+                new DamageSpecifier { DamageDict = { ["Blunt"] = 2 } }));
+            await server.WaitRunTicks(pair.SecondsToTicks(0.45f));
+            await Check(world.Ground, false);
+
+            await server.WaitPost(() => transform.SetWorldPosition(walker, low));
+            await server.WaitRunTicks(pair.SecondsToTicks(2.5f));
+            await Check(world.Ground, false);
+            await server.WaitRunTicks(pair.SecondsToTicks(1.1f));
+            await Check(world.Ground, true);
+            await server.WaitRunTicks(pair.SecondsToTicks(0.5f));
+            await Check(world.Cavern, false);
+        }
+        finally
+        {
+            await Teardown(pair, world);
+        }
         await pair.CleanReturnAsync();
     }
 
@@ -352,6 +419,7 @@ public sealed class CavernRampTest
             await Walk(pair, mob, TileCentre(Site + new Vector2i(0, 1)), above);
             await AssertFollowed(world.Ground, "A tile past the top");
 
+            await server.WaitRunTicks(pair.SecondsToTicks(3f));
             await Walk(pair, mob, above, TileCentre(Site - new Vector2i(0, 2)));
             await AssertFollowed(world.Cavern, "Back at the bottom");
         }
@@ -466,6 +534,7 @@ public sealed class CavernRampTest
 
                 await server.WaitPost(() => transform.SetWorldPosition(mob, position));
                 await server.WaitRunTicks(1);
+                await WaitForStep(pair, mob);
             }
 
             await server.WaitRunTicks(30);
@@ -1169,6 +1238,7 @@ public sealed class CavernRampTest
 
             await server.WaitPost(() => transform.SetWorldPosition(mob, position));
             await server.WaitRunTicks(2);
+            await WaitForStep(pair, mob);
             await server.WaitPost(() =>
             {
                 var now = entMan.GetComponent<TransformComponent>(mob).MapUid;

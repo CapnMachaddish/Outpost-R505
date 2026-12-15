@@ -24,6 +24,10 @@ public sealed partial class XenoHealStack
     [DataField]
     public FixedPoint2 HealAmount;
 
+    /// <summary>Fraction left over when dividing a salve across ticks.</summary>
+    [DataField]
+    public FixedPoint2 LastTickExtra;
+
     [DataField]
     public int Charges;
 

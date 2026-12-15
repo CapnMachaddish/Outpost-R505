@@ -1,4 +1,5 @@
 using Content.Server.Administration.Logs;
+using Content.Shared._CE.ZLevels.Core.EntitySystems;
 using Content.Shared._WG.Caverns;
 using Content.Shared.Database;
 using Content.Shared.Examine;
@@ -39,6 +40,7 @@ public sealed partial class WGCavernStairsSystem : SharedWGCavernStairsSystem
         SubscribeLocalEvent<WGCavernStairsComponent, EntityTerminatingEvent>(OnTerminating);
         SubscribeLocalEvent<WGCavernStairsComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<PullerComponent, PullStoppedMessage>(OnPullStopped);
+        SubscribeLocalEvent<WGCavernCrossingComponent, CEZLevelMapMoveEvent>(OnCrossed);
     }
 
     /// <inheritdoc/>
@@ -47,6 +49,7 @@ public sealed partial class WGCavernStairsSystem : SharedWGCavernStairsSystem
         base.Update(frameTime);
 
         UpdatePulled();
+        UpdateCrossings();
 
         if (_timing.CurTime < _nextRetry)
             return;

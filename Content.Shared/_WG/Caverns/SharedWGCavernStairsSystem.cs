@@ -1,3 +1,5 @@
+using Content.Shared.ActionBlocker;
+using Content.Shared.Movement.Events;
 using Robust.Shared.Map;
 
 namespace Content.Shared._WG.Caverns;
@@ -6,6 +8,25 @@ namespace Content.Shared._WG.Caverns;
 public abstract partial class SharedWGCavernStairsSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+
+    /// <inheritdoc/>
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WGCavernCrossingComponent, ComponentStartup>((uid, _, _) => _blocker.UpdateCanMove(uid));
+        SubscribeLocalEvent<WGCavernCrossingComponent, ComponentShutdown>((uid, _, _) => _blocker.UpdateCanMove(uid));
+        SubscribeLocalEvent<WGCavernCrossingComponent, UpdateCanMoveEvent>(OnCanMove);
+    }
+
+    private void OnCanMove(Entity<WGCavernCrossingComponent> ent, ref UpdateCanMoveEvent args)
+    {
+        if (ent.Comp.LifeStage <= ComponentLifeStage.Running)
+            args.Cancel();
+    }
+
+    /// <summary>Clients wait for the authoritative map change instead of predicting an instant crossing.</summary>
+    public virtual bool WaitForCrossing(EntityUid walker, EntityUid source, EntityUid destination, int direction) => true;
 
     /// <summary>Whether stairs facing a direction may be built at a location; a client knows only that it is a cavern.</summary>
     public virtual bool CanBuild(EntityUid user, EntityCoordinates location, Direction direction)

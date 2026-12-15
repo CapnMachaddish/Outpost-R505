@@ -5,6 +5,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Puppet;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.Tests._WG.Subtle;
 
@@ -13,6 +14,15 @@ namespace Content.IntegrationTests.Tests._WG.Subtle;
 [TestOf(typeof(SubtleSystem))]
 public sealed class SubtleSleepTest
 {
+    /// <summary>Check emote permissions in the same tick as sleep, before simulation can wake the mob.</summary>
+    private static EntityUid SpawnSleepingHuman(IEntityManager entMan, EntityCoordinates coordinates)
+    {
+        var mob = entMan.SpawnEntity("MobHuman", coordinates);
+        Assert.That(entMan.System<SleepingSystem>().TrySleeping(mob), Is.True, "The mob didn't fall asleep.");
+        Assert.That(entMan.HasComponent<SleepingComponent>(mob), Is.True);
+        return mob;
+    }
+
     [Test]
     public async Task SubtleWorksAsleepButNotInCrit()
     {
@@ -20,17 +30,10 @@ public sealed class SubtleSleepTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
-        var mob = EntityUid.Invalid;
-
-        await server.WaitPost(() =>
-        {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            Assert.That(entMan.System<SleepingSystem>().TrySleeping(mob), Is.True, "The mob didn't fall asleep.");
-        });
-        await pair.RunTicksSync(2);
 
         await server.WaitAssertion(() =>
         {
+            var mob = SpawnSleepingHuman(entMan, map.GridCoords);
             var subtle = entMan.System<SubtleSystem>();
             Assert.Multiple(() =>
             {
@@ -53,17 +56,10 @@ public sealed class SubtleSleepTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
-        var mob = EntityUid.Invalid;
-
-        await server.WaitPost(() =>
-        {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            Assert.That(entMan.System<SleepingSystem>().TrySleeping(mob), Is.True, "The mob didn't fall asleep.");
-        });
-        await pair.RunTicksSync(2);
 
         await server.WaitAssertion(() =>
         {
+            var mob = SpawnSleepingHuman(entMan, map.GridCoords);
             var subtle = entMan.System<SubtleSystem>();
             Assert.That(subtle.CanSubtle(mob), Is.True, "A sleeping body should be able to Subtle.");
 

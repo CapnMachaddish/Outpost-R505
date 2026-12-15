@@ -8,6 +8,7 @@ namespace Content.Server._Mono.FireControl;
 public sealed partial class FireControlSystem
 {
     [Dependency] private WGTurretTraverseSystem _wgTraverse = default!;
+    [Dependency] private WGPlanetFireSystem _wgPlanetFire = default!;
 
     /// <summary>Distance from the weapon to the farthest corner of its grid's bounds, plus a tile; unbounded off a grid.</summary>
     private float WgGridReach(TransformComponent xform)

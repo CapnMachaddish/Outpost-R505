@@ -1,5 +1,9 @@
 # ShipCombat
 
+Ship guns work in space and orbit. `WGPlanetFireSystem` blocks them on the surface, in the atmosphere and in transit
+between planet layers. Fire control checks each mount before starting a burst and the shot event catches queued and
+signal-triggered shots. Flares and mining beams still work, even in a mixed selection.
+
 Ship gun turn rates. A rotating ship gun (`FireControlRotate`) with `WGTurretTraverse` turns toward its target at
 `turnRate` degrees per second and holds fire until it is within `tolerance` degrees (3 by default) of the target
 bearing. Gunnery consoles, the cockpit and NPC gunners all fire through `FireControlSystem.AttemptFire`, so held or
@@ -21,6 +25,7 @@ T3 50, T4 30 and T5 20 degrees per second. Guns without a tier parent and fixed 
 ### Server
 
 - [`Content.Server/_WG/ShipCombat/FireControlSystem.Traverse.cs`](FireControlSystem.Traverse.cs)
+- [`Content.Server/_WG/ShipCombat/WGPlanetFireSystem.cs`](WGPlanetFireSystem.cs)
 - [`Content.Server/_WG/ShipCombat/WGTurretTraverseComponent.cs`](WGTurretTraverseComponent.cs)
 - [`Content.Server/_WG/ShipCombat/WGTurretTraverseSystem.cs`](WGTurretTraverseSystem.cs)
 
@@ -32,10 +37,17 @@ T3 50, T4 30 and T5 20 degrees per second. Guns without a tier parent and fixed 
 
 - [`Content.IntegrationTests/Tests/_WG/ShipCombat/WGTurretTraverseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipCombat/WGTurretTraverseTest.cs)
 
+### Localization
+
+- [`Resources/Locale/en-US/_WG/ShipCombat/fire-control.ftl`](../../../Resources/Locale/en-US/_WG/ShipCombat/fire-control.ftl)
+
 ## Non-modular edits
 
 - [`Content.Client/_Mono/FireControl/UI/FireControlConsoleBoundUserInterface.cs`](../../../Content.Client/_Mono/FireControl/UI/FireControlConsoleBoundUserInterface.cs): selected guns with a turn rate follow the cursor before firing.
-- [`Content.Server/_Mono/FireControl/FireControlSystem.cs`](../../_Mono/FireControl/FireControlSystem.cs): a gun with a turn rate turns toward the target and holds fire until laid on it.
+- [`Content.Server/_Mono/FireControl/FireControlSystem.Console.cs`](../../_Mono/FireControl/FireControlSystem.Console.cs): warn each gunner independently of the console log interval
+- [`Content.Server/_Mono/FireControl/FireControlSystem.cs`](../../_Mono/FireControl/FireControlSystem.cs)
+  - check direct fire before spending the cooldown
+  - a gun with a turn rate turns toward the target and holds fire until laid on it.
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/base_launcher.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/base_launcher.yml): rotating guns of this class turn at a limited rate.
 
 <!-- WOLFGATE-GENERATED END -->

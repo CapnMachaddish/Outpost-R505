@@ -497,7 +497,7 @@ public sealed partial class FireControlSystem : EntitySystem
             return false;
 
         // Check if the weapon is ready to fire
-        if (!CanFire(weapon, comp, noServer))
+        if (!CanFire(weapon, comp, noServer) || _wgPlanetFire.Restricted(weapon)) // WOLFGATE(ShipCombat): check direct fire before spending the cooldown
             return false;
 
         // Get weapon and target positions

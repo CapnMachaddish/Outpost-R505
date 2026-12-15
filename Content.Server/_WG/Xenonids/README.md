@@ -1230,6 +1230,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoParalyzingSlashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoParalyzingSlashTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteVariantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteVariantTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Combat.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Combat.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Underground.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Underground.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoQueenEyeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoQueenEyeTest.cs)
@@ -1791,6 +1792,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
   - wild xenos leave nested hosts alone
 - [`Content.Server/Shuttles/Systems/ThrusterSystem.cs`](../../Shuttles/Systems/ThrusterSystem.cs): a xeno has complex interaction for its hive, not for a ship's controls
 - [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../Weapons/Melee/MeleeWeaponSystem.cs): a xeno's own fail chance and the held item's malus don't stack
+- [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs): preserve airborne leaps until the leap system lands them
 - [`Content.Shared/Doors/Systems/SharedDoorSystem.Bolts.cs`](../../../Content.Shared/Doors/Systems/SharedDoorSystem.Bolts.cs): resin doors are airlocks without bolts; no error spam
 - [`Content.Shared/Eye/VisibilityFlags.cs`](../../../Content.Shared/Eye/VisibilityFlags.cs): things only xenos see
 - [`Content.Shared/Interaction/SharedInteractionSystem.cs`](../../../Content.Shared/Interaction/SharedInteractionSystem.cs): devoured mobs and devouring xenos override combat-mode interaction

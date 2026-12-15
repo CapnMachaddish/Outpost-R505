@@ -88,7 +88,7 @@
     canConsumeAtFull: false
     outlineColor: "#17991b80"
   - type: XenoFruitHeal
-    healAmount: 50
+    healAmount: 25
 
 - type: entity
   parent: XenoFruitLesser
@@ -105,11 +105,11 @@
     canConsumeAtFull: false
     color: "#17991B"
   - type: XenoFruitHeal
-    healAmount: 75
+    healAmount: 40
   - type: XenoFruitRegen
-    tickCount: 5      # 100 health over 5 seconds
+    tickCount: 5
     tickPeriod: 1
-    regenPerTick: 20
+    regenPerTick: 10
 
 - type: entity
   parent: XenoFruitBase
@@ -127,9 +127,9 @@
     color: "#179973"
     outlineColor: "#17997280"
   - type: XenoFruitRegen
-    tickCount: 15     # 75 health over 15 seconds
-    tickPeriod: 1
-    regenPerTick: 5
+    tickCount: 10
+    tickPeriod: 1.5
+    regenPerTick: 4
   - type: XenoFruitShield
     duration: 60
     shieldAmount: 200

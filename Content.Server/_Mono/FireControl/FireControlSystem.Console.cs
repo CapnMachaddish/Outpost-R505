@@ -144,6 +144,7 @@ public sealed partial class FireControlSystem : EntitySystem
             return;
 
         _wgHack.WarnGunner(uid, args.Actor, args.Selected, args.Coordinates); // WOLFGATE(BoardingAction): tell the gunner why locked guns stay silent.
+        _wgPlanetFire.WarnGunner(uid, args.Actor, server, args.Selected); // WOLFGATE(ShipCombat): warn each gunner independently of the console log interval
 
         // WOLFGATE(LockOn): hand the ship's lock to the weapons this command fires.
         WgLockOnMarkFire(uid, args.Selected);

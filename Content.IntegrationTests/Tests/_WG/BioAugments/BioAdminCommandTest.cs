@@ -66,12 +66,20 @@ public sealed class BioAdminCommandTest
         var proto = server.ResolveDependency<IPrototypeManager>();
         var bio = server.System<WGBioAugmentSystem>();
         var map = await pair.CreateTestMap();
+        var player = pair.Player!;
+        // The grant checks the saved slot as well as the body. A random profile can be synthetic.
+        var prefs = server.ResolveDependency<IServerPreferencesManager>();
+        Task save = default!;
+        await server.WaitPost(() => save = prefs.SetProfile(player.UserId, 0,
+            HumanoidCharacterProfile.DefaultWithSpecies("Human")));
+        await PoolManager.WaitUntil(server, () => save.IsCompleted, 300);
+        await save;
+
         await server.WaitAssertion(() =>
         {
             var mob = entities.SpawnAtPosition("MobHuman", map.GridCoords);
             const string name = "Alex Morgan";
             server.System<MetaDataSystem>().SetEntityName(mob, name);
-            var player = pair.Player!;
             var hardware = server.System<WGAugmentSystem>();
             server.PlayerMan.SetAttachedEntity(player, mob);
             void Deploy(EntityUid body) =>
