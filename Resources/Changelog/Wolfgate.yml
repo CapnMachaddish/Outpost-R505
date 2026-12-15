@@ -12359,3 +12359,12 @@ Entries:
   id: 100750
   time: '2026-12-14T20:49:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1067
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        A modsuit's ion jetpack now cuts out when a ship carries you down into a
+        planet's atmosphere, as other jetpacks do.
+  id: 100751
+  time: '2026-12-15T01:49:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1117
