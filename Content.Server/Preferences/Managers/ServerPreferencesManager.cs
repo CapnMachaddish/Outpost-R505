@@ -192,7 +192,19 @@ namespace Content.Server.Preferences.Managers
             // WOLFGATE END
 
             if (ShouldStorePrefs(session.Channel.AuthType))
+            {
+                // WOLFGATE(BioAugments) START: serialize a concurrent save behind the pending goo credit
+                if (_gooWrites.TryGetValue((userId, slot), out var deposit))
+                {
+                    await deposit.Task;
+                    if (prefsData.Prefs?.Characters.GetValueOrDefault(slot) is not { } latest)
+                        return;
+
+                    profile = latest;
+                }
+                // WOLFGATE END
                 await _db.SaveCharacterSlotAsync(userId, profile, slot);
+            }
 
             // WOLFGATE(Augments): the creator shows the balance, unlocks and dropped augments the save left
             if (wgAugmentsSettled)

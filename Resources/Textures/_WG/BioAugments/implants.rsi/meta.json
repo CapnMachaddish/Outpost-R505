@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Art direction by Happyowl93. Source in Tools/_WG/BioAugments/build_sprites.py",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "heart"
+    },
+    {
+      "name": "membrane"
+    },
+    {
+      "name": "muscle"
+    },
+    {
+      "name": "dermis"
+    },
+    {
+      "name": "mycelium"
+    },
+    {
+      "name": "surge"
+    },
+    {
+      "name": "clot"
+    },
+    {
+      "name": "sense"
+    },
+    {
+      "name": "spines"
+    },
+    {
+      "name": "tendril"
+    },
+    {
+      "name": "transfusion"
+    },
+    {
+      "name": "acid"
+    },
+    {
+      "name": "shroud"
+    },
+    {
+      "name": "boil"
+    },
+    {
+      "name": "goo"
+    }
+  ]
+}

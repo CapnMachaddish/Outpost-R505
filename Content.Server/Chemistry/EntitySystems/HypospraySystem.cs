@@ -211,7 +211,13 @@ public sealed partial class HypospraySystem : SharedHypospraySystem
         if (!targetSolution.CanAddSolution(removedSolution))
             return true;
         _reactiveSystem.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
-        _solutionContainers.TryAddSolution(targetSoln.Value, removedSolution);
+        // WOLFGATE(BioAugments) START: notify the injector only after the actual dose reaches the final target
+        if (_solutionContainers.TryAddSolution(targetSoln.Value, removedSolution))
+        {
+            var injected = new Content.Server._WG.BioAugments.WGHyposprayInjectedEvent(target, removedSolution);
+            RaiseLocalEvent(uid, ref injected);
+        }
+        // WOLFGATE END
 
         var ev = new TransferDnaEvent { Donor = target, Recipient = uid };
         RaiseLocalEvent(target, ref ev);

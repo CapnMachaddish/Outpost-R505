@@ -361,6 +361,11 @@ namespace Content.Server.Database
                 CyborgDescription = profile.CyborgDescription ?? string.Empty, // WOLFGATE(Cyborgs)
                 LegStance = (LegStance) profile.LegStance, // WOLFGATE(LegStyle)
                 Biotype = (WGBiotype) profile.Biotype, // WOLFGATE(Biotype)
+                // WOLFGATE(BioAugments) START: load the character's bank separately from their tissue
+                BankedGoo = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Goo:", StringComparison.Ordinal))?[4..],
+                    out var doses) ? Math.Max(0, doses) : 0,
+                // WOLFGATE END
+                BioAugments = profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Bio:", StringComparison.Ordinal)) ?? "", // WOLFGATE(BioAugments): read the reserved mutation entry
                 Augments = WGAugmentRules.FromStored(profile.Augments), // WOLFGATE(Augments)
                 AugmentImplants = WGAugmentRules.ImplantsFromStored(profile.Augments), // WOLFGATE(Augments)
                 AugmentUnlocks = WGAugmentRules.UnlocksFromStored(profile.AugmentUnlocks), // WOLFGATE(Augments)
@@ -417,6 +422,12 @@ namespace Content.Server.Database
             profile.LegStance = (int) humanoid.LegStance; // WOLFGATE(LegStyle)
             profile.Biotype = (int) humanoid.Biotype; // WOLFGATE(Biotype)
             profile.Augments = WGAugmentRules.ToStored(humanoid.Augments, humanoid.AugmentImplants); // WOLFGATE(Augments)
+            // WOLFGATE(BioAugments) START: keep the reserve in the same transaction as cyberware
+            if (humanoid.BankedGoo > 0)
+                profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + $"Goo:{humanoid.BankedGoo}";
+            if (humanoid.BioAugments.Length > 0)
+                profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + humanoid.BioAugments;
+            // WOLFGATE END
             profile.AugmentUnlocks = WGAugmentRules.ToStored(humanoid.AugmentUnlocks, humanoid.AugmentFound); // WOLFGATE(Augments)
             profile.BloodColor = WGBloodColourRules.ToStored(humanoid.BloodColor); // WOLFGATE(BloodColour)
             profile.BloodChemistry = WGBloodChemistryRules.ToStored(humanoid.BloodChemistry); // WOLFGATE(BloodChemistry)

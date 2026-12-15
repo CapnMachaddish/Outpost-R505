@@ -3,7 +3,7 @@ reagent-desc-wg-royal-jelly = Pale jelly scraped from a hive core. It knits brui
 wg-royal-jelly-heart-races = Your heart races.
 
 ent-WGXenoRoyalJellyJar = jar of royal jelly
-    .desc = Royal jelly from a xenonid hive core, sealed in a jar. A strong healer with a cost to the heart. Researchers pay well for it.
+    .desc = Royal jelly from a xenonid hive core, sealed in a jar. A strong healer with a cost to the heart. Researchers pay well for it. Mix it with black goo in a container to turn every unit of jelly into a unit of goo.
 
 ent-WGXenoEggStasisCase = egg stasis case
     .desc = A powered specimen case. Use it on a dormant xenonid egg to seal the egg inside.
@@ -22,13 +22,13 @@ wg-xeno-egg-stasis-hatched = The stasis case bursts open!
 wg-xeno-egg-stasis-verb-break = Break the seal
 
 ent-WGXenoHeartSpecimenT1 = xenonid heart specimen
-    .desc = A small acidic heart cut whole from a xenonid. A research server can learn from it.
+    .desc = A small acidic heart cut whole from a xenonid. A research server can learn from it. Grind it for 15u of black goo.
 ent-WGXenoHeartSpecimenT2 = xenonid heart specimen
-    .desc = An acidic heart cut whole from a xenonid. A research server can learn a good deal from it.
+    .desc = An acidic heart cut whole from a xenonid. A research server can learn a good deal from it. Grind it for 35u of black goo.
 ent-WGXenoHeartSpecimenT3 = xenonid heart specimen
-    .desc = A large acidic heart cut whole from a xenonid. A research server can learn a great deal from it.
+    .desc = A large acidic heart cut whole from a xenonid. A research server can learn a great deal from it. Grind it for 75u of black goo.
 ent-WGXenoHeartSpecimenTQ = royal heart specimen
-    .desc = The enormous heart of a xenonid queen or king, cut out whole. A research server can learn more from it than from almost anything else.
+    .desc = The enormous heart of a xenonid queen or king, cut out whole. A research server can learn more from it than from almost anything else. Grind it for 200u of black goo.
 
 wg-xeno-dissect-verb = Dissect
 wg-xeno-dissect-need-scalpel = You need a scalpel or another slicing tool.

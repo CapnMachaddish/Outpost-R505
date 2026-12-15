@@ -113,7 +113,8 @@ Wild guards validate targets before using abilities and wait seven seconds after
 Overlapping nodes of the same hive and strength can keep weeds alive when a node falls.
 Wild guards use their existing actions against the AI target until a ghost takes over.
 
-Dissection also yields a blood sample per body (7,500 research points). Mature wild cores
+Dissection also yields a blood sample per body (7,500 research points). A reagent grinder can extract 15u of
+black goo from the sample or 15–350u from a heart, consuming the specimen. Mature wild cores
 drop one plasma sample per level above two (15,000 points each). The Blood Queen's heart
 is worth 200,000 points or 150,000 credits. Sample repeats diminish independently of hearts.
 

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Content.Client._WG.Augments.UI;
 using Content.Client.Lobby;
 using Content.Server._NF.CryoSleep;
 using Content.Server._WG.Augments;
@@ -221,7 +222,22 @@ public sealed class AugmentRespawnTest
         // Went into cryo alive, then back to the lobby, which deletes the stored body: the eyes are kept.
         (mind, mob, played) = await Spawn();
         await server.WaitPost(() => entities.EventBus.RaiseLocalEvent(mob, new CryosleepBeforeMindRemovedEvent(mob, userId), true));
+        await pair.RunTicksSync(5);
+        WGAugmentEditor editor = default!;
+        await client.WaitAssertion(() =>
+        {
+            editor = new WGAugmentEditor();
+            editor.SetBioSlot(slot);
+            Assert.That(editor.BioLocked, Is.True, "A character that can still wake up must stay locked.");
+        });
         await Clean(mind, mob);
+        await pair.RunTicksSync(5);
+        await client.WaitAssertion(() =>
+        {
+            editor.UpdateLiveBio();
+            Assert.That(editor.BioLocked, Is.False, "The discarded cryo body must no longer block mutation purchases.");
+            editor.Dispose();
+        });
         await Run(() => augments.SaveAllAtRoundEnd());
         await server.WaitAssertion(() =>
         {

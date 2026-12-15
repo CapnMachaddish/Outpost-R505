@@ -423,6 +423,10 @@ public sealed partial class BloodstreamSystem : EntitySystem
         // since we also wanna handle moving it to the temporary solution
         // and then spilling it if necessary.
         var newSol = _solutionContainerSystem.SplitSolution(component.BloodSolution.Value, -amount);
+        // WOLFGATE(BioAugments) START: charge the reserve for actual bleeding
+        var lost = new Content.Server._WG.BioAugments.WGBloodLostEvent(newSol.Volume);
+        RaiseLocalEvent(uid, ref lost);
+        // WOLFGATE END
 
         if (!_solutionContainerSystem.ResolveSolution(uid, component.BloodTemporarySolutionName, ref component.TemporarySolution, out var tempSolution))
             return true;

@@ -1,0 +1,221 @@
+- type: wgBioAugment
+  id: WGRegenerativeMycelium
+  name: wg-bio-regen
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: mycelium }
+  description: wg-bio-regen-desc
+
+- type: wgBioAugment
+  id: WGChitinousDermis
+  name: wg-bio-shell
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: dermis }
+  description: wg-bio-shell-desc
+
+- type: wgBioAugment
+  id: WGHyperplasticMusculature
+  name: wg-bio-muscle
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: muscle }
+  description: wg-bio-muscle-desc
+
+- type: wgBioAugment
+  id: WGNictitatingMembrane
+  name: wg-bio-eyes
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: membrane }
+  description: wg-bio-eyes-desc
+
+- type: wgBioAugment
+  id: WGSecondaryHeart
+  name: wg-bio-heart
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: heart }
+  description: wg-bio-heart-desc
+
+- type: wgBioAugment
+  id: WGAdrenalGlands
+  name: wg-bio-surge
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: surge }
+  description: wg-bio-surge-desc
+  actions: [ WGActionBioSurge ]
+
+- type: entity
+  id: WGActionBioSurge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 45
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: surge }
+    event: !type:WGBioSurgeEvent
+
+- type: wgBioAugment
+  id: WGCoagulantGlands
+  name: wg-bio-clot
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: clot }
+  description: wg-bio-clot-desc
+  actions: [ WGActionBioClot ]
+
+- type: entity
+  id: WGActionBioClot
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 60
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: clot }
+    event: !type:WGBioClotEvent
+
+- type: wgBioAugment
+  id: WGPulseSense
+  name: wg-bio-sense
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: sense }
+  description: wg-bio-sense-desc
+  actions: [ WGActionBioSense ]
+
+- type: entity
+  id: WGActionBioSense
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 30
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: sense }
+    event: !type:WGBioSenseEvent
+
+- type: reagent
+  id: WGBlackGoo
+  name: wg-bio-goo
+  desc: wg-bio-reagent-desc
+  group: Biological
+  physicalDesc: reagent-physical-desc-gloopy
+  flavor: bitter
+  color: "#241c34"
+  # The bioaugment system handles exposure on unmodified hosts.
+  metabolisms: {}
+
+# Newly formed goo reacts with any remaining jelly until it runs out.
+- type: reaction
+  id: WGBlackGooGrowth
+  reactants:
+    WGBlackGoo:
+      amount: 1
+    WGXenoRoyalJelly:
+      amount: 1
+  products:
+    WGBlackGoo: 2
+
+- type: entity
+  id: WGBioSuppressant
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/suppressant.rsi
+    state: icon
+  - type: Item
+    sprite: _WG/BioAugments/suppressant.rsi
+    size: Small
+  - type: WGBioSuppressant
+  - type: StaticPrice
+    price: 100
+
+- type: entity
+  id: WGCrateBioSuppressant
+  parent: CrateMedical
+  components:
+  - type: StorageFill
+    contents:
+    - id: WGBioSuppressant
+      amount: 5
+
+- type: cargoProduct
+  id: WGBioSuppressantSupply
+  icon: { sprite: _WG/BioAugments/suppressant.rsi, state: icon }
+  product: WGCrateBioSuppressant
+  cost: 3500
+  category: cargoproduct-category-name-medical
+  group: market
+
+- type: reagent
+  id: WGStemCellSerum
+  name: wg-bio-serum
+  desc: wg-bio-serum-desc
+  group: Biological
+  physicalDesc: reagent-physical-desc-gloopy
+  flavor: protein
+  color: "#67db76"
+  metabolisms:
+    Food:
+      metabolismRate: 1
+      effects: []
+
+- type: reaction
+  id: WGStemCellSerum
+  minTemp: 350
+  reactants:
+    Protein:
+      amount: 1
+    Sugar:
+      amount: 1
+    Iron:
+      amount: 1
+  products:
+    WGStemCellSerum: 3
+
+- type: entity
+  id: WGStemCellSerumBeaker
+  parent: Beaker
+  components:
+  - type: Label
+    currentLabel: wg-bio-serum
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 60
+        reagents:
+        - ReagentId: WGStemCellSerum
+          Quantity: 50
+
+- type: entity
+  id: WGCrateStemCellSerum
+  parent: CrateMedical
+  components:
+  - type: StorageFill
+    contents:
+    - id: WGStemCellSerumInjector
+      amount: 3
+
+- type: cargoProduct
+  id: WGStemCellSerumSupply
+  icon: { sprite: Objects/Specific/Medical/medipen.rsi, state: medipen }
+  product: WGCrateStemCellSerum
+  cost: 3500
+  category: cargoproduct-category-name-medical
+  group: market
+
+- type: entity
+  id: WGStemCellSerumInjector
+  parent: ChemicalMedipen
+  components:
+  - type: WGSerumMedipen
+  - type: Sprite
+    layers:
+    - state: medipen
+      map: ["enum.SolutionContainerLayers.Fill"]
+      color: "#67db76"
+  - type: SolutionContainerVisuals
+    emptySpriteName: medipen_empty
+  - type: Hypospray
+    transferAmount: 50
+  - type: SolutionContainerManager
+    solutions:
+      pen:
+        maxVol: 50
+        reagents:
+        - ReagentId: WGStemCellSerum
+          Quantity: 50
+
+- type: latheRecipe
+  id: WGStemCellSerumInjector
+  result: WGStemCellSerumInjector
+  completetime: 5
+  entities:
+    BlankMediPen: 1
+  reagents:
+    WGStemCellSerum: 50

@@ -26,7 +26,8 @@ public sealed partial class WolfmedOralAbsorptionSystem : EntitySystem
     private readonly Dictionary<string, bool> _painkillers = new();
 
     /// <summary>Whether a reaction is refused inside a stomach or a bloodstream.</summary>
-    public static bool BlockedInBody(ReactionPrototype reaction) => reaction.ID == SalineReaction;
+    public static bool BlockedInBody(ReactionPrototype reaction) =>
+        reaction.ID is SalineReaction or "WGBlackGooGrowth" or "WGStemCellSerum";
 
     /// <summary>
     /// Queues whatever the stomach holds with no delta, such as a reaction's product, which would otherwise

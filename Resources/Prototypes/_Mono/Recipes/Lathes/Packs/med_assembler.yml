@@ -2,6 +2,7 @@
   id: MedicalAssemblerStatic
   recipes:
   - EmergencyMedipen
+  - WGStemCellSerumInjector # WOLFGATE(BioAugments): fill a blank medipen with 50u of stem cell serum
   - AntiPoisonMedipen
   - Stimpack
   - CombatMedipen

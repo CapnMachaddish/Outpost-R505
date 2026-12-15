@@ -24,6 +24,15 @@ public sealed partial class HumanoidProfileEditor
             ReloadProfilePreview();
         };
 
+        AugmentEditor.OnBioChanged += order =>
+        {
+            if (Profile == null)
+                return;
+            Profile = Profile.WithBioOrder(order);
+            SetDirty();
+            AugmentEditor.SetProfile(Profile);
+        };
+
         // Confirming saves the profile, which buys and sells on the server; same checks as the Save button.
         AugmentEditor.OnConfirm += () =>
         {
@@ -47,6 +56,7 @@ public sealed partial class HumanoidProfileEditor
         if (Profile == null)
             return;
 
+        AugmentEditor.SetBioSlot(CharacterSlot);
         var valid = WGAugmentRules.Validate(Profile.Species, Profile.Augments, Profile.TraitPreferences,
             _prototypeManager, _entManager.ComponentFactory, Profile.Biotype, Profile.BodyRig != null);
         var implants = WGAugmentRules.ValidateImplants(Profile.Species, valid, Profile.AugmentImplants,

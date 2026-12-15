@@ -1,0 +1,313 @@
+- type: wgBioAugment
+  id: WGSpineGlands
+  name: wg-bio-spines
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: spines }
+  description: wg-bio-spines-desc
+  actions: [ WGActionBioSpines, WGActionBioSpinesII, WGActionBioSpinesIII ]
+
+- type: entity
+  id: WGActionBioSpines
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 0.4
+    repeat: true
+    range: 5
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: spines }
+    event: !type:WGBioSpinesEvent
+
+- type: entity
+  id: WGActionBioSpinesII
+  parent: WGActionBioSpines
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    range: 7
+
+- type: entity
+  id: WGActionBioSpinesIII
+  parent: WGActionBioSpines
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    range: 9
+
+- type: wgBioAugment
+  id: WGAbductingTendril
+  name: wg-bio-tendril
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: tendril }
+  description: wg-bio-tendril-desc
+  actions: [ WGActionBioTendril, WGActionBioTendrilII, WGActionBioTendrilIII ]
+
+- type: entity
+  id: WGActionBioTendril
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 20
+    range: 4
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: tendril }
+    event: !type:WGBioTendrilEvent
+
+- type: entity
+  id: WGActionBioTendrilII
+  parent: WGActionBioTendril
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    range: 6
+
+- type: entity
+  id: WGActionBioTendrilIII
+  parent: WGActionBioTendril
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    range: 8
+
+- type: wgBioAugment
+  id: WGSymbioticTransfusion
+  name: wg-bio-transfusion
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: transfusion }
+  description: wg-bio-transfusion-desc
+  actions: [ WGActionBioTransfusion ]
+
+- type: entity
+  id: WGActionBioTransfusion
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 12
+    range: 3
+    canTargetSelf: false
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: transfusion }
+    event: !type:WGBioTransfusionEvent
+
+- type: wgBioAugment
+  id: WGCorrosiveSecretion
+  name: wg-bio-acid
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: acid }
+  description: wg-bio-acid-desc
+  actions: [ WGActionBioAcid ]
+
+- type: entity
+  id: WGActionBioAcid
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 18
+    range: 6
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: acid }
+    event: !type:WGBioAcidEvent
+
+- type: wgBioAugment
+  id: WGAmberShroud
+  name: wg-bio-shroud
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: shroud }
+  description: wg-bio-shroud-desc
+  actions: [ WGActionBioShroud ]
+
+- type: entity
+  id: WGActionBioShroud
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 40
+    range: 7
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: shroud }
+    event: !type:WGBioShroudEvent
+
+- type: wgBioAugment
+  id: WGBloodBoil
+  name: wg-bio-boil
+  icon: { sprite: _WG/BioAugments/implants.rsi, state: boil }
+  description: wg-bio-boil-desc
+  actions: [ WGActionBioBoil ]
+
+- type: entity
+  id: WGActionBioBoil
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 35
+    range: 6
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/BioAugments/implants.rsi, state: boil }
+    event: !type:WGBioBoilEvent
+
+- type: entity
+  parent: BaseBullet
+  id: WGBioBarb
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/effects.rsi
+    layers:
+    - state: barb
+  - type: Tracer
+    color: "#9282AB80"
+    length: 0.6
+  - type: Projectile
+    soundHit: null
+    damage:
+      types:
+        Piercing: 20
+  - type: TimedDespawn
+    lifetime: 0.5
+
+- type: entity
+  id: WGBioPool
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/acid.rsi
+    state: pool
+    drawdepth: FloorObjects
+  - type: TimedDespawn
+    lifetime: 4
+
+- type: entity
+  id: WGBioShroud
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/shroud.rsi
+    state: swarm
+    drawdepth: Effects
+  - type: WGBioSwarm
+  - type: TimedDespawn
+    lifetime: 6
+
+- type: entity
+  id: WGBioScald
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/effects.rsi
+    state: scald
+    drawdepth: Overlays
+    noRot: true
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: WGBioTether
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/effects.rsi
+    drawdepth: Effects
+    state: hook
+    noRot: true
+  - type: RMCTether
+    rsiPath: /Textures/_WG/BioAugments/effects.rsi
+    tetherState: strand
+  - type: TimedDespawn
+    lifetime: 0.65
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: WGBioRush
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/effects.rsi
+    state: rush
+    drawdepth: Effects
+    noRot: true
+  - type: TimedDespawn
+    lifetime: 6
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  abstract: true
+  id: WGBioCast
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/BioAugments/implants.rsi
+    drawdepth: Effects
+    noRot: true
+    scale: 0.65, 0.65
+    offset: 0, 0.88
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastSurge
+  components:
+  - type: Sprite
+    state: surge
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastClot
+  components:
+  - type: Sprite
+    state: clot
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastSense
+  components:
+  - type: Sprite
+    state: sense
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastSpines
+  components:
+  - type: Sprite
+    state: spines
+  - type: TimedDespawn
+    lifetime: 0.38
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastTendril
+  components:
+  - type: Sprite
+    state: tendril
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastTransfusion
+  components:
+  - type: Sprite
+    state: transfusion
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastAcid
+  components:
+  - type: Sprite
+    state: acid
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastShroud
+  components:
+  - type: Sprite
+    state: shroud
+
+- type: entity
+  parent: WGBioCast
+  id: WGBioCastBoil
+  components:
+  - type: Sprite
+    state: boil

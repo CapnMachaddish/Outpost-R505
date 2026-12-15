@@ -78,6 +78,15 @@
   parent: RMCOrganXenoHeartT1
   id: WGXenoHeartSpecimenT1
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 15
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 15
+  - type: Extractable
+    grindableSolutionName: goo
   - type: StaticPrice
     price: 13500
   - type: WGXenoHeart
@@ -87,6 +96,15 @@
   parent: RMCOrganXenoHeartT2
   id: WGXenoHeartSpecimenT2
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 35
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 35
+  - type: Extractable
+    grindableSolutionName: goo
   - type: StaticPrice
     price: 27000
   - type: WGXenoHeart
@@ -96,6 +114,15 @@
   parent: RMCOrganXenoHeartT3
   id: WGXenoHeartSpecimenT3
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 75
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 75
+  - type: Extractable
+    grindableSolutionName: goo
   - type: StaticPrice
     price: 45000
   - type: WGXenoHeart
@@ -105,6 +132,15 @@
   parent: RMCOrganXenoHeartTQ
   id: WGXenoHeartSpecimenTQ
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 200
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 200
+  - type: Extractable
+    grindableSolutionName: goo
   - type: StaticPrice
     price: 108000
   - type: WGXenoHeart
@@ -114,6 +150,15 @@
   parent: WGXenoHeartSpecimenTQ
   id: WGXenoHeartBloodQueen
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 350
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 350
+  - type: Extractable
+    grindableSolutionName: goo
   - type: StaticPrice
     price: 150000
   - type: WGXenoHeart
@@ -123,6 +168,15 @@
   parent: BaseItem
   id: WGXenoBloodSample
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 15
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 15
+  - type: Extractable
+    grindableSolutionName: goo
   - type: WGXenoSample
   - type: Sprite
     sprite: Objects/Specific/Chemistry/beaker.rsi
@@ -138,6 +192,15 @@
   parent: WGXenoBloodSample
   id: WGXenoPlasmaSample
   components:
+  - type: SolutionContainerManager
+    solutions:
+      goo:
+        maxVol: 40
+        reagents:
+        - ReagentId: WGBlackGoo
+          Quantity: 40
+  - type: Extractable
+    grindableSolutionName: goo
   - type: StaticPrice
     price: 6500
   - type: WGXenoHeart

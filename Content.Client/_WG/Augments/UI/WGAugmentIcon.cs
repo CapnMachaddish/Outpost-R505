@@ -165,7 +165,8 @@ public sealed class WGAugmentIcons
         return layers;
     }
 
-    private IReadOnlyList<WGAugmentIconLayer> Of(SpriteSpecifier specifier)
+    /// <summary>Resolve an explicit icon from a procedure or augment prototype.</summary>
+    public IReadOnlyList<WGAugmentIconLayer> Of(SpriteSpecifier specifier)
     {
         switch (specifier)
         {

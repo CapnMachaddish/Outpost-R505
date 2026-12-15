@@ -1,5 +1,5 @@
 wg-augments-tab = Augments
-wg-augments-intro = The cyberware this character starts the round with. Click a part of the body to see what fits there. Bought pieces stay with your character as long as you go into cryo or end the round alive in your own body. Die, get cloned or respawn, and they're gone. Selling one back here returns {$percent}% of its price. Anything fitted during a round only lasts that round. Bought cyberware is worth a lot to the wrong people: cut out of you, it sells like any other loot, and it's no longer yours.
+wg-augments-intro = Choose either cyberware or bioaugments. Select a body part for cyberware or open Bioaugments for whole-body mutations. Bought pieces stay with your character as long as you go into cryo or end the round alive in your own body. Die, get cloned or respawn, and they're gone. Selling cyberware here returns {$percent}% of its price. Removing bioaugments gives no refund. Anything fitted during a round only lasts that round. Bought cyberware is worth a lot to the wrong people: cut out of you, it sells like any other loot, and it's no longer yours.
 wg-augments-none = Natural
 wg-augments-style = Style
 wg-augments-free = Free
@@ -24,7 +24,7 @@ wg-augments-over-room = { $count ->
 }
 wg-augments-exclusive = You can only have one of these.
 wg-augments-loadout = Loadout
-wg-augments-loadout-empty = No cyberware.
+wg-augments-loadout-empty = No augments.
 wg-augments-sold = Sold: {$name}
 wg-augments-scrapped = Scrapped: {$name}
 wg-augments-no-refund = No refund

@@ -5316,3 +5316,8 @@ ModsuitModuleEnergyShield: null
 WGOrganMoyoLiver: null
 WGOrganMoyoKidneys: null
 # WOLFGATE END
+
+# WOLFGATE(BioAugments) START: rename the bioaugment fuel containers to stem cell serum
+WGBiomassBeaker: WGStemCellSerumBeaker
+WGCrateBiomassSolution: WGCrateStemCellSerum
+# WOLFGATE END
