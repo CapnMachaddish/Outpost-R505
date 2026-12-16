@@ -1,0 +1,24 @@
+# The ASF's disk drop: visitors post research disks in public and they come out beside the research server.
+
+# Takes disks only. An unfiltered unit would carry anything, people included, past the lab's doors.
+- type: entity
+  parent: DisposalUnit
+  id: WGAsfDiskChute
+  components:
+  - type: Sprite
+    sprite: _WG/Asf/Structures/Piping/asf_disposal.rsi
+  - type: DisposalUnit
+    whitelist:
+      components:
+      - TechnologyDisk
+      tags:
+      - PointDisk
+      - ResearchDisk10000 # these disks' own tag replaces PointDisk
+
+- type: entity
+  parent: BaseSign
+  id: WGAsfSignDisks
+  components:
+  - type: Sprite
+    sprite: _WG/Asf/Structures/Wallmounts/asf_disk_sign.rsi
+    state: disks
