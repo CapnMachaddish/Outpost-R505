@@ -517,6 +517,12 @@ unmarked:
   - path: Resources/Maps/_Mono/POI/hokkaido.yml
     module: TradeGoods
     reason: A turn-in chute and a trade goods vendor in the north cargo room, so the station is a market.
+  - path: Resources/Maps/_Mono/POI/camelot.yml
+    module: FactionBalance
+    reason: A research data farm in the lathe room beside the R&D server, as the other faction stations have.
+  - path: Resources/Maps/_Mono/POI/hokkaido.yml
+    module: FactionBalance
+    reason: A research data farm beside the R&D server, as the other faction stations have.
   - path: Resources/Textures/Tiles/exoborg.png
     module: Xenoborgs
     reason: Exoborg floor tile redrawn.

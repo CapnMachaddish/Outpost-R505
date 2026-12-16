@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
   time: 12/02/2026 10:34:17
-  entityCount: 6273
+  entityCount: 6274
 maps: []
 grids:
 - 1
@@ -16809,6 +16809,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 12.5,-3.5
+- proto: DatafarmResearchFaction
+  entities:
+  - uid: 6274
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,9.5
 - proto: DefaultStationBeacon
   entities:
   - uid: 2405

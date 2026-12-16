@@ -14,9 +14,11 @@
     - state: server_o
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: ResearchServer
-  - type: ResearchPointSource
-    pointsPerSecond: 30
-    active: true
+  # WOLFGATE(FactionBalance) START: never paid, a server only counts its clients; each faction station maps a data farm instead
+  # - type: ResearchPointSource
+  #   pointsPerSecond: 30
+  #   active: true
+  # WOLFGATE END
   - type: TechnologyDatabase
     supportedDisciplines:
     - Industrial
