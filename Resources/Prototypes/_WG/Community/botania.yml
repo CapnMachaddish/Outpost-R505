@@ -1,0 +1,35 @@
+# Author info
+# Zero-Keeper (Github), noc.lumin (Discord)
+- type: vessel
+  id: WGBotania
+  parent: BaseVessel
+  name: 'VNS Botania'
+  description: 'Hard days for our space farmers, ain''t it...? Well, we''ve got the solution: making a home out of your workplace! At VNS, keeping the customer happy is our main goal, we never forget! Equipped with two hydroponics rooms and a central lab, the Botania comes with everything you need to keep your plants in the best shape possible! And let''s not forget our resting area, with a breathtaking view of the stars!'
+  price: 125100 # appraised at 104251, roughly 20% markup
+  category: Medium # 494 tiles
+  group: Shipyard
+  shuttlePath: /SharedMaps/_WG/Community/botania.yml
+  guidebookPage: null
+  class:
+  - Botany
+  - Chemistry
+  engine:
+  - AME
+
+- type: gameMap
+  id: WGBotania
+  mapName: 'VNS Botania'
+  mapPath: /SharedMaps/_WG/Community/botania.yml
+  minPlayers: 0
+  stations:
+    WGBotania:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Botania CIV{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ 0, 0 ]
