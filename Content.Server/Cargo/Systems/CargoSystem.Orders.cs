@@ -217,7 +217,10 @@ namespace Content.Server.Cargo.Systems
             var cost = order.Price * order.OrderQuantity;
 
             // Not enough balance
-            if (cost > bankAccount.Balance)
+            // WOLFGATE(CargoOrders) START: a frozen balance can cover the price even when the bank refuses payment
+            // if (cost > bankAccount.Balance)
+            if (cost > bankAccount.Balance || !_bank.TryBankWithdraw(player, cost))
+            // WOLFGATE END
             {
                 ConsolePopup(args.Actor, Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)));
                 PlayDenySound(uid, component);
@@ -277,7 +280,8 @@ namespace Content.Server.Cargo.Systems
                 var tax = (int)Math.Floor(cost * taxCoeff);
                 _bank.TrySectorDeposit(account, tax, LedgerEntryType.CargoTax);
             }
-            _bank.TryBankWithdraw(player, cost);
+            // WOLFGATE(CargoOrders): payment was taken before approval and tax
+            // _bank.TryBankWithdraw(player, cost);
             // End Frontier
 
             UpdateOrders(station.Value);
