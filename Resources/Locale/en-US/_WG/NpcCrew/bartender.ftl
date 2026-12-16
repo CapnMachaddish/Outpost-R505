@@ -35,15 +35,15 @@ wg-bartender-menu-cues = menu, what do you have, what have you got, what've you 
 ## What he says.
 
 wg-bartender-ack-1 = One {$drink}, coming up.
-wg-bartender-ack-2 = Right away: one {$drink}.
-wg-bartender-ack-3 = Sure thing. One {$drink}.
+wg-bartender-ack-2 = I'll get started on that {$drink}.
+wg-bartender-ack-3 = Sure, I can do a {$drink}.
 wg-bartender-ack-queued = One {$drink}, {$name}. {$ahead ->
     [one] One ahead of you.
    *[other] {$ahead} ahead of you.
 }
 wg-bartender-serve-1 = Here's your {$drink}, {$name}.
 wg-bartender-serve-2 = One {$drink}. Enjoy.
-wg-bartender-serve-3 = There you go, {$name}: one {$drink}. Mind the glass.
+wg-bartender-serve-3 = {$name}, your {$drink} is ready.
 wg-bartender-menu = Tonight I'm pouring {$menu}.
 wg-bartender-menu-separator = {", "}
 wg-bartender-unknown = Can't do that one, sorry. I can pour {$menu}.
@@ -51,10 +51,10 @@ wg-bartender-out = No {$drink} tonight, sorry. We're out.
 wg-bartender-ran-out = The bottle ran dry halfway through that {$drink}. Sorry.
 wg-bartender-no-glass = No clean glasses right now. Give me a minute.
 wg-bartender-busy = Bit of a queue, {$name}. Give me a moment.
-wg-bartender-one-at-a-time = Finish what you've got coming first, {$name}.
+wg-bartender-one-at-a-time = I've still got your last order here, {$name}.
 wg-bartender-refuse = Not serving you.
-wg-bartender-give-up = Couldn't get that {$drink} to you. Ask again.
-wg-bartender-spilled = Lost your {$drink}, sorry. Ask again.
+wg-bartender-give-up = Couldn't get your {$drink} to you. Can you order again?
+wg-bartender-spilled = Sorry, I lost your {$drink}. Can you order again?
 
 ## His verbs.
 

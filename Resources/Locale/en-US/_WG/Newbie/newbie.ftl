@@ -1,23 +1,23 @@
 wg-newbie-examine = [color=lightgreen]{CAPITALIZE(SUBJECT($ent))} {CONJUGATE-BE($ent)} new around here.[/color]
 wg-newbie-ship-name = {$name} (L)
-wg-newbie-option-show-tag = Show My Newbie Tag (new players only; turning it off drops newbie protection)
+wg-newbie-option-show-tag = Show My Newbie Tag (hiding it ends new player protection)
 guide-entry-wg-rule-conflict-six-new-players = Conflict Rule 6 - New Players
 
 wg-newbie-welcome-title = Welcome to Wolfgate
-wg-newbie-welcome-text = You're new here. Until you've played {$hours} hours, your newbie tag puts a learner plate over your head and [bold](L)[/bold] after your ship's name, and other players are told to go easy on you while it shows.
+wg-newbie-welcome-text = For your first {$hours} hours, a learner plate above your head and [bold](L)[/bold] after your ship's name tell other players you're new.
 
-    - [bold]Ahelp[/bold] (F1) to ask an admin anything. Nobody minds questions.
-    - The [bold]guidebook[/bold] (Numpad 0) explains jobs, ships and the rules.
-    - Read Conflict Rule 6 to see what other players can and can't do to you.
-    - You can hide your tag in Options > Extra, but then the new player rules don't cover you.
+    - Press F1 to ask an admin a question through [bold]Ahelp[/bold].
+    - Press Numpad 0 to open the [bold]guidebook[/bold] for jobs, ships and rules.
+    - Conflict Rule 6 explains how the tag protects you and your crew.
+    - Hiding the tag in Options > Extra turns off that protection.
 wg-newbie-welcome-dont-show = Don't show this again
 wg-newbie-welcome-rules = Read the new player rules
 wg-newbie-welcome-ok = Got it
-wg-newbie-crew-title = Join a crew first
-wg-newbie-crew-text = You've only just started. Don't buy your own ship yet: join a crew first.
+wg-newbie-crew-title = Finding your first crew
+wg-newbie-crew-text = Want to learn the ropes before buying a ship? Join someone else's crew for a shift.
 
-    Pick a job from the [bold]Crew[/bold] list when you join, or start at a station and ask on the radio for a crew that needs a hand. Captains will show you how things work.
+    Choose [bold]Crew[/bold] when you join the round, or ask on the station radio if anyone needs a hand.
 wg-newbie-crew-ok = Okay
 
 # Character editor
-wg-newbie-trait-blocked = [color=#ff8c00]New players can't take this. You won't spawn with it while you have the newbie tag.[/color]
+wg-newbie-trait-blocked = [color=#ff8c00]You won't start with this trait while your newbie tag is active.[/color]

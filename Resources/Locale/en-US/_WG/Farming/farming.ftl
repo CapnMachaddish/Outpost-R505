@@ -42,9 +42,9 @@ wg-process-working-auto = It is working: {$percent}% done.
 wg-process-idle-plants = [color=#E0B04F]It needs at least two crops growing within five tiles.[/color]
 
 wg-order-none = No orders are posted right now. Check back soon.
-wg-order-line = {$name}: {$filled}/{$count} delivered, {$price} spesos each and {$bonus} more when filled. {$minutes} minutes left.
-wg-order-delivered = Delivered {$count} {$name} for {$pay} spesos. {$left} still wanted.
-wg-order-filled = Delivered {$count} {$name} and filled the order: {$pay} spesos paid.
+wg-order-line = {$name}: {$filled}/{$count} delivered. Pay is {$price} thlr each, plus {$bonus} for completing the order. {$minutes} minutes left.
+wg-order-delivered = Delivered {$count} {$name} for {$pay} thlr. Still needed: {$left}.
+wg-order-filled = Delivered {$count} {$name}. Order complete. You earned {$pay} thlr.
 wg-order-no-account = The buyer pays into a bank account, and you don't have one.
 wg-order-name-fruit = fruit
 wg-order-name-vegetables = vegetables

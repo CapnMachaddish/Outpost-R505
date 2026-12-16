@@ -10,15 +10,15 @@ wg-scratch-ticket-card-won = WINNER! This ticket pays { $amount }.
 wg-scratch-ticket-card-lost = Not a winner. Better luck on the next one.
 
 wg-scratch-ticket-mother-lode-title = MOTHER LODE
-wg-scratch-ticket-mother-lode-tagline = STRIKE THREE ORES ALIKE AND THE VEIN IS YOURS
+wg-scratch-ticket-mother-lode-tagline = MATCH THREE ORES TO WIN
 wg-scratch-ticket-mother-lode-dud = SPOIL
 wg-scratch-ticket-foundry-title = FOUNDRY GOLD
-wg-scratch-ticket-foundry-tagline = FIND THE WINNING INGOT AND THE CAST IS YOURS
+wg-scratch-ticket-foundry-tagline = FIND THE WINNING INGOT
 wg-scratch-ticket-foundry-dud = SLAG
 wg-scratch-ticket-tycoon-title = THALER TYCOON
-wg-scratch-ticket-tycoon-tagline = TWO ALIKE IN ANY GAME AND RETIRE A TYCOON
+wg-scratch-ticket-tycoon-tagline = MATCH A PAIR IN ANY GAME TO WIN
 wg-scratch-ticket-tycoon-dud = CHANGE
-wg-scratch-ticket-card-small-print-redeem = Winners are paid at any bank ATM. Void if eaten.
+wg-scratch-ticket-card-small-print-redeem = Cash in at a bank ATM that takes deposits. Void if eaten.
 wg-scratch-ticket-card-small-print-issuer = Caelestinus Prospectors' Lottery
 
 wg-scratch-ticket-examine-fresh = The foil is [color=silver]unscratched[/color].
@@ -29,16 +29,16 @@ wg-scratch-ticket-pile-no-hand = You need a free hand to pull a ticket out.
 
 wg-scratch-ticket-atm-fresh = The ATM won't read a ticket with its foil still on.
 wg-scratch-ticket-atm-lost = The ATM spits the losing ticket back out.
-wg-scratch-ticket-atm-withdraw-only = This ATM only pays out; take the ticket to one that takes deposits.
+wg-scratch-ticket-atm-withdraw-only = This ATM only pays out. Try one that takes deposits.
 wg-scratch-ticket-atm-paid = The ATM takes the ticket and pays { $amount } into your account.
 wg-scratch-ticket-atm-paid-cash = The ATM takes the ticket and pays out { $amount } in cash.
 
 # Scratches-to-Win, the ticket seller in the Caelestinus Central bar
-wg-scratch-seller-greeting = Tickets, tickets! One good scratch and you never haul ore again.
-wg-scratch-seller-farewell = May your claws find diamonds.
+wg-scratch-seller-greeting = Feeling lucky? I've just opened a new roll.
+wg-scratch-seller-farewell = Good luck!
 wg-scratch-seller-prompt-shop = I'll take a ticket.
-wg-scratch-seller-response-shop = Fresh off the roll. Pick a lucky one, or take a banded pack of ten or twenty.
+wg-scratch-seller-response-shop = How many? I've got singles and packs of ten or twenty.
 wg-scratch-seller-prompt-how = How does it work?
-wg-scratch-seller-response-how = Hold the ticket and rub the silver off. Every card prints how it wins and what it pays. Mother Lode wants three ores alike; it is cheap and pays often. Foundry Gold shows you a winning ingot to find among your six; it costs more and always pays back at least its price when it wins. Thaler Tycoon is three games of two, and a game with both alike wins; mostly it pays nothing, and once in a long while it pays five million. Feed a winner to any ATM and the money lands in your account.
+wg-scratch-seller-response-how = Rub off the silver. On Mother Lode you need three matching ores. For Foundry Gold, look for the winning ingot among your six. Thaler Tycoon gives you three chances to match a pair. That one's got the five million jackpot. Take winning tickets to a bank ATM that accepts deposits.
 wg-scratch-seller-prompt-who = Who are you?
-wg-scratch-seller-response-who = Scratches-to-Win. I scratched one ticket, won enough to buy the whole roll, and I have been selling the rest ever since. Never found a second winner. That means they are all still in here.
+wg-scratch-seller-response-who = Scratches-to-Win. Bought this roll with my first big win. Figured I'd better sell the rest before I scratched the lot.

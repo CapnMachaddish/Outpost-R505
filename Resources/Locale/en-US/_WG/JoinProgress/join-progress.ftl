@@ -5,10 +5,10 @@ join-progress-stage-EnteringGame = ENTERING THE GAME
 
 join-progress-download = { $received } OF { $total } AT { $speed }/S
 
-join-progress-stuck = THIS STEP SHOULD ONLY TAKE A FEW SECONDS. YOUR FIREWALL OR ANTIVIRUS IS PROBABLY BLOCKING THE FILE CONNECTION TO THIS SERVER. ALLOW THE GAME THROUGH IT, THEN RECONNECT.
+join-progress-stuck = THE CONNECTION IS TAKING LONGER THAN USUAL. TRY RECONNECTING. IF THIS KEEPS HAPPENING, CHECK WHETHER YOUR FIREWALL OR ANTIVIRUS IS BLOCKING FILE TRANSFERS.
 join-progress-reconnect = RECONNECT
 join-progress-copy = COPY DETAILS
-join-progress-reconnect-reason = Reconnecting after a stuck join.
+join-progress-reconnect-reason = Retrying connection.
 
 join-progress-details-header = Join details for { $address }:
 join-progress-details-stage = Step { $step }, { $stage }: { $seconds } s

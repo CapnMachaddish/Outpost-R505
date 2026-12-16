@@ -29,24 +29,24 @@ wg-encounter-extort-option-pay = Pay {$toll} { $toll ->
     }
 wg-encounter-extort-option-refuse = Refuse
 
-wg-encounter-extort-paid-1 = Paid. You are clear. Fly on.
-wg-encounter-extort-paid-2 = Good. We are done with you.
-wg-encounter-extort-paid-3 = Smart. Stay out of our way.
+wg-encounter-extort-paid-1 = Got it. You're clear to go.
+wg-encounter-extort-paid-2 = That's the lot. On your way.
+wg-encounter-extort-paid-3 = Much obliged. We'll let you through.
 
 wg-encounter-extort-short-1 = You don't have {$toll} { $toll ->
         [one] thaler
        *[other] thalers
     }. Then we take it out of your hold.
-wg-encounter-extort-short-2 = Your account is short. We are coming aboard.
+wg-encounter-extort-short-2 = You're short. We'll come aboard for the rest.
 wg-encounter-extort-short-3 = No money, no pass. Stand by to be boarded.
 
-wg-encounter-extort-refused-1 = Wrong answer. Stand by to be boarded.
+wg-encounter-extort-refused-1 = Have it your way. We're boarding.
 wg-encounter-extort-refused-2 = Then we take it ourselves. We are coming aboard.
-wg-encounter-extort-refused-3 = Your choice. Boarding now.
+wg-encounter-extort-refused-3 = All right, we'll come aboard.
 
 wg-encounter-extort-timeout-1 = Out of time. We are coming aboard.
 wg-encounter-extort-timeout-2 = Too slow. Stand by to be boarded.
-wg-encounter-extort-timeout-3 = No answer is a no. Boarding now.
+wg-encounter-extort-timeout-3 = Can't wait all day for an answer. We're boarding.
 
 # Said on the common radio channel when a hail cannot ring aboard a ship it is alongside: no powered console, running
 # dark, or its line is busy.

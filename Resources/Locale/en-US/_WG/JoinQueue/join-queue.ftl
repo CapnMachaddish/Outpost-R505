@@ -14,12 +14,12 @@ join-queue-estimate-unknown = NOT KNOWN YET
 join-queue-estimate-soon = UNDER A MINUTE
 join-queue-estimate-minutes = ABOUT { $minutes } MIN
 
-join-queue-note-auto = YOU JOIN AUTOMATICALLY WHEN A SLOT OPENS. KEEP THE GAME OPEN.
+join-queue-note-auto = KEEP THE GAME OPEN. YOU'LL JOIN AUTOMATICALLY WHEN A SLOT OPENS.
 join-queue-note-hold = IF YOU DISCONNECT, YOUR PLACE IS HELD FOR { $time }.
 join-queue-hold-seconds = { $seconds } SECONDS
 join-queue-hold-minutes = { $minutes } MINUTES
 
-join-queue-arcade = PASS THE TIME. ONLY YOU HEAR IT, AND IT WINS NO PRIZES.
+join-queue-arcade = PLAY WHILE YOU WAIT. ONLY YOU CAN HEAR THE GAME. NO PRIZES.
 join-queue-arcade-play = PLAY { $game }
 
 join-queue-admin-waiting = Player {$name} is waiting in the join queue.

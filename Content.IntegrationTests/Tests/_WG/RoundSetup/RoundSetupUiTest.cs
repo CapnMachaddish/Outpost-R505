@@ -147,7 +147,7 @@ public sealed partial class RoundSetupUiTest
                 Assert.That(button.VisibleInTree, Is.True);
                 Assert.That(button.Icon, Is.Not.Null);
                 Assert.That(Descendants(button).OfType<TextureRect>().Single().TextureScale, Is.EqualTo(Vector2.One));
-                Assert.That(button.ToolTip, Does.StartWith("Crew Setup"));
+                Assert.That(button.ToolTip, Is.EqualTo(Loc.GetString("wg-round-setup-toolbar-tooltip")));
                 Assert.That(Content.Client.UserInterface.BoundKeyHelper.ShortKeyName(button.BoundKey), Is.EqualTo(" "));
                 Assert.That(button.Pressed, Is.False);
             });

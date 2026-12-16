@@ -15,7 +15,7 @@ wg-judgeline-kind-adrift-hint = You're in space with no ship.
 wg-judgeline-kind-assault-hint = You're being attacked in person.
 
 wg-judgeline-app-title = Judge Line
-wg-judgeline-app-intro = Call a Caelestinus judge ship to an emergency. Vagrants and judges only, Colossus sector only. Costs {$fee} spesos. If the judges find no emergency, you lose the fee and can't call again for a while.
+wg-judgeline-app-intro = Vagrants and judges in the Colossus sector can request an emergency response from a Caelestinus judge ship for {$fee} thlr. False calls cost you the fee and temporarily block new calls.
 wg-judgeline-app-cancel = Cancel call
 wg-judgeline-app-queued = Waiting for a free ship (place {$place})
 wg-judgeline-app-dispatched = Judges arriving in {$seconds}s
@@ -33,7 +33,7 @@ wg-judgeline-refuse-station = You're on a station. Get help there.
 wg-judgeline-refuse-barred = Too many false calls. The Judge Line won't take yours this shift.
 wg-judgeline-refuse-cooldown = You can call again in {$minutes} min.
 wg-judgeline-refuse-warrant = You owe the Bench. Pay your tickets first.
-wg-judgeline-refuse-funds = A call costs {$fee} spesos.
+wg-judgeline-refuse-funds = You need {$fee} thlr to make a call.
 
 wg-judgeline-chat = [color=#37946e][bold]Judge Line:[/bold][/color] {$message}
 wg-judgeline-status-received = Call received: {$kind}. Waiting for a free ship.
@@ -52,14 +52,14 @@ wg-judgeline-status-too-fast = Your ship is moving too fast to dock with. The ju
 wg-judgeline-status-slowed = Your ship has slowed down. The judges are coming in to dock.
 wg-judgeline-status-resolved = Emergency over. The judges are leaving. Stay safe.
 wg-judgeline-status-timeout = The judges can't stay any longer and are leaving.
-wg-judgeline-status-hoax = The judges found no emergency. Your fee is kept. False calls: {$strikes} of {$limit}.
+wg-judgeline-status-hoax = The judges found no emergency. You lose the fee. False calls: {$strikes} of {$limit}.
 wg-judgeline-status-betrayed = Your ship fired on the judges. The call is void.
 wg-judgeline-status-cancelled = Call cancelled.
 wg-judgeline-status-left = You left the sector. The call is void.
 wg-judgeline-status-lost = The judge ship was lost.
 wg-judgeline-status-unavailable = No judge ship could reach you.
-wg-judgeline-status-refunded = Your {$fee} spesos are refunded.
-wg-judgeline-status-refund-failed = Your {$fee} spesos couldn't be refunded. Ask an admin.
+wg-judgeline-status-refunded = Refunded {$fee} thlr.
+wg-judgeline-status-refund-failed = Couldn't refund {$fee} thlr. Contact an admin.
 
 wg-judgeline-radio-inbound = Judge responder out of FTL, inbound to your position.
 wg-judgeline-radio-underfire = Judges on scene. Hostile ship, break off now or be fired on.
@@ -73,7 +73,7 @@ wg-judgeline-radio-leaving = Judges leaving. Fly safe.
 
 wg-judgeline-verb-category = Judge Line
 wg-judgeline-verb-cancel = Cancel call
-wg-judgeline-verb-confirm = Call the judges for {$fee} spesos?
+wg-judgeline-verb-confirm = Call the judges for {$fee} thlr?
 
 cmd-wg_judgeline-desc = Lists Judge Line calls, places a free one, or ends one.
 cmd-wg_judgeline-help = Usage: {$command} list | call <kind> [player] | end <id>
