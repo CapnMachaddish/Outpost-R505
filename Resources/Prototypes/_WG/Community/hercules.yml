@@ -1,0 +1,35 @@
+# Author Info
+# Kepteyn (Github, Discord)
+
+- type: vessel
+  id: WGHercules
+  parent: BaseVessel
+  name: 'KSD Hercules'
+  description: 'The Hercules-class heavy freighter is a large, cumbersome vessel designed to haul a massive amount of cargo containers between systems, with facilities allowing a small crew to enjoy only the bare essentials needed to survive the voyage. With the collapse of Kyphrus cutting the sector off from the wider galaxy, Hercules-class freighters now contend with bulk transport within the system. Some others, finding they were no longer needed for cargo transport, have instead had their large internal space repurposed into impromptu space habitats for displaced spacers to live onboard indefinitely.'
+  price: 255000 # appraised at 214113, about a 20% markup
+  category: Large # 1152 tiles
+  group: Shipyard
+  shuttlePath: /SharedMaps/_WG/Community/hercules.yml
+  guidebookPage: null
+  class:
+  - Cargo
+  engine:
+  - AME
+
+- type: gameMap
+  id: WGHercules
+  mapName: 'KSD Hercules'
+  mapPath: /SharedMaps/_WG/Community/hercules.yml
+  minPlayers: 0
+  stations:
+    WGHercules:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'Hercules CIV{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Contractor: [ 0, 0 ]
