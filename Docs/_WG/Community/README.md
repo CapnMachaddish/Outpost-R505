@@ -19,6 +19,7 @@ Module containing ships made by the Wolfgate community
 - [`Resources/Prototypes/_WG/Community/mayweather.yml`](../../../Resources/Prototypes/_WG/Community/mayweather.yml)
 - [`Resources/Prototypes/_WG/Community/ship_vouchers.yml`](../../../Resources/Prototypes/_WG/Community/ship_vouchers.yml)
 - [`Resources/Prototypes/_WG/Community/snake_eater.yml`](../../../Resources/Prototypes/_WG/Community/snake_eater.yml)
+- [`Resources/Prototypes/_WG/Community/solarinterceptor1.yml`](../../../Resources/Prototypes/_WG/Community/solarinterceptor1.yml)
 
 ### Localization
 
@@ -35,6 +36,7 @@ Module containing ships made by the Wolfgate community
 - [`Resources/SharedMaps/_WG/Community/kobold.yml`](../../../Resources/SharedMaps/_WG/Community/kobold.yml)
 - [`Resources/SharedMaps/_WG/Community/mayweather.yml`](../../../Resources/SharedMaps/_WG/Community/mayweather.yml)
 - [`Resources/SharedMaps/_WG/Community/snake_eater.yml`](../../../Resources/SharedMaps/_WG/Community/snake_eater.yml)
+- [`Resources/SharedMaps/_WG/Community/solarinterceptor1.yml`](../../../Resources/SharedMaps/_WG/Community/solarinterceptor1.yml)
 - [`Resources/SharedMaps/_WG/Community/vg_snake_eater.yml`](../../../Resources/SharedMaps/_WG/Community/vg_snake_eater.yml)
 
 ## Non-modular edits

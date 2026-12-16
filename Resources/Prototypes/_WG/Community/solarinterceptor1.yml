@@ -1,0 +1,43 @@
+# Original author: Stalkeros (Discord)
+# <<Have you found your reason to fight yet, buddy?>>
+
+- type: vessel
+  id: WGSolarInterceptor1
+  parent: BaseVessel
+  name: 'ND X/F-11 Strike Wyvern'
+  description: 'An experimental two-seater spaceframe chock full of guided weapons for short to long range combat, though its singular nearly decorative gun and lack of sufficient shielding leaves one vulnerable up close. Comes with two Vanyk and Vespera pods, as well as an AC-35 chaingun and flares for missile defense. Product of Advanced Long Reach Interceptor program.'
+  price: 102000 # appraised at roughly 81600 (and some change) post-init so added vaguely ok +25% markup
+  purchasable: false # voucher only - T1
+  category: Small # 157 tiles
+  group: Security
+  access: Tsfmc
+  requireCrew: true
+  shuttlePath: /SharedMaps/_WG/Community/solarinterceptor1.yml
+  guidebookPage: null
+  class:
+  - Fighter
+  - Patrol
+  - Pursuit
+  - Escort
+  engine:
+  - Uranium
+  company:
+  - TSF
+
+- type: gameMap
+  id: WGSolarInterceptor1
+  mapName: 'ND X/F-11 Strike Wyvern'
+  mapPath: /SharedMaps/_WG/Community/solarinterceptor1.yml
+  minPlayers: 0
+  stations:
+    WGSolarInterceptor1:
+      stationProto: StandardFrontierVessel
+      components:
+      - type: StationNameSetup
+        mapNameTemplate: 'X/F-11 Strike Wyvern TSFN{1}'
+        nameGenerator:
+          !type:NanotrasenNameGenerator
+          prefixCreator: '14'
+      - type: StationJobs
+        availableJobs:
+          Deputy: [ 0, 0 ]
