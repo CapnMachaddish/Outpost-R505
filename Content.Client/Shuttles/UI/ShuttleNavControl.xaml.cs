@@ -709,6 +709,7 @@ public partial class ShuttleNavControl : BaseShuttleControl // Mono
         DrawWgLatticePhantoms(handle, worldToView, xform.MapUid); // WOLFGATE(Lattice): radar contacts only this player sees.
         DrawWgLatticeHex(handle, worldToView, xform.MapUid); // WOLFGATE(Lattice): the hex field's beams and the anchors' wards.
         DrawWgWaypoints(handle, worldToView, xform.MapUid); // WOLFGATE(Waypoints): the crew's marked positions.
+        DrawWgQuickSignals(handle, worldToView, xform.MapUid); // WOLFGATE(QuickSignals): locating signals this player received.
 
         // Frontier Corvax: north line drawing
         DrawNorthLine(handle, worldRot);

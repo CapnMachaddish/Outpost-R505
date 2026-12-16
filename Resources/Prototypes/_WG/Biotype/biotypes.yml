@@ -126,12 +126,16 @@
   - type: BatteryDrinker
   - type: EncryptionKeyHolder
     keySlots: 8
+    wgBuiltInChannels: [ Traffic ]
     examineWhileLocked: false
     keysExtractionMethod: Cutting
     keysUnlocked: false
+  # The radio is added after its key holder, so it starts with shortband itself until a key goes in.
   - type: ActiveRadio
+    channels: [ Traffic ]
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
+    channels: [ Common, Traffic ]
   - type: DeadStartupButton
     sound:
       path: /Audio/_EinsteinEngines/Effects/Silicon/startup.ogg

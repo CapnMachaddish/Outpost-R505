@@ -1,0 +1,14 @@
+- files: ["affirmative.ogg", "negative.ogg", "stand_by.ogg", "concern.ogg", "hold_fire.ogg", "greetings.ogg", "thanks.ogg"]
+  license: "CC0-1.0"
+  copyright: "Interface Sounds by Kenney (confirmation_004, error_006, question_002, question_001, minimize_005, question_003, confirmation_003). Mixed to mono, trimmed and levelled."
+  source: "https://kenney.nl/assets/interface-sounds"
+
+- files: ["rally.ogg"]
+  license: "CC0-1.0"
+  copyright: "UI Sounds by HaelDB on OpenGameArt (#4). Mixed to mono, trimmed and levelled."
+  source: "https://opengameart.org/content/ui-sounds-0"
+
+- files: ["attention.ogg"]
+  license: "CC0-1.0"
+  copyright: "Call Signal Announ by melliug on Freesound. First three seconds, mixed to mono, faded out and levelled."
+  source: "https://freesound.org/people/melliug/sounds/816010/"

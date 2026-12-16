@@ -15,6 +15,7 @@
   - type: Headset
   - type: EncryptionKeyHolder
     keySlots: 10 # Frontier 4<10
+    wgBuiltInChannels: [ Traffic ] # WOLFGATE(BuiltInRadio): every headset has shortband
   - type: Sprite
     state: icon
   - type: Item

@@ -18,6 +18,9 @@ public sealed partial class WGAnnouncementChipSystem : EntitySystem
     /// <summary>Chips on screen now.</summary>
     public int ChipCount => _chips.Count;
 
+    /// <summary>How far down the chips on screen reach from where the first one starts.</summary>
+    public float StackHeight => _chips.Count > 0 && _stack != null ? _stack.Size.Y + 4f : 0f;
+
     public override void Initialize()
     {
         base.Initialize();

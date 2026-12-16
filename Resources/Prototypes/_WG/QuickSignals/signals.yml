@@ -1,0 +1,127 @@
+# The wheel's signals, in order round it from the top. A signal with locate tells listeners where the sender is.
+# An urgent one reaches more people in a crowd.
+# The icons are white Font Awesome glyphs, this module's own or the chat box's.
+# The sounds are at matched loudness; volume evens out the two that are used in place.
+
+- type: wgQuickSignal
+  id: WGQuickSignalAffirmative
+  name: wg-quick-signal-affirmative
+  label: wg-quick-signal-affirmative-label
+  color: "#6BD46B"
+  icon: /Textures/_WG/QuickSignals/Icons/check.svg.192dpi.png
+  order: 0
+  sound:
+    path: /Audio/_WG/QuickSignals/affirmative.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalNegative
+  name: wg-quick-signal-negative
+  label: wg-quick-signal-negative-label
+  color: "#E0605A"
+  icon: /Textures/_WG/QuickSignals/Icons/xmark.svg.192dpi.png
+  order: 1
+  sound:
+    path: /Audio/_WG/QuickSignals/negative.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalStandBy
+  name: wg-quick-signal-stand-by
+  label: wg-quick-signal-stand-by-label
+  color: "#E8C352"
+  icon: /Textures/_WG/ChatInput/Icons/hourglass-half.svg.192dpi.png
+  order: 2
+  sound:
+    path: /Audio/_WG/QuickSignals/stand_by.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalAttention
+  name: wg-quick-signal-attention
+  label: wg-quick-signal-attention-label
+  color: "#5AB8E8"
+  icon: /Textures/_WG/QuickSignals/Icons/eye.svg.192dpi.png
+  order: 3
+  sound:
+    path: /Audio/_WG/QuickSignals/attention.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalWarning
+  name: wg-quick-signal-warning
+  label: wg-quick-signal-warning-label
+  color: "#FF8A3D"
+  icon: /Textures/_WG/QuickSignals/Icons/triangle-exclamation.svg.192dpi.png
+  order: 4
+  urgent: true
+  duration: 8
+  sound:
+    path: /Audio/_Mono/Effects/Machines/triple_beep.ogg
+    params:
+      volume: 3.5
+
+- type: wgQuickSignal
+  id: WGQuickSignalConcern
+  name: wg-quick-signal-concern
+  label: wg-quick-signal-concern-label
+  color: "#C79BE8"
+  icon: /Textures/_WG/ChatInput/Icons/circle-question.svg.192dpi.png
+  order: 5
+  sound:
+    path: /Audio/_WG/QuickSignals/concern.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalHelp
+  name: wg-quick-signal-help
+  label: wg-quick-signal-help-label
+  color: "#FF4D4D"
+  icon: /Textures/_WG/QuickSignals/Icons/life-ring.svg.192dpi.png
+  order: 6
+  urgent: true
+  locate: true
+  duration: 12
+  sound:
+    path: /Audio/Items/locator_beep.ogg
+    params:
+      volume: -8.5
+
+- type: wgQuickSignal
+  id: WGQuickSignalRally
+  name: wg-quick-signal-rally
+  label: wg-quick-signal-rally-label
+  color: "#4DD9C0"
+  icon: /Textures/_WG/ChatInput/Icons/street-view.svg.192dpi.png
+  order: 7
+  locate: true
+  duration: 12
+  sound:
+    path: /Audio/_WG/QuickSignals/rally.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalHoldFire
+  name: wg-quick-signal-hold-fire
+  label: wg-quick-signal-hold-fire-label
+  color: "#F2F2F2"
+  icon: /Textures/_WG/QuickSignals/Icons/hand.svg.192dpi.png
+  order: 8
+  urgent: true
+  duration: 8
+  sound:
+    path: /Audio/_WG/QuickSignals/hold_fire.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalGreetings
+  name: wg-quick-signal-greetings
+  label: wg-quick-signal-greetings-label
+  color: "#8FD0FF"
+  icon: /Textures/_WG/QuickSignals/Icons/handshake.svg.192dpi.png
+  order: 9
+  sound:
+    path: /Audio/_WG/QuickSignals/greetings.ogg
+
+- type: wgQuickSignal
+  id: WGQuickSignalThanks
+  name: wg-quick-signal-thanks
+  label: wg-quick-signal-thanks-label
+  color: "#B8E986"
+  icon: /Textures/_WG/QuickSignals/Icons/thumbs-up.svg.192dpi.png
+  order: 10
+  sound:
+    path: /Audio/_WG/QuickSignals/thanks.ogg

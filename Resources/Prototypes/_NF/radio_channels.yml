@@ -8,6 +8,7 @@
   color: "#CC6633"
   wgIcon: /Textures/_WG/ChatInput/Icons/satellite-dish.svg.192dpi.png  # WOLFGATE(ChatInput): its icon in the chat box
   maxRange: 1500
+  longRange: true # WOLFGATE(BuiltInRadio): needs no telecom server; maxRange still limits it
 
 # TSFMC
 

@@ -44,6 +44,10 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         if (!headset.Enabled || MetaData(uid).EntityLifeStage >= EntityLifeStage.Terminating)
             return;
 
+        // WOLFGATE(BuiltInRadio): a headset on a map being edited stays as its prototype has it, whatever is built in
+        if (MetaData(uid).EntityLifeStage < EntityLifeStage.MapInitialized)
+            return;
+
         if (!Resolve(uid, ref keyHolder))
             return;
 

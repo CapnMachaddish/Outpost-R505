@@ -181,6 +181,11 @@ binds:
   type: State
   key: Minus
 # WOLFGATE END
+# WOLFGATE(QuickSignals) START: opens the signal wheel
+- function: WGOpenQuickSignals
+  type: State
+  key: Equal
+# WOLFGATE END
 - function: FocusWhisperChatWindow
   type: State
   key: Comma
