@@ -12638,3 +12638,16 @@ Entries:
   id: 100770
   time: '2026-12-16T16:40:15.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1155
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Rewrote NPC conversations, trader dialogue, crew chatter and ship
+        communications across Wolfgate.
+    - type: Fix
+      message: >-
+        Corrected several misleading instructions and inconsistent currency
+        references.
+  id: 100771
+  time: '2026-12-16T19:08:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1156
