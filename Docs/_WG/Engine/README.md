@@ -9,7 +9,7 @@ engine.
 
 Players connect with the standard SS14 launcher, which installs engines only from space-wizards' build manifest by
 the version string the server reports. Lupine never changes that string (the publish workflow reads it from
-`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `297.0.0`), so clients run the unpatched upstream engine of the
+`RobustToolbox/MSBuild/Robust.Engine.Version.props`, `297.0.2`), so clients run the unpatched upstream engine of the
 same version. Every patch must
 therefore satisfy one of:
 
@@ -42,6 +42,11 @@ v296/v297 client changes to PVS re-entry (#6807, only dirty and structural compo
 (#7105, skipped where the server sent a full state) are covered by the stack's eviction rule: an evicted entity comes
 back as new, with every component. The minimal tree capacities (#7206) leave the broadphase margin patch as it was.
 The two commits of Lupine#6 (PVS acks without the lock) were cherry-picked on top, unchanged.
+
+Lupine#13 (2026-12-16) merged upstream's v297.0.2 hotfix into the branch. It moves Lidgren from `4a111ba` to
+`a383ab1`, upstream's fix for GHSA-gm8w-55rc-xq58: a peer could send an acknowledge with an out-of-range sequence
+number, and the connection queued it. The engine version is now 297.0.2, a stock release, so launchers fetch the
+patched client too. v297.0.1's Toolshed fix (#7257) was already on the branch as a cherry-pick.
 
 `wolfgate/v295` was rebased from `wolfgate/v291` (base `v291.0.4`) on 2026-11-23, which also folded in the `netstats`,
 duplicate-pair and `cold-storage` lines. Upstream v292.0.0 took over the PVS ack locks and removed the island
