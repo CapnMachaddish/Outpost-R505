@@ -12526,3 +12526,29 @@ Entries:
   id: 100761
   time: '2026-12-16T07:42:17.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1140
+- author: Layla-Veridian
+  changes:
+    - type: Add
+      message: >-
+        Synthetics can drink and smoke. The Booze-O-Mat and the cigarette
+        machine sell booze and nicotine data sticks, and rarer ones turn up as
+        loot.
+    - type: Add
+      message: A blank data stick can read in an open drink or a cigarette.
+    - type: Add
+      message: >-
+        Data sticks can give a quarter, half or full load. Alt-click to change
+        it.
+    - type: Add
+      message: >-
+        Synthetic Contractors can pick a refillable pocket stick from their
+        trinkets.
+    - type: Add
+      message: >-
+        MUTE SOFTWARE on the chassis panel hides running programs from a
+        synthetic's readout.
+    - type: Tweak
+      message: Synthetics can take the Smoker trait.
+  id: 100762
+  time: '2026-12-16T10:18:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1141
