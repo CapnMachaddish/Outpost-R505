@@ -86,6 +86,44 @@ RSIS_V1 = {
     "mob/necromorph/leaper_fennec.dmi": "Mobs/fennec.rsi",
 }
 
+# Credit the source art separately from the port. See the Remade README for the DS13 revisions.
+SPRITE_CREDITS = {
+    "necromorphs/slasher/carrion.dmi": "Carrion skin by Ketrai.",
+    "necromorphs/slasher/desiccated.dmi": "Limb work by Kmc2000, Ketrai and NanakoAC.",
+    "necromorphs/slasher_enhanced.dmi": "Art by Ketrai.",
+    "necromorphs/infector.dmi": "Art by Ketrai.",
+    "necromorphs/infector_enhanced.dmi": "Art by Ketrai.",
+    "necromorphs/brute.dmi": "Art by Ketrai.",
+    "necromorphs/brute_flesh.dmi": "Art by Ketrai.",
+    "necromorphs/hunter.dmi": "Art by Ketrai.",
+    "necromorphs/ubermorph.dmi": "Art by Ketrai.",
+    "necromorphs/spitter.dmi": "Art by Ketrai.",
+    "necromorphs/leaper.dmi": "Art by Cre77.",
+    "necromorphs/leaper_enhanced.dmi": "Art by Cre77.",
+    "necromorphs/leaper_hopper.dmi": "Hopper variant contributed by Ketrai.",
+    "mob/necromorph/leaper_fennec.dmi": "Fennec variant contributed by Ketrai.",
+    "necromorphs/exploder/exploder.dmi": "Art by Ketrai.",
+    "necromorphs/exploder/exploder_enhanced.dmi": "Art by Ketrai.",
+    "necromorphs/puker/puker.dmi": "Art by Cre77.",
+    "necromorphs/puker/puker_flayed.dmi": "Flayed skin by Cre77.",
+    "necromorphs/lurker/lurker.dmi": "Art by Ketrai, edited by NanakoAC.",
+    "necromorphs/lurker/lurker_malo.dmi": "Malo skin by Ketrai.",
+    "necromorphs/tripod.dmi": "Art by Ketrai.",
+    "necromorphs/twitcher.dmi": "Art by Ketrai.",
+    "necromorphs/twitcher_oracle.dmi": "Oracle skin by Ketrai.",
+    "necromorphs/guardian.dmi": "Art by Ketrai.",
+    "necromorphs/swarmer.dmi": "Art by Ketrai.",
+    "obj/marker_normal.dmi": "Marker base art by Ketrai.",
+    "obj/marker_giant.dmi": "Marker base art by Ketrai.",
+    "obj/marker_shard.dmi": "Shard base art by Ketrai.",
+    "effects/new_corruption.dmi": "Corruption tile art by Ketrai.",
+    "effects/corruption.dmi": "Original growth art by Ketrai.",
+    "effects/corruption64.dmi": "Art by Ketrai.",
+    "effects/corruption32x48.dmi": "Art by Ketrai.",
+    "effects/corruption96x96.dmi": "Art by Ketrai.",
+    "effects/harvester_new.dmi": "Art by Ketrai.",
+}
+
 # Art with no lying limbs, which DS13 draws by turning the whole mob on its side. Each standing limb gets a `_lying` state
 # turned a quarter, so the limb system can drop and draw limbs as it does for any other mob.
 TURNED_LYING = {"Mobs/slasher_carrion.rsi"}
@@ -184,6 +222,8 @@ def turn_lying(by_name: dict[str, dict], metas: list[dict], rsi: Path) -> None:
 
 def convert_dmi(src: Path, rel: str, dest: Path, source_url: str = SOURCE_URL, repo: str = "DS13-2.0", prefix: str = "deadspace/icons/") -> None:
     width, height, loaded = dmi.load_dmi(src)
+    source = f"Taken from {repo} at {source_url} ({prefix}{rel})"
+    credit = SPRITE_CREDITS.get(rel)
 
     rsi = TEXTURES / dest
     if rsi.exists():
@@ -214,7 +254,7 @@ def convert_dmi(src: Path, rel: str, dest: Path, source_url: str = SOURCE_URL, r
     meta = {
         "version": 1,
         "license": "CC-BY-SA-3.0",
-        "copyright": f"Taken from {repo} at {source_url} ({prefix}{rel})",
+        "copyright": f"{credit} {source}" if credit else source,
         "size": {"x": width, "y": height},
         "states": metas,
     }
@@ -317,7 +357,10 @@ def make_wall_growth() -> None:
     meta = {
         "version": 1,
         "license": "CC-BY-SA-3.0",
-        "copyright": f"Edge piece taken from DS13-2.0 at {SOURCE_URL} (deadspace/icons/effects/new_corruption.dmi), rotated and combined by Tools/_WG/Remade/port_assets.py",
+        "copyright": (
+            f"{SPRITE_CREDITS['effects/new_corruption.dmi']} Edge piece taken from DS13-2.0 at {SOURCE_URL} "
+            "(deadspace/icons/effects/new_corruption.dmi), rotated and combined by Tools/_WG/Remade/port_assets.py"
+        ),
         "size": {"x": 32, "y": 32},
         "states": states,
     }

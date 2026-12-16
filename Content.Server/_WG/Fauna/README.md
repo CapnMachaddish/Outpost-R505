@@ -21,6 +21,10 @@ free tiles, kin, next-tick spawns), `FaunaDisplaySystem` and `FaunaArenaSystem` 
 in `Resources/Prototypes/_WG/Fauna/NPCs/htn.yml`, and one mob file per source in
 `Resources/Prototypes/_WG/Fauna/Entities/Mobs`.
 
+The [DS13 sprite credits](../Remade/README.md#ds13-sprite-credits) also apply to Fauna's CC BY-SA 3.0 copies.
+Ketrai drew the Brutes, Exploder, Infector, Malo Lurker, Twitcher and Ubermorph. Cre77 drew the Enhanced Leaper and Puker.
+Fauna uses the Malo skin for its Lurker and the original Lurker sheet for its spine.
+
 ## Differences from the sources
 
 - DS13: no brute charge build-up, leaper gallop or table leap, twitcher dodge shake, infector abilities, or ubermorph
