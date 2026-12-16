@@ -12503,3 +12503,13 @@ Entries:
   id: 100759
   time: '2026-12-15T17:53:02.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1133
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        When YouTube blocks the server, YouTube links pause for a while with a
+        clear message instead of failing over and over. Other sites keep
+        working.
+  id: 100760
+  time: '2026-12-16T07:24:47.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1130
