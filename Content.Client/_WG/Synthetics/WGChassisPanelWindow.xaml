@@ -30,6 +30,7 @@
                         <Button Name="OpenBayButton" MinWidth="130"/>
                         <Button Name="RebootButton" MinWidth="130"/>
                         <Button Name="OverclockButton" ToggleMode="True" MinWidth="190"/>
+                        <Button Name="MuteSoftwareButton" ToggleMode="True" MinWidth="220"/>
                     </BoxContainer>
                 </BoxContainer>
             </PanelContainer>

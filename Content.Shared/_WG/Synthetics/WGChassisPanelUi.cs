@@ -89,6 +89,9 @@ public sealed class WGChassisPanelState : BoundUserInterfaceState
     public bool BayOpen;
     public bool Overclocked;
 
+    /// <summary>The readout leaves out running software.</summary>
+    public bool MuteSoftware;
+
     /// <summary>Charge 0 to 1, or -1 with no cell.</summary>
     public float Power = -1f;
 
@@ -147,6 +150,13 @@ public sealed class WGChassisRebootMessage : BoundUserInterfaceMessage;
 /// <summary>Overclock the servos, or run them at rating again.</summary>
 [Serializable, NetSerializable]
 public sealed class WGChassisOverclockMessage(bool on) : BoundUserInterfaceMessage
+{
+    public readonly bool On = on;
+}
+
+/// <summary>Leave running software out of the owner's readout, or show it again.</summary>
+[Serializable, NetSerializable]
+public sealed class WGChassisMuteSoftwareMessage(bool on) : BoundUserInterfaceMessage
 {
     public readonly bool On = on;
 }

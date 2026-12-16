@@ -21,6 +21,7 @@ wg-drug-family-empathogen = empathogens
 wg-drug-family-cannabinoid = cannabinoids
 wg-drug-family-combat = combat drugs
 wg-drug-family-nicotine = nicotine
+wg-drug-family-alcohol = alcohol
 
 ## Phase changes: a high deepening, peaking dangerously, or letting go
 

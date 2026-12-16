@@ -36,6 +36,8 @@ wg-chassis-ui-bay-close = CLOSE BAY
 wg-chassis-ui-reboot = REBOOT
 wg-chassis-ui-overclock-off = OVERCLOCK: OFF
 wg-chassis-ui-overclock-on = OVERCLOCK: ON
+wg-chassis-ui-mute-software-off = MUTE SOFTWARE: OFF
+wg-chassis-ui-mute-software-on = MUTE SOFTWARE: ON
 
 wg-chassis-ui-bay-banner = CHASSIS BAY OPEN - COMPONENTS EXPOSED
 wg-chassis-ui-overclock-tag = OVERCLOCK
@@ -88,6 +90,8 @@ wg-chassis-ui-tip-bay-close = Shuts the torso plating. Takes 3 seconds, 6 on you
 wg-chassis-ui-tip-reboot = Restarts the chassis. It is down for 4 seconds and uses 10% of the charge, and the sensor load and lockups are cleared. Once every 2 minutes. Repair severe damage before rebooting. Click twice to confirm.
 wg-chassis-ui-tip-overclock-off = Runs the servos 25% faster for 3 times the drain. The chassis heats, throws sparks and short circuits as it does, and cuts out at 15% charge or when the torso overheats.
 wg-chassis-ui-tip-overclock-on = Overclock is running: 25% faster, 3 times the drain. Click to stop it and let the chassis cool.
+wg-chassis-ui-tip-mute-software-off = Running programs list fault lines on your readout and advise a reboot. Click to hide them. Damage still shows, and so do an overdose and the throttling after a program.
+wg-chassis-ui-tip-mute-software-on = Your readout leaves out running programs. Damage still shows, and so do an overdose and the throttling after a program. Click to show the rest again.
 
 # The radiation collector and the built-in radiation meter.
 wg-chassis-ui-rad-collector = RAD COL

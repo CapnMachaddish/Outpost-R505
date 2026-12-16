@@ -50,9 +50,9 @@ wg-withdrawal-host-craving-cannabinoid-3 = Idle cycles feel wasted.
 wg-withdrawal-host-craving-combat-1 = PROCESS WATCHDOG: combat firmware missing.
 wg-withdrawal-host-craving-combat-2 = Servo response nominal. Too slow.
 wg-withdrawal-host-craving-combat-3 = Overclock profile unavailable.
-wg-withdrawal-host-craving-nicotine-1 = HABIT LOOP: nothing to loop.
-wg-withdrawal-host-craving-nicotine-2 = HABIT LOOP: idle.
-wg-withdrawal-host-craving-nicotine-3 = HABIT LOOP: idle.
+wg-withdrawal-host-craving-nicotine-1 = PROCESS WATCHDOG: { wg-neuroware-smoke } missing.
+wg-withdrawal-host-craving-nicotine-2 = Break scheduler: overdue.
+wg-withdrawal-host-craving-nicotine-3 = Your manipulators keep reaching for something to hold.
 
 trait-wg-dependent-stimulant-name = Stimulant habit
 trait-wg-dependent-stimulant-desc = You start every shift already hooked on stimulants, with one cut baggie to your name, or a copied Whiteline stick if you run neuroware. Go more than a few minutes without and the shakes and exhaustion set in. Stay clean long enough and they ease to cravings, but the habit never fades.

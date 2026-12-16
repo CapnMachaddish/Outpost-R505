@@ -55,4 +55,11 @@ public sealed class WGAlcoholSystem : EntitySystem
         if (slur)
             _status.TryAddStatusEffect<SlurredAccentComponent>(uid, SlurKey, SlurTime, true, status);
     }
+
+    /// <summary>Ends drunkenness and its slur at once, as a chassis reboot does.</summary>
+    public void Sober(EntityUid uid)
+    {
+        _status.TryRemoveStatusEffect(uid, SharedDrunkSystem.DrunkKey);
+        _status.TryRemoveStatusEffect(uid, SlurKey);
+    }
 }

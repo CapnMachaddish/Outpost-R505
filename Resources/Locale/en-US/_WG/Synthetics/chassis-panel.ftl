@@ -33,6 +33,9 @@ wg-chassis-overclock-refuse-heat = Core too hot to overclock.
 wg-chassis-overclock-refuse-low-power = No power to overclock with.
 wg-chassis-overclock-auto-off = Overclock off. { $reason }
 
+wg-chassis-mute-software-on = Software faults muted.
+wg-chassis-mute-software-off = Software faults shown.
+
 wg-chassis-status-nominal = All systems nominal.
 wg-chassis-status-shutdown = Shut down. Awaiting power.
 wg-chassis-status-reboot = Rebooting...

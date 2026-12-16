@@ -25,6 +25,7 @@ public sealed class WGChassisPanelBoundUserInterface(EntityUid owner, Enum uiKey
         _window.OnToggleBay += () => SendMessage(new WGChassisToggleBayMessage());
         _window.OnReboot += () => SendMessage(new WGChassisRebootMessage());
         _window.OnOverclock += on => SendMessage(new WGChassisOverclockMessage(on));
+        _window.OnMuteSoftware += on => SendMessage(new WGChassisMuteSoftwareMessage(on));
 
         _window.CurrentTab = _lastTab;
         _window.OnTabChanged += tab => _lastTab = tab;

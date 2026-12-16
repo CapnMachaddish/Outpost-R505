@@ -3,8 +3,8 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._WG.Synthetics;
 
 /// <summary>
-/// A synthetic-biotype body's chassis state: whether its bay is open and whether its servos are overclocked. Put on
-/// every body the Synthetic biotype applies to; the chassis panel reads and writes it.
+/// A synthetic-biotype body's chassis state: whether its bay is open, its servos are overclocked and its software
+/// faults are muted. Put on every body the Synthetic biotype applies to; the chassis panel reads and writes it.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class WGChassisComponent : Component
@@ -16,6 +16,10 @@ public sealed partial class WGChassisComponent : Component
     /// <summary>Servos run past their rating: faster, at the cost of charge and heat.</summary>
     [DataField, AutoNetworkedField]
     public bool Overclocked;
+
+    /// <summary>The readout leaves out running software, except an overdose and the crash after a program.</summary>
+    [DataField, AutoNetworkedField]
+    public bool MuteSoftware;
 
     /// <summary>Speed multiplier while overclocked.</summary>
     [DataField]

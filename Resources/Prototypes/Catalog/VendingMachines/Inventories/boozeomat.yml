@@ -53,9 +53,11 @@
     DrinkSakeBottleFull: 3
     DrinkBeerCan: 5
     DrinkWineCan: 5
+    WGNeurowareStickBooze: 5 # WOLFGATE(WolfChem): a synthetic drinks from a stick
   contrabandInventory:
     EthanolChemistryBottle: 3
     DrinkBottleOfNothingFull: 1
+    WGNeurowareStickBoozeRotgut: 2 # WOLFGATE(WolfChem): a synthetic drinks from a stick
   emaggedInventory:
     DrinkPoisonWinebottleFull: 2
     DrinkPremiumAbsintheBottleFull: 1 # Frontier
@@ -64,3 +66,4 @@
     DrinkPremiumTequilaBottleFull: 1 # Frontier
     DrinkPremiumVodkaBottleFull: 1 # Frontier
     DrinkPremiumWhiskeyBottleFull: 1 # Frontier
+    WGNeurowareStickBoozeReserve: 1 # WOLFGATE(WolfChem): a synthetic drinks from a stick

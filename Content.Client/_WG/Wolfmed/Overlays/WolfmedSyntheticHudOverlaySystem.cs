@@ -121,7 +121,8 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
         var strain = WolfmedSyntheticHudLineSystem.Strain(depth, hud.Integrity);
 
         // Neuroware: a running program shows its faults even on an undamaged chassis.
-        var neuroware = WGNeurowareIntensity(local);
+        var muted = WGSoftwareMuted(local);
+        var neuroware = WGNeurowareIntensity(local, hud, muted);
         if (neuroware > 0f && tier < WolfmedSyntheticTier.Moderate)
             tier = WolfmedSyntheticTier.Moderate;
 
@@ -130,7 +131,7 @@ public sealed partial class WolfmedSyntheticHudOverlaySystem : EntitySystem
         BuildSystem(hud, tier);
         UpdateBanner(hud, tier, dead, standby, downed, consciousness);
         UpdateDeath(hud, dead, frameTime);
-        UpdateMotion(tier, strain, standby, frameTime, neuroware);
+        UpdateMotion(tier, strain, standby, frameTime, muted ? 0f : neuroware);
 
         // Playtest 3 (IPC): a healthy chassis sees nothing; the idle "::" glyph read as four stray dots.
         var (system, diagnostics) = WolfmedSyntheticHudLayout.Visible(tier, standby, dead, _hud.Rows.Count);

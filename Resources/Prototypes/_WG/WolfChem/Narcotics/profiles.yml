@@ -526,10 +526,12 @@
     banner: wg-neuroware-idle-banner
     faults: [ wg-neuroware-idle-fault-1, wg-neuroware-idle-fault-2 ]
 
-# Nicotine: a habit with a small lift.
+# Nicotine: a habit with a small lift. Its one tier is light however much is smoked. A full load of the twin is one
+# cigarette.
 - type: wgDrugProfile
   id: WGNicotine
   family: Nicotine
+  legal: true
   decay: 0.01
   overdoseHalfLife: 120
   dependenceGain: 0.01
@@ -538,3 +540,112 @@
     effects:
     - !type:TakeStaminaDamage
       amount: -0.5
+  neuroware:
+    amount: 10
+    program: wg-neuroware-smoke
+    banner: wg-neuroware-smoke-banner
+    faults: [ wg-neuroware-smoke-fault-1, wg-neuroware-smoke-fault-2 ]
+
+# The unique smokes: nicotine with a name of its own, which only a stick brings.
+- type: wgDrugProfile
+  id: WGNicotineMenthol
+  family: Nicotine
+  legal: true
+  decay: 0.01
+  dependenceGain: 0.01
+  tiers:
+  - min: 1
+    effects:
+    - !type:TakeStaminaDamage
+      amount: -0.5
+  neuroware:
+    amount: 10
+    program: wg-neuroware-smoke-menthol
+    banner: wg-neuroware-smoke-menthol-banner
+    faults: [ wg-neuroware-smoke-menthol-fault-1, wg-neuroware-smoke-menthol-fault-2 ]
+
+- type: wgDrugProfile
+  id: WGNicotinePremium
+  family: Nicotine
+  legal: true
+  decay: 0.01
+  dependenceGain: 0.01
+  tiers:
+  - min: 1
+    effects:
+    - !type:TakeStaminaDamage
+      amount: -0.5
+  neuroware:
+    amount: 20
+    program: wg-neuroware-smoke-premium
+    banner: wg-neuroware-smoke-premium-banner
+    faults: [ wg-neuroware-smoke-premium-fault-1, wg-neuroware-smoke-premium-fault-2 ]
+
+# Alcohol, for neuroware hosts only: an organic body gets drunk from the ethanol in its blood (WGAlcoholSystem), so no
+# reagent doses this. A level is a unit of ethanol and holds the same 20 s of drunkenness, the tiers sit at the same
+# tipsy, drunk and blind drunk marks (2, 6 and 12 u), and decay is the rate a liver clears it at. The drunk shader comes
+# from the status effect, so there is no overlay. encodeFrom lets a blank read any drink by the ethanol it yields.
+- type: wgDrugProfile
+  id: WGAlcohol
+  family: Alcohol
+  legal: true
+  decay: 0.025
+  drunkPerLevel: 20
+  encodeFrom:
+    Ethanol: 1
+  tiers:
+  - min: 1
+  - min: 6
+  - min: 12
+  neuroware:
+    program: wg-neuroware-booze
+    banner: wg-neuroware-booze-banner
+    faults: [ wg-neuroware-booze-fault-1, wg-neuroware-booze-fault-2 ]
+
+# The unique drinks: alcohol with a name of its own, which only a stick brings. They add up to one drunkenness.
+- type: wgDrugProfile
+  id: WGAlcoholVintage
+  family: Alcohol
+  legal: true
+  decay: 0.025
+  drunkPerLevel: 20
+  tiers:
+  - min: 1
+  - min: 6
+  - min: 12
+  neuroware:
+    program: wg-neuroware-booze-vintage
+    banner: wg-neuroware-booze-vintage-banner
+    faults: [ wg-neuroware-booze-vintage-fault-1, wg-neuroware-booze-vintage-fault-2 ]
+
+- type: wgDrugProfile
+  id: WGAlcoholReserve
+  family: Alcohol
+  legal: true
+  decay: 0.025
+  drunkPerLevel: 20
+  tiers:
+  - min: 1
+  - min: 6
+  - min: 12
+  neuroware:
+    amount: 11
+    program: wg-neuroware-booze-reserve
+    banner: wg-neuroware-booze-reserve-banner
+    faults: [ wg-neuroware-booze-reserve-fault-1, wg-neuroware-booze-reserve-fault-2 ]
+
+- type: wgDrugProfile
+  id: WGAlcoholRotgut
+  family: Alcohol
+  legal: true
+  decay: 0.025
+  drunkPerLevel: 20
+  tiers:
+  - min: 1
+  - min: 6
+  - min: 12
+  neuroware:
+    amount: 20
+    program: wg-neuroware-booze-rotgut
+    banner: wg-neuroware-booze-rotgut-banner
+    faults: [ wg-neuroware-booze-rotgut-fault-1, wg-neuroware-booze-rotgut-fault-2 ]

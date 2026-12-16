@@ -28,9 +28,24 @@ public sealed partial class WGNeurowareStickComponent : Component
     [DataField]
     public float Integrity = 1f;
 
-    /// <summary>Loads left before the stick is spent.</summary>
+    /// <summary>Loads left before the stick is spent. A part dose spends part of a load.</summary>
     [DataField]
-    public int Loads = 3;
+    public float Loads = 3f;
+
+    /// <summary>Share of a full load one use gives and spends, 0-1. Set from the stick's verbs.</summary>
+    [DataField]
+    public float DoseFraction = 1f;
+
+    /// <summary>The shares of a load the stick can be set to, smallest first.</summary>
+    [DataField]
+    public List<float> DoseOptions = new() { 0.25f, 0.5f, 1f };
+
+    /// <summary>
+    /// The stick goes back to blank when it runs out, instead of staying spent, so it can be filled again. It holds
+    /// only legal programs and nothing can be copied off it.
+    /// </summary>
+    [DataField]
+    public bool Rewritable;
 
     /// <summary>Level a load delivers in total, or null for the twin's full load.</summary>
     [DataField]

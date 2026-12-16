@@ -73,8 +73,9 @@ public sealed class BiotypeGatesTest
                 }
 
                 var listed = proto.EnumeratePrototypes<TraitPrototype>().Where(t => t.BiotypeBlacklist.Count > 0).ToList();
-                // 11 since Osteogenesis Imperfecta, Hemophilia, Will to Live, Will to Die and Redshirt were removed.
-                Assert.That(listed, Has.Count.GreaterThanOrEqualTo(11), "the machine-only traits lost their biotypeBlacklist");
+                // 10 since Osteogenesis Imperfecta, Hemophilia, Will to Live, Will to Die and Redshirt were removed and
+                // synthetics could take up smoking.
+                Assert.That(listed, Has.Count.GreaterThanOrEqualTo(10), "the machine-only traits lost their biotypeBlacklist");
             });
         });
 

@@ -419,6 +419,13 @@ the first strains the heart by 0.1 a second.
   three full loads, split into the fewest loads that are no larger than a full one. A solid goes with its drug and a
   vessel is left with the rest. This is the synthetic's supply line: whoever grows or cooks for organics can supply
   a synthetic at the same grade.
+- **Part doses.** A use gives a quarter, half or full load, and spends as much. A stick with less left than it is set to
+  gives what it has. A copy needs a whole load.
+- **Drinks and smokes.** Nicotine's twin carries a cigarette (10) a load. Alcohol is a profile only sticks feed, one
+  level to a unit of ethanol, so a load of 8 is about 67 u of beer or 20 u of vodka: drunk on one, blind drunk on two.
+  A blank reads a drink by the ethanol it would metabolise into. Both are legal.
+- **The pocket stick.** A synthetic's hip flask: it wipes itself when it runs out instead of staying spent, takes only
+  legal programs and can't be copied from, so it is never a master copy.
 - **Sources.** Blanks print at the autolathe for a sheet of steel and one of plastic and are priced under that. The
   Reaver dealer sells blanks and pristine builds, the planet dealer sells a street copy of the buyer's choice, and
   `WGNeurowareStickLoot` (mostly blanks, some copies, rarely a pristine build) rolls in maintenance fluff, both the

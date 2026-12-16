@@ -7,6 +7,7 @@ using Content.Shared._HL.Silicons.Synths.Battery;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Synthetics;
 using Content.Shared._WG.Wolfmed.Compat;
+using Content.Shared._WG.Wolfmed.Hud;
 using Content.Shared.Body.Part;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
@@ -132,6 +133,14 @@ public sealed partial class WGChassisPanelSystem
             return;
 
         SetOverclock(ent, args.On, args.Actor);
+    }
+
+    private void OnMuteSoftwareMessage(Entity<WGChassisComponent> ent, ref WGChassisMuteSoftwareMessage args)
+    {
+        if (!CanSelfControl(ent, args.Actor))
+            return;
+
+        SetMuteSoftware(ent, args.On, args.Actor);
     }
 
     /// <summary>
@@ -361,6 +370,23 @@ public sealed partial class WGChassisPanelSystem
             _popup.PopupEntity(Loc.GetString(on ? "wg-chassis-overclock-on" : "wg-chassis-overclock-off"), body, user);
         }
 
+        PushState(body);
+        return true;
+    }
+
+    /// <summary>Leaves running software out of the owner's readout, or shows it again. Damage always shows.</summary>
+    public bool SetMuteSoftware(EntityUid body, bool on, EntityUid user)
+    {
+        if (!TryComp(body, out WGChassisComponent? chassis) || chassis.MuteSoftware == on)
+            return false;
+
+        chassis.MuteSoftware = on;
+        Dirty(body, chassis);
+        if (TryComp(body, out WolfmedSyntheticHudComponent? readout))
+            _hud.Refresh((body, readout));
+
+        _audio.PlayPvs(OverclockSound, body);
+        _popup.PopupEntity(Loc.GetString(on ? "wg-chassis-mute-software-on" : "wg-chassis-mute-software-off"), body, user);
         PushState(body);
         return true;
     }

@@ -1,4 +1,5 @@
 using Content.Shared._WG.Lattice;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.EntityEffects;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Prototypes;
@@ -17,6 +18,7 @@ public enum WGDrugFamily : byte
     Cannabinoid,
     Combat,
     Nicotine,
+    Alcohol,
 }
 
 /// <summary>Special behaviours a tier can switch on, handled by the systems that own them.</summary>
@@ -87,6 +89,20 @@ public sealed partial class WGDrugProfilePrototype : IPrototype
     /// <summary>The drug is legal, so a stick written with its twin carries no narcotic marks.</summary>
     [DataField]
     public bool Legal;
+
+    /// <summary>
+    /// Seconds of drunkenness a neuroware host is held at per level, as ethanol holds an organic body at so many per
+    /// unit in the blood. Zero for anything that isn't drink.
+    /// </summary>
+    [DataField]
+    public float DrunkPerLevel;
+
+    /// <summary>
+    /// Reagents a blank stick reads in as this drug though they don't dose it, with the level a unit gives. Anything
+    /// that metabolises into one of them reads in by what it yields, so a drink counts by its alcohol.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<ReagentPrototype>, float> EncodeFrom = new();
 
     /// <summary>The neuroware twin of this drug: its display strings and the size of a load.</summary>
     [DataField]

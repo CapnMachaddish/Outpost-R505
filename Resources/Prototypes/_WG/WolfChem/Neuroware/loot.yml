@@ -1,5 +1,5 @@
 # Neuroware sticks as random loot, in maintenance and salvage treasure: mostly blanks, some street copies, now and then
-# a pristine build.
+# a pristine build or an unusual drink or smoke.
 - type: entityTable
   id: WGNeurowareStickLoot
   table: !type:GroupSelector
@@ -24,3 +24,40 @@
       - id: WGNeurowareStickChoir
       - id: WGNeurowareStickHalo
       - id: WGNeurowareStickIdle
+    - !type:NestedSelector
+      weight: 1
+      tableId: WGNeurowareStickVice
+
+# The drinks and smokes no vendor has on its front shelf.
+- type: entityTable
+  id: WGNeurowareStickVice
+  table: !type:GroupSelector
+    children:
+    - id: WGNeurowareStickBoozeRotgut
+      weight: 3
+    - id: WGNeurowareStickBoozeVintage
+      weight: 2
+    - id: WGNeurowareStickBoozeReserve
+    - id: WGNeurowareStickSmokeMenthol
+      weight: 3
+    - id: WGNeurowareStickSmokePremium
+
+# For bars, lounges and POIs.
+- type: entity
+  parent: MarkerBase
+  id: WGNeurowareStickViceSpawner
+  placement:
+    mode: PlaceFree
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    layers:
+    - sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+      state: body
+      color: "#c8822a"
+    - sprite: _WG/WolfChem/Neuroware/Objects/stick.rsi
+      state: plug
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: WGNeurowareStickVice

@@ -103,6 +103,7 @@ public sealed partial class WGChassisPanelSystem
 
         state.BayOpen = chassis?.BayOpen ?? false;
         state.Overclocked = chassis?.Overclocked ?? false;
+        state.MuteSoftware = chassis?.MuteSoftware ?? false;
         state.Shutdown = _shutdown.IsShutDown(body);
         state.Power = hud?.Power ?? (TryGetCell(body, out var cell) ? ChargeFraction(cell.Value.Comp) : -1f);
         state.Fluid = hud?.Fluid ?? 1f;

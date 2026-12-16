@@ -54,6 +54,12 @@
       - id: CigPackBlue
       - id: CigPackBlack
       - id: PackPaperRollingFilters
+      # WOLFGATE(WolfChem) START: a synthetic's smoke turns up among the cigarettes
+      - id: WGNeurowareStickSmokeMenthol
+        weight: 0.4
+      - id: WGNeurowareStickSmokePremium
+        weight: 0.1
+      # WOLFGATE END
     #Butts
     - !type:GroupSelector
       weight: 3

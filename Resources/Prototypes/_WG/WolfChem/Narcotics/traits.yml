@@ -46,15 +46,13 @@
     gear: Joint
     hostGear: WGNeurowareStickIdleCopy
 
-# No program runs nicotine, so a synthetic has nothing to be hooked on.
 - type: trait
   id: WGDependentNicotine
   name: trait-wg-dependent-nicotine-name
   description: trait-wg-dependent-nicotine-desc
   category: Physical
   cost: -1
-  traitGear: CigPackGreen
-  biotypeBlacklist:
-  - Synthetic
   components:
   - type: WGDependentNicotine
+    gear: CigPackGreen
+    hostGear: WGNeurowareStickSmoke

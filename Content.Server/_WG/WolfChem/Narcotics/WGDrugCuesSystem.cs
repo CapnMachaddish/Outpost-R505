@@ -92,9 +92,10 @@ public sealed class WGDrugCuesSystem : EntitySystem
         var drunk = _alcohol.DrunkPhase(uid);
         if (drunk != WGDrugPhase.None)
         {
-            face.Offer("wg-drug-cue-drunk-face", (int) drunk * 10 - 1);
+            var name = host ? "synth" : "drunk";
+            face.Offer($"wg-drug-cue-{name}-face", (int) drunk * 10 - 1);
             if (drunk >= WGDrugPhase.Heavy)
-                body.Offer($"wg-drug-cue-drunk-body-{PhaseName(drunk)}", (int) drunk * 10 - 1);
+                body.Offer($"wg-drug-cue-{name}-body-{PhaseName(drunk)}", (int) drunk * 10 - 1);
         }
 
         if (TryComp<WGDependenceComponent>(uid, out var dependence))

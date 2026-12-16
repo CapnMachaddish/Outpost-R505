@@ -19,11 +19,17 @@
     TobaccoPouchBrownFilled: 2 # Frontier
     TobaccoPouchBlueFilled: 2 # Frontier
     TobaccoPouchPurpleFilled: 2 # Frontier
+    # WOLFGATE(WolfChem) START: a synthetic smokes from a stick, or reads a cigarette into a blank
+    WGNeurowareStickSmoke: 5
+    WGNeurowareStick: 5
+    # WOLFGATE END
   contrabandInventory:
     TobaccoPouchRedFilled: 2 # Frontier
     GroundTobacco: 3
     CigarGold: 2
     Igniter: 1
+    WGNeurowareStickSmokeMenthol: 2 # WOLFGATE(WolfChem): a synthetic smokes from a stick
   emaggedInventory:
     CigarPlatinumCase: 1 # Frontier
     CigPackSyndicate: 1
+    WGNeurowareStickSmokePremium: 1 # WOLFGATE(WolfChem): a synthetic smokes from a stick

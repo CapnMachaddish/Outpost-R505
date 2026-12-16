@@ -31,12 +31,14 @@ public sealed partial class WGChassisPanelWindow
         OpenBayButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-bay-open"));
         RebootButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-reboot"));
         OverclockButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-overclock-off"));
+        MuteSoftwareButton.ToolTip = Wrap(Loc.GetString("wg-chassis-ui-tip-mute-software-off"));
     }
 
     private void UpdateControlTips(WGChassisPanelState state)
     {
         OpenBayButton.ToolTip = Wrap(Loc.GetString(state.BayOpen ? "wg-chassis-ui-tip-bay-close" : "wg-chassis-ui-tip-bay-open"));
         OverclockButton.ToolTip = Wrap(Loc.GetString(state.Overclocked ? "wg-chassis-ui-tip-overclock-on" : "wg-chassis-ui-tip-overclock-off"));
+        MuteSoftwareButton.ToolTip = Wrap(Loc.GetString(state.MuteSoftware ? "wg-chassis-ui-tip-mute-software-on" : "wg-chassis-ui-tip-mute-software-off"));
     }
 
     private void ApplyPartTips(PartRow row, WGChassisPartEntry entry, string stateTipKey)
