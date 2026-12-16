@@ -12573,3 +12573,10 @@ Entries:
   id: 100763
   time: '2026-12-16T10:19:16.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1122
+- author: Kepteyn
+  changes:
+    - type: Add
+      message: Added the Hercules heavy freighter as a cargo ship.
+  id: 100764
+  time: '2026-12-16T10:29:41.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/974
