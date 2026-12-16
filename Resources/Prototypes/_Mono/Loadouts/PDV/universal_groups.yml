@@ -202,8 +202,9 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - PDVClothingOuterArmorCV32
-  - PDVClothingOuterArmorCV53
+  #- PDVClothingOuterArmorCV32 #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+  #- PDVClothingOuterArmorCV53 #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+  - PDVClothingOuterArmorPDVScaf
   - PDVClothingOuterArmorBPVestLight
   - PDVClothingOuterArmorBPVestMedium
   # WOLFGATE(RMCClothing) START: RMC-14 military clothing, written by Tools/_WG/RMCClothing/port.py
@@ -235,7 +236,7 @@
   - WGRMCLoadoutCoatWindbreakerExpedition
   # WOLFGATE END
   fallbacks:
-  - PDVClothingOuterArmorCV32
+  - PDVClothingOuterArmorPDVScaf #WOLFGATE(ArmorBalance): PDV now spawn with SCAF.
 
 - type: loadoutGroup
   id: PDVOuterClothingVizier

@@ -271,6 +271,12 @@
   #     color: "#94768c"
   #     requireDetailRange: true
   # WOLFGATE END
+  #WOLFGATE(ArmorBalance) START: Shuttle boosting to mirror the flightsuit
+  # - type: ShuttleBoostingPilot
+  #   angularMultiplier: 1.1
+  #   accelerationMultiplier: 1.1
+  #WOLFGATE END
+
 
 - type: entity
   parent: ClothingOuterHardsuitAshen

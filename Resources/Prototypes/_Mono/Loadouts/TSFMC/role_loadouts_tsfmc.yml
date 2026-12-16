@@ -68,7 +68,7 @@
   - TsfmcJumpsuit
   - TsfmcBrigmedicGloves
   - TsfmcBackpack
-  - TsfmcOuterClothing
+  - TsfmcBrigmedicOuterClothing #WOLFGATE(ArmorBalance): Brigmedic outer clothing group replaces regular tsf outer clothing group.
   - TsfmcShoes
   - TsfmcFace
   - TsfmcBalaclava

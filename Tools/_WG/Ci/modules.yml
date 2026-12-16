@@ -3247,3 +3247,12 @@ unmarked:
   - path: "Resources/Textures/_NF/Clothing/OuterClothing/Hardsuits/*.rsi/meta.json"
     module: null
     reason: A removed species' equipped states dropped from the RSI.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/m82.rsi/
+    module: null
+    reason: Vulpkanin sprites for Faction suits.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/m86.rsi/
+    module: null
+    reason: Vulpkanin sprites for Faction suits.
+  - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/syndieelite.rsi/
+    module: null
+    reason: Vulpkanin sprites for Faction suits.

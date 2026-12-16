@@ -823,7 +823,8 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 1
   loadouts:
-  - TsfmcClothingOuterHardsuitM86
+  #- TsfmcClothingOuterHardsuitM86 #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+  - TsfmcClothingOuterHardsuitM82c #WOLFGATE(ArmorBalance): T1 suit in loadout.
   - TsfmcClothingOuterArmorBPVestLight
   - TsfmcClothingOuterArmorBPVestMedium
   - TsfmcClothingOuterArmorWintercoat
@@ -857,7 +858,48 @@
   - WGRMCLoadoutCoatWindbreakerExpedition
   # WOLFGATE END
   fallbacks:
-  - TsfmcClothingOuterHardsuitM86
+  - TsfmcClothingOuterHardsuitM82c #WOLFGATE(ArmorBalance): As per Drift, removing t2 suits from loadouts.
+
+#WOLFGATE(ArmorBalance) START: Making separate group for corpsman.
+- type: loadoutGroup
+  id: TsfmcBrigmedicOuterClothing
+  name: loadout-group-contractor-outerclothing
+  minLimit: 1
+  loadouts:
+  - TsfmcClothingOuterHardsuitM82b
+  - TsfmcClothingOuterArmorBPVestLight
+  - TsfmcClothingOuterArmorBPVestMedium
+  - TsfmcClothingOuterArmorWintercoat
+  - WGRMCLoadoutArmorM3
+  - WGRMCLoadoutArmorM3L
+  - WGRMCLoadoutArmorM3EOD
+  - WGRMCLoadoutArmorM3T
+  - WGRMCLoadoutArmorB12
+  - WGRMCLoadoutArmorM3G4
+  - WGRMCLoadoutArmorM35
+  - WGRMCLoadoutArmorML66A
+  - WGRMCLoadoutArmorXM4
+  - WGRMCLoadoutArmorM3XL
+  - WGRMCLoadoutArmorM3Scout
+  - WGRMCLoadoutArmorM70Flak
+  - WGRMCLoadoutArmorM3Officer
+  - WGRMCLoadoutCoatService
+  - WGRMCLoadoutCoatTanker
+  - WGRMCLoadoutCoatPilot
+  - WGRMCLoadoutCoatDressEnlisted
+  - WGRMCLoadoutCoatDressSenior
+  - WGRMCLoadoutGhillie
+  - WGRMCLoadoutGhillieUDEP
+  - WGRMCLoadoutCoatSnow
+  - WGRMCLoadoutCoatSnowGreen
+  - WGRMCLoadoutCoatSnowNavy
+  - WGRMCLoadoutCoatWindbreaker
+  - WGRMCLoadoutCoatWindbreakerBrown
+  - WGRMCLoadoutCoatWindbreakerGrey
+  - WGRMCLoadoutCoatWindbreakerExpedition
+  fallbacks:
+  - TsfmcClothingOuterHardsuitM82b
+  #WOLFGATE END
 
 - type: loadoutGroup
   id: TsfmcOuterClothingInfantry
