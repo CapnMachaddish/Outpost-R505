@@ -12589,3 +12589,10 @@ Entries:
   id: 100765
   time: '2026-12-16T10:34:24.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1143
+- author: Zero-Keeper
+  changes:
+    - type: Add
+      message: VNS-Botania
+  id: 100766
+  time: '2026-12-16T12:34:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/937
