@@ -12666,3 +12666,10 @@ Entries:
   id: 100772
   time: '2026-12-16T19:10:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1159
+- author: Rayforx
+  changes:
+    - type: Tweak
+      message: Tether prices
+  id: 100773
+  time: '2026-12-16T21:07:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1165
