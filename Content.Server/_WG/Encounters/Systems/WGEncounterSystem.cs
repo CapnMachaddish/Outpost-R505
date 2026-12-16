@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._WG.Administration.Systems;
 using Content.Server._WG.BattleLoad;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.Drydock;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
@@ -62,6 +63,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
     [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private NPCRetaliationSystem _retaliation = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
@@ -991,7 +993,8 @@ public sealed partial class WGEncounterSystem : EntitySystem
         _livingGroups.Clear();
         _livingAboard.Clear();
         _livingEngineers.Clear();
-        var crew = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        // Paused crew count: a ship in stasis still has its crew.
+        var crew = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (crew.MoveNext(out var uid, out var member, out var xform))
         {
             if (!_mobs.IsAlive(uid))
@@ -1122,11 +1125,13 @@ public sealed partial class WGEncounterSystem : EntitySystem
 
             // A persistent ship outlives its first stores: its engineer's crate is topped up, and with no engineer left,
             // or a plant he let burn dry, the plant is kept running as a fighter's is.
+            // In stasis the crate and plant are paused and not found, so a restock that falls due waits for it to wake.
             var persistent = encounter.Comp.Lifetime == WGEncounterLifetime.Persistent;
-            if ((ship.AutoRefuel || persistent && (!HasLivingEngineer(ship) || _work.PlantDry(ship.Grid)))
+            var awake = !_stasis.IsAsleep(ship.Grid);
+            if (awake && (ship.AutoRefuel || persistent && (!HasLivingEngineer(ship) || _work.PlantDry(ship.Grid)))
                 && !IsStranded(ship) && HasLivingCrew(ship))
                 _work.Refuel(ship.Grid);
-            else if (persistent && now >= ship.NextStock && !IsStranded(ship) && HasLivingCrew(ship))
+            else if (awake && persistent && now >= ship.NextStock && !IsStranded(ship) && HasLivingCrew(ship))
             {
                 ship.NextStock = now + StockInterval;
                 _work.RestockFuel(ship.Grid);
@@ -1189,7 +1194,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
         if (_crewIndexed)
             return _livingEngineers.Contains(ship.Group);
 
-        var engineers = EntityQueryEnumerator<WGCrewEngineerComponent, WGCrewComponent>();
+        var engineers = AllEntityQuery<WGCrewEngineerComponent, WGCrewComponent>();
         while (engineers.MoveNext(out var uid, out _, out var member))
         {
             if (member.Group == ship.Group && _mobs.IsAlive(uid))
@@ -1208,7 +1213,7 @@ public sealed partial class WGEncounterSystem : EntitySystem
         if (_crewIndexed)
             return anywhere ? _livingGroups.Contains(ship.Group) : _livingAboard.Contains((ship.Group, ship.Grid));
 
-        var crew = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        var crew = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (crew.MoveNext(out var uid, out var member, out var xform))
         {
             if (member.Group == ship.Group && (anywhere || xform.GridUid == ship.Grid) && _mobs.IsAlive(uid))
@@ -1304,7 +1309,8 @@ public sealed partial class WGEncounterSystem : EntitySystem
         {
             sides.Add(ship.Side);
             // The crew hand the helm on when a pilot falls; a ship none can fly, or whose helm none reaches, ages out.
-            if (ship.HasOrders && !TerminatingOrDeleted(ship.Grid)
+            // One in stasis doesn't: nobody aboard can move, so the pilot may have been on the way to it.
+            if (ship.HasOrders && !TerminatingOrDeleted(ship.Grid) && !_stasis.IsAsleep(ship.Grid)
                 && Unpiloted(_objectives.QueueStatus(ship.Grid, ship.Group)))
                 ship.NoPilotSince ??= _timing.CurTime;
             else

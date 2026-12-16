@@ -154,7 +154,7 @@ public sealed partial class WGRemadeSiteSystem : EntitySystem
     public int ScionCount()
     {
         var count = 0;
-        var query = EntityQueryEnumerator<WGMonolithComponent>();
+        var query = AllEntityQuery<WGMonolithComponent>(); // one on a hull in stasis still counts against the cap
         while (query.MoveNext(out _, out var monolith))
         {
             if (!monolith.Local)
@@ -181,7 +181,7 @@ public sealed partial class WGRemadeSiteSystem : EntitySystem
                 count++;
         }
 
-        var signals = EntityQueryEnumerator<WGScionSignalComponent>();
+        var signals = AllEntityQuery<WGScionSignalComponent>();
         while (signals.MoveNext(out var uid, out var signal))
         {
             if (IsWild(uid, signal))

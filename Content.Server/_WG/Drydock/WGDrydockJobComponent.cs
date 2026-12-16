@@ -60,6 +60,10 @@ public sealed partial class WGDrydockJobComponent : Component
     [ViewVariables]
     public EntityUid Ship;
 
+    /// <summary>The grid the console stands on, kept out of stasis with the ship until the job ends.</summary>
+    [ViewVariables]
+    public EntityUid? Berth;
+
     /// <summary>Player who paid for the job; refunded for skipped and unfinished items.</summary>
     [ViewVariables]
     public EntityUid? Payer;

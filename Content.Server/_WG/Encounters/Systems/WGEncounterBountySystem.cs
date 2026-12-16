@@ -176,7 +176,7 @@ public sealed partial class WGEncounterBountySystem : EntitySystem
     {
         EntityUid? wanted = null;
         var rank = 0;
-        var crew = EntityQueryEnumerator<WGCrewComponent>();
+        var crew = AllEntityQuery<WGCrewComponent>();
         while (crew.MoveNext(out var uid, out var member))
         {
             if (member.Group != ship.Group)

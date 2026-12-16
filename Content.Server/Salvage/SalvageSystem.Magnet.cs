@@ -175,6 +175,7 @@ public sealed partial class SalvageSystem
             data.Comp.ActiveEntities = null;
         }
 
+        WGUnpinMagnetGrid(data); // WOLFGATE(ColdStorage): the magnet's grid may sleep again
         data.Comp.EndTime = null;
         UpdateMagnetUIs(data);
     }
@@ -378,6 +379,7 @@ public sealed partial class SalvageSystem
 
             data.Comp.ActiveEntities ??= new List<EntityUid>();
             data.Comp.ActiveEntities?.Add(mapChild);
+            WGPinOffered(data, seed, mapChild); // WOLFGATE(ColdStorage): salvage stays out of stasis until the magnet lets go, if its lease is still live
 
             // Handle mob restrictions
             var children = salvXForm.ChildEnumerator;
@@ -392,6 +394,7 @@ public sealed partial class SalvageSystem
         }
 
         Report(magnet.Owner, MagnetChannel, "salvage-system-announcement-arrived", ("timeLeft", data.Comp.ActiveTime.TotalSeconds));
+        WGPinMagnetGrid(data, seed, magnetGridUid); // WOLFGATE(ColdStorage): the magnet's own grid stays out of stasis too, if its lease is still live
         _mapSystem.DeleteMap(salvMapXform.MapID);
 
         data.Comp.Announced = false;

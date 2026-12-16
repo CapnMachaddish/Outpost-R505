@@ -291,7 +291,9 @@ keeps the bolas (`CatcherAmmoTest`).
   - cap networked gunshot audio for guns above 5 shots/s
   - links to the shooter's predicted copy, see _WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs
   - LinearSpread and GetRecoilAngle moved to _WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs so the client can predict them
-- [`Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs`](../../../Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs): moved above the gun refresh, which reads the wield values
+- [`Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs`](../../../Content.Shared/_ES/Weapons/Ranged/Attachments/ESSharedGunAttachmentsSystem.cs)
+  - moved above the gun refresh, which reads the wield values
+  - a gun deleted in someone's hand refreshes on the way out and can't take components
 - [`Content.Shared/_Mono/Blocking/Components/CanShootWithShieldComponent.cs`](../../../Content.Shared/_Mono/Blocking/Components/CanShootWithShieldComponent.cs): a gun that inherits the exemption can switch it off, as a child can't drop a component
 - [`Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanDiffractSystem.cs`](../../../Content.Shared/_Mono/Weapons/Hitscan/Systems/HitscanDiffractSystem.cs)
   - the shooter's client draws the split beams too

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server._NF.Shipyard.Systems;
+using Content.Server._WG.ColdStorage;
 using Content.Server.Shuttles.Systems;
 using Content.Shared.GameTicking;
 using Robust.Server.Player;
@@ -26,6 +27,10 @@ public sealed partial class WGHullRetireSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ShipyardSystem _shipyard = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
+
+    /// <summary>Held until the hull is deleted.</summary>
+    private const string StasisPin = "hull-retire";
 
     private const double TickBudgetMs = 4;
 
@@ -117,6 +122,7 @@ public sealed partial class WGHullRetireSystem : EntitySystem
         }
 
         var hull = new RetiringHull { Grid = grid, Name = ToPrettyString(grid).ToString() };
+        _stasis.Pin(grid, StasisPin);
         Park(grid);
         _hulls.Enqueue(hull);
         return hull;

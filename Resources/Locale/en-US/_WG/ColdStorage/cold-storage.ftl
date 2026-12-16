@@ -1,0 +1,16 @@
+cmd-wg_stasis-desc = Shows which grids are in stasis, and wakes, pins or unpins one, or wakes them all.
+cmd-wg_stasis-help = Usage: wg_stasis | wg_stasis wake <netEntity> | wg_stasis pin <netEntity> | wg_stasis unpin <netEntity> | wg_stasis wakeall. With no arguments it counts grids by state and lists the largest ones in stasis. A grid pinned here stays awake until unpinned. Wakeall wakes every grid in stasis in this tick, for when turning stasis off should not wait for its drain.
+cmd-wg_stasis-hint = wake, pin, unpin or wakeall
+cmd-wg_stasis-usage = Usage: wg_stasis [wake|pin|unpin <netEntity> | wakeall]
+cmd-wg_stasis-woken-all = Woke {$grids} grids in stasis now.
+cmd-wg_stasis-no-grid = {$grid} is not a grid.
+cmd-wg_stasis-states = Grids: {$awake} awake, {$pausing} going into stasis, {$paused} in stasis, {$waking} waking, {$excluded} never; {$pinned} pinned.
+cmd-wg_stasis-largest = Largest grids in stasis, by paused entities:
+cmd-wg_stasis-woken = Woke {$grid}; it stays awake for at least 60 s.
+cmd-wg_stasis-held = {$grid} was not in stasis; it stays awake for at least 60 s.
+cmd-wg_stasis-disabled = Grid stasis is off (wg.stasis.enabled); nothing was done.
+cmd-wg_stasis-woken-draining = Woke {$grid}. Grid stasis is off and still waking the grids it paused.
+cmd-wg_stasis-pinned = Pinned {$grid} awake.
+cmd-wg_stasis-not-pinned = {$grid} has no admin pin; nothing was done.
+cmd-wg_stasis-unpinned = Unpinned {$grid}; it can go into stasis again.
+cmd-wg_stasis-unpinned-held = Took the admin pin off {$grid}, but other pins still keep it awake.

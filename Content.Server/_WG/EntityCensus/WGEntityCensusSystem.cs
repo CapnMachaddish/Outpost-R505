@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.AsteroidMining;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Shared._NF.Shipyard.Components;
@@ -63,6 +64,10 @@ public sealed class WGCensus
     /// <summary>Seconds the spawn and delete counts cover.</summary>
     public double Span;
 
+    /// <summary>Grids in stasis, and the entities that sit on them.</summary>
+    public int StasisGrids;
+    public int StasisEntities;
+
     public readonly Dictionary<EntityUid, int> GridCounts = new();
     public readonly Dictionary<EntityUid, WGCensusKind> GridKinds = new();
 
@@ -123,11 +128,13 @@ public sealed class WGEntityCensusSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private WGIdleGridSystem _idle = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
 
     private EntityQuery<MetaDataComponent> _metaQuery;
     private EntityQuery<TransformComponent> _xformQuery;
 
     private readonly System.Diagnostics.Stopwatch _watch = new();
+    private readonly HashSet<EntityUid> _stasisGrids = new();
     private readonly HashSet<string> _prototypeLabels = new();
     private readonly HashSet<string> _spawnLabels = new();
     private Dictionary<string, int> _deleted = new();
@@ -353,6 +360,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
         _snapshot.Clear();
         _snapshot.AddRange(EntityManager.GetEntities());
         _cursor = 0;
+        _stasisGrids.Clear();
         _building = new WGCensus { Taken = _timing.CurTime };
     }
 
@@ -364,6 +372,9 @@ public sealed class WGEntityCensusSystem : EntitySystem
             return;
 
         var kind = KindOf(census, xform);
+        if (xform.GridUid is { } onGrid && InStasis(census, onGrid) && onGrid != uid)
+            census.StasisEntities++;
+
         census.Total++;
         census.Kinds[(int) kind]++;
         if (meta.EntityPaused)
@@ -374,6 +385,16 @@ public sealed class WGEntityCensusSystem : EntitySystem
 
         var id = NameOf(uid, meta);
         census.Prototypes[id] = census.Prototypes.GetValueOrDefault(id) + 1;
+    }
+
+    /// <summary>Whether a grid is in stasis now, as a census walk spans ticks; each sleeping grid is counted once.</summary>
+    private bool InStasis(WGCensus census, EntityUid grid)
+    {
+        var asleep = _stasis.IsInStasis(grid);
+        if (asleep && _stasisGrids.Add(grid))
+            census.StasisGrids++;
+
+        return asleep;
     }
 
     private WGCensusKind KindOf(WGCensus census, TransformComponent xform)
@@ -451,7 +472,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
 
         var kinds = string.Join(", ", Enumerable.Range(0, (int) WGCensusKind.Count)
             .Select(i => $"{(WGCensusKind) i} {census.Kinds[i]} ({census.Paused[i]} paused)"));
-        Log.Info($"Entity census: {census.Total} entities, {census.Contained} in containers. {kinds}.");
+        Log.Info($"Entity census: {census.Total} entities, {census.Contained} in containers. {kinds}. Stasis: {census.StasisGrids} grids, {census.StasisEntities} entities.");
         if (census.Spawned.Count > 0)
         {
             var spawned = string.Join(", ", census.Spawned.OrderByDescending(pair => pair.Value).Take(15)

@@ -474,7 +474,8 @@ public sealed class NanoChatCartridgeSystem : EntitySystem
         if (map == MapId.Nullspace)
             return false;
 
-        var servers = EntityQueryEnumerator<TelecomServerComponent, EncryptionKeyHolderComponent, ApcPowerReceiverComponent, TransformComponent>();
+        // One on a station in stasis still relays.
+        var servers = AllEntityQuery<TelecomServerComponent, EncryptionKeyHolderComponent, ApcPowerReceiverComponent, TransformComponent>();
         while (servers.MoveNext(out _, out var keys, out var power, out var xform))
         {
             if (xform.MapID == map && power.Powered && keys.Channels.Contains(channel))

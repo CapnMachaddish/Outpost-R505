@@ -81,7 +81,7 @@ public sealed partial class WGTradeSupplySystem : EntitySystem
     public List<WGSupplyReport> Reports()
     {
         var grids = new HashSet<EntityUid>();
-        var vendors = EntityQueryEnumerator<WGTradeVendorComponent, TransformComponent>();
+        var vendors = AllEntityQuery<WGTradeVendorComponent, TransformComponent>(); // a station in stasis is still counted
         while (vendors.MoveNext(out _, out var xform))
         {
             if (xform.GridUid is { } grid)

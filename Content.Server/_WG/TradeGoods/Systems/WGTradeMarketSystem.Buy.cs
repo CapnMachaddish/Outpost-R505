@@ -144,7 +144,7 @@ public sealed partial class WGTradeMarketSystem
     /// <summary>Recomputes the live prices of the trade vendors on one grid, or on every grid, dirtying those that changed.</summary>
     private void RefreshVendors(EntityUid? onGrid)
     {
-        var query = EntityQueryEnumerator<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
+        var query = AllEntityQuery<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var vendor, out var machine, out var xform))
         {
             if (onGrid != null && xform.GridUid != onGrid)
@@ -246,7 +246,7 @@ public sealed partial class WGTradeMarketSystem
 
         var proto = _proto.Index<EntityPrototype>(good);
         int? lowest = null;
-        var query = EntityQueryEnumerator<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
+        var query = AllEntityQuery<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var machine, out var xform))
         {
             if (xform.GridUid == grid
@@ -284,7 +284,7 @@ public sealed partial class WGTradeMarketSystem
     public HashSet<string> StockedGoods(EntityUid grid)
     {
         var goods = new HashSet<string>();
-        var query = EntityQueryEnumerator<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
+        var query = AllEntityQuery<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
         while (query.MoveNext(out _, out var machine, out var xform))
         {
             if (xform.GridUid != grid)
@@ -304,7 +304,7 @@ public sealed partial class WGTradeMarketSystem
     public Dictionary<string, WGTradeBuyQuote> StationBuyQuotes(EntityUid grid)
     {
         var quotes = new Dictionary<string, WGTradeBuyQuote>();
-        var query = EntityQueryEnumerator<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
+        var query = AllEntityQuery<WGTradeVendorComponent, VendingMachineComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out _, out var machine, out var xform))
         {
             if (xform.GridUid != grid)

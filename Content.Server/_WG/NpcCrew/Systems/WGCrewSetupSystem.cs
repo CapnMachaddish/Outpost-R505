@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Administration.Systems;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
@@ -44,6 +45,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private AdminVesselSpawnSystem _vessels = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
     [Dependency] private Robust.Shared.Random.IRobustRandom _random = default!;
 
     public override void Initialize()
@@ -83,7 +85,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
     private List<EntityUid> Members(EntityUid grid, string group)
     {
         var members = new List<EntityUid>();
-        var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        var query = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var crew, out var xform))
         {
             if (crew.Group == group && CrewGrid(uid, crew, xform) == grid)
@@ -128,7 +130,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
     {
         var members = new List<EntityUid>();
         var ships = new HashSet<EntityUid>();
-        var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        var query = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var crew, out var xform))
         {
             if (crew.Group != group)
@@ -553,6 +555,9 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
             return false;
         }
 
+        // Posts, the pilot and the crew are looked up, and a ship in stasis has them paused.
+        _stasis.Wake(grid);
+
         if (action == WGCrewSetupAction.Plan)
         {
             if (IsTooLarge(grid))
@@ -583,8 +588,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
         }
         else if (action is WGCrewSetupAction.Pause or WGCrewSetupAction.Resume or WGCrewSetupAction.Skip)
         {
-            var queued = _objectives.Snapshot().FirstOrDefault(row => row.Grid == net && row.Group == group)?.Objectives.Count > 0;
-            if (!queued)
+            if (!_objectives.TryGetQueue(grid, group, out var queue) || queue.Count == 0)
             {
                 response.Message = Loc.GetString("wg-crew-setup-no-queue");
                 return false;

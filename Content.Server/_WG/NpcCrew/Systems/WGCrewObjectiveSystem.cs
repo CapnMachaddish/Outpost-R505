@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.ColdStorage;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.NpcCrew;
@@ -20,6 +21,7 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
     [Dependency] private WGCrewWorkSystem _work = default!;
     [Dependency] private WGCaptainSystem _captains = default!;
     [Dependency] private WGCrewSystem _crew = default!;
+    [Dependency] private WGGridStasisSystem _stasis = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     /// <summary>Seconds a travel order may take beyond twice the straight flight at cruise speed.</summary>
@@ -207,6 +209,9 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
                 continue;
             }
             if (state.Paused || state.Items.Count == 0)
+                continue;
+            // In stasis its pilot is paused, not gone: the orders wait with him.
+            if (_stasis.IsAsleep(grid))
                 continue;
             // A ship that cloaks is lost to the crew sent after it, pilot at the helm or not. While the captain is
             // evading, the course he means to restore is left alone and the attack ends once he hands back.
@@ -466,7 +471,8 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
         var result = new Dictionary<(EntityUid Grid, string Group), WGCrewSetupCrew>();
         var living = new HashSet<(string Group, string Battlegroup)>();
         var members = new List<(EntityUid Uid, WGCrewComponent Crew, EntityUid Grid, bool Alive)>();
-        var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        // Paused crew count: a ship in stasis still has its crew and its orders.
+        var query = AllEntityQuery<WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var member, out var memberCrew, out var transform))
         {
             if ((_work.HomeGrid(member) ?? transform.GridUid) is not { } home)
