@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Administration.Systems;
-using Content.Server._WG.GroundFire;
+using Content.Server._WG.Fire;
 using Content.Server._WG.ShipCommand;
 using Content.Server.Power.Components;
 using Content.Server.Station.Components;

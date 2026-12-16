@@ -3,7 +3,7 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
 using Robust.Shared.GameObjects;
 
-namespace Content.IntegrationTests.Tests._WG.Performance;
+namespace Content.IntegrationTests.Tests._WG.Fire;
 
 /// <summary>The fire update looks only at what is burning, wet or resisting, and treats it as the full sweep does.</summary>
 [TestFixture]

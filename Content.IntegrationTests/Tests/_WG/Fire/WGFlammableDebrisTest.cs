@@ -4,7 +4,7 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Atmos.Components;
 using Robust.Shared.GameObjects;
 
-namespace Content.IntegrationTests.Tests._WG.Performance;
+namespace Content.IntegrationTests.Tests._WG.Fire;
 
 /// <summary>Burning something to pieces that spawns more flammable things must not break the fire update.</summary>
 [TestFixture]

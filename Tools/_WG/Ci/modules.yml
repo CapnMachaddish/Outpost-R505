@@ -2438,10 +2438,10 @@ unmarked:
     module: TradeGoods
     reason: A market console and crate machine, so what a depot buys can be bought back there.
   - path: Resources/Textures/Effects/fire.rsi/
-    module: BetterFire
+    module: Fire
     reason: Object fire state (fire) replaced with TauCeti generic_overlay.
   - path: Resources/Textures/Mobs/Effects/onfire.rsi/
-    module: BetterFire
+    module: Fire
     reason: Generic_mob_burning and Standing replaced with TauCeti fire sprites; Standing_underlay added.
   - path: Resources/Textures/_Impstation/Structures/
     module: Resprites

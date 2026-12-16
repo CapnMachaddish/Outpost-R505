@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Pair;
 using Content.Server._ES.TileFires;
-using Content.Server._WG.GroundFire;
+using Content.Server._WG.Fire;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._ES.TileFires;
 using Content.Shared.Atmos;
@@ -14,7 +14,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using static Content.IntegrationTests.Tests._WG.Planets.PlanetFixture;
 
-namespace Content.IntegrationTests.Tests._WG.GroundFire;
+namespace Content.IntegrationTests.Tests._WG.Fire;
 
 /// <summary>A fire on planet ground stays local and burns out; it used to spread without limit.</summary>
 [TestFixture]

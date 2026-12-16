@@ -21,7 +21,10 @@ jobs:
       run: git submodule update --init
     - name: Pull engine updates
       uses: space-wizards/submodule-dependency@v0.1.5
-    - uses: PaulRitter/yaml-schema-validator@v1
+    # WOLFGATE(Ci) START: run the same validator without pulling its base image from Docker Hub
+    # - uses: PaulRitter/yaml-schema-validator@v1
+    - uses: ./Tools/_WG/Ci/validate-schema
+    # WOLFGATE END
       with:
         schema: RobustToolbox/Schemas/mapfile.yml
         path_pattern: .*Resources/Maps/.*

@@ -1,10 +1,13 @@
+using Content.Server._WG.GroundCover;
 using Content.Server._WG.Planets.Atmosphere;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._ES.TileFires;
+using Content.Shared._WG.GroundCover;
+using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 
-namespace Content.Server._WG.GroundFire;
+namespace Content.Server._WG.Fire;
 
 /// <summary>
 /// Keeps a tile fire on planet ground to a small patch that burns out. Upstream tile fires spread to every flammable
@@ -16,6 +19,9 @@ public sealed class WGGroundFireSystem : EntitySystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private WGGroundCoverSystem _cover = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     /// <summary>Most tile fires one fire and all it starts may make, itself included.</summary>
     public const int MaxFires = 12;
@@ -55,7 +61,32 @@ public sealed class WGGroundFireSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Whether a fire may start another one. Fires off planet ground are only limited on a no-spread grid.</summary>
+    /// <summary>Current rain on the burning entity, excluding cover, containers and residual ground wetness.</summary>
+    public float RainOn(EntityUid uid)
+    {
+        var xform = Transform(uid);
+        if (!TryComp<WGGroundWeatherComponent>(xform.MapUid, out var weather) || weather.Rain <= 0f ||
+            xform.GridUid is not { } grid || _containers.IsEntityOrParentInContainer(uid))
+            return 0f;
+
+        return _cover.IsOpen(grid, _transform.GetGridTilePositionOrDefault((uid, xform))) ? weather.Rain : 0f;
+    }
+
+    /// <summary>Start the lifetime even if the fire never gets a chance to spread.</summary>
+    public void OnIgnition(Entity<ESTileFireComponent> fire, EntityUid grid)
+    {
+        if (!_terrainQuery.HasComp(grid))
+            return;
+
+        Limit(fire.Comp, _timing.CurTime + Lifetime);
+        if (!HasComp<WGGroundFireComponent>(fire))
+            AddComp<WGGroundFireComponent>(fire).Budget = JoinsLine(fire, grid) ? 0 : MaxFires - 1;
+    }
+
+    /// <summary>Pause spread while the rain is strong enough to form puddles.</summary>
+    public bool RainStopsSpread(EntityUid uid) => RainOn(uid) >= WGGroundCoverSystem.PuddleRain;
+
+    /// <summary>Whether this grid and the fire's remaining budget allow it to spread.</summary>
     public bool CanSpread(Entity<ESTileFireComponent> fire)
     {
         if (Transform(fire).GridUid is not { } grid)
@@ -64,19 +95,8 @@ public sealed class WGGroundFireSystem : EntitySystem
         if (HasComp<WGNoFireSpreadComponent>(grid))
             return false;
 
-        if (!_terrainQuery.HasComp(grid))
-            return true;
-
-        if (!TryComp(fire, out WGGroundFireComponent? ground))
-        {
-            // Sparks or a blast landing beside a fire add to it, not a fresh line of their own.
-            var budget = JoinsLine(fire, grid) ? 0 : MaxFires - 1;
-            ground = AddComp<WGGroundFireComponent>(fire);
-            ground.Budget = budget;
-            Limit(fire.Comp, _timing.CurTime + Lifetime);
-        }
-
-        return ground.Budget > 0 && Burning(grid) < MaxFiresPerGround;
+        return !_terrainQuery.HasComp(grid) ||
+               TryComp<WGGroundFireComponent>(fire, out var ground) && ground.Budget > 0 && Burning(grid) < MaxFiresPerGround;
     }
 
     /// <summary>Hands a share of the parent's budget to a fire it just started.</summary>
@@ -93,7 +113,7 @@ public sealed class WGGroundFireSystem : EntitySystem
 
         var share = (ground.Budget - 1) / 2;
         ground.Budget -= 1 + share;
-        AddComp<WGGroundFireComponent>(child).Budget = share;
+        EnsureComp<WGGroundFireComponent>(child).Budget = share;
 
         // The whole line goes out together.
         if (TryComp(child, out ESTileFireComponent? fire))

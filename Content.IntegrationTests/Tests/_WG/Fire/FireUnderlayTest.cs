@@ -6,7 +6,7 @@ using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
-namespace Content.IntegrationTests.Tests._WG.BetterFire;
+namespace Content.IntegrationTests.Tests._WG.Fire;
 
 /// <summary>
 /// A burning mob draws <c>Standing_underlay</c> below its sprite above the alternate stack count, and fire states

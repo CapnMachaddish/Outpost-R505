@@ -1,4 +1,4 @@
-namespace Content.Server._WG.GroundFire;
+namespace Content.Server._WG.Fire;
 
 /// <summary>A tile fire on planet ground, and how many more fires its line may still start.</summary>
 [RegisterComponent]

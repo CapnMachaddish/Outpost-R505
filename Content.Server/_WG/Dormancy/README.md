@@ -25,8 +25,7 @@ What uses it, and the other idle costs fixed here:
 - `CEZLevelsSystem.WGGroundContact`: a static or sleeping hull's ground contact (the nav screen readout) is sampled
   once every 60 ticks instead of every tick, and the ground friction controller skips sleeping hulls, which have
   nothing to scrape.
-- `FlammableSystem.WGSweep`: the once-a-second sweep over every flammable entity runs ten times a second instead of
-  every tick.
+- [Fire](../Fire/README.md) checks which flammable entities are due for an update ten times a second.
 - `WGVehicleElectricalSystem` (Vehicles) walks the receivers on vehicle cabin maps instead of every power receiver
   in the world.
 
@@ -63,7 +62,6 @@ each system's update cost and what it walks; run it by hand when tuning.
 ### Server
 
 - [`Content.Server/_WG/Dormancy/CEZLevelsSystem.WGGroundContact.cs`](CEZLevelsSystem.WGGroundContact.cs)
-- [`Content.Server/_WG/Dormancy/FlammableSystem.WGSweep.cs`](FlammableSystem.WGSweep.cs)
 - [`Content.Server/_WG/Dormancy/NPCRetaliationSystem.WGPause.cs`](NPCRetaliationSystem.WGPause.cs)
 - [`Content.Server/_WG/Dormancy/WGDormancySystem.cs`](WGDormancySystem.cs)
 - [`Content.Server/_WG/Dormancy/WGSiteStashSystem.cs`](WGSiteStashSystem.cs)
@@ -82,7 +80,6 @@ each system's update cost and what it walks; run it by hand when tuning.
 - [`Content.IntegrationTests/PoolManager.Cvars.cs`](../../../Content.IntegrationTests/PoolManager.Cvars.cs): tests look at a formed world's sites with nobody near
 - [`Content.Server/_CE/ZLevels/Core/CEZGroundFrictionController.cs`](../../_CE/ZLevels/Core/CEZGroundFrictionController.cs): a sleeping hull has no velocity or force to scrape, so skip sampling its grip.
 - [`Content.Server/_CE/ZLevels/Core/CEZLevelsSystem.GroundFriction.cs`](../../_CE/ZLevels/Core/CEZLevelsSystem.GroundFriction.cs): a resting hull's contact is sampled now and then, not every tick.
-- [`Content.Server/Atmos/EntitySystems/FlammableSystem.cs`](../../Atmos/EntitySystems/FlammableSystem.cs): the once-a-second sweep runs ten times a second, not every tick.
 - [`Content.Server/Body/Systems/BloodstreamSystem.cs`](../../Body/Systems/BloodstreamSystem.cs)
   - skips NPC bodies nobody is near
   - an NPC body no player is near on a planet skips its upkeep

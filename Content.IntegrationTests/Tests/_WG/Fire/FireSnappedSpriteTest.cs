@@ -5,7 +5,7 @@ using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
-namespace Content.IntegrationTests.Tests._WG.BetterFire;
+namespace Content.IntegrationTests.Tests._WG.Fire;
 
 /// <summary>
 /// A machine whose sprite snaps to cardinals can burn with the four-directional mob fire: the fire layers turn on

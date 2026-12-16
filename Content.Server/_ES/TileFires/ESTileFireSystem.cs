@@ -1,4 +1,4 @@
-using Content.Server._WG.GroundFire; // WOLFGATE(GroundFire)
+using Content.Server._WG.Fire; // WOLFGATE(Fire)
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Spreader;
@@ -27,7 +27,7 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
     [Dependency] private readonly TurfSystem _turf = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly WGGroundFireSystem _wgGroundFire = default!; // WOLFGATE(GroundFire)
+    [Dependency] private WGGroundFireSystem _wgGroundFire = default!; // WOLFGATE(Fire)
 
     private static EntProtoId _stage1Fire = "ESTileFire";
 
@@ -60,7 +60,10 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
             // lower it to a random lower stage fire and disable growing in strength
             var randomDivisor = _random.Next(2, 7);
             _flammable.SetFireStacks(uid, flammable.FireStacks / randomDivisor, flammable);
-            flammable.FirestackFade = 0f;
+            // WOLFGATE(Fire) START: surviving embers burn down even in breathable air
+            // flammable.FirestackFade = 0f;
+            flammable.FirestackFade = -0.1f;
+            // WOLFGATE END
             Dirty(uid, flammable);
 
             // remove comp so it cant smolder again + cant spread + doesnt get queried
@@ -79,6 +82,7 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
         _atmos.TryAddBurntDecalsToTile(grid, tile.GridIndices, _random.Next(1, 3));
 
         ent.Comp.SmolderTime = _timing.CurTime + _random.Next(ent.Comp.MinSmolderTime, ent.Comp.MaxSmolderTime);
+        _wgGroundFire.OnIgnition(ent, grid); // WOLFGATE(Fire): cap the lifetime before the first spread attempt
     }
 
     private void OnSpreadNeighbors(Entity<ESTileFireComponent> ent, ref SpreadNeighborsEvent args)
@@ -86,7 +90,10 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
         if (!TryComp<FlammableComponent>(ent, out var flammable))
             return;
 
-        // WOLFGATE(GroundFire) START: a fire on planet ground may only start so many more
+        // WOLFGATE(Fire) START: rain pauses spread and planet fires share a spread budget
+        if (!flammable.OnFire || _wgGroundFire.RainStopsSpread(ent))
+            return;
+
         if (!_wgGroundFire.CanSpread(ent))
         {
             RemCompDeferred<ActiveEdgeSpreaderComponent>(ent);
@@ -152,12 +159,12 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
             if (flammable.FireStacks < ent.Comp.MinFirestacksToSpread || weights.Count == 0)
                 return;
 
-            if (!_wgGroundFire.CanSpread(ent)) // WOLFGATE(GroundFire): the budget runs out mid-spread
+            if (!_wgGroundFire.CanSpread(ent)) // WOLFGATE(Fire): the budget runs out mid-spread
                 return;
 
             var coords = _random.PickAndTake(weights);
-            var spawned = Spawn(ent.Comp.Prototype, coords); // WOLFGATE(GroundFire): was a bare Spawn
-            _wgGroundFire.Spread(ent, spawned); // WOLFGATE(GroundFire): the child takes a share of the budget
+            var spawned = Spawn(ent.Comp.Prototype, coords); // WOLFGATE(Fire): was a bare Spawn
+            _wgGroundFire.Spread(ent, spawned); // WOLFGATE(Fire): the child takes a share of the budget
 
             _flammable.AdjustFireStacks(ent, _random.NextFloat(0.25f, 1.25f) * -ent.Comp.FirestacksRemoveOnSpread, flammable);
             args.Updates--;
@@ -170,7 +177,7 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
     [PublicAPI]
     public override bool TryDoTileFire(EntityCoordinates coords, EntityUid? originatingUser = null, int stage = 1)
     {
-        // WOLFGATE START: a grid deleted mid-explosion has no transform left to fire
+        // WOLFGATE(Fire) START: a grid deleted mid-explosion has no transform left to fire
         // var xform = Transform(coords.EntityId);
         if (!TryComp<TransformComponent>(coords.EntityId, out var xform))
             return false;
@@ -183,7 +190,7 @@ public sealed class ESTileFireSystem : ESSharedTileFireSystem
         if (_atmos.IsTileAirBlocked(grid, tile, mapGridComp: mapGrid))
             return false;
 
-        if (!_wgGroundFire.CanIgnite(grid)) // WOLFGATE(GroundFire): planet ground holds only so many fires at once
+        if (!_wgGroundFire.CanIgnite(grid)) // WOLFGATE(Fire): planet ground holds only so many fires at once
             return false;
 
         // ESTileFire vs ESTileFireStage2/3/4
