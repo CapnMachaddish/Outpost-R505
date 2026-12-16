@@ -25,4 +25,5 @@
     range: 3
     installDelay: 1.5
   - type: StaticPrice
-    price: 400
+    price: 50
+    vendPrice: 100
