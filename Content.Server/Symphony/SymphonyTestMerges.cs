@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -81,20 +82,106 @@ public static class SymphonyTestMerges
             baseSha = _base;
         }
 
+        return ToJson(baseSha, mergedList, failedList, Detail.Full);
+    }
+
+    /// <summary>The same list in at most this many bytes of JSON, as far as dropping detail can get it there.</summary>
+    public static JsonNode StatusJson(int maxBytes)
+    {
+        lock (Gate)
+            return Fit(_base, _merged, _failed, maxBytes);
+    }
+
+    /// <summary>How much is said of each pull request, most first.</summary>
+    private enum Detail
+    {
+        Full,
+        TitleAndUrl,
+        ShortTitle,
+        Number,
+    }
+
+    private const int ShortTitleLength = 40;
+
+    /// <summary>
+    /// The list with the most detail that fits. When not even the bare numbers do, it is cut short and "omitted" says
+    /// how many pull requests were left out.
+    /// </summary>
+    public static JsonObject Fit(string baseSha, IReadOnlyList<Merged> merged, IReadOnlyList<Failed> failed, int maxBytes)
+    {
+        for (var detail = Detail.Full; detail < Detail.Number; detail++)
+        {
+            var json = ToJson(baseSha, merged, failed, detail);
+            if (Size(json) <= maxBytes)
+                return json;
+        }
+
+        var numbers = ToJson(baseSha, merged, failed, Detail.Number);
+        var mergedNumbers = numbers["merged"]!.AsArray();
+        var failedNumbers = numbers["failed"]!.AsArray();
+        var omitted = 0;
+        while (Size(numbers) > maxBytes && mergedNumbers.Count + failedNumbers.Count > 0)
+        {
+            // What did not merge is not running, so it goes first.
+            var list = failedNumbers.Count > 0 ? failedNumbers : mergedNumbers;
+            list.RemoveAt(list.Count - 1);
+            numbers["omitted"] = ++omitted;
+        }
+
+        return numbers;
+    }
+
+    /// <summary>Bytes the node takes in a response.</summary>
+    public static int Size(JsonNode json)
+    {
+        return Encoding.UTF8.GetByteCount(json.ToJsonString());
+    }
+
+    private static JsonObject ToJson(string baseSha, IReadOnlyList<Merged> mergedList, IReadOnlyList<Failed> failedList, Detail detail)
+    {
         var merged = new JsonArray();
         foreach (var pr in mergedList)
         {
-            merged.Add(new JsonObject
+            var entry = new JsonObject { ["number"] = pr.Number };
+            if (detail < Detail.Number)
+                entry["title"] = Title(pr.Title, detail);
+            if (detail == Detail.Full)
             {
-                ["number"] = pr.Number, ["title"] = pr.Title, ["author"] = pr.Author, ["sha"] = pr.Sha, ["url"] = pr.Url,
-            });
+                entry["author"] = pr.Author;
+                entry["sha"] = pr.Sha;
+            }
+
+            if (detail <= Detail.TitleAndUrl)
+                entry["url"] = pr.Url;
+            merged.Add(entry);
         }
 
         var failed = new JsonArray();
         foreach (var pr in failedList)
-            failed.Add(new JsonObject { ["number"] = pr.Number, ["title"] = pr.Title, ["reason"] = pr.Reason });
+        {
+            var entry = new JsonObject { ["number"] = pr.Number };
+            if (detail < Detail.Number)
+            {
+                entry["title"] = Title(pr.Title, detail);
+                entry["reason"] = pr.Reason;
+            }
+
+            failed.Add(entry);
+        }
 
         return new JsonObject { ["base"] = baseSha, ["merged"] = merged, ["failed"] = failed };
+    }
+
+    private static string Title(string title, Detail detail)
+    {
+        if (detail < Detail.ShortTitle || title.Length <= ShortTitleLength)
+            return title;
+
+        // Never between the two halves of an emoji.
+        var cut = ShortTitleLength - 3;
+        if (char.IsHighSurrogate(title[cut - 1]))
+            cut--;
+        return title[..cut] + "...";
     }
 
     /// <summary>
