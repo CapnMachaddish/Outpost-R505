@@ -299,7 +299,7 @@ public sealed partial class WGLatticeSystem
         if (ShieldRaised(grid))
         {
             CrackWard(grid, cracks);
-            var left = _shields.AbsorbWolfgateCollision(grid, at.Position, shieldDamage, 1f);
+            var left = _shields.AbsorbWolfgateFieldHit(grid, at.Position, shieldDamage, 1f);
             through = shieldDamage > 0f ? Math.Clamp(left / shieldDamage, 0f, 1f) : 1f;
             if (through <= 0.01f)
             {

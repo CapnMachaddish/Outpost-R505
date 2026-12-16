@@ -3,6 +3,8 @@ using Robust.Shared.Timing;
 using System.Numerics;
 using Content.Server._Crescent.ShipShields;
 using Content.Server.Power.Components;
+using Content.Server.Shuttles.Systems;
+using Content.Shared.CCVar;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._WG.ShipShields;
 using Content.Shared.Physics;
@@ -54,6 +56,67 @@ public sealed class WGShipShieldCollisionTest
                 Assert.That(fixture.CollisionMask & (int) CollisionGroup.MapGrid, Is.Zero,
                     "The visual field must not physically stop approaching grids.");
             }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Only the speed along the impact normal counts, and each hull pays for its own share.</summary>
+    [TestCase(7f, 0f, 0f, 0f)]
+    [TestCase(8f, 0f, 0f, 0.5f)]
+    [TestCase(0f, 40f, -8f, 0f)]
+    [TestCase(4f, 0f, -4f, 0.5f)]
+    [TestCase(14f, 0f, 6f, 0.5f)]
+    public async Task RammerTakesHalfTheImpact(float speed, float sideways, float otherSpeed, float spill)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entities = pair.Server.EntMan;
+            var grid = map.Grid.Owner;
+            var shields = entities.System<ShipShieldsSystem>();
+            var uid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            entities.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
+            shields.Update(1.5f);
+            var point = entities.System<SharedTransformSystem>().GetWorldPosition(grid);
+            var config = pair.Server.CfgMan;
+            var scale = config.GetCVar(CCVars.ImpactDamageMultiplier) * (1f + config.GetCVar(CCVars.ImpactStructuralDamage));
+            const float energy = 1000000f;
+            var left = entities.System<ShuttleSystem>().AbsorbWolfgateHullCollision(grid, point, energy,
+                new Vector2(speed, sideways), new Vector2(otherSpeed, 0f), Vector2.UnitX, speed - otherSpeed);
+            Assert.That(left, Is.EqualTo(energy * spill));
+            Assert.That(shields.GetWolfgateShipHardHeat(grid), Is.EqualTo((energy - left) * scale).Within(0.01f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Concentrating a field helps against directed attacks but gives no extra collision capacity.</summary>
+    [TestCase("ShieldGeneratorSmall", false, 100f)]
+    [TestCase("ShieldGeneratorSmall", true, 50f)]
+    [TestCase("WGShieldGeneratorDeflector", false, 25f)]
+    [TestCase("WGShieldGeneratorDeflector", true, 25f)]
+    public async Task FocusedHullAbsorption(string prototype, bool ramming, float absorbed)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entities = pair.Server.EntMan;
+            var grid = map.Grid.Owner;
+            var shields = entities.System<ShipShieldsSystem>();
+            var uid = entities.SpawnEntity(prototype, map.GridCoords);
+            entities.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
+            shields.Update(1.5f);
+            var arc = WGShipShieldShuntMath.MinimumArc;
+            Assert.That(shields.SetWolfgateShieldShunt(grid, 0f, 1f, arc), Is.True);
+            var center = entities.GetComponent<WGShipShieldShuntComponent>(grid).Center;
+            var point = Vector2.Transform(center + Vector2.UnitX, entities.System<SharedTransformSystem>().GetWorldMatrix(grid));
+            Assert.That(shields.AbsorbWolfgateCollision(grid, point, 100f, 1f, ramming), Is.EqualTo(100f - absorbed));
+            Assert.That(shields.GetWolfgateShipHardHeat(grid), Is.EqualTo(absorbed).Within(0.01f));
+
+            Assert.That(shields.AbsorbWolfgateFieldHit(grid, point, 100f, 1f), Is.Zero);
+            var expected = absorbed + 100f / WGShipShieldShuntMath.PeakStrength(1f, arc);
+            Assert.That(shields.GetWolfgateShipHardHeat(grid), Is.EqualTo(expected).Within(0.01f));
         });
         await pair.CleanReturnAsync();
     }
@@ -118,6 +181,10 @@ public sealed class WGShipShieldCollisionTest
             Assert.That(emitter.Damage, Is.EqualTo(before));
             Assert.That(system.AbsorbWolfgateCollision(map.Grid.Owner, protectedPoint, 100f, 1f), Is.Zero);
             Assert.That(emitter.Damage, Is.GreaterThan(before));
+            Assert.That(system.SetWolfgateShieldShunt(map.Grid.Owner, 0f, 0.5f, MathF.PI / 2f), Is.True);
+            var heat = system.GetWolfgateShipHardHeat(map.Grid.Owner);
+            Assert.That(system.AbsorbWolfgateCollision(map.Grid.Owner, openPoint, 100f, 1f), Is.Zero);
+            Assert.That(system.GetWolfgateShipHardHeat(map.Grid.Owner) - heat, Is.EqualTo(200f).Within(0.01f));
             var after = emitter.Damage;
             var physics = entities.System<SharedPhysicsSystem>();
             physics.SetCanCollide(shield, false);

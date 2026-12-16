@@ -135,7 +135,9 @@ A player gets whispers (a line and a DS13 voice), glimpses (a Remade shown on th
 edge of its view) and a warped screen (`dread.swsl`: wobble, colour split, vignette, drain), all scaled by stage and stress. Reduced
 motion or `wg.remade.dread.visuals` 0 turns off glimpses and the moving warp. The biohazard alarm plays three times back to back at a
 lockdown and at the Crescendo (`WGDreadAlarmSystem`), with the Crescendo song played to the whole round. Ward is the fifth Gift dial:
-the Scion feeds the stock ship shield emitter for free, far above any generator. A rooted stone's field can't be broken, and
+the Scion feeds the stock ship shield emitter for free, far above any generator. Its field has the same ramming limit as other
+ship shields. Turning the dial off and back on preserves the fraction of damage remaining after normal mending, even at a
+different setting. An overload or recharge already in progress still has to finish. A rooted stone's field can't be broken, and
 `WGWardSystem` pushes any ship that isn't the stone's own or docked to it back to the field's edge, while people on foot cross freely.
 Its one weakness is a breaking gun (`WGWardBreaker`, on the Lattice's warden lances): each hit cracks the field whatever its strength
 (`WGWardSystem.Fracture`), and at `fractureLimit` (100) cracks, or `rootedFractureLimit` (250) at the Crescendo, it shatters and

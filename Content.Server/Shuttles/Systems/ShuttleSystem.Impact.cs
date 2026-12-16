@@ -243,8 +243,8 @@ public sealed partial class ShuttleSystem
             // toUsEnergy *= shieldFactor;
             // toOtherEnergy *= shieldFactor;
             // // Mono Edit end
-            toUsEnergy = AbsorbWolfgateHullCollision(args.OurEntity, worldPoint, toUsEnergy);
-            toOtherEnergy = AbsorbWolfgateHullCollision(args.OtherEntity, worldPoint, toOtherEnergy);
+            toUsEnergy = AbsorbWolfgateHullCollision(args.OurEntity, worldPoint, toUsEnergy, ourVelocity, otherVelocity, worldNormal, jungleDiff);
+            toOtherEnergy = AbsorbWolfgateHullCollision(args.OtherEntity, worldPoint, toOtherEnergy, otherVelocity, ourVelocity, worldNormal, jungleDiff);
             // WOLFGATE END
 
             DoGridImpact((args.OurEntity, ourGrid, ourXform, ourBody), args.OurFixture, inelasticVel, ourVelocity, ourTile, ourTiles, toUsEnergy);

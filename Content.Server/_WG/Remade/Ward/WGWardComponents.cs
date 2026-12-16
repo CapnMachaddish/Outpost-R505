@@ -10,6 +10,9 @@ public sealed partial class WGWardComponent : Component
     [ViewVariables]
     public float Capacity;
 
+    /// <summary>Capacity and recharge state before the dial went to zero. Damage and overload keep ticking.</summary>
+    public (float Capacity, bool Recharging)? Suspended;
+
     /// <summary>True while a rooted stone's field is up and other ships are being held out of it.</summary>
     [ViewVariables]
     public bool Walled;
