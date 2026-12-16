@@ -12629,3 +12629,12 @@ Entries:
   id: 100769
   time: '2026-12-16T13:44:28.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1091
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Fixed cargo request consoles approving orders when the bank refused
+        payment.
+  id: 100770
+  time: '2026-12-16T16:40:15.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1155
