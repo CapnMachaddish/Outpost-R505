@@ -12596,3 +12596,14 @@ Entries:
   id: 100766
   time: '2026-12-16T12:34:15.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/937
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Withdraw black goo at a personal ATM. Up to 120u arrives in a large
+        beaker and larger amounts arrive in a metal barrel.
+    - type: Add
+      message: Find Black Goo in the Medical guide or open it from ATM help.
+  id: 100767
+  time: '2026-12-16T12:50:34.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1147
