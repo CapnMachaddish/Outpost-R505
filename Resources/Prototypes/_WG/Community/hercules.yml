@@ -1,9 +1,3 @@
-# Vessel prototype made in mapping mode from "Hercules Heavy Freighter". Check every field before it goes in the game.
-# Grid: put Hercules Heavy Freighter.yml at Resources/SharedMaps/_WG/Community/hercules.yml
-# Prototype: put this file, Hercules Heavy Freighter.vessel.yml, at Resources/Prototypes/_WG/Community/hercules.yml
-# Guessed from the grid (1152 tiles), not set by the mapper: category, engine. Check them.
-# Set by the mapper in the export wizard: name, description, price, class, group, access, requireCrew.
-
 # Author Info
 # Kepteyn (Github, Discord)
 
@@ -11,8 +5,8 @@
   id: WGHercules
   parent: BaseVessel
   name: 'KSD Hercules'
-  description: 'The Hercules-class heavy freighter is a large, cumbersome vessel designed to haul a massive amount of cargo containers between systems in voyages lasting weeks, with facilities allowing a small crew to enjoy only the bare essentials needed to survive the voyage. With the collapse of Kyphrus cutting the sector off from the wider galaxy, Hercules-class freighters now contend with bulk transport within the system. Some others, finding they were no longer needed for cargo transport, have instead had their large internal space repurposed into impromptu space habitats for displaced spacers to live onboard indefinitely.'
-  price: 255000 # appraised at 82115
+  description: 'The Hercules-class heavy freighter is a large, cumbersome vessel designed to haul a massive amount of cargo containers between systems, with facilities allowing a small crew to enjoy only the bare essentials needed to survive the voyage. With the collapse of Kyphrus cutting the sector off from the wider galaxy, Hercules-class freighters now contend with bulk transport within the system. Some others, finding they were no longer needed for cargo transport, have instead had their large internal space repurposed into impromptu space habitats for displaced spacers to live onboard indefinitely.'
+  price: 255000 # appraised at 214113, about a 20% markup
   category: Large # 1152 tiles
   group: Shipyard
   shuttlePath: /SharedMaps/_WG/Community/hercules.yml
