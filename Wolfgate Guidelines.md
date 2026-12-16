@@ -114,6 +114,18 @@ Porting also means checking the license. Code under MIT, MPL-2.0, AGPL, GPL-3.0 
 - Renaming an entity ID needs a `Resources/migration.yml` entry.
 - `Content.Server/_WG/SafetyDepositBox` is a good example to copy from.
 
+### Player-facing text
+
+How a string is capitalized depends on what it is.
+
+- Title Case for anything you click or read as a name: buttons, menu entries, tabs, window titles, section headers, option names and dropdown values. "Show FPS Counter", "Save & Apply", "Report a Bug / Suggest".
+- In Title Case, these short words stay lower case unless they come first or last: a, an, the, and, or, nor, but, of, to, in, on, at, as, by, for, from, into, onto, per, via, with. "Point at Location", "Turn in Place (Hold)".
+- Sentences for everything else: tooltips, help lines, warnings, prompts ("Press a key..."), placeholders and popups.
+- A clause that explains a label stays a sentence, in brackets or after a colon: "Prefer Integer Scaling (might cause black bars/clipping)". A short tag in brackets takes Title Case: "Swap Hands (Next)".
+- Counts and readouts stay lower case after the number: "3 selected", "12 pages".
+- Acronyms keep their case: FPS, OOC, LOOC, HUD, PDA, AHelp.
+- No full stop at the end of a button, label or dropdown value.
+
 ## 6. Things that will bite you
 
 - Never edit `RobustToolbox`. Engine changes get talked about first.

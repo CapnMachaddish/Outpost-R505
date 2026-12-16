@@ -1,4 +1,4 @@
-wg-feedback-button = Report a bug / Suggest
+wg-feedback-button = Report a Bug / Suggest
 wg-feedback-button-tooltip = Report a bug or suggest something
 wg-feedback-window-title = Bug reports and suggestions
 wg-feedback-tab-bug = Bug report

@@ -48,12 +48,12 @@ wg-chat-selector-override = → { $name }
 wg-chat-selector-override-tooltip = The prefix you typed sends this message here instead of { $selected }.
 wg-chat-selector-remaining-tooltip = { $remaining } characters left on { $channel }.
 
-ui-options-wg-chat-show-remaining = Show characters left in the channel button
-ui-options-wg-chat-show-remaining-low = Below a fifth of the limit
-ui-options-wg-chat-show-remaining-always = Always while typing
-ui-options-wg-chat-show-remaining-never = Never, only the bar
-ui-options-wg-chat-escape-clears = Escape clears what you typed
-ui-options-wg-chat-ghost-hide-subtle = Hide Subtle emotes while a ghost
+ui-options-wg-chat-show-remaining = Show Characters Left in the Channel Button
+ui-options-wg-chat-show-remaining-low = Below a Fifth of the Limit
+ui-options-wg-chat-show-remaining-always = Always While Typing
+ui-options-wg-chat-show-remaining-never = Never, Only the Bar
+ui-options-wg-chat-escape-clears = Escape Clears What You Typed
+ui-options-wg-chat-ghost-hide-subtle = Hide Subtle Emotes While a Ghost
 ui-options-wg-chat-ghost-hide-subtle-tooltip = As a ghost or observer you won't see other players' Subtle emotes. AGS emotes are never shown to ghosts anyway.
 
 wg-chat-refused-channel = You can't send on { $channel } right now. Your message is still in the box.

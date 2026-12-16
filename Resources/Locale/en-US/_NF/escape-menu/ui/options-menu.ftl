@@ -1,9 +1,11 @@
 ## Admin menu
 
-ui-options-enable-overlay-nf-balance = Show balance
+# WOLFGATE(TitleScreen): title case
+ui-options-enable-overlay-nf-balance = Show Balance
 
 ## Controls menu
 
-ui-options-function-smart-equip-wallet = Smart-equip to wallet
-ui-options-function-open-wallet = Open wallet
-ui-options-function-swap-hands-previous = Swap hands (previous)
+# WOLFGATE(TitleScreen): title case
+ui-options-function-smart-equip-wallet = Smart-Equip to Wallet
+ui-options-function-open-wallet = Open Wallet
+ui-options-function-swap-hands-previous = Swap Hands (Previous)

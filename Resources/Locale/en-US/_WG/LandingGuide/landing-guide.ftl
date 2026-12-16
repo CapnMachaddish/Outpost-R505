@@ -6,4 +6,4 @@ wg-landing-guide-unknown = Landing: no ground under {$count} {$count ->
 }
 wg-landing-guide-on = Landing guide on
 wg-landing-guide-off = Landing guide off
-ui-options-function-wg-toggle-landing-guide = Toggle landing guide
+ui-options-function-wg-toggle-landing-guide = Toggle Landing Guide

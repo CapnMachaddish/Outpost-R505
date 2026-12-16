@@ -1,8 +1,8 @@
-ui-options-wg-max-fps = Frame rate cap
+ui-options-wg-max-fps = Frame Rate Cap
 ui-options-wg-max-fps-unlimited = Unlimited
 ui-options-wg-max-fps-value = { $fps } FPS
-ui-options-wg-parallax-enabled = Show the space background
-ui-options-wg-bloom = Light bloom
-ui-options-wg-bloom-strength = Light bloom strength
-ui-options-wg-grain = Film grain
-ui-options-wg-outline = Outline what's under the cursor
+ui-options-wg-parallax-enabled = Show the Space Background
+ui-options-wg-bloom = Light Bloom
+ui-options-wg-bloom-strength = Light Bloom Strength
+ui-options-wg-grain = Film Grain
+ui-options-wg-outline = Outline What's Under the Cursor

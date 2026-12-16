@@ -25,7 +25,7 @@ wolf-weather-schedule-command-random = a random weather
 wolf-weather-schedule-command-yes = yes
 wolf-weather-schedule-command-no = no
 
-ui-options-wolf-weather-quality = Weather detail
+ui-options-wolf-weather-quality = Weather Detail
 ui-options-wolf-weather-quality-off = Off
 ui-options-wolf-weather-quality-reduced = Reduced
 ui-options-wolf-weather-quality-full = Full

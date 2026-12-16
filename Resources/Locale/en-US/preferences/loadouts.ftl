@@ -5,8 +5,10 @@ loadout-name-edit-tooltip = {$max} characters max. If no name is specified a ran
 
 # Restrictions
 loadout-restrictions = Restrictions
-loadouts-min-limit = Min count: {$count}
-loadouts-max-limit = Max count: {$count}
+# WOLFGATE(TitleScreen): title case
+loadouts-min-limit = Min Count: {$count}
+loadouts-max-limit = Max Count: {$count}
 loadouts-points-limit = Points: {$count} / {$max}
 
-loadouts-points-restriction = Insufficient points
+# WOLFGATE(TitleScreen): title case
+loadouts-points-restriction = Insufficient Points

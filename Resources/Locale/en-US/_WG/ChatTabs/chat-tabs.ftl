@@ -8,7 +8,7 @@ wg-chat-tabs-unread = { $name } ({ $count })
 wg-chat-tabs-add = Add a tab
 wg-chat-tabs-collapse = Hide the chat log
 wg-chat-tabs-expand = Show the chat log
-ui-options-function-wg-toggle-chat-collapse = Hide or show the chat log
+ui-options-function-wg-toggle-chat-collapse = Hide or Show the Chat Log
 wg-chat-tabs-tab-tooltip = Right-click to edit this tab
 
 wg-chat-tabs-settings-name = Tab name

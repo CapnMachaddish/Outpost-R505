@@ -10,5 +10,5 @@ wg-preview-background-7 = Cafeteria
 wg-preview-background-8 = Grass
 
 wg-lobby-preview-summary = This is {$name}.
-wg-lobby-preview-clothes = Show clothing
-wg-lobby-preview-spin = Turn slowly
+wg-lobby-preview-clothes = Show Clothing
+wg-lobby-preview-spin = Turn Slowly

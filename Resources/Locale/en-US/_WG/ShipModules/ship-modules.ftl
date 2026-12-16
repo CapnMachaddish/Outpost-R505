@@ -59,9 +59,9 @@ wg-ship-module-feeder-name = AF-2 Accelerated Ammo Feeder
 wg-ship-module-feeder-description = For 6 s every ballistic ship gun fires twice as fast, and heats the ship twice as fast too. Energy guns and missile launchers are left alone. One charge, back in 24 s.
 wg-ship-module-feeder-label = FEEDER
 
-ui-options-function-wg-ship-module-first = Ship module 1
-ui-options-function-wg-ship-module-second = Ship module 2
-ui-options-function-wg-ship-module-third = Ship module 3
+ui-options-function-wg-ship-module-first = Ship Module 1
+ui-options-function-wg-ship-module-second = Ship Module 2
+ui-options-function-wg-ship-module-third = Ship Module 3
 
 cmd-shipmodule-desc = Fits a ship module into a slot of any ship, free and at once, or empties the slot.
 cmd-shipmodule-help = Usage: { $command } <grid entity | here> <slot 1-3> <module id | none>

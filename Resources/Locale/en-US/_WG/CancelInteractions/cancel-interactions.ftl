@@ -1,1 +1,1 @@
-ui-options-function-wg-cancel-interactions = Cancel interactions
+ui-options-function-wg-cancel-interactions = Cancel Interactions

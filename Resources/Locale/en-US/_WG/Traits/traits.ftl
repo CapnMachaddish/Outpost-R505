@@ -22,9 +22,9 @@ trait-condition-department-is = You must be in the [color={$color}]{$department}
 trait-condition-department-not = You must not be in the [color={$color}]{$department}[/color] department.
 
 trait-editor-sort-name = Sort: Name
-trait-editor-sort-cost-high = Sort: Most points first
-trait-editor-sort-cost-low = Sort: Fewest points first
-trait-editor-hide-unavailable = Hide unavailable
+trait-editor-sort-cost-high = Sort: Most Points First
+trait-editor-sort-cost-low = Sort: Fewest Points First
+trait-editor-hide-unavailable = Hide Unavailable
 trait-editor-group-other = Other
 trait-editor-cost-spend = {$points} pts
 trait-editor-cost-gain = +{$points} pts
@@ -42,14 +42,14 @@ wg-trait-group-skills = Skills
 wg-trait-group-training = Training
 wg-trait-group-frailties = Frailties
 wg-trait-group-habits = Habits
-wg-trait-group-light-sensitivity = Light sensitivity
+wg-trait-group-light-sensitivity = Light Sensitivity
 wg-trait-group-background = Background
 wg-trait-group-sight = Sight
-wg-trait-group-hearing-feeling = Hearing and feeling
-wg-trait-group-body-mind = Body and mind
+wg-trait-group-hearing-feeling = Hearing and Feeling
+wg-trait-group-body-mind = Body and Mind
 wg-trait-group-behaviour = Behaviour
 wg-trait-group-body = Body
 wg-trait-group-accents = Accents
-wg-trait-group-speech-patterns = Speech patterns
-wg-trait-group-extra-languages = Extra languages
+wg-trait-group-speech-patterns = Speech Patterns
+wg-trait-group-extra-languages = Extra Languages
 wg-trait-group-language-drawbacks = Drawbacks

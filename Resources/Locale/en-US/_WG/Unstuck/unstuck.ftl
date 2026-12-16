@@ -1,4 +1,4 @@
-wg-unstuck-button = Unstick me
+wg-unstuck-button = Unstick Me
 wg-unstuck-button-tooltip = If you are stuck inside a wall or other solid structure, moves you to the nearest clear floor. Inside a vehicle, puts you back outside it.
 wg-unstuck-done = You squeeze free.
 wg-unstuck-vehicle-done = You climb back out of the vehicle.

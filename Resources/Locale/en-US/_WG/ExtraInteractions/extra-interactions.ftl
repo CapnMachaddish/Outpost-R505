@@ -1,4 +1,4 @@
-ui-options-function-wg-offer-item = Offer held item
+ui-options-function-wg-offer-item = Offer Held Item
 
 wg-item-offer-nothing = You have nothing in your hand to offer.
 wg-item-offer-stuck = You can't let go of {THE($item)}.
