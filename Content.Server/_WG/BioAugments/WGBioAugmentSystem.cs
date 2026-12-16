@@ -62,6 +62,7 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         SubscribeLocalEvent<WGBioSuppressantComponent, UseInHandEvent>(OnUse);
         SubscribeLocalEvent<WGBioSuppressantComponent, AfterInteractEvent>(OnInject);
         SubscribeLocalEvent<SolutionContainerManagerComponent, BeforeRangedInteractEvent>(OnDeposit);
+        SubscribeLocalEvent<BankATMComponent, WGWithdrawChemicalMessage>(OnWithdrawChemical);
         SubscribeLocalEvent<BloodstreamComponent, SolutionContainerChangedEvent>(OnBloodChanged);
         SubscribeLocalEvent<WGSerumMedipenComponent, WGHyposprayInjectedEvent>(OnSerumInjected);
         SubscribeLocalEvent<WGBioHostComponent, WGBloodLostEvent>(OnBloodLost);
@@ -80,7 +81,7 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
             args.PushMarkup(Loc.GetString("wg-bio-symptoms"));
     }
 
-    private const string Goo = "WGBlackGoo";
+    private static readonly string Goo = WGBankedChemical.BlackGoo.Reagent;
 
     private static bool Pure(Solution solution) =>
         solution.Volume > 0 && solution.Volume == solution.GetTotalPrototypeQuantity(Goo)
@@ -143,7 +144,7 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         var committed = false;
         try
         {
-            committed = await _hardware.CreditGoo(account, amount);
+            committed = await _hardware.ChangeChemicalBalance(account, WGBankedChemical.BlackGoo, amount);
         }
         catch (Exception e)
         {
@@ -170,7 +171,7 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
             return false;
         }
 
-        _hardware.RefreshGoo(account);
+        _hardware.RefreshChemicals(account);
         if (Exists(atm) && Exists(user))
             _popup.PopupEntity(Loc.GetString("wg-bio-deposited", ("amount", amount),
                 ("total", account.Profile.BankedGoo + amount), ("cap", WGBioOrder.BankCapacity)), atm, user);

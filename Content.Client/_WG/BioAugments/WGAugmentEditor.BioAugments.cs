@@ -85,7 +85,7 @@ public sealed partial class WGAugmentEditor
 
     private static IEnumerable<ChemicalRow> Chemicals(HumanoidCharacterProfile profile, WGBioOrder quote)
     {
-        yield return new ChemicalRow("wg-bio-black-goo",
+        yield return new ChemicalRow(WGBankedChemical.BlackGoo.Name,
             new SpriteSpecifier.Rsi(new ResPath("_WG/BioAugments/implants.rsi"), "goo"), profile.BankedGoo, quote.GooCost);
     }
 

@@ -125,6 +125,8 @@
                     </BoxContainer>
                 </PanelContainer>
                 <!-- WOLFGATE END -->
+                <!-- WOLFGATE(BioAugments): withdraw stored chemicals -->
+                <BoxContainer Name="ChemicalReserves" Access="Internal" Orientation="Vertical" Margin="6 0"/>
             </BoxContainer>
         </PanelContainer>
     </BoxContainer>

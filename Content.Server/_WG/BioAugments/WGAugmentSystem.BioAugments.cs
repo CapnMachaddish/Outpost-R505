@@ -150,10 +150,10 @@ public sealed partial class WGAugmentSystem
         _ = Save(account.Session, account.Slot, account.Profile.WithBioAugments(state, bank));
 
     /// <summary>Keep the database result separate from the subsequent display update.</summary>
-    internal Task<bool> CreditGoo(BioAccount account, int amount) =>
-        _preferences.TryCreditGoo(account.Session.UserId, account.Slot, account.Profile, amount);
+    internal Task<bool> ChangeChemicalBalance(BioAccount account, WGBankedChemical chemical, int delta) =>
+        _preferences.TryChangeChemicalBalance(account.Session.UserId, account.Slot, account.Profile, chemical, delta);
 
-    internal void RefreshGoo(BioAccount account) => _preferences.ResendPreferences(account.Session.UserId);
+    internal void RefreshChemicals(BioAccount account) => _preferences.ResendPreferences(account.Session.UserId);
 
     /// <summary>Reject mixed orders before any hardware can be sold, installed or paid for.</summary>
     internal bool TrySettleBio(NetUserId user, int slot, ref HumanoidCharacterProfile sent,

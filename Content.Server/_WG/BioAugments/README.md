@@ -10,6 +10,13 @@ stay in the container. The ATM holds each deposit until the
 profile write succeeds. If the write fails it returns the goo to the vessel, or to beakers at the ATM
 if the original vessel is gone, contaminated or lacks room.
 
+Both personal ATM menus let the deployed character withdraw whole units. A large beaker (up to 120u)
+or a black metal barrel (121–1000u) appears at their feet after the debit saves. The empty container
+has no resale value. The ATM help button opens Medical → Black Goo.
+Register new reserves in `WGBankedChemical.All` with their profile accessors. Deposits and withdrawals
+share the same per-slot write lock in `ServerPreferencesManager.Goo.cs`. Transfers are refused while a
+Viper payment is pending. Reconnects and lobby refreshes wait for the player's chemical writes.
+
 Mix royal jelly into black goo in a vial or beaker. Each unit of jelly becomes one unit of goo, so a 10u
 jar added to 15u from a blood sample gives 25u. The reaction requires some goo to start. Wolfmed blocks
 it in the stomach and bloodstream so royal jelly still works as medicine for bioaugmented characters.
@@ -140,11 +147,13 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
 - [`Content.Server/_WG/BioAugments/WGBioAugmentSystem.Casts.cs`](WGBioAugmentSystem.Casts.cs)
 - [`Content.Server/_WG/BioAugments/WGBioAugmentSystem.cs`](WGBioAugmentSystem.cs)
 - [`Content.Server/_WG/BioAugments/WGBioAugmentSystem.Effects.cs`](WGBioAugmentSystem.Effects.cs)
+- [`Content.Server/_WG/BioAugments/WGBioAugmentSystem.Withdrawals.cs`](WGBioAugmentSystem.Withdrawals.cs)
 - [`Content.Server/_WG/BioAugments/WGBioCommands.cs`](WGBioCommands.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/BioAugments/HumanoidCharacterProfile.BioAugments.cs`](../../../Content.Shared/_WG/BioAugments/HumanoidCharacterProfile.BioAugments.cs)
+- [`Content.Shared/_WG/BioAugments/WGBankedChemical.cs`](../../../Content.Shared/_WG/BioAugments/WGBankedChemical.cs)
 - [`Content.Shared/_WG/BioAugments/WGBioAugment.cs`](../../../Content.Shared/_WG/BioAugments/WGBioAugment.cs)
 - [`Content.Shared/_WG/BioAugments/WGBioMovementSystem.cs`](../../../Content.Shared/_WG/BioAugments/WGBioMovementSystem.cs)
 - [`Content.Shared/_WG/BioAugments/WGBioOrder.cs`](../../../Content.Shared/_WG/BioAugments/WGBioOrder.cs)
@@ -155,17 +164,20 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
 - [`Content.Client/_WG/BioAugments/WGAugmentEditor.BioAugments.cs`](../../../Content.Client/_WG/BioAugments/WGAugmentEditor.BioAugments.cs)
 - [`Content.Client/_WG/BioAugments/WGBioOverlay.cs`](../../../Content.Client/_WG/BioAugments/WGBioOverlay.cs)
 - [`Content.Client/_WG/BioAugments/WGBioScanList.cs`](../../../Content.Client/_WG/BioAugments/WGBioScanList.cs)
+- [`Content.Client/_WG/BioAugments/WGChemicalWithdrawal.cs`](../../../Content.Client/_WG/BioAugments/WGChemicalWithdrawal.cs)
 
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/BioAugments/BioAdminCommandTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BioAugments/BioAdminCommandTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BioAugments/BioAugmentEditorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BioAugments/BioAugmentEditorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/BioAugments/BioAugmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BioAugments/BioAugmentTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/BioAugments/ChemicalWithdrawalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/BioAugments/ChemicalWithdrawalTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/BioAugments/abilities.yml`](../../../Resources/Prototypes/_WG/BioAugments/abilities.yml)
 - [`Resources/Prototypes/_WG/BioAugments/bioaugments.yml`](../../../Resources/Prototypes/_WG/BioAugments/bioaugments.yml)
+- [`Resources/Prototypes/_WG/BioAugments/guidebook.yml`](../../../Resources/Prototypes/_WG/BioAugments/guidebook.yml)
 
 ### Localization
 
@@ -191,6 +203,10 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
 - [`Resources/Audio/_WG/BioAugments/tendril.ogg`](../../../Resources/Audio/_WG/BioAugments/tendril.ogg)
 - [`Resources/Audio/_WG/BioAugments/transfusion.ogg`](../../../Resources/Audio/_WG/BioAugments/transfusion.ogg)
 
+### Guidebook
+
+- [`Resources/ServerInfo/_WG/BioAugments/BlackGoo.xml`](../../../Resources/ServerInfo/_WG/BioAugments/BlackGoo.xml)
+
 ### Tools
 
 - [`Tools/_WG/BioAugments/build_sounds.py`](../../../Tools/_WG/BioAugments/build_sounds.py)
@@ -198,6 +214,10 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
 
 ## Non-modular edits
 
+- [`Content.Client/_NF/Bank/BUI/BankATMMenuBoundUserInterface.cs`](../../../Content.Client/_NF/Bank/BUI/BankATMMenuBoundUserInterface.cs): withdraw stored chemicals
+- [`Content.Client/_NF/Bank/BUI/BankATMWithdrawOnlyMenuBoundUserInterface.cs`](../../../Content.Client/_NF/Bank/BUI/BankATMWithdrawOnlyMenuBoundUserInterface.cs): withdraw stored chemicals
+- [`Content.Client/_NF/Bank/UI/BankATMMenu.xaml`](../../../Content.Client/_NF/Bank/UI/BankATMMenu.xaml): withdraw stored chemicals
+- [`Content.Client/_NF/Bank/UI/WithdrawBankATMMenu.xaml`](../../../Content.Client/_NF/Bank/UI/WithdrawBankATMMenu.xaml): withdraw stored chemicals
 - [`Content.Server/Body/Systems/BloodstreamSystem.cs`](../../Body/Systems/BloodstreamSystem.cs): charge the reserve for actual bleeding
 - [`Content.Server/Chemistry/EntitySystems/HypospraySystem.cs`](../../Chemistry/EntitySystems/HypospraySystem.cs): notify the injector only after the actual dose reaches the final target
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
@@ -205,12 +225,17 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
   - read the reserved mutation entry
   - keep the reserve in the same transaction as cyberware
 - [`Content.Server/Medical/HealthAnalyzerSystem.cs`](../../Medical/HealthAnalyzerSystem.cs): include mutation stages in the scan
-- [`Content.Server/Preferences/Managers/IServerPreferencesManager.cs`](../../Preferences/Managers/IServerPreferencesManager.cs): confirm a goo deposit only after the character slot is saved
-- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs): serialize a concurrent save behind the pending goo credit
+- [`Content.Server/Preferences/Managers/IServerPreferencesManager.cs`](../../Preferences/Managers/IServerPreferencesManager.cs): settle chemical deposits and withdrawals after the character slot is saved
+- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
+  - serialize a concurrent save behind the pending chemical transfer
+  - load the committed balance on reconnect
+  - wait for transfers and discard reads overtaken by a newer profile
+  - preserve a balance committed during the read
 - [`Content.Shared/_Goobstation/Autosurgeon/AutoSurgeonSystem.cs`](../../../Content.Shared/_Goobstation/Autosurgeon/AutoSurgeonSystem.cs): mutations may have changed during the procedure
 - [`Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs`](../../../Content.Shared/MedicalScanner/HealthAnalyzerScannedUserMessage.cs): mutation stages for the organs tab
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): retain the balance and pending bioaugment choices
 - [`Resources/migration.yml`](../../../Resources/migration.yml): rename the bioaugment fuel containers to stem cell serum
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml): fill a blank medipen with 50u of stem cell serum
+- [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): collecting, banking and using black goo
 
 <!-- WOLFGATE-GENERATED END -->
