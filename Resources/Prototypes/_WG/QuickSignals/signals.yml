@@ -28,7 +28,7 @@
   name: wg-quick-signal-stand-by
   label: wg-quick-signal-stand-by-label
   color: "#E8C352"
-  icon: /Textures/_WG/ChatInput/Icons/hourglass-half.svg.192dpi.png
+  icon: /Textures/_WG/FontAwesome/Solid/hourglass-half.svg.192dpi.png
   order: 2
   sound:
     path: /Audio/_WG/QuickSignals/stand_by.ogg
@@ -62,7 +62,7 @@
   name: wg-quick-signal-concern
   label: wg-quick-signal-concern-label
   color: "#C79BE8"
-  icon: /Textures/_WG/ChatInput/Icons/circle-question.svg.192dpi.png
+  icon: /Textures/_WG/FontAwesome/Solid/circle-question.svg.192dpi.png
   order: 5
   sound:
     path: /Audio/_WG/QuickSignals/concern.ogg
@@ -87,7 +87,7 @@
   name: wg-quick-signal-rally
   label: wg-quick-signal-rally-label
   color: "#4DD9C0"
-  icon: /Textures/_WG/ChatInput/Icons/street-view.svg.192dpi.png
+  icon: /Textures/_WG/FontAwesome/Solid/street-view.svg.192dpi.png
   order: 7
   locate: true
   duration: 12

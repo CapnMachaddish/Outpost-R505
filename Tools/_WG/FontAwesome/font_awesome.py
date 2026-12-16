@@ -39,6 +39,17 @@ STYLES = {"solid": ("Solid", "fa-solid-900.ttf", "s"),
 # Every icon drawn as a texture, by style. Add a name here and run `page` and `slice` to get a new one.
 TEXTURES = {
     "solid": sorted({
+        # ChatInput: chat channels
+        "comment", "ear-listen", "masks-theater", "eye-low-vision", "user-secret", "street-view", "comment-dots",
+        "globe", "ghost", "shield-halved", "wand-magic-sparkles", "radio", "brain", "terminal", "headset",
+        # ChatInput: radio channels
+        "tower-broadcast", "satellite-dish", "walkie-talkie", "person-military-rifle", "satellite", "crown",
+        "screwdriver-wrench", "kit-medical", "flask", "handcuffs", "bell-concierge", "boxes-stacked", "mask", "compass",
+        "chess-king", "sun", "briefcase", "people-group", "phone", "microchip", "microphone-lines", "hourglass-half",
+        "star", "staff-snake", "anchor", "skull-crossbones", "building", "building-flag", "worm", "robot",
+        "shuttle-space",
+        # ChatInput: input buttons
+        "pen-to-square", "circle-question", "filter",
         # PdaUi: window chrome
         "house", "gear", "circle-info", "lightbulb", "pen-nib", "id-card", "robot", "xmark", "clock", "power-off",
         "table-list", "hard-drive", "eject", "paw",
