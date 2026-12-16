@@ -12580,3 +12580,12 @@ Entries:
   id: 100764
   time: '2026-12-16T10:29:41.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/974
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        Menu labels in the lobby, Options window and Character Creator now use
+        consistent Title Case.
+  id: 100765
+  time: '2026-12-16T10:34:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1143
