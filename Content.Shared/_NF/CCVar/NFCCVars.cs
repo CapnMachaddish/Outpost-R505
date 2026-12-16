@@ -199,7 +199,7 @@ public sealed class NFCCVars
     ///     URL of the Discord webhook which will send round status notifications.
     /// </summary>
     public static readonly CVarDef<string> DiscordRoundWebhook =
-        CVarDef.Create("discord.round_webhook", string.Empty, CVar.SERVERONLY);
+        CVarDef.Create("discord.round_webhook", string.Empty, CVar.SERVERONLY | CVar.CONFIDENTIAL); // WOLFGATE: the URL is a secret, so the panel and cvar listings hide it
 
     /// <summary>
     ///     Discord ID of role which will be pinged on new round start message.
