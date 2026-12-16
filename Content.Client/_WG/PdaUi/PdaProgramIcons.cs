@@ -1,49 +1,43 @@
+using Content.Client._WG.FontAwesome;
 using Robust.Shared.Utility;
 
 namespace Content.Client._WG.PdaUi;
 
 /// <summary>
 /// Unified PDA program icons, keyed by the program's localisation id.
-/// The set is rendered from the same icon font /tg/station's TGUI uses; programs without an
+/// The set comes from the shared Font Awesome icons, the font /tg/station's TGUI uses; programs without an
 /// entry fall back to the icon on their <see cref="Content.Shared.CartridgeLoader.CartridgeComponent"/>.
 /// </summary>
 public static class PdaProgramIcons
 {
-    private static readonly ResPath IconPath = new("/Textures/_WG/PdaUi/program_icons.rsi");
-
     private static readonly Dictionary<string, SpriteSpecifier> Icons = new()
     {
-        ["notekeeper-program-name"] = Rsi("notes"),
-        ["news-read-program-name"] = Rsi("news"),
-        ["crew-manifest-program-name"] = Rsi("crew"),
-        ["net-probe-program-name"] = Rsi("netprobe"),
-        ["log-probe-program-name"] = Rsi("logs"),
-        ["wanted-list-program-name"] = Rsi("wanted"),
-        ["med-tek-program-name"] = Rsi("medical"),
-        ["astro-nav-program-name"] = Rsi("nav"),
-        ["nano-chat-program-name"] = Rsi("chat"),
-        ["wg-bench-program-name"] = Rsi("bench"),
-        ["wg-gamehub-program-name"] = Rsi("gamehub"),
-        ["wg-art-app-program-name"] = Rsi("art"),
-        ["wg-contract-program-name"] = Rsi("contracts"),
-        ["wg-market-program-name"] = Rsi("market"),
-        ["wg-lattice-status-program-name"] = Rsi("lattice"),
-        ["wg-judgeline-program-name"] = Rsi("judge"),
-        ["mail-metrics-program-name"] = Rsi("mail"),
-        ["ledger-program-name"] = Rsi("ledger"),
-        ["appraisal-program-name"] = Rsi("appraisal"),
-        ["bounty-contracts-program-name"] = Rsi("bounty"),
-        ["pda-store-program-name"] = Rsi("store"),
+        ["notekeeper-program-name"] = WGFontAwesome.Sprite("note-sticky"),
+        ["news-read-program-name"] = WGFontAwesome.Sprite("newspaper"),
+        ["crew-manifest-program-name"] = WGFontAwesome.Sprite("users"),
+        ["net-probe-program-name"] = WGFontAwesome.Sprite("network-wired"),
+        ["log-probe-program-name"] = WGFontAwesome.Sprite("clipboard-list"),
+        ["wanted-list-program-name"] = WGFontAwesome.Sprite("magnifying-glass"),
+        ["med-tek-program-name"] = WGFontAwesome.Sprite("stethoscope"),
+        ["astro-nav-program-name"] = WGFontAwesome.Sprite("compass"),
+        ["nano-chat-program-name"] = WGFontAwesome.Sprite("comment"),
+        ["wg-bench-program-name"] = WGFontAwesome.Sprite("gavel"),
+        ["wg-gamehub-program-name"] = WGFontAwesome.Sprite("gamepad"),
+        ["wg-art-app-program-name"] = WGFontAwesome.Sprite("palette"),
+        ["wg-contract-program-name"] = WGFontAwesome.Sprite("scroll"),
+        ["wg-market-program-name"] = WGFontAwesome.Sprite("store"),
+        ["wg-lattice-status-program-name"] = WGFontAwesome.Sprite("tower-broadcast"),
+        ["wg-judgeline-program-name"] = WGFontAwesome.Sprite("scale-balanced"),
+        ["mail-metrics-program-name"] = WGFontAwesome.Sprite("envelope"),
+        ["ledger-program-name"] = WGFontAwesome.Sprite("coins"),
+        ["appraisal-program-name"] = WGFontAwesome.Sprite("tag"),
+        ["bounty-contracts-program-name"] = WGFontAwesome.Sprite("file-signature"),
+        ["pda-store-program-name"] = WGFontAwesome.Sprite("store"),
     };
 
     /// <summary>Icon for the given program loc id, or null to use the cartridge's own icon.</summary>
     public static SpriteSpecifier? Get(string programName)
     {
         return Icons.GetValueOrDefault(programName);
-    }
-
-    private static SpriteSpecifier.Rsi Rsi(string state)
-    {
-        return new SpriteSpecifier.Rsi(IconPath, state);
     }
 }

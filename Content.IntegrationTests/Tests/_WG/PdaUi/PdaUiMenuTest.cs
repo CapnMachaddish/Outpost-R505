@@ -190,18 +190,30 @@ public sealed class PdaUiMenuTest
 
             Assert.That(icons, Is.Not.Empty);
 
+            // Program icons are Font Awesome textures; an RSI state still works for one that isn't.
             var cached = new Dictionary<ResPath, RSI>();
             foreach (var (program, specifier) in icons)
             {
-                var rsi = (SpriteSpecifier.Rsi) specifier;
-                if (!cached.TryGetValue(rsi.RsiPath, out var sheet))
+                switch (specifier)
                 {
-                    sheet = cache.GetResource<RSIResource>(rsi.RsiPath).RSI;
-                    cached[rsi.RsiPath] = sheet;
-                }
+                    case SpriteSpecifier.Rsi rsi:
+                        if (!cached.TryGetValue(rsi.RsiPath, out var sheet))
+                        {
+                            sheet = cache.GetResource<RSIResource>(rsi.RsiPath).RSI;
+                            cached[rsi.RsiPath] = sheet;
+                        }
 
-                Assert.That(sheet.TryGetState(rsi.RsiState, out _), Is.True,
-                    $"{program} points at missing state {rsi.RsiState}");
+                        Assert.That(sheet.TryGetState(rsi.RsiState, out _), Is.True,
+                            $"{program} points at missing state {rsi.RsiState}");
+                        break;
+                    case SpriteSpecifier.Texture texture:
+                        Assert.That(cache.TryGetResource<TextureResource>(texture.TexturePath, out _), Is.True,
+                            $"{program} points at a missing texture {texture.TexturePath}");
+                        break;
+                    default:
+                        Assert.Fail($"{program} has an icon of an unexpected kind: {specifier.GetType().Name}");
+                        break;
+                }
             }
 
             // Window chrome glyphs and the title mark must load too.

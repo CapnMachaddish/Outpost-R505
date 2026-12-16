@@ -15,6 +15,7 @@ PascalCase name is its folder name in every area:
 | Prototypes | `Resources/Prototypes/_WG/<Module>` |
 | Localization | `Resources/Locale/en-US/_WG/<Module>` |
 | Textures, audio | `Resources/Textures/_WG/<Module>`, `Resources/Audio/_WG/<Module>` |
+| Fonts | `Resources/Fonts/_WG/<Module>` |
 | Ship grids (a vessel's `shuttlePath`) | `Resources/SharedMaps/_WG/<Module>` |
 | Other maps (stations, POIs) | `Resources/Maps/_WG/<Module>` |
 | Guidebook pages | `Resources/ServerInfo/_WG/<Module>` |
@@ -127,6 +128,11 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
   a brief `//` only where the intent isn't obvious. No narrative or restating comments.
 - Dependencies: `[Dependency] private X _x = default!;`, without `readonly`.
 - Every player-facing string goes through Fluent in `Resources/Locale/en-US/_WG`. No hard-coded text.
+- Generic or simple UI icons come from the shared Font Awesome Free set (module `FontAwesome`), not new sprites:
+  `WGFontAwesome.Label(name)` for a font glyph, or where a texture is needed the PNGs in
+  `Resources/Textures/_WG/FontAwesome/<Style>` (`WGFontAwesome.Sprite`/`Texture`, or
+  `/Textures/_WG/FontAwesome/Solid/<name>.svg.192dpi.png` in YAML). Add a missing texture to `TEXTURES` in
+  `Tools/_WG/FontAwesome/font_awesome.py`. Never add another copy of Font Awesome; the module README has the details.
 - Wolfgate prototype IDs take a `WG` prefix (`WGTractorBeamEmitter`), unless they deliberately override an
   upstream ID or were ported from another fork. Renaming an entity ID needs a `Resources/migration.yml` entry
   (inside its `WOLFGATE` block). Renaming an ID that is saved (profiles, consent rows, loadouts, cvars) needs an

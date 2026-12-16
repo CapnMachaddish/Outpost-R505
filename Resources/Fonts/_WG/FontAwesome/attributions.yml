@@ -1,0 +1,8 @@
+- files: ["fa-solid-900.ttf", "fa-regular-400.ttf", "fa-brands-400.ttf"]
+  license: "OFL-1.1"
+  copyright: "Font Awesome Free 6.7.2 webfonts by Fonticons, Inc. (https://fontawesome.com). Fonts are SIL OFL 1.1, icons CC BY 4.0, code MIT; full licence in LICENSE.txt."
+  source: "https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/webfonts"
+- files: ["icons.txt"]
+  license: "MIT"
+  copyright: "Generated from Font Awesome Free 6.7.2 metadata/icons.yml by Fonticons, Inc. (https://fontawesome.com)."
+  source: "https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/metadata"

@@ -13,6 +13,7 @@ Every feature is a module with a PascalCase name (`Traders`, `ShipPa`, `Tether`)
 | Prototypes | `Resources/Prototypes/_WG/<Module>` |
 | Locale | `Resources/Locale/en-US/_WG/<Module>` |
 | Sprites, audio | `Resources/Textures/_WG/<Module>`, `Resources/Audio/_WG/<Module>` |
+| Fonts | `Resources/Fonts/_WG/<Module>` |
 | Ship grids | `Resources/SharedMaps/_WG/<Module>` |
 | Other maps | `Resources/Maps/_WG/<Module>` |
 | Guidebook | `Resources/ServerInfo/_WG/<Module>` |
@@ -125,6 +126,14 @@ How a string is capitalized depends on what it is.
 - Counts and readouts stay lower case after the number: "3 selected", "12 pages".
 - Acronyms keep their case: FPS, OOC, LOOC, HUD, PDA, AHelp.
 - No full stop at the end of a button, label or dropdown value.
+
+### Icons
+
+Need a generic or simple icon, like a close button, a gear, a lock, an arrow or a channel mark? Use the shared Font Awesome Free set before you draw or import a sprite. It's the `FontAwesome` module, and `Content.Client/_WG/FontAwesome/README.md` has the details.
+
+- In C#, `WGFontAwesome.Label("gear")` gives you a label showing any icon in Font Awesome Free. Look up names at fontawesome.com/search, free icons only.
+- Where you need a texture or a `SpriteSpecifier` (a prototype field, a `TextureRect`), use the rendered PNGs: `WGFontAwesome.Sprite("gear")` in C#, `/Textures/_WG/FontAwesome/Solid/gear.svg.192dpi.png` in YAML. If yours isn't rendered yet, add its name to `TEXTURES` in `Tools/_WG/FontAwesome/font_awesome.py` and run the steps at the top of that file.
+- Don't add another copy of Font Awesome, whether as a font, SVGs or an RSI.
 
 ## 6. Things that will bite you
 
