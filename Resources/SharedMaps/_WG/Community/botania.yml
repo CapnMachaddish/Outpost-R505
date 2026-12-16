@@ -4,8 +4,8 @@ meta:
   engineVersion: 291.0.4
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
-  time: 12/16/2026 10:45:14
-  entityCount: 1172
+  time: 12/16/2026 11:34:25
+  entityCount: 1184
 maps: []
 grids:
 - 2
@@ -2209,6 +2209,66 @@ entities:
     - type: Transform
       parent: 2
       pos: 10.5,2.5
+  - uid: 1173
+    components:
+    - type: Transform
+      parent: 2
+      pos: -4.5,7.5
+  - uid: 1174
+    components:
+    - type: Transform
+      parent: 2
+      pos: -6.5,2.5
+  - uid: 1175
+    components:
+    - type: Transform
+      parent: 2
+      pos: 12.5,2.5
+  - uid: 1176
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.5,7.5
+  - uid: 1177
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.5,8.5
+  - uid: 1178
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.5,9.5
+  - uid: 1179
+    components:
+    - type: Transform
+      parent: 2
+      pos: 9.5,9.5
+  - uid: 1180
+    components:
+    - type: Transform
+      parent: 2
+      pos: -4.5,8.5
+  - uid: 1181
+    components:
+    - type: Transform
+      parent: 2
+      pos: -4.5,9.5
+  - uid: 1182
+    components:
+    - type: Transform
+      parent: 2
+      pos: -3.5,9.5
+  - uid: 1183
+    components:
+    - type: Transform
+      parent: 2
+      pos: -5.5,-7.5
+  - uid: 1184
+    components:
+    - type: Transform
+      parent: 2
+      pos: 11.5,-7.5
 - proto: CableHV
   entities:
   - uid: 541
