@@ -31,8 +31,12 @@ public sealed partial class InternetSoundSystem
         return Begin(null, requester, url, null, out error, errorRecipient, source: source);
     }
 
-    private InternetSoundDownloader.Settings BuildSettings(bool stereo)
+    private InternetSoundDownloader.Settings BuildSettings(bool stereo, bool useCookies)
     {
+        var cookies = useCookies ? _cfg.GetCVar(InternetSoundCVars.YtDlpCookies) : string.Empty;
+        var pluginDir = _cfg.GetCVar(InternetSoundCVars.YtDlpPluginDir);
+        var potUrl = _cfg.GetCVar(InternetSoundCVars.PotProviderUrl);
+
         return new InternetSoundDownloader.Settings(
             _cfg.GetCVar(InternetSoundCVars.YtDlpPath),
             _cfg.GetCVar(InternetSoundCVars.FfmpegPath),
@@ -42,7 +46,10 @@ public sealed partial class InternetSoundSystem
             Math.Clamp(_cfg.GetCVar(InternetSoundCVars.SampleRate), 8000, 48000),
             stereo ? 2 : 1,
             Math.Clamp(_cfg.GetCVar(InternetSoundCVars.Bitrate), 8, 192),
-            (long) Math.Max(1, _cfg.GetCVar(InternetSoundCVars.MaxDownloadMb)) * 1024 * 1024);
+            (long) Math.Max(1, _cfg.GetCVar(InternetSoundCVars.MaxDownloadMb)) * 1024 * 1024,
+            string.IsNullOrWhiteSpace(cookies) ? null : cookies,
+            string.IsNullOrWhiteSpace(pluginDir) ? null : pluginDir,
+            string.IsNullOrWhiteSpace(potUrl) ? null : potUrl);
     }
 
     /// <summary>
@@ -63,7 +70,13 @@ public sealed partial class InternetSoundSystem
             return;
         }
 
-        var settings = BuildSettings(false);
+        if (!AllowYouTube(uri, out var useCookies, out var paused))
+        {
+            done(null, paused);
+            return;
+        }
+
+        var settings = BuildSettings(false, useCookies);
         Task.Run(async () =>
         {
             try
@@ -77,7 +90,7 @@ public sealed partial class InternetSoundSystem
             }
             catch (InternetSoundDownloader.FetchException e)
             {
-                _task.RunOnMainThread(() => done(null, Loc.GetString(e.LocKey, ("detail", e.Message))));
+                _task.RunOnMainThread(() => done(null, FailureMessage(e, useCookies)));
             }
             catch (Exception e)
             {

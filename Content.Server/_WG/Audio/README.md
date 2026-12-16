@@ -8,6 +8,18 @@ players near it get the audio, and the client `InternetSoundSourceSystem` plays 
 play (the admin window's Stealth Play button, or the commands' `stealth` flag) names nobody on the radio or in other
 admins' windows; only the admin logs record who played it.
 
+YouTube sometimes turns the server's address away with "Sign in to confirm you're not a bot". The first such
+refusal pauses YouTube links for `wg.internet_sound.youtube_cooldown` seconds (`InternetSoundYouTubeGuard`), since
+retrying from a flagged address keeps it flagged; other sites keep working, and the server log gets a
+`YouTube bot check` warning. With a cookie file from a throwaway YouTube account (`wg.internet_sound.ytdlp_cookies`),
+YouTube links go with the cookies during a pause instead, or on every request with `ytdlp_cookies_always`; each
+fetch gets its own copy, because yt-dlp writes the jar back. `wg.internet_sound.ytdlp_plugin_dir` is the one folder
+yt-dlp loads plugins from, meant for the bgutil PO token provider (its zip in that folder, its server at
+`pot_provider_url`, default http://127.0.0.1:4416), which makes the bot check rarer. The plugin talks to its server
+directly; YouTube traffic still goes through the checked proxy. `internetsoundyoutube` shows the pause and the cookie
+file, and `internetsoundyoutube reset` lifts the pause. SSymphony's yt-dlp page manages the cookie file, the
+binary and the provider on the host.
+
 `WGToggleLoopStopSystem` (client) stops a toggled item's humming loop once the item is off. The loop is local to
 the client that turned it on, so when someone else turned it off the holder kept hearing it.
 
@@ -34,7 +46,10 @@ nullspace, such as a loop on something out of view, which the lobby's listener w
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.Audience.cs`](InternetSound/InternetSoundSystem.Audience.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.cs`](InternetSound/InternetSoundSystem.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.Source.cs`](InternetSound/InternetSoundSystem.Source.cs)
+- [`Content.Server/_WG/Audio/InternetSound/InternetSoundSystem.YouTube.cs`](InternetSound/InternetSoundSystem.YouTube.cs)
 - [`Content.Server/_WG/Audio/InternetSound/InternetSoundTransfer.cs`](InternetSound/InternetSoundTransfer.cs)
+- [`Content.Server/_WG/Audio/InternetSound/InternetSoundYouTubeCommand.cs`](InternetSound/InternetSoundYouTubeCommand.cs)
+- [`Content.Server/_WG/Audio/InternetSound/InternetSoundYouTubeGuard.cs`](InternetSound/InternetSoundYouTubeGuard.cs)
 
 ### Shared
 
@@ -71,6 +86,7 @@ nullspace, such as a loop on something out of view, which the lobby's listener w
 - [`Content.Tests/_WG/Audio/InternetSoundResourcesTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundResourcesTest.cs)
 - [`Content.Tests/_WG/Audio/InternetSoundSandboxTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundSandboxTest.cs)
 - [`Content.Tests/_WG/Audio/InternetSoundTransferTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundTransferTest.cs)
+- [`Content.Tests/_WG/Audio/InternetSoundYouTubeGuardTest.cs`](../../../Content.Tests/_WG/Audio/InternetSoundYouTubeGuardTest.cs)
 - [`Content.Tests/_WG/Audio/WGSoundBudgetTest.cs`](../../../Content.Tests/_WG/Audio/WGSoundBudgetTest.cs)
 
 ### Localization

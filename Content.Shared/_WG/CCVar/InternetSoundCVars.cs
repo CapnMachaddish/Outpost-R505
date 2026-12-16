@@ -49,6 +49,39 @@ public sealed class InternetSoundCVars
         CVarDef.Create("wg.internet_sound.ytdlp_path", "yt-dlp", CVar.SERVERONLY);
 
     /// <summary>
+    /// Netscape-format cookie file from a YouTube account, passed to yt-dlp with --cookies. Empty for none.
+    /// Each fetch gets its own copy, since yt-dlp writes the jar back. Keep it where only the server can read it.
+    /// </summary>
+    public static readonly CVarDef<string> YtDlpCookies =
+        CVarDef.Create("wg.internet_sound.ytdlp_cookies", string.Empty, CVar.SERVERONLY | CVar.CONFIDENTIAL);
+
+    /// <summary>
+    /// Use the cookie file on every YouTube request. Off, it is used only while YouTube's bot check has paused
+    /// YouTube links, which keeps the account's traffic low and the account less likely to be banned.
+    /// </summary>
+    public static readonly CVarDef<bool> YtDlpCookiesAlways =
+        CVarDef.Create("wg.internet_sound.ytdlp_cookies_always", false, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Seconds YouTube links are refused after YouTube's bot check turns the server away. Retrying from a flagged
+    /// address keeps it flagged. With a cookie file, YouTube links go with cookies during the pause instead.
+    /// </summary>
+    public static readonly CVarDef<int> YouTubeCooldown =
+        CVarDef.Create("wg.internet_sound.youtube_cooldown", 600, CVar.SERVERONLY);
+
+    /// <summary>
+    /// The only folder yt-dlp loads plugins from, such as the bgutil PO token provider's zip. Empty for none.
+    /// </summary>
+    public static readonly CVarDef<string> YtDlpPluginDir =
+        CVarDef.Create("wg.internet_sound.ytdlp_plugin_dir", string.Empty, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Base URL of the bgutil PO token server the plugin asks. Empty for the plugin's default, http://127.0.0.1:4416.
+    /// </summary>
+    public static readonly CVarDef<string> PotProviderUrl =
+        CVarDef.Create("wg.internet_sound.pot_provider_url", string.Empty, CVar.SERVERONLY);
+
+    /// <summary>
     /// ffmpeg executable used to convert downloads for sending. A bare name is looked up on PATH.
     /// </summary>
     public static readonly CVarDef<string> FfmpegPath =

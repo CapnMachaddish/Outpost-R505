@@ -25,7 +25,10 @@ public static class InternetSoundDownloader
         int SampleRate,
         int Channels,
         int BitrateKbps,
-        long MaxDownloadBytes = 64L * 1024 * 1024);
+        long MaxDownloadBytes = 64L * 1024 * 1024,
+        string? CookiesFile = null,
+        string? PluginDir = null,
+        string? PotProviderUrl = null);
 
     /// <summary>A finished fetch: the source's title and the Ogg Vorbis bytes.</summary>
     public sealed record Result(string Title, byte[] Audio);
@@ -72,10 +75,8 @@ public static class InternetSoundDownloader
             try
             {
                 download = await Run(settings.YtDlpPath,
-                    new[]
+                    new List<string>(BaseOptions(settings, proxy.Url, CopyCookies(settings, dir)))
                     {
-                        "--ignore-config", "--no-plugin-dirs", "--no-remote-components", "--no-cache-dir",
-                        "--proxy", proxy.Url,
                         "--downloader", "native", "--fixup", "never",
                         "--ffmpeg-location", nativeTools,
                         "--no-playlist", "--no-warnings", "--no-progress", "--no-simulate",
@@ -108,6 +109,8 @@ public static class InternetSoundDownloader
                 throw new FetchException("wg-internet-sound-error-https");
             if (proxy.DeniedHost is { } denied)
                 throw new FetchException("wg-internet-sound-error-host", denied);
+            if (download.ExitCode != 0 && InternetSoundYouTubeGuard.IsBotCheck(download.Error))
+                throw new FetchException(BotCheckKey, LastLine(download.Error));
             if (download.ExitCode != 0)
                 throw new FetchException("wg-internet-sound-error-download", LastLine(download.Error));
 
@@ -159,14 +162,60 @@ public static class InternetSoundDownloader
         }
         finally
         {
-            try
-            {
-                Directory.Delete(dir, true);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // Leftover temp files are harmless; don't let cleanup fail a good fetch.
-            }
+            DeleteQuietly(dir);
+        }
+    }
+
+    /// <summary>Loc key of the failure that means YouTube's bot check turned the server away.</summary>
+    public const string BotCheckKey = "wg-internet-sound-error-bot-check";
+
+    /// <summary>
+    /// The options every yt-dlp run starts with: no outside config or cache, every connection through the checked
+    /// proxy, and plugins only from the configured folder.
+    /// </summary>
+    public static List<string> BaseOptions(Settings settings, string proxyUrl, string? cookies)
+    {
+        var options = new List<string>
+        {
+            "--ignore-config", "--no-plugin-dirs", "--no-remote-components", "--no-cache-dir",
+            "--proxy", proxyUrl,
+        };
+
+        // --no-plugin-dirs clears the defaults first, so this is the only folder plugins load from.
+        if (!string.IsNullOrWhiteSpace(settings.PluginDir))
+            options.AddRange(new[] { "--plugin-dirs", settings.PluginDir });
+
+        if (!string.IsNullOrWhiteSpace(settings.PotProviderUrl))
+            options.AddRange(new[] { "--extractor-args", $"youtubepot-bgutilhttp:base_url={settings.PotProviderUrl}" });
+
+        if (cookies != null)
+            options.AddRange(new[] { "--cookies", cookies });
+
+        return options;
+    }
+
+    /// <summary>
+    /// Copies the cookie file into this fetch's own folder: yt-dlp writes the jar back on exit, and fetches run at once.
+    /// </summary>
+    private static string? CopyCookies(Settings settings, string dir)
+    {
+        if (string.IsNullOrWhiteSpace(settings.CookiesFile))
+            return null;
+
+        var copy = Path.Combine(dir, "cookies.txt");
+        File.Copy(settings.CookiesFile, copy);
+        return copy;
+    }
+
+    private static void DeleteQuietly(string dir)
+    {
+        try
+        {
+            Directory.Delete(dir, true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Leftover temp files are harmless; don't let cleanup fail a good fetch.
         }
     }
 
@@ -213,19 +262,27 @@ public static class InternetSoundDownloader
         await using var proxy = new InternetSoundDownloadProxy(timeout.Token,
             maxDownloadBytes: settings.MaxDownloadBytes, onDownloadLimitExceeded: timeout.Cancel);
 
-        // Tab separated with the title last, since titles can hold anything but a newline.
-        var list = await Run(settings.YtDlpPath,
-            new[]
-            {
-                "--ignore-config", "--no-plugin-dirs", "--no-remote-components", "--no-cache-dir",
-                "--proxy", proxy.Url,
-                "--flat-playlist", "--yes-playlist", "--no-warnings", "--ignore-errors",
-                "--playlist-end", MaxPlaylistScan.ToString(),
-                "--print", $"{EntryPrefix}%(url)s\t%(duration)s\t%(live_status)s\t%(availability)s\t%(title)s",
-                "--", url,
-            },
-            "wg-internet-sound-error-ytdlp-missing",
-            timeout.Token);
+        var dir = Path.Combine(Path.GetTempPath(), "wolfgate-internet-sound", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        (int ExitCode, string Output, string Error) list;
+        try
+        {
+            // Tab separated with the title last, since titles can hold anything but a newline.
+            list = await Run(settings.YtDlpPath,
+                new List<string>(BaseOptions(settings, proxy.Url, CopyCookies(settings, dir)))
+                {
+                    "--flat-playlist", "--yes-playlist", "--no-warnings", "--ignore-errors",
+                    "--playlist-end", MaxPlaylistScan.ToString(),
+                    "--print", $"{EntryPrefix}%(url)s\t%(duration)s\t%(live_status)s\t%(availability)s\t%(title)s",
+                    "--", url,
+                },
+                "wg-internet-sound-error-ytdlp-missing",
+                timeout.Token);
+        }
+        finally
+        {
+            DeleteQuietly(dir);
+        }
 
         if (proxy.RejectedInsecureTransport)
             throw new FetchException("wg-internet-sound-error-https");
@@ -251,6 +308,8 @@ public static class InternetSoundDownloader
                 skipped++;
         }
 
+        if (seen == 0 && InternetSoundYouTubeGuard.IsBotCheck(list.Error))
+            throw new FetchException(BotCheckKey, LastLine(list.Error));
         if (seen == 0)
             throw new FetchException("wg-internet-sound-error-playlist-empty", LastLine(list.Error));
 

@@ -57,6 +57,9 @@ wg-internet-sound-error-transcode = ffmpeg couldn't convert the audio: {$detail}
 wg-internet-sound-error-too-large = The converted audio is {$detail} MB, over the size limit.
 wg-internet-sound-error-unplayable = The converted audio came out in a form the game can't play. Check the server log.
 wg-internet-sound-error-timeout = Fetching took too long and was cancelled.
+wg-internet-sound-error-bot-check = YouTube is rate-limiting the server, so YouTube links are paused for {$minutes} min. Other sites still work.
+wg-internet-sound-error-bot-check-cookies = YouTube refused the server even with its sign-in cookies, which may have expired. YouTube links are paused for {$minutes} min.
+wg-internet-sound-youtube-paused = YouTube is rate-limiting the server. Try again in {$minutes} min, or use another site.
 wg-internet-sound-error-unknown = Something went wrong fetching the sound. Check the server log.
 
 ## Commands
@@ -74,3 +77,12 @@ cmd-playinternetsoundpa-invalid-args = Expected a grid entity id, a link and an 
 cmd-playinternetsoundpa-invalid-grid = {$grid} isn't a grid.
 cmd-stopinternetsound-desc = Stops the current internet sound for everyone.
 cmd-stopinternetsound-help = Usage: {$command}
+cmd-internetsoundyoutube-desc = Shows whether YouTube links are paused after YouTube's bot check, or lifts the pause.
+cmd-internetsoundyoutube-help = Usage: {$command} [reset]
+cmd-internetsoundyoutube-hint = [reset]
+cmd-internetsoundyoutube-invalid-args = Expected nothing, or reset.
+cmd-internetsoundyoutube-paused = YouTube links are paused for another {$seconds} s.
+cmd-internetsoundyoutube-open = YouTube links are not paused.
+cmd-internetsoundyoutube-cookies = A YouTube cookie file is set and present.
+cmd-internetsoundyoutube-no-cookies = No YouTube cookie file is set, or it is missing.
+cmd-internetsoundyoutube-reset = YouTube links are no longer paused.
