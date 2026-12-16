@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Content.Server.Physics.Controllers;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared.Mobs.Components;
@@ -6,10 +7,12 @@ using Content.Shared.Projectiles;
 using Prometheus;
 using Robust.Shared;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Server._WG.EntityCensus;
@@ -25,6 +28,10 @@ public sealed class WGPhysicsCensusCVars
     /// <summary>Every this many counts, one is written to the log; 0 logs none.</summary>
     public static readonly CVarDef<int> LogEvery =
         CVarDef.Create("wg.census.physics_log_every", 10, CVar.SERVERONLY);
+
+    /// <summary>A body with no player this close, in metres, counts as far.</summary>
+    public static readonly CVarDef<float> FarRange =
+        CVarDef.Create("wg.census.physics_far_range", 96f, CVar.SERVERONLY);
 }
 
 /// <summary>What an awake body is, for the physics census. A body counts in every bucket it fits.</summary>
@@ -57,6 +64,12 @@ public enum WGAwakeBucket : byte
     MapGrid,
     NoMap,
     Paused,
+    /// <summary>On a map with no player within <c>wg.census.physics_far_range</c> of its bounds.</summary>
+    Far,
+    /// <summary>Far and moving: solver work no player is near enough to see.</summary>
+    MovingFar,
+    /// <summary>Far and a piloted hull, such as an NPC ship under steering.</summary>
+    PilotedFar,
     Count,
 }
 
@@ -93,6 +106,11 @@ public sealed class WGPhysicsCensusSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+
+    /// <summary>Where each map's players stand, refilled at every count.</summary>
+    private readonly Dictionary<MapId, List<Vector2>> _players = new();
 
     private EntityQuery<FixturesComponent> _fixturesQuery;
     private EntityQuery<JointComponent> _jointQuery;
@@ -106,6 +124,7 @@ public sealed class WGPhysicsCensusSystem : EntitySystem
     private int _logEvery;
     private float _linTolSqr;
     private float _angTolSqr;
+    private float _farRangeSqr;
     private TimeSpan _next;
     private int _counted;
 
@@ -126,6 +145,7 @@ public sealed class WGPhysicsCensusSystem : EntitySystem
 
         Subs.CVar(_cfg, WGPhysicsCensusCVars.Interval, value => _interval = value, true);
         Subs.CVar(_cfg, WGPhysicsCensusCVars.LogEvery, value => _logEvery = value, true);
+        Subs.CVar(_cfg, WGPhysicsCensusCVars.FarRange, value => _farRangeSqr = value * value, true);
         // The solver holds squared speeds against these cvars unsquared, so 0.01 means 0.1 m/s.
         Subs.CVar(_cfg, CVars.LinearSleepTolerance, value => _linTolSqr = value, true);
         Subs.CVar(_cfg, CVars.AngularSleepTolerance, value => _angTolSqr = value, true);
@@ -149,6 +169,7 @@ public sealed class WGPhysicsCensusSystem : EntitySystem
     {
         var census = new WGPhysicsCensus { Taken = _timing.CurTime };
         var buckets = census.Buckets;
+        FindPlayers();
 
         foreach (var (uid, body, xform) in _physics.AwakeBodies)
         {
@@ -193,11 +214,21 @@ public sealed class WGPhysicsCensusSystem : EntitySystem
             if (_shieldQuery.HasComp(uid))
                 buckets[(int) WGAwakeBucket.Shield]++;
 
-            if (_pilotedQuery.TryComp(uid, out var piloted) && piloted.ActiveSources > 0)
+            var isPiloted = _pilotedQuery.TryComp(uid, out var piloted) && piloted.ActiveSources > 0;
+            if (isPiloted)
             {
                 buckets[(int) WGAwakeBucket.Piloted]++;
                 if (!moving)
                     buckets[(int) WGAwakeBucket.PilotedIdle]++;
+            }
+
+            if (xform.MapUid != null && IsFar(uid, xform))
+            {
+                buckets[(int) WGAwakeBucket.Far]++;
+                if (moving)
+                    buckets[(int) WGAwakeBucket.MovingFar]++;
+                if (isPiloted)
+                    buckets[(int) WGAwakeBucket.PilotedFar]++;
             }
 
             if (xform.MapUid == null)
@@ -218,6 +249,45 @@ public sealed class WGPhysicsCensusSystem : EntitySystem
 
         Last = census;
         return census;
+    }
+
+    /// <summary>Notes where every player's entity is, by map, paused ones included.</summary>
+    private void FindPlayers()
+    {
+        foreach (var list in _players.Values)
+        {
+            list.Clear();
+        }
+
+        var actors = AllEntityQuery<ActorComponent, TransformComponent>();
+        while (actors.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.MapID == MapId.Nullspace)
+                continue;
+
+            if (!_players.TryGetValue(xform.MapID, out var list))
+                _players[xform.MapID] = list = new List<Vector2>();
+
+            list.Add(_transform.GetWorldPosition(xform));
+        }
+    }
+
+    /// <summary>True if no player on the body's map is within the far range of its bounds.</summary>
+    private bool IsFar(EntityUid uid, TransformComponent xform)
+    {
+        if (!_players.TryGetValue(xform.MapID, out var players) || players.Count == 0)
+            return true;
+
+        var bounds = _lookup.GetWorldAABB(uid, xform);
+        foreach (var player in players)
+        {
+            var dx = MathF.Max(0f, MathF.Max(bounds.Left - player.X, player.X - bounds.Right));
+            var dy = MathF.Max(0f, MathF.Max(bounds.Bottom - player.Y, player.Y - bounds.Top));
+            if (dx * dx + dy * dy <= _farRangeSqr)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>One line for the log: the buckets and the prototypes that move most.</summary>

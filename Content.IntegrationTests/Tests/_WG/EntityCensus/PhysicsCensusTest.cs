@@ -76,4 +76,55 @@ public sealed class PhysicsCensusTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>Bodies with no player near their bounds count as far, and a piloted one far as piloted far.</summary>
+    [Test]
+    public async Task CountsBodiesFarFromPlayers()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var physics = server.System<SharedPhysicsSystem>();
+        var census = server.System<WGPhysicsCensusSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var player = entMan.SpawnEntity("MobHuman", new MapCoordinates(0f, 0f, map.MapId));
+            Assert.That(server.PlayerMan.SetAttachedEntity(pair.Player!, player), Is.True);
+            var before = census.TakeNow();
+
+            // Within the 96 m default of the player, then beyond it.
+            var near = entMan.SpawnEntity(Prototype, new MapCoordinates(50f, 0f, map.MapId));
+            physics.SetLinearVelocity(near, new Vector2(3f, 0f));
+
+            var far = entMan.SpawnEntity(Prototype, new MapCoordinates(300f, 0f, map.MapId));
+            physics.SetLinearVelocity(far, new Vector2(3f, 0f));
+
+            var farResting = entMan.SpawnEntity(Prototype, new MapCoordinates(320f, 0f, map.MapId));
+            var rester = entMan.GetComponent<PhysicsComponent>(farResting);
+            physics.SetSleepingAllowed(farResting, rester, false);
+            physics.WakeBody(farResting, body: rester);
+            entMan.EnsureComponent<PilotedShuttleComponent>(farResting).ActiveSources = 1;
+
+            var after = census.TakeNow();
+            int Added(WGAwakeBucket bucket) => after.Buckets[(int) bucket] - before.Buckets[(int) bucket];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Added(WGAwakeBucket.Total), Is.EqualTo(3));
+                Assert.That(Added(WGAwakeBucket.Far), Is.EqualTo(2));
+                Assert.That(Added(WGAwakeBucket.MovingFar), Is.EqualTo(1));
+                Assert.That(Added(WGAwakeBucket.PilotedFar), Is.EqualTo(1));
+            });
+
+            server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+            entMan.DeleteEntity(near);
+            entMan.DeleteEntity(far);
+            entMan.DeleteEntity(farResting);
+            entMan.DeleteEntity(player);
+        });
+
+        await pair.CleanReturnAsync();
+    }
 }

@@ -29,6 +29,9 @@ by the solver each tick without saying what they were.
   - sleep disabled, touching a contact, jointed
   - grid, mob, projectile, ship shield, piloted hull, and piloted hull at rest
   - off any grid, on a map whose own grid is the ground (planets), on no map, paused
+  - far: no player's entity, ghosts included, within `wg.census.physics_far_range` (96 m) of the body's bounds;
+    moving far and piloted far are subsets. If moving far is a small share of moving, pausing what nobody is near
+    (grid stasis) saves little physics.
 - Gauge: `wg_physics_awake{bucket}`.
 - Log: one `Awake census` line every `wg.census.physics_log_every` counts (10, so every five minutes), with the
   buckets and the ten prototypes that move most.
