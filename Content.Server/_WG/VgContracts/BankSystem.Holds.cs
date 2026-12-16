@@ -1,0 +1,100 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Content.Server.Database;
+using Content.Shared._NF.Bank.Events;
+using Robust.Shared.Network;
+
+namespace Content.Server._NF.Bank;
+
+/// <summary>V.NET holds stay in the account until settlement and expire with the round.</summary>
+public sealed partial class BankSystem
+{
+    private readonly Dictionary<(NetUserId, int), int> _viperHolds = new();
+
+    internal int ViperHold(NetUserId user, int slot) => _viperHolds.GetValueOrDefault((user, slot));
+
+    internal void ChangeViperHold(NetUserId user, int slot, int delta)
+    {
+        var held = ViperHold(user, slot) + delta;
+        if (held == 0)
+            _viperHolds.Remove((user, slot));
+        else
+            _viperHolds[(user, slot)] = held;
+    }
+
+    internal void ClearViperHolds() => _viperHolds.Clear();
+
+    private readonly Dictionary<NetUserId, Task> _saving = new();
+
+    internal bool ViperPaymentPending(NetUserId user) => _saving.ContainsKey(user);
+
+    internal Task? PendingViperPayment(NetUserId user) => _saving.GetValueOrDefault(user);
+
+    /// <summary>Publish a batch only after all of its balances have been committed.</summary>
+    internal async Task<bool> PayVipers(WGVgPayment[] payments, bool persistent)
+    {
+        if (payments.Any(p => ViperPaymentPending(p.User)) || payments.Sum(p => (long) p.Delta) != 0)
+            return false;
+
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        foreach (var payment in payments)
+            _saving[payment.User] = done.Task;
+
+        try
+        {
+            if (persistent)
+            {
+                try
+                {
+                    await _db.SaveViperPaymentAsync(payments);
+                }
+                catch (Exception e)
+                {
+                    _log.Error($"Could not save Viper payment: {e}");
+                    return false;
+                }
+            }
+
+            // A failed refresh must never turn a committed payment into a second collection.
+            foreach (var payment in payments)
+            {
+                try
+                {
+                    _prefsManager.ApplyViperBalance(payment);
+                }
+                catch (Exception e)
+                {
+                    _log.Error($"Could not refresh Viper balance for {payment.User}: {e}");
+                }
+            }
+
+            foreach (var payment in payments)
+            {
+                try
+                {
+                    if (!_playerManager.TryGetSessionById(payment.User, out var session)
+                        || !_prefsManager.TryGetCachedPreferences(payment.User, out var prefs)
+                        || prefs.SelectedCharacterIndex != payment.Slot)
+                        continue;
+
+                    if (session.AttachedEntity is { } body)
+                        RefreshBalance(body);
+                    _prefsManager.ResendPreferences(payment.User);
+                    RaiseLocalEvent(new BalanceChangedEvent(session, payment.Balance));
+                }
+                catch (Exception e)
+                {
+                    _log.Error($"Could not announce Viper balance for {payment.User}: {e}");
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            foreach (var payment in payments)
+                _saving.Remove(payment.User);
+            done.SetResult();
+        }
+    }
+}

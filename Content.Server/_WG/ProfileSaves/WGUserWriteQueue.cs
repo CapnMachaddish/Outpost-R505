@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Robust.Shared.Network;
 
@@ -37,6 +38,39 @@ public sealed class WGUserWriteQueue
             {
                 if (_tails.TryGetValue(user, out var tail) && tail == done.Task)
                     _tails.Remove(user);
+            }
+
+            done.SetResult();
+        }
+    }
+
+    /// <summary>Reserve all participants together so overlapping transfers cannot deadlock or pass a profile save.</summary>
+    public async Task RunMany(IEnumerable<NetUserId> users, Func<Task> write)
+    {
+        var ids = users.Distinct().ToArray();
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task[] previous;
+        lock (_lock)
+        {
+            previous = ids.Where(_tails.ContainsKey).Select(id => _tails[id]).Distinct().ToArray();
+            foreach (var id in ids)
+                _tails[id] = done.Task;
+        }
+
+        try
+        {
+            await Task.WhenAll(previous);
+            await write();
+        }
+        finally
+        {
+            lock (_lock)
+            {
+                foreach (var id in ids)
+                {
+                    if (_tails.TryGetValue(id, out var tail) && tail == done.Task)
+                        _tails.Remove(id);
+                }
             }
 
             done.SetResult();

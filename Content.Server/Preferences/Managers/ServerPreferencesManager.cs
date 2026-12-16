@@ -124,6 +124,9 @@ namespace Content.Server.Preferences.Managers
         public async Task SetProfile(NetUserId userId, int slot, ICharacterProfile profile,
             bool authoritative = true) // Mono
         {
+            // WOLFGATE(VgContracts) START: serialize character edits with a pending contract payment
+            await WaitForViperPayment(userId);
+            // WOLFGATE END
             if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
             {
                 _sawmill.Error($"Tried to modify user {userId} preferences before they loaded.");
@@ -227,6 +230,11 @@ namespace Content.Server.Preferences.Managers
                 return;
             }
 
+            // WOLFGATE(VgContracts) START: a live contract stays with its original profile slot
+            if (_entityManager.System<Content.Server._WG.VgContracts.WGVgContractSystem>().UsesSlot(userId, slot))
+                return;
+            // WOLFGATE END
+
             var curPrefs = prefsData.Prefs!;
 
             // If they try to delete the slot they have selected then we switch to another one.
@@ -294,6 +302,7 @@ namespace Content.Server.Preferences.Managers
 
                 async Task LoadPrefs()
                 {
+                    await WaitForViperPayment(session.UserId); // WOLFGATE(VgContracts): load a returning crew member after their payment
                     var prefs = await GetOrCreatePreferencesAsync(session.UserId, cancel);
                     prefsData.Prefs = prefs;
                 }

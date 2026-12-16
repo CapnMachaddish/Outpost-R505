@@ -16,6 +16,22 @@ public sealed class WGUserWriteQueueTest
     private static readonly NetUserId Bob = new(Guid.NewGuid());
 
     [Test]
+    public async Task ATransferWaitsForBothProfilesAndReleasesBothAfterFailure()
+    {
+        var queue = new WGUserWriteQueue();
+        var first = new TaskCompletionSource();
+        var prior = queue.Run(Bob, () => first.Task);
+        var transfer = queue.RunMany(new[] { Alice, Bob }, () => throw new InvalidOperationException());
+        var next = queue.RunMany(new[] { Bob, Alice }, () => Task.CompletedTask);
+        Assert.That(transfer.IsCompleted, Is.False);
+        Assert.That(next.IsCompleted, Is.False);
+        first.SetResult();
+        await prior;
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await transfer);
+        await next;
+    }
+
+    [Test]
     public async Task SamePlayerRunsInOrderWithoutOverlap()
     {
         var queue = new WGUserWriteQueue();

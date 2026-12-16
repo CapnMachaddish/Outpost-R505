@@ -7,7 +7,7 @@ using Robust.Shared.Player;
 
 namespace Content.Server.Preferences.Managers
 {
-    public interface IServerPreferencesManager
+    public partial interface IServerPreferencesManager // WOLFGATE(VgContracts): declare payment methods in the contract module
     {
         void Init();
 

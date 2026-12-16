@@ -1,0 +1,54 @@
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Robust.Shared.Network;
+
+namespace Content.Server.Database;
+
+/// <summary>A signed change to one profile balance. Offline recipients have no cached starting balance.</summary>
+public sealed record WGVgPayment(NetUserId User, int Slot, int Delta, int? Expected)
+{
+    internal int Balance = checked(Expected.GetValueOrDefault() + Delta);
+}
+
+public partial interface IServerDbManager
+{
+    /// <summary>Commit the debit and all credits in one transaction, ordered with other character saves.</summary>
+    Task SaveViperPaymentAsync(WGVgPayment[] payments);
+}
+
+public sealed partial class ServerDbManager
+{
+    public Task SaveViperPaymentAsync(WGVgPayment[] payments)
+    {
+        DbWriteOpsMetric.Inc();
+        return _wgProfileWrites.RunMany(payments.Select(p => p.User),
+            () => RunDbCommand(() => _db.SaveViperPaymentAsync(payments)));
+    }
+}
+
+public abstract partial class ServerDbBase
+{
+    /// <summary>EF commits a single SaveChanges atomically. No profile is saved if any leg fails.</summary>
+    internal async Task SaveViperPaymentAsync(WGVgPayment[] payments)
+    {
+        if (payments.Length < 2 || payments.Sum(p => (long) p.Delta) != 0)
+            throw new InvalidOperationException("Unbalanced Viper payment.");
+
+        await using var db = await GetDb();
+        foreach (var payment in payments)
+        {
+            var profile = await db.DbContext.Profile.SingleAsync(p =>
+                p.Preference.UserId == payment.User.UserId && p.Slot == payment.Slot);
+            if (payment.Expected is { } before && profile.BankBalance != before)
+                throw new InvalidOperationException("Viper payment balance changed.");
+
+            profile.BankBalance = checked(profile.BankBalance + payment.Delta);
+            payment.Balance = profile.BankBalance;
+            if (profile.BankBalance < 0)
+                throw new InvalidOperationException("Insufficient funds for Viper payment.");
+        }
+
+        await db.DbContext.SaveChangesAsync();
+    }
+}
