@@ -160,7 +160,7 @@ public sealed partial class HungerSystem : EntitySystem
 
         if (component.HungerThresholdDecayModifiers.TryGetValue(component.CurrentThreshold, out var modifier))
         {
-            component.ActualDecayRate = component.BaseDecayRate * modifier * _wgShape.Needs(uid); // WOLFGATE(BodyRig): a large body eats more
+            component.ActualDecayRate = component.BaseDecayRate * modifier * _wgShape.Appetite(uid); // WOLFGATE(BodyRig): a large body eats more
             SetAuthoritativeHungerValue((uid, component), GetHunger(component));
         }
 

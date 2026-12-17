@@ -402,7 +402,7 @@ public sealed partial class ModSuitSystem : EntitySystem
     private void RefreshSpeed(Entity<ModSuitComponent> ent)
     {
         if (ent.Comp.Wearer is { } wearer)
-            _movementSpeed.RefreshMovementSpeedModifiers(wearer);
+            _movementSpeed.RefreshMovementSpeedModifiers(wearer, alsoFriction: true);
     }
 
     private bool CanAccessInternals(EntityUid suit)

@@ -23,7 +23,9 @@ In `WolfmedConsciousnessSystem.Trauma.cs`, physical wounds count in full while o
 when stabilized. Burns use their own progression.
 The worst injury on each part counts most. Brain or core damage, poor circulation and fluid loss compound it.
 Organic bodies use `wolfmed.trauma_threshold` (180 by default). Mechanical chassis get 15 extra points
-(195 by default). Setting the threshold to zero disables both. Trauma normally stops holding a patient
+(195 by default). A body larger than its species multiplies either by its size toughness (CharacterSize), up to
+about 1.26 at 200% scale, and each of its wounds bleeds up to 10% faster. Setting the threshold
+to zero disables both. Trauma normally stops holding a patient
 unconscious below `wolfmed.trauma_recovery` (70% of their threshold). No new death timer runs.
 `WolfmedCombatRecoveryTest` compares suit and medication combinations and checks sensor privacy.
 Three M-10 Synth controls take twelve 20-point blunt torso impacts and one 25-point impact, one second apart.

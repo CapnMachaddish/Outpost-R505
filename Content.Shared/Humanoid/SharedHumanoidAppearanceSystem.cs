@@ -125,6 +125,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 
         args.PushText(Loc.GetString(locale, ("user", identity), ("age", age), ("species", species)), 100); // priority for examine
         // WWDP EDIT END
+        EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Examine(args); // WOLFGATE(CharacterSize): compare the two standing heights
     }
 
     /// <summary>
@@ -180,6 +181,10 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         if (TryComp<GrammarComponent>(target, out var grammar))
             grammar.Gender = sourceHumanoid.Gender;
 
+        // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
+        if (sourceHumanoid.Height == 1.0f && sourceHumanoid.Width == 1.0f)
+            RemComp<ScaleVisualsComponent>(target);
+        // WOLFGATE END
         // Apply scaling (height and width)
         if (sourceHumanoid.Height != 1.0f || sourceHumanoid.Width != 1.0f)
         {
@@ -188,6 +193,10 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
             _appearance.SetData(target, ScaleVisuals.Scale, new Vector2(sourceHumanoid.Width, sourceHumanoid.Height), appearance);
         }
 
+        // WOLFGATE(CharacterSize) START: copy the fitted measurements alongside the appearance
+        var sizeCopy = new Content.Shared._WG.CharacterSize.SizeCopiedEvent(source);
+        RaiseLocalEvent(target, ref sizeCopy);
+        // WOLFGATE END
         Dirty(target, targetHumanoid);
     }
 
@@ -492,6 +501,10 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.Height = profile.Appearance.Height;
         humanoid.Width = profile.Appearance.Width;
 
+        // WOLFGATE(CharacterSize) START: back at 100%, drop stale scaling so the species' own sprite scale returns
+        if (profile.Appearance.Height == 1.0f && profile.Appearance.Width == 1.0f)
+            RemComp<ScaleVisualsComponent>(uid);
+        // WOLFGATE END
         // Apply scaling (height and width)
         if (profile.Appearance.Height != 1.0f || profile.Appearance.Width != 1.0f)
         {

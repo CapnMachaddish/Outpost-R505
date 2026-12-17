@@ -8,6 +8,7 @@ using Content.Client.Hands.Systems;
 using Content.Client.Humanoid;
 using Content.Client.Inventory;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Wolfmed.Damage;
 using Content.Shared.Humanoid;
@@ -284,6 +285,13 @@ public sealed partial class BodyRigSystem
             }
 
             return;
+        }
+
+        // A preview can receive its rig after the profile's sprite was already scaled.
+        if (IsClientSide(uid))
+        {
+            var scale = CharacterScale.Clamp(humanoid.Width, humanoid.Height, BodyRigSize.Snapshot(variant.Rig).Frame);
+            _sprite.SetScale(sprite, new Vector2(scale.Width, scale.Height));
         }
 
         var worn = new Worn

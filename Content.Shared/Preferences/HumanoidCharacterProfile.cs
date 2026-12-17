@@ -870,7 +870,8 @@ namespace Content.Shared.Preferences
             // End Frontier
 
             // WOLFGATE(Species): the option widens the hair check
-            var appearance = HumanoidCharacterAppearance.EnsureValid(wgAppearance, Species, Sex, MismatchedParts); // WOLFGATE(Genitals): validates the appearance after legacy genital markings were migrated
+            // WOLFGATE(CharacterSize): custom rigs use their own frame
+            var appearance = HumanoidCharacterAppearance.EnsureValid(wgAppearance, Species, Sex, MismatchedParts, BodyRig != null); // WOLFGATE(Genitals): validates the appearance after legacy genital markings were migrated
 
             var prefsUnavailableMode = PreferenceUnavailable switch
             {

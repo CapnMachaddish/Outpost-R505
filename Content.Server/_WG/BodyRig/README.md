@@ -43,18 +43,20 @@ spawn, a scenario's crew) has its species' body until its own is read, and then 
 The shape counts in play:
 
 - A body larger than a human is hit in a larger circle than its species, up to 0.65 tiles, and still goes through doors;
-  a smaller one is a smaller target, down to three quarters of its species' circle. It weighs half to twice as much. The
+  a smaller one is a smaller target, down to three quarters of its species' circle. Its mass ranges from half to just under three times the baseline. The
   largest it gets counts: standing, walking, in a loop or in a pose kept while moving. Only shots and swings go by the
   larger circle. Doors, fire, lockers, step triggers, mines and the reach of hands go by the species' one; code that
   looks for bodies by their fixtures asks `BodyRigShapeSystem.Room.cs` where they are.
 - A large body eats, drinks, breathes from its tank and burns jetpack fuel (or a modsuit's ion charge) faster, by half of
   what it is larger, and is harder to shove. A small one is cheaper to keep (but breathes as any) and easier to shove, and is slowed more by
-  what it wears and holds: up to half as much again. All go by one size (`BodyRigShapeComponent.Size`, a human's is 1).
+  what it wears and holds: up to a fifth more for the smallest drawn bodies. All use `BodyRigShapeComponent.Metrics`. CharacterSize applies both profile sliders to ordinary and custom bodies.
 - Each hand after the second takes one of the torso's implant slots. What no longer fits stays on the character, as for a
   limb the body lacks. The studio's summary says what the size and the hands come to.
-- A large limb takes more before it comes off and is hit more often, a small one the reverse. All the limbs of a body
-  together take no more than a human's (but no limb less than a quarter of what it would), and the torso and the head
-  take what they always do.
+- A large limb takes more before it comes off and is hit more often. A small one is hit less often but takes as much as a
+  human's (`BodyRigSize.LimbSize` sets the aim, `BodyRigSize.Toughness` what it takes). The arms, hands, legs and
+  feet of a body together take no more than a human's (but none less than a quarter of what it would). Tails and segments
+  come on top: they weaken no other limb and none weakens them (`BodyRigShapeSystem.LimbShare`). CharacterSize then
+  multiplies all of them by the size toughness. The torso and the head take what they always do.
 - Armour protects no part that is drawn bare of its garment. A tail or a segment is protected by what it is drawn in:
   wrapped in cloth it needs armour that covers legs too. Every other part goes by its kind.
 - Held items, bags and suit storage are always seen from some side, and stay on the canvas, whatever anchors and frames

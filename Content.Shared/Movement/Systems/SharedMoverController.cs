@@ -36,6 +36,7 @@ namespace Content.Shared.Movement.Systems;
 /// </summary>
 public abstract partial class SharedMoverController : VirtualController
 {
+    [Dependency] private Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem _sizes = default!; // WOLFGATE(CharacterSize)
     [Dependency] private   IConfigurationManager _configManager = default!;
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private   ITileDefinitionManager _tileDefinitionManager = default!;
@@ -367,6 +368,7 @@ public abstract partial class SharedMoverController : VirtualController
                 var audioParams = sound.Params
                     .WithVolume(sound.Params.Volume + soundModifier)
                     .WithVariation(sound.Params.Variation ?? mobMover.FootstepVariation);
+                audioParams = _sizes.Footstep(uid, audioParams); // WOLFGATE(CharacterSize): scale the resolved step
 
                 // If we're a relay target then predict the sound for all relays.
                 if (relaySource != null)

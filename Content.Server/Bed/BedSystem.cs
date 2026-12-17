@@ -82,6 +82,11 @@ namespace Content.Server.Bed
                         continue;
 
                     var damage = bedComponent.Damage;
+                    // WOLFGATE(CharacterSize) START: cramped indoor beds give tall occupants less rest
+                    var rest = EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().RestFactor(healedEntity, uid);
+                    if (rest < 1f)
+                        damage *= rest;
+                    // WOLFGATE END
 
                     if (HasComp<SleepingComponent>(healedEntity))
                         damage *= bedComponent.SleepMultiplier;

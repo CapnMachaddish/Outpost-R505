@@ -1,0 +1,62 @@
+- type: entity
+  id: WGReinforcedChair
+  parent: Chair
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGReinforcedBench
+  parent: BenchComfy
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGOversizedBed
+  parent: Bed
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGOversizedLocker
+  parent: ClosetSteelBase
+  components:
+  - type: WGReinforcedFurniture
+  - type: Sprite
+    color: "#b0d7e5"
+
+- type: entity
+  id: WGWeighingScale
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: WGWeighingScale
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: Sprite
+    sprite: Objects/Specific/Janitorial/drain.rsi
+    state: icon
+    color: "#b0d7e5"
+    drawdepth: FloorObjects
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      platform:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.34,-0.34,0.34,0.34"
+        hard: false
+        layer:
+        - SlipLayer
+        mask:
+        - MobMask
+  - type: StepTrigger
+    stepOn: true
+    requiredTriggeredSpeed: 0
+    intersectRatio: 0.1

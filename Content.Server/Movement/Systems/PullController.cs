@@ -297,6 +297,10 @@ public sealed partial class PullController : VirtualController
 
             var impulseModifierLerp = Math.Min(1.0f, Math.Max(0.0f, (physics.Mass - AccelModifierLowMass) / (AccelModifierHighMass - AccelModifierLowMass)));
             var impulseModifier = MathHelper.Lerp(AccelModifierLow, AccelModifierHigh, impulseModifierLerp);
+            // WOLFGATE(CharacterSize) START: scale object positioning within the controller's existing acceleration limits
+            var push = EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().ObjectPush(puller, pullableEnt);
+            impulseModifier = Math.Clamp(impulseModifier * push, AccelModifierHigh, AccelModifierLow);
+            // WOLFGATE END
             var multiplier = diffLength < 1 ? impulseModifier * diffLength : impulseModifier;
             // Note the implication that the real rules of physics don't apply to pulling control.
             var accel = diff.Normalized() * multiplier;

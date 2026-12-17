@@ -280,7 +280,9 @@ public sealed partial class StaminaSystem : EntitySystem
 
     // goob edit - stunmeta
     public void TakeStaminaDamage(EntityUid uid, float value, StaminaComponent? component = null,
-        EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool immediate = true)
+        // WOLFGATE(CharacterSize): cap exertion after stamina modifiers
+        EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool immediate = true,
+        float? damageLimit = null)
     {
         if (!Resolve(uid, ref component, false)
         || value == 0) // no damage???
@@ -292,6 +294,15 @@ public sealed partial class StaminaSystem : EntitySystem
             return;
 
         value = ev.Value; // WOLFGATE(MeridianTraits): handlers may scale the damage, as a dormant hemophage's tumor does
+
+        // WOLFGATE(CharacterSize) START: exertion must leave a reserve even when a trait amplifies the cost
+        if (damageLimit is { } limit)
+        {
+            value = Math.Min(value, limit - component.StaminaDamage);
+            if (value <= 0f)
+                return;
+        }
+        // WOLFGATE END
 
         // Have we already reached the point of max stamina damage?
         if (component.Critical && immediate)

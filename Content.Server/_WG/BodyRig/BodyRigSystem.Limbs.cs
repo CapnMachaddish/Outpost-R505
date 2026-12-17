@@ -146,7 +146,8 @@ public sealed partial class BodyRigSystem
                 StandUnfitted((uid, body), limbs, fallen);
         }
 
-        GiveUpShape(uid);
+        if (!TerminatingOrDeleted(uid))
+            _sizes.Fit(uid, null);
         RemComp<BodyRigLimbsComponent>(uid);
         RemComp<BodyRigWoundsComponent>(uid);
         RemComp<WGLimbPlacesComponent>(uid);

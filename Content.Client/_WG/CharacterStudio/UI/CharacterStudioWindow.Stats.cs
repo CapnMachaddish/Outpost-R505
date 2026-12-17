@@ -1,3 +1,4 @@
+using Content.Shared._WG.CharacterSize;
 using System.Numerics;
 using Content.Client._WG.BodyRig.UI;
 using Content.Client._WG.Stylesheets;
@@ -24,9 +25,6 @@ public sealed partial class CharacterStudioWindow
     private Control _inspector = default!;
 
     private bool _statsBeside;
-
-    /// <summary>The body last measured, and what it shows: a body is never changed in place.</summary>
-    private (BodyRigData Body, int Shows)? _measured;
 
     private void InitializeStats(Vector2 screen)
     {
@@ -85,15 +83,13 @@ public sealed partial class CharacterStudioWindow
             return;
 
         var body = _doc.Body;
-        _stats.Show(body, body != null ? Shows(body) : 0, _character?.Species);
+        _stats.Show(body, Measures(body), _character?.Species);
     }
 
-    /// <summary>How many pixels a body shows, counted once for each.</summary>
-    private int Shows(BodyRigData body)
+    private CharacterSizeMetrics Measures(BodyRigData? body)
     {
-        if (_measured is not { } measured || !ReferenceEquals(measured.Body, body))
-            _measured = measured = (body, BodyRigSize.Silhouette(body));
-
-        return measured.Shows;
+        var appearance = _character?.Appearance;
+        var scale = CharacterScale.Clamp(appearance?.Width ?? 1f, appearance?.Height ?? 1f, CharacterFrame.For(body, appearance));
+        return BodyRigSize.Preview(body, scale);
     }
 }

@@ -170,6 +170,7 @@ namespace Content.Client.HealthAnalyzer.UI
                     out var humanoidAppearanceComponent)
                     ? Loc.GetString(_prototypes.Index<SpeciesPrototype>(humanoidAppearanceComponent.Species).Name)
                     : Loc.GetString("health-analyzer-window-entity-unknown-species-text");
+            SpeciesLabel.ToolTip = _entityManager.System<Content.Shared._WG.BodyRig.BodyRigShapeSystem>().Measurements(_target.Value); // WOLFGATE(CharacterSize): show stature and measured mass
 
             // Basic Diagnostic
 

@@ -1,4 +1,4 @@
-namespace Content.Client._WG.Roofs;
+namespace Content.Shared._WG.Roofs;
 
 /// <summary>Which tiles of a building or vessel a roof seen from above covers.</summary>
 public static class WGRoofTiles

@@ -207,7 +207,11 @@ public sealed partial class ClimbSystem : VirtualController
         if (ev.Cancelled)
             return false;
 
-        var args = new DoAfterArgs(EntityManager, user, comp.ClimbDelay, new ClimbDoAfterEvent(),
+        // WOLFGATE(CharacterSize) START: scale the climb without changing the obstacle
+        // var args = new DoAfterArgs(EntityManager, user, comp.ClimbDelay, new ClimbDoAfterEvent(),
+        var delay = comp.ClimbDelay * EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Motion(user).Effort;
+        var args = new DoAfterArgs(EntityManager, user, delay, new ClimbDoAfterEvent(),
+        // WOLFGATE END
             entityToMove,
             target: climbable,
             used: entityToMove)

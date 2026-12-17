@@ -1384,6 +1384,7 @@ namespace Content.Client.Lobby.UI
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;
 
+            UpdateBodyRigStats(); // WOLFGATE(CharacterSize): apply the current layer bounds before rebuilding the preview
             if (Profile == null || !_prototypeManager.HasIndex(Profile.Species))
                 return;
 
@@ -1955,6 +1956,7 @@ namespace Content.Client.Lobby.UI
                 return;
 
             Profile = Profile.WithCharacterAppearance(Profile.Appearance.WithMarkings(markings.GetForwardEnumerator().ToList()));
+            UpdateBodyRigStats(); // WOLFGATE(CharacterSize): a marking can change the frame even without a preview rebuild
             UpdateGenitalEditor(); // WOLFGATE(Genitals): undergarment and pregnancy notices
             ReloadProfilePreview();
         }
@@ -2090,12 +2092,14 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
+            WatchBodyRig(); // WOLFGATE(CharacterSize): refresh the profile when its body arrives
             ReloadPreview();
         }
 
         protected override void ExitedTree()
         {
             base.ExitedTree();
+            UnwatchBodyRig(); // WOLFGATE(CharacterSize): stop listening for custom bodies
             _entManager.DeleteEntity(PreviewDummy);
             PreviewDummy = EntityUid.Invalid;
             _anatomySaveConfirm?.Close(); // WOLFGATE(Genitals): the editor left the lobby, so there is nothing left to save

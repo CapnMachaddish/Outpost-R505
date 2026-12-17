@@ -578,7 +578,7 @@ public sealed partial class CharacterStudioWindow
         }
         else
         {
-            var size = _cfg.GetCVar(BodyRigCVars.ShapeStats) ? BodyRigSize.Mass(Shows(body)) : 1f;
+            var size = _cfg.GetCVar(BodyRigCVars.ShapeStats) ? Measures(body).Mass : 1f;
             _summary.Text = Loc.GetString("wg-character-studio-summary",
                 ("size", Percent(size)),
                 ("parts", body.Parts.Count),

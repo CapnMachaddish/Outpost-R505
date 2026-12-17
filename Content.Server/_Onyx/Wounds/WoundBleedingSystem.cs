@@ -420,6 +420,7 @@ public sealed partial class WoundBleedingSystem : EntitySystem
 
         wound.Comp.BaseRate = wound.Comp.BleedingSeverity.Float() * behavior.Rate * bleedingMultiplier *
                               _configuration.GetCVar(Content.Shared._WG.Wolfmed.CCVar.WolfmedCVars.BleedRate); // WOLFGATE(Wolfmed): one knob for every bleed
+        wound.Comp.BaseRate *= WgSizeBleeding(core.HoldingPart); // WOLFGATE(CharacterSize): a large body bleeds faster from each wound
         if (behavior.AwakeMultiplier > 1f && TryGetBody(core.HoldingPart, out var patient) &&
             !HasComp<SleepingComponent>(patient))
             wound.Comp.BaseRate *= behavior.AwakeMultiplier;

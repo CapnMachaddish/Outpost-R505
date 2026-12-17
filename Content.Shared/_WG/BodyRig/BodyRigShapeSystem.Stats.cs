@@ -1,12 +1,13 @@
 using System.Linq;
 using Content.Shared._WG.Augments;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared.Body.Part;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
 using Robust.Shared.Configuration;
-using Robust.Shared.Physics;
 using Robust.Shared.Physics.Collision.Shapes;
+using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.BodyRig;
@@ -39,8 +40,8 @@ public sealed partial class BodyRigShapeSystem
     private const float UsualRadius = 0.35f;
 
     /// <summary>
-    /// What is left of each limb's toughness: 1, or less where all of a body's limbs together would take more than a
-    /// human's.
+    /// What is left of each limb's toughness: 1, or less where a body's arms, hands, legs and feet together would take
+    /// more than a human's.
     /// </summary>
     public float LimbShare(BodyRigData rig)
     {
@@ -48,10 +49,12 @@ public sealed partial class BodyRigShapeSystem
         var own = 0f;
         foreach (var (type, side) in HumanLimbs.Keys)
         {
-            var stock = Stock(type, side);
-            if (type is not (BodyPartType.Tail or BodyPartType.Segment))
-                human += stock;
+            // A human has no tail or segment to compare them with, so they don't weaken the other limbs.
+            if (type is BodyPartType.Tail or BodyPartType.Segment)
+                continue;
 
+            var stock = Stock(type, side);
+            human += stock;
             foreach (var part in BodyRigRules.Limbs(rig, type, side))
             {
                 own += stock * BodyRigSize.Toughness(rig.Parts[part]);
@@ -59,6 +62,15 @@ public sealed partial class BodyRigShapeSystem
         }
 
         return own > human && human > 0f ? Math.Max(MinShare, human / own) : 1f;
+    }
+
+    /// <summary>
+    /// What is left of one part's toughness. Tails and segments come on top of a human's limbs: they weaken none, and
+    /// none weakens them.
+    /// </summary>
+    public float LimbShare(BodyRigData rig, BodyRigPart part)
+    {
+        return part.Kind is BodyRigKind.Tail or BodyRigKind.Segment ? 1f : LimbShare(rig);
     }
 
     /// <summary>What a human's limb takes, or the tail or segment that a human would have.</summary>
@@ -70,7 +82,7 @@ public sealed partial class BodyRigShapeSystem
     }
 
     /// <summary>The radius of the circle that moves a species.</summary>
-    private float SpeciesRadius(string? species)
+    private (float Radius, float Density) SpeciesFixture(string? species)
     {
         return species != null
                && _prototypes.TryIndex<SpeciesPrototype>(species, out var kind)
@@ -78,36 +90,81 @@ public sealed partial class BodyRigShapeSystem
                && mob.TryComp(out FixturesComponent? fixtures, EntityManager.ComponentFactory)
                && fixtures.Fixtures.TryGetValue(BodyFixture, out var body)
                && body.Shape is PhysShapeCircle circle
-            ? circle.Radius
-            : UsualRadius;
+            ? (circle.Radius, body.Density)
+            : (UsualRadius, 0f);
     }
 
     /// <summary>What a body comes to in play, worn by a species.</summary>
-    /// <param name="silhouette">What it shows (<see cref="BodyRigSize.Silhouette"/>).</param>
-    public List<BodyRigStat> Stats(BodyRigData rig, int silhouette, string? species)
+    public List<BodyRigStat> Stats(BodyRigData? rig, CharacterSizeMetrics metrics, string? species)
     {
         var stats = new List<BodyRigStat>();
         var shaped = _cfg.GetCVar(BodyRigCVars.ShapeStats);
         if (shaped)
-            AddSize(stats, silhouette, species);
+            AddSize(stats, metrics, species);
 
+        if (rig == null)
+            return stats;
+
+        var (own, _) = SpeciesFixture(species);
         AddBody(stats, rig, shaped);
-        AddLimbs(stats, rig, shaped);
+        AddLimbs(stats, rig, shaped, shaped ? CharacterSizeMetrics.Toughness(metrics.Radius(own), own) : 1f);
         return stats;
     }
 
-    private void AddSize(List<BodyRigStat> stats, int silhouette, string? species)
+    private void AddSize(List<BodyRigStat> stats, CharacterSizeMetrics metrics, string? species)
     {
-        var size = silhouette > 0 ? BodyRigSize.Mass(silhouette) : 1f;
-        var own = SpeciesRadius(species);
-        var target = silhouette > 0 ? Percent(BodyRigSize.Radius(silhouette, own) / own) : 100;
+        var size = metrics.Mass;
+        var (own, density) = SpeciesFixture(species);
+        var target = Percent(metrics.Radius(own) / own);
+        var tone = metrics.Category == SizeCategory.Average ? BodyRigStatTone.Same : BodyRigStatTone.Note;
+        stats.Add(new BodyRigStat(BodyRigStatGroup.Size, "build", tone, Percent(metrics.Bulk), Name: BuildName(metrics.Category)));
+        Add("height", metrics.Centimetres, tone);
+        if (density > 0)
+            Add("kg", MathF.Round(MathF.PI * own * own * density * size, 1), tone);
+        var toughness = CharacterSizeMetrics.Toughness(metrics.Radius(own), own);
+        Add("toughness", Percent(toughness), High(toughness, 1f));
+        var bleeding = metrics.Bleeding;
+        if (bleeding > 1f)
+            Add("bleeding", Percent(bleeding), BodyRigStatTone.Worse);
+        Add("stamina", Percent(metrics.Stamina), High(metrics.Stamina, 1f));
+        Add("stomach", Percent(metrics.Stomach), High(metrics.Stomach, 1f));
+        Add("footprint", Percent(metrics.Footprint), metrics.Footprint == 1f ? BodyRigStatTone.Same : BodyRigStatTone.Note);
+        Add("heat-capacity", Percent(size), size == 1f ? BodyRigStatTone.Same : BodyRigStatTone.Note);
+        if (_cfg.GetCVar(CharacterSizeCVars.Handling))
+        {
+            Add("object-push", Percent(metrics.ObjectPush), High(metrics.ObjectPush, 1f));
+            if (metrics.Reach > 1f)
+                Add("reach", Percent(metrics.Reach), BodyRigStatTone.Better);
+        }
+        if (_cfg.GetCVar(CharacterSizeCVars.Movement))
+        {
+            Add("slip", Percent(metrics.SlipMomentum), Low(metrics.SlipMomentum, 1f));
+            Add("fall", Percent(metrics.FallImpact), Low(metrics.FallImpact, 1f));
+            Add("agility", Percent(metrics.Agility), High(metrics.Agility, 1));
+            Add("effort", Percent(metrics.Effort), Low(metrics.Effort, 1));
+            Add("footfall", Percent(metrics.Footfall), Low(metrics.Footfall, 1));
+            var hungry = metrics.HungerSpeed(true);
+            if (hungry < 1f)
+                Add("hunger", Percent(hungry), BodyRigStatTone.Worse);
+        }
+
+        if (_cfg.GetCVar(CharacterSizeCVars.Clearance))
+        {
+            if (metrics.TooTallForLocker && !metrics.NeedsRoomyLocker)
+                Add("short-locker", 0, BodyRigStatTone.Worse);
+            if (!metrics.FitsVent)
+                Add("vent", 0, BodyRigStatTone.Worse);
+            if (metrics.NeedsRoomyLocker)
+                Add("locker", 0, BodyRigStatTone.Worse);
+        }
+
         Add("target", target, Low(target, 100));
         Add("weight", Percent(size), size == 1f ? BodyRigStatTone.Same : BodyRigStatTone.Note);
-        Add("food", Percent(BodyRigSize.Needs(size)), Low(size, 1f));
-        var air = Math.Max(1f, BodyRigSize.Needs(size));
+        Add("food", Percent(metrics.Appetite), Low(metrics.Appetite, 1f));
+        var air = Math.Max(1f, metrics.Needs);
         Add("air", Percent(air), Low(air, 1f));
-        Add("burden", Percent(BodyRigSize.Burden(size)), Low(BodyRigSize.Burden(size), 1f));
-        Add("shove", (size - 1f) * ShoveShare * 100f, High(size, 1f));
+        Add("burden", Percent(metrics.Burden), Low(metrics.Burden, 1f));
+        Add("shove", metrics.Resistance * 100f, High(size, 1f));
 
         void Add(string id, float number, BodyRigStatTone tone)
         {
@@ -159,24 +216,26 @@ public sealed partial class BodyRigShapeSystem
         }
     }
 
-    private void AddLimbs(List<BodyRigStat> stats, BodyRigData rig, bool shaped)
+    /// <param name="size">The body's size toughness, which every limb is multiplied by.</param>
+    private void AddLimbs(List<BodyRigStat> stats, BodyRigData rig, bool shaped, float size)
     {
+        // The limbs below it include this, so it explains them and is no penalty of its own.
         var share = shaped ? LimbShare(rig) : 1f;
         if (share < 1f)
-            stats.Add(new BodyRigStat(BodyRigStatGroup.Limbs, "limb-share", BodyRigStatTone.Worse, Percent(share)));
+            stats.Add(new BodyRigStat(BodyRigStatGroup.Limbs, "limb-share", BodyRigStatTone.Note, Percent(share)));
 
         // Armour is worn over the rest.
         var armor = Array.IndexOf(BodyRigRules.WarpedSlots, "outerClothing");
         foreach (var index in HumanLimbs.Keys.SelectMany(limb => BodyRigRules.Limbs(rig, limb.Type, limb.Side)).Order())
         {
             var part = rig.Parts[index];
-            var own = shaped ? BodyRigSize.Toughness(part) : 1f;
+            var takes = shaped ? BodyRigSize.Toughness(part) * LimbShare(rig, part) * size : 1f;
             var bare = BodyRigSize.Protects(part, armor) is { Length: 0 };
             stats.Add(new BodyRigStat(BodyRigStatGroup.Limbs,
                 bare ? "limb-bare" : "limb",
-                bare ? BodyRigStatTone.Worse : High(own * share, 1f),
-                Percent(own * share),
-                Percent(MathF.Sqrt(own)),
+                bare ? BodyRigStatTone.Worse : High(takes, 1f),
+                Percent(takes),
+                Percent(MathF.Sqrt(shaped ? BodyRigSize.LimbSize(part) : 1f)),
                 part.Name));
         }
     }
@@ -201,7 +260,7 @@ public sealed partial class BodyRigShapeSystem
 
 /// <summary>Something a body comes to in play, as Fluent has it under wg-body-rig-stat and its id.</summary>
 /// <param name="Extra">A limb's size to aim at, in percent.</param>
-/// <param name="Name">The limb it is about.</param>
+/// <param name="Name">The localized build or the name of the limb.</param>
 public readonly record struct BodyRigStat(
     BodyRigStatGroup Group,
     string Id,

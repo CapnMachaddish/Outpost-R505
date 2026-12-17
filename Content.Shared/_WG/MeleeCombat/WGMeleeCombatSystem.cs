@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._Goobstation.Weapons.Multihit;
 using Content.Shared._Mono.Claws;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
@@ -63,6 +64,7 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private RotateToFaceSystem _rotateToFace = default!;
+    [Dependency] private SharedCharacterSizeSystem _size = default!;
     [Dependency] private StaminaSystem _stamina = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -520,12 +522,13 @@ public sealed partial class WGMeleeCombatSystem : EntitySystem
         return LightCost(user, weapon) + chain * Stat(user, weapon, WGMeleeStat.LightChainCost);
     }
 
-    /// <summary>Weapon reach after the active attack mode's spacing multiplier.</summary>
+    /// <summary>Weapon reach after the swinger's size (CharacterSize) and the active attack mode's spacing multiplier.</summary>
     public float SwingRange(EntityUid user, EntityUid weapon, float baseRange)
     {
+        var range = baseRange * _size.Reach(user);
         return HasComp<WGMeleeCombatantComponent>(user)
-            ? baseRange * CurrentMode(user, weapon).RangeMultiplier
-            : baseRange;
+            ? range * CurrentMode(user, weapon).RangeMultiplier
+            : range;
     }
 
     /// <summary>Weapon heavy arc after the active attack mode's spacing multiplier.</summary>

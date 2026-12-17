@@ -206,7 +206,7 @@ public abstract partial class SharedVentCrawlingSystem : EntitySystem
 
         var ev = new VentEnterDoafterEvent();
 
-        var doafter = new DoAfterArgs(EntityManager, args.User, crawl.VentEnterDelay, ev, vent, vent)
+        var doafter = new DoAfterArgs(EntityManager, args.User, crawl.VentEnterDelay * EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().Motion(args.User).Effort, ev, vent, vent)
         {
             BreakOnMove = true,
             DuplicateCondition = DuplicateConditions.SameEvent,

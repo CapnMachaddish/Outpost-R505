@@ -27,6 +27,7 @@
   text: "/ServerInfo/Guidebook/NewPlayer/CharacterCreation.xml"
   children:
   - YourFirstCharacter
+  - WGCharacterSize # WOLFGATE(CharacterSize): explain profile measurements and clearance
   - Species
 
 - type: guideEntry

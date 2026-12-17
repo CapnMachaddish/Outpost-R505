@@ -317,15 +317,22 @@ public sealed partial class ShuttleSystem
             if (movedByPressureQuery.TryComp(ent, out var moved) && !moved.Enabled)
                 continue;
 
-            if (direction.LengthSquared() > minsq)
+            // WOLFGATE(CharacterSize) START: scale the jolt for each unrestrained passenger
+            // if (direction.LengthSquared() > minsq)
+            var jolt = direction;
+            if (TryComp<Content.Shared._WG.BodyRig.BodyRigShapeComponent>(ent.Owner, out var shape)
+                && EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MovementEnabled)
+                jolt *= shape.Metrics.Agility;
+            if (jolt.LengthSquared() > minsq)
+            // WOLFGATE END
             {
                 _stuns.TryKnockdown(ent.Owner, knockdownTime, true);
-                var wgThrow = WgCapImpactThrow(direction, ent.Comp); // WOLFGATE(ThrowSweep): thrown no faster than walls can stop
+                var wgThrow = WgCapImpactThrow(jolt, ent.Comp); // WOLFGATE(CharacterSize): cap the adjusted jolt
                 _throwing.TryThrow(ent, wgThrow, ent.Comp, Transform(ent), _projQuery, wgThrow.Length(), playSound: false); // WOLFGATE(ThrowSweep)
             }
             else
             {
-                _physics.ApplyLinearImpulse(ent, direction * ent.Comp.Mass, body: ent.Comp);
+                _physics.ApplyLinearImpulse(ent, jolt * ent.Comp.Mass, body: ent.Comp); // WOLFGATE(CharacterSize): apply the same response below the knockdown threshold
             }
         }
     }

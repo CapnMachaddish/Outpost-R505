@@ -1,4 +1,6 @@
 using System.Globalization;
+using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CharacterSize;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Lobby.UI;
@@ -8,27 +10,56 @@ public sealed partial class HumanoidProfileEditor
 {
     private void InitializeSizePercent()
     {
+        UpdateSizeControls(null);
         BindPercent(HeightSlider, HeightPercent);
         BindPercent(WidthSlider, WidthPercent);
     }
 
+    /// <summary>Set both controls together so a range change cannot overwrite a newly loaded profile.</summary>
+    private (float Width, float Height) UpdateSizeControls(BodyRigData? rig, bool customBody = false)
+    {
+        var appearance = Profile?.Appearance;
+        var frame = CharacterFrame.For(rig, customBody ? null : appearance);
+        var scale = CharacterScale.Clamp(appearance?.Width ?? WidthSlider.Value, appearance?.Height ?? HeightSlider.Value, frame);
+        var range = CharacterScale.WidthRange(scale.Height, frame.Width);
+        SetRange(HeightSlider, HeightPercent, CharacterScale.Minimum, CharacterScale.MaxHeight(frame), scale.Height);
+        SetRange(WidthSlider, WidthPercent, range.Min, range.Max, scale.Width);
+
+        if (Profile != null && appearance != null && (appearance.Width, appearance.Height) != scale)
+            Profile = Profile.WithCharacterAppearance(appearance.WithHeight(scale.Height).WithWidth(scale.Width));
+
+        return scale;
+    }
+
+    /// <summary>Expand first so tightening the bounds never fires a second profile change.</summary>
+    private static void SetRange(Slider slider, LineEdit edit, float min, float max, float value)
+    {
+        if (slider.Value < min || slider.Value > max)
+        {
+            slider.MinValue = Math.Min(slider.MinValue, min);
+            slider.MaxValue = Math.Max(slider.MaxValue, max);
+            slider.SetValueWithoutEvent(value);
+        }
+
+        // Reposition the thumb after changing the range, even if the value is unchanged.
+        slider.MinValue = min;
+        slider.MaxValue = max;
+        slider.SetValueWithoutEvent(value);
+        edit.Text = Percent(value);
+    }
+
     private static void BindPercent(Slider slider, LineEdit edit)
     {
-        edit.Text = Percent(slider.Value);
-        slider.OnValueChanged += _ => edit.Text = Percent(slider.Value);
         edit.OnTextEntered += _ => Apply(slider, edit);
         edit.OnFocusExit += _ => Apply(slider, edit);
     }
 
-    /// <summary>
-    /// Sets the slider from typed text, rounded to a whole percent and clamped to its range; text that isn't a finite
-    /// number is put back.
-    /// </summary>
+    /// <summary>Round typed percentages and let the slider enforce its current range.</summary>
     private static void Apply(Slider slider, LineEdit edit)
     {
         var text = edit.Text.Trim().TrimEnd('%').Trim();
         if (float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) && float.IsFinite(percent))
-            slider.Value = Math.Clamp(MathF.Round(percent) / 100f, slider.MinValue, slider.MaxValue);
+            slider.Value = MathF.Round(percent) / 100f;
 
         edit.Text = Percent(slider.Value);
     }

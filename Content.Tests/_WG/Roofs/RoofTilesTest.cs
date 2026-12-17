@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Content.Client._WG.Roofs;
+using Content.Shared._WG.Roofs;
 using NUnit.Framework;
 using Robust.Shared.Maths;
 

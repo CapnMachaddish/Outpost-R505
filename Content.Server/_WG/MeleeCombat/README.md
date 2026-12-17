@@ -30,7 +30,7 @@ Keys are in the human context (options, "Melee combat"), in combat mode only:
   heavy damage × mode × wielding × remaining stamina, with both sides counted as heavy blows. If one side is 25% stronger, the weaker weapon drops from its
   hand at its feet. Otherwise both sides reel.
 - **Modes** convert damage (Stab turns most Slash to Piercing) and change armour penetration, reach/arc (`Slash` wider
-  arc, `Stab` longer reach and narrower arc), windup, stamina, guard drain and clash power. They also lower Wolfmed's
+  arc, `Stab` longer reach and narrower arc; a large body's reach also grows up to 20%, see CharacterSize), windup, stamina, guard drain and clash power. They also lower Wolfmed's
   thresholds for their wounds: Slash for arteries and tendons, Stab for deep bleeds, Strike for concussions and
   dislocations. Slash hits a little harder, and Sunder (`heavyOnly: true`) leaves light swings untouched while making
   heavy blows weak against flesh but strong against armour and guards, and undeflectable. A mode with `minItemSize`

@@ -1,6 +1,7 @@
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Popups;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Consciousness;
 using Content.Shared._WG.Wolfmed.Wounds;
@@ -23,6 +24,7 @@ public sealed partial class WolfmedConsciousnessSystem
     [Dependency] private MovementSpeedModifierSystem _recoveryMovement = default!;
     [Dependency] private PopupSystem _recoveryPopup = default!;
     [Dependency] private AudioSystem _recoveryAudio = default!;
+    [Dependency] private BodyRigShapeSystem _traumaSize = default!;
 
     private const float OverloadThreshold = 0.25f;
     private const int MaxOverloads = 3;
@@ -33,6 +35,9 @@ public sealed partial class WolfmedConsciousnessSystem
         var threshold = _configuration.GetCVar(WolfmedCVars.TraumaThreshold);
         if (mechanical && threshold > 0f)
             threshold += 15f;
+
+        // A body larger than its species is a bigger target and holds out longer (CharacterSize).
+        threshold *= _traumaSize.Toughness(body);
 
         var severity = 0f;
         foreach (var (part, anatomy) in _body.GetBodyChildren(body))

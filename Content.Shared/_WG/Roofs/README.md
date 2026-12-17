@@ -1,5 +1,8 @@
 # Roofs
 
+WGEnclosureSystem shares room coverage between the roof overlay and character clearance checks.
+Station and ship hulls use the enclosed floor cache. Planet buildings use the mapped roof over each tile.
+
 Roofs seen from above. Nobody sees a roof on their own level: on the ground beside a building or inside it, aboard a
 ship, on a station or in the ship previewer, rooms are seen top-down as always. Only someone on a higher level of the
 same z-stack, such as a planet's air layer, a city's upper level or a rooftop, sees the buildings and ships on the levels
@@ -25,12 +28,15 @@ rules), `WGRoofOverlay` (the drawing).
 
 ## Files
 
+### Shared
+
+- [`Content.Shared/_WG/Roofs/WGEnclosureSystem.cs`](WGEnclosureSystem.cs)
+- [`Content.Shared/_WG/Roofs/WGRoofTiles.cs`](WGRoofTiles.cs)
+
 ### Client
 
-- [`Content.Client/_WG/Roofs/WGRoofOverlay.cs`](WGRoofOverlay.cs)
-- [`Content.Client/_WG/Roofs/WGRoofSystem.cs`](WGRoofSystem.cs)
-- [`Content.Client/_WG/Roofs/WGRoofSystem.Vessels.cs`](WGRoofSystem.Vessels.cs)
-- [`Content.Client/_WG/Roofs/WGRoofTiles.cs`](WGRoofTiles.cs)
+- [`Content.Client/_WG/Roofs/WGRoofOverlay.cs`](../../../Content.Client/_WG/Roofs/WGRoofOverlay.cs)
+- [`Content.Client/_WG/Roofs/WGRoofSystem.cs`](../../../Content.Client/_WG/Roofs/WGRoofSystem.cs)
 
 ### Integration tests
 
@@ -42,7 +48,7 @@ rules), `WGRoofOverlay` (the drawing).
 
 ## Non-modular edits
 
-- [`Content.Client/Light/RoofOverlay.cs`](../../Light/RoofOverlay.cs)
+- [`Content.Client/Light/RoofOverlay.cs`](../../../Content.Client/Light/RoofOverlay.cs)
   - a ghost sees no roof shade over buildings and ships, only underground.
   - a ghost sees ships unshaded
   - a ghost sees buildings unshaded

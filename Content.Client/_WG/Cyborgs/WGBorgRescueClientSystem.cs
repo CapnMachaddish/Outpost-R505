@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Client._CE.ZLevels.Core;
+using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CharacterSize;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Silicons.Borgs.Components;
 using Robust.Client.GameObjects;
@@ -8,12 +10,13 @@ using Robust.Client.Graphics;
 
 namespace Content.Client._WG.Cyborgs;
 
-/// <summary>Adjusts rescued patient rendering to the borg's facing direction.</summary>
+/// <summary>Offsets buckled passengers according to the carrier and camera direction.</summary>
 public sealed class WGBorgRescueClientSystem : EntitySystem
 {
     private const float BackViewPatientLift = 0.4f;
     private const float SideViewPatientLift = 0.2f;
 
+    [Dependency] private BodyRigShapeSystem _shape = default!;
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
@@ -52,33 +55,21 @@ public sealed class WGBorgRescueClientSystem : EntitySystem
             });
 
             foreach (var patient in strap.BuckledEntities)
+                DrawPassenger(patient, new Vector2(0f, patientLift), drawDepth);
+        }
+
+        var rides = EntityQueryEnumerator<WGShoulderRideComponent, StrapComponent, SpriteComponent>();
+        while (rides.MoveNext(out var carrier, out _, out var seat, out var sprite))
+        {
+            var size = _shape.Metrics(carrier);
+            var direction = (_transform.GetWorldRotation(carrier) + _eye.CurrentEye.Rotation).GetCardinalDir();
+            foreach (var rider in seat.BuckledEntities)
             {
-                if (!TryComp<BuckleComponent>(patient, out _)
-                    || !TryComp<SpriteComponent>(patient, out var patientSprite))
-                    continue;
-
-                _originalDrawDepths.TryAdd(patient, patientSprite.DrawDepth);
-
-                var previousOffset = new Vector2(0f, patientLift);
-                var originalOffset = patientSprite.Offset;
-                if (_lastSpriteOffsets.TryGetValue(patient, out var lastOffset)
-                    && lastOffset == patientSprite.Offset
-                    && _appliedSpriteOffsets.TryGetValue(patient, out var lastApplied))
-                {
-                    originalOffset -= lastApplied;
-                }
-
-                var spriteOffset = originalOffset + previousOffset;
-                if (patientSprite.Offset != spriteOffset)
-                    _sprite.SetOffset((patient, patientSprite), spriteOffset);
-
-                _lastSpriteOffsets[patient] = spriteOffset;
-                _appliedSpriteOffsets[patient] = previousOffset;
-
-                if (patientSprite.DrawDepth != drawDepth)
-                    _sprite.SetDrawDepth((patient, patientSprite), drawDepth);
-
-                _currentPatients.Add(patient);
+                var shoulders = size.Height >= 1.5f * _shape.Metrics(rider).Height;
+                var side = direction switch { Direction.East => -1, Direction.West => 1, _ => 0 };
+                var offset = new Vector2(shoulders ? 0f : side * 0.18f * size.Width,
+                    (shoulders ? 0.36f : 0.23f) * size.Height);
+                DrawPassenger(rider, offset, sprite.DrawDepth + (direction == Direction.South ? -1 : 1));
             }
         }
 
@@ -93,6 +84,35 @@ public sealed class WGBorgRescueClientSystem : EntitySystem
         _renderedPatients.Clear();
         foreach (var patient in _currentPatients)
             _renderedPatients.Add(patient);
+    }
+
+    private void DrawPassenger(EntityUid patient, Vector2 offset, int drawDepth)
+    {
+        if (!TryComp<BuckleComponent>(patient, out _)
+            || !TryComp<SpriteComponent>(patient, out var patientSprite))
+            return;
+
+        _originalDrawDepths.TryAdd(patient, patientSprite.DrawDepth);
+
+        var originalOffset = patientSprite.Offset;
+        if (_lastSpriteOffsets.TryGetValue(patient, out var lastOffset)
+            && lastOffset == patientSprite.Offset
+            && _appliedSpriteOffsets.TryGetValue(patient, out var lastApplied))
+        {
+            originalOffset -= lastApplied;
+        }
+
+        var spriteOffset = originalOffset + offset;
+        if (patientSprite.Offset != spriteOffset)
+            _sprite.SetOffset((patient, patientSprite), spriteOffset);
+
+        _lastSpriteOffsets[patient] = spriteOffset;
+        _appliedSpriteOffsets[patient] = offset;
+
+        if (patientSprite.DrawDepth != drawDepth)
+            _sprite.SetDrawDepth((patient, patientSprite), drawDepth);
+
+        _currentPatients.Add(patient);
     }
 
     private void RestorePatientVisuals(EntityUid patient)

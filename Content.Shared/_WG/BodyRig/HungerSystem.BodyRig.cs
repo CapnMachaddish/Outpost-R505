@@ -18,7 +18,7 @@ public sealed partial class HungerSystem
         }
 
         SetAuthoritativeHungerValue((uid, hunger), GetHunger(hunger));
-        hunger.ActualDecayRate = hunger.BaseDecayRate * modifier * _wgShape.Needs(uid);
+        hunger.ActualDecayRate = hunger.BaseDecayRate * modifier * _wgShape.Appetite(uid);
         DirtyField(uid, hunger, nameof(HungerComponent.ActualDecayRate));
     }
 }

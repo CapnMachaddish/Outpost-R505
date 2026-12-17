@@ -194,7 +194,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             var attackerPos = TransformSystem.GetMapCoordinates(userOverride);
 
             if (mousePos.MapId != attackerPos.MapId ||
-                (attackerPos.Position - mousePos.Position).Length() > weapon.Range)
+                (attackerPos.Position - mousePos.Position).Length() > _wgMelee.SwingRange(userOverride, weaponUid, weapon.Range)) // WOLFGATE(CharacterSize): a large body and attack modes adjust reach
             {
                 return;
             }
