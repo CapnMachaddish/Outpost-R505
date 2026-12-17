@@ -12743,3 +12743,13 @@ Entries:
   id: 100777
   time: '2026-12-17T18:05:13.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1173
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        Contract parcels that ask for thruster or gyroscope flatpacks now take
+        ones made at a flatpacker, including faction variants. Small thrusters
+        and gyroscopes don't count.
+  id: 100778
+  time: '2026-12-17T21:25:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1145
