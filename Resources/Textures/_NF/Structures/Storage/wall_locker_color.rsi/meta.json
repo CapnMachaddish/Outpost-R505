@@ -122,6 +122,10 @@
     {
       "name": "door-decal-null",
       "directions": 4
+    },
+    {
+      "name": "unlocked-open",
+      "directions": 4
     }
   ]
 }

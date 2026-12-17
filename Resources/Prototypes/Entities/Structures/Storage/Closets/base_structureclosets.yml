@@ -146,7 +146,7 @@
   - type: Transform
     noRot: false
   - type: Sprite
-    offset: 0, -0.15625
+    offset: 0, 0 # WOLFGATE(Resprites): Fix a random offset given to this locker.
     drawdepth: WallMountedItems
     noRot: false
     sprite: _WG/Resprites/Wizden/Storage/ClosetsWallmounted/generic.rsi

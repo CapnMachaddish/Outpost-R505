@@ -25,6 +25,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -51,8 +56,14 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
   - type: AccessReader
     access: [["HeadOfPersonnel"]]
+
 
 ## Engineering
 - type: entity
@@ -80,6 +91,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -106,6 +122,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 ## Supply
 - type: entity
@@ -133,6 +154,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -159,6 +185,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 ## Medical
 - type: entity
@@ -186,6 +217,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 ## Research
 - type: entity
@@ -213,6 +249,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 ## Service
 - type: entity
@@ -240,6 +281,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -266,6 +312,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -281,6 +332,7 @@
       map: ["enum.StorageVisualLayers.Door"]
       color: "#5fa31e"
     - state: door-decal-line-01 # WOLFGATE(Resprites): Changed the displayed decal to better fit with the resprited icon.
+    - state: door-decal-line-01 # WOLFGATE(Resprites): Changed the displayed decal to better fit with the resprited icon.
       map: [ decal1 ]
       color: "#074dd1"
     - state: door-decal-eva-02
@@ -292,6 +344,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -318,6 +375,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -344,6 +406,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 ## NFSD / Security
 - type: entity
@@ -371,6 +438,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
   - type: AccessReader
     access: [["Security"]]
 
@@ -400,6 +472,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -426,6 +503,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -452,6 +534,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -478,6 +565,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 ## Generic
 - type: entity
@@ -505,6 +597,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -531,6 +628,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 # Player Factions
 - type: entity
@@ -558,6 +660,11 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
 
 - type: entity
   categories: [ HideSpawnMenu ] # debloat spawn menu
@@ -584,3 +691,8 @@
     - state: locked
       map: ["enum.LockVisualLayers.Lock"]
       shader: unshaded # WOLFGATE(Resprites): Changed shader to unshaded to make the locker's lock glow in the dark.
+# WOLFGATE(Resprites): Added a new state to show the lock's light when open to facilitate showing the locker in low light conditions.
+    - state: unlocked-open
+      visible: false
+      map: [ lockOpen ]
+      shader: unshaded
