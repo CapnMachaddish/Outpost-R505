@@ -32,6 +32,7 @@ Balance Rework doc.
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/FactionBalance/lockers.yml`](../../../Resources/Prototypes/_WG/FactionBalance/lockers.yml)
 - [`Resources/Prototypes/_WG/FactionBalance/supplies.yml`](../../../Resources/Prototypes/_WG/FactionBalance/supplies.yml)
 - [`Resources/Prototypes/_WG/FactionBalance/uplink.yml`](../../../Resources/Prototypes/_WG/FactionBalance/uplink.yml)
 - [`Resources/Prototypes/_WG/FactionBalance/vouchers.yml`](../../../Resources/Prototypes/_WG/FactionBalance/vouchers.yml)
