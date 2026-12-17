@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Drydock;
 using Content.Server._WG.Encounters;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._Mono.Cleanup;
@@ -11,6 +12,7 @@ using Content.Server.Shuttles.Components;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
+using Content.Shared.Construction.Components;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
 using Content.Shared.Light.Components;
@@ -259,7 +261,8 @@ public sealed partial class WGContractSystem
             if (MetaData(uid).EntityPrototype is not { } proto)
                 return 0;
 
-            if (proto.ID != entity && !_proto.EnumerateParents<EntityPrototype>(proto.ID).Any(parent => parent.ID == entity))
+            if (proto.ID != entity && !_proto.EnumerateParents<EntityPrototype>(proto.ID).Any(parent => parent.ID == entity)
+                && !SameFlatpack(entity, uid))
                 return 0;
 
             return TryComp<StackComponent>(uid, out var count) ? count.Count : 1;
@@ -278,6 +281,36 @@ public sealed partial class WGContractSystem
             return 1;
 
         return 0;
+    }
+
+    /// <summary>
+    /// Whether an entity is a flatpack that fills a line for a wanted flatpack. A flatpacker makes a base flatpack set
+    /// to the machine, not the machine's own flatpack prototype. Salvaged hardware unpacks damaged, so it doesn't count.
+    /// </summary>
+    private bool SameFlatpack(EntProtoId wanted, EntityUid uid)
+    {
+        return TryComp<FlatpackComponent>(uid, out var pack) && pack.Entity is { } machine
+               && !HasComp<WGSalvagedHardwareComponent>(uid)
+               && FlatpackFits(wanted, machine);
+    }
+
+    /// <summary>
+    /// Whether a flatpack of a machine fills a line for a wanted flatpack: the same machine, or a variant of it worth
+    /// no less, such as a faction's thruster. A small thruster is a variant too, but cheaper, so it doesn't count.
+    /// </summary>
+    public bool FlatpackFits(EntProtoId wanted, EntProtoId machine)
+    {
+        if (!_proto.TryIndex(wanted, out var wantedProto)
+            || !wantedProto.TryGetComponent<FlatpackComponent>(out var wantedPack, _factory)
+            || wantedPack.Entity is not { } target)
+            return false;
+
+        if (machine == target)
+            return true;
+
+        return _proto.TryIndex(machine, out var machineProto) && _proto.TryIndex(target, out var targetProto)
+               && _proto.EnumerateParents<EntityPrototype>(machine).Any(parent => parent.ID == target)
+               && _pricing.GetEstimatedPrice(machineProto) >= _pricing.GetEstimatedPrice(targetProto);
     }
 
     /// <summary>Rounds that fire a <c>WGNonLethalAmmo</c> projectile: practice, rubber and beanbag.</summary>

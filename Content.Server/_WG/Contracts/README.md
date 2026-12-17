@@ -263,6 +263,7 @@ escort encounters), `world_fauna.yml` (each world's hostiles for planetside work
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractAnchorClearanceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractAnchorClearanceTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Contracts/ContractFlatpackGoodsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractFlatpackGoodsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractFlowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractFlowTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractOperationsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractOperationsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Contracts/ContractPlanetTest.cs)
