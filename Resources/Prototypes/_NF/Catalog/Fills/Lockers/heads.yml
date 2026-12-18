@@ -46,7 +46,7 @@
       - id: CommsComputerCircuitboard # Frontier
       - id: MedalCase # Frontier
       - id: Demag # Frontier
-      - id: WeaponEnergyShotgunOverseer # Mono
+      - id: WeaponEnergyShotgunDignity # WOLFGATE(Prototypes): rename the energy shotgun prototype
       - id: WeaponOverseerMace # Mono
       - id: PhoneInstrumentHigh # Mono
       - id: WeaponCaseShortBombCollar # Mono

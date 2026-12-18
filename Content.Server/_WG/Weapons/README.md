@@ -378,6 +378,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - was 1.5; part of the laser sustain buff
   - a shot back every 5 s after 2 s idle
   - a one-handed SMG fires beside a shield
+  - Was 30, makes the delay the same as baseline energy weapons.
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/flare_gun.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/flare_gun.yml): a one-handed sidearm fires beside a shield
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Pistols/pistols.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Pistols/pistols.yml): a pistol fires beside a shield, whatever its base
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/projectiles.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Projectiles/projectiles.yml): untagged targets sound like metal

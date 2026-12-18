@@ -1043,7 +1043,7 @@
     autoRecharge: true
     autoRechargeRate: 24
     autoRechargePause: true
-    autoRechargePauseTime: 30
+    autoRechargePauseTime: 2 #WOLFGATE(Weapons): Was 30, makes the delay the same as baseline energy weapons.
 
 - type: entity
   parent: WeaponAdvancedLaser

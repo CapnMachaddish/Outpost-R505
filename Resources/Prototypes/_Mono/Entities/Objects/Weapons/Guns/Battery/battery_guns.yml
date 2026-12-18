@@ -1,7 +1,8 @@
 - type: entity
   name: energy shotgun "Dignity"
   parent: BaseWeaponBattery
-  id: WeaponEnergyShotgunOverseer
+# WOLFGATE(Prototypes): rename the energy shotgun prototype
+  id: WeaponEnergyShotgunDignity
   description: A weapon that has been the last thing seen by many pirates, "Dignity" is a 1-handed energy shotgun often used by pirate hunting overseers.
   components:
   - type: Sprite

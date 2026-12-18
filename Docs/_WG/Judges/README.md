@@ -12,10 +12,20 @@ CASC Lightning or Hornet at the Frontier Staff Shipyard. The Roswell and Petra s
 
 - [`Resources/Prototypes/_WG/Judges/loadouts.yml`](../../../Resources/Prototypes/_WG/Judges/loadouts.yml)
 - [`Resources/Prototypes/_WG/Judges/overseer_belt.yml`](../../../Resources/Prototypes/_WG/Judges/overseer_belt.yml)
+- [`Resources/Prototypes/_WG/Judges/tags.yml`](../../../Resources/Prototypes/_WG/Judges/tags.yml)
 - [`Resources/Prototypes/_WG/Judges/vouchers.yml`](../../../Resources/Prototypes/_WG/Judges/vouchers.yml)
 
 ## Non-modular edits
 
+- [`Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyhum.ogg`](../../../Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyhum.ogg): Sounds for BSO weapons
+- [`Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyoff.ogg`](../../../Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyoff.ogg): Sounds for BSO weapons
+- [`Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyon.ogg`](../../../Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyon.ogg): Sounds for BSO weapons
+- [`Resources/Prototypes/_Goobstation/Entities/Shields/shields.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Shields/shields.yml)
+  - Port of Blueshield Shield for Judges.
+  - use the registered toggle visuals component
+- [`Resources/Prototypes/_Goobstation/Entities/Weapons/Melee/blueshield_mace.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Weapons/Melee/blueshield_mace.yml)
+  - Port of Blueshield Mace for Judges.
+  - use the supported toggle layer key
 - [`Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml`](../../../Resources/Prototypes/_Mono/Loadouts/ColonialOutpost/security_guard.yml)
   - added holster to security belt options
   - additional security eyewear
@@ -29,11 +39,24 @@ CASC Lightning or Hornet at the Frontier Staff Shipyard. The Roswell and Petra s
 - [`Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml`](../../../Resources/Prototypes/_NF/Loadouts/security_guard_groups.yml)
   - Extra hats for judges
   - Judge mask gear
+- [`Resources/Prototypes/_NF/Recipes/Lathes/clothing-eva.yml`](../../../Resources/Prototypes/_NF/Recipes/Lathes/clothing-eva.yml): These recipes are depreciated
 - [`Resources/Prototypes/_NF/Roles/Jobs/Frontier/security_guard.yml`](../../../Resources/Prototypes/_NF/Roles/Jobs/Frontier/security_guard.yml): free Lightning or Hornet at spawn
+- [`Resources/Prototypes/Entities/Clothing/Head/hardsuit-helmets.yml`](../../../Resources/Prototypes/Entities/Clothing/Head/hardsuit-helmets.yml)
+  - Judge suit reflavoring.
+  - Judge suit reflavoring. From Monolith upstream.
+- [`Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml`](../../../Resources/Prototypes/Entities/Clothing/OuterClothing/hardsuits.yml)
+  - Judge suit reflavoring. From Monolith upstream.
+  - Judge suit reflavoring.
+  - Can't lockbox Warden suit.
+  - Can't lockbox Overseer suit.
 - [`Resources/Prototypes/Loadouts/Jobs/Security/head_of_security.yml`](../../../Resources/Prototypes/Loadouts/Jobs/Security/head_of_security.yml): the HoS mantle no longer needs the MasterHoS unlock
 - [`Resources/Prototypes/Loadouts/loadout_groups.yml`](../../../Resources/Prototypes/Loadouts/loadout_groups.yml)
   - judges use these groups, so they get the contractor label
   - Expanding loadout options in HeadOfSecurityHead for overseer
-- [`Resources/Prototypes/Recipes/Lathes/Packs/security.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/security.yml): judges can print jetpacks
+- [`Resources/Prototypes/Recipes/Lathes/Packs/security.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/security.yml)
+  - judges can print jetpacks
+  - Judge gear improvements. Craftable suits, weapons.
+- [`Resources/Textures/_Goobstation/Objects/Shields/blueshieldshield.rsi/`](../../../Resources/Textures/_Goobstation/Objects/Shields/blueshieldshield.rsi/): Port of Goobstation BSO shield
+- [`Resources/Textures/_Goobstation/Objects/Weapons/Melee/blueshield_mace.rsi/`](../../../Resources/Textures/_Goobstation/Objects/Weapons/Melee/blueshield_mace.rsi/): Port of Goobstation BSO mace
 
 <!-- WOLFGATE-GENERATED END -->

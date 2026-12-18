@@ -359,8 +359,8 @@
 - type: entity
   parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitSecurity
-  name: judge's hardsuit
-  description: A special suit that protects against hazardous, low pressure environments. Has an additional layer of armor.
+  name: MP-EVA CSW-15 "Constable" hardsuit # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
+  description: A voidsuit up-armoured by Caelestinus to serve as the backbone of their operations. # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
   components:
   # WOLFGATE(ArmorSpecialization): spall liner.
   - type: WGWoundWard
@@ -385,9 +385,10 @@
         Piercing: 0.5
         Caustic: 0.8
         Heat: 0.7 # Goobstation
+        Radiation: 0.6
   - type: ClothingSpeedModifier
-    walkModifier: 0.85
-    sprintModifier: 0.85
+    walkModifier: 0.95
+    sprintModifier: 0.95
   - type: HeldSpeedModifier
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.4
@@ -405,13 +406,16 @@
 - type: entity
   parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitBrigmedic
-  name: brigmedic hardsuit
-  description: Special hardsuit of the guardian angel of the brig. It is the medical version of the security hardsuit.
+  name: MP-EVA CSW-20 "Enforcer" hardsuit # WOLFGATE(Judges): Judge suit reflavoring.
+  description: Once the suit worn by security medical personnel, now refitted for judicial use and combat of alien threats. # WOLFGATE(Judges): Judge suit reflavoring.
   components:
-  # WOLFGATE(ArmorSpecialization): auto-tourniquet, plasma reserve and steady hands.
+  # WOLFGATE(ArmorSpecialization): trauma gel, plasma reserve and steady hands.
+  - type: WGWoundWard
+    examine: wg-armor-spec-trauma-gel-examine
+    blocks:
+    - WGWolfmedArterialBleedWound
   - type: WGSteadyHands
   - type: WGPlasmaReserve
-  - type: WGAutoTourniquet
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/brigmedic.rsi
   - type: Clothing
@@ -419,11 +423,13 @@
   - type: PressureProtection
     highPressureMultiplier: 0.06
     lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.65
-        Slash: 0.65
+        Slash: 0.45
         Piercing: 0.6
         Caustic: 0.3
         Heat: 0.75 # Goobstation
@@ -446,15 +452,20 @@
 - type: entity
   parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitWarden
-  name: warden's hardsuit
-  description: A specialized riot suit geared to combat low pressure environments.
+  name: MP-EVA CSW-25 "Adjudicator" hardsuit # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
+  description: The Adjudicator is Caelestinus' attempt to reverse-engineer the heavier suits of armor that have landed in their possession. It can withstand an impressive amount of punishment, but drastically impedes the user's mobility. # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
   components:
-  # WOLFGATE(ArmorSpecialization): shock absorbers.
+  # WOLFGATE(ArmorSpecialization): shock absorbers, limb lock, spall liner, tendon guards.
   - type: WGWoundWard
-    examine: wg-armor-spec-shock-absorbers-examine
+    examine: wg-armor-spec-warden-examine
     hardens:
       WGWolfmedConcussionWound: 2
       WGWolfmedOrganContusionWound: 2
+    blocks:
+    - WGWolfmedLodgedRoundWound
+    - WGWolfmedShrapnelWound
+    - WGWolfmedTendonCutWound
+  - type: WGLimbLock
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/security-warden.rsi
   - type: Clothing
@@ -463,15 +474,16 @@
     highPressureMultiplier: 0.5
     lowPressureMultiplier: 1000
   - type: ExplosionResistance
-    damageCoefficient: 0.4
+    damageCoefficient: 0.3
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.35
-        Slash: 0.45
-        Piercing: 0.40
+        Slash: 0.35
+        Piercing: 0.30
         Caustic: 0.7
         Heat: 0.55 # Goobstation
+        Radiation: 0.4
   - type: ClothingSpeedModifier
     walkModifier: 0.7
     sprintModifier: 0.7
@@ -486,6 +498,8 @@
       head: ClothingHeadHelmetHardsuitWarden
       helmetcover: ClothingHeadHelmetCoverBlock
       helmetattachment: ClothingHeadHelmetAttachmentBlock
+  - type: Item #WOLFGATE(Judges): Can't lockbox Warden suit.
+    size: Ginormous #WOLFGATE(Judges): Can't lockbox Warden suit.
 
 #Captain's Hardsuit
 - type: entity
@@ -702,16 +716,19 @@
 - type: entity
   parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitSecurityRed
-  name: overseer's hardsuit
-  description: A special suit that protects against hazardous, low pressure environments. Has an additional layer of armor.
+  name: MP-EVA CSW-30 "Marshal" hardsuit # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
+  description: The Overseer's personal suit, the Marshal is effectively a suit of power armor adorned with serveral mismatching armour plates salvaged from seized TSFN and PDV suits. # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
   components:
-  # WOLFGATE(ArmorSpecialization): spall liner and concussion ward.
+  # WOLFGATE(ArmorSpecialization): spall liner, tendon guards, auto-tourniquet, blast liner and concussion ward.
   - type: WGWoundWard
     examine: wg-armor-spec-overseer-examine
     blocks:
     - WGWolfmedLodgedRoundWound
     - WGWolfmedShrapnelWound
     - WGWolfmedConcussionWound
+    - WGWolfmedTendonCutWound
+  - type: WGBlastLiner
+  - type: WGAutoTourniquet
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/security-red.rsi
   - type: Clothing
@@ -731,8 +748,8 @@
         Caustic: 0.6
         Heat: 0.55 # Goobstation
   - type: ClothingSpeedModifier
-    walkModifier: 0.85
-    sprintModifier: 0.85
+    walkModifier: 0.90
+    sprintModifier: 0.90
   - type: HeldSpeedModifier
   - type: StaminaDamageResistance # Mono - Stamres
     coefficient: 0.4
@@ -744,6 +761,8 @@
       head: ClothingHeadHelmetHardsuitSecurityRed
       helmetcover: ClothingHeadHelmetCoverBlock
       helmetattachment: ClothingHeadHelmetAttachmentBlock
+  - type: Item #WOLFGATE(Judges): Can't lockbox Overseer suit.
+    size: Ginormous #WOLFGATE(Judges): Can't lockbox Overseer suit.
 # WOLFGATE END
 
 #Luxury Mining Hardsuit

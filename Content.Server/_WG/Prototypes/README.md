@@ -59,5 +59,8 @@ an existing prototype and that no old id still exists.
 - [`Resources/migration.yml`](../../../Resources/migration.yml)
   - WG prototype id prefix
   - the Wolfgate prefix moved from WF to WG
+  - rename the Monolith Dignity energy shotgun prototype
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): rename the energy shotgun prototype
+- [`Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml`](../../../Resources/Prototypes/_NF/Catalog/Fills/Lockers/heads.yml): rename the energy shotgun prototype
 
 <!-- WOLFGATE-GENERATED END -->

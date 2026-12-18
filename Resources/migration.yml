@@ -5321,3 +5321,8 @@ WGOrganMoyoKidneys: null
 WGBiomassBeaker: WGStemCellSerumBeaker
 WGCrateBiomassSolution: WGCrateStemCellSerum
 # WOLFGATE END
+
+# WOLFGATE(Prototypes) START: rename the Monolith Dignity energy shotgun prototype
+# 2026-12-17
+WeaponEnergyShotgunOverseer: WeaponEnergyShotgunDignity
+# WOLFGATE END

@@ -3256,3 +3256,18 @@ unmarked:
   - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/syndieelite.rsi/
     module: null
     reason: Vulpkanin sprites for Faction suits.
+  - path: Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyhum.ogg
+    module: Judges
+    reason: Sounds for BSO weapons
+  - path: Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyoff.ogg
+    module: Judges
+    reason: Sounds for BSO weapons
+  - path: Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyon.ogg
+    module: Judges
+    reason: Sounds for BSO weapons
+  - path: Resources/Textures/_Goobstation/Objects/Shields/blueshieldshield.rsi/
+    module: Judges
+    reason: Port of Goobstation BSO shield
+  - path: Resources/Textures/_Goobstation/Objects/Weapons/Melee/blueshield_mace.rsi/
+    module: Judges
+    reason: Port of Goobstation BSO mace
