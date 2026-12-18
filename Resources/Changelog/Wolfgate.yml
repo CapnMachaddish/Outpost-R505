@@ -12872,3 +12872,38 @@ Entries:
   id: 100785
   time: '2026-12-18T16:36:39.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1187
+- author: ImogenOC
+  changes:
+    - type: Tweak
+      message: >-
+        The lobby menu sits in a solid panel, and the title no longer shows the
+        server's hub tags.
+    - type: Tweak
+      message: >-
+        The lobby title is a pixel-art Wolfgate wordmark in the logo's colours,
+        and its letters answer clicks in one of ten ways, a different one each
+        visit.
+    - type: Tweak
+      message: Lobby menu entries glow softly under the pointer.
+    - type: Tweak
+      message: >-
+        The game window's title shows the shift number, shift length, player
+        count and DEFCON level.
+    - type: Add
+      message: >-
+        The lobby lists the current test merges, with links to their pull
+        requests, in place of the round info box.
+    - type: Add
+      message: >-
+        Click a test merge in the lobby for its testing notes, or open its full
+        description.
+    - type: Tweak
+      message: >-
+        The rule under the lobby title glows, its colours drift back and forth,
+        and it lights up now and then, when you point at the title and when you
+        join.
+    - type: Fix
+      message: Far-off ship sounds no longer play in short bursts in the lobby.
+  id: 100786
+  time: '2026-12-18T16:51:14.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1142
