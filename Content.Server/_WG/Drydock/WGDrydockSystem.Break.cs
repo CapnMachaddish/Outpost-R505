@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.ShipCommand;
 using Content.Server._NF.Station.Components;
 using Content.Server.Atmos.Components;
 using Content.Server.Cargo.Systems;
@@ -893,9 +894,16 @@ public sealed partial class WGDrydockSystem
         _audio.PlayPvs(end == JobEnd.Finished ? comp.ConfirmSound : comp.DenySound, console);
     }
 
-    /// <summary>Unpacks salvaged hardware with its share of the damage that would destroy it, for a drydock to patch.</summary>
+    /// <summary>
+    /// Unpacks salvaged hardware with its share of the damage that would destroy it, for a drydock to patch. It resells
+    /// for no more than the salvaged flatpack would have.
+    /// </summary>
     private void OnSalvagedUnpacked(Entity<WGSalvagedHardwareComponent> ent, ref WGFlatpackUnpackedEvent args)
     {
+        // A bargain on the flatpack already carries over to the hardware, at no more than this price.
+        if (!HasComp<WGBargainComponent>(ent))
+            _shipServices.MarkBargainGoods(args.Spawned, _pricing.GetUndiscountedPrice(args.Spawned), _pricing.GetPrice(ent));
+
         var destroyedAt = _destructible.DestroyedAt(args.Spawned);
         if (destroyedAt == FixedPoint2.MaxValue || !_prototype.TryIndex(SalvageDamage, out var type))
             return;

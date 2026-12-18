@@ -220,7 +220,8 @@ A stripped machine's board and parts, and a computer's board, go to the crane's 
 floor beside the crane when the silo doesn't take them; its board's sheets are paid in the yield. Guns on hardpoints
 come off whole as a `WGSalvagedFlatpack`, put
 in the parts silo or left at the crane the same way. It unpacks at half the damage that would destroy the gun and sells
-for a quarter of its price.
+for a quarter of its price. The unpacked gun carries a `WGBargainComponent` for the rest, so it resells for no more than
+its flatpack would have; repairs still go by its full price.
 
 The hull keeps its repair snapshot, so a repair can rebuild what was broken. An encounter leaves a hull alone for 5
 minutes after its last broken tile (`WGHulkComponent`).
@@ -355,6 +356,7 @@ keeps each ship's quote for 10 s while its damage stays the same. With no Anvilh
 - [`Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockUpgradeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/MobileDrydockUpgradeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/ShipbreakerWarrantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/ShipbreakerWarrantTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockTerminalTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGDrydockTerminalTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Drydock/WGSalvagedFlatpackPriceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Drydock/WGSalvagedFlatpackPriceTest.cs)
 
 ### Prototypes
 
