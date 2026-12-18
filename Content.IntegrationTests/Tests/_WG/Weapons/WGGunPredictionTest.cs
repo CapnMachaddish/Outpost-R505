@@ -6,6 +6,7 @@ using System.Reflection;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.CombatMode;
+using Content.Shared.Interaction;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Ranged.Components;
@@ -283,6 +284,47 @@ public sealed class WGGunPredictionTest : InteractionTest
         await RunTicks(5);
         await Client.WaitPost(() => copyAlive = CEntMan.EntityExists(clientCopy));
         Assert.That(copyAlive, Is.False, "orphaned predicted copy was not removed");
+    }
+
+    /// <summary>
+    /// Spawns and equips WeaponEnergyGun, then sends the in-hand mode-switch event.
+    /// It confirms the server's ammo provider switches, and confirms client copy has the same prototype, not the default BulletDisabler
+    /// </summary>
+    [Test]
+    public async Task EnergyGunModeReplicatesProjectilePrototype()
+    {
+        var gunUid = await ArmPlayer("WeaponEnergyGun");
+        var gun = SEntMan.GetNetEntity(gunUid);
+
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.EventBus.RaiseLocalEvent(gunUid, new ActivateInWorldEvent(SPlayer, gunUid, true));
+            Assert.That(SEntMan.GetComponent<ProjectileBatteryAmmoProviderComponent>(gunUid).Prototype,
+                Is.EqualTo("BulletEnergyGunLaser"), "server did not switch to the lethal projectile");
+        });
+
+        await RunTicks(5);
+
+        string? clientPrototype = null;
+        await Client.WaitPost(() =>
+        {
+            clientPrototype = CEntMan.GetComponent<ProjectileBatteryAmmoProviderComponent>(ToClient(gun)).Prototype;
+        });
+        Assert.That(clientPrototype, Is.EqualTo("BulletEnergyGunLaser"),
+            "client prediction still has the disabler projectile after switching to lethal");
+
+        var clientGun = ToClient(gun);
+        var canShoot = false;
+        string? predictedPrototype = null;
+        await Client.WaitPost(() =>
+        {
+            var gunComponent = CEntMan.GetComponent<GunComponent>(clientGun);
+            canShoot = CEntMan.System<ClientGunSystem>().TryNextShootPrototype((clientGun, gunComponent), out var prototype);
+            predictedPrototype = prototype?.ID;
+        });
+        Assert.That(canShoot, "client could not resolve the selected projectile");
+        Assert.That(predictedPrototype, Is.EqualTo("BulletEnergyGunLaser"),
+            "client would predict a disabler projectile after switching to lethal");
     }
 
     /// <summary>

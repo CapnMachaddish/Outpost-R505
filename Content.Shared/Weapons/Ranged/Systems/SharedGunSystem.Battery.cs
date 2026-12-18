@@ -40,6 +40,10 @@ public abstract partial class SharedGunSystem
 
         if (component is HitscanBatteryAmmoProviderComponent hitscan && state.Prototype != null) // Shitmed Change
             hitscan.HitscanEntityProto = state.Prototype; // Mono - Changed to HitscanEntityProto
+        // WOLFGATE(Weapons) START: restore projectile prototypes for client-predicted shots
+        if (component is ProjectileBatteryAmmoProviderComponent projectile && state.Prototype != null)
+            projectile.Prototype = state.Prototype;
+        // WOLFGATE END
     }
 
     private void OnBatteryGetState(EntityUid uid, BatteryAmmoProviderComponent component, ref ComponentGetState args)
@@ -53,6 +57,10 @@ public abstract partial class SharedGunSystem
 
         if (TryComp<HitscanBatteryAmmoProviderComponent>(uid, out var hitscan)) // Shitmed Change
             state.Prototype = hitscan.HitscanEntityProto; // Mono - Changed to HitscanEntityProto
+        // WOLFGATE(Weapons) START: replicate projectile prototypes for client-predicted shots
+        if (TryComp<ProjectileBatteryAmmoProviderComponent>(uid, out var projectile))
+            state.Prototype = projectile.Prototype;
+        // WOLFGATE END
 
         args.State = state; // Shitmed Change
     }

@@ -274,6 +274,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - draw the beam now rather than waiting for the server's
   - the server fires the hitscan, so don't leak the client-side ammo
 - [`Content.Server/_DV/Execution/ExecutionSystem.cs`](../../_DV/Execution/ExecutionSystem.cs): redraw the executor's ammo counter after this unpredicted shot
+- [`Content.Server/_DV/Weapons/Ranged/Systems/EnergyGunSystem.cs`](../../_DV/Weapons/Ranged/Systems/EnergyGunSystem.cs): synchronize the ammo provider used by client-predicted shots
 - [`Content.Server/_RMC14/Weapons/Ranged/Prediction/GunPredictionSystem.cs`](../../_RMC14/Weapons/Ranged/Prediction/GunPredictionSystem.cs)
   - unused, RequestShootEvent is handled by SharedGunSystem.OnShootRequest now
   - RequestShootEvent is handled once, by SharedGunSystem.OnShootRequest
@@ -320,6 +321,9 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs`](../../../Content.Shared/Weapons/Hitscan/Systems/HitscanReflectSystem.cs): a predicted beam is drawn client-side only; reflections are rolled on the server
 - [`Content.Shared/Weapons/Ranged/Components/GunComponent.cs`](../../../Content.Shared/Weapons/Ranged/Components/GunComponent.cs): predicted recoil
 - [`Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs`](../../../Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs): predicted shot effects
+- [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.Battery.cs)
+  - restore projectile prototypes for client-predicted shots
+  - replicate projectile prototypes for client-predicted shots
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs)
   - one path for both sides that links predicted projectiles
   - a shot at a target on the shooter's own spot has no direction to trace
