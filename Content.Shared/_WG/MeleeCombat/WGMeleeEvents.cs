@@ -10,6 +10,13 @@ namespace Content.Shared._WG.MeleeCombat;
 [ByRefEvent]
 public record struct WGMeleeStatEvent(WGMeleeStat Stat, EntityUid User, EntityUid? Weapon, float Value);
 
+/// <summary>
+/// Raised on an NPC before it raises a reflex guard against <see cref="Attacker"/>. Cancel it to let another system
+/// answer the blow.
+/// </summary>
+[ByRefEvent]
+public record struct WGNpcGuardAttemptEvent(EntityUid Attacker, bool Heavy, bool Cancelled = false);
+
 /// <summary>Sent by a client to start winding up a heavy blow with a weapon.</summary>
 [Serializable, NetSerializable]
 public sealed class WGHeavyWindupStartEvent(NetEntity weapon) : EntityEventArgs

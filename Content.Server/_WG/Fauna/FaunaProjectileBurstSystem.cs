@@ -39,6 +39,19 @@ public sealed partial class FaunaProjectileBurstSystem : EntitySystem
         SubscribeLocalEvent<FaunaProjectileBurstComponent, DamageChangedEvent>(OnDamageChanged);
     }
 
+    /// <summary>Discard pending strikes and their visual cues.</summary>
+    internal void Cancel(Entity<FaunaProjectileBurstComponent> ent)
+    {
+        var (uid, comp) = ent;
+        if (comp.FireAt != null)
+            SetWindup((uid, comp), false);
+
+        comp.FireAt = null;
+        comp.SpiralShotsLeft = 0;
+        comp.VolleyShotsLeft = 0;
+        _appearance.SetData(uid, FaunaProjectileBurstVisuals.Firing, false);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -52,13 +65,7 @@ public sealed partial class FaunaProjectileBurstSystem : EntitySystem
 
             if (_mobState.IsDead(uid))
             {
-                if (comp.FireAt != null)
-                    SetWindup((uid, comp), false);
-
-                comp.FireAt = null;
-                comp.SpiralShotsLeft = 0;
-                comp.VolleyShotsLeft = 0;
-                _appearance.SetData(uid, FaunaProjectileBurstVisuals.Firing, false);
+                Cancel((uid, comp));
                 continue;
             }
 

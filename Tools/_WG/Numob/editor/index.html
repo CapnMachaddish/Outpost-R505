@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Numob behaviour editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header>
+    <h1>Numob behaviour editor</h1>
+    <label class="check">Check against family
+      <select id="family"></select>
+    </label>
+    <span id="status" role="status"></span>
+    <span class="spacer"></span>
+    <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="revert" title="Drop unsaved changes and reload the files">Revert</button>
+    <button id="upload" title="Download YAML for loadprototype on a running dev server">Upload YAML</button>
+    <button id="save" class="primary" title="Write the changes to the prototype files (Ctrl+S)">Save</button>
+  </header>
+  <aside id="side">
+    <input id="filter" type="search" placeholder="Find a compound or family" aria-label="Find">
+    <nav id="lists"></nav>
+    <button id="new">New compound</button>
+  </aside>
+  <main id="main"><p class="empty">Loading…</p></main>
+  <aside id="right">
+    <div class="tabs" role="tablist">
+      <button id="tab-inspect" role="tab">Inspector</button>
+      <button id="tab-problems" role="tab">Problems</button>
+    </div>
+    <div id="panel"></div>
+  </aside>
+  <datalist id="keys"></datalist>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

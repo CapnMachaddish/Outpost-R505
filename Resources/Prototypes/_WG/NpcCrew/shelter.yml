@@ -1,0 +1,11 @@
+# Ship alarms are supplied by WGCrewSystem. The shelter response is shared with civilians.
+- type: mobTrait
+  id: WGCrewShelter
+  layer: Ability
+  components:
+  - type: MobBark
+    sets:
+    - wgcrewshelter
+    events:
+      Flee:
+        priority: 3

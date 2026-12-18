@@ -589,20 +589,52 @@
   - tasks:
     - !type:HTNCompoundTask
       task: MeleeCombatCompound
-  - preconditions:
-    - !type:KeyExistsPrecondition
-      key: WGRemadeHunt
-    tasks:
-    - !type:HTNPrimitiveTask
-      # The Director owns this key and clears it when the Remade gets there. Letting the move drop it when the plan ended,
-      # which a one-task plan does at once, left a Remade that took a single step towards what it heard and then wandered.
-      operator: !type:MoveToOperator
-        pathfindInPlanning: false
-        targetKey: WGRemadeHunt
-        removeKeyOnFinish: false
+  # What the Director has it doing, when it has no one to fight (WGRemadeOrdersCompound).
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGRemadeOrdersCompound
   - tasks:
     - !type:HTNCompoundTask
       task: IdleCompound
+
+# The Director's orders (WGRemadeDirectorSystem.Order). The Director picks the order and the place and keeps the
+# clocks; the branch walks there and does what belongs to arriving. The place stays on the blackboard when a
+# walk ends: the Director owns it and clears it, and a move that dropped it left a Remade that took a single step
+# towards what it heard and then wandered.
+- type: htnCompound
+  id: WGRemadeOrdersCompound
+  branches:
+  # On arriving: an Infector works until the growth stands (Raise); a hold on the corpse nobody is watching (Fetch);
+  # into the ducts with it at the vent (Drag); hurt and unseen, into the nearest vent once nobody is looking (Retreat,
+  # looked at once a second). Stalking, guarding and hunting are the walk alone, to MovementRange: out of sight of the
+  # crewman it follows, the next spot on its round of the stone, or where it last heard or sensed the crew.
+  - preconditions:
+    - !type:MobJobPrecondition
+      job: Remade
+      stages:
+      - Raise
+      - Fetch
+      - Drag
+      - Retreat
+      - Stalk
+      - Guard
+      - Hunt
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobPickJobGoalOperator
+        job: Remade
+        targetKey: WGRemadeHunt
+        rangeKey: WGRemadeReach
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: false
+        targetKey: WGRemadeHunt
+        rangeKey: WGRemadeReach
+        removeKeyOnFinish: false
+    - !type:HTNPrimitiveTask
+      operator: !type:MobJobStepOperator
+        job: Remade
+        interval: 1
 
 - type: htnCompound
   id: WGRemadeInfectorCompound

@@ -28,7 +28,7 @@ public record struct WGCrewAuthorizeEvent(EntityUid Crew, EntityUid Other)
 }
 
 /// <summary>
-/// Raised on an NPC medic's home grid before he takes a patient: a system that commands the ship sets
+/// Raised on an NPC medic's home grid before it takes a patient: a system that commands the ship sets
 /// <see cref="Refused"/> for someone its crew should not treat. For a clone the body may be gone: <see cref="PatientUser"/>
 /// says whose it was.
 /// </summary>
@@ -40,7 +40,7 @@ public record struct WGCrewMayTreatEvent(EntityUid Medic, EntityUid Patient)
 }
 
 /// <summary>
-/// Raised on a crewman's home grid when someone hurts, shoves or robs him: a system that commands the ship sets
+/// Raised on a crewman's home grid when someone hurts, shoves or robs it: a system that commands the ship sets
 /// <see cref="Forgiven"/> for someone the crew take it from, and the deed is neither remembered, answered nor reported.
 /// </summary>
 [ByRefEvent]
@@ -88,11 +88,11 @@ public readonly record struct WGCrewVirtualDockedEvent(EntityUid Grid, EntityUid
 [ByRefEvent]
 public readonly record struct WGPilotDockFailedEvent(EntityUid Mob, EntityUid Grid, EntityUid TargetGrid);
 
-/// <summary>Raised on a crew pilot and broadcast when it takes a helm.</summary>
+/// <summary>Raised on a crew pilot and broadcast when it takes a shuttle console.</summary>
 [ByRefEvent]
 public readonly record struct WGHelmTakenEvent(EntityUid Mob, EntityUid Console, EntityUid Grid);
 
-/// <summary>Raised on a crew pilot and broadcast when it lets go of the helm, for whatever reason.</summary>
+/// <summary>Raised on a crew pilot and broadcast when it lets go of the shuttle console, for whatever reason.</summary>
 [ByRefEvent]
 public readonly record struct WGHelmReleasedEvent(EntityUid Mob);
 
@@ -117,12 +117,8 @@ public readonly record struct WGCrewHullHitEvent(EntityUid Grid, EntityUid Attac
 public readonly record struct WGCrewShipTamperedEvent(EntityUid Grid, EntityUid Culprit);
 
 /// <summary>
-/// Raised on a crew's home grid when the crew turn on someone: an attacker, a thief, a trespasser past his warning.
+/// Raised on a crew's home grid when the crew turn on someone: an attacker, a thief, a trespasser past its warning.
 /// <see cref="Sighting"/> marks hostility from the boarding rule alone, which a policy change can withdraw.
 /// </summary>
 [ByRefEvent]
 public readonly record struct WGCrewAttackAnsweredEvent(string Group, EntityUid Attacker, bool Sighting = false);
-
-/// <summary>Raised on a crewman as he does something he would report aloud: reload, empty, fallback, engage, patrol.</summary>
-[ByRefEvent]
-public readonly record struct WGCrewActionEvent(EntityUid Uid, string Action);

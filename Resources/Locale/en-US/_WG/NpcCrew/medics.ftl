@@ -23,6 +23,7 @@ wg-crew-medic-doing-antitoxin = {CAPITALIZE(THE($medic))} gives {THE($patient)} 
 wg-crew-medic-doing-brute = {CAPITALIZE(THE($medic))} patches up {THE($patient)}'s injuries.
 wg-crew-medic-doing-burn = {CAPITALIZE(THE($medic))} treats {THE($patient)}'s burns.
 wg-crew-medic-doing-suture = {CAPITALIZE(THE($medic))} sutures {THE($patient)}'s wounds.
+wg-crew-medic-doing-blood = {CAPITALIZE(THE($medic))} gives {THE($patient)} a blood pack.
 wg-crew-medic-doing-brutepen = {CAPITALIZE(THE($medic))} jabs {THE($patient)} with a brute auto-injector.
 wg-crew-medic-doing-burnpen = {CAPITALIZE(THE($medic))} jabs {THE($patient)} with a burn auto-injector.
 

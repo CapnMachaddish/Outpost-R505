@@ -1,0 +1,13 @@
+- type: mobHazardSet
+  id: Default
+  components:
+  - Chasm
+  - DamageContacts
+  - DamageUserOnTrigger
+  - IgniteOnCollide
+  - LandMine
+  tileEffects:
+  - Ignite
+  - FlammableReaction
+  - HealthChange
+  - AdjustTemperature

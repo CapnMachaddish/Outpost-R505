@@ -581,6 +581,11 @@ public abstract partial class SharedProjectileSystem : EntitySystem
 
     private void OnEmbeddableTermination(Entity<EmbeddedContainerComponent> container, ref EntityTerminatingEvent args)
     {
+        // WOLFGATE(Numob) START: Embedded weapons go away with a terminating map.
+        if (Transform(container).MapUid is not { } map || TerminatingOrDeleted(map))
+            return;
+        // WOLFGATE END
+
         DetachAllEmbedded(container);
     }
 

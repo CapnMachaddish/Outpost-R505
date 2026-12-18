@@ -1,3 +1,4 @@
+using Content.Server._WG.Numob.HTN;
 using Content.Server.Chat.Systems;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
@@ -9,6 +10,7 @@ namespace Content.Server._WG.Fauna;
 /// <summary>
 /// Sends a localized emote from the mob, like a source mob's visible message.
 /// </summary>
+[NumobRequires]
 public sealed partial class FaunaEmoteOperator : HTNOperator
 {
     private ChatSystem _chat = default!;

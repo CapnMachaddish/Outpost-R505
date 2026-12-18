@@ -1,0 +1,18 @@
+- type: mobFamily
+  id: Traders
+  desc: Killable traders. Never fight; run from monsters and from whoever hurts or frightens them, then go back to their stall.
+  # Outranks every family that matches a human by faction or parent; NPC crew who trade stay Crew.
+  priority: 150
+  whitelist:
+    components:
+    - Trader
+  roots:
+  - WGTraderCompound
+  root: WGTraderCompound
+  convert: true
+  # Numob is the only thing that runs a trader off, so it converts them whatever the cvars say.
+  always: true
+  expectedJobs: [ TraderDevour ]
+  traits:
+  - WGTraderBody
+  - WGTraderWary

@@ -1,6 +1,6 @@
 using System.Linq;
-using System.Numerics;
 using Content.Server._WG.Dormancy;
+using Content.Server._WG.Numob;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
@@ -13,10 +13,15 @@ namespace Content.Server._WG.CavernEncounters;
 
 /// <summary>
 /// Blind crawlers hunt by sound: a running mob within earshot becomes the quarry of the crawler that heard it and of
-/// its nest-mates nearby, and stays so until it has gone a few seconds without running.
+/// its nest-mates nearby, and stays so until it has gone a few seconds without running. The hunt is a
+/// <see cref="MobAggroSystem"/> claim under <see cref="AggroOwner"/> that runs out with it.
 /// </summary>
 public sealed partial class WGCavernCrawlerSystem : EntitySystem
 {
+    /// <summary>The <see cref="MobAggroSystem"/> owner of a crawler's hunt.</summary>
+    public const string AggroOwner = "cavern-crawler";
+
+    [Dependency] private MobAggroSystem _aggro = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private WGDormancySystem _dormancy = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -83,6 +88,7 @@ public sealed partial class WGCavernCrawlerSystem : EntitySystem
         foreach (var mob in _heard)
         {
             if (mob.Owner == ent.Owner || HasComp<WGCavernCrawlerComponent>(mob) || !_mobState.IsAlive(mob)
+                || _faction.IsEntityFriendly(ent.Owner, mob.Owner)
                 || !HasComp<InputMoverComponent>(mob) || !IsRunning(mob))
                 continue;
 
@@ -103,8 +109,7 @@ public sealed partial class WGCavernCrawlerSystem : EntitySystem
                 continue;
 
             ent.Comp.Quarry.Remove(quarry);
-            if (!TerminatingOrDeleted(quarry))
-                _faction.DeAggroEntity(ent.Owner, quarry);
+            _aggro.Release(ent.Owner, quarry, AggroOwner);
         }
     }
 
@@ -112,11 +117,10 @@ public sealed partial class WGCavernCrawlerSystem : EntitySystem
     private void Hunt(Entity<WGCavernCrawlerComponent> ent, EntityUid quarry, TimeSpan now)
     {
         if (!ent.Comp.Quarry.ContainsKey(quarry))
-        {
-            _faction.AggroEntity(ent.Owner, quarry);
             _audio.PlayPvs(ent.Comp.AlertSound, ent);
-        }
 
+        // Runs out by itself should the crawler stop listening, as one asleep does.
+        _aggro.Claim(ent.Owner, quarry, AggroOwner, now + ent.Comp.ForgetAfter);
         ent.Comp.Quarry[quarry] = now;
     }
 

@@ -1,6 +1,7 @@
 using Content.Server._WG.Dormancy;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server.Atmos.Components;
 using Content.Server.Body.Components;
 using Content.Server.NPC.HTN;
@@ -108,7 +109,7 @@ public sealed class WGPlanetNpcGearSystem : EntitySystem
         }
 
         if (!HasComp<RespiratorComponent>(uid) || HasComp<BreathingImmunityComponent>(uid)
-            || WGCrewPlannerSystem.IsBreathable(air, pressure))
+            || MobEvaSystem.IsBreathable(air, pressure))
             return;
 
         // Whatever he wore over his face goes, for a mask a tank can feed.

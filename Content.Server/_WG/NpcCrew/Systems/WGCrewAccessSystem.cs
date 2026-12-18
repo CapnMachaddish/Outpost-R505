@@ -65,7 +65,7 @@ public sealed partial class WGCrewAccessSystem : EntitySystem
             }
         }
 
-        // The card names him and his post; a loadout's faction card comes blank.
+        // The card names it and its post; a loadout's faction card comes blank.
         var title = TryComp<WGCrewComponent>(uid, out var member) ? _crew.Title((uid, member)) : null;
         var name = Name(uid);
         if (title != null && name.StartsWith(title + " ", StringComparison.Ordinal))
@@ -90,7 +90,7 @@ public sealed partial class WGCrewAccessSystem : EntitySystem
         }
     }
 
-    /// <summary>Writes a crewman's name and post on the card he wears.</summary>
+    /// <summary>Writes a crewman's name and post on the card it wears.</summary>
     public void Label(EntityUid uid, string name, string? title, EntityUid? card = null)
     {
         EntityUid id;
@@ -105,8 +105,8 @@ public sealed partial class WGCrewAccessSystem : EntitySystem
     }
 
     /// <summary>
-    /// A downed crewman no longer bumps doors open, so nobody drags his body through them; a dead one's card also comes
-    /// off his ship's allow list, so it opens nothing looted. Both come back if he is revived.
+    /// A downed crewman no longer bumps doors open, so nobody drags its body through them; a dead one's card also comes
+    /// off its ship's allow list, so it opens nothing looted. Both come back if it is revived.
     /// </summary>
     public void SetDown(EntityUid uid, WGCrewComponent crew, MobState state)
     {
@@ -119,14 +119,14 @@ public sealed partial class WGCrewAccessSystem : EntitySystem
             || !TryComp<WGShipAccessComponent>(grid, out var ship))
             return;
 
-        // The stored key is held off the list even if the card was taken off him while he was down.
+        // The stored key is held off the list even if the card was taken off it while it was down.
         if (state == MobState.Dead && crew.AccessKey is { } enrolled && crew.AccessHold == null)
             crew.AccessHold = _ships.SuspendEntry((grid, ship), enrolled);
         else if (state == MobState.Alive && _access.TryGetWornCard(uid, out var card) && _access.TryGetKey(card, out var key))
             Reenroll(uid, crew, (grid, ship), card, key);
     }
 
-    /// <summary>A revived crewman's worn card goes back on the list with its door lists; a card he no longer wears comes off.</summary>
+    /// <summary>A revived crewman's worn card goes back on the list with its door lists; a card it no longer wears comes off.</summary>
     private void Reenroll(EntityUid uid, WGCrewComponent crew, Entity<WGShipAccessComponent> ship, EntityUid card, WGShipAccessKey key)
     {
         if (crew.AccessKey is { } old && old != key && crew.AccessHold == null)

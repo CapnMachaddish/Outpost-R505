@@ -76,6 +76,11 @@ public sealed class WGCrewSuitHelmetTest
             Assert.That(inventory.TryGetSlotEntity(mob, "head", out var head)
                 && entities.TryGetComponent<AttachedClothingComponent>(head, out var attached) && attached.AttachedUid == suit,
                 "a bare-headed crewman should get his suit's helmet");
+
+            // Teardown can delete the worn helmet before the suit.
+            entities.DeleteEntity(head!.Value);
+            Assert.That(inventory.TryGetSlotEntity(mob, "head", out _), Is.False);
+            Assert.That(entities.EntityExists(suit), Is.True);
         });
 
         await pair.CleanReturnAsync();

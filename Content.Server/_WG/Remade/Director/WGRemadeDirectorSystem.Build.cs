@@ -320,15 +320,9 @@ public sealed partial class WGRemadeDirectorSystem
 
             if (job.WorkUntil is not { } until)
             {
-                if (Arrived(uid, job.Site, WorkReach))
-                {
-                    job.WorkUntil = now + TimeSpan.FromSeconds(_proto.Index(job.Kind).WorkSeconds);
-                    Freeze(uid);
-                }
-                else if (TryComp<WGRemadeBehaviourComponent>(uid, out var behaviour) && behaviour.Known == null)
-                {
+                // Stopping to work is its own step once it stands at the site (BeginWork, its Raise step).
+                if (TryComp<WGRemadeBehaviourComponent>(uid, out var behaviour) && behaviour.Known == null)
                     SetKnown(uid, behaviour, job.Site, now);
-                }
 
                 continue;
             }

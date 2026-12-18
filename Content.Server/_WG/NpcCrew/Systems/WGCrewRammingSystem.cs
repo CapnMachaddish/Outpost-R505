@@ -35,7 +35,7 @@ public sealed partial class WGCrewRammingSystem : EntitySystem
         if (closingSpeed < RamSpeed || !_escorts.IsInvolved(struck) || _escorts.AreInFormation(struck, rammer))
             return false;
 
-        // A crew at its own helm doesn't ram on purpose: its clumsiness starts no fights.
+        // A crew at its own shuttle console doesn't ram on purpose: its clumsiness starts no fights.
         var query = EntityQueryEnumerator<WGCrewComponent>();
         while (query.MoveNext(out var uid, out var crew))
         {

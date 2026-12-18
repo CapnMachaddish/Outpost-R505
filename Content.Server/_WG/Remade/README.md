@@ -47,6 +47,7 @@ approached or hit. A hurt Remade out of sight retreats to a vent and returns lat
 before committing. Between waves it works on one crewman at a time with flickers, whispers, false voices, scrawls, runes, doors, blown
 lights and a biohazard lockdown, paid from a Will pool that grows with the stage. Each crewman has a stress value: frightened crew are
 left alone, calm crew are pressed harder, and nobody gets a second wave straight after the first below Rapture.
+Gunshots come from Numob's `MobGunHeardEvent`, which `MobSensesSystem` raises on every shot.
 
 **Roster.** The common Remade are in `Resources/Prototypes/_WG/Remade/roster.yml`: hopper, leaper (plain and black), spitter, exploder
 (plain and black), puker and lurker. A hopper or leaper leaps across a room (`WGLeapAbility`) and stabs with its tail
@@ -322,6 +323,7 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.Server/_WG/Remade/Director/WGRemadeDirectorSystem.Dead.cs`](Director/WGRemadeDirectorSystem.Dead.cs)
 - [`Content.Server/_WG/Remade/Director/WGRemadeDirectorSystem.Dread.cs`](Director/WGRemadeDirectorSystem.Dread.cs)
 - [`Content.Server/_WG/Remade/Director/WGRemadeDirectorSystem.Hearing.cs`](Director/WGRemadeDirectorSystem.Hearing.cs)
+- [`Content.Server/_WG/Remade/Director/WGRemadeDirectorSystem.Orders.cs`](Director/WGRemadeDirectorSystem.Orders.cs)
 - [`Content.Server/_WG/Remade/Director/WGRemadeDirectorSystem.Speech.cs`](Director/WGRemadeDirectorSystem.Speech.cs)
 - [`Content.Server/_WG/Remade/Director/WGRemadeDirectorSystem.Tension.cs`](Director/WGRemadeDirectorSystem.Tension.cs)
 - [`Content.Server/_WG/Remade/Director/WGRemadeDirectorSystem.Vents.cs`](Director/WGRemadeDirectorSystem.Vents.cs)

@@ -170,6 +170,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         // Cancel any active pathfinding jobs as they're irrelevant.
         component.PathfindToken?.Cancel();
         component.PathfindToken = null;
+        _numob.TraceSteeringEnd(uid, component); // WOLFGATE(Numob): trace a walk that ends with no path before it goes
     }
 
     /// <summary>
@@ -222,7 +223,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         if (EntityManager.TryGetComponent(uid, out InputMoverComponent? controller))
         {
             controller.CurTickSprintMovement = Vector2.Zero;
-            controller.CurTickWalkMovement = Vector2.Zero; // WOLFGATE(NpcCrew): crew may have been walking past a puddle
+            controller.CurTickWalkMovement = Vector2.Zero; // WOLFGATE(Numob): the mob may have been walking past a puddle or on a search
 
             var ev = new SpriteMoveEvent(false);
             RaiseLocalEvent(uid, ref ev);
@@ -299,7 +300,12 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         Parallel.For(0, index, options, i =>
         {
             var (uid, steering, mover, xform) = npcs[i];
-            Steer(uid, steering, mover, xform, frameTime, curTime);
+            // WOLFGATE(Numob) START: a mob with no player near holds its course between steers
+            // Steer(uid, steering, mover, xform, frameTime, curTime);
+            var wgTime = frameTime;
+            if (!HoldsCourse(uid, steering, mover, xform, ref wgTime))
+                Steer(uid, steering, mover, xform, wgTime, curTime);
+            // WOLFGATE END
         });
 
         ActiveSteeringGauge.Set(_activeSteeringCount);
@@ -337,7 +343,7 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         }
 
         component.CurTickSprintMovement = value;
-        CrewWalkNearSlip(uid, component); // WOLFGATE(NpcCrew): crew walk past a slippery puddle instead of running into it
+        MobWalk(uid, component); // WOLFGATE(Numob): mobs walk past a slippery puddle and on a quiet search
         component.LastInputTick = _timing.CurTick;
         component.LastInputSubTick = ushort.MaxValue;
 
@@ -374,6 +380,14 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         if (!mover.CanMove)
         {
             SetDirection(uid, mover, steering, Vector2.Zero);
+            // WOLFGATE(NpcCrew) START: a mob that cannot move but is where it was going has arrived
+            if (xform.Coordinates.TryDistance(EntityManager, steering.Coordinates, out var held)
+                && held <= steering.Range)
+            {
+                steering.Status = SteeringStatus.InRange;
+                return;
+            }
+            // WOLFGATE END
             steering.Status = SteeringStatus.NoPath;
             return;
         }

@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._Mono.NPC.HTN;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.HTN;
+using Content.Server._WG.Numob;
 using Content.Server.NPC.HTN;
 using Content.Server.Physics.Controllers;
 using Content.Server.Power.EntitySystems;
@@ -24,13 +25,23 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.NpcCrew.Systems;
 
 /// <summary>
-/// Puts a crew pilot at the helm and flies its orders with Mono's ship steering. The HTN only walks the pilot to the
-/// helm and holds it; orders advance here, so a ship keeps flying while its pilot's HTN sleeps. Docking by hand is in
+/// Puts a crew pilot at the shuttle console and flies its orders with Mono's ship steering. The HTN only walks the pilot to the
+/// shuttle console and holds it; orders advance here, so a ship keeps flying while its pilot's HTN sleeps. Docking by hand is in
 /// <c>WGPilotDutySystem.Docking.cs</c>.
 /// </summary>
-public sealed partial class WGPilotDutySystem : EntitySystem
+public sealed partial class WGPilotDutySystem : EntitySystem, IWGCrewConsoleDuty
 {
+    string IWGCrewConsoleDuty.Duty => WGCrewDuties.Pilot;
+    string IWGCrewConsoleDuty.ConsoleKey => HelmKey;
+    string IWGCrewConsoleDuty.CoordinatesKey => HelmCoordinatesKey;
+    bool IWGCrewConsoleDuty.TryFindConsole(EntityUid mob, bool any, out EntityUid console) => TryFindHelm(mob, out console, !any);
+    bool IWGCrewConsoleDuty.TakeConsole(EntityUid mob, EntityUid console) => TryTakeHelm(mob, console);
+    bool IWGCrewConsoleDuty.AtConsole(EntityUid mob) => IsAtHelm(mob);
+    bool IWGCrewConsoleDuty.KeepsOnFailure(EntityUid mob) => CanHoldHelm(mob);
+    void IWGCrewConsoleDuty.ReleaseConsole(EntityUid mob) => ReleaseHelm(mob);
+
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MobHazardSystem _hazard = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ShipSteeringSystem _steering = default!;
@@ -38,7 +49,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    /// <summary>How often the helm's reach is checked again with a raycast.</summary>
+    /// <summary>How often the shuttle console's reach is checked again with a raycast.</summary>
     private static readonly TimeSpan ReachCheckInterval = TimeSpan.FromSeconds(1);
 
     /// <summary>How often a pilot's docked state is checked again without a dock event.</summary>
@@ -47,10 +58,10 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     /// <summary>How often a leader with no console on it is searched again.</summary>
     private static readonly TimeSpan LeaderConsoleRetry = TimeSpan.FromSeconds(5);
 
-    /// <summary>Blackboard key holding the helm the pilot works.</summary>
+    /// <summary>Blackboard key holding the shuttle console the pilot works.</summary>
     public const string HelmKey = "WGCrewHelm";
 
-    /// <summary>Blackboard key holding the helm's coordinates, walked to before taking it.</summary>
+    /// <summary>Blackboard key holding the shuttle console's coordinates, walked to before taking it.</summary>
     public const string HelmCoordinatesKey = "WGCrewHelmCoords";
 
     private readonly List<EntityUid> _toRelease = new();
@@ -176,7 +187,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         SetOrders((ent, ent.Comp), WGPilotOrder.Loiter);
     }
 
-    /// <summary>Paces a circling pilot without restarting his orbit: a speed, or null for his profile's own.</summary>
+    /// <summary>Paces a circling pilot without restarting its orbit: a speed, or null for its profile's own.</summary>
     public void SetCircleSpeed(Entity<WGPilotDutyComponent?> ent, float? speed)
     {
         if (!Resolve(ent, ref ent.Comp) || ent.Comp.Orders != WGPilotOrder.Loiter || ent.Comp.OrbitKind != WGCrewObjectiveKind.Circle
@@ -280,7 +291,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         return GridRadius(grid) + GridRadius(target) + duty.Navigation.NavigationClearance;
     }
 
-    /// <summary>The escorted grid's forward, from its helm relative to the grid; the helm is cached on the escort.</summary>
+    /// <summary>The escorted grid's forward, from its shuttle console relative to the grid; the shuttle console is cached on the escort.</summary>
     private Angle GridForwardAngle(WGPilotDutyComponent duty, EntityUid grid)
     {
         var cached = duty.LeaderConsoleOf == grid
@@ -327,7 +338,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         SetOrders((ent, ent.Comp), WGPilotOrder.Dock);
     }
 
-    /// <summary>Undock from everything, back off away from it, then hold. Done once the pilot is at the helm.</summary>
+    /// <summary>Undock from everything, back off away from it, then hold. Done once the pilot is at the shuttle console.</summary>
     public void Undock(Entity<WGPilotDutyComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp))
@@ -369,9 +380,9 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     }
 
     /// <summary>
-    /// The assigned helm if it can be flown from, else the nearest anchored, powered shuttle console on the
+    /// The assigned shuttle console if it can be flown from, else the nearest anchored, powered shuttle console on the
     /// crewman's grid, one turned square to the hull before any that is not: a ship steered from a console turned
-    /// away from its thrusters would fly stern first. A helm the crewman already holds wins. With
+    /// away from its thrusters would fly stern first. A shuttle console the crewman already holds wins. With
     /// <paramref name="squareFirst"/> off the nearest console wins however it is turned, for a pilot who cannot reach
     /// a square one.
     /// </summary>
@@ -390,7 +401,8 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         if (squareFirst
             && TryComp<WGPilotDutyComponent>(mob, out var duty)
             && duty.Console is { } assigned
-            && IsUsableHelm(assigned, grid))
+            && IsUsableHelm(assigned, grid)
+            && !_hazard.UnderFire(Transform(assigned).Coordinates))
         {
             console = assigned;
             return true;
@@ -399,27 +411,46 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         var position = _transform.GetWorldPosition(mob);
         var best = float.MaxValue;
         var bestSquare = false;
+        var bestClear = false;
         var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
         while (consoles.MoveNext(out var uid, out _, out var xform))
         {
             if (xform.GridUid != grid || !IsUsableHelm(uid, grid))
                 continue;
 
+            // A shuttle console another ship's guns are not hitting comes before one they are, however it is turned.
+            var clear = !_hazard.UnderFire(xform.Coordinates);
             var square = squareFirst && IsSquareHelm(xform.LocalRotation);
             var distance = (_transform.GetWorldPosition(xform) - position).LengthSquared();
-            if (best < float.MaxValue && (bestSquare && !square || bestSquare == square && distance >= best))
+            if (best < float.MaxValue
+                && (bestClear && !clear
+                    || bestClear == clear && (bestSquare && !square || bestSquare == square && distance >= best)))
                 continue;
 
             best = distance;
             bestSquare = square;
+            bestClear = clear;
             console = uid;
         }
 
         return best < float.MaxValue;
     }
 
+    /// <summary>Whether the ship has a shuttle console that can be flown from, under fire or not.</summary>
+    public bool HasHelm(EntityUid grid)
+    {
+        var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
+        while (consoles.MoveNext(out var uid, out _, out var xform))
+        {
+            if (xform.GridUid == grid && IsUsableHelm(uid, grid))
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>
-    /// Attaches the crewman to the helm and steers toward its current orders. True when it holds the helm
+    /// Attaches the crewman to the shuttle console and steers toward its current orders. True when it holds the shuttle console
     /// afterwards, including when it already did.
     /// </summary>
     public bool TryTakeHelm(EntityUid mob, EntityUid console)
@@ -428,6 +459,8 @@ public sealed partial class WGPilotDutySystem : EntitySystem
             || Transform(mob).GridUid is not { } grid
             || !_helmCrew.MayCrewGrid(mob, grid)
             || HasComp<WolfmedDownedComponent>(mob)
+            // A burning pilot puts itself out first, or it would take the shuttle console between rolls.
+            || TryComp<Content.Shared.Atmos.Components.FlammableComponent>(mob, out var flammable) && flammable.OnFire
             || !HasComp<ShuttleComponent>(grid)
             || !IsUsableHelm(console, grid)
             || !_interaction.InRangeUnobstructed(mob, console)
@@ -465,7 +498,6 @@ public sealed partial class WGPilotDutySystem : EntitySystem
 
         duty.Console = console;
         duty.AtHelm = true;
-        EntityManager.System<WGCrewSpeechSystem>().Say(mob, "helm");
         var facing = _transform.GetWorldPosition(console) - _transform.GetWorldPosition(mob);
         if (facing.LengthSquared() > 0.001f)
             _transform.SetWorldRotation(mob, facing.ToWorldAngle());
@@ -474,7 +506,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         return true;
     }
 
-    /// <summary>Stops steering and detaches the crewman from the helm. Safe to call at any time.</summary>
+    /// <summary>Stops steering and detaches the crewman from the shuttle console. Safe to call at any time.</summary>
     public void ReleaseHelm(EntityUid mob)
     {
         var ship = (TryComp<PilotComponent>(mob, out var helm) && helm.Console is { } held
@@ -488,7 +520,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
             return;
 
         duty.AtHelm = false;
-        // The steering leaves dampening off, and an unflown hull would coast on for minutes. Someone else at a helm
+        // The steering leaves dampening off, and an unflown hull would coast on for minutes. Someone else at a shuttle console
         // keeps the mode they chose.
         if (ship is { } grid && !FlownByOthers(grid, mob)
             && TryComp<ShuttleComponent>(grid, out var shuttle) && TryComp<PhysicsComponent>(grid, out var body))
@@ -518,7 +550,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     }
 
     /// <summary>
-    /// Whether the crewman holds a helm it can keep flying from: attached to a usable console, up, and not taken over
+    /// Whether the crewman holds a shuttle console it can keep flying from: attached to a usable console, up, and not taken over
     /// by a player.
     /// </summary>
     public bool CanHoldHelm(Entity<WGPilotDutyComponent?> ent)
@@ -546,7 +578,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         return true;
     }
 
-    /// <summary>Whether the helm is in reach and unobstructed, raycast at most once per interval.</summary>
+    /// <summary>Whether the shuttle console is in reach and unobstructed, raycast at most once per interval.</summary>
     private bool HelmInReach(Entity<WGPilotDutyComponent> ent, EntityUid console, TimeSpan now)
     {
         if (now >= ent.Comp.NextReachCheck)
@@ -558,8 +590,8 @@ public sealed partial class WGPilotDutySystem : EntitySystem
     }
 
     /// <summary>
-    /// False when the crewman's HTN is running a plan that doesn't hold the helm, such as a fight it woke into. No
-    /// plan (asleep, or between plans) keeps the helm.
+    /// False when the crewman's HTN is running a plan that doesn't hold the shuttle console, such as a fight it woke into. No
+    /// plan (asleep, or between plans) keeps the shuttle console.
     /// </summary>
     private bool HelmInPlan(EntityUid mob)
     {
@@ -567,7 +599,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
             return true;
         foreach (var task in plan.Tasks)
         {
-            if (task.Operator is WGTakeHelmOperator)
+            if (task.Operator is WGTakeConsoleOperator { Console: WGCrewConsole.Helm })
                 return true;
         }
         return false;
@@ -778,7 +810,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         return Math.Abs(Angle.ShortestDistance(rotation, Angle.Zero).Theta) < SquareHelm;
     }
 
-    /// <summary>Uses the helm's north direction for cruise flight.</summary>
+    /// <summary>Uses the shuttle console's north direction for cruise flight.</summary>
     private float TravelHeadingOffset(EntityUid pilot)
     {
         if (TryComp<PilotComponent>(pilot, out var helm) && helm.Console is { } console

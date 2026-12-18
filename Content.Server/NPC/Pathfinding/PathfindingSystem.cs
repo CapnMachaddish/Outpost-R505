@@ -462,14 +462,29 @@ namespace Content.Server.NPC.Pathfinding
         {
             var flags = PathFlags.None;
 
-            // WOLFGATE(NpcCrew) START: opt-in NPCs try their access before prying doors.
+            // WOLFGATE(Numob) START: opt-in NPCs try their access before prying doors.
             if (blackboard.TryGetValue<bool>("NavAccess", out var access, EntityManager) && access)
                 flags |= PathFlags.Access;
             // WOLFGATE END
 
-            // WOLFGATE(NpcCrew) START: opt-in NPCs shove loose crates off their path.
+            // WOLFGATE(Numob) START: opt-in NPCs shove loose crates off their path.
             if (blackboard.TryGetValue<bool>("NavShove", out var shove, EntityManager) && shove)
                 flags |= PathFlags.Shoving;
+            // WOLFGATE END
+
+            // WOLFGATE(Numob) START: opt-in NPCs route round hazards such as lava.
+            if (blackboard.TryGetValue<bool>(WgAvoidHazardsKey, out var avoid, EntityManager) && avoid)
+                flags |= PathFlags.AvoidHazards;
+            // WOLFGATE END
+
+            // WOLFGATE(Numob) START: opt-in NPCs that move in space path over open space.
+            if (blackboard.TryGetValue<bool>(WgSpaceKey, out var space, EntityManager) && space)
+                flags |= PathFlags.Space;
+            // WOLFGATE END
+
+            // WOLFGATE(Numob) START: opt-in NPCs treat a shut blast door as a wall.
+            if (blackboard.TryGetValue<bool>(WgSealedDoorsKey, out var sealedDoors, EntityManager) && sealedDoors)
+                flags |= PathFlags.SealedDoors;
             // WOLFGATE END
 
             if (blackboard.TryGetValue<bool>(NPCBlackboard.NavPry, out var pry, EntityManager) && pry)

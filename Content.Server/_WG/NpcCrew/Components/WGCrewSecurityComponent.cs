@@ -12,7 +12,7 @@ public sealed partial class WGCrewSecurityComponent : Component
     [DataField]
     public WGCrewSecurityResponse Docking = WGCrewSecurityResponse.Hostile;
 
-    /// <summary>Warn boarding: how long a stranger the crew has noticed may stay aboard before its fighters turn on him.</summary>
+    /// <summary>Warn boarding: how long a stranger the crew has noticed may stay aboard before its fighters turn on it.</summary>
     [DataField]
     public TimeSpan WarnTime = TimeSpan.FromSeconds(30);
 }

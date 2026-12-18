@@ -240,7 +240,7 @@ public sealed partial class WGNpcIntentSystem
         // They stayed: drive them out.
         ReleaseHold(ent);
         _factions.UnignoreEntity(ent.Owner, target);
-        _factions.AggroEntity(ent.Owner, target);
+        _aggro.Claim(ent.Owner, target, AggroOwner);
         comp.Phase = WGNpcIntentPhase.Fighting;
         comp.LastSeen = now;
     }

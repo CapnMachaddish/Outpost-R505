@@ -1,4 +1,7 @@
 using System.Linq;
+using Content.Server._WG.Numob; // WOLFGATE(Numob)
+using Content.Shared.NPC; // WOLFGATE(Numob)
+using Robust.Shared.Player; // WOLFGATE(Numob)
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared._Shitmed.Targeting;
@@ -51,6 +54,12 @@ public sealed partial class WoundHealingSystem : EntitySystem
         // if (!TryComp(user, out TargetingComponent? targeting))
         if (!HasComp<TargetingComponent>(user)) // WOLFGATE(LimbTargeting): the resolver reads the target
             return true;
+
+        // WOLFGATE(Numob) START: Let an NPC's treatment, of itself or another, resolve a wound apart from its combat aim.
+        if (HasComp<ActiveNPCComponent>(user) && HasComp<MobItemUseComponent>(user)
+            && !HasComp<ActorComponent>(user))
+            return true;
+        // WOLFGATE END
 
         // if (!_targets.TryResolveExact(body, targeting.Target, out var selected))
         if (!_targets.TryResolveTreatment(body, user, canTreat, out var selected)) // WOLFGATE(LimbTargeting): which of the zone's limbs

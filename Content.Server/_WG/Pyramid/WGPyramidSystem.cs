@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.Lattice;
+using Content.Server._WG.Numob;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
@@ -78,11 +79,19 @@ public sealed partial class WGPyramidSystem : EntitySystem
         SubscribeLocalEvent<WGPyramidComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WGPyramidComponent, DamageChangedEvent>(OnDamaged);
         SubscribeLocalEvent<WGPyramidComponent, EmpPulseEvent>(OnEmp);
+        SubscribeLocalEvent<WGPyramidComponent, MobLiveTargetEvent>(OnLiveTarget);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
         {
             _spawned = 0;
             _waves.Clear();
         });
+    }
+
+    /// <summary>Numob fights the Pyramid until it starts to collapse.</summary>
+    private void OnLiveTarget(Entity<WGPyramidComponent> ent, ref MobLiveTargetEvent args)
+    {
+        if (ent.Comp.Collapsing == null)
+            args.Live = true;
     }
 
     private void OnMapInit(Entity<WGPyramidComponent> ent, ref MapInitEvent args)

@@ -13,7 +13,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// Taking orders. A player near the bar says what they want ("a gin and tonic, please"): every drink on the menu has
 /// Fluent keywords, matched as whole words, longest first, so one sentence can order several. A short message naming
 /// a drink is an order; a longer one needs a request ("can I get", "please") or the bartender named. Asking for the
-/// menu lists it; a request he can't place gets a polite no and the menu. The same orders are on his verb menu.
+/// menu lists it; a request it can't place gets a polite no and the menu. The same orders are on its verb menu.
 /// </summary>
 public sealed partial class WGCrewBartenderSystem
 {
@@ -69,7 +69,7 @@ public sealed partial class WGCrewBartenderSystem
             Reply(ent, () => Say(ent, "wg-bartender-unknown", ("menu", MenuList(ent.Comp))));
     }
 
-    /// <summary>Whether a speaker stands at his counter: near him, or near his post.</summary>
+    /// <summary>Whether a speaker stands at its counter: near it, or near its post.</summary>
     private bool AtCounter(Entity<WGCrewBartenderComponent> ent, EntityUid speaker)
     {
         var at = Transform(speaker).Coordinates;
@@ -135,6 +135,7 @@ public sealed partial class WGCrewBartenderSystem
 
         var ahead = comp.Queue.Count + current;
         comp.Queue.Add(new WGCrewDrinkOrder { Customer = customer, Drink = drinkId, Placed = _timing.CurTime });
+        EnsureCurrent(ent);
         if (ahead == 0)
             SayVariant(ent, "wg-bartender-ack", ("drink", DrinkName(drink)), ("name", name));
         else
@@ -143,7 +144,7 @@ public sealed partial class WGCrewBartenderSystem
     }
 
     /// <summary>
-    /// Whether he won't serve this customer: someone who struck him, or whoever his ship turns away (the same check
+    /// Whether it won't serve this customer: someone who struck it, or whoever its ship turns away (the same check
     /// its medics make, <see cref="WGCrewMayTreatEvent"/>: a commanded ship refuses the barred and the crew's attackers).
     /// </summary>
     public bool Refused(Entity<WGCrewBartenderComponent> ent, EntityUid customer)

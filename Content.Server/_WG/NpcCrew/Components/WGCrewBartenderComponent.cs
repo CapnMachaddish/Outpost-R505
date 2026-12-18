@@ -5,18 +5,18 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.NpcCrew.Components;
 
 /// <summary>
-/// An NPC bartender (<c>WGCrewBartenderSystem</c>): takes drink orders said near him or picked from his verbs, pours
-/// each from the bar's dispensers into a glass from his rack and sets it on the counter in front of the customer.
+/// An NPC bartender (<c>WGCrewBartenderSystem</c>): takes drink orders said near it or picked from its verbs, pours
+/// each from the bar's dispensers into a glass from its rack and sets it on the counter in front of the customer.
 /// Runtime state is not saved.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGCrewBartenderComponent : Component
 {
-    /// <summary>What he pours, in the order he lists it.</summary>
+    /// <summary>What it pours, in the order it lists it.</summary>
     [DataField(required: true)]
     public List<ProtoId<WGCrewDrinkPrototype>> Menu = new();
 
-    /// <summary>Orders he takes at once, the one he is pouring included.</summary>
+    /// <summary>Orders it takes at once, the one it is pouring included.</summary>
     [DataField]
     public int MaxQueue = 8;
 
@@ -24,31 +24,31 @@ public sealed partial class WGCrewBartenderComponent : Component
     [DataField]
     public int MaxPerCustomer = 2;
 
-    /// <summary>How long he stands at a dispenser to pour.</summary>
+    /// <summary>How long it stands at a dispenser to pour.</summary>
     [DataField]
     public TimeSpan PourTime = TimeSpan.FromSeconds(2);
 
-    /// <summary>How long an order may wait, start to finish, before he gives it up.</summary>
+    /// <summary>How long an order may wait, start to finish, before it gives it up.</summary>
     [DataField]
     public TimeSpan OrderTimeout = TimeSpan.FromMinutes(3);
 
-    /// <summary>How long one step of an order (a walk to a dispenser or the counter) may take before he gives it up.</summary>
+    /// <summary>How long one step of an order (a walk to a dispenser or the counter) may take before it gives it up.</summary>
     [DataField]
     public TimeSpan StepTimeout = TimeSpan.FromSeconds(30);
 
-    /// <summary>How far from his post a dispenser may stand and still be his.</summary>
+    /// <summary>How far from its post a dispenser may stand and still count as the bartender's.</summary>
     [DataField]
     public float SourceRange = 10f;
 
-    /// <summary>How far from his post an empty glass on a counter counts as left on his bar.</summary>
+    /// <summary>How far from its post an empty glass on a counter counts as left on its bar.</summary>
     [DataField]
     public float CollectRange = 4f;
 
-    /// <summary>How far from his post a customer may be and still be served where they stand.</summary>
+    /// <summary>How far from its post a customer may be and still be served where they stand.</summary>
     [DataField]
     public float ServeRange = 8f;
 
-    /// <summary>How near him a customer stands to be at the counter, for a request that doesn't name him.</summary>
+    /// <summary>How near it a customer stands to be at the counter, for a request that doesn't name it.</summary>
     [DataField]
     public float CounterRange = 2.5f;
 
@@ -56,7 +56,7 @@ public sealed partial class WGCrewBartenderComponent : Component
     [DataField]
     public int CasualWords = 5;
 
-    /// <summary>Clean glasses on his rack: one goes out with each drink, and each empty he collects comes back.</summary>
+    /// <summary>Clean glasses on its rack: one goes out with each drink, and each empty it collects comes back.</summary>
     [DataField]
     public int Glasses = 12;
 
@@ -67,7 +67,7 @@ public sealed partial class WGCrewBartenderComponent : Component
     [DataField]
     public TimeSpan RestockTime = TimeSpan.FromMinutes(2);
 
-    /// <summary>Gap between his answers that aren't orders (the menu, an unknown drink), so a chatty bar isn't flooded.</summary>
+    /// <summary>Gap between its answers that aren't orders (the menu, an unknown drink), so a chatty bar isn't flooded.</summary>
     [DataField]
     public TimeSpan ReplyGap = TimeSpan.FromSeconds(3);
 
@@ -87,7 +87,7 @@ public sealed partial class WGCrewBartenderComponent : Component
     [ViewVariables]
     public HashSet<string> Poured = new();
 
-    /// <summary>The dispenser he is pouring at, and the do-after doing it.</summary>
+    /// <summary>The dispenser it is pouring at, and the do-after doing it.</summary>
     [ViewVariables]
     public EntityUid? PouringAt;
 
@@ -98,9 +98,17 @@ public sealed partial class WGCrewBartenderComponent : Component
     [ViewVariables]
     public TimeSpan StepSince;
 
-    /// <summary>An empty glass on the bar he is going to collect.</summary>
+    /// <summary>An empty glass on the bar it is going to collect.</summary>
     [ViewVariables]
     public EntityUid? Collect;
+
+    /// <summary>The dispenser the order under way needs next, looked up by the system so planning reads it cheaply.</summary>
+    [ViewVariables]
+    public EntityUid? Source;
+
+    /// <summary>Bumped with each new order or glass to collect, so a plan for an old one can tell.</summary>
+    [ViewVariables]
+    public int Revision;
 
     [ViewVariables]
     public TimeSpan NextCollectScan;

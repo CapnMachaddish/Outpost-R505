@@ -1,5 +1,6 @@
 using Content.Server._WG.CrewBarks;
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.Numob;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.ShipPa;
@@ -63,17 +64,17 @@ public sealed class WGCrewReadinessSystem : EntitySystem
     /// <summary>The readiness of the ship a crewman serves.</summary>
     public WGCrewReadiness ReadinessOf(EntityUid uid) => Readiness(_crew.HomeGrid(uid));
 
-    /// <summary>Whether a crewman belongs at his battle station now; the helm and the guns keep their own duty.</summary>
+    /// <summary>Whether a crewman belongs at its battle station now; the shuttle console and the guns keep their own duty.</summary>
     public bool AtStations(EntityUid uid)
     {
         return TryComp<WGCrewComponent>(uid, out var crew) && crew.Duty is not (WGCrewDuties.Pilot or WGCrewDuties.Gunnery)
             && Readiness(_crew.HomeGrid(uid, crew)) == WGCrewReadiness.Battle;
     }
 
-    /// <summary>Whether he stands at his station with his weapon out: at stations, and one who fights on sight.</summary>
+    /// <summary>Whether it stands at its station with its weapon out: at stations, and one who fights on sight.</summary>
     public bool StandsToArms(EntityUid uid)
     {
-        return AtStations(uid) && TryComp<WGCrewComponent>(uid, out var crew) && crew.Engagement == WGCrewEngagement.OnSight;
+        return AtStations(uid) && _crew.GetEngagement(uid) == MobEngagement.OnSight;
     }
 
     private void OnQuarters(ref ShipGeneralQuartersChangedEvent ev)
@@ -109,7 +110,7 @@ public sealed class WGCrewReadinessSystem : EntitySystem
             if (after != WGCrewReadiness.Normal)
                 downtime.EndBreak(uid);
             _htn.Replan(htn);
-            // A medic with a patient on his hands keeps his mind on them.
+            // A medic with a patient on its hands keeps its mind on them.
             if (CompOrNull<WGCrewMedicComponent>(uid)?.Patient == null)
                 _barks.Bark(uid, bark);
         }

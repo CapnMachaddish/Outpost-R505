@@ -418,8 +418,8 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - layers follow the component while the clothing is worn
   - a client that first saw the wearer already dressed never got the equip for this item (the
 - [`Content.Shared/Clothing/EntitySystems/ToggleableClothingSystem.cs`](../../Content.Shared/Clothing/EntitySystems/ToggleableClothingSystem.cs)
-  - whatever the piece replaced goes back on, instead of staying shut inside the piece
-  - a suit deleted along with its wearer can't take the piece back
+  - restore displaced clothing only while the wearer and item are live
+  - only return a clothing piece to its suit while both are live
   - another suit's piece goes back to its suit, and what it covered is kept under this one
 - [`Content.Shared/Clothing/MagbootsSystem.cs`](../../Content.Shared/Clothing/MagbootsSystem.cs)
   - worn check for magboots
@@ -709,6 +709,8 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - was AME, but the Europa flies on a fission reactor
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../Resources/Prototypes/_Mono/Traits/physical.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Turf/plating.yml`](../../Resources/Prototypes/_Mono/Turf/plating.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/_NF/Body/Prototypes/human.yml`](../../Resources/Prototypes/_NF/Body/Prototypes/human.yml): Shitmed registers limbs only by the spaced slot name
+- [`Resources/Prototypes/_NF/Body/Prototypes/human_synthetic_organs.yml`](../../Resources/Prototypes/_NF/Body/Prototypes/human_synthetic_organs.yml): Shitmed registers limbs only by the spaced slot name
 - [`Resources/Prototypes/_NF/bounty_contract_collections.yml`](../../Resources/Prototypes/_NF/bounty_contract_collections.yml)
   - Caelestinus command, such as the Overseer, posts command bounties
   - and removes them

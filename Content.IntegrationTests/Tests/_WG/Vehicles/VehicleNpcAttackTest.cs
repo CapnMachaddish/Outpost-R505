@@ -41,6 +41,7 @@ public sealed class VehicleNpcAttackTest
             server.CfgMan.SetCVar(CCVars.NPCPauseWhenNoPlayersInRange, false);
 
             var maps = server.System<SharedMapSystem>();
+            maps.SetAmbientLight(map.MapId, Color.White);
             var plating = server.Resolve<ITileDefinitionManager>()["Plating"].TileId;
             for (var x = -4; x < 16; x++)
             for (var y = -4; y < 16; y++)
@@ -60,7 +61,8 @@ public sealed class VehicleNpcAttackTest
             entMan.SpawnEntity("MobCarp", new EntityCoordinates(map.Grid.Owner, spot + new Vector2(0f, 4f)));
         });
 
-        await pair.RunTicksSync(pair.SecondsToTicks(15));
+        // A lone carp shadows its prey for numob's pack ShadowTime before it commits.
+        await pair.RunTicksSync(pair.SecondsToTicks(30));
 
         await server.WaitAssertion(() =>
         {

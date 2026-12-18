@@ -301,7 +301,11 @@ public sealed partial class WGHullSectionSystem : EntitySystem
 
             for (var child = 0; child < fixture.Shape.ChildCount; child++)
             {
-                var box = fixture.Shape.ComputeAABB(transform, child).Enlarged(-FootprintMargin);
+                // A fixture thinner than twice the margin shrinks to its middle line, not past it into an inverted box.
+                var bounds = fixture.Shape.ComputeAABB(transform, child);
+                var shrinkX = MathF.Min(FootprintMargin, bounds.Width / 2f);
+                var shrinkY = MathF.Min(FootprintMargin, bounds.Height / 2f);
+                var box = new Box2(bounds.Left + shrinkX, bounds.Bottom + shrinkY, bounds.Right - shrinkX, bounds.Top - shrinkY);
                 for (var x = (int) MathF.Ceiling(box.Left / size - 0.5f); x <= (int) MathF.Floor(box.Right / size - 0.5f); x++)
                 {
                     for (var y = (int) MathF.Ceiling(box.Bottom / size - 0.5f); y <= (int) MathF.Floor(box.Top / size - 0.5f); y++)

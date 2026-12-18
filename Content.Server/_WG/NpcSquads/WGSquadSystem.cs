@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server.NPC.HTN;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
@@ -32,6 +33,7 @@ public sealed partial class WGSquadSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private WGCrewSystem _crew = default!;
+    [Dependency] private MobSensesSystem _senses = default!;
     [Dependency] private WGCrewWeaponSystem _weapons = default!;
 
     private List<Entity<WGSquadComponent>> _squads = new();

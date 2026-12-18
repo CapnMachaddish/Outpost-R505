@@ -51,8 +51,8 @@ everyone; Staff: the staff list or better; Locked and Sealed: officers or better
 that mode's response (Warn by default, Hostile in a Sealed zone). Warn is NpcCrew's: a warning, then the fighters
 after 30 seconds, forgotten once the visitor is somewhere they may be, since the crew's one-second sweep asks again.
 There is no escort out yet. The crew take a blow, a shove or a pickpocketing from the Boss (`IsBoss`: the owner,
-officers, and admins as `Welcome` counts them) without a fight, through NpcCrew's `WGCrewForgiveEvent`; CrewBarks has
-them thank him for it. Docking ships are welcome while `DocksWelcome`. The crew's own cards get Staff and
+officers, and admins as `Welcome` counts them) without a fight, through NpcCrew's `WGCrewForgiveEvent`, and never go
+after him (numob's `MobJudgeHostileEvent`); CrewBarks has them thank him for it. Docking ships are welcome while `DocksWelcome`. The crew's own cards get Staff and
 Locked keys, so they walk those zones.
 
 ## Prices and the service log

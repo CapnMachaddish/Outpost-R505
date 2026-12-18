@@ -7,6 +7,7 @@
     jumpsuit: ClothingUniformJumpsuitCargo
     shoes: ClothingShoesBootsWork
     head: ClothingHeadHatCargosoft
+    back: ClothingBackpackSatchelCargo
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -17,6 +18,7 @@
     shoes: ClothingShoesBootsWork
     head: ClothingHeadHatHardhatYellow
     gloves: ClothingHandsGlovesColorYellow
+    belt: ClothingBeltUtility
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -25,6 +27,7 @@
     jumpsuit: ClothingUniformOveralls
     shoes: ClothingShoesBootsWork
     gloves: ClothingHandsGlovesFingerless
+    belt: ClothingBeltUtility
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -42,6 +45,7 @@
     jumpsuit: ClothingUniformJumpsuitColorBrown
     outerClothing: ClothingOuterWinterCargo
     shoes: ClothingShoesColorBlack
+    back: ClothingBackpackCargo
     ears: WGCrewHeadset
 
 # The odd hand keeps something heavy in a pocket.
@@ -52,6 +56,7 @@
     shoes: ClothingShoesBootsWork
     head: ClothingHeadBandRed
     pocket1: Wrench
+    belt: ClothingBeltUtility
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -60,6 +65,7 @@
     jumpsuit: ClothingUniformJumpsuitSalvageSpecialist
     shoes: ClothingShoesBootsJack
     pocket1: Crowbar
+    back: ClothingBackpackSatchelSalvage
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -67,6 +73,7 @@
   equipment:
     jumpsuit: ClothingUniformJumpsuitQM
     shoes: ClothingShoesColorBlack
+    back: ClothingBackpackSatchelCargo
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -76,6 +83,7 @@
     outerClothing: ClothingOuterCoatBomber
     shoes: ClothingShoesBootsJack
     head: ClothingHeadHatBeret
+    back: ClothingBackpackSatchelLeather
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -84,6 +92,7 @@
     jumpsuit: ClothingUniformJumpsuitBartender
     outerClothing: ClothingOuterCoatJensen
     shoes: ClothingShoesColorBlack
+    back: ClothingBackpackSatchelLeather
     ears: WGCrewHeadset
 
 # The one gun aboard, with one spare magazine.
@@ -96,6 +105,7 @@
     head: ClothingHeadHatCapcap
     belt: WeaponPistolMk58
     pocket1: Magazine45_ACPPistolFMJ
+    back: ClothingBackpackSatchel
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -108,6 +118,7 @@
     belt: WeaponPistolMk58
     pocket1: Magazine45_ACPPistolFMJ
     pocket2: Magazine45_ACPPistolFMJ
+    back: ClothingBackpackSatchel
     ears: WGCrewHeadset
 
 - type: startingGear
@@ -120,12 +131,14 @@
     gloves: ClothingHandsGlovesColorBlack
     back: WeaponRifleLecter
     pocket1: Magazine68x52mmCaseless
+    belt: ClothingBeltMercenaryWebbing
     ears: WGCrewHeadset
 
 # An independent freighter's crew: every kind of spacer in working clothes. Hands fight only whoever attacks them; the officers defend
 # themselves, and one of them may have the ship's only gun. One hand in five is a coward who runs for the bridge instead.
 - type: wgCrewProfile
   id: WGCrewProfileHauler
+  shipKit: WGCrewShipKitHauler
   bodies:
   - WGMobCrewBodyHuman
   - WGMobCrewBodyHuman
@@ -145,6 +158,12 @@
     WGCrewDeckhand: WhenAttacked
   cowards:
     WGCrewDeckhand: 0.2
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitCargo
+  voidKits:
+    WGCrewHaulerHandCrowbar: WGCrewVoidKitSalvage
+    WGCrewHaulerGuardSidearm: WGCrewVoidKitMercenaryEva
+    WGCrewHaulerGuardCarbine: WGCrewVoidKitMercenaryEva
   loadouts:
     WGCrewDeckhand:
     - WGCrewHaulerHandCargo
@@ -238,6 +257,7 @@
 
 - type: wgCrewProfile
   id: WGCrewProfileTsf
+  shipKit: WGCrewShipKitTsf
   firstNames: WGNamesTsfFirst
   lastNames: WGNamesTsfLast
   bodies:
@@ -250,6 +270,10 @@
   - WGMobCrewBodyVulpkanin
   - WGMobCrewBodyTajaran
   skills: [ Green, Regular, Regular ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitTsf
+  voidKits:
+    WGCrewTsfGuard: WGCrewVoidKitTsfGuard
   loadouts:
     WGCrewDeckhand: [ WGCrewTsfHand ]
     WGCrewEngineer: [ WGCrewTsfHand ]
@@ -320,6 +344,7 @@
 
 - type: wgCrewProfile
   id: WGCrewProfilePdv
+  shipKit: WGCrewShipKitPdv
   firstNames: WGNamesPdvFirst
   lastNames: WGNamesPdvLast
   bodies:
@@ -332,6 +357,8 @@
   - WGMobCrewBodyVulpkanin
   - WGMobCrewBodyTajaran
   skills: [ Green, Regular, Regular ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitContractor
   loadouts:
     WGCrewDeckhand: [ WGCrewPdvHand ]
     WGCrewEngineer: [ WGCrewPdvHand ]
@@ -366,7 +393,6 @@
   equipment:
     jumpsuit: WGClothingUniformReaverFatigues
     outerClothing: WGClothingOuterHardsuitReaverCombat
-    head: WGClothingHeadHelmetHardsuitReaverCombat
     eyes: ClothingEyesEyepatch
     shoes: ClothingShoesBootsPirate
     belt: WGClothingBeltReaverChestRig
@@ -385,7 +411,6 @@
   equipment:
     jumpsuit: ClothingUniformJumpsuitPirate
     outerClothing: WGClothingOuterHardsuitReaver
-    head: WGClothingHeadHelmetHardsuitReaver
     shoes: ClothingShoesBootsPirate
     gloves: ClothingHandsGlovesColorBlack
     back: WeaponRifleLecter
@@ -422,6 +447,7 @@
 
 - type: wgCrewProfile
   id: WGCrewProfilePirate
+  shipKit: WGCrewShipKitPirate
   firstNames: WGNamesPirateFirst
   lastNames: WGNamesPirateLast
   # Pirates never fly durasteel: any durasteel plating is swapped for plain plastitanium when they crew a hull.
@@ -451,6 +477,11 @@
   - WGMobCrewBodyArachnid
   - WGMobCrewBodyMoth
   skills: [ Green, Regular, Regular, Veteran ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitReaver
+  voidKits:
+    WGCrewPirateHand: WGCrewVoidKitReaver
+    WGCrewPirateOfficer: WGCrewVoidKitReaverRaider
   loadouts:
     WGCrewDeckhand: [ WGCrewPirateHand, WGCrewPirateHand, WGCrewPirateBruiser, WGCrewPirateRifle ]
     WGCrewEngineer: [ WGCrewPirateHand ]
@@ -525,6 +556,7 @@
 
 - type: wgCrewProfile
   id: WGCrewProfileUssp
+  shipKit: WGCrewShipKitUssp
   firstNames: WGNamesUsspFirst
   lastNames: WGNamesUsspLast
   components:
@@ -536,6 +568,10 @@
   - WGMobCrewBodyDwarf
   - WGMobCrewBodyReptilian
   skills: [ Regular, Regular, Veteran ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitUssp
+  voidKits:
+    WGCrewUsspGuard: WGCrewVoidKitUsspGuard
   loadouts:
     WGCrewDeckhand: [ WGCrewUsspHand ]
     WGCrewEngineer: [ WGCrewUsspHand ]
@@ -608,6 +644,7 @@
 
 - type: wgCrewProfile
   id: WGCrewProfileMercenary
+  shipKit: WGCrewShipKitMercenary
   bodies:
   - WGMobCrewBodyHuman
   - WGMobCrewBodyHuman
@@ -617,6 +654,10 @@
   - WGMobCrewBodyVulpkanin
   - WGMobCrewBodyTajaran
   skills: [ Regular, Veteran, Veteran ]
+  # Pressure kit put on when his air goes bad: his faction's suit, its helmet built in.
+  voidKit: WGCrewVoidKitMercenaryEva
+  voidKits:
+    WGCrewMercGuard: WGCrewVoidKitMercenary
   loadouts:
     WGCrewDeckhand: [ WGCrewMercHand ]
     WGCrewEngineer: [ WGCrewMercHand ]

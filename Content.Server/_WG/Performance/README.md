@@ -8,6 +8,9 @@ Small fixes for hot spots found in live server profiles, kept as narrow hooks in
   walks only that grid's entities, instead of every gravity-affected entity on the server per change.
 - `PathfindingSystem` skips mining rock grids (`WGAsteroidGridComponent`). Building their nav chunks cost about 2.6 ms
   per new rock grid, nearly all the cost of a field loading in, and no NPC walks on one.
+- `PathfindingSystem.WGBuild` marks every chunk of a grid that is its own map for building at map init. Such a grid
+  has no bounds, so open floor with nothing anchored on it was never built. Its chunk lookup also notes which tiles
+  hold an anchored hazard, which Numob reads for its hazard flag.
 - `DockingSystem.WGPlacement` speeds up the dock search a ship purchase or FTL dock runs: pairs of docks that would put
   the ship somewhere else are ruled out before the tile check rather than after it, and the tile check skips the
   station's empty chunks. It picks the same dock as before; a six-dock ship at a 77-dock station went from seconds to
@@ -896,7 +899,9 @@ what they are.
   - only the tiles replaced below are linked again
   - link this tile again
   - an unchanged tile's links stand; links go both ways, so a changed neighbour makes its own to this one
-- [`Content.Server/NPC/Systems/NPCCombatSystem.Ranged.cs`](../../NPC/Systems/NPCCombatSystem.Ranged.cs): was return, which skipped every NPC after one whose gun was cooling down
+- [`Content.Server/NPC/Systems/NPCCombatSystem.Ranged.cs`](../../NPC/Systems/NPCCombatSystem.Ranged.cs)
+  - was return, which skipped every NPC after one whose gun was cooling down
+  - an NPC's pointer line is redrawn at most 20 times a second
 - [`Content.Server/NPC/Systems/NPCRetaliationSystem.cs`](../../NPC/Systems/NPCRetaliationSystem.cs)
   - expired grudges are dropped every eighth tick
   - most NPCs remember nobody
@@ -1129,7 +1134,7 @@ what they are.
   - only static bodies count below, so skip the rest of the lookup and keep the set small
 - [`Content.Shared/Movement/Systems/SharedMoverController.Input.cs`](../../../Content.Shared/Movement/Systems/SharedMoverController.Input.cs): Equals(object) boxed the nullable every call
 - [`Content.Shared/NPC/Systems/NpcFactionSystem.cs`](../../../Content.Shared/NPC/Systems/NpcFactionSystem.cs)
-  - searches see it before everyone is filed again
+  - searches see a new or changed member before everyone is filed again
   - allocation-free hostile search for the NPC utility query
   - from the filed members, and no search when no faction could match
 - [`Content.Shared/Nutrition/EntitySystems/HungerSystem.cs`](../../../Content.Shared/Nutrition/EntitySystems/HungerSystem.cs)

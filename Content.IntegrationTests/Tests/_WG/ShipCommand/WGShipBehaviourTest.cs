@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests._WG.CargoLoad;
 using Content.IntegrationTests.Tests._WG.ShipAccess;
+using Content.Server._WG.Numob;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
@@ -82,6 +83,16 @@ public sealed class WGShipBehaviourTest
             Assert.That(orders.Route, Has.Count.EqualTo(2));
             var xform = entMan.GetComponent<TransformComponent>(marine);
             var first = routine.NextPatrolPoint(marine, grid, xform);
+            Assert.That(first, Is.Not.Null);
+            Assert.That(routine.NextPatrolPoint(marine, grid, xform), Is.EqualTo(first), "Planning consumed a patrol point.");
+            // Only a leg offered to the patrol planner advances the standing route.
+            entMan.GetComponent<WGCrewComponent>(marine).NextPatrol = System.TimeSpan.FromTicks(1);
+            var offer = new MobPatrolPointsEvent(new());
+            entMan.EventBus.RaiseLocalEvent(marine, ref offer);
+            Assert.That(offer.Points.Single(), Is.EqualTo(first));
+            var picked = new MobPatrolPickedEvent(first!.Value);
+            entMan.EventBus.RaiseLocalEvent(marine, ref picked);
+            Assert.That(picked.Cancelled, Is.False);
             var second = routine.NextPatrolPoint(marine, grid, xform);
             Assert.That(first, Is.Not.EqualTo(second), "He moves on along the round.");
 

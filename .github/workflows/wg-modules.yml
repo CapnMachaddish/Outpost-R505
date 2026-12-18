@@ -38,6 +38,13 @@ jobs:
       if: ${{ !cancelled() }}
       run: python3 Tools/_WG/ClothingLayer/shapes.py --check
 
+    # WOLFGATE(Numob): fails on any problem the behaviour editor's Problems tab would list
+    - name: Check numob behaviour trees
+      if: ${{ !cancelled() }}
+      run: |
+        python3 Tools/_WG/Numob/editor/serve.py --check
+        node Tools/_WG/Numob/editor/validate.mjs
+
     # WOLFGATE(Engine): fails while the engine gitlink is not a commit on the Lupine branch .gitmodules names
     - name: Check the engine gitlink is on its Lupine branch
       if: ${{ !cancelled() }}

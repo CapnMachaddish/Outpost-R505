@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.HTN.PrimitiveTasks;
@@ -11,7 +12,7 @@ namespace Content.Server._WG.Fauna;
 /// <summary>
 /// Runs a gun operator but finishes once the mob's own gun is empty, so the HTN can fall back to melee.
 /// </summary>
-public sealed partial class FaunaGunOperator : HTNOperator, IHtnConditionalShutdown
+public sealed partial class FaunaGunOperator : HTNOperator, IHtnConditionalShutdown, INumobRequirements
 {
     [Dependency] private IEntityManager _entManager = default!;
 
@@ -73,5 +74,13 @@ public sealed partial class FaunaGunOperator : HTNOperator, IHtnConditionalShutd
     public override void TaskShutdown(NPCBlackboard blackboard, HTNOperatorStatus status)
     {
         Gun.TaskShutdown(blackboard, status);
+    }
+
+    /// <summary>Needs what the gun operator it wraps needs.</summary>
+    public void GetRequirements(List<Type> required)
+    {
+        // Null on an instance made without YAML, such as the schema test's.
+        if (Gun != null)
+            NumobRequirements.Collect(Gun, required);
     }
 }

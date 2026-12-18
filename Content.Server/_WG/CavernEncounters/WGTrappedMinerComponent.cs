@@ -1,3 +1,5 @@
+using Robust.Shared.Map;
+
 namespace Content.Server._WG.CavernEncounters;
 
 /// <summary>A miner walled in by a rock collapse; digging out any rock of it frees him, and he pays and walks off.</summary>
@@ -27,6 +29,10 @@ public sealed partial class WGTrappedMinerComponent : Component
     /// <summary>When he may vanish, once freed.</summary>
     [ViewVariables]
     public TimeSpan? GoneAt;
+
+    /// <summary>The spot he walks off to once free, until that walk ends.</summary>
+    [ViewVariables]
+    public EntityCoordinates? LeaveTo;
 }
 
 /// <summary>One rock of a collapse; the miner it walls in goes free when it is dug out.</summary>

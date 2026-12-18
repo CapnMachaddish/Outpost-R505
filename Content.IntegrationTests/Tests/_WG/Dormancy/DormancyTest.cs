@@ -165,6 +165,9 @@ public sealed class DormancyTest
             await server.WaitAssertion(() =>
             {
                 start = xforms.GetWorldPosition(vehicle);
+                var driver = entMan.GetComponent<WGVehicleCrewComponent>(vehicle).Driver!.Value;
+                Assert.That(entMan.HasComponent<Content.Shared.NPC.ActiveNPCComponent>(driver), Is.False,
+                    "The driver's personal AI woke up while the vehicle was dormant.");
                 Assert.That(Vector2.Distance(start, new Vector2(2.5f, 0.5f)), Is.LessThan(1f), "The vehicle drove off with nobody near.");
             });
 

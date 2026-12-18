@@ -231,10 +231,10 @@ public sealed partial class WGEncounterTest
             Assert.That(SEntMan.GetComponent<TransformComponent>(mob).GridUid, Is.EqualTo(ship.Grid), "Still aboard, not sent home.");
 
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
-            while (crew.MoveNext(out var member))
+            while (crew.MoveNext(out var uid, out var member))
             {
                 if (member.Group == ship.Group)
-                    Assert.That(member.Engagement, Is.EqualTo(Content.Shared._WG.NpcCrew.WGCrewEngagement.Never), "The crew stand down.");
+                    Assert.That(Server.System<WGCrewSystem>().GetEngagement(uid), Is.EqualTo(Content.Server._WG.Numob.MobEngagement.Never), "The crew stand down.");
             }
 
             Assert.That(abduct.Unlocked, Is.Not.Empty, "The doors are unlocked.");
@@ -256,10 +256,10 @@ public sealed partial class WGEncounterTest
             Assert.That(abduct.Unlocked, Is.Empty);
             Assert.That(abduct.Truce, Is.Empty);
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
-            while (crew.MoveNext(out var member))
+            while (crew.MoveNext(out var uid, out var member))
             {
                 if (member.Group == ship.Group)
-                    Assert.That(member.Engagement, Is.Not.EqualTo(Content.Shared._WG.NpcCrew.WGCrewEngagement.Never));
+                    Assert.That(Server.System<WGCrewSystem>().GetEngagement(uid), Is.Not.EqualTo(Content.Server._WG.Numob.MobEngagement.Never));
             }
         });
     }

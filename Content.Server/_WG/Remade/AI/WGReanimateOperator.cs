@@ -1,3 +1,4 @@
+using Content.Server._WG.Numob.HTN;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
@@ -8,6 +9,7 @@ using Robust.Shared.Audio.Systems;
 namespace Content.Server._WG.Remade.AI;
 
 /// <summary>An Infector drives its proboscis into a corpse and stays with it until it turns.</summary>
+[NumobRequires]
 public sealed partial class WGReanimateOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entManager = default!;

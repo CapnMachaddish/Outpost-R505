@@ -4,6 +4,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server._WG.ShipAccess;
 using Content.Server._WG.ShipShields;
 using Content.Server.NPC.HTN;
@@ -41,19 +42,28 @@ namespace Content.Server._WG.JudgeLine;
 /// <item>Adrift: come alongside, let the caller aboard and fly them to the nearest station.</item>
 /// <item>Assault: come to the caller and fight whoever is attacking them.</item>
 /// </list>
-/// Once nothing has been wrong for a while the guards come home and the responder leaves.
+/// Once nothing has been wrong for a while the guards come home and the responder leaves. Guards are sent after
+/// threats with <see cref="MobCommandSystem"/> attack orders, taken back when they stand down.
 /// </summary>
 public sealed partial class WGJudgeLineSystem
 {
     [Dependency] private DockingSystem _docking = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGCrewEscortSystem _escorts = default!;
     [Dependency] private WGCrewObjectiveSystem _objectives = default!;
+    [Dependency] private WGCrewSystem _crew = default!;
     [Dependency] private Robust.Shared.Physics.Systems.SharedPhysicsSystem _physics = default!;
     [Dependency] private WGCrewWorkSystem _work = default!;
     [Dependency] private WGShipAccessServerSystem _shipAccess = default!;
+    [Dependency] private MobCommandSystem _commands = default!;
+    [Dependency] private MobAggroSystem _aggro = default!;
+
+    /// <summary>Who the responder's attack orders are issued as, so standing down takes back only its own.</summary>
+    public const string CommandIssuer = "judgeline";
+
+    /// <summary>The <see cref="MobAggroSystem"/> owner of the hostility the responder's crew takes on the threats.</summary>
+    public const string AggroOwner = "judgeline";
 
     private static readonly ProtoId<RadioChannelPrototype> Channel = "Common";
     private static readonly ProtoId<WGCrewRolePrototype> GuardRole = "WGCrewMarine";
@@ -516,7 +526,10 @@ public sealed partial class WGJudgeLineSystem
         }
     }
 
-    /// <summary>Posts the responder's guards beside the first threat and sets the whole crew on every one.</summary>
+    /// <summary>
+    /// Posts the responder's guards beside the first threat and orders each after the threat nearest him, keeping
+    /// that order while its target is still a threat. The whole crew takes every threat for a hostile.
+    /// </summary>
     private void SendGuards(WGJudgeLineCall call, WGEncounterShipState ship, List<EntityUid> threats)
     {
         var crew = Crew(ship).ToList();
@@ -524,7 +537,7 @@ public sealed partial class WGJudgeLineSystem
         {
             foreach (var threat in threats)
             {
-                _factions.AggroEntity(member.Owner, threat);
+                _aggro.Claim(member.Owner, threat, AggroOwner);
             }
         }
 
@@ -539,8 +552,43 @@ public sealed partial class WGJudgeLineSystem
                 continue;
             if (!call.Posted.ContainsKey(member.Owner))
                 call.Posted[member.Owner] = member.Comp.Post;
-            member.Comp.Post = post;
+            // Moved only when the fight has moved, as each step re-sends the guards and a new post replans him.
+            if (member.Comp.Post is not { } current || current.EntityId != post.EntityId
+                || (current.Position - post.Position).Length() > GuardPostSlack)
+                _crew.SetPost((member.Owner, member.Comp), post);
+            OrderAttack(member.Owner, threats);
         }
+    }
+
+    /// <summary>How far the fight may move from a guard's post before his post follows it.</summary>
+    private const float GuardPostSlack = 3f;
+
+    /// <summary>Sends a guard after the threat nearest him, unless he is already after one of them on this call's order.</summary>
+    private void OrderAttack(EntityUid guard, List<EntityUid> threats)
+    {
+        if (_commands.TryGetCommand(guard, out var kind, out var issuer) && kind == MobCommandKind.Attack
+            && issuer == CommandIssuer && _commands.AttackTarget(guard) is { } current && threats.Contains(current))
+            return;
+
+        var own = _transform.GetMapCoordinates(guard);
+        EntityUid? nearest = null;
+        var best = float.MaxValue;
+        foreach (var threat in threats)
+        {
+            var at = _transform.GetMapCoordinates(threat);
+            if (at.MapId != own.MapId)
+                continue;
+
+            var distance = (at.Position - own.Position).LengthSquared();
+            if (distance >= best)
+                continue;
+
+            best = distance;
+            nearest = threat;
+        }
+
+        if (nearest is { } target)
+            _commands.Command(guard, MobCommand.Attack(target, issuer: CommandIssuer, priority: MobCommand.Encounter));
     }
 
     /// <summary>Posts the responder's engineer at a stranded ship's plant, where he fuels it from the relief crate.</summary>
@@ -549,13 +597,13 @@ public sealed partial class WGJudgeLineSystem
         if (!_work.TryFindPost(grid, out var post))
             return;
 
-        foreach (var member in Crew(ship))
+        foreach (var member in Crew(ship).ToList())
         {
             if (member.Comp.Role != WGCrewRoles.Engineer)
                 continue;
             if (!call.Posted.ContainsKey(member.Owner))
                 call.Posted[member.Owner] = member.Comp.Post;
-            member.Comp.Post = post;
+            _crew.SetPost((member.Owner, member.Comp), post);
         }
     }
 
@@ -564,8 +612,9 @@ public sealed partial class WGJudgeLineSystem
     {
         foreach (var (guard, post) in call.Posted)
         {
+            _commands.Clear(guard, CommandIssuer);
             if (TryComp<WGCrewComponent>(guard, out var crew))
-                crew.Post = post;
+                _crew.SetPost((guard, crew), post);
         }
 
         call.Posted.Clear();
@@ -574,6 +623,11 @@ public sealed partial class WGJudgeLineSystem
 
         if (Ship(call) is { } ship)
         {
+            foreach (var member in Crew(ship))
+            {
+                _aggro.ReleaseAll(member.Owner, AggroOwner);
+            }
+
             if (TargetGrid(call) is { } grid)
                 _escorts.RemoveAlly(ship.Grid, grid);
             if (_docking.GetDocks(ship.Grid).Any(dock => dock.Comp.DockedWith != null))

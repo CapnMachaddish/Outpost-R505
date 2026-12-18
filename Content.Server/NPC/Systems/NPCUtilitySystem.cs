@@ -49,8 +49,6 @@ using Content.Shared._WG.Xenonids.Construction.Nest; // WOLFGATE(Xenonids)
 using Content.Shared._WG.Xenonids.Parasite; // WOLFGATE(Xenonids)
 using Content.Shared.Zombies; // WOLFGATE(Xenonids)
 using Content.Server._WG.Fauna; // WOLFGATE(Fauna)
-using Content.Server._WG.NpcCrew.HTN; // WOLFGATE(NpcCrew)
-using Content.Server._WG.NpcCrew.Systems; // WOLFGATE(NpcCrew)
 
 namespace Content.Server.NPC.Systems;
 
@@ -482,17 +480,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                        && _faunaEater.CanEat((owner, eater), targetUid) ? 1f : 0f;
             }
             // WOLFGATE END
-            // WOLFGATE(NpcCrew) START: crew keep their chores on the ship they serve, one crewman to each
-            case WGTargetOnHomeGridCon:
-            {
-                var home = EntityManager.System<WGCrewSystem>().HomeGrid(owner) ?? Transform(owner).GridUid;
-                return home != null && Transform(targetUid).GridUid == home ? 1f : 0f;
-            }
-            case WGTargetUnclaimedCon:
-            {
-                return EntityManager.System<WGCrewClaimSystem>().ClaimedByOther(owner, targetUid, "Target") ? 0f : 1f;
-            }
-            // WOLFGATE END
+            // WOLFGATE(Numob): a module's own considerations score themselves
+            case Content.Server._WG.Numob.MobUtilityConsideration custom:
+                return custom.GetScore(EntityManager, owner, targetUid);
             default:
                 throw new NotImplementedException();
         }

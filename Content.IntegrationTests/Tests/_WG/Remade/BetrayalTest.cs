@@ -104,6 +104,8 @@ public sealed class BetrayalTest
             // A Remade that is hunting is in combat and keeps quiet, so this one is left idle.
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
             WGRemadeDirectorTest.LayDeck(pair, map);
+            // Numob can still see a crewman with planning off. Keep the listener in earshot behind a wall.
+            entMan.SpawnAttachedTo("WallSolid", At(map, 4, 0));
             WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 8, 0));
 
             // No Monolith stirring: an ordinary death stays quiet.

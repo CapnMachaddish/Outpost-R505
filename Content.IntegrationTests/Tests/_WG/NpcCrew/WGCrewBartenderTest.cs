@@ -20,8 +20,8 @@ namespace Content.IntegrationTests.Tests._WG.NpcCrew;
 /// <summary>
 /// NPC bartender: an order is poured from the dispensers' real bottles into a glass and handed to the customer, a
 /// sentence is read for the drinks it names, and a drink with nothing behind the bar to pour it from is refused. His
-/// HTN is put to sleep and his steps are driven by hand, so nobody walks: bartender, dispensers and customer share a
-/// few adjacent tiles.
+/// HTN is put to sleep and his tree is stepped by hand (<see cref="WGCrewTree"/>), so nobody walks: bartender,
+/// dispensers and customer share a few adjacent tiles.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(WGCrewBartenderSystem))]
@@ -90,7 +90,7 @@ public sealed class WGCrewBartenderTest
         return total;
     }
 
-    /// <summary>Lets the bartender work: one step a second until <paramref name="done"/> holds or time runs out.</summary>
+    /// <summary>Lets the bartender work: one step of his tree a second until <paramref name="done"/> holds or time runs out.</summary>
     private static async Task Work(Scene scene, Func<bool> done, int seconds = 30)
     {
         var server = scene.Pair.Server;
@@ -101,8 +101,8 @@ public sealed class WGCrewBartenderTest
             await server.WaitPost(() =>
             {
                 finished = done();
-                if (!finished)
-                    bartenders.Perform(scene.Bartender);
+                if (!finished && bartenders.Stage(scene.Bartender) != WGCrewBartenderStage.None)
+                    WGCrewTree.Step(server.EntMan, scene.Bartender, "WGNumobJobRoutineCompound");
             });
             if (finished)
                 return;
@@ -124,6 +124,35 @@ public sealed class WGCrewBartenderTest
     }
 
     [Test]
+    public async Task RemovingBartenderCancelsPendingPour()
+    {
+        var scene = await Setup();
+        var em = scene.Pair.Server.EntMan;
+        var system = em.System<WGCrewBartenderSystem>();
+        var gin = FixedPoint2.Zero;
+        var tonic = FixedPoint2.Zero;
+        await scene.Pair.Server.WaitAssertion(() =>
+        {
+            gin = InBottles(em, scene.Booze, "Gin");
+            tonic = InBottles(em, scene.Soda, "TonicWater");
+            Assert.That(system.TryOrder(scene.Bartender, scene.Customer, "WGDrinkGinTonic"));
+            Assert.That(system.Mix(scene.Bartender), Is.False);
+            Assert.That(scene.Bartender.Comp.Pouring, Is.Not.Null);
+            em.RemoveComponent<WGCrewBartenderComponent>(scene.Bartender);
+            Assert.That(scene.Bartender.Comp.Pouring, Is.Null);
+            Assert.That(scene.Bartender.Comp.Current, Is.Null);
+            Assert.That(scene.Bartender.Comp.Source, Is.Null);
+        });
+        await scene.Pair.RunTicksSync(120);
+        await scene.Pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(InBottles(em, scene.Booze, "Gin"), Is.EqualTo(gin));
+            Assert.That(InBottles(em, scene.Soda, "TonicWater"), Is.EqualTo(tonic));
+        });
+        await scene.Pair.CleanReturnAsync();
+    }
+
+    [Test]
     public async Task OrderIsPouredFromTheDispensersAndHandedOver()
     {
         var scene = await Setup();
@@ -140,7 +169,8 @@ public sealed class WGCrewBartenderTest
             tonicBefore = InBottles(entMan, scene.Soda, "TonicWater");
             glassesBefore = scene.Bartender.Comp.Glasses;
             Assert.That(bartenders.TryOrder(scene.Bartender, scene.Customer, "WGDrinkGinTonic"), Is.True, "The order is taken.");
-            Assert.That(scene.Bartender.Comp.Queue, Has.Count.EqualTo(1));
+            Assert.That(scene.Bartender.Comp.Current?.Customer, Is.EqualTo(scene.Customer), "The only order is started at once.");
+            Assert.That(scene.Bartender.Comp.Queue, Is.Empty);
         });
 
         await Work(scene, () => HeldDrink(entMan, scene.Customer) != null);

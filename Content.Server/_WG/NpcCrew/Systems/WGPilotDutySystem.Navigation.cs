@@ -90,8 +90,8 @@ public sealed partial class WGPilotDutySystem
     private static readonly TimeSpan PersonFlightGrace = TimeSpan.FromSeconds(3);
 
     /// <summary>
-    /// Whether a player the crew lets fly is working the controls at a helm of this shuttle; sitting at one doesn't
-    /// count. A boarder at the helm is not yielded to, and his input is averaged with the crewman's as before.
+    /// Whether a player the crew lets fly is working the controls at a shuttle console of this shuttle; sitting at one doesn't
+    /// count. A boarder at the shuttle console is not yielded to, and its input is averaged with the crewman's as before.
     /// </summary>
     private bool PersonFlying(EntityUid crewman, EntityUid shuttle)
     {

@@ -40,7 +40,10 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     /// <summary>
     /// The specific blackboard for this NPC.
     /// </summary>
-    private readonly Dictionary<string, object> _blackboard = new();
+    // WOLFGATE(Numob) START: detach a shared planner checkpoint on its first write
+    // private readonly Dictionary<string, object> _blackboard = new();
+    private Dictionary<string, object> _blackboard = new();
+    // WOLFGATE END
 
     /// <summary>
     /// Should we allow setting values on the blackboard. This is true when we are planning.
@@ -52,12 +55,16 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
 
     public void Clear()
     {
+        // WOLFGATE(Numob): leave saved planner states intact
+        if (WgClearShared())
+            return;
         _blackboard.Clear();
     }
 
     public NPCBlackboard ShallowClone()
     {
         var dict = new NPCBlackboard();
+        dict._blackboard.EnsureCapacity(_blackboard.Count); // WOLFGATE(Numob): allocate once per planner snapshot
         foreach (var item in _blackboard)
         {
             dict.SetValue(item.Key, item.Value);
@@ -139,6 +146,7 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
             return;
         }
 
+        WgBeforeWrite(); // WOLFGATE(Numob): leave saved planner states intact
         _blackboard[key] = value;
     }
 
@@ -267,6 +275,7 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     public bool Remove<T>(string key)
     {
         DebugTools.Assert(!_blackboard.ContainsKey(key) || _blackboard[key] is T);
+        WgBeforeWrite(); // WOLFGATE(Numob): leave saved planner states intact
         return _blackboard.Remove(key);
     }
 

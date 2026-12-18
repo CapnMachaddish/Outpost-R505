@@ -1,0 +1,174 @@
+- type: mobWeaponKit
+  id: MercenaryPistol
+  glove: ClothingHandsGlovesColorMercPistol
+  weapon: WeaponPistolMk58
+  ammo: Magazine45_ACPPistolFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: MercenaryRevolver
+  glove: ClothingHandsGlovesColorMercRevolvers
+  weapon: WeaponRevolverArgenti
+  ammo: SpeedLoader556x45mmFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: MercenaryShotgun
+  glove: ClothingHandsGlovesColorMercShotgun
+  weapon: WeaponShotgunDoubleBarreled
+  ammo: ShellShotgun12_gaugeBuckshot
+  spares: 8
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: MercenaryRepeater
+  glove: ClothingHandsGlovesColorMercRepeater
+  weapon: WeaponSniperRepeater
+  ammo: Cartridge357_magnumFMJ
+  spares: 12
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: MercenaryGestio
+  glove: ClothingHandsGlovesColorMercGestio
+  weapon: WeaponRifleGestio
+  ammo: Magazine762x39mmLowCapacityFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: MercenaryNovalite
+  glove: ClothingHandsGlovesColorMercNovalite
+  weapon: WeaponRifleNovaliteC1
+  ammo: MagazineNovaliteC1
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: MercenaryLaserSaw
+  glove: ClothingHandsGlovesColorMercLaserNSaw
+  weapon: WeaponLaserPistolNF
+  offhand: SawElectric
+
+- type: mobWeaponKit
+  id: MercenaryHatchet
+  glove: ClothingHandsGlovesColorMercHatchet
+  weapon: HydroponicsToolHatchet
+  offhand: MakeshiftShield
+
+- type: mobWeaponKit
+  id: MercenaryMachete
+  glove: ClothingHandsGlovesColorMercMachete
+  weapon: Machete
+  offhand: MakeshiftShield
+
+- type: mobWeaponKit
+  id: SyndicateRevolver
+  glove: ClothingHandsGlovesColorBlackPython
+  weapon: WeaponRevolverPython
+  ammo: SpeedLoader357_magnumFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: SyndicateShotgun
+  glove: ClothingHandsGlovesColorBlackShotgun
+  weapon: WeaponShotgunKammererExpedition
+  ammo: ShellShotgun12_gaugeBuckshot
+  spares: 8
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: SyndicatePistol
+  glove: ClothingHandsGlovesColorBlackPistol
+  weapon: WeaponPistolViper
+  ammo: Magazine9x19mmPistolFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: SyndicateMedicPistol
+  glove: ClothingNeckStethoscope
+  keepMarker: true
+  weapon: WeaponPistolViper
+  ammo: Magazine9x19mmPistolFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: SyndicateSmg
+  glove: ClothingHandsGlovesColorBlackSMG
+  weapon: WeaponSubMachineGunAtreidesExpedition
+  ammo: Magazine57x28mmSubMachineGunFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: SyndicateLaserPistol
+  glove: ClothingHandsGlovesColorBlackLaserPistol
+  weapon: WeaponLaserSvalinnExpedition
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: PunkBat
+  glove: PunkHandsGlovesBaseballBat
+  weapon: BaseBallBat
+
+- type: mobWeaponKit
+  id: PunkFireaxe
+  glove: PunkHandsGlovesFireaxe
+  weapon: FireAxe
+
+- type: mobWeaponKit
+  id: PunkSledgehammer
+  glove: PunkHandsGlovesSledgehammer
+  weapon: Sledgehammer
+
+- type: mobWeaponKit
+  id: PunkShotgun
+  glove: PunkHandsGlovesShotgun
+  weapon: WeaponShotgunKammererExpedition
+  ammo: ShellShotgun12_gaugeBuckshot
+  spares: 8
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: PunkSmg
+  glove: PunkHandsGlovesSmg
+  weapon: WeaponSubMachineGunDrozdExpedition
+  ammo: Magazine45_ACPSubMachineGunFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: PirateC20r
+  glove: ClothingHandsGlovesColorBlackC20r
+  weapon: WeaponSubMachineGunC20r
+  ammo: Magazine9x19mmSubMachineGunFMJ
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: MarineLecter
+  glove: ClothingHandsGlovesColorBlackLecter
+  weapon: WeaponRifleLecter
+  ammo: Magazine68x52mmCaseless
+  spares: 2
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: ExplorerAccelerator
+  mobs:
+  - MobExplorerRangedT1
+  - MobExplorerRangedT2
+  - MobExplorerRangedT3
+  weapon: WeaponProtoKineticAccelerator
+  sidearm: CombatKnife
+
+- type: mobWeaponKit
+  id: CultCrossbow
+  glove: ClothingHandsGlovesColorBlackCrossbow
+  weapon: CrossbowBloodCult
+  ammo: CrossbowBolt

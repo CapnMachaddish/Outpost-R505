@@ -87,7 +87,18 @@ public sealed class LupercalContentTest
         });
 
         // Long enough for the two-second lane scan, the power network, and the air to find any hole in the hull.
-        await pair.RunTicksSync(ticks * 30);
+        // Measure the hull with the pad airlocks shut. A roaming crewman can open one during the pressure check.
+        var npcEnabled = Content.Shared.CCVar.CCVars.NPCEnabled;
+        var wasEnabled = server.CfgMan.GetCVar(npcEnabled);
+        await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, false));
+        try
+        {
+            await pair.RunTicksSync(ticks * 30);
+        }
+        finally
+        {
+            await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, wasEnabled));
+        }
 
         await server.WaitAssertion(() =>
         {

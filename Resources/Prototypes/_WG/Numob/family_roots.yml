@@ -1,0 +1,28 @@
+# Roots for families that don't use the full WGNumobCompound. Each lists the shared subtrees its family can run, in
+# the layer order at the top of numob.yml; NumobRequirementsSystem logs any branch the family's traits can't run.
+
+# Avoid danger, stay with the herd and defend when cornered.
+- type: htnCompound
+  id: WGNumobLivestockCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobOpeningCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSurvivalCompound
+
+    - preconditions:
+        - !type:MobCommandPrecondition
+          fight: true
+        - !type:MobMayFightPrecondition
+        - !type:MobInContactPrecondition
+        - !type:MobMeleeAllowedPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobMeleeCombatCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobClosingCompound

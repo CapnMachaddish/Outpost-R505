@@ -1,0 +1,35 @@
+# The numob traits of the Traders family (mob_families.yml): a killable trader runs from monsters, and from whoever
+# hurts or frightens him (TraderFleeSystem.Spook), through numob's wary and morale flee states.
+
+# Senses to see what comes, a leash to his stall, doors to run through and hazards to walk out of. No aim, items or
+# barks: he never fights.
+- type: mobTrait
+  id: WGTraderBody
+  layer: Body
+  components:
+  - type: MobSenses
+    visionAngle: 200
+  - type: MobLeash
+    range: 25
+  - type: MobHazard
+  - type: MobDoorUse
+
+# Wary of monsters; a customer is no threat until he hurts him. Flight is morale's flee state, which the wary bolt
+# sends him to; nothing else in his morale moves it.
+- type: mobTrait
+  id: WGTraderWary
+  parent: WGFearsMonsters
+  layer: Doctrine
+  components:
+  - type: MobWary
+    noticeRange: 10
+    reactRange: 6
+    panicRange: 2
+    runDistance: 16
+    holdTime: 20
+  - type: MobMorale
+    coverAbove: 0
+    regroupBelow: 0
+    fleeBelow: 0
+    rallyTime: 0
+    lastStandHits: 0

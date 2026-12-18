@@ -1,0 +1,19 @@
+# Carry out the next repair, supply or salvage task: numob's shared job steps, for the Work job. Each step is a walk
+# to where WGCrewWorkSystem says and its work there: a repair (FetchTool, Mend, Rebuild); cargo carried home or fuel
+# fed to a machine (Take, Unload, Feed). A fire aboard (WGCrewFireSystem: Fetch, Spray, Return) comes first. Low air
+# is numob's MobEva job, which outranks both.
+- type: htnCompound
+  id: WGCrewWorkCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobJobFilterOperator
+        jobs: [ CrewFire ]
+    - !type:HTNCompoundTask
+      task: WGNumobJobStepsCompound
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobJobFilterOperator
+        jobs: [ Work ]
+    - !type:HTNCompoundTask
+      task: WGNumobJobStepsCompound

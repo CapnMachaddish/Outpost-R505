@@ -1,12 +1,12 @@
 using System.Linq;
 using Content.Server._WG.Dormancy;
+using Content.Server._WG.Numob;
 using Content.Server.Chat.Systems;
 using Content.Server.Speech;
 using Content.Shared.Chat;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.NPC.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -15,23 +15,28 @@ namespace Content.Server._WG.CavernEncounters;
 
 /// <summary>
 /// The Echo keeps what people say near it and, while someone is in earshot but not close, says one of those lines back
-/// in the speaker's name. Whoever comes within its lunge range becomes its prey.
+/// in the speaker's name. Whoever comes within its lunge range becomes its prey: a <see cref="MobAggroSystem"/> claim
+/// under <see cref="AggroOwner"/>, renewed while they stay in earshot.
 /// </summary>
 public sealed partial class WGCavernEchoSystem : EntitySystem
 {
+    /// <summary>The <see cref="MobAggroSystem"/> owner of the Echo's hunt.</summary>
+    public const string AggroOwner = "cavern-echo";
+
+    [Dependency] private MobAggroSystem _aggro = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private WGDormancySystem _dormancy = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
 
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(0.5);
 
     private TimeSpan _nextCheck;
     private readonly HashSet<Entity<HumanoidAppearanceComponent>> _people = new();
+    private readonly List<EntityUid> _lost = new();
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -85,19 +90,38 @@ public sealed partial class WGCavernEchoSystem : EntitySystem
                     continue;
 
                 anyone = true;
-                if (!xform.Coordinates.TryDistance(EntityManager, Transform(person).Coordinates, out var distance) || distance > echo.LungeRange)
-                    continue;
-
-                close = true;
-                if (echo.Prey.Add(person))
+                if (xform.Coordinates.TryDistance(EntityManager, Transform(person).Coordinates, out var distance)
+                    && distance <= echo.LungeRange)
                 {
-                    _faction.AggroEntity(uid, person.Owner);
-                    _audio.PlayPvs(echo.LungeSound, uid);
+                    close = true;
+                    if (echo.Prey.Add(person))
+                        _audio.PlayPvs(echo.LungeSound, uid);
                 }
+
+                if (echo.Prey.Contains(person))
+                    _aggro.Claim(uid, person.Owner, AggroOwner, now + echo.PreyMemory);
             }
+
+            ForgetLost((uid, echo));
 
             if (anyone && !close && now >= echo.NextLine)
                 TryRepeat((uid, echo));
+        }
+    }
+
+    /// <summary>Drops prey whose claim ran out.</summary>
+    private void ForgetLost(Entity<WGCavernEchoComponent> ent)
+    {
+        _lost.Clear();
+        foreach (var prey in ent.Comp.Prey)
+        {
+            if (!_aggro.Has(ent, prey, AggroOwner))
+                _lost.Add(prey);
+        }
+
+        foreach (var prey in _lost)
+        {
+            ent.Comp.Prey.Remove(prey);
         }
     }
 

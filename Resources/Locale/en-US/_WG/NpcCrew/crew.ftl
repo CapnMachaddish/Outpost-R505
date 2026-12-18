@@ -10,7 +10,7 @@ wg-crew-role-captain = Captain
 
 # Planner post kinds
 wg-crew-post-marker = marker
-wg-crew-post-helm = helm
+wg-crew-post-helm = shuttle console
 wg-crew-post-radio = radio
 wg-crew-post-dock = airlock
 wg-crew-post-deck = deck
@@ -47,7 +47,7 @@ wg-crew-radio-boarded-1 = {$callsign}, we are being boarded!
 wg-crew-radio-boarded-2 = {$callsign}, hostiles aboard, we are being boarded!
 wg-crew-radio-captain-down-1 = Captain is down!
 wg-crew-radio-captain-down-2 = {$callsign}, the captain is down!
-wg-crew-radio-helm-down-1 = Helm is down, we're adrift!
+wg-crew-radio-helm-down-1 = Shuttle console is down, we're adrift!
 wg-crew-radio-helm-down-2 = {$callsign}, pilot is down, we're adrift!
 wg-crew-radio-all-clear-1 = {$callsign}, hostiles gone, resuming course.
 wg-crew-radio-all-clear-2 = {$callsign}, all clear, hostiles gone, resuming course.
@@ -218,7 +218,7 @@ wg-crew-objective-status-paused = Paused
 wg-crew-objective-status-complete = Complete
 wg-crew-objective-status-no-pilot = Waiting for a living pilot
 wg-crew-objective-status-pilot-away = Waiting for crew to come aboard
-wg-crew-objective-status-awaiting-helm = Pilot approaching helm
+wg-crew-objective-status-awaiting-helm = Pilot approaching shuttle console
 wg-crew-objective-status-dock-failed = Dock failed — edit, resume or skip
 wg-crew-objective-status-target-lost = Target unavailable — edit or skip
 wg-crew-objective-repair = Repair own ship
@@ -243,25 +243,14 @@ wg-crew-setup-security-help = Set rules for a new crew or update the selected cr
 wg-crew-setup-apply-rules = Apply faction & security settings
 wg-crew-setup-objective-help = Add tasks to the draft, then start the queue. Set the duration to 0 to keep a timed task running until skipped.
 wg-crew-setup-attack-help = Requires a gunner, powered ship guns and ammunition. The selected grid becomes an explicit combat target.
-wg-crew-setup-repair-help = Deckhands use their built-in SRD to restore the ship's saved layout and repair equipment. It has unlimited charge while they live.
+wg-crew-setup-repair-help = Deckhands repair equipment and use a rechargeable SRD to restore the ship's saved layout.
 wg-crew-setup-resupply-help = Dock, then carry loose ammunition and filled oxygen tanks back to crew posts. Supplies must be unpacked and reachable.
 wg-crew-setup-salvage-help = Dock, then carry loose material stacks back to crew posts. This does not dismantle structures or mine rock.
 wg-crew-radio-approach-1 = { $callsign } approaching { $station }. Please keep the docking lane clear.
 wg-crew-radio-dock-warning-1 = { $callsign } to { $visitor }, you don't have docking clearance. Undock now.
 wg-crew-radio-board-warning-1 = { $callsign } to { $visitor }, you don't have permission to be aboard. Leave immediately.
 
-wg-crew-action-engage = Contact aboard! Engaging.
-wg-crew-action-reload = Reloading. Cover me.
-wg-crew-action-empty = Ammunition exhausted. Switching weapons.
-wg-crew-action-repair = Starting repairs here.
-wg-crew-action-collect = Collecting supplies for the ship.
-wg-crew-action-return-cargo = Bringing this cargo back aboard.
-wg-crew-action-helm = Taking the helm.
-wg-crew-action-air = Air running low. Returning to a safe compartment.
-wg-crew-radio-contact = Crew, contact aboard: { $target }. Check your compartments.
-wg-crew-action-patrol = Checking the next compartment.
-wg-crew-action-gunnery = Taking the weapons console.
-wg-crew-action-fallback = I'm hit! Falling back.
+wg-crew-radio-contact = Crew, contact aboard. Check your compartments.
 wg-crew-objective-escort = Escort grid (formation)
 wg-crew-setup-escort-help = Stay in a staggered formation beside and behind the target. Range sets minimum spacing; zero duration escorts until skipped.
 
@@ -270,11 +259,6 @@ wg-crew-coward-cry-2 = Don't shoot! Please, don't shoot!
 wg-crew-coward-cry-3 = I'm just a deckhand!
 wg-crew-coward-cry-4 = Take what you want, just leave me be!
 
-wg-crew-grenade-frag-1 = Frag out!
-wg-crew-grenade-frag-2 = Grenade out!
-wg-crew-grenade-frag-3 = Fire in the hole!
-wg-crew-grenade-1 = Grenade out!
-wg-crew-grenade-2 = Throwing!
 wg-crew-muster-1 = Fall back! Hold together!
 wg-crew-muster-2 = Stop chasing! Group up and hold!
 wg-crew-muster-3 = Pull back! Guns on the door!
@@ -283,7 +267,6 @@ wg-crew-push-2 = All of you, go! Take them together!
 wg-crew-push-3 = Push! Everyone at once!
 wg-crew-coward-cry-5 = Somebody, anybody, help us!
 
-wg-crew-shove = {CAPITALIZE(THE($user))} shoves {THE($crate)} aside.
 
 # Visitors' conduct aboard an NPC ship: a gun out, and theft.
 wg-crew-conduct-brandish-warn = Put that weapon away. You have ten seconds.

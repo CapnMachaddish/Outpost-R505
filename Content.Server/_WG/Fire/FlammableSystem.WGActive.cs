@@ -36,6 +36,9 @@ public sealed partial class FlammableSystem
     /// <summary>Whether the fire update is looking at this entity.</summary>
     public bool WgIsActive(EntityUid uid) => _wgActive.Contains(uid);
 
+    /// <summary>Active candidates for fire searches, or null when the full sweep is enabled.</summary>
+    internal IReadOnlySet<EntityUid>? WgActiveFlammables => _wgTrackActive ? _wgActive : null;
+
     private void WgInitializeActive()
     {
         _wgFlammableQuery = GetEntityQuery<FlammableComponent>();

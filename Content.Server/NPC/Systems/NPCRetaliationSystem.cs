@@ -51,7 +51,7 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
         if (_npcFaction.IsEntityFriendly(ent.Owner, target))
             return false;
 
-        // WOLFGATE(NpcCrew): a crewman's ship may let an attacker off, such as its Boss
+        // WOLFGATE(Numob): a module may let an attacker off, such as a ship crew its Boss
         if (WgForgiven(ent.Owner, target))
             return false;
 

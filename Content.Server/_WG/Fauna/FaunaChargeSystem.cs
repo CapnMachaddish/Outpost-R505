@@ -48,6 +48,13 @@ public sealed partial class FaunaChargeSystem : EntitySystem
         SubscribeLocalEvent<FaunaChargeComponent, StopThrowEvent>(OnChargeStop);
     }
 
+    /// <summary>End the warning without starting a charge.</summary>
+    internal void CancelWindup(Entity<FaunaChargeComponent> ent)
+    {
+        ent.Comp.PendingTarget = null;
+        _appearance.SetData(ent, FaunaChargeVisuals.Windup, Vector2.Zero);
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -59,8 +66,7 @@ public sealed partial class FaunaChargeSystem : EntitySystem
             if (comp.PendingTarget is not { } target || now < comp.ChargeAt)
                 continue;
 
-            comp.PendingTarget = null;
-            _appearance.SetData(uid, FaunaChargeVisuals.Windup, Vector2.Zero);
+            CancelWindup((uid, comp));
             if (!TerminatingOrDeleted(target)
                 && !_container.IsEntityInContainer(target)
                 && _mobState.IsAlive(uid)

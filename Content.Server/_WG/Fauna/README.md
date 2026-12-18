@@ -158,6 +158,7 @@ Fauna uses the Malo skin for its Lurker and the original Lurker sheet for its sp
 - [`Content.Server/_WG/Fauna/FaunaRockHideSystem.cs`](FaunaRockHideSystem.cs)
 - [`Content.Server/_WG/Fauna/FaunaShellComponent.cs`](FaunaShellComponent.cs)
 - [`Content.Server/_WG/Fauna/FaunaShellSystem.cs`](FaunaShellSystem.cs)
+- [`Content.Server/_WG/Fauna/FaunaShotAttemptEvent.cs`](FaunaShotAttemptEvent.cs)
 - [`Content.Server/_WG/Fauna/FaunaShoutComponent.cs`](FaunaShoutComponent.cs)
 - [`Content.Server/_WG/Fauna/FaunaShoutSystem.cs`](FaunaShoutSystem.cs)
 - [`Content.Server/_WG/Fauna/FaunaSlamComponent.cs`](FaunaSlamComponent.cs)

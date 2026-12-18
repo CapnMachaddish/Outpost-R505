@@ -13,17 +13,17 @@ using Content.Shared.Popups;
 namespace Content.Server._WG.NpcCrew.Systems;
 
 /// <summary>
-/// The surgeon at the operating table, when every pod on his home grid is busy or there is none: the same patients the
-/// pod would take, on the nearest free table. He works the pod's own triage one procedure at a time, each step a
-/// do-after with the real Shitmed step behind it, from an off-map pod that holds his tools, tray and anaesthetic. He
-/// takes off what is in the way, whole; a shock, and bleeding anywhere he hasn't opened, come first. When there is
-/// nothing more to do he takes the patient back to a bed.
+/// The surgeon at the operating table, when every pod on its home grid is busy or there is none: the same patients the
+/// pod would take, on the nearest free table. It works the pod's own triage one procedure at a time, each step a
+/// do-after with the real Shitmed step behind it, from an off-map pod that holds its tools, tray and anaesthetic. It
+/// takes off what is in the way, whole; a shock, and bleeding anywhere it hasn't opened, come first. When there is
+/// nothing more to do it takes the patient back to a bed.
 /// </summary>
 public sealed partial class WGCrewMedicSystem
 {
     [Dependency] private SurgerySystem _surgery = default!;
 
-    /// <summary>Passes of a step that change nothing before he gives the procedure up.</summary>
+    /// <summary>Passes of a step that change nothing before it gives the procedure up.</summary>
     private const int MaxTableStalls = 3;
 
     /// <summary>Looks at the next step in one go, so a run of things that no longer apply can't hang the tick.</summary>
@@ -34,7 +34,7 @@ public sealed partial class WGCrewMedicSystem
         SubscribeLocalEvent<WGCrewMedicComponent, WolfmedSurgeryToolsEvent>(OnTableTools);
     }
 
-    /// <summary>At a table his tools are his instruments' tools and tray.</summary>
+    /// <summary>At a table its tools are its instruments' tools and tray.</summary>
     private void OnTableTools(Entity<WGCrewMedicComponent> medic, ref WolfmedSurgeryToolsEvent args)
     {
         if (medic.Comp.Table != null && medic.Comp.Kit is { } kit)
@@ -52,6 +52,23 @@ public sealed partial class WGCrewMedicSystem
 
         table = free;
         return true;
+    }
+
+    /// <summary>
+    /// <see cref="NeedsOperation"/> then <see cref="NeedsTable"/> in one pass: <see cref="WGCrewMedicStage.ToPod"/>,
+    /// <see cref="WGCrewMedicStage.ToTable"/>, or <see cref="WGCrewMedicStage.None"/> when neither.
+    /// </summary>
+    private WGCrewMedicStage SurgeryTarget(Entity<WGCrewMedicComponent> medic, EntityUid patient)
+    {
+        if (!Operable(medic, patient))
+            return WGCrewMedicStage.None;
+
+        if (FreePod(medic, patient) is { } pod)
+            return WouldOperate(medic, pod, patient) ? WGCrewMedicStage.ToPod : WGCrewMedicStage.None;
+
+        return FreeTable(medic, patient) != null && Instruments(medic) is { } kit && WouldOperate(medic, kit, patient)
+            ? WGCrewMedicStage.ToTable
+            : WGCrewMedicStage.None;
     }
 
     /// <summary>The nearest anchored operating table on the surgeon's home grid that is empty or already holds the patient.</summary>
@@ -93,7 +110,7 @@ public sealed partial class WGCrewMedicSystem
         return best;
     }
 
-    /// <summary>His instruments, made the first time he needs them.</summary>
+    /// <summary>Its instruments, made the first time it needs them.</summary>
     private Entity<AutodocComponent>? Instruments(Entity<WGCrewMedicComponent> medic)
     {
         if (medic.Comp.Kit is not { } kit || TerminatingOrDeleted(kit))
@@ -129,7 +146,7 @@ public sealed partial class WGCrewMedicSystem
         return true;
     }
 
-    /// <summary>One look at the table: the next step, or the patient back to a bed. False while he stays to work.</summary>
+    /// <summary>One look at the table: the next step, or the patient back to a bed. False while it stays to work.</summary>
     private bool AtTable(Entity<WGCrewMedicComponent> medic, EntityUid patient)
     {
         if (!_interaction.InRangeUnobstructed(medic.Owner, patient, Reach))
@@ -141,7 +158,7 @@ public sealed partial class WGCrewMedicSystem
             return false;
         }
 
-        if (BleedOutsideTheCut(patient, out var bleeding) is { } dressing)
+        if (BleedAction(patient, true, out var bleeding) is { } dressing)
         {
             Start(medic, patient, dressing, bleeding);
             return false;
@@ -153,7 +170,7 @@ public sealed partial class WGCrewMedicSystem
             return true;
         }
 
-        // An incision or a cautery's burn lands a moment behind its step, and it is his own work, not new work.
+        // An incision or a cautery's burn lands a moment behind its step, and it is its own work, not new work.
         if (medic.Comp.Operations > 0)
             _autodoc.MarkHandWounds(kit, patient);
 
@@ -170,13 +187,16 @@ public sealed partial class WGCrewMedicSystem
         return false;
     }
 
-    /// <summary>A tourniquet or dressing needed on a part he hasn't opened; his own incisions are the operation's to close.</summary>
-    private WGCrewMedicAction? BleedOutsideTheCut(EntityUid patient, out EntityUid? part)
+    /// <summary>
+    /// A tourniquet for a limb's arterial bleed, else a dressing for any bleed, with the part it is for. With
+    /// <paramref name="skipOpen"/> a part it has opened is passed over: its own incisions are the operation's to close.
+    /// </summary>
+    private WGCrewMedicAction? BleedAction(EntityUid patient, bool skipOpen, out EntityUid? part)
     {
         part = null;
         foreach (var (id, _) in _body.WgSeverable(patient))
         {
-            if (HasComp<IncisionOpenComponent>(id))
+            if (skipOpen && HasComp<IncisionOpenComponent>(id))
                 continue;
 
             if (_bleeding.HasUndressableBleed(id) && !_bleeding.IsTiedOff(id))
@@ -188,7 +208,10 @@ public sealed partial class WGCrewMedicSystem
 
         foreach (var (id, _) in _body.GetBodyChildren(patient))
         {
-            if (!HasComp<IncisionOpenComponent>(id) && _bleeding.GetPartRate(id) > 0f && _bleeding.CanDressBleeding(id))
+            if (skipOpen && HasComp<IncisionOpenComponent>(id))
+                continue;
+
+            if (_bleeding.GetPartRate(id) > 0f && _bleeding.CanDressBleeding(id))
             {
                 part = id;
                 return WGCrewMedicAction.Dress;
@@ -289,21 +312,9 @@ public sealed partial class WGCrewMedicSystem
     private void StartStep(Entity<WGCrewMedicComponent> medic, EntityUid patient, WGCrewTableStep step)
     {
         var seconds = MathF.Max(0.1f, step.Seconds * medic.Comp.TableSpeed);
-        var args = new DoAfterArgs(EntityManager, medic, TimeSpan.FromSeconds(seconds), new WGCrewMedicDoAfterEvent(), medic, target: patient)
-        {
-            BreakOnMove = true,
-            BreakOnDamage = true,
-            DistanceThreshold = 2f,
-            NeedHand = false,
-            BlockDuplicate = true,
-        };
-
-        if (!_doAfter.TryStartDoAfter(args, out var id))
+        if (!TryStartTreatment(medic, patient, TimeSpan.FromSeconds(seconds), WGCrewMedicAction.TableSurgery))
             return;
 
-        medic.Comp.Busy = true;
-        medic.Comp.Treatment = id;
-        medic.Comp.Action = WGCrewMedicAction.TableSurgery;
         medic.Comp.Step = step;
         _popup.PopupEntity(Loc.GetString("wg-crew-surgeon-table-step", ("medic", medic.Owner), ("patient", patient), ("part", step.Part)),
             patient, PopupType.Small);
@@ -361,7 +372,7 @@ public sealed partial class WGCrewMedicSystem
             TakeHold(medic, patient);
     }
 
-    /// <summary>Stops work at the table: the patient wakes, and his instruments are cleared for the next one.</summary>
+    /// <summary>Stops work at the table: the patient wakes, and its instruments are cleared for the next one.</summary>
     private void LeaveTable(Entity<WGCrewMedicComponent> medic)
     {
         if (medic.Comp.Table == null)

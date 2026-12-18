@@ -5,7 +5,7 @@ using Robust.Shared.Map;
 namespace Content.Server._WG.NpcCrew.Components;
 
 /// <summary>
-/// A crewman that can fly the ship: the helm it takes and the orders it flies once there. Worked by
+/// A crewman that can fly the ship: the shuttle console it takes and the orders it flies once there. Worked by
 /// <c>WGPilotDutySystem</c> when the crewman's duty is Pilot.
 /// </summary>
 [RegisterComponent]
@@ -63,7 +63,7 @@ public sealed partial class WGPilotDutyComponent : Component
     public Angle? HeadingOverride;
     public bool CorrectingHold;
 
-    /// <summary>Assigned helm. Null takes the nearest powered shuttle console on the crewman's grid.</summary>
+    /// <summary>Assigned shuttle console. Null takes the nearest powered shuttle console on the crewman's grid.</summary>
     [DataField]
     public EntityUid? Console;
 
@@ -162,7 +162,7 @@ public sealed partial class WGPilotDutyComponent : Component
     [ViewVariables]
     public EntityUid? DockCollision;
 
-    /// <summary>Whether the crewman holds the helm and is steering.</summary>
+    /// <summary>Whether the crewman holds the shuttle console and is steering.</summary>
     [ViewVariables]
     public bool AtHelm;
 
@@ -187,7 +187,7 @@ public sealed partial class WGPilotDutyComponent : Component
     public bool Docked;
     public TimeSpan NextDockCheck;
 
-    /// <summary>Whether the held helm was in reach and unobstructed at the last check.</summary>
+    /// <summary>Whether the held shuttle console was in reach and unobstructed at the last check.</summary>
     public bool HelmInReach;
     public TimeSpan NextReachCheck;
 

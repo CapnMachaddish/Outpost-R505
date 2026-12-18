@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server._WG.Numob.HTN;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN.PrimitiveTasks;
 using Robust.Shared.Timing;
@@ -10,13 +11,19 @@ namespace Content.Server._WG.NpcSquads;
 /// Valid while a squad member has not reached where he was ordered; it comes before the fight in his plan, so he runs
 /// there first.
 /// </summary>
+[NumobRequires(typeof(WGSquadMemberComponent))]
 public sealed partial class WGSquadMoveOperator : HTNOperator
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    public const string TargetKey = "WGSquadMove";
-    public const string RangeKey = "WGSquadMoveRange";
+    /// <summary>Blackboard key for the ordered position.</summary>
+    [DataField, NumobKey(true)]
+    public string TargetKey = "WGSquadMove";
+
+    /// <summary>Blackboard key for the distance at which the member stops.</summary>
+    [DataField, NumobKey(true)]
+    public string RangeKey = "WGSquadMoveRange";
 
     public override async Task<(bool Valid, Dictionary<string, object>? Effects)> Plan(NPCBlackboard blackboard, CancellationToken cancelToken)
     {

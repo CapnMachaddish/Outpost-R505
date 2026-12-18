@@ -607,6 +607,8 @@ public sealed class EnvironmentTest
         {
             Assert.That(started, Is.True, "the Director wouldn't send anyone for the corpse.");
             Assert.That(entMan.HasComponent<WGRemadeHaulComponent>(hauler), Is.True);
+            // The body can shift after the order. The hauler must follow it to its new position.
+            transforms.SetCoordinates(corpse, At(map, -8, 14));
         });
 
         var state = entMan.GetComponent<WGVentStateComponent>(scion);

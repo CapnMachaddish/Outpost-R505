@@ -50,7 +50,7 @@ public sealed partial class WGEncounterTest
         while (query.MoveNext(out var uid, out var member, out var xform))
         {
             if (member.Group == ship.Group && xform.GridUid == ship.Grid
-                && (duty == null ? WGCrewSystem.IsFighter(member) : member.Duty == duty))
+                && (duty == null ? Server.System<WGCrewSystem>().IsFighter(uid, member) : member.Duty == duty))
                 return uid;
         }
 
@@ -60,11 +60,7 @@ public sealed partial class WGEncounterTest
 
     private bool Remembers(EntityUid crewman, EntityUid attacker)
     {
-        if (!SEntMan.TryGetComponent<NPCRetaliationComponent>(crewman, out var retaliation))
-            return false;
-
-        var memories = retaliation.AttackMemories;
-        return memories.ContainsKey(attacker);
+        return Server.System<WGCrewSystem>().HasGrudge(crewman, attacker);
     }
 
     [Test]
@@ -112,6 +108,8 @@ public sealed partial class WGEncounterTest
         await Server.WaitAssertion(() =>
         {
             guard = CrewOf(ship);
+            // Keep the witness on post for the entire warning.
+            Server.System<Robust.Shared.Physics.Systems.SharedPhysicsSystem>().SetBodyType(guard, Robust.Shared.Physics.BodyType.Static);
             // A player's body is a mob; the bare test body is not.
             SEntMan.EnsureComponent<MobStateComponent>(SPlayer);
             Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, SEntMan.GetComponent<TransformComponent>(guard).Coordinates);

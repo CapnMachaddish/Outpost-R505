@@ -1,3 +1,4 @@
+using System.Globalization;
 using Prometheus;
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
@@ -121,18 +122,19 @@ public sealed class WGGcWatchSystem : EntitySystem
         var paused = after.Pause - before.Pause;
         var share = gap > TimeSpan.Zero ? paused / gap : 0;
         var cause = share >= 0.5 ? "mostly garbage collection" : "not garbage collection";
-        return $"Server stalled {gap.TotalSeconds:F1} s between ticks, {cause}: GC paused {paused.TotalMilliseconds:F0} ms " +
+        // A log line for operators: the same on every host, whatever its locale.
+        return string.Create(CultureInfo.InvariantCulture, $"Server stalled {gap.TotalSeconds:F1} s between ticks, {cause}: GC paused {paused.TotalMilliseconds:F0} ms " +
                $"({Collections(before, after)}); heap {Mb(after.HeapBytes)} MB, gen2 {Mb(after.Gen2Bytes)} MB, " +
-               $"large objects {Mb(after.LargeBytes)} MB.";
+               $"large objects {Mb(after.LargeBytes)} MB.");
     }
 
     /// <summary>Collector pauses over a stretch of normal ticks.</summary>
     public static string PauseReport(TimeSpan over, WGGcReading before, WGGcReading after)
     {
         var paused = after.Pause - before.Pause;
-        return $"GC paused the server {paused.TotalMilliseconds:F0} ms in {over.TotalSeconds:F1} s " +
+        return string.Create(CultureInfo.InvariantCulture, $"GC paused the server {paused.TotalMilliseconds:F0} ms in {over.TotalSeconds:F1} s " +
                $"({Collections(before, after)}); heap {Mb(after.HeapBytes)} MB, gen2 {Mb(after.Gen2Bytes)} MB, " +
-               $"large objects {Mb(after.LargeBytes)} MB.";
+               $"large objects {Mb(after.LargeBytes)} MB.");
     }
 
     private static string Collections(WGGcReading before, WGGcReading after) =>

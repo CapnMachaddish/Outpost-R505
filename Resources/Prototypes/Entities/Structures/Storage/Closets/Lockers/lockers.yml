@@ -331,6 +331,9 @@
   parent: LockerBaseSecure
   name: gun safe
   components:
+  # WOLFGATE(Numob): an armory NPCs know on their grid
+  - type: MobPlace
+    kinds: [ WGPlaceArmory ]
   - type: Sprite
     sprite: _WG/Resprites/Wizden/Storage/Closets/armory-secure-gunsafe.rsi
     layers:

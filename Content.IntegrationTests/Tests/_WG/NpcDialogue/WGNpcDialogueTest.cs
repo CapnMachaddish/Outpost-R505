@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
@@ -8,13 +9,18 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.NpcDialogue;
 using Content.Server._WG.NpcDialogue.Components;
 using Content.Server._WG.NpcDialogue.Systems;
+using Content.Server._WG.Numob;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.CombatMode.Pacification;
+using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Prototypes;
+using Content.Shared.NPC.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -193,23 +199,42 @@ public sealed class WGNpcDialogueTest : InteractionTest
     public async Task SurrenderStandsCrewDownAndBetrayalEndsIt()
     {
         var (encounter, intruder) = await Spawn(new Vector2(35000, 31000), 800f);
+        EntityUid ally = default;
+        EntityUid stranger = default;
         await Server.WaitAssertion(() =>
         {
             var ship = Ship(encounter);
             var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
+            // A numob mob aboard on the crew's side, and one that is not.
+            var factions = Server.System<NpcFactionSystem>();
+            var aboard = SEntMan.GetComponent<TransformComponent>(Crew(ship).First().Uid).Coordinates;
+            ally = SEntMan.SpawnAtPosition("MobCow", aboard);
+            stranger = SEntMan.SpawnAtPosition("MobCow", aboard);
+            SEntMan.EnsureComponent<NumobComponent>(ally);
+            SEntMan.EnsureComponent<NumobComponent>(stranger);
+            factions.ClearFactions(ally);
+            factions.AddFactions(ally, new HashSet<ProtoId<NpcFactionPrototype>>(SEntMan.GetComponent<NpcFactionMemberComponent>(Crew(ship).First().Uid).Factions));
+            factions.ClearFactions(stranger);
+            factions.AddFaction(stranger, "SimpleHostile");
+
             Assert.That(Server.System<WGShipSurrenderSystem>().Surrender((encounter, comp), ship, intruder), Is.True);
             Assert.That(ship.Surrendered, Is.True);
             Assert.That(SEntMan.HasComponent<WGCrewSurrenderedComponent>(ship.Grid), Is.True);
             Assert.That(Server.System<WGEncounterSystem>().InFight(ship), Is.False, "A surrendered ship is out of the fight.");
 
+            var commands = Server.System<MobCommandSystem>();
             var crew = Crew(ship);
             Assert.That(crew, Is.Not.Empty);
             foreach (var (uid, member) in crew)
             {
-                Assert.That(member.Engagement, Is.EqualTo(WGCrewEngagement.Never), $"{SEntMan.ToPrettyString(uid)} stands down.");
+                Assert.That(Server.System<WGCrewSystem>().GetEngagement(uid), Is.EqualTo(MobEngagement.Never), $"{SEntMan.ToPrettyString(uid)} stands down.");
                 Assert.That(member.Duty, Is.Not.EqualTo(WGCrewDuties.Gunnery), "Nobody stays on the guns.");
                 Assert.That(SEntMan.HasComponent<PacifiedComponent>(uid), Is.True);
+                Assert.That(commands.Kind(uid), Is.EqualTo(MobCommandKind.StandDown), $"{SEntMan.ToPrettyString(uid)} has no stand-down order.");
             }
+
+            Assert.That(commands.Kind(ally), Is.EqualTo(MobCommandKind.StandDown), "a mob on the crew's side keeps fighting");
+            Assert.That(commands.Kind(stranger), Is.EqualTo(MobCommandKind.None), "a mob not on the crew's side was stood down");
         });
 
         await RunTicks(30);
@@ -227,10 +252,13 @@ public sealed class WGNpcDialogueTest : InteractionTest
             Assert.That(SEntMan.HasComponent<WGCrewSurrenderedComponent>(ship.Grid), Is.False);
             foreach (var (uid, member) in Crew(ship))
             {
-                Assert.That(member.Engagement, Is.Not.EqualTo(WGCrewEngagement.Never), $"{SEntMan.ToPrettyString(uid)} fights again.");
+                Assert.That(Server.System<WGCrewSystem>().GetEngagement(uid), Is.Not.EqualTo(MobEngagement.Never), $"{SEntMan.ToPrettyString(uid)} fights again.");
                 Assert.That(SEntMan.HasComponent<PacifiedComponent>(uid), Is.False);
                 Assert.That(SEntMan.HasComponent<WGSurrenderedCrewComponent>(uid), Is.False);
+                Assert.That(Server.System<MobCommandSystem>().Kind(uid), Is.EqualTo(MobCommandKind.None), "the stand-down order outlived the surrender");
             }
+
+            Assert.That(Server.System<MobCommandSystem>().Kind(ally), Is.EqualTo(MobCommandKind.None), "the ally's stand-down outlived the surrender");
         });
         await End(encounter, intruder);
     }

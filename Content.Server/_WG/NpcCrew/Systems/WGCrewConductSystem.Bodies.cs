@@ -6,8 +6,8 @@ using Robust.Shared.Player;
 namespace Content.Server._WG.NpcCrew.Systems;
 
 /// <summary>
-/// A player seen hauling one of the crew's downed or dead, by pulling or carrying, is told to put him down and has
-/// <see cref="HaulTime"/> to do it before the crew turn on him. The ship's command can let him, as with a gun.
+/// A player seen hauling one of the crew's downed or dead, by pulling or carrying, is told to put it down and has
+/// <see cref="HaulTime"/> to do it before the crew turn on it. The ship's command can let it, as with a gun.
 /// </summary>
 public sealed partial class WGCrewConductSystem
 {
@@ -91,7 +91,7 @@ public sealed partial class WGCrewConductSystem
             _hauling[key] = (warning.Deadline, true);
             Say(speaker, "wg-crew-conduct-haul-hostile");
             _crew.AnswerAttack(key.Grid, key.Group, key.Player);
-            Log.Info($"{ToPrettyString(key.Player)} kept hauling a downed crewman aboard {ToPrettyString(key.Grid)}; crew {key.Group} turned hostile.");
+            Log.Debug($"{ToPrettyString(key.Player)} kept hauling a downed crewman aboard {ToPrettyString(key.Grid)}; crew {key.Group} turned hostile.");
         }
     }
 }

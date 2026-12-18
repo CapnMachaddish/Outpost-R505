@@ -24,6 +24,34 @@ public enum WGRemadeMode : byte
     Guard,
 }
 
+/// <summary>What the Director has one of the Remade doing right now, as its behaviour tree reads it.</summary>
+public enum WGRemadeOrder : byte
+{
+    /// <summary>Nothing: it has no Director, is in the vents, or is already at its work.</summary>
+    None,
+
+    /// <summary>Going where it last heard or sensed the crew.</summary>
+    Hunt,
+
+    /// <summary>Keeping its distance from the crewman it follows.</summary>
+    Stalk,
+
+    /// <summary>Making for a vent to get away.</summary>
+    Retreat,
+
+    /// <summary>An Infector on its way to raise a growth.</summary>
+    Raise,
+
+    /// <summary>On its way to a corpse it was sent to drag off.</summary>
+    Fetch,
+
+    /// <summary>Dragging the corpse to a vent.</summary>
+    Drag,
+
+    /// <summary>A guard on its rounds by the stone.</summary>
+    Guard,
+}
+
 /// <summary>The Director's hold on one Remade: what it knows, where it is going and what it is up to.</summary>
 [RegisterComponent]
 public sealed partial class WGRemadeBehaviourComponent : Component

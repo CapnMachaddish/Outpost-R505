@@ -9,7 +9,7 @@ namespace Content.Server._WG.NpcCrew.Components;
 [RegisterComponent]
 public sealed partial class WGCrewPatrolOrdersComponent : Component
 {
-    /// <summary>The points he walks in turn; empty keeps him at his post.</summary>
+    /// <summary>The points it walks in turn; empty keeps it at its post.</summary>
     [DataField]
     public List<EntityCoordinates> Route = new();
 

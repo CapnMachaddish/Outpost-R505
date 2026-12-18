@@ -16,9 +16,9 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// <summary>
 /// M3: the surgeon runs the autodoc. A bed patient the pod could help (anyone missing a limb or an organ, and the down,
 /// the dead who could still be revived, and the badly hurt when the pod's triage plan has work for them) is taken to the
-/// nearest free autodoc on the surgeon's home grid and put in it. He keeps its reservoirs full, puts the limb or organ
-/// the patient lacks in its tray (the species' own, from his stock), lets it plan its triage and starts it, and answers
-/// it when it asks for a part. When it has nothing more to do he takes the patient out and back to a bed.
+/// nearest free autodoc on the surgeon's home grid and put in it. It keeps its reservoirs full, puts the limb or organ
+/// the patient lacks in its tray (the species' own, from its stock), lets it plan its triage and starts it, and answers
+/// it when it asks for a part. When it has nothing more to do it takes the patient out and back to a bed.
 /// </summary>
 public sealed partial class WGCrewMedicSystem
 {
@@ -74,7 +74,7 @@ public sealed partial class WGCrewMedicSystem
         if (!_operationChecks.TryGetValue(patient, out var check) || now >= check.Until)
         {
             var needs = Missing(pod, patient, out _) != null
-                        || (_mobState.IsDead(patient) || _life.InArrest(patient) || Down(patient) || Serious(medic.Comp, patient))
+                        || (_mobState.IsDead(patient) || _life.InArrest(patient) || IsDown(patient) || Serious(medic.Comp, patient))
                         && _autodoc.Plan(pod, patient, preview: true).Count > 0;
             check = (now + OperationCheckGap, needs);
             _operationChecks[patient] = check;
@@ -223,14 +223,26 @@ public sealed partial class WGCrewMedicSystem
     /// <summary>Off the bed and to the pod: put in at once when it is in reach, otherwise dragged there.</summary>
     private bool TakeToPod(Entity<WGCrewMedicComponent> medic, EntityUid patient, EntityUid pod)
     {
-        if (!TryComp<AutodocComponent>(pod, out var comp))
+        if (!HasComp<AutodocComponent>(pod))
             return true;
 
-        medic.Comp.Destination = pod;
         Say(medic, "wg-crew-surgeon-take-in");
-        _buckle.TryUnbuckle(patient, medic, popup: false);
-        if (_interaction.InRangeUnobstructed(medic.Owner, pod, Reach))
-            return Deliver(medic, patient, (pod, comp));
+        return HeadFor(medic, patient, pod, unbuckle: true, patientInReach: false);
+    }
+
+    /// <summary>
+    /// Sets off with the patient for a bed, drawer, pod or table: puts them in it when it is in reach (and the patient
+    /// too, with <paramref name="patientInReach"/>), otherwise takes hold to drag them there. False when it stays to work.
+    /// </summary>
+    private bool HeadFor(Entity<WGCrewMedicComponent> medic, EntityUid patient, EntityUid destination, bool unbuckle, bool patientInReach)
+    {
+        medic.Comp.Destination = destination;
+        if (unbuckle)
+            _buckle.TryUnbuckle(patient, medic, popup: false);
+
+        if (_interaction.InRangeUnobstructed(medic.Owner, destination, Reach)
+            && (!patientInReach || _interaction.InRangeUnobstructed(medic.Owner, patient, Reach)))
+            return Arrive(medic, patient, destination);
 
         TakeHold(medic, patient);
         return true;
@@ -267,11 +279,11 @@ public sealed partial class WGCrewMedicSystem
         switch (comp.State)
         {
             case AutodocState.Waiting:
-                // Clothing in the way: off by his hands and onto the floor, before the pod's shears cut it up.
+                // Clothing in the way: off by its hands and onto the floor, before the pod's shears cut it up.
                 if (comp.BlockedReason == StepInvalidReason.Armor)
                     _autodoc.TakeOffBlocking(pod, medic, patient);
                 else if (comp.Pending is { Kind: AutodocRequirementKind.Item } && comp.BlockedReason == null)
-                    _autodoc.Abort(pod); // something for a cavity: not his to supply
+                    _autodoc.Abort(pod); // something for a cavity: not the medic's to supply
                 else if (comp.Pending is { Kind: AutodocRequirementKind.Part or AutodocRequirementKind.Organ } pending)
                     StockTray(pod, patient, pending);
                 return false;
@@ -335,8 +347,8 @@ public sealed partial class WGCrewMedicSystem
     }
 
     /// <summary>
-    /// Fills the pod's reservoirs from his stock: an empty slot gets its bottle, unless the last one he put there is
-    /// still around somewhere, and his kind of bottle is refilled while it holds nothing but what he puts in it.
+    /// Fills the pod's reservoirs from its stock: an empty slot gets its bottle, unless the last one it put there is
+    /// still around somewhere, and its kind of bottle is refilled while it holds nothing but what it puts in it.
     /// </summary>
     public void TopUp(Entity<WGCrewMedicComponent> medic, Entity<AutodocComponent> pod)
     {

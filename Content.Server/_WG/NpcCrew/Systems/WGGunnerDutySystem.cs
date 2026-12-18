@@ -27,8 +27,17 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.NpcCrew.Systems;
 
 /// <summary>Runs ship targeting only while a living gunner operates an available console.</summary>
-public sealed partial class WGGunnerDutySystem : EntitySystem
+public sealed partial class WGGunnerDutySystem : EntitySystem, IWGCrewConsoleDuty
 {
+    string IWGCrewConsoleDuty.Duty => WGCrewDuties.Gunnery;
+    string IWGCrewConsoleDuty.ConsoleKey => ConsoleKey;
+    string IWGCrewConsoleDuty.CoordinatesKey => CoordinatesKey;
+    bool IWGCrewConsoleDuty.TryFindConsole(EntityUid mob, bool any, out EntityUid console) => TryFindConsole(mob, out console);
+    bool IWGCrewConsoleDuty.TakeConsole(EntityUid mob, EntityUid console) => TryTakeConsole(mob, console);
+    bool IWGCrewConsoleDuty.AtConsole(EntityUid mob) => TryComp<WGGunnerDutyComponent>(mob, out var duty) && duty.AtConsole;
+    bool IWGCrewConsoleDuty.KeepsOnFailure(EntityUid mob) => true;
+    void IWGCrewConsoleDuty.ReleaseConsole(EntityUid mob) => Release(mob);
+
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGHackHarpoonSystem _hack = default!;
     [Dependency] private WGCrewSparedSystem _spared = default!;
@@ -41,6 +50,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
     [Dependency] private ShipTargetingSystem _targeting = default!;
     [Dependency] private PowerReceiverSystem _power = default!;
     [Dependency] private NPCCombatSystem _npcCombat = default!;
+    [Dependency] private Content.Server._WG.Numob.NumobSystem _numob = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
@@ -63,14 +73,14 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
     private readonly Dictionary<EntityUid, (TimeSpan Next, EntityUid? Target)> _selections = new();
     private readonly HashSet<EntityUid> _driven = new();
 
-    /// <summary>How often a gunner shares his guns out among his targets.</summary>
+    /// <summary>How often a gunner shares its guns out among its targets.</summary>
     private static readonly TimeSpan BatteryInterval = TimeSpan.FromSeconds(1);
 
-    /// <summary>The most ships one gunner fires on at once, and the guns he wants on each before he takes on another.</summary>
+    /// <summary>The most ships one gunner fires on at once, and the guns it wants on each before it takes on another.</summary>
     private const int MaxTargets = 4;
     private const int GunsPerTarget = 2;
 
-    /// <summary>Per gunner: his guns, shared out among the ships he fires on. The first is the one he chose.</summary>
+    /// <summary>Per gunner: its guns, shared out among the ships it fires on. The first is the one it chose.</summary>
     private readonly Dictionary<EntityUid, (TimeSpan Next, List<(EntityUid Target, List<EntityUid> Guns)> Groups)> _batteries = new();
 
     public override void Initialize()
@@ -135,9 +145,18 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
     public bool TryTakeConsole(EntityUid mob, EntityUid console)
     {
         if (!TryComp<WGGunnerDutyComponent>(mob, out var duty) || Transform(mob).GridUid is not { } grid
-            || !_npcCombat.CanNpcShoot(mob) || HasComp<ActorComponent>(mob) || !Usable(console, grid, mob)
-            || !_interaction.InRangeUnobstructed(mob, console))
+            || HasComp<ActorComponent>(mob))
             return false;
+
+        var refused = !_npcCombat.CanNpcShoot(mob) ? "cannot-attack"
+            : !Usable(console, grid, mob) ? "unusable"
+            : !_interaction.InRangeUnobstructed(mob, console) ? "out-of-reach"
+            : null;
+        if (refused != null)
+        {
+            _numob.TraceNote(mob, "console-refused", $"{GetNetEntity(console).Id} {refused}");
+            return false;
+        }
         if (duty.AtConsole && duty.Console is { } previous && previous != console
             && _occupants.TryGetValue(previous, out var holder) && holder == mob)
             _occupants.Remove(previous);
@@ -145,7 +164,6 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
         duty.AtConsole = true;
         _occupants[console] = mob;
         EntityManager.System<WGCrewRoutineSystem>().Face(mob, console);
-        EntityManager.System<WGCrewSpeechSystem>().Say(mob, "gunnery");
         return true;
     }
 
@@ -272,12 +290,12 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
         }
     }
 
-    /// <summary>The costlier checks that a gunner still holds his post, run at the selection pace.</summary>
+    /// <summary>The costlier checks that a gunner still holds its post, run at the selection pace.</summary>
     private bool HoldsPost(EntityUid uid, WGGunnerDutyComponent duty, HTNComponent htn, EntityUid console, EntityUid grid, TimeSpan now)
     {
         duty.NextPostCheck = now + SelectionInterval;
         return _npcCombat.CanNpcShoot(uid) && Usable(console, grid, uid) && _interaction.InRangeUnobstructed(uid, console)
-               && (htn.Plan is not { } plan || plan.Tasks.Any(task => task.Operator is WGTakeGunneryOperator));
+               && (htn.Plan is not { } plan || plan.Tasks.Any(task => task.Operator is WGTakeConsoleOperator { Console: WGCrewConsole.Gunnery }));
     }
 
     /// <summary>Where the guns are laid on a ship, in its own frame: off it by the gunner's error, and well clear for a warning shot.</summary>
@@ -379,7 +397,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
         return groups;
     }
 
-    /// <summary>The ships a gunner is firing on right now, his chosen target first, with the guns on each.</summary>
+    /// <summary>The ships a gunner is firing on right now, its chosen target first, with the guns on each.</summary>
     public IReadOnlyList<(EntityUid Target, List<EntityUid> Guns)> Batteries(EntityUid gunner)
     {
         return _batteries.TryGetValue(gunner, out var battery) ? battery.Groups : Array.Empty<(EntityUid, List<EntityUid>)>();

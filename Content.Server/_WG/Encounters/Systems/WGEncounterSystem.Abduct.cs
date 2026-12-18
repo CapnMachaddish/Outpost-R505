@@ -4,6 +4,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Hailing;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.Hailing;
 using Content.Shared._WG.NpcCrew;
@@ -215,8 +216,8 @@ public sealed partial class WGEncounterSystem
             if (member.Group != ship.Group)
                 continue;
 
-            abduct.Truce[uid] = (member.Engagement, rules.Boarding, rules.Docking);
-            member.Engagement = WGCrewEngagement.Never;
+            abduct.Truce[uid] = (_crew.GetEngagement(uid), rules.Boarding, rules.Docking);
+            _crew.SetEngagement((uid, member), MobEngagement.Never);
             rules.Boarding = WGCrewSecurityResponse.Ignore;
             rules.Docking = WGCrewSecurityResponse.Ignore;
             _crewSecurity.Reset(uid);
@@ -266,7 +267,7 @@ public sealed partial class WGEncounterSystem
         foreach (var (uid, rules) in abduct.Truce)
         {
             if (TryComp<WGCrewComponent>(uid, out var member))
-                member.Engagement = rules.Engagement;
+                _crew.SetEngagement((uid, member), rules.Engagement);
             if (TryComp<WGCrewSecurityComponent>(uid, out var security))
             {
                 security.Boarding = rules.Boarding;

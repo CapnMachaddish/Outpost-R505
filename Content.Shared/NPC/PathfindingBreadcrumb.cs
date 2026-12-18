@@ -59,7 +59,9 @@ public struct PathfindingData : IEquatable<PathfindingData>
     public int CollisionMask;
     public float Damage;
 
-    public bool IsFreeSpace => (Flags == PathfindingBreadcrumbFlag.None && Damage.Equals(0f));
+    // WOLFGATE(Numob): a hazard tile is still open floor, only numob's routes avoid it
+    // public bool IsFreeSpace => (Flags == PathfindingBreadcrumbFlag.None && Damage.Equals(0f));
+    public bool IsFreeSpace => ((Flags & ~PathfindingBreadcrumbFlag.Hazard) == PathfindingBreadcrumbFlag.None && Damage.Equals(0f));
 
     public PathfindingData(PathfindingBreadcrumbFlag flag, int layer, int mask, float damage)
     {
@@ -121,6 +123,12 @@ public enum PathfindingBreadcrumbFlag : ushort
     /// </summary>
     Climb = 1 << 4,
 
-    // WOLFGATE(NpcCrew): nothing blocks it but loose crates that can be shoved aside.
+    // WOLFGATE(Numob): nothing blocks it but loose crates that can be shoved aside.
     Movable = 1 << 5,
+
+    // WOLFGATE(Numob): an anchored hazard such as lava stands here; it costs more only for paths that ask to avoid it.
+    Hazard = 1 << 6,
+
+    // WOLFGATE(Numob): a closed door nobody opens by hand, bump or pry stands here.
+    Sealed = 1 << 7,
 }

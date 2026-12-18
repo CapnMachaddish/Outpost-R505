@@ -194,36 +194,13 @@ public sealed partial class WGRemadeDirectorSystem
                 continue;
             }
 
-            if (haul.Phase == WGHaulPhase.Fetch)
-            {
-                if (!Arrived(uid, Transform(haul.Corpse).Coordinates, HaulReach))
-                {
-                    if (behaviour.Known == null)
-                        SetKnown(uid, behaviour, Transform(haul.Corpse).Coordinates, now);
-
-                    continue;
-                }
-
-                if (!_pulling.TryStartPull(uid, haul.Corpse))
-                {
-                    AbortHaul(uid, haul, behaviour);
-                    continue;
-                }
-
-                haul.Phase = WGHaulPhase.Drag;
-                SetKnown(uid, behaviour, Transform(haul.Vent).Coordinates, now);
-                continue;
-            }
-
-            if (!Arrived(uid, Transform(haul.Vent).Coordinates, HaulVentReach))
-            {
-                if (behaviour.Known == null)
-                    SetKnown(uid, behaviour, Transform(haul.Vent).Coordinates, now);
-
-                continue;
-            }
-
-            Stash(uid, haul, behaviour, now);
+            // Taking hold of the body and going in with it are the hauler's own steps once it stands there (TakeCorpse and
+            // StashCorpse, its Fetch and Drag steps); this keeps it pointed.
+            var goal = haul.Phase == WGHaulPhase.Fetch ? haul.Corpse : haul.Vent;
+            var at = Transform(goal).Coordinates;
+            // A loose body may have moved since the fetch was ordered.
+            if (behaviour.Known is not { } known || !known.TryDistance(EntityManager, at, out var drift) || drift > ReachSlack)
+                SetKnown(uid, behaviour, at, now);
         }
     }
 

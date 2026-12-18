@@ -66,7 +66,11 @@ public sealed class WGStuckBreakerSystem : EntitySystem
 
     private void Check(EntityUid uid, WGStuckBreakerComponent comp, NPCSteeringComponent steering, TransformComponent xform, TimeSpan now)
     {
+        if (!steering.Coordinates.IsValid(EntityManager))
+            return;
+
         var pos = _transform.GetWorldPosition(xform);
+        var goal = _transform.ToMapCoordinates(steering.Coordinates);
         var rested = now - comp.Seen > TimeSpan.FromSeconds(1);
         comp.Seen = now;
 
@@ -77,7 +81,8 @@ public sealed class WGStuckBreakerSystem : EntitySystem
             || _mobState.IsIncapacitated(uid)
             || HasComp<WGRemadePlayingDeadComponent>(uid)
             || !_blocker.CanMove(uid)
-            || (pos - comp.Anchor).Length() >= comp.MoveDistance)
+            // Sliding along a barrier can leave the mob just as far from its target.
+            || Vector2.Distance(comp.Anchor, goal.Position) - Vector2.Distance(pos, goal.Position) >= comp.MoveDistance)
         {
             comp.Anchor = pos;
             comp.Since = now;
@@ -90,7 +95,6 @@ public sealed class WGStuckBreakerSystem : EntitySystem
         if (stuck < comp.StuckTime)
             return;
 
-        var goal = _transform.ToMapCoordinates(steering.Coordinates);
         if (goal.MapId != xform.MapID || (goal.Position - pos).Length() < MinGoal)
             return;
 

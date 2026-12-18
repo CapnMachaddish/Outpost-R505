@@ -1,0 +1,12 @@
+cmd-numob-desc = Shows the family and traits numob gave a mob, and its recent decisions.
+cmd-numob-help = Usage: numob <entity uid> [why [off]], numob stats or numob barks. With why, also explains its branch choices and records how its next plans are chosen and end; why off stops recording.
+cmd-numob-stats = Numob work over {$seconds} seconds, {$awake} mobs awake:
+cmd-numob-bad-entity = "{$entity}" is not an entity.
+cmd-numob-not-mob = Entity {$entity} has no Numob component.
+cmd-numob-count = {$kind}: {$count}
+cmd-numob-phase = Group phase: {$phase}.
+cmd-numob-why-on = Recording the plans of {$entity}; run numob {$entity} why again to read them, or numob {$entity} why off to stop.
+cmd-numob-why-off = Stopped recording the plans of {$entity}.
+cmd-numob-hint-entity = <entity uid>
+cmd-numob-hint-why = why, to explain and record its plans
+cmd-numob-hint-off = off, to stop recording

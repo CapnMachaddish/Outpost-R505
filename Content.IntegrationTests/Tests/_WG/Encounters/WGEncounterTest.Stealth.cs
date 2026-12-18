@@ -46,6 +46,8 @@ public sealed partial class WGEncounterTest
             Assert.That(weapons.CanSee(crewman, player), Is.True, "A player beside a crewman is seen.");
 
             SEntMan.EnsureComponent<StealthComponent>(player);
+            // A fresh field starts visible; numob hides only what is below its stealth threshold.
+            Server.System<Content.Shared.Stealth.SharedStealthSystem>().SetVisibility(player, -1f);
             Assert.That(weapons.CanSee(crewman, player), Is.False, "With a stealth field up he is not.");
             Assert.That(weapons.CanSee(crewman, player, ignoreStealth: true), Is.True, "A theft in plain view is still noticed.");
 

@@ -12,7 +12,7 @@ public sealed partial class WGGunnerDutyComponent : Component
     [ViewVariables] public TimeSpan NextReach;
     [ViewVariables] public bool AtConsole;
 
-    /// <summary>When the costlier checks that the gunner still holds his post next run.</summary>
+    /// <summary>When the costlier checks that the gunner still holds its post next run.</summary>
     [ViewVariables] public TimeSpan NextPostCheck;
 
     /// <summary>How far off the target the guns are laid right now, by the gunner's skill.</summary>

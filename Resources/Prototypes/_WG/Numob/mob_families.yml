@@ -1,0 +1,778 @@
+- type: mobConvertRoots
+  id: PlainHostiles
+  roots:
+  - SimpleHostileCompound
+  - SimpleRangedHostileCompound
+  - SimpleHumanoidHostileCompound
+  - XenoCompound
+
+- type: mobConvertRoots
+  id: Grazers
+  roots:
+  - RuminantCompound
+  - RuminantHostileCompound
+  - MouseCompound
+
+# Root tasks whose own behaviour numob's traits already cover.
+- type: mobConvertRoots
+  id: SpecialHostiles
+  roots:
+  - GoliathCompound
+  - CP14MonsterCompound
+  - ElderCompound
+  - GlockroachCompound
+  - N14RangedHostileCompound
+  - FaunaRangedKiteCompound
+  - FaunaLurkCompound
+  - FaunaHostileFleeWhenHurtCompound
+  - FaunaHostileFleeDyingCompound
+  - FaunaHostileFleeAnnounceCompound
+  - FaunaRangedFleeWhenHurtCompound
+  - PolarisKururakCompound
+  - FaunaFleeCompound
+  - FaunaTimidFleeCompound
+
+# Root tasks with a habit of their own for quiet times. WGNumobIdleCompound keeps that habit for them.
+- type: mobConvertRoots
+  id: KeptHabits
+  roots:
+  - FaunaCorpseEaterCompound
+  - FaunaLurkCorpseEaterCompound
+  - FaunaDownedCorpseEaterCompound
+  - FaunaGourmongerCompound
+  - PolarisGrafadrekaCompound
+  - ShiptestWatcherCompound
+  - CitadelRPGoldgrubCompound
+  - MoproachCompound
+  - DragonCarpCompound
+  - KillerTomatoCompound
+  - FollowCompound
+  - WGRemadeHuntCompound
+  - WGRemadeHopperCompound
+  - WGRemadeLeaperCompound
+  - WGRemadeHeadCompound
+
+# Mobs no family converts: turrets, utility bots, ship crew, and people with a dialogue menu.
+- type: mobConvertRoots
+  id: Kept
+  keepRoots:
+  # Verda deer and hunted game bolt from anyone with hands, regardless of faction.
+  - WGVerdaSkittishCompound
+  - TurretCompound
+  - LaserTurretCompound
+  - StunTurretCompound
+  - CleanbotCompound
+  - MedibotCompound
+  - FirebotCompound
+  - HonkbotCompound
+  - WGTraderCompound
+  - WGCrewCompound
+  - DebugCounterCompound
+  - DebugRandomCounterCompound
+  - DebugRandomLessCompound
+  - MoveToPathfindPointCompound
+  keepParents:
+  - WGCityResidentBase
+  - WGShipSquatter
+  - WGCavernPersonBase
+  keepWhitelist:
+    components:
+    - Trader
+    - WGStranger
+    - WGCrew
+
+- type: mobFamily
+  id: Bosses
+  desc: Never backs off. Left on its original root task until bosses get their own doctrine.
+  priority: 100
+  parents:
+  - MobHostileBossBase
+  - NFMobBossRestrictions
+  - BaseMobDragon
+  - WGAerumnaLeviathan
+  traits:
+  - Animal
+  - Suicidal
+  - Leader
+
+- type: mobFamily
+  id: MercenaryBosses
+  desc: Mercenary captains. They fight like their soldiers and lead the squad.
+  priority: 101
+  parents:
+  - MobMercenaryCaptain
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - RealWeaponsMercenary
+  - Radio
+  - SoldierBarks
+  - Leader
+  - LootBodies
+  - LootArea
+  - Patrols
+
+- type: mobFamily
+  id: ExplorerBosses
+  desc: Explorer bosses. They fight like their prospectors and lead the squad.
+  priority: 101
+  parents:
+  - MobExplorerBoss
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - RealWeaponsExplorer
+  - Radio
+  - SoldierBarks
+  - Leader
+  - LootBodies
+  - LootArea
+  - Patrols
+
+- type: mobFamily
+  id: MercenaryMedics
+  desc: Mercenary paramedics. They fight like their soldiers, carry a defibrillator and go to a downed ally first.
+  priority: 51
+  parents:
+  - MobMercenarySpecialistMedic
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - RealWeaponsMercenary
+  - Radio
+  - SoldierBarks
+  - Medic
+  - LootBodies
+  - LootArea
+  - Patrols
+
+- type: mobFamily
+  id: SyndicateMedics
+  desc: Syndicate naval medics. They fight like their crew, carry a defibrillator and go to a downed ally first.
+  priority: 51
+  parents:
+  - MobSyndicateNavalMedicA
+  - MobSyndicateNavalMedicB
+  - MobSyndicateNavalMedicC
+  - MobSyndicateNavalMedicD
+  - MobSyndicateNavalMedicVoid
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeDuelist
+  - Soldier
+  - SoldierMorale
+  - RealWeaponsSyndicate
+  - Radio
+  - SoldierBarks
+  - Medic
+  - Patrols
+
+- type: mobFamily
+  id: Companions
+  desc: Station pets. Left on their original root task.
+  priority: 70
+  factions:
+  - PetsNT
+  parents:
+  - NFMobPet
+  - BaseEmotionalGhost
+  traits:
+  - Animal
+  - Suicidal
+
+- type: mobFamily
+  id: Neutrals
+  desc: Townsfolk, strangers and tame creatures that only fight back, left on their original root task.
+  priority: 65
+  factions:
+  - SimpleNeutral
+  traits:
+  - Animal
+  - Suicidal
+
+- type: mobFamily
+  id: Argocytes
+  desc: Insects that are brave in numbers and scatter when few are left.
+  priority: 60
+  parents:
+  - BaseMobArgocyteExpeditions
+  - BaseMobArgocyte
+  convert: true
+  traits:
+  - Animal
+  - Pack
+
+- type: mobFamily
+  id: Risen
+  desc: Necromorphs and walking skeletons that stand still until they see the living, then press in and never retreat.
+  priority: 58
+  parents:
+  - DS13MobNecromorphBase
+  - BaseMobSkeletonPerson
+  convert: true
+  traits:
+  - Undead
+  - Suicidal
+
+- type: mobFamily
+  id: Constructs
+  desc: Golems, ore elementals, hivebots and nanite swarms that stand still until disturbed and never leave their post.
+  priority: 57
+  factions:
+  - ArtifactConstruct
+  - FaunaPurity
+  - SojournAmeridian
+  - SojournRoach
+  parents:
+  - FaunaMobConstructBase
+  - MobElementalBase
+  - MobHivebot
+  convert: true
+  traits:
+  - Construct
+  - HiveCall
+  - Suicidal
+
+- type: mobFamily
+  id: CavernHorrors
+  desc: Things in the dark that leave people alone until their own trigger sets them on someone, then hunt alone.
+  priority: 56
+  parents:
+  - WGCavernHorrorBase
+  convert: true
+  traits:
+  - Animal
+  - Predator
+
+- type: mobFamily
+  id: Wizards
+  desc: Wizard Federation mages who hold cover and cast in turns.
+  priority: 55
+  parents:
+  - MobWizFedlBase
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - SoldierBarks
+
+- type: mobFamily
+  id: VoidShades
+  desc: Shades of lost soldiers who all come when one sees a hostile and never take cover or run.
+  priority: 54
+  parents:
+  - MobVoidBase
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeDuelist
+  - Fanatic
+  - SoldierBarks
+
+- type: mobFamily
+  id: Mercenaries
+  desc: Drilled soldiers who use cover, take turns shooting, flank and carry real guns.
+  priority: 50
+  factions:
+  - MercenariesExpeditionNF
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - RealWeaponsMercenary
+  - Radio
+  - SoldierBarks
+  - LootBodies
+  - LootArea
+  - Patrols
+
+- type: mobFamily
+  id: Explorers
+  desc: Armed prospectors who fight like soldiers with the weapons they are born with.
+  priority: 50
+  factions:
+  - ExplorersExpeditionNF
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - RealWeaponsExplorer
+  - Radio
+  - SoldierBarks
+  - Warn
+  - LootBodies
+  - LootArea
+  - Patrols
+
+- type: mobFamily
+  id: Syndicate
+  desc: Naval crew who hold cover, shoot in turns and carry real guns.
+  priority: 50
+  factions:
+  - SyndicateNF
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeDuelist
+  - Soldier
+  - SoldierMorale
+  - RealWeaponsSyndicate
+  - Radio
+  - SoldierBarks
+  - Patrols
+
+- type: mobFamily
+  id: Pirates
+  desc: PDV guardsmen who hold cover and shoot in turns with a real C-20r.
+  priority: 51
+  parents:
+  - MobPDVBase
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - RealWeapons
+  - Radio
+  - SoldierBarks
+  - Patrols
+
+- type: mobFamily
+  id: Marines
+  desc: TSFMC marines who hold cover and shoot in turns with a real Lecter.
+  priority: 52
+  parents:
+  - MobTSFMCBase
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeDuelist
+  - Soldier
+  - SoldierMorale
+  - RealWeapons
+  - Radio
+  - SoldierBarks
+  - Eva
+  - Patrols
+
+- type: mobFamily
+  id: Punks
+  desc: Street gangers who push hard in numbers, run when a couple of them drop and come back.
+  priority: 50
+  factions:
+  - StreetGangNF
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeBrawler
+  - Raider
+  - RealWeaponsPunk
+  - PunkBarks
+  - Warn
+  - LootBodies
+  - LootArea
+  - Patrols
+
+- type: mobFamily
+  id: Squatters
+  desc: Hulk dwellers and choir hands who rush with whatever blade they hold and scatter when a few of them fall.
+  priority: 50
+  factions:
+  - WGDwellers
+  - WGChoir
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeBrawler
+  - Raider
+  - SoldierBarks
+
+- type: mobFamily
+  id: Cultists
+  desc: Fanatics who all come when one sees a hostile, chase far, and never take cover or run.
+  priority: 50
+  factions:
+  - BloodCultNF
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Fanatic
+  - RealWeaponsCult
+  - SoldierBarks
+
+- type: mobFamily
+  id: Monolithic
+  desc: Energy beings with no human shape that all come when one sees a hostile and chase far.
+  priority: 50
+  factions:
+  - Monolithic
+  convert: true
+  traits:
+  - Animal
+  - Fanatic
+
+- type: mobFamily
+  id: Silicons
+  desc: Machines that advance and never retreat.
+  priority: 50
+  factions:
+  - SiliconsExpeditionNF
+  convert: true
+  traits:
+  - Construct
+  - Suicidal
+  - Hivemind
+
+- type: mobFamily
+  id: Zombies
+  desc: Undead that press in, never retreat and never warn each other.
+  # Only zombified mobs are in the Zombie faction; this outranks every family that matches a zombie by parent.
+  priority: 75
+  factions:
+  - Zombie
+  # Wreck zombies are in SimpleHostile, which Wildlife would take.
+  parents:
+  - WGWreckZombieBase
+  convert: true
+  traits:
+  - Undead
+  - Suicidal
+
+- type: mobFamily
+  id: WildXenonids
+  desc: Aerumna's wild brood. Hunts as a hive, drags a downed host to an egg and spares nested ones.
+  priority: 55
+  parents:
+  - WGXenoWildBase
+  roots:
+  - WGXenoGuardCompound
+  convert: true
+  traits:
+  - Animal
+  - Hive
+  - Hivemind
+  - HiveStrike
+  - Cunning
+  - TakesHosts
+  - XenoPlay
+  - XenoHiveWork
+
+- type: mobFamily
+  id: Xenos
+  desc: A hive. One that sees a hostile calls a few others, a lone one waits in ambush, and a hurt one pulls back and returns.
+  priority: 50
+  parents:
+  - MobXeno
+  - NFMobXeno
+  convert: true
+  exclude:
+  - MobXenoRouny
+  traits:
+  - Animal
+  - Hive
+  - Hivemind
+  - HiveStrike
+  - Cunning
+  - TakesHosts
+
+- type: mobFamily
+  id: Flesh
+  desc: Aberrant flesh that circles its prey and breaks off only when badly hurt.
+  priority: 53
+  factions:
+  - AberrantFleshExpeditionNF
+  convert: true
+  traits:
+  - Animal
+  - Predator
+  - Hivemind
+  - HiveStrike
+
+- type: mobFamily
+  id: DinosaurBosses
+  desc: The tyrannosaurus. Never backs off, and raises the morale of dinosaurs near it.
+  priority: 110
+  parents:
+  - MobDinosaurTrexExpeditions
+  convert: true
+  traits:
+  - Animal
+  - Suicidal
+  - Leader
+
+- type: mobFamily
+  id: FaunaPacks
+  desc: Fauna that hunt in numbers, such as expedition dinosaurs, giant spiders, termites, diyaab and shantak, ringing their prey and rushing together; alone they circle first.
+  priority: 50
+  factions:
+  - DinosaursNF
+  - SojournDiyaab
+  - SojournShantak
+  - SojournTengo
+  - SojournSpiders
+  - SojournWurm
+  - SojournDaskvey
+  convert: true
+  traits:
+  - Animal
+  - Pack
+
+- type: mobFamily
+  id: FaunaPredators
+  desc: Fauna and cats that hunt alone, such as samak, renders, panthers, basilisks and cats stalking mice, and break off only when badly hurt.
+  priority: 50
+  factions:
+  - Cat
+  - FaunaHunter
+  - SojournSamak
+  - SojournPond
+  - SojournDeathclaw
+  - SojournPanther
+  - SojournStalker
+  - SojournTengoloBerserker
+  - ShiptestBasilisk
+  - ShiptestWatcher
+  convert: true
+  traits:
+  - Animal
+  - Predator
+
+- type: mobFamily
+  id: FaunaTerritorial
+  spares: [ Livestock, WGTimidAnimals ]
+  desc: Fauna that only fight back, such as the tahca, the hakhma beetle and the croaker lord, and warn an intruder before they charge.
+  priority: 50
+  factions:
+  - SojournRadstag
+  - SojournRoachKin
+  - SojournPondKin
+  convert: true
+  traits:
+  - Animal
+  - Territorial
+
+- type: mobFamily
+  id: Outlaws
+  desc: Armed humans whose faction has no family of its own, bold in numbers and quick to run.
+  priority: 46
+  parents:
+  - MobHumanoidHostileBase
+  convert: true
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeBrawler
+  - Raider
+  - SoldierBarks
+
+- type: mobFamily
+  id: Stalkers
+  desc: Spiders, snakes and other Xeno-faction creatures that are not hive xenos, hunting alone and breaking off when badly hurt.
+  priority: 45
+  factions:
+  - Xeno
+  convert: true
+  traits:
+  - Animal
+  - Predator
+
+- type: mobFamily
+  id: Wildlife
+  desc: Animals of the SimpleHostile faction. With allies near they take places around their prey and rush together, alone they circle first.
+  priority: 40
+  factions:
+  - SimpleHostile
+  - Dragon
+  convert: true
+  traits:
+  - Animal
+  - Pack
+
+- type: mobFamily
+  id: Livestock
+  alliedWith: [ WGTimidAnimals ]
+  desc: Peaceful animals that ignore people, and run together from a predator or from whoever hurts one of them.
+  priority: 50
+  parents:
+  - MobChicken
+  - MobCow
+  - MobDuckMallard
+  - MobGoat
+  - MobGoose
+  - MobPig
+  roots:
+  - IdleCompound
+  convert: true
+  traits:
+  - Animal
+  - Herd
+  root: WGNumobLivestockCompound
+
+- type: mobFamily
+  id: Vermin
+  desc: Small pests that freeze when someone comes near and scurry off when they come closer.
+  priority: 50
+  factions:
+  - Mouse
+  convert: true
+  traits:
+  - Animal
+  - Prey
+
+- type: mobFamily
+  id: FaunaLurkers
+  desc: Creatures that wait in one place for prey to come to them.
+  priority: 59
+  parents:
+  - ShiptestMobGoliathWhitesandsAncient
+  - VirgoMobMimicCrate
+  - VirgoMobMimicCloset
+  - VirgoMobMimicAirlock
+  - ShiptestMobHierophant
+  - N14MobCazador
+  - N14MobSporeplant
+  convert: true
+  traits:
+  - Animal
+  - Predator
+  - Dormant
+  - Lurks
+
+- type: mobFamily
+  id: FaunaKiters
+  desc: Creatures that shoot and back away from whatever closes in.
+  priority: 59
+  parents:
+  - CitadelRPMobSkallaxWorker
+  - CitadelRPMobChameleon
+  - CitadelRPMobGeist
+  - CitadelRPMobVortex
+  - OnyxBayMobHoverhead
+  - ShiptestMobIceDemon
+  - VoidcrewMobCrystalHivelord
+  convert: true
+  traits:
+  - Animal
+  - Predator
+  - KeepsDistance
+
+- type: mobFamily
+  id: AnyUndead
+  desc: Fallback for an undead mob with no family of its own.
+  priority: 30
+  convert: true
+  whitelist:
+    components:
+    - Zombie
+  traits:
+  - Undead
+  - Suicidal
+
+- type: mobFamily
+  id: AnyConstruct
+  desc: Fallback for a machine with no family of its own.
+  priority: 20
+  convert: true
+  whitelist:
+    components:
+    - Silicon
+    - BorgChassis
+  traits:
+  - Construct
+  - Suicidal
+
+- type: mobFamily
+  id: Remade
+  desc: The Remade. Hunts as AnyMonster does, but sees its prey in the dark and standing still, as its own tree did.
+  priority: 17
+  factions:
+  - WGRemade
+  convert: true
+  traits:
+  - Animal
+  - Predator
+  - Suicidal
+  - SeesInDark
+
+- type: mobFamily
+  id: AnyMonster
+  desc: Fallback for an unnatural creature with no family of its own. Hunts alone and never backs off.
+  priority: 16
+  factions:
+  - Chimera
+  - WGRemade
+  convert: true
+  traits:
+  - Animal
+  - Predator
+  - Suicidal
+
+- type: mobFamily
+  id: AnyPrey
+  desc: Fallback for a peaceful animal with no family of its own. Freezes when someone comes near, then runs.
+  priority: 15
+  factions:
+  - Passive
+  roots:
+  - IdleCompound
+  convert: true
+  traits:
+  - Animal
+  - Prey
+
+- type: mobFamily
+  id: AnyHumanoid
+  desc: Fallback for a human-shaped mob with no family of its own.
+  priority: 10
+  convert: true
+  whitelist:
+    components:
+    - HumanoidAppearance
+  traits:
+  - Humanoid
+  - Intelligent
+  - MeleeTrained
+  - Soldier
+  - SoldierMorale
+  - SoldierBarks
+
+- type: mobFamily
+  id: AnyAnimal
+  desc: Fallback for everything else.
+  priority: 0
+  convert: true
+  traits:
+  - Animal
+  - Predator

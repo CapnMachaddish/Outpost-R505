@@ -1,52 +1,57 @@
-# A killable trader's brain. It has no weapon and never fights: it stands about, and runs for the tile that
-# TraderFleeSystem writes to WGTraderFleeTarget while somebody who hurt it is near.
+# Flee threats, return to the stall and resume trading.
 - type: htnCompound
   id: WGTraderCompound
   branches:
-  - preconditions:
-    - !type:KeyExistsPrecondition
-      key: WGTraderFleeTarget
-    tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:MoveToOperator
-        targetKey: WGTraderFleeTarget
-        rangeKey: MovementRange
   - tasks:
-    - !type:HTNPrimitiveTask
-      operator: !type:RandomOperator
-        targetKey: IdleTime
-        minKey: MinimumIdleTime
-        maxKey: MaximumIdleTime
-    - !type:HTNPrimitiveTask
-      operator: !type:WaitOperator
-        key: IdleTime
-
-# The same, with a hunger: he walks to the body TraderDevourSystem writes to WGTraderMealTarget, unless he is running.
-- type: htnCompound
-  id: WGTraderDevourCompound
-  branches:
+    - !type:HTNCompoundTask
+      task: WGNumobOpeningCompound
   - preconditions:
-    - !type:KeyExistsPrecondition
-      key: WGTraderFleeTarget
+    - !type:MobMoralePrecondition
+      state: Flee
+    tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobFleeCompound
+  # Numob's two wary subtrees, with his meal between them: held off, back home; uneasy, he watches the threat.
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobGoHomeCompound
+  # Standing over the body: he swallows it.
+  - preconditions:
+    - !type:MobJobPrecondition
+      job: TraderDevour
+      stages:
+      - Eat
     tasks:
     - !type:HTNPrimitiveTask
-      operator: !type:MoveToOperator
-        targetKey: WGTraderFleeTarget
-        rangeKey: MovementRange
+      operator: !type:MobJobStepOperator
+        job: TraderDevour
+        inPlace: true
+  # A body lies in his place: he walks to it.
   - preconditions:
-    - !type:KeyExistsPrecondition
-      key: WGTraderMealTarget
+    - !type:MobJobPrecondition
+      job: TraderDevour
+      stages:
+      - Approach
     tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobPickJobGoalOperator
+        job: TraderDevour
+        targetKey: WGTraderMealTarget
+        # The move paths in planning, and walks a goal across a dock straight.
+        checkPath: false
     - !type:HTNPrimitiveTask
       operator: !type:MoveToOperator
         targetKey: WGTraderMealTarget
         rangeKey: MovementRange
   - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobWaryWatchCompound
+  # Numob's duty layer: a command's move or hold.
+  - tasks:
+    - !type:HTNCompoundTask
+      task: WGNumobDutyCompound
+  - tasks:
     - !type:HTNPrimitiveTask
-      operator: !type:RandomOperator
-        targetKey: IdleTime
+      operator: !type:MobWaitOperator
         minKey: MinimumIdleTime
         maxKey: MaximumIdleTime
-    - !type:HTNPrimitiveTask
-      operator: !type:WaitOperator
-        key: IdleTime

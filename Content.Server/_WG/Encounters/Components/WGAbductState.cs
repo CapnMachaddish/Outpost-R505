@@ -1,3 +1,4 @@
+using Content.Server._WG.Numob;
 using Content.Shared._WG.Encounters;
 using Content.Shared._WG.NpcCrew;
 
@@ -60,7 +61,7 @@ public sealed class WGAbductState
     public TimeSpan HandoverEnds;
 
     /// <summary>What its crew's rules were before a handover, to put back after.</summary>
-    public Dictionary<EntityUid, (WGCrewEngagement Engagement, WGCrewSecurityResponse Boarding, WGCrewSecurityResponse Docking)> Truce = new();
+    public Dictionary<EntityUid, (MobEngagement Engagement, WGCrewSecurityResponse Boarding, WGCrewSecurityResponse Docking)> Truce = new();
 
     /// <summary>Door locks a handover switched off, to switch back on after.</summary>
     public List<EntityUid> Unlocked = new();

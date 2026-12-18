@@ -1391,6 +1391,7 @@ public sealed class WGMeleeCombatTest
         await server.WaitAssertion(() =>
         {
             // Hold the AI still; the guard reaction only needs the NPC to be one.
+            rig.Entities.GetComponent<Content.Server.NPC.HTN.HTNComponent>(rig.Defender).SleepPlayerCheckRangeOverride = NPCSystem.ManualSleepRange;
             rig.Entities.System<NPCSystem>().SleepNPC(rig.Defender);
             rig.Entities.System<SharedCombatModeSystem>().SetInCombatMode(rig.Defender, true);
             // Facing north, away from the attacker in the south.

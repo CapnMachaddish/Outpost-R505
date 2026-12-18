@@ -195,7 +195,11 @@ public sealed class AncientTempleTest
                 {
                     Assert.That(hands.EnumerateHeld(guardian).Any(item => Proto(entMan, item) == "WGTempleBlade"), Is.True, $"{entMan.ToPrettyString(guardian)} has no blade.");
                     Assert.That(factions.IsMember(guardian, "SimpleHostile"), Is.True, $"{entMan.ToPrettyString(guardian)} isn't hostile.");
-                    Assert.That(entMan.GetComponent<HTNComponent>(guardian).RootTask.Task, Is.EqualTo("SimpleHumanoidHostileCompound"));
+                    // Its fighting brain: the hostile humanoid tree, or numob running it in that tree's place.
+                    var root = entMan.GetComponent<HTNComponent>(guardian).RootTask.Task;
+                    var numob = entMan.GetComponentOrNull<Content.Server._WG.Numob.NumobComponent>(guardian);
+                    Assert.That(root == "SimpleHumanoidHostileCompound" || numob?.ActiveRoot == root, Is.True,
+                        $"{entMan.ToPrettyString(guardian)} runs {root}, which is neither its tree nor numob's.");
                 }
 
                 // Every relic spawner has left an artifact.

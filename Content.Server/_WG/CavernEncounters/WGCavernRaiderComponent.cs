@@ -2,34 +2,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.CavernEncounters;
 
-/// <summary>A tunnel raider: fights until badly hurt, then runs from whoever hurt him; drops scrap and a little cash when he dies.</summary>
+/// <summary>
+/// A tunnel raider: drops scrap and a little cash when he dies. He fights, and runs once badly hurt, as the numob
+/// CavernRaiders family he is in.
+/// </summary>
 [RegisterComponent, Access(typeof(WGCavernRaiderSystem))]
 public sealed partial class WGCavernRaiderComponent : Component
 {
-    /// <summary>Damage taken, before the wounds share it out, at which he runs.</summary>
-    [DataField]
-    public float FleeAt = 45f;
-
-    /// <summary>Tiles he runs from whoever last hurt him.</summary>
-    [DataField]
-    public float FleeDistance = 24f;
-
-    /// <summary>Damage taken so far.</summary>
-    [ViewVariables]
-    public float Taken;
-
-    /// <summary>Whether he is running.</summary>
-    [ViewVariables]
-    public bool Fleeing;
-
-    /// <summary>Whoever last hurt him.</summary>
-    [ViewVariables]
-    public EntityUid? Attacker;
-
-    /// <summary>When he next looks over his shoulder and picks a new spot to run to.</summary>
-    [ViewVariables]
-    public TimeSpan NextLook;
-
     /// <summary>What he drops when he dies.</summary>
     [DataField]
     public List<EntProtoId> Loot = new();

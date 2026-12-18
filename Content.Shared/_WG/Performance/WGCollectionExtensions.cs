@@ -15,4 +15,14 @@ public static class WGCollectionExtensions
         if (small && set.Capacity > trimAbove * 4)
             set.TrimExcess();
     }
+
+    /// <inheritdoc cref="ClearAndTrim{T}(HashSet{T}, int)"/>
+    public static void ClearAndTrim<TKey, TValue>(this Dictionary<TKey, TValue> map, int trimAbove = 256)
+        where TKey : notnull
+    {
+        var small = map.Count <= trimAbove;
+        map.Clear();
+        if (small && map.Capacity > trimAbove * 4)
+            map.TrimExcess();
+    }
 }

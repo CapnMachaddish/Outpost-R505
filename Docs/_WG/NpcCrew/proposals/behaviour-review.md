@@ -79,7 +79,7 @@ Adjacent things those fixes will not cover, each detailed in section 2:
 | Grenades | Regular and up throw a carried grenade round a corner, with a shout and blast checks. | `Systems/WGCrewGrenadeSystem.cs` | ok (not re-read) |
 | Sidestep, fall back | Veterans sidestep between shots and break contact past 50 damage to patch up. | `HTN/WGCrewSidestepOperator.cs`, `Systems/WGCrewFallBackSystem.cs` | ok (not re-read) |
 | Muster | A crew losing a boarding fight pulls back to a post, holds, then pushes together. | `Systems/WGCrewMusterSystem.cs` | ok (not re-read) |
-| Rally | A crewman downed, or the ship tampered with, turns everyone who may fight on the culprit, helm and guns included. | `Systems/WGCrewRallySystem.cs:54-164` | ok |
+| Rally | A crewman downed, or the ship tampered with, turns everyone who may fight on the culprit, shuttle console and guns included. | `Systems/WGCrewRallySystem.cs:54-164` | ok |
 | Friendly fire | Crew rounds pass through allies; allied damage is cancelled; skill scales damage dealt and taken. | `Systems/WGCrewFriendlyFireSystem.cs`† | ok |
 | Skill tiers | Green to Elite set aim error, gunnery, handling and which tactics are used. | `Content.Server/_WG/NpcCrew/WGCrewSkills.cs` | ok |
 | Stealth | Stealth-suited mobs and cloaked ships are unseen until they act. | `Systems/WGCrewStealthSystem.cs` | ok (not re-read) |
@@ -126,16 +126,16 @@ Adjacent things those fixes will not cover, each detailed in section 2:
 
 | Behaviour | What it does | Where |
 |---|---|---|
-| Take and keep the helm | Picks a square helm, walks, takes it, faces it; releases on incapacity, possession, power loss or a fight. | `Systems/WGPilotDutySystem.cs:340-519`, `htn.yml:246-275` |
+| Take and keep the shuttle console | Picks a square shuttle console, walks, takes it, faces it; releases on incapacity, possession, power loss or a fight. | `Systems/WGPilotDutySystem.cs:340-519`, `htn.yml:246-275` |
 | Orders | Hold, GoTo, Loiter (Loiter, Circle, Attack), Follow, Escort, Dock, Undock. Docked ships undock first. | `WGPilotDutySystem.cs:204-326`, `WGPilotDutySystem.Navigation.cs:68-118` |
 | Docking by hand | Plan a port pair, stand off, settle, creep, connect; three tries; optional FTL fallback. | `WGPilotDutySystem.Docking.cs:54-375` |
 | Departure | Waits up to 60 s for absent crew, releases ports, backs off. | `WGPilotDutySystem.Docking.cs:486-529` |
-| Yield to a player | An authorised player at the helm has it; orders resume 3 s after. | `WGPilotDutySystem.Navigation.cs:88-109` |
+| Yield to a player | An authorised player at the shuttle console has it; orders resume 3 s after. | `WGPilotDutySystem.Navigation.cs:88-109` |
 | Present the guns | Holds the best armed bearing inside 1.5 times the attack orbit; `FaceThreats` turns a holding hull. | `WGPilotDutySystem.Stance.cs:38-72` |
 | Gunnery | Takes a console, picks targets at 4 Hz, splits guns over up to four, holds fire through non-hostile hulls, fires warning shots wide. | `Systems/WGGunnerDutySystem.cs:90-446`, `WGGunnerDutySystem.LineOfFire.cs` |
 | Gunner policy | Hostiles, DefendDocked, WhenFiredOn. | `WGGunnerDutySystem.cs:404-431`, `Systems/WGCrewAlertSystem.Docked.cs` |
 | Captain | A flag. With `HeaveTo` he has pilots evade (orbit the attacker, or flee with `FleeAttackers`) and restores the course on all-clear. | `Systems/WGCaptainSystem.cs:118-370` |
-| Radio reports | Docking, undocking, jumping, arriving, on station, dock aborted, approach, dock and board warnings, mayday, boarded, captain down, helm down, all clear. | `Systems/WGRadioOperatorSystem.cs:138-453` |
+| Radio reports | Docking, undocking, jumping, arriving, on station, dock aborted, approach, dock and board warnings, mayday, boarded, captain down, shuttle console down, all clear. | `Systems/WGRadioOperatorSystem.cs:138-453` |
 | Objective queue | Fourteen kinds; pause, skip, reorder; promotes a new pilot when all are down, while a queue runs. | `Systems/WGCrewObjectiveSystem.cs:187-457` |
 | Escort and battlegroups | Formation slots; shared threat; no fire on partners. | `Systems/WGCrewEscortSystem.cs` |
 | Ship status | Abandoned, disarmed, crippled, wrecked; Disable, Destroy, Deter. | `Systems/WGCrewShipStatusSystem.cs` |
@@ -170,7 +170,7 @@ Adjacent things those fixes will not cover, each detailed in section 2:
 
 | Behaviour | What it does | Where | README |
 |---|---|---|---|
-| Action chatter | Twelve call sites ("patrol", "engage", "reload", "helm", "air"...). Switched off: `Enabled` is false and nothing sets it. | `Systems/WGCrewSpeechSystem.cs:17-25` | differs (G2) |
+| Action chatter | Twelve call sites ("patrol", "engage", "reload", "shuttle console", "air"...). Switched off: `Enabled` is false and nothing sets it. | `Systems/WGCrewSpeechSystem.cs:17-25` | differs (G2) |
 | Spoken lines that do run | Challenge, conduct, coward cries, grenade and muster calls, medic and cloning lines, radio reports. | `TrySendInGameICMessage` callers in `Systems/` | ok |
 | CrewBarks | On ships that opt in: struck, attacked, four greets with a salute for the Boss, idle every 3-8 min near a player, healed, relieved, reporting, fight, jump, arrived. | `Content.Server/_WG/CrewBarks`† | n/a |
 | Ship-to-ship dialogue | Mood lines, final warning, surrender. Encounter ships only. | `Content.Server/_WG/NpcDialogue`† | n/a |
@@ -205,7 +205,7 @@ Ranked by how much a player aboard the Lupercal, or boarding an encounter ship, 
 The idle branch is "walk to post, wait" (`htn.yml:277-301`). No NpcCrew code buckles a crewman into a seat: the only
 buckle calls are the grabber's prisoner and the medic's patient. The Lupercal posts its pilot and both gunners on
 `ChairPilotSeat`s and its radio operator on an office chair, so all four stand on their chairs. The engineer stands
-between the chairs at three consoles. Nobody faces anything except a held helm or gunnery console
+between the chairs at three consoles. Nobody faces anything except a held shuttle console or gunnery console
 (`Systems/WGCrewRoutineSystem.cs:39-43`). The Lupercal has about 250 seats, 9 coffee machines, a bar, a lounge with
 an arcade, piano and chess board, three break rooms and a sauna; crew touch none of it. The in-flight needs work
 covers going to food and drink. It does not give a pose at the post or a rule for who may leave it. See P1 and P2.
@@ -217,11 +217,11 @@ voicelines exist (`Systems/WGCrewSpeechSystem.cs:17-25`). No server code sets it
 silent, and the Fluent lines exist (`Resources/Locale/en-US/_WG/NpcCrew/crew.ftl:253-264`). README:94-95 describes
 the cooldowns as live. On a ship without CrewBarks (every encounter ship) a crewman on foot speaks only to challenge,
 warn about conduct, cry out as a coward, or call a grenade or a muster. On the Lupercal CrewBarks fills part of this,
-but it has no line for patrol, repair, reload, low air or taking the helm. Decision needed: Q2.
+but it has no line for patrol, repair, reload, low air or taking the shuttle console. Decision needed: Q2.
 
 ### G3. Medics, the janitor and the engineer are drafted into every fight (high; confident)
 
-`IsFighter` is "not Never, not at the helm or guns" (`Systems/WGCrewSystem.cs:221-225`). `AnswerAttack` gives every
+`IsFighter` is "not Never, not at the shuttle console or guns" (`Systems/WGCrewSystem.cs:221-225`). `AnswerAttack` gives every
 fighter the attacker's memory (`:236-244`), and it runs for an overstaying trespasser, a brandished gun, a theft, a
 hauled body and any blow to any crewman. The janitor, engineer, paramedic and surgeon are WhenAttacked Guards, so
 they qualify. The fight branch sits above the medic and work branches, and the draw operator always succeeds with
@@ -310,10 +310,10 @@ his only effect is gating whether pilots evade. A captain with `HeaveTo` false a
 
 ### G12. Succession works only in one case (medium; †)
 
-- The helm: `Promote` runs only while an objective queue is running (`Systems/WGCrewObjectiveSystem.cs:209, 225`).
+- The shuttle console: `Promote` runs only while an objective queue is running (`Systems/WGCrewObjectiveSystem.cs:209, 225`).
   A ship on manual orders, or with a finished or paused queue, never replaces a downed pilot. On a commanded ship
   restaffing covers it after two minutes.
-- A promoted pilot keeps his old `Role`, and Helm Down and the spokesman test check `Role`, not duty
+- A promoted pilot keeps his old `Role`, and Shuttle console Down and the spokesman test check `Role`, not duty
   (`Systems/WGRadioOperatorSystem.cs:313-316, 589`), so his fall is never announced.
 - Nobody replaces a downed gunner or radio officer. A second gunner on a grid idles, since one gunner per grid
   drives (`Systems/WGGunnerDutySystem.cs:210, 264-268`); the Lupercal has two.
@@ -369,7 +369,7 @@ mark on roster map init, or better, treat taking an item out of a Staff or Locke
 - All-clear runs on his own 120 s timer, not on `WGCrewAlertClearedEvent` (`:162`); a spokesman change mid-fight sends
   a second mayday.
 - With a faction channel set, routine lines go only there; README:212-214 says "also" (`:503-508`).
-- He never reports a gunner down, the helm retaken, guns or thrust lost, or that the ship is adrift.
+- He never reports a gunner down, the shuttle console retaken, guns or thrust lost, or that the ship is adrift.
   `WGHelmTakenEvent` and `WGHelmReleasedEvent` have no subscribers.
 - He does not take hails. On the Lupercal the dockmaster's `HailResponder` does, after an 8 s delay left "for the
   bridge" (`Resources/Prototypes/_WG/AdminVessels/crew.yml:57-63`), and no NPC on the bridge uses it.
@@ -442,7 +442,7 @@ Rules applied throughout:
 | 0.2 | Medics stay awake while they have, or could have, a patient (G5). | `WGCrewSleepSystem.StaysAwake`; a public `HasWork(uid)` on `WGCrewMedicSystem`. |
 | 0.3 | `combatant` on `wgCrewRole`, copied to `WGCrewComponent`; `IsFighter` reads it. Non-combatants answer only a blow to themselves (G3). | `WGCrewRolePrototype`, `WGCrewSystem.IsFighter`, `WGCrewRallySystem.Rally`, README. Check `IsFighter` callers in Conduct and Encounters. |
 | 0.4 | Unsuited crew in bad air walk to safe air (G6). | `WGCrewEvaSystem.Update`: call `FindSafety(uid, crew, false)` when `!safe && !Ready && !immune`, whatever `low` says. Coordinate with the in-flight EVA edit to the same method. |
-| 0.5 | Helm succession without a queue; announce by duty, not role (G12). | Move `Promote` out of the queue gate in `WGCrewObjectiveSystem`; `WGRadioOperatorSystem` tests `crew.Duty`. |
+| 0.5 | Shuttle console succession without a queue; announce by duty, not role (G12). | Move `Promote` out of the queue gate in `WGCrewObjectiveSystem`; `WGRadioOperatorSystem` tests `crew.Duty`. |
 | 0.6 | Radio: outbound filter on undocking, actor guard, all-clear tied to `WGCrewAlertClearedEvent` (G19). | `WGRadioOperatorSystem`. |
 | 0.7 | Gunner aims at `LocalAABB.Center` (G20). | `WGGunnerDutySystem.Lay` callers. |
 | 0.8 | Brandish covers wielded melee weapons and primed explosives (G15). | `WGCrewConductSystem.HoldsGun`. Ask Q7 first. |
@@ -605,13 +605,13 @@ encounter ships `HeaveTo` semantics change nothing; fix the `HeaveTo` false case
 
 **5.2 Succession by duty (M).** When the pilot, a gunner or the radio operator goes down, the next officer takes
 the station and says so; the radio reports it. Hook: a roster-level or crew-level order of succession over crew with
-`WGPilotDutyComponent` (every officer has it); `WGCrewSystem.SetDuty` already replans. Add radio lines for helm
+`WGPilotDutyComponent` (every officer has it); `WGCrewSystem.SetDuty` already replans. Add radio lines for shuttle console
 retaken and gunner down, subscribing to `WGHelmTakenEvent` and `WGHelmReleasedEvent`, which nobody uses yet. Builds
 on 0.5.
 
 **5.3 The radio officer takes hails (S-M).** The bridge answers within the 8 s the dockmaster leaves it. Hook:
 `HailResponderComponent` on the `WGCrewRadioOperator` role with a shorter `answerDelay`; `HailResponderSystem.FindConsole`
-decides which console he can answer from, so verify it accepts `ComputerComms` or the helm beside him before
+decides which console he can answer from, so verify it accepts `ComputerComms` or the shuttle console beside him before
 promising this. Greetings carry the callsign. Risk: two responders on one grid; the system answers per responder, so
 the shorter delay wins, but confirm `AnswerAutomated` is idempotent.
 
@@ -682,7 +682,7 @@ Client code: mind the sandbox rules.
 
 **7.5 Orders in person (M).** The Boss uses a verb on a crewman: follow me, wait here, back to your post. Hook: the
 escort operator from 4.2 with the roles swapped; standing check through `WGShipCommandSystem.IsBoss`. Risk: players
-parking the pilot in a cupboard; exclude helm, guns and radio, or expire after a few minutes.
+parking the pilot in a cupboard; exclude shuttle console, guns and radio, or expire after a few minutes.
 
 ### P8. Losing, leaving and going elsewhere
 

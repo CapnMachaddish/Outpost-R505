@@ -17,6 +17,7 @@ using Content.Server._WG.Remade.Garrison;
 using Content.Server._WG.Remade.Monolith;
 using Content.Server._WG.Remade.Structures;
 using Content.Server._WG.Remade.Sector;
+using Content.Server._WG.Wolfmed.Life;
 using Content.Server.GameTicking;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -26,6 +27,7 @@ using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.Remade;
 using Content.Shared._WG.Remade.Sector;
 using Content.Shared._WG.Remade.Structures;
+using Content.Shared.Body.Systems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -412,12 +414,17 @@ public sealed class SectorTest
         List<EntityUid> gear = new();
         await server.WaitPost(() =>
         {
-            victim = entMan.AllEntities<WGCrewComponent>().Select(crew => crew.Owner).First();
+            victim = entMan.AllEntities<WGCrewComponent>().Select(crew => crew.Owner)
+                .First(uid => entMan.GetComponent<TransformComponent>(uid).ParentUid == grid && mobs.IsAlive(uid));
             gear = inventory.GetHandOrInventoryEntities(victim).ToList();
             Assert.That(gear, Is.Not.Empty, "the crewman carries nothing.");
             var tile = monolith.Corruption.First();
             transforms.SetCoordinates(victim, entMan.GetComponent<TransformComponent>(tile).Coordinates);
-            mobs.ChangeMobState(victim, MobState.Dead);
+            // A forced mob state can revert during incubation. Removing the brain keeps the head intact for conversion.
+            var brain = entMan.System<WolfmedLifeSystem>().GetBrainOrgan(victim);
+            Assert.That(brain, Is.Not.Null);
+            Assert.That(entMan.System<SharedBodySystem>().RemoveOrgan(brain!.Value), Is.True);
+            Assert.That(mobs.IsDead(victim), Is.True);
         });
         await WGRemadeDirectorTest.RunUntil(pair, () => entMan.HasComponent<WGRemadeIncubatingComponent>(victim), 30);
         await server.WaitPost(() =>

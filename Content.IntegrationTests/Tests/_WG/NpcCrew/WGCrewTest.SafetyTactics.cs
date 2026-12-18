@@ -40,7 +40,7 @@ public sealed partial class WGCrewTest
             Assert.That(inventory.TryGetSlotEntity(pilot, "outerClothing", out var suit)
                 && SEntMan.GetComponent<PressureProtectionComponent>(suit.Value).LowPressureMultiplier >= 100, Is.True,
                 "The loadout's armour should have been swapped for a pressure suit.");
-            Assert.That(inventory.TryGetSlotEntity(pilot, "suitstorage", out var worn), Is.True);
+            Assert.That(inventory.TryGetSlotEntity(pilot, "pocket1", out var worn), Is.True);
             tank = worn!.Value;
             Assert.That(SEntMan.GetComponent<GasTankComponent>(tank).IsConnected, Is.True, "He should spawn on internals.");
 #pragma warning disable RA0002 // Drain the tank the way an hour of breathing would.

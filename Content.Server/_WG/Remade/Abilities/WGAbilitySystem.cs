@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server._WG.Numob;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.Remade.Limbs;
@@ -168,7 +169,10 @@ public sealed partial class WGAbilitySystem : EntitySystem
             if (TerminatingOrDeleted(uid) || comp.Deleted || !TryComp<HTNComponent>(uid, out var htn))
                 continue;
 
-            EntityUid? target = htn.Blackboard.TryGetValue<EntityUid>("Target", out var found, EntityManager) ? found : null;
+            EntityUid? target = htn.Blackboard.TryGetValue<EntityUid>("Target", out var found, EntityManager) ? found
+                // A Remade run by numob keeps its hostile in its senses, and only names it Target inside a fight plan.
+                : CompOrNull<MobSensesComponent>(uid) is { Hostile: { } hostile, HostileVisible: true } ? hostile
+                : null;
             if (target != null && !IsLive(target.Value))
                 target = null;
 

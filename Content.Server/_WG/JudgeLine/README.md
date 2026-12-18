@@ -14,7 +14,8 @@ strike, `hoax_cooldown`; three strikes bar the caller for the round). A real eme
 handled instead.
 
 - Under fire: escorts the caller's ship as an ally and fights whatever hit it in the last 90 s.
-- Boarded: docks and posts its guards beside the hostile NPCs aboard.
+- Boarded: docks and posts its guards beside the hostile NPCs aboard, each ordered after the nearest one
+  (`MobCommandSystem` attack orders, taken back when the guards come home).
 - Medical: docks so its paramedic treats the hurt aboard (up to 8 min).
 - Stranded: docks and leaves a `WGJudgeLineReliefCrate` (fuel, plating, tools, air); waits up to 5 min for thrust.
 - Adrift: comes alongside, lets the caller aboard and flies them to the nearest station.

@@ -5,7 +5,7 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Caverns;
 using Content.Server._WG.Dormancy;
-using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server._WG.PlanetPois;
 using Content.Server._WG.Planets;
 using Content.Server._WG.Planets.Bounds;
@@ -79,7 +79,7 @@ public sealed class CarcinomaBreathTest
                     Assert.That(pressure * air.GetMoles(Gas.Oxygen) / air.TotalMoles, Is.LessThan(16f), $"{name} has enough oxygen to breathe.");
                     Assert.That(pressure, Is.EqualTo(105f).Within(1f), $"{name} is not at about one atmosphere.");
                     Assert.That(air.Temperature, Is.EqualTo(310.15f).Within(5f), $"{name} lost its body warmth.");
-                    Assert.That(WGCrewPlannerSystem.IsBreathable(air, pressure), Is.False, $"NPCs would go without internals in {name}.");
+                    Assert.That(MobEvaSystem.IsBreathable(air, pressure), Is.False, $"NPCs would go without internals in {name}.");
                 }
             });
         }

@@ -10,13 +10,16 @@ using Content.Server.NPC.Components;
 using Robust.Shared.Physics.Components;
 using Content.Shared._Mono.CCVar;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared._WG.ShipPa;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Doors.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
+using Content.Shared.Movement.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Prying.Components;
 using Content.Shared.StationRecords;
@@ -55,6 +58,8 @@ public sealed partial class WGCrewTest
                 }
                 door = SEntMan.SpawnAtPosition(TestDock, new EntityCoordinates(deck, new Vector2(4.5f, 4.5f)));
                 SEntMan.GetComponent<DoorComponent>(door).BumpOpen = false;
+                // Home doors bypass readers. Firelocks still check the crewman's access.
+                SEntMan.EnsureComponent<FirelockComponent>(door).Powered = true;
                 SEntMan.EnsureComponent<CrewDoorProbeComponent>(door);
                 Assert.That(readers.GetMainAccessReader(door, out var reader), Is.True);
                 readers.SetAccesses(reader!.Value, reader.Value.Comp, new List<ProtoId<AccessLevelPrototype>> { "Engineering" });
@@ -62,12 +67,17 @@ public sealed partial class WGCrewTest
                     new EntityCoordinates(deck, new Vector2(2.5f, 4.5f)), "doors")!.Value;
                 // This fixture tests tag access and prying, not the automatically issued ship credential.
                 Server.System<InventorySystem>().TryUnequip(crew, "id", silent: true, force: true);
+                // The test dock has power. Bare hands can only pry an unpowered door.
+                var jaws = SEntMan.SpawnAtPosition("JawsOfLife", new EntityCoordinates(deck, new Vector2(2.5f, 4.5f)));
+                Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(crew, jaws), Is.True);
                 if (allowed)
                     Server.System<SharedAccessSystem>().TrySetTags(crew, new[] { new ProtoId<AccessLevelPrototype>("Engineering") });
                 var htn = SEntMan.GetComponent<HTNComponent>(crew);
                 htn.Blackboard.SetValue("NavPry", pry);
                 htn.Blackboard.SetValue("IdleRange", 0.1f);
                 SEntMan.GetComponent<WGCrewComponent>(crew).PostRange = 0.25f;
+                RemoveCrewJetpack(crew);
+                SEntMan.EnsureComponent<ShipAlertComponent>(deck).GeneralQuarters = true;
                 crewSystem.SetPost(crew, new EntityCoordinates(deck, new Vector2(6.5f, 4.5f)));
                 Assert.That(readers.IsAllowed(crew, door), Is.EqualTo(allowed));
             });
@@ -96,6 +106,14 @@ public sealed partial class WGCrewTest
         {
             await Client.WaitPost(() => config.SetCVar(MonoCVars.AreaEchoEnabled, echo));
         }
+    }
+
+    /// <summary>Keep the wall from being bypassed by flying around the edge of the deck.</summary>
+    private void RemoveCrewJetpack(EntityUid crew)
+    {
+        if (Server.System<InventorySystem>().TryGetSlotEntity(crew, "suitstorage", out var pack)
+            && SEntMan.HasComponent<JetpackComponent>(pack.Value))
+            SEntMan.DeleteEntity(pack.Value);
     }
 
     private string DescribeCrewDoor(EntityUid crew, EntityUid door)

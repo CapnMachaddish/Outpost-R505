@@ -7,11 +7,11 @@ namespace Content.Server._WG.Remade.Variants;
 [RegisterComponent]
 public sealed partial class WGStuckBreakerComponent : Component
 {
-    /// <summary>Seconds without covering <see cref="MoveDistance"/> before it starts breaking things.</summary>
+    /// <summary>Seconds without gaining <see cref="MoveDistance"/> before it starts breaking things.</summary>
     [DataField]
     public float StuckTime = 3f;
 
-    /// <summary>The least it has to cover in that time to count as moving.</summary>
+    /// <summary>How much closer to the goal it must get in that time to count as moving.</summary>
     [DataField]
     public float MoveDistance = 0.5f;
 

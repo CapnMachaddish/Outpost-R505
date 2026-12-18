@@ -1,14 +1,15 @@
 using Content.Shared._WG.NpcCrew;
 using Content.Server._WG.ShipAccess;
 using Content.Shared._WG.ShipAccess;
+using Content.Shared.Roles;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.NpcCrew.Components;
 
 /// <summary>
-/// An NPC crewman: works its duty at its post and fights by its engagement rule. Mirrored to the HTN blackboard
-/// by <c>WGCrewSystem</c>.
+/// An NPC crewman: works its duty at its post and fights by its engagement rule, numob's
+/// <c>MobRulesComponent.Engagement</c>. Mirrored to the HTN blackboard by <c>WGCrewSystem</c>.
 /// </summary>
 [RegisterComponent]
 public sealed partial class WGCrewComponent : Component
@@ -17,14 +18,26 @@ public sealed partial class WGCrewComponent : Component
     [DataField]
     public WGCrewNavigationSettings Navigation = new();
 
-    /// <summary>Limits local action chatter independently of important radio reports.</summary>
-    public TimeSpan NextSpeech;
-    public Dictionary<string, TimeSpan> SpokenActions = new();
+    /// <summary>When the crewman may next say a contact line on the crew intercom.</summary>
     public TimeSpan NextReport;
     public TimeSpan NextPatrol;
+
+    /// <summary>The guard round point last offered to its patrol, which only that point's pick acts on.</summary>
+    [ViewVariables]
+    public EntityCoordinates? OfferedPatrol;
+
+    /// <summary>How long a guard waits to try again when the patrol post it picked is held by a mate.</summary>
+    [DataField]
+    public TimeSpan PatrolRetryGap = TimeSpan.FromSeconds(10);
+
+    /// <summary>Hostiles a report on the crew radio told it of, and until when it knows of them that way.</summary>
+    [ViewVariables]
     public Dictionary<EntityUid, TimeSpan> RadioSightings = new();
 
-    /// <summary>When each attacker last struck this crewman himself; only a fresh blow sends him after someone unseen.</summary>
+    /// <summary>
+    /// When each attacker last struck this crewman itself, kept a short while for kill credit, campaigns and a
+    /// bartender's grudge. Its AI reads attackers from numob's memory (<c>MobSensesComponent</c>), never from here.
+    /// </summary>
     [ViewVariables]
     public Dictionary<EntityUid, TimeSpan> Struck = new();
 
@@ -39,12 +52,13 @@ public sealed partial class WGCrewComponent : Component
     [DataField]
     public ProtoId<WGCrewProfilePrototype>? Profile;
 
+    /// <summary>The pressure kit its profile gives its loadout, put on when its air goes bad. Null to fetch one.</summary>
+    [DataField]
+    public ProtoId<StartingGearPrototype>? VoidKit;
+
     /// <summary>Duty branch of the crew HTN root worked when not fighting.</summary>
     [DataField]
     public string Duty = WGCrewDuties.Guard;
-
-    [DataField]
-    public WGCrewEngagement Engagement = WGCrewEngagement.OnSight;
 
     /// <summary>Whether on-sight crew share targets with their group aboard this ship.</summary>
     [DataField]
@@ -70,11 +84,11 @@ public sealed partial class WGCrewComponent : Component
     [DataField]
     public WGCrewSkill Skill = WGCrewSkill.Veteran;
 
-    /// <summary>Tiers this crewman stands above or below <see cref="Skill"/>, from his profile's loadout. See <see cref="WGCrewSkills.Effective"/>.</summary>
+    /// <summary>Tiers this crewman stands above or below <see cref="Skill"/>, from its profile's loadout. See <see cref="WGCrewSkills.Effective"/>.</summary>
     [DataField]
     public int SkillOffset;
 
-    /// <summary>The crewman's gun refills itself when it runs dry, so he never falls back to his fists.</summary>
+    /// <summary>The crewman's gun refills itself when it runs dry, so it never falls back to its fists.</summary>
     [DataField]
     public bool InfiniteAmmo;
 
@@ -86,29 +100,69 @@ public sealed partial class WGCrewComponent : Component
     [DataField]
     public float DisengageRange = 500f;
 
-    /// <summary>Where the duty is worked and where the crewman returns to. Grid-relative.</summary>
+    /// <summary>
+    /// Where the duty is worked and where the crewman returns to, its numob leash home
+    /// (<c>WGCrewSystem.SyncHome</c>). Grid-relative.
+    /// </summary>
     [DataField]
     public EntityCoordinates? Post;
+
+    /// <summary>
+    /// The ship the crewman spawned on, kept whatever its post becomes later (a boarding, a recall). Set once, at
+    /// spawn or with its first post (<c>WGCrewSystem.HomeShip</c>).
+    /// </summary>
+    [DataField]
+    public EntityUid? HomeShip;
+
+    /// <summary>Where on <see cref="HomeShip"/> it was first placed, the spot it flies back to when adrift.</summary>
+    [DataField]
+    public EntityCoordinates? HomeSpot;
+
+    /// <summary>
+    /// Share of its health lost past which a pilot or gunner leaves a console under fire from another ship. Below it
+    /// it stays at it.
+    /// </summary>
+    [DataField]
+    public float RelieveAt = 0.5f;
+
+    /// <summary>How long a fit pilot who has not yet reached the shuttle console may be on its way before a crewmate takes it.</summary>
+    [DataField]
+    public TimeSpan HelmAwayLimit = TimeSpan.FromSeconds(10);
+
+    /// <summary>How long a pilot who sat at the shuttle console may be off it before a crewmate takes it over.</summary>
+    [DataField]
+    public TimeSpan HelmLeftLimit = TimeSpan.FromSeconds(3);
+
+    /// <summary>
+    /// How long the task board keeps it for a breach or a fire, or holds it back from bodies for one, before it
+    /// decides that work is not reaching it (<c>WGCrewTaskBoardSystem</c>).
+    /// </summary>
+    [DataField]
+    public TimeSpan TaskKeepTime = TimeSpan.FromSeconds(15);
+
+    /// <summary>How long work that never reached it is left out of its choices.</summary>
+    [DataField]
+    public TimeSpan TaskSkipTime = TimeSpan.FromSeconds(30);
 
     /// <summary>How close to the post counts as being at it.</summary>
     [DataField]
     public float PostRange = 1.5f;
 
     /// <summary>
-    /// How far from the post a crewman who has reached it must stray before he walks back: wider than
-    /// <see cref="PostRange"/>, so a nudge from a crewmate doesn't send him back and forth.
+    /// How far from the post a crewman who has reached it must stray before it walks back: wider than
+    /// <see cref="PostRange"/>, so a nudge from a crewmate doesn't send it back and forth.
     /// </summary>
     [DataField]
     public float PostLeaveRange = 2.5f;
 
     /// <summary>
-    /// Whether he has reached his current post since it was set: until then <see cref="PostRange"/> decides when he
+    /// Whether it has reached its current post since it was set: until then <see cref="PostRange"/> decides when it
     /// walks to it, afterwards <see cref="PostLeaveRange"/>.
     /// </summary>
     [ViewVariables]
     public bool PostReached;
 
-    /// <summary>The ship whose allow list holds this crewman's card, so deleting him revokes it.</summary>
+    /// <summary>The ship whose allow list holds this crewman's card, so deleting it revokes it.</summary>
     [ViewVariables]
     public EntityUid? AccessShip;
 
@@ -116,7 +170,7 @@ public sealed partial class WGCrewComponent : Component
     [ViewVariables]
     public WGShipAccessKey? AccessKey;
 
-    /// <summary><see cref="AccessKey"/>'s entry and door lists while he is dead, put back if he is revived.</summary>
+    /// <summary><see cref="AccessKey"/>'s entry and door lists while it is dead, put back if it is revived.</summary>
     [ViewVariables]
     public WGShipAccessHold? AccessHold;
 

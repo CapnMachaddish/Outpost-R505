@@ -63,14 +63,14 @@ public sealed partial class WGCrewTest
             foreach (var expected in new[] { precious, valuable })
             {
                 Assert.That(work.Advance(deck, "loot", WGCrewObjectiveKind.Loot, source), Is.EqualTo("working"));
-                Assert.That(work.Destination(crew, out var at), Is.True);
+                Assert.That(work.Goal(crew, out var at), Is.True);
                 xforms.SetCoordinates(crew, at);
-                work.Perform(crew);
+                WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
                 Assert.That(hands.IsHolding(crew, expected, out _), Is.True, "The dearest thing left is taken first.");
-                Assert.That(work.Destination(crew, out var home), Is.True);
+                Assert.That(work.Goal(crew, out var home), Is.True);
                 Assert.That(home.EntityId, Is.EqualTo(deck), "Loot is carried back to the raider.");
                 xforms.SetCoordinates(crew, home);
-                work.Perform(crew);
+                WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
                 Assert.That(hands.IsHolding(crew, expected, out _), Is.False);
             }
 
@@ -101,12 +101,12 @@ public sealed partial class WGCrewTest
 
             // The only loot is lost on the way home, so its trip fails and it is given up on.
             Assert.That(work.Advance(deck, "stuck", WGCrewObjectiveKind.Loot, source), Is.EqualTo("working"));
-            Assert.That(work.Destination(crew, out var at), Is.True);
+            Assert.That(work.Goal(crew, out var at), Is.True);
             xforms.SetCoordinates(crew, at);
-            work.Perform(crew);
+            WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
             Assert.That(hands.TryDrop(crew, loot), Is.True);
             xforms.SetCoordinates(crew, home);
-            work.Perform(crew);
+            WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
             Assert.That(work.Advance(deck, "stuck", WGCrewObjectiveKind.Loot, source), Is.EqualTo("complete"),
                 "A raid does not wait on loot it gave up on.");
 
@@ -139,16 +139,16 @@ public sealed partial class WGCrewTest
             var loot = SEntMan.SpawnAtPosition("WGTestLootValuable", new EntityCoordinates(source, new Vector2(2.5f)));
 
             Assert.That(work.Advance(deck, "stow", WGCrewObjectiveKind.Loot, source), Is.EqualTo("working"));
-            Assert.That(work.Destination(crew, out var at), Is.True);
+            Assert.That(work.Goal(crew, out var at), Is.True);
             xforms.SetCoordinates(crew, at);
-            work.Perform(crew);
+            WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
             Assert.That(hands.IsHolding(crew, loot, out _), Is.True);
-            Assert.That(work.Destination(crew, out var stash), Is.True);
+            Assert.That(work.Goal(crew, out var stash), Is.True);
             Assert.That(stash.EntityId, Is.EqualTo(deck));
             var clearance = Math.Max(Math.Abs(stash.Position.X - 4.5f), Math.Abs(stash.Position.Y - 0.5f));
             Assert.That(clearance, Is.GreaterThanOrEqualTo(3f), $"Loot is put down away from the airlock, not at {stash.Position}.");
             xforms.SetCoordinates(crew, stash);
-            work.Perform(crew);
+            WGCrewTree.Step(SEntMan, crew, "WGCrewWorkCompound");
             Assert.That(hands.IsHolding(crew, loot, out _), Is.False);
             Assert.That(SEntMan.GetComponent<TransformComponent>(loot).GridUid, Is.EqualTo(deck));
         });

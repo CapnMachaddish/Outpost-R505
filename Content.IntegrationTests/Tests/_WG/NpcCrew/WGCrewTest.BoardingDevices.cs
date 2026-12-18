@@ -64,11 +64,10 @@ public sealed partial class WGCrewTest
                 {
                     // Direct reports and delivered sightings must use the same classification as polling.
                     security.ReceiveSighting(member, device);
-                    comms.Report(member, device);
+                    Assert.That(comms.Report(member, device), Is.False, "the crew radios an AI device as a boarder");
                     Assert.That(security.IsHostileVisitor(member, device), Is.False);
                     Assert.That(SEntMan.TryGetComponent<FactionExceptionComponent>(member, out var exceptions)
                         && exceptions.Hostiles.Any(target => target == device), Is.False);
-                    Assert.That(comms.Knows(member, device), Is.False);
                 }
                 Assert.That(SEntMan.GetComponent<WGCrewComponent>(member).NextReport, Is.EqualTo(TimeSpan.Zero));
             }

@@ -369,6 +369,7 @@ public sealed class VerdaLifeTest
             for (var x = -30; x <= 30; x++)
             for (var y = -12; y <= 12; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
+            maps.SetAmbientLight(map.MapId, Color.White);
             person = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             deer = entMan.SpawnEntity("WGMobVerdaDeer", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
         });

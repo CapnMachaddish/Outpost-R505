@@ -7,8 +7,10 @@ anything without the component keeps fighting to the death (monsters, xenos, cav
 - **HoldUp**: aims, says a sum (Fluent), and waits `demandSeconds`. The player pays by handing a stack of thalers or
   something worth the sum to the NPC, dropping the cash beside it, or with the "Pay" verb on the NPC (bank). Paid, the
   gang walks off; refusing, running past `runRange`, drawing a gun, hitting it or letting the time run out starts the
-  fight, as the set's `refusal` endpoint. Needs a brain with the hold branch (`WGIntentHold`, see
-  `WGCavernRaiderCompound`), so set `holds: true`; on any other brain it is never rolled.
+  fight, as the set's `refusal` endpoint. Needs a brain that runs the intent tree (`WGIntentCompound`, see
+  `WGCavernRaiderCompound`), so set `holds: true`; on any other brain it is never rolled. On such a brain the
+  hold-up, the taking and the walk off are that tree's branches, one per phase (the `Intent` job,
+  `WGNpcIntentSystem.Phase`); the system still rolls the endpoint and judges the answer.
 - **Mug**: fights until the target is down (not alive, or not `Up` in Wolfmed terms), then stops, walks to them, takes
   their thalers and one valuable (their weapon some of the time), and leaves.
 - **BeatDown**: fights until the target is down, says its line and leaves.
@@ -18,13 +20,18 @@ anything without the component keeps fighting to the death (monsters, xenos, cav
   `warnRange` away or down.
 - **Lethal**: no change; the NPC never spares anyone.
 
-A non-lethal NPC puts a downed target on its ignore list (`NpcFactionSystem.UnignoreEntity` takes them off again),
-drops its combat components, and cancels any melee or gun attempt at a downed target. After its endpoint it leaves
+An NPC picks up an engagement from the hostile its numob senses picked (`MobSensesComponent.Hostile`; a brain without
+numob, such as a squatter's, from whom its melee or ranged combat targets), or, holding up or warning off, from a player
+it sees. During a hold-up or warning numob holds its fire on the target
+(`HoldsUp`, a Hold verdict to `MobJudgeHostileEvent`; a brain without numob senses ignores them instead). A
+non-lethal NPC puts a downed target on its ignore list (`NpcFactionSystem.UnignoreEntity` takes them off again),
+releases its `npc-intent` aggro claim, rethinks at once, and cancels any melee or gun attempt at a downed target. After its endpoint it leaves
 that player alone for `cooldown` (600 s), unless they hit it. A gang of the same set within 12 tiles takes up the same
-endpoint together; one speaks and takes.
+endpoint together; one speaks and takes. Without `holds`, the walk to the victim and off is a `MobCommandSystem` move
+that doesn't fight; an NPC whose tree has no command branches stays where it stands.
 
 `boarder: true` (Reavers): a crewman aboard a ship that is not its post's fires on nobody who has not hit its party
-(`HoldsFireOn`, checked by `WGCrewWeaponSystem.CanEngage`) for 90 s after the blow, so boarding parties loot and fight
+(`HoldsFireOn`, which answers numob's `MobJudgeHostileEvent`) for 90 s after the blow, so boarding parties loot and fight
 only when hit.
 
 Sets: `WGIntentsTunnelRaider` and `WGIntentsBandit` (tunnel raiders, gunners), `WGIntentsReaver` (the pirate crew
@@ -37,7 +44,6 @@ profile), `WGIntentsCultist` (blood cultists), `WGIntentsMugger` (strangers' mug
 
 ### Server
 
-- [`Content.Server/_WG/NpcIntents/WGIntentHoldOperator.cs`](WGIntentHoldOperator.cs)
 - [`Content.Server/_WG/NpcIntents/WGNpcIntentComponent.cs`](WGNpcIntentComponent.cs)
 - [`Content.Server/_WG/NpcIntents/WGNpcIntentSystem.cs`](WGNpcIntentSystem.cs)
 - [`Content.Server/_WG/NpcIntents/WGNpcIntentSystem.Hold.cs`](WGNpcIntentSystem.Hold.cs)
@@ -54,6 +60,7 @@ profile), `WGIntentsCultist` (blood cultists), `WGIntentsMugger` (strangers' mug
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/NpcIntents/htn.yml`](../../../Resources/Prototypes/_WG/NpcIntents/htn.yml)
 - [`Resources/Prototypes/_WG/NpcIntents/sets.yml`](../../../Resources/Prototypes/_WG/NpcIntents/sets.yml)
 
 ### Localization

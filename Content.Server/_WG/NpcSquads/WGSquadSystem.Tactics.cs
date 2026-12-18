@@ -166,7 +166,7 @@ public sealed partial class WGSquadSystem
         foreach (var uid in men)
         {
             var member = Comp<WGSquadMemberComponent>(uid);
-            var target = _weapons.PickVisibleTarget(uid);
+            var target = _senses.Sense(uid) is { HostileVisible: true } ? _weapons.PickTarget(uid) : null;
             if (member.LastTarget is { } last && last != target)
             {
                 if (TerminatingOrDeleted(last) || !_mobs.IsAlive(last))

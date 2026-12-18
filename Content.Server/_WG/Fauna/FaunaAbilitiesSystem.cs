@@ -1,7 +1,10 @@
+using Robust.Shared.Prototypes;
+using Content.Server._WG.Numob;
 using Content.Server.Interaction;
 using Content.Server.NPC.HTN;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
+using Content.Shared.Magic.Events;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC;
@@ -62,7 +65,7 @@ public sealed partial class FaunaAbilitiesSystem : EntitySystem
             if (!HasComp<ActiveNPCComponent>(uid) || !TryComp<HTNComponent>(uid, out var htn))
                 continue;
 
-            if (now < comp.NextCheck || comp.HoldUntil > now)
+            if (HasComp<MobPatternComponent>(uid) || now < comp.NextCheck || comp.HoldUntil > now)
                 continue;
 
             comp.NextCheck = now + comp.Interval;
@@ -74,49 +77,106 @@ public sealed partial class FaunaAbilitiesSystem : EntitySystem
                 continue;
             }
 
-            var targetAlive = _mobState.IsAlive(target);
-
-            var origin = _transform.GetMapCoordinates(uid);
-            var targetPos = _transform.GetMapCoordinates(target);
-            if (origin.MapId != targetPos.MapId)
-                continue;
-
-            var distance = (targetPos.Position - origin.Position).Length();
-            bool? inSight = null;
-
-            foreach (var ability in comp.Abilities)
-            {
-                if (!targetAlive && !ability.Corpses)
-                    continue;
-
-                if (ability.BelowHealth > 0 && HealthLeft(uid) >= ability.BelowHealth)
-                    continue;
-
-                if (distance < ability.MinRange || distance > ability.MaxRange)
-                    continue;
-
-                inSight ??= _interaction.InRangeUnobstructed(uid, target, distance + 0.5f);
-                if (inSight == false)
-                    break;
-
-                if (ability.MinHostiles > 0 && CountHostiles(uid, ability.MaxRange) < ability.MinHostiles)
-                    continue;
-
-                if (!TryUse(uid, ability, target))
-                    continue;
-
-                if (ability.Hold > TimeSpan.Zero)
-                {
-                    comp.HoldUntil = now + ability.Hold;
-                    _speed.RefreshMovementSpeedModifiers(uid);
-                }
-
-                break;
-            }
+            TryAbility(uid, target, null);
         }
     }
 
-    private float HealthLeft(EntityUid uid)
+    /// <summary>Check or perform a particular action through the same gates as automatic selection.</summary>
+    public bool TryAbility(EntityUid uid, EntityUid target, EntProtoId? action, bool preview = false)
+    {
+        var now = _timing.CurTime;
+        if (!TryComp<FaunaAbilitiesComponent>(uid, out var comp) || now < comp.HoldUntil
+            || !HasComp<ActiveNPCComponent>(uid) || !_mobState.IsAlive(uid) || TerminatingOrDeleted(target))
+            return false;
+
+        var targetAlive = _mobState.IsAlive(target);
+
+        var origin = _transform.GetMapCoordinates(uid);
+        var targetPos = _transform.GetMapCoordinates(target);
+        if (origin.MapId != targetPos.MapId)
+            return false;
+
+        var distance = (targetPos.Position - origin.Position).Length();
+        bool? inSight = null;
+
+        foreach (var ability in comp.Abilities)
+        {
+            if (action != null && ability.Action != action)
+                continue;
+
+            if (!targetAlive && !ability.Corpses)
+                continue;
+
+            if (ability.BelowHealth > 0 && HealthLeft(uid) >= ability.BelowHealth)
+                continue;
+
+            if (distance < ability.MinRange || distance > ability.MaxRange)
+                continue;
+
+            inSight ??= _interaction.InRangeUnobstructed(uid, target, distance + 0.5f);
+            if (inSight == false)
+                break;
+
+            if (ability.MinHostiles > 0 && CountHostiles(uid, ability.MaxRange) < ability.MinHostiles)
+                continue;
+
+            if (preview)
+                return _actions.TryGetActionData(ability.ActionEnt, out var data, false) && _actions.ValidAction(data);
+
+            if (!TryUse(uid, ability, target))
+                continue;
+
+            var holdUntil = now + ability.Hold;
+            if (action != null)
+                holdUntil = ScriptedHoldUntil(uid, holdUntil);
+
+            if (holdUntil > now)
+            {
+                comp.HoldUntil = holdUntil;
+                _speed.RefreshMovementSpeedModifiers(uid);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Interrupt pending scripted effects. Already launched effects and cooldowns keep running.</summary>
+    public void InterruptPattern(EntityUid uid)
+    {
+        if (TryComp<FaunaProjectileBurstComponent>(uid, out var burst))
+            EntityManager.System<FaunaProjectileBurstSystem>().Cancel((uid, burst));
+        if (TryComp<FaunaLineAttackComponent>(uid, out var line))
+            EntityManager.System<FaunaLineAttackSystem>().Cancel((uid, line));
+        if (TryComp<FaunaChargeComponent>(uid, out var charge) && charge.PendingTarget != null)
+            EntityManager.System<FaunaChargeSystem>().CancelWindup((uid, charge));
+        if (TryComp<FaunaSlamComponent>(uid, out var slam))
+            slam.SlamAt = null;
+        if (TryComp<FaunaAbilitiesComponent>(uid, out var abilities) && abilities.HoldUntil != TimeSpan.Zero)
+        {
+            abilities.HoldUntil = TimeSpan.Zero;
+            _speed.RefreshMovementSpeedModifiers(uid);
+        }
+    }
+
+    /// <summary>A scripted step cannot finish before its own telegraph, even with a shorter configured hold.</summary>
+    private TimeSpan ScriptedHoldUntil(EntityUid uid, TimeSpan until)
+    {
+        if (TryComp<FaunaProjectileBurstComponent>(uid, out var burst) && burst.FireAt is { } fire && fire > until)
+            until = fire;
+        if (TryComp<FaunaChargeComponent>(uid, out var charge) && charge.PendingTarget != null && charge.ChargeAt > until)
+            until = charge.ChargeAt;
+        if (TryComp<FaunaSlamComponent>(uid, out var slam) && slam.SlamAt is { } hit && hit > until)
+            until = hit;
+        if (TryComp<FaunaLineAttackComponent>(uid, out var line) && line.FireAt is { } strike && strike > until)
+            until = strike;
+
+        return until;
+    }
+
+    /// <summary>Remaining fraction of the damage threshold used by ability and phase checks.</summary>
+    public float HealthLeft(EntityUid uid)
     {
         if (!TryComp<DamageableComponent>(uid, out var damageable) ||
             !_thresholds.TryGetDeadThreshold(uid, out var dead) ||
@@ -174,6 +234,16 @@ public sealed partial class FaunaAbilitiesSystem : EntitySystem
 
         if (ev == null)
             return false;
+
+        if (ev is ProjectileSpellEvent)
+        {
+            var attempt = new FaunaShotAttemptEvent(target,
+                _transform.GetMapCoordinates(uid),
+                _transform.GetMapCoordinates(target));
+            RaiseLocalEvent(uid, ref attempt);
+            if (attempt.Cancelled)
+                return false;
+        }
 
         _actions.PerformAction(uid, null, ability.ActionEnt!.Value, action, ev, _timing.CurTime, false);
         return ev.Handled;

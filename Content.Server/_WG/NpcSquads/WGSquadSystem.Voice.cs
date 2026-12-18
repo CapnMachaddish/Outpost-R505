@@ -1,5 +1,4 @@
-using Content.Server._WG.NpcCrew;
-using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.Numob;
 using Content.Server.Chat.Systems;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
@@ -65,7 +64,7 @@ public sealed partial class WGSquadSystem
     {
         SubscribeLocalEvent<WGSquadMemberComponent, DamageChangedEvent>(OnMemberDamaged);
         SubscribeLocalEvent<WGSquadMemberComponent, MobStateChangedEvent>(OnMemberState);
-        SubscribeLocalEvent<WGSquadMemberComponent, WGCrewActionEvent>(OnMemberAction);
+        SubscribeLocalEvent<WGSquadMemberComponent, MobBarkAttemptEvent>(OnMemberAction);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _marked.Clear());
     }
 
@@ -207,10 +206,7 @@ public sealed partial class WGSquadSystem
             comp.EnemyAt = _transform.GetWorldPosition(origin);
             comp.EnemyKnown = true;
             foreach (var uid in comp.Members)
-            {
-                if (TryComp<WGCrewComponent>(uid, out var crew))
-                    crew.RadioSightings[origin] = now;
-            }
+                _senses.Report(uid, origin, alert: true);
 
             if (unseen && Bark(squad, ent, "taking-fire"))
                 return;
@@ -243,23 +239,24 @@ public sealed partial class WGSquadSystem
     }
 
     /// <summary>What his own brain reports doing, in the squad's voice.</summary>
-    private void OnMemberAction(Entity<WGSquadMemberComponent> ent, ref WGCrewActionEvent args)
+    private void OnMemberAction(Entity<WGSquadMemberComponent> ent, ref MobBarkAttemptEvent args)
     {
         if (!TryComp<WGSquadComponent>(ent.Comp.Squad, out var comp))
             return;
 
         var squad = new Entity<WGSquadComponent>(ent.Comp.Squad, comp);
-        switch (args.Action)
+        switch (args.Kind)
         {
-            case "reload":
-                if (Bark(squad, ent, "reloading") && Mate(squad, ent) is { } mate)
+            case MobBarkKind.Reload:
+                args.Result = Bark(squad, ent, "reloading");
+                if (args.Result == true && Mate(squad, ent) is { } mate)
                     Reply(squad, mate, "covering", 0.7f);
                 break;
-            case "empty":
-                Bark(squad, ent, "empty");
+            case MobBarkKind.Dry:
+                args.Result = Bark(squad, ent, "empty");
                 break;
-            case "fallback":
-                Bark(squad, ent, "hit");
+            case MobBarkKind.FallBack:
+                args.Result = Bark(squad, ent, "hit");
                 break;
         }
     }

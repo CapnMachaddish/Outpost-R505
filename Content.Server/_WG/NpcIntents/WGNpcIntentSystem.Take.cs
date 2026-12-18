@@ -38,7 +38,8 @@ public sealed partial class WGNpcIntentSystem
         var there = _transform.GetMapCoordinates(victim);
         var near = there.MapId == here.MapId ? Vector2.Distance(here.Position, there.Position) : float.MaxValue;
 
-        if (near <= comp.TakeRange)
+        // A brain with the intent tree walks up and takes as a step of it (its Taking step); this is for the rest.
+        if (near <= comp.TakeRange && !TreeRuns(ent))
         {
             Take(ent, victim);
             return;
@@ -52,6 +53,29 @@ public sealed partial class WGNpcIntentSystem
             else
                 Leave(ent);
         }
+    }
+
+    /// <summary>The intent tree's step: takes from the downed victim once the NPC stands within reach of them.</summary>
+    public void Take(EntityUid npc)
+    {
+        if (!TryComp(npc, out WGNpcIntentComponent? comp) || Ready((npc, comp)) is not { } victim)
+            return;
+
+        Take((npc, comp), victim);
+    }
+
+    /// <summary>The victim, when the NPC is at the taking and close enough to them.</summary>
+    private EntityUid? Ready(Entity<WGNpcIntentComponent> ent)
+    {
+        if (ent.Comp.Phase != WGNpcIntentPhase.Taking || ent.Comp.Target is not { } victim
+            || TerminatingOrDeleted(victim) || _mobState.IsDead(victim))
+            return null;
+
+        var here = _transform.GetMapCoordinates(ent);
+        var there = _transform.GetMapCoordinates(victim);
+        return there.MapId == here.MapId && Vector2.Distance(here.Position, there.Position) <= ent.Comp.TakeRange
+            ? victim
+            : null;
     }
 
     /// <summary>Takes what the endpoint is after off a downed victim, says so, and leaves.</summary>

@@ -4,6 +4,8 @@ using System.Text;
 using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
 using Content.Server.CombatMode;
+using Content.Server.NPC.Components;
+using Content.Server.NPC.Events;
 using Content.Server.NPC.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Movement.Components;
@@ -32,6 +34,7 @@ public sealed class NpcFacingTest
         await server.WaitPost(() =>
         {
             var maps = server.System<SharedMapSystem>();
+            maps.SetAmbientLight(map.MapId, Color.White);
             var plating = server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId;
             for (var x = -size; x <= size; x++)
             for (var y = -size; y <= size; y++)
@@ -94,6 +97,42 @@ public sealed class NpcFacingTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A zombie keeps its approach until it reaches the target, then drops stale steering and faces it.</summary>
+    [Test]
+    public async Task ZombieStopsSidesteppingAtMeleeRange()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid zombie = default;
+        await server.WaitPost(() => zombie = entities.SpawnEntity("WGWreckZombieVerda", map.GridCoords));
+        await server.WaitRunTicks(3);
+
+        await server.WaitAssertion(() =>
+        {
+            var transforms = server.System<SharedTransformSystem>();
+            var xform = entities.GetComponent<TransformComponent>(zombie);
+            var position = transforms.GetWorldPosition(xform);
+            var target = entities.SpawnEntity("MobHuman", xform.Coordinates);
+            transforms.SetWorldPosition(target, position + 2f * Vector2.UnitX);
+            entities.EnsureComponent<NPCMeleeCombatComponent>(zombie).Target = target;
+            var steering = server.System<NPCSteeringSystem>().Register(zombie, new EntityCoordinates(target, Vector2.Zero));
+            steering.Range = 1f;
+            steering.Interest[0] = 1f;
+            var ev = new NPCSteeringEvent(steering, xform, position, Angle.Zero);
+            entities.EventBus.RaiseLocalEvent(zombie, ref ev);
+            Assert.That(steering.Interest[0], Is.EqualTo(1f));
+
+            transforms.SetWorldPosition(target, position - Vector2.UnitX);
+            entities.EventBus.RaiseLocalEvent(zombie, ref ev);
+            Assert.That(steering.Interest, Is.All.Zero);
+            Assert.That(Off(pair, zombie, -Vector2.UnitX), Is.LessThan(1));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A zombie that starts far off, or already next to the player, looks the way it walks and at the player it hits.</summary>
     [TestCase(-6.5f)]
     [TestCase(1.5f)]
@@ -128,8 +167,10 @@ public sealed class NpcFacingTest
                 var damage = (float) entMan.GetComponent<DamageableComponent>(player).TotalDamage;
                 var offPlayer = Off(pair, zombie, toPlayer);
 
-                // Walking: it looks the way it moves.
-                if (tick >= 15 && speed > 1.5f)
+                // In melee range it faces the target even when it circles or backs away.
+                var footwork = entMan.GetComponentOrNull<Content.Server._WG.Numob.MobMeleeFootworkComponent>(zombie);
+                var facingTarget = footwork is { FaceTarget: true } && toPlayer.Length() <= footwork.FaceRange;
+                if (tick >= 15 && speed > 1.5f && !facingTarget)
                     worstWalk = Math.Max(worstWalk, Off(pair, zombie, entMan.GetComponent<PhysicsComponent>(zombie).LinearVelocity));
 
                 // Count a bite in melee range.

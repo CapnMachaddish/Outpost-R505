@@ -1,6 +1,7 @@
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
 using Content.Server.NPC.Components;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared._WG.ShipCommand;
@@ -22,6 +23,33 @@ public sealed partial class WGShipCommandSystem
         SubscribeLocalEvent<WGShipCommandComponent, WGCrewAuthorizeEvent>(OnCrewAuthorize);
         SubscribeLocalEvent<WGShipCommandComponent, WGCrewMayTreatEvent>(OnCrewMayTreat);
         SubscribeLocalEvent<WGShipCommandComponent, WGCrewForgiveEvent>(OnCrewForgive);
+        SubscribeLocalEvent<MobJudgeHostileEvent>(OnJudgeHostile);
+        SubscribeLocalEvent<MobOrderAuthorityEvent>(OnOrderAuthority);
+    }
+
+    /// <summary>The ship's crew never go after the Boss, whatever his faction or deeds.</summary>
+    private void OnJudgeHostile(ref MobJudgeHostileEvent args)
+    {
+        if (args.Verdict == MobVerdict.Ignore
+            || !TryComp<WGCrewComponent>(args.Mob, out var member)
+            || _crew.HomeGrid(args.Mob, member) is not { } home
+            || !TryComp<WGShipCommandComponent>(home, out var command))
+            return;
+
+        if (IsBoss(args.Target, (home, command)))
+            args.Rule(MobVerdict.Ignore);
+    }
+
+    /// <summary>The ship's crew take orders from the Boss.</summary>
+    private void OnOrderAuthority(ref MobOrderAuthorityEvent args)
+    {
+        if (args.Allowed
+            || !TryComp<WGCrewComponent>(args.Mob, out var member)
+            || _crew.HomeGrid(args.Mob, member) is not { } home
+            || !TryComp<WGShipCommandComponent>(home, out var command))
+            return;
+
+        args.Allowed = IsBoss(args.Commander, (home, command));
     }
 
     /// <summary>The crew take a blow from the Boss without a fight.</summary>
@@ -148,12 +176,8 @@ public sealed partial class WGShipCommandSystem
     /// <summary>Whether the visitor attacked this crewman lately, or is one of its crew's shared alert targets.</summary>
     private bool Attacked(EntityUid crew, EntityUid visitor)
     {
-        if (TryComp<NPCRetaliationComponent>(crew, out var retaliation))
-        {
-            var memories = retaliation.AttackMemories;
-            if (memories.TryGetValue(visitor, out var until) && _timing.CurTime < until)
-                return true;
-        }
+        if (_crew.HasGrudge(crew, visitor))
+            return true;
 
         return TryComp<WGCrewComponent>(crew, out var member)
                && _crew.HomeGrid(crew, member) is { } home

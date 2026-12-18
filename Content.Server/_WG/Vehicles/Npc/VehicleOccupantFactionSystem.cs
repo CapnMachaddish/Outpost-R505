@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Numob;
 using Content.Shared._WG.Vehicles.Core;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -25,6 +26,18 @@ public sealed class VehicleOccupantFactionSystem : EntitySystem
 
     private TimeSpan _next;
     private readonly HashSet<ProtoId<NpcFactionPrototype>> _wanted = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<WGOccupiedVehicleComponent, MobLiveTargetEvent>(OnLiveTarget);
+    }
+
+    /// <summary>Numob fights an occupied vehicle as it would its crew.</summary>
+    private void OnLiveTarget(Entity<WGOccupiedVehicleComponent> ent, ref MobLiveTargetEvent args)
+    {
+        args.Live = true;
+    }
 
     /// <inheritdoc/>
     public override void Update(float frameTime)

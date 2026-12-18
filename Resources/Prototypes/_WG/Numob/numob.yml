@@ -1,0 +1,2519 @@
+# Every numob root, this one, the family roots and the crew's, is built from shared layers in this order, and a root
+# lists its family's own branches between them rather than copying a layer:
+# 1. Reflex: WGNumobOpeningCompound (hazards, then commands that forbid the fight: stand down, a move or retreat
+#    without a fight). A root whose work goes on through a stand down, such as the crew's, takes
+#    WGNumobWorkOpeningCompound instead; its fighting branches are gated by MobCommandPrecondition fight: true.
+# 2. Survival: dormant, wary and morale states.
+# 3. Combat: rearming (WGNumobRearmCompound), drawing, then WGNumobCombatCompound, gated by MobCommandPrecondition
+#    fight: true and, for a mob with rules of engagement, MobMayFightPrecondition.
+# 4. Duty: WGNumobDutyCompound (a command's move or hold, a squad's rally, covering a held hostile).
+# 5. Work: the family's own branches, then WGNumobHolsterCompound below anything that draws on purpose, then
+#    WGNumobJobCompound (whatever IMobJob the mob has).
+# 6. Idle: WGNumobQuietCompound (treating its own wounds, investigate, search, return, guard, glance and idle).
+# WGNumobClosingCompound runs 4, the holster, the job and 6, for a root with no work of its own.
+#
+# Who wins when modes disagree, highest first. Each mode has one owner, so no two branches fight over the mob:
+# 1. Hazards, then a command that forbids the fight (stand down, a move or retreat without a fight).
+# 2. Dormancy.
+# 3. Surrender, which nothing overrides.
+# 4. An attack command. It is not a branch here: MobMoralePrecondition and MobWaryPrecondition read the acting state
+#    (MobMoraleSystem.GetActingState, MobWarySystem.GetActingState), which turns morale regroup and flee, a wary
+#    flight included, and wary watching and backing off to steady and calm while the command lasts.
+# 5. Retreat posture: a squad that falls back owns it, so morale regroup gives way to the squad role; otherwise
+#    morale flee, then regroup, decide.
+# 6. Wariness, then the fight, duty, work and idle.
+# Alertness is read from one place, MobSensesComponent.AlertLevel (MobAlertLevelPrecondition), worked out each sense
+# pass from the hostile, threat, alerts, brace, guard, search, wariness and awareness.
+
+# Slots: empty compounds the shared layers run, filled at load with the subtrees traits list under `slots`
+# (MobTraitSlotSystem). Only mobs with a contributing trait can run a slot branch. This lets a trait add behaviour
+# to every root built from these layers without a family writing a root of its own.
+- type: htnCompound
+  id: WGNumobSlotReflex
+  branches: []
+
+- type: htnCompound
+  id: WGNumobSlotCombat
+  branches: []
+
+- type: htnCompound
+  id: WGNumobSlotDuty
+  branches: []
+
+- type: htnCompound
+  id: WGNumobSlotIdle
+  branches: []
+
+# Handle danger and orders first, then work or idle.
+- type: htnCompound
+  id: WGNumobCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobOpeningCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSurvivalCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFightCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobClosingCompound
+
+- type: htnCompound
+  id: WGNumobSurvivalCompound
+  branches:
+    - preconditions:
+        - !type:MobDormantPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobDormantWatchCompound
+
+    - preconditions:
+        - !type:MobDormantPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobDormantRestCompound
+
+    - preconditions:
+        - !type:MobMoralePrecondition
+          state: Surrender
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSurrenderCompound
+
+    - preconditions:
+        - !type:MobMoralePrecondition
+          state: Flee
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFleeCompound
+
+    - preconditions:
+        - !type:MobMoralePrecondition
+          state: Regroup
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobRegroupCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobWaryCompound
+
+- type: htnCompound
+  id: WGNumobFightCompound
+  branches:
+    - preconditions:
+        - !type:MobCommandPrecondition
+          fight: true
+        - !type:MobMayFightPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobRearmCompound
+
+    # The weapon comes out first, so the fight is planned with it in hand rather than as an unarmed mob's. Only in
+    # contact: the holster's own window, not inverted, so drawing and holstering can never both be due.
+    - preconditions:
+        - !type:MobCommandPrecondition
+          fight: true
+        - !type:MobMayFightPrecondition
+        - !type:MobInContactPrecondition
+          lostWithin: 15
+        - !type:MobDrawnPrecondition
+          drawable: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 2
+        - !type:HTNPrimitiveTask
+          operator: !type:MobDrawWeaponOperator
+            ready: true
+            require: true
+
+    - preconditions:
+        - !type:MobCommandPrecondition
+          fight: true
+        - !type:MobMayFightPrecondition
+      tasks:
+        # Drawn only in contact, the holster's window, so a calm heal or reload through here leaves it put away.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobDrawWeaponOperator
+            ready: true
+            contactWithin: 15
+        - !type:HTNCompoundTask
+          task: WGNumobCombatCompound
+
+# Stow empty weapons and find replacements.
+- type: htnCompound
+  id: WGNumobRearmCompound
+  branches:
+    - preconditions:
+        - !type:MobReloadPrecondition
+          dry: true
+          stow: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobStowGunOperator
+
+    - preconditions:
+        - !type:MobUnarmedPrecondition
+          gun: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFindGunCompound
+
+    - preconditions:
+        - !type:MobUnarmedPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFindMeleeCompound
+
+# Escape hazards before obeying orders that prevent combat.
+- type: htnCompound
+  id: WGNumobOpeningCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHazardCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobStandDownCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobMoveNoFightCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSlotReflex
+
+# Leave dangerous ground or put out a fire.
+- type: htnCompound
+  id: WGNumobHazardCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFreeOperator
+    - preconditions:
+        - !type:MobInHazardPrecondition
+          burningOnSafe: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobResistFireOperator
+
+    # In bad air with pressure gear to fetch: fetch the next piece and put it on, whatever else is going on.
+    - preconditions:
+        - !type:MobEvaGearPrecondition
+          air: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFetchGearCompound
+
+    - preconditions:
+        - !type:MobInHazardPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobEscapeHazardCompound
+
+# Escape hazards and follow noncombat moves. Stand-down allows work.
+- type: htnCompound
+  id: WGNumobWorkOpeningCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHazardCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobMoveNoFightCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSlotReflex
+
+# Stay put and avoid combat.
+- type: htnCompound
+  id: WGNumobStandDownCompound
+  branches:
+    - preconditions:
+        - !type:MobCommandPrecondition
+          kinds:
+          - StandDown
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobCommandStayCompound
+
+# Follow a move or retreat order without engaging.
+- type: htnCompound
+  id: WGNumobMoveNoFightCompound
+  branches:
+    - preconditions:
+        - !type:MobCommandPrecondition
+          kinds:
+          - Move
+          - Retreat
+          fight: false
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobCommandMoveCompound
+
+# Help allies, show mercy, follow orders, holster weapons, work or idle.
+- type: htnCompound
+  id: WGNumobClosingCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobAidCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobMercyCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobDutyCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHolsterCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobJobCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobQuietCompound
+
+# Treat or revive an ally that needs it.
+- type: htnCompound
+  id: WGNumobAidCompound
+  branches:
+    - preconditions:
+        - !type:MobAidPrecondition
+      tasks:
+        # A fetch of aid that fails at once is not planned again every second.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 5
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindAidOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: PatientCoordinates
+            rangeKey: InteractRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTreatOperator
+
+# Follow orders, rally or keep watch.
+- type: htnCompound
+  id: WGNumobDutyCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobCommandGoalCompound
+
+    - preconditions:
+        - !type:MobCommandPrecondition
+          fight: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobRallyCompound
+
+    - preconditions:
+        - !type:MobCommandPrecondition
+          fight: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobOverwatchOperator
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSlotDuty
+
+- type: htnCompound
+  id: WGNumobAirErrandCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MobJobFilterOperator
+        jobs: [ MobEva ]
+    - !type:HTNCompoundTask
+      task: WGNumobJobStepsCompound
+
+# Run the mob's jobs a category at a time (MobJobCategory): emergencies, duty, its own needs, then routine work;
+# priority orders jobs within a category. A root that wants a category in another slot lists that category's compound
+# there instead of this one.
+- type: htnCompound
+  id: WGNumobJobCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobJobEmergencyCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobJobDutyCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobJobNeedsCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobJobRoutineCompound
+
+# A patient, a hold-up: work that can't wait.
+- type: htnCompound
+  id: WGNumobJobEmergencyCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobJobFilterOperator
+            categories: [ Emergency ]
+        - !type:HTNCompoundTask
+          task: WGNumobJobStepsCompound
+
+# Repairs, cargo, orders, an arrest.
+- type: htnCompound
+  id: WGNumobJobDutyCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobJobFilterOperator
+            categories: [ Duty ]
+        - !type:HTNCompoundTask
+          task: WGNumobJobStepsCompound
+
+# A job for the mob's own needs, such as eating.
+- type: htnCompound
+  id: WGNumobJobNeedsCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobJobFilterOperator
+            categories: [ Needs ]
+        - !type:HTNCompoundTask
+          task: WGNumobJobStepsCompound
+
+# Rounds, cooking, serving.
+- type: htnCompound
+  id: WGNumobJobRoutineCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobJobFilterOperator
+            categories: [ Routine ]
+        - !type:HTNCompoundTask
+          task: WGNumobJobStepsCompound
+
+# The steps of the highest-priority job the MobJobFilterOperator before it lets through, shared by every job tree. Walk
+# first if the step has a destination: the goal is path-checked in planning, so a job hears of one with no way to it
+# (IMobJob.GoalUnreachable) and can pick another, and a goal across a dock is walked straight. Then the step.
+- type: htnCompound
+  id: WGNumobJobStepsCompound
+  branches:
+    - preconditions:
+        - !type:MobJobPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickJobGoalOperator
+            targetKey: JobDestination
+            rangeKey: JobRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: JobDestination
+            rangeKey: JobRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobJobStepOperator
+
+    - preconditions:
+        - !type:MobJobPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobJobStepOperator
+            inPlace: true
+
+# Put away a drawn weapon before work, once a lost hostile has had time to show again.
+- type: htnCompound
+  id: WGNumobHolsterCompound
+  branches:
+    - preconditions:
+        - !type:MobDrawnPrecondition
+          holsterable: true
+        - !type:MobInContactPrecondition
+          lostWithin: 15
+          invert: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHolsterWeaponOperator
+
+# Take the assigned rally position and wait for the squad.
+- type: htnCompound
+  id: WGNumobRallyCompound
+  branches:
+    - preconditions:
+        - !type:MobRallyPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickRallyPlaceOperator
+            targetKey: RallyCoordinates
+        - !type:HTNPrimitiveTask
+          operator: !type:MobDrawWeaponOperator
+            ready: true
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: RallyCoordinates
+            rangeKey: RallyRange
+        - !type:HTNCompoundTask
+          task: WGNumobRallyHoldCompound
+
+# At the rally position: cover the way in, else wait a moment.
+- type: htnCompound
+  id: WGNumobRallyHoldCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobOverwatchOperator
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+# Standard pause after a move or a turn.
+- type: htnCompound
+  id: WGNumobShortWaitCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 1
+            max: 2
+
+# Treat wounds outside combat using carried supplies, then nearby loose supplies, then the fallback.
+- type: htnCompound
+  id: WGNumobCalmTreatCompound
+  branches:
+    - preconditions:
+        - !type:MobHurtPrecondition
+          above: 0
+        - !type:MobMayTreatPrecondition
+          calm: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindItemOperator
+            sources: All
+            selfCare: true
+            whitelist:
+              components:
+              - Healing
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobUseInHandOperator
+            treat: true
+            calm: true
+
+    - preconditions:
+        - !type:MobHurtPrecondition
+          above: 0
+        - !type:MobMayTreatPrecondition
+          calm: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobConjureTreatOperator
+
+# Move to the ordered destination or hold position on arrival.
+- type: htnCompound
+  id: WGNumobCommandGoalCompound
+  branches:
+    - preconditions:
+        - !type:MobCommandPrecondition
+          kinds:
+          - Move
+          - Hold
+          - Follow
+          - Attack
+          atGoal: false
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobCommandMoveCompound
+
+    - preconditions:
+        - !type:MobCommandPrecondition
+          kinds:
+          - Hold
+          - Follow
+          atGoal: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobCommandStayCompound
+
+# Recover, investigate alerts or return to idle.
+- type: htnCompound
+  id: WGNumobQuietCompound
+  branches:
+    - preconditions:
+        - !type:MobInContactPrecondition
+          sensedOnly: true
+          invert: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobCalmTreatCompound
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+          sensedOnly: true
+          invert: true
+        - !type:MobMoralePrecondition
+          state: Flee
+          orWorse: true
+          invert: true
+        - !type:MobCrewHuntsPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobInvestigateCompound
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+          sensedOnly: true
+          invert: true
+        - !type:MobMoralePrecondition
+          state: Flee
+          orWorse: true
+          invert: true
+        - !type:MobSearchPrecondition
+        - !type:MobCrewHuntsPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSearchCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobGearCompound
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindRestockOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobStowSpareOperator
+
+    - preconditions:
+        - !type:MobRefillPrecondition
+          calm: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindAmmoOperator
+            refill: true
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobRefillOperator
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindLootOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: LootCoordinates
+            rangeKey: InteractRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobLootOperator
+
+    # Calm, with weapons taken off foes: bring them to the armoury.
+    - preconditions:
+        - !type:MobMercyPrecondition
+          stash: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindMercyOperator
+            stash: true
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: MercyCoordinates
+            rangeKey: MeleeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobStashOperator
+
+    - preconditions:
+        - !type:MobDormantPrecondition
+          returning: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobReturnCompound
+
+    - preconditions:
+        - !type:MobOnGuardPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobGuardCompound
+
+    # A hopper hides under its table before anything idle, as its own tree had it, so a glance doesn't bring it out.
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - WGRemadeHopperCompound
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGRemadeHideCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSlotIdle
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobGlanceCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobIdleCompound
+
+# Choose a response based on range, equipment and morale.
+- type: htnCompound
+  id: WGNumobCombatCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFreeOperator
+            combat: true
+    - preconditions:
+        - !type:MobSquadRolePrecondition
+          role: FallBack
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFallBackCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSlotCombat
+
+    # Backing off from a melee attacker as fast as the mob only gets it hit from behind: it stands and fires.
+    - preconditions:
+        - !type:MobHostilePointBlankPrecondition
+        - !type:MobThreatWeaponPrecondition
+          weapon: Melee
+          invert: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobKeepDistanceCompound
+
+    - preconditions:
+        - !type:MobHostilePointBlankPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobPointBlankCompound
+
+    - preconditions:
+        - !type:MobNeedsCoverPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobCoverCompound
+
+    - preconditions:
+        - !type:MobHurtPrecondition
+          above: 0.35
+          underFire: true
+        - !type:MobMayTreatPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobInjectCompound
+
+    - preconditions:
+        - !type:MobHurtPrecondition
+          above: 0.2
+          underFire: false
+        - !type:MobUnderFirePrecondition
+          invert: true
+        - !type:MobMayTreatPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHealCompound
+
+    # A hurt ally with nothing to heal with stands in a hostile's sight: throw it a healing item.
+    - preconditions:
+        - !type:MobThrowAidPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobThrowAidCompound
+
+    - preconditions:
+        - !type:MobTargetHiddenPrecondition
+          minHidden: 2
+          maxHidden: 15
+          minDistance: 6
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobGrenadeCompound
+
+    - preconditions:
+        - !type:MobReloadPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobReloadCompound
+
+    - preconditions:
+        - !type:MobRefillPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobRefillCompound
+
+    # Only from a hostile in sight: one behind a wall is gone after, not backed off from.
+    - preconditions:
+        - !type:MobHostileClosePrecondition
+        - !type:MobGunReadyPrecondition
+        - !type:MobTargetVisiblePrecondition
+        - !type:MobThreatWeaponPrecondition
+          weapon: Melee
+          invert: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobKeepDistanceCompound
+
+    - preconditions:
+        - !type:MobSquadOrderPrecondition
+          kind: Suppress
+        - !type:MobGunReadyPrecondition
+        - !type:MobAmmoPrecondition
+          worst: Low
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobSuppressOperator
+            order: true
+
+    - preconditions:
+        - !type:MobSquadOrderPrecondition
+          kind: Advance
+        - !type:MobTargetVisiblePrecondition
+          invert: true
+          clearShot: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobApproachCompound
+
+    - preconditions:
+        - !type:MobThreatWeaponPrecondition
+          weapon: Gun
+        - !type:MobHasGunPrecondition
+          invert: true
+        - !type:MobHostileClosePrecondition
+          invert: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobApproachCompound
+
+    # A group ambush went off and this mob stands in the target's way out: go to where the target came in.
+    - preconditions:
+        - !type:MobBlockPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickBlockOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        # The plan must not end with the move, or a blocker standing on its point plans again every tick.
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+    - preconditions:
+        - !type:MobLurkPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobLurkCompound
+
+    - preconditions:
+        - !type:MobPackPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobShadowCompound
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+        - !type:MobWaitingPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobWaitCompound
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+        - !type:MobHasSlotPrecondition
+          invert: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitSlotOperator
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+        - !type:MobHasSlotPrecondition
+          invert: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHoldCompound
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobShootCompound
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+        - !type:MobMeleeAllowedPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobMeleeCombatCompound
+
+    # Hostile where the mob cannot walk, and pressure gear at home: fetch the next piece and put it on.
+    - preconditions:
+        - !type:MobEvaGearPrecondition
+          away: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFetchGearCompound
+
+    - preconditions:
+        - !type:MobUnreachableHostilePrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHideCompound
+
+    - preconditions:
+        - !type:MobInContactPrecondition
+          sensedOnly: true
+        - !type:MobHasGunPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHoldCompound
+
+# Walk to the next waypoint of the current order.
+- type: htnCompound
+  id: WGNumobCommandMoveCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickCommandPointOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: CommandCoordinates
+            rangeKey: CommandRange
+
+# Stay in place and watch the last known threat.
+- type: htnCompound
+  id: WGNumobCommandStayCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobGuardCompound
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 1
+            max: 3
+
+# Move to the nearest safe tile.
+- type: htnCompound
+  id: WGNumobEscapeHazardCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickEscapeOperator
+            samples: 12
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+# Face the disturbance without leaving the resting spot.
+- type: htnCompound
+  id: WGNumobDormantWatchCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Alert
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 1
+            max: 1
+
+# Remain still while dormant.
+- type: htnCompound
+  id: WGNumobDormantRestCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 1
+            max: 1
+
+# Watch the threat or withdraw toward home.
+- type: htnCompound
+  id: WGNumobWaryCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobGoHomeCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobWaryWatchCompound
+
+# Return home when deterred.
+- type: htnCompound
+  id: WGNumobGoHomeCompound
+  branches:
+    - preconditions:
+        - !type:MobWaryPrecondition
+          states:
+          - Hold
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickHomeOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+
+# Turn toward the threat.
+- type: htnCompound
+  id: WGNumobWaryWatchCompound
+  branches:
+    - preconditions:
+        - !type:MobWaryPrecondition
+          states:
+          - Uneasy
+          - Hold
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Wary
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+# The search picks the item and reserves it. Use the same approach and pickup for either kind.
+- type: htnCompound
+  id: WGNumobTakeFoundCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+# Fetches what meets a need the mob posted, such as a prying tool for a dead door (MobNeedSystem). The task that met
+# the need plans again once the item is in hand.
+- type: htnCompound
+  id: WGNumobNeedCompound
+  branches:
+    - preconditions:
+        - !type:MobNeedPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 5
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindForNeedOperator
+
+        # Written out, not WGNumobTakeFoundCompound: the planner expands a compound after the tasks that follow it in
+        # its branch, so the need would count as met before the walk.
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobNeedMetOperator
+
+# Picks up a gun from nearby.
+- type: htnCompound
+  id: WGNumobFindGunCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindItemOperator
+            whitelist:
+              components:
+              - Gun
+
+        - !type:HTNCompoundTask
+          task: WGNumobTakeFoundCompound
+
+# Picks up a melee weapon from nearby.
+- type: htnCompound
+  id: WGNumobFindMeleeCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindItemOperator
+            minMeleeDamage: 8
+            bark: Dry
+            whitelist:
+              components:
+              - MeleeWeapon
+
+        - !type:HTNCompoundTask
+          task: WGNumobTakeFoundCompound
+
+# Falls back from the enemy, firing as it goes.
+- type: htnCompound
+  id: WGNumobFallBackCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickBoltOperator
+            step: 5
+            failCooldown: 1
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            decision: Retreat
+
+# Fires from where it stands at an enemy too close to back away from.
+- type: htnCompound
+  id: WGNumobPointBlankCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickTargetOperator
+
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+          operator: !type:MobStandFireOperator
+            targetKey: Target
+
+# Picks up a hypospray and injects itself.
+- type: htnCompound
+  id: WGNumobInjectCompound
+  branches:
+    - tasks:
+        # A fetch that failed waits before the next try, as aid does, rather than trying again every second.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindItemOperator
+            selfCare: true
+            whitelist:
+              components:
+              - Hypospray
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobInjectSelfOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:DropOperator
+
+# Picks up a medkit item and uses it.
+- type: htnCompound
+  id: WGNumobHealCompound
+  branches:
+    - tasks:
+        # A fetch that failed waits before the next try, as aid does, rather than trying again every second.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindItemOperator
+            selfCare: true
+            whitelist:
+              components:
+              - Healing
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobUseInHandOperator
+            treat: true
+
+# Respond to a hostile hiding behind cover.
+- type: htnCompound
+  id: WGNumobGrenadeCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobGrenadeOperator
+            minUnseen: 2
+            groupCooldown: 10
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 4
+            max: 5
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindItemOperator
+            whitelist:
+              requireAll: true
+              components:
+              - ExplodeOnTrigger
+              - OnUseTimerTrigger
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobGrenadeOperator
+            itemKey: Item
+            minUnseen: 2
+            groupCooldown: 10
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 4
+            max: 5
+
+# Finds ammunition and reloads.
+- type: htnCompound
+  id: WGNumobReloadCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindAmmoOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobReloadOperator
+
+# Finds fuel or charge and refills its weapon.
+- type: htnCompound
+  id: WGNumobRefillCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindAmmoOperator
+            refill: true
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobRefillOperator
+
+# Moves to cover closer to the enemy.
+- type: htnCompound
+  id: WGNumobApproachCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickApproachOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+    # No hidden tile is closer, as against the wall or glass of the room the hostile is in: goes in after it, doors
+    # and all.
+    - preconditions:
+        - !type:MobTargetVisiblePrecondition
+          invert: true
+          clearShot: true
+      tasks:
+        # A fight point that fails at once waits, so the mob fights where it stands meanwhile.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 3
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickAdvanceOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+# Stay outside the target's sight while following it.
+- type: htnCompound
+  id: WGNumobLurkCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickLurkOperator
+            step: 8
+            angles: [ 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 ]
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 1
+            max: 1
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobGiveUpOperator
+            what: Lurk
+
+# Follow the pack from the assigned position.
+- type: htnCompound
+  id: WGNumobShadowCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickShadowOperator
+            step: 30
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobShadowOperator
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobGiveUpOperator
+            what: Shadow
+
+# Takes a firing slot, then fights at range.
+- type: htnCompound
+  id: WGNumobShootCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeSlotOperator
+
+        - !type:HTNCompoundTask
+          task: WGNumobRangedCombatCompound
+
+# Return to the resting spot before going dormant.
+- type: htnCompound
+  id: WGNumobReturnCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickHomeOperator
+            returning: true
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobGiveUpOperator
+            what: Return
+
+# Watches the way the last alert came from.
+- type: htnCompound
+  id: WGNumobGuardCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Guard
+            step: 40
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 2
+            max: 4
+
+# Glances around while nothing happens.
+- type: htnCompound
+  id: WGNumobGlanceCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Glance
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+# Escape danger, then watch for threats and recover.
+- type: htnCompound
+  id: WGNumobFleeCompound
+  branches:
+    - preconditions:
+        - !type:MobHurtPrecondition
+          above: 0.2
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Safe
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindItemOperator
+            whitelist:
+              components:
+              - Healing
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobUseInHandOperator
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobBoltCompound
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobGiveUpOperator
+            what: Retreat
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Safe
+            cornered: true
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobStandOperator
+
+# Find a route away from danger and run.
+- type: htnCompound
+  id: WGNumobBoltCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Safe
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickBoltOperator
+            step: 7
+            failCooldown: 2
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+
+# Stop fighting and yield.
+- type: htnCompound
+  id: WGNumobSurrenderCompound
+  branches:
+    # Adrift in open space: go back to the home grid.
+    - preconditions:
+        - !type:MobEvaGearPrecondition
+          adrift: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickHomeOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: Safe
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickCoverOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 3
+            max: 6
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobBoltCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+# Move toward the nearest ally.
+- type: htnCompound
+  id: WGNumobRegroupCompound
+  branches:
+    # A regroup that fails at once waits, so the mob fights where it stands meanwhile.
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 3
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickRegroupOperator
+            minGain: 2.5
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+
+# Seek cover from the current threat.
+- type: htnCompound
+  id: WGNumobCoverCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickCoverOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            breakOnClearShot: true
+            min: 1
+            max: 3
+
+# Wait for an ally from a concealed position.
+- type: htnCompound
+  id: WGNumobWaitCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickFlankOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickWaitPointOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+# Defend the current position.
+- type: htnCompound
+  id: WGNumobHoldCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickFlankOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+    - preconditions:
+        - !type:MobTargetVisiblePrecondition
+        - !type:MobGunReadyPrecondition
+        - !type:MobFireBlockedPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickClearPointOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+    - preconditions:
+        - !type:MobTargetVisiblePrecondition
+        - !type:MobGunReadyPrecondition
+        - !type:MobAmmoPrecondition
+          worst: Plenty
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobSuppressOperator
+            visible: true
+            min: 1
+            max: 2
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickCoverOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+    - preconditions:
+        - !type:MobTargetVisiblePrecondition
+          invert: true
+      tasks:
+        # A fight point that fails at once waits, so the mob fights where it stands meanwhile.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 3
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickFirePointOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 0.5
+            max: 1.5
+
+# Back away from a nearby threat.
+- type: htnCompound
+  id: WGNumobKeepDistanceCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickBoltOperator
+            step: 4
+            failCooldown: 2
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            decision: Backoff
+
+# Move out of sight and wait.
+- type: htnCompound
+  id: WGNumobHideCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickCoverOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 3
+            max: 6
+
+# Check the source of an alert.
+- type: htnCompound
+  id: WGNumobInvestigateCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickInvestigateOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            targetKey: TacticalCoordinates
+
+# Check the last known location and search nearby tiles.
+- type: htnCompound
+  id: WGNumobSearchCompound
+  branches:
+    - preconditions:
+        - !type:MobSearchPrecondition
+          pending: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobJoinSearchOperator
+
+    - preconditions:
+        - !type:MobSearchPrecondition
+          role: Search
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickSearchOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+
+        - !type:HTNCompoundTask
+          task: WGNumobShortWaitCompound
+
+    # Holding: watch a door of the search area that no other member watches.
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickCoverExitOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 2
+            max: 3
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFaceOperator
+            what: SearchOrigin
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 2
+            max: 3
+
+# Patrol, visit a landmark, wander or wait.
+- type: htnCompound
+  id: WGNumobIdleCompound
+  branches:
+    # An ally is treating this one: hold still for it.
+    - preconditions:
+        - !type:MobBeingTreatedPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 1
+            max: 2
+    # Habits a converted mob keeps from its old root task, for when nothing else is going on.
+    - preconditions:
+        - !type:MobInContactPrecondition
+          invert: true
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobHabitsCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobRouteCompound
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFidgetOperator
+            key: IdleTime
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: IdleTime
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: FoodCompound
+
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+        - !type:MobHauntPrecondition
+        - !type:MobRoutinePrecondition
+          noRoutine: false
+          activities:
+          - Rest
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickHauntOperator
+            rest: true
+            step: 0.4
+            samples: 3
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobUseSpotOperator
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFidgetOperator
+            key: IdleTime
+
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+        - !type:MobHauntPrecondition
+        - !type:MobRoutinePrecondition
+          activities:
+          - Spots
+          - Rest
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickHauntOperator
+            step: 1.5
+            samples: 6
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RotateToTargetOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobUseSpotOperator
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFidgetOperator
+            key: IdleTime
+
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+        - !type:MobHasComponentPrecondition
+          components:
+            - type: MobPatrol
+        - !type:MobRoutinePrecondition
+          activities: [ Patrol ]
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickPatrolOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+
+        - !type:HTNPrimitiveTask
+          operator: !type:SetRandomFloatOperator
+            targetKey: IdleTime
+            minAmount: 3
+            maxAmount: 8
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFidgetOperator
+            key: IdleTime
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: IdleTime
+
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickWanderOperator
+            samples: 4
+            limit: 40
+            roamLimit: 200
+            roamChance: 0.33
+            headingWeight: 0.5
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+
+        - !type:HTNPrimitiveTask
+          operator: !type:RandomOperator
+            targetKey: IdleTime
+            minKey: MinimumIdleTime
+            maxKey: MaximumIdleTime
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFidgetOperator
+            key: IdleTime
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: IdleTime
+
+    # Nothing else plans: it waits where it is, so a numob always has a plan.
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 1
+            max: 2
+
+# Choose a ranged action based on visibility and position.
+- type: htnCompound
+  id: WGNumobRangedCombatCompound
+  branches:
+    - preconditions:
+        - !type:MobTargetVisiblePrecondition
+        - !type:MobGunReadyPrecondition
+        - !type:MobFireBlockedPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickClearPointOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+    - preconditions:
+        - !type:MobTargetHiddenPrecondition
+        - !type:MobGunReadyPrecondition
+        - !type:MobAmmoPrecondition
+          worst: Plenty
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobSuppressOperator
+
+    - preconditions:
+        - !type:MobTargetVisiblePrecondition
+          clearShot: true
+        - !type:MobGunReadyPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickTargetOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:JukeOperator
+            jukeType: AdjacentTile
+
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+          operator: !type:GunOperator
+            targetKey: Target
+            requireLOS: true
+
+    - preconditions:
+        - !type:MobGunReadyPrecondition
+      tasks:
+        # A fight point that fails at once waits, so the mob fights where it stands meanwhile.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 3
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickFirePointOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+            rangeKey: MovementRangeClose
+
+    - preconditions:
+        - !type:MobTargetVisiblePrecondition
+        - !type:MobGunReadyPrecondition
+        - !type:MobAmmoPrecondition
+          worst: Low
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobSuppressOperator
+            blocked: true
+
+    - preconditions:
+        - !type:MobGunReadyPrecondition
+        - !type:MobAdvanceAllowedPrecondition
+      tasks:
+        # A fight point that fails at once waits, so the mob fights where it stands meanwhile.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 3
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobClaimAdvanceOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickAdvanceOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFireMoveOperator
+            targetKey: TacticalCoordinates
+
+    - preconditions:
+        - !type:MobGunReadyPrecondition
+        - !type:MobAdvanceAllowedPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobClaimAdvanceOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickTargetOperator
+
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:TargetReachablePrecondition
+              allowLineOfSight: true
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: true
+            removeKeyOnFinish: false
+            targetKey: TargetCoordinates
+            pathfindKey: TargetPathfind
+            stopOnLineOfSight: true
+            rangeKey: MeleeRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:JukeOperator
+            jukeType: AdjacentTile
+
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+          operator: !type:GunOperator
+            targetKey: Target
+            requireLOS: true
+
+    # Numob's own search, so a gun another mob claimed or this one rejected, or one with no ammo, is passed over.
+    - preconditions:
+        - !type:MobHasGunPrecondition
+          invert: true
+        - !type:ActiveHandFreePrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFindGunCompound
+
+# Approach the target and engage at close range.
+- type: htnCompound
+  id: WGNumobMeleeCombatCompound
+  branches:
+    - tasks:
+        # A swing that fails at once, the target out of reach, waits so the mob advances meanwhile instead of
+        # planning the same swing again every tick.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 2
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickTargetOperator
+
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:TargetReachablePrecondition
+          operator: !type:NoOperator
+
+        - !type:HTNCompoundTask
+          task: WGNumobBeforeMeleeCompound
+
+    - tasks:
+        # A fight point that fails at once waits, so the mob fights where it stands meanwhile.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 3
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobPickAdvanceOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: TacticalCoordinates
+
+        # A mob already on its advance point waits a moment before it looks again.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 0.5
+            max: 1
+
+# Prepare for close combat.
+- type: htnCompound
+  id: WGNumobBeforeMeleeCompound
+  branches:
+    - preconditions:
+        - !type:ActiveHandComponentPrecondition
+            components:
+              - type: MeleeWeapon
+                damage:
+                  types:
+                    Blunt: 0
+            invert: true
+      tasks:
+        # Numob's own search: upstream's PickupMeleeCompound takes a gun to club with, which then counts as armed.
+        - !type:HTNCompoundTask
+          task: WGNumobFindMeleeCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobMeleeAttackCompound
+
+# Engage the selected target in melee: one it sees, or one right at its back. A hidden one further off is gone from
+# where it was last seen, so the mob goes after it instead of swinging at the spot.
+- type: htnCompound
+  id: WGNumobMeleeAttackCompound
+  branches:
+    - preconditions:
+        - !type:KeyExistsPrecondition
+          key: Target
+        - !type:MobTargetVisiblePrecondition
+          within: 2
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            shutdownState: PlanFinished
+            pathfindInPlanning: true
+            removeKeyOnFinish: false
+            brakeMaxVelocity: null
+            targetKey: TargetCoordinates
+            pathfindKey: TargetPathfind
+            rangeKey: MeleeRange
+        - !type:HTNCompoundTask
+          task: WGNumobMeleeFootworkCompound
+
+# Footwork before the swing, for a mob that has it.
+- type: htnCompound
+  id: WGNumobMeleeFootworkCompound
+  branches:
+    - preconditions:
+        - !type:MobHasComponentPrecondition
+          components:
+            - type: MobMeleeFootwork
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MeleeFootworkOperator
+
+        - !type:HTNCompoundTask
+          task: WGNumobSwingCompound
+
+    - tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobSwingCompound
+
+- type: htnCompound
+  id: WGNumobSwingCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MeleeOperator
+            targetKey: Target
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+            - !type:MobTargetInReachPrecondition
+              targetKey: Target
+              # A little past MeleeRange: this check is strict, and the walk stops at MeleeRange.
+              rangeKey: MobMeleeSwingRange
+
+# Fetch the next piece of pressure gear and put it on.
+- type: htnCompound
+  id: WGNumobFetchGearCompound
+  branches:
+    - tasks:
+        # A walk to gear that fails is not planned again at once.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 5
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindEvaOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobEquipOperator
+
+# Disarm and cuff a downed foe.
+- type: htnCompound
+  id: WGNumobMercyCompound
+  branches:
+    # A foe is down and the fight is over: take its weapons, then cuff it with cuffs fetched first.
+    - preconditions:
+        - !type:MobMercyPrecondition
+          cuffs: true
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindMercyOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: MercyCoordinates
+            rangeKey: MeleeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobSubdueOperator
+
+    # The same with nothing to cuff it with, or no wish to: only its weapons are taken.
+    - preconditions:
+        - !type:MobMercyPrecondition
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindMercyOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: MercyCoordinates
+            rangeKey: MeleeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobSubdueOperator
+
+# Fetch a healing item and throw it to a hurt ally.
+- type: htnCompound
+  id: WGNumobThrowAidCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindThrowAidOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobTakeItemOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobThrowAidOperator
+
+# What a converted mob still does from its old root task.
+- type: htnCompound
+  id: WGNumobHabitsCompound
+  branches:
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - FaunaDownedCorpseEaterCompound
+        - !type:MobHasComponentPrecondition
+          components:
+            - type: FaunaCorpseEater
+      tasks:
+        - !type:HTNCompoundTask
+          task: FaunaEatDownedCompound
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - FaunaGourmongerCompound
+          - PolarisGrafadrekaCompound
+        - !type:MobHasComponentPrecondition
+          components:
+            - type: FaunaCorpseEater
+      tasks:
+        - !type:HTNCompoundTask
+          task: FaunaEatFoodCompound
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - FaunaCorpseEaterCompound
+          - FaunaLurkCorpseEaterCompound
+          - FaunaDownedCorpseEaterCompound
+          - FaunaGourmongerCompound
+          - PolarisGrafadrekaCompound
+        - !type:MobHasComponentPrecondition
+          components:
+            - type: FaunaCorpseEater
+      tasks:
+        - !type:HTNCompoundTask
+          task: FaunaEatCorpseCompound
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - ShiptestWatcherCompound
+          - CitadelRPGoldgrubCompound
+        - !type:MobHasComponentPrecondition
+          components:
+            - type: FaunaCorpseEater
+      tasks:
+        - !type:HTNCompoundTask
+          task: FaunaEatItemCompound
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - MoproachCompound
+      tasks:
+        - !type:HTNCompoundTask
+          task: BufferNearbyPuddlesCompound
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - DragonCarpCompound
+          - KillerTomatoCompound
+          - FollowCompound
+        - !type:KeyExistsPrecondition
+          key: FollowTarget
+      tasks:
+        - !type:HTNCompoundTask
+          task: FollowCompound
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - WGRemadeHeadCompound
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:WGPickCorpseOperator
+            targetKey: WGRemadeCorpse
+            coordinatesKey: WGRemadeCorpseCoordinates
+            range: 14
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: WGRemadeCorpseCoordinates
+            rangeKey: MeleeRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:WGReanimateOperator
+            targetKey: WGRemadeCorpse
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - WGRemadeHuntCompound
+          - WGRemadeHopperCompound
+          - WGRemadeLeaperCompound
+          - WGRemadeHeadCompound
+        - !type:KeyExistsPrecondition
+          key: WGRemadeHunt
+        - !type:CoordinatesNotInRangePrecondition
+          targetKey: WGRemadeHunt
+          rangeKey: MeleeRange
+      tasks:
+        # The wait comes first: a walk that fails ends the plan, so a wait after it never runs for a point out of reach.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobWaitOperator
+            min: 2
+            max: 4
+
+        # Pathed in planning: a hunt point with no way to it falls through to the habits below instead of failing
+        # every few seconds.
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: true
+            targetKey: WGRemadeHunt
+            removeKeyOnFinish: false
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - WGRemadeHopperCompound
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGRemadeHideCompound
+
+    - preconditions:
+        - !type:MobOriginalRootPrecondition
+          roots:
+          - WGRemadeLeaperCompound
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGRemadeWallCompound
+
+# Fetch pressure gear the mob has a reason to wear, or put it back once things are safe.
+- type: htnCompound
+  id: WGNumobGearCompound
+  branches:
+    # A reason to be in pressure gear: fetch the next piece on the home grid and put it on.
+    - preconditions:
+        - !type:MobEvaGearPrecondition
+      tasks:
+        - !type:HTNCompoundTask
+          task: WGNumobFetchGearCompound
+
+    # Safe again: gear taken from storage goes back to it.
+    - preconditions:
+        - !type:MobEvaGearPrecondition
+          return: true
+      tasks:
+        # A walk to gear that fails is not planned again at once.
+        - !type:HTNPrimitiveTask
+          operator: !type:MobHoldOnFailOperator
+            wait: 5
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobFindEvaOperator
+            return: true
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: ItemCoordinates
+            rangeKey: ItemTakeRange
+            brakeMaxVelocity: null
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MobEquipOperator
+            return: true

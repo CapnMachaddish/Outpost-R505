@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Server._WG.Numob;
 using Content.Server._WG.Traders;
 using Content.Server.Body.Components;
 using Content.Server.NPC.HTN;
@@ -71,8 +72,8 @@ public sealed class TraderDamageTest
     }
 
     /// <summary>
-    /// Hurt by someone, a killable trader remembers them, runs from them and will not trade with them again.
-    /// A station trader, who cannot be hurt, learns nothing.
+    /// Hurt by someone, a killable trader remembers them, runs from them through numob and will not trade with them
+    /// again, even when they share his faction. A station trader, who cannot be hurt, learns nothing.
     /// </summary>
     [Test]
     public async Task HurtTraderRefusesItsAttacker()
@@ -93,6 +94,15 @@ public sealed class TraderDamageTest
             wanderer = entMan.SpawnEntity(WandererProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
             station = entMan.SpawnEntity(StationProto, new EntityCoordinates(gridUid, 2.5f, 0.5f));
             attacker = entMan.SpawnEntity(AttackerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+        });
+
+        // The Traders family converts him on the tick after he spawns.
+        await server.WaitRunTicks(2);
+
+        await server.WaitPost(() =>
+        {
+            Assert.That(entMan.GetComponent<NumobComponent>(wanderer).ActiveFamily?.Id, Is.EqualTo("Traders"),
+                "Precondition: numob runs the killable trader.");
 
             var damageable = entMan.System<DamageableSystem>();
             var blunt = protoMan.Index<DamageTypePrototype>(BluntProto);
@@ -107,7 +117,8 @@ public sealed class TraderDamageTest
             Assert.That(entMan.TryGetComponent(wanderer, out TraderFleeComponent? flee), Is.True,
                 "The hurt trader should have noted his attacker.");
             Assert.That(flee!.Attackers, Does.Contain(attacker), "The attacker should be remembered.");
-            Assert.That(flee.Threat, Is.EqualTo(attacker), "The attacker should be who he runs from.");
+            Assert.That(entMan.System<MobWarySystem>().GetState(wanderer), Is.EqualTo(MobWaryState.Flee),
+                "Hurt by a man of his own faction, he should still run.");
 
             var comp = entMan.GetComponent<TraderComponent>(wanderer);
             Assert.That(traderSys.TryStartConversation((wanderer, comp), attacker), Is.False,

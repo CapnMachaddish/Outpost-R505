@@ -5,6 +5,7 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.CavernEncounters;
 using Content.Server._WG.Caverns;
+using Content.Server._WG.Numob;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Systems;
 using Content.Server.Light.EntitySystems;
@@ -256,7 +257,7 @@ public sealed class CavernEncounterTest
                 var comp = entMan.GetComponent<WGTrappedMinerComponent>(miner!.Value);
                 Assert.That(comp.Freed, Is.True, "Digging through the collapse didn't free the miner.");
                 Assert.That(CashNear(entMan, miner.Value, 2f), Is.GreaterThanOrEqualTo(comp.Reward), "The miner left no reward.");
-                Assert.That(server.System<WGCavernWalkerSystem>().MoveTarget(miner.Value), Is.Not.Null, "The miner isn't walking off.");
+                Assert.That(server.System<WGTrappedMinerSystem>().Goal(miner.Value, out _), Is.True, "The miner isn't walking off.");
             });
         }
         finally
@@ -314,7 +315,7 @@ public sealed class CavernEncounterTest
             await server.WaitPost(() => server.System<WGCavernSurveyorSystem>().Lead((surveyor, entMan.GetComponent<WGCavernSurveyorComponent>(surveyor)), leader));
             await server.WaitAssertion(() =>
             {
-                Assert.That(server.System<WGCavernWalkerSystem>().Leader(surveyor), Is.EqualTo(leader), "He isn't following his leader.");
+                Assert.That(server.System<WGCavernSurveyorSystem>().Leader(surveyor), Is.EqualTo(leader), "He isn't following his leader.");
                 Assert.That(entMan.GetComponent<WGCavernSurveyorComponent>(surveyor).Paid, Is.False, "He paid in the cavern.");
             });
 
@@ -343,7 +344,7 @@ public sealed class CavernEncounterTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A raider badly hurt runs directly away from whoever hurt him, and drops scrap and cash when he dies.</summary>
+    /// <summary>A raider runs once badly hurt, as numob morale, and drops scrap and cash when he dies.</summary>
     [Test]
     public async Task RaiderFleesWhenHurt()
     {
@@ -351,7 +352,6 @@ public sealed class CavernEncounterTest
         var server = pair.Server;
         var entMan = server.EntMan;
         var map = await Rig(pair);
-        var walker = server.System<WGCavernWalkerSystem>();
 
         EntityUid raider = default;
         EntityUid attacker = default;
@@ -365,22 +365,18 @@ public sealed class CavernEncounterTest
         await server.WaitAssertion(() =>
         {
             var damage = server.System<DamageableSystem>();
+            var morale = server.System<MobMoraleSystem>();
             var blunt = server.ResolveDependency<IPrototypeManager>().Index(Blunt);
             var comp = entMan.GetComponent<WGCavernRaiderComponent>(raider);
 
+            Assert.That(entMan.GetComponent<NumobComponent>(raider).ActiveFamily?.Id, Is.EqualTo("CavernRaiders"),
+                "Numob doesn't run the raider as a cavern raider.");
+
             damage.TryChangeDamage(raider, new DamageSpecifier(blunt, 10), origin: attacker);
-            Assert.That(comp.Fleeing, Is.False, "A scratch sent him running.");
-            Assert.That(walker.MoveTarget(raider), Is.Null);
+            Assert.That(morale.Reassess(raider), Is.LessThan(MobMoraleState.Flee), "A scratch sent him running.");
 
-            damage.TryChangeDamage(raider, new DamageSpecifier(blunt, comp.FleeAt), origin: attacker);
-            Assert.That(comp.Fleeing, Is.True, "He didn't run once badly hurt.");
-            Assert.That(comp.Attacker, Is.EqualTo(attacker));
-
-            var target = walker.MoveTarget(raider);
-            Assert.That(target, Is.Not.Null, "He has nowhere to run to.");
-            var transform = server.System<SharedTransformSystem>();
-            var away = transform.ToMapCoordinates(target!.Value).Position;
-            Assert.That(away.X, Is.GreaterThan(10f), "He isn't running away from his attacker.");
+            damage.TryChangeDamage(raider, new DamageSpecifier(blunt, 50), origin: attacker);
+            Assert.That(morale.Reassess(raider), Is.EqualTo(MobMoraleState.Flee), "He didn't run once badly hurt.");
 
             server.System<MobStateSystem>().ChangeMobState(raider, MobState.Dead);
             Assert.That(CashNear(entMan, raider, 1f), Is.InRange(comp.CashMin, comp.CashMax), "He dropped no cash.");

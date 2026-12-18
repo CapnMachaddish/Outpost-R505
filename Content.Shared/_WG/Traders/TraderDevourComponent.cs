@@ -1,5 +1,3 @@
-using Robust.Shared.Map;
-
 namespace Content.Shared._WG.Traders;
 
 /// <summary>
@@ -24,10 +22,6 @@ public sealed partial class TraderDevourComponent : Component
     [DataField]
     public TimeSpan GiveUp = TimeSpan.FromSeconds(30);
 
-    /// <summary>Where he started: his post.</summary>
-    [ViewVariables]
-    public MapCoordinates? Home;
-
     /// <summary>The body he is going for.</summary>
     [ViewVariables]
     public EntityUid? Meal;
@@ -39,4 +33,8 @@ public sealed partial class TraderDevourComponent : Component
     /// <summary>When he next looks round.</summary>
     [ViewVariables]
     public TimeSpan NextThink;
+
+    /// <summary>When he next tries to swallow the body he stands over.</summary>
+    [ViewVariables]
+    public TimeSpan NextBite;
 }

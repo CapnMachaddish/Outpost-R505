@@ -2,14 +2,17 @@ using System.Linq;
 using System.Numerics;
 using Content.Server._WG.ColdStorage;
 using Content.Server._WG.NpcCrew.Components;
+using Content.Server._WG.Numob;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Mobs.Systems;
 using Content.Shared._Mono.Company;
 using Content.Shared.NPC.Components;
+using Content.Server.Shuttles.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WG.NpcCrew.Systems;
 
@@ -17,6 +20,15 @@ namespace Content.Server._WG.NpcCrew.Systems;
 public sealed partial class WGCrewObjectiveSystem : EntitySystem
 {
     [Dependency] private WGPilotDutySystem _pilots = default!;
+    [Dependency] private WGCrewPlannerSystem _planner = default!;
+    [Dependency] private WGCrewNumobSystem _crewNumob = default!;
+    [Dependency] private MobSensesSystem _senses = default!;
+    [Dependency] private NumobSystem _numob = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MobHazardSystem _hazard = default!;
+
+    /// <summary>Hurt at which a crewman counts as down, as numob's own wait-while-down branch does.</summary>
+    private const float DownHurt = 0.99f;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private WGCrewWorkSystem _work = default!;
     [Dependency] private WGCaptainSystem _captains = default!;
@@ -170,10 +182,94 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
         while (query.MoveNext(out var uid, out var crew, out _, out var transform))
         {
             if (transform.GridUid == grid && crew.Group == group && crew.Duty == WGCrewDuties.Pilot
-                && _mobs.IsAlive(uid) && !HasComp<ActorComponent>(uid))
+                && Able(uid) && !HasComp<ActorComponent>(uid))
                 return uid;
         }
         return null;
+    }
+
+    /// <summary>Whether a crewman is up and can work a console: alive, conscious and not about to drop.</summary>
+    private bool Able(EntityUid uid)
+    {
+        return _senses.IsFighting(uid, false) && _numob.Hurt(uid) < DownHurt;
+    }
+
+    /// <summary>The pilot who flies the ship: the one it has, unless it gave up the shuttle console hurt and a fitter crewman can take it.</summary>
+    private EntityUid? Helmsman(EntityUid grid, string group)
+    {
+        var pilot = Pilot(grid, group);
+        if (pilot is { } current && !GaveUpHelm(current))
+            return current;
+
+        return Promote(grid, group) ?? pilot;
+    }
+
+    /// <summary>
+    /// Whether a pilot left the shuttle console hurt past <see cref="WGCrewComponent.RelieveAt"/>, or has been away from it longer
+    /// than <see cref="WGCrewComponent.HelmAwayLimit"/>.
+    /// </summary>
+    private bool GaveUpHelm(EntityUid pilot)
+    {
+        var crew = Comp<WGCrewComponent>(pilot);
+        if (_pilots.IsAtHelm(pilot))
+        {
+            _helmAway.Remove(pilot);
+            _helmSeen.Add(pilot);
+            _relievedNoted.Remove(pilot);
+            if (_stoodDown.Count > 0)
+            {
+                foreach (var (old, group) in _stoodDown)
+                {
+                    if (group == crew.Group || TerminatingOrDeleted(old))
+                        _stoodDown.Remove(old);
+                }
+            }
+            return false;
+        }
+
+        var now = _timing.CurTime;
+        if (!_helmAway.TryGetValue(pilot, out var since))
+            _helmAway[pilot] = since = now;
+
+        var hurt = _crewNumob.Relieved((pilot, crew));
+        // A pilot who left the shuttle console is replaced at once. One still walking to it gets longer.
+        var limit = _helmSeen.Contains(pilot) ? crew.HelmLeftLimit : crew.HelmAwayLimit;
+        var gave = hurt || now - since >= limit;
+        if (gave && _numob.Tracing && _relievedNoted.Add(pilot))
+        {
+            _numob.TraceNote(pilot, "helm", hurt
+                ? $"left the helm hurt {_numob.Hurt(pilot):0.00}, past RelieveAt"
+                : $"away from the helm {(now - since).TotalSeconds:0} s, past its limit");
+        }
+        else if (!gave)
+            _relievedNoted.Remove(pilot);
+
+        return gave;
+    }
+
+    /// <summary>When each pilot was first seen away from the shuttle console.</summary>
+    private readonly Dictionary<EntityUid, TimeSpan> _helmAway = new();
+
+    /// <summary>Pilots seen at the shuttle console since they took it, whose leaving it is a ship left unflown.</summary>
+    private readonly HashSet<EntityUid> _helmSeen = new();
+
+    /// <summary>Pilots whose leaving the shuttle console hurt is already in the trace.</summary>
+    private readonly HashSet<EntityUid> _relievedNoted = new();
+
+    /// <summary>Pilots stood down for an heir, with their crew group, until someone of that crew reaches the shuttle console.</summary>
+    private readonly Dictionary<EntityUid, string> _stoodDown = new();
+
+    /// <summary>Why each ship's shuttle console last went without an heir, so the trace has it once.</summary>
+    private readonly Dictionary<EntityUid, string> _noHeirNoted = new();
+
+    /// <summary>Traces once why nobody takes over an empty shuttle console, while the reason stays the same.</summary>
+    private void NoteNoHeir(EntityUid grid, string why)
+    {
+        if (!_numob.Tracing || _noHeirNoted.TryGetValue(grid, out var last) && last == why)
+            return;
+
+        _noHeirNoted[grid] = why;
+        _numob.TraceEntity(grid, "helm", $"no heir for the helm: {why}");
     }
 
     private void HoldCrew(EntityUid grid, string group)
@@ -222,13 +318,17 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
                 StepVirtual((grid, simulated), state, elapsed);
                 continue;
             }
-            if (state.Paused || state.Items.Count == 0)
-                continue;
-            // In stasis its pilot is paused, not gone: the orders wait with him.
+            // In stasis the pilot is paused. Wait before assigning a replacement or advancing orders.
             if (_stasis.IsAsleep(grid))
                 continue;
-            // A ship that cloaks is lost to the crew sent after it, pilot at the helm or not. While the captain is
-            // evading, the course he means to restore is left alone and the attack ends once he hands back.
+            // A ship with no orders still needs someone at the shuttle console.
+            if (state.Paused || state.Items.Count == 0)
+            {
+                Helmsman(grid, group);
+                continue;
+            }
+            // A ship that cloaks is lost to the crew sent after it, pilot at the shuttle console or not. While the captain is
+            // evading, the course it means to restore is left alone and the attack ends once it hands back.
             if (state.Items[0] is { Kind: WGCrewObjectiveKind.Attack, Target: { } hunted }
                 && TryGetEntity(hunted, out var huntedShip) && EntityManager.System<WGCrewStealthSystem>().ShipUnseen(huntedShip.Value)
                 && !(Pilot(grid, group) is { } helmsman && _captains.IsCourseSuspended(helmsman)))
@@ -241,7 +341,7 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
                 state.Status = state.Items.Count == 0 ? "complete" : "pending";
                 continue;
             }
-            if ((Pilot(grid, group) ?? Promote(grid, group)) is not { } pilot)
+            if (Helmsman(grid, group) is not { } pilot)
             {
                 state.Status = CrewAway(grid, group) ? "pilot-away" : "no-pilot";
                 state.Started = false;
@@ -297,7 +397,8 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
                 }
             }
             var duty = Comp<WGPilotDutyComponent>(pilot);
-            if (!duty.AtHelm)
+            // Repairs go on without it: a breach on the bridge is what keeps it off the shuttle console.
+            if (!duty.AtHelm && item.Kind != WGCrewObjectiveKind.Repair)
             {
                 state.Status = "awaiting-helm";
                 continue;
@@ -333,7 +434,7 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
             else if (travels && state.Elapsed >= state.Budget)
             {
                 // Long overdue: the point can't be reached, so whoever runs the queue decides what comes next.
-                Log.Info($"{ToPrettyString(grid)} gave up a {item.Kind} after {state.Elapsed:0} s.");
+                Log.Debug($"{ToPrettyString(grid)} gave up a {item.Kind} after {state.Elapsed:0} s.");
                 HoldCrew(grid, group);
                 state.Paused = true;
                 state.Status = "target-lost";
@@ -363,15 +464,44 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
     }
 
     /// <summary>
-    /// Once every pilot of the crew is down, another living crewman aboard takes over: officers who can fly first,
-    /// gunners last, and the fallen pilots stand down so two never share the helm. Null when nobody can, or while a
-    /// pilot is up but away or possessed.
+    /// Once every pilot of the crew is down, or gave up the shuttle console hurt, another crewman aboard who is up takes over:
+    /// officers who can fly first, gunners last, the least hurt among equals, and the old pilots stand down so two
+    /// never share the shuttle console. Null when nobody can, and while a pilot is up but away or possessed. A shuttle console under another
+    /// ship's fire doesn't stop it: the new pilot braves the fire as the old one did. Someone hurt past
+    /// <see cref="WGCrewComponent.RelieveAt"/> takes it only when nobody fitter can, and a pilot stood down isn't put back until someone of its crew
+    /// has reached the shuttle console, so crewmen who can't reach it don't hand it round.
     /// </summary>
+    /// <summary>Where the grid's first anchored shuttle console stands.</summary>
+    private EntityCoordinates? Console(EntityUid grid)
+    {
+        var consoles = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
+        while (consoles.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.GridUid == grid && xform.Anchored)
+                return xform.Coordinates;
+        }
+
+        return null;
+    }
+
     private EntityUid? Promote(EntityUid grid, string group)
     {
+        // With every shuttle console destroyed there is nothing to take over: the pilot keeps its duty until one is rebuilt.
+        if (!_pilots.HasHelm(grid))
+        {
+            NoteNoHeir(grid, "no helm");
+            return null;
+        }
+
         EntityUid? successor = null;
-        var bestRank = int.MaxValue;
+        EntityUid? standby = null;
+        EntityUid? hurtest = null;
+        var bestRank = float.MaxValue;
+        var standbyRank = float.MaxValue;
+        var hurtRank = float.MaxValue;
         var fallen = new List<EntityUid>();
+        var relieved = false;
+        var helmAt = Console(grid);
         var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var crew, out var xform))
         {
@@ -381,27 +511,69 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
             {
                 if (_crew.HomeGrid(uid, crew) != grid)
                     continue;
-                if (_mobs.IsAlive(uid))
-                    return null;
+                if (Able(uid))
+                {
+                    if (!GaveUpHelm(uid))
+                        return null;
+                    relieved = true;
+                }
                 fallen.Add(uid);
                 continue;
             }
-            if (xform.GridUid != grid || !_mobs.IsAlive(uid) || HasComp<ActorComponent>(uid)
-                || crew.Engagement == WGCrewEngagement.Never
+            // One shut where it can't walk to the shuttle console from, such as a dock behind blast doors, can't take it.
+            if (xform.GridUid != grid || !Able(uid) || HasComp<ActorComponent>(uid)
+                || !_planner.Reachable(grid, xform.Coordinates)
+                || _crew.GetEngagement(uid) == MobEngagement.Never
                 || !TryComp<HTNComponent>(uid, out var htn) || !htn.Enabled)
                 continue;
+            // Anyone hurt past RelieveAt takes the shuttle console only when nobody fitter can.
+            if (_crewNumob.Relieved((uid, crew)))
+            {
+                if (_numob.Hurt(uid) < hurtRank)
+                {
+                    hurtRank = _numob.Hurt(uid);
+                    hurtest = uid;
+                }
+                continue;
+            }
 
+            // Its hurt is under 1, so it only orders crewmen of one rank.
+            // Among equals, the nearer of two to the shuttle console takes it, so it is manned at once.
+            var hurt = _numob.Hurt(uid);
+            var near = helmAt is { } at && xform.Coordinates.TryDistance(EntityManager, _transform, at, out var walk)
+                ? MathF.Min(walk, 60f) / 120f
+                : 0f;
             var rank = (crew.Duty == WGCrewDuties.Gunnery ? 4 : 0)
                        + (HasComp<WGPilotDutyComponent>(uid) ? 0 : 2)
-                       + (_work.HasJob(uid) ? 1 : 0);
+                       + (_work.HasJob(uid) ? 1 : 0)
+                       + hurt * 0.5f + near;
+            // A pilot stood down waits until its crew has someone at the shuttle console again, unless nobody else can go.
+            if (_stoodDown.ContainsKey(uid))
+            {
+                if (rank < standbyRank)
+                {
+                    standbyRank = rank;
+                    standby = uid;
+                }
+                continue;
+            }
             if (rank >= bestRank)
                 continue;
             bestRank = rank;
             successor = uid;
         }
+        successor ??= standby ?? hurtest;
         if (successor is not { } heir)
+        {
+            NoteNoHeir(grid, "nobody up to take it");
             return null;
+        }
 
+        _noHeirNoted.Remove(grid);
+        _stoodDown.Remove(heir);
+        _helmAway.Remove(heir);
+        _helmSeen.Remove(heir);
+        _relievedNoted.Remove(heir);
         var duty = EnsureComp<WGPilotDutyComponent>(heir);
         var navigation = Comp<WGCrewComponent>(heir).Navigation;
         foreach (var old in fallen)
@@ -418,6 +590,10 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
             if (Comp<WGCrewComponent>(old).Post is { } helm && helm.EntityId == grid)
                 _crew.SetPost(heir, helm);
             _crew.SetDuty(old, WGCrewDuties.Guard);
+            _helmAway.Remove(old);
+            _helmSeen.Remove(old);
+            _relievedNoted.Remove(old);
+            _stoodDown[old] = group;
         }
         // A post left on another ship, such as a recalled boarder's, must not pull the new pilot off this one.
         if (Comp<WGCrewComponent>(heir).Post is not { } post || post.EntityId != grid)
@@ -425,11 +601,19 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
         _pilots.SetNavigation(heir, navigation);
         _work.CancelWorker(heir);
         _crew.SetDuty(heir, WGCrewDuties.Pilot);
-        Log.Info($"{ToPrettyString(heir)} takes over as pilot of {ToPrettyString(grid)}.");
+        Log.Debug($"{ToPrettyString(heir)} takes over as pilot of {ToPrettyString(grid)}.");
+        if (_numob.Tracing)
+        {
+            var found = _pilots.TryFindHelm(heir, out var console);
+            var helm = found && _hazard.UnderFire(Transform(console).Coordinates);
+            _numob.TraceNote(heir, "helm", $"takes over as pilot of {GetNetEntity(grid).Id}, hurt {_numob.Hurt(heir):0.00}, "
+                + $"helm {(found ? GetNetEntity(console).Id.ToString() : "none found")}, helm under fire {helm}, "
+                + $"old pilot relieved {relieved}");
+        }
         return heir;
     }
 
-    /// <summary>Whether a living crewman of this ship is off it, so the helm may yet be manned when he is back.</summary>
+    /// <summary>Whether a living crewman of this ship is off it, so the shuttle console may yet be manned when it is back.</summary>
     private bool CrewAway(EntityUid grid, string group)
     {
         var query = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
@@ -477,7 +661,7 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
 
     /// <summary>
     /// Reports all living and downed crews, including crews without queued objectives. The living make the rows; a
-    /// downed crewman only counts toward a row of his living crewmates, so a dead boarder lying aboard another ship
+    /// downed crewman only counts toward a row of its living crewmates, so a dead boarder lying aboard another ship
     /// is no crew of it. A crew with nobody left alive is still listed where its men lie.
     /// </summary>
     public List<WGCrewSetupCrew> Snapshot()

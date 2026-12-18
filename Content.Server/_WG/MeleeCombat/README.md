@@ -94,7 +94,8 @@ Entry points:
   each guard, parry, deflection, clash, broken guard, dodge and released heavy: predicted for the fighter who caused
   it and sent by the server to everyone else, like the swing itself. `WGMeleeEffectsSystem` (client) collects them.
 - `WGMeleeStatusIconSystem` (client): exposed, vulnerable and riposte icons over the head (`wgMeleeIcon`).
-- `WGMeleeNpcGuardSystem` (server): the NPC reaction.
+- `WGMeleeNpcGuardSystem` (server): the NPC reaction. It raises `WGNpcGuardAttemptEvent` on the NPC first, and a
+  system that cancels it answers the blow itself (Numob's `MobMeleeReact`).
 
 Every number is a `WGMeleeStat` in the `wgMeleeTuning` prototype `WGMeleeDefault`. Each one is read through
 `WGMeleeStatEvent`, which is raised on the weapon and then the body. A trait, augment, skill or piece of gear changes

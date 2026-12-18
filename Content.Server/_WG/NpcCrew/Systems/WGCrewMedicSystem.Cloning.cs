@@ -16,9 +16,9 @@ using Content.Shared.Verbs;
 namespace Content.Server._WG.NpcCrew.Systems;
 
 /// <summary>
-/// M4: the surgeon clones from the ship's genetic records. A living player can ask him, by a verb on him, to take
-/// their record; he writes it to the genetic database on his home grid, and the same verb withdraws it, deleting the
-/// record. Records made at the body scanner count the same (the v0.9 review). When a player on file dies he clones them
+/// M4: the surgeon clones from the ship's genetic records. A living player can ask it, by a verb on it, to take
+/// their record; it writes it to the genetic database on its home grid, and the same verb withdraws it, deleting the
+/// record. Records made at the body scanner count the same (the v0.9 review). When a player on file dies it clones them
 /// in a free cloning pod aboard: at once if the body is gone or can't be revived, otherwise once
 /// <see cref="WGCrewMedicComponent.CloneAfter"/> has passed with nobody bringing it back. The cloner still asks the
 /// player before they wake in the new body; a clone they turn down or leave unanswered is tried once more after
@@ -74,7 +74,7 @@ public sealed partial class WGCrewMedicSystem
     }
 
     /// <summary>
-    /// Takes a living player's genetic record into the ship's database. False, with the reason, when he can't: no
+    /// Takes a living player's genetic record into the ship's database. False, with the reason, when it can't: no
     /// database aboard, a body the scanner would refuse, or someone the ship's medics won't treat.
     /// </summary>
     public bool TryRegister(Entity<WGCrewMedicComponent> medic, EntityUid user, out string? reason)
@@ -241,7 +241,7 @@ public sealed partial class WGCrewMedicSystem
         if (_revival.GetRefusal(body) is { } refusal && !Fixable.Contains(refusal))
             return true;
 
-        return deadFor >= medic.Comp.CloneAfter && !_claims.ContainsKey(body);
+        return deadFor >= medic.Comp.CloneAfter && !UnderCare(body);
     }
 
     /// <summary>The powered, anchored genetic database on the surgeon's home grid; null when there is none.</summary>

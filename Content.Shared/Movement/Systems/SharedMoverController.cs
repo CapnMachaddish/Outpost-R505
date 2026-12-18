@@ -365,6 +365,16 @@ public abstract partial class SharedMoverController : VirtualController
                 var soundModifier = mover.Sprinting ? InputMoverComponent.SprintingSoundModifier
                     : InputMoverComponent.WalkingSoundModifier;
 
+                // WOLFGATE(Numob) START: mobs hear sprinting footsteps
+                // An NPC holds no walk button: it walks when steering moves it only by its walk input.
+                var wgNpcWalking = mover.CurTickWalkMovement != Vector2.Zero && mover.CurTickSprintMovement == Vector2.Zero;
+                if (mover.Sprinting && !wgNpcWalking && !Timing.InPrediction)
+                {
+                    var wgStep = new Content.Shared._WG.Numob.MobFootstepEvent(uid);
+                    RaiseLocalEvent(ref wgStep);
+                }
+                // WOLFGATE END
+
                 var audioParams = sound.Params
                     .WithVolume(sound.Params.Volume + soundModifier)
                     .WithVariation(sound.Params.Variation ?? mobMover.FootstepVariation);
