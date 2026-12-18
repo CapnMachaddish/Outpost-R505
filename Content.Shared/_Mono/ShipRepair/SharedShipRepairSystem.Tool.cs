@@ -283,7 +283,8 @@ public abstract partial class SharedShipRepairSystem : EntitySystem
             spec.OriginalEntity = GetNetEntity(spawned);
 
             var dirtMsg = new RepairEntityMessage(GetNetEntity(targetGrid), args.TargetGridIndices, args.RepairId.Value, spec);
-            RaiseNetworkEvent(dirtMsg);
+            if (!WgSpendCover(targetGrid, repairData, chunk, args.RepairId.Value)) // WOLFGATE(ShipRepair): a paid-for part leaves the snapshot once rebuilt
+                RaiseNetworkEvent(dirtMsg); // WOLFGATE(ShipRepair)
         }
         else
         {

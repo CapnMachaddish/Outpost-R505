@@ -68,4 +68,12 @@ public sealed partial class ShipRepairEntitySpecifier
     /// </summary>
     [DataField]
     public NetEntity? OriginalEntity;
+
+    // WOLFGATE(ShipRepair) START: a part its owner paid to record leaves the snapshot once it is rebuilt
+    /// <summary>
+    /// Whether this entry covers one rebuild only.
+    /// </summary>
+    [DataField]
+    public bool WgOnce;
+    // WOLFGATE END
 }

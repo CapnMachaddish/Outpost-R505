@@ -108,6 +108,8 @@ drydock-console-materials-none = none
 drydock-console-material-amount = { $name } { $sheets }
 drydock-console-part-amount = { $name } ×{ $count }
 drydock-ui-clean-drift = Clean Drift ({$price} thlr)
+drydock-ui-record-key = Record current fit
+drydock-ui-record-hint = Repairs rebuild the ship as its record has it. This records the ship as it stands, with the parts you added. Each added part is covered for one rebuild. Press once for the price and again to pay it.
 drydock-console-no-drift = No Drift has soaked into this hull.
 drydock-console-drift-cleaned = Hull scrubbed clean of Drift for {$price} thlr.
 

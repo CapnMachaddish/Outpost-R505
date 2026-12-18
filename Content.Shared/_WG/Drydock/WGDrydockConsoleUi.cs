@@ -103,6 +103,9 @@ public sealed class WGDrydockConsoleState : BoundUserInterfaceState
     /// <summary>What cleaning the Drift soaked into the berthed hull costs, or 0 if there is none to clean.</summary>
     public int CleanDriftPrice;
 
+    /// <summary>Whether the console can record the berthed ship's current fit as what repairs rebuild.</summary>
+    public bool CanRecord;
+
     /// <summary>Whether this console breaks hulls.</summary>
     public bool CanBreak;
 
@@ -290,6 +293,12 @@ public sealed class WGDrydockRepairMessage : WGDrydockBerthMessage;
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class WGDrydockCleanDriftMessage : WGDrydockBerthMessage;
+
+/// <summary>
+/// Records the berthed ship's current fit in its repair record: the first asks the price, the next one pays it.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class WGDrydockRecordMessage : WGDrydockBerthMessage;
 
 /// <summary>
 /// Starts breaking up the berthed ship.

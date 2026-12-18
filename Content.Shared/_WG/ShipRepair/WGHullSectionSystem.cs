@@ -322,10 +322,13 @@ public sealed partial class WGHullSectionSystem : EntitySystem
     /// <summary>
     /// Whether the snapshot has this entity on the tile it stands on, or one of its prototype: a grille built by hand
     /// where the ship's own stood still belongs under its window. The palette may hold a repair prototype, so identity
-    /// counts too.
+    /// counts too. So does a part rebuilt there on a payment, which its one rebuild took off the snapshot.
     /// </summary>
     private bool InSnapshot(EntityUid hull, ShipRepairDataComponent data, EntityUid entity, string proto, Vector2i index)
     {
+        if (TryComp<WGPaidRebuildComponent>(entity, out var paid) && paid.Ship == hull && paid.Tile == index)
+            return true;
+
         var chunkIndex = new Vector2i((int) MathF.Floor(index.X / (float) data.ChunkSize), (int) MathF.Floor(index.Y / (float) data.ChunkSize));
         if (!data.Chunks.TryGetValue(chunkIndex, out var chunk))
             return false;

@@ -8,7 +8,10 @@ internet sounds, soundtrack mute, NPC crew docking, ship access locking and expl
 `PlanetCVars` holds the planet network, terrain atmosphere and terrain loading and unloading settings,
 `PlanetCommsCVars` the planetary comms gate (`wg.planet_comms`), `CavernCVars` the cavern switch and `BenchCVars` the
 Bench's ticket range, debt deadline, debt cap, garnish share and outlaw bounty. `SpeechCVars` switches the vacuum
-whisper (`wg.speech.vacuum_whisper`), which the test pool turns off. `NumobCVars` holds numob's
+whisper (`wg.speech.vacuum_whisper`), which the test pool turns off. `ShipCombatCVars` sets how much of a ship
+collision gets past a standing wall (`wg.impact_wall_share`) and how much of an explosion reaches someone leaning on
+one (`wg.explosion_wall_share`).
+`NumobCVars` holds numob's
 spawn-time switch, the kill switch for its conversion of spawned mobs (on by default) and its admin overlay.
 
 <!-- WOLFGATE-GENERATED START -->
@@ -33,6 +36,7 @@ spawn-time switch, the kill switch for its conversion of spawned mobs (on by def
 - [`Content.Shared/_WG/CCVar/PlanetCommsCVars.cs`](PlanetCommsCVars.cs)
 - [`Content.Shared/_WG/CCVar/PlanetCVars.cs`](PlanetCVars.cs)
 - [`Content.Shared/_WG/CCVar/ShipAccessCVars.cs`](ShipAccessCVars.cs)
+- [`Content.Shared/_WG/CCVar/ShipCombatCVars.cs`](ShipCombatCVars.cs)
 - [`Content.Shared/_WG/CCVar/ShockwaveCVars.cs`](ShockwaveCVars.cs)
 - [`Content.Shared/_WG/CCVar/SoundtrackMuteCVars.cs`](SoundtrackMuteCVars.cs)
 - [`Content.Shared/_WG/CCVar/SpeechCVars.cs`](SpeechCVars.cs)

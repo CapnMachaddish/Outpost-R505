@@ -52,6 +52,9 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
     /// <summary>Raised when the clean Drift button is pressed.</summary>
     public event Action? OnCleanDriftPressed;
 
+    /// <summary>Raised when the record fit button is pressed.</summary>
+    public event Action? OnRecordPressed;
+
     /// <summary>Raised when the cancel booking button is pressed.</summary>
     public event Action? OnCancelBookingPressed;
 
@@ -113,6 +116,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         RepairButton.OnPressed += _ => OnRepairPressed?.Invoke();
         BreakButton.OnPressed += _ => OnBreakPressed?.Invoke();
         CleanDriftButton.OnPressed += _ => OnCleanDriftPressed?.Invoke();
+        RecordButton.OnPressed += _ => OnRecordPressed?.Invoke();
         BreakButton.Text = Loc.GetString("drydock-ui-break-key");
         BreakButton.ConfirmationText = Loc.GetString("drydock-ui-break-confirm");
         CancelBookingButton.OnPressed += _ => OnCancelBookingPressed?.Invoke();
@@ -158,7 +162,7 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         _warrant.Tint = Red;
         _warrant.Lit = true;
         _warrant.Value = Loc.GetString("drydock-ui-chop-warrant-text");
-        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _anvilholdQuote, _progress, _eta, RepairButton, CleanDriftButton, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
+        var survey = Panel("drydock-ui-repairs", Column(_counters, _quote, _anvilholdQuote, _progress, _eta, RepairButton, CleanDriftButton, RecordButton, _salvage, _refusalHint, _cash, _warrant, _warrantHint, BreakButton), padding: 10, gap: 4);
         var supplies = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, SetHeight = SupplyListHeight };
         supplies.AddChild(_supplyList);
         _suppliesPanel = Panel("drydock-ui-supplies", supplies, padding: 10, gap: 4);
@@ -368,6 +372,8 @@ public sealed partial class WGDrydockConsoleWindow : FancyWindow
         var driftPrice = ViewerQuote(state)?.CleanDriftPrice ?? state.CleanDriftPrice;
         CleanDriftButton.Text = Loc.GetString("drydock-ui-clean-drift", ("price", driftPrice.ToString("N0", CultureInfo.InvariantCulture)));
         CleanDriftButton.Disabled = blocked;
+        RecordButton.Visible = state.CanRecord && !state.Working && !state.Booking;
+        RecordButton.Disabled = blocked;
         BreakButton.Visible = state.CanBreak;
         BreakButton.Disabled = state.ShipName is null || state.Working || !state.Breakable || blocked;
 

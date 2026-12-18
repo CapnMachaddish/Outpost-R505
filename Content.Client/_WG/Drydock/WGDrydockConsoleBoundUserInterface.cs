@@ -23,6 +23,7 @@ public sealed class WGDrydockConsoleBoundUserInterface : BoundUserInterface
         _window.OnRepairPressed += OnRepairPressed;
         _window.OnBreakPressed += () => SendMessage(new WGDrydockBreakMessage());
         _window.OnCleanDriftPressed += () => SendMessage(new WGDrydockCleanDriftMessage());
+        _window.OnRecordPressed += () => SendMessage(new WGDrydockRecordMessage());
         _window.OnUpgradePressed += OnUpgradePressed;
         _window.OnCancelBookingPressed += OnCancelBookingPressed;
         _window.OnBerthLightsPressed += OnBerthLightsPressed;

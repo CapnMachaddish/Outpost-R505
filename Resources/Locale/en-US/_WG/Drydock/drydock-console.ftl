@@ -79,3 +79,27 @@ drydock-module-slot-taken = Slot { $slot } already holds a module; empty it firs
 drydock-module-needs-kit = That module needs a { $kit } aboard the ship.
 drydock-module-not-owner = Only the ship's deed holder can empty its module slots.
 drydock-module-removed = Removed { $module } from slot { $slot }.
+
+drydock-record-no-record = This ship has no repair record to change.
+drydock-record-not-owner = Only the ship's owner can change its repair record. Carry the ship's deed.
+drydock-record-damaged = Repair the ship first. Only an undamaged ship can be recorded.
+drydock-record-unchanged = The ship already matches its repair record.
+drydock-record-only-uncovered = Nothing to record. These can't be covered: { $parts }.
+drydock-record-offer = Recording the ship's current fit costs { $price } thlr. Press again within { $seconds } seconds to pay.
+drydock-record-done = Current fit recorded for { $price } thlr.
+drydock-record-added = Added, each covered for one rebuild: { $parts }.
+drydock-record-tiles = { $count ->
+    [one] Added { $count } hull tile.
+   *[other] Added { $count } hull tiles.
+}
+drydock-record-moved = { $count ->
+    [one] Moved or turned: { $count } part.
+   *[other] Moved or turned: { $count } parts.
+}
+drydock-record-dropped = { $count ->
+    [one] Taken off the record: { $count } part no longer aboard.
+   *[other] Taken off the record: { $count } parts no longer aboard.
+}
+drydock-record-uncovered = Can't be covered: { $parts }.
+drydock-record-part = { $count }x { $name }
+drydock-record-more = { $count } more
