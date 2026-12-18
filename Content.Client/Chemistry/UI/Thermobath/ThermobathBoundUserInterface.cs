@@ -20,6 +20,7 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
     private ThermoregulatorComponent? thermoregulator;
 
     private InputCoalescer<ThermoregulatorMode> _modeCoalescer;
+    private InputCoalescer<float> _setpointCoalescer; // WOLFGATE: a held button sent a message every frame and tripped the rate limit
 
     public ThermobathBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -34,7 +35,10 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
         _window.SetInfoFromEntity(EntMan, Owner);
 
         _window.OnPowerChanged += powered => SendPredictedMessage(new ThermobathPowerChangedMessage(powered));
-        _window.OnSetpointChanged += setpoint => SendPredictedMessage(new ThermobathSetpointChangedMessage(setpoint));
+        // WOLFGATE START: one setpoint a tick, sent from PreTickUpdate
+        // _window.OnSetpointChanged += setpoint => SendPredictedMessage(new ThermobathSetpointChangedMessage(setpoint));
+        _window.OnSetpointChanged += setpoint => _setpointCoalescer.Set(setpoint);
+        // WOLFGATE END
         // Sliders can't use predicted messsages and I don't know how to solve this with compstates
         _window.OnModeChanged += mode => _modeCoalescer.Set(mode);
 
@@ -53,6 +57,10 @@ public sealed class ThermobathBoundUserInterface : BoundUserInterface, IBuiPreTi
     {
         if (_modeCoalescer.CheckIsModified(out var modeValue))
             SendMessage(new ThermobathModeChangedMessage(modeValue));
+
+        // WOLFGATE: the held button's latest setpoint, once a tick
+        if (_setpointCoalescer.CheckIsModified(out var setpoint))
+            SendPredictedMessage(new ThermobathSetpointChangedMessage(setpoint));
     }
 
     public override void Update()

@@ -14,6 +14,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Verbs;
+using Content.Shared.Zombies;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -213,6 +214,7 @@ public sealed partial class EggMorpherSystem : EntitySystem
         return TryComp<InfectableComponent>(user, out var infected)
                && !infected.BeingInfected
                && !_mobState.IsDead(user)
+               && !HasComp<ZombieComponent>(user)
                && !HasComp<VictimInfectedComponent>(user);
     }
 

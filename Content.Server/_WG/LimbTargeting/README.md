@@ -61,6 +61,9 @@ choice), `WGLimbPlacesComponent` (the limbs a body was made with and their zones
 
 ## Non-modular edits
 
+- [`Content.Client/_Shitmed/Targeting/TargetingSystem.cs`](../../../Content.Client/_Shitmed/Targeting/TargetingSystem.cs)
+  - the limb status comes with the state
+  - redraws the status doll once the server's limb status is in
 - [`Content.Client/_Shitmed/UserInterface/Systems/Targeting/TargetingUIController.cs`](../../../Content.Client/_Shitmed/UserInterface/Systems/Targeting/TargetingUIController.cs)
   - which of the zone's limbs
   - the server's answer to the last pick may not be here yet
@@ -82,7 +85,10 @@ choice), `WGLimbPlacesComponent` (the limbs a body was made with and their zones
   - which of the zone's limbs
   - surgery hurts and heals the limb operated on, not another of its zone
   - the limb aimed at when it was thrown or fired
-- [`Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs`](../../../Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs): the worst of the limbs sharing a zone
+- [`Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs`](../../../Content.Shared/_Shitmed/Body/Systems/SharedBodySystem.Targeting.cs)
+  - the server owns the limb status; a client losing sight of a body took its limbs for severed
+  - the worst of the limbs sharing a zone
 - [`Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs`](../../../Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs): of several limbs of the type, the one just reattached
+- [`Content.Shared/_Shitmed/Targeting/TargetingComponent.cs`](../../../Content.Shared/_Shitmed/Targeting/TargetingComponent.cs): the status doll redraws on each state
 
 <!-- WOLFGATE-GENERATED END -->

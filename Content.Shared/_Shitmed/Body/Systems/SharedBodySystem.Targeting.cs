@@ -350,6 +350,10 @@ public partial class SharedBodySystem
             RaiseLocalEvent(partEnt, ref ev);
         }
 
+        // WOLFGATE(LimbTargeting): the server owns the limb status; a client losing sight of a body took its limbs for severed
+        if (_net.IsClient)
+            return;
+
         if (_queryTargeting.TryComp(partEnt.Comp.Body, out var targeting)
             && HasComp<MobStateComponent>(partEnt.Comp.Body))
         {

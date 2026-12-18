@@ -130,6 +130,9 @@
     allowedShipyardTypes: # Frontier:
     - Syndicate # Frontier
     - BlackMarket # Frontier
+  # WOLFGATE(Xenonids): a xeno's acid can't melt a nuke
+  - type: Corrodible
+    isCorrodible: false
 
 - type: entity
   parent: NuclearBomb

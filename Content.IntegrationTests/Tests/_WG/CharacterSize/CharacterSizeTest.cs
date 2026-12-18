@@ -22,6 +22,8 @@ using Content.Shared._WG.CharacterSize;
 using Content.Shared._WG.RMCCore.Storage;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared.Humanoid;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Nutrition.Components;
@@ -289,6 +291,14 @@ public sealed class CharacterSizeTest : InteractionTest
                 var attempt = new RMCInsertIntoEntityStorageAttemptEvent(SEntMan.SpawnAttachedTo(id, coords));
                 SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref attempt);
                 Assert.That(attempt.Cancelled, Is.EqualTo(id == "ClosetSteelBase"), id);
+            }
+
+            SEntMan.System<MobStateSystem>().ChangeMobState(SPlayer, MobState.Dead);
+            foreach (var id in new[] { "ClosetSteelBase", "CrateFreezer" })
+            {
+                var attempt = new RMCInsertIntoEntityStorageAttemptEvent(SEntMan.SpawnAttachedTo(id, coords));
+                SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref attempt);
+                Assert.That(attempt.Cancelled, Is.False, $"A large corpse was refused by {id}.");
             }
         });
     }

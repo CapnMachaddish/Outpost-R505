@@ -173,7 +173,8 @@ public sealed class BioAdminCommandTest
     [Test]
     public async Task SeparateEventAndSavedChanges()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+        // Dirty: the character deployed here stays on record, and the next lobby test's orders for its slot would be refused.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
         var client = pair.Client;
         var entities = server.EntMan;

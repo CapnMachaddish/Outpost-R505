@@ -89,6 +89,7 @@ Skipped ("dirty-disposed").
 - [`Content.Server/_WG/Wolfmed/Autodoc/AutodocSystem.Voice.cs`](Autodoc/AutodocSystem.Voice.cs)
 - [`Content.Server/_WG/Wolfmed/Body/MetabolizerSystem.Breath.cs`](Body/MetabolizerSystem.Breath.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedMissingEarsComponent.cs`](Body/WolfmedMissingEarsComponent.cs)
+- [`Content.Server/_WG/Wolfmed/Body/WolfmedMissingEyesComponent.cs`](Body/WolfmedMissingEyesComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedMissingTongueComponent.cs`](Body/WolfmedMissingTongueComponent.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOpticsSystem.cs`](Body/WolfmedOpticsSystem.cs)
 - [`Content.Server/_WG/Wolfmed/Body/WolfmedOrganConsequenceSystem.cs`](Body/WolfmedOrganConsequenceSystem.cs)
@@ -1709,7 +1710,9 @@ Skipped ("dirty-disposed").
 - [`Content.Shared/_Shitmed/Targeting/SharedTargetingSystem.cs`](../../../Content.Shared/_Shitmed/Targeting/SharedTargetingSystem.cs): Wolfmed snapshot/targeting needs a single-bit check; copied from Onyx's SharedTargetingSystem.
 - [`Content.Shared/_White/Standing/SharedLayingDownSystem.cs`](../../../Content.Shared/_White/Standing/SharedLayingDownSystem.cs): surgery needs the patient down, and a ship that lost gravity still has casualties
 - [`Content.Shared/Armor/SharedArmorSystem.cs`](../../../Content.Shared/Armor/SharedArmorSystem.cs): HOOK 10
-- [`Content.Shared/Bed/Sleep/SleepingSystem.cs`](../../../Content.Shared/Bed/Sleep/SleepingSystem.cs): playtest 5, a body that died asleep stayed stunned and knocked down once revived.
+- [`Content.Shared/Bed/Sleep/SleepingSystem.cs`](../../../Content.Shared/Bed/Sleep/SleepingSystem.cs)
+  - a client catching up on old damage woke a body the server still has asleep
+  - playtest 5, a body that died asleep stayed stunned and knocked down once revived.
 - [`Content.Shared/Body/Part/BodyPartComponent.cs`](../../../Content.Shared/Body/Part/BodyPartComponent.cs): HOOK 21 - P3-4 Option B needs AfterAutoHandleStateEvent on detached parts.
 - [`Content.Shared/Body/Systems/SharedBodySystem.Parts.cs`](../../../Content.Shared/Body/Systems/SharedBodySystem.Parts.cs)
   - playtest 2, a wound host with no working leg drags itself on its arms.

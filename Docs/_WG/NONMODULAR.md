@@ -37,6 +37,10 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - only reset on a change
   - a merge left the old guard nested over the new one, so an empty beaker with a full buffer threw
   - fire on mouse down; every update rebuilds these buttons, so one between press and release ate the click
+- [`Content.Client/Chemistry/UI/Thermobath/ThermobathBoundUserInterface.cs`](../../Content.Client/Chemistry/UI/Thermobath/ThermobathBoundUserInterface.cs)
+  - a held button sent a message every frame and tripped the rate limit
+  - one setpoint a tick, sent from PreTickUpdate
+  - the held button's latest setpoint, once a tick
 - [`Content.Client/DisplacementMap/DisplacementMapSystem.cs`](../../Content.Client/DisplacementMap/DisplacementMapSystem.cs): wizden#34876, an unshaded layer stays unshaded once displaced
 - [`Content.Client/Drunk/DrunkOverlay.cs`](../../Content.Client/Drunk/DrunkOverlay.cs): restore the licence header removed by Kill Spdx
 - [`Content.Client/Guidebook/GuidebookDataSystem.cs`](../../Content.Client/Guidebook/GuidebookDataSystem.cs)

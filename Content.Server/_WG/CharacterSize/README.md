@@ -105,6 +105,10 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 - [`Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs`](../../../Content.Shared/_WG/CharacterSize/SharedCharacterSizeSystem.cs)
 - [`Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs`](../../../Content.Shared/_WG/CharacterSize/WGShoulderRideComponent.cs)
 
+### Client
+
+- [`Content.Client/_WG/CharacterSize/CharacterSizeOverhead.cs`](../../../Content.Client/_WG/CharacterSize/CharacterSizeOverhead.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/CharacterSize/CharacterSizeReviewTest.cs)
@@ -143,6 +147,8 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
   - a marking can change the frame even without a preview rebuild
   - refresh the profile when its body arrives
   - stop listening for custom bodies
+- [`Content.Client/Overlays/EntityHealthBarOverlay.cs`](../../../Content.Client/Overlays/EntityHealthBarOverlay.cs): a tall character's bar goes over its head, not its face
+- [`Content.Client/StatusIcon/StatusIconOverlay.cs`](../../../Content.Client/StatusIcon/StatusIconOverlay.cs): a tall character's icons go by its head, as its health bar does
 - [`Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`](../../../Content.Client/Weapons/Melee/MeleeWeaponSystem.cs): a large body and attack modes adjust reach
 - [`Content.Server/_EE/Carrying/CarryingSystem.cs`](../../_EE/Carrying/CarryingSystem.cs)
   - volunteer to support a lift

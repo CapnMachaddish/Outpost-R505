@@ -46,6 +46,7 @@ using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Content.Shared.Throwing;
+using Content.Shared.Zombies;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -525,6 +526,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                && parasite.Comp.InfectedVictim == null
                && !infected.BeingInfected
                && !HasComp<ParasiteSpentComponent>(parasite)
+               && !HasComp<ZombieComponent>(victim)
                && !HasComp<WGParasiteBiteOnlyComponent>(parasite) // WOLFGATE: admin bite-only variants never infect
                && !HasComp<VictimInfectedComponent>(victim);
     }

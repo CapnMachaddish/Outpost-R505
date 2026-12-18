@@ -37,6 +37,7 @@ using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
+using Content.Shared.Zombies;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -480,6 +481,7 @@ public sealed partial class XenoEggSystem : EntitySystem
         return TryComp<InfectableComponent>(user, out var infected)
                && !infected.BeingInfected
                && !_mobState.IsDead(user)
+               && !HasComp<ZombieComponent>(user)
                && !HasComp<VictimInfectedComponent>(user);
     }
 

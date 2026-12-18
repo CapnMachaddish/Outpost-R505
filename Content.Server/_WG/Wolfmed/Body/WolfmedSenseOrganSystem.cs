@@ -2,11 +2,13 @@ using System.Text;
 using Content.Server._WG.MeridianTraits;
 using Content.Server._WG.RMCCore.Deafness;
 using Content.Server.Speech;
+using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._WG.RMCCore.Deafness;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
+using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Containers;
@@ -16,7 +18,8 @@ namespace Content.Server._WG.Wolfmed.Body;
 
 /// <summary>
 /// Makes ears and tongues matter: a body that has a slot for one and nothing in it is deaf, or garbles its speech,
-/// until the slot is filled. A body with no such slot, which is most species, is left alone.
+/// until the slot is filled. A body with no such slot, which is most species, is left alone. Eyes blind only a body
+/// that lost a pair: slimes, dionae and skeletons have the slot and see without them.
 /// </summary>
 public sealed class WolfmedSenseOrganSystem : EntitySystem
 {
@@ -29,11 +32,12 @@ public sealed class WolfmedSenseOrganSystem : EntitySystem
 
     public const string EarsSlot = "ears";
     public const string TongueSlot = "tongue";
+    public const string EyesSlot = "eyes";
     private const string DeafStatus = "Deaf";
     private const string UnconsciousStatus = "Unconscious";
 
-    private static readonly TimeSpan DeafCheckInterval = TimeSpan.FromSeconds(1);
-    private TimeSpan _nextDeafCheck;
+    private static readonly TimeSpan UpkeepInterval = TimeSpan.FromSeconds(1);
+    private TimeSpan _nextUpkeep;
 
     /// <summary>
     /// Bodies that gained or lost an organ this tick. A body being built fills its slots one at a time, so each is
@@ -51,7 +55,12 @@ public sealed class WolfmedSenseOrganSystem : EntitySystem
 
     private void OnOrganAdded(Entity<OrganComponent> organ, ref OrganAddedToBodyEvent args) => _changed.Add(args.Body);
 
-    private void OnOrganRemoved(Entity<OrganComponent> organ, ref OrganRemovedFromBodyEvent args) => _changed.Add(args.OldBody);
+    private void OnOrganRemoved(Entity<OrganComponent> organ, ref OrganRemovedFromBodyEvent args)
+    {
+        _changed.Add(args.OldBody);
+        if (HasComp<EyesComponent>(organ) && !TerminatingOrDeleted(args.OldBody))
+            EnsureComp<WolfmedMissingEyesComponent>(args.OldBody);
+    }
 
     private void OnAccent(Entity<WolfmedMissingTongueComponent> ent, ref AccentGetEvent args)
     {
@@ -71,19 +80,25 @@ public sealed class WolfmedSenseOrganSystem : EntitySystem
             }
         }
 
-        if (_timing.CurTime < _nextDeafCheck)
+        if (_timing.CurTime < _nextUpkeep)
             return;
 
-        // Knockouts and expiring deaf statuses take the deafness off outright, so it is put back.
-        _nextDeafCheck = _timing.CurTime + DeafCheckInterval;
+        // Knockouts and expiring statuses take the deafness and blindness off outright, so they are put back.
+        _nextUpkeep = _timing.CurTime + UpkeepInterval;
         var query = EntityQueryEnumerator<WolfmedMissingEarsComponent>();
         while (query.MoveNext(out var uid, out _))
         {
             EnsureComp<DeafComponent>(uid);
         }
+
+        var eyeless = EntityQueryEnumerator<WolfmedMissingEyesComponent>();
+        while (eyeless.MoveNext(out var uid, out _))
+        {
+            EnsureComp<TemporaryBlindnessComponent>(uid);
+        }
     }
 
-    /// <summary>Reads a body's ear and tongue slots and gives or lifts what an empty one does.</summary>
+    /// <summary>Reads a body's ear, tongue and eye slots and gives or lifts what an empty one does.</summary>
     private void Refresh(EntityUid body)
     {
         if (TerminatingOrDeleted(body) || !TryComp(body, out BodyComponent? comp))
@@ -91,6 +106,10 @@ public sealed class WolfmedSenseOrganSystem : EntitySystem
 
         SetDeaf(body, IsMissing(body, comp, EarsSlot));
         SetTongueless(body, IsMissing(body, comp, TongueSlot));
+
+        // EyesSystem blinds the body when the eyes go and lifts it when a working pair is in.
+        if (!IsMissing(body, comp, EyesSlot))
+            RemComp<WolfmedMissingEyesComponent>(body);
     }
 
     /// <summary>Whether the body has a slot of this name and every one it has is empty.</summary>

@@ -25,7 +25,8 @@ public sealed partial class CharacterSizeSystem
 
     private void OnStore(Entity<HumanoidAppearanceComponent> ent, ref RMCInsertIntoEntityStorageAttemptEvent args)
     {
-        if (args.Cancelled || !_cfg.GetCVar(CharacterSizeCVars.Clearance)
+        // The dead go in whatever their size.
+        if (args.Cancelled || _mobs.IsDead(ent) || !_cfg.GetCVar(CharacterSizeCVars.Clearance)
             || !HasComp<ResistLockerComponent>(args.Container)
             || !TryComp<EntityStorageComponent>(args.Container, out var storage))
             return;
@@ -35,7 +36,7 @@ public sealed partial class CharacterSizeSystem
         if (!roomy && (size.NeedsRoomyLocker || size.TooTallForLocker && _sizes.IndoorPenalty(ent) > 0f))
         {
             args.Cancelled = true;
-            _popup.PopupEntity(Loc.GetString("wg-size-too-large"), args.Container, ent);
+            _popup.PopupEntity(Loc.GetString("wg-size-too-large"), args.Container);
             return;
         }
 

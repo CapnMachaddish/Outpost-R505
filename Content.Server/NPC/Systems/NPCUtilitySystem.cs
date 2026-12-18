@@ -47,6 +47,7 @@ using Content.Server._WG.Xenonids.Parasite.AI; // WOLFGATE(Xenonids)
 using Content.Server._WG.Xenonids.Wild; // WOLFGATE(Xenonids)
 using Content.Shared._WG.Xenonids.Construction.Nest; // WOLFGATE(Xenonids)
 using Content.Shared._WG.Xenonids.Parasite; // WOLFGATE(Xenonids)
+using Content.Shared.Zombies; // WOLFGATE(Xenonids)
 using Content.Server._WG.Fauna; // WOLFGATE(Fauna)
 using Content.Server._WG.NpcCrew.HTN; // WOLFGATE(NpcCrew)
 using Content.Server._WG.NpcCrew.Systems; // WOLFGATE(NpcCrew)
@@ -464,6 +465,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             {
                 return TryComp<InfectableComponent>(targetUid, out var infectable)
                        && !infectable.BeingInfected
+                       && !HasComp<ZombieComponent>(targetUid)
                        && !HasComp<VictimInfectedComponent>(targetUid) ? 1f : 0f;
             }
             // WOLFGATE END

@@ -24,6 +24,7 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
         SubscribeLocalEvent<TargetingComponent, ComponentStartup>(OnTargetingStartup);
         SubscribeLocalEvent<TargetingComponent, ComponentShutdown>(OnTargetingShutdown);
         SubscribeNetworkEvent<TargetIntegrityChangeEvent>(OnTargetIntegrityChange);
+        SubscribeLocalEvent<TargetingComponent, AfterAutoHandleStateEvent>(OnTargetingState); // WOLFGATE(LimbTargeting): the limb status comes with the state
 
         CommandBinds.Builder
         .Bind(ContentKeyFunctions.TargetHead,
@@ -89,6 +90,14 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
 
         PartStatusUpdate?.Invoke(component);
     }
+
+    // WOLFGATE(LimbTargeting) START: redraws the status doll once the server's limb status is in
+    private void OnTargetingState(Entity<TargetingComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (_playerManager.LocalEntity == ent.Owner)
+            PartStatusUpdate?.Invoke(ent.Comp);
+    }
+    // WOLFGATE END
 
     private void HandleTargetChange(ICommonSession? session, TargetBodyPart target)
     {
