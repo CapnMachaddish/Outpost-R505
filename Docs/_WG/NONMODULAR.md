@@ -466,6 +466,9 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - clear dangling EnteredPortal refs before PVS serializes them
   - clear dangling EnteredPortal references when a portal is deleted
 - [`Content.Shared/Temperature/Systems/SharedTemperatureSystem.cs`](../../Content.Shared/Temperature/Systems/SharedTemperatureSystem.cs): a band takes the slowdown of the lowest threshold above it; warming past a threshold gave it that threshold's heavier slowdown
+- [`Content.Shared/Tiles/FloorTileSystem.cs`](../../Content.Shared/Tiles/FloorTileSystem.cs)
+  - the plating a floor is laid on, and its damaged look-alike, which no floor names as its base
+  - a floor goes on damaged plating as on sound plating
 - [`Content.Shared/Traits/Assorted/AlcoholToleranceComponent.cs`](../../Content.Shared/Traits/Assorted/AlcoholToleranceComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/Traits/TraitPrototype.cs`](../../Content.Shared/Traits/TraitPrototype.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/Weapons/Melee/Events/MeleeHitEvent.cs`](../../Content.Shared/Weapons/Melee/Events/MeleeHitEvent.cs): support hit damage that bypasses melee modifier sets
@@ -531,7 +534,10 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - Zvezda lighting re-work and power generation.
   - The cargo request console comes linked to the bay's cargo telepad.
   - An APC cable reaches the fuel vendor, which had no power.
-- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../Resources/Maps/_Mono/POI/pdvhelios.yml): Helios mapping fixes for lighting, wallmounts and small layout tweaks.
+- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../Resources/Maps/_Mono/POI/pdvhelios.yml)
+  - Helios mapping fixes for lighting, wallmounts and small layout tweaks.
+  - Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
+- [`Resources/Maps/_Mono/POI/pdvhelios_hw.yml`](../../Resources/Maps/_Mono/POI/pdvhelios_hw.yml): Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
 - [`Resources/Maps/_Mono/POI/sevastopol.yml`](../../Resources/Maps/_Mono/POI/sevastopol.yml): The plasma miner trickles 2 mol/s, down from 400, and refills its chamber to the 6,500 kPa it starts at.
 - [`Resources/Maps/_Mono/POI/tsfmc_industry.yml`](../../Resources/Maps/_Mono/POI/tsfmc_industry.yml): Stellar Blessing lighting, colour-coded distro, fire suit lockers and extinguishers.
 - [`Resources/Maps/Dungeon/haunted.yml`](../../Resources/Maps/Dungeon/haunted.yml): Removed every chasm.

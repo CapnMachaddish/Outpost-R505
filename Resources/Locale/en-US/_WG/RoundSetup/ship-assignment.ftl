@@ -13,6 +13,7 @@ wg-round-setup-assign-ship-faction = Faction crews need a ship from their own fa
 wg-round-setup-assign-ship-changed = Your assigned ship changed. Check the ship shown here and confirm again.
 wg-round-setup-ship-changed = Your crew is now based on { $ship }. New crew members will arrive there.
 wg-round-setup-ship-taken = The owner of { $ship } now flies it with another crew. Your leader can assign a new ship under Your ship in Crew Setup.
+wg-round-setup-ship-unassigned = The owner of { $ship } unassigned it from their ID, so it is no longer your crew's ship. Your leader can assign a new one under Your ship in Crew Setup.
 wg-round-setup-assign-ship-option = { $owner }: { $ship }
 wg-round-setup-assign-ship-request = Request owner's approval
 wg-round-setup-assign-ship-requested = { $leader } wants to use your ship, { $ship }, as the crew's ship. Open Crew Setup to approve or decline.

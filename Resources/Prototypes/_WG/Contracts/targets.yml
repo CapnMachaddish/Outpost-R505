@@ -379,7 +379,7 @@
   ships:
   - key: freighter
     navigation: WGCrewNavigationFreight
-    vessels: [ WGBrute, Zhuangzi, Argent ]
+    vessels: [ WGBrute, Argent ]
     side: freight
     profile: WGCrewProfileHauler
     deckhands: 2

@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server._WG.ShipAccess;
+using Content.Server._WG.Shipyard;
 using Content.Server.StationRecords.Systems;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.StationRecords;
@@ -15,6 +16,7 @@ public sealed partial class WGRoundSetupSystem
     private void InitializeShipAccess()
     {
         SubscribeLocalEvent<WGShipAccessComponent, WGShipCrewLinkEvent>(OnLinkCrew);
+        SubscribeLocalEvent<ShipDeedUnassignedEvent>(OnDeedUnassigned);
     }
 
     /// <summary>Only a spawned member can link a ship to their crew.</summary>

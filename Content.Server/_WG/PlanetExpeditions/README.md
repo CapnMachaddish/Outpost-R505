@@ -25,8 +25,10 @@ time, when the world has an open planetary warrant, the crew is instead radioed 
 area (`WgPingWarrant`, `WGPlanetWarrantSystem.TryNearestWarrant`), and no follow-up is posted.
 
 Which sites are offered comes from the POI tables: `expeditions: false` on an entry keeps an inhabited settlement
-out, and `difficulty` on a table or entry sets the rating. `wg.planet_expeditions` turns the mode off, and a round
-with no free site falls back to upstream's generated maps. The server side is the `SalvageSystem.WGPlanetExpeditions`
+out, and `difficulty` on a table or entry sets the rating. When every site is claimed or cleared the console offers
+nothing, says there are no free sites and looks again every 3 minutes (`WgSiteRetry`); cleared sites come back after
+45. Upstream's generated maps are offered only where `wg.planet_expeditions` or the worlds themselves
+(`wg.planet_networks`) are off. The server side is the `SalvageSystem.WGPlanetExpeditions`
 partial, hooked from upstream's offer, claim, finish and update paths. A ship carrying an expedition console has
 every linear thruster converted for landing (`WGExpeditionShipSystem`), as the kit converts one: on purchase, and by a
 sweep every two seconds for thrusters built or consoles installed afterwards.
@@ -42,6 +44,10 @@ sweep every two seconds for thrusters built or consoles installed afterwards.
 - [`Content.Server/_WG/PlanetExpeditions/WGExpeditionShipSystem.cs`](WGExpeditionShipSystem.cs)
 - [`Content.Server/_WG/PlanetExpeditions/WGPlanetExpeditionComponent.cs`](WGPlanetExpeditionComponent.cs)
 
+### Client
+
+- [`Content.Client/_WG/PlanetExpeditions/SalvageExpeditionWindow.WGNoSites.cs`](../../../Content.Client/_WG/PlanetExpeditions/SalvageExpeditionWindow.WGNoSites.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/PlanetExpeditions/ExpeditionShipThrusterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/PlanetExpeditions/ExpeditionShipThrusterTest.cs)
@@ -54,6 +60,7 @@ sweep every two seconds for thrusters built or consoles installed afterwards.
 ## Non-modular edits
 
 - [`Content.Client/Salvage/UI/SalvageExpeditionWindow.xaml.cs`](../../../Content.Client/Salvage/UI/SalvageExpeditionWindow.xaml.cs)
+  - says so when no site is free
   - a site mission names its site and world
   - a site has its world's biome and no modifiers to show
   - end of the generated-map details
@@ -62,8 +69,12 @@ sweep every two seconds for thrusters built or consoles installed afterwards.
   - a site mission is claimed in place, with no jump
   - a ship that can't leave a planet would build the map and never arrive, stuck claimed
   - finishing a site mission gives it up
-- [`Content.Server/Salvage/SalvageSystem.Expeditions.cs`](../../Salvage/SalvageSystem.Expeditions.cs): sites on the sector's worlds are offered in place of generated maps
+- [`Content.Server/Salvage/SalvageSystem.Expeditions.cs`](../../Salvage/SalvageSystem.Expeditions.cs)
+  - sites on the sector's worlds are offered in place of generated maps
+  - the console says no site is free
 - [`Content.Server/Salvage/SpawnSalvageMissionJob.cs`](../../Salvage/SpawnSalvageMissionJob.cs): a refused jump fails the spawn, which frees the console instead of leaving it claimed
-- [`Content.Shared/Salvage/Expeditions/SalvageExpeditions.cs`](../../../Content.Shared/Salvage/Expeditions/SalvageExpeditions.cs): a mission on a planet site names the site and its world for the console
+- [`Content.Shared/Salvage/Expeditions/SalvageExpeditions.cs`](../../../Content.Shared/Salvage/Expeditions/SalvageExpeditions.cs)
+  - no site on any world is free to offer
+  - a mission on a planet site names the site and its world for the console
 
 <!-- WOLFGATE-GENERATED END -->

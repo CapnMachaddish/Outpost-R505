@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
   time: 12/02/2026 10:28:32
-  entityCount: 8674
+  entityCount: 8675
 maps: []
 grids:
 - 1
@@ -28947,6 +28947,11 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -1.5,10.5
+  - uid: 8675
+    components:
+    - type: Transform
+      parent: 1
+      pos: 21.5,14.5
 - proto: DisposalSignalRouter
   entities:
   - uid: 4309
@@ -57605,7 +57610,7 @@ entities:
       pos: -14.5,17.5
     - type: DeltaPressure
       gridUid: 1
-- proto: WindoorSecureSyndicateLocked
+- proto: WGWindoorSecurePDVLocked
   entities:
   - uid: 8586
     components:
@@ -57615,9 +57620,6 @@ entities:
       pos: 2.5,16.5
     - type: DeltaPressure
       gridUid: 1
-    - type: AccessReader
-      access:
-      - - Pirate
   - uid: 8587
     components:
     - type: Transform
@@ -57626,9 +57628,6 @@ entities:
       pos: 4.5,12.5
     - type: DeltaPressure
       gridUid: 1
-    - type: AccessReader
-      access:
-      - - Pirate
   - uid: 8588
     components:
     - type: Transform

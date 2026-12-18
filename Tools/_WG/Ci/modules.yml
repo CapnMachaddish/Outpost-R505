@@ -3256,6 +3256,15 @@ unmarked:
   - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/syndieelite.rsi/
     module: null
     reason: Vulpkanin sprites for Faction suits.
+  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
+    module: null
+    reason: Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
+  - path: Resources/Maps/_Mono/POI/pdvhelios_hw.yml
+    module: null
+    reason: Mapped the disposal pipe missing from the trunk line at 21.5,14.5.
+  - path: Resources/Maps/_Mono/POI/pdvhelios.yml
+    module: FactionBalance
+    reason: Three windoors that asked for pirate or Syndicate access now open to PDV access.
   - path: Resources/Audio/_Goobstation/Weapons/Effects/nanotrasenenergyhum.ogg
     module: Judges
     reason: Sounds for BSO weapons

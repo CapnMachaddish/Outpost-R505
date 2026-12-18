@@ -3,11 +3,13 @@ using System.Reflection;
 using Content.Server._NF.SectorServices;
 using Content.Server._NF.Shipyard.Systems;
 using Content.Server._WG.RoundSetup;
+using Content.Server._WG.Shipyard;
 using Content.Server.Database;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
 using Content.Server.Shuttles.Components;
 using Content.Server.Voting.Managers;
+using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.RoundSetup;
 using Content.Shared._WG.ShipAccess;
 using Content.Shared.CCVar;
@@ -23,7 +25,7 @@ namespace Content.IntegrationTests.Tests._WG.RoundSetup;
 
 public sealed partial class WGRoundSetupLobbyTest
 {
-    /// <summary>Report 2190: a ship's owner who leaves a crew can make it their next crew's ship, which the old crew then loses.</summary>
+    /// <summary>Report 2190: a ship's owner who leaves a crew can make it their next crew's ship, which the old crew then loses, and unassigning it takes it from that one too.</summary>
     [Test]
     public async Task OwnerTakesTheirShipToANewCrew()
     {
@@ -122,6 +124,21 @@ public sealed partial class WGRoundSetupLobbyTest
             {
                 Assert.That(ships.GetActiveGrids(old), Is.Empty, "The old crew still claims a ship its owner took.");
                 Assert.That(em.GetComponent<WGShipAccessComponent>(grid).CrewId, Is.EqualTo(next), "The ship still opens for the old crew.");
+            });
+
+            // Report 2206: only its owner unassigning it takes it from the crew.
+            await server.WaitAssertion(() =>
+            {
+                var stranger = new ShipDeedUnassignedEvent(grid, mate.AttachedEntity!.Value);
+                em.EventBus.RaiseEvent(EventSource.Local, ref stranger);
+                Assert.That(ships.GetActiveGrids(next), Does.Contain(grid), "Someone who doesn't own the ship took it from its crew.");
+
+                Assert.That(server.System<InventorySystem>().TryGetSlotEntity(owner.AttachedEntity!.Value, "id", out var worn), Is.True);
+                em.RemoveComponent<ShuttleDeedComponent>(worn!.Value);
+                var unassigned = new ShipDeedUnassignedEvent(grid, owner.AttachedEntity!.Value);
+                em.EventBus.RaiseEvent(EventSource.Local, ref unassigned);
+                Assert.That(ships.GetActiveGrids(next), Is.Empty, "The crew still claims a ship its owner unassigned.");
+                Assert.That(em.GetComponent<WGShipAccessComponent>(grid).CrewId, Is.Null, "The unassigned ship still opens for the crew.");
             });
         }
         finally

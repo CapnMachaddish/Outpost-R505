@@ -8,6 +8,9 @@ the mobile drydock crane (Drydock module), and a client's `parts` whitelist wide
 imprinter prints both boards once the material silo technology is researched, and the Wolfgate Vending Machine sells
 them as flatpacks.
 
+A silo's machine list, the ore silo's included, tags each machine with the nearest beacon on its own grid, or the
+grid's name where it has none (`NavMapSystem.WgMachinePlace`), so a ship's machines never carry a station's beacon.
+
 In the lathe menu, a batch that lacks supplies waits in the queue instead of being dropped, queued totals can be
 edited, and each recipe and batch shows its readiness and what it is missing.
 
@@ -26,6 +29,7 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
 - [`Content.Server/_WG/Lathe/FabricationSiloSystem.cs`](FabricationSiloSystem.cs)
 - [`Content.Server/_WG/Lathe/LatheSupplySystem.cs`](LatheSupplySystem.cs)
 - [`Content.Server/_WG/Lathe/LatheSystem.Wolfgate.cs`](LatheSystem.Wolfgate.cs)
+- [`Content.Server/_WG/Lathe/NavMapSystem.WGMachinePlace.cs`](NavMapSystem.WGMachinePlace.cs)
 
 ### Shared
 
@@ -58,6 +62,7 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
 
 - [`Content.IntegrationTests/Tests/_WG/Lathe/FabricationSiloTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lathe/FabricationSiloTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Lathe/LathePartMatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lathe/LathePartMatchTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Lathe/MachinePlaceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Lathe/MachinePlaceTest.cs)
 
 ### Prototypes
 
@@ -113,6 +118,7 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
   - add the printing batch and recipe readiness
   - count parts in the linked parts silo
 - [`Content.Server/Materials/MaterialStorageSystem.cs`](../../Materials/MaterialStorageSystem.cs): insertions were logged but not ejections
+- [`Content.Server/Materials/OreSiloSystem.cs`](../../Materials/OreSiloSystem.cs): a beacon on the machine's own grid, not the nearest station's
 - [`Content.Shared/Lathe/LatheComponent.cs`](../../../Content.Shared/Lathe/LatheComponent.cs): the queue isn't saved, since a batch can't serialize and a queued lathe made ship copies throw
 - [`Content.Shared/Lathe/LatheMessages.cs`](../../../Content.Shared/Lathe/LatheMessages.cs): partial for silo state
 - [`Content.Shared/Lathe/SharedLatheSystem.cs`](../../../Content.Shared/Lathe/SharedLatheSystem.cs): count the linked chemical silo

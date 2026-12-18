@@ -329,7 +329,12 @@ public sealed class PlanetExpeditionTest
             await server.WaitPost(() =>
             {
                 var data = entMan.GetComponent<SalvageExpeditionDataComponent>(station);
-                Assert.That(data.Missions.Values.All(mission => mission.WgSite == null), Is.True, "The cleared site was offered again.");
+                Assert.Multiple(() =>
+                {
+                    Assert.That(data.Missions, Is.Empty, "With the one site cleared, the console should offer nothing, not a generated map.");
+                    Assert.That(data.NextOffer - server.Timing.CurTime, Is.InRange(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(3)),
+                        "The console should look for a free site again in a few minutes.");
+                });
             });
 
             // A player on foot near the site is crew; one off the ship and away from the site is not.

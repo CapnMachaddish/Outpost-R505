@@ -5,6 +5,10 @@
   placement:
     mode: SnapgridCenter
   components:
+    # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+    - type: ShipRepairable
+      repairTime: 4
+      repairCost: 8
     - type: Sprite
       drawdepth: FloorObjects
       sprite: Objects/Specific/Janitorial/drain.rsi

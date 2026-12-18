@@ -213,7 +213,8 @@ takes it and flies its orders (Hold, GoTo waypoints, Loiter, Follow, Dock, Undoc
 orders advance in the system, so the ship keeps flying while the pilot's HTN sleeps, and the helm is let go when he
 dies, is taken over, loses the console or leaves for a fight. Dock is flown by hand (`WGPilotDutySystem.Docking.cs`):
 plan a free dock pair with a clear approach lane, fly to a standoff 40 m out from the target dock, settle, creep in and
-connect the moment the docks line up, retrying up to three times and then holding (`WGPilotDockedEvent`,
+connect the moment the docks line up, retrying up to three times, at another port each time while there is one, with
+20 s between tries when every port is taken or blocked, and then holding (`WGPilotDockedEvent`,
 `WGPilotDockFailedEvent`); `wg.crew.dock_ftl_fallback` docks by FTL instead of giving up. Undock releases every port
 and backs off. The radio officer (`WGRadioOperatorSystem`, `WGRadioOperatorComponent`, added by his role's
 `components`) stands guard at his post and reports what happens to his ship as himself: docking, undocking, jumps,
@@ -650,6 +651,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ConsoleSeats.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ConsoleSeats.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.CrewFixes.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.CrewFixes.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.DockRetry.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.DockRetry.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Doors.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Doors.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.EscortHostility.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.EscortHostility.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FireAndRepair.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.FireAndRepair.cs)

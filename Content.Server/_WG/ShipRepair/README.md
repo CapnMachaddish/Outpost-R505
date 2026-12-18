@@ -23,6 +23,10 @@ part's own tile that is what would stop a wrench; a part bigger than a tile coun
 thruster over a torn-out wall keeps the wall from coming back under it. Parts the snapshot itself overlaps don't block
 each other, and a ship gun only takes its hardpoint's tile.
 
+The snapshot holds only anchored parts with `ShipRepairable`. Sinks, floor drains, fire alarms, air sensors, stairs, IFF
+consoles, the reactor and turbine monitors and the salvage radar have it here. Filled lockers, canisters and other parts
+that would come back stocked don't. Sinks are anchored, built from 4 steel and wrenched back off (`sink.yml`).
+
 A click with the SRD into a hole in the deck hits only the map, which a moving ship has left by the time the server
 handles it. `WGRepairClickSystem` sends such a click as a spot on the ship the player stands on.
 
@@ -56,6 +60,10 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/HullSectionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/HullSectionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipRepair/ReplacedPartsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipRepair/ReplacedPartsTest.cs)
 
+### Prototypes
+
+- [`Resources/Prototypes/_WG/ShipRepair/sink.yml`](../../../Resources/Prototypes/_WG/ShipRepair/sink.yml)
+
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/ShipRepair/ship-repair.ftl`](../../../Resources/Locale/en-US/_WG/ShipRepair/ship-repair.ftl)
@@ -77,5 +85,14 @@ links, hand-on, the merge) and the marked edits in `SharedShipRepairSystem.Tool`
   - an unhandled query blocks unless the original is debris of this hull.
   - the snapshot only holds anchored entities, but some prototypes spawn loose.
   - a grid may have moved into the spot, or the hull beside it gone, while the repair ran.
+- [`Resources/Prototypes/_FarHorizons/Entities/Structures/Machines/Computers/computers.yml`](../../../Resources/Prototypes/_FarHorizons/Entities/Structures/Machines/Computers/computers.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/_Mono/Entities/Structures/Machines/salvage_radar.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Machines/salvage_radar.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/Entities/Structures/Furniture/sink.yml`](../../../Resources/Prototypes/Entities/Structures/Furniture/sink.yml): a ship's repair record holds only anchored parts, and a sink can be built
+- [`Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/Entities/Structures/Machines/crew_monitor_server.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/crew_monitor_server.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/Entities/Structures/Specific/Atmospherics/sensor.yml`](../../../Resources/Prototypes/Entities/Structures/Specific/Atmospherics/sensor.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/Entities/Structures/Specific/Janitor/drain.yml`](../../../Resources/Prototypes/Entities/Structures/Specific/Janitor/drain.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/Entities/Structures/stairs.yml`](../../../Resources/Prototypes/Entities/Structures/stairs.yml): a drydock or repair tool rebuilds it
+- [`Resources/Prototypes/Entities/Structures/Wallmounts/fire_alarm.yml`](../../../Resources/Prototypes/Entities/Structures/Wallmounts/fire_alarm.yml): a drydock or repair tool rebuilds it
 
 <!-- WOLFGATE-GENERATED END -->

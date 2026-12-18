@@ -6,6 +6,16 @@
   placement:
     mode: SnapgridCenter
   components:
+  # WOLFGATE(ShipRepair) START: a ship's repair record holds only anchored parts, and a sink can be built
+  - type: Transform
+    anchored: true
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
+  - type: Construction
+    graph: WGSink
+    node: sink
+  # WOLFGATE END
   - type: Clickable
   - type: InteractionOutline
   - type: Sprite

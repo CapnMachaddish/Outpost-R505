@@ -126,6 +126,14 @@ public sealed partial class WGPilotDutyComponent : Component
     [ViewVariables]
     public int DockAttempts;
 
+    /// <summary>Dock: the target's ports an attempt has failed at, passed over while any other can be reached.</summary>
+    [ViewVariables]
+    public HashSet<EntityUid> FailedDocks = new();
+
+    /// <summary>Dock: whether the last look found no port to dock at, all of them taken or their lanes blocked.</summary>
+    [ViewVariables]
+    public bool DockBlocked;
+
     /// <summary>Dock: seconds spent in the current phase.</summary>
     [ViewVariables]
     public float DockPhaseTime;

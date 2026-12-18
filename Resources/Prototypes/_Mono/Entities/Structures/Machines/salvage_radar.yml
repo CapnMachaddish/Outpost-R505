@@ -4,6 +4,10 @@
   name: salvage radar
   description: This radar increases asteroid and wreck detection range, allowing rocks to be hit from farther away. Essential tool for salvagers.
   components:
+  # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+  - type: ShipRepairable
+    repairTime: 15
+    repairCost: 100
   - type: Sprite
     sprite: _NF/Structures/Specific/Explorers/salvageradar.rsi
     layers:

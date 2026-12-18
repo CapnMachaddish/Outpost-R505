@@ -15,6 +15,7 @@ Balance Rework doc.
   M82c and M82b, PDV CV-32 and SCAF); the M86, M92-X, CV-53 and CV-82 are lathe-only. Neither uplink sells cash.
 - **Jobs.** On the standard Halcyon and Helios: TSF Captain 2, Fireteam Leader 6, Corpsman 5, Engineer 4, Borg 3; PDV
   Asvaran 2, Denasvar 6, Jarrah 5, Artificer 4, Borg 3. MARSOC and the Tarkhan stay event roles.
+- **Doors.** `WGWindoorSecurePDVLocked` (`doors.yml`) is a secure windoor that opens to PDV access, used on Helios.
 - **Vests.** The light and medium bulletproof vests, and every RMC armor built on them, take more armor for having no
   spaceproofing (`ArmorBalance` markers in `bulletproof_vests.yml`).
 - **Research.** Every faction station (Halcyon, Helios, Camelot, Hokkaido and the ASF Lantern Post) earns 35 research
@@ -32,6 +33,7 @@ Balance Rework doc.
 
 ### Prototypes
 
+- [`Resources/Prototypes/_WG/FactionBalance/doors.yml`](../../../Resources/Prototypes/_WG/FactionBalance/doors.yml)
 - [`Resources/Prototypes/_WG/FactionBalance/lockers.yml`](../../../Resources/Prototypes/_WG/FactionBalance/lockers.yml)
 - [`Resources/Prototypes/_WG/FactionBalance/supplies.yml`](../../../Resources/Prototypes/_WG/FactionBalance/supplies.yml)
 - [`Resources/Prototypes/_WG/FactionBalance/uplink.yml`](../../../Resources/Prototypes/_WG/FactionBalance/uplink.yml)
@@ -53,6 +55,7 @@ Balance Rework doc.
 
 - [`Resources/Maps/_Mono/POI/camelot.yml`](../../../Resources/Maps/_Mono/POI/camelot.yml): A research data farm in the lathe room beside the R&D server, as the other faction stations have.
 - [`Resources/Maps/_Mono/POI/hokkaido.yml`](../../../Resources/Maps/_Mono/POI/hokkaido.yml): A research data farm beside the R&D server, as the other faction stations have.
+- [`Resources/Maps/_Mono/POI/pdvhelios.yml`](../../../Resources/Maps/_Mono/POI/pdvhelios.yml): Three windoors that asked for pirate or Syndicate access now open to PDV access.
 - [`Resources/Prototypes/_Mono/Catalogs/pdv_uplink_catalog.yml`](../../../Resources/Prototypes/_Mono/Catalogs/pdv_uplink_catalog.yml)
   - niche chemistry trimmed to the uplink cap; medkits and the medical bundle stay
   - same price as the TSF combat medkit

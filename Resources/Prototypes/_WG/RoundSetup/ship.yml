@@ -4,6 +4,7 @@
   - BaseStation
   - BaseStationJobsSpawning
   - BaseStationRecords
+  - BaseStationRenameWarpPoints # the ship's warp point takes its name, for ghosts
   categories: [ HideSpawnMenu ]
   # Round-scoped private stations are rebuilt each round and never saved with a map.
   save: false

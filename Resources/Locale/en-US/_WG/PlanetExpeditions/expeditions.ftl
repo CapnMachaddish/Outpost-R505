@@ -1,6 +1,8 @@
 wg-expedition-window-site = Site:
 wg-expedition-window-site-value = { $site } on { $world }
 
+wg-expedition-window-no-sites = No free sites. Checking again in { $time }.
+
 wg-expedition-site-taken = Another crew has already claimed that site.
 wg-expedition-site-unusable = That site can't be worked. Fresh offers are coming.
 wg-expedition-claimed = Expedition claimed: { $site } on { $world }. Reach it within { $travel } minutes; the { $minutes }-minute clock starts when you get there. It is marked on your radar.

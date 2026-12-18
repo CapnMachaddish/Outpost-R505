@@ -19,6 +19,9 @@ The fission reactor and turbine (Far Horizons) spawn their gas pipes beside them
 machine, a pipe anchored to whatever grid lay under it, which for a ship landed or crashed on a world is the ground; the
 pipe then failed to anchor and the machine unanchored itself.
 
+A turbine mended after it tore itself apart comes back with half its blade health and its flow shut
+(`SharedTurbineSystem.WGRepair.cs`). It used to come back on one blade with the valve as it was, and broke again at once.
+
 Central's premium flatpack vendor sells an LAPC substation flatpack, `WGFlatpackLargeAPC`, for 10,000 (#1640).
 
 <!-- WOLFGATE-GENERATED START -->
@@ -33,6 +36,10 @@ Central's premium flatpack vendor sells an LAPC substation flatpack, `WGFlatpack
 - [`Content.Server/_WG/Power/WGNetworkBatteryUpgradeComponent.cs`](WGNetworkBatteryUpgradeComponent.cs)
 - [`Content.Server/_WG/Power/WGNetworkBatteryUpgradeSystem.cs`](WGNetworkBatteryUpgradeSystem.cs)
 
+### Shared
+
+- [`Content.Shared/_WG/Power/SharedTurbineSystem.WGRepair.cs`](../../../Content.Shared/_WG/Power/SharedTurbineSystem.WGRepair.cs)
+
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/Power/WGLargeApcTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Power/WGLargeApcTest.cs)
@@ -45,6 +52,7 @@ Central's premium flatpack vendor sells an LAPC substation flatpack, `WGFlatpack
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Power/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/Power/guidebook.ftl)
+- [`Resources/Locale/en-US/_WG/Power/turbine.ftl`](../../../Resources/Locale/en-US/_WG/Power/turbine.ftl)
 
 ### Guidebook
 
@@ -54,6 +62,7 @@ Central's premium flatpack vendor sells an LAPC substation flatpack, `WGFlatpack
 
 - [`Content.Server/_FarHorizons/Power/Generation/FissionGenerator/NuclearReactorSystem.cs`](../../_FarHorizons/Power/Generation/FissionGenerator/NuclearReactorSystem.cs): pipes spawn on the reactor's grid, so a ship over the ground doesn't anchor them to it
 - [`Content.Server/_FarHorizons/Power/Generation/FissionGenerator/TurbineSystem.cs`](../../_FarHorizons/Power/Generation/FissionGenerator/TurbineSystem.cs): pipes spawn on the turbine's grid, so a ship over the ground doesn't anchor them to it
+- [`Content.Shared/_FarHorizons/Power/Generation/FissionGenerator/SharedTurbineSystem.cs`](../../../Content.Shared/_FarHorizons/Power/Generation/FissionGenerator/SharedTurbineSystem.cs): a mended turbine gets half its blades back and stays shut until it is set up
 - [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml): the LAPC substation is sold ready to unpack (#1640)
 - [`Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml`](../../../Resources/Prototypes/_Mono/Entities/Structures/Power/apc.yml)
   - capacitors scale the LAPC's output, and its instant headroom matches its rated supply

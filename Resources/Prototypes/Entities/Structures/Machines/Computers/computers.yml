@@ -439,6 +439,10 @@
   name: IFF computer
   description: Allows you to control the IFF characteristics of this vessel.
   components:
+  # WOLFGATE(ShipRepair): a drydock or repair tool rebuilds it
+  - type: ShipRepairable
+    repairTime: 4
+    repairCost: 8
   - type: IFFConsole
   - type: Sprite
     layers:

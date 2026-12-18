@@ -192,6 +192,44 @@ public sealed class ReplacedPartsTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Fixed parts that ships are mapped with and that used to be left out of the repair snapshot.</summary>
+    private static readonly string[] FixedParts =
+    {
+        "WGTractorBeamEmitter", "WGTractorBeamEmitterSmall", "WGComputerTractorBeam", "MachineSalvageRadar",
+        "SinkEmpty", "Sink", "SinkWide", "WGShower", "FloorDrain", "AirSensor", "FireAlarm", "CrewMonitoringServer",
+        "ComputerIFF", "ComputerTabletopIFF", "NuclearReactorMonitor", "GasTurbineMonitor", "Stairs", "StairStageDark",
+    };
+
+    /// <summary>
+    /// Destroyed tractor beams, salvage radars, sinks and other fixed parts are rebuilt (reports 2212, 2213, 2254 and 2402).
+    /// </summary>
+    [Test]
+    public async Task FixedPartsAreRebuilt()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid grid = map.Grid;
+
+        await server.WaitAssertion(() =>
+        {
+            SetFloor(pair, grid, 6);
+            var sink = em.SpawnEntity("SinkEmpty", new EntityCoordinates(grid, 5.5f, 5.5f));
+            Assert.That(em.GetComponent<TransformComponent>(sink).Anchored, Is.True, "A sink has to spawn anchored: the snapshot skips loose parts.");
+            em.DeleteEntity(sink);
+
+            var parts = FixedParts.Select((proto, i) => Spawn(pair, grid, proto, new Vector2i(i % 6, i / 6))).ToArray();
+            server.System<ShipRepairSystem>().GenerateRepairData(grid);
+            foreach (var uid in parts)
+                em.DeleteEntity(uid);
+
+            Assert.That(Rebuilds(pair, grid), Is.EquivalentTo(FixedParts));
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>The prototypes a drydock would rebuild on the ship, in the order it lists them.</summary>
     private static string[] Rebuilds(TestPair pair, EntityUid grid)
     {
