@@ -12809,3 +12809,12 @@ Entries:
   id: 100782
   time: '2026-12-18T09:59:04.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1151
+- author: FurmanSak
+  changes:
+    - type: Fix
+      message: >-
+        Guns stripped by a drydock no longer sell for full price once unpacked.
+        They sell for what their salvaged flatpack is worth.
+  id: 100783
+  time: '2026-12-18T10:25:24.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1177
