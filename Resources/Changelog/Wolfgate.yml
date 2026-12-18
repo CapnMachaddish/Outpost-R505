@@ -12907,3 +12907,32 @@ Entries:
   id: 100786
   time: '2026-12-18T16:51:14.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1142
+- author: DriftingSkies
+  changes:
+    - type: Add
+      message: >-
+        The contract board and PDA app now show offers on a sector chart, with
+        filters by career, band, tier and contractor.
+    - type: Add
+      message: >-
+        Contracts can have bonuses, twists, rival buyers, clues and several
+        stages.
+    - type: Add
+      message: >-
+        Standing ranks give better pay, waived deposits, discounts and
+        retainers. Earn favours and spend them on the new Favours tab.
+    - type: Add
+      message: >-
+        New early jobs and errands you can do on foot, faction storylines, and
+        an MMC contract board on Hokkaido.
+    - type: Tweak
+      message: >-
+        Standing uses a larger scale and adds a Partner rank. Your current rank
+        is kept.
+    - type: Tweak
+      message: Federation military credits are now called UN military credits.
+    - type: Fix
+      message: Joining a crewed ship no longer resets your contract standing.
+  id: 100787
+  time: '2026-12-18T17:54:44.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1121
