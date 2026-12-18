@@ -12990,3 +12990,24 @@ Entries:
   id: 100791
   time: '2026-12-18T20:19:55.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1161
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Drydocks can record your ship's current fit for a price, so repairs
+        rebuild the parts you added. Each added part is covered for one rebuild.
+    - type: Tweak
+      message: >-
+        Walls that survive a ship collision shield what is behind them from most
+        of the damage.
+    - type: Tweak
+      message: >-
+        Leaning on the far side of a wall that survives an explosion no longer
+        gets you the full blast.
+    - type: Fix
+      message: >-
+        An explosion that breaks an airlock or blast door carries on past it,
+        even with a fan on the same tile.
+  id: 100792
+  time: '2026-12-18T22:08:40.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1191
