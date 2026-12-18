@@ -217,8 +217,11 @@ public sealed class AHelpTicketTranscriptRequest(int number) : EntityEventArgs
 
 /// <summary>Server to staff: a stored ticket's transcript; empty when there is no such ticket.</summary>
 [Serializable, NetSerializable]
-public sealed class AHelpTicketTranscriptMessage(AHelpTicketHistoryEntry? ticket, List<AHelpTicketLine> lines) : EntityEventArgs
+public sealed class AHelpTicketTranscriptMessage(int number, AHelpTicketHistoryEntry? ticket, List<AHelpTicketLine> lines) : EntityEventArgs
 {
+    /// <summary>The number asked for, so a reply for a ticket that doesn't exist can still be matched.</summary>
+    public readonly int Number = number;
+
     public readonly AHelpTicketHistoryEntry? Ticket = ticket;
     public readonly List<AHelpTicketLine> Lines = lines;
 }

@@ -76,6 +76,20 @@ public sealed class AHelpTicketHistoryWindow : DefaultWindow
         _tickets.Search(text);
     }
 
+    /// <summary>Shows one stored ticket and its transcript, as fetched for a ticket number clicked in chat.</summary>
+    public void ShowTicket(AHelpTicketTranscriptMessage msg)
+    {
+        if (msg.Ticket == null)
+            return;
+
+        _player = null;
+        _search = null;
+        _requested = msg.Ticket.Number;
+        _heading.Text = Loc.GetString("wg-ahelp-history-ticket-title", ("number", msg.Ticket.Number));
+        ShowEntries(new List<AHelpTicketHistoryEntry> { msg.Ticket });
+        ShowTranscript(msg);
+    }
+
     private void OnCard(AHelpTicketPlayerCardMessage card)
     {
         if (card.Player == _player)
@@ -122,6 +136,11 @@ public sealed class AHelpTicketHistoryWindow : DefaultWindow
         if (msg.Ticket == null || msg.Ticket.Number != _requested)
             return;
 
+        ShowTranscript(msg);
+    }
+
+    private void ShowTranscript(AHelpTicketTranscriptMessage msg)
+    {
         _transcript.Clear();
         foreach (var line in msg.Lines)
         {

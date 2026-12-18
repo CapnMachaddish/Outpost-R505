@@ -210,7 +210,7 @@ internal sealed partial class ChatManager : IChatManager
         var clients = _adminManager.ActiveAdmins.Where(p => _adminManager.HasAdminFlag(p, AdminFlags.Adminchat)).Select(p => p.Channel);
         // var clients = _adminManager.ActiveAdmins.Select(p => p.Channel);
         // WOLFGATE END
-        var wrappedMessage = Loc.GetString("chat-manager-send-hook-admin-wrap-message", ("senderName", sender), ("message", FormattedMessage.EscapeText(message)));
+        var wrappedMessage = Loc.GetString("chat-manager-send-hook-admin-wrap-message", ("senderName", sender), ("message", Content.Server._WG.AHelpTickets.AHelpTicketNumberLinks.Link(FormattedMessage.EscapeText(message)))); // WOLFGATE(AHelpTickets): a #12 from Discord admin chat links too
 
         ChatMessageToMany(ChatChannel.AdminChat, message, wrappedMessage, source: EntityUid.Invalid, hideChat: false, recordReplay: false, clients);
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Hook admin from {sender}: {message}");
@@ -345,7 +345,7 @@ internal sealed partial class ChatManager : IChatManager
         // WOLFGATE END
         var wrappedMessage = Loc.GetString("chat-manager-send-admin-chat-wrap-message",
                                         ("adminChannelName", Loc.GetString("chat-manager-admin-channel-name")),
-                                        ("playerName", player.Name), ("message", FormattedMessage.EscapeText(message)));
+                                        ("playerName", player.Name), ("message", Content.Server._WG.AHelpTickets.AHelpTicketNumberLinks.Link(FormattedMessage.EscapeText(message)))); // WOLFGATE(AHelpTickets): a typed #12 opens ticket 12 for staff
 
         foreach (var client in clients)
         {

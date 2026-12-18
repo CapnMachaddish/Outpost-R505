@@ -178,10 +178,13 @@ public sealed partial class AHelpTicketsControl : Control
         ShowPlayer(player);
     }
 
-    /// <summary>Shows a ticket of this round by its key; one from an earlier round says where to find it instead.</summary>
-    public void OpenTicket(int key)
+    /// <summary>
+    /// Shows a ticket of this round by its key; one from an earlier round says where to find it instead. With
+    /// <paramref name="showClosed"/>, a closed ticket also turns on the closed filter so its row is listed.
+    /// </summary>
+    public void OpenTicket(int key, bool showClosed = false)
     {
-        if (!_tickets.Tickets.ContainsKey(key))
+        if (!_tickets.Tickets.TryGetValue(key, out var ticket))
         {
             // With a chat on screen the placeholder is hidden, so the notice goes where typing warnings do.
             if (SelectedPlayer == null)
@@ -189,6 +192,12 @@ public sealed partial class AHelpTicketsControl : Control
             else
                 ShowNotice(Loc.GetString("wg-ahelp-tickets-link-gone"));
             return;
+        }
+
+        if (showClosed && ticket.State.IsClosed() && !FilterClosed.Pressed)
+        {
+            FilterClosed.Pressed = true;
+            Repopulate();
         }
 
         Placeholder.Text = Loc.GetString("wg-ahelp-tickets-none-selected");

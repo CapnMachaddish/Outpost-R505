@@ -2,7 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Client.UserInterface.Systems.Bwoink;
+using Content.Shared._WG.AHelpTickets;
 using Content.Shared.Administration;
+using Content.Shared.Popups;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -30,6 +32,12 @@ public sealed class WGTicketAHelpUIHandler : IAHelpUIHandler
     private AHelpTicketHistoryWindow? _history;
     private bool _everOpened;
 
+    /// <summary>A ticket number clicked in chat that isn't in this round, waiting for the server to look it up.</summary>
+    private int? _pendingNumber;
+
+    /// <summary>The ticket system this handler listens to, so it stops listening to the same one.</summary>
+    private AHelpTicketClientSystem? _ticketSystem;
+
     public AHelpTicketsControl? Control { get; private set; }
 
     public WGTicketAHelpUIHandler(NetUserId owner)
@@ -39,7 +47,11 @@ public sealed class WGTicketAHelpUIHandler : IAHelpUIHandler
 
         // The round's lines may have come before the client knew it was staff, into a window since thrown away.
         if (_entities.TrySystem<AHelpTicketClientSystem>(out var tickets))
+        {
             tickets.RequestHistory();
+            tickets.TranscriptReceived += OnTranscript;
+            _ticketSystem = tickets;
+        }
     }
 
     public bool IsAdmin => true;
@@ -75,6 +87,46 @@ public sealed class WGTicketAHelpUIHandler : IAHelpUIHandler
         EnsureControl();
         Control!.OpenTicket(key);
         OpenWindow();
+    }
+
+    /// <summary>
+    /// Opens a ticket by the number staff see, as a <c>#12</c> in admin chat asks: this round's in the panel, closed
+    /// ones included, and an earlier round's in Ticket history once the server has found it.
+    /// </summary>
+    public void OpenTicketNumber(int number)
+    {
+        if (!_entities.TrySystem<AHelpTicketClientSystem>(out var tickets))
+            return;
+
+        foreach (var ticket in tickets.Tickets.Values)
+        {
+            if (ticket.Number != number)
+                continue;
+
+            _pendingNumber = null;
+            EnsureControl();
+            Control!.OpenTicket(ticket.Key, showClosed: true);
+            OpenWindow();
+            return;
+        }
+
+        _pendingNumber = number;
+        tickets.RequestTranscript(number);
+    }
+
+    private void OnTranscript(AHelpTicketTranscriptMessage msg)
+    {
+        if (msg.Number != _pendingNumber)
+            return;
+
+        _pendingNumber = null;
+        if (msg.Ticket == null)
+        {
+            _entities.System<SharedPopupSystem>().PopupCursor(Loc.GetString("wg-ahelp-ticket-link-missing", ("number", msg.Number)));
+            return;
+        }
+
+        OpenHistory().ShowTicket(msg);
     }
 
     public void ToggleWindow()
@@ -250,6 +302,10 @@ public sealed class WGTicketAHelpUIHandler : IAHelpUIHandler
 
     public void Dispose()
     {
+        if (_ticketSystem != null)
+            _ticketSystem.TranscriptReceived -= OnTranscript;
+        _ticketSystem = null;
+
         _history?.Dispose();
         _clydeWindow?.Dispose();
         _window?.Dispose();

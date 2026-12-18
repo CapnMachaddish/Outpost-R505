@@ -116,6 +116,7 @@ wg-ahelp-chat-viewing = Viewing: { $names }
 wg-ahelp-chat-viewing-nobody = No other staff viewing
 wg-ahelp-tickets-filtered = No tickets match these filters.
 wg-ahelp-tickets-link-gone = That ticket isn't in this round any more. Find it with Ticket history or the search box.
+wg-ahelp-ticket-link-missing = There is no ticket #{ $number }.
 wg-ahelp-tickets-row-assignee = Claimed by { $name }
 wg-ahelp-tickets-row-notes = Has staff notes
 wg-ahelp-tickets-reopen-blocked = The player has another ticket open; close that one before reopening this.
@@ -208,6 +209,7 @@ wg-ahelp-setting-link-gone = (a setting that is no longer in Options)
 
 wg-ahelp-history-title = Ticket history
 wg-ahelp-history-search-title = Tickets matching "{ $text }"
+wg-ahelp-history-ticket-title = Ticket #{ $number }
 wg-ahelp-history-entry = #{ $number } · R{ $round } · { $username } · { $state } · { $date }
 wg-ahelp-history-empty = Nothing found.
 wg-ahelp-history-line = [color=gray]{ $time }[/color] { $source ->
