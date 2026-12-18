@@ -140,6 +140,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGGunPredictionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGGunPredictionTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGHullImpactTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGHullImpactTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGHullTunnelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGHullTunnelTest.cs)
@@ -287,6 +288,7 @@ keeps the bolas (`CatcherAmmoTest`).
   - a handled hit returns before the shared Dirty, so network the spent flag here
   - the sweep is ProjectileSystem.Sweep.cs, run on the first physics substep
 - [`Content.Server/Weapons/Ranged/Systems/GunSystem.cs`](../../Weapons/Ranged/Systems/GunSystem.cs)
+  - the engine's velocity at a point leaves out the grid's spin, which then went into every shot
   - seeded so the shooter's client predicts the same spread
   - cap networked gunshot audio for guns above 5 shots/s
   - links to the shooter's predicted copy, see _WG/Weapons/Ranged/Systems/GunSystem.Prediction.cs

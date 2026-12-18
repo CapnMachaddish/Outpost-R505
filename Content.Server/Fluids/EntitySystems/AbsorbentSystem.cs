@@ -112,6 +112,14 @@ public sealed partial class AbsorbentSystem : SharedAbsorbentSystem
         if (!args.CanReach || args.Handled || args.Target == null)
             return;
 
+        // WOLFGATE(Wolfmed) START: a mop used on a wall, window or door washes the blood off it
+        if (TryMopWall(args.User, args.Used, component, args.Target.Value))
+        {
+            args.Handled = true;
+            return;
+        }
+        // WOLFGATE END
+
         Mop(args.User, args.Target.Value, args.Used, component);
         args.Handled = true;
     }

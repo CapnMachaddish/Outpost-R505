@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared._Mono.Weapons.Hitscan.Components;
 using Content.Shared._RMC14.Random;
 using Content.Shared._WG.Weapons.Ranged.Events;
@@ -6,6 +7,7 @@ using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Mech.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
@@ -21,6 +23,15 @@ public abstract partial class SharedGunSystem
     /// The shoot request being processed, so Shoot can link fired projectiles to the shooter's predicted copies.
     /// </summary>
     protected PredictedShot? PredictedShotContext;
+
+    /// <summary>A gun's velocity relative to the grid its shot spawns on, with that grid's spin counted on both sides.</summary>
+    public Vector2 WgInheritedVelocity(EntityUid gun, EntityCoordinates from)
+    {
+        var frame = HasComp<MapComponent>(from.EntityId)
+            ? Vector2.Zero
+            : Physics.GetLinearVelocity(from.EntityId, from.Position);
+        return Physics.GetMapLinearVelocity(gun) - frame;
+    }
 
     /// <summary>
     /// Handles a player's shoot request, on the server and when the shooter's client predicts it.

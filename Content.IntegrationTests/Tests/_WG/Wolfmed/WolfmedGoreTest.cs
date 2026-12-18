@@ -481,6 +481,34 @@ public sealed class WolfmedGoreTest : WolfmedGameTest
             Assert.That(Splats(entities, map, new Vector2i(2, 0)), Is.Empty, "the wall should be clean."));
     }
 
+    /// <summary>A wall splat goes with the tile it is on instead of floating in space, and stays while the tile does.</summary>
+    [Test]
+    public async Task WallSplatGoesWithItsTileTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+        var splat = EntityUid.Invalid;
+
+        await server.WaitPost(() =>
+        {
+            Floor(entities, map, 4);
+            splat = entities.SpawnEntity("WGWolfmedBloodSplatWall", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+        });
+        await Pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+            Assert.That(entities.EntityExists(splat), Is.True, "the splat went while its tile was still there."));
+
+        await server.WaitPost(() =>
+            entities.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(2, 0), Tile.Empty));
+        await Pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+            Assert.That(entities.EntityExists(splat), Is.False, "the splat was left floating where its tile had been."));
+    }
+
     // --- G2 ---------------------------------------------------------------------------------------
 
     /// <summary>

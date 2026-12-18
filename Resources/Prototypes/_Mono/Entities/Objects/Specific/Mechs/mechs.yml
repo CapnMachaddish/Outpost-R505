@@ -177,7 +177,7 @@
   abstract: true
   categories: [ HideSpawnMenu ]
   name: AF-28 "Broadsword"
-  description: One of the first purpose built Armored Frames, made to engage light targets and other Armored Frames.
+  description: One of the first purpose built Armored Frames, made to engage light targets and other Armored Frames. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Fixtures
     fixtures: # Custom hitbox
@@ -293,7 +293,7 @@
   id: AFInterceptorTSF
   parent: AFInterceptor
   name: TSF AF-28 "Broadsword"
-  description: One of the first purpose built Armored Frames, made to engage light targets and other Armored Frames.
+  description: One of the first purpose built Armored Frames, made to engage light targets and other Armored Frames. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: tsfbroadsword
@@ -310,7 +310,7 @@
   id: AFInterceptorPDV
   parent: AFInterceptor
   name: PDV AF-28 "Broadsword"
-  description: One of the first purpose built Armored Frames, made to engage light targets and other Armored Frames.
+  description: One of the first purpose built Armored Frames, made to engage light targets and other Armored Frames. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: pdvbroadsword
@@ -328,7 +328,7 @@
   id: AFInterceptorM
   parent: [MediumMechMount, AFInterceptor]
   name: AF-28-M "Halberd"
-  description: A modification of the Broadsword, the Halberd sacrifices light weapon mounts and speed for more armor and medium weapon mounts..
+  description: A modification of the Broadsword, the Halberd sacrifices light weapon mounts and speed for more armor and medium weapon mounts. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: broadsword
@@ -376,7 +376,7 @@
   id: AFInterceptorMTSF
   parent: AFInterceptorM
   name: TSF AF-28-M "Halberd"
-  description: A modification of the Broadsword, the Halberd sacrifices armor and speed for heavier weapon mounts.
+  description: A modification of the Broadsword, the Halberd sacrifices armor and speed for heavier weapon mounts. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: tsfbroadsword
@@ -393,7 +393,7 @@
   id: AFInterceptorMPDV
   parent: AFInterceptorM
   name: PDV AF-28-M "Halberd"
-  description: A modification of the Broadsword, the Halberd sacrifices armor and speed for heavier weapon mounts.
+  description: A modification of the Broadsword, the Halberd sacrifices armor and speed for heavier weapon mounts. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: pdvbroadsword
@@ -410,7 +410,7 @@
   id: AFFlail
   parent: [ BaseMech, HeavyMechMount ]
   name: ASF-59 "Flail"
-  description: Newest mech on the market, the Armored Strike Frame is built to tackle ship-sized foes with it's oversized weapon mounts. Slow as a pig however, it tacks on generous armor plating to survive it's runs.
+  description: Newest mech on the market, the Armored Strike Frame is built to tackle ship-sized foes with it's oversized weapon mounts. Slow as a pig however, it tacks on generous armor plating to survive it's runs. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Fixtures
     fixtures: # Custom hitbox
@@ -512,7 +512,7 @@
   id: AFFlailTSF
   parent: AFFlail
   name: TSF ASF-59 "Flail"
-  description: Newest mech on the market, the Armored Strike Frame is built to tackle ship-sized foes with it's oversized weapon mounts. Slow as a pig however, it tacks on generous armor plating to survive it's runs.
+  description: Newest mech on the market, the Armored Strike Frame is built to tackle ship-sized foes with it's oversized weapon mounts. Slow as a pig however, it tacks on generous armor plating to survive it's runs. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Sprite
     drawdepth: Mobs
@@ -538,7 +538,7 @@
   id: AFFlailPDV
   parent: AFFlail
   name: PDV ASF-59 "Flail"
-  description: Newest mech on the market, the Armored Strike Frame is built to tackle ship-sized foes with it's oversized weapon mounts. Slow as a pig however, it tacks on generous armor plating to survive it's runs.
+  description: Newest mech on the market, the Armored Strike Frame is built to tackle ship-sized foes with it's oversized weapon mounts. Slow as a pig however, it tacks on generous armor plating to survive it's runs. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Sprite
     drawdepth: Mobs
@@ -564,7 +564,7 @@
   id: AFFlailE
   parent: [EWARMechMount, AFFlail]
   name: ASF-59-E "Spyglass"
-  description: An extremely specialized mech based off the Flail Chassis. Uses sophisticated radar systems to provide command and control capabilities, in addition to employing advanced EWAR weaponry.
+  description: An extremely specialized mech based off the Flail Chassis. Uses sophisticated radar systems to provide command and control capabilities, in addition to employing advanced EWAR weaponry. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: flail
@@ -613,7 +613,7 @@
   id: AFFlailETSF
   parent: AFFlailE
   name: TSF ASF-59-E "Spyglass"
-  description: An extremely specialized mech based off the Flail Chassis. Uses sophisticated radar systems to provide command and control capabilities, in addition to employing advanced EWAR weaponry.
+  description: An extremely specialized mech based off the Flail Chassis. Uses sophisticated radar systems to provide command and control capabilities, in addition to employing advanced EWAR weaponry. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: tsfflail
@@ -629,7 +629,7 @@
   id: AFFlailEPDV
   parent: AFFlailE
   name: PDV ASF-59-E "Spyglass"
-  description: An extremely specialized mech based off the Flail Chassis. Uses sophisticated radar systems to provide command and control capabilities, in addition to employing advanced EWAR weaponry.
+  description: An extremely specialized mech based off the Flail Chassis. Uses sophisticated radar systems to provide command and control capabilities, in addition to employing advanced EWAR weaponry. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: pdvflail
@@ -645,7 +645,7 @@
   id: AFMace
   parent: AFFlail
   name: ASF-59-B "Mace"
-  description: A haphazard refit, armor plating is stripped off to add oversized boosters to the machine. Due to the power constraints, it can only equip a single weapon, limiting versatilty. Fits Heavy Mounts.
+  description: A haphazard refit, armor plating is stripped off to add oversized boosters to the machine. Due to the power constraints, it can only equip a single weapon, limiting versatilty. Fits Heavy Mounts. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: flail
@@ -688,7 +688,7 @@
   id: AFMaceTSF
   parent: AFMace
   name: TSF ASF-59-B "Mace"
-  description: A haphazard refit, armor plating is stripped off to add oversized boosters to the machine. Due to the power constraints, it can only equip a single weapon, limiting versatilty. Fits Heavy Mounts.
+  description: A haphazard refit, armor plating is stripped off to add oversized boosters to the machine. Due to the power constraints, it can only equip a single weapon, limiting versatilty. Fits Heavy Mounts. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: tsfflail
@@ -704,7 +704,7 @@
   id: AFMacePDV
   parent: AFMace
   name: PDV ASF-59-B "Mace"
-  description: A haphazard refit, armor plating is stripped off to add oversized boosters to the machine. Due to the power constraints, it can only equip a single weapon, limiting versatilty. Fits Heavy Mounts.
+  description: A haphazard refit, armor plating is stripped off to add oversized boosters to the machine. Due to the power constraints, it can only equip a single weapon, limiting versatilty. Fits Heavy Mounts. Built for open space, it can barely walk under gravity. # WOLFGATE: says the frame is slow under gravity
   components:
   - type: Mech
     baseState: pdvflail

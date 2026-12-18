@@ -161,6 +161,10 @@ set:
     VehicleSmashable:
       minDestroyWeightClass: Medium
 
+  # Blood painted on a wall washes off with a mop or space cleaner, as a fight's does. The other wall blood inherits it.
+  RMCWallPropBloodWallFloor:
+    WolfmedCleanable: {}
+
   # A body with no fixture can't collide; saying so keeps the prototype as it spawns (PrototypeSaveTest).
   RMCBasketballHoop:
     Physics:

@@ -118,7 +118,7 @@
 - type: entity
   id: MediumMechDMR
   name: DMR-90mm autocannon
-  description: A heavy duty autocannon chambered in 90mm. General purpose Medium Hardpoint gun.
+  description: A heavy duty autocannon chambered in 90mm. General purpose Medium Hardpoint gun. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, Cannon
   parent: [ BaseMechWeaponRange, MediumMechMountEquipment ]
   components:
@@ -150,7 +150,7 @@
 - type: entity
   id: MediumMechCoilgun
   name: CL-03 EMP coilgun
-  description: A medium-sized coilgun chambered in 3cm sabots. Inflicts minor damage, however spreads the dreaded EMP effect across an area. Needs a Medium Hardpoint.
+  description: A medium-sized coilgun chambered in 3cm sabots. Inflicts minor damage, however spreads the dreaded EMP effect across an area. Needs a Medium Hardpoint. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, Cannon
   parent: [ BaseMechWeaponRange, MediumMechMountEquipment ]
   components:
@@ -178,7 +178,7 @@
 - type: entity
   id: MediumMechTOW
   name: ASM-55 TOW anti-tank missile gantry
-  description: Repurposed anti-tank missile. Wire guided computer is exchanged for a much more sophisticated targetting system, but the mobility leaves much to be desired. Fits in Medium Hardpoints.
+  description: Repurposed anti-tank missile. Wire guided computer is exchanged for a much more sophisticated targetting system, but the mobility leaves much to be desired. Fits in Medium Hardpoints. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, Cannon
   parent: [ BaseMechWeaponRange, MediumMechMountEquipment ]
   components:
@@ -207,7 +207,7 @@
 - type: entity
   id: HeavyMechRPG
   name: R3 "Bazooka" rocket system
-  description: Ground based cruise missile launcher repurposed for mech usage. Guidance systems are all but removed to reduce the size, making the munitions glorified rockets. Mounts on Heavy Hardpoints.
+  description: Ground based cruise missile launcher repurposed for mech usage. Guidance systems are all but removed to reduce the size, making the munitions glorified rockets. Mounts on Heavy Hardpoints. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, Missile
   parent: [ BaseMechWeaponRange, HeavyMechMountEquipment ]
   components:
@@ -234,7 +234,7 @@
 - type: entity
   id: HeavyMechCannon
   name: 220mm "Metronome" heavy burst autocannon
-  description: A burst fire 220mm cannon, relatively inaccurate, but much longer ranged than the "Bazooka". Mounts on Heavy Hardpoints.
+  description: A burst fire 220mm cannon, relatively inaccurate, but much longer ranged than the "Bazooka". Mounts on Heavy Hardpoints. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, Cannon
   parent: [ BaseMechWeaponRange, HeavyMechMountEquipment ]
   components:
@@ -269,7 +269,7 @@
 - type: entity
   id: HeavyMechProjector
   name: RAVAGER-type Plasma Cannon
-  description: Based on the MARAUDER, the Ravager sacrifices range for rate of fire. Extremely inaccurate, and subpar lensing causes the projectiles to dissipate only a few seconds away. Devastating up close. Fits on Large Hardpoints.
+  description: Based on the MARAUDER, the Ravager sacrifices range for rate of fire. Extremely inaccurate, and subpar lensing causes the projectiles to dissipate only a few seconds away. Devastating up close. Fits on Large Hardpoints. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, EnergyCannon
   parent: [ BaseMechWeaponRange, HeavyMechMountEquipment ]
   components:
@@ -302,7 +302,7 @@
 - type: entity
   id: EWACMechaJammer
   name: E-58 "Blanket" jammer
-  description: An extremely specialized jamming tool, fires a volley of flares with extremely large jamming signals to screen an advance. Fits on EWAR Hardpoints.
+  description: An extremely specialized jamming tool, fires a volley of flares with extremely large jamming signals to screen an advance. Fits on EWAR Hardpoints. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, EWAR
   parent: [ BaseMechWeaponRange, EWARMechMountEquipment ]
   components:
@@ -330,7 +330,7 @@
 - type: entity
   id: EWACMechaFlares
   name: E-58 "Spark" jammer
-  description: A cheaper alternative to the Blanket, this emitter launches a volley of 5 flares to confuse enemy gunners. Fits on EWAR Hardpoints.
+  description: A cheaper alternative to the Blanket, this emitter launches a volley of 5 flares to confuse enemy gunners. Fits on EWAR Hardpoints. Won't fire aboard a ship or station, or on a planet. # WOLFGATE: says where the gun won't fire
   suffix: Mech Weapon, Gun, Combat, EWAR
   parent: [ BaseMechWeaponRange, EWARMechMountEquipment ]
   components:
