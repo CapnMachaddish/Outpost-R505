@@ -541,10 +541,13 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         var line = pain.SoftPainCap.Float() * _painOut;
         var blocked = _relief.LiftsUnconscious(body.Owner) ||
                       _relief.EndsFaint(body.Owner) && summed - _relief.GetStrongRelief(body.Owner) < line;
-        var rise = summed >= comp.PainFaintBaseline + MathF.Max(1f, _faintRise);
-        // Burns can raise both pain and fluid loss without a new physical injury.
+        var enough = MathF.Max(1f, _faintRise);
+        var rise = summed >= comp.PainFaintBaseline + enough;
+        // Burns can raise both pain and fluid loss without a new physical injury, and the pain outlasts the fire.
+        var burning = TryComp(body, out FlammableComponent? fire) && fire.OnFire;
+        comp.PainFaintFireLevel = burning ? summed : MathF.Min(comp.PainFaintFireLevel, summed);
         var freshInjury = rise && (woundSeverity > comp.FaintTraumaBaseline ||
-                                   !TryComp(body, out FlammableComponent? fire) || !fire.OnFire);
+                                   !burning && summed >= comp.PainFaintFireLevel + enough);
 
         if (comp.PainFaintUntil is { } until)
         {
@@ -820,6 +823,7 @@ public sealed partial class WolfmedConsciousnessSystem : SharedWolfmedConsciousn
         comp.PainFaintArmed = true;
         comp.PainFaintBaseline = 0f;
         comp.FaintTraumaBaseline = 0f;
+        comp.PainFaintFireLevel = 0f;
         comp.PainFaintCooldownUntil = TimeSpan.Zero;
         comp.HeadBlowUntil = null; // M3
         comp.HeadBlowStart = null;

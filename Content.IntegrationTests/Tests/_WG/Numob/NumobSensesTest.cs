@@ -186,7 +186,12 @@ public sealed class NumobSensesTest
         await Hide(true);
         Assert.That(await Look(), Is.False);
         await pair.RunSeconds((float) comp.VisibilityHold.TotalSeconds + 0.2f);
-        Assert.That(await Look(), Is.True, "the target out of sight past the hold did not replan");
+        var replanned = await Look();
+        Assert.That(replanned, Is.True, $"the target out of sight past the hold did not replan: hostile {comp.Hostile} of {hostile}, "
+            + $"visible {comp.HostileVisible}, planned visible {comp.PlannedVisible}, changed at {comp.VisibilityChangedAt}, "
+            + $"awake {entMan.HasComponent<Content.Shared.NPC.ActiveNPCComponent>(mob)}, "
+            + $"mob at {entMan.GetComponent<TransformComponent>(mob).LocalPosition}, "
+            + $"target at {entMan.GetComponent<TransformComponent>(hostile).LocalPosition}");
 
         await pair.CleanReturnAsync();
     }

@@ -26,6 +26,7 @@ public sealed class WGJamSleepTest
         var map = await pair.CreateTestMap();
         var grid = map.Grid.Owner;
         var seconds = server.CfgMan.GetCVar(WGJamSleepCVars.Seconds);
+        var range = server.CfgMan.GetCVar(WGFarItemSleepCVars.Range);
         EntityUid jammed = default;
         EntityUid drifting = default;
 
@@ -34,6 +35,8 @@ public sealed class WGJamSleepTest
             await server.WaitPost(() =>
             {
                 server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, 0f);
+                // No player is near the drifting item, which would stop it by itself.
+                server.CfgMan.SetCVar(WGFarItemSleepCVars.Range, 0f);
                 var maps = server.System<SharedMapSystem>();
                 for (var x = 0; x < 5; x++)
                 for (var y = 0; y < 5; y++)
@@ -76,7 +79,11 @@ public sealed class WGJamSleepTest
         }
         finally
         {
-            await server.WaitPost(() => server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, seconds));
+            await server.WaitPost(() =>
+            {
+                server.CfgMan.SetCVar(WGJamSleepCVars.Seconds, seconds);
+                server.CfgMan.SetCVar(WGFarItemSleepCVars.Range, range);
+            });
         }
 
         await pair.CleanReturnAsync();

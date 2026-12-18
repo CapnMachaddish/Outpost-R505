@@ -559,6 +559,25 @@ public sealed class NpcIntentTest
             entMan.GetComponent<WGNpcIntentComponent>(raider).PhaseEnd = timing.CurTime;
         });
 
+        if (resumesOnRecovered)
+        {
+            // He goes for them as soon as they are up and may soon have them down and spared again, so watch for the end.
+            var ended = false;
+            for (var i = 0; i < 640 && !ended; i++)
+            {
+                await server.WaitRunTicks(pair.SecondsToTicks(0.1f));
+                await server.WaitPost(() => ended = !system.InCooldown(raider, victim));
+            }
+
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(ended, Is.True, "The raider should stop sparing a recovered target.");
+                Assert.That(system.IsDowned(victim), Is.False, "The raider stopped sparing a target that is still down.");
+            });
+            await pair.CleanReturnAsync();
+            return;
+        }
+
         // A body that has only just gone down stays down a while; wait it out so he is up and in plain sight again.
         for (var i = 0; i < 60 && system.IsDowned(victim); i++)
         {
@@ -568,14 +587,6 @@ public sealed class NpcIntentTest
         Assert.That(system.IsDowned(victim), Is.False, "The victim never got up.");
 
         await server.WaitRunTicks(pair.SecondsToTicks(4f));
-        if (resumesOnRecovered)
-        {
-            await server.WaitAssertion(() => Assert.That(system.InCooldown(raider, victim), Is.False,
-                "The raider should stop sparing a recovered target."));
-            await pair.CleanReturnAsync();
-            return;
-        }
-
         await server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);

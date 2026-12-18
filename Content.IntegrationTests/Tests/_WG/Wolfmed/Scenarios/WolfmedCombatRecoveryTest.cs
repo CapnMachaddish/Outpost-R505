@@ -281,6 +281,39 @@ public sealed class WolfmedCombatRecoveryTest : WolfmedGameTest
             Assert.That(vitals.PainFaintUntil, Is.GreaterThan(deadline ?? SGameTiming.CurTime));
         });
 
+    /// <summary>Someone who wakes while burning doesn't faint again only because the fire goes out; a new wound still does it.</summary>
+    [Test]
+    public Task FireGoingOutIsNoFreshInjury() =>
+        WithPatient("MobHuman", (s, body, _) =>
+        {
+            var wounds = SEntMan.System<WoundSystem>();
+            var flammable = SEntMan.System<FlammableSystem>();
+            var pain = SEntMan.System<PainSystem>();
+            var torso = s.Part(body, BodyPartType.Torso);
+            var bruise = wounds.CreateOrMergeWound(torso, "BluntWound", 20);
+            Assert.That(bruise, Is.Not.Null);
+            flammable.SetFireStacks(body, 5, ignite: true);
+            pain.SetPain(torso, 100);
+            pain.SetPain(s.Part(body, BodyPartType.Head), 100);
+            var vitals = s.Vitals(body);
+            Assert.That(vitals.PainFaintUntil, Is.Not.Null);
+
+            vitals.PainFaintStart = SGameTiming.CurTime - TimeSpan.FromSeconds(1);
+            vitals.PainFaintUntil = SGameTiming.CurTime;
+            s.Consciousness.Refresh(body);
+            Assert.That(vitals.PainFaintUntil, Is.Null);
+
+            pain.SetPain(s.Part(body, BodyPartType.Arm, BodyPartSymmetry.Left), 60);
+            s.Consciousness.Refresh(body);
+            flammable.Extinguish(body);
+            s.Consciousness.Refresh(body);
+            Assert.That(vitals.PainFaintUntil, Is.Null, "The fire going out counted as an injury.");
+
+            wounds.ChangeSeverity(bruise!.Value, 10);
+            s.Consciousness.Refresh(body);
+            Assert.That(vitals.PainFaintUntil, Is.Not.Null, "A new wound no longer faints.");
+        });
+
     [Test]
     public async Task RecoveryEndsBeforeNextRegularPoll()
     {

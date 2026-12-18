@@ -66,6 +66,9 @@ public sealed class WGFactionLockTest
                 await pair.RunTicksSync(1);
             await locks.Flush();
 
+            // The client asks for its company on joining, and a second request right after that is dropped.
+            await pair.RunTicksSync(pair.SecondsToTicks(0.3f));
+
             // Put the character in a player company first so we can also verify suspension on faction spawn.
             await server.WaitPost(() => companies.HandleRequest(new WGCompanyRequest(WGCompanyAction.Create)
             {
