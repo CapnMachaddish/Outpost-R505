@@ -206,7 +206,7 @@ eggs), dormant eggs in clusters inside them, and thicker drone, runner and spitt
 (`WGFaunaAerumnaHive`). These wild xenos are AI-only. Ghosts can take members of a wild hive's brood.
 The wild weeds (`WGXenoWeedsWild`, `_WG/Xenonids/Wild`) never spread and any hive's own weeds replace them. A wild
 egg (`WGXenoEggWild`) comes grown and opens for whoever walks up to it, like any egg, so it is the real infection; it never turns fragile.
-Aerumna's living hives grow in its cavern, each by a mouth with a resin spire on its lip (`_WG/Xenonids/Wild`). Mouths to
+Aerumna's living hives grow in its cavern. A resin spire marks each hive mouth after maturation (`_WG/Xenonids/Wild`). Mouths to
 the cavern may open on hive ground but never through a wall, door or egg.
 
 Fervidus is black basalt cut by lava channels. Lava has a crust of cooled ash rock round it (the lava noise at a lower

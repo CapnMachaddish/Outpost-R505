@@ -14,7 +14,9 @@
 
   Fit an empty beaker to a reagent grinder. Insert a xenonid specimen and select [bold]Grind[/bold]. The grinder consumes the specimen and needs room for the entire yield.
 
-  - A blood sample yields 15u and a plasma sample yields 40u.
+  On Aerumna, wild hive cores harden for the first hour of the shift. Xenonids killed there during that time yield only a tenth of the usual goo from hearts and blood, even if dissected later.
+
+  - A mature blood sample yields 15u and a hive plasma sample yields 40u.
   - Hearts yield 15u, 35u, 75u or 200u depending on the caste. A Blood Queen heart yields 350u. Use a bluespace beaker for the largest hearts.
 
   <Box>

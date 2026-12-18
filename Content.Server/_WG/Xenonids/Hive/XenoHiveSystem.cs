@@ -78,7 +78,7 @@ public sealed partial class XenoHiveSystem : SharedXenoHiveSystem
         if (ev.JobId == null)
             return;
 
-        var time = _timing.CurTime;
+        var time = _gameTicker.RoundDuration();
         var lateJoinsPer = time < _lateJoinsPerBurrowedLarvaEarlyThreshold
             ? _lateJoinsPerBurrowedLarvaEarly
             : _lateJoinsPerBurrowedLarva;

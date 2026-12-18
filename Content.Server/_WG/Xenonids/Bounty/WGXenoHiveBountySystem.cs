@@ -10,6 +10,7 @@ namespace Content.Server._WG.Xenonids.Bounty;
 public sealed partial class WGXenoHiveBountySystem : EntitySystem
 {
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private WGWildHiveSystem _wild = default!;
     [Dependency] private WGXenoSpoilsSystem _spoils = default!;
 
     public override void Initialize()
@@ -20,7 +21,8 @@ public sealed partial class WGXenoHiveBountySystem : EntitySystem
 
     private void OnHuntWorth(Entity<WGXenoHiveBountyComponent> ent, ref WGContractHuntWorthEvent args)
     {
-        args.Worth += ent.Comp.CoreWorth + PlayedThreat(ent);
+        if (!_wild.IsMaturingOnAerumna(ent))
+            args.Worth += ent.Comp.CoreWorth + PlayedThreat(ent);
     }
 
     /// <summary>The threat of every living played xeno in a core's hive or brood.</summary>

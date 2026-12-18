@@ -30,6 +30,9 @@ using Content.Server._WG.Augments;
 using Content.Server.Database;
 using Content.Server.Preferences.Managers;
 using Content.Server._WG.Xenonids.Spoils;
+using Content.Server._WG.Xenonids.Wild;
+using Content.Shared._WG.RMCCore.Gibbing;
+using Content.Shared._WG.Xenonids;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Body.Systems;
@@ -1035,18 +1038,20 @@ public sealed class BioAugmentTest
         var containers = server.System<SharedContainerSystem>();
         var solutions = server.System<SharedSolutionContainerSystem>();
         var map = await pair.CreateTestMap();
-        var batches = new List<(EntityUid Grinder, EntityUid Specimen, EntityUid Output, int Yield)>();
+        var cavern = await pair.CreateTestMap();
+        var batches = new List<(EntityUid Grinder, EntityUid Specimen, EntityUid Output, float Yield)>();
         await server.WaitAssertion(() =>
         {
             var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
             var xeno = entities.SpawnEntity("CMXenoWarrior", map.GridCoords);
+            entities.RemoveComponent<RMCGibOnDeathComponent>(xeno);
             server.System<MobStateSystem>().ChangeMobState(xeno, MobState.Dead);
             var spoils = entities.GetComponent<WGXenoSpoilsComponent>(xeno);
             var system = server.System<WGXenoSpoilsSystem>();
             Assert.That(system.Dissect((xeno, spoils)), Is.Not.Null);
             Assert.That(system.Dissect((xeno, spoils)), Is.Null);
 
-            void Grind(EntityUid specimen, string vessel, int expected)
+            void Grind(EntityUid specimen, string vessel, float expected)
             {
                 var grinder = entities.SpawnEntity("KitchenReagentGrinder", map.GridCoords);
                 var output = entities.SpawnEntity(vessel, map.GridCoords);
@@ -1061,7 +1066,27 @@ public sealed class BioAugmentTest
                 batches.Add((grinder, specimen, output, expected));
             }
 
-            Grind(entities.EntityQuery<WGXenoSampleComponent>().Single().Owner, "BaseChemistryEmptyVial", 15);
+            var blood = entities.EntityQuery<WGXenoSampleComponent>().Single().Owner;
+            Grind(blood, "BaseChemistryEmptyVial", 15);
+            entities.EnsureComponent<WGWildHiveRangeComponent>(cavern.MapUid);
+            var early = entities.SpawnEntity("CMXenoWarrior", cavern.GridCoords);
+            entities.RemoveComponent<RMCGibOnDeathComponent>(early);
+            var states = server.System<MobStateSystem>();
+            states.ChangeMobState(early, MobState.Dead);
+            var revived = entities.SpawnEntity("CMXenoWarrior", cavern.GridCoords);
+            entities.RemoveComponent<RMCGibOnDeathComponent>(revived);
+            states.ChangeMobState(revived, MobState.Dead);
+            states.ChangeMobState(revived, MobState.Alive);
+            server.CfgMan.SetCVar(WGXenoCVars.HiveMaturationSeconds, 0);
+            server.System<SharedTransformSystem>().SetCoordinates(early, map.GridCoords);
+            var heart = system.Dissect((early, entities.GetComponent<WGXenoSpoilsComponent>(early)));
+            Assert.That(heart, Is.Not.Null);
+            Grind(heart!.Value, "Beaker", 3.5f);
+            Grind(entities.EntityQuery<WGXenoSampleComponent>().Single(c => c.Owner != blood).Owner, "Beaker", 1.5f);
+            states.ChangeMobState(revived, MobState.Dead);
+            var mature = system.Dissect((revived, entities.GetComponent<WGXenoSpoilsComponent>(revived)));
+            Assert.That(mature, Is.Not.Null);
+            Grind(mature!.Value, "Beaker", 35);
             Grind(entities.SpawnEntity("WGXenoPlasmaSample", map.GridCoords), "Beaker", 40);
             Grind(entities.SpawnEntity("WGXenoHeartSpecimenT1", map.GridCoords), "BaseChemistryEmptyVial", 15);
             Grind(entities.SpawnEntity("WGXenoHeartSpecimenT2", map.GridCoords), "Beaker", 35);

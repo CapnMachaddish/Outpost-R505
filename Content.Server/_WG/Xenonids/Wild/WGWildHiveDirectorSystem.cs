@@ -24,6 +24,7 @@ namespace Content.Server._WG.Xenonids.Wild;
 public sealed partial class WGWildHiveDirectorSystem : EntitySystem
 {
     [Dependency] private BiomeSystem _biome = default!;
+    [Dependency] private WGWildHiveSystem _wild = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MetaDataSystem _meta = default!;
@@ -78,7 +79,14 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
         for (var i = comp.Hives.Count - 1; i >= 0; i--)
         {
             if (!TerminatingOrDeleted(comp.Hives[i]))
+            {
+                if (TryComp<WGWildHiveComponent>(comp.Hives[i], out var hive) && hive.Marker == null &&
+                    _wild.Remaining <= TimeSpan.Zero &&
+                    ground.Comp.Mouths.FirstOrDefault(m => m.Origin == hive.Mouth) is { } mouth)
+                    Reveal(ground, comp, hive, mouth);
+
                 continue;
+            }
 
             comp.Hives.RemoveAt(i);
             comp.Pending.Add(now + comp.RegrowMin + (comp.RegrowMax - comp.RegrowMin) * _random.NextDouble());
@@ -117,17 +125,11 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
             if (PlaceCore((cavern, biome, grid), range.Comp, mouth.Origin) is not { } core)
                 continue;
 
-            // A hive always has its spire; with no room for one, the mouth is tried again later.
-            if (PlaceMarker(ground, range.Comp, mouth) is not { } marker)
-            {
-                Del(core);
-                continue;
-            }
-
             var hive = EnsureComp<WGWildHiveComponent>(core);
             hive.Mouth = mouth.Origin;
-            hive.Marker = marker;
-            hive.Signal = SpawnSignal(ground, marker);
+            if (_wild.Remaining <= TimeSpan.Zero)
+                Reveal(ground, range.Comp, hive, mouth);
+
             range.Comp.Hives.Add(core);
             Log.Info($"Grew a wild hive {ToPrettyString(core)} by the cavern mouth at {mouth.Origin} under {ToPrettyString(ground)}.");
             return core;
@@ -153,6 +155,17 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
         {
             _biome.WgReleaseChunks(cavern.Owner, held);
         }
+    }
+
+    /// <summary>Retry a blocked lip on the next director tick without moving the inhabited core.</summary>
+    private void Reveal(Entity<WGCavernGroundComponent> ground, WGWildHiveRangeComponent range,
+        WGWildHiveComponent hive, WGCavernMouth mouth)
+    {
+        if (PlaceMarker(ground, range, mouth) is not { } marker)
+            return;
+
+        hive.Marker = marker;
+        hive.Signal = SpawnSignal(ground, marker);
     }
 
     /// <summary>Puts the marker pylon on a clear tile of a mouth's lip, if one is.</summary>

@@ -30,6 +30,7 @@ ent-WGXenoHeartSpecimenT3 = xenonid heart specimen
 ent-WGXenoHeartSpecimenTQ = royal heart specimen
     .desc = The enormous heart of a xenonid queen or king, cut out whole. A research server can learn more from it than from almost anything else. Grind it for 200u of black goo.
 
+wg-xeno-immature-specimen = An immature specimen. It retains its research value but yields only {$amount}u of black goo when ground.
 wg-xeno-dissect-verb = Dissect
 wg-xeno-dissect-need-scalpel = You need a scalpel or another slicing tool.
 wg-xeno-dissect-start = You start cutting into {THE($xeno)}.

@@ -1,6 +1,9 @@
 # BioAugments
 
-Dissect a xenonid and grind its sealed blood sample for 15u of black goo. Hearts yield 15/35/75/200u
+Xenonids killed on Aerumna during the first hour of the round yield a tenth of the usual black goo from blood
+and hearts. Moving the body or waiting to dissect it does not change the yield.
+
+Normally a sealed blood sample grinds into 15u of black goo. Hearts yield 15/35/75/200u
 by tier, a Blood Queen heart yields 350u and a hive plasma sample yields 40u. Grinding consumes the specimen.
 Attach an empty vial or beaker to a standard reagent grinder and select Grind. The entire yield must fit.
 Use a bluespace beaker for royal hearts. Use a powered

@@ -5,7 +5,9 @@ using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Fortify;
 using Content.Shared._WG.Xenonids.Movement;
 using Content.Shared._WG.Xenonids.Plasma;
+using Content.Shared.Atmos;
 using Content.Shared.Damage;
+using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
@@ -44,6 +46,8 @@ public sealed class XenoBalanceTest
         await server.WaitAssertion(() =>
         {
             var damage = server.System<DamageableSystem>();
+            var beam = entities.SpawnEntity("RedMediumLaser", map.GridCoords);
+            var shot = entities.GetComponent<HitscanBasicDamageComponent>(beam).Damage;
             var count = 0;
             foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
@@ -69,11 +73,69 @@ public sealed class XenoBalanceTest
                     damage.SetAllDamage(uid, body, 0);
                 }
 
+                damage.TryChangeDamage(uid, shot, tool: beam);
+                Assert.That(body.TotalDamage.Float(), Is.InRange(0f, 21.99f), $"{proto.ID} laser");
+                damage.SetAllDamage(uid, body, 0);
+                damage.TryChangeDamage(uid, shot, armorPenetration: 1f, tool: beam);
+                Assert.That(body.TotalDamage.Float(), Is.EqualTo(22f), $"{proto.ID} penetrating laser");
                 entities.DeleteEntity(uid);
                 count++;
             }
 
             Assert.That(count, Is.GreaterThanOrEqualTo(30));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Only the Heat portion of an energy shot gains carapace protection.</summary>
+    [Test]
+    public async Task LaserArmor()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var damage = server.System<DamageableSystem>();
+            var beam = entities.SpawnEntity("RedMediumLaser", map.GridCoords);
+            var shot = entities.GetComponent<HitscanBasicDamageComponent>(beam).Damage;
+            var drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
+            var defender = entities.SpawnEntity("CMXenoDefender", map.GridCoords);
+            float Hit(EntityUid target, float penetration = 0) =>
+                damage.TryChangeDamage(target, shot, armorPenetration: penetration, tool: beam)!.GetTotal().Float();
+
+            Assert.That(Hit(drone), Is.EqualTo(17.6f).Within(0.01f));
+            Assert.That(Hit(drone, 0.5f), Is.EqualTo(19.8f).Within(0.01f));
+            Assert.That(Hit(drone, 1), Is.EqualTo(22f));
+            var plain = Hit(defender);
+            Assert.That(plain, Is.InRange(9.9f, 10.1f));
+            Assert.That(Hit(defender, 0.5f), Is.InRange(15f, 16f));
+            Assert.That(Hit(defender, 1), Is.EqualTo(22f));
+            Assert.That(damage.TryChangeDamage(defender, shot, true, tool: beam)!.GetTotal().Float(), Is.EqualTo(22f));
+            var mixed = new DamageSpecifier { DamageDict = { ["Heat"] = 22, ["Shock"] = 10 } };
+            Assert.That(damage.TryChangeDamage(defender, mixed, tool: beam)!.GetTotal().Float(), Is.EqualTo(plain + 10).Within(0.01f));
+            Assert.That(damage.TryChangeDamage(defender, mixed)!.GetTotal().Float(), Is.EqualTo(32f));
+            var bolt = entities.SpawnEntity("BulletLaser", map.GridCoords);
+            Assert.That(damage.TryChangeDamage(defender, shot, tool: bolt)!.GetTotal().Float(), Is.EqualTo(plain));
+            entities.EventBus.RaiseLocalEvent(defender, new XenoFortifyActionEvent { Performer = defender });
+            Assert.That(Hit(defender), Is.LessThan(plain));
+
+            var shields = server.System<XenoShieldSystem>();
+            Assert.That(shields.ApplyShield(drone, XenoShieldSystem.ShieldType.Generic, 30), Is.True);
+            damage.TryChangeDamage(drone, shot, tool: beam);
+            Assert.That(entities.GetComponent<XenoShieldComponent>(drone).ShieldAmount.Float(), Is.EqualTo(12.4f).Within(0.01f));
+            var core = entities.SpawnEntity("WGHiveCoreXenoWild", map.GridCoords);
+            Assert.That(Hit(core), Is.EqualTo(22f));
+            var burn = new GetFireProtectionEvent();
+            entities.EventBus.RaiseLocalEvent(core, ref burn);
+            Assert.That(burn.Multiplier, Is.EqualTo(1.5f));
+            entities.DeleteEntity(core);
+            var wall = entities.SpawnEntity("WallXenoResinReflective", map.GridCoords);
+            Assert.That(Hit(wall), Is.EqualTo(33f));
+            var reflectiveBurn = new GetFireProtectionEvent();
+            entities.EventBus.RaiseLocalEvent(wall, ref reflectiveBurn);
+            Assert.That(reflectiveBurn.Multiplier, Is.EqualTo(1f));
         });
         await pair.CleanReturnAsync();
     }

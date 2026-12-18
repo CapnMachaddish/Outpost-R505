@@ -6,6 +6,7 @@ ent-WGXenoEggWild = egg
     .desc = A leathery egg, warm to the touch. Something inside shifts when you come near.
     .suffix = Wild
 
+wg-wild-hive-hardened = [color=violet]The shell is impenetrable. It will soften in {$seconds} seconds.[/color]
 ent-WGHiveCoreXenoWild = hive core
     .desc = A giant pulsating mound of mass, grown wild in the dark. The older it gets, the more it raises.
     .suffix = Wild

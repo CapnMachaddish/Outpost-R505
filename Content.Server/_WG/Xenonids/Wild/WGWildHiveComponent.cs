@@ -68,6 +68,14 @@ public sealed partial class WGWildHiveComponent : Component
     [ViewVariables]
     public TimeSpan NextBrood;
 
+    /// <summary>Whether this core is using the accelerated replacement schedule.</summary>
+    [ViewVariables]
+    public bool Maturing;
+
+    /// <summary>Whether a loss has already started this replacement timer.</summary>
+    [ViewVariables]
+    public bool Replacing;
+
     /// <summary>How near a player must be for the hive to grow and its brood to come out.</summary>
     [DataField]
     public float WakeRange = 40f;

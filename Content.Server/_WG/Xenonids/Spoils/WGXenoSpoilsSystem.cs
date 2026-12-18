@@ -1,4 +1,7 @@
+using Content.Server._WG.Xenonids.Wild;
 using Content.Shared._WG.Xenonids;
+using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Mobs;
 using Content.Shared._WG.Xenonids.Spoils;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
@@ -18,6 +21,9 @@ namespace Content.Server._WG.Xenonids.Spoils;
 /// <summary>Makes dead xenos butcherable for chitin and dissectable for their hearts, one or the other.</summary>
 public sealed partial class WGXenoSpoilsSystem : EntitySystem
 {
+    [Dependency] private WGWildHiveSystem _wild = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private MetaDataSystem _meta = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -29,10 +35,16 @@ public sealed partial class WGXenoSpoilsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<WGXenoSpoilsComponent, MobStateChangedEvent>(OnStateChanged);
         SubscribeLocalEvent<WGXenoSpoilsComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WGXenoSpoilsComponent, GetVerbsEvent<InteractionVerb>>(OnGetVerbs);
         SubscribeLocalEvent<WGXenoSpoilsComponent, WGXenoDissectDoAfterEvent>(OnDissected);
         SubscribeLocalEvent<WGXenoSpoilsComponent, ExaminedEvent>(OnExamined);
+    }
+
+    private void OnStateChanged(Entity<WGXenoSpoilsComponent> ent, ref MobStateChangedEvent args)
+    {
+        ent.Comp.Immature = args.NewMobState == MobState.Dead && _wild.IsMaturingOnAerumna(ent);
     }
 
     private void OnMapInit(Entity<WGXenoSpoilsComponent> ent, ref MapInitEvent args)
@@ -165,7 +177,24 @@ public sealed partial class WGXenoSpoilsSystem : EntitySystem
         var sample = Spawn("WGXenoBloodSample", Transform(ent).Coordinates);
         if (record != null)
             Comp<WGXenoHeartComponent>(sample).Caste = $"blood-{record.Caste}";
+        if (ent.Comp.Immature)
+        {
+            ReduceYield(heart);
+            ReduceYield(sample);
+        }
+
         return heart;
+    }
+
+    /// <summary>Keep one tenth of the normal goo while preserving the original specimen for research.</summary>
+    private void ReduceYield(EntityUid specimen)
+    {
+        if (!_solutions.TryGetSolution(specimen, "goo", out var solution, out var liquid))
+            return;
+
+        _solutions.SplitSolution(solution.Value, liquid.Volume * 9 / 10);
+        _meta.SetEntityDescription(specimen, Loc.GetString("wg-xeno-immature-specimen",
+            ("amount", liquid.Volume.ToString())));
     }
 
     private void OnExamined(Entity<WGXenoSpoilsComponent> ent, ref ExaminedEvent args)
