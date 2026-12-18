@@ -32,6 +32,9 @@ Motion holds all letters still. Staff stop a player from styling their chat with
 which lasts across rounds. `wg.chat.style_enabled` and `wg.chat.style_motion` turn styling or motion off for everyone, and
 at most `wg.chat.style_motion_letters` (300) letters of a message move. The design is in `Docs/_WG/ChatFormatting/DESIGN.md`.
 
+Written paper takes the gradient, rainbow and motion tags as well (`WGPaperStyle`, `WGPaperText`), between the tags it
+already reads, and draws their colors as picked.
+
 Any other markup a player types is escaped, so `[font size=40]` in speech shows as text rather than styling other
 players' chat. `ChatSystem.WgSafeSpeech` escapes the words and then converts emphasis; speech,
 whispers, collective mind, emotes and the deaf path run player text through it before wrapping, and emphasis never
@@ -78,8 +81,10 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 - [`Content.Shared/_WG/ChatFormatting/WGChatStyleCVars.cs`](../../../Content.Shared/_WG/ChatFormatting/WGChatStyleCVars.cs)
 - [`Content.Shared/_WG/ChatFormatting/WGChatStyleEdit.cs`](../../../Content.Shared/_WG/ChatFormatting/WGChatStyleEdit.cs)
 - [`Content.Shared/_WG/ChatFormatting/WGChatStyleWire.cs`](../../../Content.Shared/_WG/ChatFormatting/WGChatStyleWire.cs)
+- [`Content.Shared/_WG/ChatFormatting/WGPaperStyle.cs`](../../../Content.Shared/_WG/ChatFormatting/WGPaperStyle.cs)
 - [`Content.Shared/_WG/ChatFormatting/WGStyleAlign.cs`](../../../Content.Shared/_WG/ChatFormatting/WGStyleAlign.cs)
 - [`Content.Shared/_WG/ChatFormatting/WGStyledText.cs`](../../../Content.Shared/_WG/ChatFormatting/WGStyledText.cs)
+- [`Content.Shared/_WG/ChatFormatting/WGStyleStretches.cs`](../../../Content.Shared/_WG/ChatFormatting/WGStyleStretches.cs)
 - [`Content.Shared/_WG/ChatFormatting/WGVoiceColor.cs`](../../../Content.Shared/_WG/ChatFormatting/WGVoiceColor.cs)
 
 ### Client
@@ -87,6 +92,7 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 - [`Content.Client/_WG/ChatFormatting/ChatUIController.Style.cs`](../../../Content.Client/_WG/ChatFormatting/ChatUIController.Style.cs)
 - [`Content.Client/_WG/ChatFormatting/HumanoidProfileEditor.VoiceColor.cs`](../../../Content.Client/_WG/ChatFormatting/HumanoidProfileEditor.VoiceColor.cs)
 - [`Content.Client/_WG/ChatFormatting/WGColorStops.cs`](../../../Content.Client/_WG/ChatFormatting/WGColorStops.cs)
+- [`Content.Client/_WG/ChatFormatting/WGPaperText.cs`](../../../Content.Client/_WG/ChatFormatting/WGPaperText.cs)
 - [`Content.Client/_WG/ChatFormatting/WGStyleFont.cs`](../../../Content.Client/_WG/ChatFormatting/WGStyleFont.cs)
 - [`Content.Client/_WG/ChatFormatting/WGStylePickerWindow.cs`](../../../Content.Client/_WG/ChatFormatting/WGStylePickerWindow.cs)
 - [`Content.Client/_WG/ChatFormatting/WGStyleTag.cs`](../../../Content.Client/_WG/ChatFormatting/WGStyleTag.cs)
@@ -97,10 +103,12 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatEmphasisTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatSpeechEscapeTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatStyleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/ChatStyleTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ChatFormatting/PaperStyleTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ChatFormatting/PaperStyleTest.cs)
 
 ### Unit tests
 
 - [`Content.Tests/_WG/ChatFormatting/WGChatEmphasisTest.cs`](../../../Content.Tests/_WG/ChatFormatting/WGChatEmphasisTest.cs)
+- [`Content.Tests/_WG/ChatFormatting/WGChatPaperStyleTest.cs`](../../../Content.Tests/_WG/ChatFormatting/WGChatPaperStyleTest.cs)
 - [`Content.Tests/_WG/ChatFormatting/WGChatStyleEditFixTest.cs`](../../../Content.Tests/_WG/ChatFormatting/WGChatStyleEditFixTest.cs)
 - [`Content.Tests/_WG/ChatFormatting/WGChatStyleEditTest.cs`](../../../Content.Tests/_WG/ChatFormatting/WGChatStyleEditTest.cs)
 - [`Content.Tests/_WG/ChatFormatting/WGChatStyleTest.cs`](../../../Content.Tests/_WG/ChatFormatting/WGChatStyleTest.cs)
@@ -125,6 +133,9 @@ Entry points: `ChatSystem.WgSafeSpeech` and `ChatSystem.ConvertCustomEmphasisToB
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml.cs)
   - an open picker belongs to the character being left
   - the picker goes with the editor
+- [`Content.Client/Paper/UI/PaperWindow.xaml.cs`](../../../Content.Client/Paper/UI/PaperWindow.xaml.cs)
+  - draws gradients and effects
+  - gradients and effects work on paper
 - [`Content.Client/UserInterface/Systems/Chat/ChatUIController.cs`](../../../Content.Client/UserInterface/Systems/Chat/ChatUIController.cs)
   - a style tag at the start isn't OOC's prefix
   - the length is checked before the input is cleared, so a long message isn't lost

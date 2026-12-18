@@ -146,11 +146,11 @@ public static class WGChatEmphasis
             var plain = text.ToString();
             var styled = textStyles.Exists(style => !style.IsNone);
             if (styled)
-                result.Append('[').Append(WGChatStyleWire.TagName).Append("=\"").Append(WGChatStyleWire.Encode(textStyles)).Append("\"]");
+                result.Append(WGChatStyleWire.Open(textStyles));
 
             result.Append(escape ? FormattedMessage.EscapeText(plain) : plain);
             if (styled)
-                result.Append("[/").Append(WGChatStyleWire.TagName).Append(']');
+                result.Append(WGChatStyleWire.Close);
 
             text.Clear();
             textStyles.Clear();

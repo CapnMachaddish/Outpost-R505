@@ -44,7 +44,10 @@ public sealed partial class WGStyleTag : IMarkupTagHandler
         float? time = mode == WGChatStyleMode.ColorsOnly || _cfg.GetCVar(CCVars.ReducedMotion)
             ? null
             : (float) (_timing.RealTime.TotalSeconds % 3600);
-        var contrast = WGChatContrast.RatioFor(_cfg.GetCVar(WGChatStyleCVars.Brightness));
+        // Paper is light, so its colours are drawn as picked.
+        var contrast = node.Attributes.ContainsKey(WGChatStyleWire.PaperAttribute)
+            ? 1f
+            : WGChatContrast.RatioFor(_cfg.GetCVar(WGChatStyleCVars.Brightness));
         var styles = Styles(runs, contrast, _cfg.GetCVar(WGChatStyleCVars.RadioVoice));
         context.Font.Push(new WGStyleFont(font, styles, context.Color, time, contrast));
     }

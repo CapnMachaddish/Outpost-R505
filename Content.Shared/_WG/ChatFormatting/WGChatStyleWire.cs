@@ -13,6 +13,12 @@ public static class WGChatStyleWire
 {
     public const string TagName = "wgstyle";
 
+    /// <summary>Marks a tag on paper, which is light: colours there aren't lightened for the chat's dark background.</summary>
+    public const string PaperAttribute = "paper";
+
+    /// <summary>The end of the tag.</summary>
+    public const string Close = "[/" + TagName + "]";
+
     /// <summary>The most characters a tag's runs cover; more is cut off.</summary>
     private const int MaxLength = 50_000;
 
@@ -30,6 +36,12 @@ public static class WGChatStyleWire
 
     // An escaped character is matched first, so a tag a player typed, which is escaped, is never taken for a real one.
     private static readonly Regex Tags = new(@"\\.|\[/?" + TagName + @"[^\]]*\]", RegexOptions.Singleline);
+
+    /// <summary>The start of the tag for words in these styles.</summary>
+    public static string Open(IReadOnlyList<WGCharStyle> styles, bool paper = false)
+    {
+        return $"[{TagName}=\"{Encode(styles)}\"{(paper ? $" {PaperAttribute}=1" : string.Empty)}]";
+    }
 
     /// <summary>The styles as the tag's runs.</summary>
     public static string Encode(IReadOnlyList<WGCharStyle> styles)

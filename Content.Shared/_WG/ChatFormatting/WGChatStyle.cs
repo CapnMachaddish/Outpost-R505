@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using System.Text;
 
@@ -38,21 +37,8 @@ public static class WGChatStyle
     /// <summary>The longest a tag can be, so a lone bracket doesn't search the whole message for its end.</summary>
     private const int MaxTagLength = 160;
 
-    /// <summary>The tags that colour, and the tags that move.</summary>
-    private static readonly string[] ColorTags = { ColorTag, GradientTag, RainbowTag };
-    private static readonly string[] MotionTags = { ShakeTag, WaveTag, ScrambleTag };
-
     /// <summary>One tag as typed: its name, its colours, and the index just after it.</summary>
     private readonly record struct Tag(string Name, bool Closes, int[] Colors, int End);
-
-    /// <summary>A stretch of the words under one tag.</summary>
-    private sealed class Stretch
-    {
-        public string Name = string.Empty;
-        public int[] Colors = Array.Empty<int>();
-        public int Start;
-        public int End;
-    }
 
     /// <summary>
     /// Takes the style tags off a typed message. A tag left open runs to the end and a close tag with nothing to close is
@@ -66,15 +52,7 @@ public static class WGChatStyle
 
         var words = new StringBuilder(typed.Length);
         var owners = new List<(int Color, int Motion)>(typed.Length);
-        var stretches = new List<Stretch>();
-        // The open tags of each name, so a message made of nothing but tags is read in one pass.
-        var open = new Dictionary<string, Stack<int>>();
-        foreach (var name in ColorTags.Concat(MotionTags))
-        {
-            open[name] = new Stack<int>();
-        }
-
-        var owner = (Color: -1, Motion: -1);
+        var stretches = new WGStyleStretches();
         var found = false;
 
         for (var i = 0; i < typed.Length; i++)
@@ -86,27 +64,21 @@ public static class WGChatStyle
                 found = true;
                 i = tag.End - 1;
                 if (tag.Closes)
-                {
-                    Close(tag.Name);
-                }
+                    stretches.Close(tag.Name, words.Length);
                 else
-                {
-                    open[tag.Name].Push(stretches.Count);
-                    stretches.Add(new Stretch { Name = tag.Name, Colors = tag.Colors, Start = words.Length, End = -1 });
-                }
+                    stretches.Open(tag.Name, tag.Colors, words.Length);
 
-                owner = (Innermost(ColorTags), Innermost(MotionTags));
                 continue;
             }
 
             words.Append(typed[i]);
-            owners.Add(owner);
+            owners.Add(stretches.Owner);
             if (!escaped)
                 continue;
 
             i++;
             words.Append(typed[i]);
-            owners.Add(owner);
+            owners.Add(stretches.Owner);
         }
 
         if (!found)
@@ -117,44 +89,11 @@ public static class WGChatStyle
         var styled = false;
         for (var i = 0; i < styles.Length; i++)
         {
-            var style = default(WGCharStyle);
-            if (owners[i].Color >= 0)
-            {
-                var stretch = stretches[owners[i].Color];
-                var end = stretch.End < 0 ? text.Length : stretch.End;
-                style = stretch.Name == RainbowTag
-                    ? style.WithRainbow()
-                    : style.WithColor(Blend(stretch.Colors, i - stretch.Start, end - stretch.Start));
-            }
-
-            if (owners[i].Motion >= 0)
-                style = style.WithMotion(MotionOf(stretches[owners[i].Motion].Name));
-
-            styles[i] = style;
-            styled |= !style.IsNone;
+            styles[i] = stretches.Style(owners[i], i, text.Length);
+            styled |= !styles[i].IsNone;
         }
 
         return new WGStyledText(text, styled ? styles : null);
-
-        // Closes the innermost open tag of this name; tags of different names may cross.
-        void Close(string name)
-        {
-            if (open[name].TryPop(out var closed))
-                stretches[closed].End = words.Length;
-        }
-
-        // The innermost open tag of these names, the one opened last, which owns the characters typed now; -1 for none.
-        int Innermost(string[] names)
-        {
-            var innermost = -1;
-            foreach (var name in names)
-            {
-                if (open[name].TryPeek(out var last))
-                    innermost = Math.Max(innermost, last);
-            }
-
-            return innermost;
-        }
     }
 
     /// <summary>
@@ -364,8 +303,14 @@ public static class WGChatStyle
     /// <summary>Reads the style tag that starts at <paramref name="start"/>: its name, whether it closes, and the index after it.</summary>
     public static bool TryReadTag(string typed, int start, out string name, out bool closes, out int end)
     {
+        return TryReadTag(typed, start, out name, out closes, out _, out end);
+    }
+
+    /// <summary>As <see cref="TryReadTag(string, int, out string, out bool, out int)"/>, with the colours in the tag.</summary>
+    public static bool TryReadTag(string typed, int start, out string name, out bool closes, out int[] colors, out int end)
+    {
         var read = TryReadTag(typed, start, out var tag);
-        (name, closes, end) = read ? (tag.Name, tag.Closes, tag.End) : (string.Empty, false, start);
+        (name, closes, colors, end) = read ? (tag.Name, tag.Closes, tag.Colors, tag.End) : (string.Empty, false, Array.Empty<int>(), start);
         return read;
     }
 

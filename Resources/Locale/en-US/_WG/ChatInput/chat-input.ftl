@@ -19,7 +19,7 @@ wg-chat-help-text =
     { "" }\[color=red][color=red]words[/color]\[/color]
     { "" }\[gradient=#ff4040,#4080ff]words\[/gradient]
     { "" }\[rainbow]words\[/rainbow]  \[shake]  \[wave]  \[scramble]
-    { "" }[color=#a0a0a0]Color names and hex codes work, and a gradient takes 2 to 8 of them. These work in speech, whispers, emotes, subtle emotes and on the radio, and the composer has buttons for them.[/color]
+    { "" }[color=#a0a0a0]Color names and hex codes work, and a gradient takes 2 to 8 of them. These work in speech, whispers, emotes, subtle emotes, on the radio and on paper, and the composer has buttons for them.[/color]
 
     { "" }[bold]Speaking in an emote[/bold]
     { "" }*leans in. "Over here." She waves.

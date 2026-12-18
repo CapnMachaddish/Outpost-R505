@@ -104,6 +104,14 @@ Three paths need more than that:
   `WgRepeatStyle` holds the styling for that one send, since tags are only read from a player's own message.
 - **Xeno hive chat** branches off after the entry. It is handed the message as typed, so it still shows tags as text.
 
+### Paper
+
+Written paper takes the gradient, rainbow and motion tags too. It reads its own tags (`[bold]`, `[head=1]`, `[color=red]`),
+and those stay as typed. `WGPaperStyle.Markup` takes the new tags off the stored text and puts each run of words between
+paper's own tags in a `wgstyle` tag, marked as paper so that the color isn't lightened for the chat's dark background. A
+`[color]` inside a gradient wins there, as in chat. The stored text doesn't change, so the editor shows what was typed.
+The letter limit, the reader's chat options and Reduced Motion all apply; `chatstyleblock` covers chat alone.
+
 ### Matching style to changed words
 
 `WGChatStyle.Align` maps the runs from the words as typed to the words as heard:
