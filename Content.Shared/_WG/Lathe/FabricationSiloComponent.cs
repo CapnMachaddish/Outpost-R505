@@ -1,5 +1,7 @@
+using Content.Shared.Construction.Prototypes;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._WG.Lathe;
@@ -34,10 +36,39 @@ public sealed partial class FabricationSiloComponent : Component
     public float Range = 125f;
 
     /// <summary>
-    /// Most entities a parts silo holds.
+    /// Most entities a parts silo holds with rating 1 parts installed.
     /// </summary>
     [DataField]
     public int MaxParts = 250;
+
+    /// <summary>
+    /// Units a chemical silo holds with rating 1 parts installed.
+    /// </summary>
+    [DataField]
+    public float MaxReagents = 1500f;
+
+    /// <summary>
+    /// Machine part whose average rating sets the capacity.
+    /// </summary>
+    [DataField]
+    public ProtoId<MachinePartPrototype> CapacityPart = "MatterBin";
+
+    /// <summary>
+    /// Share of the base capacity each rating above 1 adds.
+    /// </summary>
+    [DataField]
+    public float CapacityPerRating = 0.5f;
+
+    /// <summary>
+    /// Capacity multiplier from the installed parts.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float CapacityScalar = 1f;
+
+    /// <summary>
+    /// Most entities a parts silo holds now.
+    /// </summary>
+    public int PartsLimit => (int) (MaxParts * CapacityScalar);
 
     /// <summary>
     /// Solution a chemical silo stores its reagents in.

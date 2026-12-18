@@ -211,7 +211,7 @@ public abstract partial class SharedFabricationSiloSystem
             return false;
         }
 
-        if (parts.ContainedEntities.Count >= ent.Comp.MaxParts)
+        if (parts.ContainedEntities.Count >= ent.Comp.PartsLimit)
         {
             _popups.PopupClient(Loc.GetString("fabrication-silo-full"), ent, user);
             return true;
@@ -272,7 +272,7 @@ public abstract partial class SharedFabricationSiloSystem
                 continue;
             }
 
-            if (parts.ContainedEntities.Count >= ent.Comp.MaxParts)
+            if (parts.ContainedEntities.Count >= ent.Comp.PartsLimit)
             {
                 full = true;
                 break;

@@ -114,8 +114,11 @@ namespace Content.Server.Kitchen.EntitySystems
                             continue;
 
                         // Maximum number of items we can process in the stack without going over AvailableVolume
+                        // WOLFGATE START: the tolerance was 1% of the whole stack, so a big one gave up an item more than fit and lost the lot
                         // We add a small tolerance, because floats are inaccurate.
-                        var fitsCount = (int) (stack.Count * FixedPoint2.Min(containerSolution.AvailableVolume / totalVolume + 0.01, 1));
+                        // var fitsCount = (int) (stack.Count * FixedPoint2.Min(containerSolution.AvailableVolume / totalVolume + 0.01, 1));
+                        var fitsCount = Math.Min(stack.Count, containerSolution.AvailableVolume.Value / solution.Volume.Value);
+                        // WOLFGATE END
                         if (fitsCount <= 0)
                             continue;
 

@@ -13,6 +13,7 @@ fabrication-silo-reagent-stock = {$reagent}: {NATURALFIXED($amount, 2)}u
 
 fabrication-silo-part-rejected = This item is not a component used in a fabrication recipe.
 fabrication-silo-full = The parts silo is full.
+fabrication-silo-upgrade-capacity = Capacity
 fabrication-silo-insertion-failed = The silo could not accept these contents.
 fabrication-silo-dump-verb = Load components into {$silo}
 fabrication-silo-parts-left = Items that are not fabrication components stay in the container.

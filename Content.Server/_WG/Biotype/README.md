@@ -17,7 +17,8 @@ A mob picked as the other biotype is converted live by `WGBiotypeSystem.Apply` w
 `WGBiotypeOrganic` gives a human body and the organic species bases' components. Each strips the other side's
 components (`remove`, `removeItemSlots`), adds `ensure` entries the mob lacks, replaces or adds `components`, refills
 the bloodstream with the new fluid and rebuilds the body (`SharedBodySystem.WgRebuildBody`). Voice, emotes, languages,
-inventory, sprite and markings are the species' own: a synthetic Vulpkanin looks and sounds like a Vulpkanin.
+inventory, sprite and markings are the species' own: a synthetic Vulpkanin looks and sounds like a Vulpkanin. Machine
+emotes the species has no sound for (beep, buzz, chime, ping) use the IPC's (`WGSyntheticEmoteSystem`).
 `WGBiotypeComponent` marks a mob whose profile was applied, and applying the same biotype again does nothing.
 
 Two marked calls run it: `StationSpawningSystem.SpawnPlayerMob` before the loadout is equipped, and
@@ -54,12 +55,14 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 
 - [`Content.Server/_WG/Biotype/SurgerySystem.Synthetic.cs`](SurgerySystem.Synthetic.cs)
 - [`Content.Server/_WG/Biotype/WGBiotypeSystem.cs`](WGBiotypeSystem.cs)
+- [`Content.Server/_WG/Biotype/WGSyntheticEmoteSystem.cs`](WGSyntheticEmoteSystem.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/Biotype/HumanoidAppearanceComponent.Biotype.cs`](../../../Content.Shared/_WG/Biotype/HumanoidAppearanceComponent.Biotype.cs)
 - [`Content.Shared/_WG/Biotype/HumanoidCharacterProfile.Biotype.cs`](../../../Content.Shared/_WG/Biotype/HumanoidCharacterProfile.Biotype.cs)
 - [`Content.Shared/_WG/Biotype/SharedBodySystem.Biotype.cs`](../../../Content.Shared/_WG/Biotype/SharedBodySystem.Biotype.cs)
+- [`Content.Shared/_WG/Biotype/SharedSurgerySystem.Patient.cs`](../../../Content.Shared/_WG/Biotype/SharedSurgerySystem.Patient.cs)
 - [`Content.Shared/_WG/Biotype/SharedWGBiotypeSystem.cs`](../../../Content.Shared/_WG/Biotype/SharedWGBiotypeSystem.cs)
 - [`Content.Shared/_WG/Biotype/SpeciesPrototype.Biotype.cs`](../../../Content.Shared/_WG/Biotype/SpeciesPrototype.Biotype.cs)
 - [`Content.Shared/_WG/Biotype/TraitPrototype.Biotype.cs`](../../../Content.Shared/_WG/Biotype/TraitPrototype.Biotype.cs)
@@ -107,6 +110,7 @@ Surgery steps don't make a Synthetic patient scream (#821); pain still applies.
 - [`Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs`](../../../Content.Shared/_EinsteinEngines/Silicon/Components/SiliconComponent.cs)
   - a synthetic biotype adds this at runtime; the client predicted no slowdown without it
   - the networked state copies into it on the client
+- [`Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs`](../../../Content.Shared/_Shitmed/Surgery/SharedSurgerySystem.Steps.cs): bare hands can't infect a machine
 - [`Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs`](../../../Content.Shared/Humanoid/SharedHumanoidAppearanceSystem.cs): converts the body before the profile-load handlers see it
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs)
   - Default and unknown values become the species' own

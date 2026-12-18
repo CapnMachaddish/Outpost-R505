@@ -1,7 +1,8 @@
 # Lathe
 
 Fabrication silos and a supply-aware lathe queue. A parts silo stores recipe components and a chemical silo stores up
-to 1500u of chemicals that never react; each accepts only what some linkable machine's recipes use. A lathe draws from
+to 1500u of chemicals that never react; each accepts only what some linkable machine's recipes use. Better matter bins
+add half the base capacity per rating (`FabricationSiloSystem.Upgrades`). A lathe draws from
 its own storage first, then from the parts and chemical silo linked to it. Players link machines from the silo's
 window, under the ore silo's power, grid and range rules. Other machines with `FabricationSiloClient` link too, such as
 the mobile drydock crane (Drydock module), and a client's `parts` whitelist widens what parts silos accept. The circuit
@@ -27,6 +28,7 @@ use, editing queued totals), `FabricationSiloMenu` and `LatheMenu.Wolfgate`.
 
 - [`Content.Server/_WG/Lathe/FabricationSiloSystem.Chemicals.cs`](FabricationSiloSystem.Chemicals.cs)
 - [`Content.Server/_WG/Lathe/FabricationSiloSystem.cs`](FabricationSiloSystem.cs)
+- [`Content.Server/_WG/Lathe/FabricationSiloSystem.Upgrades.cs`](FabricationSiloSystem.Upgrades.cs)
 - [`Content.Server/_WG/Lathe/LatheHeatProducingComponent.Wolfgate.cs`](LatheHeatProducingComponent.Wolfgate.cs)
 - [`Content.Server/_WG/Lathe/LatheSupplySystem.cs`](LatheSupplySystem.cs)
 - [`Content.Server/_WG/Lathe/LatheSystem.Heat.cs`](LatheSystem.Heat.cs)

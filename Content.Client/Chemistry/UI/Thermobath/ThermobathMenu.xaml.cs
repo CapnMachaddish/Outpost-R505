@@ -20,6 +20,8 @@ public sealed partial class ThermobathMenu : FancyWindow
     private const float MaxAdjustmentRate = 100f;
     private const float AdjustmentAcceleration = 3.0f;
     private const float ButtonHoldThreshold = .2f;
+    private const float WgMaxAdjustmentRate = 400f; // WOLFGATE: kelvin a second at most, for a long hold
+    private const float WgAdjustmentSurge = 6f; // WOLFGATE: how hard a long hold picks up speed
 
     // Style box for status indicator
     private readonly StyleBoxFlat _powerIndicatorStyle;
@@ -161,6 +163,9 @@ public sealed partial class ThermobathMenu : FancyWindow
 
     public void SetSetpoint(float setpoint, float? tolerance = null)
     {
+        if (_increasePressed || _decreasePressed) // WOLFGATE: the machine's last word trails a held button and would pull it back
+            return;
+
         if (tolerance is not null &&
             setpoint >= _setpoint - tolerance &&
              setpoint <= _setpoint + tolerance)
@@ -285,10 +290,17 @@ public sealed partial class ThermobathMenu : FancyWindow
             if (!(_buttonHeldTime > ButtonHoldThreshold))
                 return;
 
+            // WOLFGATE START: room temperature to 1000 K took over 20 s to hold; the first second is nearly as fine as it was
+            // _currentAdjustmentRate = Math.Min(
+            //     MaxAdjustmentRate,
+            //     InitialAdjustmentRate + (_buttonHeldTime - ButtonHoldThreshold) * AdjustmentAcceleration
+            // );
+            var held = _buttonHeldTime - ButtonHoldThreshold;
             _currentAdjustmentRate = Math.Min(
-                MaxAdjustmentRate,
-                InitialAdjustmentRate + (_buttonHeldTime - ButtonHoldThreshold) * AdjustmentAcceleration
+                WgMaxAdjustmentRate,
+                InitialAdjustmentRate + held * AdjustmentAcceleration + held * held * held * WgAdjustmentSurge
             );
+            // WOLFGATE END
 
             var adjustment = _currentAdjustmentRate * args.DeltaSeconds;
             if (_decreasePressed)
