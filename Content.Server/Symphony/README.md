@@ -31,7 +31,10 @@ The hooks for the SSymphony panel. It is the one module outside `_WG`: its files
 - `/status` reports the hook version, the round clock and the test merges the build carries (`SymphonyTestMerges`,
   read from `Resources/Symphony/testmerges.json`, which `Tools/_WG/Ci/test_merge.py` writes). The hub drops a server
   whose `/status` is over 2 KiB, so a long list loses detail to fit: first authors and commits, then links and long
-  titles, then everything but the numbers; one too long even for that is cut short, with the count left out in `omitted`. On a test merge build,
+  titles, then everything but the numbers; one too long even for that is cut short, with the count left out in `omitted`.
+  Each merged entry may carry `body`, the pull request's description, which `/status` never reports, and `truncated`
+  when that description was cut to fit; the lobby's test
+  merge panel shows it (see the [TitleScreen module](../_WG/TitleScreen/README.md)). On a test merge build,
   `SymphonyTestMergeSystem` also announces the merged pull requests at round start and to each player joining the
   lobby (`symphony-test-merges-active`).
 - Whitelist by Discord: with `symphony.url` set, a player the whitelist turns away gets a one-time link ticket, and

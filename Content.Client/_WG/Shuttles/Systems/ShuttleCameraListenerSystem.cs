@@ -17,6 +17,10 @@ namespace Content.Client._WG.Shuttles.Systems;
 /// Always takes over the engine's per-sound pass, which turns a sound up before checking its range or placing it: an
 /// unplaced source sits at the map origin, so anyone standing there heard blips of far-off sounds (CC is at the origin).
 /// </summary>
+/// <remarks>
+/// The engine also turns a sound up, range unchecked, each time its state arrives, until the next pass. The lobby listens
+/// from the origin too, so a sound that can't be heard is kept <see cref="Away"/>, where full volume is still silent.
+/// </remarks>
 public sealed partial class ShuttleCameraListenerSystem : EntitySystem
 {
     [Dependency] private IEyeManager _eye = default!;
@@ -25,6 +29,9 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
+
+    /// <summary>Where a sound nobody here should hear is kept, far past any sound's range.</summary>
+    public static readonly Vector2 Away = new(1_000_000f, 1_000_000f);
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
     private MapCoordinates _body;
@@ -45,6 +52,7 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         // The body's position has to be in hand before the audio system's parallel pass reads it.
         UpdatesBefore.Add(typeof(AudioSystem));
+        UpdatesOutsidePrediction = true;
         _audio.ProcessStreamOverride += Process;
     }
 
@@ -53,6 +61,17 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
         base.Shutdown();
         _audio.ProcessStreamOverride -= Process;
         Active = false;
+    }
+
+    /// <summary>Keeps sounds that have just arrived away until the audio pass has judged them.</summary>
+    public override void Update(float frameTime)
+    {
+        var query = AllEntityQuery<AudioComponent>();
+        while (query.MoveNext(out var audio))
+        {
+            if (!audio.Started)
+                audio.Position = Away;
+        }
     }
 
     public override void FrameUpdate(float frameTime)
@@ -93,6 +112,21 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Whether a positional sound on one map can be heard from another. Never from nullspace, where the lobby listens and
+    /// where the client keeps whatever it has lost the place of.
+    /// </summary>
+    public static bool SharesMap(MapId listener, MapId source)
+    {
+        return listener != MapId.Nullspace && listener == source;
+    }
+
+    private static void Silence(AudioComponent component)
+    {
+        component.Gain = 0f;
+        component.Position = Away;
+    }
+
     /// <summary>The engine's own per-sound pass, heard from the listener and turned up last. Runs on the audio job's threads.</summary>
     private void Process(EntityUid entity, AudioComponent component, TransformComponent xform, MapCoordinates eye)
     {
@@ -108,17 +142,19 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
         {
             if (xform.MapID != MapId.Nullspace && listener.MapId != xform.MapID)
             {
-                component.Gain = 0f;
+                Silence(component);
                 return;
             }
 
+            // A global source's position counts from the listener.
+            component.Position = Vector2.Zero;
             component.Volume = component.Params.Volume;
             return;
         }
 
-        if (listener.MapId != xform.MapID)
+        if (!SharesMap(listener.MapId, xform.MapID))
         {
-            component.Gain = 0f;
+            Silence(component);
             return;
         }
 
@@ -131,7 +167,7 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
         if (!TryPlace(listener.Position, shift, source, component.MaxDistance, _audio.ZOffset,
                 out var placed, out var delta, out var distance))
         {
-            component.Gain = 0f;
+            Silence(component);
             return;
         }
 

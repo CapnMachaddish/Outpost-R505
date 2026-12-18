@@ -26,6 +26,7 @@ namespace Content.Client.Lobby.UI
             SetAnchorPreset(SkinScanlines, LayoutPreset.Wide); // WOLFGATE(Stylesheets): skin scanlines cover the whole screen
             SetAnchorPreset(ShenaniganLayer, LayoutPreset.Wide); // WOLFGATE(LobbyShenanigans): the lobby fun plays over the whole screen
             InitializeRoundSetupHome(); // WOLFGATE(RoundSetup): unify character and crew preparation controls
+            InitializeTitleScreen(); // WOLFGATE(TitleScreen): the title's neon rule answers Join Round
 
             LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
 

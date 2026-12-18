@@ -10,9 +10,14 @@ bubbles are taken from the point it looks at rather than from the helm. It draws
 do-after bars, so it can't be used to spot people outside a hull.
 
 In every camera view, hull cameras and EXTERNAL alike, positional sound is still heard from the pilot's own body:
-the client `ShuttleCameraListenerSystem` takes over the engine's per-sound pass while a view is up, judges range and
-occlusion from the body, and places each sound so the eye-bound engine listener hears it from there. The ship PA
-picks its nearest speaker from the same point.
+the client `ShuttleCameraListenerSystem` takes over the engine's per-sound pass, judges range and occlusion from the
+body, and places each sound so the eye-bound engine listener hears it from there. The ship PA picks its nearest
+speaker from the same point.
+
+The same system keeps far-off ship sounds out of the lobby. The engine turns a sound up, with no range check, each time
+its state reaches the client, and the lobby listens from the map origin, where an unplaced sound sits. So the system
+moves every sound that can't be heard far away, and the lobby hears no positional sound at all. Global sounds, such as
+announcements, still play there.
 
 The cockpit HULL gauge averages the condition of surveyed hull locations, including missing floors and destroyed
 walls, windows (diagonal ones included) and airtight doors; curtains, gates, machinery and furniture do not

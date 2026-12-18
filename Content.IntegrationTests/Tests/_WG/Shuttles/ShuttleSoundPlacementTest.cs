@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Numerics;
 using System.Reflection;
+using Content.Client._WG.Shuttles.Systems;
 using Content.IntegrationTests.Tests.Interaction;
 using Robust.Client.Graphics;
 using Robust.Shared.Audio;
@@ -29,24 +30,29 @@ public sealed class ShuttleSoundPlacementTest : InteractionTest
     [Test]
     public async Task ASoundOutOfRangeIsNeverTurnedUp()
     {
-        var calls = await PlayAndRecord(new Vector2(500f, 0f));
+        var source = await PlayAndRecord(new Vector2(500f, 0f));
+        var calls = source.Calls;
 
         Assert.That(calls, Does.Contain(Down), "The audio pass never reached the sound.");
         Assert.That(calls, Does.Not.Contain(Up));
+        // The engine turns a sound up again whenever its state arrives, so it has to be somewhere that can't be heard.
+        Assert.That(source.Position, Is.EqualTo(ShuttleCameraListenerSystem.Away));
     }
 
     [Test]
     public async Task ASoundInRangeIsPlacedBeforeItIsTurnedUp()
     {
-        var calls = await PlayAndRecord(new Vector2(2f, 0f));
+        var source = await PlayAndRecord(new Vector2(2f, 0f));
+        var calls = source.Calls;
 
         Assert.That(calls, Does.Contain(Up), "The audio pass never reached the sound.");
         Assert.That(calls.IndexOf(Placed), Is.GreaterThanOrEqualTo(0));
         Assert.That(calls.IndexOf(Placed), Is.LessThan(calls.IndexOf(Up)));
+        Assert.That(source.Position, Is.Not.EqualTo(ShuttleCameraListenerSystem.Away));
     }
 
     /// <summary>Starts a looping sound at an offset from the eye and records what the audio pass does to its source.</summary>
-    private async Task<List<string>> PlayAndRecord(Vector2 offset)
+    private async Task<RecordingSource> PlayAndRecord(Vector2 offset)
     {
         var source = new RecordingSource();
 
@@ -64,7 +70,7 @@ public sealed class ShuttleSoundPlacementTest : InteractionTest
         });
 
         await RunTicks(30);
-        return source.Calls;
+        return source;
     }
 
     private sealed class RecordingSource : IAudioSource

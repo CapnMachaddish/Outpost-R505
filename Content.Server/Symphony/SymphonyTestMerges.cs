@@ -25,13 +25,15 @@ public static class SymphonyTestMerges
     /// <summary>The stamp test_merge.py writes into Resources.</summary>
     public const string StampPath = "/Symphony/testmerges.json";
 
-    /// <summary>A pull request merged into this build.</summary>
+    /// <summary>A pull request merged into this build, with its Markdown description when the stamp carries one.</summary>
     public sealed record Merged(
         [property: JsonPropertyName("number")] int Number,
         [property: JsonPropertyName("title")] string Title,
         [property: JsonPropertyName("author")] string Author,
         [property: JsonPropertyName("sha")] string Sha,
-        [property: JsonPropertyName("url")] string Url);
+        [property: JsonPropertyName("url")] string Url,
+        [property: JsonPropertyName("body")] string? Body = null,
+        [property: JsonPropertyName("truncated")] bool Truncated = false);
 
     /// <summary>A pull request asked for but not merged, with why.</summary>
     public sealed record Failed(

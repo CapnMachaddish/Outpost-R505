@@ -122,7 +122,7 @@ public partial class ChatInputBox
     /// A piece of the button bar, cut from the stock button as the stylesheet cuts its joined buttons: an open side
     /// has no rounded end and no border of its own.
     /// </summary>
-    private static StyleBoxTexture WgStripBox(Texture button, bool openLeft, bool openRight)
+    public static StyleBoxTexture WgStripBox(Texture button, bool openLeft, bool openRight)
     {
         Texture slice = (openLeft, openRight) switch
         {

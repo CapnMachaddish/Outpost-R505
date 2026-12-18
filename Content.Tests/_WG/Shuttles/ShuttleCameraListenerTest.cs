@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client._WG.Shuttles.Systems;
 using NUnit.Framework;
+using Robust.Shared.Map;
 
 namespace Content.Tests._WG.Shuttles;
 
@@ -46,6 +47,16 @@ public sealed class ShuttleCameraListenerTest
         Assert.That(distance, Is.Zero);
         Assert.That(delta, Is.EqualTo(Vector2.Zero));
         Assert.That(placed, Is.EqualTo(Eye));
+    }
+
+    [Test]
+    public void TheLobbyHearsNoPositionalSound()
+    {
+        Assert.That(ShuttleCameraListenerSystem.SharesMap(new MapId(1), new MapId(1)));
+        Assert.That(ShuttleCameraListenerSystem.SharesMap(new MapId(1), new MapId(2)), Is.False);
+        // The lobby listens from nullspace, and so does a sound whose ship the client was never sent.
+        Assert.That(ShuttleCameraListenerSystem.SharesMap(MapId.Nullspace, new MapId(1)), Is.False);
+        Assert.That(ShuttleCameraListenerSystem.SharesMap(MapId.Nullspace, MapId.Nullspace), Is.False);
     }
 
     [Test]
