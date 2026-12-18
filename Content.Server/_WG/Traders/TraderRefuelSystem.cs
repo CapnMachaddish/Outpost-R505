@@ -49,6 +49,7 @@ public sealed partial class TraderRefuelSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private TraderShopSystem _shop = default!;
     [Dependency] private TraderSystem _trader = default!;
+    [Dependency] private Content.Server._WG.ShipCommand.WGShipServiceSystem _shipServices = default!;
 
     public override void Initialize()
     {
@@ -92,6 +93,8 @@ public sealed partial class TraderRefuelSystem : EntitySystem
             return;
         }
 
+        // Quoted at what this customer pays, as the charge on confirming is: a rank's rate, a surcharge or a note in hand.
+        total = _shipServices.Quote(ent.Owner, args.Customer, Content.Shared._WG.ShipCommand.WGShipServiceKind.Counter, total);
         ent.Comp.AwaitingConfirmation = true;
         _trader.AskConfirmation(traderEnt, Loc.GetString("trader-refuel-quote",
             ("count", lines.Count),
@@ -134,15 +137,20 @@ public sealed partial class TraderRefuelSystem : EntitySystem
             return;
         }
 
+        // Priced for the customer like any counter: a rank's rate, or a credit note in hand.
+        var listTotal = total;
+        total = _shipServices.Quote(ent.Owner, customer, Content.Shared._WG.ShipCommand.WGShipServiceKind.Counter, total, out var rule);
         if (!_trader.TryTakePayment(traderEnt, customer, total, out var tendered, out var change))
             return;
 
         Fill(lines);
+        _shipServices.Record(ent.Owner, customer, Content.Shared._WG.ShipCommand.WGShipServiceKind.Counter,
+            Loc.GetString("wg-ship-service-refuel", ("count", lines.Count)), listTotal, total, rule);
 
         if (_shop.TryGetVendor(ent.Comp.Vendor, out var vend, out _))
             _shop.PayTaxes(vend, total);
 
-        PrintReceipt(traderEnt, customer, ship, lines, total, tendered, change);
+        PrintReceipt(traderEnt, customer, ship, lines, listTotal, total, tendered, change);
         _trader.SayAndShow(traderEnt, Loc.GetString("trader-refuel-done"));
     }
 
@@ -509,11 +517,25 @@ public sealed partial class TraderRefuelSystem : EntitySystem
         EntityUid customer,
         EntityUid ship,
         List<TraderRefuelLine> lines,
+        int listTotal,
         int total,
         int tendered,
         int change)
     {
         var body = new StringBuilder();
+
+        // Each line takes its share of what was charged, the last the rounding, so the lines add up to the total.
+        var costs = new List<int>(lines.Count);
+        var listed = 0;
+        foreach (var line in lines)
+        {
+            var cost = listTotal > 0 ? (int) Math.Floor((double) line.Cost * total / listTotal) : line.Cost;
+            costs.Add(cost);
+            listed += cost;
+        }
+
+        if (costs.Count > 0 && listTotal > 0)
+            costs[^1] += total - listed;
 
         body.AppendLine(Loc.GetString("trader-refuel-receipt-header",
             ("trader", Name(trader)),
@@ -521,13 +543,14 @@ public sealed partial class TraderRefuelSystem : EntitySystem
             ("ship", Name(ship)),
             ("time", _gameTicker.RoundDuration().ToString("hh\\:mm\\:ss"))));
 
-        foreach (var line in lines)
+        for (var i = 0; i < lines.Count; i++)
         {
+            var line = lines[i];
             body.AppendLine(Loc.GetString("trader-refuel-receipt-line",
                 ("generator", Name(line.Generator)),
                 ("amount", line.Units),
                 ("fuel", GetFuelName(line)),
-                ("price", BankSystemExtensions.ToSpesoString(line.Cost))));
+                ("price", BankSystemExtensions.ToSpesoString(costs[i]))));
         }
 
         body.AppendLine(Loc.GetString("trader-refuel-receipt-total",

@@ -5,7 +5,7 @@ meta:
   forkId: wolfgate-mapping
   forkVersion: 20261124-142757-5bcd597-tm740-b8438d08
   time: 12/02/2026 10:34:17
-  entityCount: 6274
+  entityCount: 6275
 maps: []
 grids:
 - 1
@@ -33847,12 +33847,6 @@ entities:
       pos: 42.5,-10.5
 - proto: RandomVendingDrinks
   entities:
-  - uid: 4721
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -1.5,-2.5
   - uid: 4722
     components:
     - type: Transform
@@ -33897,12 +33891,6 @@ entities:
       pos: 29.5,-16.5
 - proto: RandomVendingSnacks
   entities:
-  - uid: 4729
-    components:
-    - type: Transform
-      parent: 1
-      rot: 3.141592653589793 rad
-      pos: -2.5,-2.5
   - uid: 4730
     components:
     - type: Transform
@@ -41035,6 +41023,26 @@ entities:
     - type: Transform
       parent: 1
       pos: -1.5,2.5
+- proto: WGContractBoardMMC
+  entities:
+  - uid: 4721
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -1.5,-2.5
+- proto: WGContractCargoPad
+  entities:
+  - uid: 6275
+    components:
+    - type: Transform
+      parent: 1
+      pos: 29.5,6.5
+  - uid: 4729
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,-2.5
 - proto: WGVendingMachineTraderHokkaido
   entities:
   - uid: 6271

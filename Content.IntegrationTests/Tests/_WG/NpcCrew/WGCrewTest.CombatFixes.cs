@@ -381,6 +381,8 @@ public sealed partial class WGCrewTest
             var pilot = ConvoyCrew(escort, "WGCrewPilot", "partner-escort");
             ConvoyCrew(leader, "WGCrewRadioOperator", "partner-ward");
             Server.System<WGPilotDutySystem>().Escort(pilot, leader, 100);
+            // With a player aboard, the escort's fire is meant; an NPC-only escort's would be excused as crossfire.
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, new EntityCoordinates(escort, new Vector2(0.5f, 0.5f)));
             var escorts = Server.System<WGCrewEscortSystem>();
             var alerts = Server.System<WGCrewAlertSystem>();
             Assert.That(escorts.AreInFormation(leader, escort), Is.True);

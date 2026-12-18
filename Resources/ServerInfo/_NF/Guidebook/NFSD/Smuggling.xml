@@ -32,9 +32,9 @@
 
   ## Forensics
 
-  A [color=#5d8c45]contraband forensics module[/color] comes standard in a TSF marine's uplink. [bold]Using these allows you to gather data from dead drops or drop pods and it will be translated into Federation Military Credits.[/bold].
+  <!-- WOLFGATE: the UN fleet's credit; the faction rewrite never calls the TSF the Federation --> A [color=#5d8c45]contraband forensics module[/color] comes standard in a TSF marine's uplink. [bold]Using these allows you to gather data from dead drops or drop pods and it will be translated into UN Military Credits.[/bold].
 
-  <!-- WOLFGATE(Currency): the currency is thalers -->[color=#5d8c45]Scanning[/color] active or previously used [color=#9ef5ff]dead drops[/color], and Phaethon Dynasty [color=#9c8245]drop pods[/color] credits the TSF's bank with thalers and rewards the marine with FMC.
+  <!-- WOLFGATE(Currency): the currency is thalers, and the UN fleet's credit UNMC -->[color=#5d8c45]Scanning[/color] active or previously used [color=#9ef5ff]dead drops[/color], and Phaethon Dynasty [color=#9c8245]drop pods[/color] credits the TSF's bank with thalers and rewards the marine with UNMC.
 
   [bold]If you're first to a [color=#9ef5ff]dead drop[/color], you can intercept the supplies and bring them back to Halcyon for a much bigger reward, so get moving![/bold]
 

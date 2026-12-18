@@ -58,6 +58,16 @@ public sealed partial class WGPlanetWarrantSystem
         PayRestoration(args.Ground, crew, bounty, world.RestorationStanding);
     }
 
+    /// <summary>Marks every open warrant on a world on its radars.</summary>
+    public List<(string Name, int X, int Y)> RevealOn(EntityUid ground)
+    {
+        return Reveal(ground).Select(target =>
+        {
+            var at = _transform.GetMapCoordinates(target.Target).Position.Floored();
+            return (target.Name, at.X, at.Y);
+        }).ToList();
+    }
+
     /// <summary>Marks every open warrant on a world on its radars; their names and targets, by name.</summary>
     private List<(string Name, EntityUid Target)> Reveal(EntityUid ground)
     {
@@ -112,7 +122,8 @@ public sealed partial class WGPlanetWarrantSystem
 
             carry = 0;
             if (standing != 0 && _mind.TryGetMind(session.UserId, out var mind) && mind.Value.Comp.CharacterName is { } name)
-                _contracts.GrantStanding(new WGContractHolder(session.UserId, name), RestorationContractor.Id, standing);
+                _contracts.GrantStanding(new WGContractHolder(session.UserId, name), RestorationContractor.Id, standing,
+                    Loc.GetString("wg-planet-warrant-standing-restored", ("world", world)));
 
             _chat.DispatchServerMessage(session, Loc.GetString("wg-planet-warrant-restored-paid", ("world", world), ("amount", amount)));
             _adminLog.Add(LogType.Action, LogImpact.Medium, $"{session.Name} was paid {amount} spesos for repairing the comms of {world}");

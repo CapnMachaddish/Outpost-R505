@@ -1,3 +1,4 @@
+using Content.Server._WG.TradeGoods.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
@@ -19,12 +20,36 @@ public sealed partial class WGTradeMarketSystem
         if (!Capped(profile, good) || !TryComp<ActorComponent>(buyer, out var actor))
             return int.MaxValue;
 
+        var cap = profile.BuyerCap + BuyerCapBonus(buyer);
         if (!_buys.TryGetValue((actor.PlayerSession.UserId, grid, good), out var times))
-            return profile.BuyerCap;
+            return cap;
 
         var since = _timing.CurTime - profile.BuyerCapWindow;
         times.RemoveAll(time => time <= since);
-        return Math.Max(0, profile.BuyerCap - times.Count);
+        return Math.Max(0, cap - times.Count);
+    }
+
+    /// <summary>Extra crates a buyer's licence lets them take on top of the cap, while it lasts.</summary>
+    private int BuyerCapBonus(EntityUid buyer)
+    {
+        return TryComp<WGTradeBuyerCapBonusComponent>(buyer, out var bonus) && _timing.CurTime < bonus.Until ? bonus.Extra : 0;
+    }
+
+    /// <summary>Lets a buyer take more crates of the capped goods until a time, such as through a contractor's favour.</summary>
+    public void GrantBuyerCapBonus(EntityUid buyer, int extra, TimeSpan until)
+    {
+        var bonus = EnsureComp<WGTradeBuyerCapBonusComponent>(buyer);
+        // A lapsed licence lends the new one nothing.
+        if (_timing.CurTime >= bonus.Until)
+        {
+            bonus.Extra = extra;
+            bonus.Until = until;
+            return;
+        }
+
+        bonus.Extra = Math.Max(bonus.Extra, extra);
+        if (until > bonus.Until)
+            bonus.Until = until;
     }
 
     /// <summary>Notes crates of a capped good a buyer took from a station.</summary>
@@ -53,7 +78,7 @@ public sealed partial class WGTradeMarketSystem
             return false;
 
         var profile = Profile(grid);
-        _popup.PopupEntity(Loc.GetString("wg-trade-buyer-cap", ("count", profile.BuyerCap),
+        _popup.PopupEntity(Loc.GetString("wg-trade-buyer-cap", ("count", profile.BuyerCap + BuyerCapBonus(buyer)),
             ("minutes", (int) profile.BuyerCapWindow.TotalMinutes)), vendor, buyer);
         return true;
     }

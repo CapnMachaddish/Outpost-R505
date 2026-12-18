@@ -1,0 +1,118 @@
+# Story items: what the stories' chapters hand out and ask for, restored with them from the shelf.
+
+- type: entity
+  parent: BaseItem
+  id: WGContractMailSack
+  name: water-stained mail sack
+  description: A courier's sack, still sealed. The labels have run, but the letters inside are dry.
+  components:
+  - type: Sprite
+    sprite: Nyanotrasen/Clothing/Belt/mailbag.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: StaticPrice
+    price: 0
+
+- type: entity
+  parent: WGContractParcel
+  id: WGContractLastLetter
+  name: unclaimed letter
+  description: A letter returned from its address, with no one there to sign for it.
+  components:
+  - type: Sprite
+    sprite: Nyanotrasen/Objects/Specific/Mail/mail.rsi
+    state: icon
+  - type: Item
+    size: Small
+
+# Faction stories: the TSF draft's sealed orders and a lost UN fleet ship's recorder; a Vizier's sealed edict and a lost
+# Vanguard squadron's beacon.
+
+- type: entity
+  parent: WGContractParcel
+  id: WGContractSealedOrders
+  name: sealed orders
+  description: A draft's orders under a UN Command seal. They are checked aboard the Halcyon.
+  components:
+  - type: Sprite
+    sprite: Nyanotrasen/Objects/Specific/Mail/mail.rsi
+    state: priority
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: WGContractParcel
+  id: WGContractSealedEdict
+  name: sealed edict
+  description: An edict under the purple sun of the Dynasty, sealed by the Grand Vizier. Nobody has seen the Sultan sign one.
+  components:
+  - type: Sprite
+    sprite: Nyanotrasen/Objects/Specific/Mail/mail.rsi
+    layers:
+    - state: locked
+      color: "#b48cff"
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: WGContractParcel
+  id: WGContractMMCInductionPacket
+  name: Mieyo induction packet
+  description: A new hand's hiring folder, with a contract, a safety card and a staff discount card, all stamped with the Mieyo name.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    layers:
+    - state: folder-white
+    - state: folder-base
+    - state: folder-overlay-paper
+  - type: Item
+    sprite: Objects/Misc/bureaucracy.rsi
+    size: Small
+
+- type: entity
+  parent: WGContractFlightRecorder
+  id: WGContractFleetRecorder
+  name: UN fleet flight recorder
+  description: A recorder from a UN fleet ship that went quiet at the sector's edge. Its beacon has started transmitting again.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/station_beacon.rsi
+    layers:
+    - state: icon
+      color: "#8fb2d8"
+
+- type: entity
+  parent: WGContractFlightRecorder
+  id: WGContractSquadronBeacon
+  name: Vanguard squadron beacon
+  description: The beacon of a Vanguard squadron, lost at the edge with the UN fleet it was shadowing. It has started transmitting again.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/station_beacon.rsi
+    layers:
+    - state: icon
+      color: "#a77ae8"
+
+# The Union's story: the registry beacon that once named Freeport Lyonesse.
+
+- type: entity
+  parent: WGContractFlightRecorder
+  id: WGContractFreeportBeacon
+  name: Lyonesse registry beacon
+  description: This beacon once broadcast Freeport Lyonesse's name to every ship on the lanes. It has been silent since the Requisition.
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/station_beacon.rsi
+    layers:
+    - state: icon
+      color: "#d0573f"
+
+# The Viper Group's story: guns from the Group's own lost ships, salvaged by the Dynasty.
+
+- type: entity
+  parent: WGContractStrongbox
+  id: WGContractSyndicateArms
+  name: Syndicate-pattern arms case
+  description: A locked case of Syndicate-pattern rifles, stamped with the Dynasty's purple sun over an older mark.

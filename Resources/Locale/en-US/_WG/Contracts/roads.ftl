@@ -6,7 +6,7 @@ wg-contract-location-road = {$active ->
 }
 wg-contract-objective-road-count = Reach all {$count} checkpoints in order, on foot or by vehicle
 wg-contract-objective-road = Reach the road at {$x}, {$y}
-wg-contract-road-ambush = "{$title}": movement off the road. It's an ambush!
+wg-contract-road-ambush = "{$title}": movement off the road. It is an ambush.
 wg-contract-road-cache = "{$title}": You found a supply cache by the road.
 
 wg-contract-marshals-road-patrol = Road patrol

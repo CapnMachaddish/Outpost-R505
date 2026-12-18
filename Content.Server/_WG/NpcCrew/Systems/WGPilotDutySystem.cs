@@ -189,6 +189,43 @@ public sealed partial class WGPilotDutySystem : EntitySystem
             Steer((ent, ent.Comp));
     }
 
+    /// <summary>
+    /// Shapes a pilot's attack without restarting it: the orbit radius it holds, its speed and which way round it
+    /// flies, as its pack's tactics ask. Null gives the profile's own back. Kept until changed, whatever it attacks.
+    /// </summary>
+    public void SetAttackPlan(Entity<WGPilotDutyComponent?> ent, float? radius, float? speed, bool clockwise)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        var duty = ent.Comp;
+        var same = duty.AttackClockwise == clockwise
+                   && (duty.AttackRadius is { } r ? radius is { } nr && MathF.Abs(r - nr) < AttackPlanRadiusStep : radius == null)
+                   && (duty.AttackSpeed is { } s ? speed is { } ns && MathF.Abs(s - ns) < AttackPlanSpeedStep : speed == null);
+        if (same)
+            return;
+
+        duty.AttackRadius = radius;
+        duty.AttackSpeed = speed;
+        duty.AttackClockwise = clockwise;
+        UpdateOrbitLimits(duty);
+        if (duty.AtHelm && duty.Orders == WGPilotOrder.Loiter && duty.OrbitKind == WGCrewObjectiveKind.Attack)
+            Steer((ent, duty));
+    }
+
+    /// <summary>Changes of plan smaller than these are not worth steering afresh for.</summary>
+    private const float AttackPlanRadiusStep = 10f;
+    private const float AttackPlanSpeedStep = 0.5f;
+
+    /// <summary>The grid a pilot is attacking right now, by order or in answer to an attack; null when it is not.</summary>
+    public EntityUid? AttackedGrid(WGPilotDutyComponent duty)
+    {
+        return duty.AtHelm && duty.Orders == WGPilotOrder.Loiter && duty.OrbitKind == WGCrewObjectiveKind.Attack
+               && !duty.AwaitingTarget && duty.LoiterCenter is { } centre && centre.IsValid(EntityManager)
+            ? centre.EntityId
+            : null;
+    }
+
     /// <summary>Keep within range of another grid.</summary>
     public void Follow(Entity<WGPilotDutyComponent?> ent, EntityUid grid, float range)
     {
@@ -653,7 +690,8 @@ public sealed partial class WGPilotDutySystem : EntitySystem
                 break;
             case WGPilotOrder.Loiter when duty.LoiterCenter is { } center && !elsewhere:
                 target = center;
-                mode = ShipSteeringMode.Orbit;
+                mode = duty.OrbitKind == WGCrewObjectiveKind.Attack && duty.AttackClockwise
+                    ? ShipSteeringMode.OrbitCW : ShipSteeringMode.Orbit;
                 range = SafeOrbitRange(grid, center, duty.LoiterRadius, duty.Navigation.NavigationClearance);
                 speed = SpeedLimit(duty.LoiterSpeed);
                 break;
@@ -712,7 +750,7 @@ public sealed partial class WGPilotDutySystem : EntitySystem
         steerer.OrbitOffset = Angle.FromDegrees(duty.Navigation.OrbitLookaheadAngle);
         steerer.Range = range;
         // Orbit uses the midpoint of the range band; a null tolerance otherwise halves its radius.
-        steerer.RangeTolerance = mode == ShipSteeringMode.Orbit ? 0f : null;
+        steerer.RangeTolerance = mode is ShipSteeringMode.Orbit or ShipSteeringMode.OrbitCW ? 0f : null;
         steerer.InRangeMaxSpeed = speed;
         steerer.AvoidCollisions = avoid;
         var skill = TryComp<WGCrewComponent>(ent, out var pilotCrew) ? WGCrewSkills.Of(pilotCrew) : WGCrewSkills.Of(WGCrewSkill.Veteran);

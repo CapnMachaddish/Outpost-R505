@@ -49,7 +49,7 @@ public sealed partial class WGContractSystem
             return true;
 
         return TryComp<WGContractItemComponent>(parcel, out var item) && _contracts.TryGetValue(item.Contract, out var contract)
-               && _proto.Index(contract.Prototype).Objective is WGContractSupply supply
+               && Objective(contract) is WGContractSupply supply
                && contract.Goods.Any(line => Matches(supply.Goods[line.Line], uid) > 0);
     }
 
@@ -57,7 +57,7 @@ public sealed partial class WGContractSystem
     public bool FillParcel(EntityUid parcel, EntityUid source, EntityUid user)
     {
         if (!HasComp<WGContractParcelComponent>(parcel) || !TryComp<WGContractItemComponent>(parcel, out var item) || !_contracts.TryGetValue(item.Contract, out var contract)
-            || contract.Status != WGContractStatus.Active || _proto.Index(contract.Prototype).Objective is not WGContractSupply supply)
+            || contract.Status != WGContractStatus.Active || Objective(contract) is not WGContractSupply supply)
             return false;
 
         var container = _containers.EnsureContainer<Container>(parcel, ParcelContainer);

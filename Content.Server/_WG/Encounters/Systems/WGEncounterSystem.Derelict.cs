@@ -1,4 +1,5 @@
 using Content.Server._WG.Encounters.Components;
+using Content.Server._WG.NpcCrew.Components;
 using Content.Shared._WG.Encounters;
 using System.Linq;
 using Content.Shared._WG.NpcCrew;
@@ -95,6 +96,7 @@ public sealed partial class WGEncounterSystem
         var owner = marker.Encounter;
         var key = marker.Key;
         RemComp<WGEncounterGridComponent>(grid);
+        RemComp<WGCrewTruceComponent>(grid);
         if (!TryComp<WGEncounterComponent>(owner, out var encounter))
             return;
 

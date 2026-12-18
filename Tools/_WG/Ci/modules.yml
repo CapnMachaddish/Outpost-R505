@@ -480,13 +480,16 @@ unmarked:
     reason: TSF faction contract boards with pickup pads in the arrival hall, by both west public docks and the navy dock hall.
   - path: Resources/Maps/_Mono/POI/camelot.yml
     module: Contracts
-    reason: USSP contract boards with pickup pads off the warp corridor and by the north-west and south-west docks, and the Viper Group board in their office hall.
+    reason: USSP contract boards with pickup pads in the public shipyard lobby, in place of two benches, and in the USSP shipyard at dock three, and the Viper Group board in their office hall.
   - path: Resources/Maps/_Mono/POI/pdvhelios.yml
     module: Contracts
     reason: PDV faction contract boards with pickup pads in the civilian arm by the west docks and in the cargo bay.
   - path: Resources/Maps/_Mono/POI/tsfmc_industry.yml
     module: Contracts
-    reason: The settlers' council contract board and pickup pad in the east hall, by the market and cargo consoles.
+    reason: The settlers' council contract board and pickup pad in the east hall, by the market and cargo consoles, and a second pad in the fabrication room for errands.
+  - path: Resources/Maps/_Mono/POI/hokkaido.yml
+    module: Contracts
+    reason: The MMC operations board and its pickup pad at the central junction, in place of a drinks and a snacks machine, and a second pad by the east lounge's machines for errands.
   - path: Resources/Maps/_Mono/POI/underground.yml
     module: LockableButtons
     reason: The two blast door buttons take Underground access; the station's crew has no Pirate access.

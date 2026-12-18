@@ -268,7 +268,8 @@ public sealed class WGFeedbackBatch1205ContractsTest
             Assert.Multiple(() =>
             {
                 var claim = proto.Index<WGContractPrototype>("WGContractOutpostClaim");
-                Assert.That(WGContractSystem.RankForTier(claim.Tier), Is.LessThanOrEqualTo(WGContractSystem.RankOf(0)),
+                var contracts = server.System<WGContractSystem>();
+                Assert.That(contracts.RankForTier(claim.Tier), Is.LessThanOrEqualTo(contracts.RankOf(0)),
                     "#1650: a new character can't take the Colonial Development Office's first contract.");
             });
         });

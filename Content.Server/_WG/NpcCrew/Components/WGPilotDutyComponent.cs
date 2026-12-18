@@ -21,6 +21,18 @@ public sealed partial class WGPilotDutyComponent : Component
     public float? LoiterSpeedOverride;
     public float EscortSpacing = 100f;
 
+    /// <summary>Attack: the orbit radius the ship's pack asks for, in place of the profile's minimum.</summary>
+    public float? AttackRadius;
+
+    /// <summary>Attack: the orbit speed the pack asks for, in m/s above the target's; null for the profile's.</summary>
+    public float? AttackSpeed;
+
+    /// <summary>Attack: whether the orbit is flown clockwise, so two rings of a pack turn against each other.</summary>
+    public bool AttackClockwise;
+
+    /// <summary>The ship the pack fights together; the captain turns to it before the nearest threat.</summary>
+    public EntityUid? FocusTarget;
+
     /// <summary>Flight order resumed after physically clearing the current docks.</summary>
     public WGPilotOrder? ResumeOrder;
     public List<EntityCoordinates> ResumeWaypoints = new();

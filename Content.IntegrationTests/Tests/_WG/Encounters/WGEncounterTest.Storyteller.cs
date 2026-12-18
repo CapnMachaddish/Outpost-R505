@@ -709,6 +709,8 @@ public sealed partial class WGEncounterTest
                     var named = ship.Vessels.Select(vessel => vessel.Id).ToList();
                     if (ship.Vessel is { } single)
                         named.Add(single.Id);
+                    // A threat tier band picks from its own list, which may name hulls the ship's list doesn't.
+                    named.AddRange(ship.Tiers.SelectMany(tier => tier.Vessels).Select(vessel => vessel.Id));
                     hulls.UnionWith(named);
                     if (ship.Derelict != null)
                         derelicts.UnionWith(named);

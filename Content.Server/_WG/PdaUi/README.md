@@ -21,7 +21,9 @@ control classes for cartridge UIs) and `PdaNotificationsSystem` (program notific
 attached fragments and offers the notification toggle.
 
 The cartridge contract is unchanged: every program keeps its `UIFragment` and server system, so new cartridges only
-need a `programName` and, for a unified icon, an entry in `PdaProgramIcons`.
+need a `programName` and, for a unified icon, an entry in `PdaProgramIcons`. A fragment that needs more room implements
+`IPdaProgramSize`: `PdaOsMenu` grows the window to that size while the program's view shows, kept on the screen, and gives
+the old size back on Main, Info, Settings or when the program closes.
 
 ## Assets
 
@@ -45,6 +47,7 @@ mark is `paw`, tinted by the window.
 
 ### Client
 
+- [`Content.Client/_WG/PdaUi/IPdaProgramSize.cs`](../../../Content.Client/_WG/PdaUi/IPdaProgramSize.cs)
 - [`Content.Client/_WG/PdaUi/PdaAppTheme.cs`](../../../Content.Client/_WG/PdaUi/PdaAppTheme.cs)
 - [`Content.Client/_WG/PdaUi/PdaButton.xaml`](../../../Content.Client/_WG/PdaUi/PdaButton.xaml)
 - [`Content.Client/_WG/PdaUi/PdaButton.xaml.cs`](../../../Content.Client/_WG/PdaUi/PdaButton.xaml.cs)

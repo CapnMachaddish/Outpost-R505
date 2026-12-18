@@ -32,8 +32,9 @@ stays with the signer if the client cancels an active custom job.
 
 The signer and eligible Vipers in their Crew Setup crew at signing share final payments. The client
 and any concealed target are excluded. The signer handles advance refunds when dropping a job.
-Each account is tied to its character slot. A rename keeps the hold, and a live contract prevents
-deletion of that slot. The bank saves the debit and every crew credit together. Persistent characters
+Each account is tied to its character slot. A rename keeps the hold, and the character's contracts and
+flag follow the new name, as contract standing does (`WGContractHolderRenamedEvent`). A live contract
+prevents deletion of that slot. The bank saves the debit and every crew credit together. Persistent characters
 can receive payment offline. If any share cannot be delivered, the payment stays due for retry.
 After five minutes a Viper can flag overdue unsecured debt. Flagging announces the debt on Viper radio
 and blocks new posts. The flag clears once all debts are settled. A lieutenant or commander can waive

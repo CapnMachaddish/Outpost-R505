@@ -1,0 +1,150 @@
+# MMC operations: company work for Mieyo staff, posted on Hokkaido's operations board and paid in thalers and MMC
+# industrial credits. Members only, like every faction board.
+
+- type: wgContract
+  id: WGContractMMCStaffQuota
+  contractor: WGContractorMMCOperations
+  category: Supply
+  tier: 1
+  title: wg-contract-mmc-staff-quota
+  briefing: wg-contract-mmc-staff-quota-brief
+  reward: 12000, 16000
+  minutes: 50
+  crewBonus: 0.25
+  weight: 3
+  credits: 6
+  creditEntity: MMCIndustrialCredit1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  objective: !type:WGContractSupply
+    pick: 2
+    premium: 1.5
+    goods:
+    - stack: Steel
+      count: 40, 60
+    - stack: Glass
+      count: 30, 50
+    - stack: Plastic
+      count: 20, 40
+
+- type: wgContract
+  id: WGContractMMCStaffOrder
+  contractor: WGContractorMMCOperations
+  category: Hauling
+  tier: 1
+  title: wg-contract-mmc-staff-order
+  briefing: wg-contract-mmc-staff-order-brief
+  reward: 9000, 12000
+  minutes: 50
+  weight: 3
+  credits: 5
+  creditEntity: MMCIndustrialCredit1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  objective: !type:WGContractCourier
+    package: WGContractFreightEquipment
+    count: 2, 3
+    from: Contractor
+    to: Other
+    perPackage: 2000
+    perKilometre: 1500
+
+- type: wgContract
+  id: WGContractMMCStaffGoodwill
+  contractor: WGContractorMMCOperations
+  category: Hauling
+  tier: 1
+  title: wg-contract-mmc-staff-goodwill
+  briefing: wg-contract-mmc-staff-goodwill-brief
+  reward: 8000, 11000
+  minutes: 50
+  weight: 2
+  credits: 8
+  creditEntity: MMCIndustrialCredit1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  objective: !type:WGContractCourier
+    package: WGContractFreightSupplies
+    count: 2, 3
+    from: Contractor
+    to: Other
+    destinations: [ WGContractorStellarBlessing ]
+    perPackage: 1500
+    perKilometre: 1500
+
+- type: wgContract
+  id: WGContractMMCStaffWarranty
+  contractor: WGContractorMMCOperations
+  category: Hauling
+  tier: 2
+  title: wg-contract-mmc-staff-warranty
+  briefing: wg-contract-mmc-staff-warranty-brief
+  reward: 16000, 20000
+  deposit: 1000
+  minutes: 55
+  weight: 2
+  credits: 10
+  creditEntity: MMCIndustrialCredit1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
+  objective: !type:WGContractCourier
+    package: WGContractFreightReactor
+    count: 2, 3
+    from: Contractor
+    to: Other
+    destinations: [ WGContractorHalcyon ]
+    perPackage: 2500
+    perKilometre: 2000
+
+- type: wgContract
+  id: WGContractMMCStaffClaim
+  contractor: WGContractorMMCOperations
+  category: Bounty
+  tier: 2
+  title: wg-contract-mmc-staff-claim
+  briefing: wg-contract-mmc-staff-claim-brief
+  reward: 24000, 30000
+  minutes: 45
+  crewBonus: 0.25
+  weight: 2
+  credits: 12
+  creditEntity: MMCIndustrialCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractPicket
+    encounters: [ WGContractTargetClaimJumper ]
+    duration: 360
+
+- type: wgContract
+  id: WGContractMMCStaffDebt
+  contractor: WGContractorMMCOperations
+  category: Bounty
+  tier: 2
+  title: wg-contract-mmc-staff-debt
+  briefing: wg-contract-mmc-staff-debt-brief
+  reward: 30000, 38000
+  deposit: 1000
+  minutes: 55
+  crewBonus: 0.25
+  weight: 1.5
+  credits: 15
+  creditEntity: MMCIndustrialCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetRepossession ]
+    minDistance: 6000
+    maxDistance: 9500

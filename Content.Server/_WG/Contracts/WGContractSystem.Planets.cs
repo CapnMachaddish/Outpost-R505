@@ -479,7 +479,7 @@ public sealed partial class WGContractSystem
         var site = contract.PlanetGround is { } g && contract.PlanetSite is { } i && TryComp<WGPlanetPoiComponent>(g, out var record)
                    && i < record.Sites.Count
             ? Loc.GetString(record.Sites[i].Name)
-            : _proto.Index(contract.Prototype).Objective.Planet is { Cavern: true }
+            : Objective(contract).Planet is { Cavern: true }
                 ? Loc.GetString("wg-contract-site-cavern")
                 : Loc.GetString("wg-contract-site-unknown");
         return (site, world);

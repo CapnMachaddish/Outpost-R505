@@ -77,7 +77,7 @@ public sealed partial class WGContractSystem
                 var contractor = _proto.Index(t.Contractor);
                 var rank = RankOf(Standing(holder, t.Contractor));
                 return (contractor.Companies.Count == 0 || company != null && contractor.Companies.Any(c => c.Id == company))
-                       && rank > 0 && rank >= RankForTier(t.Tier);
+                       && Rank(rank).Tier > 0 && rank >= RankForTier(t.Tier);
             })
             .ToList();
     }

@@ -10,6 +10,8 @@
   reward: 7700, 10500
   minutes: 40
   weight: 2.5
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractDataCase
     count: 1, 2
@@ -28,6 +30,8 @@
   reward: 7000, 9800
   minutes: 40
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractDataCase
     count: 1, 3
@@ -47,6 +51,15 @@
   deposit: 3000
   minutes: 35
   weight: 1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractDataCase
     count: 3, 5
@@ -66,6 +79,15 @@
   deposit: 2000
   minutes: 50
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightComponents
     count: 2, 3
@@ -85,6 +107,8 @@
   deposit: 1000
   minutes: 50
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -112,6 +136,20 @@
   minutes: 50
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.15
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     item: WGContractDataCore
     minDistance: 3500
@@ -134,10 +172,18 @@
   minutes: 50
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetSmuggler
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetDataThief ]
-    minDistance: 3500
-    maxDistance: 5500
+    minDistance: 6000
+    maxDistance: 9500
 
 - type: wgContract
   id: WGContractSevSignalSurvey
@@ -151,6 +197,20 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.15
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractSurvey
     count: 1, 2
     perAnomaly: 4900
@@ -178,6 +238,8 @@
   deposit: 1000
   minutes: 55
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.25
     goods:
@@ -204,6 +266,13 @@
   minutes: 55
   crewBonus: 0.3
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
   objective: !type:WGContractDownload
     duration: 180
     waveInterval: 50
@@ -230,6 +299,13 @@
   minCrew: 2
   crewBonus: 0.3
   weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
   objective: !type:WGContractDownload
     duration: 300
     waveInterval: 45
@@ -276,6 +352,8 @@
   deposit: 1000
   minutes: 65
   weight: 1
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractMailRun
     package: WGContractDataCase
     stops: 3, 4
@@ -311,6 +389,8 @@
   minutes: 75
   weight: 1.1
   crewBonus: 0.3
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractDownload
     wrecks: []
     duration: 180

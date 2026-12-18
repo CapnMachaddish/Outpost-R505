@@ -55,6 +55,34 @@ public sealed class TraderShopCheckoutMessage : BoundUserInterfaceMessage
     }
 }
 
+/// <summary>The customer's basket changed: asks what it would cost as one purchase.</summary>
+[Serializable, NetSerializable]
+public sealed class TraderShopQuoteMessage : BoundUserInterfaceMessage
+{
+    public Dictionary<string, int> Items;
+    public int Ask;
+
+    public TraderShopQuoteMessage(Dictionary<string, int> items, int ask)
+    {
+        Items = items;
+        Ask = ask;
+    }
+}
+
+/// <summary>What a basket costs as one purchase, for the ask it answers; -1 when it can't be bought as it is.</summary>
+[Serializable, NetSerializable]
+public sealed class TraderShopQuoteResultMessage : BoundUserInterfaceMessage
+{
+    public int Total;
+    public int Ask;
+
+    public TraderShopQuoteResultMessage(int total, int ask)
+    {
+        Total = total;
+        Ask = ask;
+    }
+}
+
 /// <summary>
 /// How a checkout went, so the client knows whether to keep the basket.
 /// </summary>

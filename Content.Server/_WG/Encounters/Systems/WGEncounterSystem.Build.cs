@@ -304,6 +304,10 @@ public sealed partial class WGEncounterSystem
 
         state.Grid = grid;
         state.Virtual = false;
+        if (build.Ship.Foes.Count > 0)
+            EnsureComp<Content.Server._WG.NpcCrew.Components.WGCrewFoesComponent>(grid).Factions = build.Ship.Foes.Select(f => f.Id).ToHashSet();
+        if (build.Ship.PlayerTargetsOnly)
+            EnsureComp<WGCrewTruceComponent>(grid);
         // Not judged, tended or taken out of the fight while it is half built.
         state.Building = true;
         if (build.Proxy is not { } proxy)
@@ -413,7 +417,7 @@ public sealed partial class WGEncounterSystem
         {
             Group = state.Group,
             Callsign = Capped(state.Name, WGCrewLimits.MaxCallsign),
-            Battlegroup = ship.Side.Length > 0 ? Capped($"enc{encounter.Owner.Id}-{ship.Side}", WGCrewLimits.MaxBattlegroup) : string.Empty,
+            Battlegroup = Battlegroup(encounter, ship.Side),
             Profile = ship.Profile?.Id ?? string.Empty,
             Company = ship.Company?.Id ?? string.Empty,
             Faction = ship.Faction.Id,

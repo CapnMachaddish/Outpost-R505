@@ -288,6 +288,14 @@ public sealed partial class WGEncounterShip
     [DataField]
     public bool NpcTargetsOnly;
 
+    /// <summary>Takes on only player ships: it and other encounters' zones leave each other alone, and NPC stray fire on it is excused.</summary>
+    [DataField]
+    public bool PlayerTargetsOnly;
+
+    /// <summary>When set, the only ships its crew fights: NPC ships of these factions, never one with a player aboard.</summary>
+    [DataField]
+    public List<ProtoId<NpcFactionPrototype>> Foes = new();
+
     /// <summary>Player ships of another company inside this range are told over the radio to turn away.</summary>
     [DataField]
     public float WarnRange;

@@ -168,9 +168,13 @@ public sealed partial class WGCompanyTest
             });
             await server.WaitPost(() => companies.AdminAdjust(id.Value, 40, "Test", "restore"));
 
-            // A completed contract pays the company its cut of the earnings, but none of the returned deposit.
+            // A completed contract pays the company its cut of the earnings, but none of the returned deposit. The newbie
+            // playtime is off, so the newcomer's bonus doesn't add to the pay.
+            var newbieHours = 0f;
             await server.WaitPost(() =>
             {
+                newbieHours = server.CfgMan.GetCVar(Content.Shared._WG.Newbie.WGNewbieCVars.Hours);
+                server.CfgMan.SetCVar(Content.Shared._WG.Newbie.WGNewbieCVars.Hours, 0f);
                 var contracts = server.System<WGContractSystem>();
                 em.EnsureComponent<Content.Shared._NF.Bank.Components.BankAccountComponent>(workerBody);
                 var contract = new WGContract
@@ -193,6 +197,7 @@ public sealed partial class WGCompanyTest
                 Assert.That(companies.GetBalance(id.Value), Is.EqualTo(200), "The company took no cut of the contract pay.");
                 Assert.That(WorkerBank(), Is.EqualTo(3040), "900 of the pay after the cut, plus the 200 deposit.");
             });
+            await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared._WG.Newbie.WGNewbieCVars.Hours, newbieHours));
 
             await RequestAs(owner, new(WGCompanyAction.SetCut) { CompanyId = id.Value, Amount = 0 });
             await server.WaitPost(() => Assert.That(server.System<WGEncounterBountySystem>().Deposit(worker, 500), Is.True));

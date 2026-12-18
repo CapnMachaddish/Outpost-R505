@@ -161,8 +161,9 @@ public sealed class ContractOperationsTest
             var gunship = Take(contracts, mob, board, "WGContractMarshalGunship", crewCheck: false);
             var run = entMan.GetComponent<Content.Server._WG.Encounters.Components.WGEncounterComponent>(gunship.EncounterEntity!.Value);
             Assert.That(run.Tier, Is.EqualTo(4), "The bounty's encounter did not take the contract's tier.");
-            Assert.That(run.Ships["target"].Vessel?.Id, Is.AnyOf("Kalisto", "Metis", "Mudskipper", "Scallywag"),
-                "A tier 4 gunship bounty should fly a tier 4 Reaver hull.");
+            var tier4 = server.ProtoMan.Index<Content.Shared._WG.Encounters.WGEncounterPrototype>("WGContractTargetGunship")
+                .Ships.Single(s => s.Key == "target").Tiers.Single(t => t.MinTier == 4).Vessels.Select(v => (object) v.Id).ToArray();
+            Assert.That(run.Ships["target"].Vessel?.Id, Is.AnyOf(tier4), "A tier 4 gunship bounty should fly a tier 4 Reaver hull.");
             Assert.That(contracts.TryAbandon(holder, gunship.Id), Is.True);
         });
 

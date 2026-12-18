@@ -91,9 +91,44 @@ public sealed partial class WGVgContractSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<WGContractHolderRenamedEvent>(OnHolderRenamed);
         InitializeDispatch();
         InitializeObjectives();
         InitializeUi();
+    }
+
+    /// <summary>A renamed character's body goes on under the new name, so its contracts, accounts and mark follow it.</summary>
+    private void OnHolderRenamed(ref WGContractHolderRenamedEvent ev)
+    {
+        var (from, to) = (ev.From, ev.To);
+        foreach (var contract in _contracts.Values)
+        {
+            if (contract.Client == from)
+                contract.Client = to;
+            if (contract.Signer == from)
+                contract.Signer = to;
+            if (contract.Assigned == from)
+                contract.Assigned = to;
+            if (contract.Accounts.Remove(from, out var account))
+                contract.Accounts[to] = account;
+
+            var crew = contract.Crew.IndexOf(from);
+            if (crew >= 0 && contract.Crew.Contains(to))
+                contract.Crew.RemoveAt(crew);
+            else if (crew >= 0)
+                contract.Crew[crew] = to;
+
+            foreach (var target in contract.Targets)
+            {
+                if (target.Person == from)
+                    target.Person = to;
+            }
+        }
+
+        if (_betrayers.Remove(from, out var marked))
+            _betrayers[to] = marked;
+
+        PushAll();
     }
 
     /// <summary>

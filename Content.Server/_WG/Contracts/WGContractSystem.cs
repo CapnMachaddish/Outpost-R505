@@ -15,6 +15,7 @@ using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Maps;
 using Content.Shared.Mind;
+using Content.Shared.Mobs;
 using Content.Shared.Storage.Components;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
@@ -55,19 +56,6 @@ public sealed partial class WGContractSystem : EntitySystem
     /// <summary>What a faction station keeps delivered goods its silo won't take in.</summary>
     private static readonly EntProtoId ReceivingCrate = "WGContractReceivingCrate";
 
-    /// <summary>Standing points needed for each rank, lowest first: Hostile, Distrusted, Applicant and up.</summary>
-    public static readonly int[] RankThresholds = [int.MinValue, -5, 0, 1, 3, 6, 10];
-
-    private static readonly string[] RankNames =
-    [
-        "wg-contract-rank-hostile", "wg-contract-rank-distrusted", "wg-contract-rank-applicant", "wg-contract-rank-junior",
-        "wg-contract-rank-member", "wg-contract-rank-experienced", "wg-contract-rank-senior",
-    ];
-
-    /// <summary>Standing never goes beyond these.</summary>
-    public const int MinStanding = -20;
-    public const int MaxStanding = 40;
-
     /// <summary>How long a contractor waits to post again after an offer leaves the board.</summary>
     private static readonly TimeSpan RefillDelay = TimeSpan.FromSeconds(30);
 
@@ -99,6 +87,13 @@ public sealed partial class WGContractSystem : EntitySystem
         InitializeUi();
         InitializePersistence();
         InitializeDropPods();
+        InitializeFavours();
+        InitializePrices();
+        InitializeCallIns();
+        InitializeShops();
+        InitializeSectorStories();
+        InitializeErrands();
+        SubscribeLocalEvent<MobStateChangedEvent>(OnCrewDied);
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -107,11 +102,33 @@ public sealed partial class WGContractSystem : EntitySystem
         _standing.Clear();
         _loaded.Clear();
         _loading.Clear();
+        _retainersPaid.Clear();
+        _renamed.Clear();
         _generation++;
+        // Before owed pay is banked, so a share paid to someone away from their body is banked with it.
+        SettleSectorStories();
+        SettleOwed();
         _owed.Clear();
+        _unmended.Clear();
         _history.Clear();
+        _ledger.Clear();
+        _streaks.Clear();
+        _favours.Clear();
+        _peaks.Clear();
+        _callIns.Clear();
+        _shortHanded = null;
+        _saleDay = null;
+        _shortHandedPicked = false;
+        _newcomersPaid.Clear();
+        _homes = null;
+        _viewReads.Clear();
+        _sectorStories.Clear();
+        _sectorFinished.Clear();
+        _shortHandedHelped.Clear();
+        _mapContext = null;
         _nextOffer.Clear();
         _departures.Clear();
+        ClearStories();
         _nextId = 1;
     }
 
@@ -123,6 +140,8 @@ public sealed partial class WGContractSystem : EntitySystem
         {
             _nextCheck = now + CheckInterval;
             CheckActive(now);
+            UpdateRecalls(now);
+            UpdateLoaners(now);
         }
 
         if (now >= _nextOffers)
@@ -149,16 +168,17 @@ public sealed partial class WGContractSystem : EntitySystem
     public WGContractHolder? HolderOf(EntityUid mob)
     {
         if (HasComp<Content.Shared.Ghost.GhostComponent>(mob)
-            || !_mind.TryGetMind(mob, out _, out var mind) || mind.UserId is not { } user || mind.CharacterName is not { } name)
+            || !_mind.TryGetMind(mob, out var mindId, out var mind) || mind.UserId is not { } user || mind.CharacterName is not { } name)
             return null;
 
-        return new WGContractHolder(user, name);
+        return new WGContractHolder(user, CurrentName(mindId, name));
     }
 
     /// <summary>The mob a holder plays now, if they are in the round as that character.</summary>
     public EntityUid? MobOf(WGContractHolder holder)
     {
-        if (!_mind.TryGetMind(holder.User, out var mind) || mind.Value.Comp.CharacterName != holder.Character)
+        if (!_mind.TryGetMind(holder.User, out var mind) || mind.Value.Comp.CharacterName is not { } name
+            || CurrentName(mind.Value.Owner, name) != holder.Character)
             return null;
 
         return mind.Value.Comp.OwnedEntity;
@@ -177,37 +197,6 @@ public sealed partial class WGContractSystem : EntitySystem
         return _standing.TryGetValue(holder, out var standing) ? standing.GetValueOrDefault(contractor) : 0;
     }
 
-    public static int RankOf(int points)
-    {
-        var rank = 0;
-        for (var i = 0; i < RankThresholds.Length; i++)
-        {
-            if (points >= RankThresholds[i])
-                rank = i;
-        }
-
-        return rank;
-    }
-
-    /// <summary>The rank a tier needs: Distrusted for tier 1, Applicant for 2, one more per tier.</summary>
-    public static int RankForTier(int tier) => Math.Clamp(tier, 1, RankThresholds.Length - 2);
-
-    public static string RankName(int rank) => RankNames[Math.Clamp(rank, 0, RankNames.Length - 1)];
-
-    /// <summary>Moves a character's standing with a contractor and saves it.</summary>
-    private void AddStanding(WGContractHolder holder, string contractor, int points)
-    {
-        if (points == 0)
-            return;
-
-        var standing = _standing.GetOrNew(holder);
-        standing[contractor] = Math.Clamp(standing.GetValueOrDefault(contractor) + points, MinStanding, MaxStanding);
-        if (_loaded.Contains(holder))
-            SaveStanding(holder, contractor);
-        else
-            _ = LoadStanding(holder); // A failed or missed load: merge this change with the stored row and save it.
-    }
-
     /// <summary>Why a character cannot take an offer, or null if they can. The mob is checked for company membership.</summary>
     public string? Locked(WGContractHolder? holder, WGContract contract, EntityUid? mob = null, (int Size, int Slots, int Held)? crew = null)
     {
@@ -216,8 +205,11 @@ public sealed partial class WGContractSystem : EntitySystem
 
         var proto = _proto.Index(contract.Prototype);
         var contractor = _proto.Index(proto.Contractor);
-        if (!OfferedTo(contract, who.User))
+        if (!OfferedTo(contract, who))
             return Loc.GetString("wg-contract-error-gone");
+
+        if (HeldElsewhere(who, contract) is { } heldBy)
+            return heldBy;
 
         if (contractor.Companies.Count > 0
             && (mob is not { } body || CompOrNull<CompanyComponent>(body)?.CompanyName.Id is not { } company
@@ -225,12 +217,18 @@ public sealed partial class WGContractSystem : EntitySystem
             return Loc.GetString("wg-contract-locked-company", ("contractor", Loc.GetString(contractor.Name)));
 
         var rank = RankOf(Standing(who, proto.Contractor));
-        if (rank == 0)
+        if (Rank(rank).Tier <= 0)
             return Loc.GetString("wg-contract-locked-hostile", ("contractor", Loc.GetString(contractor.Name)));
 
+        // A sector event's work is for anyone the contractor will deal with, and a chain's next step for the crew that
+        // began it, whatever their tier.
         var needed = RankForTier(proto.Tier);
-        if (rank < needed)
+        if (rank < needed && !IsSectorCopy(contract) && !contract.FollowUp)
             return Loc.GetString("wg-contract-locked-rank", ("rank", Loc.GetString(RankName(needed))));
+
+        if (HeldForFirstLook(who, contract))
+            return Loc.GetString("wg-contract-locked-first-look", ("contractor", Loc.GetString(contractor.Name)),
+                ("rank", Loc.GetString(RankName(FirstLookRank()))));
 
         var (size, slots, held) = crew ?? CrewSlots(who.User);
         if (size < proto.MinCrew)
@@ -243,7 +241,7 @@ public sealed partial class WGContractSystem : EntitySystem
             return Loc.GetString("wg-contract-locked-full", ("max", slots));
 
         // Kept on the board while every site is taken, rather than lost when it fails to start.
-        if (proto.Objective.Planet is { } planet && proto.Objective is not (WGContractSweep or WGContractSupply) && !SiteOpen(contract, planet))
+        if (Objective(contract).Planet is { } planet && Objective(contract) is not (WGContractSweep or WGContractSupply) && !SiteOpen(contract, planet))
             return Loc.GetString("wg-contract-locked-no-site");
 
         return null;
@@ -266,10 +264,19 @@ public sealed partial class WGContractSystem : EntitySystem
         if (!FieldSiteOpen(board, contract))
             return Loc.GetString("wg-contract-locked-no-site");
 
+        // A rank that waives deposits takes the job without one; the offer keeps it if the start fails.
+        var deposit = contract.Deposit;
+        if (DepositWaived(holder, contract))
+            contract.Deposit = 0;
+
         if (contract.Deposit > 0 && !_bank.TryBankWithdraw(mob, contract.Deposit))
             return Loc.GetString("wg-contract-error-deposit", ("deposit", contract.Deposit));
 
-        return Begin(mob, holder, contract, board);
+        var error = Begin(mob, holder, contract, board);
+        if (error != null)
+            contract.Deposit = deposit;
+
+        return error;
     }
 
     /// <summary>Gives an offer to the character a mob plays with no checks and no deposit, for admins and tests.</summary>
@@ -279,8 +286,14 @@ public sealed partial class WGContractSystem : EntitySystem
             || contract.Status != WGContractStatus.Offered)
             return false;
 
+        // A start that fails can leave the offer on the board, which keeps its deposit for whoever takes it next.
+        var deposit = contract.Deposit;
         contract.Deposit = 0;
-        return Begin(mob, holder, contract, board) == null;
+        if (Begin(mob, holder, contract, board) == null)
+            return true;
+
+        contract.Deposit = deposit;
+        return false;
     }
 
     /// <summary>Makes an offer live for its holder and puts its objective in the world. Returns why not, or null.</summary>
@@ -296,6 +309,7 @@ public sealed partial class WGContractSystem : EntitySystem
         contract.Character = holder.Character;
         contract.Company = CompOrNull<CompanyComponent>(mob)?.CompanyName.Id;
         contract.Accepted = now;
+        contract.StartBoard = board;
         contract.Deadline = now + contract.Duration;
         bool started;
         _starting = mob;
@@ -325,7 +339,7 @@ public sealed partial class WGContractSystem : EntitySystem
             contract.Company = null;
 
             // A planetside offer whose sites are all taken stays up for when one comes free.
-            if (_proto.Index(contract.Prototype).Objective.Planet != null)
+            if (Objective(contract).Planet != null)
             {
                 contract.Deadline = offerDeadline;
                 contract.Site = null;
@@ -342,17 +356,24 @@ public sealed partial class WGContractSystem : EntitySystem
             return Loc.GetString("wg-contract-error-start");
         }
 
+        StartDepth(contract);
+
         // Read before a parcel is handed over: where the cargo was just left, which a PDA taker may be far from.
         contract.Pickup = contract.Items.Select(item => _station.GetOwningStation(item)).FirstOrDefault(station => station != null);
         if (contract.Items.FirstOrDefault() is { Valid: true } parcel && HasComp<WGContractParcelComponent>(parcel))
             HandParcel(parcel, mob);
 
-        _nextOffer[_proto.Index(contract.Prototype).Contractor] = now + RefillDelay;
+        // Only an offer that held one of the contractor's places holds back the next, as in RemoveOffer.
+        if (contract.ReservedFor == null && contract.Story == null && !contract.AdminPosted)
+            _nextOffer[_proto.Index(contract.Prototype).Contractor] = now + RefillDelay;
+
         _adminLog.Add(LogType.Action, LogImpact.Low,
             $"{ToPrettyString(mob):player} accepted contract #{contract.Id} {contract.Prototype} for {contract.Reward}, deposit {contract.Deposit}, "
             + $"cargo at {(contract.Pickup is { } pickup ? ToPrettyString(pickup) : "none")}");
         Tell(holder, Loc.GetString("wg-contract-accepted", ("title", Title(contract)), ("deadline", (int) contract.Duration.TotalMinutes)));
-        if (contract.Pickup is { } cargo && contract.Items.Any(item => !HasComp<WGContractParcelComponent>(item)))
+        if (ErrandStarted(contract) is { } errand)
+            Tell(holder, errand);
+        else if (contract.Pickup is { } cargo && contract.Items.Any(item => !HasComp<WGContractParcelComponent>(item)))
             Tell(holder, Loc.GetString("wg-contract-accepted-cargo", ("station", StationName(cargo))));
         _dirty = true;
         return null;
@@ -376,24 +397,61 @@ public sealed partial class WGContractSystem : EntitySystem
         if (contract.Status != WGContractStatus.Active || contract.User is not { } user)
             return;
 
+        // A staged contract with stages left moves on instead, once the check that finished this one is through.
+        if (StagesLeft(contract))
+        {
+            contract.StageDone = true;
+            return;
+        }
+
         var holder = new WGContractHolder(user, contract.Character);
         var proto = _proto.Index(contract.Prototype);
         // Read before End clears the contract's items and gives its site back.
-        contract.Reward += ArtifactBonus(contract);
+        var artifact = ArtifactBonus(contract);
         var site = (contract.PlanetGround, contract.PlanetWorld, contract.PlanetSite ?? SweepEndSite(contract));
+        var depth = SettleDepth(contract, proto);
+        // Bonuses and twists add their share of the whole reward, even on a staged contract's last stage.
+        var amount = (int) Math.Round((contract.Reward * (FinalShare(contract) + depth) + artifact * (1f + depth)) * contract.PayFactor);
+        contract.Reward += artifact;
         End(contract, WGContractStatus.Completed);
 
+        var (pool, shares, crewCount) = PayOut(contract, holder, proto, amount, final: true);
+        if (BonusSummary(contract, proto) is { } bonuses)
+            Tell(holder, bonuses);
+
+        // A client sold out to its rival gives neither its credits nor its next job.
+        if (!contract.SoldToRival)
+        {
+            if (proto.Credits > 0 && proto.CreditEntity is { } credits && MobOf(holder) is { } mob)
+                GiveCredits(mob, credits, proto.Credits);
+
+            PostFollowUp(holder, proto, site);
+        }
+
+        AdvanceStory(holder, contract);
+
+        _adminLog.Add(LogType.Action, LogImpact.Low,
+            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {shares} ways among {crewCount}, deposit {contract.Deposit} returned");
+    }
+
+    /// <summary>Splits pay among the crew less company cuts, plus rank bonuses; on completion also returns the deposit and moves standing.</summary>
+    private (int Pool, int Shares, int Crew) PayOut(WGContract contract, WGContractHolder holder, WGContractPrototype proto, int amount, bool final)
+    {
         var crew = PaidCrew(holder);
-        var pool = CrewPool((int) Math.Round(contract.Reward * contract.PayFactor), proto, crew.Count);
+        var pool = CrewPool(amount, proto, crew.Count);
         // A crew that shrank below the minimum is paid the minimum crew's shares; the missing members' go unpaid.
         var shares = Shares(proto, crew.Count);
         var share = pool / shares;
         var remainder = pool - share * shares;
+        // Read before anyone's standing moves, so a newcomer who ranks up on this job still counts for their mentor.
+        var newcomers = final ? crew.Where(m => IsNewcomer(m, proto.Contractor)).ToList() : new List<WGContractHolder>();
         foreach (var member in crew)
         {
-            var earned = share + (member == holder ? remainder : 0);
+            var earned = RankPay(member, proto.Contractor, share + (member == holder ? remainder : 0));
+            if (final)
+                earned += NewcomerBonus(member, contract, earned);
             var cut = CompanyCut(member, earned);
-            var pay = earned - cut + (member == holder ? contract.Deposit : 0);
+            var pay = earned - cut + (final && member == holder ? contract.Deposit : 0);
             var paid = Pay(member, pay);
             if (paid)
                 _companies.PayCut(SessionOf(member), cut, "contract");
@@ -404,23 +462,20 @@ public sealed partial class WGContractSystem : EntitySystem
                 pay += cut;
                 cut = 0;
             }
-            AddStanding(member, proto.Contractor, proto.Tier >= 3 ? 2 : 1);
-            foreach (var (rival, cost) in proto.Harms)
+
+            if (!final)
             {
-                AddStanding(member, rival, -cost);
+                Tell(member, Loc.GetString(paid ? "wg-contract-stage-paid" : "wg-contract-stage-paid-owed",
+                    ("title", Title(contract)), ("stage", contract.Stage + 1), ("pay", pay), ("crew", crew.Count), ("cut", cut)));
+                continue;
             }
 
+            SettleStanding(member, contract, proto, newcomers);
             Tell(member, Loc.GetString(paid ? "wg-contract-completed" : "wg-contract-completed-owed",
                 ("title", Title(contract)), ("pay", pay), ("crew", crew.Count), ("cut", cut)));
         }
 
-        if (proto.Credits > 0 && proto.CreditEntity is { } credits && MobOf(holder) is { } mob)
-            GiveCredits(mob, credits, proto.Credits);
-
-        PostFollowUp(holder, proto, site);
-
-        _adminLog.Add(LogType.Action, LogImpact.Low,
-            $"Contract #{contract.Id} {contract.Prototype} completed by {holder.Character} ({user}): {pool} split {shares} ways among {crew.Count}, deposit {contract.Deposit} returned");
+        return (pool, shares, crew.Count);
     }
 
     /// <summary>Ends a live contract that failed: the deposit is lost and standing falls.</summary>
@@ -462,7 +517,9 @@ public sealed partial class WGContractSystem : EntitySystem
         {
             var holder = new WGContractHolder(user, contract.Character);
             if (status is WGContractStatus.Failed or WGContractStatus.Abandoned)
-                AddStanding(holder, _proto.Index(contract.Prototype).Contractor, -1);
+                AddStanding(holder, _proto.Index(contract.Prototype).Contractor, -Table.Loss,
+                    Loc.GetString(status == WGContractStatus.Failed ? "wg-contract-ledger-failed" : "wg-contract-ledger-abandoned",
+                        ("title", Title(contract))));
 
             var history = _history.GetOrNew(holder);
             history.Insert(0, contract);
@@ -473,6 +530,11 @@ public sealed partial class WGContractSystem : EntitySystem
         Cleanup(contract);
         _contracts.Remove(contract.Id);
         _dirty = true;
+
+        // A chapter that was not finished waits on the board again; a finished one is moved on by Complete.
+        if (contract.Story != null && status != WGContractStatus.Completed
+            && contract.ReservedFor is { } reserved && contract.ReservedCharacter is { } character)
+            PostChapters(new WGContractHolder(reserved, character));
     }
 
     /// <summary>Pays a holder into their bank, or owes it to them until they can be paid.</summary>
@@ -499,9 +561,10 @@ public sealed partial class WGContractSystem : EntitySystem
         return _players.TryGetSessionById(holder.User, out var session) ? session : null;
     }
 
-    /// <summary>Pays what a holder is owed, if they can be paid now.</summary>
+    /// <summary>Pays what a holder is owed, and hands over items they earned while away, if they can be paid now.</summary>
     private void PayOwed(WGContractHolder holder)
     {
+        GiveOwedItems(holder);
         if (!_owed.TryGetValue(holder, out var owed) || MobOf(holder) is not { } mob || !_bank.TryBankDeposit(mob, owed))
             return;
 
@@ -526,7 +589,17 @@ public sealed partial class WGContractSystem : EntitySystem
             if (contract.Status != WGContractStatus.Active)
                 continue;
 
+            CheckDepth(contract);
+            if (contract.StageDone)
+                NextStage(contract);
+
+            if (contract.Status != WGContractStatus.Active)
+                continue;
+
             CheckObjective(contract);
+            if (contract.StageDone)
+                NextStage(contract);
+
             if (contract.Status == WGContractStatus.Active && now >= contract.Deadline)
                 Fail(contract, "wg-contract-reason-expired");
         }
@@ -561,46 +634,58 @@ public sealed partial class WGContractSystem : EntitySystem
             return;
 
         var homes = ContractorHomes();
+        PickShortHanded(homes);
         var players = _players.PlayerCount;
         foreach (var contractor in _proto.EnumeratePrototypes<WGContractorPrototype>())
         {
             if (!homes.ContainsKey(contractor.ID) || now < _nextOffer.GetValueOrDefault(contractor.ID))
                 continue;
 
-            var posted = _contracts.Values.Count(c => c.Status == WGContractStatus.Offered && c.ReservedFor == null
-                                                      && _proto.Index(c.Prototype).Contractor == contractor.ID);
+            // Stories, sector events and admin offers don't count against a contractor's offers.
+            var posted = _contracts.Values.Count(c => c.Status == WGContractStatus.Offered && c.ReservedFor == null && c.Story == null
+                                                      && !c.AdminPosted && _proto.Index(c.Prototype).Contractor == contractor.ID);
             if (posted >= contractor.Offers)
                 continue;
 
             if (RollOffer(contractor, homes, board, players, now) is { } offer)
             {
+                StartFirstLook(offer, contractor.ID, now);
                 Log.Debug($"Posted contract #{offer.Id} {offer.Prototype} for {offer.Reward}.");
                 _contracts[offer.Id] = offer;
                 _dirty = true;
             }
         }
+
+        PostAllChapters();
+        TopUpSectorStories();
     }
 
     private void RemoveOffer(WGContract contract)
     {
         _contracts.Remove(contract.Id);
-        _nextOffer[_proto.Index(contract.Prototype).Contractor] = _timing.CurTime + RefillDelay;
+        // Only an offer that held one of the contractor's places holds back the next.
+        if (contract.ReservedFor == null && contract.Story == null && !contract.AdminPosted)
+            _nextOffer[_proto.Index(contract.Prototype).Contractor] = _timing.CurTime + RefillDelay;
         _dirty = true;
     }
 
-    /// <summary>Rolls one offer for a contractor from its templates that fit the round, or null if none do.</summary>
+    /// <summary>Rolls one offer for a contractor, avoiding <paramref name="except"/> where possible and staying under <paramref name="maxTier"/>.</summary>
     private WGContract? RollOffer(WGContractorPrototype contractor, Dictionary<string, EntityUid> homes, EntityUid board, int players,
-        TimeSpan now)
+        TimeSpan now, ProtoId<WGContractPrototype>? except = null, int? maxTier = null)
     {
         var posted = _contracts.Values.Where(c => c.Status == WGContractStatus.Offered).Select(c => c.Prototype.Id).ToHashSet();
         var templates = _proto.EnumeratePrototypes<WGContractPrototype>()
             // Weight 0 marks a chain link, posted only as a follow-up.
-            .Where(t => t.Contractor == contractor.ID && t.Weight > 0 && t.MinPlayers <= players && PresetAllows(t))
+            .Where(t => t.Contractor == contractor.ID && t.Weight > 0 && t.MinPlayers <= players && PresetAllows(t)
+                        && (maxTier is not { } tier || t.Tier <= tier))
             .ToList();
         // Repeat a template only when nothing else fits.
         var fresh = templates.Where(t => !posted.Contains(t.ID)).ToList();
         if (fresh.Count > 0)
             templates = fresh;
+
+        if (except is { } skip && templates.Any(t => t.ID != skip.Id))
+            templates.RemoveAll(t => t.ID == skip.Id);
 
         for (var attempt = 0; attempt < 4 && templates.Count > 0; attempt++)
         {
@@ -653,7 +738,7 @@ public sealed partial class WGContractSystem : EntitySystem
             contract.PreferredSite = site.Index;
         }
 
-        if (!TryRoll(contract, template, homes, board))
+        if (!TryRoll(contract, template, homes, board) || !RollArea(contract, template))
             return null;
 
         // Fixed with the rest of the pay, so the board shows what the job pays.

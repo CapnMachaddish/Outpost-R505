@@ -2524,9 +2524,17 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("contractor");
 
+                    b.Property<int>("Favours")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("favours");
+
                     b.Property<int>("LastRound")
                         .HasColumnType("INTEGER")
                         .HasColumnName("last_round");
+
+                    b.Property<int>("Peak")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("peak");
 
                     b.Property<Guid>("PlayerUserId")
                         .HasColumnType("TEXT")
@@ -2547,6 +2555,46 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .IsUnique();
 
                     b.ToTable("wolfgate_contract_standing", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.WolfgateContractStory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("wolfgate_contract_story_id");
+
+                    b.Property<int>("Chapters")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("chapters");
+
+                    b.Property<string>("CharacterName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("character_name");
+
+                    b.Property<Guid>("PlayerUserId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("player_user_id");
+
+                    b.Property<string>("Story")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("story");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated");
+
+                    b.HasKey("Id")
+                        .HasName("PK_wolfgate_contract_story");
+
+                    b.HasIndex("PlayerUserId", "CharacterName", "Story")
+                        .IsUnique();
+
+                    b.ToTable("wolfgate_contract_story", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.WolfgateCustomMarking", b =>

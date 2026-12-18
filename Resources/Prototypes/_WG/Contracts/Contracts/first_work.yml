@@ -1,0 +1,581 @@
+# Tier 1 work for contractors that had little: errands, an empty-wreck repair, a short download and a hull search.
+# Errands run on the station of the board they are taken at.
+
+# The Dynasty Quartermaster, at Helios.
+
+- type: wgContract
+  id: WGContractPDVFactionErrandShells
+  contractor: WGContractorPDVQuartermaster
+  category: Errand
+  tier: 1
+  title: wg-contract-pdv-faction-errand-shells
+  briefing: wg-contract-pdv-faction-errand-shells-brief
+  reward: 3000, 4000
+  minutes: 20
+  weight: 1.5
+  credits: 2
+  creditEntity: Doubloon1
+  objective: !type:WGContractErrand
+    package: WGContractCrate
+    count: 1, 2
+    perPackage: 600
+
+- type: wgContract
+  id: WGContractPDVFactionMarker
+  contractor: WGContractorPDVQuartermaster
+  category: Salvage
+  tier: 1
+  title: wg-contract-pdv-faction-marker
+  briefing: wg-contract-pdv-faction-marker-brief
+  reward: 9800, 12600
+  minutes: 45
+  weight: 1.2
+  credits: 4
+  creditEntity: Doubloon1
+  objective: !type:WGContractRepair
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-3.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/small-ai-survey-drone.yml
+
+- type: wgContract
+  id: WGContractPDVFactionLogs
+  contractor: WGContractorPDVQuartermaster
+  category: Salvage
+  tier: 1
+  title: wg-contract-pdv-faction-logs
+  briefing: wg-contract-pdv-faction-logs-brief
+  reward: 8400, 11200
+  minutes: 40
+  weight: 1.2
+  credits: 3
+  creditEntity: Doubloon1
+  objective: !type:WGContractDownload
+    duration: 60
+    waveInterval: 50
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 1
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-ai-survey-drone.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+# UN Naval Requisitions, aboard the Halcyon.
+
+- type: wgContract
+  id: WGContractTSFFactionErrandMail
+  contractor: WGContractorTSFRequisitions
+  category: Errand
+  tier: 1
+  title: wg-contract-tsf-faction-errand-mail
+  briefing: wg-contract-tsf-faction-errand-mail-brief
+  reward: 2500, 3500
+  minutes: 15
+  weight: 1.5
+  credits: 2
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractErrand
+    package: WGContractParcel
+    count: 2, 3
+    perPackage: 500
+
+- type: wgContract
+  id: WGContractTSFFactionLaneBeacon
+  contractor: WGContractorTSFRequisitions
+  category: Salvage
+  tier: 1
+  title: wg-contract-tsf-faction-lane-beacon
+  briefing: wg-contract-tsf-faction-lane-beacon-brief
+  reward: 9800, 12600
+  minutes: 45
+  weight: 1.2
+  credits: 4
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractRepair
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-3.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/small-ai-survey-drone.yml
+
+- type: wgContract
+  id: WGContractTSFFactionFlightLog
+  contractor: WGContractorTSFRequisitions
+  category: Salvage
+  tier: 1
+  title: wg-contract-tsf-faction-flight-log
+  briefing: wg-contract-tsf-faction-flight-log-brief
+  reward: 8400, 11200
+  minutes: 40
+  weight: 1.2
+  credits: 3
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractDownload
+    duration: 60
+    waveInterval: 50
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 1
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-ai-survey-drone.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+# The Marshals of Caelestinus.
+
+- type: wgContract
+  id: WGContractMarshalsErrandEvidence
+  contractor: WGContractorCaelMarshals
+  category: Errand
+  tier: 1
+  title: wg-contract-marshals-errand-evidence
+  briefing: wg-contract-marshals-errand-evidence-brief
+  reward: 1500, 2500
+  minutes: 15
+  weight: 1.5
+  # Pays little and leaves a favour owed.
+  favour: true
+  objective: !type:WGContractErrand
+    package: WGContractStrongbox
+    count: 1, 2
+    perPackage: 400
+
+- type: wgContract
+  id: WGContractMarshalsEmptySkiff
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 1
+  title: wg-contract-marshals-empty-skiff
+  briefing: wg-contract-marshals-empty-skiff-brief
+  reward: 9800, 12600
+  minutes: 45
+  weight: 1.2
+  objective: !type:WGContractInspect
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-ship-1.yml
+    - /Maps/Salvage/small-cargo.yml
+    - /Maps/Salvage/hauling-shuttle.yml
+
+- type: wgContract
+  id: WGContractMarshalsPatrolLog
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 1
+  title: wg-contract-marshals-patrol-log
+  briefing: wg-contract-marshals-patrol-log-brief
+  reward: 8400, 11200
+  minutes: 40
+  weight: 1.2
+  objective: !type:WGContractDownload
+    duration: 60
+    waveInterval: 50
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 1
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-ship-1.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+# Colonial Development, at Central.
+
+- type: wgContract
+  id: WGContractColonialErrandPlans
+  contractor: WGContractorColonialDevelopment
+  category: Errand
+  tier: 1
+  title: wg-contract-colonial-errand-plans
+  briefing: wg-contract-colonial-errand-plans-brief
+  reward: 1500, 2500
+  minutes: 15
+  weight: 1.5
+  # Pays little and leaves a favour owed.
+  favour: true
+  objective: !type:WGContractErrand
+    package: WGContractDataCase
+    count: 1, 2
+    perPackage: 400
+
+- type: wgContract
+  id: WGContractColonialSurveyBeacon
+  contractor: WGContractorColonialDevelopment
+  category: Salvage
+  tier: 1
+  title: wg-contract-colonial-survey-beacon
+  briefing: wg-contract-colonial-survey-beacon-brief
+  reward: 9800, 12600
+  minutes: 45
+  weight: 1.2
+  objective: !type:WGContractRepair
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-3.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/small-ai-survey-drone.yml
+
+# The Halcyon, the UN fleet's station.
+
+- type: wgContract
+  id: WGContractHalcyonLaneMarker
+  contractor: WGContractorHalcyon
+  category: Salvage
+  tier: 1
+  title: wg-contract-halcyon-lane-marker
+  briefing: wg-contract-halcyon-lane-marker-brief
+  reward: 9800, 12600
+  minutes: 45
+  weight: 1.2
+  objective: !type:WGContractRepair
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-3.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/small-ai-survey-drone.yml
+
+- type: wgContract
+  id: WGContractHalcyonSensorLog
+  contractor: WGContractorHalcyon
+  category: Salvage
+  tier: 1
+  title: wg-contract-halcyon-sensor-log
+  briefing: wg-contract-halcyon-sensor-log-brief
+  reward: 8400, 11200
+  minutes: 40
+  weight: 1.2
+  objective: !type:WGContractDownload
+    duration: 60
+    waveInterval: 50
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 1
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-ai-survey-drone.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+- type: wgContract
+  id: WGContractHalcyonHaulerCheck
+  contractor: WGContractorHalcyon
+  category: Salvage
+  tier: 1
+  title: wg-contract-halcyon-hauler-check
+  briefing: wg-contract-halcyon-hauler-check-brief
+  reward: 9800, 12600
+  minutes: 45
+  weight: 1.2
+  objective: !type:WGContractInspect
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-cargo.yml
+    - /Maps/Salvage/hauling-shuttle.yml
+    - /Maps/Salvage/small-ship-1.yml
+
+# The Viper Group, at Camelot.
+
+- type: wgContract
+  id: WGContractVGErrandHandoff
+  contractor: WGContractorViperGroup
+  category: Errand
+  tier: 1
+  title: wg-contract-vg-errand-handoff
+  briefing: wg-contract-vg-errand-handoff-brief
+  reward: 3000, 4000
+  minutes: 15
+  weight: 1.5
+  objective: !type:WGContractErrand
+    package: WGContractParcel
+    count: 1, 1
+    perPackage: 500
+
+- type: wgContract
+  id: WGContractVGLedger
+  contractor: WGContractorViperGroup
+  category: Salvage
+  tier: 1
+  title: wg-contract-vg-ledger
+  briefing: wg-contract-vg-ledger-brief
+  reward: 8400, 11200
+  minutes: 40
+  weight: 1.2
+  credits: 1
+  creditEntity: TradeGoodShipComponents
+  objective: !type:WGContractDownload
+    duration: 60
+    waveInterval: 50
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 1
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-ship-1.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+- type: wgContract
+  id: WGContractVGDropCheck
+  contractor: WGContractorViperGroup
+  category: Salvage
+  tier: 1
+  title: wg-contract-vg-drop-check
+  briefing: wg-contract-vg-drop-check-brief
+  reward: 9800, 12600
+  minutes: 45
+  weight: 1.2
+  objective: !type:WGContractInspect
+    minDistance: 1500
+    maxDistance: 3000
+    wrecks:
+    - /Maps/Salvage/small-cargo.yml
+    - /Maps/Salvage/hauling-shuttle.yml
+    - /Maps/Salvage/small-ship-1.yml
+
+# Pest control: vermin loose aboard the station the job is taken at. No pads or ship needed, so these give the stations
+# without a second pickup pad (Hokkaido, the Stellar Blessing, the Lantern Post) a first job on foot too.
+
+- type: wgContract
+  id: WGContractCaelPests
+  contractor: WGContractorCaelPort
+  category: Errand
+  tier: 1
+  title: wg-contract-cael-pests
+  briefing: wg-contract-cael-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  objective: !type:WGContractPests
+    mobs: [ MobMouse ]
+    count: 4, 6
+    perPest: 300
+
+- type: wgContract
+  id: WGContractMarshalsPests
+  contractor: WGContractorCaelMarshals
+  category: Errand
+  tier: 1
+  title: wg-contract-marshals-pests
+  briefing: wg-contract-marshals-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  objective: !type:WGContractPests
+    mobs: [ MobCockroach ]
+    count: 5, 7
+    perPest: 300
+
+- type: wgContract
+  id: WGContractMmcOpsPests
+  contractor: WGContractorMMCOperations
+  category: Errand
+  tier: 1
+  title: wg-contract-mmc-ops-pests
+  briefing: wg-contract-mmc-ops-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  credits: 1
+  creditEntity: MMCIndustrialCredit1
+  objective: !type:WGContractPests
+    mobs: [ MobMouse, MobCockroach ]
+    count: 4, 6
+    perPest: 300
+
+- type: wgContract
+  id: WGContractColonyPests
+  contractor: WGContractorColonyCouncil
+  category: Errand
+  tier: 1
+  title: wg-contract-colony-pests
+  briefing: wg-contract-colony-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  objective: !type:WGContractPests
+    mobs: [ MobMouse ]
+    count: 4, 6
+    perPest: 300
+
+- type: wgContract
+  id: WGContractAsfPests
+  contractor: WGContractorAsfResearch
+  category: Errand
+  tier: 1
+  title: wg-contract-asf-pests
+  briefing: wg-contract-asf-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  credits: 1
+  creditEntity: WGAsfRewardGrant1
+  objective: !type:WGContractPests
+    mobs: [ MobMothroach ]
+    count: 4, 6
+    perPest: 300
+
+- type: wgContract
+  id: WGContractTSFFactionPests
+  contractor: WGContractorTSFRequisitions
+  category: Errand
+  tier: 1
+  title: wg-contract-tsf-faction-pests
+  briefing: wg-contract-tsf-faction-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  credits: 1
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractPests
+    mobs: [ MobCockroach ]
+    count: 4, 6
+    perPest: 300
+
+- type: wgContract
+  id: WGContractPDVFactionPests
+  contractor: WGContractorPDVQuartermaster
+  category: Errand
+  tier: 1
+  title: wg-contract-pdv-faction-pests
+  briefing: wg-contract-pdv-faction-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  credits: 1
+  creditEntity: Doubloon1
+  objective: !type:WGContractPests
+    mobs: [ MobMouse ]
+    count: 4, 6
+    perPest: 300
+
+- type: wgContract
+  id: WGContractUsspPests
+  contractor: WGContractorUSSPCommissariat
+  category: Errand
+  tier: 1
+  title: wg-contract-ussp-pests
+  briefing: wg-contract-ussp-pests-brief
+  reward: 1500, 2500
+  minutes: 20
+  weight: 1.5
+  objective: !type:WGContractPests
+    mobs: [ MobMouse, MobCockroach ]
+    count: 4, 6
+    perPest: 300
+
+# Range work: practice targets set up on a wreck near home; shoot every one down. A first fight that shoots back with nothing.
+
+- type: wgContract
+  id: WGContractTSFFactionRange
+  contractor: WGContractorTSFRequisitions
+  category: Bounty
+  tier: 1
+  title: wg-contract-tsf-faction-range
+  briefing: wg-contract-tsf-faction-range-brief
+  reward: 6000, 8000
+  minutes: 35
+  weight: 1.2
+  credits: 2
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractClear
+    minDistance: 1200
+    maxDistance: 2500
+    targets:
+      entity: WGContractRangeTargetSyndicate
+      count: 4, 6
+    objective: wg-contract-objective-range
+    wrecks:
+    - /Maps/Salvage/small-3.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+- type: wgContract
+  id: WGContractPDVFactionRange
+  contractor: WGContractorPDVQuartermaster
+  category: Bounty
+  tier: 1
+  title: wg-contract-pdv-faction-range
+  briefing: wg-contract-pdv-faction-range-brief
+  reward: 6000, 8000
+  minutes: 35
+  weight: 1.2
+  credits: 2
+  creditEntity: Doubloon1
+  objective: !type:WGContractClear
+    minDistance: 1200
+    maxDistance: 2500
+    targets:
+      entity: WGContractRangeTargetHuman
+      count: 4, 6
+    objective: wg-contract-objective-range
+    wrecks:
+    - /Maps/Salvage/small-3.yml
+    - /Maps/Salvage/small-tesla.yml
+    - /Maps/Salvage/engineering-chunk.yml
+# Errands on foot at the stations that now have a second pickup pad.
+
+- type: wgContract
+  id: WGContractMmcOpsErrandParts
+  contractor: WGContractorMMCOperations
+  category: Errand
+  tier: 1
+  title: wg-contract-mmc-ops-errand-parts
+  briefing: wg-contract-mmc-ops-errand-parts-brief
+  reward: 2500, 3500
+  minutes: 15
+  weight: 1.5
+  credits: 1
+  creditEntity: MMCIndustrialCredit1
+  objective: !type:WGContractErrand
+    package: WGContractCrate
+    count: 1, 2
+    perPackage: 500
+
+- type: wgContract
+  id: WGContractColonyErrandSeed
+  contractor: WGContractorColonyCouncil
+  category: Errand
+  tier: 1
+  title: wg-contract-colony-errand-seed
+  briefing: wg-contract-colony-errand-seed-brief
+  reward: 1500, 2500
+  minutes: 15
+  weight: 1.5
+  # Pays little and leaves a favour owed.
+  favour: true
+  objective: !type:WGContractErrand
+    package: WGContractParcel
+    count: 2, 3
+    perPackage: 400
+
+- type: wgContract
+  id: WGContractAsfErrandSamples
+  contractor: WGContractorAsfResearch
+  category: Errand
+  tier: 1
+  title: wg-contract-asf-errand-samples
+  briefing: wg-contract-asf-errand-samples-brief
+  reward: 2500, 3500
+  minutes: 15
+  weight: 1.5
+  credits: 1
+  creditEntity: WGAsfRewardGrant1
+  objective: !type:WGContractErrand
+    package: WGContractSampleCase
+    count: 1, 2
+    perPackage: 500

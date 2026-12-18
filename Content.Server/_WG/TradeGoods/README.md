@@ -15,7 +15,8 @@ trade crate with the app open names the station paying most for that crate now (
 would refuse it; a hidden market is named only to an underground company's members. Its Prices
 tab groups stations by faction (`marketFactions`, matched by chute). Hidden markets (`hiddenChutes`: PDV Helios and the
 Underground fence) go to a separate Underground tab, and only holders of an `undergroundCompanies` company (PDV and the
-Underground's godfathers and fugitives) are sent them, along with alerts naming them. UI state reaches every client near a PDA, so for those holders the networked state is a public stand-in and the
+Underground's godfathers and fugitives) are sent them, along with alerts naming them, as is anyone holding a
+`WGUndergroundLookComponent` that hasn't run out (a contractor's favour grants one through `GrantUndergroundLook`). UI state reaches every client near a PDA, so for those holders the networked state is a public stand-in and the
 full state goes to the viewers alone (`WGMarketPrivateStateEvent`, kept by the client `WGMarketSystem`). The Sector Exchange speaks on the cargo channel (`Supply`), heard on a headset with the cargo key; lines
 naming a hidden market go only to the underground companies (`WGTradeMarketSystem.Announce`), and a low sale's "best now"
 hint never names one.
@@ -185,7 +186,9 @@ bag is, at the same price (#33, #962).
 - [`Content.Server/_WG/TradeGoods/Commands/WGTradeCommand.cs`](Commands/WGTradeCommand.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGContrabandDropExemptComponent.cs`](Components/WGContrabandDropExemptComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGSpecialCrateComponents.cs`](Components/WGSpecialCrateComponents.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGTradeBuyerCapBonusComponent.cs`](Components/WGTradeBuyerCapBonusComponent.cs)
 - [`Content.Server/_WG/TradeGoods/Components/WGTradeMarketComponent.cs`](Components/WGTradeMarketComponent.cs)
+- [`Content.Server/_WG/TradeGoods/Components/WGUndergroundLookComponent.cs`](Components/WGUndergroundLookComponent.cs)
 - [`Content.Server/_WG/TradeGoods/DispenserSystem.TradeGoods.cs`](DispenserSystem.TradeGoods.cs)
 - [`Content.Server/_WG/TradeGoods/MarketSystem.Materials.cs`](MarketSystem.Materials.cs)
 - [`Content.Server/_WG/TradeGoods/Systems/WGChainRadiationExamineSystem.cs`](Systems/WGChainRadiationExamineSystem.cs)

@@ -534,10 +534,14 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - the map has one UndergroundVend, not four; its roles are wanted, not kill on sight
 - [`Resources/Locale/en-US/_Mono/prototypes/access/accesses.ftl`](../../Resources/Locale/en-US/_Mono/prototypes/access/accesses.ftl): Monolith#4816 shipped the Underground access levels without names
 - [`Resources/Locale/en-US/_Mono/reagents/medicine.ftl`](../../Resources/Locale/en-US/_Mono/reagents/medicine.ftl): dropped a removed species from the description
+- [`Resources/Locale/en-US/_Mono/store/currency-injection.ftl`](../../Resources/Locale/en-US/_Mono/store/currency-injection.ftl): the UN fleet's credit is UNMC; the faction rewrite never calls the TSF the Federation
 - [`Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl`](../../Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl): the uplink had no 5.56 for the Vympel it sells
 - [`Resources/Locale/en-US/_Mono/weapons/gun.ftl`](../../Resources/Locale/en-US/_Mono/weapons/gun.ftl): Caelestinus Expansion I (#675) reverted
 - [`Resources/Locale/en-US/_NF/advertisements/vending/fuelvend.ftl`](../../Resources/Locale/en-US/_NF/advertisements/vending/fuelvend.ftl): the engine is the IRE everywhere else in game, so these lines say IRE too
+- [`Resources/Locale/en-US/_NF/cargo/price-gun-component.ftl`](../../Resources/Locale/en-US/_NF/cargo/price-gun-component.ftl): the UN fleet's credit is UNMC; the faction rewrite never calls the TSF the Federation
+- [`Resources/Locale/en-US/_NF/contraband/contraband-exchange-console.ftl`](../../Resources/Locale/en-US/_NF/contraband/contraband-exchange-console.ftl): the UN fleet's credit is UNMC; the faction rewrite never calls the TSF the Federation
 - [`Resources/Locale/en-US/_NF/shipyard/shipyard-console-component.ftl`](../../Resources/Locale/en-US/_NF/shipyard/shipyard-console-component.ftl): the engine is the IRE everywhere else in game, so these lines say IRE too
+- [`Resources/Locale/en-US/_NF/store/currency.ftl`](../../Resources/Locale/en-US/_NF/store/currency.ftl): the UN fleet's credit; the faction rewrite never calls the TSF the Federation
 - [`Resources/Locale/en-US/ame/components/ame-controller-component.ftl`](../../Resources/Locale/en-US/ame/components/ame-controller-component.ftl): the engine is the IRE everywhere else in game, so these lines say IRE too
 - [`Resources/Locale/en-US/cargo/bounties.ftl`](../../Resources/Locale/en-US/cargo/bounties.ftl): the engine is the IRE everywhere else in game, so these lines say IRE too
 - [`Resources/Locale/en-US/construction/conditions/wallmount.ftl`](../../Resources/Locale/en-US/construction/conditions/wallmount.ftl): say the ghost must face the builder, the usual reason a wallmount is refused
@@ -714,6 +718,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_NF/Entities/Objects/Consumable/Food/meals.yml`](../../Resources/Prototypes/_NF/Entities/Objects/Consumable/Food/meals.yml): OwO accent removed
 - [`Resources/Prototypes/_NF/Entities/Objects/Devices/door_remote.yml`](../../Resources/Prototypes/_NF/Entities/Objects/Devices/door_remote.yml): Halcyon doors read the Tsfmc tag since the access refactor, which Security no longer holds
 - [`Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml`](../../Resources/Prototypes/_NF/Entities/Objects/Specific/chemical-containers.yml): one map key in both hands crashed Resomi clients; SolutionContainerVisuals adds the fill
+- [`Resources/Prototypes/_NF/Entities/Objects/Specific/security.yml`](../../Resources/Prototypes/_NF/Entities/Objects/Specific/security.yml): the UN fleet's credit; the faction rewrite never calls the TSF the Federation
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/misc.yml`](../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/Ammunition/Projectiles/misc.yml): a flare that lands inside a wall still lights the room
 - [`Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/expedition_guns.yml`](../../Resources/Prototypes/_NF/Entities/Objects/Weapons/Guns/expedition_guns.yml): was WeaponSubMachineGunTypewriter, class-3 contraband since Monolith#4816
 - [`Resources/Prototypes/_NF/Entities/Stations/nanotrasen.yml`](../../Resources/Prototypes/_NF/Entities/Stations/nanotrasen.yml): TSFMC Industry and ASF Lantern Post spawn crew, whose IDs had no record to key ship doors to
@@ -721,6 +726,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_tabletop.yml`](../../Resources/Prototypes/_NF/Entities/Structures/Machines/Computers/computers_tabletop.yml)
   - the access refactor took the payroll console from Fireteam Leaders
   - Medical Dispatch staff are Colonial since Monolith#4807
+- [`Resources/Prototypes/_NF/Entities/Structures/Machines/contraband_pallet.yml`](../../Resources/Prototypes/_NF/Entities/Structures/Machines/contraband_pallet.yml): the UN fleet's credit; the faction rewrite never calls the TSF the Federation
 - [`Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/suit_storage_wall.yml`](../../Resources/Prototypes/_NF/Entities/Structures/Storage/Closets/suit_storage_wall.yml): Update wall-mounted suit storage sprites, name, description and sounds.
 - [`Resources/Prototypes/_NF/Events/events.yml`](../../Resources/Prototypes/_NF/Events/events.yml)
   - gas leak event disabled
@@ -740,6 +746,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_NF/Smuggling/report_message_sets.yml`](../../Resources/Prototypes/_NF/Smuggling/report_message_sets.yml)
   - PDV pack, TSF pod report 2 min later
   - PDV pack, tighter PDV pod coordinates
+- [`Resources/Prototypes/_NF/Stacks/Materials/crystals.yml`](../../Resources/Prototypes/_NF/Stacks/Materials/crystals.yml): the UN fleet's credit; the faction rewrite never calls the TSF the Federation
 - [`Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml`](../../Resources/Prototypes/_Shitmed/Body/Organs/cybernetic.yml): priced as a printed part, not the 4500 harvested organ it inherits
 - [`Resources/Prototypes/_Shitmed/Entities/Objects/Devices/Circuitboards/Machine/production.yml`](../../Resources/Prototypes/_Shitmed/Entities/Objects/Devices/Circuitboards/Machine/production.yml): a machine part under stackRequirements can't be inserted; the frame reads parts from requirements
 - [`Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml`](../../Resources/Prototypes/_StarLight/Entities/Mobs/Species/felionoid.yml): OwO accent removed
@@ -752,6 +759,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - Adds colorable station rep cap for vagrants
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/engivend.yml`](../../Resources/Prototypes/Catalog/VendingMachines/Inventories/engivend.yml): radiation suits buyable from the EngiVend
 - [`Resources/Prototypes/Damage/modifier_sets.yml`](../../Resources/Prototypes/Damage/modifier_sets.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/Datasets/ion_storm.yml`](../../Resources/Prototypes/Datasets/ion_storm.yml): the UN fleet's credit; the faction rewrite never calls the TSF the Federation
 - [`Resources/Prototypes/Entities/Clothing/Back/specific.yml`](../../Resources/Prototypes/Entities/Clothing/Back/specific.yml): Frontier hid ClothingBackpack, so it was never a valid chameleon pick and the menu got no state
 - [`Resources/Prototypes/Entities/Clothing/Head/hardsuit-helmets.yml`](../../Resources/Prototypes/Entities/Clothing/Head/hardsuit-helmets.yml): Caelestinus Expansion I (#675) reverted
 - [`Resources/Prototypes/Entities/Clothing/Head/hoods.yml`](../../Resources/Prototypes/Entities/Clothing/Head/hoods.yml)
@@ -818,6 +826,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - the explosion popup shows only when it explodes
 - [`Resources/Prototypes/Shaders/displacement.yml`](../../Resources/Prototypes/Shaders/displacement.yml): wizden#38042, displacement without the stencil test, which hid displaced layers in UI sprite views
 - [`Resources/Prototypes/Tiles/floors.yml`](../../Resources/Prototypes/Tiles/floors.yml): ships have ordinary plating, where brass floors could not be laid
+- [`Resources/ServerInfo/_Mono/Guidebook/Factions/underground.xml`](../../Resources/ServerInfo/_Mono/Guidebook/Factions/underground.xml): the UN fleet's credit is UNMC; the faction rewrite never calls the TSF the Federation
 - [`Resources/ServerInfo/_Mono/Guidebook/Robotics/s2mechs.xml`](../../Resources/ServerInfo/_Mono/Guidebook/Robotics/s2mechs.xml): says the frames are slow under gravity
 - [`Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.xml`](../../Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.xml)
   - fixed broken link, was MonolithRuleRoleplayEightSafeZones
@@ -866,6 +875,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - was 16
   - rule colours readable on light and dark backgrounds
 - [`Resources/ServerInfo/_Mono/Guidebook/Shipyard/MotleyAnne.xml`](../../Resources/ServerInfo/_Mono/Guidebook/Shipyard/MotleyAnne.xml): the engine is the IRE everywhere else in game
+- [`Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml`](../../Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml): the UN fleet's credit; the faction rewrite never calls the TSF the Federation
 - [`Resources/ServerInfo/_NF/Guidebook/Rules/FrontierRuleset.xml`](../../Resources/ServerInfo/_NF/Guidebook/Rules/FrontierRuleset.xml)
   - was Monolith Station Rules
   - rule colours readable on light and dark backgrounds

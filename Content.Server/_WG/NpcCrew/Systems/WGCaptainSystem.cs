@@ -198,7 +198,7 @@ public sealed partial class WGCaptainSystem : EntitySystem
         var current = duty.ResumeOrder ?? duty.Orders;
         var orbiting = current == WGPilotOrder.Loiter && duty.OrbitKind == WGCrewObjectiveKind.Attack
             ? duty.LoiterCenter?.EntityId : null;
-        var threat = PickThreat(course.Grid, course.Group, orbiting);
+        var threat = PickThreat(course.Grid, course.Group, orbiting, duty.FocusTarget);
         if (threat is { } ship ? orbiting == ship : current == WGPilotOrder.Hold)
             return;
 
@@ -264,8 +264,11 @@ public sealed partial class WGCaptainSystem : EntitySystem
         finally { _changingOrders = false; }
     }
 
-    /// <summary>The nearest hostile ship on the crew's map, keeping the one orbited unless another is much nearer.</summary>
-    private EntityUid? PickThreat(EntityUid grid, string group, EntityUid? orbiting)
+    /// <summary>
+    /// The nearest hostile ship on the crew's map, keeping the one orbited unless another is much nearer. A ship its
+    /// pack has agreed to fight together comes first while it is still a threat.
+    /// </summary>
+    private EntityUid? PickThreat(EntityUid grid, string group, EntityUid? orbiting, EntityUid? focus = null)
     {
         var position = _transform.GetWorldPosition(grid);
         EntityUid? nearest = null;
@@ -273,6 +276,9 @@ public sealed partial class WGCaptainSystem : EntitySystem
         var orbitedDistance = float.MaxValue;
         foreach (var ship in _alerts.GetHostileShips(grid, group))
         {
+            if (ship == focus)
+                return ship;
+
             var distance = (_transform.GetWorldPosition(ship) - position).LengthSquared();
             if (ship == orbiting)
                 orbitedDistance = distance;

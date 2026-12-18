@@ -36,6 +36,12 @@ public sealed partial class TraderShopWindow : FancyWindow
     /// <summary>The customer bought the basket: item prototype to count.</summary>
     public event Action<Dictionary<string, int>>? OnPurchasePressed;
 
+    /// <summary>The basket changed, so the server is asked what it costs as one purchase, numbered by the ask.</summary>
+    public event Action<Dictionary<string, int>, int>? OnBasketChanged;
+
+    /// <summary>The latest quote ask; older answers are ignored.</summary>
+    private int _ask;
+
     public TraderShopWindow()
     {
         RobustXamlLoader.Load(this);
@@ -203,6 +209,21 @@ public sealed partial class TraderShopWindow : FancyWindow
             ("amount", BankSystemExtensions.ToSpesoString(total)));
 
         PurchaseButton.Disabled = _basket.Count == 0;
+
+        // The item prices are each quoted alone; a discount's cap over the whole basket can make the real total higher.
+        _ask++;
+        if (_basket.Count > 0)
+            OnBasketChanged?.Invoke(new Dictionary<string, int>(_basket), _ask);
+    }
+
+    /// <summary>Shows the server's total for the basket, if it answers the latest ask.</summary>
+    public void SetQuote(int total, int ask)
+    {
+        if (ask != _ask || total < 0 || _basket.Count == 0)
+            return;
+
+        TotalLabel.Text = Loc.GetString("trader-shop-total",
+            ("amount", BankSystemExtensions.ToSpesoString(total)));
     }
 
     #endregion

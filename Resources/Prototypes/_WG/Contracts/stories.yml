@@ -1,0 +1,269 @@
+# Contract stories: chapters are wgContract templates with weight 0, saved per character. requires, admin and sector
+# gate or broadcast a story (sector events run with contractsector). See the module README.
+
+# A new player's first hours: a job on foot, a purchase, a ship, a run, a salvage and a landing.
+- type: wgContractStory
+  id: WGStoryFirstSteps
+  name: wg-story-first-steps
+  description: wg-story-first-steps-desc
+  ending: wg-story-first-steps-ending
+  contractor: WGContractorCaelPort
+  order: 0
+  newcomerHours: 8
+  reward: 30000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorCaelPort: 250
+  chapters:
+  - contract: WGContractFirstStepsPlaza
+    title: wg-story-first-steps-1
+    debrief: wg-story-first-steps-debrief-1
+  - contract: WGContractFirstStepsTools
+    title: wg-story-first-steps-2
+    debrief: wg-story-first-steps-debrief-2
+  - contract: WGContractFirstStepsLaunch
+    title: wg-story-first-steps-3
+    debrief: wg-story-first-steps-debrief-3
+  - contract: WGContractFirstStepsRun
+    title: wg-story-first-steps-4
+    debrief: wg-story-first-steps-debrief-4
+  - contract: WGContractFirstStepsSalvage
+    title: wg-story-first-steps-5
+    debrief: wg-story-first-steps-debrief-5
+  - contract: WGContractFirstStepsLanding
+    title: wg-story-first-steps-6
+    debrief: wg-story-first-steps-debrief-6
+
+# A courier skiff's lost mail, and the letters still owed to the people they were written to.
+- type: wgContractStory
+  id: WGStoryDeadLetters
+  name: wg-story-dead-letters
+  description: wg-story-dead-letters-desc
+  ending: wg-story-dead-letters-ending
+  contractor: WGContractorCaelPort
+  order: 1
+  reward: 25000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorCaelPort: 300
+  chapters:
+  - contract: WGContractDeadLettersSack
+    title: wg-story-dead-letters-1
+    debrief: wg-story-dead-letters-debrief-1
+  - contract: WGContractDeadLettersRound
+    title: wg-story-dead-letters-2
+    debrief: wg-story-dead-letters-debrief-2
+  - contract: WGContractDeadLettersLast
+    title: wg-story-dead-letters-3
+    debrief: wg-story-dead-letters-debrief-3
+
+# The UN-TSF's standing orders, taught one at a time to a new marine. Members only, by the contractor's companies.
+- type: wgContractStory
+  id: WGStoryTsfStandingOrders
+  name: wg-story-tsf
+  description: wg-story-tsf-desc
+  ending: wg-story-tsf-ending
+  contractor: WGContractorTSFRequisitions
+  order: 10
+  reward: 50000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorTSFRequisitions: 500
+  chapters:
+  - contract: WGContractTsfStoryReport
+    title: wg-story-tsf-1
+    debrief: wg-story-tsf-debrief-1
+  - contract: WGContractTsfStoryArmoury
+    title: wg-story-tsf-2
+    debrief: wg-story-tsf-debrief-2
+  - contract: WGContractTsfStoryLanes
+    title: wg-story-tsf-3
+    debrief: wg-story-tsf-debrief-3
+  - contract: WGContractTsfStoryRelay
+    title: wg-story-tsf-4
+    debrief: wg-story-tsf-debrief-4
+  - contract: WGContractTsfStoryNames
+    title: wg-story-tsf-5
+    debrief: wg-story-tsf-debrief-5
+
+# The Sultan's three directives, taught to a new Rahkshan. Members only, by the contractor's companies.
+- type: wgContractStory
+  id: WGStoryPdvHold
+  name: wg-story-pdv
+  description: wg-story-pdv-desc
+  ending: wg-story-pdv-ending
+  contractor: WGContractorPDVQuartermaster
+  order: 11
+  reward: 50000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorPDVQuartermaster: 500
+  chapters:
+  - contract: WGContractPdvStoryReport
+    title: wg-story-pdv-1
+    debrief: wg-story-pdv-debrief-1
+  - contract: WGContractPdvStoryJarrah
+    title: wg-story-pdv-2
+    debrief: wg-story-pdv-debrief-2
+  - contract: WGContractPdvStoryHold
+    title: wg-story-pdv-3
+    debrief: wg-story-pdv-debrief-3
+  - contract: WGContractPdvStoryHeretics
+    title: wg-story-pdv-4
+    debrief: wg-story-pdv-debrief-4
+  - contract: WGContractPdvStoryMissing
+    title: wg-story-pdv-5
+    debrief: wg-story-pdv-debrief-5
+
+# The Union's place in the sector, taught to a new comrade at Camelot. Members only, by the contractor's companies.
+- type: wgContractStory
+  id: WGStoryUsspTurnedCups
+  name: wg-story-ussp
+  description: wg-story-ussp-desc
+  ending: wg-story-ussp-ending
+  contractor: WGContractorUSSPCommissariat
+  order: 12
+  reward: 50000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorUSSPCommissariat: 500
+  chapters:
+  - contract: WGContractUsspStoryBread
+    title: wg-story-ussp-1
+    debrief: wg-story-ussp-debrief-1
+  - contract: WGContractUsspStoryConvoy
+    title: wg-story-ussp-2
+    debrief: wg-story-ussp-debrief-2
+  - contract: WGContractUsspStoryAid
+    title: wg-story-ussp-3
+    debrief: wg-story-ussp-debrief-3
+  - contract: WGContractUsspStoryLanes
+    title: wg-story-ussp-4
+    debrief: wg-story-ussp-debrief-4
+  - contract: WGContractUsspStoryLyonesse
+    title: wg-story-ussp-5
+    debrief: wg-story-ussp-debrief-5
+
+# The Federation council's three asks, and the errand nobody advertises, taught at Lantern Post. Members only.
+- type: wgContractStory
+  id: WGStoryAsfLanternPost
+  name: wg-story-asf
+  description: wg-story-asf-desc
+  ending: wg-story-asf-ending
+  contractor: WGContractorAsfResearch
+  order: 13
+  reward: 50000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorAsfResearch: 500
+  chapters:
+  - contract: WGContractAsfStoryDock
+    title: wg-story-asf-1
+    debrief: wg-story-asf-debrief-1
+  - contract: WGContractAsfStorySurvey
+    title: wg-story-asf-2
+    debrief: wg-story-asf-debrief-2
+  - contract: WGContractAsfStoryData
+    title: wg-story-asf-3
+    debrief: wg-story-asf-debrief-3
+  - contract: WGContractAsfStoryPresence
+    title: wg-story-asf-4
+    debrief: wg-story-asf-debrief-4
+  - contract: WGContractAsfStoryFallowstone
+    title: wg-story-asf-5
+    debrief: wg-story-asf-debrief-5
+
+# What the Stellar Blessing's settlers need, ending at their first shelter on Verda. TSF civilians only.
+- type: wgContractStory
+  id: WGStoryColonySettlement
+  name: wg-story-colony
+  description: wg-story-colony-desc
+  ending: wg-story-colony-ending
+  contractor: WGContractorColonyCouncil
+  order: 14
+  reward: 50000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorColonyCouncil: 500
+  chapters:
+  - contract: WGContractColonyStoryRations
+    title: wg-story-colony-1
+    debrief: wg-story-colony-debrief-1
+  - contract: WGContractColonyStoryClinic
+    title: wg-story-colony-2
+    debrief: wg-story-colony-debrief-2
+  - contract: WGContractColonyStorySeeds
+    title: wg-story-colony-3
+    debrief: wg-story-colony-debrief-3
+  - contract: WGContractColonyStoryGround
+    title: wg-story-colony-4
+    debrief: wg-story-colony-debrief-4
+  - contract: WGContractColonyStoryShelter
+    title: wg-story-colony-5
+    debrief: wg-story-colony-debrief-5
+
+# The Viper Group's three rules and the guns it wants back, taught to a new Viper. Members only.
+- type: wgContractStory
+  id: WGStoryVGToTheLetter
+  name: wg-story-vg
+  description: wg-story-vg-desc
+  ending: wg-story-vg-ending
+  contractor: WGContractorViperGroup
+  order: 15
+  reward: 50000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorViperGroup: 500
+  chapters:
+  - contract: WGContractVGStoryDelivery
+    title: wg-story-vg-1
+    debrief: wg-story-vg-debrief-1
+  - contract: WGContractVGStoryLetter
+    title: wg-story-vg-2
+    debrief: wg-story-vg-debrief-2
+  - contract: WGContractVGStoryProtection
+    title: wg-story-vg-3
+    debrief: wg-story-vg-debrief-3
+  - contract: WGContractVGStoryGuns
+    title: wg-story-vg-4
+    debrief: wg-story-vg-debrief-4
+  - contract: WGContractVGStoryFangs
+    title: wg-story-vg-5
+    debrief: wg-story-vg-debrief-5
+
+- type: wgContractStory
+  id: WGStoryMMCGoodForBusiness
+  name: wg-story-mmc
+  description: wg-story-mmc-desc
+  ending: wg-story-mmc-ending
+  contractor: WGContractorMMCOperations
+  order: 16
+  reward: 50000
+  rewards:
+    favours: 1
+    standing:
+      WGContractorMMCOperations: 500
+  chapters:
+  - contract: WGContractMmcStoryInduction
+    title: wg-story-mmc-1
+    debrief: wg-story-mmc-debrief-1
+  - contract: WGContractMmcStoryQuota
+    title: wg-story-mmc-2
+    debrief: wg-story-mmc-debrief-2
+  - contract: WGContractMmcStoryCustomer
+    title: wg-story-mmc-3
+    debrief: wg-story-mmc-debrief-3
+  - contract: WGContractMmcStoryWarranty
+    title: wg-story-mmc-4
+    debrief: wg-story-mmc-debrief-4
+  - contract: WGContractMmcStoryDebt
+    title: wg-story-mmc-5
+    debrief: wg-story-mmc-debrief-5

@@ -49,6 +49,10 @@ public sealed class WGContract
     /// <summary>Where a bounty or recovery target is placed; fixed at accepting.</summary>
     public MapCoordinates? Site;
 
+    /// <summary>The circle a space site is picked in, rolled when the offer is posted so the board's map can show it.</summary>
+    public MapCoordinates? Area;
+    public float AreaRadius;
+
     public NetUserId? User;
     public string Character = string.Empty;
 
@@ -133,6 +137,16 @@ public sealed class WGContract
     /// <summary>The player whose crew alone may see and take this offer: the next link of a chain.</summary>
     public NetUserId? ReservedFor;
 
+    /// <summary>The character of <see cref="ReservedFor"/> alone who may see and take it: a story chapter.</summary>
+    public string? ReservedCharacter;
+
+    /// <summary>The story this is a chapter of, and which chapter, from 0.</summary>
+    public string? Story;
+    public int Chapter;
+
+    /// <summary>A destination pad for an errand on foot.</summary>
+    public EntityUid? Pad;
+
     /// <summary>Courier distance in metres, for the pay and the board.</summary>
     public float Distance;
 
@@ -141,6 +155,65 @@ public sealed class WGContract
 
     /// <summary>Target ships already labelled with who holds the contract.</summary>
     public HashSet<EntityUid> Claimed = new();
+
+    /// <summary>The complication rolled when it was taken, by its index in the template's twists; whether it has fired.</summary>
+    public int? Twist;
+    public bool TwistFired;
+
+    /// <summary>The ships a fired ambush sent in, withdrawn once the contract ends.</summary>
+    public EntityUid? TwistEncounter;
+
+    /// <summary>Bonus objectives lost so far: a crew member died, or the cargo was damaged.</summary>
+    public bool CrewDied;
+    public bool CargoDamaged;
+
+    /// <summary>Crew members already dead when it was taken, who do not cost the no-deaths bonus.</summary>
+    public HashSet<EntityUid> DeadAtStart = new();
+
+    /// <summary>The bonus objectives met, by index in the template's bonuses, settled when it was completed.</summary>
+    public HashSet<int> BonusesMet = new();
+
+    /// <summary>The rival buyer's station, found when it was taken, and whether the cargo was sold there instead.</summary>
+    public EntityUid? RivalStation;
+    public bool SoldToRival;
+
+    /// <summary>A staged contract's current stage, from 0, and whether it has just been done and waits to move on.</summary>
+    public int Stage;
+    public bool StageDone;
+
+    /// <summary>The board it was taken at, where a later stage's cargo is left.</summary>
+    public EntityUid? StartBoard;
+
+    /// <summary>The circle sightings have narrowed the target to, while it is not yet pinned down, and the next sighting.</summary>
+    public MapCoordinates? ClueCentre;
+    public float ClueRadius;
+    public TimeSpan NextClue;
+
+    /// <summary>Until when a newly posted offer is shown only to ranks given a first look at their contractor's work.</summary>
+    public TimeSpan FirstLookUntil;
+
+    /// <summary>The character a favour holds the offer for, until <see cref="HeldUntil"/>.</summary>
+    public WGContractHolder? HeldFor;
+    public TimeSpan HeldUntil;
+
+    /// <summary>A title and briefing an admin wrote for this offer in place of its template's.</summary>
+    public string? CustomTitle;
+    public string? CustomBriefing;
+
+    /// <summary>Whether an admin posted it by hand for an event, so no favour swaps it off the board.</summary>
+    public bool AdminPosted;
+
+    /// <summary>Whether it is the next step of a chain, kept for the crew that finished the last one.</summary>
+    public bool FollowUp;
+
+    /// <summary>Whether a favour has already added time to it.</summary>
+    public bool Extended;
+
+    /// <summary>Whether a favour has already raised its pay.</summary>
+    public bool Raised;
+
+    /// <summary>What the client's raise multiplies the pay by, which a sale to its rival doesn't earn.</summary>
+    public float RaiseFactor = 1f;
 }
 
 /// <summary>A character: the player and the name they play under.</summary>

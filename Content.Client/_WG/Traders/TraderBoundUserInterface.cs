@@ -38,6 +38,7 @@ public sealed class TraderBoundUserInterface : BoundUserInterface
             _shop = this.CreateWindow<TraderShopWindow>();
             _shop.Title = Loc.GetString("trader-shop-window-title");
             _shop.OnPurchasePressed += items => SendMessage(new TraderShopCheckoutMessage(items));
+            _shop.OnBasketChanged += (items, ask) => SendMessage(new TraderShopQuoteMessage(items, ask));
             return;
         }
 
@@ -63,6 +64,8 @@ public sealed class TraderBoundUserInterface : BoundUserInterface
 
         if (message is TraderShopCheckoutResultMessage { Success: true })
             _shop?.ClearBasket();
+        else if (message is TraderShopQuoteResultMessage quote)
+            _shop?.SetQuote(quote.Total, quote.Ask);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

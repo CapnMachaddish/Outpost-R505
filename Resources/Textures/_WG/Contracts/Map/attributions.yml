@@ -1,0 +1,9 @@
+- files: ["kyphrus.png", "starfield.png", "coda_static.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Wolfgate contract board map art. Kyphrus is from the game's WGBlackHole shader."
+  source: "https://github.com/VanguardControl/Wolfgate"
+
+- files: ["fervidus.png", "merak.png", "verda.png", "aerumna.png", "thrascias.png", "carcinoma.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Wolfgate contract board map art, from the Far Horizons planet shaders (Monolith PR #4459, Eris Planets)."
+  source: "https://github.com/VanguardControl/Wolfgate"

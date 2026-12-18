@@ -1,0 +1,37 @@
+# Careers: lines of work the board can show one at a time, each grouping the contract categories it covers.
+# Builder and Rescue, in the design doc, wait on contract kinds of their own.
+
+- type: wgContractCareer
+  id: WGContractCareerHauler
+  name: wg-contract-career-hauler
+  color: "#d9b26f"
+  categories: [ Delivery, Hauling, Supply ]
+  order: 0
+
+- type: wgContractCareer
+  id: WGContractCareerProspector
+  name: wg-contract-career-prospector
+  color: "#c47f52"
+  categories: [ Mining ]
+  order: 1
+
+- type: wgContractCareer
+  id: WGContractCareerSalvager
+  name: wg-contract-career-salvager
+  color: "#8fa3b8"
+  categories: [ Salvage ]
+  order: 2
+
+- type: wgContractCareer
+  id: WGContractCareerSurveyor
+  name: wg-contract-career-surveyor
+  color: "#79c98f"
+  categories: [ Science ]
+  order: 3
+
+- type: wgContractCareer
+  id: WGContractCareerMarshal
+  name: wg-contract-career-marshal
+  color: "#d65d5d"
+  categories: [ Bounty, Escort ]
+  order: 4

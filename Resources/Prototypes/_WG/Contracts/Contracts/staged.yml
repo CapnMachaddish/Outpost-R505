@@ -1,0 +1,201 @@
+# Staged contracts: several objectives in turn, each stage with its own site, waypoint and share of the pay.
+
+- type: wgContract
+  id: WGContractMarshalRaiderTrail
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshal-raider-trail
+  briefing: wg-contract-marshal-raider-trail-brief
+  reward: 62000, 76000
+  minutes: 80
+  crewBonus: 0.25
+  weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractStages
+    stages:
+    - name: wg-contract-stage-raider-trail
+      pay: 0.3
+      objective: !type:WGContractSweep
+        points: 3, 3
+        minDistance: 3000
+        maxDistance: 5000
+    - name: wg-contract-stage-raider-strike
+      objective: !type:WGContractBounty
+        encounters: [ WGContractTargetRaiderPair ]
+        minDistance: 7500
+        maxDistance: 12000
+
+- type: wgContract
+  id: WGContractLabDerelictSample
+  contractor: WGContractorAnomalousLab
+  category: Science
+  tier: 3
+  title: wg-contract-lab-derelict-sample
+  briefing: wg-contract-lab-derelict-sample-brief
+  reward: 58000, 70000
+  minutes: 80
+  crewBonus: 0.25
+  weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractStages
+    stages:
+    - name: wg-contract-stage-derelict-survey
+      pay: 0.5
+      objective: !type:WGContractSurvey
+        count: 1, 2
+        minDistance: 2500
+        maxDistance: 4000
+        stationClearance: 2000
+        anomalies: [ AnomalyGravity, AnomalyElectricity, AnomalyIce, AnomalyBluespace ]
+        wrecks:
+        - /Maps/Salvage/small-1.yml
+        - /Maps/Salvage/small-2.yml
+        - /Maps/Salvage/medium-crashed-shuttle.yml
+    - name: wg-contract-stage-derelict-sample
+      objective: !type:WGContractRecovery
+        item: WGContractAnomalySample
+        to: Contractor
+        minDistance: 3000
+        maxDistance: 5000
+        wrecks:
+        - /Maps/Salvage/small-3.yml
+        - /Maps/Salvage/small-ai-survey-drone.yml
+
+- type: wgContract
+  id: WGContractPortManifestRun
+  contractor: WGContractorCaelPort
+  category: Salvage
+  tier: 2
+  title: wg-contract-port-manifest-run
+  briefing: wg-contract-port-manifest-run-brief
+  reward: 30000, 38000
+  minutes: 70
+  crewBonus: 0.25
+  weight: 1
+  bonuses:
+  - !type:WGContractBonusFast {}
+  objective: !type:WGContractStages
+    stages:
+    - name: wg-contract-stage-manifest-recover
+      pay: 0.6
+      objective: !type:WGContractRecovery
+        item: WGContractCargoManifest
+        to: Board
+        minDistance: 3500
+        maxDistance: 5500
+        wrecks:
+        - /Maps/Salvage/small-ship-1.yml
+        - /Maps/Salvage/small-syndicate.yml
+    - name: wg-contract-stage-manifest-deliver
+      objective: !type:WGContractCourier
+        package: WGContractParcel
+        from: Board
+        to: Other
+        destinations: [ WGContractorSevastopol, WGContractorMMC ]
+
+# Group fights in stages.
+
+- type: wgContract
+  id: WGContractMarshalsNestRaid
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 4
+  title: wg-contract-marshals-nest-raid
+  briefing: wg-contract-marshals-nest-raid-brief
+  reward: 126000, 150500
+  deposit: 6000
+  minutes: 100
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 0.5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractStages
+    stages:
+    - name: wg-contract-stage-nest-logs
+      pay: 0.35
+      objective: !type:WGContractDownload
+        duration: 200
+        waveInterval: 55
+        minDistance: 3500
+        maxDistance: 6000
+        waves:
+        - entity: MobSyndicateFootsoldier
+          count: 1, 2
+        wrecks:
+        - /Maps/Salvage/medium-pirate.yml
+        - /Maps/Salvage/security-chunk.yml
+    - name: wg-contract-stage-nest-pack
+      objective: !type:WGContractBounty
+        encounters: [ WGContractTargetWolfpack ]
+        minDistance: 9000
+        maxDistance: 14000
+
+- type: wgContract
+  id: WGContractPortBlockadeBreak
+  contractor: WGContractorCaelPort
+  category: Bounty
+  tier: 4
+  title: wg-contract-port-blockade-break
+  briefing: wg-contract-port-blockade-break-brief
+  reward: 154000, 182000
+  deposit: 8000
+  minutes: 110
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.4
+  minPlayers: 5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractStages
+    stages:
+    - name: wg-contract-stage-blockade-clear
+      pay: 0.8
+      objective: !type:WGContractBounty
+        encounters: [ WGContractTargetBlockade ]
+        minDistance: 9000
+        maxDistance: 14000
+    - name: wg-contract-stage-blockade-relief
+      objective: !type:WGContractCourier
+        package: WGContractFreightSupplies
+        count: 2, 3
+        from: Board
+        to: Other
+        destinations: [ WGContractorSevastopol, WGContractorMMC, WGContractorAnomalousLab ]
+
+- type: wgContract
+  id: WGContractMMCClaimDefence
+  contractor: WGContractorMMC
+  category: Bounty
+  tier: 2
+  title: wg-contract-mmc-claim-defence
+  briefing: wg-contract-mmc-claim-defence-brief
+  reward: 38500, 47600
+  deposit: 1500
+  minutes: 80
+  crewBonus: 0.25
+  weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractStages
+    stages:
+    - name: wg-contract-stage-claim-buoys
+      pay: 0.3
+      objective: !type:WGContractDeploy
+        buoy: WGContractSensorBuoy
+        points: 3, 3
+        minDistance: 3000
+        maxDistance: 5000
+    - name: wg-contract-stage-claim-hold
+      # Held where its buoys went.
+      sameArea: true
+      objective: !type:WGContractPicket
+        encounters: [ WGContractTargetWreckers ]
+        duration: 360
+        range: 400
+        minDistance: 3000
+        maxDistance: 5000
+        latticeClearance: 0

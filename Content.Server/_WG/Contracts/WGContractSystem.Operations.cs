@@ -60,7 +60,7 @@ public sealed partial class WGContractSystem
     private bool? TryRollOperation(WGContract contract, WGContractPrototype template, Dictionary<string, EntityUid> homes,
         EntityUid board, string boardTag)
     {
-        switch (template.Objective)
+        switch (Objective(contract))
         {
             case WGContractMailRun mail:
             {
@@ -100,7 +100,7 @@ public sealed partial class WGContractSystem
             case WGContractPicket picket:
             {
                 var options = picket.Encounters.Where(id => _proto.HasIndex(id)).ToList();
-                if (options.Count == 0 || !SiteAvailable(contract.Home, picket.MinDistance, picket.MaxDistance, picket.StationClearance))
+                if (options.Count == 0 || !SiteAvailable(contract.Home, picket.MinDistance, picket.MaxDistance, picket.StationClearance, picket.LatticeClearance))
                     return false;
 
                 contract.Encounter = _random.Pick(options);
@@ -189,14 +189,14 @@ public sealed partial class WGContractSystem
     /// <summary>Whether an offered hunt's quarry has gone, or fallen below the hunt's least worth, before anyone took it.</summary>
     private bool QuarryLost(WGContract contract)
     {
-        return _proto.Index(contract.Prototype).Objective is WGContractHunt hunt
+        return Objective(contract) is WGContractHunt hunt
                && (contract.Quarry is not { } quarry || Cleared(quarry) || RawWorth(quarry) < hunt.MinWorth);
     }
 
     /// <summary>Sets a hunt's pay from what its quarry is worth now: while it is offered, and once more when taken.</summary>
     private void PriceHunt(WGContract contract)
     {
-        if (_proto.Index(contract.Prototype).Objective is not WGContractHunt hunt || contract.Quarry is not { } quarry
+        if (Objective(contract) is not WGContractHunt hunt || contract.Quarry is not { } quarry
             || Cleared(quarry))
             return;
 
@@ -219,7 +219,7 @@ public sealed partial class WGContractSystem
 
     private bool RollWreck(WGContract contract, List<Robust.Shared.Utility.ResPath> wrecks, float min, float max, float clearance)
     {
-        if (_proto.Index(contract.Prototype).Objective.Planet is { } planet)
+        if (Objective(contract).Planet is { } planet)
             return RollPlanet(contract, planet);
 
         // A crowded sector posts no wreck it couldn't place.
@@ -270,7 +270,7 @@ public sealed partial class WGContractSystem
             }
             case WGContractPicket picket:
             {
-                if (PickSite(contract.Home, picket.MinDistance, picket.MaxDistance, picket.StationClearance) is not { } site)
+                if (PickSite(contract, picket.MinDistance, picket.MaxDistance, picket.StationClearance) is not { } site)
                     return false;
 
                 contract.Site = site;
@@ -380,7 +380,7 @@ public sealed partial class WGContractSystem
     {
         for (var attempt = 0; attempt < contract.Count * 6 && contract.Points.Count < contract.Count; attempt++)
         {
-            if (PickSite(contract.Home, min, max, 1000f, quiet: true) is not { } point
+            if (PickSite(contract, min, max, PointClearance, quiet: true) is not { } point
                 || contract.Points.Any(p => (p.Position - point.Position).Length() < SweepSpacing))
                 continue;
 
@@ -710,11 +710,12 @@ public sealed partial class WGContractSystem
             return false;
 
         var tier = _proto.Index(contract.Prototype).Tier;
+        var crew = CrewBodies(contract);
         for (var attempt = 0; attempt < 8; attempt++)
         {
-            var from = site.Position + _random.NextAngle().ToVec() * picket.RaiderDistance;
-            if (!_scheduler.IsClearSpace(site.MapId, from, RaiderClearance, 0f)
-                || !_encounters.TrySpawn(encounterProto, new MapCoordinates(from, site.MapId), out var encounter, offBudget: true, tier: tier))
+            var from = new MapCoordinates(site.Position + _random.NextAngle().ToVec() * picket.RaiderDistance, site.MapId);
+            if (!_scheduler.IsClearSpace(site.MapId, from.Position, RaiderClearance, 0f) || BystanderNear(from, crew)
+                || !_encounters.TrySpawn(encounterProto, from, out var encounter, offBudget: true, tier: tier))
                 continue;
 
             contract.EncounterEntity = encounter;
@@ -753,7 +754,7 @@ public sealed partial class WGContractSystem
     /// <summary>Sends a picket's surviving raiders away once the contract is over.</summary>
     private void WithdrawRaiders(WGContract contract)
     {
-        if (_proto.Index(contract.Prototype).Objective is WGContractPicket && contract.EncounterEntity is { } encounter
+        if (Objective(contract) is WGContractPicket && contract.EncounterEntity is { } encounter
             && !TerminatingOrDeleted(encounter))
             _encounters.Resolve(encounter, WGEncounterResolution.Completed);
     }
@@ -853,12 +854,12 @@ public sealed partial class WGContractSystem
                 view.Objectives.Add(new WGContractObjectiveView(Loc.GetString("wg-contract-objective-construct",
                     ("count", contract.Count), ("done", contract.Delivered)), active && contract.Delivered >= contract.Count));
                 break;
-            case WGContractClear:
+            case WGContractClear clear:
                 view.Site = WGContractSite.Space;
                 view.Location = Loc.GetString("wg-contract-location-derelict", ("home", home), ("km", km), ("active", active));
-                view.Objectives.Add(new WGContractObjectiveView(Loc.GetString("wg-contract-objective-clear",
+                view.Objectives.Add(new WGContractObjectiveView(Loc.GetString(clear.Objective ?? "wg-contract-objective-clear",
                     ("done", contract.Targets.Count(Cleared)), ("count", contract.Count),
-                    ("planet", _proto.Index(contract.Prototype).Objective.Planet != null)), false));
+                    ("planet", Objective(contract).Planet != null)), false));
                 break;
             case WGContractHunt hunt:
             {
@@ -1019,7 +1020,7 @@ public sealed partial class WGContractSystem
     /// <summary>Pay added for a recovered artifact by its unlocked nodes.</summary>
     private int ArtifactBonus(WGContract contract)
     {
-        if (_proto.Index(contract.Prototype).Objective is not WGContractRecovery { PerUnlockedNode: > 0 } recovery
+        if (Objective(contract) is not WGContractRecovery { PerUnlockedNode: > 0 } recovery
             || contract.Items.FirstOrDefault() is not { Valid: true } item || !TryComp<XenoArtifactComponent>(item, out var artifact))
             return 0;
 
@@ -1054,15 +1055,19 @@ public sealed partial class WGContractSystem
             offer.TurnInGround = outpost;
 
         offer.ReservedFor = holder.User;
+        offer.FollowUp = true;
         offer.Deadline = _timing.CurTime + FollowUpLifetime;
         _contracts[offer.Id] = offer;
         _dirty = true;
         Tell(holder, Loc.GetString("wg-contract-follow-up", ("title", Title(offer)), ("minutes", (int) FollowUpLifetime.TotalMinutes)));
     }
 
-    /// <summary>Whether a viewer may see an offer: anyone, unless it is held for another crew.</summary>
-    private bool OfferedTo(WGContract contract, Robust.Shared.Network.NetUserId? viewer)
+    /// <summary>Whether a viewer may see an offer: anyone, unless it is held for another crew or, a story chapter, another character.</summary>
+    private bool OfferedTo(WGContract contract, WGContractHolder? viewer)
     {
-        return contract.ReservedFor is not { } reserved || viewer is { } user && _crews.CrewMembers(reserved).Contains(user);
+        if (contract.ReservedCharacter is { } character)
+            return viewer is { } who && who.User == contract.ReservedFor && who.Character == character;
+
+        return contract.ReservedFor is not { } reserved || viewer is { } holder && _crews.CrewMembers(reserved).Contains(holder.User);
     }
 }

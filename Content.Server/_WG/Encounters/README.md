@@ -180,6 +180,16 @@ or Scallywag, Veteran, four guards, 150000 toll, 90000 base). The admin window a
 extorter is doing (roaming, closing on a ship, hailing with the attempt, waiting for an answer, boarding) and what any
 warrant pays now.
 
+A ship with `playerTargetsOnly` is there for players: its zones leave other encounters' ships alone and theirs leave
+it alone (`WGEncounterZoneSystem.WatchRivals`), except a foe-limited escort wing such as a favour's, which still
+fights one with its foes aboard; its hull carries NpcCrew's `WGCrewTruceComponent` until it is
+claimed, so no NPC crew's stray fire is an attack to it. A side of its own encounter written against it is still
+fought. Contract targets use it, so two contracts' quarry that drift together don't fight each other.
+`WGEncounterSystem.Ally(encounter, with)` has an encounter's ships fly under another's battlegroups, side for side
+(the sides written in its prototype), so the two are one formation: neither's zones or guns take the other for an
+intruder. An alliance with one that is itself allied joins its ally. A contract target's friends (an ambush with no
+`encounter` of its own) are allied to it this way.
+
 A ship with `zoneTargets: Interrogate` (the ADS) fires on nobody until asked: `WGEncounterInterrogationSystem`
 hails each crewed player ship in its warning zone from its helm and asks `{zoneLines}-hail-question` with YES and NO.
 YES puts the ship in `Declared` on every ship of the encounter, and the zone warns and fires on it as any intruder;
@@ -345,6 +355,7 @@ stops. Extorters weigh the four nearest crewed ships and go for the richest hold
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.NeutralZones.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Pinned.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Placement.cs)
+- [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.PlayerTargetsOnly.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.PlayerTargetsOnly.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Reactor.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Reactor.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Retrofit.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Retrofit.cs)
 - [`Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Sanctuary.cs`](../../../Content.IntegrationTests/Tests/_WG/Encounters/WGEncounterTest.Sanctuary.cs)

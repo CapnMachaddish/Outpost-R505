@@ -249,6 +249,13 @@ public sealed partial class WGLatticeSystem : EntitySystem
         }
     }
 
+    /// <summary>Whether a point lies inside the ring of primary anchors round the map's origin, or within a margin outside it.</summary>
+    public bool NearRing(MapId map, Vector2 point, float margin)
+    {
+        return _maps.TryGetMap(map, out var uid) && TryComp<WGLatticeFieldComponent>(uid, out var field)
+               && _proto.TryIndex(field.Profile, out var profile) && point.Length() < profile.AnchorRadius + margin;
+    }
+
     /// <summary>Whether a point is within a distance of any reality anchor on its map: a primary core, Central's or a relay.</summary>
     public bool NearAnchor(MapId map, Vector2 point, float range)
     {

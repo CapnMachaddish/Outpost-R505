@@ -52,7 +52,7 @@ the number itself, not a preformatted string.
 - [`Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/Roleplay/Nine_CommandingRoles.xml): the currency is thalers
 - [`Resources/ServerInfo/_NF/Guidebook/Bank.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Bank.xml): the currency is thalers
 - [`Resources/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.xml): the currency is thalers
-- [`Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml`](../../../Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml): the currency is thalers
+- [`Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml`](../../../Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml): the currency is thalers, and the UN fleet's credit UNMC
 - [`Resources/ServerInfo/Guidebook/Cargo/Cargo.xml`](../../../Resources/ServerInfo/Guidebook/Cargo/Cargo.xml): the currency is thalers
 - [`Resources/ServerInfo/Guidebook/Cargo/CargoBounties.xml`](../../../Resources/ServerInfo/Guidebook/Cargo/CargoBounties.xml): the currency is thalers
 

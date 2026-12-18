@@ -1,4 +1,5 @@
 using Content.Shared._Mono.Company;
+using Content.Shared._WG.ShipCommand;
 using Content.Shared._WG.Encounters;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
@@ -53,9 +54,25 @@ public sealed partial class WGContractorPrototype : IPrototype
     [DataField]
     public bool StockSilo;
 
-    /// <summary>Standing points it drifts toward neutral each round a character plays, good or bad.</summary>
+    /// <summary>Standing points a character's bad standing recovers toward neutral each round they play; good standing does not fade.</summary>
     [DataField]
-    public int Drift = 1;
+    public int Drift = 100;
+
+    /// <summary>Services at its home station whose prices its ranks change: a discount, a surcharge, or refusal.</summary>
+    [DataField]
+    public List<WGShipServiceKind> HomeServices = new();
+
+    /// <summary>Services its ranks are given a discount on wherever they are sold.</summary>
+    [DataField]
+    public List<WGShipServiceKind> TradeServices = new();
+
+    /// <summary>Whether its station turns away a rank that refuses service; if not, that rank pays its surcharge instead.</summary>
+    [DataField]
+    public bool Refuses = true;
+
+    /// <summary>Hulls its shipyards sell only to those with this much standing with it, by vessel id.</summary>
+    [DataField]
+    public Dictionary<string, int> Hulls = new();
 }
 
 public static class WGContractBoards
@@ -126,6 +143,22 @@ public sealed partial class WGContractPrototype : IPrototype
     [DataField]
     public Dictionary<ProtoId<WGContractorPrototype>, int> Harms = new();
 
+    /// <summary>Optional extras listed on the offer, each paying its share more when met.</summary>
+    [DataField]
+    public List<WGContractBonus> Bonuses = new();
+
+    /// <summary>Complications, one of which may be rolled in secret when it is taken.</summary>
+    [DataField]
+    public List<WGContractTwist> Twists = new();
+
+    /// <summary>Someone who would take the delivery instead, for more pay and at a cost in the client's standing.</summary>
+    [DataField]
+    public WGContractRivalBuyer? Rival;
+
+    /// <summary>A target found by sightings that narrow over time, instead of a waypoint from the start.</summary>
+    [DataField]
+    public WGContractClues? Clues;
+
     /// <summary>Faction credits handed to the holder on completing it, on top of the pay.</summary>
     [DataField]
     public int Credits;
@@ -133,6 +166,10 @@ public sealed partial class WGContractPrototype : IPrototype
     /// <summary>The stacked entity <see cref="Credits"/> are paid in.</summary>
     [DataField]
     public EntProtoId? CreditEntity;
+
+    /// <summary>Whether finishing it leaves the contractor owing each of the crew a favour, for work that pays little.</summary>
+    [DataField]
+    public bool Favour;
 
     /// <summary>Items the taker must be carrying to accept it, such as a tow kit.</summary>
     [DataField]
@@ -190,6 +227,12 @@ public enum WGContractCategory : byte
 
     /// <summary>Surface work. Reserved: no objective uses it yet.</summary>
     Planetary,
+
+    /// <summary>Odd jobs done on foot aboard the station the board stands on.</summary>
+    Errand,
+
+    /// <summary>Story chapters. No template uses it: the board lists every chapter under it as well as its own category.</summary>
+    Story,
 }
 
 /// <summary>Where a contract sends its holder, for the board's location line.</summary>
@@ -326,14 +369,18 @@ public sealed partial class WGContractBounty : WGContractObjective
 
     /// <summary>Range from the contractor's station the target is placed at.</summary>
     [DataField]
-    public float MinDistance = 3000f;
+    public float MinDistance = 6000f;
 
     [DataField]
-    public float MaxDistance = 5000f;
+    public float MaxDistance = 10000f;
 
     /// <summary>How far the target must be from every station, the contractor's included.</summary>
     [DataField]
     public float StationClearance = 2500f;
+
+    /// <summary>How far outside the Lattice's ring of primary anchors the target is placed, so a fight never crowds it.</summary>
+    [DataField]
+    public float LatticeClearance = 3500f;
 }
 
 /// <summary>Find a wreck and bring back an item from it.</summary>

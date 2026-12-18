@@ -8,6 +8,7 @@ using Content.Server.GameTicking.Presets;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Repairable;
+using Content.Shared.Research.Prototypes;
 using Content.Shared.Stacks;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
@@ -18,7 +19,8 @@ using Robust.Shared.Utility;
 namespace Content.IntegrationTests.Tests._WG.Contracts;
 
 /// <summary>
-/// Every contract template can be posted as written: its strings exist, its goods resolve and have a name, its bounty
+/// Every contract template can be posted as written: its strings exist, its goods resolve, have a name and don't ask for a
+/// filled variant of something a lathe prints empty, its bounty
 /// targets are manual encounters with no warrant of their own, and its wrecks and cargo exist. Every contractor has work
 /// and every category but Planetary is offered somewhere.
 /// </summary>
@@ -48,6 +50,9 @@ public sealed class ContractPrototypeTest
             var contracts = protos.EnumeratePrototypes<WGContractPrototype>().ToList();
             Assert.That(contracts, Has.Count.GreaterThanOrEqualTo(40), "The board should have plenty of work.");
 
+            // What lathes print, for goods lines that name a filled variant of a printed item.
+            var printed = protos.EnumeratePrototypes<LatheRecipePrototype>().Select(r => r.Result?.Id).OfType<string>().ToHashSet();
+
             foreach (var contractor in protos.EnumeratePrototypes<WGContractorPrototype>())
             {
                 Check(loc.HasString(contractor.Name) && loc.HasString(contractor.Description) && loc.HasString(contractor.Employer),
@@ -66,10 +71,63 @@ public sealed class ContractPrototypeTest
                 Check(faction.Companies.Count > 0 && faction.Companies.All(c => protos.HasIndex(c)), faction.ID, "unknown or no companies");
             }
 
+            // Planetary and Story are lists of other categories' work, so no template needs them.
             foreach (var category in System.Enum.GetValues<WGContractCategory>())
             {
-                if (category != WGContractCategory.Planetary)
+                if (category is not (WGContractCategory.Planetary or WGContractCategory.Story))
                     Check(contracts.Any(c => c.Category == category), category.ToString(), "nothing offered in this category");
+            }
+
+            // Stories: each chapter a weight 0 template, in one story only, and every string there.
+            var chapters = new HashSet<string>();
+            foreach (var story in protos.EnumeratePrototypes<WGContractStoryPrototype>())
+            {
+                Check(loc.HasString(story.Name) && loc.HasString(story.Description) && loc.HasString(story.Ending), story.ID, "missing strings");
+                Check(protos.HasIndex(story.Contractor), story.ID, "unknown contractor");
+                Check(story.Chapters.Count > 0, story.ID, "no chapters");
+                Check(story.Reward >= 0 && story.NewcomerHours >= 0f, story.ID, "negative reward or newcomer hours");
+                foreach (var chapter in story.Chapters)
+                {
+                    Check(loc.HasString(chapter.Title), story.ID, $"missing chapter title {chapter.Title}");
+                    Check(chapter.Debrief is not { } debrief || loc.HasString(debrief), story.ID, $"missing debrief {chapter.Debrief}");
+                    Check(protos.TryIndex(chapter.Contract, out var template) && template.Weight <= 0f && template.FollowUp == null, story.ID,
+                        $"chapter {chapter.Contract} must exist, have weight 0 and no follow-up, so it is only posted as a chapter");
+                    Check(chapters.Add(chapter.Contract), story.ID, $"chapter {chapter.Contract} is in another story or twice");
+                    Check(chapter.Copies >= 1 && chapter.Needed >= 1, story.ID, "a chapter needs at least one copy, and one done");
+                    Check(chapter.Announce is not { } announce || loc.HasString(announce), story.ID, $"missing announcement {chapter.Announce}");
+                    Check(chapter.Done is not { } done || loc.HasString(done), story.ID, $"missing done line {chapter.Done}");
+                    CheckRewards(story.ID, chapter.Rewards);
+                }
+
+                CheckRewards(story.ID, story.Rewards);
+                Check(!(story.Sector && story.Admin), story.ID, "a sector event is run by admins already, so it can't also be granted");
+                Check(!story.Sector || story.NewcomerHours <= 0f && story.Requires.From == 0 && story.Requires.After.Count == 0, story.ID,
+                    "a sector event is for anyone, so it takes no newcomer hours or requirements");
+                foreach (var before in story.Requires.After)
+                {
+                    Check(protos.TryIndex(before, out var earlier) && !earlier.Sector && before != story.ID, story.ID,
+                        $"requires {before}, which is not another personal story");
+                }
+            }
+
+            foreach (var callIn in protos.EnumeratePrototypes<WGContractCallInPrototype>())
+            {
+                Check(callIn.Story is not { } needed || protos.TryIndex(needed, out var story) && !story.Sector, callIn.ID,
+                    $"opens with story {callIn.Story}, which is not a personal story");
+            }
+
+            void CheckRewards(string id, WGContractStoryRewards rewards)
+            {
+                Check(rewards.Thalers >= 0 && rewards.Favours >= 0, id, "negative reward");
+                foreach (var (contractor, points) in rewards.Standing)
+                {
+                    Check(protos.HasIndex(contractor) && points != 0, id, $"standing reward with {contractor} is unknown or nothing");
+                }
+
+                foreach (var item in rewards.Items)
+                {
+                    Check(protos.HasIndex<EntityPrototype>(item.Id) && item.Amount >= 1, id, $"reward item {item.Id} is unknown or none");
+                }
             }
 
             foreach (var contract in contracts)
@@ -87,6 +145,73 @@ public sealed class ContractPrototypeTest
                 Check(contract.FollowUp is not { } followUp || protos.TryIndex(followUp, out var next) && next.Weight <= 0f, id,
                     "a follow-up must exist and have weight 0, so it is only posted as a follow-up");
                 Check(contract.CrewBonus is >= 0f and <= 1f, id, "crew bonus out of 0-1");
+
+                // Depth: bonuses and complications pay a sane share; each complication can fire where it is set.
+                Check(contract.Bonuses.All(b => b.Pay is > 0f and <= 1f), id, "a bonus pays outside 0-1 of the reward");
+                Check(contract.Bonuses.OfType<WGContractBonusFast>().All(b => b.Share is > 0f and < 1f), id, "a fast bonus's share is outside 0-1");
+                Check(contract.Bonuses.OfType<WGContractBonusIntact>().All(intact => intact.Pay > 0f && contract.Objective is WGContractCourier courier
+                    && protos.Index<EntityPrototype>(courier.Package).TryComp<Content.Shared.Damage.DamageableComponent>(out _, factory)), id,
+                    "an undamaged bonus on cargo that cannot take damage");
+                foreach (var twist in contract.Twists)
+                {
+                    Check(loc.HasString(twist.Message), id, $"missing complication message {twist.Message}");
+                    Check(twist.Chance is > 0f and <= 1f && twist.Pay is >= 0f and <= 1f, id, "a complication's chance or pay is outside 0-1");
+                    switch (twist)
+                    {
+                        case WGContractTwistAmbush ambush:
+                            Check(protos.HasIndex(ambush.Encounter), id, $"an ambush brings unknown encounter {ambush.Encounter}");
+                            // A copy of the target looks just like it, but only the original counts for the bounty.
+                            Check(contract.Objective is not WGContractBounty targeted || !targeted.Encounters.Contains(ambush.Encounter), id,
+                                "an ambush brings an encounter the bounty may roll as its target; name a different one");
+                            // Friends join the target's formation side for side, so they need a bounty and a side in common with it.
+                            Check(!ambush.Friends || contract.Objective is WGContractBounty friendly
+                                  && protos.TryIndex(ambush.Encounter, out var friendsProto) && friendly.Encounters.All(t => protos.TryIndex(t, out var targetProto)
+                                      && targetProto.Ships.Select(ship => ship.Side).Intersect(friendsProto.Ships.Select(ship => ship.Side)).Any()), id,
+                                "the target's friends must come to a bounty and share a side with every target it may roll");
+                            Check(ambush.At == WGContractTwistPlace.Site || contract.Objective is WGContractCourier, id,
+                                "an ambush at the destination on work with no destination");
+                            Check(contract.Objective.Planet == null, id, "a ship ambush on planetside work");
+                            break;
+                        case WGContractTwistTrap trap:
+                            Check(trap.Spawns.Count > 0 && trap.Spawns.All(t => protos.HasIndex<EntityPrototype>(t.Entity)), id,
+                                "a trap with nothing or unknown things to set");
+                            Check(contract.Objective.Planet == null, id, "a wreck trap on planetside work");
+                            break;
+                    }
+                }
+
+                Check(contract.Rival is not { } buyer || protos.HasIndex(buyer.Contractor) && buyer.Contractor != contract.Contractor
+                    && buyer.Pay > 1f && buyer.Cost >= 0, id, "a rival buyer unknown, the client itself, or paying no more");
+                Check(contract.Rival == null || contract.Objective is WGContractSupply or WGContractRecovery or WGContractCourier, id,
+                    "a rival buyer on work with no cargo to sell");
+                // A rival whose station every destination shares could never be sold to.
+                Check(contract.Rival is not { } rivalBuyer || contract.Objective is not WGContractCourier { Destinations.Count: > 0 } courierTo
+                      || !protos.TryIndex(rivalBuyer.Contractor, out var rivalContractor)
+                      || courierTo.Destinations.Any(d => protos.TryIndex(d, out var to) && !to.Stations.Intersect(rivalContractor.Stations).Any()), id,
+                    "a rival buyer at the only stations its cargo goes to");
+                // Stages: each one an objective that can run as a stage, in open space, named, the shares within the reward.
+                if (contract.Objective is WGContractStages stages)
+                {
+                    Check(stages.Stages.Count >= 2, id, "a staged contract with fewer than two stages");
+                    Check(stages.Stages.All(s => loc.HasString(s.Name)), id, "a stage with no name");
+                    Check(!stages.Stages[0].SameArea, id, "the first stage has no stage before it to share an area with");
+                    // A kept area was placed without the Lattice clearance, so a site asking for one may find no room in it.
+                    Check(stages.Stages.All(s => !s.SameArea
+                            || s.Objective is not (WGContractBounty { LatticeClearance: > 0f } or WGContractPicket { LatticeClearance: > 0f })), id,
+                        "a stage worked in the area before it that asks for room outside the Lattice's ring; set latticeClearance: 0");
+                    Check(stages.Stages.All(s => s.Objective is WGContractCourier or WGContractSupply or WGContractBounty or WGContractRecovery
+                        or WGContractSurvey or WGContractClear or WGContractRepair or WGContractDownload or WGContractInspect or WGContractSweep
+                        or WGContractDeploy or WGContractPicket or WGContractTow && s.Objective.Planet == null), id,
+                        "a stage whose objective cannot run as a stage, or one planetside");
+                    Check(stages.Stages.All(s => s.Pay >= 0f) && stages.Stages.Sum(s => s.Pay) <= 1.0001f
+                        && Enumerable.Range(0, stages.Stages.Count).Sum(i => WGContractSystem.StageShare(stages, i)) is > 0.999f and < 1.001f, id,
+                        "stage shares that do not add up to the whole reward");
+                    Check(contract.Rival == null, id, "a rival buyer on a staged contract");
+                }
+
+                Check(contract.Clues is not { } clues || clues.Radius > clues.Exact && clues.Every > 0f && clues.Shrink is > 0f and < 1f
+                    && contract.Objective is WGContractBounty or WGContractPicket or WGContractRecovery, id,
+                    "clues that never narrow, or on work with no target to search for");
                 foreach (var required in contract.Requires)
                 {
                     Check((required.Entity is { } entity ? protos.HasIndex<EntityPrototype>(entity) : required.Tag is { } tag
@@ -150,6 +275,10 @@ public sealed class ContractPrototypeTest
                             Check(goods.Count.X >= 1 && goods.Count.X <= goods.Count.Y, id, "bad goods count");
                             Check(goods.Stack == null || protos.HasIndex<StackPrototype>(goods.Stack.Value), id, $"unknown stack {goods.Stack}");
                             Check(goods.Entity == null || protos.HasIndex<EntityPrototype>(goods.Entity.Value), id, $"unknown entity {goods.Entity}");
+                            // A line takes the item it names and its children, so naming the printed parent takes both.
+                            if (goods.Entity is { } entity && !printed.Contains(entity.Id)
+                                && protos.EnumerateParents<EntityPrototype>(entity.Id).FirstOrDefault(p => printed.Contains(p.ID)) is { } blank)
+                                Check(false, id, $"asks for {entity.Id}, which no lathe prints; name {blank.ID}, which lathes print and which takes both");
                             Check(goods.Component == null || factory.TryGetRegistration(goods.Component, out _), id, $"unknown component {goods.Component}");
                             Check(goods.Stack != null || goods.Entity != null || goods.Name != null && goods.Value != null, id,
                                 "a tag, component or ammo line needs a name and a value");
@@ -292,6 +421,26 @@ public sealed class ContractPrototypeTest
                         Check(hunt.PerWorth >= 0 && hunt.MaxWorth >= 1 && hunt.MinWorth <= hunt.MaxWorth, id, "bad pay per worth");
                         Check(hunt.Planet == null, id, "a hunt is bound to its quarry, not a planet site");
                         break;
+                    case WGContractErrand errand:
+                        Check(protos.HasIndex<EntityPrototype>(errand.Package), id, $"unknown package {errand.Package}");
+                        Check(errand.Count.X >= 1 && errand.Count.X <= errand.Count.Y, id, "bad package count");
+                        Check(errand.Range > 0f && errand.MinDistance >= 0f, id, "bad range or distance");
+                        Check(errand.Planet == null, id, "an errand is done on foot aboard a station");
+                        break;
+                    case WGContractPests pests:
+                        Check(pests.Mobs.Count > 0 && pests.Mobs.All(mob => protos.HasIndex<EntityPrototype>(mob)), id, "unknown or no vermin");
+                        Check(pests.Count.X >= 1 && pests.Count.X <= pests.Count.Y, id, "bad vermin count");
+                        Check(pests.Planet == null, id, "vermin are loose aboard a station");
+                        break;
+                    case WGContractLaunch launch:
+                        Check(launch.Distance > 0f && launch.Planet == null, id, "a first flight needs a distance and no planet");
+                        break;
+                    case WGContractLanding landing:
+                        Check(landing.Planet == null, id, "a first landing goes to any world, not a planet site");
+                        break;
+                    case WGContractStages:
+                        // Its stages are checked above, with the rest of a contract's depth.
+                        break;
                     default:
                         Check(false, id, "objective the board cannot run");
                         break;
@@ -318,19 +467,18 @@ public sealed class ContractPrototypeTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A crew's slots double the crew they need each, starting at one; standing drifts toward neutral.</summary>
+    /// <summary>A crew's slots double the crew they need each, starting at one; only bad standing drifts toward neutral.</summary>
     [Test]
     public void SlotsAndDrift()
     {
         Assert.That(new[] { 1, 2, 3, 4, 7, 8, 16 }.Select(WGContractSystem.SlotsFor), Is.EqualTo(new[] { 1, 2, 2, 3, 3, 4, 5 }));
         Assert.That(WGContractSystem.NextSlotAt(1), Is.EqualTo(2));
         Assert.That(WGContractSystem.NextSlotAt(5), Is.EqualTo(8));
-        Assert.That(WGContractSystem.Drifted(5, 1), Is.EqualTo(4));
+        // Good standing is kept; bad standing recovers toward neutral and stops there.
+        Assert.That(WGContractSystem.Drifted(5, 1), Is.EqualTo(5));
+        Assert.That(WGContractSystem.Drifted(0, 1), Is.EqualTo(0));
         Assert.That(WGContractSystem.Drifted(-3, 2), Is.EqualTo(-1));
-        Assert.That(WGContractSystem.Drifted(1, 3), Is.EqualTo(0));
-        Assert.That(WGContractSystem.RankOf(-6), Is.EqualTo(0), "At -6 a contractor should be hostile.");
-        Assert.That(WGContractSystem.RankOf(-1), Is.EqualTo(1), "Below zero a contractor should distrust you.");
-        Assert.That(WGContractSystem.RankForTier(1), Is.EqualTo(1), "Tier 1 should be open to the distrusted.");
+        Assert.That(WGContractSystem.Drifted(-1, 3), Is.EqualTo(0));
 
         // Crew pay: the bonus counts crewmates past the minimum, at most four of them.
         var mining = new WGContractPrototype { MinCrew = 1, CrewBonus = 0.5f };
@@ -343,20 +491,22 @@ public sealed class ContractPrototypeTest
         Assert.That(WGContractSystem.CrewPool(10000, new WGContractPrototype(), 4), Is.EqualTo(10000), "No bonus, no growth.");
     }
 
-    /// <summary>Standing is stored per character and contractor, and a second save updates the row.</summary>
+    /// <summary>Standing, favours and the most held are stored per character and contractor, and a second save updates the row.</summary>
     [Test]
     public async Task StandingIsStored()
     {
         await using var pair = await PoolManager.GetServerClient();
         var db = pair.Server.ResolveDependency<Content.Server.Database.IServerDbManager>();
         var user = System.Guid.NewGuid();
-        await db.SetContractStandingAsync(user, "Stored Contractor", "WGContractorMMC", 4, 7);
-        await db.SetContractStandingAsync(user, "Stored Contractor", "WGContractorMMC", -2, 8);
-        await db.SetContractStandingAsync(user, "Other Character", "WGContractorMMC", 9, 8);
+        await db.SetContractStandingAsync(user, "Stored Contractor", "WGContractorMMC", 4, 7, 1, 4);
+        await db.SetContractStandingAsync(user, "Stored Contractor", "WGContractorMMC", -2, 8, 2, 400);
+        await db.SetContractStandingAsync(user, "Other Character", "WGContractorMMC", 9, 8, 0, 9);
         var stored = await db.GetContractStandingAsync(user, "Stored Contractor");
         Assert.That(stored, Has.Count.EqualTo(1));
         Assert.That(stored[0].Points, Is.EqualTo(-2));
         Assert.That(stored[0].LastRound, Is.EqualTo(8));
+        Assert.That(stored[0].Favours, Is.EqualTo(2));
+        Assert.That(stored[0].Peak, Is.EqualTo(400));
         await pair.CleanReturnAsync();
     }
 }

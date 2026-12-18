@@ -706,11 +706,16 @@ public sealed class ContractPlanetTest
 
                 xforms.SetCoordinates(beacon.Value, at);
                 var owed = contracts.Owed(holder);
-                var expected = WGContractSystem.CrewPool((int) System.Math.Round(lift.Reward * WGContractSystem.ExtractionPay),
-                    server.ResolveDependency<IPrototypeManager>().Index<WGContractPrototype>(lift.Prototype), 1);
+                var template = server.ResolveDependency<IPrototypeManager>().Index<WGContractPrototype>(lift.Prototype);
+                // Its bonus objectives are all met here: nobody died, and it is done well inside the time.
+                var bonus = template.Bonuses.Sum(b => b.Pay);
+                var expected = WGContractSystem.CrewPool((int) System.Math.Round(lift.Reward * WGContractSystem.ExtractionPay * (1f + bonus)),
+                    template, 1);
                 Assert.That(contracts.TryExtract(beacon.Value, mob), Is.True, "The beacon did not send the find up.");
                 Assert.That(lift.Status, Is.EqualTo(WGContractStatus.Completed), "Extracting the find did not complete the recovery.");
-                Assert.That(contracts.Owed(holder) - owed, Is.EqualTo(expected), "The extraction did not pay 85% of the fee.");
+                // A newcomer's first finished contract this shift pays more, if this is it.
+                Assert.That(contracts.Owed(holder) - owed, Is.EqualTo(expected).Or.EqualTo(expected + (int) System.MathF.Round(expected * server.ProtoMan.Index<WGContractStandingPrototype>("WGContractStanding").NewcomerPay)),
+                    "The extraction did not pay 85% of the fee, with its bonuses.");
             });
             await pair.RunTicksSync(5);
 

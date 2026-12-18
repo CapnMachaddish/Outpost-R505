@@ -1,0 +1,690 @@
+# Faction story chapters (stories.yml one folder up). Weight 0: each is posted only for a member on that chapter.
+
+# The UN-TSF: Standing orders, from Naval Requisitions aboard the Halcyon.
+
+- type: wgContract
+  id: WGContractTsfStoryReport
+  contractor: WGContractorTSFRequisitions
+  category: Errand
+  tier: 1
+  title: wg-contract-tsf-story-report
+  briefing: wg-contract-tsf-story-report-brief
+  reward: 4000, 4500
+  minutes: 20
+  weight: 0
+  credits: 5
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractErrand
+    package: WGContractSealedOrders
+
+- type: wgContract
+  id: WGContractTsfStoryArmoury
+  contractor: WGContractorTSFRequisitions
+  category: Supply
+  tier: 1
+  title: wg-contract-tsf-story-armoury
+  briefing: wg-contract-tsf-story-armoury-brief
+  reward: 8000, 9000
+  minutes: 40
+  weight: 0
+  credits: 8
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - ammo: true
+      name: wg-contract-goods-ammo
+      count: 3, 4
+      value: 400
+
+- type: wgContract
+  id: WGContractTsfStoryLanes
+  contractor: WGContractorTSFRequisitions
+  category: Bounty
+  tier: 2
+  title: wg-contract-tsf-story-lanes
+  briefing: wg-contract-tsf-story-lanes-brief
+  reward: 30000, 36000
+  minutes: 55
+  weight: 0
+  crewBonus: 0.25
+  credits: 12
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetSmuggler ]
+    minDistance: 6000
+    maxDistance: 9500
+
+- type: wgContract
+  id: WGContractTsfStoryRelay
+  contractor: WGContractorTSFRequisitions
+  category: Salvage
+  tier: 2
+  title: wg-contract-tsf-story-relay
+  briefing: wg-contract-tsf-story-relay-brief
+  reward: 20000, 24000
+  minutes: 55
+  weight: 0
+  crewBonus: 0.25
+  credits: 10
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractRepair
+    infestation:
+    - entity: MobCarpSalvage
+      count: 0, 1
+    wrecks:
+    - /Maps/Salvage/small-1.yml
+    - /Maps/Salvage/small-3.yml
+
+- type: wgContract
+  id: WGContractTsfStoryNames
+  contractor: WGContractorTSFRequisitions
+  category: Salvage
+  tier: 2
+  title: wg-contract-tsf-story-names
+  briefing: wg-contract-tsf-story-names-brief
+  reward: 30000, 36000
+  minutes: 75
+  weight: 0
+  crewBonus: 0.25
+  credits: 15
+  creditEntity: FederationMilitaryCredit1
+  objective: !type:WGContractRecovery
+    item: WGContractFleetRecorder
+    minDistance: 15000
+    maxDistance: 22000
+    wrecks:
+    - /Maps/Salvage/security-chunk.yml
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+
+# The Phaethon Dynasty Vanguard: The word was hold, from the Quartermaster aboard Helios.
+
+- type: wgContract
+  id: WGContractPdvStoryReport
+  contractor: WGContractorPDVQuartermaster
+  category: Errand
+  tier: 1
+  title: wg-contract-pdv-story-report
+  briefing: wg-contract-pdv-story-report-brief
+  reward: 4000, 4500
+  minutes: 20
+  weight: 0
+  credits: 5
+  creditEntity: Doubloon1
+  objective: !type:WGContractErrand
+    package: WGContractSealedEdict
+
+- type: wgContract
+  id: WGContractPdvStoryJarrah
+  contractor: WGContractorPDVQuartermaster
+  category: Supply
+  tier: 1
+  title: wg-contract-pdv-story-jarrah
+  briefing: wg-contract-pdv-story-jarrah-brief
+  reward: 8000, 9000
+  minutes: 40
+  weight: 0
+  credits: 8
+  creditEntity: Doubloon1
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - stack: Gauze
+      count: 10, 15
+    - stack: Ointment
+      count: 10, 15
+
+- type: wgContract
+  id: WGContractPdvStoryHold
+  contractor: WGContractorPDVQuartermaster
+  category: Bounty
+  tier: 2
+  title: wg-contract-pdv-story-hold
+  briefing: wg-contract-pdv-story-hold-brief
+  reward: 28000, 34000
+  minutes: 50
+  weight: 0
+  crewBonus: 0.25
+  credits: 12
+  creditEntity: Doubloon1
+  objective: !type:WGContractPicket
+    encounters: [ WGContractTargetRaiderPair ]
+    duration: 360
+    range: 400
+
+- type: wgContract
+  id: WGContractPdvStoryHeretics
+  contractor: WGContractorPDVQuartermaster
+  category: Bounty
+  tier: 2
+  title: wg-contract-pdv-story-heretics
+  briefing: wg-contract-pdv-story-heretics-brief
+  reward: 30000, 36000
+  minutes: 55
+  weight: 0
+  crewBonus: 0.25
+  credits: 12
+  creditEntity: Doubloon1
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetRaiderPair ]
+    minDistance: 6000
+    maxDistance: 9500
+
+- type: wgContract
+  id: WGContractPdvStoryMissing
+  contractor: WGContractorPDVQuartermaster
+  category: Salvage
+  tier: 2
+  title: wg-contract-pdv-story-missing
+  briefing: wg-contract-pdv-story-missing-brief
+  reward: 30000, 36000
+  minutes: 75
+  weight: 0
+  crewBonus: 0.25
+  credits: 15
+  creditEntity: Doubloon1
+  objective: !type:WGContractRecovery
+    item: WGContractSquadronBeacon
+    minDistance: 9000
+    maxDistance: 14000
+    wrecks:
+    - /Maps/Salvage/security-chunk.yml
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+
+# The Union: The turned cups, from the Commissariat aboard Freeport Camelot. Paid in thalers only.
+
+- type: wgContract
+  id: WGContractUsspStoryBread
+  contractor: WGContractorUSSPCommissariat
+  category: Supply
+  tier: 1
+  title: wg-contract-ussp-story-bread
+  briefing: wg-contract-ussp-story-bread-brief
+  reward: 8500, 9500
+  minutes: 40
+  weight: 0
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - entity: FoodBreadPlain
+      count: 6, 10
+    - entity: FoodMeat
+      count: 6, 10
+
+- type: wgContract
+  id: WGContractUsspStoryConvoy
+  contractor: WGContractorUSSPCommissariat
+  category: Escort
+  tier: 2
+  title: wg-contract-ussp-story-convoy
+  briefing: wg-contract-ussp-story-convoy-brief
+  reward: 18000, 22000
+  minutes: 45
+  weight: 0
+  crewBonus: 0.25
+  objective: !type:WGContractEscort
+    encounters: [ WGContractEscortLight ]
+    perKilometre: 1200
+
+- type: wgContract
+  id: WGContractUsspStoryAid
+  contractor: WGContractorUSSPCommissariat
+  category: Salvage
+  tier: 2
+  title: wg-contract-ussp-story-aid
+  briefing: wg-contract-ussp-story-aid-brief
+  reward: 22000, 26000
+  minutes: 55
+  weight: 0
+  crewBonus: 0.25
+  objective: !type:WGContractRecovery
+    item: WGContractStasisBag
+    count: 1, 2
+    minDistance: 3500
+    maxDistance: 5500
+    wrecks:
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+    - /Maps/Salvage/medium-ruined-emergency-shuttle.yml
+
+- type: wgContract
+  id: WGContractUsspStoryLanes
+  contractor: WGContractorUSSPCommissariat
+  category: Science
+  tier: 1
+  title: wg-contract-ussp-story-lanes
+  briefing: wg-contract-ussp-story-lanes-brief
+  reward: 12000, 14000
+  minutes: 50
+  weight: 0
+  objective: !type:WGContractSweep
+    points: 3, 4
+    perPoint: 1500
+    minDistance: 5000
+    maxDistance: 9000
+
+- type: wgContract
+  id: WGContractUsspStoryLyonesse
+  contractor: WGContractorUSSPCommissariat
+  category: Salvage
+  tier: 2
+  title: wg-contract-ussp-story-lyonesse
+  briefing: wg-contract-ussp-story-lyonesse-brief
+  reward: 30000, 36000
+  minutes: 75
+  weight: 0
+  crewBonus: 0.25
+  objective: !type:WGContractRecovery
+    item: WGContractFreeportBeacon
+    minDistance: 12000
+    maxDistance: 18000
+    wrecks:
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+    - /Maps/Salvage/security-chunk.yml
+
+# The Astraeus Star Federation: Lantern Post, from the Field Research Office. Paid in thalers and reward grants.
+
+- type: wgContract
+  id: WGContractAsfStoryDock
+  contractor: WGContractorAsfResearch
+  category: Supply
+  tier: 1
+  title: wg-contract-asf-story-dock
+  briefing: wg-contract-asf-story-dock-brief
+  reward: 8000, 9000
+  minutes: 40
+  weight: 0
+  credits: 5
+  creditEntity: WGAsfRewardGrant1
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - entity: DrinkWaterBottleFull
+      count: 6, 10
+    - entity: FoodBreadPlain
+      count: 6, 10
+
+- type: wgContract
+  id: WGContractAsfStorySurvey
+  contractor: WGContractorAsfResearch
+  category: Science
+  tier: 2
+  title: wg-contract-asf-story-survey
+  briefing: wg-contract-asf-story-survey-brief
+  reward: 20000, 24000
+  minutes: 50
+  weight: 0
+  crewBonus: 0.25
+  credits: 10
+  creditEntity: WGAsfRewardGrant1
+  objective: !type:WGContractSurvey
+    count: 1, 2
+    perAnomaly: 3500
+    minDistance: 2500
+    maxDistance: 4500
+    stationClearance: 2000
+    anomalies: [ AnomalyGravity, AnomalyElectricity, AnomalyIce, AnomalyFlora, AnomalyBluespace ]
+    wrecks:
+    - /Maps/Salvage/small-1.yml
+    - /Maps/Salvage/small-ai-survey-drone.yml
+
+- type: wgContract
+  id: WGContractAsfStoryData
+  contractor: WGContractorAsfResearch
+  category: Salvage
+  tier: 2
+  title: wg-contract-asf-story-data
+  briefing: wg-contract-asf-story-data-brief
+  reward: 26000, 30000
+  minutes: 55
+  weight: 0
+  crewBonus: 0.3
+  credits: 12
+  creditEntity: WGAsfRewardGrant1
+  objective: !type:WGContractDownload
+    duration: 180
+    waveInterval: 50
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 2
+    wrecks:
+    - /Maps/Salvage/small-ai-survey-drone.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+- type: wgContract
+  id: WGContractAsfStoryPresence
+  contractor: WGContractorAsfResearch
+  category: Science
+  tier: 1
+  title: wg-contract-asf-story-presence
+  briefing: wg-contract-asf-story-presence-brief
+  reward: 12000, 15000
+  minutes: 55
+  weight: 0
+  credits: 8
+  creditEntity: WGAsfRewardGrant1
+  objective: !type:WGContractDeploy
+    buoy: WGContractProbeBuoy
+    points: 3, 4
+    perPoint: 2500
+    minDistance: 3000
+    maxDistance: 6000
+
+- type: wgContract
+  id: WGContractAsfStoryFallowstone
+  contractor: WGContractorAsfResearch
+  category: Science
+  tier: 2
+  title: wg-contract-asf-story-fallowstone
+  briefing: wg-contract-asf-story-fallowstone-brief
+  reward: 20000, 24000
+  minutes: 60
+  weight: 0
+  credits: 15
+  creditEntity: WGAsfRewardGrant1
+  objective: !type:WGContractSweep
+    points: 3, 3
+    range: 200
+    perPoint: 3000
+    minDistance: 9000
+    maxDistance: 15000
+
+# The settlers: What a settlement needs, from the Settlers' Council aboard the Stellar Blessing. Paid in thalers only.
+
+- type: wgContract
+  id: WGContractColonyStoryRations
+  contractor: WGContractorColonyCouncil
+  category: Supply
+  tier: 1
+  title: wg-contract-colony-story-rations
+  briefing: wg-contract-colony-story-rations-brief
+  reward: 8500, 9500
+  minutes: 40
+  weight: 0
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - entity: FoodBreadPlain
+      count: 6, 10
+    - entity: DrinkWaterBottleFull
+      count: 6, 10
+
+- type: wgContract
+  id: WGContractColonyStoryClinic
+  contractor: WGContractorColonyCouncil
+  category: Supply
+  tier: 1
+  title: wg-contract-colony-story-clinic
+  briefing: wg-contract-colony-story-clinic-brief
+  reward: 8500, 9500
+  minutes: 40
+  weight: 0
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - stack: Gauze
+      count: 10, 15
+    - stack: Ointment
+      count: 10, 15
+
+- type: wgContract
+  id: WGContractColonyStorySeeds
+  contractor: WGContractorColonyCouncil
+  category: Supply
+  tier: 1
+  title: wg-contract-colony-story-seeds
+  briefing: wg-contract-colony-story-seeds-brief
+  reward: 13000, 16000
+  minutes: 60
+  weight: 0
+  objective: !type:WGContractSupply
+    planet:
+      worlds: [ WGSurfaceAsclepiu ]
+    pick: 2
+    goods:
+    - entity: WGVerdaLotusBlossom
+      count: 3, 5
+      value: 300
+    - entity: WGVerdaGlowroot
+      count: 3, 5
+      value: 300
+    - entity: WGVerdaShoreSage
+      count: 4, 6
+      value: 200
+
+- type: wgContract
+  id: WGContractColonyStoryGround
+  contractor: WGContractorColonyCouncil
+  category: Bounty
+  tier: 2
+  title: wg-contract-colony-story-ground
+  briefing: wg-contract-colony-story-ground-brief
+  reward: 55000, 65000
+  minutes: 70
+  weight: 0
+  crewBonus: 0.25
+  objective: !type:WGContractClear
+    wrecks: []
+    targets:
+      entity: WGContractCreatureDen
+      count: 2, 2
+    planet:
+      worlds: [ WGSurfaceAsclepiu ]
+      hostiles: 2, 4
+
+- type: wgContract
+  id: WGContractColonyStoryShelter
+  contractor: WGContractorColonyCouncil
+  category: Salvage
+  tier: 2
+  title: wg-contract-colony-story-shelter
+  briefing: wg-contract-colony-story-shelter-brief
+  reward: 55000, 65000
+  minutes: 75
+  weight: 0
+  objective: !type:WGContractConstruct
+    kits:
+    - entity: WGContractKitGenerator
+      count: 1, 1
+    - entity: WGContractKitSolar
+      count: 2, 2
+    planet:
+      worlds: [ WGSurfaceAsclepiu ]
+      hostiles: 1, 3
+
+# The Viper Group: To the letter, from the Group's office aboard Freeport Camelot. Paid in thalers and ship component
+# crates.
+
+- type: wgContract
+  id: WGContractVGStoryDelivery
+  contractor: WGContractorViperGroup
+  category: Delivery
+  tier: 1
+  title: wg-contract-vg-story-delivery
+  briefing: wg-contract-vg-story-delivery-brief
+  reward: 7000, 8000
+  minutes: 40
+  weight: 0
+  credits: 1
+  creditEntity: TradeGoodShipComponents
+  objective: !type:WGContractCourier
+    package: WGContractParcel
+    count: 1, 1
+    from: Board
+    to: Other
+    perKilometre: 800
+
+- type: wgContract
+  id: WGContractVGStoryLetter
+  contractor: WGContractorViperGroup
+  category: Supply
+  tier: 1
+  title: wg-contract-vg-story-letter
+  briefing: wg-contract-vg-story-letter-brief
+  reward: 9000, 10000
+  minutes: 45
+  weight: 0
+  credits: 1
+  creditEntity: TradeGoodShipComponents
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - ammo: true
+      name: wg-contract-goods-ammo
+      count: 6, 6
+      value: 400
+    - stack: Plasteel
+      count: 10, 10
+
+- type: wgContract
+  id: WGContractVGStoryProtection
+  contractor: WGContractorViperGroup
+  category: Bounty
+  tier: 2
+  title: wg-contract-vg-story-protection
+  briefing: wg-contract-vg-story-protection-brief
+  reward: 26000, 32000
+  minutes: 45
+  weight: 0
+  crewBonus: 0.25
+  credits: 1
+  creditEntity: TradeGoodShipComponents
+  objective: !type:WGContractPicket
+    encounters: [ WGContractTargetClaimJumper, WGContractTargetSmuggler ]
+    duration: 360
+
+- type: wgContract
+  id: WGContractVGStoryGuns
+  contractor: WGContractorViperGroup
+  category: Salvage
+  tier: 2
+  title: wg-contract-vg-story-guns
+  briefing: wg-contract-vg-story-guns-brief
+  reward: 30000, 36000
+  minutes: 60
+  weight: 0
+  crewBonus: 0.25
+  credits: 2
+  creditEntity: TradeGoodShipComponents
+  harms:
+    WGContractorPDVQuartermaster: 100
+  objective: !type:WGContractRecovery
+    item: WGContractSyndicateArms
+    count: 1, 2
+    minDistance: 3500
+    maxDistance: 5500
+    wrecks:
+    - /Maps/Salvage/small-syndicate.yml
+    - /Maps/Salvage/medium-pirate.yml
+
+- type: wgContract
+  id: WGContractVGStoryFangs
+  contractor: WGContractorViperGroup
+  category: Bounty
+  tier: 3
+  title: wg-contract-vg-story-fangs
+  briefing: wg-contract-vg-story-fangs-brief
+  reward: 55000, 65000
+  minutes: 60
+  weight: 0
+  crewBonus: 0.25
+  credits: 2
+  creditEntity: TradeGoodShipComponents
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetMercHunter ]
+    minDistance: 7500
+    maxDistance: 12000
+
+# The Mieyo Manufacturing Concern: Good for business, from the operations office aboard Hokkaido. Paid in thalers and
+# MMC industrial credits.
+
+- type: wgContract
+  id: WGContractMmcStoryInduction
+  contractor: WGContractorMMCOperations
+  category: Errand
+  tier: 1
+  title: wg-contract-mmc-story-induction
+  briefing: wg-contract-mmc-story-induction-brief
+  reward: 4000, 4500
+  minutes: 20
+  weight: 0
+  credits: 3
+  creditEntity: MMCIndustrialCredit1
+  objective: !type:WGContractErrand
+    package: WGContractMMCInductionPacket
+
+- type: wgContract
+  id: WGContractMmcStoryQuota
+  contractor: WGContractorMMCOperations
+  category: Supply
+  tier: 1
+  title: wg-contract-mmc-story-quota
+  briefing: wg-contract-mmc-story-quota-brief
+  reward: 8000, 9000
+  minutes: 45
+  weight: 0
+  credits: 5
+  creditEntity: MMCIndustrialCredit1
+  objective: !type:WGContractSupply
+    premium: 1.25
+    goods:
+    - stack: Steel
+      count: 30, 30
+    - stack: Glass
+      count: 20, 20
+
+- type: wgContract
+  id: WGContractMmcStoryCustomer
+  contractor: WGContractorMMCOperations
+  category: Hauling
+  tier: 1
+  title: wg-contract-mmc-story-customer
+  briefing: wg-contract-mmc-story-customer-brief
+  reward: 7000, 8000
+  minutes: 40
+  weight: 0
+  credits: 5
+  creditEntity: MMCIndustrialCredit1
+  objective: !type:WGContractCourier
+    package: WGContractFreightEquipment
+    count: 1, 1
+    from: Contractor
+    to: Other
+    perKilometre: 800
+
+- type: wgContract
+  id: WGContractMmcStoryWarranty
+  contractor: WGContractorMMCOperations
+  category: Hauling
+  tier: 2
+  title: wg-contract-mmc-story-warranty
+  briefing: wg-contract-mmc-story-warranty-brief
+  reward: 12000, 14000
+  minutes: 50
+  weight: 0
+  credits: 8
+  creditEntity: MMCIndustrialCredit1
+  objective: !type:WGContractCourier
+    package: WGContractFreightReactor
+    count: 2, 2
+    from: Contractor
+    to: Other
+    destinations: [ WGContractorHalcyon ]
+    perKilometre: 1000
+
+- type: wgContract
+  id: WGContractMmcStoryDebt
+  contractor: WGContractorMMCOperations
+  category: Bounty
+  tier: 2
+  title: wg-contract-mmc-story-debt
+  briefing: wg-contract-mmc-story-debt-brief
+  reward: 30000, 36000
+  minutes: 55
+  weight: 0
+  crewBonus: 0.25
+  credits: 12
+  creditEntity: MMCIndustrialCredit1
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetRepossession ]
+    minDistance: 6000
+    maxDistance: 9500

@@ -67,12 +67,13 @@ public sealed partial class WGPilotDutySystem
 
     private static void UpdateOrbitLimits(WGPilotDutyComponent duty)
     {
+        // A pack's plan may bring a ship inside its profile's minimum for a run; hull clearance still holds it off.
         duty.LoiterRadius = duty.OrbitKind == WGCrewObjectiveKind.Attack
-            ? MathF.Max(duty.RequestedLoiterRadius, duty.Navigation.AttackRange) : duty.RequestedLoiterRadius;
+            ? duty.AttackRadius ?? MathF.Max(duty.RequestedLoiterRadius, duty.Navigation.AttackRange) : duty.RequestedLoiterRadius;
         duty.LoiterSpeed = duty.LoiterSpeedOverride ?? (duty.OrbitKind switch
         {
             WGCrewObjectiveKind.Circle => duty.Navigation.CircleSpeed,
-            WGCrewObjectiveKind.Attack => duty.Navigation.AttackSpeed,
+            WGCrewObjectiveKind.Attack => duty.AttackSpeed ?? duty.Navigation.AttackSpeed,
             _ => duty.Navigation.LoiterSpeed,
         });
     }

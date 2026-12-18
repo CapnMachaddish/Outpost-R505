@@ -135,6 +135,8 @@ public sealed class WGVehicleBeaconSystem : EntitySystem
         _transform.SetLocalRotation(vehicle, Angle.Zero);
         // A beacon bought at a bargain opens into a vehicle that resells for no more than the beacon would have.
         _shipServices.CarryBargain(ent, vehicle);
+        var opened = new WGVehicleBeaconOpenedEvent(vehicle);
+        RaiseLocalEvent(ent, ref opened);
 
         EntityUid? key = null;
         if (HasComp<RMCVehicleComponent>(vehicle))

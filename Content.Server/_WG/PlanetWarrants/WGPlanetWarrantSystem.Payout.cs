@@ -172,6 +172,7 @@ public sealed partial class WGPlanetWarrantSystem
         if (warrant.Standing == 0 || !_mind.TryGetMind(session.UserId, out var mind) || mind.Value.Comp.CharacterName is not { } name)
             return;
 
-        _contracts.GrantStanding(new WGContractHolder(session.UserId, name), warrant.Contractor.Id, warrant.Standing);
+        _contracts.GrantStanding(new WGContractHolder(session.UserId, name), warrant.Contractor.Id, warrant.Standing,
+            Loc.GetString("wg-planet-warrant-standing-served", ("name", warrant.Name)));
     }
 }

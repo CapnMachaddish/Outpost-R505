@@ -42,6 +42,8 @@ public sealed partial class WGCrewTest
             var pilot = ConvoyCrew(escort, "WGCrewPilot", "shield-escort");
             var observer = ConvoyCrew(leader, "WGCrewRadioOperator", "shield-leader");
             Server.System<WGPilotDutySystem>().Escort(pilot, leader, 100);
+            // With a player aboard, the escort's fire is meant; an NPC-only escort's would be excused as crossfire.
+            Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, new EntityCoordinates(escort, new Vector2(0.5f, 0.5f)));
             foreach (var faction in SEntMan.GetComponent<NpcFactionMemberComponent>(observer).Factions)
                 Server.System<NpcFactionSystem>().AddFaction(attacker, faction.Id);
             Server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {leader}");

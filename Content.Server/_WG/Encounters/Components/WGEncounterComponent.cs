@@ -58,6 +58,9 @@ public sealed partial class WGEncounterComponent : Component
     /// <summary>A freight run, on its own schedule.</summary>
     public bool Freight;
 
+    /// <summary>The encounter its ships fight as one with, side for side: they take that encounter's battlegroups.</summary>
+    public EntityUid? AlliedTo;
+
     /// <summary>While it runs, its station counts as blockaded.</summary>
     public bool Blockades;
 
@@ -99,6 +102,10 @@ public sealed partial class WGEncounterComponent : Component
     /// <summary>The distance a player must come within before the ships get their orders; zero for at once.</summary>
     [DataField]
     public float StartRadius;
+
+    /// <summary>The player ship its orders against the nearest player ship go for instead, such as the one an escort was called for.</summary>
+    [DataField]
+    public EntityUid? Prey;
 
     /// <summary>How far from the origin a ship may stray before it is called back; zero for no limit.</summary>
     [DataField]
@@ -282,6 +289,10 @@ public sealed partial class WGEncounterShipState
     /// <summary>Whether its zones take on only NPC ships, leaving every player ship alone until it fires.</summary>
     [DataField]
     public bool NpcTargetsOnly;
+
+    /// <summary>Whether it and other encounters' ships leave each other's zones alone: it is there for players.</summary>
+    [DataField]
+    public bool PlayerTargetsOnly;
 
     /// <summary>Companies its zones and hunt leave alone: never warned, fired on or boarded, though a shot at it is still answered.</summary>
     [DataField]

@@ -82,7 +82,7 @@ public sealed partial class SalvageSystem
 
     /// <summary>Who a cleared site earns standing with, and how much for each of the crew.</summary>
     private static readonly ProtoId<WGContractorPrototype> WgClearContractor = "WGContractorColonialDevelopment";
-    private const int WgClearStanding = 1;
+    private const int WgClearStanding = 100;
 
     private void WgInitializePlanetExpeditions()
     {
@@ -643,7 +643,7 @@ public sealed partial class SalvageSystem
         var crew = WgMissionCrew(station, active.Ground, active.SiteIndex);
         foreach (var holder in crew)
         {
-            _wgContracts.GrantStanding(holder, WgClearContractor, WgClearStanding);
+            _wgContracts.GrantStanding(holder, WgClearContractor, WgClearStanding, Loc.GetString("wg-expedition-standing-cleared"));
         }
 
         if (crew.Count == 0 || _wgContracts.GroundWorld(active.Ground) is not { } world || WGContractSystem.ExcludedWorlds.Contains(world))

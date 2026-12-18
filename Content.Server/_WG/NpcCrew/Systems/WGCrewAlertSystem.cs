@@ -27,6 +27,7 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
     [Dependency] private WGCrewSystem _crew = default!;
     [Dependency] private WGCrewStealthSystem _stealth = default!;
     [Dependency] private WGCrewSparedSystem _spared = default!;
+    [Dependency] private WGCrewObjectiveSystem _orders = default!;
 
     private const string Vision = "VisionRadius";
     private const string AggroVision = "AggroVisionRadius";
@@ -99,7 +100,53 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
     private bool ValidShip(EntityUid grid, EntityUid ship, bool attacked, bool fired = false)
     {
         return !TerminatingOrDeleted(ship) && IsVessel(ship) && !_stealth.ShipUnseen(ship) && !_status.ShouldDisengage(grid, ship, range: !fired, shooter: fired)
-            && Transform(ship).MapID == Transform(grid).MapID && (attacked || !_escorts.AreInFormation(grid, ship));
+            && Transform(ship).MapID == Transform(grid).MapID && (attacked || !_escorts.AreInFormation(grid, ship))
+            && IsFoe(grid, ship);
+    }
+
+    /// <summary>How long a foe-limited crew's answer about a ship holds before it is checked again.</summary>
+    private static readonly TimeSpan FoeCheckLifetime = TimeSpan.FromSeconds(1);
+
+    /// <summary>Recent answers to <see cref="IsFoe"/>, by crew grid and ship.</summary>
+    private readonly Dictionary<(EntityUid Grid, EntityUid Ship), (TimeSpan Until, bool Foe)> _foeChecks = new();
+
+    /// <summary>Whether a foe-limited crew may fight a ship: no players aboard and one of its foes is.</summary>
+    public bool IsFoe(EntityUid grid, EntityUid ship)
+    {
+        if (!TryComp<WGCrewFoesComponent>(grid, out var foes))
+            return true;
+
+        // Every gunner asks on every scan, and each answer walks the game's players and NPCs: answers are kept briefly.
+        var now = _timing.CurTime;
+        if (_foeChecks.TryGetValue((grid, ship), out var known) && now < known.Until)
+            return known.Foe;
+
+        if (_foeChecks.Count > 512)
+            _foeChecks.Clear();
+
+        var foe = FindFoe(ship, foes);
+        _foeChecks[(grid, ship)] = (now + FoeCheckLifetime, foe);
+        return foe;
+    }
+
+    private bool FindFoe(EntityUid ship, WGCrewFoesComponent foes)
+    {
+        // Players first, ghosts aside: there are few of them, and the crew scan can then stop at the first foe it finds.
+        var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (players.MoveNext(out var player, out _, out var xform))
+        {
+            if (xform.GridUid == ship && !HasComp<Content.Shared.Ghost.GhostComponent>(player))
+                return false;
+        }
+
+        var crew = EntityQueryEnumerator<Content.Shared.NPC.Components.NpcFactionMemberComponent, TransformComponent>();
+        while (crew.MoveNext(out _, out var member, out var xform))
+        {
+            if (xform.GridUid == ship && member.Factions.Any(faction => foes.Factions.Contains(faction.Id)))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>Whether a mob is one of a crew's shared alert targets.</summary>
@@ -189,7 +236,7 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
             return true;
         if (KnownAttacker(grid, attacker))
             return false;
-        if (Friend(grid, attacker))
+        if (Friend(grid, attacker) || Unmeant(grid, attacker))
             return true;
         if (StrayLimit(grid, attacker) is not { } limit)
             return false;
@@ -212,7 +259,7 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
             return true;
         if (KnownAttacker(grid, attacker))
             return false;
-        if (Friend(grid, attacker))
+        if (Friend(grid, attacker) || Unmeant(grid, attacker))
             return true;
 
         return StrayLimit(grid, attacker) is { } limit
@@ -233,6 +280,81 @@ public sealed partial class WGCrewAlertSystem : EntitySystem
             return SameFaction(grid, attacker) ? Math.Max(allowance, StrayHits) : allowance;
 
         return SameFaction(grid, attacker) ? StrayHits : null;
+    }
+
+    /// <summary>How long an answer to <see cref="NpcFlown"/> holds before the ship's people are counted again.</summary>
+    private static readonly TimeSpan NpcFlownLifetime = TimeSpan.FromSeconds(1);
+
+    private readonly Dictionary<EntityUid, (TimeSpan Until, bool Flown)> _npcFlown = new();
+
+    /// <summary>
+    /// Whether a vessel's fire on a ship can only be an accident: an NPC crew with no player aboard hitting its own
+    /// faction, its formation or a ship with <see cref="WGCrewTruceComponent"/>, unless the crew was ordered onto that
+    /// ship or counts it a hostile.
+    /// </summary>
+    public bool Unmeant(EntityUid grid, EntityUid attacker)
+    {
+        if (grid == attacker || HasComp<WGCrewSeizedHullComponent>(grid) || HasComp<WGCrewSeizedHullComponent>(attacker))
+            return false;
+
+        if (!SameFaction(grid, attacker) && !_escorts.AreInFormation(grid, attacker)
+            && !HasComp<WGCrewTruceComponent>(grid) && !HasComp<WGCrewTruceComponent>(attacker))
+            return false;
+
+        return NpcFlown(attacker) && !_orders.HasAttackOrder(attacker, grid) && !Hunts(attacker, grid);
+    }
+
+    /// <summary>Whether any crew of a ship counts a vessel a hostile right now: for its fire, as a zone's intruder or as a hostile docker.</summary>
+    private bool Hunts(EntityUid ship, EntityUid target)
+    {
+        var now = _timing.CurTime;
+        foreach (var (key, alert) in _alerts)
+        {
+            if (key.Grid != ship)
+                continue;
+            if (alert.Vessels.TryGetValue(target, out var until) && now < until)
+                return true;
+            if (alert.DockingVessels.Contains(target)
+                && EntityManager.System<WGCrewSecuritySystem>().IsHostileDockingTarget(key.Grid, key.Group, target))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a living NPC crew calls a ship home and no living player is aboard, so nothing it does is a player's doing.</summary>
+    public bool NpcFlown(EntityUid ship)
+    {
+        var now = _timing.CurTime;
+        if (_npcFlown.TryGetValue(ship, out var known) && now < known.Until)
+            return known.Flown;
+
+        if (_npcFlown.Count > 512)
+            _npcFlown.Clear();
+
+        var flown = CountNpcFlown(ship);
+        _npcFlown[ship] = (now + NpcFlownLifetime, flown);
+        return flown;
+    }
+
+    /// <summary>Counts a ship's people for <see cref="NpcFlown"/>: any living player aboard rules it out.</summary>
+    private bool CountNpcFlown(EntityUid ship)
+    {
+        var players = EntityQueryEnumerator<ActorComponent, TransformComponent>();
+        while (players.MoveNext(out var player, out _, out var xform))
+        {
+            if (xform.GridUid == ship && !HasComp<Content.Shared.Ghost.GhostComponent>(player) && !_mobState.IsDead(player))
+                return false;
+        }
+
+        var crews = EntityQueryEnumerator<WGCrewComponent, TransformComponent>();
+        while (crews.MoveNext(out var uid, out var crew, out var xform))
+        {
+            if ((crew.Post?.EntityId ?? xform.GridUid) == ship && _mobState.IsAlive(uid) && !HasComp<ActorComponent>(uid))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>Whether two ships fly under one crew profile that never turns on its own, whatever fire passes between them.</summary>

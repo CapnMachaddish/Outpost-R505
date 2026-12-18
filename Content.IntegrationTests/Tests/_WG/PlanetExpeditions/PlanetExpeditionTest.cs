@@ -304,11 +304,13 @@ public sealed class PlanetExpeditionTest
                     Assert.That(site.Cleared, Is.True, "The site is not marked cleared.");
                     Assert.That(site.ExpeditionClaim, Is.Null);
                     Assert.That(held.Where(chunk => biomes.WgIsHeld(ground, chunk)), Is.Empty, "The mission's end did not let go of its chunks.");
-                    Assert.That(contracts.Standing(holder, ClearContractor) - standing, Is.EqualTo(1), "Clearing the site gave the crew aboard no standing.");
+                    Assert.That(contracts.Standing(holder, ClearContractor) - standing, Is.EqualTo(100), "Clearing the site gave the crew aboard no standing.");
                 });
 
-                // Every clear off Carcinoma posts work on the site for the crew that cleared it.
-                var followUp = contracts.All.SingleOrDefault(c => c.ReservedFor == holder.User && c.Status == WGContractStatus.Offered);
+                // Every clear off Carcinoma posts work on the site for the crew that cleared it. Story chapters are kept
+                // for the player too, and test stories load into every test, so they are left out.
+                var followUp = contracts.All.SingleOrDefault(c => c.ReservedFor == holder.User && c.Story == null
+                                                                  && c.Status == WGContractStatus.Offered);
                 Assert.That(followUp, Is.Not.Null, "Clearing the site posted no follow-up for its crew.");
                 Assert.Multiple(() =>
                 {

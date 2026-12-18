@@ -132,6 +132,20 @@ public sealed partial class WGCrewObjectiveSystem : EntitySystem
             && state.Items[0].Kind == WGCrewObjectiveKind.Attack && state.Items[0].Target == GetNetEntity(target);
     }
 
+    /// <summary>Whether any crew of a ship has a running order to attack or raid a grid.</summary>
+    public bool HasAttackOrder(EntityUid grid, EntityUid target)
+    {
+        var net = GetNetEntity(target);
+        foreach (var (key, state) in _queues)
+        {
+            if (key.Grid == grid && !state.Paused && state.Items.Count > 0
+                && state.Items[0].Kind is WGCrewObjectiveKind.Attack or WGCrewObjectiveKind.Loot && state.Items[0].Target == net)
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Whether this crew's running order is a raid on the given grid.</summary>
     public bool IsRaiding(EntityUid grid, string group, EntityUid prey)
     {

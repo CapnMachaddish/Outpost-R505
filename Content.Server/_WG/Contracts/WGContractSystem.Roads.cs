@@ -382,7 +382,7 @@ public sealed partial class WGContractSystem
     /// </summary>
     private int? SweepEndSite(WGContract contract)
     {
-        if (_proto.Index(contract.Prototype).Objective is not WGContractSweep { Planet: not null } || contract.Points.Count == 0
+        if (Objective(contract) is not WGContractSweep { Planet: not null } || contract.Points.Count == 0
             || contract.PlanetGround is not { } ground || !TryComp<WGPlanetPoiComponent>(ground, out var record)
             || !TryComp<MapGridComponent>(ground, out var grid))
             return null;
@@ -426,7 +426,7 @@ public sealed partial class WGContractSystem
     /// </summary>
     private void ReleaseRoad(WGContract contract)
     {
-        if (_proto.Index(contract.Prototype).Objective is not WGContractSweep { Planet: not null })
+        if (Objective(contract) is not WGContractSweep { Planet: not null })
             return;
 
         ReleaseRoadChunks(contract);

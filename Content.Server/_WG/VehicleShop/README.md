@@ -45,6 +45,7 @@ every fitted part whole, once.
 
 ### Server
 
+- [`Content.Server/_WG/VehicleShop/WGVehicleBeaconOpenedEvent.cs`](WGVehicleBeaconOpenedEvent.cs)
 - [`Content.Server/_WG/VehicleShop/WGVehicleBeaconSystem.cs`](WGVehicleBeaconSystem.cs)
 - [`Content.Server/_WG/VehicleShop/WGVehicleBuyerComponent.cs`](WGVehicleBuyerComponent.cs)
 - [`Content.Server/_WG/VehicleShop/WGVehicleRepairKitSystem.cs`](WGVehicleRepairKitSystem.cs)

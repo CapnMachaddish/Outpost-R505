@@ -1,0 +1,1260 @@
+# Favours tab call-ins, paid in favours, standing (never below neutral) or both. from: standing needed; perShift: limit;
+# story: a story to finish first. Handed items resell for nothing and loans return; the Viper crate is the exception.
+
+- type: wgContractCallIn
+  id: WGCallInPortChit
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitCentral
+
+- type: wgContractCallIn
+  id: WGCallInPortFirstPick
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-first-pick
+  description: wg-contract-callin-first-pick-desc
+  standing: 100
+  from: 250
+  order: 1
+  effect: !type:WGContractCallInPost {}
+
+- type: wgContractCallIn
+  id: WGCallInPortTowGear
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-tow-gear
+  description: wg-contract-callin-tow-gear-desc
+  standing: 75
+  perShift: 1
+  order: 2
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGRopeTowCableCoil
+      amount: 30
+    - id: WGTetherInstaller
+      loanMinutes: 45
+
+- type: wgContractCallIn
+  id: WGCallInPortAdvance
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-advance
+  description: wg-contract-callin-advance-desc
+  standing: 300
+  from: 750
+  order: 3
+  effect: !type:WGContractCallInPay
+    amount: 20000
+
+
+- type: wgContractCallIn
+  id: WGCallInMarshalsFirstPick
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-first-pick
+  description: wg-contract-callin-first-pick-desc
+  standing: 100
+  from: 250
+  order: 0
+  effect: !type:WGContractCallInPost {}
+
+- type: wgContractCallIn
+  id: WGCallInMarshalsJetpack
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-jetpack
+  description: wg-contract-callin-jetpack-desc
+  standing: 100
+  perShift: 1
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: JetpackBlueFilled
+      loanMinutes: 30
+
+- type: wgContractCallIn
+  id: WGCallInMarshalsDangerMoney
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-danger-money
+  description: wg-contract-callin-danger-money-desc
+  favours: 1
+  from: 750
+  order: 2
+  effect: !type:WGContractCallInRaise {}
+
+- type: wgContractCallIn
+  id: WGCallInMarshalsCommend
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-commend
+  description: wg-contract-callin-commend-desc
+  favours: 1
+  from: 3500
+  order: 3
+  effect: !type:WGContractCallInCommend {}
+
+
+- type: wgContractCallIn
+  id: WGCallInMmcChit
+  contractor: WGContractorMMC
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitHokkaido
+
+- type: wgContractCallIn
+  id: WGCallInMmcDrill
+  contractor: WGContractorMMC
+  name: wg-contract-callin-drill
+  description: wg-contract-callin-drill-desc
+  standing: 75
+  perShift: 1
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: MiningDrill
+      loanMinutes: 45
+
+- type: wgContractCallIn
+  id: WGCallInMmcVoucher
+  contractor: WGContractorMMC
+  name: wg-contract-callin-voucher
+  description: wg-contract-callin-voucher-desc
+  favours: 2
+  from: 1750
+  order: 2
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGDrydockRepairVoucher
+
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolChit
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitSevastopol
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolFirstPick
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-first-pick
+  description: wg-contract-callin-first-pick-desc
+  standing: 100
+  from: 250
+  order: 1
+  effect: !type:WGContractCallInPost {}
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolHiddenMarket
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-hidden-market-feed
+  description: wg-contract-callin-hidden-market-feed-desc
+  standing: 400
+  from: 1750
+  order: 3
+  effect: !type:WGContractCallInHiddenMarket {}
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolCommend
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-commend
+  description: wg-contract-callin-commend-desc
+  favours: 1
+  from: 3500
+  order: 2
+  effect: !type:WGContractCallInCommend {}
+
+
+- type: wgContractCallIn
+  id: WGCallInBlessingChit
+  contractor: WGContractorStellarBlessing
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitStellarBlessing
+
+- type: wgContractCallIn
+  id: WGCallInBlessingMeal
+  contractor: WGContractorStellarBlessing
+  name: wg-contract-callin-meal
+  description: wg-contract-callin-meal-desc
+  standing: 50
+  perShift: 2
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: BoxMRE
+    - id: MedkitFilled
+
+
+- type: wgContractCallIn
+  id: WGCallInHalcyonChit
+  contractor: WGContractorHalcyon
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitHalcyon
+
+- type: wgContractCallIn
+  id: WGCallInHalcyonPod
+  contractor: WGContractorHalcyon
+  name: wg-contract-callin-pod
+  description: wg-contract-callin-pod-desc
+  favours: 1
+  from: 750
+  order: 1
+  effect: !type:WGContractCallInDropPod
+    items:
+    - id: BoxMRE
+    - id: MedkitCombatFilled
+    - id: MedkitAdvancedFilled
+    - id: MedkitBruteFilled
+    - id: MedkitBurnFilled
+    - id: EmergencyOxygenTankFilled
+
+- type: wgContractCallIn
+  id: WGCallInCamelotChit
+  contractor: WGContractorCamelot
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitCamelot
+
+- type: wgContractCallIn
+  id: WGCallInCamelotRations
+  contractor: WGContractorCamelot
+  name: wg-contract-callin-rations
+  description: wg-contract-callin-rations-desc
+  standing: 75
+  perShift: 1
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGCrateFoodRations
+
+
+- type: wgContractCallIn
+  id: WGCallInLabChit
+  contractor: WGContractorAnomalousLab
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitLab
+
+- type: wgContractCallIn
+  id: WGCallInLabScanner
+  contractor: WGContractorAnomalousLab
+  name: wg-contract-callin-scanner
+  description: wg-contract-callin-scanner-desc
+  standing: 75
+  perShift: 1
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: AnomalyScanner
+      loanMinutes: 45
+
+- type: wgContractCallIn
+  id: WGCallInLabAdvance
+  contractor: WGContractorAnomalousLab
+  name: wg-contract-callin-advance
+  description: wg-contract-callin-advance-desc
+  standing: 300
+  from: 750
+  order: 2
+  effect: !type:WGContractCallInPay
+    amount: 20000
+
+
+- type: wgContractCallIn
+  id: WGCallInTsfScrip
+  contractor: WGContractorTSFRequisitions
+  name: wg-contract-callin-scrip-tsf
+  description: wg-contract-callin-scrip-tsf-desc
+  standing: 250
+  from: 250
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: FederationMilitaryCredit1
+      amount: 3
+
+- type: wgContractCallIn
+  id: WGCallInTsfPod
+  contractor: WGContractorTSFRequisitions
+  name: wg-contract-callin-pod
+  description: wg-contract-callin-pod-desc
+  favours: 1
+  from: 750
+  order: 1
+  effect: !type:WGContractCallInDropPod
+    items:
+    - id: BoxMRE
+    - id: BoxMRE
+    - id: MedkitCombatFilled
+    - id: MedkitCombatFilled
+    - id: MedkitBruteFilled
+    - id: EmergencyOxygenTankFilled
+
+- type: wgContractCallIn
+  id: WGCallInTsfDangerMoney
+  contractor: WGContractorTSFRequisitions
+  name: wg-contract-callin-danger-money
+  description: wg-contract-callin-danger-money-desc
+  favours: 1
+  from: 750
+  order: 2
+  effect: !type:WGContractCallInRaise {}
+
+- type: wgContractCallIn
+  id: WGCallInTsfCommend
+  contractor: WGContractorTSFRequisitions
+  name: wg-contract-callin-commend
+  description: wg-contract-callin-commend-desc
+  favours: 1
+  from: 3500
+  order: 3
+  effect: !type:WGContractCallInCommend {}
+
+
+- type: wgContractCallIn
+  id: WGCallInUsspRations
+  contractor: WGContractorUSSPCommissariat
+  name: wg-contract-callin-rations
+  description: wg-contract-callin-rations-desc
+  standing: 75
+  perShift: 1
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGCrateFoodRations
+
+- type: wgContractCallIn
+  id: WGCallInUsspPod
+  contractor: WGContractorUSSPCommissariat
+  name: wg-contract-callin-pod
+  description: wg-contract-callin-pod-desc
+  favours: 1
+  from: 750
+  order: 1
+  effect: !type:WGContractCallInDropPod
+    items:
+    - id: WGCrateFoodRations
+    - id: MedkitFilled
+    - id: MedkitBruteFilled
+    - id: MedkitBurnFilled
+    - id: EmergencyOxygenTankFilled
+
+- type: wgContractCallIn
+  id: WGCallInUsspCommend
+  contractor: WGContractorUSSPCommissariat
+  name: wg-contract-callin-commend
+  description: wg-contract-callin-commend-desc
+  favours: 1
+  from: 3500
+  order: 2
+  effect: !type:WGContractCallInCommend {}
+
+
+- type: wgContractCallIn
+  id: WGCallInPdvScrip
+  contractor: WGContractorPDVQuartermaster
+  name: wg-contract-callin-scrip-pdv
+  description: wg-contract-callin-scrip-pdv-desc
+  standing: 250
+  from: 250
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: Doubloon1
+      amount: 3
+
+- type: wgContractCallIn
+  id: WGCallInPdvPod
+  contractor: WGContractorPDVQuartermaster
+  name: wg-contract-callin-pod
+  description: wg-contract-callin-pod-desc
+  favours: 1
+  from: 750
+  order: 1
+  effect: !type:WGContractCallInDropPod
+    items:
+    - id: BoxMRE
+    - id: BoxMRE
+    - id: MedkitCombatFilled
+    - id: MedkitCombatFilled
+    - id: MedkitBurnFilled
+    - id: EmergencyOxygenTankFilled
+
+- type: wgContractCallIn
+  id: WGCallInPdvDangerMoney
+  contractor: WGContractorPDVQuartermaster
+  name: wg-contract-callin-danger-money
+  description: wg-contract-callin-danger-money-desc
+  favours: 1
+  from: 750
+  order: 2
+  effect: !type:WGContractCallInRaise {}
+
+
+- type: wgContractCallIn
+  id: WGCallInColonyMeal
+  contractor: WGContractorColonyCouncil
+  name: wg-contract-callin-meal
+  description: wg-contract-callin-meal-desc
+  standing: 50
+  perShift: 2
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: BoxMRE
+    - id: MedkitFilled
+
+- type: wgContractCallIn
+  id: WGCallInColonyFirstPick
+  contractor: WGContractorColonyCouncil
+  name: wg-contract-callin-first-pick
+  description: wg-contract-callin-first-pick-desc
+  standing: 100
+  from: 250
+  order: 1
+  effect: !type:WGContractCallInPost {}
+
+
+- type: wgContractCallIn
+  id: WGCallInAsfScrip
+  contractor: WGContractorAsfResearch
+  name: wg-contract-callin-scrip-asf
+  description: wg-contract-callin-scrip-asf-desc
+  standing: 250
+  from: 250
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGAsfRewardGrant1
+      amount: 3
+
+- type: wgContractCallIn
+  id: WGCallInAsfScanner
+  contractor: WGContractorAsfResearch
+  name: wg-contract-callin-scanner
+  description: wg-contract-callin-scanner-desc
+  standing: 75
+  perShift: 1
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: AnomalyScanner
+      loanMinutes: 45
+
+- type: wgContractCallIn
+  id: WGCallInAsfStabiliser
+  contractor: WGContractorAsfResearch
+  name: wg-contract-callin-stabiliser
+  description: wg-contract-callin-stabiliser-desc
+  favours: 2
+  from: 3500
+  order: 2
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGFlatpackLatticeStabiliser
+      loanMinutes: 60
+
+
+- type: wgContractCallIn
+  id: WGCallInColonialFirstPick
+  contractor: WGContractorColonialDevelopment
+  name: wg-contract-callin-first-pick
+  description: wg-contract-callin-first-pick-desc
+  standing: 100
+  from: 250
+  order: 0
+  effect: !type:WGContractCallInPost {}
+
+- type: wgContractCallIn
+  id: WGCallInColonialChit
+  contractor: WGContractorColonialDevelopment
+  name: wg-contract-callin-chit
+  description: wg-contract-callin-chit-desc
+  standing: 150
+  from: 250
+  perShift: 2
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractChitCentral
+
+
+- type: wgContractCallIn
+  id: WGCallInVgCrate
+  contractor: WGContractorViperGroup
+  name: wg-contract-callin-crate
+  description: wg-contract-callin-crate-desc
+  standing: 400
+  from: 1750
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: TradeGoodShipComponents
+
+- type: wgContractCallIn
+  id: WGCallInVgHiddenMarket
+  contractor: WGContractorViperGroup
+  name: wg-contract-callin-hidden-market
+  description: wg-contract-callin-hidden-market-desc
+  favours: 1
+  from: 250
+  order: 2
+  effect: !type:WGContractCallInHiddenMarket {}
+
+- type: wgContractCallIn
+  id: WGCallInVgDangerMoney
+  contractor: WGContractorViperGroup
+  name: wg-contract-callin-danger-money
+  description: wg-contract-callin-danger-money-desc
+  favours: 1
+  from: 750
+  order: 1
+  effect: !type:WGContractCallInRaise {}
+
+
+- type: wgContractCallIn
+  id: WGCallInMmcOpsScrip
+  contractor: WGContractorMMCOperations
+  name: wg-contract-callin-scrip-mmc
+  description: wg-contract-callin-scrip-mmc-desc
+  standing: 250
+  from: 250
+  order: 0
+  effect: !type:WGContractCallInGive
+    items:
+    - id: MMCIndustrialCredit1
+      amount: 3
+
+- type: wgContractCallIn
+  id: WGCallInMmcOpsVoucher
+  contractor: WGContractorMMCOperations
+  name: wg-contract-callin-voucher
+  description: wg-contract-callin-voucher-desc
+  favours: 2
+  from: 1750
+  order: 1
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGDrydockRepairVoucher
+
+# The counter: stock each contractor sells for thalers, its ranks' discount taken off, with more for higher ranks; and
+# the favours that call on other systems. Then Partners' loyalty cards and commendation ribbons from Senior.
+
+- type: wgContractCallIn
+  id: WGCallInPortTowKit
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-tow-kit
+  description: wg-contract-callin-tow-kit-desc
+  thalers: 6000
+  from: 250
+  perShift: 2
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGRopeTowCableCoil
+      amount: 30
+    - id: WGTetherInstaller
+
+- type: wgContractCallIn
+  id: WGCallInPortRecall
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-recall
+  description: wg-contract-callin-recall-desc
+  thalers: 5000
+  from: 750
+  order: 11
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractRecallBeacon
+
+- type: wgContractCallIn
+  id: WGCallInPortDeposit
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-deposit-voucher
+  description: wg-contract-callin-deposit-voucher-desc
+  standing: 100
+  from: 250
+  order: 12
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractNoteDeposit
+
+- type: wgContractCallIn
+  id: WGCallInPortTug
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-tug
+  description: wg-contract-callin-tug-desc
+  standing: 50
+  perShift: 1
+  order: 13
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGLuggageTug
+      loanMinutes: 60
+    - id: WGLuggageTrolley
+      amount: 2
+      loanMinutes: 60
+
+- type: wgContractCallIn
+  id: WGCallInPortMaintenancePass
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-maintenance-pass
+  description: wg-contract-callin-maintenance-pass-desc
+  standing: 50
+  order: 14
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractMaintenancePass
+      loanMinutes: 30
+
+
+- type: wgContractCallIn
+  id: WGCallInMarshalsJetpackBuy
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-jetpack-buy
+  description: wg-contract-callin-jetpack-buy-desc
+  thalers: 9000
+  from: 750
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: JetpackBlueFilled
+
+- type: wgContractCallIn
+  id: WGCallInMarshalsWarrants
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-warrants
+  description: wg-contract-callin-warrants-desc
+  favours: 1
+  from: 250
+  perShift: 2
+  order: 11
+  effect: !type:WGContractCallInWarrants {}
+
+- type: wgContractCallIn
+  id: WGCallInMarshalsRecall
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-recall
+  description: wg-contract-callin-recall-desc
+  favours: 1
+  from: 1750
+  order: 12
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractRecallBeacon
+
+
+- type: wgContractCallIn
+  id: WGCallInMmcDrillBuy
+  contractor: WGContractorMMC
+  name: wg-contract-callin-drill-buy
+  description: wg-contract-callin-drill-buy-desc
+  thalers: 4500
+  from: 250
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: MiningDrill
+
+- type: wgContractCallIn
+  id: WGCallInMmcDrydockNote
+  contractor: WGContractorMMC
+  name: wg-contract-callin-drydock-note
+  description: wg-contract-callin-drydock-note-desc
+  favours: 1
+  from: 250
+  order: 11
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractNoteDrydock
+
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolTip
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-market-tip
+  description: wg-contract-callin-market-tip-desc
+  standing: 100
+  from: 250
+  perShift: 2
+  order: 10
+  effect: !type:WGContractCallInMarketTip {}
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolExchangeTsf
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-exchange-tsf
+  description: wg-contract-callin-exchange-tsf-desc
+  perShift: 3
+  order: 20
+  effect: !type:WGContractCallInExchange
+    from: [ FederationMilitaryCredit, Doubloon, WGAsfRewardGrant, MMCIndustrialCredit ]
+    to: FederationMilitaryCredit1
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolExchangePdv
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-exchange-pdv
+  description: wg-contract-callin-exchange-pdv-desc
+  perShift: 3
+  order: 20
+  effect: !type:WGContractCallInExchange
+    from: [ FederationMilitaryCredit, Doubloon, WGAsfRewardGrant, MMCIndustrialCredit ]
+    to: Doubloon1
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolExchangeAsf
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-exchange-asf
+  description: wg-contract-callin-exchange-asf-desc
+  perShift: 3
+  order: 20
+  effect: !type:WGContractCallInExchange
+    from: [ FederationMilitaryCredit, Doubloon, WGAsfRewardGrant, MMCIndustrialCredit ]
+    to: WGAsfRewardGrant1
+
+- type: wgContractCallIn
+  id: WGCallInSevastopolExchangeMmc
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-exchange-mmc
+  description: wg-contract-callin-exchange-mmc-desc
+  perShift: 3
+  order: 20
+  effect: !type:WGContractCallInExchange
+    from: [ FederationMilitaryCredit, Doubloon, WGAsfRewardGrant, MMCIndustrialCredit ]
+    to: MMCIndustrialCredit1
+
+
+- type: wgContractCallIn
+  id: WGCallInBlessingMedkitBuy
+  contractor: WGContractorStellarBlessing
+  name: wg-contract-callin-medkit-buy
+  description: wg-contract-callin-medkit-buy-desc
+  thalers: 1500
+  perShift: 3
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: MedkitFilled
+
+- type: wgContractCallIn
+  id: WGCallInBlessingRationsBuy
+  contractor: WGContractorStellarBlessing
+  name: wg-contract-callin-rations-buy
+  description: wg-contract-callin-rations-buy-desc
+  thalers: 2500
+  perShift: 2
+  order: 11
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGCrateFoodRations
+
+
+- type: wgContractCallIn
+  id: WGCallInHalcyonCombatMedkitBuy
+  contractor: WGContractorHalcyon
+  name: wg-contract-callin-combat-medkit-buy
+  description: wg-contract-callin-combat-medkit-buy-desc
+  thalers: 4000
+  from: 750
+  perShift: 2
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: MedkitCombatFilled
+
+
+- type: wgContractCallIn
+  id: WGCallInCamelotFuel
+  contractor: WGContractorCamelot
+  name: wg-contract-callin-fuel-note
+  description: wg-contract-callin-fuel-note-desc
+  standing: 150
+  perShift: 1
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractNoteCounter
+
+- type: wgContractCallIn
+  id: WGCallInCamelotLicence
+  contractor: WGContractorCamelot
+  name: wg-contract-callin-licence
+  description: wg-contract-callin-licence-desc
+  standing: 200
+  from: 250
+  order: 11
+  effect: !type:WGContractCallInImportLicence {}
+
+
+- type: wgContractCallIn
+  id: WGCallInLabScannerBuy
+  contractor: WGContractorAnomalousLab
+  name: wg-contract-callin-scanner-buy
+  description: wg-contract-callin-scanner-buy-desc
+  thalers: 3000
+  from: 250
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: AnomalyScanner
+
+
+- type: wgContractCallIn
+  id: WGCallInTsfEscort
+  contractor: WGContractorTSFRequisitions
+  name: wg-contract-callin-escort
+  description: wg-contract-callin-escort-desc
+  favours: 2
+  from: 1750
+  order: 10
+  effect: !type:WGContractCallInEscort
+    encounter: WGFavourEscortTsf
+
+
+- type: wgContractCallIn
+  id: WGCallInPdvEscort
+  contractor: WGContractorPDVQuartermaster
+  name: wg-contract-callin-escort
+  description: wg-contract-callin-escort-desc
+  favours: 2
+  from: 1750
+  order: 10
+  effect: !type:WGContractCallInEscort
+    encounter: WGFavourEscortPdv
+
+
+- type: wgContractCallIn
+  id: WGCallInUsspLicence
+  contractor: WGContractorUSSPCommissariat
+  name: wg-contract-callin-licence
+  description: wg-contract-callin-licence-desc
+  standing: 200
+  from: 250
+  order: 10
+  effect: !type:WGContractCallInImportLicence {}
+
+
+- type: wgContractCallIn
+  id: WGCallInAsfRelayBuy
+  contractor: WGContractorAsfResearch
+  name: wg-contract-callin-relay-buy
+  description: wg-contract-callin-relay-buy-desc
+  thalers: 15000
+  from: 1750
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGFlatpackLatticeRelay
+
+
+- type: wgContractCallIn
+  id: WGCallInColonialVehicle
+  contractor: WGContractorColonialDevelopment
+  name: wg-contract-callin-vehicle
+  description: wg-contract-callin-vehicle-desc
+  favours: 1
+  from: 250
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGVehicleBeaconATV
+      loanMinutes: 60
+
+
+- type: wgContractCallIn
+  id: WGCallInVgRecall
+  contractor: WGContractorViperGroup
+  name: wg-contract-callin-quiet-exit
+  description: wg-contract-callin-quiet-exit-desc
+  favours: 1
+  from: 1750
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractRecallBeacon
+
+
+- type: wgContractCallIn
+  id: WGCallInMmcOpsDrydockNote
+  contractor: WGContractorMMCOperations
+  name: wg-contract-callin-drydock-note
+  description: wg-contract-callin-drydock-note-desc
+  favours: 1
+  from: 250
+  order: 10
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractNoteDrydock
+
+
+- type: wgContractCallIn
+  id: WGCallInLoyaltyCaelPort
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-loyalty-card
+  description: wg-contract-callin-loyalty-card-desc
+  from: 6000
+  order: 30
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractLoyaltyCard
+      name: wg-contract-callin-item-loyalty-card
+      bind: true
+
+
+- type: wgContractCallIn
+  id: WGCallInLoyaltyMMC
+  contractor: WGContractorMMC
+  name: wg-contract-callin-loyalty-card
+  description: wg-contract-callin-loyalty-card-desc
+  from: 6000
+  order: 30
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractLoyaltyCard
+      name: wg-contract-callin-item-loyalty-card
+      bind: true
+
+
+- type: wgContractCallIn
+  id: WGCallInLoyaltySevastopol
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-loyalty-card
+  description: wg-contract-callin-loyalty-card-desc
+  from: 6000
+  order: 30
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractLoyaltyCard
+      name: wg-contract-callin-item-loyalty-card
+      bind: true
+
+
+- type: wgContractCallIn
+  id: WGCallInLoyaltyStellarBlessing
+  contractor: WGContractorStellarBlessing
+  name: wg-contract-callin-loyalty-card
+  description: wg-contract-callin-loyalty-card-desc
+  from: 6000
+  order: 30
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractLoyaltyCard
+      name: wg-contract-callin-item-loyalty-card
+      bind: true
+
+
+- type: wgContractCallIn
+  id: WGCallInLoyaltyHalcyon
+  contractor: WGContractorHalcyon
+  name: wg-contract-callin-loyalty-card
+  description: wg-contract-callin-loyalty-card-desc
+  from: 6000
+  order: 30
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractLoyaltyCard
+      name: wg-contract-callin-item-loyalty-card
+      bind: true
+
+
+- type: wgContractCallIn
+  id: WGCallInLoyaltyCamelot
+  contractor: WGContractorCamelot
+  name: wg-contract-callin-loyalty-card
+  description: wg-contract-callin-loyalty-card-desc
+  from: 6000
+  order: 30
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractLoyaltyCard
+      name: wg-contract-callin-item-loyalty-card
+      bind: true
+
+
+- type: wgContractCallIn
+  id: WGCallInLoyaltyAnomalousLab
+  contractor: WGContractorAnomalousLab
+  name: wg-contract-callin-loyalty-card
+  description: wg-contract-callin-loyalty-card-desc
+  from: 6000
+  order: 30
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractLoyaltyCard
+      name: wg-contract-callin-item-loyalty-card
+      bind: true
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonCaelPort
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonCaelMarshals
+  contractor: WGContractorCaelMarshals
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonMMC
+  contractor: WGContractorMMC
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonSevastopol
+  contractor: WGContractorSevastopol
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonStellarBlessing
+  contractor: WGContractorStellarBlessing
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonHalcyon
+  contractor: WGContractorHalcyon
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonCamelot
+  contractor: WGContractorCamelot
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonAnomalousLab
+  contractor: WGContractorAnomalousLab
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonTSFRequisitions
+  contractor: WGContractorTSFRequisitions
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonUSSPCommissariat
+  contractor: WGContractorUSSPCommissariat
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonPDVQuartermaster
+  contractor: WGContractorPDVQuartermaster
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonColonyCouncil
+  contractor: WGContractorColonyCouncil
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonAsfResearch
+  contractor: WGContractorAsfResearch
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonColonialDevelopment
+  contractor: WGContractorColonialDevelopment
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonViperGroup
+  contractor: WGContractorViperGroup
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+
+- type: wgContractCallIn
+  id: WGCallInRibbonMMCOperations
+  contractor: WGContractorMMCOperations
+  name: wg-contract-callin-commendation-ribbon
+  description: wg-contract-callin-commendation-ribbon-desc
+  from: 3500
+  order: 31
+  effect: !type:WGContractCallInGive
+    items:
+    - id: WGContractCommendation
+      name: wg-contract-callin-item-ribbon
+      description: wg-contract-callin-item-ribbon-desc
+
+# A loaner shuttle for newcomers with no ship of their own: docked at the station they stand on, for 45 minutes.
+- type: wgContractCallIn
+  id: WGCallInPortLoaner
+  contractor: WGContractorCaelPort
+  name: wg-contract-callin-loaner
+  description: wg-contract-callin-loaner-desc
+  favours: 1
+  order: 15
+  effect: !type:WGContractCallInLoaner
+    vessel: Guppy

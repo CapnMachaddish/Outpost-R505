@@ -1,0 +1,807 @@
+# Group fights: targets that come as a pack, a line ship with a screen, a blockade or a squadron, and the escorts and
+# pickets that meet them. Their ships are in targets.yml; how they fight together is the ShipTactics module.
+# A group's friends are a smaller group of its own side, not a second copy of it.
+
+# --- Marshals ---
+
+- type: wgContract
+  id: WGContractMarshalsWolfpack
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshals-wolfpack
+  briefing: wg-contract-marshals-wolfpack-brief
+  reward: 84000, 101500
+  deposit: 3500
+  minutes: 65
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 0.9
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWolfpack ]
+    minDistance: 7500
+    maxDistance: 12000
+
+- type: wgContract
+  id: WGContractMarshalsBroadside
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 4
+  title: wg-contract-marshals-broadside
+  briefing: wg-contract-marshals-broadside-brief
+  reward: 147000, 175000
+  deposit: 8000
+  minutes: 75
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.5
+  minPlayers: 5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetBroadside ]
+    minDistance: 9000
+    maxDistance: 14000
+
+- type: wgContract
+  id: WGContractMarshalsBlockade
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 4
+  title: wg-contract-marshals-blockade
+  briefing: wg-contract-marshals-blockade-brief
+  reward: 140000, 168000
+  deposit: 8000
+  minutes: 75
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.5
+  minPlayers: 5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetBlockade ]
+    minDistance: 9000
+    maxDistance: 14000
+
+- type: wgContract
+  id: WGContractMarshalsWreckers
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 2
+  title: wg-contract-marshals-wreckers
+  briefing: wg-contract-marshals-wreckers-brief
+  reward: 49000, 59500
+  deposit: 2000
+  minutes: 55
+  crewBonus: 0.25
+  weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWreckers ]
+    minDistance: 6000
+    maxDistance: 9500
+
+- type: wgContract
+  id: WGContractMarshalsArmedFreighter
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshals-armed-freighter
+  briefing: wg-contract-marshals-armed-freighter-brief
+  reward: 73500, 91000
+  deposit: 3000
+  minutes: 60
+  crewBonus: 0.25
+  weight: 0.9
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetArmedFreighter ]
+    minDistance: 7500
+    maxDistance: 12000
+
+- type: wgContract
+  id: WGContractMarshalsDeserters
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshals-deserters
+  briefing: wg-contract-marshals-deserters-brief
+  reward: 77000, 94500
+  deposit: 3000
+  minutes: 65
+  crewBonus: 0.25
+  weight: 0.7
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetSmuggler
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetDeserters ]
+    minDistance: 7500
+    maxDistance: 12000
+
+- type: wgContract
+  id: WGContractMarshalsWarband
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 5
+  title: wg-contract-marshals-warband
+  briefing: wg-contract-marshals-warband-brief
+  reward: 266000, 322000
+  deposit: 15000
+  minutes: 90
+  minCrew: 4
+  crewBonus: 0.25
+  weight: 0.25
+  minPlayers: 8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWarband ]
+    minDistance: 11000
+    maxDistance: 17000
+
+- type: wgContract
+  id: WGContractMarshalsPackPicket
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshals-pack-picket
+  briefing: wg-contract-marshals-pack-picket-brief
+  reward: 70000, 84000
+  deposit: 3000
+  minutes: 55
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 0.7
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractPicket
+    encounters: [ WGContractTargetWolfpack ]
+    duration: 480
+    range: 450
+    raiderDistance: 1100
+
+- type: wgContract
+  id: WGContractMarshalsPrizeTow
+  contractor: WGContractorCaelMarshals
+  category: Salvage
+  tier: 3
+  title: wg-contract-marshals-prize-tow
+  briefing: wg-contract-marshals-prize-tow-brief
+  reward: 59500, 73500
+  deposit: 2500
+  minutes: 75
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 0.7
+  requires:
+  - tag: WGTowRope
+    name: wg-contract-requires-rope
+  - entity: WGTetherInstaller
+    name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  objective: !type:WGContractTow
+    range: 150
+    minDistance: 3500
+    maxDistance: 6000
+    infestation:
+    - entity: MobSyndicateFootsoldier
+      count: 2, 4
+    wrecks:
+    - /Maps/Salvage/medium-pirate.yml
+    - /Maps/Salvage/small-syndicate.yml
+
+- type: wgContract
+  id: WGContractMarshalsBoarding
+  contractor: WGContractorCaelMarshals
+  category: Bounty
+  tier: 3
+  title: wg-contract-marshals-boarding
+  briefing: wg-contract-marshals-boarding-brief
+  reward: 56000, 70000
+  deposit: 2500
+  minutes: 60
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 0.7
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  objective: !type:WGContractInspect
+    crew:
+    - entity: MobSyndicateFootsoldier
+      count: 4, 6
+    wrecks:
+    - /Maps/Salvage/medium-pirate.yml
+    - /Maps/Salvage/security-chunk.yml
+    - /Maps/Salvage/cargo-1.yml
+
+# --- Port Authority ---
+
+- type: wgContract
+  id: WGContractCaelEscortLiner
+  contractor: WGContractorCaelPort
+  category: Escort
+  tier: 2
+  title: wg-contract-cael-escort-liner
+  briefing: wg-contract-cael-escort-liner-brief
+  reward: 31500, 40250
+  deposit: 1500
+  minutes: 60
+  crewBonus: 0.25
+  weight: 1.0
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractEscort
+    encounters: [ WGContractEscortLiner ]
+    perKilometre: 1750
+
+- type: wgContract
+  id: WGContractCaelEscortPack
+  contractor: WGContractorCaelPort
+  category: Escort
+  tier: 3
+  title: wg-contract-cael-escort-pack
+  briefing: wg-contract-cael-escort-pack-brief
+  reward: 63000, 77000
+  deposit: 4000
+  minutes: 75
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 0.7
+  minPlayers: 3
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractEscort
+    encounters: [ WGContractEscortWolfpack ]
+    perKilometre: 2450
+
+- type: wgContract
+  id: WGContractCaelQuarantineBuoys
+  contractor: WGContractorCaelPort
+  category: Delivery
+  tier: 2
+  title: wg-contract-cael-quarantine-buoys
+  briefing: wg-contract-cael-quarantine-buoys-brief
+  reward: 17500, 23800
+  minutes: 55
+  crewBonus: 0.0
+  weight: 1.0
+  bonuses:
+  - !type:WGContractBonusFast {}
+  objective: !type:WGContractDeploy
+    buoy: WGContractRelayBuoy
+    points: 3, 4
+    perPoint: 2800
+    minDistance: 4000
+    maxDistance: 7000
+
+# --- TSFMC Logistics Command ---
+
+- type: wgContract
+  id: WGContractHalcyonWolfpack
+  contractor: WGContractorHalcyon
+  category: Bounty
+  tier: 3
+  title: wg-contract-halcyon-wolfpack
+  briefing: wg-contract-halcyon-wolfpack-brief
+  reward: 84000, 101500
+  deposit: 3500
+  minutes: 65
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 0.9
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWolfpack ]
+    minDistance: 7500
+    maxDistance: 12000
+
+- type: wgContract
+  id: WGContractHalcyonMercBand
+  contractor: WGContractorHalcyon
+  category: Bounty
+  tier: 4
+  title: wg-contract-halcyon-merc-band
+  briefing: wg-contract-halcyon-merc-band-brief
+  reward: 147000, 175000
+  deposit: 8000
+  minutes: 75
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.5
+  minPlayers: 5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetMercHunter
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetMercBand ]
+    minDistance: 9000
+    maxDistance: 14000
+
+# --- Camelot Harbourmaster ---
+
+- type: wgContract
+  id: WGContractCamelotWreckers
+  contractor: WGContractorCamelot
+  category: Bounty
+  tier: 2
+  title: wg-contract-camelot-wreckers
+  briefing: wg-contract-camelot-wreckers-brief
+  reward: 49000, 59500
+  deposit: 2000
+  minutes: 55
+  crewBonus: 0.25
+  weight: 1.0
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWreckers ]
+    minDistance: 6000
+    maxDistance: 9500
+
+- type: wgContract
+  id: WGContractCamelotDeserters
+  contractor: WGContractorCamelot
+  category: Bounty
+  tier: 3
+  title: wg-contract-camelot-deserters
+  briefing: wg-contract-camelot-deserters-brief
+  reward: 80500, 98000
+  deposit: 3000
+  minutes: 65
+  crewBonus: 0.25
+  weight: 0.7
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetSmuggler
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetDeserters ]
+    minDistance: 7500
+    maxDistance: 12000
+
+# --- MMC Hokkaido ---
+
+- type: wgContract
+  id: WGContractMMCWreckers
+  contractor: WGContractorMMC
+  category: Bounty
+  tier: 2
+  title: wg-contract-mmc-wreckers
+  briefing: wg-contract-mmc-wreckers-brief
+  reward: 49000, 59500
+  deposit: 2000
+  minutes: 55
+  crewBonus: 0.25
+  weight: 1.0
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWreckers ]
+    minDistance: 6000
+    maxDistance: 9500
+
+- type: wgContract
+  id: WGContractMMCArmedFreighter
+  contractor: WGContractorMMC
+  category: Bounty
+  tier: 3
+  title: wg-contract-mmc-armed-freighter
+  briefing: wg-contract-mmc-armed-freighter-brief
+  reward: 73500, 91000
+  deposit: 3000
+  minutes: 60
+  crewBonus: 0.25
+  weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetArmedFreighter ]
+    minDistance: 7500
+    maxDistance: 12000
+
+# --- Sevastopol ---
+
+- type: wgContract
+  id: WGContractSevMercBand
+  contractor: WGContractorSevastopol
+  category: Bounty
+  tier: 4
+  title: wg-contract-sev-merc-band
+  briefing: wg-contract-sev-merc-band-brief
+  reward: 147000, 175000
+  deposit: 8000
+  minutes: 75
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.4
+  minPlayers: 5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetMercHunter
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetMercBand ]
+    minDistance: 9000
+    maxDistance: 14000
+
+# --- Settlers' Council ---
+
+- type: wgContract
+  id: WGContractColonyWreckers
+  contractor: WGContractorColonyCouncil
+  category: Bounty
+  tier: 2
+  title: wg-contract-colony-wreckers
+  briefing: wg-contract-colony-wreckers-brief
+  reward: 45500, 56000
+  deposit: 1500
+  minutes: 55
+  crewBonus: 0.25
+  weight: 0.9
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWreckers ]
+    minDistance: 6000
+    maxDistance: 9500
+
+# --- TSF Naval Requisitions ---
+
+- type: wgContract
+  id: WGContractTSFFactionWolfpack
+  contractor: WGContractorTSFRequisitions
+  category: Bounty
+  tier: 3
+  title: wg-contract-tsf-faction-wolfpack
+  briefing: wg-contract-tsf-faction-wolfpack-brief
+  reward: 87500, 105000
+  deposit: 3500
+  minutes: 65
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 1.0
+  credits: 35
+  creditEntity: FederationMilitaryCredit1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWolfpack ]
+    minDistance: 7500
+    maxDistance: 12000
+
+- type: wgContract
+  id: WGContractTSFFactionSquadronHunt
+  contractor: WGContractorTSFRequisitions
+  category: Bounty
+  tier: 4
+  title: wg-contract-tsf-faction-squadron-hunt
+  briefing: wg-contract-tsf-faction-squadron-hunt-brief
+  reward: 154000, 182000
+  deposit: 6000
+  minutes: 80
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.6
+  credits: 50
+  creditEntity: FederationMilitaryCredit1
+  excludePresets: [ WGContestedSector ]
+  harms:
+    WGContractorPDVQuartermaster: 300
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetPdvPatrol
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetPdvSquadron ]
+    minDistance: 9000
+    maxDistance: 14000
+
+# --- PDV Quartermaster ---
+
+- type: wgContract
+  id: WGContractPDVFactionWolfpack
+  contractor: WGContractorPDVQuartermaster
+  category: Bounty
+  tier: 3
+  title: wg-contract-pdv-faction-wolfpack
+  briefing: wg-contract-pdv-faction-wolfpack-brief
+  reward: 87500, 105000
+  deposit: 3500
+  minutes: 65
+  minCrew: 2
+  crewBonus: 0.25
+  weight: 1.0
+  credits: 35
+  creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWolfpack ]
+    minDistance: 7500
+    maxDistance: 12000
+
+- type: wgContract
+  id: WGContractPDVFactionSquadronHunt
+  contractor: WGContractorPDVQuartermaster
+  category: Bounty
+  tier: 4
+  title: wg-contract-pdv-faction-squadron-hunt
+  briefing: wg-contract-pdv-faction-squadron-hunt-brief
+  reward: 154000, 182000
+  deposit: 6000
+  minutes: 80
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.6
+  credits: 50
+  creditEntity: Doubloon1
+  excludePresets: [ WGContestedSector ]
+  harms:
+    WGContractorTSFRequisitions: 300
+    WGContractorHalcyon: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetTsfPatrol
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetTsfSquadron ]
+    minDistance: 9000
+    maxDistance: 14000
+
+- type: wgContract
+  id: WGContractPDVFactionMercBand
+  contractor: WGContractorPDVQuartermaster
+  category: Bounty
+  tier: 4
+  title: wg-contract-pdv-faction-merc-band
+  briefing: wg-contract-pdv-faction-merc-band-brief
+  reward: 154000, 182000
+  deposit: 6000
+  minutes: 80
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.5
+  credits: 50
+  creditEntity: Doubloon1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetMercHunter
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetMercBand ]
+    minDistance: 9000
+    maxDistance: 14000
+
+# --- USSP Commissariat ---
+
+- type: wgContract
+  id: WGContractUSSPFactionDeserters
+  contractor: WGContractorUSSPCommissariat
+  category: Bounty
+  tier: 3
+  title: wg-contract-ussp-faction-deserters
+  briefing: wg-contract-ussp-faction-deserters-brief
+  reward: 91000, 105000
+  deposit: 3000
+  minutes: 65
+  crewBonus: 0.25
+  weight: 0.9
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetSmuggler
+    friends: true
+    chance: 0.15
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetDeserters ]
+    minDistance: 7500
+    maxDistance: 12000
+
+- type: wgContract
+  id: WGContractUSSPFactionBroadside
+  contractor: WGContractorUSSPCommissariat
+  category: Bounty
+  tier: 4
+  title: wg-contract-ussp-faction-broadside
+  briefing: wg-contract-ussp-faction-broadside-brief
+  reward: 147000, 175000
+  deposit: 5000
+  minutes: 75
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetBroadside ]
+    minDistance: 9000
+    maxDistance: 14000
+
+# --- Viper Group ---
+
+- type: wgContract
+  id: WGContractVGMercBand
+  contractor: WGContractorViperGroup
+  category: Bounty
+  tier: 4
+  title: wg-contract-vg-merc-band
+  briefing: wg-contract-vg-merc-band-brief
+  reward: 147000, 175000
+  deposit: 5000
+  minutes: 75
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.5
+  credits: 5
+  creditEntity: TradeGoodShipComponents
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetMercHunter
+    friends: true
+    chance: 0.15
+  clues: {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetMercBand ]
+    minDistance: 9000
+    maxDistance: 14000
+
+- type: wgContract
+  id: WGContractVGBlockade
+  contractor: WGContractorViperGroup
+  category: Bounty
+  tier: 4
+  title: wg-contract-vg-blockade
+  briefing: wg-contract-vg-blockade-brief
+  reward: 140000, 168000
+  deposit: 5000
+  minutes: 75
+  minCrew: 3
+  crewBonus: 0.25
+  weight: 0.5
+  credits: 5
+  creditEntity: TradeGoodShipComponents
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetBlockade ]
+    minDistance: 9000
+    maxDistance: 14000

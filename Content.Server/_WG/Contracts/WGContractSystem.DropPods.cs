@@ -182,7 +182,9 @@ public sealed partial class WGContractSystem
 
         _audio.PlayPvs(ExtractionSound, beacon);
         contract.Delivered = contract.Items.Count;
-        contract.PayFactor = ExtractionPay;
+        // On top of what the pay already stands at, so a raise called in for it still counts.
+        var factor = contract.PayFactor;
+        contract.PayFactor *= ExtractionPay;
         if (contract.User is { } holder)
         {
             var message = Loc.GetString("wg-contract-extracted", ("title", Title(contract)), ("percent", (int) MathF.Round(ExtractionPay * 100)));
@@ -193,6 +195,13 @@ public sealed partial class WGContractSystem
         }
 
         Complete(contract);
+        // A staged contract's stage is paid at the cut rate now; the stages after it are not lifted off.
+        if (contract.StageDone)
+        {
+            NextStage(contract);
+            contract.PayFactor = factor;
+        }
+
         foreach (var item in left)
         {
             if (!TerminatingOrDeleted(item))

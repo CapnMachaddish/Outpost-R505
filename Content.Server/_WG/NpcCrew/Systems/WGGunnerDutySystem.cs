@@ -284,7 +284,7 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
     internal Vector2 Lay(EntityUid grid, EntityUid target, WGGunnerDutyComponent duty)
     {
         if (!_alerts.IsWarningShot(grid, target))
-            return duty.AimError;
+            return duty.AimError + (duty.Focus == target && duty.AimPoint is { } part ? part : Vector2.Zero);
 
         var hull = CompOrNull<MapGridComponent>(target)?.LocalAABB ?? default;
         var from = Vector2.Transform(_transform.GetWorldPosition(grid), _transform.GetInvWorldMatrix(target));
@@ -387,7 +387,8 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
 
     /// <summary>
     /// The nearest live threat in reach: an assigned target, or a ship that attacked, a hostile docker or a hostile
-    /// faction. Ships that fired on this one come before intruders a patrol zone merely reported.
+    /// faction. Ships that fired on this one come before intruders a patrol zone merely reported, and the pack's
+    /// target before any other but a nearer ship firing on this one.
     /// </summary>
     private EntityUid? SelectTarget(EntityUid uid, EntityUid grid, WGCrewComponent crew, WGGunnerDutyComponent duty,
         MapCoordinates here)
@@ -395,16 +396,33 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
         EntityUid? best = null;
         var bestDistance = float.MaxValue;
         var bestZone = false;
+        EntityUid? focus = null;
+        var focusDistance = float.MaxValue;
         if (_objectives.AttackTarget(grid, crew.Group) is { } assigned
             && Engageable(uid, grid, crew, duty, here, assigned, _alerts.IsHostileShip(grid, crew.Group, assigned)) is { } first)
         {
+            // The pack's ship is often the one the crew was sent at, which is no hostile until it fires back.
+            if (assigned == duty.Focus)
+                (focus, focusDistance) = (assigned, first);
             best = assigned;
             bestDistance = first;
         }
+
+        // A ship shooting at this one from nearer than the pack's target is answered; the rest of the pack stays on it.
+        EntityUid? shooter = null;
+        var shooterDistance = float.MaxValue;
         foreach (var ship in _alerts.GetHostileShips(grid, crew.Group))
         {
             if (Engageable(uid, grid, crew, duty, here, ship, true) is not { } distance)
                 continue;
+            if (ship == duty.Focus)
+            {
+                (focus, focusDistance) = (ship, distance);
+                continue;
+            }
+
+            if (_alerts.FiredShipGuns(grid, crew.Group, ship) && distance < shooterDistance)
+                (shooter, shooterDistance) = (ship, distance);
             var zone = _alerts.IsZoneThreat(grid, crew.Group, ship);
             var better = best == null || (!zone && bestZone) || (zone == bestZone && distance < bestDistance);
             if (!better)
@@ -413,6 +431,9 @@ public sealed partial class WGGunnerDutySystem : EntitySystem
             bestDistance = distance;
             bestZone = zone;
         }
+
+        if (focus != null)
+            return shooter != null && shooterDistance < focusDistance ? shooter : focus;
         return best;
     }
 

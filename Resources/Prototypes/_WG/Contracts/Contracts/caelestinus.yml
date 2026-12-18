@@ -12,6 +12,8 @@
   reward: 6300, 9100
   minutes: 40
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractParcel
     count: 1, 2
@@ -31,6 +33,15 @@
   deposit: 800
   minutes: 35
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractParcelPriority
     count: 2, 4
@@ -50,6 +61,17 @@
   deposit: 1000
   minutes: 40
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusFast {}
+  - !type:WGContractBonusIntact
+    pay: 0.15
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractParcelFragile
     count: 1, 3
@@ -69,6 +91,15 @@
   deposit: 2000
   minutes: 50
   weight: 4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightSupplies
     count: 2, 4
@@ -88,6 +119,8 @@
   deposit: 2000
   minutes: 55
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractCourier
     package: WGContractFreightComponents
     count: 2, 4
@@ -107,6 +140,15 @@
   deposit: 5000
   minutes: 60
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightEquipment
     count: 4, 7
@@ -127,6 +169,15 @@
   minutes: 70
   weight: 1.2
   minPlayers: 4
+  bonuses:
+  - !type:WGContractBonusFast {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-ambush-dropoff
+    encounter: WGContractTargetRaiderPair
+    at: Destination
+    chance: 0.15
+    pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightLuxury
     count: 6, 10
@@ -145,6 +196,8 @@
   reward: 15350, 21400
   minutes: 45
   weight: 3
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -170,6 +223,8 @@
   reward: 30650, 37950
   minutes: 45
   weight: 2
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     pick: 2
     premium: 1.5
@@ -181,7 +236,7 @@
       count: 8, 12
     - stack: Brutepack
       count: 8, 12
-    - entity: MedkitFilled
+    - entity: Medkit
       count: 1, 2
       value: 600
 
@@ -199,10 +254,18 @@
   minutes: 50
   crewBonus: 0.25
   weight: 2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSkip ]
-    minDistance: 3000
-    maxDistance: 4500
+    minDistance: 5000
+    maxDistance: 8000
 
 - type: wgContract
   id: WGContractMarshalSmuggler
@@ -216,10 +279,18 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmuggler ]
-    minDistance: 3500
-    maxDistance: 5500
+    minDistance: 6000
+    maxDistance: 9500
 
 - type: wgContract
   id: WGContractMarshalRaiders
@@ -234,10 +305,18 @@
   crewBonus: 0.25
   weight: 1
   minPlayers: 3
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetGunship
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRaiderPair ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractMarshalGunship
@@ -252,10 +331,19 @@
   crewBonus: 0.25
   weight: 0.6
   minPlayers: 5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetRaiderPair
+    friends: true
+    chance: 0.15
+  clues: {}
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetGunship ]
-    minDistance: 4500
-    maxDistance: 7000
+    minDistance: 9000
+    maxDistance: 14000
 
 - type: wgContract
   id: WGContractMarshalWarlord
@@ -270,10 +358,19 @@
   crewBonus: 0.25
   weight: 0.3
   minPlayers: 8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetGunship
+    friends: true
+    chance: 0.15
+  clues: {}
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetWarlord ]
-    minDistance: 5500
-    maxDistance: 8000
+    minDistance: 11000
+    maxDistance: 17000
 
 - type: wgContract
   id: WGContractMarshalEvidence
@@ -287,6 +384,20 @@
   minutes: 50
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.15
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     item: WGContractCargoManifest
     to: Board
@@ -308,6 +419,8 @@
   minutes: 50
   crewBonus: 0.25
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortQuiet ]
     perKilometre: 1200
@@ -324,6 +437,8 @@
   minutes: 60
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortLight ]
     perKilometre: 1750
@@ -341,6 +456,8 @@
   crewBonus: 0.25
   weight: 0.8
   minPlayers: 3
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractEscort
     encounters: [ WGContractEscortHeavy ]
     perKilometre: 2450
@@ -361,6 +478,13 @@
     name: wg-contract-requires-rope
   - entity: WGTetherInstaller
     name: wg-contract-requires-tether-installer
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
   objective: !type:WGContractTow
     range: 150
     minDistance: 2500
@@ -386,11 +510,19 @@
   crewBonus: 0.25
   weight: 1
   harms:
-    WGContractorCamelot: 1
+    WGContractorCamelot: 100
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRepossession ]
-    minDistance: 3000
-    maxDistance: 5000
+    minDistance: 6000
+    maxDistance: 9500
 
 - type: wgContract
   id: WGContractMarshalsSmugglerConvoy
@@ -404,10 +536,18 @@
   minutes: 65
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetClaimJumper
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmugglerConvoy ]
-    minDistance: 3500
-    maxDistance: 6000
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractMarshalsAce
@@ -421,10 +561,18 @@
   minutes: 60
   crewBonus: 0.25
   weight: 0.8
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetMercHunter
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetAce ]
-    minDistance: 4000
-    maxDistance: 6500
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractMarshalsBlackBox
@@ -438,6 +586,20 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.15
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     item: WGContractFlightRecorder
     to: Board
@@ -468,6 +630,8 @@
   reward: 8400, 11200
   minutes: 60
   weight: 1.5
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractMailRun
     package: WGContractParcel
     stops: 3, 4
@@ -501,6 +665,13 @@
   minutes: 50
   crewBonus: 0.25
   weight: 1.2
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
   objective: !type:WGContractRepair
     minDistance: 2500
     maxDistance: 4500
@@ -522,6 +693,20 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.15
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractClear
     targets:
       entity: WGContractCarpNest
@@ -546,6 +731,13 @@
   minutes: 55
   crewBonus: 0.25
   weight: 1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
   objective: !type:WGContractInspect
     crew:
     - entity: MobSyndicateFootsoldier
@@ -568,10 +760,18 @@
   crewBonus: 0.25
   weight: 0.8
   followUp: WGContractMarshalsWarlordChain
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetGunship
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRaiderPair ]
-    minDistance: 4000
-    maxDistance: 6000
+    minDistance: 7500
+    maxDistance: 12000
 
 # Second link of the lieutenant chain: posted only for the crew that took the lieutenant down.
 - type: wgContract
@@ -587,10 +787,18 @@
   minCrew: 2
   crewBonus: 0.25
   weight: 0
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-target-friends
+    encounter: WGContractTargetGunship
+    friends: true
+    chance: 0.15
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetWarlord ]
-    minDistance: 5000
-    maxDistance: 7000
+    minDistance: 7500
+    maxDistance: 12000
 
 - type: wgContract
   id: WGContractCaelNavBuoys
@@ -620,6 +828,8 @@
   deposit: 1000
   minutes: 40
   weight: 1.3
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractPicket
     encounters: [ WGContractTargetClaimJumper ]
     duration: 360
@@ -639,6 +849,8 @@
   minCrew: 2
   crewBonus: 0.25
   excludePresets: [ WGContestedSector ]
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractPicket
     encounters: [ WGContractTargetRaiderPair ]
     duration: 480
@@ -657,6 +869,20 @@
   minCrew: 2
   crewBonus: 0.25
   weight: 1.1
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
+  twists:
+  - !type:WGContractTwistAmbush
+    message: wg-contract-twist-rival-crew
+    encounter: WGContractTargetClaimJumper
+    chance: 0.15
+  - !type:WGContractTwistTrap
+    message: wg-contract-twist-trapped
+    chance: 0.15
+    pay: 0.2
+    spawns:
+    - entity: LandMineExplosive
+      count: 2, 4
   objective: !type:WGContractRecovery
     wrecks:
     - /Maps/Salvage/medium-crashed-shuttle.yml
@@ -680,6 +906,8 @@
   weight: 1.1
   minCrew: 2
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractRepair
     wrecks: []
     planet:
@@ -695,6 +923,8 @@
   reward: 14700, 22050
   minutes: 75
   weight: 2.4
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     premium: 1.3
     pick: 2
@@ -736,6 +966,8 @@
   minutes: 70
   weight: 1.3
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -757,6 +989,8 @@
   weight: 0.7
   minCrew: 3
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -843,6 +1077,8 @@
   minCrew: 2
   crewBonus: 0.25
   followUp: WGContractOutpostPower
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractClear
     wrecks: []
     targets:
@@ -910,6 +1146,8 @@
   minCrew: 2
   crewBonus: 0.25
   followUp: WGContractOutpostCommission
+  bonuses:
+  - !type:WGContractBonusNoDeaths {}
   objective: !type:WGContractDownload
     wrecks: []
     duration: 300
@@ -931,6 +1169,8 @@
   weight: 0
   minCrew: 2
   crewBonus: 0.25
+  bonuses:
+  - !type:WGContractBonusFast {}
   objective: !type:WGContractSupply
     # Set down at the outpost it commissions, or on a cargo depot on that world.
     outpost: true
@@ -942,3 +1182,37 @@
       count: 60, 80
     - stack: Plasteel
       count: 20, 30
+
+# Odd jobs on foot: parcels from the board to another contract pad on Central, for players with no ship yet.
+
+- type: wgContract
+  id: WGContractCaelErrandParcels
+  contractor: WGContractorCaelPort
+  category: Errand
+  tier: 1
+  title: wg-contract-cael-errand-parcels
+  briefing: wg-contract-cael-errand-parcels-brief
+  reward: 2500, 3500
+  minutes: 15
+  weight: 2.5
+  # A newcomer's first pay comes with a chit for Central's shops.
+  credits: 1
+  creditEntity: WGContractChitCentral
+  objective: !type:WGContractErrand
+    package: WGContractParcel
+    count: 1, 3
+    perPackage: 500
+
+- type: wgContract
+  id: WGContractCaelErrandSpares
+  contractor: WGContractorCaelPort
+  category: Errand
+  tier: 1
+  title: wg-contract-cael-errand-spares
+  briefing: wg-contract-cael-errand-spares-brief
+  reward: 4000, 5000
+  minutes: 20
+  weight: 1.5
+  objective: !type:WGContractErrand
+    package: WGContractCrate
+    count: 1, 1

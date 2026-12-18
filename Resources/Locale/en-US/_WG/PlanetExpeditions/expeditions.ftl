@@ -16,3 +16,5 @@ wg-expedition-out-of-time = Expedition failed: out of time.
 wg-expedition-abandoned = Expedition abandoned.
 
 wg-expedition-leave-planet = The ship can't jump from here. Fly up into orbit first.
+
+wg-expedition-standing-cleared = Cleared an expedition site

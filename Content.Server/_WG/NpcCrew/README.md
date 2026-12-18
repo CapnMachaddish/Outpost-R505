@@ -140,6 +140,8 @@ ships that do not yet have ship access management.
 A gunner's guns hold fire while any ship its crew does not count as hostile lies between them and the aim point
 (`WGGunnerDutySystem.LineOfFire.cs`, a ray per gun every half second), so bystanders and friends are not shot through;
 a company whose `wgStanding` has `recklessFire` (the Reavers) fires through anything.
+A grid with `WGCrewFoesComponent` (an encounter ship's `foes`, such as a favour's escort wing) counts as hostile only
+a ship with one of those NPC factions aboard and no players (`WGCrewAlertSystem.IsFoe`, checked in `ValidShip`).
 Crew-operated cannon rounds also protect allies and allied hulls, retaining their firing origin after a gunner dies
 or a player takes over. Explicit Attack orders, incoming fire and hostile docking permit retaliation against
 the targeted ship, including a normally friendly company; escorts in the same formation remain protected. A cannon
@@ -147,7 +149,16 @@ round that passes an allied hull spares everyone aboard it too, attackers includ
 standing wall once their ship stops counting as hostile. Before a
 hit from a vessel of another faction counts as an attack, the crew ask (`WGCrewFriendlyFireQueryEvent`) whether anyone
 vouches for it as a friend of the ship; the encounter it is fighting in does, by alliance or by whom it has been
-shooting, and a friend's fire is let pass outright.
+shooting, and a friend's fire is let pass outright. Fire from a vessel an NPC crew flies with no player aboard is
+never an attack on a ship of its own faction or formation, nor on or from a ship with `WGCrewTruceComponent`, unless
+the crew was ordered onto that ship or already counts it a hostile (`WGCrewAlertSystem.Unmeant`): NPC crews never mean to hit their own side, and
+without this two groups of one faction shooting at the same vessel took each other's misses for an attack and
+turned on one another.
+
+A pack's tactics (the ShipTactics module) shape an attack through three hooks: `WGPilotDutySystem.SetAttackPlan` sets
+the orbit radius, speed and direction a pilot holds while attacking (`AttackRadius`, `AttackSpeed`,
+`AttackClockwise`, kept until changed); a pilot's `FocusTarget` is the threat its captain turns to before the nearest
+one; and a gunner's `Focus` is chosen before a nearer target, unless a nearer ship is firing on his own, with `AimPoint` a part of it to lay the guns on.
 
 Repair orders assign deckhands physical work through HTN navigation. Deckhands have a built-in unlimited SRD and
 repair tool, disabled permanently on death; no unlimited item drops. The ship's existing SRD snapshot is preserved,
@@ -455,6 +466,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewComponent.cs`](Components/WGCrewComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewDowntimeComponent.cs`](Components/WGCrewDowntimeComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewEngineerComponent.cs`](Components/WGCrewEngineerComponent.cs)
+- [`Content.Server/_WG/NpcCrew/Components/WGCrewFoesComponent.cs`](Components/WGCrewFoesComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewGrabberComponent.cs`](Components/WGCrewGrabberComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewHuntedHullComponent.cs`](Components/WGCrewHuntedHullComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewMedicComponent.cs`](Components/WGCrewMedicComponent.cs)
@@ -474,6 +486,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSpawnPointComponent.cs`](Components/WGCrewSpawnPointComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSuitUpComponent.cs`](Components/WGCrewSuitUpComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSurrenderedComponent.cs`](Components/WGCrewSurrenderedComponent.cs)
+- [`Content.Server/_WG/NpcCrew/Components/WGCrewTruceComponent.cs`](Components/WGCrewTruceComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewVirtualShipComponent.cs`](Components/WGCrewVirtualShipComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewVoidKitComponent.cs`](Components/WGCrewVoidKitComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewWeaponComponent.cs`](Components/WGCrewWeaponComponent.cs)
@@ -695,6 +708,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.TargetLifetime.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.TargetLifetime.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ThreatLookup.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.ThreatLookup.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Titles.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Titles.cs)
+- [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Unmeant.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Unmeant.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Work.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Work.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Wreck.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGCrewTest.Wreck.cs)
 - [`Content.IntegrationTests/Tests/_WG/NpcCrew/WGNpcDownedShootingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/NpcCrew/WGNpcDownedShootingTest.cs)
