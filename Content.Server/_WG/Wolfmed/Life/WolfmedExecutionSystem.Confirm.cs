@@ -41,7 +41,9 @@ public sealed partial class WolfmedExecutionSystem
         SubscribeLocalEvent<WolfmedExecutionAskEvent>(OnAsk);
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
-        SubscribeLocalEvent<GunComponent, SuicideByEnvironmentEvent>(OnGunSuicide);
+        // A gun that also pistol-whips is fired, not swung: the execution handler doesn't check Handled.
+        SubscribeLocalEvent<GunComponent, SuicideByEnvironmentEvent>(OnGunSuicide,
+            before: [typeof(Content.Shared.Execution.SharedExecutionSystem)]);
     }
 
     #region Are you sure?

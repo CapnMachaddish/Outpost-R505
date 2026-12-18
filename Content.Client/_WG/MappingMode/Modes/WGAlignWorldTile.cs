@@ -14,11 +14,11 @@ public sealed class WGAlignWorldTile : PlacementMode
     public override bool HasLineMode => true;
     public override bool HasGridMode => true;
 
-    public WGAlignWorldTile(PlacementManager pMan) : base(pMan) { }
+    public WGAlignWorldTile(PlacementSystem pMan) : base(pMan) { }
 
     public override void AlignPlacementMode(ScreenCoordinates mouseScreen)
     {
-        var entities = pManager.EntityManager;
+        var entities = EntityManager;
         var transform = entities.System<SharedTransformSystem>();
         var map = entities.System<SharedMapSystem>();
         var cursor = ScreenToCursorGrid(mouseScreen);

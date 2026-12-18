@@ -90,6 +90,18 @@ public abstract partial class SharedItemMapperSystem : EntitySystem
     /// <returns>false if <c>msg.Container.Owner</c> is not a storage, true otherwise.</returns>
     private bool TryGetLayers(EntityUid uid, ItemMapperComponent itemMapper, out List<string> showLayers)
     {
+        // WOLFGATE(EngineCompat) START: engine v299 starts components alphabetically, so the containers may not exist yet
+        // An entity whose containers come from a component that starts later (item slots, storage) holds nothing yet.
+        if (!HasComp<ContainerManagerComponent>(uid))
+        {
+            showLayers = itemMapper.MapLayers.Values
+                .Where(layer => layer.MinCount <= 0 && layer.MaxCount >= 0)
+                .Select(layer => layer.Layer)
+                .ToList();
+            return true;
+        }
+        // WOLFGATE END
+
         var containedLayers = _container.GetAllContainers(uid)
             .Where(c => itemMapper.ContainerWhitelist?.Contains(c.ID) ?? true)
             .SelectMany(cont => cont.ContainedEntities)

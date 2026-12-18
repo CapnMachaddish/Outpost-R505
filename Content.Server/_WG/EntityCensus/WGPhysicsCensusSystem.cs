@@ -173,8 +173,12 @@ public sealed class WGPhysicsCensusSystem : EntitySystem
 
         foreach (var (uid, body, xform) in _physics.AwakeBodies)
         {
+            // An entity whose spawn threw can be left in the awake set without its metadata.
+            if (!TryComp(uid, out MetaDataComponent? meta))
+                continue;
+
             buckets[(int) WGAwakeBucket.Total]++;
-            var prototype = MetaData(uid).EntityPrototype?.ID ?? NoPrototype;
+            var prototype = meta.EntityPrototype?.ID ?? NoPrototype;
             census.Awake[prototype] = census.Awake.GetValueOrDefault(prototype) + 1;
 
             var speedSqr = body.LinearVelocity.LengthSquared();

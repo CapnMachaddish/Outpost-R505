@@ -28,7 +28,7 @@ namespace Content.Client.Construction.UI
         [Dependency] private EntityManager _entManager = default!;
         [Dependency] private IEntitySystemManager _systemManager = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
-        [Dependency] private IPlacementManager _placementManager = default!;
+        private PlacementSystem _placementManager => _entManager.System<PlacementSystem>(); // WOLFGATE(EngineCompat): engine v299 replaced IPlacementManager with PlacementSystem
         [Dependency] private IUserInterfaceManager _uiManager = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
 
@@ -97,7 +97,11 @@ namespace Content.Client.Construction.UI
             _systemManager.SystemLoaded += OnSystemLoaded;
             _systemManager.SystemUnloaded += OnSystemUnloaded;
 
-            _placementManager.PlacementChanged += OnPlacementChanged;
+            // WOLFGATE(EngineCompat) START: engine v299's PlacementSystem may load after this presenter
+            // _placementManager.PlacementChanged += OnPlacementChanged;
+            if (_systemManager.TryGetEntitySystem<PlacementSystem>(out var placementSystem))
+                placementSystem.PlacementChanged += OnPlacementChanged;
+            // WOLFGATE END
 
             _constructionView.OnClose += () => _uiManager.GetActiveUIWidget<GameTopMenuBar>().CraftingButton.Pressed = false;
             _constructionView.ClearAllGhosts += (_, _) => _constructionSystem?.ClearAllGhosts();
@@ -133,7 +137,11 @@ namespace Content.Client.Construction.UI
             _systemManager.SystemLoaded -= OnSystemLoaded;
             _systemManager.SystemUnloaded -= OnSystemUnloaded;
 
-            _placementManager.PlacementChanged -= OnPlacementChanged;
+            // WOLFGATE(EngineCompat) START: engine v299's PlacementSystem may load after this presenter
+            // _placementManager.PlacementChanged -= OnPlacementChanged;
+            if (_systemManager.TryGetEntitySystem<PlacementSystem>(out var placementSystem))
+                placementSystem.PlacementChanged -= OnPlacementChanged;
+            // WOLFGATE END
         }
 
         private void OnPlacementChanged(object? sender, EventArgs e)
@@ -452,11 +460,13 @@ namespace Content.Client.Construction.UI
         private void OnSystemLoaded(object? sender, SystemChangedArgs args)
         {
             if (args.System is ConstructionSystem system) SystemBindingChanged(system);
+            else if (args.System is PlacementSystem placementSystem) placementSystem.PlacementChanged += OnPlacementChanged; // WOLFGATE(EngineCompat): engine v299 made placement a system
         }
 
         private void OnSystemUnloaded(object? sender, SystemChangedArgs args)
         {
             if (args.System is ConstructionSystem) SystemBindingChanged(null);
+            else if (args.System is PlacementSystem placementSystem) placementSystem.PlacementChanged -= OnPlacementChanged; // WOLFGATE(EngineCompat): engine v299 made placement a system
         }
 
         private void OnViewFavoriteRecipe()

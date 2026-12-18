@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.MappingMode;
@@ -10,7 +11,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Network;
-using Robust.Shared.Network.Messages;
+using Robust.Shared.Placement;
 using static Content.IntegrationTests.Tests._WG.MappingMode.WGMappingModeTestUtil;
 
 namespace Content.IntegrationTests.Tests._WG.MappingMode;
@@ -33,7 +34,7 @@ public sealed class WGMappingPlaceSpamTest
         var mapping = entMan.System<WGMappingModeSystem>();
         var mapSys = entMan.System<MapSystem>();
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
-        var clientNet = client.ResolveDependency<IClientNetManager>();
+        var clientNet = client.EntMan.EntityNetManager;
         await Enable(pair, demoteClient: !admin);
         var player = pair.Player!;
         var plating = new Tile(tileDefs["Plating"].TileId);
@@ -55,13 +56,11 @@ public sealed class WGMappingPlaceSpamTest
         for (var x = 3; x < 13; x++)
         {
             var cell = x;
-            await client.WaitPost(() => clientNet.ClientSendMessage(new MsgPlacement
+            await client.WaitPost(() => clientNet.SendSystemNetworkMessage(new RequestPlaceTilesEvent
             {
-                PlaceType = PlacementManagerMessage.RequestPlacement,
-                IsTile = true,
                 TileType = plating.TypeId,
-                NetCoordinates = new NetCoordinates(netMap, new Vector2(cell + 0.5f, 0.5f)),
-                Align = "None",
+                CreateGrid = true,
+                Coordinates = new List<NetCoordinates> { new(netMap, new Vector2(cell + 0.5f, 0.5f)) },
             }));
             await pair.RunTicksSync(2);
         }
@@ -89,7 +88,7 @@ public sealed class WGMappingPlaceSpamTest
         var mapping = entMan.System<WGMappingModeSystem>();
         var mapSys = entMan.System<MapSystem>();
         var tileDefs = server.ResolveDependency<ITileDefinitionManager>();
-        var clientNet = client.ResolveDependency<IClientNetManager>();
+        var clientNet = client.EntMan.EntityNetManager;
         await Enable(pair);
         var player = pair.Player!;
 
@@ -106,13 +105,11 @@ public sealed class WGMappingPlaceSpamTest
         await server.WaitPost(() => netGrid = entMan.GetNetEntity(grid.Owner));
         foreach (var wall in new[] { "WallSolid", "WallReinforced" })
         {
-            await client.WaitPost(() => clientNet.ClientSendMessage(new MsgPlacement
+            await client.WaitPost(() => clientNet.SendSystemNetworkMessage(new RequestPlaceEntitiesEvent
             {
-                PlaceType = PlacementManagerMessage.RequestPlacement,
-                EntityTemplateName = wall,
-                NetCoordinates = new NetCoordinates(netGrid, new Vector2(0.5f, 0.5f)),
-                Align = "None",
+                Prototype = wall,
                 Replacement = true,
+                Coordinates = new List<NetCoordinates> { new(netGrid, new Vector2(0.5f, 0.5f)) },
             }));
             await pair.RunTicksSync(5);
         }

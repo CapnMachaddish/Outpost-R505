@@ -14,7 +14,6 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
-using Robust.Shared.Network.Messages;
 using Robust.Shared.Placement;
 using static Content.IntegrationTests.Tests._WG.MappingMode.WGMappingModeTestUtil;
 
@@ -55,13 +54,11 @@ public sealed class WGMappingWorldGridTest
                     new MapCoordinates(world, entMan.GetComponent<MapComponent>(session.RootMap).MapId)),
                 out var tile) && !tile.Tile.IsEmpty;
 
-        MsgPlacement PlaceTile(Vector2 world) => new()
+        RequestPlaceTilesEvent PlaceTile(Vector2 world) => new()
         {
-            PlaceType = PlacementManagerMessage.RequestPlacement,
-            IsTile = true,
             TileType = plating.TypeId,
-            NetCoordinates = entMan.GetNetCoordinates(new EntityCoordinates(session.RootMap, world)),
-            Align = "None",
+            CreateGrid = true,
+            Coordinates = new List<NetCoordinates> { entMan.GetNetCoordinates(new EntityCoordinates(session.RootMap, world)) },
         };
 
         await server.WaitAssertion(() =>
@@ -100,7 +97,7 @@ public sealed class WGMappingWorldGridTest
             // An engine tile placement in open space joins the nearest grid on that world tile.
             var msg = PlaceTile(new Vector2(20.3f, 10.8f));
             Assert.That(mapping.AllowPlacement(a, msg), Is.True);
-            var coords = entMan.GetCoordinates(msg.NetCoordinates);
+            var coords = entMan.GetCoordinates(msg.Coordinates.Single());
             Assert.Multiple(() =>
             {
                 Assert.That(coords.EntityId, Is.EqualTo(grid));
@@ -122,7 +119,7 @@ public sealed class WGMappingWorldGridTest
             RaiseAs(entMan, a, new WGMappingNewGridRequest(true));
             var fresh = PlaceTile(new Vector2(-20.9f, -20.2f));
             Assert.That(mapping.AllowPlacement(a, fresh), Is.True);
-            var freshCoords = entMan.GetCoordinates(fresh.NetCoordinates);
+            var freshCoords = entMan.GetCoordinates(fresh.Coordinates.Single());
             Assert.Multiple(() =>
             {
                 Assert.That(freshCoords.EntityId, Is.EqualTo(session.RootMap));
@@ -131,7 +128,7 @@ public sealed class WGMappingWorldGridTest
 
             var after = PlaceTile(new Vector2(-30.5f, -30.5f));
             Assert.That(mapping.AllowPlacement(a, after), Is.True);
-            Assert.That(entMan.GetCoordinates(after.NetCoordinates).EntityId, Is.EqualTo(grid),
+            Assert.That(entMan.GetCoordinates(after.Coordinates.Single()).EntityId, Is.EqualTo(grid),
                 "The new grid request is used up.");
 
             // Depth perspective draws a level like a planet layer.

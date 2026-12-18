@@ -13,7 +13,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
-using Robust.Shared.Network.Messages;
+using Robust.Shared.Placement;
 
 namespace Content.Client._WG.MappingMode.Modes;
 
@@ -25,7 +25,6 @@ namespace Content.Client._WG.MappingMode.Modes;
 /// </summary>
 public sealed partial class WGMappingEraseMode(WGMappingBuildModeSystem modes) : WGMappingDragModeBase(modes)
 {
-    [Dependency] private IClientNetManager _net = default!;
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IPlayerManager _player = default!;
 
@@ -180,10 +179,9 @@ public sealed partial class WGMappingEraseMode(WGMappingBuildModeSystem modes) :
 
     private void SendErase(EntityUid target)
     {
-        _net.ClientSendMessage(new MsgPlacement
+        _entities.EntityNetManager.SendSystemNetworkMessage(new RequestEraseEntityEvent
         {
-            PlaceType = PlacementManagerMessage.RequestEntRemove,
-            EntityUid = _entities.GetNetEntity(target),
+            Entity = _entities.GetNetEntity(target),
         });
     }
 

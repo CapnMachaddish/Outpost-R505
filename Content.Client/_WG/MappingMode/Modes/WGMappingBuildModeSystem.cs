@@ -35,7 +35,7 @@ public sealed partial class WGMappingBuildModeSystem : EntitySystem
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    [Dependency] private PlacementSystem _placement = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
     [Dependency] private DecalPlacementSystem _decals = default!;
@@ -231,7 +231,7 @@ public sealed partial class WGMappingBuildModeSystem : EntitySystem
 
             Active = true;
             Mode = WGMappingBuildMode.Place;
-            PlacementModeIndex = Array.IndexOf(_placement.AllModeNames, IPlacementManager.DefaultModeName);
+            PlacementModeIndex = Array.IndexOf(_placement.AllModeNames, PlacementSystem.DefaultModeName);
 
             // A wall placed on a wall replaces it instead of stacking; the Replace toggle can still turn this off.
             _placement.Replacement = true;
@@ -491,8 +491,8 @@ public sealed partial class WGMappingBuildModeSystem : EntitySystem
                     var modes = _placement.AllModeNames;
                     var chosen = PlacementModeIndex >= 0 && PlacementModeIndex < modes.Length
                         ? modes[PlacementModeIndex]
-                        : IPlacementManager.DefaultModeName;
-                    var mode = chosen != IPlacementManager.DefaultModeName ? chosen : prototype.PlacementMode;
+                        : PlacementSystem.DefaultModeName;
+                    var mode = chosen != PlacementSystem.DefaultModeName ? chosen : prototype.PlacementMode;
                     _placement.BeginPlacing(new PlacementInformation
                     {
                         PlacementOption = mode,

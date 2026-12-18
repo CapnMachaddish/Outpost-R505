@@ -14,7 +14,7 @@
   - type: Fixtures
     fixtures:
       fix1:
-        shape:
+        shape: &shape # WOLFGATE(EngineCompat): engine v298 fixtures need a shape; the glass airlock reuses this one
           !type:PhysShapeAabb
           bounds: "-0.49,-0.49,0.49,0.49" # don't want this colliding with walls or they won't close
         density: 100
@@ -120,6 +120,12 @@
   - type: Fixtures
     fixtures:
       fix1:
+        # WOLFGATE(EngineCompat) START: engine v298 fixtures need a shape, as upstream's glass shuttle airlock gives it
+        shape: *shape
+        density: 100
+        mask:
+        - FullTileMask
+        # WOLFGATE END
         layer:     #removed opaque from the layer, allowing lasers to pass through glass airlocks
         - GlassAirlockLayer
   - type: PaintableAirlock

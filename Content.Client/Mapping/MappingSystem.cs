@@ -11,7 +11,7 @@ namespace Content.Client.Mapping;
 
 public sealed partial class MappingSystem : EntitySystem
 {
-    [Dependency] private IPlacementManager _placementMan = default!;
+    [Dependency] private PlacementSystem _placementMan = default!; // WOLFGATE(EngineCompat): engine v299 replaced IPlacementManager with PlacementSystem
     [Dependency] private ITileDefinitionManager _tileMan = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
 

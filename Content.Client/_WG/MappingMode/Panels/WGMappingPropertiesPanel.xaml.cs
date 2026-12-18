@@ -25,7 +25,7 @@ namespace Content.Client._WG.MappingMode.Panels;
 public sealed partial class WGMappingPropertiesPanel : BoxContainer
 {
     [Dependency] private IEntityManager _entities = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    private PlacementSystem _placement => _entities.System<PlacementSystem>();
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     private readonly WGMappingBuildModeSystem _modes = default!;

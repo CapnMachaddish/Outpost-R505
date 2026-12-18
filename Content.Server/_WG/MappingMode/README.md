@@ -327,14 +327,19 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 - Permissions: `CanMap(session)` is true for a present member or a Mapping admin, and `CanEdit(session, map)` for a
   level of the player's session or any map for a Mapping admin. MappingTools asks through `WGMappingCanUseEvent` and
   `WGMappingCanEditEvent` (`WGMappingPermissionEvents.cs`), which nothing cancels outside the mode. Engine placement
-  goes through the placement check in `SandboxSystem`, which calls `WGMappingModeSystem.AllowPlacement` for
-  non-admins. Decal requests have their own handlers, ordered between MappingTools and the decal system. The client
+  goes through `SandboxSystem`'s `PlacementRequestAttemptEvent` handler, which only names the player and the kind of
+  request; for non-admins it asks `WGMappingModeSystem.AllowPlacement(player, type)`. That claims the verdict of
+  `WGMappingModeSystem.Placement`, whose network handlers run before the engine's `PlacementSystem` on each request:
+  they check every coordinate and the prototype, drop what fails (one refusal per request), route tiles off every
+  grid, and give admins' tiles the same routing and their entities the won't-be-saved warning. Decal requests have
+  their own handlers, ordered between MappingTools and the decal system. The client
   learns it is mapping from `WGMappingObserverComponent` on its entity, never from admin data.
 - Guard: the placement gate refuses off-session and over-limit requests before the engine acts. A backstop on
-  `PlacementEntityEvent` and `PlacementTileEvent` deletes an entity or reverts a tile that still landed off the
-  session's maps, and deletes a grid made past the cap. Erasures can't be reverted there: the engine deletes the
-  entity on the line after the event, so the gate is the only place to refuse them. The engine's area erase
-  (`RequestRectRemove`) is refused for mappers outright, since it takes everything in its box but actors; Erase mode
+  `PlacementEntityEvent` and `PlacementTileEvent` (one event per request, listing every entity, or every grid with
+  its cells) deletes entities or reverts tiles that still landed off the session's maps, and deletes a grid the
+  placement made past the cap. Tiles are reverted from the tile changes seen this tick. Erasures can't be reverted
+  there: the engine deletes the entities after the event, so the gate is the only place to refuse them. The engine's
+  area erase (`RequestEraseRectEvent`) is refused for mappers outright, since it takes everything in its box but actors; Erase mode
   sends `MappingDrawOp.EraseEntities` instead. Admins keep the engine's.
 - Protected entities: `MappingProtectionSystem` (in MappingTools) is the one rule for what no edit touches: a player
   (`ActorComponent`), a ghost (admin ghosts included), a mapping observer with or without its player, a body whose
@@ -459,6 +464,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Grids.cs`](WGMappingModeSystem.Grids.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Guard.cs`](WGMappingModeSystem.Guard.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Limits.cs`](WGMappingModeSystem.Limits.cs)
+- [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Placement.cs`](WGMappingModeSystem.Placement.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Reference.cs`](WGMappingModeSystem.Reference.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Registry.cs`](WGMappingModeSystem.Registry.cs)
 - [`Content.Server/_WG/MappingMode/WGMappingModeSystem.Riders.cs`](WGMappingModeSystem.Riders.cs)
@@ -742,9 +748,7 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
   - mapping mode loads no game map or preset rule
   - mapping mode never starts a round
 - [`Content.Server/Physics/Controllers/MoverController.cs`](../../Physics/Controllers/MoverController.cs): mapping observers move on their paused session maps like admin ghosts
-- [`Content.Server/Sandbox/SandboxSystem.cs`](../../Sandbox/SandboxSystem.cs)
-  - admins who map get the won't-be-saved warning and tile routing too
-  - mappers place, erase and lay tiles on their own session's maps
+- [`Content.Server/Sandbox/SandboxSystem.cs`](../../Sandbox/SandboxSystem.cs): mappers place, erase and lay tiles on their own session's maps
 - [`Content.Shared/Input/ContentKeyFunctions.cs`](../../../Content.Shared/Input/ContentKeyFunctions.cs): Escape drops a reference grid being placed
 - [`Content.Shared/Verbs/SharedVerbSystem.cs`](../../../Content.Shared/Verbs/SharedVerbSystem.cs): mapping observers without admin data get no verbs; admins keep theirs
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml)

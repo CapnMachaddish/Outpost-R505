@@ -424,7 +424,7 @@ public sealed class WGMappingScreenTest
             Assert.That(modes.TryWheel(1f), Is.False, "Place mode leaves the plain wheel to the zoom.");
 
             // Picking another palette entry keeps the mode; only Pick hands over to Place.
-            Assert.That(client.ResolveDependency<Robust.Client.Placement.IPlacementManager>().Replacement, Is.True,
+            Assert.That(client.EntMan.System<Robust.Client.Placement.PlacementSystem>().Replacement, Is.True,
                 "Placement replaces like walls by default.");
             modes.SetMode(WGMappingBuildMode.Fill);
             modes.BeginPlacing(new WGMappingPaletteEntry(WGMappingPaletteKind.Tile, "Plating"));

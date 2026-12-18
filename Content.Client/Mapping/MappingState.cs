@@ -45,7 +45,7 @@ public sealed partial class MappingState : GameplayStateBase
     private SharedMapSystem _mapMan => _entityManager.System<SharedMapSystem>();
     [Dependency] private MappingManager _mapping = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    private PlacementSystem _placement => _entityManager.System<PlacementSystem>(); // WOLFGATE(EngineCompat): engine v299 replaced IPlacementManager with PlacementSystem
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private IGameTiming _timing = default!;

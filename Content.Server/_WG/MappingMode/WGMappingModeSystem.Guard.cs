@@ -22,10 +22,10 @@ public sealed partial class WGMappingModeSystem
     [Dependency] private PvsOverrideSystem _pvsOverride = default!;
 
     /// <summary>
-    /// The last tile change seen this tick, so the placement event right after it can be reverted. Cleared every
-    /// tick, and only claimed by a placement on the same grid and cell.
+    /// The tile each cell held before its latest change this tick, so the placement event right after the engine's
+    /// own change can revert it. Cleared every tick and after each placement event.
     /// </summary>
-    private (EntityUid Grid, Vector2i Cell, Tile Old, GameTick Tick)? _lastTileChange;
+    private readonly Dictionary<(EntityUid Grid, Vector2i Cell), Tile> _tileChanges = new();
 
     private void InitializeGuard()
     {
@@ -81,8 +81,11 @@ public sealed partial class WGMappingModeSystem
         if (!Enabled || ev.Changes.Length == 0)
             return;
 
-        var change = ev.Changes[^1];
-        _lastTileChange = (ev.Entity.Owner, change.GridIndices, change.OldTile, _timing.CurTick);
+        foreach (var change in ev.Changes)
+        {
+            _tileChanges[(ev.Entity.Owner, change.GridIndices)] = change.OldTile;
+        }
+
         MarkDirty(Transform(ev.Entity).MapUid);
     }
 
@@ -95,87 +98,83 @@ public sealed partial class WGMappingModeSystem
         if (!Enabled || !_players.TryGetSessionById(ev.PlacerNetUserId, out var player))
             return;
 
-        var map = Transform(ev.EditedEntity).MapUid;
-        if (ev.PlacementEventAction == PlacementEventAction.Create && !IsAdminMapper(player) &&
-            (map is not { } mapUid || !CanEdit(player, mapUid)))
+        var admin = IsAdminMapper(player);
+        foreach (var (entity, _) in ev.Entities)
         {
-            Log.Warning($"Deleted {ToPrettyString(ev.EditedEntity)}, placed by {player} off their session's maps");
-            QueueDel(ev.EditedEntity);
-            return;
-        }
+            if (TerminatingOrDeleted(entity))
+                continue;
 
-        if (map is { } edited && TryGetSessionOfMap(edited, out var session))
-        {
-            MarkDirty(session);
-            if (ev.PlacementEventAction == PlacementEventAction.Erase)
-                session.CountedAt = TimeSpan.Zero;
+            var map = Transform(entity).MapUid;
+            if (ev.PlacementEventAction == PlacementEventAction.Create && !admin &&
+                (map is not { } mapUid || !CanEdit(player, mapUid)))
+            {
+                Log.Warning($"Deleted {ToPrettyString(entity)}, placed by {player} off their session's maps");
+                QueueDel(entity);
+                continue;
+            }
+
+            if (map is { } edited && TryGetSessionOfMap(edited, out var session))
+            {
+                MarkDirty(session);
+                if (ev.PlacementEventAction == PlacementEventAction.Erase)
+                    session.CountedAt = TimeSpan.Zero;
+            }
         }
     }
 
     /// <summary>
-    /// Backstop for tiles: a tile a mapper laid off their session's maps is put back, and a grid made past the
-    /// session's grid cap goes. Only a change this placement made is touched: the engine raises the event for a tile
-    /// that didn't change too.
+    /// Backstop for tiles: tiles a mapper laid off their session's maps are put back, and a grid the placement made
+    /// past the session's grid cap goes. Only cells this placement changed are touched: the engine lists every cell it
+    /// was asked to set, changed or not.
     /// </summary>
     private void OnPlacementTile(PlacementTileEvent ev)
     {
-        var last = _lastTileChange;
-        _lastTileChange = null;
-
         if (!Enabled ||
             !_players.TryGetSessionById(ev.PlacerNetUserId, out var player) ||
-            IsAdminMapper(player) ||
-            last is not { } change ||
-            !TryComp(change.Grid, out MapGridComponent? grid) ||
-            !IsPlacementCell(ev.Coordinates, change.Grid, change.Cell, change.Tick))
+            IsAdminMapper(player))
         {
+            _tileChanges.Clear();
             return;
         }
 
-        var map = Transform(change.Grid).MapUid;
-        if (map is not { } mapUid || !CanEdit(player, mapUid))
+        var reverts = new List<(Vector2i, Tile)>();
+        foreach (var (gridUid, createdGrid, indices) in ev.Grids)
         {
-            Log.Warning($"Reverted a tile laid by {player} on {ToPrettyString(change.Grid)}, off their session's maps");
-            _map.SetTile(change.Grid, grid, change.Cell, change.Old);
-            return;
+            if (!TryComp(gridUid, out MapGridComponent? grid))
+                continue;
+
+            var map = Transform(gridUid).MapUid;
+            if (map is not { } mapUid || !CanEdit(player, mapUid))
+            {
+                reverts.Clear();
+                foreach (var cell in indices)
+                {
+                    if (_tileChanges.TryGetValue((gridUid, cell), out var old))
+                        reverts.Add((cell, old));
+                }
+
+                if (reverts.Count == 0)
+                    continue;
+
+                Log.Warning($"Reverted {reverts.Count} tile(s) laid by {player} on {ToPrettyString(gridUid)}, off their session's maps");
+                _map.SetTiles(gridUid, grid, reverts);
+                continue;
+            }
+
+            if (!createdGrid || !TryGetSessionOfMap(mapUid, out var session))
+                continue;
+
+            var cap = GridCap(session);
+            if (CountGrids(session) > cap)
+            {
+                Log.Info($"Deleted {ToPrettyString(gridUid)}, a grid {player} made past their session's cap");
+                MoveRidersOff(gridUid);
+                QueueDel(gridUid);
+                Refuse(player, "wg-mapping-mode-limit-grids", ("max", cap));
+            }
         }
 
-        if (!TryGetSessionOfMap(mapUid, out var session))
-            return;
-
-        var cap = GridCap(session);
-        if (CountGrids(session) > cap && IsSingleTile(change.Grid, grid))
-        {
-            Log.Info($"Deleted {ToPrettyString(change.Grid)}, a grid {player} made past their session's cap");
-            MoveRidersOff(change.Grid);
-            QueueDel(change.Grid);
-            Refuse(player, "wg-mapping-mode-limit-grids", ("max", cap));
-        }
-    }
-
-    private bool IsSingleTile(EntityUid uid, MapGridComponent grid)
-    {
-        var tiles = _map.GetAllTiles(uid, grid);
-        return tiles.MoveNext(out _) && !tiles.MoveNext(out _);
-    }
-
-    /// <summary>
-    /// Whether a tile placement at <paramref name="coords"/> lands on <paramref name="cell"/> of
-    /// <paramref name="grid"/> this tick, resolved the way the engine's placement resolves it.
-    /// </summary>
-    private bool IsPlacementCell(EntityCoordinates coords, EntityUid grid, Vector2i cell, GameTick tick)
-    {
-        if (tick != _timing.CurTick || !coords.IsValid(EntityManager))
-            return false;
-
-        EntityUid gridUid;
-        MapGridComponent? gridComp;
-        if (TryComp(coords.EntityId, out gridComp))
-            gridUid = coords.EntityId;
-        else if (!_map.TryFindGridAt(_transform.ToMapCoordinates(coords), out gridUid, out gridComp))
-            return false;
-
-        return gridUid == grid && _map.TileIndicesFor(gridUid, gridComp, coords) == cell;
+        _tileChanges.Clear();
     }
 
     /// <summary>

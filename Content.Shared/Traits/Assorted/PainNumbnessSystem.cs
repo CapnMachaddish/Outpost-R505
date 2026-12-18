@@ -19,6 +19,9 @@ public sealed partial class PainNumbnessSystem : EntitySystem
 
     private void OnComponentRemove(EntityUid uid, PainNumbnessComponent component, ComponentRemove args)
     {
+        if (TerminatingOrDeleted(uid)) // WOLFGATE(EngineCompat): engine v299 removes components alphabetically, so a deleting mob's thresholds are half gone
+            return;
+
         if (!HasComp<MobThresholdsComponent>(uid))
             return;
 

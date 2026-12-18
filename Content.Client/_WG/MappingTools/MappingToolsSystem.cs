@@ -44,7 +44,7 @@ public sealed partial class MappingToolsSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    [Dependency] private PlacementSystem _placement = default!;
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
     [Dependency] private IconSmoothSystem _smooth = default!;
     [Dependency] private MappingMapsSystem _maps = default!;

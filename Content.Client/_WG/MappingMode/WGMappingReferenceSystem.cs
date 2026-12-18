@@ -23,7 +23,7 @@ public sealed partial class WGMappingReferenceSystem : EntitySystem
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IOverlayManager _overlays = default!;
-    [Dependency] private IPlacementManager _placement = default!;
+    [Dependency] private PlacementSystem _placement = default!;
     [Dependency] private MappingToolsSystem _tools = default!;
     [Dependency] private WGMappingClientSystem _mapping = default!;
 
