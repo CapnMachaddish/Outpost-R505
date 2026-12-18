@@ -48,8 +48,9 @@ Keys are in the human context (options, "Melee combat"), in combat mode only:
   An NPC's facing follows its steering, which backs it off after each swing, so its light blow lands only inside its
   front `NpcSwingArc` (90°): one looking elsewhere is turned to its target and swings on a later tick, once the turn
   holds. Bodies with `NoRotateOnMove` are left as they are. Unarmed bodies, and bodies holding a gun (`GunComponent`), guard at double
-  cost; a gun opens no parry window, so it can't parry or deflect. Landing a melee blow on a gunner briefly staggers
-  their shooting (`GunLightFlinchTime` / `GunHeavyFlinchTime`, halved for one-handed sidearms) and kicks their aim,
+  cost; a gun opens no parry window, so it can't parry or deflect. Landing a melee blow on a gunner kicks their aim, and
+  one that deals `GunFlinchMinDamage` (3) or more after armour briefly staggers their shooting (`GunLightFlinchTime` /
+  `GunHeavyFlinchTime`, halved for one-handed sidearms),
   and an attack-locked body cannot shoot either. While an active combat-mode melee fighter is crowding a two-handed
   long gun (`WieldableComponent`) within `GunCqcRange`, the rifle suffers extra spread (`GunCqcSpread`) and slower
   fire (`GunCqcFireDelayMultiplier`); one-handed sidearms are unaffected.
@@ -251,9 +252,11 @@ scratch for SS14. No code was ported.
   - a swing costs stamina and drops the guard
   - attack modes adjust reach
   - an evasion, guard or parry stops the blow before it hits
+  - only a hit that hurts holds a gunner's fire
   - blunt only winds a fighter on guard; an open one goes down
   - attack modes adjust heavy arc
   - an evasion, guard or deflection stops the blow on that body; a clash stops the whole swing
+  - as for a light hit
   - a heavy blow's stamina is paid on its windup; this also refunded it on a whiff
 - [`Content.Shared/Weapons/Reflect/ReflectSystem.cs`](../../../Content.Shared/Weapons/Reflect/ReflectSystem.cs)
   - a hand shield turns shots only raised in a guard facing them

@@ -612,6 +612,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         if (damageResult is {Empty: false})
         {
+            _wgMeleeCombat.StaggerGunner(user, target.Value, meleeUid, false, damageResult.GetTotal().Float()); // WOLFGATE(MeleeCombat): only a hit that hurts holds a gunner's fire
+
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
             if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
             {
@@ -799,6 +801,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
             {
+                _wgMeleeCombat.StaggerGunner(user, entity, meleeUid, true, damageResult.GetTotal().Float()); // WOLFGATE(MeleeCombat): as for a light hit
+
                 // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
                 if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
                 {

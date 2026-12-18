@@ -119,6 +119,7 @@ the script back in line first.
 - [`Content.Shared/_WG/Cooking/WGMendOrgans.cs`](../../../Content.Shared/_WG/Cooking/WGMendOrgans.cs)
 - [`Content.Shared/_WG/Cooking/WGPrepBoardUi.cs`](../../../Content.Shared/_WG/Cooking/WGPrepBoardUi.cs)
 - [`Content.Shared/_WG/Cooking/WGStirUi.cs`](../../../Content.Shared/_WG/Cooking/WGStirUi.cs)
+- [`Content.Shared/_WG/Cooking/WGStowableKitComponent.cs`](../../../Content.Shared/_WG/Cooking/WGStowableKitComponent.cs)
 - [`Content.Shared/_WG/Cooking/WGUniversalLoadoutSystem.cs`](../../../Content.Shared/_WG/Cooking/WGUniversalLoadoutSystem.cs)
 
 ### Client
@@ -159,6 +160,7 @@ the script back in line first.
 - [`Content.IntegrationTests/Tests/_WG/Cooking/KitchenUiTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/KitchenUiTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/MealBuffTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/MealBuffTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/MessKitAndCraftingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/MessKitAndCraftingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Cooking/MessKitStowingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/MessKitStowingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/MinigameGuardsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/MinigameGuardsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/PlaytestFeedbackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/PlaytestFeedbackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Cooking/RecipeGuideTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Cooking/RecipeGuideTest.cs)
@@ -219,6 +221,7 @@ the script back in line first.
 ## Non-modular edits
 
 - [`Content.Server/Construction/ConstructionSystem.Initial.cs`](../../Construction/ConstructionSystem.Initial.cs): left the material container behind, blocking every later craft
+- [`Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs`](../../../Content.Shared/Storage/EntitySystems/SharedStorageSystem.cs): a mess kit packs by its own size
 - [`Resources/migration.yml`](../../../Resources/migration.yml): Mono's kettle gives way to ours, the only one that brews
 - [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/barista.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/barista.yml)
   - our kettle, teapot and cups, and a camp stove to heat the kettle; only a kettle brews

@@ -1063,6 +1063,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
         }
 
         if (TryComp<StorageComponent>(insertEnt, out var insertStorage)
+            && !HasComp<Content.Shared._WG.Cooking.WGStowableKitComponent>(insertEnt) // WOLFGATE(Cooking): a mess kit packs by its own size
             && GetMaxItemSize((insertEnt, insertStorage)) >= maxSize)
         {
             reason = "comp-storage-too-big";

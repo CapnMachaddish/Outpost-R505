@@ -145,6 +145,8 @@ public enum WGMeleeStat : byte
     GunLightFlinchTime,
     /// <summary>Seconds a heavy melee hit staggers a gunner's shooting (halved for one-handed sidearms).</summary>
     GunHeavyFlinchTime,
+    /// <summary>Damage a melee hit has to deal, after armour, to stagger a gunner's shooting.</summary>
+    GunFlinchMinDamage,
     /// <summary>Tiles within which an active melee fighter crowds a two-handed long gun.</summary>
     GunCqcRange,
     /// <summary>Extra degrees of spread added to a crowded two-handed long gun per shot.</summary>

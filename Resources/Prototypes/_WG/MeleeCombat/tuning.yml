@@ -86,6 +86,7 @@
     # Melee vs. guns: blows flinch a gunner's shooting, and crowding a two-handed long gun slows and widens its fire.
     GunLightFlinchTime: 0.25
     GunHeavyFlinchTime: 0.6
+    GunFlinchMinDamage: 3 # dealt, after armour; weaker hits only kick the gunner's aim
     GunCqcRange: 1.35
     GunCqcSpread: 15
     GunCqcFireDelayMultiplier: 1.45

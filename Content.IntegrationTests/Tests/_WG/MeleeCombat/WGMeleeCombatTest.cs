@@ -685,7 +685,9 @@ public sealed class WGMeleeCombatTest
             // Landing a melee hit on a gunner briefly staggers their shooting.
             combat.LowerGuard(rig.Defender);
             Assert.That(hands.TryPickup(rig.Defender, gun, checkActionBlocker: false, animate: false));
-            Assert.That(combat.TryDefend(rig.Attacker, rig.Defender, rig.AttackerKnife, rig.KnifeMelee, false), Is.False);
+            rig.KnifeMelee.NextAttack = rig.Now;
+            Assert.That(rig.Entities.System<SharedMeleeWeaponSystem>()
+                .AttemptLightAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee, rig.Defender));
             var gunComp = rig.Entities.GetComponent<Content.Shared.Weapons.Ranged.Components.GunComponent>(gun);
             var shot = new Content.Shared.Weapons.Ranged.Events.ShotAttemptedEvent
             {
@@ -702,6 +704,42 @@ public sealed class WGMeleeCombatTest
             var rateEv = new Content.Shared.Weapons.Ranged.Events.QueryFireRateMultiplierEvent(1f);
             rig.Entities.EventBus.RaiseLocalEvent(rifle, ref rateEv);
             Assert.That(rateEv.ReloadTimeMul, Is.GreaterThan(1f), "Crowding a two-handed rifle slows its fire rate.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Hits that deal under the threshold don't hold a gunner's fire; one over it does.</summary>
+    [Test]
+    public async Task OnlyAHitThatHurtsStaggersAGunner()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var rig = await Setup(pair);
+        var melee = rig.Entities.System<SharedMeleeWeaponSystem>();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var gun = rig.Entities.Spawn("WeaponPistolMk58", rig.Coords);
+            rig.Entities.EnsureComponent<MeleeWeaponComponent>(gun);
+            Assert.That(rig.Entities.System<SharedHandsSystem>()
+                .TryPickup(rig.Defender, gun, checkActionBlocker: false, animate: false));
+            Assert.That(rig.Combat.Stat(rig.Attacker, rig.AttackerKnife, WGMeleeStat.GunFlinchMinDamage), Is.EqualTo(3f));
+
+            bool HitFor(int blunt)
+            {
+                rig.KnifeMelee.Damage = new DamageSpecifier { DamageDict = { ["Blunt"] = blunt } };
+                rig.KnifeMelee.NextAttack = rig.Now;
+                var before = rig.Total(rig.Defender);
+                Assert.That(melee.AttemptLightAttack(rig.Attacker, rig.AttackerKnife, rig.KnifeMelee, rig.Defender));
+                Assert.That(rig.Total(rig.Defender), Is.GreaterThan(before), $"The {blunt}-damage hit didn't land.");
+                return rig.Entities.TryGetComponent(rig.Defender, out WGMeleeStatusComponent status) &&
+                       status.ShootStaggerUntil > rig.Now;
+            }
+
+            for (var i = 0; i < 4; i++)
+                Assert.That(HitFor(1), Is.False, "A feeble hit staggered a gunner.");
+
+            Assert.That(HitFor(12), Is.True, "A solid hit didn't stagger a gunner.");
         });
 
         await pair.CleanReturnAsync();
