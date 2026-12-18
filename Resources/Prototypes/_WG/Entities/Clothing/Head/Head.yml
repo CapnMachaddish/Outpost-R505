@@ -90,3 +90,16 @@
     colors:
     - "#EEEEEE"
     - "#4A77A1"
+
+# The basic hardsuit's helmet with the stock hardsuit lamp, which the art has an on and an off state for.
+- type: entity
+  parent: [ ClothingHeadHelmetHardsuitBasic, ClothingHeadSuitWithLightBase ]
+  id: WGClothingHeadHelmetHardsuitMaid
+  components:
+  - type: Sprite
+    sprite: _WG/Clothing/Head/maid_hardsuit.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: _WG/Clothing/Head/maid_hardsuit.rsi
+    equippedPrefix: off

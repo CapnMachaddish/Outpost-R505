@@ -20,6 +20,16 @@
 
 # Outer
 
+# Offered beside the basic hardsuit, behind the same gate and at the same price.
+- type: loadout
+  id: WGLoadoutClothingOuterHardsuitMaid
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
+  price: 0
+  equipment:
+    outerClothing: WGClothingOuterHardsuitMaid
+
 - type: loadout
   id: WGLoadoutClothingSuitArmorCustom
   price: 0

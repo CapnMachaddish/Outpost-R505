@@ -96,3 +96,24 @@
     colors:
     - "#EEEEEE"
     - "#4A77A1"
+
+# The basic hardsuit in petrathesquishy's art. The art came without in-hand sprites, so it borrows the
+# chief medical officer's hardsuit's.
+- type: entity
+  parent: ClothingOuterHardsuitBasic
+  id: WGClothingOuterHardsuitMaid
+  components:
+  - type: Sprite
+    sprite: _WG/Clothing/OuterClothing/maid_hardsuit.rsi
+  - type: Clothing
+    sprite: _WG/Clothing/OuterClothing/maid_hardsuit.rsi
+  - type: Item
+    sprite: Clothing/OuterClothing/Hardsuits/medical.rsi
+  - type: ToggleableClothing
+    requiredSlot: outerclothing
+    blockUnequipWhenAttached: false
+    replaceCurrentClothing: true
+    clothingPrototypes:
+      head: WGClothingHeadHelmetHardsuitMaid
+      helmetcover: ClothingHeadHelmetCoverBlock
+      helmetattachment: ClothingHeadHelmetAttachmentBlock
