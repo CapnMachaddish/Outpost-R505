@@ -193,6 +193,7 @@
   name: tiles-brass-floor-filled
   sprite: /Textures/Tiles/Misc/clockwork/clockwork_floor_filled.png
   baseTurf: PlatingBrass
+  wgAlsoOnTurf: Plating # WOLFGATE: ships have ordinary plating, where brass floors could not be laid
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:
@@ -205,6 +206,7 @@
   name: tiles-brass-floor-reebe
   sprite: /Textures/Tiles/Misc/clockwork/reebe.png
   baseTurf: PlatingBrass
+  wgAlsoOnTurf: Plating # WOLFGATE: ships have ordinary plating, where brass floors could not be laid
   isSubfloor: false
   deconstructTools: [ Prying ]
   footstepSounds:

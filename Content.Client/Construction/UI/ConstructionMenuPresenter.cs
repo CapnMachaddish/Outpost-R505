@@ -231,17 +231,20 @@ namespace Content.Client.Construction.UI
             {
                 foreach (var recipe in recipes)
                 {
+                    var wgIcon = _spriteSystem.Frame0(recipe.Icon); // WOLFGATE(Construction): measured below
                     var itemButton = new TextureButton
                     {
-                        TextureNormal = _spriteSystem.Frame0(recipe.Icon),
+                        TextureNormal = wgIcon, // WOLFGATE(Construction): was _spriteSystem.Frame0(recipe.Icon)
                         VerticalAlignment = Control.VAlignment.Center,
+                        HorizontalAlignment = Control.HAlignment.Center, // WOLFGATE(Construction): centred in its cell
                         Name = recipe.Name,
                         ToolTip = recipe.Name,
-                        Scale = new Vector2(1.35f),
+                        Scale = new Vector2(WgGridIconScale(wgIcon)), // WOLFGATE(Construction): was 1.35, which let a large icon stretch its row and column
                         ToggleMode = true,
                     };
                     var itemButtonPanelContainer = new PanelContainer
                     {
+                        SetSize = new Vector2(WgGridCell), // WOLFGATE(Construction): every cell is the same size
                         PanelOverride = new StyleBoxFlat { BackgroundColor = StyleNano.ButtonColorDefault },
                         Children = { itemButton },
                     };

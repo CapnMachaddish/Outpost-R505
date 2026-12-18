@@ -189,7 +189,9 @@ public sealed partial class ModSuitSystem
             return false;
         }
 
+        // From the server alone: a predicted deploy runs again on the client every tick until the server answers.
         if (!silent
+            && _net.IsServer
             && TryComp<ClothingComponent>(part, out var wornClothing)
             && wornClothing.EquipSound != null)
             _audio.PlayPvs(wornClothing.EquipSound, wearer);
@@ -229,6 +231,7 @@ public sealed partial class ModSuitSystem
         {
             _inventory.TryUnequip(wearer.Value, wearer.Value, slot, silent: true, force: true, predicted: true);
             if (!silent
+                && _net.IsServer
                 && TryComp<ClothingComponent>(part, out var removedClothing)
                 && removedClothing.UnequipSound != null)
                 _audio.PlayPvs(removedClothing.UnequipSound, wearer.Value);

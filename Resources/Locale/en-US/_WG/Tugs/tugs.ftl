@@ -25,3 +25,9 @@ wg-trolley-load-far = Bring the crate closer.
 
 wg-trolley-examine-coupled = It is coupled to a tug.
 wg-trolley-examine-cargo = {CAPITALIZE(THE($cargo))} is strapped to it.
+
+# Shown on examine, from undamaged to nearly wrecked.
+wg-tug-damage-1 = It looks fully intact.
+wg-tug-damage-2 = It has a few dents.
+wg-tug-damage-3 = [color=yellow]Its frame is badly dented.[/color]
+wg-tug-damage-4 = [color=red]It is close to falling apart.[/color]

@@ -73,6 +73,7 @@ carry no markers; check them on an upstream merge:
 
 - [`Content.Server/_WG/SafetyDepositBox/BankSystem.Refresh.cs`](BankSystem.Refresh.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.cs`](SafetyDepositBoxSystem.cs)
+- [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Devices.cs`](SafetyDepositBoxSystem.Devices.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Layout.cs`](SafetyDepositBoxSystem.Layout.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Refused.cs`](SafetyDepositBoxSystem.Refused.cs)
 - [`Content.Server/_WG/SafetyDepositBox/SafetyDepositBoxSystem.Timers.cs`](SafetyDepositBoxSystem.Timers.cs)

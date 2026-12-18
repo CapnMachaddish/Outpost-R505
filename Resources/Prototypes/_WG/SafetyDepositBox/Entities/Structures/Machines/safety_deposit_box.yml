@@ -199,6 +199,14 @@
       - WGOrdnanceBeaconTactical # nuclear delivery beacon
       - WGNukeKey # its warhead's key
       - WGDeadManSwitch
+    - name: safety-deposit-refused-war-declarators
+      prototypes:
+      - BaseFactionWarDeclarator
+    - name: safety-deposit-refused-command-gear
+      prototypes:
+      - ClothingOuterHardsuitTraumaLeader # the Director of Care's T-53 tacsuit
+      - ClothingShoesBootsMagVoidTraumaLeader
+      - ClothingOuterHardsuitSecurityRed # the Overseer's hardsuit, also in the station representative's loadout
     - name: safety-deposit-refused-drone-loot
       prototypes:
       # Unopened, they would carry the stock parts, boards and flatpacks the box refuses inside.

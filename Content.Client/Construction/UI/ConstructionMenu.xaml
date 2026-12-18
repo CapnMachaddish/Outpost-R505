@@ -2,7 +2,8 @@
                xmlns:wgc="clr-namespace:Content.Client._WG.Construction">
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
         <BoxContainer Orientation="Vertical" MinWidth="243" Margin="0 0 5 0">
-            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" Margin="0 0 0 5">
+            <!-- WOLFGATE(Construction): was Horizontal, which squeezed the category list in beside the search bar -->
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="0 0 0 5">
                 <LineEdit Name="SearchBar" PlaceHolder="Search" HorizontalExpand="True"/>
                 <OptionButton Name="OptionCategories" Access="Public" MinSize="130 0"/>
             </BoxContainer>

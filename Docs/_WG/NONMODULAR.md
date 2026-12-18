@@ -122,7 +122,9 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Content.Packaging/ClientPackaging.cs`](../../Content.Packaging/ClientPackaging.cs): ship the licence texts and legal notes in the client zip
 - [`Content.Server/_Crescent/ShipShields/ShipShieldsSystem.Commands.cs`](../../Content.Server/_Crescent/ShipShields/ShipShieldsSystem.Commands.cs): restore the licence header removed by Kill Spdx
 - [`Content.Server/_Crescent/ShipShields/ShipShieldsSystem.Emitter.cs`](../../Content.Server/_Crescent/ShipShields/ShipShieldsSystem.Emitter.cs): restore the licence header removed by Kill Spdx
-- [`Content.Server/_DV/Mail/EntitySystems/DelayedItemSystem.cs`](../../Content.Server/_DV/Mail/EntitySystems/DelayedItemSystem.cs): a placeholder leaves its container as it is deleted; spawning onto it then logged an error
+- [`Content.Server/_DV/Mail/EntitySystems/DelayedItemSystem.cs`](../../Content.Server/_DV/Mail/EntitySystems/DelayedItemSystem.cs)
+  - a placeholder leaves its container as it is deleted; spawning onto it then logged an error
+  - a placeholder no free hand took stayed on the floor with an error sprite
 - [`Content.Server/_DV/TapeRecorder/TapeRecorderSystem.cs`](../../Content.Server/_DV/TapeRecorder/TapeRecorderSystem.cs)
   - a tape keeps the language it heard
   - replay in the language it was spoken in; the recorder's own made it a universal translator
@@ -427,6 +429,13 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - the do-afters to update this tick, taken before any runs
   - drifting isn't moving, so it doesn't interrupt work on yourself or something you carry
   - skipped while drifting
+- [`Content.Shared/Doors/Systems/SharedDoorSystem.cs`](../../Content.Shared/Doors/Systems/SharedDoorSystem.cs)
+  - wait for the emag to finish, or the door opens and bolts after it was demagged
+  - a door already shut or welded stays as it is
+  - a door closed again is no longer broken open, so a later demag leaves its bolts alone
+- [`Content.Shared/Emag/Systems/EmagSystem.cs`](../../Content.Shared/Emag/Systems/EmagSystem.cs)
+  - for DoorComponent below
+  - a door can be emagged again, but the demag needs the mark to undo it
 - [`Content.Shared/Ensnaring/SharedEnsnareableSystem.cs`](../../Content.Shared/Ensnaring/SharedEnsnareableSystem.cs): no container moves while either side is being deleted; removing it then threw
 - [`Content.Shared/Gibbing/Systems/GibbingSystem.cs`](../../Content.Shared/Gibbing/Systems/GibbingSystem.cs)
   - bodiless giblets are skipped when flung.
@@ -434,7 +443,9 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Content.Shared/Gravity/SharedGravitySystem.cs`](../../Content.Shared/Gravity/SharedGravitySystem.cs): dolls and items lack GravityAffected; no error spam
 - [`Content.Shared/Lightning/Components/SharedLightningComponent.cs`](../../Content.Shared/Lightning/Components/SharedLightningComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/MachineLinking/SharedSignalTimerComponent.cs`](../../Content.Shared/MachineLinking/SharedSignalTimerComponent.cs): restore the licence header removed by Kill Spdx
-- [`Content.Shared/Maps/ContentTileDefinition.cs`](../../Content.Shared/Maps/ContentTileDefinition.cs): Monolith#4804 made this true, which draws weather inside ships and buildings
+- [`Content.Shared/Maps/ContentTileDefinition.cs`](../../Content.Shared/Maps/ContentTileDefinition.cs)
+  - brass floors go on ordinary plating as well as brass plating
+  - Monolith#4804 made this true, which draws weather inside ships and buildings
 - [`Content.Shared/NightVision/SharedNightVisionSystem.cs`](../../Content.Shared/NightVision/SharedNightVisionSystem.cs): clear the wearer's overlay when a removal takes the component away
 - [`Content.Shared/Pinpointer/SharedNavMapSystem.cs`](../../Content.Shared/Pinpointer/SharedNavMapSystem.cs): compare region seeds by content; the reference compare dirtied every nav map each second
 - [`Content.Shared/Polymorph/Systems/SharedChameleonProjectorSystem.cs`](../../Content.Shared/Polymorph/Systems/SharedChameleonProjectorSystem.cs)
@@ -472,9 +483,11 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Content.Shared/Temperature/Systems/SharedTemperatureSystem.cs`](../../Content.Shared/Temperature/Systems/SharedTemperatureSystem.cs): a band takes the slowdown of the lowest threshold above it; warming past a threshold gave it that threshold's heavier slowdown
 - [`Content.Shared/Tiles/FloorTileSystem.cs`](../../Content.Shared/Tiles/FloorTileSystem.cs)
   - the plating a floor is laid on, and its damaged look-alike, which no floor names as its base
+  - some floors go on a second tile too
   - a floor goes on damaged plating as on sound plating
 - [`Content.Shared/Traits/Assorted/AlcoholToleranceComponent.cs`](../../Content.Shared/Traits/Assorted/AlcoholToleranceComponent.cs): restore the licence header removed by Kill Spdx
 - [`Content.Shared/Traits/TraitPrototype.cs`](../../Content.Shared/Traits/TraitPrototype.cs): restore the licence header removed by Kill Spdx
+- [`Content.Shared/Vehicle/SharedVehicleSystem.cs`](../../Content.Shared/Vehicle/SharedVehicleSystem.cs): a client can have a strap whose rider it was never sent
 - [`Content.Shared/Weapons/Melee/Events/MeleeHitEvent.cs`](../../Content.Shared/Weapons/Melee/Events/MeleeHitEvent.cs): support hit damage that bypasses melee modifier sets
 - [`Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs`](../../Content.Shared/Weapons/Melee/SharedMeleeWeaponSystem.cs): apply configured damage after melee modifier sets
 - [`Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs`](../../Content.Shared/Weapons/Ranged/Events/RequestShootEvent.cs): restore the licence header removed by Kill Spdx
@@ -796,6 +809,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
   - only a batch overheated past 400 K explodes, so a controlled one can be made
   - the explosion popup shows only when it explodes
 - [`Resources/Prototypes/Shaders/displacement.yml`](../../Resources/Prototypes/Shaders/displacement.yml): wizden#38042, displacement without the stencil test, which hid displaced layers in UI sprite views
+- [`Resources/Prototypes/Tiles/floors.yml`](../../Resources/Prototypes/Tiles/floors.yml): ships have ordinary plating, where brass floors could not be laid
 - [`Resources/ServerInfo/_Mono/Guidebook/Robotics/s2mechs.xml`](../../Resources/ServerInfo/_Mono/Guidebook/Robotics/s2mechs.xml): says the frames are slow under gravity
 - [`Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.xml`](../../Resources/ServerInfo/_Mono/Guidebook/Rules/Conflict/Four_PortStriking.xml)
   - fixed broken link, was MonolithRuleRoleplayEightSafeZones

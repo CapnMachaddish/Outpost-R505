@@ -702,6 +702,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
                         // Mark item as having been stored in a deposit box
                         EnsureComp<SafetyDepositStoredComponent>(itemEntity);
                         ClearSavedCooldowns(itemEntity);
+                        ReconnectDevices(itemEntity);
                         loaded.Add(itemEntity);
                     }
                     catch (Exception ex)

@@ -540,9 +540,13 @@
     sprite: _WG/MeridianClothing/Eyes/material.rsi
 
 - type: entity
-  parent: ClothingEyesGlassesMeson
+  parent: [ClothingEyesGlassesMeson, BaseToggleClothing]
   id: WGMeridianClothingGlassesMesonEngine
   components:
+  - type: ToggleClothing
+    action: ActionToggleTray
+  - type: TrayScanner
+    enabled: false
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/meson_engine.rsi
     state: icon
@@ -560,9 +564,13 @@
     sprite: _WG/MeridianClothing/Eyes/meson_engine_shuttle.rsi
 
 - type: entity
-  parent: ClothingEyesGlassesMeson
+  parent: [ClothingEyesGlassesMeson, BaseToggleClothing]
   id: WGMeridianClothingGlassesMesonEngineTray
   components:
+  - type: ToggleClothing
+    action: ActionToggleTray
+  - type: TrayScanner
+    enabled: false
   - type: Sprite
     sprite: _WG/MeridianClothing/Eyes/meson_engine_tray.rsi
     state: icon

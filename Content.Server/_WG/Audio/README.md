@@ -96,6 +96,9 @@ nullspace, such as a loop on something out of view, which the lobby's listener w
 ## Non-modular edits
 
 - [`Content.Client/Audio/AmbientSoundSystem.cs`](../../../Content.Client/Audio/AmbientSoundSystem.cs): Stop is refused during state application, orphaning a looping stream on server deletes
+- [`Content.Client/Audio/AudioUIController.cs`](../../../Content.Client/Audio/AudioUIController.cs)
+  - no sound when neither file loads
+  - with no audio device a sound can fail to load, and the throw took the client down
 - [`Content.Client/Audio/ContentAudioSystem.AmbientMusic.cs`](../../../Content.Client/Audio/ContentAudioSystem.AmbientMusic.cs): replay shutdown flushes audio entities before the UI leaves gameplay
 - [`Content.Client/Audio/ContentAudioSystem.cs`](../../../Content.Client/Audio/ContentAudioSystem.cs): a stream already fading out restarts its fade instead of throwing
 - [`Content.Client/Replay/ContentReplayPlaybackManager.cs`](../../../Content.Client/Replay/ContentReplayPlaybackManager.cs): indexed by the internet sound system when playback starts

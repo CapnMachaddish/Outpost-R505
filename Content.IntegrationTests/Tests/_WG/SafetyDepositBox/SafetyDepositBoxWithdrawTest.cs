@@ -4,6 +4,7 @@ using System.Linq;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.SafetyDepositBox;
 using Content.Server.Database;
+using Content.Server.DeviceNetwork.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._WG.SafetyDepositBox.Components;
@@ -35,6 +36,7 @@ public sealed class SafetyDepositBoxWithdrawTest
     private const string ChangedProto = "Crowbar";
     private const string KeptProto = "Wrench";
     private const string RefusedProto = "WGSafetyDepositWithdrawTestRefused";
+    private const string MonitorProto = "HandheldCrewMonitor";
     private const string MissingProto = "WGSafetyDepositWithdrawTestRemoved";
     private const string DelayedProto = "WGSafetyDepositWithdrawTestDelayed";
     private const string PouchProto = "WGSafetyDepositWithdrawTestPouch";
@@ -207,6 +209,26 @@ public sealed class SafetyDepositBoxWithdrawTest
             Assert.That(contents, Has.Count.EqualTo(1), "The pouch lost what it held.");
             Assert.That(delays.IsDelayed(contents[0]), Is.False, "The item inside the pouch is still on its saved cooldown.");
         });
+
+        await bench.Db.DeleteSafetyDepositBox(boxId);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A stored device joins its network again, which map init does only once in an item's life.</summary>
+    [Test]
+    public async Task WithdrawnDevicesRejoinTheirNetwork()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var bench = await Bench.Create(pair);
+
+        var boxId = await bench.DepositBox(new[] { MonitorProto });
+        await bench.Send(new SafetyDepositWithdrawMessage(boxId));
+
+        var monitors = await bench.StoredItems(MonitorProto);
+        Assert.That(monitors, Has.Count.EqualTo(1), "The crew monitor didn't come out.");
+        await pair.Server.WaitAssertion(() =>
+            Assert.That(bench.EntMan.System<DeviceNetworkSystem>().IsDeviceConnected(monitors[0], null), Is.True,
+                "The withdrawn crew monitor isn't on its network, so it hears nothing from the server."));
 
         await bench.Db.DeleteSafetyDepositBox(boxId);
         await pair.CleanReturnAsync();

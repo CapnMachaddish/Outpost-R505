@@ -229,7 +229,11 @@ public sealed partial class RadioSystem : EntitySystem
 
         var canSend = !sendAttemptEv.Cancelled;
 
-        var sourceMapId = Transform(radioSource).MapID;
+        // WOLFGATE(Vehicles) START: a vehicle's cabin is a map of its own, so its radios work from where the hull is
+        // var sourceMapId = Transform(radioSource).MapID;
+        var wgOrigin = WgRadioOrigin(radioSource);
+        var sourceMapId = Transform(wgOrigin).MapID;
+        // WOLFGATE END
         // WOLFGATE(PlanetComms) START: planets have no telecom server; a working mass transceiver relays instead
         // var hasActiveServer = HasActiveServer(sourceMapId, channel.ID);
         var hasActiveServer = HasActiveServer(sourceMapId, channel.ID)
@@ -260,8 +264,12 @@ public sealed partial class RadioSystem : EntitySystem
             // Check if within range for range-limited channels
             if (channel.MaxRange.HasValue && channel.MaxRange.Value > 0)
             {
-                var sourcePos = Transform(radioSource).Coordinates;
-                var targetPos = transform.Coordinates;
+                // WOLFGATE(Vehicles) START: range is measured from the hull for radios in a cabin
+                // var sourcePos = Transform(radioSource).Coordinates;
+                // var targetPos = transform.Coordinates;
+                var sourcePos = Transform(wgOrigin).Coordinates;
+                var targetPos = Transform(WgRadioOrigin(receiver)).Coordinates;
+                // WOLFGATE END
 
                 // Check distance between sender and receiver
                 if (!sourcePos.TryDistance(EntityManager, targetPos, out var distance) || distance > channel.MaxRange.Value)

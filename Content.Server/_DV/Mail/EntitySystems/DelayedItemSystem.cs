@@ -31,6 +31,7 @@ namespace Content.Server._DV.Mail.EntitySystems
                 return;
 
             Spawn(component.Item, Transform(uid).Coordinates);
+            QueueDel(uid); // WOLFGATE: a placeholder no free hand took stayed on the floor with an error sprite
         }
 
         /// <summary>

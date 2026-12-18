@@ -163,11 +163,16 @@ public sealed partial class WGSmartlinkOverlay : Overlay
     {
         var count = new GetAmmoCountEvent();
         _entities.EventBus.RaiseLocalEvent(_gun, ref count);
-        if (count.Capacity <= 0)
+        // int.MaxValue stands for no limit: a gun that never runs out, or one fed from a bag with no set size.
+        if (count.Capacity <= 0 || count.Count == int.MaxValue)
             return;
 
-        var color = count.Count == 0 ? EmptyColor : count.Count * 4 <= count.Capacity ? LowColor : SightColor;
-        var text = Loc.GetString("wg-smartlink-ammo", ("count", count.Count), ("capacity", count.Capacity));
+        var uncapped = count.Capacity == int.MaxValue;
+        var low = !uncapped && count.Count * 4 <= count.Capacity;
+        var color = count.Count == 0 ? EmptyColor : low ? LowColor : SightColor;
+        var text = uncapped
+            ? Loc.GetString("wg-smartlink-ammo-uncapped", ("count", count.Count))
+            : Loc.GetString("wg-smartlink-ammo", ("count", count.Count), ("capacity", count.Capacity));
         DrawText(handle, mouse + new Vector2(16f, 10f) * scale, text, scale, color);
     }
 

@@ -145,7 +145,9 @@ public sealed partial class WGShipAccessServerSystem
             Dirty(uid, mono);
         }
 
-        if (!IsShipReader(uid) || _emag.CheckFlag(uid, EmagType.Access) || !_accessReader.GetMainAccessReader(uid, out var found))
+        // A door broken into while the ship was unlocked is the ship's again once it locks. Broken into while locked, it
+        // keeps what the breaker did: see Released below.
+        if (!IsShipReader(uid) || _emag.CheckFlag(uid, EmagType.Access) && !HasComp<DoorComponent>(uid) || !_accessReader.GetMainAccessReader(uid, out var found))
             return;
 
         var reader = found.Value;

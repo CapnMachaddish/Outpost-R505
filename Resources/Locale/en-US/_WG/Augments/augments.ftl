@@ -81,6 +81,7 @@ wg-augment-tool-arm-desc = A Vanguard engineer's forearm. A screwdriver, wrench,
 wg-augment-smartlink = MMC SL-4 "Shojun" smartlink
 wg-augment-smartlink-desc = Mieyo's answer to recoil. The hand talks to the gun it holds, so the gun barely kicks, its spread builds up slower and settles faster, and its rounds leave the barrel faster. Your eyes mark the closest target to your aim and count the rounds left. An EMP shuts the hand down, and it drops whatever it's holding. Needs a cybernetic hand.
 wg-smartlink-ammo = {$count}/{$capacity}
+wg-smartlink-ammo-uncapped = {$count}
 wg-smartlink-range = {$meters}m
 wg-augment-halo-burst = TSF KR-30 "Corona" frag charges
 wg-augment-halo-burst-desc = Marine Corps breaching kit: frag charges packed around the ribcage. Throws a ring of charges out around you that go off two seconds later, tearing into anyone close, friends included, and knocking them back. You're held in place behind a shield until they blow. Holds two charges, and each comes back after three minutes.

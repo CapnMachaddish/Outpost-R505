@@ -143,6 +143,7 @@ The seat HUD also hosts hull and component health, vehicle switches, weapon sele
 - [`Content.Server/_WG/Vehicles/Bison/CMUCargoVehicleSystem.cs`](Bison/CMUCargoVehicleSystem.cs)
 - [`Content.Server/_WG/Vehicles/Bison/CMUCargoVehicleSystem.Destruct.cs`](Bison/CMUCargoVehicleSystem.Destruct.cs)
 - [`Content.Server/_WG/Vehicles/Bison/CMUCargoVehicleSystem.Interior.cs`](Bison/CMUCargoVehicleSystem.Interior.cs)
+- [`Content.Server/_WG/Vehicles/Core/RadioSystem.Vehicle.cs`](Core/RadioSystem.Vehicle.cs)
 - [`Content.Server/_WG/Vehicles/Core/ShuttleSystem.VehicleImpact.cs`](Core/ShuttleSystem.VehicleImpact.cs)
 - [`Content.Server/_WG/Vehicles/Core/VehicleChatRelaySystem.cs`](Core/VehicleChatRelaySystem.cs)
 - [`Content.Server/_WG/Vehicles/Core/VehicleEntranceItemSystem.cs`](Core/VehicleEntranceItemSystem.cs)
@@ -389,6 +390,7 @@ The seat HUD also hosts hull and component health, vehicle switches, weapon sele
 - [`Content.IntegrationTests/Tests/_WG/Vehicles/VehicleInteriorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Vehicles/VehicleInteriorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Vehicles/VehicleNpcAttackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Vehicles/VehicleNpcAttackTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Vehicles/VehiclePathfindingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Vehicles/VehiclePathfindingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRadioTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRadioTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRigs.cs`](../../../Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRigs.cs)
 - [`Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRosterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRosterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRunoverTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Vehicles/VehicleRunoverTest.cs)
@@ -1045,6 +1047,9 @@ The seat HUD also hosts hull and component health, vehicle switches, weapon sele
   - an NPC in a vehicle's cabin is where the vehicle is too, as players are, or he sleeps on boarding.
   - a player in a vehicle's cabin is where the vehicle is.
 - [`Content.Server/NPC/Systems/NPCUtilitySystem.cs`](../../NPC/Systems/NPCUtilitySystem.cs): an occupied vehicle is a live target.
+- [`Content.Server/Radio/EntitySystems/RadioSystem.cs`](../../Radio/EntitySystems/RadioSystem.cs)
+  - a vehicle's cabin is a map of its own, so its radios work from where the hull is
+  - range is measured from the hull for radios in a cabin
 - [`Content.Server/Shuttles/Systems/RadarConsoleSystem.cs`](../../Shuttles/Systems/RadarConsoleSystem.cs)
   - carried in or out of a vehicle.
   - needed for MapUidChangedEvent.
