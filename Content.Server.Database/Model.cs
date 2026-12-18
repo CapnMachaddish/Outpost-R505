@@ -801,6 +801,9 @@ namespace Content.Server.Database
         // WOLFGATE(BodyRig): hash of the character's custom body; empty for the species' own.
         [Column("body_rig"), MaxLength(64)] public string BodyRig { get; set; } = "";
 
+        // WOLFGATE(BodyRig): whether underwear markings are drawn over the custom body.
+        [Column("body_rig_underwear")] public bool BodyRigUnderwear { get; set; }
+
         // WOLFGATE(MarkingGlow): the markings, eyes and hair made to glow, ;-separated; empty for none.
         [Column("marking_glow")] public string MarkingGlow { get; set; } = "";
 

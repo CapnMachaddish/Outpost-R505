@@ -37,6 +37,11 @@
       machine_board: !type:Container # Mono
       machine_parts: !type:Container # Mono
       smart_fridge_inventory: !type:Container
+  # WOLFGATE START: taking it apart deleted everything inside
+  - type: EmptyOnMachineDeconstruct
+    containers:
+    - smart_fridge_inventory
+  # WOLFGATE END
   - type: LitOnPowered
   - type: ApcPowerReceiver
     powerLoad: 200

@@ -421,11 +421,13 @@
                         <Label Text="{Loc 'wg-custom-marking-creator-hint'}" StyleClasses="CreatorFieldLabel" />
                     </BoxContainer>
                 </PanelContainer>
-                <!-- WOLFGATE(BodyRig): says that a custom body shows none of these (HumanoidProfileEditor.BodyRig.cs) -->
-                <RichTextLabel Name="BodyRigMarkingsNote" Margin="0 0 0 8" Visible="False" />
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
-                    <!-- WOLFGATE(Genitals): Genital ignored, so leftover genital markings never show here; anatomy has its own tab. -->
-                    <wgh:WolfgateMarkingPicker Name="Markings" IgnoreCategories="Hair,FacialHair,Genital" />
+                    <!-- WOLFGATE(BodyRig): says that a custom body shows none of these; outside the scroll area it pushes the preview out of the window -->
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                        <RichTextLabel Name="BodyRigMarkingsNote" Margin="0 0 0 8" Visible="False" />
+                        <!-- WOLFGATE(Genitals): Genital ignored, so leftover genital markings never show here; anatomy has its own tab. -->
+                        <wgh:WolfgateMarkingPicker Name="Markings" IgnoreCategories="Hair,FacialHair,Genital" />
+                    </BoxContainer>
                 </ScrollContainer>
             </BoxContainer>
             <!-- WOLFGATE(Genitals): anatomy tab (xmlns:wgg), appended last so tabs 0-5 keep their indices -->

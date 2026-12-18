@@ -3,7 +3,9 @@
 wg-body-rig-creator-button-none = Custom Body...
 wg-body-rig-creator-button-worn = Custom Body (Worn)...
 wg-body-rig-creator-tooltip = Open the character studio. You can change the shape of your body there. The species still sets the voice, the diet and the biology.
-wg-body-rig-creator-markings = Your character has a custom body, so changes here show only for hair and facial hair. The other markings it had when it was made are now parts of the body: removing one here does not remove it from the body. To remove one, open the custom body, select its part and remove the part. To show another marking, use Add a species marking there. Where the species has no art of its own for a limb, its markings were drawn into the limb itself: erase them on the limb, as removing that part removes the limb.
+wg-body-rig-creator-underwear = Show on my custom body
+wg-body-rig-creator-underwear-tooltip = Draws the underwear you pick here on your custom body, fitted to its shape. Underwear that was already made a part of the body stays there too: remove that part in the custom body, or it shows twice.
+wg-body-rig-creator-markings = Your character has a custom body, so changes here show only for hair, facial hair and, if you tick the box on an underwear page, underwear. The other markings it had when it was made are now parts of the body: removing one here does not remove it from the body. To remove one, open the custom body, select its part and remove the part. To show another marking, use Add a species marking there. Where the species has no art of its own for a limb, its markings were drawn into the limb itself: erase them on the limb, as removing that part removes the limb.
 
 ## Body stats
 

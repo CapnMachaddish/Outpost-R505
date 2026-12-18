@@ -74,6 +74,9 @@ public sealed partial class BodyRigSystem
         /// <summary>Layers placed at an anchor: how they are without it, and the anchor.</summary>
         public readonly Dictionary<string, (Rest Base, BodyRigAnchor Anchor)> Anchored = new();
 
+        /// <summary>Layers of underwear markings drawn over the body, each with the warped slot it is refitted as.</summary>
+        public Dictionary<string, int> Underwear = new();
+
         /// <summary>Layers of anatomy, each with the art it was given.</summary>
         public readonly Dictionary<string, Organ> Anatomy = new();
 
@@ -300,6 +303,7 @@ public sealed partial class BodyRigSystem
             Facing = Facing(uid, spriteComp),
             Step = old?.Step ?? 0,
             Elapsed = old?.Elapsed ?? 0,
+            Underwear = UnderwearOf(humanoid),
         };
         _worn[uid] = worn;
         // Losing a limb doesn't start the loops over.
@@ -324,6 +328,10 @@ public sealed partial class BodyRigSystem
         _sprite.LayerSetOffset(sprite, behind, offset);
 
         int? bodyIndex = _sprite.LayerMapTryGet(sprite, "jumpsuit", out var jumpsuit, false) ? jumpsuit : null;
+        // Underwear shown on the body goes over it. All that is between its layers and the jumpsuit is hidden.
+        if (UnderwearIndex(sprite) is { } underwear && (bodyIndex == null || underwear < bodyIndex))
+            bodyIndex = underwear;
+
         var body = _sprite.AddRsiLayer(sprite, BodyRigVariant.BodyState, variant.Body, bodyIndex);
         _sprite.LayerMapSet(sprite, BodyKey, body);
         _sprite.LayerSetOffset(sprite, body, offset);
@@ -345,7 +353,8 @@ public sealed partial class BodyRigSystem
         _sprite.LayerSetOffset(sprite, front, offset);
         AddSlices(sprite, worn);
 
-        // Species markings go with the species' body, except hair and beards, which sit at the hair anchor.
+        // Species markings go with the species' body, except hair and beards, which sit at the hair anchor, and
+        // underwear the player has shown.
         var hair = new HashSet<string>();
         foreach (var category in new[] { MarkingCategories.Hair, MarkingCategories.FacialHair })
         {
@@ -367,9 +376,11 @@ public sealed partial class BodyRigSystem
 
         foreach (var layer in humanoid.ClientMarkingLayers)
         {
-            if (!hair.Contains(layer))
+            if (!hair.Contains(layer) && !worn.Underwear.ContainsKey(layer))
                 worn.Hidden.Add(layer);
         }
+
+        FitUnderwear(sprite, worn, humanoid);
 
         if (AnchorOf(variant.Rig, BodyRigAnchorSlot.Hair) is { } hairAnchor)
         {

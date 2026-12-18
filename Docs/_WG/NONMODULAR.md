@@ -661,6 +661,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/FireControl/gunnery.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/FireControl/gunnery.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/ftldrive.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/ftldrive.yml): restore the licence header removed by Kill Spdx
 - [`Resources/Prototypes/_Mono/Entities/Structures/Machines/shield_generator.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/shield_generator.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/_Mono/Entities/Structures/Machines/smart_storage.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Machines/smart_storage.yml): taking it apart deleted everything inside
 - [`Resources/Prototypes/_Mono/Entities/Structures/Shuttles/capital_thrusters.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Shuttles/capital_thrusters.yml): PDV pack, capital thruster 400->600
 - [`Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_nfsd.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_nfsd.yml): PDV pack, 0.33x of the 150 default; cant be upgraded with parts
 - [`Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_rogue.yml`](../../Resources/Prototypes/_Mono/Entities/Structures/Shuttles/thrusters_rogue.yml): PDV pack, 0.33x of the 150 default; cant be upgraded with parts
@@ -800,6 +801,7 @@ Standalone edits outside `_WG` that serve no module: files with an untagged `WOL
 - [`Resources/Prototypes/Entities/Structures/Lighting/strobe_lighting.yml`](../../Resources/Prototypes/Entities/Structures/Lighting/strobe_lighting.yml): draw over posters at the same depth instead of flickering with them
 - [`Resources/Prototypes/Entities/Structures/Machines/chemistry.yml`](../../Resources/Prototypes/Entities/Structures/Machines/chemistry.yml): a tabletop machine's fixture, so it anchors on tables and counters like the grinder
 - [`Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml`](../../Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml): restore the licence header removed by Kill Spdx
+- [`Resources/Prototypes/Entities/Structures/Machines/smartfridge.yml`](../../Resources/Prototypes/Entities/Structures/Machines/smartfridge.yml): taking it apart deleted everything inside
 - [`Resources/Prototypes/Entities/Structures/Specific/Atmospherics/vox.yml`](../../Resources/Prototypes/Entities/Structures/Specific/Atmospherics/vox.yml): a gas missing from this list crashed the air alarm UI
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml`](../../Resources/Prototypes/Entities/Structures/Wallmounts/air_alarm.yml)
   - this sprite's alarm1 is amber and alarm2 red, the other way round from upstream's

@@ -1,8 +1,13 @@
 #nullable enable
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using System.Reflection;
+using Content.Client._WG.MeleeCombat;
 using Content.Client._WG.PixelShift;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Cuffs;
+using Content.Shared._WG.MeleeCombat;
 using Content.Shared._WG.PixelShift;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -70,6 +75,47 @@ public sealed class PixelShiftTest : InteractionTest
         await Tap(WGPixelShiftKeys.WGPixelShiftReset);
         Assert.That(shift.Offset, Is.EqualTo(Vector2i.Zero));
         Assert.That(shift.Tilt, Is.Zero);
+    }
+
+    /// <summary>Turning about behind a raised guard, which leans the sprite, doesn't pile the shift up (feedback 2438, 2440).</summary>
+    [Test]
+    public async Task GuardingKeepsTheShift()
+    {
+        await SetKey(WGPixelShiftKeys.WGPixelShift, BoundKeyState.Down);
+        await Tap(EngineKeyFunctions.MoveRight, 5);
+        await SetKey(WGPixelShiftKeys.WGPixelShift, BoundKeyState.Up);
+        Assert.That(Offset(), Is.EqualTo(new Vector2i(5, 0)));
+
+        await Client.WaitPost(() =>
+        {
+            var sprite = Settle();
+            var shifted = sprite.Offset;
+            var combatant = CEntMan.EnsureComponent<WGMeleeCombatantComponent>(CPlayer);
+            CEntMan.System<WGMeleeCombatSystem>().SetGuarding((CPlayer, combatant), true);
+            var transform = CEntMan.System<SharedTransformSystem>();
+
+            // In the order the engine runs them in, which is what went wrong.
+            var manager = CEntMan.EntitySysManager;
+            var order = (IEnumerable<Type>) manager.GetType()
+                .GetProperty("FrameUpdateOrder", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(manager)!;
+            var ours = new[] { typeof(WGPixelShiftRestoreSystem), typeof(WGMeleeEffectsSystem), typeof(WGPixelShiftVisualsSystem) };
+            var systems = order.Where(ours.Contains).Select(type => (IEntitySystem) manager.GetEntitySystem(type)).ToList();
+            Assert.That(systems, Has.Count.EqualTo(ours.Length));
+
+            var leaned = false;
+            for (var frame = 0; frame < 60; frame++)
+            {
+                transform.SetWorldRotation(CPlayer, Angle.FromDegrees(frame * 37));
+                foreach (var system in systems)
+                    system.FrameUpdate(0.016f);
+
+                var lean = Vector2.Distance(sprite.Offset, shifted);
+                leaned |= lean > 0.001f;
+                Assert.That(lean, Is.LessThan(2f / EyeManager.PixelsPerMeter), $"The sprite slid off by frame {frame}.");
+            }
+
+            Assert.That(leaned, "The guard never leaned the sprite, so the test proves nothing.");
+        });
     }
 
     [Test]

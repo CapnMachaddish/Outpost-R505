@@ -176,6 +176,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.MarkingGlow = new(sourceHumanoid.MarkingGlow); // WOLFGATE(MarkingGlow): copies glow alike
         targetHumanoid.LegStyle = sourceHumanoid.LegStyle; // WOLFGATE(LegStyle): copies keep the clothing fit of the copied legs
         targetHumanoid.BodyRig = sourceHumanoid.BodyRig; // WOLFGATE(BodyRig): copies have the same custom body
+        targetHumanoid.BodyRigUnderwear = sourceHumanoid.BodyRigUnderwear; // WOLFGATE(BodyRig): and show the same underwear on it
 
         targetHumanoid.Gender = sourceHumanoid.Gender;
         if (TryComp<GrammarComponent>(target, out var grammar))
@@ -487,6 +488,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         EnsureDefaultMarkings(uid, humanoid);
         humanoid.CustomMarkings = ProfileCustomMarkings(profile); // WOLFGATE(CustomMarkings): the profile's custom markings
         humanoid.BodyRig = ProfileBodyRig(profile); // WOLFGATE(BodyRig): the profile's custom body
+        humanoid.BodyRigUnderwear = profile.BodyRigUnderwear; // WOLFGATE(BodyRig): whether underwear shows on it
         humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig): a loaded body has all its parts
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): what the profile makes glow
         humanoid.HiddenCustomMarkings.Clear(); // WOLFGATE(MarkingToggles): a loaded character shows all its markings

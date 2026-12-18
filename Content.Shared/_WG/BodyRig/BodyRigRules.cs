@@ -3,6 +3,7 @@ using System.Text;
 using Content.Shared._WG.LimbTargeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 
 namespace Content.Shared._WG.BodyRig;
 
@@ -115,6 +116,12 @@ public static class BodyRigRules
         HumanoidVisualLayers.StencilMask,
         HumanoidVisualLayers.Ensnare,
         HumanoidVisualLayers.Fire,
+    };
+
+    /// <summary>The marking categories a body can be drawn with over it, when its player has it so.</summary>
+    public static readonly MarkingCategories[] Underwear =
+    {
+        MarkingCategories.UndergarmentTop, MarkingCategories.UndergarmentBottom, MarkingCategories.UndergarmentSocks,
     };
 
     /// <summary>Whether a body replaces this humanoid layer, and so hides it and the markings on it.</summary>

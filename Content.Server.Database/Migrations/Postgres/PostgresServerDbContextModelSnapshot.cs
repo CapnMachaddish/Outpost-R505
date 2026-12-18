@@ -993,6 +993,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("character varying(64)")
                         .HasColumnName("body_rig");
 
+                    b.Property<bool>("BodyRigUnderwear")
+                        .HasColumnType("boolean")
+                        .HasColumnName("body_rig_underwear");
+
                     b.Property<string>("CharacterName")
                         .IsRequired()
                         .HasColumnType("text")

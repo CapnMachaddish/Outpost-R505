@@ -284,6 +284,7 @@ public sealed partial class GeneticCloningSystem : EntitySystem
         targetHumanoid.CustomSpeciesName = source.CustomSpeciesName;
         targetHumanoid.MarkingGlow = new(source.MarkingGlow);
         targetHumanoid.BodyRig = source.BodyRig;
+        targetHumanoid.BodyRigUnderwear = source.BodyRigUnderwear;
         // WOLFGATE END
 
         targetHumanoid.Gender = source.Gender;

@@ -13,6 +13,15 @@ public sealed partial class HumanoidCharacterProfile
         return new(this) { BodyRig = hash };
     }
 
+    /// <summary>Whether the underwear picked as markings shows on this character's custom body.</summary>
+    [DataField]
+    public bool BodyRigUnderwear { get; set; }
+
+    public HumanoidCharacterProfile WithBodyRigUnderwear(bool shown)
+    {
+        return new(this) { BodyRigUnderwear = shown };
+    }
+
     private void EnsureBodyRigValid()
     {
         if (!BodyRigRules.IsValidHash(BodyRig))

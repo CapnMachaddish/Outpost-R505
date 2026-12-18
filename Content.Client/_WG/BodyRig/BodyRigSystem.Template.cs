@@ -202,6 +202,14 @@ public sealed partial class BodyRigSystem
         if (!looks.Exists(look => look.Base))
             return;
 
+        // Underwear shown over the body isn't made a part of it too.
+        if (humanoid.BodyRigUnderwear)
+        {
+            looks.RemoveAll(look => look.Marking is { } id
+                                    && _markings.Markings.TryGetValue(id, out var marking)
+                                    && BodyRigRules.Underwear.Contains(marking.MarkingCategory));
+        }
+
         var art = ReadLooks(looks);
         var limbs = LimbSheets(looks, art);
 

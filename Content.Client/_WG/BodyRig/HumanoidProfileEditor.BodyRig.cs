@@ -23,6 +23,7 @@ public sealed partial class HumanoidProfileEditor
             Children = { _bodyRigStats },
         });
         BodyRigButton.OnPressed += _ => OpenBodyRig();
+        Markings.OnBodyUnderwearChanged += SetBodyRigUnderwear;
         BodyRigMarkingsNote.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("wg-body-rig-creator-markings")));
     }
 
@@ -39,6 +40,7 @@ public sealed partial class HumanoidProfileEditor
             ? "wg-body-rig-creator-button-none"
             : "wg-body-rig-creator-button-worn");
         BodyRigMarkingsNote.Visible = Profile?.BodyRig != null && BodyRigButton.Visible;
+        Markings.BodyUnderwear = BodyRigMarkingsNote.Visible ? Profile?.BodyRigUnderwear : null;
         UpdateBodyRigStats();
     }
 
@@ -113,6 +115,16 @@ public sealed partial class HumanoidProfileEditor
         UpdateAugments();
         SetDirty();
         ReloadPreview();
+    }
+
+    private void SetBodyRigUnderwear(bool shown)
+    {
+        if (Profile == null || Profile.BodyRigUnderwear == shown)
+            return;
+
+        Profile = Profile.WithBodyRigUnderwear(shown);
+        SetDirty();
+        ReloadProfilePreview();
     }
 
     /// <summary>Turns a preview dummy that wears a custom body to the preview's facing, so its anchors follow.</summary>

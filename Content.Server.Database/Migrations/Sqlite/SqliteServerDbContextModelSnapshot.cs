@@ -939,6 +939,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("body_rig");
 
+                    b.Property<bool>("BodyRigUnderwear")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("body_rig_underwear");
+
                     b.Property<string>("CharacterName")
                         .IsRequired()
                         .HasColumnType("TEXT")

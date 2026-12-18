@@ -131,14 +131,14 @@ public sealed partial class GenitalCoverageSystem : EntitySystem
 
     /// <summary>
     /// The humanoid wears a visible marking of the slot's undergarment category, or a custom marking on that layer. A
-    /// custom body isn't drawn with the former, so there they count for nothing.
+    /// custom body is drawn with the former only if its player has it so; otherwise they count for nothing there.
     /// </summary>
     public static bool HasVisibleUndergarment(HumanoidAppearanceComponent? humanoid, UndergarmentSlot slot)
     {
         if (humanoid != null)
         {
             // Regular marking prototypes in the underwear category.
-            if (humanoid.BodyRig == null && humanoid.MarkingSet.TryGetCategory(UndergarmentSlots.CategoryOf(slot), out var markings))
+            if ((humanoid.BodyRig == null || humanoid.BodyRigUnderwear) && humanoid.MarkingSet.TryGetCategory(UndergarmentSlots.CategoryOf(slot), out var markings))
             {
                 foreach (var marking in markings)
                 {

@@ -9,6 +9,10 @@ public sealed partial class HumanoidAppearanceComponent
     [DataField, AutoNetworkedField]
     public string? BodyRig;
 
+    /// <summary>Whether underwear markings are drawn over the custom body, refitted to it, and count as cover.</summary>
+    [DataField, AutoNetworkedField]
+    public bool BodyRigUnderwear;
+
     /// <summary>Bit i set while the body's part i is attached; a lost part and what hangs from it stop showing.</summary>
     [DataField, AutoNetworkedField]
     public ulong BodyRigPresent = ulong.MaxValue;

@@ -81,6 +81,10 @@ public sealed partial class CustomMarkingSystem
                 if (!_sprite.LayerMapTryGet(sprite, BodyRigSystem.BodyKey, out var body, false))
                     return null;
 
+                // Art on the skin is under the underwear shown on the body.
+                if (placement == CustomMarkingPlacement.Skin && _bodyRig.UnderwearIndex(sprite) is { } underwear && underwear > body)
+                    return underwear;
+
                 if (_sprite.LayerMapTryGet(sprite, "jumpsuit", out var jumpsuit, false) && jumpsuit > body)
                     return jumpsuit;
 
