@@ -67,10 +67,20 @@ public sealed class WGTickWatchSystem : EntitySystem
     private TimeSpan _gcPause;
     private int _unwritten;
 
+    /// <summary>The engine's timers, each with what it took of the last tick.</summary>
+    public IReadOnlyList<Part> Parts => _parts;
+
+    /// <summary>The last tick measured: the main-thread work in it, and how long garbage collection paused it.</summary>
+    public (GameTick Tick, double Ms, double GcMs) Latest { get; private set; }
+
     /// <summary>One of the engine's running totals, and how much of the last tick it took.</summary>
-    private sealed class Part(string name, Histogram.Child timer, bool counts)
+    public sealed class Part(string name, Histogram.Child timer, bool counts, string? stage = null)
     {
         public readonly string Name = name;
+
+        /// <summary>The engine stage this times, or null for an entity system.</summary>
+        public readonly string? Stage = stage;
+
         public readonly Histogram.Child Timer = timer;
 
         /// <summary>Whether it adds to the tick; the stage that holds every system doesn't while they are timed apart.</summary>
@@ -119,6 +129,7 @@ public sealed class WGTickWatchSystem : EntitySystem
             return;
 
         TickSeconds.Observe(total);
+        Latest = (_timing.CurTick, total * 1000, paused.TotalMilliseconds);
         if (_threshold <= 0f || total * 1000 < _threshold)
             return;
 
@@ -145,7 +156,7 @@ public sealed class WGTickWatchSystem : EntitySystem
         foreach (var labels in EngineUsage!.GetAllLabelValues())
         {
             if (_known.Add("engine " + labels[0]))
-                _parts.Add(new Part("engine " + labels[0], EngineUsage.WithLabels(labels), labels[0] != SystemsStage));
+                _parts.Add(new Part("engine " + labels[0], EngineUsage.WithLabels(labels), labels[0] != SystemsStage, labels[0]));
         }
 
         foreach (var labels in SystemUsage!.GetAllLabelValues())

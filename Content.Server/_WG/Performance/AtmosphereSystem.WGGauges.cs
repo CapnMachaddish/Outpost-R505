@@ -55,6 +55,15 @@ public sealed partial class AtmosphereSystem
         _wgWindSkips = 0;
     }
 
+    /// <summary>The load as last sampled, by measure, on grids with a player near and on the rest.</summary>
+    public IEnumerable<(string Measure, int Attended, int Elsewhere)> WGLastLoad()
+    {
+        for (var i = 0; i < (int) WGAtmosMeasure.Count; i++)
+        {
+            yield return (WGAtmosMeasureNames[i], _wgLoad[i], _wgLoad[(int) WGAtmosMeasure.Count + i]);
+        }
+    }
+
     private static readonly string[] WGAtmosMeasureNames =
     [
         "grids", "tiles", "active_tiles", "high_pressure_tiles", "excited_groups", "hotspots", "devices", "pipe_nets",

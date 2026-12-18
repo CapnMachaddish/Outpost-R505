@@ -153,4 +153,49 @@ public sealed class EntityCensusTest
 
         await pair.CleanReturnAsync();
     }
+
+    /// <summary>The counts kept as entities come and go are what a walk over them finds.</summary>
+    [Test]
+    public async Task KeptCountsMatchAWalk()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var maps = server.System<SharedMapSystem>();
+        var census = server.System<WGEntityCensusSystem>();
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var grid = maps.CreateGridEntity(map.MapId);
+            maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
+            var kept = new List<EntityUid>();
+            for (var i = 0; i < 5; i++)
+            {
+                kept.Add(entMan.SpawnEntity(Prototype, new EntityCoordinates(grid.Owner, 0.5f, 0.5f)));
+            }
+
+            var mind = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            entMan.AddComponent<MindComponent>(mind);
+            entMan.DeleteEntity(kept[0]);
+            entMan.DeleteEntity(entMan.SpawnEntity(null, MapCoordinates.Nullspace));
+            AssertMatches(census);
+
+            entMan.DeleteEntity(grid.Owner);
+            entMan.DeleteEntity(mind);
+            AssertMatches(census);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    private static void AssertMatches(WGEntityCensusSystem census)
+    {
+        var walked = census.TakeNow().Prototypes;
+        var counts = census.Flow.Counts;
+        var wrong = walked.Keys.Union(counts.Keys)
+            .Where(id => walked.GetValueOrDefault(id) != counts.GetValueOrDefault(id))
+            .Select(id => $"{id}: walked {walked.GetValueOrDefault(id)}, kept {counts.GetValueOrDefault(id)}");
+        Assert.That(wrong, Is.Empty);
+    }
 }

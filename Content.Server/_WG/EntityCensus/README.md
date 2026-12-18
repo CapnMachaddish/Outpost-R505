@@ -14,7 +14,12 @@ how many of each prototype spawned and were deleted since the one before.
 - Console: `wg_entcensus [now] [rows]` (Debug flag) prints the last count: place, prototypes, largest grids, spawns.
   `now` counts everything in one tick.
 
-Other systems read `WGEntityCensusSystem.Last`.
+Other systems read `WGEntityCensusSystem.Last`. One that shows it to someone calls `Watch()`, which has the count run
+every `wg.census.watch_interval` seconds (30) for the next half minute, without the log lines.
+
+`WGEntityCensusSystem.Flow` holds how many there are of each prototype right now, without a walk: every entity is
+counted in as it is made and out as it goes. It also has what came and went in the last whole minute, and the counts
+of the ten before. An entity made without a prototype joins it at the next census, when it can be named.
 
 ## Physics census
 
@@ -61,6 +66,7 @@ pause: a powered player ship, for one, might have to stay awake.
 - [`Content.Server/_WG/EntityCensus/WGIdleGridSystem.cs`](WGIdleGridSystem.cs)
 - [`Content.Server/_WG/EntityCensus/WGPhysicsCensusCommand.cs`](WGPhysicsCensusCommand.cs)
 - [`Content.Server/_WG/EntityCensus/WGPhysicsCensusSystem.cs`](WGPhysicsCensusSystem.cs)
+- [`Content.Server/_WG/EntityCensus/WGPrototypeFlow.cs`](WGPrototypeFlow.cs)
 
 ### Integration tests
 

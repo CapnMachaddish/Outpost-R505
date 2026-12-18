@@ -123,8 +123,9 @@ public sealed class SymphonyLogBuffer : ILogHandler
     public void Log(string sawmillName, LogEvent message)
     {
         var text = message.RenderMessage();
-        // The panel asking for the log is not news in it: every poll would be a line.
-        if (sawmillName == "statushost.http" && text.Contains(SymphonyLogsSystem.LogsPath))
+        // The panel asking for the log or the performance is not news in it: every poll would be a line.
+        if (sawmillName == "statushost.http"
+            && (text.Contains(SymphonyLogsSystem.LogsPath) || text.Contains(SymphonyPerfSystem.PerfPath)))
             return;
         if (message.Exception != null)
             text += "\n" + message.Exception;
