@@ -274,6 +274,8 @@ internal sealed partial class ChatManager : IChatManager
             return;
         }
 
+        using var wgMentions = WgBeginMentions(player, message); // WOLFGATE(StaffMentions): staff pings in OOC, admin and event chat
+
         switch (type)
         {
             case OOCChatType.OOC:
@@ -374,7 +376,7 @@ internal sealed partial class ChatManager : IChatManager
         user?.AddEntity(netSource);
 
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
-        _netManager.ServerSendMessage(new MsgChatMessage() { Message = msg }, client);
+        _netManager.ServerSendMessage(new MsgChatMessage() { Message = WgForRecipient(msg, client) }, client); // WOLFGATE(StaffMentions): a pinged player gets their own copy
 
         if (!recordReplay)
             return;
@@ -396,6 +398,7 @@ internal sealed partial class ChatManager : IChatManager
         user?.AddEntity(netSource);
 
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
+        clients = WgSendMentioned(msg, clients); // WOLFGATE(StaffMentions): pinged players get their own copies
         _netManager.ServerSendToMany(new MsgChatMessage() { Message = msg }, clients);
 
         if (!recordReplay)
@@ -430,7 +433,10 @@ internal sealed partial class ChatManager : IChatManager
         user?.AddEntity(netSource);
 
         var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume);
-        _netManager.ServerSendToAll(new MsgChatMessage() { Message = msg });
+        // WOLFGATE(StaffMentions) START: pinged players get their own copies
+        // _netManager.ServerSendToAll(new MsgChatMessage() { Message = msg });
+        WgSendToAll(msg);
+        // WOLFGATE END
 
         if (!recordReplay)
             return;

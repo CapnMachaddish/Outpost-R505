@@ -85,6 +85,7 @@ public sealed partial class RadioSystem : EntitySystem
                 msg = args.LanguageObfuscatedChatMsg;
 
             msg = EntityManager.System<Content.Server._WG.Ghost.GhostOrbitSystem>().AddRadioSource(uid, msg, args.MessageSource); // WOLFGATE(Ghost): ghost orbit link
+            msg = EntityManager.System<Content.Server._WG.StaffMentions.WGStaffMentionSystem>().ForRecipient(msg, actor.PlayerSession.UserId); // WOLFGATE(StaffMentions): a pinged listener gets their own copy
             _netMan.ServerSendMessage(new MsgChatMessage { Message = msg }, actor.PlayerSession.Channel);
             // Einstein Engines - Languages end
 

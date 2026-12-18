@@ -21,6 +21,9 @@ spaces when the message is sent (`ChatUIController.WgFoldNewlines`).
 - **Shift+Enter.** `WGChatNewline` is Shift+Return, a larger combo than Return, and the engine drops the plain Return
   bindings when a larger combo matches unless it has `allowSubCombs`. It has it, so in any other text box (the ahelp,
   the feedback windows) Shift+Enter falls through to `TextNewline` and starts a new line as it always did.
+- **Tab.** For staff, Tab (or the channel cycle key) after an "@" completes an online player's username, and Ctrl+Tab
+  goes back through the names; anywhere else it cycles the channel as before (`WGChatInputEdit.EditKeyBindDown`, see
+  `StaffMentions`).
 - **Diagnostics.** An F1 report records the bindings on Enter and T in the order the engine tries them, marking rebound
   and held ones (`FeedbackUIController.KeyBindingOrder`).
 
