@@ -12800,3 +12800,12 @@ Entries:
   id: 100781
   time: '2026-12-18T09:58:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1153
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Staff can type a ticket number such as #12 in admin chat, and it shows
+        as a link that opens that ticket.
+  id: 100782
+  time: '2026-12-18T09:59:04.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1151
