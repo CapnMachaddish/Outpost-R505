@@ -318,6 +318,7 @@ namespace Content.Shared.Preferences
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
             CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
+            VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)
             TypingIndicator = other.TypingIndicator; // WOLFGATE(TypingBubble)
             BloodColor = other.BloodColor; // WOLFGATE(BloodColour)
             BloodChemistry = other.BloodChemistry; // WOLFGATE(BloodChemistry)
@@ -368,6 +369,7 @@ namespace Content.Shared.Preferences
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
             CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
+            VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)
             TypingIndicator = other.TypingIndicator; // WOLFGATE(TypingBubble)
             BloodColor = other.BloodColor; // WOLFGATE(BloodColour)
             BloodChemistry = other.BloodChemistry; // WOLFGATE(BloodChemistry)
@@ -723,6 +725,7 @@ namespace Content.Shared.Preferences
             if (Biotype != other.Biotype) return false; // WOLFGATE(Biotype)
             if (!AugmentsEqual(other)) return false; // WOLFGATE(Augments)
             if (ChatFont != other.ChatFont) return false; // WOLFGATE(ChatFont)
+            if (VoiceColor != other.VoiceColor) return false; // WOLFGATE(ChatFormatting)
             if (TypingIndicator != other.TypingIndicator) return false; // WOLFGATE(TypingBubble)
             if (BloodColor != other.BloodColor) return false; // WOLFGATE(BloodColour)
             if (BloodChemistry != other.BloodChemistry) return false; // WOLFGATE(BloodChemistry)
@@ -949,6 +952,7 @@ namespace Content.Shared.Preferences
             Biotype = WGBiotypeRules.Resolve(Biotype, speciesPrototype); // WOLFGATE(Biotype): Default and unknown values become the species' own
             EnsureAugmentsValid(prototypeManager, collection.Resolve<IComponentFactory>()); // WOLFGATE(Augments): augments the species can't take are dropped
             ChatFont = WGChatFontRules.Validate(ChatFont, prototypeManager); // WOLFGATE(ChatFont): an unknown font becomes the default
+            VoiceColor = Content.Shared._WG.ChatFormatting.WGVoiceColor.Validate(VoiceColor); // WOLFGATE(ChatFormatting): colours that can't be read become none
             TypingIndicator = WGTypingBubbleRules.Validate(TypingIndicator, prototypeManager); // WOLFGATE(TypingBubble): an unknown or hidden bubble becomes the species' own
             BloodColor = WGBloodColourRules.Validate(BloodColor); // WOLFGATE(BloodColour)
             CombatMusic = WGCombatMusicRules.Validate(CombatMusic, prototypeManager); // WOLFGATE(CombatMusic): unknown and repeated tracks are dropped
@@ -1120,6 +1124,7 @@ namespace Content.Shared.Preferences
             hashCode.Add((int) Biotype); // WOLFGATE(Biotype)
             hashCode.Add(Augments.Count); // WOLFGATE(Augments)
             hashCode.Add(ChatFont); // WOLFGATE(ChatFont)
+            hashCode.Add(VoiceColor); // WOLFGATE(ChatFormatting)
             hashCode.Add(TypingIndicator); // WOLFGATE(TypingBubble)
             hashCode.Add(BloodColor); // WOLFGATE(BloodColour)
             hashCode.Add(BloodChemistry); // WOLFGATE(BloodChemistry)

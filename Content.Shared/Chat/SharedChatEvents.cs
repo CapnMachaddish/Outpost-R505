@@ -15,6 +15,9 @@ public sealed class TransformSpeakerNameEvent : EntityEventArgs, IInventoryRelay
     public string VoiceName;
     public ProtoId<SpeechVerbPrototype>? SpeechVerb;
     public bool FromRadio = false; // Mono/Crescent - Chatranks
+    // WOLFGATE(ChatFormatting): set by voice masks and the like, so a disguised voice keeps no voice colour
+    /// <summary>Whether the voice heard isn't the speaker's own, so their voice colour is left off.</summary>
+    public bool WgDisguised;
 
     public TransformSpeakerNameEvent(EntityUid sender, string name)
     {

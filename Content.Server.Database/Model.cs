@@ -820,6 +820,9 @@ namespace Content.Server.Database
         // WOLFGATE(ChatFont): the wgChatFont prototype id, empty for the default.
         [Column("chat_font")] public string ChatFont { get; set; } = "";
 
+        // WOLFGATE(ChatFormatting): the colours of the character's speech, hex with commas between, empty for none.
+        [Column("voice_color")] public string VoiceColor { get; set; } = "";
+
         // WOLFGATE(CombatMusic): the combat playlist, comma-separated wgCombatTrack ids, empty for the faction's own.
         [Column("combat_music")] public string CombatMusic { get; set; } = "";
 
@@ -1100,6 +1103,8 @@ namespace Content.Server.Database
         public List<ServerRoleBan> AdminServerRoleBansLastEdited { get; set; } = null!;
         public List<RoleWhitelist> JobWhitelists { get; set; } = null!;
         public List<CompanyMember> CompanyMembers { get; set; } = null!; // Mono
+
+        public bool ChatStyleBlocked { get; set; } // WOLFGATE(ChatFormatting): staff stopped the player from styling their chat
     }
 
     [Table("whitelist")]

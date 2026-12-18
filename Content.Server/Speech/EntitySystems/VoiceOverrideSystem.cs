@@ -17,6 +17,7 @@ public sealed partial class VoiceOverrideSystem : EntitySystem
             return;
 
         args.VoiceName = entity.Comp.NameOverride ?? args.VoiceName;
+        args.WgDisguised = true; // WOLFGATE(ChatFormatting): the speaker's voice colour would show through
         args.SpeechVerb = entity.Comp.SpeechVerbOverride ?? args.SpeechVerb;
     }
 }

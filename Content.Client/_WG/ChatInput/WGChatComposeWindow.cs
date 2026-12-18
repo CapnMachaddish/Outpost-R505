@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._WG.FontAwesome;
 using Content.Client._WG.Subtle;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.Chat;
@@ -75,7 +76,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     private readonly Label _remaining;
     private readonly RichTextLabel _preview;
     private readonly Button _send;
-    private readonly List<Button> _formatButtons = new();
+    private readonly List<WGFormatButton> _formatButtons = new();
 
     /// <summary>The target list's entries, by their id in it.</summary>
     private readonly List<WGSubtleChoice> _reaches = new();
@@ -115,6 +116,9 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     /// <summary>The text box, for tests.</summary>
     public TextEdit Editor => _text;
 
+    /// <summary>The toolbar's formatting buttons, in order, for tests.</summary>
+    public IReadOnlyList<WGFormatButton> FormatButtons => _formatButtons;
+
     /// <summary>The markup the preview last showed; empty while there is nothing to show.</summary>
     public string PreviewMarkup { get; private set; } = string.Empty;
 
@@ -152,7 +156,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         _box = box;
         _chat = UserInterfaceManager.GetUIController<ChatUIController>();
         _entities.EntitySysManager.TryGetEntitySystem(out _subtleSystem);
-        MinSize = new Vector2(480, 400);
+        MinSize = new Vector2(560, 400);
         SetSize = new Vector2(640, 540);
 
         _text = new TextEdit
@@ -190,9 +194,12 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
             Children =
             {
-                FormatButton("bold", WGChatFormatEdit.Bold, StyleBase.ButtonOpenRight),
-                FormatButton("italic", WGChatFormatEdit.Italic, StyleBase.ButtonOpenBoth),
-                FormatButton("small", WGChatFormatEdit.Small, StyleBase.ButtonOpenLeft),
+                ToolButton("bold", WGFontAwesome.Label("bold"), StyleBase.ButtonOpenRight, _ => Format(WGChatFormatEdit.Bold)),
+                ToolButton("italic", WGFontAwesome.Label("italic"), StyleBase.ButtonOpenBoth, _ => Format(WGChatFormatEdit.Italic)),
+                ToolButton("small", WGFormatButton.SmallIcon(), StyleBase.ButtonOpenBoth, _ => Format(WGChatFormatEdit.Small)),
+                ToolButton("color", WGFormatButton.ColorIcon(_colorSwatch), StyleBase.ButtonOpenBoth, _ => ShowColors()),
+                ToolButton("gradient", _gradientSwatch, StyleBase.ButtonOpenBoth, _ => ShowGradients()),
+                ToolButton("effect", WGFontAwesome.Label("wand-magic-sparkles"), StyleBase.ButtonOpenLeft, ShowEffects),
                 new Control { HorizontalExpand = true },
                 _override,
                 new Label
@@ -349,6 +356,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         if (_subtleSystem != null)
             _subtleSystem.TargetsChanged += FillReaches;
         OnClose += KeepDraft;
+        OnClose += CloseStyleWindows;
 
         SetSubtle(subtle);
     }
@@ -415,16 +423,11 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
 
     private string Text => Rope.Collapse(_text.TextRope);
 
-    private Button FormatButton(string key, char delimiter, string styleClass)
+    /// <summary>A formatting button of the toolbar. It shows only an icon, so its tooltip starts with its name.</summary>
+    private WGFormatButton ToolButton(string key, Control icon, string styleClass, Action<Control> pressed)
     {
-        var button = new Button
-        {
-            Text = Loc.GetString($"wg-chat-compose-{key}"),
-            ToolTip = Loc.GetString($"wg-chat-compose-{key}-tooltip"),
-            MinWidth = 64,
-            StyleClasses = { styleClass },
-        };
-        button.OnPressed += _ => Format(delimiter);
+        var button = new WGFormatButton(icon, styleClass) { ToolTip = Loc.GetString($"wg-chat-compose-{key}-tooltip") };
+        button.OnPressed += _ => pressed(button);
         _formatButtons.Add(button);
         return button;
     }
@@ -432,14 +435,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
     /// <summary>Puts one kind of emphasis on the selection, or takes it off; see <see cref="WGChatFormatEdit"/>.</summary>
     public void Format(char delimiter)
     {
-        var result = WGChatFormatEdit.Toggle(Text, _text.SelectionLower.Index, _text.SelectionUpper.Index, delimiter);
-        _text.TextRope = new Rope.Leaf(result.Text);
-        // Setting the cursor collapses the selection onto it, so the cursor goes first.
-        _text.CursorPosition = new TextEdit.CursorPos(result.SelectionEnd, TextEdit.LineBreakBias.Top);
-        _text.SelectionStart = new TextEdit.CursorPos(result.SelectionStart, TextEdit.LineBreakBias.Top);
-        // The button took the focus when it was clicked.
-        _text.GrabKeyboardFocus();
-        Refresh();
+        SetText(WGChatFormatEdit.Toggle(Text, _text.SelectionLower.Index, _text.SelectionUpper.Index, delimiter));
     }
 
     /// <summary>
@@ -867,7 +863,7 @@ public sealed partial class WGChatComposeWindow : DefaultWindow
         var color = radio?.Color ?? WGChatPreview.ChannelColor(channel);
         try
         {
-            PreviewMarkup = WGChatPreview.Markup(channel, body, _entities, _player, _prototypes);
+            PreviewMarkup = WGChatPreview.Markup(channel, body, _entities, _player, _prototypes, _cfg);
             preview.PushColor(color);
             preview.AddMarkupOrThrow(PreviewMarkup);
             preview.Pop();

@@ -866,6 +866,10 @@ namespace Content.Server.Database.Migrations.Postgres
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("ChatStyleBlocked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("chat_style_blocked");
+
                     b.Property<DateTime>("FirstSeenTime")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_seen_time");
@@ -1148,6 +1152,11 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.Property<string>("TypingIndicator")
                         .HasColumnType("text")
                         .HasColumnName("typing_indicator");
+
+                    b.Property<string>("VoiceColor")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("voice_color");
 
                     b.Property<float>("Width")
                         .HasColumnType("real")

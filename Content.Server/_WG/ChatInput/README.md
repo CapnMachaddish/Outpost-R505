@@ -84,8 +84,10 @@ typing indicator, as the chat box does.
   has a frame in the AGS colour. Each AGS entry starts with a crossed-out sign and a ghost in the AGS colour
   (`WGCrossOutGlyph`), Subtle with its own icon, and each says on hover who sees it. The AGS key opens the composer on
   an AGS (`WGChatComposeWindow.PickAgs`).
-- Bold, Italic and Small buttons put the emphasis delimiters around the selection, take them off again, or start an
-  empty pair at the caret (`WGChatFormatEdit`, a pure helper with unit tests). They read the same spans the converter
+- One row of icon buttons (`WGFormatButton`) formats the text, each named in its tooltip. Bold, Italic and Small put the
+  emphasis delimiters around the selection, take them off again, or start an empty pair at the caret
+  (`WGChatFormatEdit`, a pure helper with unit tests). Color, Gradient and Effect are the `ChatFormatting` module's, and
+  the first two show the colors they last put on. They read the same spans the converter
   does (`WGChatEmphasis.Spans`), so the result always nests: a selection that cuts through an emphasised stretch takes
   all of it, the same emphasis inside a stretch is taken out of it, and one inside the selection is absorbed. They are
   off on channels that show the delimiters as typed.
@@ -170,10 +172,12 @@ render it; a `wgIcon` points at `/Textures/_WG/FontAwesome/Solid/<name>.svg.192d
 - [`Content.Client/_WG/ChatInput/ChatUIController.Radio.cs`](../../../Content.Client/_WG/ChatInput/ChatUIController.Radio.cs)
 - [`Content.Client/_WG/ChatInput/WGChatChannelIcons.cs`](../../../Content.Client/_WG/ChatInput/WGChatChannelIcons.cs)
 - [`Content.Client/_WG/ChatInput/WGChatComposeWindow.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.cs)
+- [`Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs`](../../../Content.Client/_WG/ChatInput/WGChatComposeWindow.Style.cs)
 - [`Content.Client/_WG/ChatInput/WGChatHelpPopup.cs`](../../../Content.Client/_WG/ChatInput/WGChatHelpPopup.cs)
 - [`Content.Client/_WG/ChatInput/WGChatInputEdit.cs`](../../../Content.Client/_WG/ChatInput/WGChatInputEdit.cs)
 - [`Content.Client/_WG/ChatInput/WGChatPreview.cs`](../../../Content.Client/_WG/ChatInput/WGChatPreview.cs)
 - [`Content.Client/_WG/ChatInput/WGChatRefusedSystem.cs`](../../../Content.Client/_WG/ChatInput/WGChatRefusedSystem.cs)
+- [`Content.Client/_WG/ChatInput/WGFormatButton.cs`](../../../Content.Client/_WG/ChatInput/WGFormatButton.cs)
 - [`Content.Client/_WG/ChatInput/WGIconOptionButton.cs`](../../../Content.Client/_WG/ChatInput/WGIconOptionButton.cs)
 - [`Content.Client/_WG/ChatInput/WGRemainingBar.cs`](../../../Content.Client/_WG/ChatInput/WGRemainingBar.cs)
 

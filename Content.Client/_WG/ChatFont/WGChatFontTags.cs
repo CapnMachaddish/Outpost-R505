@@ -1,3 +1,4 @@
+using Content.Client._WG.ChatFormatting;
 using Content.Shared._WG.ChatFont;
 using Robust.Client.UserInterface.RichText;
 
@@ -6,10 +7,11 @@ namespace Content.Client._WG.ChatFont;
 /// <summary>The rich-text tags that let a label draw a picked chat font.</summary>
 public static class WGChatFontTags
 {
-    /// <summary>A label's default tags (the engine's RichTextEntry.DefaultTags, which is internal).</summary>
-    private static readonly Type[] Default =
+    /// <summary>A label's default tags (the engine's RichTextEntry.DefaultTags, which is internal) and typed colours.</summary>
+    public static readonly Type[] Default =
     [
         typeof(BoldItalicTag), typeof(BoldTag), typeof(BulletTag), typeof(ColorTag), typeof(HeadingTag), typeof(ItalicTag),
+        typeof(WGStyleTag),
     ];
 
     /// <summary>A label's default tags plus font.</summary>

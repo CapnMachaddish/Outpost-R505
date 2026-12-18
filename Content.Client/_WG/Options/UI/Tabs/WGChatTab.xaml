@@ -10,6 +10,9 @@
                 <CheckBox Name="ShowMyTypingCheckBox" Text="{Loc 'ui-options-wg-show-my-typing'}" />
                 <ui:OptionSlider Name="ChatTextSizeSlider" Title="{Loc 'ui-options-wg-chat-text-size'}" />
                 <ui:OptionSlider Name="ChatLineSpacingSlider" Title="{Loc 'ui-options-wg-chat-line-spacing'}" />
+                <ui:OptionDropDown Name="ChatStyleDropDown" Title="{Loc 'ui-options-wg-chat-style'}" />
+                <ui:OptionSlider Name="ChatStyleBrightnessSlider" Title="{Loc 'ui-options-wg-chat-style-brightness'}" ToolTip="{Loc 'ui-options-wg-chat-style-brightness-tooltip'}" MouseFilter="Pass" />
+                <CheckBox Name="ChatStyleRadioVoiceCheckBox" Text="{Loc 'ui-options-wg-chat-style-radio-voice'}" ToolTip="{Loc 'ui-options-wg-chat-style-radio-voice-tooltip'}" />
                 <Label Text="{Loc 'wg-options-section-chat-input'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionDropDown Name="ShowRemainingDropDown" Title="{Loc 'ui-options-wg-chat-show-remaining'}" />
                 <CheckBox Name="EscapeClearsCheckBox" Text="{Loc 'ui-options-wg-chat-escape-clears'}" />

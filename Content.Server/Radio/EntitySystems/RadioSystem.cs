@@ -146,12 +146,14 @@ public sealed partial class RadioSystem : EntitySystem
         evt.FromRadio = true; // Mono/Crescent - Chatranks
         RaiseLocalEvent(messageSource, evt);
 
+        var wgSpeaker = messageSource; // WOLFGATE(ChatFormatting): who the typed colours are held under, before a radio renames the source
         // Frontier: add name transform event
         var transformEv = new RadioTransformMessageEvent(channel, radioSource, evt.VoiceName, message, messageSource);
         RaiseLocalEvent(radioSource, ref transformEv);
         message = transformEv.Message;
         messageSource = transformEv.MessageSource;
         // End Frontier
+        var wgVoice = transformEv.Name.StartsWith(evt.VoiceName, StringComparison.Ordinal) ? _chat.WgVoiceColors(wgSpeaker, language, evt) : null; // WOLFGATE(ChatFormatting): the speaker's voice colours, unless the radio hides who it is
         WgTagShipName(ref transformEv); // WOLFGATE(Shuttles): shortband calls from a player ship carry its name
 
         var name = transformEv.Name; // Frontier: evt.VoiceName<transformEv.Name
@@ -168,7 +170,8 @@ public sealed partial class RadioSystem : EntitySystem
             : message;
 
         // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after escape (so ~ replacement doesn't corrupt tags)
-        content = ChatSystem.ConvertCustomEmphasisToBBCode(content);
+        // With the speaker's colours, unless the game sent it as markup already.
+        content = escapeMarkup ? _chat.WgRadioSpeech(wgSpeaker, message, wgVoice) : ChatSystem.ConvertCustomEmphasisToBBCode(content);
 
         // Frontier: append frequency if the channel requests it
         string channelText;
@@ -198,15 +201,19 @@ public sealed partial class RadioSystem : EntitySystem
         // var chatMsg = new MsgChatMessage { Message = chat };
         // var ev = new RadioReceiveEvent(message, messageSource, channel, radioSource, chatMsg);
 
-        var msg = new ChatMessage(ChatChannel.Radio, content, wrappedMessage, NetEntity.Invalid, null); // Einstein Engines - Language
+        // WOLFGATE(ChatFormatting): the colours are only in the wrap; voices and the broadcast tower read the text
+        var msg = new ChatMessage(ChatChannel.Radio, ChatSystem.WgUnstyled(content), wrappedMessage, NetEntity.Invalid, null); // Einstein Engines - Language
 
         // Einstein Engines - Language begin
-        var obfuscated = _language.ObfuscateSpeech(content, language);
-        // WOLFGATE(ChatFormatting): emphasis delimiters convert to BBCode after obfuscation
-        obfuscated = ChatSystem.ConvertCustomEmphasisToBBCode(obfuscated);
+        // WOLFGATE(ChatFormatting) START: the plain words are scrambled, then marked up, so the scrambler never meets a tag
+        // var obfuscated = _language.ObfuscateSpeech(content, language);
+        // obfuscated = ChatSystem.ConvertCustomEmphasisToBBCode(obfuscated);
+        var obfuscated = _language.ObfuscateSpeech(escapeMarkup ? message : content, language);
+        obfuscated = escapeMarkup ? _chat.WgRadioSpeech(wgSpeaker, obfuscated, wgVoice) : ChatSystem.ConvertCustomEmphasisToBBCode(obfuscated);
+        // WOLFGATE END
         var obfuscatedWrapped = WrapRadioMessage(messageSource, channel, name, obfuscated, language, true);
-        var notUdsMsg = new ChatMessage(ChatChannel.Radio, obfuscated, obfuscatedWrapped, NetEntity.Invalid, null);
-        var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource, message); // WOLFGATE(ChatFormatting): the raw words, for speakers
+        var notUdsMsg = new ChatMessage(ChatChannel.Radio, ChatSystem.WgUnstyled(obfuscated), obfuscatedWrapped, NetEntity.Invalid, null); // WOLFGATE(ChatFormatting): as above
+        var ev = new RadioReceiveEvent(messageSource, channel, msg, notUdsMsg, language, radioSource, message, _chat.WgStyleFor(wgSpeaker, message)); // WOLFGATE(ChatFormatting): the raw words and their styling, for speakers
         // Einstein Engines - Language end
 
         var transmitFrequency = frequency ?? GetFrequency(messageSource, channel);
@@ -296,7 +303,7 @@ public sealed partial class RadioSystem : EntitySystem
         bool obfuscated)
     {
         // TODO: code duplication with ChatSystem.WrapMessage
-        var speech = _chat.GetSpeechVerb(source, message);
+        var speech = _chat.GetSpeechVerb(source, FormattedMessage.RemoveMarkupPermissive(message)); // WOLFGATE(ChatFormatting): the verb reads the words, not their tags
         var languageColor = channel.Color;
 
         if (language.SpeechOverride.Color is { } colorOverride)

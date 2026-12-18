@@ -768,6 +768,9 @@ public sealed partial class ChatUIController : UIController
         if (text.Length == 0)
             return (ChatSelectChannel.None, text, null, null); // Goobstation - Starlight collective mind port
 
+        if (WgTrySplitStyled(text, out var wgStyled)) // WOLFGATE(ChatFormatting): a style tag at the start isn't OOC's prefix
+            return wgStyled;
+
         // We only cut off prefix only if it is not a radio or local channel, which both map to the same /say command
         // because ????????
 

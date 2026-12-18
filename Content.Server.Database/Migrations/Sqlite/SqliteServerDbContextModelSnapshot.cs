@@ -819,6 +819,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("INTEGER")
                         .HasColumnName("player_id");
 
+                    b.Property<bool>("ChatStyleBlocked")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("chat_style_blocked");
+
                     b.Property<DateTime>("FirstSeenTime")
                         .HasColumnType("TEXT")
                         .HasColumnName("first_seen_time");
@@ -1094,6 +1098,11 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Property<string>("TypingIndicator")
                         .HasColumnType("TEXT")
                         .HasColumnName("typing_indicator");
+
+                    b.Property<string>("VoiceColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("voice_color");
 
                     b.Property<float>("Width")
                         .HasColumnType("REAL")

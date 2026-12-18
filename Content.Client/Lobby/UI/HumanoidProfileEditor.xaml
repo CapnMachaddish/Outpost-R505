@@ -313,6 +313,13 @@
                                         <Control HorizontalExpand="True" />
                                         <OptionButton Name="ChatFontButton" MinWidth="180" ToolTip="{Loc 'wg-chat-font-tooltip'}" />
                                     </BoxContainer>
+                                    <!-- WOLFGATE(ChatFormatting): the colour of the character's speech (HumanoidProfileEditor.VoiceColor.cs) -->
+                                    <BoxContainer HorizontalExpand="True" SeparationOverride="6">
+                                        <Label Text="{Loc 'wg-voice-color-label'}" StyleClasses="CreatorFieldLabel" VAlign="Center" />
+                                        <Control HorizontalExpand="True" />
+                                        <Button Name="VoiceColorButton" MinWidth="120" ToolTip="{Loc 'wg-voice-color-tooltip'}" />
+                                        <Button Name="VoiceColorClearButton" Text="{Loc 'wg-voice-color-clear'}" />
+                                    </BoxContainer>
                                     <RichTextLabel Name="ChatFontPreview" HorizontalExpand="True" />
                                     <!-- WOLFGATE(TypingBubble): the bubble shown over the character while they type (HumanoidProfileEditor.TypingBubble.cs) -->
                                     <Label Text="{Loc 'wg-typing-bubble-label'}" StyleClasses="CreatorFieldLabel" Margin="0 6 0 0" />
