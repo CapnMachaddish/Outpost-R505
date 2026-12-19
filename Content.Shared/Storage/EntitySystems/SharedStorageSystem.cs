@@ -904,6 +904,11 @@ public abstract partial class SharedStorageSystem : EntitySystem
         {
             if (!TryGetAvailableGridSpace((entity.Owner, entity.Comp), (args.Entity, null), out var location))
             {
+                // WOLFGATE(SafetyDepositBox) START: the server already placed it, and its position comes with the storage's state
+                if (Timing.ApplyingState)
+                    return;
+                // WOLFGATE END
+
                 ContainerSystem.Remove(args.Entity, args.Container, force: true);
                 return;
             }

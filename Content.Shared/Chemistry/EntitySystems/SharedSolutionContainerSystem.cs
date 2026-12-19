@@ -256,8 +256,9 @@ public abstract partial class SharedSolutionContainerSystem : EntitySystem
                 continue;
 
             // WOLFGATE(Performance): was $"solution@{name}"
-            if (ContainerSystem.GetContainer(container, WGSolutionIds.Get(name)) is ContainerSlot slot && slot.ContainedEntity is { } solutionId)
-                yield return (name, (solutionId, Comp<SolutionComponent>(solutionId)));
+            if (ContainerSystem.GetContainer(container, WGSolutionIds.Get(name)) is ContainerSlot slot && slot.ContainedEntity is { } solutionId
+                && TryComp(solutionId, out SolutionComponent? slotSolution)) // WOLFGATE(SafetyDepositBox): on a client a new solution can be in its slot before its state is applied
+                yield return (name, (solutionId, slotSolution)); // WOLFGATE(SafetyDepositBox): was Comp<SolutionComponent>(solutionId), which threw
         }
     }
 
