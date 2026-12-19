@@ -1,0 +1,66 @@
+- type: entity
+  name: Marian .357 (.357 magnum)
+  parent: BaseWeaponRevolver
+  id: R505WeaponRevolverMarian
+  description: A flashy, expensive, heavy-frame revolver produced by the Marian Arms Corporation, chambered for .357 magnum rounds and sporting a chromium-plated finish. Despite its ornamental appearance and antiquated cased ammunition, the fabrication quality is superb and it hits like a truck.
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Revolvers/marian.rsi
+  - type: Clothing
+    sprite: _R505/Weapons/Guns/Revolvers/marian.rsi
+  - type: RevolverAmmoProvider
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
+  - type: Gun
+    fireRate: 0.8
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
+    damageModifier: 2
+  - type: StaticPrice
+    price: 6500
+    
+- type: entity
+  name: Marian Herald (.357 magnum)
+  parent: R505WeaponRevolverMarian
+  id: R505WeaponRevolverHerald
+  description: A unique, decorated variant of the Marian .357 with intricate, golden engravings, marketed as a sort of "reverse counterpart" to the slightly more common Marian Messanger. While the engravings still give no tactical advantage whatsoever, its lethality remains as impressive as ever.
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Revolvers/herald.rsi
+  - type: Clothing
+    sprite: _R505/Weapons/Guns/Revolvers/herald.rsi
+  - type: RevolverAmmoProvider
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
+  - type: Gun
+    fireRate: 0.8
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
+    damageModifier: 2
+  - type: StaticPrice
+    price: 8500
+    
+- type: entity
+  name: Marian Harbinger (.357 magnum)
+  parent: R505WeaponRevolverMarian
+  id: R505WeaponRevolverHarbinger
+  description: A unique, solid-black finish "militarized" variant of the Marian .357 with a novel piezoelectric coil-assisted barrel assembly that further amplifies its already-impressive firepower. Why a luxury "match piece" gun like the Marian .357 was chosen as the basis of this refit is a mystery.
+  components:
+  - type: Sprite
+    sprite: _R505/Weapons/Guns/Revolvers/harbinger.rsi
+  - type: Clothing
+    sprite: _R505/Weapons/Guns/Revolvers/harbinger.rsi
+  - type: RevolverAmmoProvider
+    capacity: 6
+    chambers: [ True, True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null, null ]
+  - type: Gun
+    fireRate: 0.8
+    soundGunshot:
+      path: /Audio/_R505/Weapons/Guns/Gunshots/marian_fire.ogg
+    damageModifier: 3
+  - type: StaticPrice
+    price: 12000
+
