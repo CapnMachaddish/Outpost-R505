@@ -15,6 +15,10 @@
     </PackageVersion>
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.0" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <!-- WOLFGATE(Ci): pinned past the known vulnerabilities in what the EF Core design tools pull in -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.16" />
+
     <PackageVersion Include="OpenTK" Version="4.9.4" />
     <PackageVersion Include="Veldrid" Version="4.8.0" />
     <PackageVersion Include="Veldrid.SPIRV" Version="1.0.15" />

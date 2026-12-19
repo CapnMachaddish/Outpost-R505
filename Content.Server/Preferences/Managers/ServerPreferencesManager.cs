@@ -493,6 +493,7 @@ namespace Content.Server.Preferences.Managers
                     prefs = SanitizePreferences(session, prefs, _dependencies);
 
                     prefsData.Prefs = prefs;
+                    prefsData.WgReloads++; // WOLFGATE(LiveFixes): a failed bank change is no longer in what was read
                     prefsData.PrefsLoaded = true;
 
                     var msg = new MsgPreferencesAndSettings
@@ -537,6 +538,7 @@ namespace Content.Server.Preferences.Managers
 
         private sealed class PlayerPrefData
         {
+            public int WgReloads; // WOLFGATE(LiveFixes): how often the cache was read from the database again
             public bool PrefsLoaded;
             public PlayerPreferences? Prefs;
         }

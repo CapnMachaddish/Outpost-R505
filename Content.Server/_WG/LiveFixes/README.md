@@ -7,6 +7,11 @@ row the other save removed, retries once against the rows that save left. `WGPro
 per character. Record console filters and a store's starting map are no longer saved, so a ship
 copy doesn't fail or point at something outside the ship.
 
+An admin's change to a player's bank balance that fails to save is taken back out of the player's profile, so running the
+command again doesn't apply it twice. If an edit saved meanwhile took the failed balance with it, the corrected profile is
+saved after it. Moving the ahelp relay to another webhook drops the old channel's message ids: an
+open ahelp is posted again in full to the new one.
+
 Cold damage goes through `WGColdDamage`. A cold threshold at or below 0 K (the "immune to cold" mobs) deals no cold
 damage, and a NaN or infinite multiplier deals none either; upstream's curve gave NaN for a mob cooled past a negative
 threshold, and `FixedPoint2` threw on it in the spawn-all test.
@@ -67,6 +72,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Server
 
+- [`Content.Server/_WG/LiveFixes/ServerPreferencesManager.BankUndo.cs`](ServerPreferencesManager.BankUndo.cs)
 - [`Content.Server/_WG/LiveFixes/WGChameleonSourceCleanupSystem.cs`](WGChameleonSourceCleanupSystem.cs)
 - [`Content.Server/_WG/LiveFixes/WGColdDamage.cs`](WGColdDamage.cs)
 - [`Content.Server/_WG/LiveFixes/WGGrapplingHookCleanupSystem.cs`](WGGrapplingHookCleanupSystem.cs)
@@ -81,6 +87,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/BankSaveFailureTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/BankSaveFailureTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CharacterSaveTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/CprSoundLoopTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/CprSoundLoopTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/ShipCopySaveTest.cs)
@@ -89,6 +96,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGWarningAuditTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGWarningAuditTest.cs)
 
 ### Unit tests
 
@@ -101,6 +109,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 
 ## Non-modular edits
 
+- [`Content.Client/TurretController/TurretControllerBoundUserInterface.cs`](../../../Content.Client/TurretController/TurretControllerBoundUserInterface.cs): without this the window drops the states sent to it, and closing it never reaches the server
 - [`Content.Server/_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs`](../../_CE/ZLevels/Chat/CEZLevelsSpeakingSystem.cs): the speaker can be deleted with its map before this fires
 - [`Content.Server/_EinsteinEngines/Medical/CPR/CPRSystem.cs`](../../_EinsteinEngines/Medical/CPR/CPRSystem.cs): the CPR loop plays only for a do-after that started
 - [`Content.Server/_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs`](../../_Mono/Botany/PlantAnalyzer/PlantAnalyzerSystem.cs): growth stages can't be extracted, so say so instead of failing silently
@@ -110,6 +119,8 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - extensions are capped
   - a watched grid can be deleted before the rule ends
   - count each extension against the cap
+- [`Content.Server/_NF/Bank/BankSystem.cs`](../../_NF/Bank/BankSystem.cs): a save that fails isn't reported as a payment made
+- [`Content.Server/_NF/Commands/BankCommand.cs`](../../_NF/Commands/BankCommand.cs): a save that fails is told to whoever ran the command
 - [`Content.Server/_NF/Construction/Components/PartExchangerSystem.cs`](../../_NF/Construction/Components/PartExchangerSystem.cs): into the exchanger; the frame has no storage, so the parts fell on the floor
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): a ship console can stand on a station that keeps no crew records
 - [`Content.Server/_NF/StationEvents/Components/BluespaceErrorRuleComponent.cs`](../../_NF/StationEvents/Components/BluespaceErrorRuleComponent.cs): a vault guarded from nearby never left
@@ -123,6 +134,13 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - a grid destroyed in play is normal and must not stop the rest of the cleanup
 - [`Content.Server/_NF/StationEvents/EventSystems/LinkedLifecycleGridSystem.cs`](../../_NF/StationEvents/EventSystems/LinkedLifecycleGridSystem.cs): observers and other mobs that can't pull have no puller
 - [`Content.Server/Administration/Commands/PlayTimeCommands.cs`](../../Administration/Commands/PlayTimeCommands.cs): this async void command threw unobserved while the player's times were loading
+- [`Content.Server/Administration/Systems/BwoinkSystem.cs`](../../Administration/Systems/BwoinkSystem.cs)
+  - tells an answer to an earlier webhook setting from the current one's
+  - the old webhook's channel and message ids aren't the new one's
+  - kept, as the links to an ahelp's embed are built from it
+  - an id only counts for the webhook that gave it
+  - an id from a webhook that was changed meanwhile isn't kept
+- [`Content.Server/Chat/Systems/ChatSystem.Emote.cs`](../../Chat/Systems/ChatSystem.Emote.cs): several emotes may share a word, and each body gets the one it can do
 - [`Content.Server/Damage/Systems/DamageOtherOnHitSystem.cs`](../../Damage/Systems/DamageOtherOnHitSystem.cs): the hit can destroy the target, and the effects below threw on it
 - [`Content.Server/Damage/Systems/ExaminableDamageSystem.cs`](../../Damage/Systems/ExaminableDamageSystem.cs): indestructible scenery has no damage level
 - [`Content.Server/Database/ServerDbBase.cs`](../../Database/ServerDbBase.cs)
@@ -130,9 +148,13 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
   - the unique index allows one high priority job, so extra ones save as medium
   - the unique index allows each trait once
 - [`Content.Server/Database/UserDbDataManager.cs`](../../Database/UserDbDataManager.cs): a repeat disconnect has nothing left to clean up and shouldn't throw
+- [`Content.Server/Explosion/EntitySystems/ExplosionSystem.cs`](../../Explosion/EntitySystems/ExplosionSystem.cs): overrides the shared stub, which did nothing when shared code called it
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.GridMap.cs`](../../Explosion/EntitySystems/ExplosionSystem.GridMap.cs): a neighbour's change in the same batch may have added this tile already
 - [`Content.Server/Inventory/ServerInventorySystem.cs`](../../Inventory/ServerInventorySystem.cs): a polymorph to or from a body with no inventory has nothing to transfer, not an error
 - [`Content.Server/NPC/HTN/PrimitiveTasks/Operators/Interactions/AltInteractOperator.cs`](../../NPC/HTN/PrimitiveTasks/Operators/Interactions/AltInteractOperator.cs): the planned target can be eaten or deleted before the NPC reaches it
+- [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
+  - a failed bank change is no longer in what was read
+  - how often the cache was read from the database again
 - [`Content.Server/Procedural/DungeonSystem.Rooms.cs`](../../Procedural/DungeonSystem.Rooms.cs): a wall or grille over a tile the room leaves out has nothing to anchor to when the grid has none there
 - [`Content.Server/Shuttles/Systems/SpaceGarbageSystem.cs`](../../Shuttles/Systems/SpaceGarbageSystem.cs): an earlier handler of the same collision may have deleted either one
 - [`Content.Server/StationRecords/Components/GeneralStationRecordConsoleComponent.cs`](../../StationRecords/Components/GeneralStationRecordConsoleComponent.cs): not saved; a set filter has no serializer and failed the ship copy

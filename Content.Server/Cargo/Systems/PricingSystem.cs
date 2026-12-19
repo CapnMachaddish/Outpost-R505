@@ -312,7 +312,8 @@ public sealed partial class PricingSystem : EntitySystem
 
         // Can't use static price with stackprice
         var oldPrice = price;
-        price += GetStackPrice(uid);
+        // price += GetStackPrice(uid);
+        price += WgStackPrice(uid, currentGrid); // WOLFGATE(ScratchTickets): tickets resell at half price where they were bought, in a pile too
 
         if (oldPrice.Equals(price))
         {

@@ -365,7 +365,7 @@ def main():
   - type: Stack
     stackType: WGBaitWorm
     count: 1
-  - type: StaticPrice
+  - type: StackPrice
     price: 5
 
 - type: stack

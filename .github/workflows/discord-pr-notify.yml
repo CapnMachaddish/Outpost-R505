@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout notify script (base branch only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5 # WOLFGATE(Ci): v4 runs on a Node version GitHub dropped
         with:
           sparse-checkout: Tools/_WG/Ci/actions_discord_pr_notify.py # WOLFGATE(Ci)
           sparse-checkout-cone-mode: false

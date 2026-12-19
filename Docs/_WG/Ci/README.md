@@ -52,13 +52,23 @@ entry ids from 100000).
 ## Non-modular edits
 
 - [`.github/mapchecker/mapchecker.py`](../../../.github/mapchecker/mapchecker.py)
+  - was _Goob/Entities, which doesn't exist
   - Wolfgate entities sit in module folders
+  - those ships are in _WG now, listed below
   - Wolfgate vessels and map prototypes sit in module folders
+- [`.github/workflows/benchmarks.yml`](../../../.github/workflows/benchmarks.yml)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - GitHub drops the set-output command; outputs go in a file
 - [`.github/workflows/build-map-renderer.yml`](../../../.github/workflows/build-map-renderer.yml)
   - render only when the renderer, client drawing code or the engine changes
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v4.1.0 runs on a Node version GitHub dropped
   - a placeholder job that took a runner and reused the main test workflow's check name
 - [`.github/workflows/build-test-debug.yml`](../../../.github/workflows/build-test-debug.yml)
   - build once and hand the test binaries and the shard plan to the shards
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v4.1.0 runs on a Node version GitHub dropped
+  - v4 runs on a Node version GitHub dropped
   - split the integration tests over nine runners; each runs one shard of the plan in shards.json
   - the compile job built once; shards unpack its binaries
   - unit tests run once, on the shard the plan gives them
@@ -69,20 +79,27 @@ entry ids from 100000).
   - built-in token instead of bot PAT
   - our changes. Monolith.yml fills itself from upstream merges.
   - keep our ids above Monolith's so the client's read marker follows this file.
-- [`.github/workflows/discord-pr-notify.yml`](../../../.github/workflows/discord-pr-notify.yml)
+  - v3 runs on a Node version GitHub dropped
+- [`.github/workflows/check-crlf.yml`](../../../.github/workflows/check-crlf.yml): v4.2.2 runs on a Node version GitHub dropped
+- [`.github/workflows/discord-pr-notify.yml`](../../../.github/workflows/discord-pr-notify.yml): v4 runs on a Node version GitHub dropped
 - [`.github/workflows/labeler-conflict.yml`](../../../.github/workflows/labeler-conflict.yml)
   - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
   - default token permissions are read-only
+  - v3.0.0 runs on a Node version GitHub dropped
 - [`.github/workflows/labeler-needsreview.yml`](../../../.github/workflows/labeler-needsreview.yml)
   - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
   - default token permissions are read-only
-- [`.github/workflows/labeler-pr.yml`](../../../.github/workflows/labeler-pr.yml): on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
+- [`.github/workflows/labeler-pr.yml`](../../../.github/workflows/labeler-pr.yml)
+  - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
+  - v5 runs on a Node version GitHub dropped
 - [`.github/workflows/labeler-review.yml`](../../../.github/workflows/labeler-review.yml)
   - our repo
+  - v3 runs on a Node version GitHub dropped
   - our team, was content-maintainers,junior-maintainers
 - [`.github/workflows/labeler-size.yml`](../../../.github/workflows/labeler-size.yml)
   - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
   - default token permissions are read-only
+  - v0.5.5 runs on a Node version GitHub dropped
 - [`.github/workflows/labeler-stable.yml`](../../../.github/workflows/labeler-stable.yml)
   - on pull_request_target the ref is the base branch, so every PR shared one group and cancelled the others
   - default token permissions are read-only
@@ -93,21 +110,29 @@ entry ids from 100000).
 - [`.github/workflows/nf-mapchecker.yml`](../../../.github/workflows/nf-mapchecker.yml)
   - Wolfgate entities, vessels and map prototypes, which sit in module folders
   - Wolfgate ship grids
+  - v3 runs on a Node version GitHub dropped
 - [`.github/workflows/nf-shipyard-tests.yml`](../../../.github/workflows/nf-shipyard-tests.yml)
   - Wolfgate ship grids
   - Wolfgate vessels and entity prices, which sit in module folders
   - run when this workflow changes
   - main CI skips these tests, so shipyard code and test changes run them here
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v4.1.0 runs on a Node version GitHub dropped
 - [`.github/workflows/no-submodule-update.yml`](../../../.github/workflows/no-submodule-update.yml)
   - rerun when labels change so an Engine Update label clears the check
   - deliberate engine bumps carry the Engine Update label
 - [`.github/workflows/prtitlecase.yml`](../../../.github/workflows/prtitlecase.yml)
   - built-in token instead of bot PAT
   - needed since the built-in token replaces the bot PAT
+  - v3 runs on a Node version GitHub dropped
   - GITHUB_TOKEN is used instead, no PAT needed
-- [`.github/workflows/publish-changelog.yml`](../../../.github/workflows/publish-changelog.yml): re-enabled, posts Wolfgate and upstream Monolith changelogs
+- [`.github/workflows/publish-changelog.yml`](../../../.github/workflows/publish-changelog.yml)
+  - re-enabled, posts Wolfgate and upstream Monolith changelogs
+  - v4.2.2 runs on a Node version GitHub dropped
 - [`.github/workflows/publish-testing.yml`](../../../.github/workflows/publish-testing.yml)
   - disabled, publish_multi_request.py has no real CDN; publish.yml's fork_id input replaces this
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v4.1.0 runs on a Node version GitHub dropped
   - was wizards-testing
 - [`.github/workflows/publish.yml`](../../../.github/workflows/publish.yml)
   - manual-only publishing
@@ -115,17 +140,42 @@ entry ids from 100000).
   - was true; a killed run could leave a half-registered version
   - artifact and pull request access
   - paramiko/lxml no longer needed by the publish script
+  - v4.2.2 runs on a Node version GitHub dropped
   - full history for test merges
   - test merge step
+  - v4.1.0 runs on a Node version GitHub dropped
   - engine tag fetch removed
   - only the platform the server runs on. Add e.g. `--platform linux-x64` if a Linux host ever joins.
   - CDN pulls a build artifact, replacing publish_multi_request.py
+  - v4 runs on a Node version GitHub dropped
   - a test merge or test fork build is not a release of main, so its entries are not announced
   - Wolfgate copy that also posts Wolfgate.yml
-- [`.github/workflows/test-packaging.yml`](../../../.github/workflows/test-packaging.yml): prototype and map edits don't change packaging; build files do
-- [`.github/workflows/validate-rgas.yml`](../../../.github/workflows/validate-rgas.yml): run the same validator without pulling its base image from Docker Hub
-- [`.github/workflows/validate_mapfiles.yml`](../../../.github/workflows/validate_mapfiles.yml): run the same validator without pulling its base image from Docker Hub
-- [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml): checks the module docs and non-modular edits with Tools/_WG/Ci/modules.py (see AGENTS.md)
+- [`.github/workflows/rsi-diff.yml`](../../../.github/workflows/rsi-diff.yml)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v1 runs on a Node version GitHub dropped
+- [`.github/workflows/test-packaging.yml`](../../../.github/workflows/test-packaging.yml)
+  - prototype and map edits don't change packaging; build files do
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v4.1.0 runs on a Node version GitHub dropped
+- [`.github/workflows/update-credits.yml`](../../../.github/workflows/update-credits.yml)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v5 runs on a Node version GitHub dropped
+- [`.github/workflows/validate-rgas.yml`](../../../.github/workflows/validate-rgas.yml)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - run the same validator without pulling its base image from Docker Hub
+- [`.github/workflows/validate-rsis.yml`](../../../.github/workflows/validate-rsis.yml)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v3 runs on a Node version GitHub dropped
+- [`.github/workflows/validate_mapfiles.yml`](../../../.github/workflows/validate_mapfiles.yml)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - run the same validator without pulling its base image from Docker Hub
+- [`.github/workflows/wg-modules.yml`](../../../.github/workflows/wg-modules.yml)
+  - checks the module docs and non-modular edits with Tools/_WG/Ci/modules.py (see AGENTS.md)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v3 runs on a Node version GitHub dropped
+- [`.github/workflows/yaml-linter.yml`](../../../.github/workflows/yaml-linter.yml)
+  - v4.2.2 runs on a Node version GitHub dropped
+  - v4.1.0 runs on a Node version GitHub dropped
 - [`.gitignore`](../../../.gitignore): written by Tools/_WG/Ci/test_merge.py in a test merge build; never committed
 - [`Content.Client/Atmos/EntitySystems/AtmosPipeLayersSystem.cs`](../../../Content.Client/Atmos/EntitySystems/AtmosPipeLayersSystem.cs): SetBaseRsi leaves layer bounds stale, tripping the client's bounds assert
 - [`Content.Client/Doors/DoorSystem.cs`](../../../Content.Client/Doors/DoorSystem.cs): SetBaseRsi leaves layer bounds stale, tripping the client's bounds assert
@@ -135,6 +185,10 @@ entry ids from 100000).
 - [`Content.IntegrationTests/Tests/Networking/SimplePredictReconcileTest.cs`](../../../Content.IntegrationTests/Tests/Networking/SimplePredictReconcileTest.cs)
   - send states on the tick thread so none reaches the client a tick late and short its buffer
   - restore for the next test on this pair
+- [`Content.MapRenderer/Program.cs`](../../../Content.MapRenderer/Program.cs): GitHub drops the set-output command; outputs go in a file
+- [`Content.Server.Database/Content.Server.Database.csproj`](../../../Content.Server.Database/Content.Server.Database.csproj): lifts the vulnerable 9.0.0 the design tools ask for
+- [`Directory.Packages.props`](../../../Directory.Packages.props): pinned past the known vulnerabilities in what the EF Core design tools pull in
+- [`Pow3r/Pow3r.csproj`](../../../Pow3r/Pow3r.csproj): old .NET Core packages its graphics libraries name; this developer tool never ships
 - [`Tools/changelog/changelog.js`](../../../Tools/changelog/changelog.js)
   - was getHighestCLNumber() + 1
   - new entry ids never go below CHANGELOG_START_ID

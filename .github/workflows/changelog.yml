@@ -18,7 +18,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout Base Branch # Mono
-        uses: actions/checkout@v3
+        uses: actions/checkout@v5 # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
         with:
           token: ${{ secrets.GITHUB_TOKEN }} # WOLFGATE(Ci): built-in token instead of bot PAT
           ref: "${{ github.event.pull_request.base.ref }}" # Mono
@@ -30,7 +30,7 @@ jobs:
         shell: bash
 
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v5 # WOLFGATE(Ci): v3 runs on a Node version GitHub dropped
         with:
           node-version: 18.x
 

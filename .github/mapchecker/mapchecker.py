@@ -28,7 +28,7 @@ if __name__ == "__main__":
             "Resources/Prototypes/Nyanotrasen/Entities",  # Nyanotrasen
             "Resources/Prototypes/_DV/Entities",  # DeltaV
             "Resources/Prototypes/_Mono/Entities",  # Monolith
-            "Resources/Prototypes/_Goob/Entities",  # Goob
+            "Resources/Prototypes/_Goobstation/Entities",  # Goob # WOLFGATE(Ci): was _Goob/Entities, which doesn't exist
             "Resources/Prototypes/_WG",  # WOLFGATE(Ci): Wolfgate entities sit in module folders
         ]
     )
@@ -42,7 +42,9 @@ if __name__ == "__main__":
         default=[
             "Resources/Prototypes/_NF/Maps/Outpost",  # Colonial Outpost
             "Resources/Prototypes/_NF/PointsOfInterest",  # Points of interest
-            "Resources/Prototypes/_NF/Shipyard",  # Shipyard ships.
+            # WOLFGATE(Ci): those ships are in _WG now, listed below
+            # "Resources/Prototypes/_NF/Shipyard",  # Shipyard ships.
+
             "Resources/Prototypes/_Mono/Outpost",  # Colonial Outpost
             "Resources/Prototypes/_Mono/PointsOfInterest",  # Points of interest
             "Resources/Prototypes/_Mono/Shipyard",  # Shipyard ships.

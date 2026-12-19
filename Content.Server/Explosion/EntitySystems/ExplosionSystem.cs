@@ -305,7 +305,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
     /// <summary>
     ///     Queue an explosions, centered on some entity.
     /// </summary>
-    public void QueueExplosion(EntityUid uid,
+    // WOLFGATE(LiveFixes) START: overrides the shared stub, which did nothing when shared code called it
+    // public void QueueExplosion(EntityUid uid,
+    public override void QueueExplosion(EntityUid uid,
+    // WOLFGATE END
         string typeId,
         float totalIntensity,
         float slope,

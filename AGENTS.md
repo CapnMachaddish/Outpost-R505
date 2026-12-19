@@ -126,7 +126,7 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
 
 - Comments are short and precise: a one-line `/// <summary>` on types, public members and non-trivial methods;
   a brief `//` only where the intent isn't obvious. No narrative or restating comments.
-- Dependencies: `[Dependency] private X _x = default!;`, without `readonly`.
+- Dependencies: `[Dependency] private X _x = default!;`, without `readonly`, in a `partial` class.
 - Every player-facing string goes through Fluent in `Resources/Locale/en-US/_WG`. No hard-coded text.
 - Generic or simple UI icons come from the shared Font Awesome Free set (module `FontAwesome`), not new sprites:
   `WGFontAwesome.Label(name)` for a font glyph, or where a texture is needed the PNGs in

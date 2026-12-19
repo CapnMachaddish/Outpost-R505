@@ -165,7 +165,11 @@ namespace Content.MapRenderer
                     continue;
 
             var mapNamesString = $"[{string.Join(',', mapNames.Select(s => $"\"{s}\""))}]";
-            Console.WriteLine($@"::set-output name=map_names::{mapNamesString}");
+            // WOLFGATE(Ci) START: GitHub drops the set-output command; outputs go in a file
+            // Console.WriteLine($@"::set-output name=map_names::{mapNamesString}");
+            if (Environment.GetEnvironmentVariable("GITHUB_OUTPUT") is { Length: > 0 } output)
+                File.AppendAllText(output, $"map_names={mapNamesString}\n");
+            // WOLFGATE END
             Console.WriteLine($"Processed {arguments.Maps.Count} maps.");
             Console.WriteLine($"It's now safe to manually exit the process (automatic exit in a few moments...)");
 
