@@ -13128,3 +13128,33 @@ Entries:
   id: 100801
   time: '2026-12-19T17:40:11.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1215
+- author: Happyowl93
+  changes:
+    - type: Remove
+      message: Retired Godfather, Fugitive and Underground faction crew starts.
+    - type: Add
+      message: >-
+        Discover the Filthy Grail through Reeva at Central or the Last Orders
+        delivery.
+    - type: Add
+      message: >-
+        Sign up for 22 criminal contracts with Ellis Rook, solo or with your
+        crew, to earn credits, telecrystals and standing.
+    - type: Add
+      message: >-
+        Customs can issue warrants. Judges and the Overseer get first call on
+        protection and recovery jobs through Bench dispatch.
+    - type: Add
+      message: >-
+        Trusted Vagrants can skim a stolen PDA or scan a fully cuffed victim
+        with a Blackwire skimmer. Victims can request an ATM reversal while
+        other crews hunt the stolen token.
+    - type: Tweak
+      message: >-
+        Rook’s standing unlocks four former Underground ships. Their airlocks
+        use regular ship access.
+    - type: Fix
+      message: Login clears old Underground faction locks.
+  id: 100802
+  time: '2026-12-19T17:55:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1160
