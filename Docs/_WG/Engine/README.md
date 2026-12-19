@@ -60,7 +60,7 @@ On CI, #924's v295 engine lost the `wg-npc` test shard's runner twice, probably 
 Rebased from `wolfgate/v297` onto `v299.0.0` on 2026-12-16, with the fixes then waiting on side branches of the fork
 (pause parking, the eviction subtree, PVS metrics, the full-state guard, the transfer fallback memory) on top.
 Lupine#17 to #20, merged into `wolfgate/v297` the same day, were carried onto it as well (`d2d865585`). Lupine#21
-(`fe748fe61`) is for v299 only. The
+(`fe748fe61`) is for v299 only. Lupine#22 to #24 (`c8b72b349`) followed the live run at peak. The
 event-bus pooled-buffer patch (Lupine#5) is dropped: upstream v298 (#7246, #7262) removed `RaiseLocalOrdered`, and
 every raise now walks the archetype's precomputed handler array, which allocates nothing. Its ordered-dispatch tests
 stay, to pin handler order on the new dispatch. Upstream v298 also added `AnchorStateChangedEvent.Reanchoring`
@@ -127,12 +127,15 @@ partition, so those halves of the first and fourth patches are gone.
 | `pvs: send states over 488 bytes reliably again` | PVS, network | Upstream v299 sends every state unreliably unless forced, and Lidgren drops the fragments of a large one that don't fit its window (see the v299 section). States over `net.pvs_reliable_size` (488 bytes compressed, v297's limit) go reliably and count as acked once sent; 0 gives upstream's behaviour, and it can be changed on a running server. `robust_pvs_states_sent_total{delivery}` and `robust_pvs_state_bytes_total{delivery}` count them, with `net.pvs_session_metrics` on. Lupine#21. |
 | `pvs: skip an empty state when a client is too far behind for dirty lists` | PVS | With PVS off, a client more than 20 ticks behind gets a state built from every entity, and one whose only changes were in a component that player may not see (an owner-only one on someone else's mob) logged an error, which fails a test. It is skipped, as the dirty-list path already did; a state built from tick zero still logs. Lupine#21. |
 | `pvs: count the ack of a forced reliable state after an overflow` | PVS | A client more than 20 ticks behind has an overflow entry for its oldest sent state. An ack for a newer tick discarded the entry and the ack with it, and a forced reliable send always hit that, so every later state held everything in view in full and the client never caught up. The stale entry is discarded and the acked tick is then looked up in the history. Lupine#21. |
+| `net: measure how far each client really trails, and the spread of resends` | PVS, network | `robust_pvs_ack_lag_ticks` counts a reliable send as an ack, so it reads one tick whatever the client gets. `robust_pvs_client_ack_age_ticks` is the age of the newest tick the client itself acked, for every session every tick: its round trip, its state buffer and any time its states are held up. `robust_net_connection_rtt_seconds` and `robust_net_connection_resent_ratio` sample each connection every `net.connection_metrics_interval` seconds (10; 0 turns it off), so a few bad links can be told from a fault everyone has. No player is named. Lupine#22. |
+| `deps: System.Text.Json 10.0.16` | Dependencies | 10.0.0 has two high severity denial of service vulnerabilities (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). Lupine#23. |
+| `tests: a late dispose no longer kills a pair another test has borrowed` | Test pool | A test returns its pair to the pool and then disposes it. A test running in parallel could borrow it in between, and the dispose killed it there, failing both. Pairs record who borrowed and who returned them, and a dispose from a test that has returned the pair leaves the next borrower's alone. Lupine#24. |
 
 Tests: `Robust.Server.IntegrationTests/GameStates/PvsEvictionTest.cs`, `PvsRangeLimitedGridTest.cs`, `PvsForceDeltaTest.cs`,
-`NetTrafficStatsTest.cs`, `PvsFullStateGuardTest.cs`, `PvsSessionMetricsTest.cs`, `PvsSessionForceDeltaTest.cs`, `PvsSharedStatesTest.cs`, `PvsStateDeliveryTest.cs`, `Robust.Server.IntegrationTests/Network/TransferFallbackTest.cs`,
+`NetTrafficStatsTest.cs`, `PvsFullStateGuardTest.cs`, `PvsSessionMetricsTest.cs`, `PvsSessionForceDeltaTest.cs`, `PvsSharedStatesTest.cs`, `PvsStateDeliveryTest.cs`, `ClientLagMetricsTest.cs`, `Robust.Server.IntegrationTests/Network/TransferFallbackTest.cs`,
 `Robust.Shared.IntegrationTests/Physics/FarOriginPrecision_Test.cs`, `FarGridPrecision_Test.cs`, `AwakeContacts_Test.cs`,
 `IslandListPool_Test.cs`, `PausedBodySleep_Test.cs`, `BodilessMovedGrid_Test.cs`, `Robust.Shared.IntegrationTests/Map/GridReAnchorEvents_Tests.cs`,
-`Robust.Shared.IntegrationTests/EntitySerialization/StagedGridLoadTest.cs`,
+`Robust.Shared.IntegrationTests/EntitySerialization/StagedGridLoadTest.cs`, `Robust.Shared.IntegrationTests/Testing/TestPairReturnTest.cs`,
 `Robust.Shared.IntegrationTests/GameObjects/EntityEventBusTests.OrderedDispatchBuffer.cs`,
 `Robust.Shared.IntegrationTests/Toolshed/ToolshedSessionTest.cs`, `Robust.Shared.IntegrationTests/Threading/ParallelCallerRuns_Test.cs`, `Robust.Shared.IntegrationTests/Physics/ProxyMargin_Test.cs`,
 `Robust.Shared.IntegrationTests/Physics/PhysicsPhaseMetrics_Test.cs`, `BroadphaseTreeMetrics_Test.cs`.
