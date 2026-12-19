@@ -1,0 +1,152 @@
+# The Remade's numob families and what makes them hunt as they do. Numob runs their fights; the Director's orders,
+# their hiding places and their abilities stay their own.
+
+- type: mobFamily
+  id: Remade
+  desc: The common Remade. One alone hides from its prey, follows and calls the others; together they ring the prey and rush it, three striking at a time. Sees in the dark.
+  priority: 17
+  factions:
+  - WGRemade
+  convert: true
+  expectedJobs: [ RemadePrey ]
+  traits:
+  - Animal
+  - WGRemadeStalker
+  - Suicidal
+  - SeesInDark
+
+- type: mobFamily
+  id: WGRemadeElites
+  desc: The big and the reckless Remade. They go straight for what they see, as AnyMonster does, and wait for nobody.
+  priority: 18
+  parents:
+  - WGRemadeBrute
+  - WGRemadeTwitcher
+  - WGRemadeTwitcherOracle
+  - WGRemadeHunter
+  - WGRemadeDivider
+  - WGRemadeDividerPart
+  - WGRemadeTripod
+  - WGRemadeUndying
+  - WGRemadeExploder
+  - WGRemadeExploderEnhanced
+  - WGRemadePuker
+  convert: true
+  expectedJobs: [ RemadePrey ]
+  traits:
+  - Animal
+  - Predator
+  - Suicidal
+  - SeesInDark
+  - WGRemadeTakesPrey
+  - WGRemadeOnlyFeeds
+
+# How the common Remade hunt. Alone, one keeps out of its prey's sight between 3.5 and 16 tiles off and follows it
+# (MobLurk), and its call sends idle Remade on the grid towards the prey (MobComms). It goes in after 8 seconds, when
+# hurt, when the prey comes close or when another of its own is beside it. With others it takes a place on a ring round
+# the prey, and they rush together once two are in place or 5 seconds have gone (MobPack). It goes for whoever is most
+# hurt or furthest from help, and less for someone its own are already on.
+- type: mobTrait
+  id: WGRemadeStalker
+  layer: Doctrine
+  includes:
+  - CirclesInMelee
+  - FlanksInMelee
+  - Lurks
+  - HiveCall
+  - WGRemadeStalks
+  - WGRemadeTakesPrey
+  - WGRemadeTakesTurns
+  components:
+  - type: MobSenses
+    hurtWeight: 0.3
+    isolatedWeight: 0.3
+    crowdWeight: 0.3
+  - type: MobLurk
+    range: 3.5
+    notice: 16
+    patience: 8
+    maxAllies: 0
+  - type: MobPack
+    minAllies: 1
+    shadowRange: 5
+    shadowTime: 5
+    spread: 70
+    tell: 0.4
+  - type: MobMeleeFootwork
+    style: Circle
+    lungeMin: 0.2
+    lungeMax: 0.8
+
+# Three of the common Remade strike one victim at a time (numob's melee attack slots). The rest stand off facing it,
+# use no ability on it (WGRemadeStalkSystem.WaitsItsTurn) and take a place when one comes free. Nothing else of the
+# squad is used: no retreat, rout, rest, roles or shared sightings.
+- type: mobTrait
+  id: WGRemadeTakesTurns
+  layer: Ability
+  components:
+  - type: MobSquad
+    melee: true
+    attackSlots: 3
+    closeRange: 2.5
+    slotMin: 3
+    slotMax: 5
+    restMin: 1
+    restMax: 2
+    restHurt: 1
+    retreatBelow: 0
+    routeBelow: 0
+    rallyLosses: 0
+    flankers: 0
+    suppressors: 0
+    memory: 0
+
+# The Remade's own additions (WGRemadeStalkSystem): it goes for a turned back, and watched with others some way off it
+# runs for them.
+- type: mobTrait
+  id: WGRemadeStalks
+  layer: Ability
+  components:
+  - type: WGRemadeStalk
+  slots:
+    WGNumobSlotCombat: [ WGRemadeLureCompound ]
+
+# What every Remade does with someone who is down and still alive (WGRemadePreySystem, the numob job RemadePrey): one
+# takes hold and drags them off to the largest group of its own within 40 tiles, fighting nobody until it has taken 20
+# damage, and there they are eaten. Numob itself leaves the downed alone.
+- type: mobTrait
+  id: WGRemadeTakesPrey
+  layer: Ability
+  components:
+  - type: WGRemadeTakesPrey
+    feedDamage:
+      types:
+        Slash: 7
+        Piercing: 2
+
+# The big ones don't carry anybody off: they eat where the body lies.
+- type: mobTrait
+  id: WGRemadeOnlyFeeds
+  layer: Tuning
+  components:
+  - type: WGRemadeTakesPrey
+    drags: false
+
+# Running for the others: WGRemadeStalkSystem keeps the key on whoever it runs to and takes it away when it gets there.
+- type: htnCompound
+  id: WGRemadeLureCompound
+  branches:
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: WGRemadeLure
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: false
+        targetKey: WGRemadeLure
+        rangeKey: MovementRange
+        removeKeyOnFinish: false
+    - !type:HTNPrimitiveTask
+      operator: !type:MobWaitOperator
+        min: 1
+        max: 1

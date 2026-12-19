@@ -94,4 +94,7 @@ public enum MobPackCommit : byte
     Close,
     Hurt,
     NoPath,
+
+    /// <summary>Its own module saw an opening and sprang it (<see cref="MobPackSystem.Spring"/>).</summary>
+    Opening,
 }

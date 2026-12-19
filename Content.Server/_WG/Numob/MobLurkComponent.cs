@@ -142,4 +142,7 @@ public enum MobLurkCommit : byte
     Hurt,
     NoPath,
     Group,
+
+    /// <summary>Its own module saw an opening and sprang it (<see cref="MobLurkSystem.Spring"/>).</summary>
+    Opening,
 }

@@ -97,6 +97,19 @@ public sealed partial class MobLurkSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Commits a lurking mob at once, for a module that knows of an opening numob doesn't, such as its prey turning
+    /// away or being held. Returns whether it was lurking.
+    /// </summary>
+    public bool Spring(EntityUid uid)
+    {
+        if (!TryComp<MobLurkComponent>(uid, out var lurk) || !lurk.Lurking)
+            return false;
+
+        Commit((uid, lurk), MobLurkCommit.Opening);
+        return true;
+    }
+
     /// <summary>Ends the lurk when no hiding point can be reached.</summary>
     public void NoPath(EntityUid uid)
     {

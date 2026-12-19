@@ -1,0 +1,201 @@
+# Written by port_paragon_combat.py, which is kept outside the repo. Don't edit by hand.
+
+- files: ["claw_1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genslash (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genslash (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genslash (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/largeslash (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/largeslash (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_6.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/largeslash (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_7.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/smallslash (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_8.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/smallslash (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["claw_9.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/smallslash (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["stab_1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genstab (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["stab_2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genstab (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["stab_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genstab (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["stab_4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genthrust (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["stab_5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/bladed/genthrust (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["stuck.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/newstuck.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["bite_1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/gore/flesh_eat_01.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["bite_2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/gore/flesh_eat_02.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["bite_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/gore/flesh_eat_03.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["bite_4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/gore/flesh_eat_04.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["bite_5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/gore/flesh_eat_05.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["bite_6.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/gore/flesh_eat_06.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["tear_1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/dismemberment/dismem (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["tear_2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/dismemberment/dismem (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["tear_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/dismemberment/dismem (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["tear_4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/dismemberment/dismem (5).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["tear_5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/dismemberment/dismem (6).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["tear_6.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/dismemberment/grievous-behead.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["rip.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/wound_tear.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["slam_1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/kick/kick.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["slam_2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/hits/kick/stomp.ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["slam_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/fracturedry (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["slam_4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/fracturedry (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["slam_5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/fracturedry (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["crush_1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/headcrush (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["crush_2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/headcrush (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["crush_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/headcrush (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["crush_4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/headcrush (4).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["crush_5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/fracturewet (1).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["crush_6.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/fracturewet (2).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"
+
+- files: ["crush_7.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Roguetown sound as carried by Paragon Moon (sound/combat/fracture/fracturewet (3).ogg at be12e036e2), original author not recorded there. Downmixed to mono and levelled."
+  source: "https://github.com/Endless-Seas/Paragon-Moon"

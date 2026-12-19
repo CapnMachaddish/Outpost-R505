@@ -27,6 +27,9 @@ import dmi  # noqa: E402
 
 TEXTURES = REPO / "Resources/Textures/_WG/Remade"
 AUDIO = REPO / "Resources/Audio/_WG/Remade"
+# Subfolders the audio wipe leaves alone: combat/ comes from port_paragon_combat.py, which is kept outside the repo, so
+# nothing here could put it back.
+KEEP_AUDIO = {"combat"}
 COLLECTIONS = REPO / "Resources/Prototypes/_WG/Remade/sounds.yml"
 SOURCE_URL = "https://github.com/DS-13-Dev-Team/DS13-2.0"
 SOURCE_URL_V1 = "https://github.com/DS-13-Dev-Team/DS13-1.0"
@@ -275,8 +278,15 @@ def to_mono(src: Path, dest: Path) -> None:
 
 
 def port_audio(root: Path) -> None:
+    # Everything but KEEP_AUDIO goes; the other subfolders' own scripts rebuild them afterwards.
     if AUDIO.exists():
-        shutil.rmtree(AUDIO)
+        for child in AUDIO.iterdir():
+            if child.name in KEEP_AUDIO:
+                continue
+            if child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
     files: list[str] = []
     for sub, prefix in SOUNDS:
         base = root / sub

@@ -53,9 +53,13 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
     private const float SpawnMin = 6f;
     private const float SpawnMax = 24f;
     private const float CrewSight = 14f;
+
+    /// <summary>Crew this close to the prey stand with it, and a wave is sized for them all.</summary>
+    private const float WaveCompany = 12f;
     private const float StarveShare = 0.012f;
 
     private readonly List<EntityUid> _crew = new();
+    private readonly HashSet<Entity<ActorComponent>> _company = new();
     private TimeSpan _nextStarve;
 
     public override void Initialize()
@@ -219,6 +223,23 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
         };
     }
 
+    /// <summary>
+    /// How many Remade one wave brings against its prey and the <paramref name="crew"/> standing with it, the prey
+    /// counted: a few for someone alone, more for each of the others, and never the whole horde at once.
+    /// </summary>
+    public static int WaveSize(WGMonolithStage stage, int crew)
+    {
+        var (alone, each, most) = stage switch
+        {
+            WGMonolithStage.Growth => (2, 1, 3),
+            WGMonolithStage.Harvest => (3, 1, 6),
+            WGMonolithStage.Rapture => (4, 2, 10),
+            WGMonolithStage.Crescendo => (5, 3, 16),
+            _ => (0, 0, 0),
+        };
+        return Math.Min(alone + each * Math.Max(0, crew - 1), most);
+    }
+
     private TimeSpan QuietTime(WGMonolithStage stage)
     {
         var (min, max) = stage switch
@@ -309,12 +330,16 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
             stress.NoWaveUntil = now + TimeSpan.FromSeconds(director.WaveRest);
     }
 
-    /// <summary>Buys as many Remade as biomass and the caps allow, and brings them in out of sight of the prey, by different ways.</summary>
+    /// <summary>
+    /// Buys a wave sized for the prey and whoever stands with it, as far as biomass and the caps allow, and brings it in
+    /// out of sight of the prey, by different ways.
+    /// </summary>
     private void SendWave(Entity<WGRemadeDirectorComponent, WGMonolithComponent> ent, EntityUid prey, TimeSpan now)
     {
         var director = ent.Comp1;
         var stage = ent.Comp2.Stage;
         var room = Math.Min(HordeCap(stage) - director.Horde.Count, SectorCap - CountSector());
+        room = Math.Min(room, WaveSize(stage, Company(prey)));
         if (room <= 0 || Transform(prey).GridUid is not { } grid)
             return;
 
@@ -347,6 +372,30 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
             var role = i == 0 && bought.Count >= 3 ? WGRemadeMode.Stalk : WGRemadeMode.Hunt;
             Deliver(ent, prey, bought[i], point, role, origin, now);
         }
+    }
+
+    /// <summary>
+    /// How many living players stand with someone, themselves counted: those within <see cref="WaveCompany"/> of them,
+    /// however far from the stone.
+    /// </summary>
+    private int Company(EntityUid crewman)
+    {
+        var count = 1;
+        _company.Clear();
+        _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(crewman), WaveCompany, _company);
+        foreach (var other in _company)
+        {
+            if (other.Owner != crewman
+                && HasComp<MobStateComponent>(other)
+                && !_mobState.IsDead(other)
+                && !HasComp<WGRemadeComponent>(other)
+                && !HiddenQuietly(other))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Whether the stone is still building up: below Growth, or in the quiet spell before its first wave.</summary>

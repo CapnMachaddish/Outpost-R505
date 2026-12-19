@@ -98,6 +98,19 @@ public sealed partial class MobPackSystem : EntitySystem
         return slot.MapId != MapId.Nullspace && slot.MapId == target.MapId;
     }
 
+    /// <summary>
+    /// Commits a shadowing mob at once, for a module that knows of an opening numob doesn't. Its packmates on the
+    /// same hostile follow at their next check. Returns whether it was shadowing.
+    /// </summary>
+    public bool Spring(EntityUid uid)
+    {
+        if (!TryComp<MobPackComponent>(uid, out var pack) || !pack.Shadowing)
+            return false;
+
+        Commit((uid, pack), MobPackCommit.Opening);
+        return true;
+    }
+
     /// <summary>Makes a shadowing mob attack when its slot cannot be reached.</summary>
     public void NoPath(EntityUid uid)
     {

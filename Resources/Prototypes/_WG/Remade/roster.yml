@@ -246,7 +246,7 @@
     soundSwing:
       collection: WGRemadeLeaperAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 12
@@ -313,6 +313,23 @@
       shakeTime: 1.5
       sound:
         collection: WGRemadeLeaperShout
+    # It jumps onto whoever is close and clings, gnawing, until it is thrown off.
+    - !type:WGLatchAbility
+      cooldown: 12
+      minRange: 1.2
+      range: 3.5
+      windUp: 0.5
+      speed: 9
+      hold: 6
+      interval: 1.2
+      slow: 0.75
+      damage:
+        types:
+          Slash: 5
+      sound:
+        collection: WGRemadeLeaperShout
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGLeapAbility
       cooldown: 15
       minRange: 2.5
@@ -320,7 +337,9 @@
       windUp: 0.5
       speed: 12
       overshoot: 0.8
-      knockdownTime: 1
+      knockdownTime: 0
+      staggerTime: 1
+      staggerSlow: 0.6
       damage:
         types:
           Slash: 12
@@ -466,6 +485,42 @@
       range: 20
       sound:
         collection: WGRemadeLeaperShout
+    # It runs its tail through whoever is in reach and holds them on it.
+    - !type:WGImpaleAbility
+      cooldown: 16
+      range: 1.8
+      windUp: 0.6
+      hold: 5
+      biteInterval: 1.4
+      struggle: 6
+      breakDamage: 30
+      reel: 1.5
+      mercy: 5
+      holdLimbs: [ l_leg, r_leg ]
+      punctureInterval: 1.5
+      punctureLimbs: [ l_arm, r_arm ]
+      punctureDamage:
+        types:
+          Piercing: 8
+      punctureSound:
+        collection: WGRemadeStabHit
+      punctureText: wg-remade-impale-claw
+      warnText: wg-remade-impale-tail-warn
+      stabText: wg-remade-impale-tail-stab
+      stabSelfText: wg-remade-impale-tail-stab-self
+      damage:
+        types:
+          Piercing: 16
+      biteDamage:
+        types:
+          Slash: 10
+          Piercing: 3
+      sound:
+        collection: WGRemadeLeaperTailswing
+      hitSound:
+        collection: WGRemadeImpaleHit
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGTailStabAbility
       cooldown: 9
       windUp: 0.6
@@ -477,7 +532,7 @@
       sound:
         collection: WGRemadeLeaperTailswing
       hitSound:
-        path: /Audio/Weapons/slash.ogg
+        collection: WGRemadeClawHit
     - !type:WGLeapAbility
       cooldown: 14
       minRange: 4
@@ -488,14 +543,16 @@
       wallWindUp: 0.6
       wallDamage: 1.25
       speed: 15
-      knockdownTime: 2
+      knockdownTime: 0
+      staggerTime: 1.5
+      staggerSlow: 0.5
       damage:
         types:
           Slash: 24
       sound:
         collection: WGRemadeLeaperShoutLong
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeSlam
 
 - type: entity
   parent: WGRemadeBase
@@ -633,19 +690,56 @@
       range: 20
       sound:
         collection: WGRemadeLeaperShout
+    # It runs its tail through whoever is in reach and holds them on it.
+    - !type:WGImpaleAbility
+      cooldown: 14
+      range: 1.8
+      windUp: 0.6
+      hold: 6
+      biteInterval: 1.4
+      struggle: 7
+      breakDamage: 45
+      reel: 1.5
+      mercy: 5
+      holdLimbs: [ l_leg, r_leg ]
+      punctureInterval: 1.5
+      punctureLimbs: [ l_arm, r_arm ]
+      punctureDamage:
+        types:
+          Piercing: 11
+      punctureSound:
+        collection: WGRemadeStabHit
+      punctureText: wg-remade-impale-claw
+      warnText: wg-remade-impale-tail-warn
+      stabText: wg-remade-impale-tail-stab
+      stabSelfText: wg-remade-impale-tail-stab-self
+      damage:
+        types:
+          Piercing: 22
+      biteDamage:
+        types:
+          Slash: 13
+          Piercing: 3
+      sound:
+        collection: WGRemadeLeaperTailswing
+      hitSound:
+        collection: WGRemadeImpaleHit
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGTailStabAbility
       cooldown: 8
       windUp: 0.5
       arc: 110
       reach: 2
-      knockdownTime: 0.5
+      staggerTime: 1
+      staggerSlow: 0.5
       damage:
         types:
           Slash: 36
       sound:
         collection: WGRemadeLeaperTailswing
       hitSound:
-        path: /Audio/Weapons/slash.ogg
+        collection: WGRemadeClawHit
     - !type:WGLeapAbility
       cooldown: 12
       minRange: 4
@@ -655,14 +749,16 @@
       wallWindUp: 0.6
       wallDamage: 1.25
       speed: 17
-      knockdownTime: 2
+      knockdownTime: 0
+      staggerTime: 1.5
+      staggerSlow: 0.5
       damage:
         types:
           Slash: 36
       sound:
         collection: WGRemadeLeaperShoutLong
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeSlam
 
 # Spitter
 
@@ -725,7 +821,7 @@
     soundSwing:
       collection: WGRemadeSpitterAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 14
@@ -859,7 +955,7 @@
     soundSwing:
       collection: WGRemadeExploderAttack
     soundHit:
-      path: /Audio/Weapons/genhit1.ogg
+      collection: WGRemadeSlam
     damage:
       types:
         Blunt: 6
@@ -973,7 +1069,7 @@
     soundSwing:
       collection: WGRemadeExploderAttack
     soundHit:
-      path: /Audio/Weapons/genhit1.ogg
+      collection: WGRemadeSlam
     damage:
       types:
         Blunt: 13
@@ -1094,7 +1190,7 @@
     soundSwing:
       collection: WGRemadePukerAttack
     soundHit:
-      path: /Audio/Weapons/genhit1.ogg
+      collection: WGRemadeSlam
     damage:
       types:
         Blunt: 8
@@ -1246,7 +1342,7 @@
     soundSwing:
       collection: WGRemadeLurkerAttack
     soundHit:
-      path: /Audio/Weapons/pierce.ogg
+      collection: WGRemadeStabHit
     damage:
       types:
         Piercing: 4

@@ -63,13 +63,16 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
         Active = false;
     }
 
-    /// <summary>Keeps sounds that have just arrived away until the audio pass has judged them.</summary>
+    /// <summary>
+    /// Keeps sounds that have just arrived away until the audio pass has judged them. A global sound has no place and is
+    /// never given one: music is stereo, and a Debug client asserts when a stereo source is placed.
+    /// </summary>
     public override void Update(float frameTime)
     {
         var query = AllEntityQuery<AudioComponent>();
         while (query.MoveNext(out var audio))
         {
-            if (!audio.Started)
+            if (!audio.Started && !audio.Global)
                 audio.Position = Away;
         }
     }
@@ -140,14 +143,13 @@ public sealed partial class ShuttleCameraListenerSystem : EntitySystem
 
         if (component.Global)
         {
+            // Only ever turned down, as the engine does: it is heard from wherever the listener is.
             if (xform.MapID != MapId.Nullspace && listener.MapId != xform.MapID)
             {
-                Silence(component);
+                component.Gain = 0f;
                 return;
             }
 
-            // A global source's position counts from the listener.
-            component.Position = Vector2.Zero;
             component.Volume = component.Params.Volume;
             return;
         }

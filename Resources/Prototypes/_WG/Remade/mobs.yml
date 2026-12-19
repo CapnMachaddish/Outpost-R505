@@ -56,6 +56,15 @@
   - type: NpcFactionMember
     factions:
     - WGRemade
+  # Joins the swarm in tearing limbs off whoever is pinned or down.
+  - type: WGRemadeFeeder
+    tearDamage:
+      types:
+        Slash: 18
+    # What its blow adds when it lands on someone another Remade is holding.
+    opportunityDamage:
+      types:
+        Slash: 8
   # Breaks what is in its way when it has made no headway; the Monolith and its growths are its own.
   - type: WGStuckBreaker
     spare:
@@ -205,7 +214,7 @@
     soundSwing:
       collection: WGRemadeSlasherAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 24
@@ -276,6 +285,38 @@
       range: 20
       sound:
         collection: WGRemadeSlasherShout
+    # It drives a blade through whoever is in reach and holds them there, biting. They keep their hands.
+    - !type:WGImpaleAbility
+      cooldown: 14
+      range: 1.7
+      windUp: 0.6
+      hold: 6
+      biteInterval: 1.5
+      struggle: 6
+      breakDamage: 30
+      reel: 1.5
+      mercy: 5
+      holdLimbs: [ l_arm, r_arm ]
+      punctureInterval: 1.5
+      punctureLimbs: [ l_arm, r_arm ]
+      punctureDamage:
+        types:
+          Piercing: 7
+      punctureSound:
+        collection: WGRemadeStabHit
+      damage:
+        types:
+          Piercing: 14
+      biteDamage:
+        types:
+          Slash: 9
+          Piercing: 3
+      sound:
+        collection: WGRemadeSlasherAttack
+      hitSound:
+        collection: WGRemadeImpaleHit
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGChargeAbility
       cooldown: 12
       minRange: 3.5
@@ -283,10 +324,14 @@
       windUp: 1
       duration: 4
       speed: 2.2
+      # It no longer floors whoever it runs into: they stagger, and the blades follow.
+      knockdownTime: 0
+      staggerTime: 1.5
+      staggerSlow: 0.5
       sound:
         collection: WGRemadeSlasherShoutLong
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeSlam
     - !type:WGDodgeAbility
       cooldown: 20
       sound:
@@ -335,7 +380,7 @@
     soundSwing:
       collection: WGRemadeSlasherEnhancedAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 32
@@ -407,6 +452,38 @@
       range: 20
       sound:
         collection: WGRemadeSlasherEnhancedShout
+    # It drives a blade through whoever is in reach and holds them there, biting. They keep their hands.
+    - !type:WGImpaleAbility
+      cooldown: 12
+      range: 1.7
+      windUp: 0.6
+      hold: 7
+      biteInterval: 1.5
+      struggle: 7
+      breakDamage: 45
+      reel: 1.5
+      mercy: 5
+      holdLimbs: [ l_arm, r_arm ]
+      punctureInterval: 1.5
+      punctureLimbs: [ l_arm, r_arm ]
+      punctureDamage:
+        types:
+          Piercing: 10
+      punctureSound:
+        collection: WGRemadeStabHit
+      damage:
+        types:
+          Piercing: 20
+      biteDamage:
+        types:
+          Slash: 12
+          Piercing: 4
+      sound:
+        collection: WGRemadeSlasherEnhancedAttack
+      hitSound:
+        collection: WGRemadeImpaleHit
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGChargeAbility
       cooldown: 20
       minRange: 3.5
@@ -414,10 +491,13 @@
       windUp: 0.75
       duration: 4
       speed: 2.2
+      knockdownTime: 0
+      staggerTime: 1.5
+      staggerSlow: 0.5
       sound:
         collection: WGRemadeSlasherEnhancedShoutLong
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeSlam
     - !type:WGDodgeAbility
       cooldown: 6
       sound:
@@ -481,7 +561,7 @@
     soundSwing:
       collection: WGRemadeInfectorAttack
     soundHit:
-      path: /Audio/Weapons/pierce.ogg
+      collection: WGRemadeStabHit
     damage:
       types:
         Piercing: 13

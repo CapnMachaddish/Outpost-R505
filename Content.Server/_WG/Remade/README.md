@@ -40,8 +40,51 @@ kill. What each limb gives the mob (melee, speed, voice, sight, reanimation) is 
 abilities (`WGShoutAbility`, `WGChargeAbility`, `WGDodgeAbility`) that `WGAbilitySystem` runs for awake NPCs with a target; new ones
 subclass `WGAbility`.
 
+**Holds** (`Holds/`, `WGRemadeHoldSystem`). The common Remade don't floor people. A slasher, leaper, twitcher or hunter rears
+back and drives a limb through whoever is in reach (`WGImpaleAbility`): the victim can't walk, keeps what they hold, can still shoot
+and swing, and is bitten every second or two. The pin ends when its time is up, when the victim wrenches free with fresh movement
+presses (`struggle`), when the Remade takes `breakDamage`, loses a limb in `holdLimbs` or is shoved, or when the two are dragged
+apart. Thrown off, it reels, and nothing pins that victim again for `mercy` seconds; a Remade with a limb through someone can't
+strike. Hoppers and divider parts cling instead (`WGLatchAbility`) and slow their victim until it thrashes them off. Charges and
+leaps stagger (`staggerTime`, a slow) where they used to knock down. Every slow the Remade put on a victim goes through
+`WGRemadeHeldComponent`: staggers don't stack (the harshest in force wins), while each rider's slow multiplies with the
+others' and the product is held at no less than `RiderFloor` (0.35). With three Remade in reach of someone pinned for 3.5 s, or two round someone critical
+that one of them has hit, the swarm tears a limb off every 4 s and throws it aside; `WGRemadeFeeder` on `WGRemadeBase` holds those
+numbers. The Remade take two limbs off one person and no more (`maxLimbs`, `WGRemadeHoldSystem.Limbs.cs`): that counts what the
+swarm tears off, what a maw eats and what their own hits sever through Wolfmed (a crewmate's shot is neither counted nor refused), the next is refused, and tearing goes on as wounds.
+The swarm leaves the last arm and the last leg. The count starts again 10 minutes after the last limb (`limbMemory`), and a blast
+still takes what it takes. The brute, the tripod, snares and maws still floor people. While it holds and bites, one with a limb to spare stabs
+with it between bites (`punctureInterval`, `punctureLimbs`), and any Remade whose blow lands on someone another has hold of
+hits harder (`opportunityDamage`).
+
+**The downed** (`Prey/`, `WGRemadePreySystem`, the numob job `RemadePrey`). Numob stops fighting someone who goes down, so the
+Remade have their own business with them. The nearest Remade takes hold and drags the body towards the largest group of its own
+9 to 40 tiles off, or its Monolith with none, fighting nobody on the way; it lets go after 20 damage, after 30 s, when someone
+else takes the body, or when it gets there. Then it feeds, a bite every 1.6 s, which marks the body for the swarm's tearing. A
+body with nowhere to be taken is eaten where it lies, the big ones never drag, and a body let go of isn't dragged again for 45 s.
+No more than two take one body (`maxFeeders`), wherever they stand, and the second place waits for a nearer Remade free to drag it;
+the rest go on hunting.
+
+**The pack** (`numob_family.yml`, `Pack/`). The Remade fight on numob, as two families. The common ones (`Remade`: slashers,
+leapers, hoppers and whatever else has no family of its own) take the `WGRemadeStalker` doctrine. One that sees prey with none of
+its own beside it hides out of the prey's sight between 3.5 and 16 tiles off and follows (`MobLurk`), and its call sends idle Remade
+on the grid towards the prey (`MobComms`, silent). It goes in after 8 s, when hurt, when the prey comes close or when another
+Remade is beside it; with nowhere to hide it goes in at once. Together they take places on a ring round the prey and rush once two
+are in place or 5 s have gone (`MobPack`), going for whoever is most hurt or furthest from help, and less for someone their own
+are already on (`crowdWeight`). Three strike one victim at a time (`WGRemadeTakesTurns`, numob's melee attack slots); the rest
+stand off facing it, use no ability on it and take a place when one comes free. `WGRemadeStalkSystem` adds what
+numob lacks: one that is hiding or circling goes in when the prey has had its back to it for 2 s; one that has been watched for 3 s
+with another Remade 9 to 30 tiles off cries out and runs for it (the `WGRemadeLure` key and the lure branch in the combat slot);
+a pin tells every Remade within 20 tiles and springs the ones holding back; and one that is hiding goes in the moment its
+prey is floored, stunned, in a maw or has another Remade on it. A Remade that is hiding or circling doesn't cry
+out, charge or grab (`WGAbilitySystem` asks first). The big and reckless ones (`WGRemadeElites`: brute, twitcher, hunter, divider and
+its parts, tripod, the Undying, exploder, puker) keep the `Predator` doctrine and wait for nobody. The spitter, lurker and infector
+aren't converted and fight from their own trees. The Director's modes (stalking, retreating, guarding, building) are untouched.
+
 **The Director.** It plays the Monolith with hearing, nerves and tricks rather than omniscience. Gunfire, blasts and cries draw the
-Remade; otherwise they drift towards the crew roughly, sharpening each time they find nobody. Waves start in far vents, rattle through
+Remade; otherwise they drift towards the crew roughly, sharpening each time they find nobody. A wave is sized for its prey and the
+crew within 12 m of it (`WaveSize`): 2, 3, 4 and 5 for someone alone by stage, more for each crewman with them, up to 3, 6, 10 and
+16, where it used to fill the whole horde cap. Waves start in far vents, rattle through
 the ducts where the crew can hear, and burst out of several vents round the prey at once. Some Remade lie among the dead and rise when
 approached or hit. A hurt Remade out of sight retreats to a vent and returns later, and lone stalkers follow a crewman at a distance
 before committing. Between waves it works on one crewman at a time with flickers, whispers, false voices, scrawls, runes, doors, blown
@@ -214,6 +257,14 @@ radius. A turning corpse drops its gear and nothing else, and a gibbed Remade le
 Remade, growth, corruption tile, Signal and stone sound and tells every client to stop the bed and score, as the last stone going
 does on its own. `wg_remade outbreak [uid]` forces an outbreak.
 
+## Paragon Moon sound credits
+
+The blows, stabs, bites, fractures and dismemberment in `Resources/Audio/_WG/Remade/combat` are Roguetown sounds as carried
+by [Paragon Moon](https://github.com/Endless-Seas/Paragon-Moon), whose README licenses its sound under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Paragon Moon doesn't record who first made them.
+`port_paragon_combat.py`, kept outside the repo, downmixes them to mono and levels them, and writes each one's source
+path and commit into the folder's `attributions.yml`.
+
 ## DS13 sprite credits
 
 These credits combine Ketrai's account with DS13's sprite history. The links identify the revisions that supplied the art.
@@ -257,6 +308,7 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.Server/_WG/Remade/Abilities/WGChargeAbility.cs`](Abilities/WGChargeAbility.cs)
 - [`Content.Server/_WG/Remade/Abilities/WGDodgeAbility.cs`](Abilities/WGDodgeAbility.cs)
 - [`Content.Server/_WG/Remade/Abilities/WGExplodeAbility.cs`](Abilities/WGExplodeAbility.cs)
+- [`Content.Server/_WG/Remade/Abilities/WGImpaleAbility.cs`](Abilities/WGImpaleAbility.cs)
 - [`Content.Server/_WG/Remade/Abilities/WGLatchAbility.cs`](Abilities/WGLatchAbility.cs)
 - [`Content.Server/_WG/Remade/Abilities/WGLeapAbility.cs`](Abilities/WGLeapAbility.cs)
 - [`Content.Server/_WG/Remade/Abilities/WGPounceAbility.cs`](Abilities/WGPounceAbility.cs)
@@ -367,6 +419,11 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.Server/_WG/Remade/Gifts/WGReachSystem.cs`](Gifts/WGReachSystem.cs)
 - [`Content.Server/_WG/Remade/Gifts/WGShardComponent.cs`](Gifts/WGShardComponent.cs)
 - [`Content.Server/_WG/Remade/Gifts/WGShardSystem.cs`](Gifts/WGShardSystem.cs)
+- [`Content.Server/_WG/Remade/Holds/WGAbilitySystem.Holds.cs`](Holds/WGAbilitySystem.Holds.cs)
+- [`Content.Server/_WG/Remade/Holds/WGRemadeHoldComponents.cs`](Holds/WGRemadeHoldComponents.cs)
+- [`Content.Server/_WG/Remade/Holds/WGRemadeHoldSystem.cs`](Holds/WGRemadeHoldSystem.cs)
+- [`Content.Server/_WG/Remade/Holds/WGRemadeHoldSystem.Feeding.cs`](Holds/WGRemadeHoldSystem.Feeding.cs)
+- [`Content.Server/_WG/Remade/Holds/WGRemadeHoldSystem.Limbs.cs`](Holds/WGRemadeHoldSystem.Limbs.cs)
 - [`Content.Server/_WG/Remade/Limbs/WGRemadeLimbsSystem.cs`](Limbs/WGRemadeLimbsSystem.cs)
 - [`Content.Server/_WG/Remade/Monolith/WGMonolithComponent.cs`](Monolith/WGMonolithComponent.cs)
 - [`Content.Server/_WG/Remade/Monolith/WGMonolithSystem.cs`](Monolith/WGMonolithSystem.cs)
@@ -377,6 +434,10 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.Server/_WG/Remade/Morgue/WGRemadeDirectorSystem.Morgue.cs`](Morgue/WGRemadeDirectorSystem.Morgue.cs)
 - [`Content.Server/_WG/Remade/Omens/WGRemadeDirectorSystem.Omens.cs`](Omens/WGRemadeDirectorSystem.Omens.cs)
 - [`Content.Server/_WG/Remade/Outbreaks/WGRemadeDirectorSystem.Outbreaks.cs`](Outbreaks/WGRemadeDirectorSystem.Outbreaks.cs)
+- [`Content.Server/_WG/Remade/Pack/WGRemadeStalkComponent.cs`](Pack/WGRemadeStalkComponent.cs)
+- [`Content.Server/_WG/Remade/Pack/WGRemadeStalkSystem.cs`](Pack/WGRemadeStalkSystem.cs)
+- [`Content.Server/_WG/Remade/Prey/WGRemadePreySystem.cs`](Prey/WGRemadePreySystem.cs)
+- [`Content.Server/_WG/Remade/Prey/WGRemadeTakesPreyComponent.cs`](Prey/WGRemadeTakesPreyComponent.cs)
 - [`Content.Server/_WG/Remade/Roster/WGDiesWithoutLimbsComponent.cs`](Roster/WGDiesWithoutLimbsComponent.cs)
 - [`Content.Server/_WG/Remade/Roster/WGExploderSystem.cs`](Roster/WGExploderSystem.cs)
 - [`Content.Server/_WG/Remade/Roster/WGLimbDeathSystem.cs`](Roster/WGLimbDeathSystem.cs)
@@ -495,11 +556,14 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.IntegrationTests/Tests/_WG/Remade/ElitesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/ElitesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/EnvironmentTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/EnvironmentTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/GiftsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/GiftsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Remade/HoldsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/HoldsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/LimbsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/LimbsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/MenderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/MenderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/OmensTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/OmensTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/OpenItemsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/OpenItemsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/OutbreakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/OutbreakTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Remade/PackTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/PackTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Remade/PreyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/PreyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/RosterTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/RosterTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/SectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/SectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Remade/SiegeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Remade/SiegeTest.cs)
@@ -517,10 +581,12 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.Tests/_WG/Remade/WGDreadMathTest.cs`](../../../Content.Tests/_WG/Remade/WGDreadMathTest.cs)
 - [`Content.Tests/_WG/Remade/WGGiftsMathTest.cs`](../../../Content.Tests/_WG/Remade/WGGiftsMathTest.cs)
 - [`Content.Tests/_WG/Remade/WGMonolithMathTest.cs`](../../../Content.Tests/_WG/Remade/WGMonolithMathTest.cs)
+- [`Content.Tests/_WG/Remade/WGWaveSizeTest.cs`](../../../Content.Tests/_WG/Remade/WGWaveSizeTest.cs)
 
 ### Prototypes
 
 - [`Resources/Prototypes/_WG/Remade/betrayal.yml`](../../../Resources/Prototypes/_WG/Remade/betrayal.yml)
+- [`Resources/Prototypes/_WG/Remade/combat_sounds.yml`](../../../Resources/Prototypes/_WG/Remade/combat_sounds.yml)
 - [`Resources/Prototypes/_WG/Remade/corruption.yml`](../../../Resources/Prototypes/_WG/Remade/corruption.yml)
 - [`Resources/Prototypes/_WG/Remade/counterplay.yml`](../../../Resources/Prototypes/_WG/Remade/counterplay.yml)
 - [`Resources/Prototypes/_WG/Remade/critters.yml`](../../../Resources/Prototypes/_WG/Remade/critters.yml)
@@ -529,8 +595,10 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Resources/Prototypes/_WG/Remade/elites.yml`](../../../Resources/Prototypes/_WG/Remade/elites.yml)
 - [`Resources/Prototypes/_WG/Remade/environment.yml`](../../../Resources/Prototypes/_WG/Remade/environment.yml)
 - [`Resources/Prototypes/_WG/Remade/gifts.yml`](../../../Resources/Prototypes/_WG/Remade/gifts.yml)
+- [`Resources/Prototypes/_WG/Remade/holds.yml`](../../../Resources/Prototypes/_WG/Remade/holds.yml)
 - [`Resources/Prototypes/_WG/Remade/mobs.yml`](../../../Resources/Prototypes/_WG/Remade/mobs.yml)
 - [`Resources/Prototypes/_WG/Remade/monolith.yml`](../../../Resources/Prototypes/_WG/Remade/monolith.yml)
+- [`Resources/Prototypes/_WG/Remade/numob_family.yml`](../../../Resources/Prototypes/_WG/Remade/numob_family.yml)
 - [`Resources/Prototypes/_WG/Remade/openitems.yml`](../../../Resources/Prototypes/_WG/Remade/openitems.yml)
 - [`Resources/Prototypes/_WG/Remade/roster.yml`](../../../Resources/Prototypes/_WG/Remade/roster.yml)
 - [`Resources/Prototypes/_WG/Remade/sector.yml`](../../../Resources/Prototypes/_WG/Remade/sector.yml)
@@ -554,6 +622,7 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Resources/Locale/en-US/_WG/Remade/elites.ftl`](../../../Resources/Locale/en-US/_WG/Remade/elites.ftl)
 - [`Resources/Locale/en-US/_WG/Remade/environment.ftl`](../../../Resources/Locale/en-US/_WG/Remade/environment.ftl)
 - [`Resources/Locale/en-US/_WG/Remade/gifts.ftl`](../../../Resources/Locale/en-US/_WG/Remade/gifts.ftl)
+- [`Resources/Locale/en-US/_WG/Remade/holds.ftl`](../../../Resources/Locale/en-US/_WG/Remade/holds.ftl)
 - [`Resources/Locale/en-US/_WG/Remade/limbs.ftl`](../../../Resources/Locale/en-US/_WG/Remade/limbs.ftl)
 - [`Resources/Locale/en-US/_WG/Remade/openitems.ftl`](../../../Resources/Locale/en-US/_WG/Remade/openitems.ftl)
 - [`Resources/Locale/en-US/_WG/Remade/remade.ftl`](../../../Resources/Locale/en-US/_WG/Remade/remade.ftl)
@@ -667,6 +736,47 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Resources/Audio/_WG/Remade/brute/brute_shout_2.ogg`](../../../Resources/Audio/_WG/Remade/brute/brute_shout_2.ogg)
 - [`Resources/Audio/_WG/Remade/brute/brute_shout_3.ogg`](../../../Resources/Audio/_WG/Remade/brute/brute_shout_3.ogg)
 - [`Resources/Audio/_WG/Remade/brute/brute_shout_long.ogg`](../../../Resources/Audio/_WG/Remade/brute/brute_shout_long.ogg)
+- [`Resources/Audio/_WG/Remade/combat/attributions.yml`](../../../Resources/Audio/_WG/Remade/combat/attributions.yml)
+- [`Resources/Audio/_WG/Remade/combat/bite_1.ogg`](../../../Resources/Audio/_WG/Remade/combat/bite_1.ogg)
+- [`Resources/Audio/_WG/Remade/combat/bite_2.ogg`](../../../Resources/Audio/_WG/Remade/combat/bite_2.ogg)
+- [`Resources/Audio/_WG/Remade/combat/bite_3.ogg`](../../../Resources/Audio/_WG/Remade/combat/bite_3.ogg)
+- [`Resources/Audio/_WG/Remade/combat/bite_4.ogg`](../../../Resources/Audio/_WG/Remade/combat/bite_4.ogg)
+- [`Resources/Audio/_WG/Remade/combat/bite_5.ogg`](../../../Resources/Audio/_WG/Remade/combat/bite_5.ogg)
+- [`Resources/Audio/_WG/Remade/combat/bite_6.ogg`](../../../Resources/Audio/_WG/Remade/combat/bite_6.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_1.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_1.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_2.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_2.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_3.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_3.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_4.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_4.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_5.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_5.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_6.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_6.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_7.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_7.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_8.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_8.ogg)
+- [`Resources/Audio/_WG/Remade/combat/claw_9.ogg`](../../../Resources/Audio/_WG/Remade/combat/claw_9.ogg)
+- [`Resources/Audio/_WG/Remade/combat/crush_1.ogg`](../../../Resources/Audio/_WG/Remade/combat/crush_1.ogg)
+- [`Resources/Audio/_WG/Remade/combat/crush_2.ogg`](../../../Resources/Audio/_WG/Remade/combat/crush_2.ogg)
+- [`Resources/Audio/_WG/Remade/combat/crush_3.ogg`](../../../Resources/Audio/_WG/Remade/combat/crush_3.ogg)
+- [`Resources/Audio/_WG/Remade/combat/crush_4.ogg`](../../../Resources/Audio/_WG/Remade/combat/crush_4.ogg)
+- [`Resources/Audio/_WG/Remade/combat/crush_5.ogg`](../../../Resources/Audio/_WG/Remade/combat/crush_5.ogg)
+- [`Resources/Audio/_WG/Remade/combat/crush_6.ogg`](../../../Resources/Audio/_WG/Remade/combat/crush_6.ogg)
+- [`Resources/Audio/_WG/Remade/combat/crush_7.ogg`](../../../Resources/Audio/_WG/Remade/combat/crush_7.ogg)
+- [`Resources/Audio/_WG/Remade/combat/rip.ogg`](../../../Resources/Audio/_WG/Remade/combat/rip.ogg)
+- [`Resources/Audio/_WG/Remade/combat/slam_1.ogg`](../../../Resources/Audio/_WG/Remade/combat/slam_1.ogg)
+- [`Resources/Audio/_WG/Remade/combat/slam_2.ogg`](../../../Resources/Audio/_WG/Remade/combat/slam_2.ogg)
+- [`Resources/Audio/_WG/Remade/combat/slam_3.ogg`](../../../Resources/Audio/_WG/Remade/combat/slam_3.ogg)
+- [`Resources/Audio/_WG/Remade/combat/slam_4.ogg`](../../../Resources/Audio/_WG/Remade/combat/slam_4.ogg)
+- [`Resources/Audio/_WG/Remade/combat/slam_5.ogg`](../../../Resources/Audio/_WG/Remade/combat/slam_5.ogg)
+- [`Resources/Audio/_WG/Remade/combat/stab_1.ogg`](../../../Resources/Audio/_WG/Remade/combat/stab_1.ogg)
+- [`Resources/Audio/_WG/Remade/combat/stab_2.ogg`](../../../Resources/Audio/_WG/Remade/combat/stab_2.ogg)
+- [`Resources/Audio/_WG/Remade/combat/stab_3.ogg`](../../../Resources/Audio/_WG/Remade/combat/stab_3.ogg)
+- [`Resources/Audio/_WG/Remade/combat/stab_4.ogg`](../../../Resources/Audio/_WG/Remade/combat/stab_4.ogg)
+- [`Resources/Audio/_WG/Remade/combat/stab_5.ogg`](../../../Resources/Audio/_WG/Remade/combat/stab_5.ogg)
+- [`Resources/Audio/_WG/Remade/combat/stuck.ogg`](../../../Resources/Audio/_WG/Remade/combat/stuck.ogg)
+- [`Resources/Audio/_WG/Remade/combat/tear_1.ogg`](../../../Resources/Audio/_WG/Remade/combat/tear_1.ogg)
+- [`Resources/Audio/_WG/Remade/combat/tear_2.ogg`](../../../Resources/Audio/_WG/Remade/combat/tear_2.ogg)
+- [`Resources/Audio/_WG/Remade/combat/tear_3.ogg`](../../../Resources/Audio/_WG/Remade/combat/tear_3.ogg)
+- [`Resources/Audio/_WG/Remade/combat/tear_4.ogg`](../../../Resources/Audio/_WG/Remade/combat/tear_4.ogg)
+- [`Resources/Audio/_WG/Remade/combat/tear_5.ogg`](../../../Resources/Audio/_WG/Remade/combat/tear_5.ogg)
+- [`Resources/Audio/_WG/Remade/combat/tear_6.ogg`](../../../Resources/Audio/_WG/Remade/combat/tear_6.ogg)
 - [`Resources/Audio/_WG/Remade/cutter/plasma_cutter.ogg`](../../../Resources/Audio/_WG/Remade/cutter/plasma_cutter.ogg)
 - [`Resources/Audio/_WG/Remade/cyst/cyst_fire_1.ogg`](../../../Resources/Audio/_WG/Remade/cyst/cyst_fire_1.ogg)
 - [`Resources/Audio/_WG/Remade/cyst/cyst_fire_2.ogg`](../../../Resources/Audio/_WG/Remade/cyst/cyst_fire_2.ogg)

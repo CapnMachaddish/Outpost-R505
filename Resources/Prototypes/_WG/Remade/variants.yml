@@ -357,6 +357,23 @@
       shakeTime: 1.5
       sound:
         collection: WGRemadeLeaperShout
+    # It jumps onto whoever is close and clings, gnawing, until it is thrown off.
+    - !type:WGLatchAbility
+      cooldown: 12
+      minRange: 1.2
+      range: 3.5
+      windUp: 0.5
+      speed: 9
+      hold: 6
+      interval: 1.2
+      slow: 0.75
+      damage:
+        types:
+          Slash: 4
+      sound:
+        collection: WGRemadeLeaperShout
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGLeapAbility
       cooldown: 15
       minRange: 2.5
@@ -364,7 +381,9 @@
       windUp: 0.5
       speed: 12
       overshoot: 0.8
-      knockdownTime: 0.7
+      knockdownTime: 0
+      staggerTime: 0.8
+      staggerSlow: 0.6
       damage:
         types:
           Slash: 7

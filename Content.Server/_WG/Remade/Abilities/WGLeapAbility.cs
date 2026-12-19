@@ -7,7 +7,7 @@ using Robust.Shared.Serialization.Manager.Attributes;
 namespace Content.Server._WG.Remade.Abilities;
 
 /// <summary>
-/// A crouch and a cry, then a flat-out jump at the target. Whatever it lands on is cut and knocked down. It needs its tail
+/// A crouch and a cry, then a flat-out jump at the target. Whatever it lands on is cut and knocked down or staggered. It needs its tail
 /// (<see cref="WGRemadeLimbStat.Leap"/>). Numbers from DS13's leaper charge.
 /// </summary>
 public sealed partial class WGLeapAbility : WGAbility
@@ -30,6 +30,14 @@ public sealed partial class WGLeapAbility : WGAbility
 
     [DataField]
     public float KnockdownTime = 2f;
+
+    /// <summary>Seconds whatever it lands on is slowed, on their feet.</summary>
+    [DataField]
+    public float StaggerTime;
+
+    /// <summary>Their speed as a multiple of normal while staggered.</summary>
+    [DataField]
+    public float StaggerSlow = 0.5f;
 
     [DataField]
     public DamageSpecifier Damage = new();
@@ -128,6 +136,7 @@ public sealed partial class WGLeapAbility : WGAbility
             Hit = true;
             ctx.System.Roster.Strike(ctx.Owner, prey, _fromWall ? Damage * WallDamage : Damage);
             ctx.System.Knockdown(prey, KnockdownTime);
+            ctx.System.Stagger(prey, StaggerTime, StaggerSlow);
             ctx.System.Play(prey, HitSound);
             ctx.System.Popup(Loc.GetString("wg-remade-leap-hit", ("mob", ctx.Owner), ("target", prey)), prey, PopupType.LargeCaution);
             return false;

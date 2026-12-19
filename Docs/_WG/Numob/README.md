@@ -202,7 +202,8 @@ Each family in `mob_families.yml` has a short `desc`.
 | Neutrals | Animal | none | no | no |
 | AnyUndead | Undead | none | no | yes |
 | AnyConstruct | Construct | none | no | yes |
-| Remade | Animal | Predator | no | yes |
+| WGRemadeElites | Animal | Predator | no | yes |
+| Remade | Animal | WGRemadeStalker | no | yes |
 | AnyMonster | Animal | Predator | no | yes |
 | AnyPrey | Animal | Prey | no | yes |
 | AnyHumanoid | Humanoid | Soldier + SoldierMorale | no | yes |
@@ -315,6 +316,14 @@ Notes on single families:
   traits plus `Medic`.
 - **MercenaryBosses, ExplorerBosses** - the mercenary captain and the explorer boss: their soldiers' traits plus
   `Leader`.
+- **Remade, WGRemadeElites** - in `Remade/numob_family.yml`. The common Remade take `WGRemadeStalker`, a doctrine of
+  that module: Lurks, HiveCall, a `MobPack` that rushes with one ally in place, FlanksInMelee, and the module's own
+  `WGRemadeStalks` (goes for a turned back, and a watched one runs for the others through a branch in the combat
+  slot) and `WGRemadeTakesTurns` (`MobSquad` as three melee attack slots on one victim, with the squad's retreat,
+  rout, rest, roles and shared sightings turned off). WGRemadeElites lists the big ones by prototype and keeps Predator. Both carry `WGRemadeTakesPrey`, the job
+  `RemadePrey` (`WGRemadePreySystem`), as numob itself leaves the downed alone: a common Remade drags someone who is
+  down to the others and feeds on them there, while an elite (`WGRemadeOnlyFeeds`) never drags and feeds where the
+  body lies.
 - **AnyUndead, AnyConstruct, AnyMonster, AnyPrey, AnyHumanoid, AnyAnimal** - fallbacks for a mob no other family
   matches.
 
@@ -1190,6 +1199,10 @@ Otherwise they stay as they are. `checkInterval` (2), slowed in low energy. A mo
   hit. It has arrived within `blockReach` (1.5) of the place. With `holdsExit` (true) it then stays for `holdTime`
   (30, decision `BlockHold`), fights a hostile that comes within `holdReach` (2.5) of the place and goes back when
   the hostile backs off. With `holdsExit: false` it gives the place up on arrival.
+
+A module that knows of an opening numob doesn't commits a lurking or shadowing mob with `MobLurkSystem.Spring` and
+`MobPackSystem.Spring` (decision reason `Opening`). The Remade spring one when its prey's back is turned or someone
+is pinned.
 
 **MobLeader** - raises the morale of its group. The Leader trait gives it for good. A squad with `electLeader` gives
 it to the member it elects.

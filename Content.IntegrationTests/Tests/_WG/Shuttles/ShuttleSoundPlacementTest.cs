@@ -51,6 +51,41 @@ public sealed class ShuttleSoundPlacementTest : InteractionTest
         Assert.That(source.Position, Is.Not.EqualTo(ShuttleCameraListenerSystem.Away));
     }
 
+    /// <summary>
+    /// A global sound is heard from wherever the listener is and has no place. Music is stereo, and a Debug client
+    /// asserts and dies when a stereo source is given a position.
+    /// </summary>
+    [Test]
+    public async Task AGlobalSoundIsNeverPlaced()
+    {
+        var source = new RecordingSource { Global = true };
+        EntityUid? played = null;
+
+        try
+        {
+            await Client.WaitPost(() =>
+            {
+                var stream = CEntMan.System<SharedAudioSystem>().PlayGlobal(Sound, Filter.Local(), false,
+                    AudioParams.Default.WithLoop(true))!.Value;
+
+                played = stream.Entity;
+                typeof(AudioComponent).GetField("Source", BindingFlags.Instance | BindingFlags.NonPublic)!
+                    .SetValue(stream.Component, source);
+                stream.Component.Started = false;
+            });
+
+            await RunTicks(30);
+            Assert.That(source.Calls, Does.Contain(Up), "The audio pass never reached the sound.");
+            Assert.That(source.Calls, Does.Not.Contain(Placed));
+        }
+        finally
+        {
+            // The loop would otherwise play on into whatever test gets this pair next.
+            if (played is { } stream)
+                await Client.WaitPost(() => CEntMan.System<SharedAudioSystem>().Stop(stream));
+        }
+    }
+
     /// <summary>Starts a looping sound at an offset from the eye and records what the audio pass does to its source.</summary>
     private async Task<RecordingSource> PlayAndRecord(Vector2 offset)
     {

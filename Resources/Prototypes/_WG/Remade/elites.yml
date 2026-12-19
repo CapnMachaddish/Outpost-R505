@@ -207,7 +207,7 @@
     soundSwing:
       collection: WGRemadeBruteAttack
     soundHit:
-      path: /Audio/Effects/hit_kick.ogg
+      collection: WGRemadeCrush
     damage:
       types:
         Blunt: 26
@@ -300,7 +300,7 @@
       strikeSound:
         collection: MetalThud
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeCrush
     # Long charge: builds speed, breaks doors and windows, throws people aside.
     - !type:WGRamAbility
       cooldown: 18
@@ -317,7 +317,7 @@
       sound:
         collection: WGRemadeBruteShoutLong
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeCrush
       smashSound:
         collection: MetalBreak
     # Bio-bomb: a slow lob of acid from range.
@@ -379,7 +379,7 @@
     soundSwing:
       collection: WGRemadeTwitcherAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 18
@@ -460,6 +460,38 @@
       sound:
         collection: WGRemadeTwitcherShout
     # Stepstrike: a very fast, short charge.
+    # It is on them before they see it move: a blade through, and it holds on.
+    - !type:WGImpaleAbility
+      cooldown: 10
+      range: 1.7
+      windUp: 0.35
+      hold: 4
+      biteInterval: 0.8
+      struggle: 5
+      breakDamage: 25
+      reel: 1.2
+      mercy: 5
+      holdLimbs: [ l_arm, r_arm ]
+      punctureInterval: 1.5
+      punctureLimbs: [ l_arm, r_arm ]
+      punctureDamage:
+        types:
+          Piercing: 6
+      punctureSound:
+        collection: WGRemadeStabHit
+      damage:
+        types:
+          Piercing: 12
+      biteDamage:
+        types:
+          Slash: 7
+          Piercing: 2
+      sound:
+        collection: WGRemadeTwitcherShout
+      hitSound:
+        collection: WGRemadeImpaleHit
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGChargeAbility
       cooldown: 8
       minRange: 3.5
@@ -467,11 +499,13 @@
       windUp: 0.1
       duration: 1.2
       speed: 3
-      knockdownTime: 2
+      knockdownTime: 0
+      staggerTime: 1.2
+      staggerSlow: 0.5
       sound:
         collection: WGRemadeTwitcherShoutLong
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeSlam
     - !type:WGBlinkAbility
       cooldown: 6
       minRange: 4
@@ -525,7 +559,7 @@
     soundSwing:
       collection: WGRemadeTwitcherAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 26
@@ -605,6 +639,38 @@
       range: 20
       sound:
         collection: WGRemadeTwitcherShout
+    # It is on them before they see it move: a blade through, and it holds on.
+    - !type:WGImpaleAbility
+      cooldown: 10
+      range: 1.7
+      windUp: 0.35
+      hold: 4
+      biteInterval: 0.8
+      struggle: 5
+      breakDamage: 25
+      reel: 1.2
+      mercy: 5
+      holdLimbs: [ l_arm, r_arm ]
+      punctureInterval: 1.5
+      punctureLimbs: [ l_arm, r_arm ]
+      punctureDamage:
+        types:
+          Piercing: 6
+      punctureSound:
+        collection: WGRemadeStabHit
+      damage:
+        types:
+          Piercing: 12
+      biteDamage:
+        types:
+          Slash: 7
+          Piercing: 2
+      sound:
+        collection: WGRemadeTwitcherShout
+      hitSound:
+        collection: WGRemadeImpaleHit
+      biteSound:
+        collection: WGRemadeBite
     - !type:WGChargeAbility
       cooldown: 6
       minRange: 3.5
@@ -612,11 +678,13 @@
       windUp: 0.1
       duration: 1.2
       speed: 3
-      knockdownTime: 2
+      knockdownTime: 0
+      staggerTime: 1.2
+      staggerSlow: 0.5
       sound:
         collection: WGRemadeTwitcherShoutLong
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeSlam
     - !type:WGBlinkAbility
       cooldown: 4
       minRange: 4
@@ -693,7 +761,7 @@
     soundSwing:
       collection: WGRemadeUndyingAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 28
@@ -796,6 +864,38 @@
       speed: 1.2
       sound:
         collection: WGRemadeUndyingShoutLong
+    # Both blades through, and it doesn't let go easily.
+    - !type:WGImpaleAbility
+      cooldown: 16
+      range: 1.8
+      windUp: 0.7
+      hold: 8
+      biteInterval: 1.5
+      struggle: 8
+      breakDamage: 60
+      reel: 1.5
+      mercy: 5
+      holdLimbs: [ l_arm, r_arm ]
+      punctureInterval: 1.5
+      punctureLimbs: [ l_arm, r_arm ]
+      punctureDamage:
+        types:
+          Piercing: 11
+      punctureSound:
+        collection: WGRemadeStabHit
+      damage:
+        types:
+          Piercing: 22
+      biteDamage:
+        types:
+          Slash: 12
+          Piercing: 4
+      sound:
+        collection: WGRemadeUndyingAttack
+      hitSound:
+        collection: WGRemadeImpaleHit
+      biteSound:
+        collection: WGRemadeBite
     # Hookblade: a short lunge and a wide swing that pulls everyone in.
     - !type:WGSwingAbility
       cooldown: 6
@@ -812,7 +912,7 @@
       sound:
         collection: WGRemadeUndyingAttack
       hitSound:
-        path: /Audio/Weapons/slash.ogg
+        collection: WGRemadeClawHit
 
 # Mender: the hunter's body, bleached. It doesn't grow limbs back; down with three off, it drags the severed ones back onto
 # itself with tentacles and gets up once whole. Burn a limb, blow it apart, or carry it out of reach and it stays down.
@@ -975,7 +1075,7 @@
     soundSwing:
       collection: WGRemadeDividerAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 22
@@ -1064,7 +1164,7 @@
       sound:
         collection: WGRemadeDividerAttack
       hitSound:
-        path: /Audio/Weapons/slash.ogg
+        collection: WGRemadeClawHit
 
 - type: entity
   abstract: true
@@ -1121,7 +1221,7 @@
     soundSwing:
       collection: WGRemadeDividerArmAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 3
@@ -1181,7 +1281,7 @@
     soundSwing:
       collection: WGRemadeDividerLegAttack
     soundHit:
-      path: /Audio/Effects/hit_kick.ogg
+      collection: WGRemadeSlam
     damage:
       types:
         Blunt: 3
@@ -1202,14 +1302,16 @@
       windUp: 0.6
       speed: 11
       overshoot: 0.6
-      knockdownTime: 1.5
+      knockdownTime: 0
+      staggerTime: 1.2
+      staggerSlow: 0.5
       damage:
         types:
           Blunt: 15
       sound:
         collection: WGRemadeDividerLegAttack
       hitSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeSlam
 
 - type: entity
   parent: WGRemadeDividerPart
@@ -1240,7 +1342,7 @@
     soundSwing:
       collection: WGRemadeDividerHeadAttack
     soundHit:
-      path: /Audio/Weapons/pierce.ogg
+      collection: WGRemadeStabHit
     damage:
       types:
         Blunt: 5
@@ -1334,7 +1436,7 @@
     soundSwing:
       collection: WGRemadeTripodAttack
     soundHit:
-      path: /Audio/Weapons/slash.ogg
+      collection: WGRemadeClawHit
     damage:
       types:
         Slash: 22
@@ -1426,7 +1528,7 @@
       sound:
         collection: WGRemadeTripodShout
       landSound:
-        path: /Audio/Effects/hit_kick.ogg
+        collection: WGRemadeCrush
     # Arm swing.
     - !type:WGSwingAbility
       cooldown: 3.5
@@ -1441,7 +1543,7 @@
       sound:
         collection: WGRemadeTripodAttack
       hitSound:
-        path: /Audio/Weapons/slash.ogg
+        collection: WGRemadeClawHit
 
 # The Undying
 
@@ -1508,7 +1610,7 @@
     soundSwing:
       collection: WGRemadeUndyingAttack
     soundHit:
-      path: /Audio/Weapons/pierce.ogg
+      collection: WGRemadeStabHit
     damage:
       types:
         Piercing: 20
@@ -1624,7 +1726,7 @@
       sound:
         collection: WGRemadeUndyingAttack
       hitSound:
-        path: /Audio/Weapons/pierce.ogg
+        collection: WGRemadeStabHit
 
 # Enhanced infector
 
@@ -1687,7 +1789,7 @@
     soundSwing:
       collection: WGRemadeInfectorAttack
     soundHit:
-      path: /Audio/Weapons/pierce.ogg
+      collection: WGRemadeStabHit
     damage:
       types:
         Piercing: 16

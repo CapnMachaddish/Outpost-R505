@@ -176,8 +176,20 @@ public sealed partial class WGAbilitySystem : EntitySystem
             if (target != null && !IsLive(target.Value))
                 target = null;
 
-            var sighted = target != null && target != comp.LastTarget;
-            comp.LastTarget = target;
+            // Numob gets its say on a new target before anything else: it may hide from it or circle it first. One
+            // that does hasn't seen its prey as far as its cry goes, so it cries out when it goes in, not before.
+            if (target != comp.Weighed)
+            {
+                comp.Weighed = target;
+                if (target != null)
+                    _stalk.Sighted(uid);
+            }
+
+            var holdsBack = target != null && _stalk.HoldsBack(uid);
+            var sighted = target != null && !holdsBack && target != comp.LastTarget;
+            if (!holdsBack)
+                comp.LastTarget = target;
+
             var ctx = new WGAbilityContext(this, uid, target, sighted, now);
             var ent = new Entity<WGRemadeAbilitiesComponent>(uid, comp);
 
@@ -190,12 +202,19 @@ public sealed partial class WGAbilitySystem : EntitySystem
 
             if (comp.Active is { } active)
             {
+                // Numob can decide to hide it after a charge or leap has begun; the run would then steer to the hiding spot.
+                if (holdsBack)
+                    _stalk.GoneIn(uid);
+
                 if (!active.Update(ctx, frameTime))
                     End(ent, ctx);
                 continue;
             }
 
             if (target == null)
+                continue;
+
+            if (holdsBack)
                 continue;
 
             foreach (var ability in comp.Abilities)

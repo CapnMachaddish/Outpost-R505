@@ -713,18 +713,7 @@
   - Construct
   - Suicidal
 
-- type: mobFamily
-  id: Remade
-  desc: The Remade. Hunts as AnyMonster does, but sees its prey in the dark and standing still, as its own tree did.
-  priority: 17
-  factions:
-  - WGRemade
-  convert: true
-  traits:
-  - Animal
-  - Predator
-  - Suicidal
-  - SeesInDark
+# The Remade's families are in Resources/Prototypes/_WG/Remade/numob_family.yml.
 
 - type: mobFamily
   id: AnyMonster

@@ -192,6 +192,19 @@
     checkConsciousness: false
 
 - type: entity
+  id: WGSignalActionImpale
+  components:
+  - type: WorldTargetAction
+    icon: { sprite: Interface/Actions/devour.rsi, state: icon }
+    event: !type:WGSignalAbilityEvent
+      ability: WGImpaleAbility
+    range: 40
+    raiseOnUser: true
+    checkCanAccess: false
+    checkCanInteract: false
+    checkConsciousness: false
+
+- type: entity
   id: WGSignalActionCharge
   components:
   - type: WorldTargetAction
