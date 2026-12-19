@@ -523,11 +523,8 @@ public sealed partial class WGAugmentEditor : BoxContainer
         }
 
         _partTitle.Text = Loc.GetString("wg-augments-cyberware");
-        if (_profile.BioAugments.Length > 0 || _profile.BioOrder.Count > 0)
-        {
-            _part.AddChild(_theme.Wrapped(Loc.GetString("wg-bio-remove-dna"), _theme.Bad));
-            return;
-        }
+        // OUTPOST R505 - fuck off, bioaugments and cybverwfghuag
+
         if (_doll.Selected is not { } region)
         {
             _part.AddChild(_theme.Label(Loc.GetString("wg-augments-pick"), _theme.Faint));
