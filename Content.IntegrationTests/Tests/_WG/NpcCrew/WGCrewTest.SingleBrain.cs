@@ -312,6 +312,8 @@ public sealed partial class WGCrewTest
     public async Task FightingCrewTargetIsNumobsHostile()
     {
         var deck = await CreateDeck(new Vector2(6, 120), 9, gravity: true);
+        // A hostile he was told of and finds no path to is forgotten, so the deck's navmesh comes first.
+        await RunTicks(Ticks(1));
         EntityUid hand = default, hostile = default;
         await Server.WaitAssertion(() =>
         {
@@ -319,6 +321,7 @@ public sealed partial class WGCrewTest
             hand = ConvoyCrew(deck, "WGCrewDeckhand", "brain", new Vector2(1.5f));
             SEntMan.GetComponent<HTNComponent>(hand).Enabled = true;
             hostile = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, new Vector2(5.5f, 1.5f)));
+            PointOut(hand, hostile);
         });
 
         var fought = false;

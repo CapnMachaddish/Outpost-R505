@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.Numob;
 using Content.Shared._WG.CCVar;
+using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared.Doors.Systems;
 using Content.Shared.NPC.Systems;
@@ -160,6 +161,8 @@ public sealed class NumobSensesTest
         {
             NumobTestKit.Floor(pair, map, 12, 5);
             mob = NumobTestKit.Mob(entMan, Mob, NumobTestKit.Tile(map, 1, 2));
+            // The sleep pass wakes a mob with a hostile, which then takes the replan this test looks for.
+            entMan.GetComponent<HTNComponent>(mob).SleepPlayerCheckRangeOverride = NPCSystem.ManualSleepRange;
             hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 8, 2));
             var factions = entMan.System<NpcFactionSystem>();
             factions.ClearFactions(mob);

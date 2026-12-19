@@ -388,6 +388,8 @@ public sealed class ElitesTest
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 2, 0));
             other = entMan.SpawnEntity("MobHuman", WGRemadeDirectorTest.At(map, -2, 0));
             brute = entMan.SpawnEntity(Brute, WGRemadeDirectorTest.At(map, 0, 0));
+            // Slam from where it stands, before a stroll takes it out of reach of one of them.
+            entMan.System<WGAbilitySystem>().KeepTarget(brute, crewman);
         });
 
         var slam = entMan.System<WGAbilitySystem>().Find<WGSwingAbility>(brute)!;
@@ -397,7 +399,7 @@ public sealed class ElitesTest
         await server.WaitAssertion(() =>
         {
             Assert.That(slam.Swings, Is.GreaterThan(0), "it never slammed.");
-            Assert.That(slam.Hits, Is.GreaterThanOrEqualTo(2), "the slam missed someone standing beside it.");
+            Assert.That(slam.Hits, Is.GreaterThanOrEqualTo(2), $"the slam missed someone standing beside it. {WGRemadeDirectorTest.Describe(pair, brute)}");
             Assert.That(LimbsTest.Total(pair, other), Is.GreaterThan(0f), "the man on the far side wasn't hurt.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
@@ -579,11 +581,13 @@ public sealed class ElitesTest
         {
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
-            WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
+            var crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             hunter = entMan.SpawnEntity(Hunter, WGRemadeDirectorTest.At(map, 10, 0));
             slasher = entMan.SpawnEntity("WGRemadeSlasher", WGRemadeDirectorTest.At(map, 12, 3));
             entMan.EnsureComponent<WGRemadeComponent>(slasher);
             entMan.EnsureComponent<WGRemadeComponent>(hunter);
+            // Taunt while its friend is beside it and the crewman lives: the slasher can kill him before the hunter notices him.
+            entMan.System<WGAbilitySystem>().KeepTarget(hunter, crewman);
         });
 
         var taunt = entMan.System<WGAbilitySystem>().Find<WGTauntAbility>(hunter)!;
@@ -592,8 +596,8 @@ public sealed class ElitesTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(taunt.Taunts, Is.GreaterThan(0), "the hunter never taunted.");
-            Assert.That(buffed, Is.True, "its friend never got the buff.");
+            Assert.That(taunt.Taunts, Is.GreaterThan(0), $"the hunter never taunted. {WGRemadeDirectorTest.Describe(pair, hunter)}");
+            Assert.That(buffed, Is.True, $"its friend never got the buff. Hunter {WGRemadeDirectorTest.Describe(pair, hunter)}; friend {WGRemadeDirectorTest.Describe(pair, slasher)}");
             Assert.That(entMan.GetComponent<WGTauntBuffComponent>(slasher).Multiplier, Is.EqualTo(0.7f).Within(0.001f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);

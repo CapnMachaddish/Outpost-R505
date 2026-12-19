@@ -266,6 +266,8 @@ public sealed class RosterTest
             cut = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, -10, -10));
             LimbsTest.Hit(pair, cut, "Slash", 40, TargetBodyPart.LeftArm, near);
             Assert.That(entMan.GetComponent<WGRemadeLimbsComponent>(cut).Severed, Does.Contain("l_arm"), "the cut didn't take the pustule off.");
+            // Only the cut was wanted of it: left beside the exploder, it can bite it to death before the check.
+            entMan.DeleteEntity(near);
         });
         await pair.RunSeconds(4f);
 
@@ -275,7 +277,7 @@ public sealed class RosterTest
             Assert.That(entMan.System<MobStateSystem>().IsDead(shot), Is.True, "the exploder lived through its own burst.");
             Assert.That(entMan.Deleted(bystander) || LimbsTest.Total(pair, bystander) > 0f, Is.True, "the burst didn't touch someone a tile away.");
             Assert.That(entMan.GetComponent<WGRemadeExploderComponent>(cut).Detonated, Is.False, "a pustule cut off up close still burst.");
-            Assert.That(entMan.System<MobStateSystem>().IsAlive(cut), Is.True);
+            Assert.That(entMan.System<MobStateSystem>().IsAlive(cut), Is.True, $"the exploder died of the cut, damage {LimbsTest.Total(pair, cut)}. {WGRemadeDirectorTest.Describe(pair, cut)}");
         });
         await pair.CleanReturnAsync();
     }
@@ -401,13 +403,15 @@ public sealed class RosterTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             leaper = entMan.SpawnEntity(Leaper, WGRemadeDirectorTest.At(map, 10, 0));
+            // Start in leap range, before a stroll takes it out of it or close enough to bite.
+            abilities.KeepTarget(leaper, crewman);
         });
 
         var leap = abilities.Find<WGLeapAbility>(leaper)!;
         await WGRemadeDirectorTest.RunUntil(pair, () => leap.Hit, 40);
         await server.WaitAssertion(() =>
         {
-            Assert.That(leap.Leaps, Is.GreaterThan(0), "it never leapt.");
+            Assert.That(leap.Leaps, Is.GreaterThan(0), $"it never leapt. {WGRemadeDirectorTest.Describe(pair, leaper)}");
             Assert.That(leap.Hit, Is.True, "it leapt and didn't land on the crewman.");
             Assert.That(LimbsTest.Total(pair, crewman), Is.GreaterThan(0f), "the leap did no damage.");
         });
@@ -459,6 +463,8 @@ public sealed class RosterTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             far = entMan.SpawnEntity(Spitter, WGRemadeDirectorTest.At(map, 10, 0));
+            // Start in range of its long spit, before a stroll takes it elsewhere.
+            abilities.KeepTarget(far, crewman);
         });
 
         var shots = entMan.GetComponent<WGRemadeAbilitiesComponent>(far).Abilities.OfType<WGShootAbility>().ToList();
@@ -514,6 +520,8 @@ public sealed class RosterTest
             WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, -20, -20));
             victim = entMan.SpawnEntity("MobHuman", WGRemadeDirectorTest.At(map, 0, 0));
             puker = entMan.SpawnEntity(Puker, WGRemadeDirectorTest.At(map, 4, 0));
+            // Vomit while the victim is up: a human passes out in this vacuum, which can come before the puker notices them.
+            abilities.KeepTarget(puker, victim);
         });
 
         var vomit = abilities.Find<WGVomitAbility>(puker)!;
@@ -522,7 +530,7 @@ public sealed class RosterTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(vomit.Vomits, Is.GreaterThan(0), "it never vomited.");
+            Assert.That(vomit.Vomits, Is.GreaterThan(0), $"it never vomited. {WGRemadeDirectorTest.Describe(pair, puker)}");
             Assert.That(vomit.Hits, Is.GreaterThan(0), "the vomit hit nobody.");
             Assert.That(Caustic(entMan, victim), Is.GreaterThan(0f), "the acid did no damage.");
             Assert.That(entMan.HasComponent<SlowedDownComponent>(victim), Is.True, "the acid didn't slow them.");
@@ -551,6 +559,8 @@ public sealed class RosterTest
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             lurker = entMan.SpawnEntity(Lurker, WGRemadeDirectorTest.At(map, 11, 0));
             Assert.That(shell.IsOpen(lurker), Is.False, "it spawned with its shell open.");
+            // Start in range of its spines, before a stroll takes it elsewhere.
+            abilities.KeepTarget(lurker, crewman);
         });
 
         var spines = abilities.Find<WGSpineAbility>(lurker)!;

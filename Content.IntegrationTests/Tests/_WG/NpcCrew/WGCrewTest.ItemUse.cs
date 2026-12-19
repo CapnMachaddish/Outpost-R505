@@ -81,7 +81,7 @@ public sealed partial class WGCrewTest
             FillCrewTestAir(deck);
             crew = DisarmedDeckhand(deck, "pickup");
             loose = SEntMan.SpawnAtPosition("WeaponPistolMk58", new EntityCoordinates(deck, new Vector2(3.5f, 2.5f)));
-            SpawnGodmodeHostile(deck, new Vector2(7.5f, 2.5f));
+            PointOut(crew, SpawnGodmodeHostile(deck, new Vector2(7.5f, 2.5f)));
         });
 
         var hands = Server.System<SharedHandsSystem>();
@@ -93,6 +93,8 @@ public sealed partial class WGCrewTest
     public async Task CrewReloadFromAmmoOnTheFloor()
     {
         var deck = await CreateDeck(new Vector2(60, 80), 11, gravity: true);
+        // He leaves a magazine alone for two minutes once he finds no path to it, so the deck's navmesh comes first.
+        await RunTicks(Ticks(1));
         EntityUid crew = default, gun = default;
         await Server.WaitAssertion(() =>
         {
@@ -105,7 +107,7 @@ public sealed partial class WGCrewTest
             Server.System<SharedTransformSystem>().SetCoordinates(magazine!.Value, new EntityCoordinates(deck, new Vector2(3.5f, 2.5f)));
             Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(crew, gun), Is.True);
             Assert.That(Server.System<MobInventorySystem>().GetAmmo(gun), Is.Zero, "Precondition: the pistol is empty");
-            SpawnGodmodeHostile(deck, new Vector2(7.5f, 2.5f));
+            PointOut(crew, SpawnGodmodeHostile(deck, new Vector2(7.5f, 2.5f)));
         });
 
         var inventory = Server.System<MobInventorySystem>();
@@ -132,9 +134,19 @@ public sealed partial class WGCrewTest
         return crew;
     }
 
-    private void SpawnGodmodeHostile(EntityUid deck, Vector2 position)
+    private EntityUid SpawnGodmodeHostile(EntityUid deck, Vector2 position)
     {
         var hostile = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, position));
         Server.System<GodmodeSystem>().EnableGodmode(hostile);
+        return hostile;
+    }
+
+    /// <summary>
+    /// Tells a crewman of a hostile, for a test of what he does about one. An idle crewman strolls and turns at random, and
+    /// one standing still behind his back can go unnoticed for longer than such a test runs.
+    /// </summary>
+    private void PointOut(EntityUid crew, EntityUid hostile)
+    {
+        Server.System<MobSensesSystem>().Report(crew, hostile);
     }
 }

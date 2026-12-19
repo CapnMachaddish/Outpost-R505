@@ -29,6 +29,8 @@ public sealed class AbilitiesTest
             LimbsTest.LayDeck(pair, map);
             crewman = LimbsTest.SpawnCrewman(pair, LimbsTest.At(map, 0, 0));
             slasher = entMan.SpawnEntity("WGRemadeSlasher", LimbsTest.At(map, 10, 0));
+            // Start in charge range, before a stroll takes it elsewhere.
+            entMan.System<WGAbilitySystem>().KeepTarget(slasher, crewman);
         });
 
         var system = entMan.System<WGAbilitySystem>();

@@ -12,7 +12,6 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Server.NPC.Components;
-using Content.Server.Damage.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -58,6 +57,8 @@ public sealed partial class WGCrewTest
     {
         var deck = await CreateDeck(new Vector2(20, 20), 11, gravity: true);
         var other = await CreateDeck(new Vector2(33, 20), 5, gravity: true);
+        // A hostile he was told of and finds no path to is forgotten, so the deck's navmesh comes first.
+        await RunTicks(Ticks(1));
         EntityUid crew = default, hostile = default, loose = default;
         await Server.WaitAssertion(() =>
         {
@@ -76,8 +77,8 @@ public sealed partial class WGCrewTest
                 if (slots.TryEject(loose, name, null, out var item))
                     SEntMan.DeleteEntity(item.Value);
             }
-            hostile = SEntMan.SpawnAtPosition(Hostile, new EntityCoordinates(deck, new Vector2(7.5f, 2.5f)));
-            Server.System<GodmodeSystem>().EnableGodmode(hostile);
+            hostile = SpawnGodmodeHostile(deck, new Vector2(7.5f, 2.5f));
+            PointOut(crew, hostile);
         });
         await WaitUntil(() => SEntMan.HasComponent<NPCMeleeCombatComponent>(crew), 300, () => Describe(crew));
         await Server.WaitAssertion(() =>
