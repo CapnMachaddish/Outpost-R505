@@ -343,7 +343,7 @@ wg-contract-pdv-faction-rivals = Rival raiders on Dynasty ground
 wg-contract-pdv-faction-rivals-brief = Two independent raiders are hunting about {$km} km from Helios. Drive them out of Dynasty space. PDV members only. Paid in thalers and data chits.
 
 wg-contract-pdv-faction-armoury = Stores for the Helios armoury
-wg-contract-pdv-faction-armoury-brief = The Quartermaster wants {$goods}. Fill the manifest parcel and carry it aboard Helios. Dynasty crews only. Paid in thalers and data chits. The UN fleet will remember who armed the Vanguard.
+wg-contract-pdv-faction-armoury-brief = The Quartermaster wants {$goods}. Fill the manifest parcel and carry it aboard Helios. Dynasty crews only. Paid in thalers and data chits.
 
 wg-contract-pdv-faction-salvage = Plunder recovery
 wg-contract-pdv-faction-salvage-brief = A freighter's wreck is drifting about {$km} km from Helios. Its cargo manifest says where the rest of the convoy went. Bring it to Helios. Dynasty crews only. Paid in thalers and data chits.
@@ -554,7 +554,7 @@ wg-contract-pdv-faction-contraband-brief = A Camelot fence has {$count} crates w
 wg-contract-pdv-faction-strongbox = Strongbox from Central
 wg-contract-pdv-faction-strongbox-brief = A sealed strongbox is waiting at {$origin} for whoever knows to ask for it. Bring it to Helios, {$km} km away, and don't let the Marshals see you carry it. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-black-market = Black market stock
-wg-contract-pdv-faction-black-market-brief = The Helios market is running low. The Quartermaster wants {$goods}. Fill the manifest parcel and carry it aboard Helios. Dynasty crews only. Paid in thalers and data chits. The UN keeps count of who arms the Dynasty.
+wg-contract-pdv-faction-black-market-brief = The Helios market is running low. The Quartermaster wants {$goods}. Fill the manifest parcel and carry it aboard Helios. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-picket = Picket the approaches
 wg-contract-pdv-faction-picket-brief = Fly the picket: pass within range of {$count} points around Helios, so the Quartermaster knows the approaches are clear. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-wreck-strip = Strip a UN wreck

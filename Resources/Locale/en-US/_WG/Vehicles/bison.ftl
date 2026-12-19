@@ -9,7 +9,7 @@ ent-CMUCargoCarrierDebris = Bison cargo carrier fragment
 ent-CMUCargoCarrierDebrisSide = Bison cargo carrier side fragment
     .desc = A torn section of the Bison's wheel housing with no salvage value.
 ent-CMUCargoCarrierDebrisHood = Bison cargo carrier hood fragment
-    .desc = A twisted section of the Bison's armored hood with no salvage value.
+    .desc = A twisted section of the Bison's armoured hood with no salvage value.
 ent-CMUCargoCarrierDebrisBumper = Bison cargo carrier bumper fragment
     .desc = A battered section of the Bison's bumper with no salvage value.
 

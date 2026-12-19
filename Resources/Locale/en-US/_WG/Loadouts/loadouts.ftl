@@ -8,7 +8,7 @@ wg-loadout-name-label = Name for this role
 wg-loadout-name-placeholder = Same as character
 wg-loadout-name-placeholder-dataset = Random if empty
 
-wg-loadout-kit-heading = Your kit
+wg-loadout-kit-heading = Your loadout
 wg-loadout-category-clothing = Clothing
 wg-loadout-category-headface = Head & face
 wg-loadout-category-bags = Bags & ID

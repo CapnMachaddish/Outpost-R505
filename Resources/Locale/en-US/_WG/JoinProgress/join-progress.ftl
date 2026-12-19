@@ -19,7 +19,7 @@ join-console-exit = EXIT
 join-console-link = LINK  PING { $ping } MS | RX { $received } | TX { $sent } | FILES { $transport }
 join-console-transport-unknown = UNKNOWN
 join-console-transport-game = GAME LINK
-join-console-transport-socket = FILE SOCKET
+join-console-transport-socket = FAST FILE CHANNEL
 
 join-console-channel-row = { $tag } FAST FILE CHANNEL: { $result }
 join-console-channel-GameConnection = OFF ON THIS SERVER

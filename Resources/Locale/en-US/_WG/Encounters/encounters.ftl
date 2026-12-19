@@ -295,7 +295,7 @@ wg-encounter-name-pdv-backup = Dynasty patrol {$designation} under attack
 wg-encounter-announce-pdv-backup = Any vessel, any vessel, this is {$name}. Federation fighters have jumped us and we are outgunned. Requesting immediate backup. The Vanguard repays its debts, and with interest.
 wg-encounter-reward-thanks-pdv = All vessels that answered our call: the Vanguard thanks you, and the Sultan remembers. Payment has been made.
 wg-encounter-announce-pdv-backup-reavers = Any vessel, any vessel, this is {$name}. Reaver raiders have jumped us and we are outgunned. Requesting immediate backup. The Vanguard repays its debts, and with interest.
-wg-encounter-announce-pdv-frigate-reavers = All vessels, all vessels, this is {$name}. A Reaver pack is on us from every side and we are taking hits faster than we can answer them. Any armed vessel, engage the Reavers. The Vanguard repays its debts, and with interest.
+wg-encounter-announce-pdv-frigate-reavers = All vessels, all vessels, this is {$name}. A Reaver pack is on us from every side and we are taking hits faster than we can answer them. Any armed vessel, engage the Reavers.
 wg-encounter-announce-pdv-capital-reavers = All vessels, all vessels, this is {$name}. A Reaver war band has thrown itself at us and our screens are failing. Any armed vessel, engage the Reavers. The Sultan does not forget a debt.
 wg-encounter-name-skirmish-navies = Rival patrols {$designation}
 wg-encounter-announce-skirmish-navies = Traffic control to all vessels: {$name}. A TSF patrol and a Dynasty patrol have met in open space and are about to trade fire. Neither is taking calls. Keep clear, unless you mean to take a side.
@@ -327,7 +327,7 @@ wg-encounter-announce-fleet-battle = GAMMA ALERT. Traffic control to all vessels
 
 # Capitals under attack
 wg-encounter-name-capital = TSF capital ship {$designation} under attack
-wg-encounter-announce-capital = Mayday, mayday, all vessels, this is {$name}. A pirate flotilla has us surrounded, raiders and fighters from every quarter, and they are boarding our wounded sections. Any armed vessel in the sector, engage the pirates. The Federation will remember who came.
+wg-encounter-announce-capital = Mayday, mayday, all vessels, this is {$name}. A pirate flotilla has us surrounded, raiders and fighters from every quarter, and they are boarding our wounded sections. Any armed vessel in the sector, engage the pirates.
 wg-encounter-name-pdv-capital = Dynasty capital ship {$designation} under attack
 wg-encounter-announce-pdv-capital = All vessels, all vessels, this is {$name}. A Federation strike wing has thrown itself at us and our screens are failing. Any armed vessel, engage the Federation. The Sultan does not forget a debt.
 
@@ -335,7 +335,7 @@ wg-encounter-announce-pdv-capital = All vessels, all vessels, this is {$name}. A
 wg-encounter-name-supercapital = TSF supercapital {$designation} under attack
 wg-encounter-announce-supercapital = Mayday, mayday, all vessels, this is {$name}. The whole pirate flotilla has fallen on the Chengdu: heavies, raiders and fighters from every quarter, and our screens are going. This is the Federation's last carrier. Every armed vessel in the sector, engage the pirates. The Federation will not forget who came.
 wg-encounter-name-pdv-supercapital = Dynasty supercapital {$designation} under attack
-wg-encounter-announce-pdv-supercapital = All vessels, all vessels, this is {$name}. A Federation strike force has fallen on the Jupiter with everything it has and our screens are failing. This is the Vanguard's flagship. Every armed vessel in the sector, engage the Federation. The Sultan does not forget a debt, and she will not forget this.
+wg-encounter-announce-pdv-supercapital = All vessels, all vessels, this is {$name}. A Federation strike force has fallen on the Jupiter with everything it has and our screens are failing. This is the Vanguard's flagship. Every armed vessel in the sector, engage the Federation.
 
 # Supercapital fleet battle
 wg-encounter-name-fleet-battle-large = Grand fleet action {$designation}

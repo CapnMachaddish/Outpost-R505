@@ -113,6 +113,6 @@ wg-helios-ruin-last-log = [bold]HELIOS II. Final entry.[/bold]
 
     Let whoever reads this know what was here. This was a fortress of the Phaethon Dynasty. It held four hundred souls, a fleet, a chapel, and a wall of names going back to the landing. All of it stood, and none of it was ever taken.
 
-    We were not beaten. We were left where nothing holds.
+    We were left where nothing holds.
 
     She told us to hold. We held.

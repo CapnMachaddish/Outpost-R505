@@ -26,7 +26,7 @@ rmc-xeno-dancer-description = You trade your spit, acid ball, acid spray, corros
    - Tail Lance, which can be used as a normal tail stab or one that has 1/3rd the cooldown, much less damage, but ignores armor.
    - Impale an enemy for your base slash damage and pierce some armor, hitting twice on marked.
    - Trip an enemy to disarm them, or stun them if marked.
-   - Cause critical marks on nearby enemies if you crit or kill an enemy. These act like normal marks, but impale and tail trip will have no cooldown if used on a critical marked enemy. Additionally, hitting an critical marked enemy with your slash or tail lash will end the cooldowns of both impale and tail trip.
+   - Cause critical marks on nearby enemies if you crit or kill an enemy. These act like normal marks, but impale and tail trip will have no cooldown if used on a critical marked enemy. Hitting a critical marked enemy with your slash or tail lash ends the cooldowns of both impale and tail trip.
    - Gain a temporary speed boost that allows you to move through enemies and allies, as well as dodge every 3rd projectile instead of every 6th.
 rmc-xeno-dancer-popup = A performance fit for a Queen, this one will become my instrument of death.
 
@@ -73,7 +73,7 @@ rmc-xeno-gardener-description = You trade your choice of resin secretions, corro
 rmc-xeno-gardener-popup = The glory of gardening: hands in the weeds, head in the dark, heart with resin.
 
 rmc-xeno-healer-name = Healer
-rmc-xeno-healer-description = You lose your choice of resin secretions, a chunk of your slash damage, and you will experience a slighty-increased difficulty in tackling hosts in exchange for strong pheromones, and the ability to heal your sisters wounds.
+rmc-xeno-healer-description = You lose your choice of resin secretions, a chunk of your slash damage, and you will experience a slightly increased difficulty in tackling hosts in exchange for strong pheromones, and the ability to heal your sisters wounds.
     You gain the ability to:
     - Plant up to 3 lesser resin fruits
     - Heal sisters by using plasma and some of your health.
@@ -85,7 +85,7 @@ rmc-xeno-resin-whisperer-description = You lose:
   - Your ability to secrete thick resin
   - Your ability to reinforce resin secretions
   - Your ability to plant weed nodes outside of weeds
-  - A fifth of your plasma reserves to.
+  - A fifth of your plasma reserves.
   You gain the ability to:
   - Remotely place resin secretions including weed nodes up to a distance of twelve paces!
   - Enhance your vision and gain a stronger connection to the resin.
@@ -103,7 +103,7 @@ rmc-xeno-steelcrest-name = Steelcrest
 rmc-xeno-steelcrest-description = You trade your tail sweep and a small amount of slash damage for increased headbutt damage and fortified mobility to become a moving tank.
    You gain the ability to:
    - Move while fortified. Being fortified gives less armor and more directional armor, and no longer protects you from explosion stun.
-   - Headbutt while fortified. Headbutt doesn't lose damage and keeps it's higher range with high knockback.
+   - Headbutt while fortified. Headbutt doesn't lose damage and keeps its higher range with high knockback.
    - Soak in damage for 6 seconds for a small heal that also refreshes your tail slam.
 rmc-xeno-steelcrest-popup = This one, like my will, is indomitable. It will become my steel crest against all that defy me.
 

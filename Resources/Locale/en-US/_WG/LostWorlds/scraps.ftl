@@ -108,7 +108,7 @@ wg-lost-worlds-scrap-vorago-manifest = [italic]Manifest of a Union fuel tender, 
 
 wg-lost-worlds-scrap-silva-lane = [italic]Field notes, United Nations survey party, Silva.[/italic]
 
-    Yesterday we cut a lane down to the river with the saws. This morning the lane had grown over again. That is not what troubles me.
+    Yesterday we cut a lane down to the river with the saws. This morning the lane had grown over again.
 
     What troubles me is that the new growth carries our blaze marks, and the paint on them has already weathered.
 
@@ -122,7 +122,7 @@ wg-lost-worlds-scrap-pallor-storms = [italic]Spoken record, transcribed. The spe
 
     The pale giant has two storms, and they have not moved since we began to watch. Storms move. I have watched weather all my life, and I have never known one to stay.
 
-    I do not think they are storms. I think they are the two places where something is leaning on that world from the other side.
+    I think they are the two places where something is leaning on that world from the other side.
 
 wg-lost-worlds-scrap-vestigia-coast = [italic]Surveyor's slate.[/italic]
 
@@ -180,7 +180,7 @@ wg-lost-worlds-scrap-ignis-note = [italic]Prospector's note, left for whoever co
 
     Do not land there. The plates move. I watched one go under with our lander on it, in the time it takes to light a pipe.
 
-    From orbit, the bright seams look narrow enough to step across. They are not seams. They are the places where it opens.
+    From orbit, the bright seams look narrow enough to step across. They are the places where it opens.
 
 wg-lost-worlds-scrap-amoena-letter = [italic]Settler's letter, never sent.[/italic]
 
