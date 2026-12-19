@@ -38,8 +38,8 @@ public sealed class WGOrdnanceTest
         EntityUid station = default;
         await server.WaitAssertion(() =>
         {
-            var terminal = entities.SpawnEntity("WGOrdnanceTerminalPDV", map.GridCoords);
-            var beacon = entities.SpawnEntity("WGOrdnanceBeaconTactical", map.GridCoords);
+            var terminal = entities.SpawnAttachedTo("WGOrdnanceTerminalPDV", map.GridCoords);
+            var beacon = entities.SpawnAttachedTo("WGOrdnanceBeaconTactical", map.GridCoords);
             var purchased = new WGVehicleShopPurchasedEvent(EntityUid.Invalid, terminal);
             entities.EventBus.RaiseLocalEvent(beacon, ref purchased);
             var comp = entities.GetComponent<WGOrdnanceBeaconComponent>(beacon);

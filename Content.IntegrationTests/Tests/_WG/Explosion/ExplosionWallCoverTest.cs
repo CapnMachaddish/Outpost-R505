@@ -122,9 +122,9 @@ public sealed class ExplosionWallCoverTest
             await pair.Server.WaitPost(() =>
             {
                 if (wall != null)
-                    em.SpawnEntity(wall, new EntityCoordinates(grid, WallPos));
-                behind = em.SpawnEntity(Body, new EntityCoordinates(grid, Behind));
-                inFront = em.SpawnEntity(Body, new EntityCoordinates(grid, InFront));
+                    em.SpawnAttachedTo(wall, new EntityCoordinates(grid, WallPos));
+                behind = em.SpawnAttachedTo(Body, new EntityCoordinates(grid, Behind));
+                inFront = em.SpawnAttachedTo(Body, new EntityCoordinates(grid, InFront));
                 Explode(pair, grid, 60f);
             });
             await pair.RunTicksSync(10);
@@ -147,8 +147,8 @@ public sealed class ExplosionWallCoverTest
             EntityUid behind = default;
             await pair.Server.WaitPost(() =>
             {
-                em.SpawnEntity(Wall, new EntityCoordinates(grid, WallPos));
-                behind = em.SpawnEntity(Body, new EntityCoordinates(grid, Behind));
+                em.SpawnAttachedTo(Wall, new EntityCoordinates(grid, WallPos));
+                behind = em.SpawnAttachedTo(Body, new EntityCoordinates(grid, Behind));
                 Explode(pair, grid, 1500f);
             });
             await pair.RunTicksSync(60);
@@ -172,10 +172,10 @@ public sealed class ExplosionWallCoverTest
             await pair.Server.WaitPost(() =>
             {
                 if (wall != null)
-                    em.SpawnEntity(wall, new EntityCoordinates(grid, WallPos));
-                behind = em.SpawnEntity(Body, new EntityCoordinates(grid, Behind));
-                inFront = em.SpawnEntity(Body, new EntityCoordinates(grid, InFront));
-                var bomb = em.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(burst, 0.5f)));
+                    em.SpawnAttachedTo(wall, new EntityCoordinates(grid, WallPos));
+                behind = em.SpawnAttachedTo(Body, new EntityCoordinates(grid, Behind));
+                inFront = em.SpawnAttachedTo(Body, new EntityCoordinates(grid, InFront));
+                var bomb = em.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(burst, 0.5f)));
                 em.System<ExplosionSystem>().QueueExplosion(bomb, Type, 5f, 1f, 1f, tileBreakScale: 0f);
                 em.DeleteEntity(bomb);
             });
@@ -214,19 +214,19 @@ public sealed class ExplosionWallCoverTest
                     for (var y = -1; y <= 1; y++)
                     {
                         if ((x, y) is not ((0, 0) or (1, 0)))
-                            em.SpawnEntity(Wall, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
+                            em.SpawnAttachedTo(Wall, new EntityCoordinates(grid, new Vector2(x + 0.5f, y + 0.5f)));
                     }
                 }
 
-                var blocker = em.SpawnEntity(first, new EntityCoordinates(grid, WallPos));
+                var blocker = em.SpawnAttachedTo(first, new EntityCoordinates(grid, WallPos));
                 if (second != null)
-                    em.SpawnEntity(second, new EntityCoordinates(grid, WallPos));
+                    em.SpawnAttachedTo(second, new EntityCoordinates(grid, WallPos));
                 if (godmode)
                     em.System<GodmodeSystem>().EnableGodmode(blocker);
                 if (takenOff)
                     em.System<GodmodeSystem>().DisableGodmode(blocker);
 
-                inside = em.SpawnEntity(Body, new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+                inside = em.SpawnAttachedTo(Body, new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
                 Explode(pair, grid, 1500f);
             });
             await pair.RunTicksSync(60);

@@ -48,7 +48,7 @@ public sealed class XenoRosterTest
             {
                 Assert.That(proto.Categories.Any(c => c.ID == Category), $"{proto.ID} should be in the {Category} category.");
 
-                var uid = entities.SpawnEntity(proto.ID, map.GridCoords);
+                var uid = entities.SpawnAttachedTo(proto.ID, map.GridCoords);
                 Assert.That(entities.TryGetComponent(uid, out XenoComponent? xeno), $"{proto.ID} should have XenoComponent.");
                 Assert.That(hives.GetHive(uid), Is.Not.Null, $"{proto.ID} should be in a hive.");
 

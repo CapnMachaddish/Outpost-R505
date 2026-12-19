@@ -41,7 +41,7 @@ public sealed class WolfmedArrestCollapseTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         return (s, body);

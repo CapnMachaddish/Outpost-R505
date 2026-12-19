@@ -27,14 +27,14 @@ public sealed class WGSalvagedFlatpackPriceTest
             var entMan = server.EntMan;
             var pricing = server.System<PricingSystem>();
 
-            var pack = entMan.SpawnEntity("WGSalvagedFlatpack", map.GridCoords);
+            var pack = entMan.SpawnAttachedTo("WGSalvagedFlatpack", map.GridCoords);
             server.System<FlatpackSystem>().SetupSalvagedFlatpack(pack, Turret, "salvaged pinhole", "salvaged pinhole");
             var packPrice = pricing.GetPrice(pack);
             var listPrice = pricing.GetEstimatedPrice(server.ProtoMan.Index<EntityPrototype>(Turret));
             Assert.That(packPrice, Is.GreaterThan(0).And.LessThan(listPrice),
                 "A salvaged flatpack should sell for a share of its gun's price.");
 
-            var turret = entMan.SpawnEntity(Turret, map.GridCoords);
+            var turret = entMan.SpawnAttachedTo(Turret, map.GridCoords);
             var unpacked = new WGFlatpackUnpackedEvent(turret);
             entMan.EventBus.RaiseLocalEvent(pack, ref unpacked);
 

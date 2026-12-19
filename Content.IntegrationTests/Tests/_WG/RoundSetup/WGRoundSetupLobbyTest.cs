@@ -464,7 +464,7 @@ public sealed partial class WGRoundSetupLobbyTest
             Assert.That(player.AttachedEntity, Is.Null, "An unready player must remain available to set up their start.");
             if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
             {
-                var host = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                var host = server.EntMan.Spawn(null, MapCoordinates.Nullspace);
                 server.EntMan.AddComponent<StationSectorServiceHostComponent>(host);
             }
             vessel = server.System<WGShipScenarioSystem>().GetVessels().Single(entry => entry.Id == "Guppy");
@@ -830,7 +830,7 @@ public sealed partial class WGRoundSetupLobbyTest
             await server.WaitAssertion(() =>
             {
                 Assert.That(server.System<WGCrashScenarioSystem>().TryGetSpawn(id, out var spawn), Is.True);
-                var speaker = server.EntMan.SpawnEntity("WGWallmountShipPaSpeaker", spawn);
+                var speaker = server.EntMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", spawn);
                 server.EntMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
             });
             await ConnectAs("WGCrashRejoinGuest");
@@ -1206,9 +1206,9 @@ public sealed partial class WGRoundSetupLobbyTest
         await server.WaitAssertion(() =>
         {
             server.System<GameTicker>().StartRound(force: true);
-            ship = server.EntMan.SpawnEntity("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
+            ship = server.EntMan.Spawn("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
             server.EntMan.AddComponent<ExtraShuttleInformationComponent>(ship);
-            scenario = server.EntMan.SpawnEntity("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
+            scenario = server.EntMan.Spawn("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
             server.EntMan.AddComponent<WGShipScenarioStationComponent>(scenario);
             var setup = server.System<WGRoundSetupSystem>();
             Assert.That(setup.CanSpawnOnStation(pair.Player!, ship), Is.False);
@@ -1249,7 +1249,7 @@ public sealed partial class WGRoundSetupLobbyTest
             server.System<GameTicker>().StartRound(force: true);
             if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
             {
-                var host = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                var host = server.EntMan.Spawn(null, MapCoordinates.Nullspace);
                 server.EntMan.AddComponent<StationSectorServiceHostComponent>(host);
             }
             vessel = server.System<WGShipScenarioSystem>().GetVessels().Single(entry => entry.Id == "Guppy");

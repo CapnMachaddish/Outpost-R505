@@ -25,7 +25,7 @@ public sealed class HomesteadTestCommandTest
         {
             // The test ground stands on a world of its own.
             server.CfgMan.SetCVar(Content.Shared._WG.CCVar.PlanetCVars.PlanetNetworks, true);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
             server.ConsoleHost.ExecuteCommand(pair.Player, "wghomesteadtest");
         });

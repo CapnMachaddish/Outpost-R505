@@ -51,8 +51,8 @@ public sealed class SyntheticSurgeryTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var biotypes = SEntMan.System<WGBiotypeSystem>();
-            var organic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var synthetic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var organic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var synthetic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(synthetic,
                 HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic));
 
@@ -93,7 +93,7 @@ public sealed class SyntheticSurgeryTest : WolfmedGameTest
 
         var pain = SEntMan.System<PainSystem>();
         var before = pain.GetRawPain(torso);
-        var step = SEntMan.SpawnEntity(StepProto, coords);
+        var step = SEntMan.SpawnAttachedTo(StepProto, coords);
         var ev = new SurgeryStepEvent(patient, patient, torso, new List<EntityUid>(), step);
         SEntMan.EventBus.RaiseLocalEvent(step, ref ev);
 

@@ -34,10 +34,10 @@ public sealed class WGRadCollectorArmorTest
 
         await server.WaitAssertion(() =>
         {
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             Assert.That(collector.Shielded(ipc, 10f), Is.EqualTo(10f).Within(0.01f), "A bare chassis was shielded.");
 
-            var suit = entities.SpawnEntity("WGRadCollectorTestSuit", map.GridCoords);
+            var suit = entities.SpawnAttachedTo("WGRadCollectorTestSuit", map.GridCoords);
             Assert.That(inventory.TryEquip(ipc, suit, "outerClothing", silent: true, force: true), "The suit didn't go on.");
             Assert.Multiple(() =>
             {

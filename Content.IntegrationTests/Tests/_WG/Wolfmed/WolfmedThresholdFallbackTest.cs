@@ -38,7 +38,7 @@ public sealed class WolfmedThresholdFallbackTest : WolfmedGameTest
             var damageable = entities.System<DamageableSystem>();
             var mobState = entities.System<MobStateSystem>();
             var thresholds = entities.System<MobThresholdSystem>();
-            var mob = entities.SpawnEntity("MobMouse", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobMouse", map.GridCoords);
 
             Assert.That(entities.HasComponent<WoundHostComponent>(mob), Is.False,
                 "MobMouse must stay a non-wound-host for this guard to mean anything.");

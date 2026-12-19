@@ -228,7 +228,7 @@ public sealed class AugmentPurchaseTest
         {
             for (byte n = 0; n < 2; n++)
             {
-                var part = server.EntMan.SpawnEntity("WGAugmentLeftLeg", map.GridCoords);
+                var part = server.EntMan.SpawnAttachedTo("WGAugmentLeftLeg", map.GridCoords);
                 server.EntMan.EnsureComponent<WGAugmentPaidComponent>(part).Augments["WGTestPricedLeftLeg"] =
                     new WGAugmentMark(new WGAugmentOwner(userId, slot), part, n);
             }

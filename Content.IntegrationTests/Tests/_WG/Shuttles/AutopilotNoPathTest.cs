@@ -52,7 +52,7 @@ public sealed class AutopilotNoPathTest
         await server.WaitAssertion(() =>
         {
             var console = FindShuttleConsole(entMan, hull);
-            pilot = helm ? console : entMan.SpawnEntity(null, new EntityCoordinates(hull, new Vector2(3.5f, 3.5f)));
+            pilot = helm ? console : entMan.SpawnAttachedTo(null, new EntityCoordinates(hull, new Vector2(3.5f, 3.5f)));
 
             // Steered directly, so the planner neither sleeps nor ends the trip for its own reasons.
             var target = new EntityCoordinates(map.MapUid, new Vector2(2000f, 0f));

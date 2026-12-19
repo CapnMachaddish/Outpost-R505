@@ -90,7 +90,7 @@ public sealed class WGCensus
 /// gauges, the log and <c>wg_entcensus</c>. What there is of each prototype is also kept as it changes, in
 /// <see cref="Flow"/>.
 /// </summary>
-public sealed class WGEntityCensusSystem : EntitySystem
+public sealed partial class WGEntityCensusSystem : EntitySystem
 {
     /// <summary>Prototypes and grids kept in gauges and the log.</summary>
     private const int Top = 40;
@@ -324,7 +324,7 @@ public sealed class WGEntityCensusSystem : EntitySystem
             return known;
 
         _names.Clear();
-        foreach (var component in EntityManager.GetComponents(uid))
+        foreach (var component in AllComps(uid))
         {
             var name = _factory.GetComponentName(component.GetType());
             if (!Plumbing.Contains(name))

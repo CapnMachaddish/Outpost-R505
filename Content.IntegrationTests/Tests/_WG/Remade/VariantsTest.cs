@@ -88,7 +88,7 @@ public sealed class VariantsTest
             var x = -9;
             foreach (var (variant, _) in Variants)
             {
-                mobs[variant] = entMan.SpawnEntity(variant, WGRemadeDirectorTest.At(map, x, 4));
+                mobs[variant] = entMan.SpawnAttachedTo(variant, WGRemadeDirectorTest.At(map, x, 4));
                 x += 3;
             }
         });
@@ -190,7 +190,7 @@ public sealed class VariantsTest
 
         await server.WaitPost(() =>
         {
-            corpse = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            corpse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
         });
 
@@ -234,7 +234,7 @@ public sealed class VariantsTest
             var tags = pair.Server.EntMan.System<TagSystem>();
             for (var x = from; x <= to; x++)
             {
-                var rail = pair.Server.EntMan.SpawnEntity("Railing", WGRemadeDirectorTest.At(map, x, 5));
+                var rail = pair.Server.EntMan.SpawnAttachedTo("Railing", WGRemadeDirectorTest.At(map, x, 5));
                 if (asWall)
                     tags.AddTag(rail, "Wall");
 
@@ -265,7 +265,7 @@ public sealed class VariantsTest
         // From wall to wall, so there is no way round, and missed by the navmesh, so steering walks it straight into one.
         await FreezeNavmesh(pair, map);
         var rails = await RailingLine(pair, map, -22, 22, false);
-        await server.WaitPost(() => remade = entMan.SpawnEntity("WGRemadeSlasher", WGRemadeDirectorTest.At(map, 0, 9)));
+        await server.WaitPost(() => remade = entMan.SpawnAttachedTo("WGRemadeSlasher", WGRemadeDirectorTest.At(map, 0, 9)));
 
         await WGRemadeDirectorTest.RunUntil(pair, () => LimbsTest.Total(pair, crewman) > 1f, 90);
 
@@ -307,7 +307,7 @@ public sealed class VariantsTest
         var start = WGRemadeDirectorTest.At(map, 0, 9);
         await server.WaitPost(() =>
         {
-            slasher = entMan.SpawnEntity("WGRemadeSlasher", start);
+            slasher = entMan.SpawnAttachedTo("WGRemadeSlasher", start);
             // Head for him at once, before a stroll takes it the other way.
             entMan.System<WGAbilitySystem>().KeepTarget(slasher, crewman);
         });
@@ -319,7 +319,7 @@ public sealed class VariantsTest
         {
             Assert.That(rails.Any(rail => entMan.Deleted(rail)), Is.False, "a slasher broke a wall.");
             entMan.DeleteEntity(slasher);
-            brute = entMan.SpawnEntity("WGRemadeBruteFlesh", start);
+            brute = entMan.SpawnAttachedTo("WGRemadeBruteFlesh", start);
             entMan.System<WGAbilitySystem>().KeepTarget(brute, crewman);
         });
 

@@ -81,7 +81,8 @@ public sealed class NumobPatternTest
             await server.WaitAssertion(() =>
             {
                 var debug = em.System<NumobDebugSystem>();
-                Assert.That(debug.Explain(mob), Is.EqualTo(debug.Explain(mob)));
+                var explained = debug.Explain(mob);
+                Assert.That(debug.Explain(mob), Is.EqualTo(explained));
                 Assert.That(Escaping(), Is.True, debug.Explain(mob) + debug.Describe((mob, em.GetComponent<NumobComponent>(mob))));
                 ReportPlan();
                 em.DeleteEntity(threat);
@@ -333,7 +334,7 @@ public sealed class NumobPatternTest
         {
             var a = NumobTestKit.Mob(em, "WGPatternDragon", map.GridCoords, awake: true);
             var b = NumobTestKit.Mob(em, "WGPatternDragon", map.GridCoords, awake: true);
-            var target = em.SpawnEntity("MobHuman", map.GridCoords);
+            var target = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var state = em.GetComponent<MobPatternComponent>(a);
             var other = em.GetComponent<MobPatternComponent>(b);
             var system = em.System<MobPatternSystem>();
@@ -360,7 +361,7 @@ public sealed class NumobPatternTest
             Assert.That(state.Step, Is.EqualTo(1));
             other.Ready = TimeSpan.Zero;
             system.Tick(b, target, false);
-            var replacement = em.SpawnEntity("MobHuman", map.GridCoords);
+            var replacement = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             senses.Hostile = replacement;
             other.Ready = TimeSpan.Zero;
             system.Tick(b, replacement, false);

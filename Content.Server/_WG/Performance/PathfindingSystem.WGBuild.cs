@@ -58,7 +58,7 @@ public sealed partial class PathfindingSystem
             return;
 
         var chunks = new HashSet<Vector2i>();
-        var tiles = _maps.GetAllTilesEnumerator(ent, grid);
+        var tiles = _maps.GetAllTiles(ent, grid);
         while (tiles.MoveNext(out var tile))
         {
             var local = _maps.GridTileToLocal(ent, grid, tile.Value.GridIndices);

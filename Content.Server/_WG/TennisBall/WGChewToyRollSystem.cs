@@ -14,7 +14,7 @@ namespace Content.Server._WG.TennisBall;
 /// Rolls each chew of a worn chew toy (QOL 505): nearly always a squeak or crunch, sometimes a bitten tongue, a dropped
 /// toy or a toy bitten clean through.
 /// </summary>
-public sealed class WGChewToyRollSystem : EntitySystem
+public sealed partial class WGChewToyRollSystem : EntitySystem
 {
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damage = default!;

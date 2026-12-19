@@ -38,10 +38,10 @@ public sealed class InteractionParticleTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            actor = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            held = entMan.SpawnEntity("DrinkGlass", map.GridCoords);
-            bystander = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            bystanderItem = entMan.SpawnEntity("DrinkGlass", map.GridCoords);
+            actor = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            held = entMan.SpawnAttachedTo("DrinkGlass", map.GridCoords);
+            bystander = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bystanderItem = entMan.SpawnAttachedTo("DrinkGlass", map.GridCoords);
 
             // Anything parented to the actor counts as in-hand: the interaction crosses a parent boundary.
             var xform = entMan.System<SharedTransformSystem>();
@@ -92,9 +92,9 @@ public sealed class InteractionParticleTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            actor = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            held = entMan.SpawnEntity("DrinkGlass", map.GridCoords);
-            floorItem = entMan.SpawnEntity("DrinkGlass", map.GridCoords);
+            actor = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            held = entMan.SpawnAttachedTo("DrinkGlass", map.GridCoords);
+            floorItem = entMan.SpawnAttachedTo("DrinkGlass", map.GridCoords);
 
             entMan.System<SharedTransformSystem>().SetParent(held, actor);
             server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
@@ -161,8 +161,8 @@ public sealed class InteractionParticleTest
 
         await server.WaitPost(() =>
         {
-            actor = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pullable = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            actor = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pullable = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
         });
 

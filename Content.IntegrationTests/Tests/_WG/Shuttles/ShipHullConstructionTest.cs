@@ -37,17 +37,17 @@ public sealed class ShipHullConstructionTest
         EntityUid rcdWall = default;
         await pair.Server.WaitAssertion(() =>
         {
-            console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             foreach (var prototype in new[] { "WallSolid", "Window", "Airlock" })
             {
-                var structure = em.SpawnEntity(prototype, map.GridCoords);
+                var structure = em.SpawnAttachedTo(prototype, map.GridCoords);
                 Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
                 new DeleteEntity().PerformAction(structure, null, em);
                 Assert.That(em.Deleted(structure), Is.True);
                 Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f),
                     $"Completed native deletion of {prototype} must leave healthy floor, not permanent structural damage.");
             }
-            changedWall = em.SpawnEntity("WallSolid", map.GridCoords);
+            changedWall = em.SpawnAttachedTo("WallSolid", map.GridCoords);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
             Assert.That(em.System<ConstructionSystem>().ChangeNode(changedWall, null, "girder"), Is.True);
         });
@@ -57,9 +57,9 @@ public sealed class ShipHullConstructionTest
             Assert.That(em.Deleted(changedWall), Is.True);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f),
                 "Replacing a wall with its girder through the real construction graph must revise its design capacity.");
-            rcdWall = em.SpawnEntity("WallSolid", map.GridCoords);
+            rcdWall = em.SpawnAttachedTo("WallSolid", map.GridCoords);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
-            var rcd = em.SpawnEntity("RCD", map.GridCoords);
+            var rcd = em.SpawnAttachedTo("RCD", map.GridCoords);
             var component = em.GetComponent<RCDComponent>(rcd);
             var prototype = pair.Server.ProtoMan.Index<RCDPrototype>(DeconstructProto);
             typeof(RCDComponent).GetProperty(nameof(RCDComponent.CachedPrototype))!.SetValue(component, prototype);
@@ -87,9 +87,9 @@ public sealed class ShipHullConstructionTest
         {
             var em = pair.Server.EntMan;
             var status = em.System<ShipStatusSystem>();
-            var console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var wall = em.SpawnEntity("WallSolid", map.GridCoords);
-            var secondWall = em.SpawnEntity("WallSolid", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var wall = em.SpawnAttachedTo("WallSolid", map.GridCoords);
+            var secondWall = em.SpawnAttachedTo("WallSolid", map.GridCoords);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
             var cancelled = new ConstructionBeforeDeleteEvent(null);
             em.EventBus.RaiseLocalEvent(wall, cancelled);
@@ -100,7 +100,7 @@ public sealed class ShipHullConstructionTest
             new DeleteEntity().PerformAction(secondWall, null, em);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.Zero,
                 "Removing one surviving wall intentionally must retain the other wall's combat loss on the same tile.");
-            var unsurveyed = em.SpawnEntity("WallSolid", map.GridCoords);
+            var unsurveyed = em.SpawnAttachedTo("WallSolid", map.GridCoords);
             new DeleteEntity().PerformAction(unsurveyed, null, em);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.Zero,
                 "An entity built and removed between surveys must not consume historic capacity it never supplied.");
@@ -124,8 +124,8 @@ public sealed class ShipHullConstructionTest
                 tiles.Add((new Vector2i(x, y), map.Tile.Tile));
             maps.SetTiles(map.Grid.Owner, map.Grid.Comp, tiles);
             var left = new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f));
-            var console = em.SpawnEntity("ComputerShuttle", left);
-            var wall = em.SpawnEntity("WallSolid", left);
+            var console = em.SpawnAttachedTo("ComputerShuttle", left);
+            var wall = em.SpawnAttachedTo("WallSolid", left);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
             pair.Server.CfgMan.SetCVar(CVars.GridSplitting, true);
             maps.SetTiles(map.Grid.Owner, map.Grid.Comp, new List<(Vector2i, Tile)>
@@ -139,7 +139,7 @@ public sealed class ShipHullConstructionTest
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(0.2f).Within(0.001f),
                 "Intentional removal before the fragment's first new survey must use its inherited location.");
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero, map.Tile.Tile);
-            var originalConsole = em.SpawnEntity("ComputerShuttle",
+            var originalConsole = em.SpawnAttachedTo("ComputerShuttle",
                 new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
             Assert.That(status.GetStatus(originalConsole)!.Summary.HullIntegrity, Is.EqualTo(0.6f).Within(0.001f),
                 "Restoring only the original grid's floor cannot restore the wall removed on its sibling fragment.");
@@ -158,8 +158,8 @@ public sealed class ShipHullConstructionTest
         EntityUid wall = default;
         await pair.Server.WaitAssertion(() =>
         {
-            console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
-            wall = em.SpawnEntity("WallSolidDiagonal", map.GridCoords);
+            console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            wall = em.SpawnAttachedTo("WallSolidDiagonal", map.GridCoords);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
             // Past the 500 girder threshold but short of the 600 plain destruction one.
             Hit(em, pair.Server.ProtoMan, wall, 550);
@@ -195,9 +195,9 @@ public sealed class ShipHullConstructionTest
         await pair.Server.WaitAssertion(() =>
         {
             em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
-            console = em.SpawnEntity("ComputerShuttle", At(0));
-            curtains = em.SpawnEntity("CurtainsBlack", At(0));
-            shotCurtains = em.SpawnEntity("CurtainsBlack", At(1));
+            console = em.SpawnAttachedTo("ComputerShuttle", At(0));
+            curtains = em.SpawnAttachedTo("CurtainsBlack", At(0));
+            shotCurtains = em.SpawnAttachedTo("CurtainsBlack", At(1));
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
             new DestroyEntity().PerformAction(curtains, null, em);
         });
@@ -236,9 +236,9 @@ public sealed class ShipHullConstructionTest
         await pair.Server.WaitAssertion(() =>
         {
             em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
-            console = em.SpawnEntity("ComputerShuttle", At(0));
-            deconstructed = em.SpawnEntity("MetalDoor", At(0));
-            shot = em.SpawnEntity("MetalDoor", At(1));
+            console = em.SpawnAttachedTo("ComputerShuttle", At(0));
+            deconstructed = em.SpawnAttachedTo("MetalDoor", At(0));
+            shot = em.SpawnAttachedTo("MetalDoor", At(1));
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
             // The door construction graph removes its entity with DestroyEntity, which raises no construction event.
             new DestroyEntity().PerformAction(deconstructed, null, em);
@@ -277,7 +277,7 @@ public sealed class ShipHullConstructionTest
         {
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), lattice);
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(2, 0), lattice);
-            var console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
 
             RcdRemoveTile(new Vector2i(2, 0));
@@ -294,7 +294,7 @@ public sealed class ShipHullConstructionTest
 
         void RcdRemoveTile(Vector2i index)
         {
-            var rcd = em.SpawnEntity("RCD", map.GridCoords);
+            var rcd = em.SpawnAttachedTo("RCD", map.GridCoords);
             var component = em.GetComponent<RCDComponent>(rcd);
             var prototype = pair.Server.ProtoMan.Index<RCDPrototype>(DeconstructProto);
             typeof(RCDComponent).GetProperty(nameof(RCDComponent.CachedPrototype))!.SetValue(component, prototype);
@@ -320,7 +320,7 @@ public sealed class ShipHullConstructionTest
         {
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), lattice);
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(2, 0), lattice);
-            var console = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             Assert.That(status.GetStatus(console)!.Summary.HullIntegrity, Is.EqualTo(1f));
 
             var cut = maps.GetTileRef(map.Grid.Owner, map.Grid.Comp, new Vector2i(2, 0));

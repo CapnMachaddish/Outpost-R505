@@ -87,7 +87,7 @@ public static class SlimeWorldTestKit
                 foreach (var extractId in new[] { spec.WildExtract, spec.OffshootExtract })
                 {
                     var extract = protos.Index<EntityPrototype>(extractId);
-                    Assert.That(extract.TryGetComponent<ReactiveComponent>(out var reactive, factory), Is.True);
+                    Assert.That(extract.TryComp<ReactiveComponent>(out var reactive, factory), Is.True);
                     Assert.That(reactive!.Reactions, Is.Not.Null.And.Count.EqualTo(3), $"{extractId} reacts to plasma, water and blood.");
                     foreach (var reaction in reactive.Reactions!)
                     {
@@ -99,7 +99,7 @@ public static class SlimeWorldTestKit
                         CheckEffects(protos, extractId, reaction.Effects);
                     }
 
-                    Assert.That(extract.TryGetComponent<TagComponent>(out var tags, factory), Is.True, $"{extractId} has no tags.");
+                    Assert.That(extract.TryComp<TagComponent>(out var tags, factory), Is.True, $"{extractId} has no tags.");
                     var extractTags = tags!.Tags;
                     var bounty = protos.EnumeratePrototypes<XenobiologyBountyPrototype>()
                         .Any(b => b.Entries.Any(e => e.Whitelist.Tags != null && e.Whitelist.Tags.Any(t => extractTags.Contains(t))));
@@ -366,7 +366,7 @@ public static class SlimeWorldTestKit
                 maps.SetTile(map.Grid, new Vector2i(x, y), floor);
             }
 
-            var human = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 3.5f));
+            var human = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 3.5f));
             foreach (var (breed, x) in new[] { (spec.Wild, -1.5f), (spec.Offshoot, 1.5f) })
             {
                 var adult = xeno.SpawnSlimeAt(new EntityCoordinates(map.Grid, x, 0.5f), habitat.AdultPrototype, breed)!.Value;

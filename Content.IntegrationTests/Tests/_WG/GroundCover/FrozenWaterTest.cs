@@ -50,7 +50,7 @@ public sealed class FrozenWaterTest
             GroundCoverTest.LayOpenGround(pair, map.Grid);
             waters = LayPond(pair, map.Grid);
             SetAir(pair, map, Warm);
-            mob = entMan.SpawnEntity("MobHuman", Centred(map.Grid, Centre));
+            mob = entMan.SpawnAttachedTo("MobHuman", Centred(map.Grid, Centre));
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(1));
@@ -93,7 +93,7 @@ public sealed class FrozenWaterTest
             Assert.That(friction!.MobFriction, Is.LessThan(1f));
 
             // A pickaxe breaks a hole back to water.
-            var pickaxe = entMan.SpawnEntity("Pickaxe", entMan.GetComponent<TransformComponent>(mob).Coordinates);
+            var pickaxe = entMan.SpawnAttachedTo("Pickaxe", entMan.GetComponent<TransformComponent>(mob).Coordinates);
             Assert.That(server.System<SharedHandsSystem>().TryPickup(mob, pickaxe), Is.True, "Precondition: the mob can't hold the pickaxe.");
             server.System<SharedInteractionSystem>().UserInteraction(mob, Centred(map.Grid, Centre), centre);
         });
@@ -212,7 +212,7 @@ public sealed class FrozenWaterTest
         // Someone arrives: water first seen in a cold spell is frozen already.
         await server.WaitPost(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", Centred(map.Grid, new Vector2i(4, 4)));
+            var mob = entMan.SpawnAttachedTo("MobHuman", Centred(map.Grid, new Vector2i(4, 4)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -249,7 +249,7 @@ public sealed class FrozenWaterTest
             for (var y = PondMin.Y; y < PondMin.Y + 7; y++)
             {
                 var tile = new Vector2i(x, y);
-                waters[tile] = pair.Server.EntMan.SpawnEntity(Water, Centred(grid, tile));
+                waters[tile] = pair.Server.EntMan.SpawnAttachedTo(Water, Centred(grid, tile));
             }
         }
 

@@ -101,8 +101,8 @@ public sealed class AugmentCombatImplantsTest
             }));
 
             // A saved profile has been through the same validation.
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob,
                 HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(cyber).WithAugmentImplants(fitted));
             shieldHand = Part(BodyPartType.Hand, BodyPartSymmetry.Left);
@@ -197,7 +197,7 @@ public sealed class AugmentCombatImplantsTest
                          ("WeaponPistolHawk4", false), ("WeaponSubMachineGunDrozd", false), ("WeaponRifleAk", true),
                      })
             {
-                var gun = entities.SpawnEntity(gunProto, map.GridCoords);
+                var gun = entities.SpawnAttachedTo(gunProto, map.GridCoords);
                 Assert.That(hands.TryPickupAnyHand(mob, gun), $"No hand took {gunProto}.");
                 Assert.That(Refused(gun), Is.EqualTo(refused), $"{gunProto} is wrongly allowed or refused beside the raised shield.");
                 entities.DeleteEntity(gun);
@@ -255,7 +255,7 @@ public sealed class AugmentCombatImplantsTest
 
             // A bolt that drains it is still stopped, and the shield folds away until it has recharged.
             shield.Charge = 1;
-            var bolt = entities.SpawnEntity("WGShoulderCannonBolt", new EntityCoordinates(map.MapUid, position + facing * 2));
+            var bolt = entities.SpawnAttachedTo("WGShoulderCannonBolt", new EntityCoordinates(map.MapUid, position + facing * 2));
             physics.SetLinearVelocity(bolt, -facing * 10);
             var shot = new ProjectileReflectAttemptEvent(bolt, entities.GetComponent<ProjectileComponent>(bolt), false);
             entities.EventBus.RaiseLocalEvent(mob, ref shot);
@@ -327,7 +327,7 @@ public sealed class AugmentCombatImplantsTest
                 [WGAugmentSlot.LeftArm] = new("WGAugmentCyberLeftArm", "WGAugmentStyleCyborg"),
                 [WGAugmentSlot.RightArm] = new("WGAugmentCyberRightArm", "WGAugmentStyleCyborg"),
             };
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob, HumanoidCharacterProfile
                 .DefaultWithSpecies("Human").WithAugments(cyber)
                 .WithAugmentImplants(new WGAugmentPick[] { "WGAugmentLeftArmLaser", "WGAugmentRightArmLaser" }));

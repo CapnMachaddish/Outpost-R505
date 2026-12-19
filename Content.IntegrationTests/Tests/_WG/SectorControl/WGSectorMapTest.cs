@@ -422,7 +422,7 @@ public sealed class WGSectorMapTest : WGSectorTestBase
         {
             var minds = SEntMan.System<SharedMindSystem>();
             minds.WipeMind(ServerSession.ContentData()?.Mind);
-            ghost = SEntMan.SpawnEntity("MobObserver", new EntityCoordinates(MapData.MapUid, open));
+            ghost = SEntMan.SpawnAttachedTo("MobObserver", new EntityCoordinates(MapData.MapUid, open));
             netGhost = SEntMan.GetNetEntity(ghost);
             minds.TransferTo(minds.CreateMind(ServerSession.UserId).Owner, ghost);
         });

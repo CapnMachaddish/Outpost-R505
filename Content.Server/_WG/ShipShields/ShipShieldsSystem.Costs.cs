@@ -115,7 +115,7 @@ public sealed partial class ShipShieldsSystem
             {
                 if (gunTransform.GridUid != grid || !gunTransform.Anchored)
                     continue;
-                var sparks = Spawn(effect, new EntityCoordinates(gun, Vector2.Zero));
+                var sparks = SpawnAttachedTo(effect, new EntityCoordinates(gun, Vector2.Zero));
                 EnsureComp<TimedDespawnComponent>(sparks).Lifetime = seconds;
             }
         }

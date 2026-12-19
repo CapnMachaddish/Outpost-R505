@@ -23,7 +23,7 @@ namespace Content.Server._WG.Traders;
 /// His place is round his numob leash home, which moves with his grid. While he has a body to go for he stays awake
 /// with no player near, so the walk is not put to sleep. He gives everyone he has eaten back up when he dies.
 /// </summary>
-public sealed class TraderDevourSystem : EntitySystem, IMobJob
+public sealed partial class TraderDevourSystem : EntitySystem, IMobJob
 {
     private static readonly IReadOnlyCollection<string> JobStages = MobJobSystem.StagesOf<TraderDevourStage>();
 

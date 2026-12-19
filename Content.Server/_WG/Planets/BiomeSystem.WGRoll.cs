@@ -45,7 +45,7 @@ public sealed partial class BiomeSystem
 
             // It has told the wildlife its place by the time it is spawned, and that is kept by map cell, so it can
             // go at once and come again with its chunk. Tracked, its deleting itself would pin the tile for good.
-            var marker = Spawn(prototype, _mapSystem.GridTileToLocal(map, grid, tile));
+            var marker = SpawnAttachedTo(prototype, _mapSystem.GridTileToLocal(map, grid, tile));
             _wgUnloading = true;
 
             try

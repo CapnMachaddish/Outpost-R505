@@ -44,8 +44,8 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -67,7 +67,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
                     });
 
                     // A deep-core fresh off the shelf, never in a body, into the head.
-                    var core = SEntMan.SpawnEntity("WGOrganMoyoDeepCore", map.GridCoords);
+                    var core = SEntMan.SpawnAttachedTo("WGOrganMoyoDeepCore", map.GridCoords);
                     var head = body.GetBodyChildrenOfType(patient, BodyPartType.Head).First().Id;
                     Assert.That(body.InsertOrgan(head, core, "brain"), $"{label}: the deep-core would not go in.");
                     Assert.Multiple(() =>
@@ -113,7 +113,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
         var toxin = server.System<WolfmedToxinSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -121,7 +121,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
             var arm = body.GetBodyChildrenOfType(moyo, BodyPartType.Arm, symmetry: BodyPartSymmetry.Left).First().Id;
             var torso = body.GetBodyChildrenOfType(moyo, BodyPartType.Torso).First().Id;
             Assert.That(wolfmedBody.TryDetachPart(arm), "The Moyo's arm would not come off.");
-            var human = SEntMan.SpawnEntity("LeftArmHuman", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("LeftArmHuman", map.GridCoords);
             Assert.That(body.AttachPart(torso, "left arm", human), "The human arm would not go on.");
         });
 
@@ -163,7 +163,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
         var toxin = server.System<WolfmedToxinSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -176,7 +176,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
                          "WGBioSynthKidneys", "WGBioSynthStomach",
                      })
             {
-                var piece = SEntMan.SpawnEntity(id, map.GridCoords);
+                var piece = SEntMan.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(SEntMan.HasComponent<WolfmedBioSyntheticComponent>(piece), $"{id} is not marked bio-synthetic.");
                 SEntMan.DeleteEntity(piece);
             }
@@ -184,7 +184,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
             var arm = body.GetBodyChildrenOfType(moyo, BodyPartType.Arm, symmetry: BodyPartSymmetry.Left).First().Id;
             var torso = body.GetBodyChildrenOfType(moyo, BodyPartType.Torso).First().Id;
             Assert.That(wolfmedBody.TryDetachPart(arm), "The Moyo's arm would not come off.");
-            var synthetic = SEntMan.SpawnEntity("BioSynthLeftArm", map.GridCoords);
+            var synthetic = SEntMan.SpawnAttachedTo("BioSynthLeftArm", map.GridCoords);
             Assert.That(body.AttachPart(torso, "left arm", synthetic), "The bio-synthetic arm would not go on.");
         });
 
@@ -212,7 +212,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
         var rejuvenate = server.System<RejuvenateSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -237,7 +237,7 @@ public sealed class MoyoTransplantTest : WolfmedGameTest
             });
 
             // One off the shelf starts inert.
-            var spare = SEntMan.SpawnEntity("WGOrganMoyoDeepCore", map.GridCoords);
+            var spare = SEntMan.SpawnAttachedTo("WGOrganMoyoDeepCore", map.GridCoords);
             Assert.That(Alive(spare), Is.False, "A deep-core spawned loose glows.");
 
             // Back in, still in a dead body; then brought back, and alight again.

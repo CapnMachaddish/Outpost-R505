@@ -172,8 +172,8 @@ public sealed partial class WGCompanyTest
             await Request(new(WGCompanyAction.Deposit) { CompanyId = id.Value, Amount = paid.Price * 2 });
             await server.WaitPost(() =>
             {
-                issue.Invoke(companies, new object[] { walkIn, em.SpawnEntity("MobHuman", map.GridCoords), walkInSlot });
-                issue.Invoke(companies, new object[] { walkIn, em.SpawnEntity("MobHuman", map.GridCoords), walkInSlot });
+                issue.Invoke(companies, new object[] { walkIn, em.SpawnAttachedTo("MobHuman", map.GridCoords), walkInSlot });
+                issue.Invoke(companies, new object[] { walkIn, em.SpawnAttachedTo("MobHuman", map.GridCoords), walkInSlot });
             });
             await Run(() => companies.Flush());
             await server.WaitAssertion(() =>

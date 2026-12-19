@@ -56,7 +56,7 @@ public sealed class XenoFireTest
         await server.WaitPost(() =>
         {
             for (var x = 0; x < weeds.Length; x++)
-                weeds[x] = entities.SpawnEntity("XenoWeeds", new EntityCoordinates(map.Grid, x + 0.5f, 0.5f));
+                weeds[x] = entities.SpawnAttachedTo("XenoWeeds", new EntityCoordinates(map.Grid, x + 0.5f, 0.5f));
         });
         await pair.RunTicksSync(5);
 
@@ -91,8 +91,8 @@ public sealed class XenoFireTest
         EntityUid drone = default, target = default;
         await server.WaitPost(() =>
         {
-            target = entities.SpawnEntity(proto, new EntityCoordinates(map.Grid, 1.5f, 0.5f));
-            drone = entities.SpawnEntity("CMXenoDrone", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            target = entities.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            drone = entities.SpawnAttachedTo("CMXenoDrone", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
         });
         await pair.RunTicksSync(5);
 
@@ -121,9 +121,9 @@ public sealed class XenoFireTest
         EntityUid queen = default, ravager = default, control = default;
         await server.WaitPost(() =>
         {
-            queen = entities.SpawnEntity("CMXenoQueen", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            ravager = entities.SpawnEntity("CMXenoRavager", new EntityCoordinates(map.Grid, 5.5f, 0.5f));
-            control = entities.SpawnEntity("CMXenoRavager", new EntityCoordinates(map.Grid, 10.5f, 0.5f));
+            queen = entities.SpawnAttachedTo("CMXenoQueen", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            ravager = entities.SpawnAttachedTo("CMXenoRavager", new EntityCoordinates(map.Grid, 5.5f, 0.5f));
+            control = entities.SpawnAttachedTo("CMXenoRavager", new EntityCoordinates(map.Grid, 10.5f, 0.5f));
             entities.RemoveComponent<RMCImmuneToFireTileDamageComponent>(control);
         });
         await pair.RunTicksSync(5);

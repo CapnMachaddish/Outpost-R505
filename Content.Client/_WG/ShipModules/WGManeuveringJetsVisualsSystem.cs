@@ -15,7 +15,7 @@ namespace Content.Client._WG.ShipModules;
 /// Plays a jets burn on the ship's thrusters: those pushing along it show their plume for the burn and puff smoke
 /// rings out along their exhaust, bigger for stronger thrusters.
 /// </summary>
-public sealed class WGManeuveringJetsVisualsSystem : EntitySystem
+public sealed partial class WGManeuveringJetsVisualsSystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IGameTiming _timing = default!;

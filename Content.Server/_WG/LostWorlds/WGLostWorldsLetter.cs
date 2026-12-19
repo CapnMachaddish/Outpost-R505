@@ -62,7 +62,7 @@ public sealed partial class WGLostWorldsLetterSystem : EntitySystem
 
         foreach (var (letter, reply) in answered)
         {
-            Spawn(reply, Transform(letter).Coordinates);
+            SpawnAttachedTo(reply, Transform(letter).Coordinates);
             QueueDel(letter);
         }
     }

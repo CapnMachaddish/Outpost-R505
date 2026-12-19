@@ -92,7 +92,7 @@ public sealed partial class WGCrewTest
 
             // The PDV player is now a prisoner aboard.
             SEntMan.EnsureComponent<CuffableComponent>(SPlayer);
-            var cuffs = SEntMan.SpawnEntity("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var cuffs = SEntMan.SpawnAttachedTo("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(Server.System<SharedCuffableSystem>().TryAddNewCuffs(SPlayer, SPlayer, cuffs), Is.True);
         });
         await RunTicks(1);

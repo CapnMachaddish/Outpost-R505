@@ -11,7 +11,7 @@ namespace Content.Server._WG.Numob;
 /// its grid, or on the home grid of its leash, and goes there. Each grid's list is looked up once per kind and kept for
 /// the kind's refresh time, so asking costs only a walk over that list.
 /// </summary>
-public sealed class MobPlacesSystem : EntitySystem
+public sealed partial class MobPlacesSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

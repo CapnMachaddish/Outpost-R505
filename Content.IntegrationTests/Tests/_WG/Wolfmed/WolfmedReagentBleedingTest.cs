@@ -38,7 +38,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var bloodstream = SEntMan.GetComponent<BloodstreamComponent>(body);
             var txa = Effect<ModifyBleedAmount>("TranexamicAcid");
@@ -77,7 +77,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         {
             var wounds = SEntMan.System<WoundSystem>();
             var bleeding = SEntMan.System<WoundBleedingSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var txa = Effect<ModifyBleedAmount>("TranexamicAcid");
 
@@ -124,7 +124,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         {
             var wounds = SEntMan.System<WoundSystem>();
             var bleeding = SEntMan.System<WoundBleedingSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var leg = Part(body, BodyPartType.Leg, BodyPartSymmetry.Left);
             var txa = Effect<ModifyBleedAmount>("TranexamicAcid");
@@ -180,7 +180,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var ketorolac = Effect<ModifyBleedAmount>("Ketorolac");
             Assert.That(ketorolac.Amount, Is.GreaterThan(0f));
 
@@ -199,7 +199,7 @@ public sealed class WolfmedReagentBleedingTest : WolfmedGameTest
             });
 
             // A mouse is no wound host: the upstream bloodstream write, unchanged.
-            var mouse = SEntMan.SpawnEntity("MobMouse", map.GridCoords);
+            var mouse = SEntMan.SpawnAttachedTo("MobMouse", map.GridCoords);
             Assert.That(SEntMan.HasComponent<WoundHostComponent>(mouse), Is.False);
             var blood = SEntMan.GetComponent<BloodstreamComponent>(mouse);
             Assert.That(SEntMan.System<BloodstreamSystem>().TryModifyBleedAmount(mouse, 5f, blood));

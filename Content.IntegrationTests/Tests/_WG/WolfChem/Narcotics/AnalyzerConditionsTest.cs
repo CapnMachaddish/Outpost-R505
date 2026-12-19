@@ -26,7 +26,7 @@ public sealed class AnalyzerConditionsTest
 
         await server.WaitAssertion(() =>
         {
-            var carp = server.EntMan.SpawnEntity("MobCarp", map.GridCoords);
+            var carp = server.EntMan.SpawnAttachedTo("MobCarp", map.GridCoords);
             Assert.That(server.System<WGAnalyzerConditionsSystem>().Build(carp).Drugs, Is.Empty);
         });
 
@@ -45,7 +45,7 @@ public sealed class AnalyzerConditionsTest
         {
             var conditions = server.System<WGAnalyzerConditionsSystem>();
             var intoxication = server.System<WGIntoxicationSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var dose = new Solution();
             dose.AddReagent("THC", FixedPoint2.New(5));

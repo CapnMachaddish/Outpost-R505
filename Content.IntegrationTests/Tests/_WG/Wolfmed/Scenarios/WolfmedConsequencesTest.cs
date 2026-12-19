@@ -135,9 +135,9 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var shooter = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var b = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var shooter = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var b = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torsoA = s.Part(a, BodyPartType.Torso);
             var torsoB = s.Part(b, BodyPartType.Torso);
 
@@ -187,14 +187,14 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
             });
 
             // Under the line nothing reaches the organs: a Piercing 10 round is exactly the torso's line.
-            var clean = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var clean = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Routing.TryApplyPartDamage(clean, s.Part(clean, BodyPartType.Torso), Spec("Piercing", 10), shooter);
             Assert.That(slots.All(slot => Hp(clean, slot) >= 25f), Is.True, "a hit at the reach line reached an organ.");
 
             // Same shot, same organ damage, saturated or not (plan §6.2): a torso already holding its 200 hands the
             // organ step the whole hit, exactly as a fresh one does. The saturating hits sit on the line.
-            var fresh = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var saturated = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var fresh = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var saturated = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var freshTorso = s.Part(fresh, BodyPartType.Torso);
             var saturatedTorso = s.Part(saturated, BodyPartType.Torso);
             for (var i = 0; i < 21; i++)
@@ -233,7 +233,7 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
         {
             s.KeepGrid(map.Grid);
             s.SetAir(map.MapUid, true);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SetHealthFraction(body, "lungs", 0.3f);
             s.Advance(body, 1);
 
@@ -288,7 +288,7 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
         {
             s.KeepGrid(map.Grid);
             s.SetAir(map.MapUid, true);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SetHealthFraction(body, "lungs", 0.1f);
             s.Advance(body, 1);
 
@@ -354,8 +354,8 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.SetAir(map.MapUid, true);
-            var injured = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var bruised = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var injured = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bruised = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SetHealthFraction(injured, "brain", 0.2f);
             SetHealthFraction(bruised, "brain", 0.3f);
             s.Advance(injured, 2);
@@ -377,9 +377,9 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
             s.Advance(injured, 120);
             Assert.That(Consc(injured).State, Is.EqualTo(WolfmedConsciousness.Downed));
 
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            struck = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            glancing = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            struck = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            glancing = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -443,8 +443,8 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.SetAir(map.MapUid, true);
-            damaged = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            scratched = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            damaged = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            scratched = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             SetHealthFraction(damaged, "posbrain", 0.2f);
             SetHealthFraction(scratched, "posbrain", 0.3f);
             s.Advance(damaged, 2);
@@ -471,8 +471,8 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
             });
 
             // Penetrating torso hits reach the core (OD10). Measured for the record, asserted only for order.
-            var shooter = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var shot = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            var shooter = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var shot = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var torso = s.Part(shot, BodyPartType.Torso);
             int? down = null, failed = null;
             for (var hit = 1; hit <= 20 && failed == null; hit++)
@@ -501,16 +501,16 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var source = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var source = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             for (var run = 0; run < 3; run++)
             {
-                var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 Routing.TryApplyPartDamage(body, s.Part(body, BodyPartType.Arm, BodyPartSymmetry.Left),
                     Spec("Shock", 35), source);
                 Assert.That(Hp(body, "heart"), Is.EqualTo(21f).Within(0.01f), $"run {run}: the heart band is not 4.");
             }
 
-            var mild = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mild = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Routing.TryApplyPartDamage(mild, s.Part(mild, BodyPartType.Arm, BodyPartSymmetry.Left),
                 Spec("Shock", 15), source);
             Assert.That(Hp(mild, "heart"), Is.EqualTo(25f), "Shock 15 reached the heart.");
@@ -527,15 +527,15 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var wounds = SEntMan.System<WoundSystem>();
             bool Bleeds(EntityUid part) => wounds.GetWounds(part)
                 .Any(wound => wound.Comp.Prototype == new ProtoId<WoundPrototype>("InternalBleedingWound"));
 
             for (var run = 0; run < 5; run++)
             {
-                var heavy = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-                var light = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                var heavy = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                var light = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 var heavyLeg = s.Part(heavy, BodyPartType.Leg, BodyPartSymmetry.Left);
                 var lightLeg = s.Part(light, BodyPartType.Leg, BodyPartSymmetry.Left);
                 Routing.TryApplyPartDamage(heavy, heavyLeg, Spec("Blunt", 40), attacker);
@@ -563,8 +563,8 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = SEntMan.System<SharedBodySystem>();
             var wounds = SEntMan.System<WoundSystem>();
 
@@ -647,7 +647,7 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.GetComponent<TargetingComponent>(body).Target = TargetBodyPart.LeftArm;
         });
 
@@ -702,11 +702,11 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var graph = SEntMan.System<SharedBodySystem>();
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Slash 200 was the head's sever threshold. Revival pass: a capped head is never armed by piled-up damage,
             // so the blast below is the only thing that could take it.
-            var masked = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var masked = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var head = s.Part(masked, BodyPartType.Head);
             Routing.TryApplyPartDamage(masked, head, Spec("Slash", 200), attacker);
             Assert.That(SEntMan.GetComponent<WoundableComponent>(head).Severable, Is.False);
@@ -717,7 +717,7 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
             Assert.That(graph.BodyHasChild(masked, head), Is.True, "a masked blast took the head.");
 
             // Ordinary blasts through the wrapper, every limb roll forced to land.
-            var blasted = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var blasted = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var blastedHead = s.Part(blasted, BodyPartType.Head);
             Routing.TryApplyPartDamage(blasted, blastedHead, Spec("Slash", 200), attacker);
             explosion.ForcedRoll = 0f;
@@ -733,7 +733,7 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
 
             Assert.That(graph.BodyHasChild(blasted, blastedHead), Is.True, "a blast took the head.");
 
-            control = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            control = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Routing.TryApplyPartDamage(control, s.Part(control, BodyPartType.Head), Spec("Slash", 200), attacker);
         });
 
@@ -765,8 +765,8 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
         {
             s.KeepGrid(map.Grid);
             s.SetAir(map.MapUid, true);
-            healthy = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            weak = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            healthy = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            weak = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SetHealthFraction(weak, "heart", 0.4f);
             s.SetBlood(healthy, 0.8f);
             s.SetBlood(weak, 0.8f);
@@ -811,9 +811,9 @@ public sealed class WolfmedConsequencesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var shooter = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            var shooter = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var humanTorso = s.Part(human, BodyPartType.Torso);
             var ipcTorso = s.Part(ipc, BodyPartType.Torso);
 

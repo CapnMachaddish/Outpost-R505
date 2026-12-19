@@ -16,8 +16,14 @@ namespace Content.Client._WG.WolfChem.Narcotics;
 /// to an extreme; strength builds with the level inside each phase, and stepping up a phase kicks the screen. Static
 /// and trail-free under reduced motion. A neuroware host sees its programs through a digital shader of its own.
 /// </summary>
-public sealed class WGIntoxicationOverlay : Overlay
+public sealed partial class WGIntoxicationOverlay : Overlay
 {
+    private static readonly ProtoId<ShaderPrototype> HighShader = "WGIntoxication";
+
+    private static readonly ProtoId<ShaderPrototype> NeurowareShader = "WGNeuroware";
+
+    private static readonly ProtoId<ShaderPrototype> TrailShader = "WGIntoxicationTrail";
+
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IEntityManager _entities = default!;
@@ -79,9 +85,9 @@ public sealed class WGIntoxicationOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _system = system;
-        _shader = _proto.Index<ShaderPrototype>("WGIntoxication").InstanceUnique();
-        _neurowareShader = _proto.Index<ShaderPrototype>("WGNeuroware").InstanceUnique();
-        _trailShader = _proto.Index<ShaderPrototype>("WGIntoxicationTrail").InstanceUnique();
+        _shader = _proto.Index(HighShader).InstanceUnique();
+        _neurowareShader = _proto.Index(NeurowareShader).InstanceUnique();
+        _trailShader = _proto.Index(TrailShader).InstanceUnique();
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

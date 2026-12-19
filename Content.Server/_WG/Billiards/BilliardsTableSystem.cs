@@ -5,7 +5,7 @@ using Content.Shared._WG.Billiards;
 namespace Content.Server._WG.Billiards;
 
 /// <summary>Resolves each shot when its balls come to rest and scores it by the table's mode.</summary>
-public sealed class BilliardsTableSystem : SharedBilliardsTableSystem
+public sealed partial class BilliardsTableSystem : SharedBilliardsTableSystem
 {
     private const int EightBall = 8;
 

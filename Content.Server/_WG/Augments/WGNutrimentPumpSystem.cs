@@ -8,7 +8,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Augments;
 
 /// <summary>Feeds a body with a nutriment pump whenever it is starving.</summary>
-public sealed class WGNutrimentPumpSystem : EntitySystem
+public sealed partial class WGNutrimentPumpSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private HungerSystem _hunger = default!;

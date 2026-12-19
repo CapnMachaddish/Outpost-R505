@@ -32,11 +32,11 @@ public sealed class MobAggroTest
             var aggro = entMan.System<MobAggroSystem>();
             var factions = entMan.System<NpcFactionSystem>();
             var now = server.ResolveDependency<IGameTiming>().CurTime;
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
-            var shared = entMan.SpawnEntity(Mob, map.GridCoords.Offset(new Vector2(2f, 0f)));
-            var earlier = entMan.SpawnEntity(Mob, map.GridCoords.Offset(new Vector2(-2f, 0f)));
-            dropped = entMan.SpawnEntity(Mob, map.GridCoords.Offset(new Vector2(0f, 2f)));
-            expiring = entMan.SpawnEntity(Mob, map.GridCoords.Offset(new Vector2(0f, -2f)));
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
+            var shared = entMan.SpawnAttachedTo(Mob, map.GridCoords.Offset(new Vector2(2f, 0f)));
+            var earlier = entMan.SpawnAttachedTo(Mob, map.GridCoords.Offset(new Vector2(-2f, 0f)));
+            dropped = entMan.SpawnAttachedTo(Mob, map.GridCoords.Offset(new Vector2(0f, 2f)));
+            expiring = entMan.SpawnAttachedTo(Mob, map.GridCoords.Offset(new Vector2(0f, -2f)));
 
             aggro.Claim(mob, shared, "first");
             aggro.Claim(mob, shared, "second");

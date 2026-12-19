@@ -52,7 +52,7 @@ public sealed class WGNavMapTrimTest
             var nav = entMan.GetComponent<NavMapComponent>(grid.Owner);
             var modified = nav.LastModifiedTick;
             var chunks = nav.Chunks.Count;
-            var mover = entMan.SpawnEntity("WGNavMapTrimAirtight", testMap.MapCoords);
+            var mover = entMan.Spawn("WGNavMapTrimAirtight", testMap.MapCoords);
             var airtight = entMan.GetComponent<AirtightComponent>(mover);
 
             var ev = new AirtightChanged(mover, airtight, false, (grid.Owner, new Vector2i(Spacing * 3, 0)));

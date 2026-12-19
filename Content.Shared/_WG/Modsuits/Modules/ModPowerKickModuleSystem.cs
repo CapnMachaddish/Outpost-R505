@@ -143,7 +143,7 @@ public sealed partial class ModPowerKickDoAfterEvent : DoAfterEvent
     public NetCoordinates Coordinates { get; private set; }
 
     [DataField]
-    public NetEntity? Target { get; private set; }
+    public new NetEntity? Target { get; private set; }
 
     [DataField]
     public float? Range { get; private set; }

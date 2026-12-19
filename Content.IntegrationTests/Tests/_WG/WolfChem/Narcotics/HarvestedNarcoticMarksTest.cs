@@ -64,7 +64,7 @@ public sealed class HarvestedNarcoticMarksTest
             var goods = server.System<WGNarcoticGoodsSystem>();
             var tags = server.System<TagSystem>();
             var protos = server.ResolveDependency<IPrototypeManager>();
-            var picker = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var picker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var tomatoes = botany.Harvest(protos.Index<SeedPrototype>("WGHarvestTestCrystalTomato"), picker).ToList();
             var plain = botany.Harvest(protos.Index<SeedPrototype>("tomato"), picker).ToList();
@@ -97,7 +97,7 @@ public sealed class HarvestedNarcoticMarksTest
             var solutions = server.System<SharedSolutionContainerSystem>();
             var tags = server.System<TagSystem>();
             var protos = server.ResolveDependency<IPrototypeManager>();
-            var picker = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var picker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var pods = botany.Harvest(protos.Index<SeedPrototype>("WGOpiumPoppy"), picker).ToList();
             var leaves = botany.Harvest(protos.Index<SeedPrototype>("WGCoca"), picker).ToList();

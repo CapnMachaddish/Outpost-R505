@@ -33,7 +33,7 @@ public sealed class WGDroneFireGuardTest
 
             // The drone at the origin, a walled carrier five metres east, and the target past it.
             maps.SetTile(droneGrid, map.Grid.Comp, Vector2i.Zero, map.Tile.Tile);
-            drone = em.SpawnEntity("DroneController", new EntityCoordinates(droneGrid, new Vector2(0.5f, 0.5f)));
+            drone = em.SpawnAttachedTo("DroneController", new EntityCoordinates(droneGrid, new Vector2(0.5f, 0.5f)));
 
             var carrierGrid = maps.CreateGridEntity(map.MapId);
             carrier = carrierGrid.Owner;
@@ -41,9 +41,9 @@ public sealed class WGDroneFireGuardTest
             {
                 maps.SetTile(carrier, carrierGrid.Comp, new Vector2i(5, y), map.Tile.Tile);
                 maps.SetTile(carrier, carrierGrid.Comp, new Vector2i(6, y), map.Tile.Tile);
-                em.SpawnEntity("WallSolid", new EntityCoordinates(carrier, new Vector2(5.5f, y + 0.5f)));
+                em.SpawnAttachedTo("WallSolid", new EntityCoordinates(carrier, new Vector2(5.5f, y + 0.5f)));
             }
-            console = em.SpawnEntity("ComputerDroneControl", new EntityCoordinates(carrier, new Vector2(6.5f, 0.5f)));
+            console = em.SpawnAttachedTo("ComputerDroneControl", new EntityCoordinates(carrier, new Vector2(6.5f, 0.5f)));
         });
 
         await pair.RunTicksSync(5);
@@ -97,7 +97,7 @@ public sealed class WGDroneFireGuardTest
         await pair.Server.WaitAssertion(() =>
         {
             var guns = em.System<SharedGunSystem>();
-            var gun = em.SpawnEntity("WeaponTurretHydra", map.GridCoords);
+            var gun = em.SpawnAttachedTo("WeaponTurretHydra", map.GridCoords);
             var comp = em.GetComponent<GunComponent>(gun);
 
             guns.AttemptShots(gun, gun, comp, new EntityCoordinates(map.Grid.Owner, new Vector2(10f, 0f)), TimeSpan.FromSeconds(1));

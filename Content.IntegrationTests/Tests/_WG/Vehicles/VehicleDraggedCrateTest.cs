@@ -33,15 +33,15 @@ public sealed class VehicleDraggedCrateTest
             for (var x = -10; x < 30; x++)
             for (var y = -10; y < 30; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            vehicle = entMan.SpawnEntity("VehicleBoxVan", new EntityCoordinates(map.Grid.Owner, 10.5f, 10.5f));
+            vehicle = entMan.SpawnAttachedTo("VehicleBoxVan", new EntityCoordinates(map.Grid.Owner, 10.5f, 10.5f));
         });
         await server.WaitRunTicks(5);
 
         await server.WaitPost(() =>
         {
             var door = new Vector2(10.5f, 10.5f) + entMan.GetComponent<VehicleEnterComponent>(vehicle).EntryPoints[0].Offset;
-            user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, door));
-            crate = entMan.SpawnEntity("CrateGenericSteel", new EntityCoordinates(map.Grid.Owner, door + new Vector2(0.9f, 0f)));
+            user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, door));
+            crate = entMan.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(map.Grid.Owner, door + new Vector2(0.9f, 0f)));
         });
         await server.WaitRunTicks(3);
         await server.WaitAssertion(() => Assert.That(server.System<PullingSystem>().TryStartPull(user, crate), Is.True));

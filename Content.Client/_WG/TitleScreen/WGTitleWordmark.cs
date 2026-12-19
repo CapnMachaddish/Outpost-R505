@@ -22,7 +22,7 @@ namespace Content.Client._WG.TitleScreen;
 /// SSymphony panel has chosen one (<see cref="WGLetterSettings"/>). The panel can also play one for everyone, click single
 /// letters for everyone, and have letters play by themselves. Under reduced motion the letters only brighten.
 /// </remarks>
-public sealed class WGTitleWordmark : PanelContainer
+public sealed partial class WGTitleWordmark : PanelContainer
 {
     /// <summary>Screen pixels per pixel of the art at 100% UI scale.</summary>
     public const int BaseScale = 3;

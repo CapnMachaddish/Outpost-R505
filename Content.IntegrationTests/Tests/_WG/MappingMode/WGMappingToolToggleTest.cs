@@ -54,9 +54,9 @@ public sealed class WGMappingToolToggleTest
                 mapSys.SetTile(grid, grid.Comp, new Vector2i(x, 0), plating);
             }
 
-            airlock = entMan.SpawnEntity("Airlock", new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
-            locker = entMan.SpawnEntity("LockerSecurity", new EntityCoordinates(grid.Owner, 1.5f, 0.5f));
-            wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid.Owner, 2.5f, 0.5f));
+            airlock = entMan.SpawnAttachedTo("Airlock", new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+            locker = entMan.SpawnAttachedTo("LockerSecurity", new EntityCoordinates(grid.Owner, 1.5f, 0.5f));
+            wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid.Owner, 2.5f, 0.5f));
         });
 
         void Use(EntityUid target, MappingToggle toggle, ICommonSession? who = null)
@@ -166,8 +166,8 @@ public sealed class WGMappingToolToggleTest
                 }
             }
 
-            crane = entMan.SpawnEntity("WGMobileDrydockCrane", new EntityCoordinates(grid.Owner, 1f, 1f));
-            station = entMan.SpawnEntity("WGDrydockCrane", new EntityCoordinates(grid.Owner, 4f, 1f));
+            crane = entMan.SpawnAttachedTo("WGMobileDrydockCrane", new EntityCoordinates(grid.Owner, 1f, 1f));
+            station = entMan.SpawnAttachedTo("WGDrydockCrane", new EntityCoordinates(grid.Owner, 4f, 1f));
         });
 
         bool Mirrored(EntityUid uid) => entMan.GetComponent<WGDrydockCraneComponent>(uid).Mirrored;

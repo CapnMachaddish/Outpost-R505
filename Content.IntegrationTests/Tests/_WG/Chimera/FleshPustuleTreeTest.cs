@@ -32,8 +32,8 @@ public sealed class FleshPustuleTreeTest
             for (var x = -2; x <= 3; x++)
             for (var y = -2; y <= 3; y++)
                 maps.SetTile(grid, new Vector2i(x, y), new Tile(floor.TileId));
-            var user = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
-            var tree = em.SpawnEntity("WGFleshPustuleTree", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            var user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            var tree = em.SpawnAttachedTo("WGFleshPustuleTree", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
             var comp = em.GetComponent<WGFleshPustuleTreeComponent>(tree);
             var system = server.System<WGFleshPustuleTreeSystem>();
             Assert.That(system.TryHarvest((tree, comp), user, out var harvested), Is.True);
@@ -73,7 +73,7 @@ public sealed class FleshPustuleTreeTest
             var system = server.System<WGFleshPustuleTreeSystem>();
             for (var i = 0; i < 10; i++)
             {
-                var item = em.SpawnEntity("WGFleshPustuleItem", coords);
+                var item = em.SpawnAttachedTo("WGFleshPustuleItem", coords);
                 var comp = em.GetComponent<WGFleshPustuleItemComponent>(item);
                 var thrown = new ThrownEvent(null, item);
                 em.EventBus.RaiseLocalEvent(item, ref thrown);
@@ -101,8 +101,8 @@ public sealed class FleshPustuleTreeTest
         {
             server.System<SharedMapSystem>().CreateMap(out var mapId);
             var coords = new MapCoordinates(Vector2.Zero, mapId);
-            var user = em.SpawnEntity("MobHuman", coords);
-            item = em.SpawnEntity("WGFleshPustuleItem", coords);
+            var user = em.Spawn("MobHuman", coords);
+            item = em.Spawn("WGFleshPustuleItem", coords);
             var food = em.GetComponent<FoodComponent>(item);
             Assert.That(server.System<FoodSystem>().TryFeed(user, user, item, food).Success, Is.True);
         });

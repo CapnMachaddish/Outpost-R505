@@ -93,7 +93,7 @@ public sealed class AugmentBodyTest : InteractionTest
         await RunTicks(5);
         await Server.WaitAssertion(() =>
         {
-            held = SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            held = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             // The interaction test mob only has its right hand.
             var right = SharedBodySystem.GetPartSlotContainerId("right hand");
             Assert.That(hands.TryPickup(SPlayer, held, right, checkActionBlocker: false), Is.True);

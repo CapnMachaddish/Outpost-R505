@@ -87,7 +87,7 @@ public sealed class GearMountsTest : InteractionTest
 
     private EntityUid Spawn(string prototype)
     {
-        return SEntMan.SpawnEntity(prototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+        return SEntMan.SpawnAttachedTo(prototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
     }
 
     private async Task<EntityUid> Equip()

@@ -341,7 +341,7 @@ public sealed partial class WGCargoBulkOrderSystem : EntitySystem
                 set.Add(grid);
         }
 
-        if (TryComp<TransformComponent>(vendor, out var vendorXform))
+        if (TryComp(vendor, out TransformComponent? vendorXform))
         {
             var point = _transform.GetWorldPosition(vendorXform);
             var map = vendorXform.MapID;

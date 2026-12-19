@@ -145,7 +145,7 @@ public sealed partial class WGFieldOfDreamsSystem : EntitySystem
         if (TryComp<PullerComponent>(mob, out var puller) && puller.Pulling is { } pulled && TryComp<PullableComponent>(pulled, out var theirs))
             _pulling.TryStopPull(pulled, theirs);
 
-        Spawn(Door, from);
+        SpawnAttachedTo(Door, from);
         _audio.PlayPvs(DoorSound, from);
         _transform.SetCoordinates(mob, RandomSpot(field));
         if (TryComp<ActorComponent>(mob, out var actor))
@@ -171,7 +171,7 @@ public sealed partial class WGFieldOfDreamsSystem : EntitySystem
         }
 
         _transform.SetCoordinates(mob, wake);
-        Spawn(Door, wake);
+        SpawnAttachedTo(Door, wake);
         _audio.PlayPvs(DoorSound, wake);
         if (TryComp<ActorComponent>(mob, out var actor))
             _popup.PopupEntity(Loc.GetString("wg-fielddreams-wake"), mob, actor.PlayerSession, PopupType.Large);
@@ -231,7 +231,7 @@ public sealed partial class WGFieldOfDreamsSystem : EntitySystem
 
             if (dreamer.Door == null && now >= dreamer.ReleaseAt - DoorTime)
             {
-                dreamer.Door = Spawn(Door, xform.Coordinates.Offset(new Vector2(0f, 1f)));
+                dreamer.Door = SpawnAttachedTo(Door, xform.Coordinates.Offset(new Vector2(0f, 1f)));
                 _audio.PlayPvs(DoorSound, xform.Coordinates);
                 if (actor != null)
                     _popup.PopupEntity(Loc.GetString("wg-fielddreams-door"), uid, actor.PlayerSession, PopupType.Large);
@@ -487,21 +487,21 @@ public sealed partial class WGFieldOfDreamsSystem : EntitySystem
         var info = EnsureComp<VesselInfoComponent>(grid);
         info.Description = Loc.GetString("wg-fielddreams-arriving");
         Dirty(grid, info);
-        Spawn(Biome, new EntityCoordinates(grid, new Vector2(Margin + SpanX / 2f, Margin + SpanY / 2f)));
+        SpawnAttachedTo(Biome, new EntityCoordinates(grid, new Vector2(Margin + SpanX / 2f, Margin + SpanY / 2f)));
 
         LayOut();
         var blocks = Build(grid);
 
         for (var i = 0; i < Watchers; i++)
         {
-            var watcher = Spawn(Watcher, RandomSpot(grid));
+            var watcher = SpawnAttachedTo(Watcher, RandomSpot(grid));
             // Nobody plays it, and nothing it wears comes away.
             RemComp<SSDIndicatorComponent>(watcher);
             foreach (var item in _inventory.GetHandOrInventoryEntities(watcher))
                 EnsureComp<UnremoveableComponent>(item);
         }
 
-        _exit = Spawn(WayOut, RandomSpot(grid));
+        _exit = SpawnAttachedTo(WayOut, RandomSpot(grid));
         _field = grid;
         _fieldMap = mapUid;
         Log.Info($"The Field of Dreams was made: {tiles.Count} tiles, {blocks} blocks.");

@@ -44,7 +44,7 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var torso = Part(body, BodyPartType.Torso);
 
@@ -95,7 +95,7 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
                 "a dressed wound does not stop dripping.");
 
             // Machines keep their chassis visuals.
-            var machine = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            var machine = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var frame = Part(machine, BodyPartType.Arm, BodyPartSymmetry.Left);
             Assert.That(SEntMan.System<WoundSystem>().CreateOrMergeWound(frame, "IpcMechanicalDamageWound", FixedPoint2.New(40)),
                 Is.Not.Null);
@@ -125,7 +125,7 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var necrosis = SEntMan.System<WolfmedNecrosisSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var left = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var right = Part(body, BodyPartType.Arm, BodyPartSymmetry.Right);
             var torso = Part(body, BodyPartType.Torso);
@@ -201,7 +201,7 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // The test map is a vacuum: a pressure tick part-way through bruises and burns the head, and no clamp takes on those.
             SEntMan.RemoveComponent<BarotraumaComponent>(body);
@@ -376,7 +376,7 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(SEntMan.System<AmputationSystem>().TryAmputate(body, Part(body, BodyPartType.Arm, BodyPartSymmetry.Left)), Is.True);
             var visual = Refresh(body);
             Assert.Multiple(() =>
@@ -462,7 +462,7 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(wounds.CreateOrMergeWound(Part(body, BodyPartType.Arm, BodyPartSymmetry.Left), "SlashWound", FixedPoint2.New(20)),
                 Is.Not.Null);
             Assert.That(wounds.CreateOrMergeWound(Part(body, BodyPartType.Arm, BodyPartSymmetry.Right), "SlashWound", FixedPoint2.New(20)),
@@ -510,14 +510,14 @@ public sealed class WolfmedWoundOverlayTest : WolfmedGameTest
                     $"the walk missed or added a part {when}.");
             }
 
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Check(body, "on a whole body");
             Assert.That(parts, Has.Count.GreaterThan(1), "the walk stopped at the root.");
             Assert.That(amputation.TryAmputate(body, Part(body, BodyPartType.Hand, BodyPartSymmetry.Right)), Is.True);
             Check(body, "with a hand off");
             Assert.That(amputation.TryAmputate(body, Part(body, BodyPartType.Arm, BodyPartSymmetry.Left)), Is.True);
             Check(body, "with an arm off");
-            Check(SEntMan.SpawnEntity("MobIPC", map.GridCoords), "on a machine");
+            Check(SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords), "on a machine");
         });
     }
 

@@ -156,7 +156,7 @@ public sealed class GenitalExamineTest
             var far = SpawnExaminer(entMan, farCoords);
             AssertNoAnatomy(Examine(examine, target, far), "A living examiner out of details range.");
 
-            var ghost = entMan.SpawnEntity(GameTicker.ObserverPrototypeName, farCoords);
+            var ghost = entMan.SpawnAttachedTo(GameTicker.ObserverPrototypeName, farCoords);
             AssertNoAnatomy(Examine(examine, target, ghost), "A ghost without adult content.");
 
             GrantConsent(entMan, ghost);
@@ -187,7 +187,7 @@ public sealed class GenitalExamineTest
             var examiner = SpawnExaminer(entMan, map.GridCoords);
             var genitals = entMan.GetComponent<GenitalsComponent>(target);
 
-            Wear(entMan, target, entMan.SpawnEntity(Jumpsuit, map.GridCoords));
+            Wear(entMan, target, entMan.SpawnAttachedTo(Jumpsuit, map.GridCoords));
             AssertNoAnatomy(Examine(examine, target, examiner), "Everything is under the jumpsuit.");
 
             genitals.Visibility = genitals.Visibility.With(GenitalSlot.Penis, GenitalVisibility.ShowThroughClothing);
@@ -249,7 +249,7 @@ public sealed class GenitalExamineTest
                 Assert.That(text, Does.Not.Contain("womb"));
             });
 
-            Wear(entMan, target, entMan.SpawnEntity(Jumpsuit, map.GridCoords));
+            Wear(entMan, target, entMan.SpawnAttachedTo(Jumpsuit, map.GridCoords));
             genitals.Visibility = genitals.Visibility.With(GenitalSlot.Vagina, GenitalVisibility.AlwaysHidden);
             text = Examine(examine, target, target);
             Assert.Multiple(() =>
@@ -401,7 +401,7 @@ public sealed class GenitalExamineTest
         await server.WaitPost(() =>
         {
             target = SpawnTarget(sEntMan, player.Map.MapCoords.Offset(new Vector2(1f, 0f)));
-            organ = sEntMan.SpawnEntity(PenisOrganProto, player.Map.GridCoords.Offset(new Vector2(0.5f, 0f)));
+            organ = sEntMan.SpawnAttachedTo(PenisOrganProto, player.Map.GridCoords.Offset(new Vector2(0.5f, 0f)));
             sEntMan.GetComponent<GenitalOrganComponent>(organ).State = new GenitalOrganState
             {
                 Shape = PenisKnotted,

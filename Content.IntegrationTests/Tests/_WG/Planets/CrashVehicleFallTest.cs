@@ -33,8 +33,8 @@ public sealed class CrashVehicleFallTest
         var lower = EntityUid.Invalid;
         await server.WaitAssertion(() =>
         {
-            bike = em.SpawnEntity("VehicleHoverbikeNFKeys", new EntityCoordinates(hull, 0.5f, 0.5f));
-            rider = em.SpawnEntity("MobHuman", new EntityCoordinates(hull, 0.5f, 0.5f));
+            bike = em.SpawnAttachedTo("VehicleHoverbikeNFKeys", new EntityCoordinates(hull, 0.5f, 0.5f));
+            rider = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(hull, 0.5f, 0.5f));
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(rider, rider, bike), Is.True);
             Assert.That(server.System<WGOrbitEntrySystem>().TryDropFromOrbit(hull, out var reason), Is.True, reason);
             transitMap = em.GetComponent<TransformComponent>(hull).MapUid!.Value;

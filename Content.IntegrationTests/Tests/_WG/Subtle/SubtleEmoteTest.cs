@@ -50,8 +50,8 @@ public sealed class SubtleEmoteTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            listener = entMan.SpawnEntity(MobProto, map.GridCoords);
-            other = entMan.SpawnEntity(MobProto, map.GridCoords.Offset(new Vector2(1f, 1f)));
+            listener = entMan.SpawnAttachedTo(MobProto, map.GridCoords);
+            other = entMan.SpawnAttachedTo(MobProto, map.GridCoords.Offset(new Vector2(1f, 1f)));
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, listener);
         });
         await pair.RunTicksSync(5);

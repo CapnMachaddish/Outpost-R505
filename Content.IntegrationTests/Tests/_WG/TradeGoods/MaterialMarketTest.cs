@@ -50,7 +50,7 @@ public sealed class MaterialMarketTest
 
     private static EntityUid Stack(IEntityManager entMan, EntityUid grid, string proto, int count)
     {
-        var stack = entMan.SpawnEntity(proto, new EntityCoordinates(grid, 0.5f, 0.5f));
+        var stack = entMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, 0.5f, 0.5f));
         entMan.System<StackSystem>().SetCount(stack, count);
         return stack;
     }
@@ -157,7 +157,7 @@ public sealed class MaterialMarketTest
             Assert.That(adjustments[0], Is.GreaterThan(adjustments[^1]), "Later stacks in a sale should fetch less.");
             Assert.That(value + adjustments[^1], Is.EqualTo(value * profile.MaterialPayMin).Within(value * 0.01));
 
-            var cash = entMan.SpawnEntity("SpaceCash1000", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var cash = entMan.SpawnAttachedTo("SpaceCash1000", new EntityCoordinates(grid, 0.5f, 0.5f));
             Assert.That(market.WgPalletAdjustment(cash, grid), Is.Zero, "Cash is not a material.");
         });
 
@@ -247,7 +247,7 @@ public sealed class MaterialMarketTest
         await server.WaitAssertion(() =>
         {
             ship = TradeTestWorld.Grid(entMan, map, new Vector2(0f, 120f), "WG test miner", 4);
-            entMan.SpawnEntity("SpaceCash1000", new EntityCoordinates(ship, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("SpaceCash1000", new EntityCoordinates(ship, 0.5f, 0.5f));
             var ev = new WGCargoValueQueryEvent(ship);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
             Assert.That(ev.Value, Is.Zero, "Cash is not cargo.");
@@ -262,7 +262,7 @@ public sealed class MaterialMarketTest
             entMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
             Assert.That(ev.Value, Is.EqualTo(value).Within(1), "Loose sheets should count as cargo.");
 
-            var silo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(ship, 1.5f, 0.5f));
+            var silo = entMan.SpawnAttachedTo("MachineMaterialSilo", new EntityCoordinates(ship, 1.5f, 0.5f));
             Assert.That(entMan.System<SharedMaterialStorageSystem>().TryChangeMaterialAmount(silo, "Plasma", 1000), Is.True);
         });
 
@@ -282,8 +282,8 @@ public sealed class MaterialMarketTest
     {
         entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
         var (station, grid) = Market(entMan, map);
-        var console = entMan.SpawnEntity("ComputerMarketConsoleNFNormal", new EntityCoordinates(grid, 0.5f, 0.5f));
-        entMan.SpawnEntity("ComputerPalletConsoleNFNormalMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
+        var console = entMan.SpawnAttachedTo("ComputerMarketConsoleNFNormal", new EntityCoordinates(grid, 0.5f, 0.5f));
+        entMan.SpawnAttachedTo("ComputerPalletConsoleNFNormalMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
         return (station, grid, console);
     }
 
@@ -299,7 +299,7 @@ public sealed class MaterialMarketTest
         await server.WaitAssertion(() =>
         {
             var (station, grid, _) = Trading(entMan, map);
-            var pda = entMan.SpawnEntity(null, map.GridCoords);
+            var pda = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             var empty = cartridge.BuildState(pda).Materials.First(material => material.Good == "steel");
             Assert.That(empty.BestPay, Is.GreaterThan(0.0), "A pallet should still quote a material nobody stocks.");
@@ -330,12 +330,12 @@ public sealed class MaterialMarketTest
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
             var (station, grid) = Market(entMan, map);
-            entMan.SpawnEntity("ComputerPalletConsoleNFHighMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("ComputerPalletConsoleNFHighMarket", new EntityCoordinates(grid, 0.5f, 0.5f));
             entMan.System<MarketSystem>().WgRestock(grid, 0.5f);
             Reprice(entMan, station);
             Assert.That(TradeTestWorld.Stock(entMan, station, Steel), Is.GreaterThan(0));
 
-            var steel = cartridge.BuildState(entMan.SpawnEntity(null, map.GridCoords)).Materials.First(material => material.Good == "steel");
+            var steel = cartridge.BuildState(entMan.SpawnAttachedTo(null, map.GridCoords)).Materials.First(material => material.Good == "steel");
             Assert.That(steel.BestPayStation, Is.EqualTo("WG test market"), "A pallet with no console should still be listed as a sale.");
             Assert.That(steel.Cheapest, Is.Zero);
             Assert.That(steel.CheapestStation, Is.Empty, "Stock with no console to buy it from shouldn't be listed.");
@@ -396,7 +396,7 @@ public sealed class MaterialMarketTest
         var server = pair.Server;
         var stationProto = server.ProtoMan.Index<GameMapPrototype>(gameMap).Stations[gameMap].StationPrototype;
 
-        Assert.That(server.ProtoMan.Index<EntityPrototype>(stationProto).TryGetComponent<CargoMarketDataComponent>(out _, server.EntMan.ComponentFactory),
+        Assert.That(server.ProtoMan.Index<EntityPrototype>(stationProto).TryComp<CargoMarketDataComponent>(out _, server.EntMan.ComponentFactory),
             $"{gameMap} sells materials outside the market.");
 
         await pair.CleanReturnAsync();
@@ -420,7 +420,7 @@ public sealed class MaterialMarketTest
             var before = Pays();
             var quantity = TradeTestWorld.Stock(entMan, station, Steel);
 
-            var buyer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var buyer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<BankAccountComponent>(buyer);
             var carting = new MarketConsoleCartMessage(quantity, Steel, false) { Actor = buyer };
             entMan.EventBus.RaiseLocalEvent(console, carting);
@@ -491,8 +491,8 @@ public sealed class MaterialMarketTest
             foreach (var good in profile.MaterialGoods)
             {
                 var proto = protoMan.Index<EntityPrototype>(good);
-                Assert.That(proto.TryGetComponent<MaterialComponent>(out _, factory), Is.True, $"{good} isn't a material.");
-                Assert.That(proto.TryGetComponent<StackComponent>(out var stack, factory), Is.True, $"{good} isn't a stack.");
+                Assert.That(proto.TryComp<MaterialComponent>(out _, factory), Is.True, $"{good} isn't a material.");
+                Assert.That(proto.TryComp<StackComponent>(out var stack, factory), Is.True, $"{good} isn't a stack.");
                 Assert.That(protoMan.Index<StackPrototype>(stack!.StackTypeId).Spawn.Id, Is.EqualTo(good.Id), $"{good} isn't its stack's single unit.");
                 Assert.That(pricing.GetEstimatedPrice(proto), Is.GreaterThan(0.0), $"{good} has no value.");
             }

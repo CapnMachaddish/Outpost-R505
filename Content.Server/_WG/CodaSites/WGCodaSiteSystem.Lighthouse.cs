@@ -119,7 +119,7 @@ public sealed partial class WGCodaSiteSystem
             if (id == RelayAnchor)
             {
                 var xform = Transform(uid);
-                ward = Spawn(StationAnchor, xform.Coordinates);
+                ward = SpawnAttachedTo(StationAnchor, xform.Coordinates);
                 Transform(ward).LocalRotation = xform.LocalRotation;
                 QueueDel(uid);
             }
@@ -129,7 +129,7 @@ public sealed partial class WGCodaSiteSystem
         }
 
         if (!keeper)
-            Spawn(KeeperProto, SafeSpot(new EntityCoordinates(grid, gridComp.LocalAABB.Center), 6));
+            SpawnAttachedTo(KeeperProto, SafeSpot(new EntityCoordinates(grid, gridComp.LocalAABB.Center), 6));
 
         Log.Info($"The Lighthouse: {wards} anchors and stabilisers warded, keeper {(keeper ? "found aboard" : "set down")}.");
     }

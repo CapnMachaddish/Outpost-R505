@@ -20,10 +20,10 @@ public sealed partial class WGCrewTest
         await Server.WaitAssertion(() =>
         {
             ConvoyCrew(deck, "WGCrewPilot", "line");
-            gun = SEntMan.SpawnEntity("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(1.5f, 1.5f)));
+            gun = SEntMan.SpawnAttachedTo("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(1.5f, 1.5f)));
             for (var y = 0; y < 3; y++)
             {
-                SEntMan.SpawnEntity("WallSolid", new EntityCoordinates(bystander, new Vector2(1.5f, y + 0.5f)));
+                SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(bystander, new Vector2(1.5f, y + 0.5f)));
             }
         });
         await RunTicks(5);
@@ -58,10 +58,10 @@ public sealed partial class WGCrewTest
         EntityUid reaverGun = default;
         await Server.WaitAssertion(() =>
         {
-            reaverGun = SEntMan.SpawnEntity("WGTestCrewCannon", new EntityCoordinates(reaver, new Vector2(1.5f, 1.5f)));
+            reaverGun = SEntMan.SpawnAttachedTo("WGTestCrewCannon", new EntityCoordinates(reaver, new Vector2(1.5f, 1.5f)));
             for (var y = 0; y < 3; y++)
             {
-                SEntMan.SpawnEntity("WallSolid", new EntityCoordinates(bystanderTwo, new Vector2(1.5f, y + 0.5f)));
+                SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(bystanderTwo, new Vector2(1.5f, y + 0.5f)));
             }
 
             SEntMan.EnsureComponent<Content.Shared._Mono.Company.CompanyComponent>(reaver).CompanyName = "WGAshfallReavers";

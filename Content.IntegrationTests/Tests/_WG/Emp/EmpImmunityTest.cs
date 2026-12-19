@@ -25,16 +25,16 @@ public sealed class EmpImmunityTest
 
         await server.WaitAssertion(() =>
         {
-            var worm = em.SpawnEntity("PolarisMobSpaceWormLong", map.GridCoords);
+            var worm = em.SpawnAttachedTo("PolarisMobSpaceWormLong", map.GridCoords);
             var stomach = em.GetComponent<FaunaWormComponent>(worm).Stomach;
             var containers = server.System<SharedContainerSystem>();
-            var cell = em.SpawnEntity("PowerCellHigh", map.GridCoords);
+            var cell = em.SpawnAttachedTo("PowerCellHigh", map.GridCoords);
             var battery = em.GetComponent<BatteryComponent>(cell);
             Assert.That(battery.CurrentCharge, Is.Positive);
 
             // EmptyContainer releases the last item first, while the cell is still parented to the worm.
             Assert.That(containers.Insert(cell, stomach), Is.True);
-            Assert.That(containers.Insert(em.SpawnEntity("DelayedEMP", map.GridCoords), stomach), Is.True);
+            Assert.That(containers.Insert(em.SpawnAttachedTo("DelayedEMP", map.GridCoords), stomach), Is.True);
             em.DeleteEntity(worm);
             Assert.That(em.EntityExists(cell), Is.True);
             Assert.That(battery.CurrentCharge, Is.Zero);
@@ -57,9 +57,9 @@ public sealed class EmpImmunityTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            var console = entManager.SpawnEntity("ComputerShuttle", coords);
-            var apc = entManager.SpawnEntity("APCBasic", coords);
-            var other = entManager.SpawnEntity("ComputerAlert", coords);
+            var console = entManager.SpawnAttachedTo("ComputerShuttle", coords);
+            var apc = entManager.SpawnAttachedTo("APCBasic", coords);
+            var other = entManager.SpawnAttachedTo("ComputerAlert", coords);
 
             var battery = entManager.GetComponent<BatteryComponent>(apc);
             var charge = battery.CurrentCharge;

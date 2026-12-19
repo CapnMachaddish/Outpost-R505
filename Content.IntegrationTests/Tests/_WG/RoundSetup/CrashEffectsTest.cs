@@ -42,7 +42,7 @@ public sealed class CrashEffectsTest
             Assert.That(system.TryPrepare(lobby, out station, out var reason), Is.True, reason);
             Assert.That(system.TryGetSpawn(lobby, out var at), Is.True);
             hull = at.EntityId;
-            actor = em.SpawnEntity("MobHuman", at);
+            actor = em.SpawnAttachedTo("MobHuman", at);
             // The hull is airless; vacuum damage would mask what the bursts do.
             em.RemoveComponent<BarotraumaComponent>(actor);
             var split = new GridSplitEvent(new[] { fragment }, hull);

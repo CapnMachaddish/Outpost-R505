@@ -11,7 +11,7 @@ namespace Content.Server._WG.Augments;
 /// Gives a body with an iatric monitor its scan action, which opens the health analyzer's window on the body itself
 /// and closes it again.
 /// </summary>
-public sealed class WGIatricMonitorSystem : EntitySystem
+public sealed partial class WGIatricMonitorSystem : EntitySystem
 {
     [Dependency] private HealthAnalyzerSystem _analyzer = default!;
     [Dependency] private SharedActionsSystem _actions = default!;

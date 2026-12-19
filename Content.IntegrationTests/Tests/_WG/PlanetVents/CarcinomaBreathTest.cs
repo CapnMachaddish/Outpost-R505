@@ -126,7 +126,7 @@ public sealed class CarcinomaBreathTest
 
                 // A wild Carcinoma slime: a lab's slime prototype, told apart by its breed.
                 var slimeAt = spots[ids.Count];
-                entMan.SpawnEntity("WGMobSlimeBabyCarcinoma", new EntityCoordinates(ground, slimeAt.X + 0.5f, slimeAt.Y + 0.5f));
+                entMan.SpawnAttachedTo("WGMobSlimeBabyCarcinoma", new EntityCoordinates(ground, slimeAt.X + 0.5f, slimeAt.Y + 0.5f));
             });
 
             // The player is the outsider: a human with a mind, breathing the open ground's air.
@@ -251,7 +251,7 @@ public sealed class CarcinomaBreathTest
                         if (!server.ProtoMan.Index<EntityPrototype>(id).Components.ContainsKey("Respirator") || natives.Count >= 4)
                             continue;
 
-                        var mob = entMan.SpawnEntity(id, new EntityCoordinates(world.Cavern, spot));
+                        var mob = entMan.SpawnAttachedTo(id, new EntityCoordinates(world.Cavern, spot));
                         entMan.RemoveComponent<HTNComponent>(mob);
                         natives.Add(mob);
                     }
@@ -314,7 +314,7 @@ public sealed class CarcinomaBreathTest
                 SetTiles(pair, ground, Ground, Area(new Vector2i(-4, -4), new Vector2i(12, 12)));
                 SetTiles(pair, ground, FloorTile, room);
                 foreach (var index in Area(new Vector2i(-1, -1), new Vector2i(3, 3)).Except(room))
-                    entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
+                    entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
             });
 
             await server.WaitRunTicks(pair.SecondsToTicks(2f));
@@ -330,8 +330,8 @@ public sealed class CarcinomaBreathTest
                 temperatureBefore = atmos.GetTileMixture(ground, ground, new Vector2i(1, 1))!.Temperature;
                 mapCarbon = MapAir(entMan, ground).GetMoles(Gas.CarbonDioxide);
 
-                vent = Quicken(entMan, timing, entMan.SpawnEntity(Vent, new EntityCoordinates(ground, 1.5f, 1.5f)));
-                outside = Quicken(entMan, timing, entMan.SpawnEntity(Vent, new EntityCoordinates(ground, 9.5f, 9.5f)));
+                vent = Quicken(entMan, timing, entMan.SpawnAttachedTo(Vent, new EntityCoordinates(ground, 1.5f, 1.5f)));
+                outside = Quicken(entMan, timing, entMan.SpawnAttachedTo(Vent, new EntityCoordinates(ground, 9.5f, 9.5f)));
             });
 
             // Three breaths of a second and a half each.
@@ -514,7 +514,7 @@ public sealed class CarcinomaBreathTest
     /// <summary>Spawns a mob on a tile with its AI taken out, so it neither wanders nor fights.</summary>
     private static EntityUid SpawnStill(IEntityManager entMan, string id, EntityUid ground, Vector2i tile)
     {
-        var mob = entMan.SpawnEntity(id, new EntityCoordinates(ground, tile.X + 0.5f, tile.Y + 0.5f));
+        var mob = entMan.SpawnAttachedTo(id, new EntityCoordinates(ground, tile.X + 0.5f, tile.Y + 0.5f));
         entMan.RemoveComponent<HTNComponent>(mob);
         return mob;
     }

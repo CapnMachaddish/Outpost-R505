@@ -28,8 +28,8 @@ public sealed class WGPlayerBodyTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            played = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            npc = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            played = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            npc = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, played);
         });
         await pair.RunTicksSync(5);
@@ -43,7 +43,7 @@ public sealed class WGPlayerBodyTest
         // Watching as a ghost leaves the mind in the body, as a dead player's would be.
         await server.WaitPost(() =>
         {
-            var ghost = entMan.SpawnEntity("MobObserver", map.GridCoords);
+            var ghost = entMan.SpawnAttachedTo("MobObserver", map.GridCoords);
             minds.Visit(session.ContentData()!.Mind!.Value, ghost);
         });
         await pair.RunTicksSync(5);

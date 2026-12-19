@@ -30,7 +30,7 @@ public sealed partial class SpawnItemsOnUseSystem
 
         var sample = Spawn(id, MapCoordinates.Nullspace);
         var price = _pricing.GetPrice(sample);
-        EntityManager.DeleteEntity(sample);
+        Del(sample);
         _wgSpawnedPrices[id] = (price, now + WGPriceLifetime);
         return price;
     }

@@ -29,7 +29,7 @@ public sealed class WolfmedClawWoundTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var mob = SEntMan.SpawnEntity(clawer, map.GridCoords);
+            var mob = SEntMan.SpawnAttachedTo(clawer, map.GridCoords);
             Assert.That(SEntMan.System<WolfmedWoundRuleSystem>().GetCause(mob, mob, false),
                 Is.EqualTo(WolfmedWoundCause.Unarmed | WolfmedWoundCause.Claw));
         });
@@ -47,14 +47,14 @@ public sealed class WolfmedClawWoundTest : WolfmedGameTest
         {
             var wounds = SEntMan.System<WoundSystem>();
             var s = new WolfmedScenario(SEntMan);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var drone = SEntMan.SpawnEntity("CMXenoDrone", map.GridCoords);
-            var ravager = SEntMan.SpawnEntity("CMXenoRavager", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var drone = SEntMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            var ravager = SEntMan.SpawnAttachedTo("CMXenoRavager", map.GridCoords);
 
             Claw(drone, body, TargetBodyPart.RightArm);
             Claw(ravager, body, TargetBodyPart.LeftArm);
 
-            var cut = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var cut = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<DamageableSystem>().TryChangeDamage(cut, WolfmedScenario.Spec("Slash", 18),
                 targetPart: TargetBodyPart.RightArm);
 

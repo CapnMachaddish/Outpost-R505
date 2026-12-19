@@ -328,7 +328,7 @@ public sealed class PlanetSeasonsTest
         await server.WaitAssertion(() =>
         {
             var em = server.EntMan;
-            var console = em.SpawnEntity("WGComputerWeatherForecast", map.GridCoords);
+            var console = em.SpawnAttachedTo("WGComputerWeatherForecast", map.GridCoords);
             var comp = em.GetComponent<WGWeatherForecastConsoleComponent>(console);
             var forecast = server.System<WGWeatherForecastConsoleSystem>();
             var network = em.GetComponent<CEZMapComponent>(layers[0]).NetworkUid;

@@ -26,7 +26,7 @@ public sealed class CatcherAmmoTest
 
         await server.WaitAssertion(() =>
         {
-            var catcher = entMan.SpawnEntity(Catcher, map.GridCoords);
+            var catcher = entMan.SpawnAttachedTo(Catcher, map.GridCoords);
             Assert.That(entMan.HasComponent<GunComponent>(catcher), $"{Catcher} is no longer a gun itself.");
 
             var shot = new TakeAmmoEvent(1, new List<(EntityUid? Entity, IShootable Shootable)>(), map.GridCoords, catcher);

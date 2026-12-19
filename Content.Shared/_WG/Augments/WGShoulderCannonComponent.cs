@@ -85,7 +85,7 @@ public sealed partial class WGToggleShoulderCannonEvent : InstantActionEvent;
 [Serializable, NetSerializable]
 public sealed partial class WGShoulderCannonDoAfterEvent : DoAfterEvent
 {
-    public NetCoordinates Target;
+    public new NetCoordinates Target;
 
     private WGShoulderCannonDoAfterEvent()
     {

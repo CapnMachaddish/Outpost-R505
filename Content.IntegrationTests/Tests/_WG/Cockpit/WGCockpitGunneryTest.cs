@@ -67,12 +67,12 @@ public sealed class WGCockpitGunneryTest
             for (var y = 0; y < 3; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
             var seatPosition = new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 0.5f));
-            actor = em.SpawnEntity("MobHuman", seatPosition);
+            actor = em.SpawnAttachedTo("MobHuman", seatPosition);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
-            seat = em.SpawnEntity("ChairPilotSeat", seatPosition);
-            helm = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 1.5f)));
-            gun = em.SpawnEntity("ComputerGunneryConsole", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 1.5f)));
-            server = em.SpawnEntity("GunneryServerLow", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 2.5f)));
+            seat = em.SpawnAttachedTo("ChairPilotSeat", seatPosition);
+            helm = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 1.5f)));
+            gun = em.SpawnAttachedTo("ComputerGunneryConsole", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 1.5f)));
+            server = em.SpawnAttachedTo("GunneryServerLow", new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 2.5f)));
             foreach (var powered in new[] { helm, gun, server })
                 em.GetComponent<ApcPowerReceiverComponent>(powered).Powered = true;
             em.RemoveComponent<AccessReaderComponent>(helm);
@@ -129,7 +129,7 @@ public sealed class WGCockpitGunneryTest
             // Keep the network fixture powered without an APC changing it during subsequent ticks.
             foreach (var entity in new[] { helm, gun, server })
                 em.RemoveComponent<ApcPowerReceiverComponent>(entity);
-            groupedWeapon = em.SpawnEntity(null, map.GridCoords);
+            groupedWeapon = em.SpawnAttachedTo(null, map.GridCoords);
             Control(em, server, groupedWeapon);
             em.System<FireControlSystem>().WgRefreshConsole(gun);
             gunNet = em.GetNetEntity(gun);
@@ -238,12 +238,12 @@ public sealed class WGCockpitGunneryTest
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(2, 0), map.Tile.Tile);
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(3, 0), map.Tile.Tile);
-            var actor = em.SpawnEntity("MobHuman", map.GridCoords);
+            var actor = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
-            var helm = em.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var seat = em.SpawnEntity("Chair", map.GridCoords);
-            var gun = em.SpawnEntity("ComputerGunneryConsole", map.GridCoords);
-            var serverUid = em.SpawnEntity(null, map.GridCoords);
+            var helm = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var seat = em.SpawnAttachedTo("Chair", map.GridCoords);
+            var gun = em.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
+            var serverUid = em.SpawnAttachedTo(null, map.GridCoords);
             var server = em.AddComponent<FireControlServerComponent>(serverUid);
             server.ConnectedGrid = map.Grid.Owner;
             server.ProcessingPower = 100;
@@ -307,18 +307,18 @@ public sealed class WGCockpitGunneryTest
             Assert.That(gunAccess.AccessLog.Count, Is.EqualTo(1), "Continuous authorization must not overwrite the access history.");
             Assert.That(helmAccess.AccessLog.Count, Is.EqualTo(1));
 
-            var weapon = em.SpawnEntity("WeaponTurretL85Autocannon", new EntityCoordinates(map.Grid.Owner, new Vector2(3.5f, 0.5f)));
+            var weapon = em.SpawnAttachedTo("WeaponTurretL85Autocannon", new EntityCoordinates(map.Grid.Owner, new Vector2(3.5f, 0.5f)));
             var slots = em.System<ItemSlotsSystem>();
             Assert.That(slots.TryEject(weapon, "gun_magazine", null, out var infiniteMagazine), Is.True);
             em.DeleteEntity(infiniteMagazine!.Value);
-            var finiteMagazine = em.SpawnEntity("Magazine20mmAS", map.GridCoords);
+            var finiteMagazine = em.SpawnAttachedTo("Magazine20mmAS", map.GridCoords);
             Assert.That(slots.TryInsert(weapon, "gun_magazine", finiteMagazine, null), Is.True,
                 "Use the compatible finite loader so a real shot measurably consumes ammunition.");
             Control(em, serverUid, weapon);
             var fireControl = em.GetComponent<FireControllableComponent>(weapon);
-            var foreign = em.SpawnEntity(null, map.GridCoords);
+            var foreign = em.SpawnAttachedTo(null, map.GridCoords);
             var foreignControl = em.AddComponent<FireControllableComponent>(foreign);
-            var flare = em.SpawnEntity("WeaponTurretFlare", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
+            var flare = em.SpawnAttachedTo("WeaponTurretFlare", new EntityCoordinates(map.Grid.Owner, new Vector2(2.5f, 0.5f)));
             Control(em, serverUid, flare);
             var flareControl = em.GetComponent<FireControllableComponent>(flare);
             // Sight is not what keeps it from firing, so only the tunnel's launcher filter can.
@@ -326,7 +326,7 @@ public sealed class WGCockpitGunneryTest
             // Owned by this server and able to fire, but mounted on a second grid.
             var otherGrid = pair.Server.System<SharedMapSystem>().CreateGridEntity(map.MapId);
             transforms.SetLocalPosition(otherGrid.Owner, new Vector2(40, 0));
-            var elsewhere = em.SpawnEntity(null, new EntityCoordinates(otherGrid.Owner, new Vector2(0.5f, 0.5f)));
+            var elsewhere = em.SpawnAttachedTo(null, new EntityCoordinates(otherGrid.Owner, new Vector2(0.5f, 0.5f)));
             var elsewhereControl = em.AddComponent<FireControllableComponent>(elsewhere);
             elsewhereControl.ControllingServer = serverUid;
             elsewhereControl.IgnoreLos = true;
@@ -457,8 +457,8 @@ public sealed class WGCockpitGunneryTest
             server.Consoles.Add(gun);
             Assert.That(cockpit.CanOperate(actor, gun), Is.True);
 
-            var otherActor = em.SpawnEntity("MobHuman", map.GridCoords);
-            var otherSeat = em.SpawnEntity("ChairPilotSeat", map.GridCoords);
+            var otherActor = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var otherSeat = em.SpawnAttachedTo("ChairPilotSeat", map.GridCoords);
             em.EnsureComponent<PilotComponent>(otherActor);
             helms.AddPilot(helm, otherActor, em.GetComponent<ShuttleConsoleComponent>(helm));
             ui.OpenUi(helm, ShuttleConsoleUiKey.Key, otherActor);
@@ -491,7 +491,7 @@ public sealed class WGCockpitGunneryTest
             ui.OpenUi(helm, ShuttleConsoleUiKey.Key, actor);
             Assert.That(cockpit.SetSession(actor, helm, true, true), Is.True);
 
-            var replacement = em.SpawnEntity("ComputerGunneryConsole", map.GridCoords);
+            var replacement = em.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
             em.GetComponent<ApcPowerReceiverComponent>(replacement).Powered = true;
             em.RemoveComponent<AccessReaderComponent>(replacement);
             em.GetComponent<FireControlConsoleComponent>(replacement).ConnectedServer = serverUid;
@@ -541,9 +541,9 @@ public sealed class WGCockpitGunneryTest
         {
             var maps = em.System<SharedMapSystem>();
             maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
-            var actor = em.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = em.SpawnEntity("ComputerGunneryConsole", map.GridCoords);
-            var serverUid = em.SpawnEntity(null, map.GridCoords);
+            var actor = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = em.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
+            var serverUid = em.SpawnAttachedTo(null, map.GridCoords);
             var server = em.AddComponent<FireControlServerComponent>(serverUid);
             server.ConnectedGrid = map.Grid.Owner;
             server.ProcessingPower = 100;
@@ -551,9 +551,9 @@ public sealed class WGCockpitGunneryTest
             server.Consoles.Add(gun);
             em.GetComponent<FireControlConsoleComponent>(gun).ConnectedServer = serverUid;
             em.GetComponent<ApcPowerReceiverComponent>(gun).Powered = true;
-            var weapon = em.SpawnEntity(null, map.GridCoords);
+            var weapon = em.SpawnAttachedTo(null, map.GridCoords);
             Control(em, serverUid, weapon);
-            var flare = em.SpawnEntity("WeaponTurretFlare", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 0.5f)));
+            var flare = em.SpawnAttachedTo("WeaponTurretFlare", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 0.5f)));
             Control(em, serverUid, flare);
             var flareControl = em.GetComponent<FireControllableComponent>(flare);
 
@@ -593,7 +593,7 @@ public sealed class WGCockpitGunneryTest
             AssertIgnored("An open window does not let a distant operator act on the console.");
             transforms.SetCoordinates(actor, home);
 
-            var downed = em.SpawnEntity("MobHuman", map.GridCoords);
+            var downed = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             ui.OpenUi(gun, key, downed);
             em.System<Content.Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(downed, Content.Shared.Mobs.MobState.Dead);
             Send(downed);
@@ -618,8 +618,8 @@ public sealed class WGCockpitGunneryTest
         EntityUid consoleUid = default, serverUid = default, flareUid = default, missileUid = default;
         await pair.Server.WaitAssertion(() =>
         {
-            consoleUid = em.SpawnEntity(null, map.GridCoords);
-            serverUid = em.SpawnEntity(null, map.GridCoords);
+            consoleUid = em.SpawnAttachedTo(null, map.GridCoords);
+            serverUid = em.SpawnAttachedTo(null, map.GridCoords);
             em.System<SharedTransformSystem>().AnchorEntity(consoleUid);
             var console = em.AddComponent<FireControlConsoleComponent>(consoleUid);
             var server = em.AddComponent<FireControlServerComponent>(serverUid);
@@ -629,9 +629,9 @@ public sealed class WGCockpitGunneryTest
             server.Consoles.Add(consoleUid);
             console.ConnectedServer = serverUid;
             em.AddComponent<WGCombatConsoleComponent>(consoleUid).Automatic = false;
-            flareUid = em.SpawnEntity("WeaponTurretFlare", map.GridCoords);
+            flareUid = em.SpawnAttachedTo("WeaponTurretFlare", map.GridCoords);
             Control(em, serverUid, flareUid);
-            missileUid = em.SpawnEntity(null, new EntityCoordinates(map.MapUid, new Vector2(10, 0)));
+            missileUid = em.SpawnAttachedTo(null, new EntityCoordinates(map.MapUid, new Vector2(10, 0)));
             em.AddComponent<ProjectileComponent>(missileUid);
             var seeker = em.AddComponent<TargetSeekingComponent>(missileUid);
             seeker.CurrentTarget = map.Grid.Owner;

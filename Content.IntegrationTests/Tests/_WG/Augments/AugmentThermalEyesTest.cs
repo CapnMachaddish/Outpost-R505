@@ -39,7 +39,7 @@ public sealed class AugmentThermalEyesTest
         Vector3 thermalTint = default;
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(
                 new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new("WGAugmentThermalTintEyes", null) });

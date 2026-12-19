@@ -388,7 +388,7 @@ public sealed class PlanetRoadDressingTest
                     foreach (var rule in dressing.Scatter.Where(rule => rule.Align))
                     foreach (var id in rule.Prototypes)
                     {
-                        var turns = !proto.Index(id).TryGetComponent<TransformComponent>(out var xform, factory) || !xform.NoLocalRotation;
+                        var turns = !proto.Index(id).TryComp<TransformComponent>(out var xform, factory) || !xform.NoLocalRotation;
                         Assert.That(turns, Is.True, $"{dressing.ID} aligns {id}, which cannot turn.");
                     }
                 }

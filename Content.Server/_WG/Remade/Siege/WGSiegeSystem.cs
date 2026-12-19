@@ -33,7 +33,7 @@ namespace Content.Server._WG.Remade.Siege;
 /// corruption, carrying Remade. A flesh ship near its anchor bleeds the anchor's shield, then the core once the shield is
 /// down, and puts boarding parties on the station. The anchor's own defence answers it.
 /// </summary>
-public sealed class WGSiegeSystem : EntitySystem
+public sealed partial class WGSiegeSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -431,7 +431,7 @@ public sealed class WGSiegeSystem : EntitySystem
                     || _turf.IsTileBlocked(tileRef, Content.Shared.Physics.CollisionGroup.MobMask))
                     continue;
 
-                var boarder = Spawn(_random.Pick(Boarders), _maps.GridTileToLocal(ship.Station, grid, tile));
+                var boarder = SpawnAttachedTo(_random.Pick(Boarders), _maps.GridTileToLocal(ship.Station, grid, tile));
                 ship.Boarders.Add(boarder);
                 landed = true;
                 break;

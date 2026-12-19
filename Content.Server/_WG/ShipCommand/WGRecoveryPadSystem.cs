@@ -29,7 +29,7 @@ namespace Content.Server._WG.ShipCommand;
 /// <see cref="WGRecoveryPadComponent.Access"/>, measured against the ship's standings (<see cref="WGShipCommandSystem"/>);
 /// on a grid with no command lists only admins count. Every recall goes in the admin log and the ship's service log.
 /// </summary>
-public sealed class WGRecoveryPadSystem : EntitySystem
+public sealed partial class WGRecoveryPadSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IAdminManager _admin = default!;

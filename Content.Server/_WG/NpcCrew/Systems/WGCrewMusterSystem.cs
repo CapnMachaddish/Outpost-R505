@@ -23,11 +23,10 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// grudge for as long as it stands together, and has the leader call each move aloud. Whether a crewman can lead one
 /// is its skill's <c>MobSquadComponent.Rallies</c>.
 /// </summary>
-public sealed class WGCrewMusterSystem : EntitySystem
+public sealed partial class WGCrewMusterSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private MobSquadSystem _squad = default!;
     [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -236,7 +235,7 @@ public sealed class WGCrewMusterSystem : EntitySystem
 
     private bool Doorway(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _maps.GetAnchoredEntities(gridUid, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<DoorComponent>(uid))

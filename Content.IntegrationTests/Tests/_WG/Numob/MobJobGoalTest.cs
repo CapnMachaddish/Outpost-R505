@@ -47,7 +47,7 @@ public sealed class MobJobGoalTest
             await server.WaitAssertion(() =>
             {
                 var entMan = server.EntMan;
-                var mob = entMan.SpawnEntity("MobCow", map.GridCoords);
+                var mob = entMan.SpawnAttachedTo("MobCow", map.GridCoords);
                 var htn = entMan.GetComponent<HTNComponent>(mob);
                 var blackboard = htn.Blackboard;
                 var running = htn.Plan;
@@ -355,7 +355,7 @@ public sealed class MobJobGoalTest
 public sealed class NumobJobProbeSystem : EntitySystem, IMobJob
 {
     /// <summary>The name the goal node calls the job by.</summary>
-    public const string Name = "WGTestNumobJob";
+    public new const string Name = "WGTestNumobJob";
 
     /// <summary>The range the job gives its goal.</summary>
     public const float Range = 1.25f;

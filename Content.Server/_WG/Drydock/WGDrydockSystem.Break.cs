@@ -606,7 +606,7 @@ public sealed partial class WGDrydockSystem
         var wall = IsWall(proto);
         var materials = ConstructionMaterials(proto);
         // A ship gun that can't be built, such as an ADS-only one, is scrapped for metal by its size instead.
-        if (materials.Count == 0 && proto.TryGetComponent<HardpointAnchorableOnlyComponent>(out var gun, EntityManager.ComponentFactory))
+        if (materials.Count == 0 && proto.TryComp<HardpointAnchorableOnlyComponent>(out var gun, EntityManager.ComponentFactory))
             materials = ScrappedGunMaterials(gun.CompatibleSizes);
 
         foreach (var (id, amount) in materials)
@@ -808,7 +808,7 @@ public sealed partial class WGDrydockSystem
         if (MetaData(uid).EntityPrototype is not { } proto)
             return;
 
-        var pack = Spawn(SalvagedFlatpack, drop);
+        var pack = SpawnAttachedTo(SalvagedFlatpack, drop);
         _flatpack.SetupSalvagedFlatpack(pack, proto.ID,
             Loc.GetString("drydock-salvaged-flatpack-name", ("name", proto.Name)),
             Loc.GetString("drydock-salvaged-flatpack-description", ("name", proto.Name)));

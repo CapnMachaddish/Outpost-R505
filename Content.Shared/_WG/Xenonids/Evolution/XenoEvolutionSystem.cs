@@ -1113,7 +1113,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
         else
         {
-            newXeno = Spawn(proto, coordinates);
+            newXeno = SpawnAttachedTo(proto, coordinates);
             _xenoHive.SetSameHive(xeno, newXeno);
         }
 

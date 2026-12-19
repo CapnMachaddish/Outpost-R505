@@ -21,7 +21,7 @@ namespace Content.Shared._WG.ArmorSpecialization;
 /// Vest specializations: fast hands, low signature, unrestricted and second wind. Each reads the wearer's outer
 /// clothing slot. Modular plates are Mono's armor plate holder (<c>ClothingArmorPlate</c>).
 /// </summary>
-public sealed class WGVestSpecializationSystem : EntitySystem
+public sealed partial class WGVestSpecializationSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private InventorySystem _inventory = default!;

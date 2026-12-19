@@ -101,7 +101,7 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
 
         // Parented to the grid, not the map, so the spray rides a moving shuttle. The angle stays a world
         // angle: the sprite does not rotate with its parent, so nothing else would line up.
-        var effect = Spawn(spec.Effect, _transform.GetMoverCoordinates(body, xform));
+        var effect = SpawnAttachedTo(spec.Effect, _transform.GetMoverCoordinates(body, xform));
         var splatter = EnsureComp<WolfmedHitSplatterComponent>(effect);
         splatter.Angle = (float) angle.Theta;
         splatter.Distance = tiles;
@@ -310,7 +310,7 @@ public sealed partial class WolfmedGoreSystem : EntitySystem
         var centre = new EntityCoordinates(splat.Grid, (Vector2) splat.Tile + new Vector2(0.5f, 0.5f));
         Cap(centre, splat.Spec.MaxPerTile);
 
-        var entity = Spawn(splat.Spec.WallSplat, centre);
+        var entity = SpawnAttachedTo(splat.Spec.WallSplat, centre);
         var comp = EnsureComp<WolfmedBloodSplatComponent>(entity);
         comp.Color = splat.Color;
         comp.State = _random.Pick(splat.Spec.WallStates);

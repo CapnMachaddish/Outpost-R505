@@ -61,7 +61,7 @@ public sealed class WGNpcSearchTest
         var grid = map.Grid.Owner;
         EntityUid seeker = default, near = default, edge = default, far = default;
 
-        EntityUid Spawn(float x) => entMan.SpawnEntity("WGNpcSearchMember", new EntityCoordinates(grid, x, 0.5f));
+        EntityUid Spawn(float x) => entMan.SpawnAttachedTo("WGNpcSearchMember", new EntityCoordinates(grid, x, 0.5f));
 
         HashSet<EntityUid> Found()
         {
@@ -109,7 +109,7 @@ public sealed class WGNpcSearchTest
             Assert.That(Found(), Is.EquivalentTo(Engine()));
 
             // Shut in a box it is out of sight; in the arms of another member it isn't.
-            var box = entMan.SpawnEntity(null, new EntityCoordinates(grid, 3.5f, 0.5f));
+            var box = entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, 3.5f, 0.5f));
             Assert.That(containers.Insert(far, containers.EnsureContainer<Container>(box, "test")));
             Assert.That(Found(), Does.Not.Contain(far), "One shut away is found.");
 
@@ -139,10 +139,10 @@ public sealed class WGNpcSearchTest
 
         await server.WaitAssertion(() =>
         {
-            blackboard.SetValue(NPCBlackboard.Owner, entMan.SpawnEntity(null, map.GridCoords));
+            blackboard.SetValue(NPCBlackboard.Owner, entMan.SpawnAttachedTo(null, map.GridCoords));
             Assert.That(Search(), Is.EqualTo(EntityUid.Invalid));
 
-            crayon = entMan.SpawnEntity("CrayonRed", map.GridCoords);
+            crayon = entMan.SpawnAttachedTo("CrayonRed", map.GridCoords);
             Assert.That(Search(), Is.EqualTo(EntityUid.Invalid), "An empty search is repeated at once.");
         });
         await pair.RunTicksSync(45);
@@ -156,7 +156,7 @@ public sealed class WGNpcSearchTest
 
             server.CfgMan.SetCVar(WGNpcSearchCVars.EmptySearchSeconds, 0f);
             Assert.That(Search(), Is.EqualTo(EntityUid.Invalid));
-            crayon = entMan.SpawnEntity("CrayonRed", map.GridCoords);
+            crayon = entMan.SpawnAttachedTo("CrayonRed", map.GridCoords);
             Assert.That(Search(), Is.EqualTo(crayon), "With the cvar at 0 a search is put off.");
             server.CfgMan.SetCVar(WGNpcSearchCVars.EmptySearchSeconds, WGNpcSearchCVars.EmptySearchSeconds.DefaultValue);
         });

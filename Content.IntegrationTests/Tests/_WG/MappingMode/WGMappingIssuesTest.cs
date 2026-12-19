@@ -143,7 +143,7 @@ public sealed class WGMappingIssuesTest
             {
                 var before = Ids(issues.Check(session, WGMappingIssueScope.Ship));
                 Assert.That(before, Does.Contain(rule), $"{rule} should stand before {prototype} is placed.");
-                entMan.SpawnEntity(prototype, new EntityCoordinates(grid, x++ + 0.5f, 1.5f));
+                entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, x++ + 0.5f, 1.5f));
                 var after = Ids(issues.Check(session, WGMappingIssueScope.Ship));
                 Assert.That(after, Does.Not.Contain(rule), $"{prototype} should clear {rule}.");
                 Assert.That(after.Except(before), Is.Empty, $"{prototype} should raise nothing new.");
@@ -159,7 +159,7 @@ public sealed class WGMappingIssuesTest
             });
 
             // A pipe is enough for the atmos note.
-            entMan.SpawnEntity("GasPipeStraight", new EntityCoordinates(grid, 8.5f, 0.5f));
+            entMan.SpawnAttachedTo("GasPipeStraight", new EntityCoordinates(grid, 8.5f, 0.5f));
             Assert.That(issues.Check(session, WGMappingIssueScope.Ship), Is.Empty);
 
             // A price under the appraisal fails the shipyard's floor; the generated price passes.
@@ -207,18 +207,18 @@ public sealed class WGMappingIssuesTest
             var session = created!;
             var grid = MakeGrid(entMan, mapSys, tileDefs, session.RootMap, 4, 2);
 
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 0.5f, 0.5f));
-            var reinforced = entMan.SpawnEntity("WallReinforced", new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var reinforced = entMan.SpawnAttachedTo("WallReinforced", new EntityCoordinates(grid, 0.5f, 0.5f));
 
             // A straight pipe (north-south) and a bend (south-west) share the south opening on layer one. The overlap
             // guard unanchors the bend as it spawns; a map file can still hold both, so drop the guard and re-anchor.
-            entMan.SpawnEntity("GasPipeStraight", new EntityCoordinates(grid, 1.5f, 0.5f));
-            var bend = entMan.SpawnEntity("GasPipeBend", new EntityCoordinates(grid, 1.5f, 0.5f));
+            entMan.SpawnAttachedTo("GasPipeStraight", new EntityCoordinates(grid, 1.5f, 0.5f));
+            var bend = entMan.SpawnAttachedTo("GasPipeBend", new EntityCoordinates(grid, 1.5f, 0.5f));
             entMan.RemoveComponent<PipeRestrictOverlapComponent>(bend);
             Assert.That(xformSys.AnchorEntity(bend), Is.True);
 
-            entMan.SpawnEntity("WindowDirectional", new EntityCoordinates(grid, 2.5f, 0.5f));
-            var east = entMan.SpawnEntity("WindowDirectional", new EntityCoordinates(grid, 2.5f, 0.5f));
+            entMan.SpawnAttachedTo("WindowDirectional", new EntityCoordinates(grid, 2.5f, 0.5f));
+            var east = entMan.SpawnAttachedTo("WindowDirectional", new EntityCoordinates(grid, 2.5f, 0.5f));
             xformSys.SetLocalRotation(east, Angle.FromDegrees(90));
 
             var found = issues.Check(session, WGMappingIssueScope.Map);
@@ -256,13 +256,13 @@ public sealed class WGMappingIssuesTest
             Assert.That(issues.Check(session, WGMappingIssueScope.Map), Is.Empty);
 
             // Two walls on one tile, one wall beside them, a cable pair of one voltage.
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 0.5f, 0.5f));
-            var doubled = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 0.5f, 0.5f));
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 1.5f, 0.5f));
-            entMan.SpawnEntity("CableApcExtension", new EntityCoordinates(grid, 2.5f, 0.5f));
-            var doubledCable = entMan.SpawnEntity("CableApcExtension", new EntityCoordinates(grid, 2.5f, 0.5f));
-            entMan.SpawnEntity("CableHV", new EntityCoordinates(grid, 3.5f, 0.5f));
-            entMan.SpawnEntity("CableMV", new EntityCoordinates(grid, 3.5f, 0.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var doubled = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 1.5f, 0.5f));
+            entMan.SpawnAttachedTo("CableApcExtension", new EntityCoordinates(grid, 2.5f, 0.5f));
+            var doubledCable = entMan.SpawnAttachedTo("CableApcExtension", new EntityCoordinates(grid, 2.5f, 0.5f));
+            entMan.SpawnAttachedTo("CableHV", new EntityCoordinates(grid, 3.5f, 0.5f));
+            entMan.SpawnAttachedTo("CableMV", new EntityCoordinates(grid, 3.5f, 0.5f));
 
             var found = issues.Check(session, WGMappingIssueScope.Map);
             Assert.Multiple(() =>
@@ -281,9 +281,9 @@ public sealed class WGMappingIssuesTest
             Assert.That(issues.Check(session, WGMappingIssueScope.Map), Is.Empty, "Erasing the extras clears the doubles.");
 
             // Loose in space, a mob the map file drops, and a denied component.
-            var loose = entMan.SpawnEntity("WallSolid", new EntityCoordinates(session.RootMap, 40f, 40f));
-            var mouse = entMan.SpawnEntity(Mob, new EntityCoordinates(grid, 1.5f, 1.5f));
-            var well = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 2.5f, 2.5f));
+            var loose = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(session.RootMap, 40f, 40f));
+            var mouse = entMan.SpawnAttachedTo(Mob, new EntityCoordinates(grid, 1.5f, 1.5f));
+            var well = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 2.5f, 2.5f));
             entMan.EnsureComponent<GravityWellComponent>(well);
 
             found = issues.Check(session, WGMappingIssueScope.Map, out var summary);
@@ -311,7 +311,7 @@ public sealed class WGMappingIssuesTest
             // A long list is cut at the cap and closed with a count.
             for (var i = 0; i < WGMappingIssueCatalog.MaxIssues + 5; i++)
             {
-                entMan.SpawnEntity(Mob, new EntityCoordinates(grid, 0.5f, 3.5f));
+                entMan.SpawnAttachedTo(Mob, new EntityCoordinates(grid, 0.5f, 3.5f));
             }
 
             found = issues.Check(session, WGMappingIssueScope.Map);

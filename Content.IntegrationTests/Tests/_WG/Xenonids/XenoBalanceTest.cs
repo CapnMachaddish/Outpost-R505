@@ -46,7 +46,7 @@ public sealed class XenoBalanceTest
         await server.WaitAssertion(() =>
         {
             var damage = server.System<DamageableSystem>();
-            var beam = entities.SpawnEntity("RedMediumLaser", map.GridCoords);
+            var beam = entities.SpawnAttachedTo("RedMediumLaser", map.GridCoords);
             var shot = entities.GetComponent<HitscanBasicDamageComponent>(beam).Damage;
             var count = 0;
             foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
@@ -55,7 +55,7 @@ public sealed class XenoBalanceTest
                     !proto.HasComp<DamageableComponent>(entities.ComponentFactory))
                     continue;
 
-                var uid = entities.SpawnEntity(proto.ID, map.GridCoords);
+                var uid = entities.SpawnAttachedTo(proto.ID, map.GridCoords);
                 // Vanguard starts shielded. Measure the carapace after that shield is spent.
                 entities.RemoveComponent<XenoShieldComponent>(uid);
                 var body = entities.GetComponent<DamageableComponent>(uid);
@@ -98,10 +98,10 @@ public sealed class XenoBalanceTest
         await server.WaitAssertion(() =>
         {
             var damage = server.System<DamageableSystem>();
-            var beam = entities.SpawnEntity("RedMediumLaser", map.GridCoords);
+            var beam = entities.SpawnAttachedTo("RedMediumLaser", map.GridCoords);
             var shot = entities.GetComponent<HitscanBasicDamageComponent>(beam).Damage;
-            var drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
-            var defender = entities.SpawnEntity("CMXenoDefender", map.GridCoords);
+            var drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            var defender = entities.SpawnAttachedTo("CMXenoDefender", map.GridCoords);
             float Hit(EntityUid target, float penetration = 0) =>
                 damage.TryChangeDamage(target, shot, armorPenetration: penetration, tool: beam)!.GetTotal().Float();
 
@@ -116,7 +116,7 @@ public sealed class XenoBalanceTest
             var mixed = new DamageSpecifier { DamageDict = { ["Heat"] = 22, ["Shock"] = 10 } };
             Assert.That(damage.TryChangeDamage(defender, mixed, tool: beam)!.GetTotal().Float(), Is.EqualTo(plain + 10).Within(0.01f));
             Assert.That(damage.TryChangeDamage(defender, mixed)!.GetTotal().Float(), Is.EqualTo(32f));
-            var bolt = entities.SpawnEntity("BulletLaser", map.GridCoords);
+            var bolt = entities.SpawnAttachedTo("BulletLaser", map.GridCoords);
             Assert.That(damage.TryChangeDamage(defender, shot, tool: bolt)!.GetTotal().Float(), Is.EqualTo(plain));
             entities.EventBus.RaiseLocalEvent(defender, new XenoFortifyActionEvent { Performer = defender });
             Assert.That(Hit(defender), Is.LessThan(plain));
@@ -125,13 +125,13 @@ public sealed class XenoBalanceTest
             Assert.That(shields.ApplyShield(drone, XenoShieldSystem.ShieldType.Generic, 30), Is.True);
             damage.TryChangeDamage(drone, shot, tool: beam);
             Assert.That(entities.GetComponent<XenoShieldComponent>(drone).ShieldAmount.Float(), Is.EqualTo(12.4f).Within(0.01f));
-            var core = entities.SpawnEntity("WGHiveCoreXenoWild", map.GridCoords);
+            var core = entities.SpawnAttachedTo("WGHiveCoreXenoWild", map.GridCoords);
             Assert.That(Hit(core), Is.EqualTo(22f));
             var burn = new GetFireProtectionEvent();
             entities.EventBus.RaiseLocalEvent(core, ref burn);
             Assert.That(burn.Multiplier, Is.EqualTo(1.5f));
             entities.DeleteEntity(core);
-            var wall = entities.SpawnEntity("WallXenoResinReflective", map.GridCoords);
+            var wall = entities.SpawnAttachedTo("WallXenoResinReflective", map.GridCoords);
             Assert.That(Hit(wall), Is.EqualTo(33f));
             var reflectiveBurn = new GetFireProtectionEvent();
             entities.EventBus.RaiseLocalEvent(wall, ref reflectiveBurn);
@@ -151,8 +151,8 @@ public sealed class XenoBalanceTest
         var map = await pair.CreateTestMap();
         await server.WaitAssertion(() =>
         {
-            var uid = entities.SpawnEntity(id, map.GridCoords);
-            var bullet = entities.SpawnEntity("Bullet556x45mmFMJ", map.GridCoords);
+            var uid = entities.SpawnAttachedTo(id, map.GridCoords);
+            var bullet = entities.SpawnAttachedTo("Bullet556x45mmFMJ", map.GridCoords);
             var projectile = entities.GetComponent<ProjectileComponent>(bullet);
             var damage = server.System<DamageableSystem>();
             float Hit(float penetration) => damage.TryChangeDamage(uid, projectile.Damage,
@@ -189,16 +189,16 @@ public sealed class XenoBalanceTest
         float dry = 0, suited = 0;
         await server.WaitAssertion(() =>
         {
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             dry = Speed();
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitM82c", map.GridCoords);
+            var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitM82c", map.GridCoords);
             Assert.That(inventory.TryEquip(human, suit, "outerClothing", force: true));
         });
         await pair.RunTicksSync(5);
         await server.WaitPost(() =>
         {
             suited = Speed();
-            entities.SpawnEntity(id, map.GridCoords);
+            entities.SpawnAttachedTo(id, map.GridCoords);
         });
         await pair.RunTicksSync(5);
         await server.WaitAssertion(() =>
@@ -226,8 +226,8 @@ public sealed class XenoBalanceTest
         float Damage() => entities.GetComponent<DamageableComponent>(drone).TotalDamage.Float();
         await server.WaitPost(() =>
         {
-            entities.SpawnEntity(id, map.GridCoords);
-            drone = entities.SpawnEntity("WGTestRecoveringDrone", map.GridCoords);
+            entities.SpawnAttachedTo(id, map.GridCoords);
+            drone = entities.SpawnAttachedTo("WGTestRecoveringDrone", map.GridCoords);
             entities.RemoveComponent<WGXenoVacuumComponent>(drone);
             Hit();
         });
@@ -258,8 +258,8 @@ public sealed class XenoBalanceTest
         EntityUid drone = default;
         await server.WaitPost(() =>
         {
-            entities.SpawnEntity("WGXenoWeedsWild", map.GridCoords);
-            drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
+            entities.SpawnAttachedTo("WGXenoWeedsWild", map.GridCoords);
+            drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
             entities.RemoveComponent<WGXenoVacuumComponent>(drone);
         });
         await pair.RunTicksSync(5);
@@ -291,7 +291,7 @@ public sealed class XenoBalanceTest
         var map = await pair.CreateTestMap();
         await server.WaitAssertion(() =>
         {
-            double Price(string id) => server.System<PricingSystem>().GetPrice(server.EntMan.SpawnEntity(id, map.GridCoords));
+            double Price(string id) => server.System<PricingSystem>().GetPrice(server.EntMan.SpawnAttachedTo(id, map.GridCoords));
             Assert.That(Price("ChitinChunk"), Is.EqualTo(2500));
             Assert.That(Price("WGXenoChitinChunk"), Is.EqualTo(6000));
             Assert.That(Price("WGXenoRoyalJellyJar"), Is.GreaterThanOrEqualTo(13500));

@@ -107,7 +107,7 @@ public sealed class DrydockMachineFrameTest
     private static EntityUid Spawn(TestPair pair, EntityUid grid, string proto, Vector2i tile)
     {
         var em = pair.Server.EntMan;
-        var uid = em.SpawnEntity(proto, new EntityCoordinates(grid, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
+        var uid = em.SpawnAttachedTo(proto, new EntityCoordinates(grid, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
         var xform = em.GetComponent<TransformComponent>(uid);
         if (!xform.Anchored)
             pair.Server.System<SharedTransformSystem>().AnchorEntity(uid, xform);

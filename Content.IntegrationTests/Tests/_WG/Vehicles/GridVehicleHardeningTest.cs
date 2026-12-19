@@ -118,7 +118,7 @@ public sealed class GridVehicleHardeningTest
         {
             start = VehicleRigs.LocalPosition(rig);
             startRotation = entMan.GetComponent<TransformComponent>(rig.Vehicle).LocalRotation;
-            control = entMan.SpawnEntity("Crowbar", new EntityCoordinates(rig.Grid, 5.5f, 4.5f));
+            control = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(rig.Grid, 5.5f, 4.5f));
             controlStart = entMan.GetComponent<TransformComponent>(control).LocalPosition;
 
             var throwing = server.System<ThrowingSystem>();
@@ -247,7 +247,7 @@ public sealed class GridVehicleHardeningTest
 
             start = VehicleRigs.LocalPosition(rig);
             startRotation = entMan.GetComponent<TransformComponent>(rig.Vehicle).LocalRotation;
-            control = entMan.SpawnEntity("Crowbar", new EntityCoordinates(rig.Grid, start.X, start.Y + 2.2f));
+            control = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(rig.Grid, start.X, start.Y + 2.2f));
             controlStart = entMan.GetComponent<TransformComponent>(control).LocalPosition;
 
             var epicenter = new MapCoordinates(start + new Vector2(0f, 1.5f), rig.Map.MapId);
@@ -340,7 +340,7 @@ public sealed class GridVehicleHardeningTest
             var xforms = server.System<SharedTransformSystem>();
             for (var i = 0; i < followers; i++)
             {
-                var follower = entMan.SpawnEntity("WGVehicleTestPusher", new EntityCoordinates(rig.Grid, 6f + 3f * i, 2.5f));
+                var follower = entMan.SpawnAttachedTo("WGVehicleTestPusher", new EntityCoordinates(rig.Grid, 6f + 3f * i, 2.5f));
                 xforms.SetLocalRotation(follower, Angle.FromWorldVec(Vector2.UnitX));
                 chain.Add(follower);
             }
@@ -427,8 +427,8 @@ public sealed class GridVehicleHardeningTest
         await server.WaitPost(() =>
         {
             // A girder, not a table: the smash rules make tables smashable (VehicleCrushingTest), and this one needs a thing no rule matches.
-            table = entMan.SpawnEntity("Girder", new EntityCoordinates(rig.Grid, 12.5f, 2.5f));
-            wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(rig.Grid, 12.5f, 5.5f));
+            table = entMan.SpawnAttachedTo("Girder", new EntityCoordinates(rig.Grid, 12.5f, 2.5f));
+            wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(rig.Grid, 12.5f, 5.5f));
         });
         await server.WaitRunTicks(2);
 
@@ -485,7 +485,7 @@ public sealed class GridVehicleHardeningTest
         var entMan = server.EntMan;
         var victim = EntityUid.Invalid;
 
-        await server.WaitPost(() => victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Grid, 14.5f, 2.5f)));
+        await server.WaitPost(() => victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Grid, 14.5f, 2.5f)));
         await server.WaitRunTicks(5);
 
         await VehicleRigs.Seat(rig);

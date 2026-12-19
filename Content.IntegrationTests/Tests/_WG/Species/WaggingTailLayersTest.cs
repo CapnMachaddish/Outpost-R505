@@ -33,7 +33,7 @@ public sealed class WaggingTailLayersTest
         EntityUid lizard = default;
         await server.WaitPost(() =>
         {
-            lizard = sEnt.SpawnEntity(mob, map.GridCoords);
+            lizard = sEnt.SpawnAttachedTo(mob, map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, lizard);
             var humanoid = sEnt.GetComponent<HumanoidAppearanceComponent>(lizard);
             var appearance = sEnt.System<Content.Shared.Humanoid.SharedHumanoidAppearanceSystem>();
@@ -131,7 +131,7 @@ public sealed class WaggingTailLayersTest
         await server.WaitPost(() =>
         {
             var other = sEnt.System<Robust.Shared.GameObjects.SharedMapSystem>().CreateMap(out var otherMap);
-            away = sEnt.SpawnEntity(null, new Robust.Shared.Map.MapCoordinates(0, 0, otherMap));
+            away = sEnt.Spawn(null, new Robust.Shared.Map.MapCoordinates(0, 0, otherMap));
             server.PlayerMan.SetAttachedEntity(pair.Player!, away);
         });
         await pair.RunTicksSync(10);

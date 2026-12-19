@@ -37,10 +37,10 @@ public sealed class NumobCoverTest
             NumobTestKit.Floor(pair, map, 15, 15);
             for (var x = WallFrom; x <= WallTo; x++)
             {
-                entMan.SpawnEntity("WallSolid", NumobTestKit.Tile(map, x, WallY));
+                entMan.SpawnAttachedTo("WallSolid", NumobTestKit.Tile(map, x, WallY));
             }
 
-            hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 7, 1));
+            hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 7, 1));
             mob = NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 7, 5));
             Assert.That(entMan.HasComponent<MobCoverComponent>(mob), "Precondition: a mercenary takes cover.");
             Assert.That(entMan.HasComponent<MobHazardComponent>(mob), "Precondition: a mercenary sees hazards.");
@@ -65,7 +65,7 @@ public sealed class NumobCoverTest
             // Every tile right behind the wall now hurts.
             for (var x = WallFrom; x <= WallTo; x++)
             {
-                entMan.SpawnEntity(NumobTestKit.Hazard, NumobTestKit.Tile(map, x, WallY + 1));
+                entMan.SpawnAttachedTo(NumobTestKit.Hazard, NumobTestKit.Tile(map, x, WallY + 1));
             }
         });
 

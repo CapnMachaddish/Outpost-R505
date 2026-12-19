@@ -120,7 +120,7 @@ public sealed partial class WGPlanetCargoHubSystem
             }
         }
 
-        var beacon = Spawn(BeaconProto, new EntityCoordinates(map, centre - new Vector2(0f, offset)));
+        var beacon = SpawnAttachedTo(BeaconProto, new EntityCoordinates(map, centre - new Vector2(0f, offset)));
         _meta.SetEntityName(beacon, Loc.GetString("wg-planet-cargo-hub-beacon",
             ("depot", Loc.GetString(SiteName(hub.Comp.Index))), ("world", hub.Comp.World)));
         return beacon;

@@ -42,8 +42,8 @@ public sealed class WGSplitConsoleMapTest
             // Two of each, too far apart to share a chunk.
             foreach (var x in new[] { 0, 16 })
             {
-                entMan.SpawnEntity(Cable, At(x));
-                entMan.SpawnEntity(Pipe, At(x));
+                entMan.SpawnAttachedTo(Cable, At(x));
+                entMan.SpawnAttachedTo(Pipe, At(x));
             }
         });
         await pair.RunTicksSync(10);
@@ -55,7 +55,7 @@ public sealed class WGSplitConsoleMapTest
             Assert.That(entMan.System<AtmosMonitoringConsoleSystem>().WGHasPipeMap(grid), Is.False, "Pipes were mapped with no console to show them.");
 
             // Built after the split, so it is the one change the pipe map hears of.
-            entMan.SpawnEntity(Pipe, At(28));
+            entMan.SpawnAttachedTo(Pipe, At(28));
         });
         await pair.RunTicksSync(10);
 
@@ -63,8 +63,8 @@ public sealed class WGSplitConsoleMapTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.System<AtmosMonitoringConsoleSystem>().WGHasPipeMap(grid), Is.False, "One new pipe started a map without the others.");
-            power = entMan.SpawnEntity(PowerConsole, At(8));
-            atmos = entMan.SpawnEntity(AtmosConsole, At(10));
+            power = entMan.SpawnAttachedTo(PowerConsole, At(8));
+            atmos = entMan.SpawnAttachedTo(AtmosConsole, At(10));
         });
         await pair.RunTicksSync(10);
 

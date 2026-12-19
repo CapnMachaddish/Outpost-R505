@@ -33,9 +33,9 @@ public sealed class MarketUndergroundTest
             // A loader carried by someone of a given company; the app reads the holder's company.
             EntityUid Loader(string company)
             {
-                var holder = entMan.SpawnEntity(null, map.GridCoords);
+                var holder = entMan.SpawnAttachedTo(null, map.GridCoords);
                 entMan.EnsureComponent<CompanyComponent>(holder).CompanyName = company;
-                return entMan.SpawnEntity(null, new EntityCoordinates(holder, 0f, 0f));
+                return entMan.SpawnAttachedTo(null, new EntityCoordinates(holder, 0f, 0f));
             }
 
             var lawful = cartridge.BuildState(Loader("TSFCivilian"));

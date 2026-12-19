@@ -261,7 +261,7 @@ public sealed partial class WGFieldOfDreamsSystem
     {
         // Nothing grows on a block: what is planted is on open ground.
         var top = Weighted(Hash(cell, 20), Enumerable.Range(0, Tops.Length).ToList(), i => TopWeights[i]);
-        var block = Spawn(Tops[top], new EntityCoordinates(grid, centre));
+        var block = SpawnAttachedTo(Tops[top], new EntityCoordinates(grid, centre));
         for (var side = 0; side < 6; side++)
             _appearance.SetData(block, (WGDreamHexVisuals) side, !IsRaised(Neighbour(cell, side)));
     }
@@ -284,7 +284,7 @@ public sealed partial class WGFieldOfDreamsSystem
             for (var i = 0; i < count; i++)
                 Put(grid, trees.Tree, centre + Stand[i] + Jitter(cell, 60 + i * 2, 0.2f), Hash(cell, 70 + i));
 
-            Spawn(trees.Glow, new EntityCoordinates(grid, centre));
+            SpawnAttachedTo(trees.Glow, new EntityCoordinates(grid, centre));
             tufts = 1;
         }
         else if (kind < 24)
@@ -295,7 +295,7 @@ public sealed partial class WGFieldOfDreamsSystem
             if (Hash(cell, 54) % 3 == 0)
                 Put(grid, "WGDreamSapling", centre + new Vector2(Hash(cell, 55) % 2 == 0 ? -1.1f : 1.1f, -0.7f), Hash(cell, 71));
 
-            Spawn(tree.Glow, new EntityCoordinates(grid, centre));
+            SpawnAttachedTo(tree.Glow, new EntityCoordinates(grid, centre));
         }
         else if (kind < 34)
         {
@@ -324,7 +324,7 @@ public sealed partial class WGFieldOfDreamsSystem
                 < 16 => "WGDreamGroundInset",
                 _ => "WGDreamGroundStones",
             };
-            Spawn(mark, new EntityCoordinates(grid, centre));
+            SpawnAttachedTo(mark, new EntityCoordinates(grid, centre));
             tufts = 0;
         }
 
@@ -352,7 +352,7 @@ public sealed partial class WGFieldOfDreamsSystem
     /// </summary>
     private void Put(EntityUid grid, string proto, Vector2 at, int pick)
     {
-        var uid = Spawn(proto, new EntityCoordinates(grid, at));
+        var uid = SpawnAttachedTo(proto, new EntityCoordinates(grid, at));
         if (!TryComp<RandomSpriteComponent>(uid, out var sprite) || sprite.Available.Count == 0)
             return;
 

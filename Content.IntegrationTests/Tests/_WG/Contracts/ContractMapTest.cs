@@ -84,14 +84,14 @@ public sealed class ContractMapTest
             var shuttles = entMan.System<SharedShuttleSystem>();
             helios = ContractFlowTest.Station(server, map, new Vector2(-4000f, 0f), "HeliosFortress");
             shuttles.AddIFFFlag(ContractFlowTest.Largest(server, helios), IFFFlags.HideLabelAlways);
-            var relay = entMan.SpawnEntity("WGLatticeAnchorRelayMarker", new EntityCoordinates(ContractFlowTest.Largest(server, helios), 1.5f, 1.5f));
+            var relay = entMan.SpawnAttachedTo("WGLatticeAnchorRelayMarker", new EntityCoordinates(ContractFlowTest.Largest(server, helios), 1.5f, 1.5f));
             heliosAnchor = xforms.GetWorldPosition(relay);
             var underground = ContractFlowTest.Station(server, map, new Vector2(0f, 8000f), "Underground");
             shuttles.AddIFFFlag(ContractFlowTest.Largest(server, underground), IFFFlags.HideLabelAlways);
-            var hidden = entMan.SpawnEntity("WGLatticeAnchorRelayMarker", new EntityCoordinates(ContractFlowTest.Largest(server, underground), 1.5f, 1.5f));
+            var hidden = entMan.SpawnAttachedTo("WGLatticeAnchorRelayMarker", new EntityCoordinates(ContractFlowTest.Largest(server, underground), 1.5f, 1.5f));
             hiddenAnchor = xforms.GetWorldPosition(hidden);
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             // The sector's field, on the map the stations stand on, as the round's sector has it: one anchor and its threshold.
             var field = entMan.EnsureComponent<WGLatticeFieldComponent>(map.MapUid);
             field.Anchors.Add(new Vector2(3000f, 0f));

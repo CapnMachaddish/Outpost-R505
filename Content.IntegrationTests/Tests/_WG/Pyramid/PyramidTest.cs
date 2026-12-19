@@ -49,7 +49,7 @@ public sealed class PyramidTest
                     maps.SetTile(grid, gridEnt.Comp, new Vector2i(x, y), new Tile(plating));
             }
 
-            var player = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(6.5f, 6.5f)));
+            var player = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(6.5f, 6.5f)));
             var minds = server.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Pilot");
             minds.TransferTo(mind.Owner, player);
@@ -260,10 +260,10 @@ public sealed class PyramidTest
                 new Tile(server.ResolveDependency<Robust.Shared.Map.ITileDefinitionManager>()["Plating"].TileId));
             em.GetComponent<TransformComponent>(grid.Owner).LocalPosition = new Vector2(3000f, 0f);
 
-            var pyramid = em.SpawnEntity("WGPyramid", new MapCoordinates(new Vector2(3015f, 0f), map.MapId));
+            var pyramid = em.Spawn("WGPyramid", new MapCoordinates(new Vector2(3015f, 0f), map.MapId));
 
             // A mob in space beside it, in a faction hostile to everything AllHostile is in.
-            var mob = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(3015f, -14f), map.MapId));
+            var mob = em.Spawn("MobHuman", new MapCoordinates(new Vector2(3015f, -14f), map.MapId));
             server.System<Content.Shared.NPC.Systems.NpcFactionSystem>().AddFaction(mob, "NanoTrasen");
             var board = new Content.Server.NPC.NPCBlackboard();
             board.SetValue(Content.Server.NPC.NPCBlackboard.Owner, mob);
@@ -273,7 +273,7 @@ public sealed class PyramidTest
                 "a hostile mob doesn't pick the Pyramid.");
 
             // Someone aboard the grid stands in for an AI ship's helm.
-            var helm = em.SpawnEntity("MobHuman", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+            var helm = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
             var shipBoard = new Content.Server.NPC.NPCBlackboard();
             shipBoard.SetValue(Content.Server.NPC.NPCBlackboard.Owner, helm);
             Assert.That(utility.GetEntities(shipBoard, "NearbyShuttleTargets", false).Entities.ContainsKey(pyramid), Is.True,
@@ -327,7 +327,7 @@ public sealed class PyramidTest
                     maps.SetTile(grid, made.Comp, new Vector2i(x, y), new Tile(plating));
             }
 
-            bystander = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(8.5f, 8.5f)));
+            bystander = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(8.5f, 8.5f)));
             platingBefore = PlatingLeft();
             pyramid = system.Summon(grid);
             var comp = em.GetComponent<WGPyramidComponent>(pyramid);
@@ -390,7 +390,7 @@ public sealed class PyramidTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero,
                 new Tile(server.ResolveDependency<Robust.Shared.Map.ITileDefinitionManager>()["Plating"].TileId));
             em.GetComponent<TransformComponent>(grid.Owner).LocalPosition = new Vector2(3000f, 0f);
-            var pyramid = em.SpawnEntity("WGPyramid", new MapCoordinates(new Vector2(3200f, 0f), map.MapId));
+            var pyramid = em.Spawn("WGPyramid", new MapCoordinates(new Vector2(3200f, 0f), map.MapId));
 
             Assert.That(alerts.IsVessel(pyramid), Is.True, "ship crews don't take the Pyramid for a vessel.");
             alerts.ReportShipThreat(grid.Owner, "test", pyramid);

@@ -31,7 +31,7 @@ public sealed class WGShipShieldCollisionTest
         {
             var entities = pair.Server.EntMan;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             emitter.CollisionResistanceMultiplier = resistance;
@@ -75,7 +75,7 @@ public sealed class WGShipShieldCollisionTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var shields = entities.System<ShipShieldsSystem>();
-            var uid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var uid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
             shields.Update(1.5f);
             var point = entities.System<SharedTransformSystem>().GetWorldPosition(grid);
@@ -104,7 +104,7 @@ public sealed class WGShipShieldCollisionTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var shields = entities.System<ShipShieldsSystem>();
-            var uid = entities.SpawnEntity(prototype, map.GridCoords);
+            var uid = entities.SpawnAttachedTo(prototype, map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(uid).Powered = true;
             shields.Update(1.5f);
             var arc = WGShipShieldShuntMath.MinimumArc;
@@ -130,7 +130,7 @@ public sealed class WGShipShieldCollisionTest
         {
             var entities = pair.Server.EntMan;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             emitter.CollisionResistanceMultiplier = 0f;
@@ -165,7 +165,7 @@ public sealed class WGShipShieldCollisionTest
             var transform = entities.System<SharedTransformSystem>();
             transform.SetWorldRotation(map.Grid.Owner, Angle.FromDegrees(73));
             transform.SetWorldPosition(map.Grid.Owner, new Vector2(20f, -15f));
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             emitter.CollisionResistanceMultiplier = 0f;

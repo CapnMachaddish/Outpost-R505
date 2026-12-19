@@ -426,7 +426,7 @@ public sealed partial class WGCrewSystem : EntitySystem
         EntityManager.System<WGCrewWorkSystem>().CancelWorker(ent);
 
         var crewComponents = new List<IComponent>();
-        foreach (var comp in EntityManager.GetComponents(ent))
+        foreach (var comp in AllComps(ent))
         {
             if (comp.GetType().Namespace is { } ns
                 && (ns.StartsWith("Content.Server._WG.NpcCrew") || ns.StartsWith("Content.Shared._WG.NpcCrew")))
@@ -472,7 +472,7 @@ public sealed partial class WGCrewSystem : EntitySystem
             EntityManager.InitializeAndStartEntity(uid);
         }
         else
-            uid = Spawn(role.Mob, post);
+            uid = SpawnAttachedTo(role.Mob, post);
         EntityManager.AddComponents(uid, role.Components);
         var crew = EnsureComp<WGCrewComponent>(uid);
         crew.Role = roleId;

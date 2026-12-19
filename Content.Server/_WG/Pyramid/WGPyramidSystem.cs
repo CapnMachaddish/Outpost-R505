@@ -466,7 +466,7 @@ public sealed partial class WGPyramidSystem : EntitySystem
     /// <summary>Places a mark for the coming barrage; it lasts until a moment after the barrage fires.</summary>
     private void SpawnMark(Entity<WGPyramidComponent> ent, EntityCoordinates at)
     {
-        var uid = Spawn(MarkProto, at);
+        var uid = SpawnAttachedTo(MarkProto, at);
         var mark = EnsureComp<WGPyramidMarkComponent>(uid);
         mark.Pyramid = ent;
         mark.FireAt = ent.Comp.FireAt ?? _timing.CurTime + ent.Comp.BarrageDelay;

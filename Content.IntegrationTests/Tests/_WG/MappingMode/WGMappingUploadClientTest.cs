@@ -58,7 +58,7 @@ public sealed class WGMappingUploadClientTest
             Assert.That(loader.TrySaveMap(source.RootMap, writer), Is.True);
             yaml = writer.ToString();
 
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 1.5f, 0.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 1.5f, 0.5f));
             using var withWall = new StringWriter();
             Assert.That(loader.TrySaveMap(source.RootMap, withWall), Is.True);
             missingYaml = withWall.ToString().Replace("proto: WallSolid", $"proto: {missingProto}");

@@ -61,12 +61,12 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         bool Thinks() => SEntMan.HasComponent<HTNComponent>(parasite);
 
-        await Server.WaitPost(() => parasite = SEntMan.SpawnEntity(Parasite, At(map, 0)));
+        await Server.WaitPost(() => parasite = SEntMan.SpawnAttachedTo(Parasite, At(map, 0)));
         await RunSeconds(2.5f);
         await Server.WaitAssertion(() =>
         {
             Assert.That(Thinks(), Is.False, "A parasite with no host near has an AI.");
-            human = SEntMan.SpawnEntity("MobHuman", At(map, 9));
+            human = SEntMan.SpawnAttachedTo("MobHuman", At(map, 9));
         });
         Assert.That(await Until(Thinks, 2f), "A host nine tiles off didn't wake the parasite.");
 
@@ -75,10 +75,10 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var drone = SEntMan.SpawnEntity("CMXenoDrone", SEntMan.GetComponent<TransformComponent>(parasite).Coordinates);
+            var drone = SEntMan.SpawnAttachedTo("CMXenoDrone", SEntMan.GetComponent<TransformComponent>(parasite).Coordinates);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(drone, parasite, checkActionBlocker: false),
                 "The drone didn't pick the parasite up.");
-            SEntMan.SpawnEntity("MobHuman", At(map, 5));
+            SEntMan.SpawnAttachedTo("MobHuman", At(map, 5));
         });
         Assert.That(await Until(Thinks, 2.5f), Is.False, "A held parasite has an AI.");
     }
@@ -92,9 +92,9 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            human = SEntMan.SpawnEntity("MobHuman", At(map, 4));
+            human = SEntMan.SpawnAttachedTo("MobHuman", At(map, 4));
             Assert.That(SEntMan.System<SharedStunSystem>().TryParalyze(human, TimeSpan.FromMinutes(2), true), "The host didn't go down.");
-            SEntMan.SpawnEntity(Parasite, At(map, 0));
+            SEntMan.SpawnAttachedTo(Parasite, At(map, 0));
         });
         Assert.That(await Until(() => SEntMan.GetComponent<InfectableComponent>(human).BeingInfected, 20f), "The parasite never took the host.");
     }
@@ -108,9 +108,9 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            human = SEntMan.SpawnEntity("MobHuman", At(map, 1));
+            human = SEntMan.SpawnAttachedTo("MobHuman", At(map, 1));
             Assert.That(SEntMan.System<SharedStunSystem>().TryParalyze(human, TimeSpan.FromMinutes(2), true), "The host didn't go down.");
-            parasite = SEntMan.SpawnEntity(Parasite, At(map, 1));
+            parasite = SEntMan.SpawnAttachedTo(Parasite, At(map, 1));
             SEntMan.RemoveComponent<HTNComponent>(parasite);
             Assert.That(SEntMan.System<SharedXenoParasiteSystem>().TryAttach((parasite, SEntMan.GetComponent<XenoParasiteComponent>(parasite)), human),
                 "The parasite didn't start to attach.");
@@ -132,12 +132,12 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            human = SEntMan.SpawnEntity("MobHuman", At(map, 1));
+            human = SEntMan.SpawnAttachedTo("MobHuman", At(map, 1));
             Assert.That(SEntMan.System<SharedStunSystem>().TryParalyze(human, TimeSpan.FromMinutes(2), true), "The host didn't go down.");
-            var parasite = SEntMan.SpawnEntity(Parasite, At(map, 1));
+            var parasite = SEntMan.SpawnAttachedTo(Parasite, At(map, 1));
             Assert.That(SEntMan.System<SharedXenoParasiteSystem>().TryAttach((parasite, SEntMan.GetComponent<XenoParasiteComponent>(parasite)), human),
                 "The parasite didn't start to attach.");
-            var drone = SEntMan.SpawnEntity("CMXenoDrone", At(map, 1));
+            var drone = SEntMan.SpawnAttachedTo("CMXenoDrone", At(map, 1));
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(drone, parasite, checkActionBlocker: false),
                 "The drone didn't pick the parasite up.");
         });
@@ -154,10 +154,10 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            drone = SEntMan.SpawnEntity("CMXenoDrone", At(map, 0));
-            wild = SEntMan.SpawnEntity("WGXenoDroneWild", At(map, 1));
-            human = SEntMan.SpawnEntity("MobHuman", At(map, 1));
-            var hive = SEntMan.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            drone = SEntMan.SpawnAttachedTo("CMXenoDrone", At(map, 0));
+            wild = SEntMan.SpawnAttachedTo("WGXenoDroneWild", At(map, 1));
+            human = SEntMan.SpawnAttachedTo("MobHuman", At(map, 1));
+            var hive = SEntMan.Spawn("CMXenoHive", MapCoordinates.Nullspace);
             SEntMan.System<SharedXenoHiveSystem>().SetHive(drone, hive);
 
             var xeno = SEntMan.System<XenoSystem>();
@@ -185,7 +185,7 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
             // As many as one swing can hit, after a wild xeno that mustn't count as one of them.
             var crowd = Enumerable.Range(0, SharedMeleeWeaponSystem.MaxTargets)
-                .Select(_ => SEntMan.SpawnEntity("MobHuman", At(map, 1))).ToList();
+                .Select(_ => SEntMan.SpawnAttachedTo("MobHuman", At(map, 1))).ToList();
             claws.NextAttack = SGameTiming.CurTime;
             Assert.That(melee.AttemptHeavyAttack(drone, drone, claws, crowd.Prepend(wild).ToList(), At(map, 1)), "The drone didn't swing at the crowd.");
             Assert.That(crowd.Count(uid => Hurt(uid) > FixedPoint2.Zero), Is.EqualTo(crowd.Count), "The wild xeno took a target's place.");
@@ -198,13 +198,13 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
     {
         var map = await Floor(4);
 
-        await Server.WaitPost(() => SEntMan.SpawnEntity("CMBarricadeMetal", At(map, 2)));
+        await Server.WaitPost(() => SEntMan.SpawnAttachedTo("CMBarricadeMetal", At(map, 2)));
         await RunSeconds(2);
 
         await Server.WaitAssertion(() =>
         {
             var pathfinding = SEntMan.System<PathfindingSystem>();
-            var wild = SEntMan.SpawnEntity("WGXenoDroneWild", At(map, 0));
+            var wild = SEntMan.SpawnAttachedTo("WGXenoDroneWild", At(map, 0));
             var flags = pathfinding.GetFlags(SEntMan.GetComponent<HTNComponent>(wild).Blackboard);
             Assert.That((flags & PathFlags.Smashing) != 0x0, "Wild xenos don't plan to smash.");
 
@@ -229,14 +229,14 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            barricade = SEntMan.SpawnEntity("CMBarricadeMetal", At(map, 2));
-            SEntMan.SpawnEntity("WGMachineAutodoc", At(map, 4));
-            SEntMan.SpawnEntity("Table", At(map, 6));
+            barricade = SEntMan.SpawnAttachedTo("CMBarricadeMetal", At(map, 2));
+            SEntMan.SpawnAttachedTo("WGMachineAutodoc", At(map, 4));
+            SEntMan.SpawnAttachedTo("Table", At(map, 6));
 
             // One wired barricade between two bare ones, all with the same collision.
-            SEntMan.SpawnEntity("CMBarricadeMetal", At(map, 7));
-            var wired = SEntMan.SpawnEntity("CMBarricadeMetal", At(map, 7));
-            SEntMan.SpawnEntity("CMBarricadeMetal", At(map, 7));
+            SEntMan.SpawnAttachedTo("CMBarricadeMetal", At(map, 7));
+            var wired = SEntMan.SpawnAttachedTo("CMBarricadeMetal", At(map, 7));
+            SEntMan.SpawnAttachedTo("CMBarricadeMetal", At(map, 7));
 #pragma warning disable RA0002 // Wired as a finished roll of wire does it.
             SEntMan.GetComponent<BarbedComponent>(wired).IsBarbed = true;
 #pragma warning restore RA0002
@@ -250,10 +250,10 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
             Assert.That(Flags(At(map, 4)) & PathfindingBreadcrumbFlag.Climb, Is.EqualTo(PathfindingBreadcrumbFlag.None), "Paths lead over an autodoc.");
             Assert.That(Flags(stacked) & PathfindingBreadcrumbFlag.Climb, Is.EqualTo(PathfindingBreadcrumbFlag.None), "A bare barricade hides the wired one beside it.");
 
-            var wild = SEntMan.SpawnEntity("WGXenoDroneWild", At(map, 0));
+            var wild = SEntMan.SpawnAttachedTo("WGXenoDroneWild", At(map, 0));
             var steering = new NPCSteeringComponent { Flags = PathFlags.Climbing | PathFlags.Smashing };
             bool MustSmash(string id, int x) => SEntMan.System<NPCSteeringSystem>()
-                .WgMustSmash(wild, steering, new List<EntityUid> { SEntMan.SpawnEntity(id, At(map, x)) });
+                .WgMustSmash(wild, steering, new List<EntityUid> { SEntMan.SpawnAttachedTo(id, At(map, x)) });
             Assert.That(MustSmash("Table", 1), Is.False, "It smashes a table it could climb.");
             Assert.That(MustSmash("WGMachineAutodoc", 1), "It waits to climb an autodoc, which lets nobody.");
 
@@ -281,7 +281,7 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             for (var y = -1; y <= 1; y++)
-                tables.Add(SEntMan.SpawnEntity("Table", new EntityCoordinates(map.Grid, 2.5f, y + 0.5f)));
+                tables.Add(SEntMan.SpawnAttachedTo("Table", new EntityCoordinates(map.Grid, 2.5f, y + 0.5f)));
         });
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
@@ -290,7 +290,7 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
             NumobTestKit.FillAir(Pair, map);
 
             // Only the steering below moves it. Its AI stays on it, switched off, as paths read what it can do from there.
-            wild = SEntMan.SpawnEntity("WGXenoDroneWild", At(map, 0));
+            wild = SEntMan.SpawnAttachedTo("WGXenoDroneWild", At(map, 0));
             var htn = SEntMan.GetComponent<HTNComponent>(wild);
             htn.Enabled = false;
             SEntMan.System<NPCSystem>().WakeNPC(wild, htn);
@@ -346,12 +346,12 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             for (var y = -1; y <= 1; y++)
-                SEntMan.SpawnEntity("Table", new EntityCoordinates(map.Grid, 2.5f, y + 0.5f));
+                SEntMan.SpawnAttachedTo("Table", new EntityCoordinates(map.Grid, 2.5f, y + 0.5f));
         });
         await RunSeconds(2);
         await Server.WaitPost(() =>
         {
-            var wild = SEntMan.SpawnEntity("WGXenoDroneWild", At(map, 0));
+            var wild = SEntMan.SpawnAttachedTo("WGXenoDroneWild", At(map, 0));
             SEntMan.RemoveComponent<HTNComponent>(wild);
             Task<float?> Ask(PathFlags flags) =>
                 SEntMan.System<PathfindingSystem>().GetPathDistance(wild, At(map, 5), 0.5f, CancellationToken.None, flags);
@@ -374,7 +374,7 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity(xeno, map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo(xeno, map.GridCoords);
             var languages = SEntMan.System<LanguageSystem>();
             foreach (var language in new[] { "TauCetiBasic", "Xeno" })
             {
@@ -402,7 +402,7 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
                          ("MobHellspawn", 10f, new Dictionary<FixedPoint2, float> { [60] = 0.7f, [80] = 0.5f }),
                      })
             {
-                var uid = SEntMan.SpawnEntity(id, map.GridCoords);
+                var uid = SEntMan.SpawnAttachedTo(id, map.GridCoords);
                 damageable.TryChangeDamage(uid, bullet);
                 Assert.That(SEntMan.GetComponent<DamageableComponent>(uid).TotalDamage.Float(), Is.EqualTo(taken).Within(0.01f), id);
                 Assert.That(SEntMan.GetComponent<Content.Shared.Damage.Components.SlowOnDamageComponent>(uid).SpeedModifierThresholds,
@@ -419,7 +419,7 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var pen = SEntMan.SpawnEntity("StimulantAutoInjector", map.GridCoords);
+            var pen = SEntMan.SpawnAttachedTo("StimulantAutoInjector", map.GridCoords);
             Assert.That(SEntMan.System<SharedSolutionContainerSystem>().TryGetSolution(pen, "pen", out _, out var dose));
             Assert.That(dose!.GetTotalPrototypeQuantity("Desoxyephedrine"), Is.EqualTo(FixedPoint2.New(4)));
             Assert.That(dose.GetTotalPrototypeQuantity("Dylovene"), Is.EqualTo(FixedPoint2.New(10)));
@@ -437,8 +437,8 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
         {
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
             var intoxication = SEntMan.System<WGIntoxicationSystem>();
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var pen = SEntMan.SpawnEntity("StimulantAutoInjector", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pen = SEntMan.SpawnAttachedTo("StimulantAutoInjector", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pen, "pen", out _, out var dose));
             Assert.That(SEntMan.System<BloodstreamSystem>().TryAddToChemicals(human, dose!.Clone()));
             var drugs = SEntMan.EnsureComponent<WGIntoxicationComponent>(human);
@@ -474,7 +474,7 @@ public sealed class WGFeedbackBatch1218XenoCallsTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var intoxication = SEntMan.System<WGIntoxicationSystem>();
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(SEntMan.System<BloodstreamSystem>().TryAddToChemicals(human, new Solution("WGCombatStabiliser", FixedPoint2.New(2))));
             var drugs = SEntMan.EnsureComponent<WGIntoxicationComponent>(human);
 

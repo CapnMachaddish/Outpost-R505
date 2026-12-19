@@ -166,7 +166,7 @@ public sealed class BodyRigLimbsTest : InteractionTest
                 Assert.That(hands.TryGetHand(SPlayer, tailHand, out _), Is.True, "The tail should hold things.");
             });
 
-            item = SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            item = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(hands.TryPickup(SPlayer, item, tailHand), Is.True);
         });
 
@@ -628,7 +628,7 @@ public sealed class BodyRigLimbsTest : InteractionTest
         {
             var maps = SEntMan.System<SharedMapSystem>();
             maps.CreateMap(out map);
-            paused = SEntMan.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map));
+            paused = SEntMan.Spawn("MobHuman", new MapCoordinates(0, 0, map));
             SEntMan.GetComponent<HumanoidAppearanceComponent>(paused).BodyRig = hash;
             maps.SetPaused(map, true);
         });
@@ -644,7 +644,7 @@ public sealed class BodyRigLimbsTest : InteractionTest
         EntityUid late = default;
         await Server.WaitPost(() =>
         {
-            late = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            late = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             SEntMan.System<SharedHumanoidAppearanceSystem>()
                 .LoadProfile(late, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithBodyRig(hash));
         });

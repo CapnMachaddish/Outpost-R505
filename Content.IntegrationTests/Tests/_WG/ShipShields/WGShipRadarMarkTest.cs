@@ -21,7 +21,7 @@ public sealed class WGShipRadarMarkTest
         await server.WaitAssertion(() =>
         {
             var grid = map.Grid.Owner;
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             var shields = entities.System<ShipShieldsSystem>();
             shields.Update(1.5f);
@@ -51,7 +51,7 @@ public sealed class WGShipRadarMarkTest
         var grid = map.Grid.Owner;
         await server.WaitAssertion(() =>
         {
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             var shields = entities.System<ShipShieldsSystem>();
             shields.Update(1.5f);

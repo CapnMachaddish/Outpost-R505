@@ -19,7 +19,7 @@ public sealed partial class WGDrainingBiteEvent : EntityTargetActionEvent;
 [Serializable, NetSerializable]
 public sealed partial class WGBarrageDoAfter : SimpleDoAfterEvent
 {
-    [DataField] public NetCoordinates Target;
+    [DataField] public new NetCoordinates Target;
 
     public WGBarrageDoAfter(NetCoordinates target)
     {

@@ -27,9 +27,9 @@ public sealed class WGMeleeCellTest
         await server.WaitAssertion(() =>
         {
             var combat = entMan.System<WGMeleeCombatSystem>();
-            var borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            var cell = entMan.SpawnEntity(Cell, map.GridCoords);
-            var weapon = entMan.SpawnEntity(Weapon, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            var cell = entMan.SpawnAttachedTo(Cell, map.GridCoords);
+            var weapon = entMan.SpawnAttachedTo(Weapon, map.GridCoords);
 
             Assert.That(entMan.HasComponent<WGMeleeCellPoweredComponent>(borg), $"{Borg} doesn't pay swings from its cell.");
             var slot = entMan.GetComponent<PowerCellSlotComponent>(borg).CellSlotId;

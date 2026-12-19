@@ -51,12 +51,12 @@ public sealed class GreenhouseRoofTest
 
             var roof = entMan.EnsureComponent<RoofComponent>(map.Grid.Owner);
             var maps = entMan.System<SharedMapSystem>();
-            tray = entMan.SpawnEntity("hydroponicsTray", map.GridCoords);
+            tray = entMan.SpawnAttachedTo("hydroponicsTray", map.GridCoords);
             var tile = maps.TileIndicesFor(map.Grid.Owner, map.Grid.Comp, map.GridCoords);
             entMan.System<SharedRoofSystem>().SetRoof((map.Grid.Owner, map.Grid.Comp, roof), tile, true);
 
-            var farmer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var plant = new InteractUsingEvent(farmer, entMan.SpawnEntity("WheatSeeds", map.GridCoords), tray, map.GridCoords);
+            var farmer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var plant = new InteractUsingEvent(farmer, entMan.SpawnAttachedTo("WheatSeeds", map.GridCoords), tray, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(tray, plant);
             var holder = entMan.GetComponent<PlantHolderComponent>(tray);
             Assert.That(holder.Seed, Is.Not.Null, "The wheat didn't plant.");
@@ -108,9 +108,9 @@ public sealed class GreenhouseRoofTest
             entMan.System<SharedLightCycleSystem>().SetOffset(cycle, TimeSpan.FromSeconds(darkest) - clock);
 
             entMan.EnsureComponent<ShuttleDeedComponent>(map.Grid.Owner);
-            tray = entMan.SpawnEntity("hydroponicsTray", map.GridCoords);
-            var farmer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var plant = new InteractUsingEvent(farmer, entMan.SpawnEntity("WheatSeeds", map.GridCoords), tray, map.GridCoords);
+            tray = entMan.SpawnAttachedTo("hydroponicsTray", map.GridCoords);
+            var farmer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var plant = new InteractUsingEvent(farmer, entMan.SpawnAttachedTo("WheatSeeds", map.GridCoords), tray, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(tray, plant);
             var holder = entMan.GetComponent<PlantHolderComponent>(tray);
             holder.WaterLevel = 100f;

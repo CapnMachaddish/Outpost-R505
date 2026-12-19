@@ -21,7 +21,7 @@ public sealed partial class WGCrewTest
         await Server.WaitAssertion(() =>
         {
             guard = ConvoyCrew(deck, "WGCrewDeckhand", "grudge", new Vector2(1.5f));
-            attacker = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(other, new Vector2(2.5f)));
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(other, new Vector2(2.5f)));
             Server.System<NpcFactionSystem>().ClearFactions(attacker);
             // A crewman's grudge is numob's (MobAggroSystem.Grudge); a short one stands in for one that ran its course.
             var aggro = Server.System<MobAggroSystem>();

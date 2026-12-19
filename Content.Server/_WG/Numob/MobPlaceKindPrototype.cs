@@ -8,7 +8,7 @@ namespace Content.Server._WG.Numob;
 /// an armory. An anchored entity that passes <see cref="Whitelist"/> is one, and so is any entity marked with the kind
 /// in its <see cref="MobPlaceComponent"/>, unless it passes <see cref="Blacklist"/>.
 /// </summary>
-[Prototype("mobPlaceKind")]
+[Prototype]
 public sealed partial class MobPlaceKindPrototype : IPrototype
 {
     [IdDataField]

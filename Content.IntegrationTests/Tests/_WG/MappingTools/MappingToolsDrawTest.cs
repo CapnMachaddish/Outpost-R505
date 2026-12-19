@@ -233,7 +233,7 @@ public sealed class MappingToolsDrawTest
             cfg.SetCVar(WGMappingModeCVars.MaxEntitiesPerTile, 2);
             for (var i = 0; i < 2; i++)
             {
-                entMan.SpawnEntity("WGMappingDrawTestItem", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
+                entMan.SpawnAttachedTo("WGMappingDrawTestItem", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
             }
 
             tools.Draw(a, Draw(MappingDrawOp.SpawnEntities, new List<Vector2i> { new(5, 0), new(6, 0) },

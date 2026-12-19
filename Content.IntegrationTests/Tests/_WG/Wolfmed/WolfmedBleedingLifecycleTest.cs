@@ -27,7 +27,7 @@ public sealed class WolfmedBleedingLifecycleTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var torso = entities.System<SharedBodySystem>().GetBodyChildren(body)
@@ -73,7 +73,7 @@ public sealed class WolfmedBleedingLifecycleTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var bleeding = entities.System<WoundBleedingSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = entities.System<SharedBodySystem>().GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
 
@@ -126,7 +126,7 @@ public sealed class WolfmedBleedingLifecycleTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var bleeding = entities.System<WoundBleedingSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = entities.System<SharedBodySystem>().GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
 
@@ -163,7 +163,7 @@ public sealed class WolfmedBleedingLifecycleTest : WolfmedGameTest
             var necrosis = entities.System<Content.Server._WG.Wolfmed.Wounds.WolfmedNecrosisSystem>();
             var profile = server.ProtoMan.Index<Content.Shared._WG.Wolfmed.Damage.WolfmedTreatmentOverlayProfilePrototype>(
                 WGWolfmedTreatmentOverlayDefaultProto);
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = entities.System<SharedBodySystem>().GetBodyChildren(body)
                 .First(part => part.Component.PartType == BodyPartType.Arm).Id;
 

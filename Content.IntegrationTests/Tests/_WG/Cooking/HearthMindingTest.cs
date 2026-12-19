@@ -169,12 +169,12 @@ public sealed class HearthMindingTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var hearths = ProtoMan.EnumeratePrototypes<Robust.Shared.Prototypes.EntityPrototype>()
-                .Where(p => !p.Abstract && p.TryGetComponent<WGHearthComponent>(out var hearth, factory) && (hearth.HasHob || hearth.OvenCapacity > 0))
+                .Where(p => !p.Abstract && p.TryComp<WGHearthComponent>(out var hearth, factory) && (hearth.HasHob || hearth.OvenCapacity > 0))
                 .Select(p => p.ID)
                 .ToList();
             Assert.That(hearths, Does.Contain("WGHearthStove").And.Contain("KitchenMicrowave").And.Contain("KitchenElectricRange").And.Contain("WGCampStove"));
 
-            var without = hearths.Where(id => !ui.HasUi(SEntMan.SpawnEntity(id, map.GridCoords), WGHearthUiKey.Key)).ToList();
+            var without = hearths.Where(id => !ui.HasUi(SEntMan.SpawnAttachedTo(id, map.GridCoords), WGHearthUiKey.Key)).ToList();
             Assert.That(without, Is.Empty, $"Hearths with no hearth window: {string.Join(", ", without)}");
         });
     }

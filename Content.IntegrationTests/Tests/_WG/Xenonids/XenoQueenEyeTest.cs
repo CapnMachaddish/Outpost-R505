@@ -37,7 +37,7 @@ public sealed class XenoQueenEyeTest
             // a ship: far from the map origin and turned
             xforms.SetWorldPositionRotation(map.Grid, new Vector2(500, -800), Angle.FromDegrees(37));
 
-            var queen = entities.SpawnEntity("CMXenoQueen", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var queen = entities.SpawnAttachedTo("CMXenoQueen", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             Assert.That(entities.HasComponent<QueenEyeVisionComponent>(queen), "The queen is a vision seed.");
 
             var worldBounds = new Box2Rotated(Box2.CenteredAround(xforms.GetWorldPosition(queen), new Vector2(20, 20)), Angle.Zero);
@@ -66,7 +66,7 @@ public sealed class XenoQueenEyeTest
         {
             var actions = entities.System<SharedActionsSystem>();
             var swap = entities.System<SwappableActionSystem>();
-            var queen = entities.SpawnEntity("CMXenoQueen", map.GridCoords);
+            var queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
 
             EntityUid Weeds() => entities.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoPlantWeedsActionEvent>(queen).Select(a => a.Owner).FirstOrDefault();
             var before = Weeds();

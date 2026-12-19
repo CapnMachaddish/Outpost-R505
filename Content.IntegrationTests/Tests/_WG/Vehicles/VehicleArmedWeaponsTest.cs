@@ -433,7 +433,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
         var gun = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            vehicle = SEntMan.SpawnEntity(mount.Vehicle, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
+            vehicle = SEntMan.SpawnAttachedTo(mount.Vehicle, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
             Transform.SetLocalRotation(vehicle, Angle.Zero);
             var engine = SEntMan.GetComponent<WGVehicleEngineComponent>(vehicle);
             engine.Running = true;
@@ -468,7 +468,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
             if (slot.Item is { } old)
                 SEntMan.DeleteEntity(old);
 
-            gun = SEntMan.SpawnEntity(gunProto.ID, new EntityCoordinates(owner, Vector2.Zero));
+            gun = SEntMan.SpawnAttachedTo(gunProto.ID, new EntityCoordinates(owner, Vector2.Zero));
             if (!slots.TryInsert(owner, slotId, gun, null))
             {
                 Fail($"the slot {slotId} would not take the gun.");
@@ -905,7 +905,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
         var vehicle = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            vehicle = SEntMan.SpawnEntity(vehicleId, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
+            vehicle = SEntMan.SpawnAttachedTo(vehicleId, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
             Transform.SetLocalRotation(vehicle, Angle.Zero);
             var engine = SEntMan.GetComponent<WGVehicleEngineComponent>(vehicle);
             engine.Running = true;
@@ -1138,7 +1138,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
             var mounted = new List<EntityUid>();
             await Server.WaitPost(() =>
             {
-                vehicle = SEntMan.SpawnEntity(id, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
+                vehicle = SEntMan.SpawnAttachedTo(id, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
                 Transform.SetLocalRotation(vehicle, Angle.Zero);
                 var engine = SEntMan.GetComponent<WGVehicleEngineComponent>(vehicle);
                 engine.Running = true;
@@ -1236,7 +1236,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
 
         EntityUid SpawnShell(Vector2 position)
         {
-            var shell = SEntMan.SpawnEntity(shellId, new EntityCoordinates(MapData.Grid.Owner, position));
+            var shell = SEntMan.SpawnAttachedTo(shellId, new EntityCoordinates(MapData.Grid.Owner, position));
 
             // The blast is data, and a real one would break the plating and play its sound to the client; the trigger is what is read.
             SEntMan.RemoveComponent<ExplodeOnTriggerComponent>(shell);
@@ -1252,7 +1252,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
         await Server.WaitPost(() =>
         {
             restingShell = SpawnShell(new Vector2(8.5f, 10.5f));
-            other = SEntMan.SpawnEntity("WGFlybyTestBullet", new EntityCoordinates(MapData.Grid.Owner, new Vector2(8.5f, 14.5f)));
+            other = SEntMan.SpawnAttachedTo("WGFlybyTestBullet", new EntityCoordinates(MapData.Grid.Owner, new Vector2(8.5f, 14.5f)));
             SEntMan.System<SharedPhysicsSystem>().SetLinearVelocity(other, new Vector2(0f, -12f));
         });
 
@@ -1277,7 +1277,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
         var wall = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            wall = SEntMan.SpawnEntity("WallSolid", new EntityCoordinates(MapData.Grid.Owner, new Vector2(8.5f, 5.5f)));
+            wall = SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(MapData.Grid.Owner, new Vector2(8.5f, 5.5f)));
             wallShell = SpawnShell(new Vector2(8.5f, 10.5f));
             SEntMan.System<SharedPhysicsSystem>().SetLinearVelocity(wallShell, new Vector2(0f, -20f));
         });
@@ -1295,7 +1295,7 @@ public sealed partial class VehicleArmedWeaponsTest : InteractionTest
         var mob = EntityUid.Invalid;
         await Server.WaitPost(() =>
         {
-            mob = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(MapData.Grid.Owner, new Vector2(8.5f, 5.5f)));
+            mob = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(MapData.Grid.Owner, new Vector2(8.5f, 5.5f)));
             mobShell = SpawnShell(new Vector2(8.5f, 10.5f));
             SEntMan.System<SharedPhysicsSystem>().SetLinearVelocity(mobShell, new Vector2(0f, -20f));
         });

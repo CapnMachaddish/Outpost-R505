@@ -49,8 +49,8 @@ public sealed class MaidHardsuitTest : InteractionTest
             {
                 foreach (var (maidId, basicId) in new[] { (Suit, BasicSuit), (Helmet, BasicHelmet) })
                 {
-                    var maid = SEntMan.SpawnEntity(maidId, coords);
-                    var basic = SEntMan.SpawnEntity(basicId, coords);
+                    var maid = SEntMan.SpawnAttachedTo(maidId, coords);
+                    var basic = SEntMan.SpawnAttachedTo(basicId, coords);
                     T Maid<T>() where T : IComponent => SEntMan.GetComponent<T>(maid);
                     T Basic<T>() where T : IComponent => SEntMan.GetComponent<T>(basic);
 
@@ -109,7 +109,7 @@ public sealed class MaidHardsuitTest : InteractionTest
             {
                 foreach (var machine in new[] { "VendingMachineAstroVend", "VendingMachineAstroVendPOI" })
                 {
-                    var vendor = SEntMan.SpawnEntity(machine, coords);
+                    var vendor = SEntMan.SpawnAttachedTo(machine, coords);
                     Assert.That(vending.GetAvailableInventory(vendor).Any(e => e.ID == Suit && e.Amount > 0), $"{machine} does not sell the maid hardsuit.");
                 }
 
@@ -117,7 +117,7 @@ public sealed class MaidHardsuitTest : InteractionTest
                 Assert.That(cost, Is.GreaterThan(0), "The suit has no vending price.");
                 Assert.That(cost, Is.EqualTo(pricing.GetEstimatedVendPrice(ProtoMan.Index<EntityPrototype>(BasicSuit))));
 
-                var resale = pricing.GetPrice(SEntMan.SpawnEntity(Suit, coords));
+                var resale = pricing.GetPrice(SEntMan.SpawnAttachedTo(Suit, coords));
                 Assert.That(resale, Is.LessThan(cost), "The suit sells for more than a vendor asks.");
             });
         });
@@ -133,7 +133,7 @@ public sealed class MaidHardsuitTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            suit = SEntMan.SpawnEntity(Suit, SEntMan.GetCoordinates(TargetCoords));
+            suit = SEntMan.SpawnAttachedTo(Suit, SEntMan.GetCoordinates(TargetCoords));
             Assert.That(Server.System<InventorySystem>().TryEquip(wearer, suit, "outerClothing", force: true), "The suit does not go on.");
             SEntMan.EventBus.RaiseLocalEvent(suit, new ToggleClothingEvent { Performer = wearer });
         });

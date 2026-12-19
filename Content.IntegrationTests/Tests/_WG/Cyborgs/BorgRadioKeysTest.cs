@@ -51,17 +51,17 @@ public sealed class BorgRadioKeysTest
         EntityUid key = default;
         await server.WaitPost(() =>
         {
-            borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            user = entMan.SpawnEntity(User, map.GridCoords);
-            key = entMan.SpawnEntity(Key, map.GridCoords);
+            borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            user = entMan.SpawnAttachedTo(User, map.GridCoords);
+            key = entMan.SpawnAttachedTo(Key, map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
         {
             var proto = server.ProtoMan.Index<EntityPrototype>(Borg);
-            Assert.That(proto.TryGetComponent<IntrinsicRadioTransmitterComponent>(out var protoTransmitter, entMan.ComponentFactory));
-            Assert.That(proto.TryGetComponent<ActiveRadioComponent>(out var protoReceiver, entMan.ComponentFactory));
+            Assert.That(proto.TryComp<IntrinsicRadioTransmitterComponent>(out var protoTransmitter, entMan.ComponentFactory));
+            Assert.That(proto.TryComp<ActiveRadioComponent>(out var protoReceiver, entMan.ComponentFactory));
             var builtInTransmit = protoTransmitter!.Channels.ToHashSet();
             var builtInReceive = protoReceiver!.Channels.ToHashSet();
             Assert.That(builtInTransmit, Is.Not.Empty);
@@ -117,9 +117,9 @@ public sealed class BorgRadioKeysTest
         EntityUid key = default;
         await server.WaitPost(() =>
         {
-            borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            ai = entMan.SpawnEntity(TestAi, map.GridCoords);
-            key = entMan.SpawnEntity(Key, map.GridCoords);
+            borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            ai = entMan.SpawnAttachedTo(TestAi, map.GridCoords);
+            key = entMan.SpawnAttachedTo(Key, map.GridCoords);
             entMan.EnsureComponent<AiRemoteControllerComponent>(borg);
         });
         await pair.RunTicksSync(5);

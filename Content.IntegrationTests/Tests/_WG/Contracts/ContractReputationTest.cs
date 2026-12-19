@@ -70,7 +70,7 @@ public sealed class ContractReputationTest
 
         await server.WaitPost(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             var mind = minds.CreateMind(pair.Player.UserId, name);
             minds.TransferTo(mind.Owner, mob);
         });
@@ -103,7 +103,7 @@ public sealed class ContractReputationTest
         EntityUid mind = default, first = default;
         await server.WaitPost(() =>
         {
-            first = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            first = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             mind = minds.CreateMind(pair.Player.UserId, name).Owner;
             minds.TransferTo(mind, first);
         });
@@ -111,13 +111,13 @@ public sealed class ContractReputationTest
         await Loaded(pair, contracts, holder);
         await server.WaitAssertion(() =>
         {
-            var clone = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            var clone = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
             minds.TransferTo(mind, clone);
             Assert.That(contracts.HolderOf(clone), Is.EqualTo(holder), "A new body is a different character.");
             Assert.That(contracts.Standing(holder, Contractor), Is.EqualTo(800));
             contracts.GrantStanding(clone, Contractor, 100);
 
-            var ghost = entMan.SpawnEntity("MobObserver", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            var ghost = entMan.SpawnAttachedTo("MobObserver", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
             minds.TransferTo(mind, ghost);
             Assert.That(contracts.HolderOf(ghost), Is.Null, "A ghost should hold no standing of its own.");
             Assert.That(contracts.Standing(holder, Contractor), Is.EqualTo(900), "Ghosting lost the character's standing.");
@@ -267,7 +267,7 @@ public sealed class ContractReputationTest
         await server.WaitAssertion(() =>
         {
             Assert.That(contracts.Owed(holder), Is.Zero, "A character not in the round was paid a retainer.");
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             var mind = minds.CreateMind(holder.User, holder.Character);
             minds.TransferTo(mind.Owner, mob);
             contracts.EnsureLoaded(holder);
@@ -361,7 +361,7 @@ public sealed class ContractReputationTest
 
         await server.WaitPost(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             minds.TransferTo(minds.CreateMind(pair.Player.UserId, name).Owner, mob);
         });
         var mended = WGContractSystem.Drifted(-400, drift);
@@ -391,7 +391,7 @@ public sealed class ContractReputationTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             minds.TransferTo(minds.CreateMind(user, oldName).Owner, mob);
         });
         await Loaded(pair, contracts, old);

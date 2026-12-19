@@ -14,7 +14,7 @@ namespace Content.Shared._WG.Roofs;
 /// Where a vessel or station is roofed: the floor of its enclosed rooms, worked out again whenever a tile changes or
 /// something is anchored or unanchored on it, so building, deconstructing and breaches show at once.
 /// </summary>
-public sealed class WGEnclosureSystem : EntitySystem
+public sealed partial class WGEnclosureSystem : EntitySystem
 {
     /// <summary>Collision layers that together make a structure full height, such as a diagonal wall.</summary>
     private const int FullHeight = (int) (CollisionGroup.HighImpassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable);
@@ -71,7 +71,7 @@ public sealed class WGEnclosureSystem : EntitySystem
         _enclosed[grid] = roofed;
 
         var floor = new HashSet<Vector2i>();
-        var tiles = _maps.GetAllTilesEnumerator(grid, grid.Comp);
+        var tiles = _maps.GetAllTiles(grid, grid.Comp);
         while (tiles.MoveNext(out var tile))
             floor.Add(tile.Value.GridIndices);
 
@@ -120,7 +120,7 @@ public sealed class WGEnclosureSystem : EntitySystem
             return known;
 
         var structure = false;
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, gridComp, index);
+        var anchored = _maps.GetAnchoredEntities(grid, gridComp, index);
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<DoorComponent>(uid) || TryComp(uid, out PhysicsComponent? body) && WallLike(body))

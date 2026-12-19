@@ -120,7 +120,7 @@ public sealed class StateRecoveryTest
         await client.WaitPost(() =>
         {
             tree = cEntMan.GetComponent<BroadphaseComponent>(cEntMan.GetEntity(netMap)).SundriesTree;
-            stale = cEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            stale = cEntMan.Spawn(null, MapCoordinates.Nullspace);
             tree.Add(stale, new Box2(5000f, 5000f, 5001f, 5001f));
             cEntMan.DeleteEntity(stale);
 
@@ -176,7 +176,7 @@ public sealed class StateRecoveryTest
                 await client.WaitPost(() =>
                 {
                     var tree = cEntMan.GetComponent<BroadphaseComponent>(cEntMan.GetEntity(netMap)).SundriesTree;
-                    var stale = cEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                    var stale = cEntMan.Spawn(null, MapCoordinates.Nullspace);
                     tree.Add(stale, new Box2(5000f, 5000f, 5001f, 5001f));
                     cEntMan.DeleteEntity(stale);
 
@@ -220,7 +220,7 @@ public sealed class StateRecoveryTest
         await client.WaitPost(() =>
         {
             tree = cEntMan.GetComponent<BroadphaseComponent>(cEntMan.GetEntity(netMap)).SundriesTree;
-            stale = cEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            stale = cEntMan.Spawn(null, MapCoordinates.Nullspace);
             tree.Add(stale, new Box2(5000f, 5000f, 5001f, 5001f));
             cEntMan.DeleteEntity(stale);
         });

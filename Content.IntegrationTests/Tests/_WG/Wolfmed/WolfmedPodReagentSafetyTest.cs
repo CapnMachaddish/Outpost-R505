@@ -54,11 +54,11 @@ public sealed class WolfmedPodReagentSafetyTest : WolfmedGameTest
         {
             var autodoc = SEntMan.System<AutodocSystem>();
             var solutions = SEntMan.System<SharedSolutionContainerSystem>();
-            var uid = SEntMan.SpawnEntity("WolfmedSafetyTestPod", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedSafetyTestPod", map.GridCoords);
             var pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
-            var beaker = SEntMan.SpawnEntity("WolfmedTestAnalgesicBeaker", map.GridCoords);
+            var beaker = SEntMan.SpawnAttachedTo("WolfmedTestAnalgesicBeaker", map.GridCoords);
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(uid, AutodocComponent.ReservoirSlotIds[0], beaker, null), Is.True);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(autodoc.PushReagent(pod, body, AutodocReagentRole.Anaesthetic, 30f), Is.True, "the pod pushed nothing.");
             Assert.That(InBlood(solutions, body), Is.EqualTo(FixedPoint2.New(18)), "the pod pushed past the analgesic's safe line.");

@@ -95,8 +95,8 @@ public sealed class AtmosphereThrusterTest
         await server.WaitPost(() =>
         {
             var coordinates = em.GetComponent<TransformComponent>(engine).Coordinates;
-            em.SpawnEntity("CableApcExtension", coordinates);
-            apc = em.SpawnEntity("APCBasic", coordinates);
+            em.SpawnAttachedTo("CableApcExtension", coordinates);
+            apc = em.SpawnAttachedTo("APCBasic", coordinates);
             var batteries = server.System<BatterySystem>();
             batteries.SetMaxCharge(apc, 1000000f);
             batteries.SetCharge(apc, 1000000f);
@@ -380,8 +380,8 @@ public sealed class AtmosphereThrusterTest
             Assert.That(originalReceiver.Load, Is.EqualTo(normalLoad * ThrusterSystem.WgAtmospherePowerMultiplier).Within(0.01f));
             coords = em.GetComponent<TransformComponent>(engine).Coordinates;
             rotation = em.GetComponent<TransformComponent>(engine).LocalRotation;
-            var user = em.SpawnEntity(ViewerProto, new EntityCoordinates(hull, coords.Position + Vector2.One));
-            kit = em.SpawnEntity("WGLandingThrusterKit", em.GetComponent<TransformComponent>(user).Coordinates);
+            var user = em.SpawnAttachedTo(ViewerProto, new EntityCoordinates(hull, coords.Position + Vector2.One));
+            kit = em.SpawnAttachedTo("WGLandingThrusterKit", em.GetComponent<TransformComponent>(user).Coordinates);
             server.System<SharedInteractionSystem>().InteractUsing(user, kit, engine, coords);
         });
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
@@ -435,8 +435,8 @@ public sealed class AtmosphereThrusterTest
             original = em.GetComponent<ThrusterComponent>(engine);
             angularThrust = em.GetComponent<ShuttleComponent>(hull).AngularThrust;
             var coords = em.GetComponent<TransformComponent>(engine).Coordinates;
-            var user = em.SpawnEntity(ViewerProto, new EntityCoordinates(hull, coords.Position + Vector2.One));
-            kit = em.SpawnEntity("WGLandingThrusterKit", em.GetComponent<TransformComponent>(user).Coordinates);
+            var user = em.SpawnAttachedTo(ViewerProto, new EntityCoordinates(hull, coords.Position + Vector2.One));
+            kit = em.SpawnAttachedTo("WGLandingThrusterKit", em.GetComponent<TransformComponent>(user).Coordinates);
             server.System<SharedInteractionSystem>().InteractUsing(user, kit, engine, coords);
         });
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
@@ -584,7 +584,7 @@ public sealed class AtmosphereThrusterTest
             var position = new Vector2(
                 MathF.Abs(nozzle.X) > 0.5f ? (nozzle.X > 0f ? 14.5f : 0.5f) : 7.5f,
                 MathF.Abs(nozzle.Y) > 0.5f ? (nozzle.Y > 0f ? 14.5f : 0.5f) : 7.5f);
-            engine = em.SpawnEntity("Thruster", new EntityCoordinates(hull, position));
+            engine = em.SpawnAttachedTo("Thruster", new EntityCoordinates(hull, position));
             server.System<SharedPowerReceiverSystem>().SetNeedsPower(engine, false);
             server.System<ThrusterSystem>().WgSetRatedThrust(engine, force);
         });

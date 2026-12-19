@@ -36,7 +36,7 @@ public sealed class WGFeedbackBatch1121AugTest
         var synthBattery = entMan.System<SynthBatterySystem>();
 
         var synth = EntityUid.Invalid;
-        await server.WaitPost(() => synth = entMan.SpawnEntity("MobSynth", map.GridCoords));
+        await server.WaitPost(() => synth = entMan.SpawnAttachedTo("MobSynth", map.GridCoords));
 
         // SynthBatteryPowerSystem seats the starting cell on its once-a-second update.
         await server.WaitRunTicks(90);
@@ -49,7 +49,7 @@ public sealed class WGFeedbackBatch1121AugTest
             cell = battery!.Value.Owner;
             batteries.SetCharge(cell, battery.Value.Comp.MaxCharge * 0.1f, battery.Value.Comp);
 
-            var charger = entMan.SpawnEntity("BorgCharger", map.GridCoords);
+            var charger = entMan.SpawnAttachedTo("BorgCharger", map.GridCoords);
             var receiver = entMan.EnsureComponent<ApcPowerReceiverComponent>(charger);
             receiver.NeedsPower = false;
             receiver.Powered = true;
@@ -120,8 +120,8 @@ public sealed class WGFeedbackBatch1121AugTest
         var ipc = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
-            var handcuffs = entMan.SpawnEntity("Handcuffs", map.GridCoords);
+            ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var handcuffs = entMan.SpawnAttachedTo("Handcuffs", map.GridCoords);
             Assert.That(cuffs.TryAddNewCuffs(ipc, ipc, handcuffs), Is.True);
         });
 

@@ -36,8 +36,8 @@ public sealed class NumobItemsTest
             var hands = entMan.System<SharedHandsSystem>();
             Assert.That(inventory.TryGetHeldGun(mob, out var gun), "the mercenary holds no kit gun");
 
-            var player = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var magazine = entMan.SpawnEntity("Magazine45_ACPPistolFMJ", map.GridCoords);
+            var player = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var magazine = entMan.SpawnAttachedTo("Magazine45_ACPPistolFMJ", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(player, magazine), "the player could not hold the magazine");
 
             var comp = entMan.GetComponent<MobInventoryComponent>(mob);
@@ -69,12 +69,12 @@ public sealed class NumobItemsTest
             var interaction = entMan.System<SharedInteractionSystem>();
 
             // A Kammerer (autoCycle false) fired dry: its tube holds only spent shells.
-            var gun = entMan.SpawnEntity("WeaponShotgunKammerer", map.GridCoords);
+            var gun = entMan.SpawnAttachedTo("WeaponShotgunKammerer", map.GridCoords);
             var ballistic = entMan.GetComponent<BallisticAmmoProviderComponent>(gun);
             entMan.System<SharedGunSystem>().SetBallisticUnspawned((gun, ballistic), 0);
             for (var i = 0; i < ballistic.Capacity; i++)
             {
-                var shell = entMan.SpawnEntity(ballistic.Proto!, map.GridCoords);
+                var shell = entMan.SpawnAttachedTo(ballistic.Proto!, map.GridCoords);
                 entMan.GetComponent<CartridgeAmmoComponent>(shell).Spent = true;
                 interaction.InteractUsing(mob, shell, gun, map.GridCoords, false, false);
             }
@@ -90,7 +90,7 @@ public sealed class NumobItemsTest
             inventory.ClearSpent(mob, gun);
             Assert.That(inventory.IsFull(gun), Is.False, "spent shells were left in the tube");
 
-            var round = entMan.SpawnEntity(ballistic.Proto!, map.GridCoords);
+            var round = entMan.SpawnAttachedTo(ballistic.Proto!, map.GridCoords);
             var comp = entMan.GetComponent<MobInventoryComponent>(mob);
             Assert.That(inventory.Load((mob, comp), gun, round), "a fresh shell did not go in");
             Assert.That(inventory.GetAmmo(gun), Is.EqualTo(1));
@@ -133,7 +133,7 @@ public sealed class NumobItemsTest
         EntityUid mob = default;
         await pair.Server.WaitPost(() =>
         {
-            mob = pair.Server.EntMan.SpawnEntity(Mob, coordinates);
+            mob = pair.Server.EntMan.SpawnAttachedTo(Mob, coordinates);
             pair.Server.EntMan.AddComponent<NumobComponent>(mob);
         });
 
@@ -143,7 +143,7 @@ public sealed class NumobItemsTest
 
     private static EntityUid Hypo(IEntityManager entMan, Robust.Shared.Map.EntityCoordinates coordinates, string reagent)
     {
-        var hypo = entMan.SpawnEntity("Hypospray", coordinates);
+        var hypo = entMan.SpawnAttachedTo("Hypospray", coordinates);
         var solutions = entMan.System<SharedSolutionContainerSystem>();
         Assert.That(solutions.TryGetSolution(hypo, "hypospray", out var solution, out _));
         Assert.That(solutions.TryAddReagent(solution!.Value, reagent, 10));

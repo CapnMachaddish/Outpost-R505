@@ -396,7 +396,7 @@ public sealed partial class WGRemadeDirectorSystem
             return null;
 
         director.Biomass -= cost;
-        var remade = Spawn(proto, OpenSpotNear(near, 1.6f));
+        var remade = SpawnAttachedTo(proto, OpenSpotNear(near, 1.6f));
         Enlist(remade, monolith);
         return remade;
     }

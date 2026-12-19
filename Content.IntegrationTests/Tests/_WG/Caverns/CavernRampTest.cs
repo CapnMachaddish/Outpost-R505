@@ -159,7 +159,7 @@ public sealed class CavernRampTest
 
             await server.WaitPost(() =>
             {
-                steel = entMan.SpawnEntity(Steel, new EntityCoordinates(world.Cavern, TileCentre(foot)));
+                steel = entMan.SpawnAttachedTo(Steel, new EntityCoordinates(world.Cavern, TileCentre(foot)));
                 sheets = entMan.GetComponent<StackComponent>(steel).Count;
             });
             await server.WaitRunTicks(5);
@@ -227,7 +227,7 @@ public sealed class CavernRampTest
             var high = TileCentre(Site) + Vector2.UnitY * 0.2f;
             var low = TileCentre(Site) - Vector2.UnitY * 0.2f;
             EntityUid walker = default;
-            await server.WaitPost(() => walker = em.SpawnEntity(prototype, new EntityCoordinates(world.Cavern, foot)));
+            await server.WaitPost(() => walker = em.SpawnAttachedTo(prototype, new EntityCoordinates(world.Cavern, foot)));
             await server.WaitRunTicks(5);
 
             async Task Check(EntityUid level, bool held)
@@ -389,11 +389,11 @@ public sealed class CavernRampTest
             var crate = EntityUid.Invalid;
             var started = false;
 
-            await server.WaitPost(() => crate = entMan.SpawnEntity(Crate, new EntityCoordinates(world.Cavern, TileCentre(Site - new Vector2i(0, 2)))));
+            await server.WaitPost(() => crate = entMan.SpawnAttachedTo(Crate, new EntityCoordinates(world.Cavern, TileCentre(Site - new Vector2i(0, 2)))));
             await server.WaitRunTicks(10);
             await server.WaitPost(() =>
             {
-                var tool = entMan.SpawnEntity("Crowbar", entMan.GetComponent<TransformComponent>(mob).Coordinates);
+                var tool = entMan.SpawnAttachedTo("Crowbar", entMan.GetComponent<TransformComponent>(mob).Coordinates);
                 started = hands.TryPickupAnyHand(mob, tool) && pulling.TryStartPull(mob, crate);
             });
             Assert.That(started, Is.True, "Precondition: the mob could not take a tool in one hand and the crate in the other.");
@@ -884,7 +884,7 @@ public sealed class CavernRampTest
             foreach (var (map, what) in new[] { (world.Cavern, "on the cavern floor"), (world.Ground, "on the ground") })
             {
                 var ghost = EntityUid.Invalid;
-                await server.WaitPost(() => ghost = entMan.SpawnEntity(Ghost, new EntityCoordinates(map, foot)));
+                await server.WaitPost(() => ghost = entMan.SpawnAttachedTo(Ghost, new EntityCoordinates(map, foot)));
                 await server.WaitRunTicks(2);
 
                 var (changes, height) = await Drift(pair, ghost, foot, top);
@@ -909,7 +909,7 @@ public sealed class CavernRampTest
             var stuck = EntityUid.Invalid;
             await server.WaitPost(() =>
             {
-                stuck = entMan.SpawnEntity(Ghost, new EntityCoordinates(world.Cavern, foot - new Vector2(3f, 0f)));
+                stuck = entMan.SpawnAttachedTo(Ghost, new EntityCoordinates(world.Cavern, foot - new Vector2(3f, 0f)));
                 zLevels.SetZPosition(stuck, 0.4f);
             });
             await server.WaitRunTicks(5);
@@ -1096,7 +1096,7 @@ public sealed class CavernRampTest
             async Task<WGCavernStairsRefusal> CheckWithWallOn(Vector2i index)
             {
                 var wall = EntityUid.Invalid;
-                await server.WaitPost(() => wall = entMan.SpawnEntity(BuiltWall, new EntityCoordinates(world.Ground, TileCentre(index))));
+                await server.WaitPost(() => wall = entMan.SpawnAttachedTo(BuiltWall, new EntityCoordinates(world.Ground, TileCentre(index))));
                 var refusal = await Check();
                 await server.WaitPost(() => entMan.DeleteEntity(wall));
                 return refusal;
@@ -1215,7 +1215,7 @@ public sealed class CavernRampTest
         var server = pair.Server;
         var mob = EntityUid.Invalid;
 
-        await server.WaitPost(() => mob = server.EntMan.SpawnEntity(Mob, new EntityCoordinates(map, position)));
+        await server.WaitPost(() => mob = server.EntMan.SpawnAttachedTo(Mob, new EntityCoordinates(map, position)));
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
         return mob;
     }

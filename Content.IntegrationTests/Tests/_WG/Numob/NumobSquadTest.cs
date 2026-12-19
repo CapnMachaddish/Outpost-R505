@@ -40,7 +40,7 @@ public sealed class NumobSquadTest
             await server.WaitPost(() =>
             {
                 NumobTestKit.Floor(pair, map, 20, 10);
-                hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 18, 5));
+                hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 18, 5));
                 for (var i = 0; i < members.Length; i++)
                 {
                     members[i] = NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 2 + i, 5), awake: true);

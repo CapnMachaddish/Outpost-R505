@@ -288,7 +288,7 @@ public sealed partial class MobSearchSystem : EntitySystem
     /// <summary>Whether a door stands on the tile. An open one has no pathfinding door flag.</summary>
     private bool HasOpenDoor(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<DoorComponent>(uid))

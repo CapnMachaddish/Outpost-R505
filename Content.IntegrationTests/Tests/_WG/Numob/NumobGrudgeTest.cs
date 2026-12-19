@@ -29,9 +29,9 @@ public sealed class NumobGrudgeTest
         await server.WaitAssertion(() =>
         {
             var aggro = entMan.System<MobAggroSystem>();
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
-            attacker = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            other = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
+            attacker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(aggro.HasAnyGrudge(mob), Is.False, "Precondition: no grudge yet.");
             aggro.Grudge(mob, attacker, timing.CurTime + TimeSpan.FromSeconds(0.5));
@@ -66,7 +66,7 @@ public sealed class NumobGrudgeTest
         {
             var commands = entMan.System<MobCommandSystem>();
             var minds = entMan.System<SharedMindSystem>();
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
 
             Assert.That(commands.Command(mob, MobCommand.StandDown(issuer: "test")), Is.True, "Precondition: the mob takes commands.");

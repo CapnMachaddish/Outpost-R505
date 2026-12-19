@@ -71,7 +71,7 @@ public sealed partial class WGGridDeleteSystem : EntitySystem
             return;
 
         if (!TryQueueDel(grid))
-            EntityManager.QueueDeleteEntity(grid);
+            base.QueueDel(grid);
     }
 
     /// <summary>

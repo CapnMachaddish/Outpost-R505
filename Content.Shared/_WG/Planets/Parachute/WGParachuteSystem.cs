@@ -98,7 +98,7 @@ public sealed partial class WGParachuteSystem : EntitySystem
         _popup.PopupClient(Loc.GetString(target == args.User ? "wg-parachute-attached-self" : "wg-parachute-attached",
             ("target", target)), target, args.User);
 
-        PredictedQueueDel(ent.Owner);
+        QueueDel(ent.Owner);
     }
 
     /// <summary>An empty-handed click on the wearer takes the pack off again.</summary>
@@ -140,7 +140,7 @@ public sealed partial class WGParachuteSystem : EntitySystem
         if (_net.IsClient)
             return true;
 
-        var pack = Spawn(ent.Comp.Pack, Transform(ent).Coordinates);
+        var pack = SpawnAttachedTo(ent.Comp.Pack, Transform(ent).Coordinates);
         _hands.PickupOrDrop(user, pack);
         RemComp<WGParachutedComponent>(ent);
         return true;
@@ -197,7 +197,7 @@ public sealed partial class WGParachuteSystem : EntitySystem
 
             if (_net.IsServer)
             {
-                Spawn(chute.Pack, Transform(uid).Coordinates);
+                SpawnAttachedTo(chute.Pack, Transform(uid).Coordinates);
                 RemComp<WGParachutedComponent>(uid);
             }
             else

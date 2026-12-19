@@ -469,7 +469,7 @@ public sealed partial class XenoResinHoleSystem : SharedXenoResinHoleSystem
 
     private void PlaceResinHole(Entity<XenoComponent> xeno, EntityCoordinates coords, EntProtoId resinHolePrototype)
     {
-        var resinHole = Spawn(resinHolePrototype, coords);
+        var resinHole = SpawnAttachedTo(resinHolePrototype, coords);
 
         _adminLogs.Add(LogType.Construction, $"Xeno {ToPrettyString(xeno.Owner):xeno} placed a resin hole at {coords}"); // WOLFGATE: no RMC log types here
 

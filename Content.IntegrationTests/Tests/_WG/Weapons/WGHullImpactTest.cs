@@ -163,8 +163,8 @@ public sealed class WGHullImpactTest
                 maps.SetTile(map.Grid, new Vector2i(x, 0), map.Tile.Tile);
             }
 
-            first = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
-            second = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
+            first = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            second = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
 
             // Wear the first wall down so one AP hit breaks it.
             var structural = server.ProtoMan.Index<DamageTypePrototype>(StructuralProto);
@@ -201,13 +201,13 @@ public sealed class WGHullImpactTest
                     continue;
 
                 var proto = x == 0 && y == 0 ? wallPrototype : "WallPlastitanium";
-                var spawned = entities.SpawnEntity(proto, new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
+                var spawned = entities.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
                 if (x == 0 && y == 0)
                     wall = spawned;
             }
         }
 
-        var inside = entities.SpawnEntity("Girder", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+        var inside = entities.SpawnAttachedTo("Girder", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
         return (wall, inside);
     }
 
@@ -218,7 +218,7 @@ public sealed class WGHullImpactTest
         var physics = entities.System<SharedPhysicsSystem>();
         var direction = new Vector2(1f, 0f);
 
-        var shell = entities.SpawnEntity(prototype, transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, -start, 0.5f)));
+        var shell = entities.Spawn(prototype, transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, -start, 0.5f)));
         transform.SetWorldRotation(shell, direction.ToWorldAngle() + entities.GetComponent<ProjectileComponent>(shell).Angle);
         physics.SetLinearVelocity(shell, direction * ShellSpeed);
         physics.WakeBody(shell);

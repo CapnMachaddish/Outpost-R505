@@ -12,7 +12,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Numob;
 
 /// <summary>Gun reads for numob's fighting branches: what the mob holds, what it fires, how far it keeps and clear shots.</summary>
-public sealed class MobCombatSystem : EntitySystem
+public sealed partial class MobCombatSystem : EntitySystem
 {
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -100,11 +100,11 @@ public sealed class MobCombatSystem : EntitySystem
         var result = MobGunClass.Medium;
         if (round != null && _proto.TryIndex(round.Value, out var cartridge))
         {
-            if (cartridge.TryGetComponent<ProjectileSpreadComponent>(out var spread, _factory) && spread.Count > 1)
+            if (cartridge.TryComp<ProjectileSpreadComponent>(out var spread, _factory) && spread.Count > 1)
                 result = MobGunClass.Close;
-            else if (cartridge.TryGetComponent<CartridgeAmmoComponent>(out var ammo, _factory)
+            else if (cartridge.TryComp<CartridgeAmmoComponent>(out var ammo, _factory)
                 && _proto.TryIndex(ammo.Prototype, out var projectile)
-                && projectile.TryGetComponent<ExplosiveComponent>(out _, _factory))
+                && projectile.TryComp<ExplosiveComponent>(out _, _factory))
                 result = MobGunClass.Explosive;
         }
 

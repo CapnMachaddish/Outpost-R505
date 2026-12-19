@@ -46,7 +46,7 @@ public sealed class StreetFurnitureSmashTest
         {
             for (var i = 0; i < Cases.Length; i++)
             {
-                spawned.Add(entMan.SpawnEntity(Cases[i].Id, new EntityCoordinates(map.Grid.Owner, i * 4 + 0.5f, 0.5f)));
+                spawned.Add(entMan.SpawnAttachedTo(Cases[i].Id, new EntityCoordinates(map.Grid.Owner, i * 4 + 0.5f, 0.5f)));
             }
         });
         await server.WaitRunTicks(2);

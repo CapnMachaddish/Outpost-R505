@@ -44,7 +44,7 @@ public sealed class StationSupplyTest
     /// <summary>A vendor on a grid at full stock of luxuries, repriced so its stock is finite.</summary>
     private static (EntityUid Vendor, VendingMachineInventoryEntry Entry) StockedVendor(IEntityManager entMan, EntityUid grid)
     {
-        var vendor = entMan.SpawnEntity(Vendor, new EntityCoordinates(grid, 0.5f, 0.5f));
+        var vendor = entMan.SpawnAttachedTo(Vendor, new EntityCoordinates(grid, 0.5f, 0.5f));
         var market = entMan.System<WGTradeMarketSystem>();
         market.SetVendorStock(grid, Luxuries, market.Profile(grid).VendorStock);
         return (vendor, entMan.GetComponent<VendingMachineComponent>(vendor).Inventory[Luxuries]);
@@ -86,7 +86,7 @@ public sealed class StationSupplyTest
             market.Deliver(grid, Luxuries, full * 2f);
             Assert.That(entry.Amount, Is.EqualTo((uint) (full - kept)), "A delivery should stop at what the station can hold.");
 
-            var fence = entMan.SpawnEntity(Fence, map.GridCoords);
+            var fence = entMan.SpawnAttachedTo(Fence, map.GridCoords);
             market.SetVendorStock(grid, Luxuries, full);
             var contraband = entMan.GetComponent<VendingMachineComponent>(fence).Inventory[Contraband];
             Assert.That(contraband.Amount, Is.EqualTo(uint.MaxValue), "Contraband should never run out.");
@@ -111,7 +111,7 @@ public sealed class StationSupplyTest
             Assert.That(market.VendorStock(grid, Luxuries), Is.EqualTo((int) profile.StockTarget), "A station outside the economy should open at its target.");
 
             entMan.EnsureComponent<WGTradeStationComponent>(grid).Id = "CargoDepot";
-            entMan.SpawnEntity(Vendor, map.GridCoords);
+            entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             var goods = market.StockedGoods(grid).Where(good => good != Luxuries).ToList();
             var stocks = goods.ConvertAll(good => market.VendorStock(grid, good));
 
@@ -168,7 +168,7 @@ public sealed class StationSupplyTest
             Assert.That(first.Amount, Is.EqualTo(sold));
             Assert.That(second.Amount, Is.EqualTo(sold));
 
-            var crate = entMan.SpawnEntity(Luxuries, map.GridCoords);
+            var crate = entMan.SpawnAttachedTo(Luxuries, map.GridCoords);
             entMan.AddComponent<VendingMachinePurchaseComponent>(crate);
             Assert.That(market.VendorStock(grid, Luxuries), Is.EqualTo((int) full - 1), "A purchase should come off the station's stock.");
             Assert.That(first.Amount, Is.EqualTo(sold - 1), "Every vendor should show the shared stock.");
@@ -194,7 +194,7 @@ public sealed class StationSupplyTest
             var chute = TradeTestWorld.MarketChute(entMan, map);
             var grid = map.Grid.Owner;
             var (far, payer) = TradeTestWorld.Station(entMan, map, new Vector2(0f, 60f), "WG test payer", "CargoChuteBaikal");
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             var shelf = entMan.GetComponent<VendingMachineComponent>(vendor).Inventory[Luxuries];
             var profile = market.Profile(grid);
             var start = (int) MathF.Ceiling(profile.StockTarget * profile.ScarceLevel);
@@ -219,7 +219,7 @@ public sealed class StationSupplyTest
             var rush = rushes.Start(new ProtoId<WGTradeRushPrototype>("WGTradeRushLuxuries"));
             Assert.That(rush!.Grid, Is.EqualTo(grid), "An order should go to the station scarce of its goods.");
 
-            market.Sell(chute, crate, entMan.SpawnEntity(null, map.GridCoords), quote.Amount);
+            market.Sell(chute, crate, entMan.SpawnAttachedTo(null, map.GridCoords), quote.Amount);
             Assert.That(market.VendorStock(grid, Luxuries), Is.EqualTo(start), "A delivery should go on the shelf.");
             Assert.That(shelf.Amount, Is.Zero, "The crate that ends a shortage shouldn't be for sale.");
             Assert.That(market.Quote(chute, Luxuries), Is.Not.Null, "An open order keeps taking its goods once the shortage ends.");
@@ -261,7 +261,7 @@ public sealed class StationSupplyTest
             {
                 foreach (var good in protoMan.Index<VendingMachineInventoryPrototype>(pack).StartingInventory.Keys)
                 {
-                    if (protoMan.Index<EntityPrototype>(good).TryGetComponent<WGTradeOriginComponent>(out _, factory) && !contraband.Contains(good))
+                    if (protoMan.Index<EntityPrototype>(good).TryComp<WGTradeOriginComponent>(out _, factory) && !contraband.Contains(good))
                         Assert.That(carried, Does.Contain(good), $"{pack} sells {good}, but no freighter brings it at any player count.");
                 }
             }
@@ -287,7 +287,7 @@ public sealed class StationSupplyTest
             foreach (var (x, name) in new[] { (0f, "WG test a"), (9000f, "WG test b"), (18000f, "WG test c") })
             {
                 var (grid, _) = Station(entMan, map, new Vector2(x, 0f), name);
-                entMan.EnsureComponent<DockingComponent>(entMan.SpawnEntity(null, new EntityCoordinates(grid, 0.5f, 0.5f)));
+                entMan.EnsureComponent<DockingComponent>(entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, 0.5f, 0.5f)));
             }
 
             var budget = encounters.ActiveCost();
@@ -332,7 +332,7 @@ public sealed class StationSupplyTest
         {
             var grid = map.Grid.Owner;
             var chute = TradeTestWorld.MarketChute(entMan, map);
-            entMan.EnsureComponent<DockingComponent>(entMan.SpawnEntity(null, map.GridCoords));
+            entMan.EnsureComponent<DockingComponent>(entMan.SpawnAttachedTo(null, map.GridCoords));
             var profile = market.Profile(grid);
             var calm = market.Quote(chute, Medicine)!.Value.Amount;
 

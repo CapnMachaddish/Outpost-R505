@@ -122,7 +122,7 @@ public sealed class CustomMarkingBodyEraseTest
 
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             humanoids.LoadProfile(doll, profile.WithCustomMarkings(new List<CustomMarking> { new(PatchHash, CustomMarkingPlacement.Skin) }));
             humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(doll);
             sprite = entMan.GetComponent<SpriteComponent>(doll);
@@ -343,7 +343,7 @@ public sealed class CustomMarkingBodyEraseTest
                 // On the skin, so it stays shown, and the body covered, when the tail is hidden further down.
                 .WithCustomMarkings(new List<CustomMarking> { new(TailHash, CustomMarkingPlacement.Skin) });
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             humanoids.LoadProfile(doll, profile);
 
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(doll);

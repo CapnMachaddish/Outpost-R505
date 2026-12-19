@@ -23,9 +23,9 @@ public sealed class WGBodyToolTest
         {
             var entMan = server.EntMan;
             var tools = entMan.System<SharedToolSystem>();
-            var reclaimer = entMan.SpawnEntity("BiomassReclaimer", map.GridCoords);
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var body = entMan.SpawnEntity("WGMobCrewBodyHuman", map.GridCoords);
+            var reclaimer = entMan.SpawnAttachedTo("BiomassReclaimer", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var body = entMan.SpawnAttachedTo("WGMobCrewBodyHuman", map.GridCoords);
 
             Assert.That(tools.HasQuality(body, "Prying"), Is.True, "the crewman can no longer pry at all");
             Assert.Multiple(() =>

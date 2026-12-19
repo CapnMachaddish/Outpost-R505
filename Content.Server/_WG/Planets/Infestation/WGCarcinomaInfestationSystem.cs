@@ -162,7 +162,7 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
         // Finish enumeration before replacing anchored entities. Keep the opening sealed with its new wall.
         foreach (var wall in walls)
         {
-            Spawn(MeatWall, Transform(wall).Coordinates);
+            SpawnAttachedTo(MeatWall, Transform(wall).Coordinates);
             Del(wall);
         }
     }
@@ -180,7 +180,7 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
             var occupied = false;
             while (anchored.MoveNext(out var entity)) occupied |= HasComp<WGCarcinomaTendrilComponent>(entity);
             if (occupied || state.Tendrils.Count >= MaxTendrils) continue;
-            var tendril = Spawn(Tendril, _map.GridTileToLocal(hull, grid, tile.GridIndices));
+            var tendril = SpawnAttachedTo(Tendril, _map.GridTileToLocal(hull, grid, tile.GridIndices));
             Comp<WGCarcinomaTendrilComponent>(tendril).Hull = hull;
             state.Tendrils.Add(tendril);
             _audio.PlayPvs(Comp<WGCarcinomaTendrilComponent>(tendril).DeploySound, tendril);
@@ -205,7 +205,7 @@ public sealed partial class WGCarcinomaInfestationSystem : EntitySystem
                 blocked |= HasComp<WGPlanetBiomassRestrictionComponent>(entity)
                     || TryComp<AirtightComponent>(entity, out var air) && air.AirBlocked;
             if (blocked) continue;
-            Spawn(Flesh, _map.GridTileToLocal(hull, grid, tile.GridIndices));
+            SpawnAttachedTo(Flesh, _map.GridTileToLocal(hull, grid, tile.GridIndices));
             break;
         }
     }

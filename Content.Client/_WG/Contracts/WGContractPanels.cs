@@ -203,7 +203,7 @@ public sealed class WGContractWorldCard : BoxContainer
 }
 
 /// <summary>A contract's page: poster, title, chips, pay, place, needs and the sign button; with nothing picked, the viewer's summary.</summary>
-public sealed class WGContractDetails : BoxContainer
+public sealed partial class WGContractDetails : BoxContainer
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IEntityManager _entManager = default!;

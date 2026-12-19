@@ -10,7 +10,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._WG.Cyborgs;
 
 /// <summary>Adds a buckle verb for nearby patients.</summary>
-public sealed class WGBorgRescueSystem : EntitySystem
+public sealed partial class WGBorgRescueSystem : EntitySystem
 {
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;

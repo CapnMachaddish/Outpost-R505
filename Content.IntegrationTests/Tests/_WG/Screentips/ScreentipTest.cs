@@ -141,7 +141,7 @@ public sealed class ScreentipTest : InteractionTest
         {
             var player = Transform.GetMapCoordinates(SPlayer);
             Transform.SetMapCoordinates(STarget!.Value, player.Offset(new Vector2(3, 0)));
-            SEntMan.SpawnEntity("WallSolid", player.Offset(new Vector2(2, 0)));
+            SEntMan.Spawn("WallSolid", player.Offset(new Vector2(2, 0)));
         });
         await RunTicks(5);
         await Client.WaitAssertion(() => Assert.That(tips.CanSee(CTarget!.Value), Is.False, "An item behind a wall is not named."));

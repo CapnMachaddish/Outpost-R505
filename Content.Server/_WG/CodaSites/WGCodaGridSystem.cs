@@ -17,7 +17,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.CodaSites;
 
 /// <summary>What keeps a Coda site standing on its own: self-power, air that never drains, and a hull that heals and grows back.</summary>
-public sealed class WGCodaGridSystem : EntitySystem
+public sealed partial class WGCodaGridSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -213,7 +213,7 @@ public sealed class WGCodaGridSystem : EntitySystem
                 QueueDel(flesh);
                 hull.Growing.Remove(index);
                 hull.FleshAt.Remove(index);
-                var grown = Spawn(proto, coords);
+                var grown = SpawnAttachedTo(proto, coords);
                 Transform(grown).LocalRotation = hull.Turns.GetValueOrDefault(index);
                 hull.Pieces[index] = grown;
                 hull.Gone.Remove(index);
@@ -230,7 +230,7 @@ public sealed class WGCodaGridSystem : EntitySystem
                     QueueDel(anchored);
             }
 
-            hull.Growing[index] = Spawn(hull.Flesh, coords);
+            hull.Growing[index] = SpawnAttachedTo(hull.Flesh, coords);
             hull.FleshAt[index] = now;
         }
     }
@@ -260,7 +260,7 @@ public sealed class WGCodaGridSystem : EntitySystem
     {
         return TryComp<ConstructionComponent>(uid, out var built) && built.Graph.Length > 0
             && _proto.TryIndex<EntityPrototype>(piece, out var proto)
-            && proto.TryGetComponent<ConstructionComponent>(out var whole, EntityManager.ComponentFactory)
+            && proto.TryComp<ConstructionComponent>(out var whole, EntityManager.ComponentFactory)
             && whole.Graph == built.Graph;
     }
 

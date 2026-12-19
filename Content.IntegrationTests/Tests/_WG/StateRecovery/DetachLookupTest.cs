@@ -29,8 +29,8 @@ public sealed class DetachLookupTest
         var nets = new List<NetEntity>();
         await server.WaitPost(() =>
         {
-            parent = em.SpawnEntity(null, new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
-            var child = em.SpawnEntity(null, new EntityCoordinates(parent, Vector2.Zero));
+            parent = em.SpawnAttachedTo(null, new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            var child = em.SpawnAttachedTo(null, new EntityCoordinates(parent, Vector2.Zero));
             nets.Add(em.GetNetEntity(child));
             nets.Add(em.GetNetEntity(parent));
         });
@@ -58,9 +58,9 @@ public sealed class DetachLookupTest
         var nets = new List<NetEntity>();
         await server.WaitPost(() =>
         {
-            root = em.SpawnEntity(null, new EntityCoordinates(map.MapUid, new Vector2(50.5f, 50.5f)));
-            var middle = em.SpawnEntity(null, new EntityCoordinates(root, Vector2.Zero));
-            var child = em.SpawnEntity(null, new EntityCoordinates(middle, Vector2.Zero));
+            root = em.SpawnAttachedTo(null, new EntityCoordinates(map.MapUid, new Vector2(50.5f, 50.5f)));
+            var middle = em.SpawnAttachedTo(null, new EntityCoordinates(root, Vector2.Zero));
+            var child = em.SpawnAttachedTo(null, new EntityCoordinates(middle, Vector2.Zero));
             nets.Add(em.GetNetEntity(middle));
             nets.Add(em.GetNetEntity(child));
             nets.Add(em.GetNetEntity(root));

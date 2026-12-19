@@ -664,7 +664,7 @@ public sealed partial class WGJudgeLineSystem
             : _docking.GetDocks(grid).FirstOrDefault(dock => dock.Comp.DockedWith is { } other && Transform(other).GridUid == ship.Grid) is { Owner: var port } && port.IsValid()
                 ? Transform(port).Coordinates
                 : new EntityCoordinates(grid, Vector2.Zero);
-        Spawn(ReliefCrate, at);
+        SpawnAttachedTo(ReliefCrate, at);
         Notify(call, Loc.GetString("wg-judgeline-status-relief"));
     }
 

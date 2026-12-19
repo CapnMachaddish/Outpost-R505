@@ -383,7 +383,7 @@ public sealed partial class WGCavernEncounterSystem : EntitySystem
                     continue;
 
                 var tile = centre + new Vector2i(x, y);
-                var stone = Spawn(rock, _map.GridTileToLocal(cavern, grid, tile));
+                var stone = SpawnAttachedTo(rock, _map.GridTileToLocal(cavern, grid, tile));
                 EnsureComp<WGCavernCollapseRockComponent>(stone);
                 collapse.Add(stone);
                 spawned.Add(stone);
@@ -406,7 +406,7 @@ public sealed partial class WGCavernEncounterSystem : EntitySystem
                     continue;
 
                 free.Remove(tile);
-                var uid = Spawn(id, _map.GridTileToLocal(cavern, grid, tile));
+                var uid = SpawnAttachedTo(id, _map.GridTileToLocal(cavern, grid, tile));
                 spawned.Add(uid);
 
                 if (entry.Lit && TryComp<HandheldLightComponent>(uid, out var light))
@@ -420,7 +420,7 @@ public sealed partial class WGCavernEncounterSystem : EntitySystem
                         if (!free.Remove(ahead))
                             continue;
 
-                        spawned.Add(Spawn(table, _map.GridTileToLocal(cavern, grid, ahead)));
+                        spawned.Add(SpawnAttachedTo(table, _map.GridTileToLocal(cavern, grid, ahead)));
                         _transform.SetLocalRotation(uid, dir.ToAngle());
                         break;
                     }

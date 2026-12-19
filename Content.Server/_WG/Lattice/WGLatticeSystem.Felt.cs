@@ -3,6 +3,7 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.Lattice;
 
@@ -12,6 +13,8 @@ namespace Content.Server._WG.Lattice;
 /// </summary>
 public sealed partial class WGLatticeSystem
 {
+    private static readonly ProtoId<WGLatticeProfilePrototype> DefaultProfile = "WGDefault";
+
     /// <summary>How close another of the crew has to be to steady someone, in metres.</summary>
     private const float CompanyRange = 8f;
 
@@ -106,7 +109,7 @@ public sealed partial class WGLatticeSystem
         if (!TryComp<WGDriftComponent>(ship, out var drift) || drift.Residue <= 0f)
             return 0;
 
-        var price = _proto.TryIndex<WGLatticeProfilePrototype>("WGDefault", out var profile) ? profile.CleanDriftPrice : 150;
+        var price = _proto.TryIndex(DefaultProfile, out var profile) ? profile.CleanDriftPrice : 150;
         if (Transform(ship).MapUid is { } map && TryComp<WGLatticeFieldComponent>(map, out var field)
             && _proto.TryIndex(field.Profile, out var own))
             price = own.CleanDriftPrice;

@@ -153,7 +153,7 @@ public sealed partial class WGPlanetPoiSystem
                 if (camp.Loot is { } loot)
                 {
                     foreach (var id in _entityTables.GetSpawns(loot, _random))
-                        created.Add(Spawn(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(deck) + new Vector2(0.5f))));
+                        created.Add(SpawnAttachedTo(id, new EntityCoordinates(ship.Owner, (Vector2) _random.Pick(deck) + new Vector2(0.5f))));
                 }
             }
 
@@ -255,7 +255,7 @@ public sealed partial class WGPlanetPoiSystem
                 continue;
             under.Add(tile);
             anchored.Clear();
-            var enumerator = _maps.GetAnchoredEntitiesEnumerator(ground, grid, tile);
+            var enumerator = _maps.GetAnchoredEntities(ground, grid, tile);
             while (enumerator.MoveNext(out var uid))
                 anchored.Add(uid.Value);
             foreach (var uid in anchored)
@@ -309,7 +309,7 @@ public sealed partial class WGPlanetPoiSystem
                 continue;
 
             bool Open(Vector2i tile) => !_maps.GetTileRef(ground, grid, tile).Tile.IsEmpty
-                                        && !_maps.GetAnchoredEntitiesEnumerator(ground, grid, tile).MoveNext(out _);
+                                        && !_maps.GetAnchoredEntities(ground, grid, tile).MoveNext(out _);
 
             // What the camp has claimed so far: a prop's footprint (a tile unless it says more) is kept clear of the rest.
             var reserved = new List<Box2>();
@@ -338,7 +338,7 @@ public sealed partial class WGPlanetPoiSystem
                 for (var i = 0; i < props; i++)
                 {
                     if (RingTile(pending.Reach + MathF.Min(prop.Distance, CampRing - 1f), prop.Footprint) is { } tile)
-                        Spawn(_random.Pick(prop.Ids), new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
+                        SpawnAttachedTo(_random.Pick(prop.Ids), new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
                 }
             }
 
@@ -346,7 +346,7 @@ public sealed partial class WGPlanetPoiSystem
             for (var i = 0; i < cover; i++)
             {
                 if (RingTile(pending.Reach + 3f) is { } tile)
-                    Spawn(_random.Pick(camp.Cover), new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
+                    SpawnAttachedTo(_random.Pick(camp.Cover), new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
             }
 
             var guards = camp.Profile == null ? 0 : _random.Next(camp.MinGroundGuards, camp.MaxGroundGuards + 1);
@@ -371,7 +371,7 @@ public sealed partial class WGPlanetPoiSystem
                     foreach (var id in _entityTables.GetSpawns(residents, _random))
                     {
                         if (RingTile(pending.Reach + _random.NextFloat(1.5f, 3f)) is { } tile)
-                            TryLeadCamp(camp, Spawn(id, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f))), pending.Group);
+                            TryLeadCamp(camp, SpawnAttachedTo(id, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f))), pending.Group);
                     }
                 }
             }
@@ -411,7 +411,7 @@ public sealed partial class WGPlanetPoiSystem
     /// <summary>Marks a camp or house as somewhere strangers live, so whoever lives there guards it.</summary>
     private void SpawnHome(EntProtoId id, EntityCoordinates centre, float radius)
     {
-        var home = Spawn(id, centre);
+        var home = SpawnAttachedTo(id, centre);
         if (!TryComp(home, out WGStrangerHomeComponent? comp))
             return;
         comp.WarnRadius += radius - comp.Radius;

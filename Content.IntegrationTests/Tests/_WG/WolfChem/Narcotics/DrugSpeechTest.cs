@@ -54,7 +54,7 @@ public sealed class DrugSpeechTest
                 Assert.That(muddled.Split(' '), Is.EquivalentTo(line.Split(' ')), "Muddling only moves words.");
             }
 
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = entMan.EnsureComponent<WGIntoxicationComponent>(mob);
             comp.Levels["WGCocaine"] = 2f;
             Assert.That(intoxication.FamilyPhase(comp, WGDrugFamily.Stimulant), Is.EqualTo(WGDrugPhase.Light));

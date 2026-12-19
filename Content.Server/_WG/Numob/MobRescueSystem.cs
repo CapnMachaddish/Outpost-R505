@@ -42,7 +42,7 @@ public enum MobRescueStage : byte
 /// medical bed, else on the nearest safe floor when it lay on a hazard. One mob per body. Ground hit from off the grid
 /// is entered once it has gone a while without a hit.
 /// </summary>
-public sealed class MobRescueSystem : EntitySystem, IMobJob
+public sealed partial class MobRescueSystem : EntitySystem, IMobJob
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobRoomsSystem _rooms = default!;

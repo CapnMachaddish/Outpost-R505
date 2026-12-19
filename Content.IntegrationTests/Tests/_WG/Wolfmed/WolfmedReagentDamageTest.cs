@@ -37,7 +37,7 @@ public sealed class WolfmedReagentDamageTest : WolfmedGameTest
         {
             var toxin = SEntMan.System<WolfmedToxinSystem>();
             var factor = Server.CfgMan.GetCVar(WolfmedCVars.ReagentToxinFactor);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var before = WoundCount(body);
 
             // Arithrazine's side effect, twenty metabolism ticks: a 10-unit pill.
@@ -78,7 +78,7 @@ public sealed class WolfmedReagentDamageTest : WolfmedGameTest
         {
             var toxin = SEntMan.System<WolfmedToxinSystem>();
             var factor = Server.CfgMan.GetCVar(WolfmedCVars.ReagentToxinFactor);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var damage = SEntMan.GetComponent<DamageableComponent>(body).Damage.DamageDict;
 
             var txaOverdose = HealthChanges("TranexamicAcid").Single(effect => Deals(effect, "Bloodloss"));

@@ -334,12 +334,12 @@ public sealed partial class WGLatticeSystem
             }
 
             var anchorAt = _maps.GridTileToLocal(grid, gridComp, CentralAnchorTile);
-            Spawn(CentralPrototype, anchorAt);
-            Spawn(RailingRound, anchorAt);
-            var closing = Spawn(Railing, anchorAt);
+            SpawnAttachedTo(CentralPrototype, anchorAt);
+            SpawnAttachedTo(RailingRound, anchorAt);
+            var closing = SpawnAttachedTo(Railing, anchorAt);
             _transform.SetLocalRotation(closing, Direction.North.ToAngle());
 
-            var console = Spawn(CentralConsolePrototype, _maps.GridTileToLocal(grid, gridComp, CentralConsoleTile));
+            var console = SpawnAttachedTo(CentralConsolePrototype, _maps.GridTileToLocal(grid, gridComp, CentralConsoleTile));
             _transform.SetLocalRotation(console, CentralConsoleFacing.ToAngle());
             return;
         }

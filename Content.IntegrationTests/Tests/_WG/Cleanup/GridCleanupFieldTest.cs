@@ -34,7 +34,7 @@ public sealed class GridCleanupFieldTest
             var loose = CreateHull(entMan, map);
             Assert.That(GetsCleaned(server, loose), Is.True, "A loose hull should go, or this test shows nothing.");
 
-            var controller = entMan.SpawnEntity(null, map.MapCoords);
+            var controller = entMan.Spawn(null, map.MapCoords);
             entMan.AddComponent<DebrisFeaturePlacerControllerComponent>(controller);
             var rock = CreateHull(entMan, map);
             entMan.System<DebrisFeaturePlacerSystem>().AdoptDebris(controller, rock);
@@ -67,7 +67,7 @@ public sealed class GridCleanupFieldTest
 
             var rock = CreateHull(entMan, map);
             entMan.EnsureComponent<ClaimableGridComponent>(rock);
-            var banner = entMan.SpawnEntity("BannerNanotrasen", new EntityCoordinates(rock, 1.5f, 1.5f));
+            var banner = entMan.SpawnAttachedTo("BannerNanotrasen", new EntityCoordinates(rock, 1.5f, 1.5f));
             claims.ClaimGrid(rock, (banner, entMan.GetComponent<GridClaimerComponent>(banner)));
             Assert.That(GetsCleaned(server, rock), Is.False, "Cleanup took a claimed grid.");
 

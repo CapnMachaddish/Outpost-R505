@@ -17,7 +17,7 @@ namespace Content.Server._WG.Lattice;
 /// Drift loggers count readings while a player carries them out past the Lattice's hold, and sell for them. A ship
 /// moving a Monolith drags its whole crew's Drift up and can't hide its name on radar.
 /// </summary>
-public sealed class WGDriftLoggerSystem : EntitySystem
+public sealed partial class WGDriftLoggerSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ShuttleSystem _shuttle = default!;
@@ -67,7 +67,7 @@ public sealed class WGDriftLoggerSystem : EntitySystem
     }
 
     /// <summary>Each logger carried by a player counts readings for the band they are in.</summary>
-    private void Log(float minutes)
+    private new void Log(float minutes)
     {
         var loggers = EntityQueryEnumerator<WGDriftLoggerComponent>();
         while (loggers.MoveNext(out var uid, out var logger))

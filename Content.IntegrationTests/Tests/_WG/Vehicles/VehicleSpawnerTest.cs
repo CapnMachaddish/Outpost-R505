@@ -33,7 +33,7 @@ public sealed class VehicleSpawnerTest
             foreach (var spawner in Drivable.Concat(Scenery).Append("WGRandomVehiclePartSpawner"))
             {
                 var before = entMan.GetEntities().ToHashSet();
-                entMan.SpawnEntity(spawner, map.GridCoords);
+                entMan.SpawnAttachedTo(spawner, map.GridCoords);
                 spawned[spawner] = entMan.GetEntities().Where(e => !before.Contains(e) && entMan.GetComponent<TransformComponent>(e).ParentUid == map.Grid.Owner).ToList();
             }
         });
@@ -64,7 +64,7 @@ public sealed class VehicleSpawnerTest
         await pair.Client.WaitPost(() =>
         {
             foreach (var wreck in wrecks)
-                pair.Client.EntMan.DeleteEntity(pair.Client.EntMan.SpawnEntity(wreck, MapCoordinates.Nullspace));
+                pair.Client.EntMan.DeleteEntity(pair.Client.EntMan.Spawn(wreck, MapCoordinates.Nullspace));
         });
 
         await pair.CleanReturnAsync();

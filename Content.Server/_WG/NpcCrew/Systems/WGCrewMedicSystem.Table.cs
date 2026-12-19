@@ -115,7 +115,7 @@ public sealed partial class WGCrewMedicSystem
     {
         if (medic.Comp.Kit is not { } kit || TerminatingOrDeleted(kit))
         {
-            kit = EntityManager.Spawn(medic.Comp.Instruments, doMapInit: true);
+            kit = Spawn(medic.Comp.Instruments, doMapInit: true);
             medic.Comp.Kit = kit;
         }
 

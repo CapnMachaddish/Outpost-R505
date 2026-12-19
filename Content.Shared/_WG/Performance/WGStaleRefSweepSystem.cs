@@ -14,7 +14,7 @@ namespace Content.Shared._WG.Performance;
 /// Clears networked references to deleted entities from components whose generated state would otherwise log an error
 /// with a stack trace on every send. Server-side; runs once a second, and over actions every few seconds.
 /// </summary>
-public sealed class WGStaleRefSweepSystem : EntitySystem
+public sealed partial class WGStaleRefSweepSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;

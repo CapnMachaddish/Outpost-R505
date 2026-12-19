@@ -348,7 +348,7 @@ public sealed class LimbTargetingTest : InteractionTest
         {
             var at = _bodies.GetParentPartAndSlotOrNull(_first)!.Value;
             _bodies.DetachPart(at.Parent, at.Slot, _first);
-            var stray = SEntMan.SpawnEntity("LeftArmHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var stray = SEntMan.SpawnAttachedTo("LeftArmHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             SEntMan.EnsureComponent<WGLimbComponent>(stray).Order = SEntMan.GetComponent<WGLimbComponent>(_first).Order;
             Assert.That(_bodies.TryCreatePartSlotAndAttach(Torso, "left arm 7", stray, BodyPartType.Arm), Is.True);
             Assert.That(Hits(TargetBodyPart.LeftLeg, 1), Is.EquivalentTo(new[] { Torso }));

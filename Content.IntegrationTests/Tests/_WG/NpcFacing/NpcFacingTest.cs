@@ -43,7 +43,7 @@ public sealed class NpcFacingTest
             gravity.Enabled = true;
             gravity.Inherent = true;
             server.EntMan.Dirty(map.Grid.Owner, gravity);
-            player = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            player = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         return (map, player);
@@ -68,7 +68,7 @@ public sealed class NpcFacingTest
         var (map, _) = await Rig(pair);
 
         EntityUid npc = default;
-        await server.WaitPost(() => npc = entMan.SpawnEntity(proto, new EntityCoordinates(map.Grid.Owner, -6.5f, -6.5f)));
+        await server.WaitPost(() => npc = entMan.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid.Owner, -6.5f, -6.5f)));
         await pair.RunSeconds(0.3f);
 
         var worst = 0.0;
@@ -106,7 +106,7 @@ public sealed class NpcFacingTest
         var entities = server.EntMan;
         var map = await pair.CreateTestMap();
         EntityUid zombie = default;
-        await server.WaitPost(() => zombie = entities.SpawnEntity("WGWreckZombieVerda", map.GridCoords));
+        await server.WaitPost(() => zombie = entities.SpawnAttachedTo("WGWreckZombieVerda", map.GridCoords));
         await server.WaitRunTicks(3);
 
         await server.WaitAssertion(() =>
@@ -114,7 +114,7 @@ public sealed class NpcFacingTest
             var transforms = server.System<SharedTransformSystem>();
             var xform = entities.GetComponent<TransformComponent>(zombie);
             var position = transforms.GetWorldPosition(xform);
-            var target = entities.SpawnEntity("MobHuman", xform.Coordinates);
+            var target = entities.SpawnAttachedTo("MobHuman", xform.Coordinates);
             transforms.SetWorldPosition(target, position + 2f * Vector2.UnitX);
             entities.EnsureComponent<NPCMeleeCombatComponent>(zombie).Target = target;
             var steering = server.System<NPCSteeringSystem>().Register(zombie, new EntityCoordinates(target, Vector2.Zero));
@@ -147,7 +147,7 @@ public sealed class NpcFacingTest
         await server.WaitPost(() => server.System<SharedPhysicsSystem>().SetBodyType(player, BodyType.Static));
 
         EntityUid zombie = default;
-        await server.WaitPost(() => zombie = entMan.SpawnEntity("WGWreckZombieVerda", new EntityCoordinates(map.Grid.Owner, startX, 0.5f)));
+        await server.WaitPost(() => zombie = entMan.SpawnAttachedTo("WGWreckZombieVerda", new EntityCoordinates(map.Grid.Owner, startX, 0.5f)));
         await pair.RunSeconds(0.3f);
 
         var worstWalk = 0.0;

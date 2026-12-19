@@ -27,9 +27,9 @@ public sealed class WGDriftMindTest
         EntityUid matter = default;
         await server.WaitAssertion(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
-            matter = entities.SpawnEntity("WGMaterialExoticMatter", map.GridCoords.Offset(new Vector2(0.5f, 0f)));
+            matter = entities.SpawnAttachedTo("WGMaterialExoticMatter", map.GridCoords.Offset(new Vector2(0.5f, 0f)));
         });
 
         await pair.RunSeconds(6f);
@@ -69,7 +69,7 @@ public sealed class WGDriftMindTest
             entities.System<WGLatticeSystem>().Setup(map.MapUid);
             entities.EnsureComponent<Content.Server.Shuttles.Components.ShuttleComponent>(map.Grid);
             entities.System<SharedTransformSystem>().SetWorldPosition(map.Grid.Owner, new Vector2(72000f, 0f));
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
         });
 
@@ -114,7 +114,7 @@ public sealed class WGDriftMindTest
             entities.System<WGLatticeSystem>().Setup(map.MapUid);
             // Untethered, whose ceiling is 65.
             entities.System<SharedTransformSystem>().SetWorldPosition(map.Grid.Owner, new Vector2(58000f, 0f));
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
             entities.EnsureComponent<WGDriftComponent>(map.Grid).Drift = 90f;
         });
@@ -150,12 +150,12 @@ public sealed class WGDriftMindTest
         EntityUid mob = default;
         await server.WaitAssertion(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
             if (choir)
                 entities.EnsureComponent<WGChoirMemberComponent>(mob);
 
-            var stone = entities.SpawnEntity("WGMonolithScion", map.GridCoords.Offset(new Vector2(3f, 0f)));
+            var stone = entities.SpawnAttachedTo("WGMonolithScion", map.GridCoords.Offset(new Vector2(3f, 0f)));
             entities.GetComponent<WGRemadeDirectorComponent>(stone).BuildUp = false;
             entities.RemoveComponent<WGRemadeDirectorComponent>(stone);
             entities.GetComponent<WGMonolithComponent>(stone).Resonance = 100f;

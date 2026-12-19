@@ -330,7 +330,7 @@ public sealed partial class WGLoreBookWindow : BaseWindow, ILinkClickHandler
         return mode;
     }
 
-    private enum HAlignment : byte
+    private new enum HAlignment : byte
     {
         Left,
         Right,

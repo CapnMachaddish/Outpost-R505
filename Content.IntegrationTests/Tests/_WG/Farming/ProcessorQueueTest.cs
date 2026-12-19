@@ -20,10 +20,10 @@ public sealed class ProcessorQueueTest
 
         await server.WaitAssertion(() =>
         {
-            var farmer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var mayo = entMan.SpawnEntity("WGFarmMayoMachine", map.GridCoords);
+            var farmer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var mayo = entMan.SpawnAttachedTo("WGFarmMayoMachine", map.GridCoords);
             for (var i = 0; i < 3; i++)
-                entMan.EventBus.RaiseLocalEvent(mayo, new InteractUsingEvent(farmer, entMan.SpawnEntity("FoodEgg", map.GridCoords), mayo, map.GridCoords));
+                entMan.EventBus.RaiseLocalEvent(mayo, new InteractUsingEvent(farmer, entMan.SpawnAttachedTo("FoodEgg", map.GridCoords), mayo, map.GridCoords));
 
             var comp = entMan.GetComponent<WGProcessorComponent>(mayo);
             Assert.That(comp.Recipe, Is.EqualTo("WGMayo"));

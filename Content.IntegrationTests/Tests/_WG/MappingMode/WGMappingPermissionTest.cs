@@ -107,9 +107,9 @@ public sealed class WGMappingPermissionTest
             });
 
             // Erasing: things on their map yes; other maps, nullspace, players and maps no.
-            var item = entMan.SpawnEntity("WGMappingModeTestItem", new EntityCoordinates(ownGrid, new Vector2(1.5f, 0.5f)));
-            var foreign = entMan.SpawnEntity("WGMappingModeTestItem", new EntityCoordinates(otherGrid, new Vector2(1.5f, 0.5f)));
-            var nowhere = entMan.SpawnEntity("WGMappingModeTestItem", MapCoordinates.Nullspace);
+            var item = entMan.SpawnAttachedTo("WGMappingModeTestItem", new EntityCoordinates(ownGrid, new Vector2(1.5f, 0.5f)));
+            var foreign = entMan.SpawnAttachedTo("WGMappingModeTestItem", new EntityCoordinates(otherGrid, new Vector2(1.5f, 0.5f)));
+            var nowhere = entMan.Spawn("WGMappingModeTestItem", MapCoordinates.Nullspace);
             Assert.Multiple(() =>
             {
                 Assert.That(mapping.AllowPlacement(a, Erase(entMan.GetNetEntity(item))), Is.True);
@@ -158,7 +158,7 @@ public sealed class WGMappingPermissionTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(otherGrid, new Vector2(0.5f, 0.5f));
-            forced = entMan.SpawnEntity("WGMappingModeTestItem", coords);
+            forced = entMan.SpawnAttachedTo("WGMappingModeTestItem", coords);
             entMan.EventBus.RaiseEvent(EventSource.Local,
                 new PlacementEntityEvent(new List<PlacementEntityChange> { new(forced, coords) }, PlacementEventAction.Create, a.UserId));
 

@@ -129,12 +129,12 @@ public sealed class WolfmedRemainingCausesTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            downed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            liverless = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            cleared = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            impaired = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            coma = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            treated = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            downed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            liverless = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            cleared = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            impaired = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            coma = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            treated = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -284,11 +284,11 @@ public sealed class WolfmedRemainingCausesTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            control = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            stopped = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            failing = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            sick = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            control = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            stopped = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            failing = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            sick = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -390,8 +390,8 @@ public sealed class WolfmedRemainingCausesTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            wounded = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            septic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            wounded = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            septic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -432,8 +432,8 @@ public sealed class WolfmedRemainingCausesTest : WolfmedGameTest
             var scenario = new WolfmedScenario(SEntMan);
             scenario.SetAir(map.MapUid, true);
             scenario.KeepGrid(map.Grid);
-            scalded = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            splashed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            scalded = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            splashed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 

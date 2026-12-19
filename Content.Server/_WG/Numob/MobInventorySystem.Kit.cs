@@ -83,7 +83,7 @@ public sealed partial class MobInventorySystem
         var spares = 0;
         if (TryPickLootGun(ent, out var lootGun, out var caseAmmo, out var rolledIn, out var rolledAt))
         {
-            var gun = Spawn(lootGun, coordinates);
+            var gun = SpawnAttachedTo(lootGun, coordinates);
             if (TryGetLootAmmo(ent, gun, lootGun, caseAmmo, kit, out ammo, out spares))
             {
                 weapon = gun;
@@ -111,7 +111,7 @@ public sealed partial class MobInventorySystem
 
             if (kit.Weapon is { } weaponProto)
             {
-                weapon = Spawn(weaponProto, coordinates);
+                weapon = SpawnAttachedTo(weaponProto, coordinates);
                 RemoveRolled(weaponProto);
             }
 
@@ -137,10 +137,10 @@ public sealed partial class MobInventorySystem
         {
             ent.Comp.Gunner = HasComp<GunComponent>(weapon);
             if (ammo is { } loaded && TryGetSlot(weapon.Value, MagazineSlot, out var slot) && !slot.HasItem)
-                _slots.TryInsert(weapon.Value, slot, Spawn(loaded, coordinates), null);
+                _slots.TryInsert(weapon.Value, slot, SpawnAttachedTo(loaded, coordinates), null);
 
             else if (ammo is { } bolt && TryGetContainerSlot(weapon.Value, out var boltSlot) && !boltSlot.HasItem)
-                _slots.TryInsert(weapon.Value, boltSlot, Spawn(bolt, coordinates), null);
+                _slots.TryInsert(weapon.Value, boltSlot, SpawnAttachedTo(bolt, coordinates), null);
 
             _hands.TryPickupAnyHand(ent, weapon.Value, false, animate: false, handsComp: hands);
         }
@@ -148,7 +148,7 @@ public sealed partial class MobInventorySystem
         if (kit?.Offhand is { } offhand)
         {
             RemoveRolled(offhand);
-            _hands.TryPickupAnyHand(ent, Spawn(offhand, coordinates), false, animate: false, handsComp: hands);
+            _hands.TryPickupAnyHand(ent, SpawnAttachedTo(offhand, coordinates), false, animate: false, handsComp: hands);
         }
 
         StowLoot(ent, coordinates);
@@ -157,7 +157,7 @@ public sealed partial class MobInventorySystem
         {
             for (var i = 0; i < spares; i++)
             {
-                var spare = Spawn(spareProto, coordinates);
+                var spare = SpawnAttachedTo(spareProto, coordinates);
                 if (i < ent.Comp.SpareSlots.Count && _inventory.TryEquip(ent, spare, ent.Comp.SpareSlots[i], true, true))
                     continue;
 
@@ -168,7 +168,7 @@ public sealed partial class MobInventorySystem
 
         if (kit?.Sidearm is { } sidearmProto)
         {
-            var sidearm = Spawn(sidearmProto, coordinates);
+            var sidearm = SpawnAttachedTo(sidearmProto, coordinates);
             if (!TryStow(sidearm, _bags.Count - 1))
                 Del(sidearm);
         }
@@ -321,13 +321,13 @@ public sealed partial class MobInventorySystem
         if (!_proto.TryIndex<EntityPrototype>(id, out var proto))
             return false;
 
-        if (proto.TryGetComponent<GunComponent>(out _, _factory))
+        if (proto.TryComp<GunComponent>(out _, _factory))
         {
             gun = id;
             return true;
         }
 
-        if (!proto.TryGetComponent<StorageFillComponent>(out var fill, _factory))
+        if (!proto.TryComp<StorageFillComponent>(out var fill, _factory))
             return false;
 
         var found = false;
@@ -336,7 +336,7 @@ public sealed partial class MobInventorySystem
             if (entry.PrototypeId is not { } inside || !_proto.TryIndex<EntityPrototype>(inside, out var insideProto))
                 continue;
 
-            if (insideProto.TryGetComponent<GunComponent>(out _, _factory))
+            if (insideProto.TryComp<GunComponent>(out _, _factory))
             {
                 gun = inside;
                 found = true;
@@ -390,7 +390,7 @@ public sealed partial class MobInventorySystem
         if (TryComp<RevolverAmmoProviderComponent>(gun, out var revolver))
         {
             if (kit is { Ammo: { } loader, Weapon: { } kitWeapon }
-                && _proto.Index<EntityPrototype>(kitWeapon).TryGetComponent<RevolverAmmoProviderComponent>(out var kitRevolver, _factory)
+                && _proto.Index<EntityPrototype>(kitWeapon).TryComp<RevolverAmmoProviderComponent>(out var kitRevolver, _factory)
                 && kitRevolver.FillPrototype == revolver.FillPrototype)
             {
                 ammo = loader;
@@ -438,7 +438,7 @@ public sealed partial class MobInventorySystem
             var index = 0;
             if (ent.Comp.Bags.TryGetValue(slot, out var bagProto))
             {
-                var bag = Spawn(bagProto, coordinates);
+                var bag = SpawnAttachedTo(bagProto, coordinates);
                 if (_inventory.TryEquip(ent, bag, slot, true, true))
                 {
                     index = _bags.Count;
@@ -463,7 +463,7 @@ public sealed partial class MobInventorySystem
             if (_inventory.TryGetSlotEntity(ent, slot, out _))
                 continue;
 
-            var bag = Spawn(bagProto, coordinates);
+            var bag = SpawnAttachedTo(bagProto, coordinates);
             if (_inventory.TryEquip(ent, bag, slot, true, true))
                 _bags.Add(bag);
             else
@@ -474,13 +474,13 @@ public sealed partial class MobInventorySystem
 
         foreach (var (id, bag) in _rolled)
         {
-            if (!_proto.Index<EntityPrototype>(id).TryGetComponent<ItemComponent>(out _, _factory))
+            if (!_proto.Index<EntityPrototype>(id).TryComp<ItemComponent>(out _, _factory))
             {
                 ent.Comp.Overflow.Add(id);
                 continue;
             }
 
-            var item = Spawn(id, coordinates);
+            var item = SpawnAttachedTo(id, coordinates);
             if (TryStow(item, bag))
                 continue;
 
@@ -495,7 +495,7 @@ public sealed partial class MobInventorySystem
         if (!_proto.TryIndex<EntityPrototype>(id, out var proto))
             return;
 
-        if (!proto.TryGetComponent<EntityTableSpawnerComponent>(out var table, _factory))
+        if (!proto.TryComp<EntityTableSpawnerComponent>(out var table, _factory))
         {
             _rolled.Add((id, bag));
             return;
@@ -535,7 +535,7 @@ public sealed partial class MobInventorySystem
                 if (!_random.Prob(supply.Chance))
                     continue;
 
-                var item = Spawn(supply.Id, coordinates);
+                var item = SpawnAttachedTo(supply.Id, coordinates);
                 if (!TryStow(item, 0))
                     Del(item);
             }
@@ -562,7 +562,7 @@ public sealed partial class MobInventorySystem
         var coordinates = Transform(ent).Coordinates;
         foreach (var id in ent.Comp.Overflow)
         {
-            Spawn(id, coordinates);
+            SpawnAttachedTo(id, coordinates);
         }
 
         ent.Comp.Overflow.Clear();

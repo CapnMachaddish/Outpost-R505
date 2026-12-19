@@ -13,7 +13,7 @@ namespace Content.Client._WG.CaseFiles;
 /// A case file side panel: pick or start a file, read and prune its entries, add notes, open past rounds' files, and,
 /// beside a ticket, paste picked entries into it as evidence.
 /// </summary>
-public sealed class WGCaseFilePanel : BoxContainer
+public sealed partial class WGCaseFilePanel : BoxContainer
 {
     [Dependency] private IEntityManager _entities = default!;
 

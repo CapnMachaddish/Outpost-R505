@@ -19,8 +19,6 @@ using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Random;
-using System.Linq;
-using System.Numerics;
 
 namespace Content.Server._WG.Xenonids.Parasite;
 

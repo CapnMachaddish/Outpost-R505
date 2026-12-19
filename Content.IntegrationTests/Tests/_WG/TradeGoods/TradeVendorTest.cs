@@ -38,7 +38,7 @@ public sealed class TradeVendorTest
         {
             foreach (var proto in VendorProtos)
             {
-                var vendor = entMan.SpawnEntity(proto, map.GridCoords);
+                var vendor = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 power.SetNeedsPower(vendor, false);
                 entMan.GetComponent<ApcPowerReceiverComponent>(vendor).Powered = true;
 

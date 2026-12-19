@@ -107,7 +107,7 @@ public sealed class WGShipShieldHullDamageTest
             transform.SetWorldRotation(map.Grid.Owner, Angle.FromDegrees(37));
             server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-            emitterUid = entities.SpawnEntity(null, map.GridCoords);
+            emitterUid = entities.SpawnAttachedTo(null, map.GridCoords);
             var emitter = entities.EnsureComponent<ShipShieldEmitterComponent>(emitterUid);
             emitter.Damage = 2500f;
             entities.GetComponent<ShipShieldComponent>(shield).Source = emitterUid;
@@ -143,7 +143,7 @@ public sealed class WGShipShieldHullDamageTest
                 var start = transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, shot.Start));
                 var target = transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, 1f, 0.5f));
                 var direction = Vector2.Normalize(target.Position - start.Position);
-                uid = entities.SpawnEntity(shot.Prototype, start);
+                uid = entities.Spawn(shot.Prototype, start);
                 transform.SetWorldRotation(uid, direction.ToAngle());
                 projectile = entities.GetComponent<ProjectileComponent>(uid);
                 expectedDamage = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid).Damage + (float)projectile.Damage.GetTotal();
@@ -217,7 +217,7 @@ public sealed class WGShipShieldHullDamageTest
             }
             Assert.That(allocation.Concentration, Is.EqualTo(1f));
             Assert.That(shields.SetWolfgateShieldShunt(emitterUid, 0f, 1f, MathF.PI / 2f), Is.False);
-            throughUid = entities.SpawnEntity("BulletDebugZoom", transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, center + Rotate(new Vector2(-12f, 3.5f)))));
+            throughUid = entities.Spawn("BulletDebugZoom", transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, center + Rotate(new Vector2(-12f, 3.5f)))));
             entities.EnsureComponent<Content.Shared._Mono.SpaceArtillery.ShipWeaponProjectileComponent>(throughUid);
             throughProjectile = entities.GetComponent<ProjectileComponent>(throughUid);
             var direction = transform.GetWorldRotation(map.Grid.Owner).RotateVec(Rotate(Vector2.UnitX));
@@ -252,7 +252,7 @@ public sealed class WGShipShieldHullDamageTest
             {
                 shields.SetWolfgateShieldShunt(map.Grid.Owner, bearing, scenario.Amount, MathF.PI / 2f);
                 entities.GetComponent<ShipShieldEmitterComponent>(emitterUid).Damage = 0f;
-                uid = entities.SpawnEntity("BulletDebugZoom", transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, center + Rotate(new Vector2(scenario.Side * 12f, 0f)))));
+                uid = entities.Spawn("BulletDebugZoom", transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, center + Rotate(new Vector2(scenario.Side * 12f, 0f)))));
                 entities.EnsureComponent<Content.Shared._Mono.SpaceArtillery.ShipWeaponProjectileComponent>(uid);
                 projectile = entities.GetComponent<ProjectileComponent>(uid);
                 var direction = transform.GetWorldRotation(map.Grid.Owner).RotateVec(Rotate(-scenario.Side * Vector2.UnitX));
@@ -292,7 +292,7 @@ public sealed class WGShipShieldHullDamageTest
             Assert.That((powerSoundDeadline - server.Timing.CurTime).TotalSeconds, Is.EqualTo(5d).Within(0.001d));
             shields.PlayWolfgateShieldPowerSound(emitterUid, map.Grid.Owner, false);
             Assert.That(entities.GetComponent<WGShipShieldImpactAudioComponent>(map.Grid.Owner).NextPowerSound, Is.EqualTo(powerSoundDeadline));
-            replacementEmitter = entities.SpawnEntity(null, new EntityCoordinates(map.Grid.Owner, center));
+            replacementEmitter = entities.SpawnAttachedTo(null, new EntityCoordinates(map.Grid.Owner, center));
             entities.EnsureComponent<ShipShieldEmitterComponent>(replacementEmitter);
             shields.PlayWolfgateShieldPowerSound(replacementEmitter, map.Grid.Owner, true);
             Assert.That(entities.GetComponent<WGShipShieldImpactAudioComponent>(map.Grid.Owner).NextPowerSound, Is.EqualTo(powerSoundDeadline),
@@ -311,8 +311,8 @@ public sealed class WGShipShieldHullDamageTest
             var helmCoordinates = new EntityCoordinates(map.Grid.Owner, center);
             transform.SetCoordinates(emitterUid, helmCoordinates);
             transform.AnchorEntity(emitterUid, entities.GetComponent<TransformComponent>(emitterUid));
-            var helm = entities.SpawnEntity("ComputerShuttle", helmCoordinates);
-            var actor = entities.SpawnEntity("MobHuman", helmCoordinates);
+            var helm = entities.SpawnAttachedTo("ComputerShuttle", helmCoordinates);
+            var actor = entities.SpawnAttachedTo("MobHuman", helmCoordinates);
             Assert.That(entities.GetComponent<TransformComponent>(helm).GridUid, Is.EqualTo(map.Grid.Owner));
             entities.GetComponent<ApcPowerReceiverComponent>(helm).Powered = true;
             var ui = entities.System<SharedUserInterfaceSystem>();

@@ -20,7 +20,7 @@ public sealed class XenoBurstRepairTest
         EntityUid host = default;
         await server.WaitPost(() =>
         {
-            host = entities.SpawnEntity("MobHuman", map.GridCoords);
+            host = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var infected = entities.EnsureComponent<VictimInfectedComponent>(host);
             parasites.SetBurstDelay((host, infected), TimeSpan.FromSeconds(1));
         });

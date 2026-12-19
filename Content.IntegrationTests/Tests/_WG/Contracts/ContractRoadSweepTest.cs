@@ -180,8 +180,8 @@ public sealed class ContractRoadSweepTest
             layers.AddRange(entMan.GetComponent<WGPlanetNetworkComponent>(built!.Value).Layers);
 
             central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Patroller");
             minds.TransferTo(mind.Owner, mob);
@@ -209,7 +209,7 @@ public sealed class ContractRoadSweepTest
         {
             xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             if (!entMan.EntityExists(tug))
-                tug = entMan.SpawnEntity("WGLuggageTug", new EntityCoordinates(ground, point.Position));
+                tug = entMan.SpawnAttachedTo("WGLuggageTug", new EntityCoordinates(ground, point.Position));
             else
                 xforms.SetCoordinates(tug, new EntityCoordinates(ground, point.Position));
 

@@ -35,7 +35,7 @@ public sealed class NumobTreeTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var mob = entMan.SpawnEntity(Livestock, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Livestock, map.GridCoords);
             var htn = entMan.GetComponent<HTNComponent>(mob);
             var ai = entMan.EnsureComponent<NumobComponent>(mob);
 
@@ -161,7 +161,7 @@ public sealed class NumobTreeTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var blackboard = Blackboard(entMan.SpawnEntity(null, map.GridCoords));
+            var blackboard = Blackboard(entMan.SpawnAttachedTo(null, map.GridCoords));
 
             // Bolt needs senses, which a bare entity lacks.
             var bolt = new MobPickBoltOperator();
@@ -187,7 +187,7 @@ public sealed class NumobTreeTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var blackboard = Blackboard(entMan.SpawnEntity(null, map.GridCoords));
+            var blackboard = Blackboard(entMan.SpawnAttachedTo(null, map.GridCoords));
             var never = new MobChancePrecondition { Chance = 0f };
             var always = new MobChancePrecondition { Chance = 1f };
             never.Initialize(entMan.EntitySysManager);

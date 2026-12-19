@@ -32,7 +32,7 @@ public sealed partial class ModSoundModuleSystem : EntitySystem
 
         if (_net.IsServer && prototype != null)
         {
-            var spawned = Spawn(prototype, Transform(args.User).Coordinates);
+            var spawned = SpawnAttachedTo(prototype, Transform(args.User).Coordinates);
             if (ent.Comp.ToHand)
                 _hands.PickupOrDrop(args.User, spawned);
         }

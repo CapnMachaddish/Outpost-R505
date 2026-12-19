@@ -50,10 +50,10 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var avali = SEntMan.SpawnEntity("MobAvali", map.GridCoords);
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var vox = SEntMan.SpawnEntity("MobVox", map.GridCoords);
-            var cyberHeart = SEntMan.SpawnEntity("OrganHeartTSFShunt", map.GridCoords);
+            var avali = SEntMan.SpawnAttachedTo("MobAvali", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var vox = SEntMan.SpawnAttachedTo("MobVox", map.GridCoords);
+            var cyberHeart = SEntMan.SpawnAttachedTo("OrganHeartTSFShunt", map.GridCoords);
             var avaliHeart = SEntMan.System<SharedBodySystem>().GetBodyOrgans(avali)
                 .Single(organ => organ.Component.SlotId == "heart").Id;
 
@@ -89,7 +89,7 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            lizard = SEntMan.SpawnEntity("MobReptilian", map.GridCoords);
+            lizard = SEntMan.SpawnAttachedTo("MobReptilian", map.GridCoords);
             // The trait makes drink count four times over, which is how the cold's share piled up.
             SEntMan.EnsureComponent<LightweightDrunkComponent>(lizard);
             SEntMan.GetComponent<TemperatureComponent>(lizard).CurrentTemperature = 280f;
@@ -122,9 +122,9 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var thruster = SEntMan.SpawnEntity("Thruster", map.GridCoords);
-            var xeno = SEntMan.SpawnEntity("CMXenoDrone", map.GridCoords);
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var thruster = SEntMan.SpawnAttachedTo("Thruster", map.GridCoords);
+            var xeno = SEntMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = SEntMan.GetComponent<ThrusterComponent>(thruster);
             Assert.That(comp.Enabled, "The thruster starts switched off.");
 
@@ -145,8 +145,8 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var containers = SEntMan.System<SharedContainerSystem>();
-            var pod = SEntMan.SpawnEntity("MedicalPod", map.GridCoords);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var pod = SEntMan.SpawnAttachedTo("MedicalPod", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var inside = containers.GetContainer(pod, "entity_storage");
 
             Cut(body, BodyPartSymmetry.Left);
@@ -177,9 +177,9 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
         {
             var containers = SEntMan.System<SharedContainerSystem>();
             var wounds = SEntMan.System<WoundSystem>();
-            var pod = SEntMan.SpawnEntity("MedicalPod", map.GridCoords);
-            inside = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            outside = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var pod = SEntMan.SpawnAttachedTo("MedicalPod", map.GridCoords);
+            inside = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            outside = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var body in new[] { inside, outside })
             {
                 var torso = SEntMan.System<SharedBodySystem>().GetBodyChildrenOfType(body, BodyPartType.Torso).Single().Id;
@@ -208,7 +208,7 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var bodies = SEntMan.System<SharedBodySystem>();
-            var synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
+            var synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
             var head = bodies.GetBodyChildrenOfType(synth, BodyPartType.Head).Single().Id;
             var tongue = bodies.GetPartOrgans(head)
                 .Single(organ => SEntMan.GetComponent<MetaDataComponent>(organ.Id).EntityPrototype?.ID == "OrganSynthTongue").Id;
@@ -231,8 +231,8 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var bodies = SEntMan.System<SharedBodySystem>();
             head = bodies.GetBodyChildrenOfType(synth, BodyPartType.Head).Single().Id;
             ears = bodies.GetPartOrgans(head).Single(organ => organ.Component.SlotId == WolfmedSenseOrganSystem.EarsSlot).Id;
@@ -282,7 +282,7 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var gun = SEntMan.SpawnEntity("WeaponRevolverInspector", map.GridCoords);
+            var gun = SEntMan.SpawnAttachedTo("WeaponRevolverInspector", map.GridCoords);
 
             int Rounds()
             {
@@ -317,7 +317,7 @@ public sealed class WGFeedbackBatch1213BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            mob = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             arm = Arm(mob, BodyPartSymmetry.Right);
             var mantis = SEntMan.ComponentFactory.GetComponent<MantisBladeArmComponent>();
             mantis.ActionProto = MantisAction;

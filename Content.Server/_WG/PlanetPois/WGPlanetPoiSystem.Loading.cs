@@ -216,7 +216,7 @@ public sealed partial class WGPlanetPoiSystem
             if (TerminatingOrDeleted(grid))
                 return;
 
-            var spawned = Spawn(proto, new EntityCoordinates(grid, position));
+            var spawned = SpawnAttachedTo(proto, new EntityCoordinates(grid, position));
             if (rotation != Angle.Zero)
                 _transform.SetLocalRotation(spawned, rotation);
         }

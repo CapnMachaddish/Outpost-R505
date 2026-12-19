@@ -66,7 +66,7 @@ public sealed class WolfmedInfectionSpreadTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var infection = SEntMan.System<WolfmedInfectionSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var hand = Part(body, BodyPartType.Hand, BodyPartSymmetry.Left);
             var arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var torso = Part(body, BodyPartType.Torso);
@@ -140,7 +140,7 @@ public sealed class WolfmedInfectionSpreadTest : WolfmedGameTest
         {
             var infection = SEntMan.System<WolfmedInfectionSystem>();
             var profile = infection.Profile;
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var hand = Part(body, BodyPartType.Hand, BodyPartSymmetry.Left);
             var arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var torso = Part(body, BodyPartType.Torso);
@@ -194,7 +194,7 @@ public sealed class WolfmedInfectionSpreadTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var infection = SEntMan.System<WolfmedInfectionSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var head = Part(body, BodyPartType.Head);
             Cut(head);
 
@@ -238,7 +238,7 @@ public sealed class WolfmedInfectionSpreadTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var infection = SEntMan.System<WolfmedInfectionSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var hand = Part(body, BodyPartType.Hand, BodyPartSymmetry.Left);
             var torso = Part(body, BodyPartType.Torso);
             var wound = Cut(hand);
@@ -288,8 +288,8 @@ public sealed class WolfmedInfectionSpreadTest : WolfmedGameTest
             var infection = SEntMan.System<WolfmedInfectionSystem>();
             var inventory = SEntMan.System<InventorySystem>();
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var suit = SEntMan.SpawnEntity("ClothingOuterHardsuitEngineering", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var suit = SEntMan.SpawnAttachedTo("ClothingOuterHardsuitEngineering", map.GridCoords);
             Assert.That(inventory.TryEquip(body, suit, "outerClothing", force: true), Is.True, "the fixture could not suit the patient.");
 
             var arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
@@ -364,8 +364,8 @@ public sealed class WolfmedInfectionSpreadTest : WolfmedGameTest
         {
             var infection = SEntMan.System<WolfmedInfectionSystem>();
             var analyzer = SEntMan.System<Content.Server.Medical.HealthAnalyzerSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var sepsis = SEntMan.EnsureComponent<WolfmedSepsisComponent>(body);
 
             // No source, so it falls 8 a minute: under half a point a tick.
@@ -432,7 +432,7 @@ public sealed class WolfmedInfectionSpreadTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var infection = SEntMan.System<WolfmedInfectionSystem>();
-            var machine = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            var machine = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var hand = Part(machine, BodyPartType.Hand, BodyPartSymmetry.Left);
             var torso = Part(machine, BodyPartType.Torso);
             SEntMan.System<DamageableSystem>().TryChangeDamage(machine, Spec("Blunt", 20), ignoreResistances: true,

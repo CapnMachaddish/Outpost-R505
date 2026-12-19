@@ -134,7 +134,7 @@ public sealed class ArousalTest
             Assert.That(genitals.Arousal, Is.EqualTo(0));
             Assert.That(probe.Events, Is.Empty, "Refused changes raise nothing.");
 
-            var item = entMan.SpawnEntity(null, map.GridCoords);
+            var item = entMan.SpawnAttachedTo(null, map.GridCoords);
             Assert.That(arousal.TryAdjustArousal((target, genitals), 40, toggle, source), Is.True, "An adult, opted-in humanoid source.");
             Assert.That(arousal.TryAdjustArousal((target, genitals), 50, toggle, item), Is.True, "A non-humanoid source.");
             Assert.That(arousal.TryAdjustArousal((target, genitals), 50, toggle), Is.True, "No source.");

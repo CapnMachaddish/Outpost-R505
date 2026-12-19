@@ -183,9 +183,9 @@ public sealed partial class WGOrdnanceSystem
     {
         var coords = Transform(ent).Coordinates;
         _audio.PlayPvs(ent.Comp.LandSound, coords, AudioParams.Default.WithMaxDistance(SoundRange));
-        Spawn(ent.Comp.LandEffect, coords);
+        SpawnAttachedTo(ent.Comp.LandEffect, coords);
 
-        var warhead = Spawn(ent.Comp.Warhead, coords);
+        var warhead = SpawnAttachedTo(ent.Comp.Warhead, coords);
         if (TryComp<WGWarheadComponent>(warhead, out var comp))
         {
             comp.Timer = ent.Comp.Timer;
@@ -202,13 +202,13 @@ public sealed partial class WGOrdnanceSystem
             ? planter
             : (EntityUid?) null;
 
-        var key = Spawn(ent.Comp.Key, coords);
+        var key = SpawnAttachedTo(ent.Comp.Key, coords);
         EnsureComp<WGNukeKeyComponent>(key).Warhead = warhead;
         Give(key, handTo);
 
         if (ent.Comp.Fuze != WGOrdnanceFuze.Timer)
         {
-            var trigger = Spawn(ent.Comp.Switch, coords);
+            var trigger = SpawnAttachedTo(ent.Comp.Switch, coords);
             _deviceLink.LinkDefaults(null, trigger, warhead);
             Give(trigger, handTo);
         }

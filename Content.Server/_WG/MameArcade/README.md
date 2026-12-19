@@ -84,6 +84,7 @@ server checks for sender and rate but never decodes. Bystanders need no ROMs.
 - [`Content.Client/_WG/MameArcade/Cps2/Cps2Loader.cs`](../../../Content.Client/_WG/MameArcade/Cps2/Cps2Loader.cs)
 - [`Content.Client/_WG/MameArcade/Cps2/Cps2Set.cs`](../../../Content.Client/_WG/MameArcade/Cps2/Cps2Set.cs)
 - [`Content.Client/_WG/MameArcade/Cps2/Cps2Sets.cs`](../../../Content.Client/_WG/MameArcade/Cps2/Cps2Sets.cs)
+- [`Content.Client/_WG/MameArcade/Engine/.editorconfig`](../../../Content.Client/_WG/MameArcade/Engine/.editorconfig)
 - [`Content.Client/_WG/MameArcade/Engine/cpu/m6502/Ill02.cs`](../../../Content.Client/_WG/MameArcade/Engine/cpu/m6502/Ill02.cs)
 - [`Content.Client/_WG/MameArcade/Engine/cpu/m6502/M6502.cs`](../../../Content.Client/_WG/MameArcade/Engine/cpu/m6502/M6502.cs)
 - [`Content.Client/_WG/MameArcade/Engine/cpu/m6502/M6502op.cs`](../../../Content.Client/_WG/MameArcade/Engine/cpu/m6502/M6502op.cs)

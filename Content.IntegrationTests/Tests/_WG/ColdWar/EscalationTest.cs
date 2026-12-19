@@ -35,13 +35,13 @@ public sealed class EscalationTest
         await server.WaitAssertion(() =>
         {
             // The war level lives on the sector service entity, which a station's host component brings up.
-            host = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            host = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<StationSectorServiceHostComponent>(host);
-            portstrike = entMan.SpawnEntity("ManualPortstrikeTsfPdv", MapCoordinates.Nullspace);
+            portstrike = entMan.Spawn("ManualPortstrikeTsfPdv", MapCoordinates.Nullspace);
             entMan.EnsureComponent<WGColdWarComponent>(portstrike).Cooldown = TimeSpan.Zero;
-            marine = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            marine = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.EnsureComponent<CompanyComponent>(marine).CompanyName = "TSF";
-            tsf = entMan.SpawnEntity("WarDeclaratorTsf", MapCoordinates.Nullspace);
+            tsf = entMan.Spawn("WarDeclaratorTsf", MapCoordinates.Nullspace);
 
             warLevel.SetLevel(false);
             Assert.That(ticker.StartGameRule("WGEscalationRule", out escalation));

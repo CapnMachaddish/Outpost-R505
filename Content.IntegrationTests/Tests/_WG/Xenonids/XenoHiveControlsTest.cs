@@ -20,8 +20,8 @@ public sealed class XenoHiveControlsTest
         var map = await pair.CreateTestMap();
         await pair.Server.WaitAssertion(() =>
         {
-            var carrier = ent.SpawnEntity("CMXenoCarrier", map.GridCoords);
-            var uid = ent.SpawnEntity("HiveEggMorpherXeno", map.GridCoords);
+            var carrier = ent.SpawnAttachedTo("CMXenoCarrier", map.GridCoords);
+            var uid = ent.SpawnAttachedTo("HiveEggMorpherXeno", map.GridCoords);
             var storage = ent.GetComponent<XenoParasiteThrowerComponent>(carrier);
             var morpher = ent.GetComponent<EggMorpherComponent>(uid);
             storage.CurParasites = storage.MaxParasites - 1;
@@ -45,8 +45,8 @@ public sealed class XenoHiveControlsTest
         var map = await pair.CreateTestMap();
         await pair.Server.WaitAssertion(() =>
         {
-            var strain = ent.SpawnEntity("RMCXenoRunnerAcider", map.GridCoords);
-            var ghost = ent.SpawnEntity("MobObserver", map.GridCoords);
+            var strain = ent.SpawnAttachedTo("RMCXenoRunnerAcider", map.GridCoords);
+            var ghost = ent.SpawnAttachedTo("MobObserver", map.GridCoords);
             var reset = ent.GetComponent<XenoDestrainComponent>(strain);
             Assert.That(reset.DestrainTo.Id, Is.EqualTo("CMXenoRunner"));
             var cooldown = reset.Cooldown;

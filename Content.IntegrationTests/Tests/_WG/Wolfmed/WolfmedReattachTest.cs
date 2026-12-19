@@ -67,7 +67,7 @@ public sealed class WolfmedReattachTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedReattachBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedReattachBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var wgBody = entities.System<WolfmedBodySystem>(); // WOLFGATE
             var wgPart = entities.System<WolfmedBodyPartSystem>(); // WOLFGATE: D8
@@ -125,7 +125,7 @@ public sealed class WolfmedReattachTest : WolfmedGameTest
         {
             // WolfmedAmputationTest's fixture: torso + head + both arms, and a torso that carries
             // `amputationConsequenceSeverity: 50`.
-            var body = entities.SpawnEntity("WolfmedAmputationBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedAmputationBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var wounds = entities.System<WoundSystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
@@ -138,7 +138,7 @@ public sealed class WolfmedReattachTest : WolfmedGameTest
             var attach = surgeries.GetSingleton("SurgeryAttachLeftArm")!.Value;
 
             // Arm Slash threshold 130 arms the limb; Slash 15 is the host finishing minimum and detaches it.
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
             Assert.That(routing.TryApplyPartDamage(body, arm, Spec("Slash", 130), attacker));
             routing.TryApplyPartDamage(body, arm, Spec("Slash", 15), attacker); // a finishing hit on a capped arm stores nothing, so this overload returns false; the detach is asserted below
             Assert.That(graph.BodyHasChild(body, arm), Is.False);
@@ -157,7 +157,7 @@ public sealed class WolfmedReattachTest : WolfmedGameTest
             // WolfmedWoundSurgeryTest's bare `WolfmedSurgeryTreatWoundEffect { woundPrototype:
             // AmputationConsequenceWound }` step - the same component WP12-5 puts on
             // WGSurgeryStepHealAmputationConsequence.
-            var step = entities.SpawnEntity("WolfmedStepHealAmputation", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WolfmedStepHealAmputation", map.GridCoords);
             var ev = new SurgeryStepEvent(body, body, torso, new List<EntityUid>(), step);
             entities.EventBus.RaiseLocalEvent(step, ref ev);
 
@@ -185,7 +185,7 @@ public sealed class WolfmedReattachTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedAmputationBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedAmputationBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var wounds = entities.System<WoundSystem>();
             var surgeries = entities.System<SurgerySystem>();
@@ -254,7 +254,7 @@ public sealed class WolfmedReattachTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var wounds = entities.System<WoundSystem>();
             var torso = graph.GetBodyChildren(body).Single(part => part.Component.PartType == BodyPartType.Torso).Id;

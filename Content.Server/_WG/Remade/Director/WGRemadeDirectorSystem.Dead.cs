@@ -170,7 +170,7 @@ public sealed partial class WGRemadeDirectorSystem
 
         var useFake = fakes.Count > 0 && (sites.Count == 0 || _random.Prob(0.6f));
         var site = useFake ? _random.Pick(fakes) : new FakeSite(_random.Pick(sites), null);
-        var remade = Spawn(proto, site.At);
+        var remade = SpawnAttachedTo(proto, site.At);
         Enlist(remade, ent.Owner);
         PlayDead(remade);
         if (site.Tray is { } tray)

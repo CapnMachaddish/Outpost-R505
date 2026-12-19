@@ -30,8 +30,8 @@ public sealed class WolfmedTestMapTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            safe = SEntMan.SpawnEntity("MobHuman", air.GridCoords);
-            exposed = SEntMan.SpawnEntity("MobHuman", bare.GridCoords);
+            safe = SEntMan.SpawnAttachedTo("MobHuman", air.GridCoords);
+            exposed = SEntMan.SpawnAttachedTo("MobHuman", bare.GridCoords);
         });
         await RunSeconds(3);
 

@@ -71,9 +71,9 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         EntityUid moyo = default, human = default, pack = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pack = SEntMan.SpawnEntity("WGDeepBluePack", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pack = SEntMan.SpawnAttachedTo("WGDeepBluePack", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -135,9 +135,9 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         EntityUid moyo = default, medic = default, pack = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pack = SEntMan.SpawnEntity("WGDeepBluePack", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pack = SEntMan.SpawnAttachedTo("WGDeepBluePack", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -228,7 +228,7 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
             {
                 var (label, item, left, dead) = cases[i];
                 var at = map.GridCoords.Offset(new Vector2(0f, i * 3f));
-                bodies[i] = SEntMan.SpawnEntity("WGMoyoTestNoRefill", at.Offset(new Vector2(1f, 0f)));
+                bodies[i] = SEntMan.SpawnAttachedTo("WGMoyoTestNoRefill", at.Offset(new Vector2(1f, 0f)));
                 var blood = SEntMan.GetComponent<BloodstreamComponent>(bodies[i]);
                 Assert.That(bloodstream.TryModifyBloodLevel(bodies[i], -(blood.BloodMaxVolume * (1f - left))), $"{label}: could not bleed the body.");
                 damageable.ChangeDamage(bodies[i], new DamageSpecifier { DamageDict = { ["Bloodloss"] = FixedPoint2.New(100) } },
@@ -239,9 +239,9 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
                     Assert.That(life.Kill(bodies[i]), $"{label}: the fixture could not kill the body.");
                 }
 
-                var uid = SEntMan.SpawnEntity("WGWolfmedIvDrip", at);
+                var uid = SEntMan.SpawnAttachedTo("WGWolfmedIvDrip", at);
                 var drip = (uid, SEntMan.GetComponent<WolfmedIvDripComponent>(uid));
-                items[i] = SEntMan.SpawnEntity(item, at);
+                items[i] = SEntMan.SpawnAttachedTo(item, at);
                 if (item == "Beaker")
                 {
                     Assert.That(solutions.TryGetFitsInDispenser(items[i], out var soln, out _), $"{label}: the beaker holds nothing.");
@@ -313,8 +313,8 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         float livingBefore = 0f, deadBefore = 0f;
         await server.WaitAssertion(() =>
         {
-            living = SEntMan.SpawnEntity("WGMoyoTestNoRefill", map.GridCoords);
-            dead = SEntMan.SpawnEntity("WGMoyoTestNoRefill", map.GridCoords.Offset(new Vector2(3f, 0f)));
+            living = SEntMan.SpawnAttachedTo("WGMoyoTestNoRefill", map.GridCoords);
+            dead = SEntMan.SpawnAttachedTo("WGMoyoTestNoRefill", map.GridCoords.Offset(new Vector2(3f, 0f)));
             foreach (var (body, left) in new[] { (living, 0.8f), (dead, 0.4f) })
             {
                 var blood = SEntMan.GetComponent<BloodstreamComponent>(body);
@@ -377,7 +377,7 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         var prototypes = server.ResolveDependency<IPrototypeManager>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -457,8 +457,8 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -522,7 +522,7 @@ public sealed class MoyoMedicineTest : WolfmedGameTest
         var thirstSystem = server.System<ThirstSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

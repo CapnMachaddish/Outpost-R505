@@ -36,7 +36,7 @@ public sealed class WGZLevelOffsetTest
         EntityUid uid = default;
         await client.WaitPost(() =>
         {
-            uid = client.EntMan.SpawnEntity("WGZLevelOffsetDummy", new MapCoordinates(Vector2.Zero, testMap.MapId));
+            uid = client.EntMan.Spawn("WGZLevelOffsetDummy", new MapCoordinates(Vector2.Zero, testMap.MapId));
         });
 
         Vector2 Offset() => client.EntMan.GetComponent<SpriteComponent>(uid).Offset;
@@ -81,7 +81,7 @@ public sealed class WGZLevelOffsetTest
         await pair.RunTicksSync(5);
 
         EntityUid sUid = default;
-        await server.WaitPost(() => sUid = server.EntMan.SpawnEntity("WGZLevelOffsetDummy", testMap.MapCoords));
+        await server.WaitPost(() => sUid = server.EntMan.Spawn("WGZLevelOffsetDummy", testMap.MapCoords));
         await pair.RunTicksSync(5);
 
         var cUid = client.EntMan.GetEntity(server.EntMan.GetNetEntity(sUid));

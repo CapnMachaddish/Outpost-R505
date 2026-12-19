@@ -44,7 +44,7 @@ public sealed class WolfmedVitalLimitsTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var damage = entities.System<DamageableSystem>();
             var cap = FixedPoint2.New(config.GetCVar(WolfmedCVars.AirlossCap));
 
@@ -70,8 +70,8 @@ public sealed class WolfmedVitalLimitsTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var pack = entities.SpawnEntity("Bloodpack", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pack = entities.SpawnAttachedTo("Bloodpack", map.GridCoords);
             var healing = entities.GetComponent<HealingComponent>(pack);
             var system = entities.System<HealingSystem>();
             var damageable = entities.GetComponent<DamageableComponent>(body);
@@ -104,7 +104,7 @@ public sealed class WolfmedVitalLimitsTest : WolfmedGameTest
         {
             var revival = entities.System<WolfmedRevivalSystem>();
             var life = entities.System<WolfmedLifeSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var flat = config.GetCVar(WolfmedCVars.DefibChance);
 
             life.SetOxygenation(body, 0f);
@@ -135,10 +135,10 @@ public sealed class WolfmedVitalLimitsTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             pod = Pod(entities, map);
             entities.System<Content.Shared.Containers.ItemSlots.ItemSlotsSystem>().TryInsert(pod.Owner,
-                AutodocComponent.ModuleSlotId, entities.SpawnEntity("WGAutodocDefibModule", map.GridCoords), null);
+                AutodocComponent.ModuleSlotId, entities.SpawnAttachedTo("WGAutodocDefibModule", map.GridCoords), null);
             Assert.That(entities.System<AutodocSystem>().TryInsert(pod, body), Is.True);
 
             // The pod shocks a dead occupant on its own tick, on whatever roll is set. A roll the chance can never
@@ -186,7 +186,7 @@ public sealed class WolfmedVitalLimitsTest : WolfmedGameTest
 
     private static Entity<AutodocComponent> Pod(IEntityManager entities, TestMapData map)
     {
-        var pod = entities.SpawnEntity("WolfmedCareTestAutodoc", map.GridCoords);
+        var pod = entities.SpawnAttachedTo("WolfmedCareTestAutodoc", map.GridCoords);
         return (pod, entities.GetComponent<AutodocComponent>(pod));
     }
 

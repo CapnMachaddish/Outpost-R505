@@ -109,7 +109,7 @@ public sealed partial class InternetSoundSourceSystem : EntitySystem
             if (!Exists(voice.Stream)
                 || !TryComp<InternetSoundSourceComponent>(uid, out var source)
                 || source.Volume <= SilentVolume
-                || !TryComp<TransformComponent>(uid, out var xform)
+                || !TryComp(uid, out TransformComponent? xform)
                 || xform.MapID != listener.MapId)
             {
                 continue;

@@ -86,7 +86,7 @@ public sealed partial class WGRosterSystem : EntitySystem
         var dir = direction.LengthSquared() > 0.001f ? direction.Normalized() : Vector2.UnitY;
         var origin = _transform.GetMapCoordinates(owner);
         var at = _transform.ToCoordinates(new MapCoordinates(origin.Position + dir * 0.7f, origin.MapId));
-        var bullet = Spawn(proto, at);
+        var bullet = SpawnAttachedTo(proto, at);
         _gun.ShootProjectile(bullet, dir, Vector2.Zero, null, owner, speed);
         return bullet;
     }

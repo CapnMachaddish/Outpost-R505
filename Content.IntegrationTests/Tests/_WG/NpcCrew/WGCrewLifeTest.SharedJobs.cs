@@ -208,7 +208,7 @@ public sealed partial class WGCrewLifeTest
         await scene.Pair.Server.WaitAssertion(() =>
         {
             var worker = Crewman(em, scene, "WGCrewDeckhand");
-            var bin = em.SpawnEntity("DisposalUnit", scene.Origin.Offset(new System.Numerics.Vector2(0, 1)));
+            var bin = em.SpawnAttachedTo("DisposalUnit", scene.Origin.Offset(new System.Numerics.Vector2(0, 1)));
             if (!em.GetComponent<TransformComponent>(bin).Anchored)
                 em.System<SharedTransformSystem>().AnchorEntity(bin);
             var board = em.GetComponent<HTNComponent>(worker).Blackboard;

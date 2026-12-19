@@ -72,20 +72,20 @@ public sealed class BorgDescriptionTest
 
         await server.WaitAssertion(() =>
         {
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies().WithCyborgDescription(Text);
 
-            var borg = entMan.SpawnEntity("BorgChassisGeneric", map.GridCoords);
+            var borg = entMan.SpawnAttachedTo("BorgChassisGeneric", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(borg, new PlayerSpawnCompleteEvent(borg, session, null, false, true, 1, station, profile), true);
             Assert.That(entMan.TryGetComponent<DetailExaminableComponent>(borg, out var detail), Is.True, "the chassis has no description");
             Assert.That(detail!.Content, Is.EqualTo(Text));
 
-            var blank = entMan.SpawnEntity("BorgChassisGeneric", map.GridCoords);
+            var blank = entMan.SpawnAttachedTo("BorgChassisGeneric", map.GridCoords);
             var empty = profile.WithCyborgDescription(string.Empty);
             entMan.EventBus.RaiseLocalEvent(blank, new PlayerSpawnCompleteEvent(blank, session, null, false, true, 2, station, empty), true);
             Assert.That(entMan.HasComponent<DetailExaminableComponent>(blank), Is.False, "an empty description was added");
 
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var before = entMan.TryGetComponent<DetailExaminableComponent>(human, out var own) ? own.Content : null;
             entMan.EventBus.RaiseLocalEvent(human, new PlayerSpawnCompleteEvent(human, session, null, false, true, 3, station, profile), true);
             Assert.That(entMan.TryGetComponent<DetailExaminableComponent>(human, out var after) ? after.Content : null,

@@ -51,7 +51,7 @@ public sealed class ShipPaFeedbackTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            var speaker = SEntMan.SpawnEntity("WGWallmountShipPaSpeaker", MapData.GridCoords);
+            var speaker = SEntMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", MapData.GridCoords);
             SEntMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
         });
         await RunTicks(20);

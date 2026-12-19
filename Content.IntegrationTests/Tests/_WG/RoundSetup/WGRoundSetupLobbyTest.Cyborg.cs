@@ -55,7 +55,7 @@ public sealed partial class WGRoundSetupLobbyTest
                 ticker.SetGamePreset("Sandbox");
                 ticker.StartRound(force: true);
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                    em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
             });
             var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Ship });
             var id = OwnLobby(state).Id;

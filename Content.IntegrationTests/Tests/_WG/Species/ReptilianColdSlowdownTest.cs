@@ -23,8 +23,8 @@ public sealed class ReptilianColdSlowdownTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            warm = SEntMan.SpawnEntity("MobReptilian", map.GridCoords);
-            cold = SEntMan.SpawnEntity("MobReptilian", map.GridCoords);
+            warm = SEntMan.SpawnAttachedTo("MobReptilian", map.GridCoords);
+            cold = SEntMan.SpawnAttachedTo("MobReptilian", map.GridCoords);
         });
         await RunSeconds(1);
         await Server.WaitAssertion(() => SEntMan.GetComponent<TemperatureComponent>(cold).CurrentTemperature = 270f);

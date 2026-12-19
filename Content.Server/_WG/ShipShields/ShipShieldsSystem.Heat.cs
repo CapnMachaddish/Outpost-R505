@@ -116,7 +116,7 @@ public sealed partial class ShipShieldsSystem
         var count = 0;
         if (TryComp<MapGridComponent>(grid, out var map))
         {
-            var tiles = _wgShieldMap.GetAllTilesEnumerator(grid, map);
+            var tiles = _wgShieldMap.GetAllTiles(grid, map);
             while (tiles.MoveNext(out _))
                 count++;
         }
@@ -505,7 +505,7 @@ public sealed partial class ShipShieldsSystem
             return false;
         if (!_wgMissiles.TryGetValue(id, out var missile))
         {
-            missile = _prototypeManager.TryIndex<EntityPrototype>(id, out var prototype) && prototype.TryGetComponent<WGShipMissileComponent>(out _, _wgHeatFactory);
+            missile = _prototypeManager.TryIndex<EntityPrototype>(id, out var prototype) && prototype.TryComp<WGShipMissileComponent>(out _, _wgHeatFactory);
             _wgMissiles[id] = missile;
         }
         return missile;
@@ -519,13 +519,13 @@ public sealed partial class ShipShieldsSystem
         var damage = 0f;
         if (_prototypeManager.TryIndex<EntityPrototype>(id, out var prototype))
         {
-            if (prototype.TryGetComponent<ProjectileComponent>(out var projectile, _wgHeatFactory))
+            if (prototype.TryComp<ProjectileComponent>(out var projectile, _wgHeatFactory))
                 damage += (float) projectile.Damage.GetTotal();
-            if (prototype.TryGetComponent<HitscanBasicDamageComponent>(out var beam, _wgHeatFactory))
+            if (prototype.TryComp<HitscanBasicDamageComponent>(out var beam, _wgHeatFactory))
                 damage += (float) beam.Damage.GetTotal();
-            if (prototype.TryGetComponent<ExplosiveComponent>(out var explosive, _wgHeatFactory))
+            if (prototype.TryComp<ExplosiveComponent>(out var explosive, _wgHeatFactory))
                 damage += WolfgateBlastDamage(explosive);
-            if (prototype.TryGetComponent<ProjectileSpreadComponent>(out var spread, _wgHeatFactory))
+            if (prototype.TryComp<ProjectileSpreadComponent>(out var spread, _wgHeatFactory))
                 damage *= Math.Max(1, spread.Count);
         }
         damage = float.IsFinite(damage) ? MathF.Max(0f, damage) : 0f;

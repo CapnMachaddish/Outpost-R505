@@ -35,7 +35,7 @@ public sealed class WolfmedKitWhitelistTest
             foreach (var kit in Kits)
             {
                 var proto = server.ProtoMan.Index<Robust.Shared.Prototypes.EntityPrototype>(kit);
-                Assert.That(proto.TryGetComponent<StorageComponent>(out var storage, server.EntMan.ComponentFactory));
+                Assert.That(proto.TryComp<StorageComponent>(out var storage, server.EntMan.ComponentFactory));
                 Assert.That(storage!.Whitelist?.Components, Is.Not.Null, $"{kit} has no component whitelist.");
                 names.UnionWith(storage.Whitelist!.Components!);
             }
@@ -73,10 +73,10 @@ public sealed class WolfmedKitWhitelistTest
         {
             var storage = server.System<SharedStorageSystem>();
             foreach (var kit in Kits)
-                kits.Add(server.EntMan.SpawnEntity(kit, map.GridCoords));
+                kits.Add(server.EntMan.SpawnAttachedTo(kit, map.GridCoords));
             foreach (var item in Fits)
-                fits.Add(server.EntMan.SpawnEntity(item, map.GridCoords));
-            pen = server.EntMan.SpawnEntity("Pen", map.GridCoords);
+                fits.Add(server.EntMan.SpawnAttachedTo(item, map.GridCoords));
+            pen = server.EntMan.SpawnAttachedTo("Pen", map.GridCoords);
 
             Assert.Multiple(() =>
             {

@@ -185,7 +185,7 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                     QueueDel(weedsToReplace.Value);
 
                 var coords = _map.GridTileToLocal(grid, grid, neighbor);
-                var neighborWeeds = Spawn(prototype, coords);
+                var neighborWeeds = SpawnAttachedTo(prototype, coords);
                 var neighborWeedsEnt = AssignSource(neighborWeeds, (source.Value, sourceWeeds));
 
                 _hive.SetSameHive(uid, neighborWeeds);

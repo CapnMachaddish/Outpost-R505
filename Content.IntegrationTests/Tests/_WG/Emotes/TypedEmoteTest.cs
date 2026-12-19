@@ -34,9 +34,9 @@ public sealed class TypedEmoteTest
         var human = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MetaDataSystem>().SetEntityName(human, "David");
-            var mask = entMan.SpawnEntity("ClothingMaskGas", map.GridCoords);
+            var mask = entMan.SpawnAttachedTo("ClothingMaskGas", map.GridCoords);
             Assert.That(inventory.TryEquip(human, mask, "mask", silent: true, force: true));
         });
         await pair.RunTicksSync(5);
@@ -80,7 +80,7 @@ public sealed class TypedEmoteTest
         await server.WaitAssertion(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MetaDataSystem>().SetEntityName(human, "David");
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, human);
 
@@ -120,8 +120,8 @@ public sealed class TypedEmoteTest
 
         await server.WaitAssertion(() =>
         {
-            var borg = entMan.SpawnEntity("BorgChassisGeneric", map.GridCoords);
-            var harpy = entMan.SpawnEntity("MobHarpy", map.GridCoords);
+            var borg = entMan.SpawnAttachedTo("BorgChassisGeneric", map.GridCoords);
+            var harpy = entMan.SpawnAttachedTo("MobHarpy", map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -150,7 +150,7 @@ public sealed class TypedEmoteTest
 
         await server.WaitAssertion(() =>
         {
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(chat.TryProccessRadioMessage(human, "...", out _, out _, quiet: true), Is.False);
             Assert.That(chat.TryProccessRadioMessage(human, "...what?", out _, out _, quiet: true), Is.False);

@@ -18,7 +18,7 @@ namespace Content.Server._WG.TitleScreen;
 /// Tells clients what their window title and lobby show: the shift, player count and DEFCON, sent again whenever
 /// they change, and the test merges this build carries, sent once on joining.
 /// </summary>
-public sealed class WGTitleScreenSystem : EntitySystem
+public sealed partial class WGTitleScreenSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

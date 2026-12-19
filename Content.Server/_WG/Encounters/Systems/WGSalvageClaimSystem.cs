@@ -38,7 +38,7 @@ public sealed partial class WGSalvageClaimSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
-        var claim = Spawn(ent.Comp.Claim, Transform(ent).Coordinates);
+        var claim = SpawnAttachedTo(ent.Comp.Claim, Transform(ent).Coordinates);
         var papers = EnsureComp<WGSalvageClaimComponent>(claim);
         papers.Ship = ent.Comp.Ship;
         papers.Vessel = ent.Comp.Vessel;

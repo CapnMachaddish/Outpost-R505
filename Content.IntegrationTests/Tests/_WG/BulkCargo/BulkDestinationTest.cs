@@ -36,7 +36,7 @@ public sealed class BulkDestinationTest
             var buyer = BulkCargoTestWorld.Payer(pair, map.MapId);
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-            var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+            var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
             market.SetVendorStock(grid, BulkCargoTestWorld.Fabric, (int) market.Profile(grid).StockTarget);
 
             // The hull reaches back towards the counter while the grid origin sits 150 tiles out.

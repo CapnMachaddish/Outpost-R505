@@ -26,13 +26,13 @@ public sealed class WGLatticeShelterTest
         EntityUid stabiliser = default, human = default;
         await server.WaitAssertion(() =>
         {
-            stabiliser = entities.SpawnEntity("WGLatticeStabiliser", map.GridCoords);
+            stabiliser = entities.SpawnAttachedTo("WGLatticeStabiliser", map.GridCoords);
             if (!entities.GetComponent<TransformComponent>(stabiliser).Anchored)
                 transform.AnchorEntity(stabiliser);
             entities.GetComponent<ApcPowerReceiverComponent>(stabiliser).NeedsPower = false;
 
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var charm = entities.SpawnEntity("WGLatticeCharm", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var charm = entities.SpawnAttachedTo("WGLatticeCharm", map.GridCoords);
             Assert.That(inventory.TryEquip(human, charm, "neck", force: true), Is.True);
             Assert.That(entities.GetComponent<WGLatticeShelterComponent>(human).StopsTaking, Is.False);
         });

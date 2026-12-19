@@ -116,7 +116,7 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            body = SEntMan.SpawnEntity(prototype, coords);
+            body = SEntMan.SpawnAttachedTo(prototype, coords);
             mind = minds.CreateMind(session.UserId).Owner;
             minds.TransferTo(mind, body);
         });
@@ -150,11 +150,11 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            calm = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bleeder = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            septic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            overdosed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            arrest = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            calm = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bleeder = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            septic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            overdosed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            arrest = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -246,10 +246,10 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            faint = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            blockedFaint = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            arrest = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            faint = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            blockedFaint = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            arrest = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -345,12 +345,12 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
             s.SetAir(map.MapUid, true);
             for (var i = 0; i < doses.Length; i++)
             {
-                single[i] = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-                twice[i] = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                single[i] = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                twice[i] = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             }
 
-            climb = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            reversed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            climb = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            reversed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -470,8 +470,8 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            both = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            stimOnly = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            both = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            stimOnly = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -520,8 +520,8 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            faint = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            faint = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             // Synthetics: an empty cell is low power, not shutdown; the pump out is what shuts a chassis down.
             var graph = SEntMan.System<SharedBodySystem>();
             pump = graph.GetBodyOrgans(ipc).First(o => SEntMan.HasComponent<Content.Shared._Shitmed.Body.Organ.HeartComponent>(o.Id)).Id;
@@ -612,7 +612,7 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, false);
-            hypoxic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            hypoxic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(15);
         await Server.WaitAssertion(() =>
@@ -642,8 +642,8 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -711,11 +711,11 @@ public sealed class WolfmedMedicInfoTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            helper = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            standing = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            far = SEntMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(3f, 0f)));
-            gauze = SEntMan.SpawnEntity("Gauze1", map.GridCoords);
+            helper = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            standing = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            far = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(3f, 0f)));
+            gauze = SEntMan.SpawnAttachedTo("Gauze1", map.GridCoords);
             foreach (var body in new[] { helper, far })
                 SetPain(body, BodyPartType.Torso, 129);
             // On the head, because the cut gives the torso its own wound floor in place of a set one: pain set there

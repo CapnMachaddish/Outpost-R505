@@ -357,7 +357,7 @@ public sealed partial class WGShiftEndSystem : EntitySystem
 
         state.Boxes = _boxCache.GetValueOrDefault(body);
         if (_proto.TryIndex(BoxConsoleProto, out var consoleProto)
-            && consoleProto.TryGetComponent<SafetyDepositConsoleComponent>(out var console, EntityManager.ComponentFactory))
+            && consoleProto.TryComp<SafetyDepositConsoleComponent>(out var console, EntityManager.ComponentFactory))
         {
             state.SmallBoxCost = _boxes.GetBoxCost(console.SmallBoxProto);
             state.MediumBoxCost = _boxes.GetBoxCost(console.MediumBoxProto);

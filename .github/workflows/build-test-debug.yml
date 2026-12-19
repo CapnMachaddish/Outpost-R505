@@ -44,7 +44,14 @@ jobs:
       run: dotnet restore
 
     - name: Build Project
-      run: dotnet build --configuration DebugOpt --no-restore /p:WarningsAsErrors=nullable /m
+      run: dotnet build --configuration DebugOpt --no-restore /p:WarningsAsErrors=nullable /m "-flp:LogFile=build-warnings.log;WarningsOnly"
+
+    - name: Upload the build's warnings
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-warnings
+        path: build-warnings.log
+        retention-days: 7
 
     # tar keeps file modes, which an artifact's zip drops. Kept as long as the test results, since re-running only
     # the failed shards reuses these.
@@ -73,6 +80,23 @@ jobs:
     - name: Read the shard plan
       id: plan
       run: echo "shards=$(jq -c '[.shards[] | {name, where, unit}]' Tools/_WG/Ci/shards.json)" >> "$GITHUB_OUTPUT"
+
+  # Apart from the compile job, so the tests still run when this fails.
+  warnings:
+    name: New warnings
+    needs: compile
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Master
+      uses: actions/checkout@v4.2.2
+
+    - name: Download the build's warnings
+      uses: actions/download-artifact@v4
+      with:
+        name: build-warnings
+
+    - name: Check for new warnings in Wolfgate files
+      run: python3 Tools/_WG/Ci/build_warnings.py build-warnings.log
   # WOLFGATE END
 
   build:
@@ -199,6 +223,7 @@ jobs:
     name: Build & Test Debug
     needs:
       - build
+      - warnings # WOLFGATE(Ci): a pull request can't add warnings to Wolfgate files
     # WOLFGATE(Ci) START: report failure instead of skipping when a shard fails; a skipped required check counts as passed
     if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
@@ -206,5 +231,5 @@ jobs:
       # - name: CI succeeded
       #   run: exit 0
       - name: CI succeeded
-        run: test "${{ needs.build.result }}" = "success"
+        run: test "${{ needs.build.result }}" = "success" && test "${{ needs.warnings.result }}" = "success"
     # WOLFGATE END

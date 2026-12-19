@@ -36,8 +36,8 @@ public sealed class WGIgnitionLitTest
 
         await server.WaitAssertion(() =>
         {
-            var unlit = server.EntMan.SpawnEntity("WGIgnitionLitDummy", map.GridCoords);
-            var burning = server.EntMan.SpawnEntity("WGIgnitionLitBurning", map.GridCoords);
+            var unlit = server.EntMan.SpawnAttachedTo("WGIgnitionLitDummy", map.GridCoords);
+            var burning = server.EntMan.SpawnAttachedTo("WGIgnitionLitBurning", map.GridCoords);
             Assert.That(system.WGLit, Does.Not.Contain(unlit), "An unlit source should not be listed.");
             Assert.That(system.WGLit, Does.Contain(burning), "A source spawned lit should be listed.");
 

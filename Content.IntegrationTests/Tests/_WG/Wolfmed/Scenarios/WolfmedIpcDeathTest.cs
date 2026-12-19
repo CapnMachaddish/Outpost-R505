@@ -86,7 +86,7 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
             {
                 s.SetAir(map.MapUid, true);
                 s.KeepGrid(map.Grid);
-                bodies[index] = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+                bodies[index] = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             });
         }
 
@@ -257,8 +257,8 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            restored = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            restored = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc);
         });
@@ -325,8 +325,8 @@ public sealed class WolfmedIpcDeathTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            pulsed = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            pulsed = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc);
         });

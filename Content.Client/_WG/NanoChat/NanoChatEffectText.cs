@@ -15,7 +15,7 @@ namespace Content.Client._WG.NanoChat;
 /// Wrapped text drawn glyph by glyph so each one can move or change colour: shaking, a travelling wave or a drifting
 /// rainbow. Reduced motion keeps the glyphs still and the rainbow fixed.
 /// </summary>
-public sealed class NanoChatEffectText : Control
+public sealed partial class NanoChatEffectText : Control
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

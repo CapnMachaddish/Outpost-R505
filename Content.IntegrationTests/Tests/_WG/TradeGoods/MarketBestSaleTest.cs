@@ -39,7 +39,7 @@ public sealed class MarketBestSaleTest
 
             EntityUid Holder(string company)
             {
-                var holder = entMan.SpawnEntity(null, map.GridCoords);
+                var holder = entMan.SpawnAttachedTo(null, map.GridCoords);
                 entMan.EnsureComponent<CompanyComponent>(holder).CompanyName = company;
                 return holder;
             }

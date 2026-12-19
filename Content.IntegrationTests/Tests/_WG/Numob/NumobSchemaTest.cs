@@ -102,7 +102,7 @@ public sealed class NumobSchemaTest
 
         foreach (var prototype in prototypes.EnumeratePrototypes<EntityPrototype>())
         {
-            if (!prototype.TryGetComponent<HTNComponent>(out var htn, factory))
+            if (!prototype.TryComp<HTNComponent>(out var htn, factory))
                 continue;
 
             foreach (var (key, _) in htn.Blackboard)

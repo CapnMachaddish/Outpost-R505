@@ -52,7 +52,7 @@ public sealed class SnowWalkTest
                     cover.SetDepth(map.Grid, new Vector2i(x, y), PatchyDepth(x));
             }
 
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-6.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-6.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -118,7 +118,7 @@ public sealed class SnowWalkTest
                     cover.SetDepth(map.Grid, new Vector2i(x, y), Deep);
             }
 
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -160,7 +160,7 @@ public sealed class SnowWalkTest
             Setup(pair, map.Grid);
             server.System<WGGroundCoverSystem>().SetDepth(map.Grid, covered, WGSnowCover.UnitsPerLevel);
             server.System<WGGroundCoverSystem>().SetDepth(map.Grid, new Vector2i(1, 0), WGSnowCover.CoverFrom - 1);
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 
@@ -205,7 +205,7 @@ public sealed class SnowWalkTest
                     cover.SetDepth(map.Grid, new Vector2i(x, y), Middling);
             }
 
-            mob = sEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-5.5f, 0.5f)));
+            mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(-5.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 

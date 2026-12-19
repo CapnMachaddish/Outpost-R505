@@ -33,14 +33,14 @@ public sealed class WGFarItemSleepTest
         {
             await server.WaitAssertion(() =>
             {
-                server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity("MobHuman", map.GridCoords));
+                server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnAttachedTo("MobHuman", map.GridCoords));
 
                 far = Drift(Item, range + 50f);
                 var near = Drift(Item, range - 20f);
                 var mouse = Drift("MobMouse", range + 60f);
                 var thrown = Drift(Item, range + 70f);
                 em.EnsureComponent<ThrownItemComponent>(thrown);
-                var aboard = em.SpawnEntity(Item, map.GridCoords);
+                var aboard = em.SpawnAttachedTo(Item, map.GridCoords);
                 physics.SetLinearVelocity(aboard, new Vector2(3f, 0f));
                 Assert.That(Awake(aboard), "The item aboard never moved, so the test proves nothing.");
 
@@ -85,7 +85,7 @@ public sealed class WGFarItemSleepTest
         // Out along x from the player's grid, moving off it.
         EntityUid Drift(string prototype, float distance)
         {
-            var uid = em.SpawnEntity(prototype, new MapCoordinates(distance, 0f, map.MapId));
+            var uid = em.Spawn(prototype, new MapCoordinates(distance, 0f, map.MapId));
             physics.SetLinearVelocity(uid, new Vector2(3f, 0f));
             Assert.That(Awake(uid), $"{prototype} at {distance} m never moved, so the test proves nothing.");
             return uid;

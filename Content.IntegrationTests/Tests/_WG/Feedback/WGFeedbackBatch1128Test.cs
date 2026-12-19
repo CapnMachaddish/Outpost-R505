@@ -34,8 +34,8 @@ public sealed class WGFeedbackBatch1128Test
         await server.WaitAssertion(() =>
         {
             var em = server.EntMan;
-            var mob = em.SpawnEntity("MobHuman", map.GridCoords);
-            var boots = em.SpawnEntity("ClothingShoesBootsMag", map.GridCoords);
+            var mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var boots = em.SpawnAttachedTo("ClothingShoesBootsMag", map.GridCoords);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(mob, boots), Is.True);
 
             server.System<ItemToggleSystem>().TryActivate(boots, mob, predicted: false);
@@ -58,7 +58,7 @@ public sealed class WGFeedbackBatch1128Test
         await server.WaitAssertion(() =>
         {
             var em = server.EntMan;
-            var borg = em.SpawnEntity("BorgChassisGeneric", map.GridCoords);
+            var borg = em.SpawnAttachedTo("BorgChassisGeneric", map.GridCoords);
             server.System<BorgSystem>().BorgActivate(borg, em.GetComponent<BorgChassisComponent>(borg));
             Assert.That(server.System<ItemToggleSystem>().IsActivated(borg), Is.False,
                 "a borg with no cell switched on as soon as a mind entered it.");
@@ -80,7 +80,7 @@ public sealed class WGFeedbackBatch1128Test
             var em = server.EntMan;
             var solutions = server.System<SharedSolutionContainerSystem>();
             var appearance = server.System<SharedAppearanceSystem>();
-            var glass = em.SpawnEntity("DrinkGlass", map.GridCoords);
+            var glass = em.SpawnAttachedTo("DrinkGlass", map.GridCoords);
             Assert.That(solutions.TryGetSolution(glass, "drink", out var soln), Is.True);
 
             solutions.TryAddReagent(soln!.Value, "RoyRogers", 10);
@@ -109,9 +109,9 @@ public sealed class WGFeedbackBatch1128Test
             {
                 foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
                 {
-                    if (proto.Abstract || !proto.TryGetComponent<PoweredLightComponent>(out var light, factory)
+                    if (proto.Abstract || !proto.TryComp<PoweredLightComponent>(out var light, factory)
                         || light.HasLampOnSpawn is not { } lampId
-                        || !server.ProtoMan.Index(lampId).TryGetComponent<LightBulbComponent>(out var lamp, factory))
+                        || !server.ProtoMan.Index(lampId).TryComp<LightBulbComponent>(out var lamp, factory))
                         continue;
 
                     Assert.That(lamp.Type, Is.EqualTo(light.BulbType),
@@ -136,7 +136,7 @@ public sealed class WGFeedbackBatch1128Test
             var factory = server.EntMan.ComponentFactory;
             Assert.Multiple(() =>
             {
-                Assert.That(proto.Index<EntityPrototype>("ActionSleep").TryGetComponent<InstantActionComponent>(out var sleep, factory)
+                Assert.That(proto.Index<EntityPrototype>("ActionSleep").TryComp<InstantActionComponent>(out var sleep, factory)
                     && sleep.CheckConsciousness, Is.True, "#1363: the dead and critical can still fall asleep.");
 
                 Assert.That(proto.Index<EntityPrototype>("ClothingOuterHardsuitCybersunStealth").Components
@@ -147,7 +147,7 @@ public sealed class WGFeedbackBatch1128Test
                 Assert.That(biofab, Does.Contain(new ProtoId<LatheRecipePrototype>("WGSynthKidneys")), "#1558: no kidneys.");
                 Assert.That(biofab, Does.Contain(new ProtoId<LatheRecipePrototype>("WGSynthStomach")), "#1558: no stomach.");
 
-                Assert.That(proto.Index<EntityPrototype>("DoorRemoteCommand").TryGetComponent<AccessComponent>(out var remote, factory),
+                Assert.That(proto.Index<EntityPrototype>("DoorRemoteCommand").TryComp<AccessComponent>(out var remote, factory),
                     Is.True);
                 Assert.That(remote?.Groups, Does.Contain(new ProtoId<AccessGroupPrototype>("Caelestinus")),
                     "#1575: the command door remote can't open Caelestinus.");

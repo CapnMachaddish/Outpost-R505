@@ -25,7 +25,7 @@ public sealed class TradeBuyPriceTest
     /// <summary>A crate of fabric bought from a vendor.</summary>
     private static void Buy(IEntityManager entMan, EntityCoordinates coords)
     {
-        entMan.AddComponent<VendingMachinePurchaseComponent>(entMan.SpawnEntity(Fabric, coords));
+        entMan.AddComponent<VendingMachinePurchaseComponent>(entMan.SpawnAttachedTo(Fabric, coords));
     }
 
     [Test]
@@ -42,7 +42,7 @@ public sealed class TradeBuyPriceTest
         {
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             var fabric = server.ProtoMan.Index<EntityPrototype>(Fabric);
 
             var fresh = market.BuyQuote(vendor, Fabric)!.Value;

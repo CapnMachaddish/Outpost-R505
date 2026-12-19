@@ -113,7 +113,7 @@ public sealed partial class WGEncounterTest
             // A player's body is a mob; the bare test body is not.
             SEntMan.EnsureComponent<MobStateComponent>(SPlayer);
             Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, SEntMan.GetComponent<TransformComponent>(guard).Coordinates);
-            gun = SEntMan.SpawnEntity("WeaponPistolViper", SEntMan.GetComponent<TransformComponent>(guard).Coordinates);
+            gun = SEntMan.SpawnAttachedTo("WeaponPistolViper", SEntMan.GetComponent<TransformComponent>(guard).Coordinates);
             Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(SPlayer, gun), Is.True);
         });
 
@@ -154,7 +154,7 @@ public sealed partial class WGEncounterTest
             SEntMan.EnsureComponent<MobStateComponent>(SPlayer);
             var coordinates = SEntMan.GetComponent<TransformComponent>(guard).Coordinates;
             Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, coordinates);
-            own = SEntMan.SpawnEntity("WeaponPistolViper", coordinates);
+            own = SEntMan.SpawnAttachedTo("WeaponPistolViper", coordinates);
 
             var containers = Server.System<SharedContainerSystem>();
             var hands = Server.System<SharedHandsSystem>();

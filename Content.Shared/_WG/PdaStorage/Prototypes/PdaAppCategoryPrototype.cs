@@ -5,7 +5,7 @@ namespace Content.Shared._WG.PdaStorage.Prototypes;
 /// <summary>
 /// One group in the app store. Order decides the tab order; apps reference it by id.
 /// </summary>
-[Prototype("pdaAppCategory")]
+[Prototype]
 public sealed partial class PdaAppCategoryPrototype : IPrototype
 {
     [IdDataField]

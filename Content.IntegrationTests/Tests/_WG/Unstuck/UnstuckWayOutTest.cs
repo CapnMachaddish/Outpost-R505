@@ -187,7 +187,7 @@ public sealed class UnstuckWayOutTest
         await server.WaitAssertion(() =>
         {
             server.System<SharedTransformSystem>().SetWorldRotation(grid, Angle.FromDegrees(turn));
-            var mob = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 2.5f, InnerRow - 0.36f));
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 2.5f, InnerRow - 0.36f));
             Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out _), Is.False, "A player leaning on a wall counted as stuck.");
         });
 
@@ -210,7 +210,7 @@ public sealed class UnstuckWayOutTest
                     DrydockTest.SpawnAnchored(pair, map.Grid, "Autolathe", new Vector2i(x, y));
             }
 
-            var mob = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 3.5f));
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 3.5f));
             Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out var message), Is.True, message);
         });
 
@@ -241,7 +241,7 @@ public sealed class UnstuckWayOutTest
         await server.WaitPost(() =>
         {
             var at = server.System<SharedTransformSystem>().ToMapCoordinates(new EntityCoordinates(grid, 2.5f, y));
-            mob = server.EntMan.SpawnEntity("MobHuman", at);
+            mob = server.EntMan.Spawn("MobHuman", at);
             server.PlayerMan.SetAttachedEntity(session, mob);
         });
         await pair.RunSeconds(2);

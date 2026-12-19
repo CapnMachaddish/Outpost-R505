@@ -77,7 +77,7 @@ public sealed class PlanetPopulationTest
                 {
                     var pos = new Vector2(i * 128, 0);
                     maps.SetTile(ground, grid, new Vector2i(i * 128, 0), new Tile(tileId));
-                    em.SpawnEntity("WGFaunaAsclepiu", new EntityCoordinates(ground, pos));
+                    em.SpawnAttachedTo("WGFaunaAsclepiu", new EntityCoordinates(ground, pos));
                     visitors.Add(new EntityCoordinates(ground, pos + new Vector2(30, 0)));
                 }
             }
@@ -104,7 +104,7 @@ public sealed class PlanetPopulationTest
                 ecology.RefreshPopulation(visitors);
             Assert.That(Animals(), Has.Count.EqualTo(WGPlanetFaunaSystem.MaxTotal));
 
-            var body = em.SpawnEntity(null, new EntityCoordinates(grounds[^1], Vector2.Zero));
+            var body = em.SpawnAttachedTo(null, new EntityCoordinates(grounds[^1], Vector2.Zero));
             var carcinomaId = "WGSurfaceCarcinoma";
             var registered = server.System<WGPlanetRegistrySystem>().ApplySurface(body,
                 proto.Index<WGPlanetSurfacePrototype>(carcinomaId));

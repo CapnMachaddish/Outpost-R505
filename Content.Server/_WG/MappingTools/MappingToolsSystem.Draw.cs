@@ -367,7 +367,7 @@ public sealed partial class MappingToolsSystem
         var group = new MappingEntityGroup();
         foreach (var cell in onTiles)
         {
-            var uid = Spawn(prototype.ID, new EntityCoordinates(grid.Owner, new Vector2(cell.X + 0.5f, cell.Y + 0.5f)));
+            var uid = SpawnAttachedTo(prototype.ID, new EntityCoordinates(grid.Owner, new Vector2(cell.X + 0.5f, cell.Y + 0.5f)));
             _transform.SetLocalRotation(uid, rotation);
             group.Roots.Add(new MappingGroupRoot(GetRef(uid), -1, PoseOf(uid)));
         }

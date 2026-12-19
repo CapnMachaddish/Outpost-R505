@@ -37,7 +37,7 @@ public sealed class XenoParasiteTest
         {
             foreach (var id in LifecycleEntities)
             {
-                var uid = entities.SpawnEntity(id, map.GridCoords);
+                var uid = entities.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(entities.EntityExists(uid), id);
             }
         });
@@ -61,9 +61,9 @@ public sealed class XenoParasiteTest
 
         await server.WaitAssertion(() =>
         {
-            var host = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var parasite = entities.SpawnEntity("CMXenoParasite", map.GridCoords);
-            var helmet = entities.SpawnEntity(helmetProto, map.GridCoords);
+            var host = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var parasite = entities.SpawnAttachedTo("CMXenoParasite", map.GridCoords);
+            var helmet = entities.SpawnAttachedTo(helmetProto, map.GridCoords);
             Assert.That(inventory.TryEquip(host, helmet, "head", silent: true, force: true), "The helmet didn't go on.");
             if (entities.TryGetComponent(helmet, out ModPartComponent? part))
             {
@@ -102,8 +102,8 @@ public sealed class XenoParasiteTest
         EntityUid parasite = default;
         await server.WaitPost(() =>
         {
-            host = entities.SpawnEntity("MobHuman", map.GridCoords);
-            parasite = entities.SpawnEntity("CMXenoParasite", map.GridCoords);
+            host = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            parasite = entities.SpawnAttachedTo("CMXenoParasite", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 

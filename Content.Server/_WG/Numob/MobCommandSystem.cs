@@ -22,7 +22,7 @@ internal readonly record struct MobCommandFailure(MobCommandKind Kind, EntityCoo
 /// this system keeps the command, ends it when it is done or runs out, and raises <see cref="MobCommandEndedEvent"/>
 /// on the mob.
 /// </summary>
-public sealed class MobCommandSystem : EntitySystem
+public sealed partial class MobCommandSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

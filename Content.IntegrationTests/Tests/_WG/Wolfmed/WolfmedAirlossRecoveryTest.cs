@@ -49,14 +49,14 @@ public sealed class WolfmedAirlossRecoveryTest : WolfmedGameTest
                 if (!species.RoundStart)
                     continue;
 
-                var clean = SEntMan.SpawnEntity(species.Prototype, map.GridCoords);
+                var clean = SEntMan.SpawnAttachedTo(species.Prototype, map.GridCoords);
                 if (!SEntMan.HasComponent<WoundHostComponent>(clean))
                 {
                     SEntMan.DeleteEntity(clean);
                     continue;
                 }
 
-                var hurt = SEntMan.SpawnEntity(species.Prototype, map.GridCoords);
+                var hurt = SEntMan.SpawnAttachedTo(species.Prototype, map.GridCoords);
                 var held = SEntMan.GetComponent<DamageableComponent>(hurt).Damage.DamageDict;
                 var hit = new DamageSpecifier();
                 foreach (var type in new[] { Asphyxiation, Bloodloss })

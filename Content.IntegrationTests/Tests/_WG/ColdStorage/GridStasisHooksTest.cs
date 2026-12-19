@@ -59,17 +59,17 @@ public sealed class GridStasisHooksTest
         await server.WaitPost(() =>
         {
             wreck = BuildWreck(pair, map.MapId, new Vector2(0f, 1000f));
-            spawn = entMan.SpawnEntity("SpawnPointLatejoin", new EntityCoordinates(wreck.Grid, new Vector2(1.5f, 3.5f)));
-            dock = entMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(wreck.Grid, new Vector2(0.5f, 0.5f)));
+            spawn = entMan.SpawnAttachedTo("SpawnPointLatejoin", new EntityCoordinates(wreck.Grid, new Vector2(1.5f, 3.5f)));
+            dock = entMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(wreck.Grid, new Vector2(0.5f, 0.5f)));
             entMan.System<SharedTransformSystem>().Unanchor(dock);
-            pod = entMan.SpawnEntity("CryoPod", new EntityCoordinates(wreck.Grid, new Vector2(3.5f, 3.5f)));
-            unit = entMan.SpawnEntity("CryogenicSleepUnit", new EntityCoordinates(wreck.Grid, new Vector2(1.5f, 1.5f)));
+            pod = entMan.SpawnAttachedTo("CryoPod", new EntityCoordinates(wreck.Grid, new Vector2(3.5f, 3.5f)));
+            unit = entMan.SpawnAttachedTo("CryogenicSleepUnit", new EntityCoordinates(wreck.Grid, new Vector2(1.5f, 1.5f)));
 
-            role = entMan.SpawnEntity("MobMouse", new EntityCoordinates(wreck.Grid, new Vector2(3.5f, 1.5f)));
+            role = entMan.SpawnAttachedTo("MobMouse", new EntityCoordinates(wreck.Grid, new Vector2(3.5f, 1.5f)));
             entMan.EnsureComponent<GhostRoleComponent>(role);
-            curtain = entMan.SpawnEntity("HospitalCurtains", new EntityCoordinates(wreck.Grid, new Vector2(4.5f, 4.5f)));
+            curtain = entMan.SpawnAttachedTo("HospitalCurtains", new EntityCoordinates(wreck.Grid, new Vector2(4.5f, 4.5f)));
 
-            card = entMan.SpawnEntity("PassengerIDCard", new EntityCoordinates(wreck.Grid, new Vector2(2.5f, 2.5f)));
+            card = entMan.SpawnAttachedTo("PassengerIDCard", new EntityCoordinates(wreck.Grid, new Vector2(2.5f, 2.5f)));
             entMan.AddComponent<ShuttleDeedComponent>(card);
             var containers = entMan.System<SharedContainerSystem>();
             containers.Insert(card, containers.EnsureContainer<Container>(wreck.Item, "wg_test"));
@@ -396,7 +396,7 @@ public sealed class GridStasisHooksTest
         {
             var was = server.CfgMan.GetCVar(CVars.PhysicsSleepPausedBodies);
             server.CfgMan.SetCVar(CVars.PhysicsSleepPausedBodies, engineSleeps);
-            var item = entMan.SpawnEntity("SheetSteel1", map.GridCoords);
+            var item = entMan.SpawnAttachedTo("SheetSteel1", map.GridCoords);
             var body = entMan.GetComponent<PhysicsComponent>(item);
             physics.SetAwake((item, body), true);
             Assert.That(body.Awake, Is.True, "Precondition: the item is awake.");
@@ -572,8 +572,8 @@ public sealed class GridStasisHooksTest
             EntityUid? rope = null;
             await server.WaitAssertion(() =>
             {
-                var pointA = entMan.SpawnEntity("WGRopeAttachPointDebug", new EntityCoordinates(a.Grid, new Vector2(4.5f, 2.5f)));
-                var pointB = entMan.SpawnEntity("WGRopeAttachPointDebug", new EntityCoordinates(b.Grid, new Vector2(0.5f, 2.5f)));
+                var pointA = entMan.SpawnAttachedTo("WGRopeAttachPointDebug", new EntityCoordinates(a.Grid, new Vector2(4.5f, 2.5f)));
+                var pointB = entMan.SpawnAttachedTo("WGRopeAttachPointDebug", new EntityCoordinates(b.Grid, new Vector2(0.5f, 2.5f)));
                 Assert.That(ropes.TryCreateRope(pointA, pointB, "WGRopeDebug", 10f, out rope), Is.True);
                 Assert.That(stasis.IsInStasis(a.Grid) || stasis.IsInStasis(b.Grid), Is.False, "Tying a rope left a grid in stasis.");
                 Assert.That(stasis.IsPinned(a.Grid) && stasis.IsPinned(b.Grid), Is.True, "A rope pinned no grid.");
@@ -687,8 +687,8 @@ public sealed class GridStasisHooksTest
             tiles.Add((new Vector2i(x, y), pair.TestMap!.Tile.Tile));
 
         maps.SetTiles(grid.Owner, grid.Comp, tiles);
-        var item = entMan.SpawnEntity("SheetSteel1", new EntityCoordinates(grid.Owner, new Vector2(2.5f, 2.5f)));
-        var goat = entMan.SpawnEntity("MobGoat", new EntityCoordinates(grid.Owner, new Vector2(3.5f, 2.5f)));
+        var item = entMan.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(grid.Owner, new Vector2(2.5f, 2.5f)));
+        var goat = entMan.SpawnAttachedTo("MobGoat", new EntityCoordinates(grid.Owner, new Vector2(3.5f, 2.5f)));
         return new Wreck(grid.Owner, item, goat);
     }
 

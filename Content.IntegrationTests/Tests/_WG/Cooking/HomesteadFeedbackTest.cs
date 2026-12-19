@@ -29,13 +29,13 @@ public sealed class HomesteadFeedbackTest
         await server.WaitAssertion(() =>
         {
             var cooking = entMan.System<WGCookingSystem>();
-            var hearth = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var hearth = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entMan.HasComponent<ApcPowerReceiverComponent>(hearth), Is.False, "The hearth stove still takes power.");
             Assert.That(entMan.HasComponent<AnchorableComponent>(hearth), Is.True, "The hearth stove can't be wrenched loose.");
             Assert.That(cooking.Lit(hearth), Is.False, "A new hearth burns with no wood in it.");
 
-            var plank = entMan.SpawnEntity("MaterialWoodPlank1", map.GridCoords);
+            var plank = entMan.SpawnAttachedTo("MaterialWoodPlank1", map.GridCoords);
             var feed = new InteractUsingEvent(cook, plank, hearth, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(hearth, feed);
             var fire = entMan.GetComponent<WGBonfireFuelComponent>(hearth);
@@ -65,20 +65,20 @@ public sealed class HomesteadFeedbackTest
 
         await server.WaitAssertion(() =>
         {
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             void Use(string item, EntityUid target)
             {
-                var ev = new InteractUsingEvent(cook, entMan.SpawnEntity(item, map.GridCoords), target, map.GridCoords);
+                var ev = new InteractUsingEvent(cook, entMan.SpawnAttachedTo(item, map.GridCoords), target, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(target, ev);
                 Assert.That(ev.Handled, Is.True, $"{entMan.ToPrettyString(target)} wouldn't take {item}.");
             }
 
-            hearth = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
-            roaster = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
+            hearth = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
+            roaster = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
             WGHearthFire.Light(entMan, hearth);
             WGHearthFire.Light(entMan, roaster);
-            pan = entMan.SpawnEntity("WGCookPan", map.GridCoords);
-            roasterPan = entMan.SpawnEntity("WGCookPan", map.GridCoords);
+            pan = entMan.SpawnAttachedTo("WGCookPan", map.GridCoords);
+            roasterPan = entMan.SpawnAttachedTo("WGCookPan", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, pan, hearth, map.GridCoords));
             entMan.EventBus.RaiseLocalEvent(roaster, new InteractUsingEvent(cook, roasterPan, roaster, map.GridCoords));
 
@@ -131,7 +131,7 @@ public sealed class HomesteadFeedbackTest
                 .Max(r => r.IngredientsSolids.Values.Sum(v => v.Int()) + (r.IngredientsReagents.Count > 0 ? 1 : 0));
             foreach (var board in new[] { "WGPrepBoard", "WGCuttingBoard" })
             {
-                Assert.That(protos.Index(board).TryGetComponent<WGPrepBoardComponent>(out var comp, factory), Is.True);
+                Assert.That(protos.Index(board).TryComp<WGPrepBoardComponent>(out var comp, factory), Is.True);
                 Assert.That(comp!.Capacity, Is.GreaterThanOrEqualTo(needed), $"{board} can't hold the biggest kitchen recipe.");
             }
         });
@@ -151,13 +151,13 @@ public sealed class HomesteadFeedbackTest
 
         await server.WaitAssertion(() =>
         {
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var kit = entMan.SpawnEntity("WGMessKit", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var kit = entMan.SpawnAttachedTo("WGMessKit", map.GridCoords);
             var stowed = containers.GetContainer(kit, "storagebase");
             var board = stowed.ContainedEntities.First(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "WGCuttingBoard");
             containers.Remove(board, stowed);
 
-            var onion = new InteractUsingEvent(cook, entMan.SpawnEntity("FoodOnion", map.GridCoords), board, map.GridCoords);
+            var onion = new InteractUsingEvent(cook, entMan.SpawnAttachedTo("FoodOnion", map.GridCoords), board, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(board, onion);
             Assert.That(containers.GetContainer(board, WGPrepBoardComponent.Contents).ContainedEntities, Has.Count.EqualTo(1));
             Assert.That(containers.Insert(board, stowed), Is.False, "A loaded cutting board packed away.");
@@ -181,10 +181,10 @@ public sealed class HomesteadFeedbackTest
 
         await server.WaitAssertion(() =>
         {
-            var packer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var table = entMan.SpawnEntity("WGFarmPackingTable", map.GridCoords);
+            var packer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var table = entMan.SpawnAttachedTo("WGFarmPackingTable", map.GridCoords);
             for (var i = 0; i < 2; i++)
-                entMan.EventBus.RaiseLocalEvent(table, new InteractUsingEvent(packer, entMan.SpawnEntity("FoodCheese", map.GridCoords), table, map.GridCoords));
+                entMan.EventBus.RaiseLocalEvent(table, new InteractUsingEvent(packer, entMan.SpawnAttachedTo("FoodCheese", map.GridCoords), table, map.GridCoords));
             var comp = entMan.GetComponent<WGProcessorComponent>(table);
             Assert.That(comp.Loading, Is.EqualTo("WGPackALuxuries"));
             Assert.That(comp.Loaded, Is.EqualTo(2));
@@ -218,18 +218,18 @@ public sealed class HomesteadFeedbackTest
 
         await server.WaitAssertion(() =>
         {
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var wrench = entMan.SpawnEntity("Wrench", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var wrench = entMan.SpawnAttachedTo("Wrench", map.GridCoords);
             foreach (var id in protos.Index<VendingMachineInventoryPrototype>("WGHomesteadInventory").StartingInventory.Keys)
             {
                 var proto = protos.Index(id);
-                if (!proto.TryGetComponent<FlatpackComponent>(out var flatpack, factory))
+                if (!proto.TryComp<FlatpackComponent>(out var flatpack, factory))
                 {
-                    Assert.That(proto.TryGetComponent<ItemComponent>(out _, factory), Is.True, $"Homestead Supply vends {id}, a structure, unpacked.");
+                    Assert.That(proto.TryComp<ItemComponent>(out _, factory), Is.True, $"Homestead Supply vends {id}, a structure, unpacked.");
                     continue;
                 }
 
-                var pack = entMan.SpawnEntity(id, map.GridCoords);
+                var pack = entMan.SpawnAttachedTo(id, map.GridCoords);
                 var unpack = new InteractUsingEvent(cook, wrench, pack, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(pack, unpack);
                 Assert.That(unpack.Handled && (entMan.Deleted(pack) || entMan.IsQueuedForDeletion(pack)), Is.True, $"A wrench didn't unpack {id}.");

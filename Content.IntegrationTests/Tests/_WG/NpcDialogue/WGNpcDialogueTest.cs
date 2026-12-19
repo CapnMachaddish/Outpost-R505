@@ -299,8 +299,8 @@ public sealed class WGNpcDialogueTest : InteractionTest
             var radio = Server.System<WGNpcRadioSystem>();
             radio.Reset();
             // Two crews off any grid, each its own vessel.
-            var a = SEntMan.SpawnEntity(null, new MapCoordinates(new Vector2(39000, 31000), MapData.MapId));
-            var b = SEntMan.SpawnEntity(null, new MapCoordinates(new Vector2(39100, 31000), MapData.MapId));
+            var a = SEntMan.Spawn(null, new MapCoordinates(new Vector2(39000, 31000), MapData.MapId));
+            var b = SEntMan.Spawn(null, new MapCoordinates(new Vector2(39100, 31000), MapData.MapId));
 
             Assert.That(radio.Send(a, "first", WGNpcDialogueSystem.Channel), Is.True);
             Assert.That(radio.Send(b, "over it", WGNpcDialogueSystem.Channel), Is.False, "Another crew talking over the first is dropped.");

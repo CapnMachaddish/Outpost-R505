@@ -21,7 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class MobjStateDef
+    public sealed class MobjStateDef
     {
         private int number;
         private Sprite sprite;

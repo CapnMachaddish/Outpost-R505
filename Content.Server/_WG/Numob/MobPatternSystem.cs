@@ -11,7 +11,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Numob;
 
 /// <summary>Runs a single pattern step at a time. Only execution commits a roll or advances the cursor.</summary>
-public sealed class MobPatternSystem : EntitySystem
+public sealed partial class MobPatternSystem : EntitySystem
 {
     [Dependency] private FaunaAbilitiesSystem _abilities = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -159,7 +159,7 @@ public sealed class MobPatternSystem : EntitySystem
                 return HTNOperatorStatus.Continuing;
 
             if (current.Telegraph is { } cue)
-                EntityManager.SpawnAttachedTo(cue, Transform(owner).Coordinates);
+                SpawnAttachedTo(cue, Transform(owner).Coordinates);
             if (current.Sound is { } sound)
                 _audio.PlayPvs(sound, owner);
             if (current.Windup > TimeSpan.Zero)
@@ -173,7 +173,7 @@ public sealed class MobPatternSystem : EntitySystem
         if (selected != null && !_abilities.TryAbility(owner, target, selected))
             return HTNOperatorStatus.Failed;
         if (current.Effect is { } effect)
-            EntityManager.SpawnAttachedTo(effect, Transform(owner).Coordinates);
+            SpawnAttachedTo(effect, Transform(owner).Coordinates);
 
         var hold = CompOrNull<FaunaAbilitiesComponent>(owner)?.HoldUntil ?? TimeSpan.Zero;
         state.Ready = (hold > now ? hold : now) + current.Recovery;

@@ -96,7 +96,7 @@ public sealed partial class WGContractSystem
                 || record != null && record.Sites.Where((_, i) => i != contract.PlanetSite).Any(site => site.Bounds.Contains(tile)))
                 continue;
 
-            var pod = Spawn(DropPod, _map.GridTileToLocal(ground, ground.Comp, tile));
+            var pod = SpawnAttachedTo(DropPod, _map.GridTileToLocal(ground, ground.Comp, tile));
             contract.Spawned.Add(pod);
             _audio.PlayPvs(DropPodSound, pod);
             if (contract.User is { } user)
@@ -117,7 +117,7 @@ public sealed partial class WGContractSystem
     /// <summary>Hands a surface recovery's taker an extraction beacon, else leaves it with the board's other gear.</summary>
     private void HandBeacon(WGContract contract, Robust.Shared.Map.EntityCoordinates at)
     {
-        var beacon = Spawn(ExtractionBeacon, at);
+        var beacon = SpawnAttachedTo(ExtractionBeacon, at);
         EnsureComp<WGContractBeaconComponent>(beacon).Contract = contract.Id;
         contract.Beacon = beacon;
         if (_starting is { } mob)

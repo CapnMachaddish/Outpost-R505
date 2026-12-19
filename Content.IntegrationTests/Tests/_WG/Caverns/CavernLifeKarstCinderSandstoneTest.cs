@@ -213,7 +213,7 @@ public sealed class CavernLifeKarstCinderSandstoneTest
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
             foreach (var id in rolled.Concat(others).Distinct().Where(id => !id.StartsWith("WGCavernFauna")))
             {
-                var uid = entMan.SpawnEntity(id, coords);
+                var uid = entMan.SpawnAttachedTo(id, coords);
                 if (rolled.Contains(id))
                     Assert.That(entMan.HasComponent<MobStateComponent>(uid), Is.True, $"{id} is rolled as an animal but is not a mob.");
             }
@@ -243,9 +243,9 @@ public sealed class CavernLifeKarstCinderSandstoneTest
             for (var x = -8; x <= 8; x++)
             for (var y = -8; y <= 8; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            plantUid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            plantUid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             for (var i = 0; i < distances.Length; i++)
-                mobs[i] = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
+                mobs[i] = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
         });
 
         return (plantUid, mobs);
@@ -361,7 +361,7 @@ public sealed class CavernLifeKarstCinderSandstoneTest
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
         EntityUid uid = default;
-        await server.WaitPost(() => uid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+        await server.WaitPost(() => uid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
 
         int Count() => entMan.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == produce);
         await server.WaitAssertion(() =>
@@ -412,7 +412,7 @@ public sealed class CavernLifeKarstCinderSandstoneTest
                          ("WGCinderCapMushroom", "food", "Nutriment"),
                      })
             {
-                var uid = entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var uid = entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 Assert.That(solutions.TryGetSolution(uid, solution, out _, out var found), Is.True, $"{id} has no {solution} solution.");
                 Assert.That(found!.GetTotalPrototypeQuantity(reagent), Is.GreaterThan(FixedPoint2.Zero), $"{id} holds no {reagent}.");
             }
@@ -448,7 +448,7 @@ public sealed class CavernLifeKarstCinderSandstoneTest
                 for (var dx = -1; dx <= 1; dx++)
                 for (var dy = -1; dy <= 1; dy++)
                     maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x + dx, dy), new Tile(plating));
-                mobs.Add(entMan.SpawnEntity(animal, new EntityCoordinates(map.Grid.Owner, x + 0.5f, 0.5f)));
+                mobs.Add(entMan.SpawnAttachedTo(animal, new EntityCoordinates(map.Grid.Owner, x + 0.5f, 0.5f)));
                 x += 40;
             }
         });

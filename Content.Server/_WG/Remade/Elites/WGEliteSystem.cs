@@ -20,6 +20,8 @@ namespace Content.Server._WG.Remade.Elites;
 /// <summary>What the elite Remade share: smashing structures, throwing people, blinking, healing and facing.</summary>
 public sealed partial class WGEliteSystem : EntitySystem
 {
+    private static readonly ProtoId<DamageTypePrototype> EliteDamage = "Blunt";
+
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -193,7 +195,7 @@ public sealed partial class WGEliteSystem : EntitySystem
         if (missing <= FixedPoint2.Zero)
             return;
 
-        _damageable.TryChangeDamage(uid, new DamageSpecifier(_proto.Index<DamageTypePrototype>("Blunt"), missing + FixedPoint2.New(1)),
+        _damageable.TryChangeDamage(uid, new DamageSpecifier(_proto.Index(EliteDamage), missing + FixedPoint2.New(1)),
             ignoreResistances: true, interruptsDoAfters: false, canSever: false);
     }
 

@@ -35,7 +35,7 @@ public sealed class WardTest
 
     private static Entity<WGMonolithComponent> SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var uid = entMan.SpawnEntity(Scion, at);
+        var uid = entMan.SpawnAttachedTo(Scion, at);
         entMan.RemoveComponent<WGRemadeDirectorComponent>(uid);
         var comp = entMan.GetComponent<WGMonolithComponent>(uid);
         comp.Resonance = resonance;
@@ -57,7 +57,7 @@ public sealed class WardTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 20f);
-            var biggest = entMan.SpawnEntity("ShieldGeneratorPOI", At(map, 8, 8));
+            var biggest = entMan.SpawnAttachedTo("ShieldGeneratorPOI", At(map, 8, 8));
             fortress = entMan.GetComponent<ShipShieldEmitterComponent>(biggest).DamageLimit;
             entMan.DeleteEntity(biggest);
             Assert.That(monoliths.GetDial(scion, WGGift.Ward), Is.Zero, "the Ward starts up.");
@@ -303,11 +303,11 @@ public sealed class WardTest
             transforms.SetWorldPosition(ship, new Vector2(radius + 25f, 0f));
             physics.SetLinearVelocity(ship, new Vector2(-8f, 0f));
             physics.SetAngularVelocity(ship, 0f);
-            walker = entMan.SpawnEntity("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(radius + 6f, 6f)));
+            walker = entMan.SpawnAttachedTo("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(radius + 6f, 6f)));
             physics.SetLinearVelocity(walker, new Vector2(-12f, 0f));
 
             // A ship's shell fired at the stone from outside.
-            round = entMan.SpawnEntity("BulletDebugZoom", new EntityCoordinates(map.MapUid, new Vector2(-radius - 40f, 0f)));
+            round = entMan.SpawnAttachedTo("BulletDebugZoom", new EntityCoordinates(map.MapUid, new Vector2(-radius - 40f, 0f)));
             entMan.EnsureComponent<ShipWeaponProjectileComponent>(round);
             physics.SetLinearVelocity(round, new Vector2(120f, 0f));
             entMan.GetComponent<ShipShieldEmitterComponent>(scion).Damage = 5_000_000f;
@@ -360,8 +360,8 @@ public sealed class WardTest
             ward = entMan.GetComponent<WGWardComponent>(scion);
             ward.ShatterTime = TimeSpan.FromSeconds(4);
             var far = new MapCoordinates(new Vector2(500f, 0f), map.MapId);
-            lance = entMan.SpawnEntity("WGLatticeWardenLance", far);
-            plain = entMan.SpawnEntity(null, far);
+            lance = entMan.Spawn("WGLatticeWardenLance", far);
+            plain = entMan.Spawn(null, far);
             attacker = entMan.System<SharedMapSystem>().CreateGridEntity(map.MapId).Owner;
         });
         await pair.RunSeconds(4f);
@@ -451,7 +451,7 @@ public sealed class WardTest
             for (var y = 0; y < 4; y++)
                 maps.SetTile(ship.Owner, ship.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            ordinary = entMan.SpawnEntity("ShieldGeneratorPOI", new EntityCoordinates(ship.Owner, new Vector2(1.5f, 1.5f)));
+            ordinary = entMan.SpawnAttachedTo("ShieldGeneratorPOI", new EntityCoordinates(ship.Owner, new Vector2(1.5f, 1.5f)));
         });
         await pair.RunSeconds(5f);
 

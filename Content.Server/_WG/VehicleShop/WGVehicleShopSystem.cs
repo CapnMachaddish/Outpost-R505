@@ -36,7 +36,7 @@ namespace Content.Server._WG.VehicleShop;
 /// Vehicle purchase terminals: a vehicle is paid for from the customer's bank and delivered onto the terminal's pad, and
 /// a vehicle standing on the pad is repaired, or bought back for a share of its value.
 /// </summary>
-public sealed class WGVehicleShopSystem : EntitySystem
+public sealed partial class WGVehicleShopSystem : EntitySystem
 {
     /// <summary>The key handed over with every vehicle bought.</summary>
     private static readonly EntProtoId VehicleKey = "RMCVehicleKey";
@@ -144,7 +144,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         _shipServices.Record(ent, user, WGShipServiceKind.Vehicles, listing.Vehicle.Id, listing.Price, price, rule);
         if (pad is not { } deliverTo)
         {
-            var item = Spawn(listing.Vehicle, Transform(user).Coordinates);
+            var item = SpawnAttachedTo(listing.Vehicle, Transform(user).Coordinates);
             _shipServices.MarkBargainGoods(item, listing.Price, price);
             _hands.PickupOrDrop(user, item);
             var handed = new WGVehicleShopPurchasedEvent(user, ent);
@@ -156,13 +156,13 @@ public sealed class WGVehicleShopSystem : EntitySystem
             return;
         }
 
-        var vehicle = Spawn(listing.Vehicle, Transform(deliverTo).Coordinates);
+        var vehicle = SpawnAttachedTo(listing.Vehicle, Transform(deliverTo).Coordinates);
         _shipServices.MarkBargainGoods(vehicle, listing.Price, price);
         _transform.SetLocalRotation(vehicle, Angle.Zero);
         MarkBuyer(vehicle, user, ent);
 
         // The buyer gets the vehicle's key; without one it can't be started.
-        var key = Spawn(VehicleKey, Transform(user).Coordinates);
+        var key = SpawnAttachedTo(VehicleKey, Transform(user).Coordinates);
         _locks.BindKey((key, EnsureComp<VehicleKeyComponent>(key)), _locks.EnsureVehicleKeyId(vehicle), vehicle);
         _hands.PickupOrDrop(user, key);
         var delivered = new WGVehicleShopPurchasedEvent(user, ent);
@@ -395,7 +395,7 @@ public sealed class WGVehicleShopSystem : EntitySystem
         Box2? bounds = null;
         foreach (var vehicle in vehicles)
         {
-            if (!_proto.Index(vehicle).TryGetComponent<Robust.Shared.Physics.FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
+            if (!_proto.Index(vehicle).TryComp<Robust.Shared.Physics.FixturesComponent>(out var fixtures, EntityManager.ComponentFactory))
                 continue;
 
             foreach (var fixture in fixtures.Fixtures.Values)

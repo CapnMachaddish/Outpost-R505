@@ -21,7 +21,7 @@ public sealed class WGShipShieldGeneratorStatsTest
         await server.WaitAssertion(() =>
         {
             var entities = server.EntMan;
-            var standby = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var standby = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             // Nothing new bolts down beside a generator; a hull saved with two still carries both.
             var active = WGShipShieldLimitTest.SpawnSavedGenerator(entities, "ShieldGeneratorMedium", map.GridCoords);
             var standbyEmitter = entities.GetComponent<ShipShieldEmitterComponent>(standby);
@@ -49,7 +49,7 @@ public sealed class WGShipShieldGeneratorStatsTest
             Assert.That(stats.BasePowerWatts, Is.EqualTo(emitter.BaseDraw));
             Assert.That(stats.MaximumPowerWatts, Is.EqualTo(emitter.BaseDraw + emitter.MaxDraw));
             Assert.That(stats.OverloadSeconds, Is.EqualTo(entities.System<ShipShieldsSystem>().WolfgateOverloadWait(active, emitter)));
-            var examiner = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var examiner = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var description = entities.System<ExamineSystemShared>().GetExamineText(active, examiner).ToString();
             Assert.That(description, Does.Contain("Heat capacity:"));
             Assert.That(description, Does.Contain("heat/s while venting"), "A ship generator's fast rate is its vent.");

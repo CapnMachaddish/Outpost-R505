@@ -121,7 +121,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         EntityUid hardsuit = default, coldSuit = default;
         await Server.WaitAssertion(() =>
         {
-            hardsuit = SEntMan.SpawnEntity(AbyssSuit, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
+            hardsuit = SEntMan.SpawnAttachedTo(AbyssSuit, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
             Assert.That(inventory.TryEquip(moyo, hardsuit, "outerClothing", force: true), "Could not put the hardsuit on.");
             Assert.That(inventory.TryGetSlotEntity(moyo, "jumpsuit", out var worn));
             coldSuit = worn!.Value;
@@ -171,7 +171,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
             var feed = SEntMan.GetComponent<WGMoyoWaterFeedComponent>(worn!.Value);
             Assert.That(feed.Flowing && feed.Budget > 0f, "The cold suit's water isn't flowing.");
 
-            var hardsuit = SEntMan.SpawnEntity(AbyssSuit, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
+            var hardsuit = SEntMan.SpawnAttachedTo(AbyssSuit, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
             Assert.That(inventory.TryEquip(moyo, hardsuit, "outerClothing", force: true), "Could not put the hardsuit on.");
             var budget = feed.Budget;
             Server.System<TemperatureSystem>().ChangeHeat(moyo, 500f);
@@ -198,7 +198,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         var toggle = Server.System<ItemToggleSystem>();
         await Server.WaitAssertion(() =>
         {
-            var hardsuit = SEntMan.SpawnEntity("ClothingOuterHardsuitBasic", SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
+            var hardsuit = SEntMan.SpawnAttachedTo("ClothingOuterHardsuitBasic", SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
             Assert.That(inventory.TryEquip(moyo, hardsuit, "outerClothing", force: true), "Could not put the hardsuit on.");
         });
 
@@ -227,7 +227,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         EntityUid shield = default;
         await Server.WaitAssertion(() =>
         {
-            shield = SEntMan.SpawnEntity("WGEnergyShieldCivilian", SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
+            shield = SEntMan.SpawnAttachedTo("WGEnergyShieldCivilian", SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
             Assert.That(inventory.TryEquip(moyo, shield, "neck2", force: true), "Could not put the shield emitter on.");
             Assert.That(toggle.TryActivate(shield, moyo, predicted: false), "The shield won't start.");
         });
@@ -254,7 +254,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         var toggle = Server.System<ItemToggleSystem>();
         await Server.WaitAssertion(() =>
         {
-            var second = SEntMan.SpawnEntity(Field, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
+            var second = SEntMan.SpawnAttachedTo(Field, SEntMan.GetComponent<TransformComponent>(moyo).Coordinates);
             Assert.That(Server.System<InventorySystem>().TryEquip(moyo, second, "neck2", force: true), "Could not put the second emitter on.");
             Assert.That(toggle.TryActivate(second, moyo, predicted: false), "The second field won't form.");
             Assert.That(toggle.TryDeactivate(second, moyo, predicted: false), "The second field won't stop.");
@@ -329,8 +329,8 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            var field = SEntMan.SpawnEntity(Field, map.GridCoords);
+            var moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            var field = SEntMan.SpawnAttachedTo(Field, map.GridCoords);
             Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(moyo, field), "Could not pick the emitter up.");
             Assert.That(Server.System<ItemToggleSystem>().TryActivate(field, moyo, predicted: false), Is.False, "The field formed in a hand.");
         });
@@ -378,12 +378,12 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
             if (kelvin is { } temperature)
                 Server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, Air(temperature));
 
-            mob = SEntMan.SpawnEntity(body, map.GridCoords);
+            mob = SEntMan.SpawnAttachedTo(body, map.GridCoords);
             var thirst = SEntMan.GetComponent<ThirstComponent>(mob);
             Server.System<ThirstSystem>().SetThirst(mob, thirst, thirst.ThirstThresholds[ThirstThreshold.Okay]);
 
             void Wear(string id, string slot) =>
-                Assert.That(inventory.TryEquip(mob, SEntMan.SpawnEntity(id, map.GridCoords), slot, force: true), $"Could not put {id} on.");
+                Assert.That(inventory.TryEquip(mob, SEntMan.SpawnAttachedTo(id, map.GridCoords), slot, force: true), $"Could not put {id} on.");
 
             switch (kit)
             {
@@ -407,7 +407,7 @@ public sealed class MoyoHeatGearTest : WolfmedGameTest
                     Server.System<InternalsSystem>().ToggleInternals(mob, mob, true);
                     break;
                 case Kit.Field:
-                    field = SEntMan.SpawnEntity(Field, map.GridCoords);
+                    field = SEntMan.SpawnAttachedTo(Field, map.GridCoords);
                     Assert.That(inventory.TryEquip(mob, field.Value, "neck", force: true), "Could not put the emitter on.");
                     break;
             }

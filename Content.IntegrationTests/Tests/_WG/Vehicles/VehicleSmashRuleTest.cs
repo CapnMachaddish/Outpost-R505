@@ -481,8 +481,8 @@ public sealed class VehicleSmashRuleTest
 
         await server.WaitPost(() =>
         {
-            table = entMan.SpawnEntity("Table", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            girder = entMan.SpawnEntity("Girder", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
+            table = entMan.SpawnAttachedTo("Table", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            girder = entMan.SpawnAttachedTo("Girder", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
         });
         await server.WaitRunTicks(2);
 
@@ -523,8 +523,8 @@ public sealed class VehicleSmashRuleTest
 
         await server.WaitPost(() =>
         {
-            vehicle = entMan.SpawnEntity("WGVehicleTestChassis", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            door = entMan.SpawnEntity("Airlock", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
+            vehicle = entMan.SpawnAttachedTo("WGVehicleTestChassis", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            door = entMan.SpawnAttachedTo("Airlock", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
         });
 
         await server.WaitAssertion(() =>

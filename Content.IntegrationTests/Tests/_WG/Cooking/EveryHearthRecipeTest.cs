@@ -72,8 +72,8 @@ public sealed class EveryHearthRecipeTest
         var tagged = new Dictionary<string, List<string>>();
         foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>().OrderBy(p => p.ID))
         {
-            if (proto.Abstract || proto.HideSpawnMenu || !proto.TryGetComponent<TagComponent>(out var tags, factory)
-                || !proto.TryGetComponent<ItemComponent>(out _, factory))
+            if (proto.Abstract || proto.HideSpawnMenu || !proto.TryComp<TagComponent>(out var tags, factory)
+                || !proto.TryComp<ItemComponent>(out _, factory))
                 continue;
             foreach (var tag in tags.Tags)
             {
@@ -101,12 +101,12 @@ public sealed class EveryHearthRecipeTest
 
         EntityUid Range(EntityCoordinates spot, string cookware, int water = 0)
         {
-            var hearth = entMan.SpawnEntity("KitchenElectricRange", spot);
+            var hearth = entMan.SpawnAttachedTo("KitchenElectricRange", spot);
             power.SetNeedsPower(hearth, false);
             if (cookware == null)
                 return hearth;
 
-            var ware = entMan.SpawnEntity(cookware, spot);
+            var ware = entMan.SpawnAttachedTo(cookware, spot);
             if (water > 0 && solutions.TryGetSolution(ware, "pot", out var soln))
                 solutions.TryAddReagent(soln.Value, "Water", FixedPoint2.New(water));
             Use(ware, hearth);
@@ -129,8 +129,8 @@ public sealed class EveryHearthRecipeTest
 
         await server.WaitPost(() =>
         {
-            cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var knife = entMan.SpawnEntity("KitchenKnife", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var knife = entMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(cook, knife), Is.True);
 
             // Chopping: each input comes apart into the recipe's pieces.
@@ -139,8 +139,8 @@ public sealed class EveryHearthRecipeTest
                 var made = 0;
                 foreach (var input in Samples(recipe.Inputs, recipe.Tags))
                 {
-                    var board = entMan.SpawnEntity("WGPrepBoard", Spot());
-                    var item = entMan.SpawnEntity(input, map.GridCoords);
+                    var board = entMan.SpawnAttachedTo("WGPrepBoard", Spot());
+                    var item = entMan.SpawnAttachedTo(input, map.GridCoords);
                     if (!Use(item, board))
                     {
                         failures.Add($"{recipe.ID}: the board didn't take {input}.");
@@ -166,14 +166,14 @@ public sealed class EveryHearthRecipeTest
             // Prep: the ingredients come together into the raw dish.
             foreach (var recipe in protos.EnumeratePrototypes<WGPrepRecipePrototype>().OrderBy(r => r.ID))
             {
-                var board = entMan.SpawnEntity("WGPrepBoard", Spot());
+                var board = entMan.SpawnAttachedTo("WGPrepBoard", Spot());
                 var ok = true;
                 foreach (var ingredient in recipe.Ingredients)
                 {
                     var id = One(ingredient);
                     for (var i = 0; ok && i < ingredient.Count; i++)
                     {
-                        if (id.Length == 0 || !Use(entMan.SpawnEntity(id, map.GridCoords), board))
+                        if (id.Length == 0 || !Use(entMan.SpawnAttachedTo(id, map.GridCoords), board))
                         {
                             failures.Add($"{recipe.ID}: the board didn't take its ingredient {(id.Length == 0 ? ingredient.Tag?.Id : id)}.");
                             ok = false;
@@ -197,7 +197,7 @@ public sealed class EveryHearthRecipeTest
                 var cooked = 0;
                 foreach (var input in Samples(recipe.Inputs, recipe.Tags))
                 {
-                    var item = entMan.SpawnEntity(input, map.GridCoords);
+                    var item = entMan.SpawnAttachedTo(input, map.GridCoords);
                     if (cooking.CookRecipe(item, recipe.Method) is not { } resolved || resolved.ID != recipe.ID)
                     {
                         claimed.Add($"{input} by {cooking.CookRecipe(item, recipe.Method)?.ID}");
@@ -240,7 +240,7 @@ public sealed class EveryHearthRecipeTest
                 var stewed = 0;
                 foreach (var input in Samples(recipe.Inputs, recipe.Tags))
                 {
-                    var item = entMan.SpawnEntity(input, map.GridCoords);
+                    var item = entMan.SpawnAttachedTo(input, map.GridCoords);
                     var mine = cooking.StewRecipe(item)?.ID == recipe.ID;
                     entMan.DeleteEntity(item);
                     if (!mine)
@@ -259,7 +259,7 @@ public sealed class EveryHearthRecipeTest
                 var brewed = 0;
                 foreach (var input in Samples(recipe.Inputs, recipe.Tags))
                 {
-                    var item = entMan.SpawnEntity(input, map.GridCoords);
+                    var item = entMan.SpawnAttachedTo(input, map.GridCoords);
                     var mine = cooking.BrewRecipe(item)?.ID == recipe.ID;
                     entMan.DeleteEntity(item);
                     if (!mine)
@@ -272,9 +272,9 @@ public sealed class EveryHearthRecipeTest
                 {
                     // Whatever is sold or found holding the powder and can pour it.
                     var carriers = protos.EnumeratePrototypes<EntityPrototype>()
-                        .Where(p => !p.Abstract && p.TryGetComponent<SolutionTransferComponent>(out _, factory)
-                                    && p.TryGetComponent<DrainableSolutionComponent>(out _, factory)
-                                    && p.TryGetComponent<SolutionContainerManagerComponent>(out var manager, factory)
+                        .Where(p => !p.Abstract && p.TryComp<SolutionTransferComponent>(out _, factory)
+                                    && p.TryComp<DrainableSolutionComponent>(out _, factory)
+                                    && p.TryComp<SolutionContainerManagerComponent>(out var manager, factory)
                                     && manager.Solutions != null
                                     && manager.Solutions.Values.Any(s => s.GetTotalPrototypeQuantity(powder.Id) > FixedPoint2.Zero))
                         .Select(p => p.ID)
@@ -327,7 +327,7 @@ public sealed class EveryHearthRecipeTest
                 {
                     foreach (var id in pot.Add)
                     {
-                        if (!Use(entMan.SpawnEntity(id, map.GridCoords), pot.Hearth))
+                        if (!Use(entMan.SpawnAttachedTo(id, map.GridCoords), pot.Hearth))
                             failures.Add($"{pot.Recipe}: the boiling pot didn't take {id}.");
                     }
 
@@ -338,7 +338,7 @@ public sealed class EveryHearthRecipeTest
 
                 foreach (var pour in pours)
                 {
-                    var carrier = entMan.SpawnEntity(pour.Carrier, map.GridCoords);
+                    var carrier = entMan.SpawnAttachedTo(pour.Carrier, map.GridCoords);
                     if (entMan.HasComponent<OpenableComponent>(carrier))
                         entMan.System<OpenableSystem>().SetOpen(carrier);
                     Use(carrier, pour.Hearth);

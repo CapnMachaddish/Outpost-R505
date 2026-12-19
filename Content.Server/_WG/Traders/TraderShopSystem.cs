@@ -85,7 +85,7 @@ public sealed partial class TraderShopSystem : EntitySystem
         if (left.Count == 0)
             return;
 
-        var crate = Spawn(ent.Comp.LootCrate, Transform(ent).Coordinates);
+        var crate = SpawnAttachedTo(ent.Comp.LootCrate, Transform(ent).Coordinates);
         for (var i = 0; i < ent.Comp.LootItems && left.Count > 0; i++)
         {
             SpawnInContainerOrDrop(_random.PickAndTake(left), crate, "entity_storage");
@@ -206,7 +206,7 @@ public sealed partial class TraderShopSystem : EntitySystem
                 // off; on the desk it sticks in the table. With no clear floor it goes out in a parcel.
                 var spot = default(EntityCoordinates);
                 var onFloor = bulky && TryFindFloorSpot(trader, customer, floorTaken, out spot);
-                var item = Spawn(line.Item, onFloor ? spot : _trader.GetOutputCoordinates(trader));
+                var item = SpawnAttachedTo(line.Item, onFloor ? spot : _trader.GetOutputCoordinates(trader));
                 _purchase.MarkAsPurchased(item, ent.Owner, line.Price);
                 _shipServices.MarkBargainGoods(item, lines[index].Price, line.Price);
                 if (!onFloor)
@@ -295,7 +295,7 @@ public sealed partial class TraderShopSystem : EntitySystem
         {
             if (current == null || packed >= current.Value.Comp.Capacity)
             {
-                var uid = Spawn(ent.Comp.Parcel, _trader.GetOutputCoordinates(trader));
+                var uid = SpawnAttachedTo(ent.Comp.Parcel, _trader.GetOutputCoordinates(trader));
                 if (!TryComp<TraderParcelComponent>(uid, out var parcel))
                     return;
 

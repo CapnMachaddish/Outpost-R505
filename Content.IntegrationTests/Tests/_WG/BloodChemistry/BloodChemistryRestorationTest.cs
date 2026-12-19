@@ -225,7 +225,7 @@ internal static class BloodChemistryKit
     public static EntityUid Subject(IEntityManager entMan, string prototype, TestMapData map,
         ProtoId<WGBloodChemistryPrototype>? pick = null, string? reagent = null, int amount = 10, bool drain = true)
     {
-        var mob = entMan.SpawnEntity(prototype, map.GridCoords);
+        var mob = entMan.SpawnAttachedTo(prototype, map.GridCoords);
         if (pick != null)
         {
             entMan.System<WGBloodChemistrySystem>().Apply(mob, pick);

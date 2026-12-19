@@ -46,7 +46,7 @@ public sealed class XenoBloodTest
             for (var x = -2; x <= 2; x++)
             for (var y = -2; y <= 2; y++)
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
-            drone = entities.SpawnEntity("CMXenoDrone", new EntityCoordinates(map.Grid, pos));
+            drone = entities.SpawnAttachedTo("CMXenoDrone", new EntityCoordinates(map.Grid, pos));
             // RMC's random gib-on-death would make the corpse step a coin flip
             var gibOnDeath = entities.GetComponent<RMCGibOnDeathComponent>(drone);
             gibOnDeath.GibChance = 0;

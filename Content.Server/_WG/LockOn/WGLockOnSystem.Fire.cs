@@ -51,7 +51,7 @@ public sealed partial class WGLockOnSystem
         if (!TryComp<WGLockOnShotComponent>(weapon, out var shot) ||
             shot.Target is not { } target ||
             TerminatingOrDeleted(target) ||
-            !TryComp<TransformComponent>(target, out var targetXform) ||
+            !TryComp(target, out TransformComponent? targetXform) ||
             targetXform.MapID == MapId.Nullspace)
             return;
 
@@ -87,7 +87,7 @@ public sealed partial class WGLockOnSystem
             TerminatingOrDeleted(target))
             return null;
 
-        if (!TryComp<TransformComponent>(target, out var targetXform))
+        if (!TryComp(target, out TransformComponent? targetXform))
             return null;
 
         return _transform.ToCoordinates(targetXform.MapPosition);

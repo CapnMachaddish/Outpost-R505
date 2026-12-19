@@ -113,7 +113,7 @@ public sealed partial class WGCrewTest
             // A player's body is a mob; the bare test body is not.
             SEntMan.EnsureComponent<MobStateComponent>(SPlayer);
             Transform.SetCoordinates(SPlayer, new EntityCoordinates(deck, new Vector2(4.5f, 3.5f)));
-            gun = SEntMan.SpawnEntity("WeaponPistolViper", new EntityCoordinates(deck, new Vector2(4.5f, 3.5f)));
+            gun = SEntMan.SpawnAttachedTo("WeaponPistolViper", new EntityCoordinates(deck, new Vector2(4.5f, 3.5f)));
             Assert.That(HandSys.TryPickupAnyHand(SPlayer, gun), Is.True, "Precondition: the player holds a gun.");
         });
 

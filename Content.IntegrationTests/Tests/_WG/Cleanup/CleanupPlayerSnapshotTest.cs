@@ -47,7 +47,7 @@ public sealed class CleanupPlayerSnapshotTest
             player = SpawnPlayer(entMan, minds, new MapCoordinates(spot, mapA.MapId), null, mindIds);
             playerMind = mindIds[^1];
             SpawnPlayer(entMan, minds, new MapCoordinates(ghostSpot, mapA.MapId), GameTicker.ObserverPrototypeName.Id, mindIds);
-            var mindless = entMan.SpawnEntity(null, new MapCoordinates(mindlessSpot, mapA.MapId));
+            var mindless = entMan.Spawn(null, new MapCoordinates(mindlessSpot, mapA.MapId));
             entMan.EnsureComponent<MindContainerComponent>(mindless);
         });
         await pair.RunSeconds(RefreshWait);
@@ -185,7 +185,7 @@ public sealed class CleanupPlayerSnapshotTest
     /// <summary>Spawns an entity and binds a fresh mind to it.</summary>
     private static EntityUid SpawnPlayer(IEntityManager entMan, SharedMindSystem minds, MapCoordinates coords, string? prototype, List<EntityUid> mindIds)
     {
-        var body = entMan.SpawnEntity(prototype, coords);
+        var body = entMan.Spawn(prototype, coords);
         var mind = minds.CreateMind(null);
         minds.TransferTo(mind, body);
         mindIds.Add(mind);
@@ -195,7 +195,7 @@ public sealed class CleanupPlayerSnapshotTest
     /// <summary>Spawns a bare entity in space with an optional static price.</summary>
     private static EntityUid SpawnPriced(IEntityManager entMan, TestMapData map, Vector2 position, float? price)
     {
-        var uid = entMan.SpawnEntity(null, new MapCoordinates(position, map.MapId));
+        var uid = entMan.Spawn(null, new MapCoordinates(position, map.MapId));
         if (price is { } value)
             entMan.EnsureComponent<StaticPriceComponent>(uid).Price = value;
         return uid;

@@ -24,7 +24,7 @@ namespace Content.Server._WG.Numob;
 /// Each task is picked in this system's update and done as a player would: walk there, use the action, wait out its
 /// do-after.
 /// </summary>
-public sealed class MobHiveWorkSystem : EntitySystem, IMobJob
+public sealed partial class MobHiveWorkSystem : EntitySystem, IMobJob
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -38,7 +38,6 @@ public sealed class MobHiveWorkSystem : EntitySystem, IMobJob
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedXenoConstructionSystem _construction = default!;
     [Dependency] private SharedXenoWeedsSystem _weeds = default!;
     [Dependency] private XenoPlasmaSystem _plasma = default!;
     [Dependency] private XenoRestSystem _rest = default!;

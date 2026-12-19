@@ -12,7 +12,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Lattice.Wrath;
 
 /// <summary>Client effects for the Lattice in combat: lances, tears, rifts, waves, motes and the screen jolt.</summary>
-public sealed class WGLatticeWrathSystem : EntitySystem
+public sealed partial class WGLatticeWrathSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IOverlayManager _overlays = default!;

@@ -27,7 +27,7 @@ public sealed class ToggleableClothingRepairTest
         var map = await pair.CreateTestMap();
 
         EntityUid suit = default;
-        await server.WaitPost(() => suit = entMan.SpawnEntity(SuitProto, map.GridCoords));
+        await server.WaitPost(() => suit = entMan.SpawnAttachedTo(SuitProto, map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

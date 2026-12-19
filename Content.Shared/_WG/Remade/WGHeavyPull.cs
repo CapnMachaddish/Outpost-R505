@@ -21,7 +21,7 @@ public sealed partial class WGHeavyPullingComponent : Component
 }
 
 /// <summary>Slows whoever pulls a <see cref="WGHeavyPullComponent"/>, and lets them go again when they stop.</summary>
-public sealed class WGHeavyPullSystem : EntitySystem
+public sealed partial class WGHeavyPullSystem : EntitySystem
 {
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
 

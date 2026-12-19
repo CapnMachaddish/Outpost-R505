@@ -150,7 +150,7 @@ public sealed class WGMappingDenyTest
             var x = 0.5f;
             foreach (var prototype in SavedDenied.Append("WGMappingDenyTestMarker").Append("WGMappingDenyTestItem"))
             {
-                entMan.SpawnEntity(prototype, new EntityCoordinates(mapGrid, new Vector2(x++, 0.5f)));
+                entMan.SpawnAttachedTo(prototype, new EntityCoordinates(mapGrid, new Vector2(x++, 0.5f)));
             }
 
             return map;
@@ -223,7 +223,7 @@ public sealed class WGMappingDenyTest
         // Paste: a clipboard carrying a denied entity (already on the map) is refused.
         await server.WaitAssertion(() =>
         {
-            var well = entMan.SpawnEntity("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
+            var well = entMan.SpawnAttachedTo("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
             tools.Copy(a, new MappingSelection { Grid = entMan.GetNetEntity(grid), Area = new Box2i(2, 2, 3, 3) }, cut: false);
             tools.Paste(a, new EntityCoordinates(grid, new Vector2(-2.5f, -2.5f)), 0);
             Assert.That(Count("WGMappingDenyTestWell"), Is.EqualTo(1), "The paste is refused.");
@@ -288,15 +288,15 @@ public sealed class WGMappingDenyTest
         {
             foreach (var prototype in new[] { Narsie, NarsieSpawn })
             {
-                var clicked = entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                var clicked = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
                 EngineErase(clicked);
                 Assert.That(entMan.Deleted(clicked), Is.True, $"{prototype} is erased by a click.");
 
-                var area = entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                var area = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
                 tools.Draw(a, AreaErase(new Box2i(-1, -1, 2, 2)));
                 Assert.That(entMan.Deleted(area), Is.True, $"{prototype} is erased by area.");
 
-                var selected = entMan.SpawnEntity(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                var selected = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
                 tools.Delete(a, new MappingSelection { Grid = entMan.GetNetEntity(grid), Area = new Box2i(0, 0, 1, 1) });
                 Assert.That(entMan.Deleted(selected), Is.True, $"{prototype} is deleted by a selection.");
                 tools.StepHistory(a, redo: false);
@@ -308,11 +308,11 @@ public sealed class WGMappingDenyTest
         // Purge: every Nar'Sie on the session's maps goes, wherever it sits; other things and observers stay.
         await server.WaitAssertion(() =>
         {
-            entMan.SpawnEntity(Narsie, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
-            entMan.SpawnEntity(Narsie, new EntityCoordinates(session.RootMap, new Vector2(40f, 40f)));
-            var holder = entMan.SpawnEntity("WGMappingDenyTestItem", new EntityCoordinates(grid, new Vector2(-1.5f, 1.5f)));
-            entMan.SpawnEntity(Narsie, new EntityCoordinates(holder, Vector2.Zero));
-            entMan.SpawnEntity("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
+            entMan.SpawnAttachedTo(Narsie, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
+            entMan.SpawnAttachedTo(Narsie, new EntityCoordinates(session.RootMap, new Vector2(40f, 40f)));
+            var holder = entMan.SpawnAttachedTo("WGMappingDenyTestItem", new EntityCoordinates(grid, new Vector2(-1.5f, 1.5f)));
+            entMan.SpawnAttachedTo(Narsie, new EntityCoordinates(holder, Vector2.Zero));
+            entMan.SpawnAttachedTo("WGMappingDenyTestWell", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
             Assert.That(Count(Narsie), Is.EqualTo(3));
 
             console.ExecuteCommand(null, $"wg_mappingmode_purge {session.Code} {Narsie}");

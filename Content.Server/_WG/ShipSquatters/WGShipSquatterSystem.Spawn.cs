@@ -200,14 +200,14 @@ public sealed partial class WGShipSquatterSystem
             return false;
 
         var at = _maps.GridTileToLocal(ship, grid, tile);
-        squatter = Spawn(SquatterProto, at);
+        squatter = SpawnAttachedTo(SquatterProto, at);
         var comp = Comp<WGShipSquatterComponent>(squatter);
         comp.Ship = ship;
         comp.Bed = at;
         EnsureComp<WGSquattedShipComponent>(ship).Squatter = squatter;
         foreach (var item in comp.BedItems)
         {
-            Spawn(item, at);
+            SpawnAttachedTo(item, at);
         }
 
         return true;

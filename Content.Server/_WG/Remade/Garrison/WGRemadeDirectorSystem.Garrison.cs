@@ -187,7 +187,7 @@ public sealed partial class WGRemadeDirectorSystem
         var stone = ent.Owner;
         var (at, tile) = GuardSpot(ent);
         garrison.Credit -= pick.Price;
-        var guard = Spawn(pick.Proto, at);
+        var guard = SpawnAttachedTo(pick.Proto, at);
 
         EnsureComp<WGRemadeComponent>(guard).Source = stone;
         var behaviour = EnsureComp<WGRemadeBehaviourComponent>(guard);
@@ -207,7 +207,7 @@ public sealed partial class WGRemadeDirectorSystem
 
         _audio.PlayPvs(tile != null ? RiseSound : ent.Comp1.BurstSound, guard);
         if (tile != null)
-            Spawn(RiseGore, new EntityCoordinates(tile.Value, Vector2.Zero));
+            SpawnAttachedTo(RiseGore, new EntityCoordinates(tile.Value, Vector2.Zero));
 
         SetKnown(guard, behaviour, PatrolSpot(stone), now);
         return true;

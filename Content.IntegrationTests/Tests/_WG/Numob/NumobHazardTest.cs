@@ -27,7 +27,7 @@ public sealed class NumobHazardTest
             await server.WaitPost(() =>
             {
                 NumobTestKit.Floor(pair, map, 9, 9, gravity: true);
-                entMan.SpawnEntity(NumobTestKit.Hazard, NumobTestKit.Tile(map, 4, 4));
+                entMan.SpawnAttachedTo(NumobTestKit.Hazard, NumobTestKit.Tile(map, 4, 4));
             });
 
             // The pathfinder builds its graph of the room.

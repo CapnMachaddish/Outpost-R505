@@ -190,7 +190,7 @@ public sealed class SafetyDepositBoxWithdrawTest
                 LongCooldown(item);
             if (!entMan.TryGetComponent<StorageComponent>(item, out var pouch))
                 return;
-            var child = entMan.SpawnEntity(DelayedChildProto, bench.Coords);
+            var child = entMan.SpawnAttachedTo(DelayedChildProto, bench.Coords);
             LongCooldown(child);
             Assert.That(entMan.System<SharedStorageSystem>().Insert(item, child, out _, storageComp: pouch, playSound: false));
         });
@@ -259,12 +259,12 @@ public sealed class SafetyDepositBoxWithdrawTest
 
             foreach (var position in at)
             {
-                var pebble = entMan.SpawnEntity(PebbleProto, bench.Coords);
+                var pebble = entMan.SpawnAttachedTo(PebbleProto, bench.Coords);
                 Assert.That(storage.InsertAt(box, pebble, new ItemStorageLocation(Angle.Zero, position), out _, playSound: false),
                     $"A pebble didn't go in at {position}.");
             }
 
-            var big = entMan.SpawnEntity(SquareProto, bench.Coords);
+            var big = entMan.SpawnAttachedTo(SquareProto, bench.Coords);
             Assert.That(storage.InsertAt(box, big, square, out _, playSound: false), "The square didn't go in.");
         });
 
@@ -364,8 +364,8 @@ public sealed class SafetyDepositBoxWithdrawTest
                 var entMan = bench.EntMan;
                 var mindSys = entMan.System<SharedMindSystem>();
 
-                bench.Console = entMan.SpawnEntity(ConsoleProto, bench.Coords);
-                bench.Body = entMan.SpawnEntity(PlayerProto, bench.Coords);
+                bench.Console = entMan.SpawnAttachedTo(ConsoleProto, bench.Coords);
+                bench.Body = entMan.SpawnAttachedTo(PlayerProto, bench.Coords);
                 mindSys.TransferTo(mindSys.CreateMind(player.UserId).Owner, bench.Body);
                 Assert.That(player.AttachedEntity, Is.EqualTo(bench.Body), "The player didn't get the body.");
 
@@ -406,7 +406,7 @@ public sealed class SafetyDepositBoxWithdrawTest
 
             await Pair.Server.WaitAssertion(() =>
             {
-                var box = EntMan.SpawnEntity(BoxProto, Coords);
+                var box = EntMan.SpawnAttachedTo(BoxProto, Coords);
                 var comp = EntMan.EnsureComponent<SafetyDepositBoxComponent>(box);
                 comp.BoxId = boxId;
                 comp.OwnerId = UserId;
@@ -416,7 +416,7 @@ public sealed class SafetyDepositBoxWithdrawTest
                 fill?.Invoke(box, storage);
                 foreach (var proto in fill == null ? protos : Array.Empty<string>())
                 {
-                    var item = EntMan.SpawnEntity(proto, Coords);
+                    var item = EntMan.SpawnAttachedTo(proto, Coords);
                     prepare?.Invoke(item);
                     Assert.That(storage.Insert(box, item, out _, playSound: false), Is.True,
                         $"{proto} doesn't go in {BoxProto}; pick an item that does.");

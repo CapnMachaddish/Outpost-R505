@@ -50,7 +50,7 @@ public sealed partial class BodyRigSystem
             return null;
         }
 
-        var limb = Spawn(proto, new EntityCoordinates(ent, Vector2.Zero));
+        var limb = SpawnAttachedTo(proto, new EntityCoordinates(ent, Vector2.Zero));
         if (!TryComp<BodyPartComponent>(limb, out var part) || part.PartType != oldPart.PartType)
         {
             Del(limb);

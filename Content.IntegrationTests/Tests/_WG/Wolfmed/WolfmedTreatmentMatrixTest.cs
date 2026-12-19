@@ -59,9 +59,9 @@ public sealed class WolfmedTreatmentMatrixTest : WolfmedGameTest
             var routing = entities.System<WoundDamageRoutingSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var organic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var organic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var organicArm = Part(entities, organic, BodyPartType.Arm, BodyPartSymmetry.Left);
-            var mechanical = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var mechanical = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var mechanicalArm = Part(entities, mechanical, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             // Slash, because trap 3 forbids a Blunt-family wound in anything that has to be deterministic, and
@@ -150,16 +150,16 @@ public sealed class WolfmedTreatmentMatrixTest : WolfmedGameTest
             var healing = entities.System<WoundHealingSystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var wounds = entities.System<WoundSystem>();
-            var coil = entities.SpawnEntity("CableApcStack", map.GridCoords);
+            var coil = entities.SpawnAttachedTo("CableApcStack", map.GridCoords);
             var coilHealing = entities.GetComponent<HealingComponent>(coil);
 
             Assert.That(coilHealing.TreatmentCapabilities,
                 Is.EquivalentTo(new[] { TreatmentCapability.Electrical }),
                 "PROTO U's one line. Without it HealingComponent defaults to [Biological].");
 
-            var organic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var organic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var organicArm = Part(entities, organic, BodyPartType.Arm, BodyPartSymmetry.Left);
-            var mechanical = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var mechanical = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var mechanicalArm = Part(entities, mechanical, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             // Heat, because it is the one damage type in the coil's own block that both profiles accept and
@@ -219,8 +219,8 @@ public sealed class WolfmedTreatmentMatrixTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var routing = entities.System<WoundDamageRoutingSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var coil = entities.SpawnEntity("CableApcStack", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var coil = entities.SpawnAttachedTo("CableApcStack", map.GridCoords);
             var coilHealing = entities.GetComponent<HealingComponent>(coil);
 
             // Radiation is absent from WoundHostComponent.LocalizedDamageTypes (Blunt, Slash, Piercing, Heat,

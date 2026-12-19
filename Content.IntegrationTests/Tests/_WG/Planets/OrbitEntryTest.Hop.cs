@@ -351,7 +351,7 @@ public sealed partial class OrbitEntryTest
             }
 
             server.System<SharedMapSystem>().SetTiles(site.Hull, entMan.GetComponent<MapGridComponent>(site.Hull), deck);
-            mob = entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(site.Console).Coordinates);
+            mob = entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(site.Console).Coordinates);
             Assert.That(orbits.TryEnterOrbit(site.Console, site.Body, out var reason), Is.True, $"Refused: {reason}");
         });
 

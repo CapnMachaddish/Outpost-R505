@@ -13,7 +13,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.Numob;
 
 /// <summary>Checks both planned and actual orders against the mob's hands, access and needs.</summary>
-public sealed class MobVendorSystem : EntitySystem
+public sealed partial class MobVendorSystem : EntitySystem
 {
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -43,20 +43,20 @@ public sealed class MobVendorSystem : EntitySystem
         if (!_prototypes.TryIndex<EntityPrototype>(id, out var proto))
             return null;
 
-        if (proto.TryGetComponent<FoodComponent>(out var food, _factory)
+        if (proto.TryComp<FoodComponent>(out var food, _factory)
             && !food.UtensilRequired && !food.RequiresSpecialDigestion
             && id is "FoodSnackRaisins" or "FoodSnackChocolate" or "FoodSnackCnDs" or "FoodSnackPistachios"
                 or "FoodSnackSemki" or "FoodSnackChips" or "FoodSnackBoritos" or "FoodSnackPopcorn")
             return MobVendKind.Snack;
 
-        if (proto.TryGetComponent<DrinkComponent>(out _, _factory)
+        if (proto.TryComp<DrinkComponent>(out _, _factory)
             && id is "DrinkWaterBottleFull" or "DrinkColaCan" or "DrinkGrapeCan" or "DrinkRootBeerCan"
                 or "DrinkIcedTeaCan" or "DrinkSolDryCan" or "DrinkLemonLimeCan" or "DrinkLemonLimeCranberryCan"
                 or "WGDrinkIrnBruCan" or "WGDrinkDandelionBurdockCan" or "DrinkHotCoffee" or "DrinkCafeLatte"
                 or "DrinkTeacup" or "DrinkGreenTea" or "WGDrinkEarlGreyTea" or "DrinkHotCoco")
             return MobVendKind.Drink;
 
-        return proto.TryGetComponent<HealingComponent>(out var healing, _factory) && _items.Treats(healing, mob)
+        return proto.TryComp<HealingComponent>(out var healing, _factory) && _items.Treats(healing, mob)
             ? MobVendKind.Medicine
             : null;
     }

@@ -128,7 +128,7 @@ public sealed class GroundCoverTest
             Assert.That(cover.GetDepth(map.Grid, Open), Is.GreaterThan(WGSnowCover.UnitsPerLevel * 2));
             Assert.That(cover.GetDepth(map.Grid, Open), Is.LessThanOrEqualTo(WGSnowCover.MaxDepth));
 
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, Open + new Vector2(0.5f, 0.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, Open + new Vector2(0.5f, 0.5f)));
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(1));
@@ -143,7 +143,7 @@ public sealed class GroundCoverTest
         // A shovel clears the tile it's used on.
         await server.WaitPost(() =>
         {
-            var shovel = entMan.SpawnEntity("Shovel", entMan.GetComponent<TransformComponent>(mob).Coordinates);
+            var shovel = entMan.SpawnAttachedTo("Shovel", entMan.GetComponent<TransformComponent>(mob).Coordinates);
             Assert.That(server.System<SharedHandsSystem>().TryPickup(mob, shovel), Is.True, "Precondition: the mob can't hold the shovel.");
             server.System<SharedInteractionSystem>().UserInteraction(mob, new EntityCoordinates(map.Grid, Open + new Vector2(0.5f, 0.5f)), null);
         });
@@ -221,7 +221,7 @@ public sealed class GroundCoverTest
             var cover = server.System<WGGroundCoverSystem>();
             cover.SetDepth(map.Grid, near, WGSnowCover.MaxDepth);
             cover.SetDepth(map.Grid, far, WGSnowCover.MaxDepth);
-            server.EntMan.SpawnEntity("Bonfire", new EntityCoordinates(map.Grid, new Vector2(-2.5f, -0.5f)));
+            server.EntMan.SpawnAttachedTo("Bonfire", new EntityCoordinates(map.Grid, new Vector2(-2.5f, -0.5f)));
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(30));
@@ -245,7 +245,7 @@ public sealed class GroundCoverTest
         await server.WaitPost(() =>
         {
             LayOpenGround(pair, map.Grid);
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
 
             var ground = entMan.EnsureComponent<WGGroundWeatherComponent>(map.MapUid);

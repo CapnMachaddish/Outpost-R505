@@ -70,7 +70,7 @@ public sealed partial class WGRoundSetupLobbyTest
                 ticker.StartRound(force: true);
                 // Deeds are recorded with the sector's services.
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                    em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
             });
             var map = await pair.CreateTestMap();
             var grid = map.Grid.Owner;
@@ -88,10 +88,10 @@ public sealed partial class WGRoundSetupLobbyTest
                 foreach (var player in new[] { owner, mate })
                 {
                     ticker.PlayerJoinGame(player, silent: true);
-                    var body = em.SpawnEntity("MobHuman", map.GridCoords);
+                    var body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
                     minds.TransferTo(minds.CreateMind(player.UserId, player == owner ? "Ship Owner" : "Old Mate"), body);
                 }
-                var card = em.SpawnEntity("PassengerIDCard", map.GridCoords);
+                var card = em.SpawnAttachedTo("PassengerIDCard", map.GridCoords);
                 Assert.That(server.System<InventorySystem>().TryEquip(owner.AttachedEntity!.Value, card, "id", silent: true, force: true), Is.True);
                 Assert.That(server.System<ShipyardSystem>().TryAssignDeed(grid, card, owner, null, "Contested"), Is.True);
             });

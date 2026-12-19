@@ -162,7 +162,7 @@ public sealed class WGLatticeArmouryTest
         var walls = new List<EntityUid>();
         for (var x = 0; x < 3; x++)
         for (var y = 0; y < 3; y++)
-            walls.Add(entMan.SpawnEntity("WallSolid", new EntityCoordinates(ship, new Vector2(x + 0.5f, y + 0.5f))));
+            walls.Add(entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ship, new Vector2(x + 0.5f, y + 0.5f))));
 
         return walls;
     }
@@ -233,10 +233,10 @@ public sealed class WGLatticeArmouryTest
         await server.WaitPost(() =>
         {
             ship = Ship(pair, map, At(entMan, station) + outward * 8000f, 5);
-            crewman = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            crewman = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
             var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
             players.SetAttachedEntity(players.Sessions.Single(), crewman, force: true);
-            scion = entMan.SpawnEntity("WGMonolithScion", new EntityCoordinates(ship, new Vector2(2.5f, 2.5f)));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(ship, new Vector2(2.5f, 2.5f)));
             entMan.RemoveComponent<WGRemadeDirectorComponent>(scion);
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 20f;
             entMan.System<WGMonolithSystem>().SetDial((scion, entMan.GetComponent<WGMonolithComponent>(scion)), WGGift.Ward, 1f);
@@ -329,7 +329,7 @@ public sealed class WGLatticeArmouryTest
         await server.WaitPost(() =>
         {
             first = Ship(pair, map, At(entMan, station) + new Vector2(0f, 700f));
-            var scion = entMan.SpawnEntity("WGMonolithScion", new EntityCoordinates(first, new Vector2(1.5f, 1.5f)));
+            var scion = entMan.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(first, new Vector2(1.5f, 1.5f)));
             entMan.RemoveComponent<WGRemadeDirectorComponent>(scion);
         });
 
@@ -342,7 +342,7 @@ public sealed class WGLatticeArmouryTest
         {
             entMan.DeleteEntity(first);
             second = Ship(pair, map, At(entMan, station) + new Vector2(0f, -700f));
-            var splinter = entMan.SpawnEntity("WGMonolithSplinter", new EntityCoordinates(second, new Vector2(1.5f, 1.5f)));
+            var splinter = entMan.SpawnAttachedTo("WGMonolithSplinter", new EntityCoordinates(second, new Vector2(1.5f, 1.5f)));
             entMan.RemoveComponent<WGRemadeDirectorComponent>(splinter);
         });
 
@@ -355,7 +355,7 @@ public sealed class WGLatticeArmouryTest
         {
             entMan.DeleteEntity(second);
             third = Ship(pair, map, At(entMan, station) + new Vector2(700f, 0f), 5);
-            crewman = entMan.SpawnEntity("MobHuman", new EntityCoordinates(third, new Vector2(0.5f, 0.5f)));
+            crewman = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(third, new Vector2(0.5f, 0.5f)));
             var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
             players.SetAttachedEntity(players.Sessions.Single(), crewman, force: true);
             Assert.That(lattice.ShieldDown(station), Is.False, "the station's shield isn't up.");
@@ -399,7 +399,7 @@ public sealed class WGLatticeArmouryTest
             var target = Ship(pair, map, new Vector2(hull.Right + 120f, hull.Center.Y));
 
             // Aimed through the middle of the station.
-            glyph = entMan.SpawnEntity("WGLatticeGlyphMissile", new MapCoordinates(new Vector2(hull.Left - 20f, hull.Center.Y), map.MapId));
+            glyph = entMan.Spawn("WGLatticeGlyphMissile", new MapCoordinates(new Vector2(hull.Left - 20f, hull.Center.Y), map.MapId));
             var missile = entMan.GetComponent<Content.Server._WG.Pyramid.WGPyramidMissileComponent>(glyph);
             entMan.System<WGLatticeSystem>().SpareAnchors(missile.Spared);
             missile.Aim = new EntityCoordinates(target, new Vector2(1.5f, 1.5f));

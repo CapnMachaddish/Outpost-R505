@@ -168,7 +168,7 @@ public sealed class TractorBeamStationKeepingTest
             physics.SetLinearVelocity(source, new Vector2(10, 0));
             physics.SetAngularVelocity(source, 1f);
 
-            var pilotUid = entities.SpawnEntity(null, new EntityCoordinates(source, Vector2.One));
+            var pilotUid = entities.SpawnAttachedTo(null, new EntityCoordinates(source, Vector2.One));
             var pilot = entities.AddComponent<PilotComponent>(pilotUid);
             pilot.Console = console;
             pilot.HeldButtons = translate ? ShuttleButtons.StrafeRight : ShuttleButtons.RotateLeft;
@@ -226,8 +226,8 @@ public sealed class TractorBeamStationKeepingTest
             targetShuttle.LinearThrust[1] = 1500f;
             targetShuttle.LinearThrust[2] = 700f;
             targetShuttle.AngularThrust = 100f;
-            var targetHelm = entities.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, Vector2.One * 0.5f));
-            var targetPilot = entities.SpawnEntity(null, new EntityCoordinates(target, Vector2.One));
+            var targetHelm = entities.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(target, Vector2.One * 0.5f));
+            var targetPilot = entities.SpawnAttachedTo(null, new EntityCoordinates(target, Vector2.One));
             var pilot = entities.AddComponent<PilotComponent>(targetPilot);
             pilot.Console = targetHelm;
             pilot.HeldButtons = ShuttleButtons.StrafeRight | ShuttleButtons.StrafeUp | ShuttleButtons.RotateLeft;
@@ -334,7 +334,7 @@ public sealed class TractorBeamStationKeepingTest
             var body = entities.GetComponent<PhysicsComponent>(source);
             Array.Fill(shuttle.LinearThrust, 1000f);
             physics.SetLinearVelocity(source, new Vector2(10, 0));
-            var pilotUid = entities.SpawnEntity(null, new EntityCoordinates(source, Vector2.One));
+            var pilotUid = entities.SpawnAttachedTo(null, new EntityCoordinates(source, Vector2.One));
             var pilot = entities.AddComponent<PilotComponent>(pilotUid);
             pilot.Console = console;
             pilot.HeldButtons = ShuttleButtons.Brake;

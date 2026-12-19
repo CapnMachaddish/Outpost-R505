@@ -15,7 +15,7 @@ namespace Content.Shared._WG.Augments;
 /// Compensates for the recoil of a gun held in a smartlinked hand: its spread grows slower as it fires and settles
 /// sooner. An EMP scrambles the link until it wears off, and the gun then does worse than unlinked.
 /// </summary>
-public sealed class WGSmartlinkSystem : EntitySystem
+public sealed partial class WGSmartlinkSystem : EntitySystem
 {
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedHandsSystem _hands = default!;

@@ -101,7 +101,7 @@ public sealed class MessageSoundTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.LoadProfile(mob, human.WithMessageSound(Rodentia));
         });
         await server.WaitAssertion(() =>
@@ -114,7 +114,7 @@ public sealed class MessageSoundTest
         // A moth without a pick chatters with its species' own sounds.
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobMoth", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobMoth", map.GridCoords);
             humanoid.LoadProfile(mob, HumanoidCharacterProfile.DefaultWithSpecies("Moth").WithMessageSound(Rodentia));
             humanoid.LoadProfile(mob, HumanoidCharacterProfile.DefaultWithSpecies("Moth"));
         });
@@ -136,11 +136,11 @@ public sealed class MessageSoundTest
         EntityUid clone = default;
         await server.WaitPost(() =>
         {
-            var source = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var source = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.LoadProfile(source, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithMessageSound(Rodentia));
 
             // CloningSystem's order: spawn the species prototype, copy the appearance, raise CloningEvent on the source.
-            clone = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            clone = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.CloneAppearance(source, clone);
             var ev = new CloningEvent(source, clone);
             entMan.EventBus.RaiseLocalEvent(source, ref ev);

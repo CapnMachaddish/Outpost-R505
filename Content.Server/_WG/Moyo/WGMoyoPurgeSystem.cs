@@ -136,7 +136,7 @@ public sealed partial class WGMoyoPurgeSystem : EntitySystem
 
         // The grid position, not the inside of a locker the Moyo is folded into.
         var coordinates = _transform.GetMoverCoordinates(ent);
-        var burst = Spawn(purge.Burst, coordinates);
+        var burst = SpawnAttachedTo(purge.Burst, coordinates);
         var source = EnsureComp<RadiationSourceComponent>(burst);
         source.Intensity = Math.Clamp(total / purge.LoadPerIntensity, purge.MinIntensity, purge.MaxIntensity);
         source.Slope = source.Intensity / MathF.Max(purge.BurstRange, 0.1f);
@@ -146,7 +146,7 @@ public sealed partial class WGMoyoPurgeSystem : EntitySystem
         if (RemComp<RadiationReceiverComponent>(ent) || purge.RestoreReceiverAt != null)
             purge.RestoreReceiverAt = _timing.CurTime + TimeSpan.FromSeconds(purge.BurstSeconds + 0.5);
 
-        var ink = Spawn(purge.Ink, coordinates);
+        var ink = SpawnAttachedTo(purge.Ink, coordinates);
         _smoke.StartSmoke(ink, new Solution(purge.InkReagent, FixedPoint2.New(purge.InkAmount)), purge.InkSeconds,
             purge.InkSpread);
 

@@ -40,9 +40,9 @@ public sealed partial class WGMapScopedPvsTest
             var maps = server.System<SharedMapSystem>();
             maps.SetTile(home.Grid.Owner, home.Grid.Comp, new Vector2i(1, 0), home.Tile.Tile);
             grid = em.GetNetEntity(home.Grid.Owner);
-            wall = em.GetNetEntity(em.SpawnEntity("WallSolid", home.GridCoords.Offset(new Vector2(0.5f, 0.5f))));
-            item = em.GetNetEntity(em.SpawnEntity("Crowbar", home.GridCoords.Offset(new Vector2(1.5f, 0.5f))));
-            server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, home.MapId)));
+            wall = em.GetNetEntity(em.SpawnAttachedTo("WallSolid", home.GridCoords.Offset(new Vector2(0.5f, 0.5f))));
+            item = em.GetNetEntity(em.SpawnAttachedTo("Crowbar", home.GridCoords.Offset(new Vector2(1.5f, 0.5f))));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, em.Spawn(null, new MapCoordinates(Vector2.Zero, home.MapId)));
         });
         await pair.RunTicksSync(30);
 
@@ -59,7 +59,7 @@ public sealed partial class WGMapScopedPvsTest
             await AssertWhereTheServerHasThem(pair, wall, item, "before leaving");
 
             await server.WaitPost(() =>
-                server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, away.MapId))));
+                server.PlayerMan.SetAttachedEntity(pair.Player!, em.Spawn(null, new MapCoordinates(Vector2.Zero, away.MapId))));
             await pair.RunTicksSync(30);
             Assert.Multiple(() =>
             {
@@ -69,7 +69,7 @@ public sealed partial class WGMapScopedPvsTest
             });
 
             await server.WaitPost(() =>
-                server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, home.MapId))));
+                server.PlayerMan.SetAttachedEntity(pair.Player!, em.Spawn(null, new MapCoordinates(Vector2.Zero, home.MapId))));
             await pair.RunTicksSync(30);
 
             Assert.That(cEm.TryGetEntity(grid, out _), "the home grid didn't come back");

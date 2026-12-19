@@ -130,12 +130,12 @@ public sealed partial class WGLatticeSystem
         _meta.SetEntityName(grid.Owner, Loc.GetString("wg-lattice-station-name", ("anchor", AnchorName(index))));
         EnsureComp<CleanupImmuneComponent>(grid.Owner);
 
-        var core = Spawn(profile.CorePrototypes[index % profile.CorePrototypes.Count], new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+        var core = SpawnAttachedTo(profile.CorePrototypes[index % profile.CorePrototypes.Count], new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
         _meta.SetEntityName(core, AnchorName(index));
         var anchor = EnsureComp<WGLatticeAnchorComponent>(core);
         anchor.Primary = true;
 
-        var shield = Spawn(profile.ShieldPrototype, new EntityCoordinates(grid.Owner, new Vector2(0.5f, -2.5f)));
+        var shield = SpawnAttachedTo(profile.ShieldPrototype, new EntityCoordinates(grid.Owner, new Vector2(0.5f, -2.5f)));
         if (TryComp<ApcPowerReceiverComponent>(shield, out var power))
             power.NeedsPower = false;
 
@@ -175,7 +175,7 @@ public sealed partial class WGLatticeSystem
         // Swapping the template's core out is no breach.
         Comp<WGLatticeAnchorComponent>(old).Primary = false;
         Del(old);
-        var core = Spawn(profile.CorePrototypes[index % profile.CorePrototypes.Count], coordinates);
+        var core = SpawnAttachedTo(profile.CorePrototypes[index % profile.CorePrototypes.Count], coordinates);
         _meta.SetEntityName(core, AnchorName(index));
         EnsureComp<WGLatticeAnchorComponent>(core).Primary = true;
         EnsureComp<WGLatticeAnchorStationComponent>(grid).Core = core;
@@ -287,7 +287,7 @@ public sealed partial class WGLatticeSystem
             return;
 
         NoteHit(grid);
-        var attacker = args.Origin is { } origin && TryComp<TransformComponent>(origin, out var from) ? from.GridUid : null;
+        var attacker = args.Origin is { } origin && TryComp(origin, out TransformComponent? from) ? from.GridUid : null;
         // The direct-hit alarm goes first, so the weaker under-fire advisory can't take its cooldown.
         Provoke(grid, args.Origin);
         Strike(grid, attacker, 1f);

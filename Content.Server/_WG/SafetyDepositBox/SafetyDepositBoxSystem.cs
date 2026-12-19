@@ -309,7 +309,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         var box = await _dbManager.PurchaseSafetyDepositBox(userId, characterIndex, characterName, prototypeId.ID);
 
         // Spawn the physical box
-        var boxEntity = Spawn(prototypeId.ID, Transform(player).Coordinates);
+        var boxEntity = SpawnAttachedTo(prototypeId.ID, Transform(player).Coordinates);
         var boxComp = EnsureComp<SafetyDepositBoxComponent>(boxEntity);
 
         boxComp.BoxId = box.BoxId;
@@ -593,7 +593,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
         // Spawn a new empty physical box
         string prototypeId = box.ProtoId;
 
-        var boxEntity = Spawn(prototypeId, Transform(player).Coordinates);
+        var boxEntity = SpawnAttachedTo(prototypeId, Transform(player).Coordinates);
         var boxComp = EnsureComp<SafetyDepositBoxComponent>(boxEntity);
         boxComp.BoxId = newBox.BoxId;
         boxComp.OwnerId = userId;
@@ -665,7 +665,7 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
 
             // Spawn the physical box (use stored box size to determine prototype);
 
-            var boxEntity = Spawn(box.ProtoId, Transform(player).Coordinates);
+            var boxEntity = SpawnAttachedTo(box.ProtoId, Transform(player).Coordinates);
             var boxComp = EnsureComp<SafetyDepositBoxComponent>(boxEntity);
             boxComp.BoxId = box.BoxId;
             boxComp.OwnerId = userId;

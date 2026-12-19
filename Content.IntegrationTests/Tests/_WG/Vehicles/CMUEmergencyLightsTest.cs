@@ -61,7 +61,7 @@ public sealed class CMUEmergencyLightsTest : InteractionTest
         await Server.WaitPost(() =>
         {
             bystander = SEntMan.SpawnAtPosition("InteractionTestMob", SEntMan.GetCoordinates(PlayerCoords));
-            vehicle = SEntMan.SpawnEntity(id, new EntityCoordinates(MapData.Grid.Owner, 4.5f, 4.5f));
+            vehicle = SEntMan.SpawnAttachedTo(id, new EntityCoordinates(MapData.Grid.Owner, 4.5f, 4.5f));
             SEntMan.GetComponent<WGVehicleEngineComponent>(vehicle).Electrics = true;
 
             // A driver's eye follows the vehicle; the test mob has none of its own.

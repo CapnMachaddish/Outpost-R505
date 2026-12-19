@@ -28,8 +28,8 @@ public sealed class WGStealthToggleTest
         {
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            human = entities.SpawnEntity("MobHuman", coords);
-            helmet = entities.SpawnEntity(Helmet, coords);
+            human = entities.Spawn("MobHuman", coords);
+            helmet = entities.Spawn(Helmet, coords);
 
             Assert.That(entities.HasComponent<NightVisionComponent>(helmet), Is.True, "The helmet carries the CV-53 night vision.");
             Assert.That(entities.HasComponent<Content.Shared._White.Overlays.ThermalVisionComponent>(helmet), Is.True, "The helmet carries thermals.");
@@ -82,8 +82,8 @@ public sealed class WGStealthToggleTest
         {
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            human = entities.SpawnEntity("MobHuman", coords);
-            var helmet = entities.SpawnEntity(Helmet, coords);
+            human = entities.Spawn("MobHuman", coords);
+            var helmet = entities.Spawn(Helmet, coords);
             Assert.That(inventory.TryEquip(human, helmet, "head", silent: true, force: true), Is.True);
         });
 
@@ -115,8 +115,8 @@ public sealed class WGStealthToggleTest
         {
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            human = entities.SpawnEntity("MobHuman", coords);
-            suit = entities.SpawnEntity("ClothingOuterHardsuitCybersunStealth", coords);
+            human = entities.Spawn("MobHuman", coords);
+            suit = entities.Spawn("ClothingOuterHardsuitCybersunStealth", coords);
             Assert.That(inventory.TryEquip(human, suit, "outerClothing", silent: true, force: true), Is.True);
             entities.EventBus.RaiseLocalEvent(suit, new Content.Shared.Clothing.EntitySystems.ToggleClothingEvent { Performer = human });
         });

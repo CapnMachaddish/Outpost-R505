@@ -51,7 +51,7 @@ public sealed class PlayerSweepTest
             {
                 for (var i = 0; i < Players; i++)
                 {
-                    var uid = em.SpawnEntity("MobHuman", new MapCoordinates(503f + i * 2.83f, 494f, map.MapId));
+                    var uid = em.Spawn("MobHuman", new MapCoordinates(503f + i * 2.83f, 494f, map.MapId));
                     server.PlayerMan.SetAttachedEntity(sessions[i], uid);
                     bodies.Add(uid);
                 }
@@ -115,7 +115,7 @@ public sealed class PlayerSweepTest
                 // Along the first half of its south side, which comes down on them as it turns.
                 for (var i = 0; i < Players; i++)
                 {
-                    var uid = em.SpawnEntity("MobHuman", new MapCoordinates(501.2f + i * 0.71f, 497f, map.MapId));
+                    var uid = em.Spawn("MobHuman", new MapCoordinates(501.2f + i * 0.71f, 497f, map.MapId));
                     server.PlayerMan.SetAttachedEntity(sessions[i], uid);
                     bodies.Add(uid);
                 }
@@ -181,9 +181,9 @@ public sealed class PlayerSweepTest
                 for (var x = 100; x < 120; x++)
                     server.System<SharedMapSystem>().SetTile(map.MapUid, surface, new Vector2i(x, 100), map.Tile.Tile);
 
-                em.SpawnEntity("WallReinforced", new EntityCoordinates(map.MapUid, 110.5f, 100.5f));
-                em.SpawnEntity("WallReinforced", new EntityCoordinates(map.MapUid, 111.5f, 100.5f));
-                mob = em.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, 102.5f, 100.5f));
+                em.SpawnAttachedTo("WallReinforced", new EntityCoordinates(map.MapUid, 110.5f, 100.5f));
+                em.SpawnAttachedTo("WallReinforced", new EntityCoordinates(map.MapUid, 111.5f, 100.5f));
+                mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, 102.5f, 100.5f));
                 server.PlayerMan.SetAttachedEntity(session, mob);
                 Assert.That(em.HasComponent<PhysicsComponent>(map.MapUid), Is.False, "The surface has a body, so the test proves nothing.");
                 server.System<SharedPhysicsSystem>().SetLinearVelocity(mob, new Vector2(60f, 0f));
@@ -226,7 +226,7 @@ public sealed class PlayerSweepTest
                 var other = BuildShip(pair, map.MapId, new Vector2(500f, 530f));
                 server.System<SharedTransformSystem>().SetWorldRotation(other, Angle.FromDegrees(10));
                 for (var i = 0; i < 6; i++)
-                    crew.Add(em.SpawnEntity("MobHuman", new EntityCoordinates(ship, 4.5f + i * 4f, 4.5f)));
+                    crew.Add(em.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 4.5f + i * 4f, 4.5f)));
 
                 physics.SetLinearVelocity(ship, new Vector2(0f, 60f));
             });
@@ -283,8 +283,8 @@ public sealed class PlayerSweepTest
                 originGrid = BuildShip(pair, map.MapId, new Vector2(100f, 100f));
                 destGrid = BuildShip(pair, map.MapId, new Vector2(500f, 100f));
 
-                originGate = em.SpawnEntity("GatewayNode", new EntityCoordinates(originGrid, 5.5f, 4.5f));
-                destGate = em.SpawnEntity("GatewayCentral", new EntityCoordinates(destGrid, 5.5f, 4.5f));
+                originGate = em.SpawnAttachedTo("GatewayNode", new EntityCoordinates(originGrid, 5.5f, 4.5f));
+                destGate = em.SpawnAttachedTo("GatewayCentral", new EntityCoordinates(destGrid, 5.5f, 4.5f));
 
                 linked.OneWayLink(originGate, destGate);
                 var originPortal = em.EnsureComponent<PortalComponent>(originGate);
@@ -295,7 +295,7 @@ public sealed class PlayerSweepTest
                 destPortal.RandomTeleport = false;
 
                 // Start just west of the origin gateway and walk into it; the east hull wall lies along the line to destGrid.
-                mob = em.SpawnEntity("MobHuman", new EntityCoordinates(originGrid, 4.5f, 4.5f));
+                mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(originGrid, 4.5f, 4.5f));
                 server.PlayerMan.SetAttachedEntity(session, mob);
                 physics.SetLinearVelocity(mob, new Vector2(4f, 0f));
             });
@@ -365,7 +365,7 @@ public sealed class PlayerSweepTest
         foreach (var (index, _) in tiles)
         {
             if (index.Y < 2 || index.Y == Depth - 1 || index.X is 0 or Width - 1)
-                em.SpawnEntity("WallReinforced", new EntityCoordinates(grid, index.X + 0.5f, index.Y + 0.5f));
+                em.SpawnAttachedTo("WallReinforced", new EntityCoordinates(grid, index.X + 0.5f, index.Y + 0.5f));
         }
 
         em.EnsureComponent<ShuttleComponent>(grid);

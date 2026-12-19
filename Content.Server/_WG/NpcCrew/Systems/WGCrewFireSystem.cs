@@ -34,7 +34,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// flames, takes the safety off and sprays them the way a player clicks, until the fire is out. One from a wall
 /// cabinet goes back in it.
 /// </summary>
-public sealed class WGCrewFireSystem : EntitySystem, IMobJob
+public sealed partial class WGCrewFireSystem : EntitySystem, IMobJob
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;

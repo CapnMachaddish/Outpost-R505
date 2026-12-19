@@ -61,10 +61,10 @@ public sealed class CarcinomaTendrilAttackTest
             for (var x = -1; x <= 8; x++)
             for (var y = -1; y <= 1; y++)
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
-            em.SpawnEntity("WallSolid", edge);
-            tendril = em.SpawnEntity("WGCarcinomaHullTendril", edge);
-            inside = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            outside = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            em.SpawnAttachedTo("WallSolid", edge);
+            tendril = em.SpawnAttachedTo("WGCarcinomaHullTendril", edge);
+            inside = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            outside = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
         });
         await pair.RunTicksSync(5);
 
@@ -104,9 +104,9 @@ public sealed class CarcinomaTendrilAttackTest
             Assert.That(Damage(), Is.GreaterThan(before), "A wide swing from outside the hull did no damage.");
             em.DeleteEntity(outside);
             var far = new EntityCoordinates(map.Grid, 7.5f, 0.5f);
-            gunner = em.SpawnEntity("MobHuman", far);
-            aimed = em.SpawnEntity("WGTendrilTestGun", far);
-            stray = em.SpawnEntity("WGTendrilTestGun", far);
+            gunner = em.SpawnAttachedTo("MobHuman", far);
+            aimed = em.SpawnAttachedTo("WGTendrilTestGun", far);
+            stray = em.SpawnAttachedTo("WGTendrilTestGun", far);
         });
         await pair.RunTicksSync(5);
         await server.WaitPost(() =>

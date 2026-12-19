@@ -21,7 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-	public class VerticalDoor : Thinker
+	public sealed class VerticalDoor : Thinker
 	{
 		private World world;
 

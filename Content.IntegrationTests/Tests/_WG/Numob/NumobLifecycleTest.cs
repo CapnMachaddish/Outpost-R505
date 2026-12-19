@@ -39,8 +39,8 @@ public sealed class NumobLifecycleTest
             EntityUid worker = default, post = default;
             await server.WaitAssertion(() =>
             {
-                worker = em.SpawnEntity("WGMobCivilian", map.GridCoords);
-                post = em.SpawnEntity("WGCivilianDesk", map.GridCoords);
+                worker = em.SpawnAttachedTo("WGMobCivilian", map.GridCoords);
+                post = em.SpawnAttachedTo("WGCivilianDesk", map.GridCoords);
                 Assert.That(errands.TryClaim(worker, post, MobClaimPurpose.Workplace));
                 errands.Reject(worker, post, TimeSpan.FromMinutes(1));
                 Assert.That(errands.Rejected(worker, post));
@@ -74,8 +74,8 @@ public sealed class NumobLifecycleTest
             await server.WaitPost(() =>
             {
                 cfg.SetCVar(NumobCVars.NumobEnabled, false);
-                trader = server.EntMan.SpawnEntity("WGTraderWanderer", map.GridCoords);
-                cow = server.EntMan.SpawnEntity("MobCow", map.GridCoords);
+                trader = server.EntMan.SpawnAttachedTo("WGTraderWanderer", map.GridCoords);
+                cow = server.EntMan.SpawnAttachedTo("MobCow", map.GridCoords);
             });
             await pair.RunTicksSync(3);
             await server.WaitAssertion(() =>
@@ -103,14 +103,14 @@ public sealed class NumobLifecycleTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var before = entMan.SpawnEntity(Mob, map.GridCoords);
+            var before = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             var beforeAi = entMan.AddComponent<NumobComponent>(before);
             Assert.That(beforeAi.Live, Is.True, "Precondition: the mob did not activate");
 
             cfg.SetCVar(NumobCVars.NumobEnabled, false);
             try
             {
-                var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+                var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
                 var htn = entMan.GetComponent<HTNComponent>(mob);
                 var root = htn.RootTask.Task;
                 var ai = entMan.AddComponent<NumobComponent>(mob);
@@ -156,10 +156,10 @@ public sealed class NumobLifecycleTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.AddComponent<NumobComponent>(mob);
             senses = entMan.GetComponent<MobSensesComponent>(mob);
-            var hostile = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var hostile = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var sensing = entMan.System<MobSensesSystem>();
             sensing.Report(mob, hostile, alert: true);
             Assert.That(senses.Known, Is.Not.Empty, "Precondition: the report made the hostile known");
@@ -209,7 +209,7 @@ public sealed class NumobLifecycleTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.AddComponent<NumobComponent>(mob);
 
             // Added after Numob, so its handler runs first and turns the mob alive inside the death event.
@@ -248,7 +248,7 @@ public sealed class NumobLifecycleTest
             var entMan = server.EntMan;
             var factions = entMan.System<NpcFactionSystem>();
             var families = entMan.System<MobFamilySystem>();
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             var ai = entMan.AddComponent<NumobComponent>(mob);
             var family = ai.ActiveFamily;
             var original = entMan.GetComponent<NpcFactionMemberComponent>(mob).Factions.ToHashSet();

@@ -43,7 +43,7 @@ public sealed class WGSyntheticLimbTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             body = SpawnSynthetic(map);
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             arm = Part(body, BodyPartType.Arm, BodyPartSymmetry.Left);
             hand = Part(body, BodyPartType.Hand, BodyPartSymmetry.Left);
             Assert.That(SEntMan.System<WolfmedBodySystem>().TryDetachPart(arm), Is.True);
@@ -87,7 +87,7 @@ public sealed class WGSyntheticLimbTest : WolfmedGameTest
                     "the reattached hand cannot hold anything.");
             });
 
-            var coil = SEntMan.SpawnEntity("CableApcStack", map.GridCoords);
+            var coil = SEntMan.SpawnAttachedTo("CableApcStack", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, coil), Is.True);
             SEntMan.GetComponent<TargetingComponent>(user).Target = TargetBodyPart.LeftArm;
             var interact = new AfterInteractEvent(user, coil, body, map.GridCoords, true);
@@ -116,8 +116,8 @@ public sealed class WGSyntheticLimbTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var synthetic = SpawnSynthetic(map);
-            var organic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var organic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var detach = SEntMan.System<WolfmedBodySystem>();
             var hands = SEntMan.System<SharedHandsSystem>();
 
@@ -130,7 +130,7 @@ public sealed class WGSyntheticLimbTest : WolfmedGameTest
 
             // The component is forced on: a flesh body never gets it, and the gate is the biotype regardless.
             SEntMan.EnsureComponent<WGChassisComponent>(organic);
-            var chassisArm = SEntMan.SpawnEntity("LeftArmIPC", map.GridCoords);
+            var chassisArm = SEntMan.SpawnAttachedTo("LeftArmIPC", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(user, chassisArm), Is.True);
             InteractUsing(user, chassisArm, organic, map);
             Assert.That(DoAfters(user), Is.Zero, "a chassis arm started going onto flesh.");
@@ -145,8 +145,8 @@ public sealed class WGSyntheticLimbTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var organic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var bodies = new[] { SpawnSynthetic(map), SEntMan.SpawnEntity("MobSynth", map.GridCoords) };
+            var organic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var bodies = new[] { SpawnSynthetic(map), SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords) };
             Assert.Multiple(() =>
             {
                 foreach (var type in new[] { BodyPartType.Arm, BodyPartType.Hand, BodyPartType.Leg, BodyPartType.Foot })

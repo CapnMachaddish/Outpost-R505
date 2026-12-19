@@ -55,7 +55,7 @@ public sealed class StructuresTest
 
     private static EntityUid SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var scion = entMan.SpawnEntity("WGMonolithScion", at);
+        var scion = entMan.SpawnAttachedTo("WGMonolithScion", at);
         entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
         entMan.GetComponent<WGMonolithComponent>(scion).Resonance = resonance;
         return scion;
@@ -64,7 +64,7 @@ public sealed class StructuresTest
     /// <summary>Corruption with no Monolith behind it: a tile growths can stand on that never spreads or decays.</summary>
     private static void Corrupt(IEntityManager entMan, EntityCoordinates at)
     {
-        entMan.SpawnEntity("WGCorruption", at);
+        entMan.SpawnAttachedTo("WGCorruption", at);
     }
 
     /// <summary>Stops the Director planning anything of its own so a test can drive one behaviour at a time.</summary>
@@ -202,8 +202,8 @@ public sealed class StructuresTest
             LayDeck(pair, map);
             SpawnScion(entMan, At(map, -20, -20), 40f);
             Corrupt(entMan, At(map, 5, 5));
-            snare = entMan.SpawnEntity("WGTestSnare", At(map, 5, 5));
-            walker = entMan.SpawnEntity("MobHuman", At(map, 5, 5));
+            snare = entMan.SpawnAttachedTo("WGTestSnare", At(map, 5, 5));
+            walker = entMan.SpawnAttachedTo("MobHuman", At(map, 5, 5));
         });
 
         var comp = entMan.GetComponent<WGSnareComponent>(snare);
@@ -247,9 +247,9 @@ public sealed class StructuresTest
             LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
             Corrupt(entMan, At(map, 6, 6));
-            maw = entMan.SpawnEntity("WGRemadeMaw", At(map, 6, 6));
-            victim = entMan.SpawnEntity("MobHuman", At(map, 6, 6));
-            friend = entMan.SpawnEntity("MobHuman", At(map, 7, 6));
+            maw = entMan.SpawnAttachedTo("WGRemadeMaw", At(map, 6, 6));
+            victim = entMan.SpawnAttachedTo("MobHuman", At(map, 6, 6));
+            friend = entMan.SpawnAttachedTo("MobHuman", At(map, 7, 6));
         });
 
         var comp = entMan.GetComponent<WGMawComponent>(maw);
@@ -320,8 +320,8 @@ public sealed class StructuresTest
             LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
             Corrupt(entMan, At(map, 6, 6));
-            maw = entMan.SpawnEntity("WGRemadeMaw", At(map, 6, 6));
-            victim = entMan.SpawnEntity("MobHuman", At(map, 6, 6));
+            maw = entMan.SpawnAttachedTo("WGRemadeMaw", At(map, 6, 6));
+            victim = entMan.SpawnAttachedTo("MobHuman", At(map, 6, 6));
             entMan.GetComponent<WGMawComponent>(maw).BiteEvery = TimeSpan.FromHours(1);
         });
 
@@ -362,8 +362,8 @@ public sealed class StructuresTest
             LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
             Corrupt(entMan, At(map, 6, 6));
-            maw = entMan.SpawnEntity("WGRemadeMaw", At(map, 6, 6));
-            victim = entMan.SpawnEntity("MobHuman", At(map, 6, 6));
+            maw = entMan.SpawnAttachedTo("WGRemadeMaw", At(map, 6, 6));
+            victim = entMan.SpawnAttachedTo("MobHuman", At(map, 6, 6));
         });
 
         var comp = entMan.GetComponent<WGMawComponent>(maw);
@@ -407,8 +407,8 @@ public sealed class StructuresTest
             LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
             Corrupt(entMan, At(map, 6, 6));
-            maw = entMan.SpawnEntity("WGRemadeMaw", At(map, 6, 6));
-            victim = entMan.SpawnEntity("MobHuman", At(map, 6, 6));
+            maw = entMan.SpawnAttachedTo("WGRemadeMaw", At(map, 6, 6));
+            victim = entMan.SpawnAttachedTo("MobHuman", At(map, 6, 6));
         });
 
         var comp = entMan.GetComponent<WGMawComponent>(maw);
@@ -444,8 +444,8 @@ public sealed class StructuresTest
             LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
             Corrupt(entMan, At(map, 6, 6));
-            maw = entMan.SpawnEntity("WGRemadeMaw", At(map, 6, 6));
-            corpse = entMan.SpawnEntity("MobHuman", At(map, 6, 6));
+            maw = entMan.SpawnAttachedTo("WGRemadeMaw", At(map, 6, 6));
+            corpse = entMan.SpawnAttachedTo("MobHuman", At(map, 6, 6));
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
             entMan.GetComponent<WGMawComponent>(maw).BiteEvery = TimeSpan.FromSeconds(0.5);
         });
@@ -482,15 +482,15 @@ public sealed class StructuresTest
             foreach (var y in new[] { 0, -8 })
             {
                 Corrupt(entMan, At(map, 9, y));
-                entMan.SpawnEntity("WallSolid", At(map, 10, y));
+                entMan.SpawnAttachedTo("WallSolid", At(map, 10, y));
             }
 
             cystA = growths.TryBuild(def, At(map, 9, 0), scion, ready: true, pay: false);
             cystB = growths.TryBuild(def, At(map, 9, -8), scion, ready: true, pay: false);
             Assert.That(cystA, Is.Not.Null, "the cyst wouldn't hang on a wall.");
             Assert.That(cystB, Is.Not.Null);
-            front = entMan.SpawnEntity("MobCarp", At(map, 6, 0));
-            side = entMan.SpawnEntity("MobCarp", At(map, 9, -5));
+            front = entMan.SpawnAttachedTo("MobCarp", At(map, 6, 0));
+            side = entMan.SpawnAttachedTo("MobCarp", At(map, 9, -5));
             hit = front;
         });
 
@@ -597,12 +597,12 @@ public sealed class StructuresTest
             LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
             Corrupt(entMan, At(map, 4, 4));
-            harvester = entMan.SpawnEntity("WGRemadeHarvester", At(map, 4, 4));
+            harvester = entMan.SpawnAttachedTo("WGRemadeHarvester", At(map, 4, 4));
             entMan.GetComponent<WGHarvesterComponent>(harvester).WarmUp = TimeSpan.FromSeconds(2);
-            var corpse = entMan.SpawnEntity("MobHuman", At(map, 7, 4));
+            var corpse = entMan.SpawnAttachedTo("MobHuman", At(map, 7, 4));
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
             for (var i = 0; i < 4; i++)
-                entMan.SpawnEntity("FoodBreadPlain", At(map, 5 + i * 0.3f, 7));
+                entMan.SpawnAttachedTo("FoodBreadPlain", At(map, 5 + i * 0.3f, 7));
         });
 
         var comp = entMan.GetComponent<WGHarvesterComponent>(harvester);
@@ -642,9 +642,9 @@ public sealed class StructuresTest
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             Corrupt(entMan, At(map, 3, 0));
-            eye = entMan.SpawnEntity("WGRemadeEye", At(map, 3, 0));
+            eye = entMan.SpawnAttachedTo("WGRemadeEye", At(map, 3, 0));
             // A hunter with a combat target ignores noise. Stay beyond sight but within the eye's 28 m alert.
-            remade = entMan.SpawnEntity("WGRemadeSlasher", At(map, 22, 0));
+            remade = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, 22, 0));
             entMan.System<WGRemadeDirectorSystem>().Enlist(remade, scion);
             var behaviour = entMan.GetComponent<WGRemadeBehaviourComponent>(remade);
             behaviour.NextDrift = TimeSpan.FromDays(1);
@@ -735,7 +735,7 @@ public sealed class StructuresTest
             SpawnCrewman(pair, At(map, 21, 21));
             scion = SpawnScion(entMan, At(map, 0, 0), 60f);
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
-            infector = entMan.SpawnEntity("WGRemadeInfector", At(map, 2, 2));
+            infector = entMan.SpawnAttachedTo("WGRemadeInfector", At(map, 2, 2));
             entMan.System<WGRemadeDirectorSystem>().Enlist(infector, scion);
             entMan.GetComponent<WGRemadeBehaviourComponent>(infector).NextDrift = TimeSpan.FromDays(1);
         });
@@ -791,7 +791,7 @@ public sealed class StructuresTest
             foreach (var proto in new[] { "WGRemadeMaw", "WGRemadeSnare", "WGRemadeLamp", "WGRemadeEye", "WGCorruptionRoot" })
             {
                 Corrupt(entMan, At(map, 4, 4 + i));
-                spawned.Add(entMan.SpawnEntity(proto, At(map, 4, 4 + i)));
+                spawned.Add(entMan.SpawnAttachedTo(proto, At(map, 4, 4 + i)));
                 i += 2;
             }
         });
@@ -836,7 +836,7 @@ public sealed class StructuresTest
         {
             LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, -20, -20), 40f);
-            maw = entMan.SpawnEntity("WGRemadeMaw", At(map, 4, 4));
+            maw = entMan.SpawnAttachedTo("WGRemadeMaw", At(map, 4, 4));
         });
 
         await pair.RunSeconds(3f);
@@ -866,7 +866,7 @@ public sealed class StructuresTest
             crewman = SpawnCrewman(pair, At(map, -18, -18));
             scion = SpawnScion(entMan, At(map, -20, 20), 0f);
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
-            remade = entMan.SpawnEntity("WGRemadeSlasher", At(map, 0, 0));
+            remade = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, 0, 0));
             directors.Enlist(remade, scion);
 
             // What a corpse's examine says about itself.

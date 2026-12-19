@@ -33,7 +33,7 @@ public sealed class XenoParasiteVariantTest
         {
             foreach (var id in new[] { "WGXenoParasiteHardy", "WGXenoParasiteHunterBiter", "WGXenoParasiteHunterInfector" })
             {
-                var hugger = entities.SpawnEntity(id, map.GridCoords);
+                var hugger = entities.SpawnAttachedTo(id, map.GridCoords);
                 var offWeeds = entities.GetComponent<DamageOffWeedsComponent>(hugger).Damage;
                 Assert.That(offWeeds.GetTotal(), Is.EqualTo(FixedPoint2.Zero), $"{id} does not wither off weeds.");
                 var bite = entities.GetComponent<MeleeWeaponComponent>(hugger).Damage;
@@ -59,8 +59,8 @@ public sealed class XenoParasiteVariantTest
 
         await server.WaitAssertion(() =>
         {
-            var hugger = entities.SpawnEntity("WGXenoParasiteHunterBiter", map.GridCoords);
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var hugger = entities.SpawnAttachedTo("WGXenoParasiteHunterBiter", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = entities.GetComponent<XenoParasiteComponent>(hugger);
 
             Assert.That(parasites.Infect((hugger, comp), human, popup: false, force: true), Is.False, "A bite-only hugger refuses to infect.");
@@ -85,12 +85,12 @@ public sealed class XenoParasiteVariantTest
         EntityUid biter = default;
         await server.WaitAssertion(() =>
         {
-            infector = entities.SpawnEntity("WGXenoParasiteHunterInfector", map.GridCoords);
-            biter = entities.SpawnEntity("WGXenoParasiteHunterBiter", map.GridCoords);
+            infector = entities.SpawnAttachedTo("WGXenoParasiteHunterInfector", map.GridCoords);
+            biter = entities.SpawnAttachedTo("WGXenoParasiteHunterBiter", map.GridCoords);
             Assert.That(entities.HasComponent<HTNComponent>(infector), "A fresh hunter has its HTN.");
             Assert.That(entities.HasComponent<HTNComponent>(biter));
 
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = entities.GetComponent<XenoParasiteComponent>(infector);
             Assert.That(parasites.Infect((infector, comp), human, popup: false, force: true), "The infecting hunter hugs a host.");
 

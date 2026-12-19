@@ -21,7 +21,7 @@ namespace Content.Client._WG.TitleScreen;
 /// and holds steady under reduced motion. The row under the pointer glows round its edge. Hidden when the
 /// build carries no test merges or while <see cref="Suppressed"/> is set.
 /// </remarks>
-public sealed class WGTestMergePanel : PanelContainer
+public sealed partial class WGTestMergePanel : PanelContainer
 {
     /// <summary>The heading whose section a folded-open row shows.</summary>
     public const string HowToTestHeading = "How to test";

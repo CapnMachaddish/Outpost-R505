@@ -11,7 +11,7 @@ using PhysicsTransform = Robust.Shared.Physics.Transform;
 namespace Content.Server._WG.Vehicles.Core;
 
 /// <summary>Distance-spaced, cleanable tread marks with a bounded lifetime and global count.</summary>
-public sealed class WGVehicleTrackSystem : EntitySystem
+public sealed partial class WGVehicleTrackSystem : EntitySystem
 {
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private IGameTiming _timing = default!;

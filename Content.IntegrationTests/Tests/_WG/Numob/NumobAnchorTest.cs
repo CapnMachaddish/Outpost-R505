@@ -31,7 +31,7 @@ public sealed class NumobAnchorTest
             NumobTestKit.Floor(pair, map, 10, 10);
 
             var mob = NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 1, 1));
-            var hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 6, 6));
+            var hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 6, 6));
             var comp = entMan.GetComponent<MobSensesComponent>(mob);
             senses.RecordThreat((mob, comp), hostile);
             var entry = comp.Known.Find(known => known.Uid == hostile);

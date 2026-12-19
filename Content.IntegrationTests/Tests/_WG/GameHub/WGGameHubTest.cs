@@ -125,9 +125,9 @@ public sealed class WGGameHubTest
             server.CfgMan.SetCVar(WGGameHubCVars.MaxPrizesPerRound, 2);
 
             var session = server.PlayerMan.Sessions.Single();
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(session, player);
-            var cabinet = server.EntMan.SpawnEntity(Cabinet, map.GridCoords);
+            var cabinet = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords);
             var source = server.EntMan.GetNetEntity(cabinet);
 
             WGGameLevelCompleteEvent Report(int level, int percent)
@@ -196,9 +196,9 @@ public sealed class WGGameHubTest
 
         await server.WaitPost(() =>
         {
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), player);
-            cabinet = server.EntMan.SpawnEntity(Cabinet, map.GridCoords);
+            cabinet = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords);
 
             // No player: this client is the only one connected, and it ignores broadcasts of its own game.
             var broadcast = server.EntMan.EnsureComponent<WGGameBroadcastComponent>(cabinet);
@@ -256,11 +256,11 @@ public sealed class WGGameHubTest
 
         await server.WaitPost(() =>
         {
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), player);
 
-            far = server.EntMan.SpawnEntity(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(8, 0)));
-            near = server.EntMan.SpawnEntity(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
+            far = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(8, 0)));
+            near = server.EntMan.SpawnAttachedTo(Cabinet, map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
 
             foreach (var cabinet in new[] { far, near })
             {
@@ -312,7 +312,7 @@ public sealed class WGGameHubTest
 
         await server.WaitAssertion(() =>
         {
-            var pda = server.EntMan.SpawnEntity("PassengerPDA", map.GridCoords);
+            var pda = server.EntMan.SpawnAttachedTo("PassengerPDA", map.GridCoords);
             var loaders = server.System<CartridgeLoaderSystem>();
             var programs = loaders.GetInstalled(pda).ToList();
 
@@ -335,16 +335,16 @@ public sealed class WGGameHubTest
             var inventory = server.ProtoMan.Index<VendingMachineInventoryPrototype>("WGWolfgateVendInventory");
             Assert.That(inventory.StartingInventory, Does.ContainKey("WGDoomArcadeFlatpack"));
 
-            var flatpack = server.EntMan.SpawnEntity("WGDoomArcadeFlatpack", map.GridCoords);
+            var flatpack = server.EntMan.SpawnAttachedTo("WGDoomArcadeFlatpack", map.GridCoords);
             var entity = server.EntMan.GetComponent<FlatpackComponent>(flatpack).Entity;
             Assert.That(entity?.Id, Is.EqualTo(Cabinet));
 
             Assert.That(inventory.StartingInventory, Does.ContainKey("WGFreedoom2ArcadeFlatpack"));
-            var phase2Pack = server.EntMan.SpawnEntity("WGFreedoom2ArcadeFlatpack", map.GridCoords);
+            var phase2Pack = server.EntMan.SpawnAttachedTo("WGFreedoom2ArcadeFlatpack", map.GridCoords);
             var phase2 = server.EntMan.GetComponent<FlatpackComponent>(phase2Pack).Entity;
             Assert.That(phase2?.Id, Is.EqualTo("WGFreedoom2Arcade"));
 
-            var cabinet = server.EntMan.SpawnEntity("WGFreedoom2Arcade", map.GridCoords);
+            var cabinet = server.EntMan.SpawnAttachedTo("WGFreedoom2Arcade", map.GridCoords);
             Assert.That(server.EntMan.GetComponent<WGGameCabinetComponent>(cabinet).Game, Is.EqualTo(ClientHub.Doom2Game));
         });
 

@@ -107,7 +107,7 @@ public sealed partial class WGCystSystem : EntitySystem
     {
         var cyst = ent.Comp1;
         var direction = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(ent);
-        var bomb = Spawn(cyst.Bomb, Transform(ent).Coordinates.Offset(Vector2.Normalize(direction) * 0.5f));
+        var bomb = SpawnAttachedTo(cyst.Bomb, Transform(ent).Coordinates.Offset(Vector2.Normalize(direction) * 0.5f));
         _gun.ShootProjectile(bomb, direction, Vector2.Zero, ent, null, cyst.BombSpeed);
 
         _audio.PlayPvs(cyst.FireSound, ent);

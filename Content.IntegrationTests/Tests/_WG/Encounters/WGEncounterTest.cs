@@ -718,7 +718,7 @@ public sealed partial class WGEncounterTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             // The war level lives on the sector service entity, which a station's host component brings up.
-            host = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            host = SEntMan.Spawn(null, MapCoordinates.Nullspace);
             SEntMan.AddComponent<Content.Server._NF.SectorServices.StationSectorServiceHostComponent>(host);
 
             var zones = Server.System<WGEncounterZoneSystem>();

@@ -36,7 +36,7 @@ public sealed partial class WGRemadeDirectorSystem
             return false;
         }
 
-        var remade = Spawn(proto, OpenSpotNear(Transform(corpse).Coordinates, LureSpot));
+        var remade = SpawnAttachedTo(proto, OpenSpotNear(Transform(corpse).Coordinates, LureSpot));
         Enlist(remade, ent.Owner);
         PlayDead(remade);
         return true;

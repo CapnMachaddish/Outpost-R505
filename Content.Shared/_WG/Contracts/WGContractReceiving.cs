@@ -17,7 +17,7 @@ public sealed partial class WGContractReceivingComponent : Component
 }
 
 /// <summary>Keeps a receiving crate shut and in place for anyone outside its faction, so delivered goods can't be taken back and sold again.</summary>
-public sealed class WGContractReceivingSystem : EntitySystem
+public sealed partial class WGContractReceivingSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
 

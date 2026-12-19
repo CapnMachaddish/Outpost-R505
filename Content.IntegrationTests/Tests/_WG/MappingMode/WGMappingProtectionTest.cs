@@ -136,16 +136,16 @@ public sealed class WGMappingProtectionTest
             mapSys.SetTiles(grid, grid.Comp, tiles);
             for (var x = -5; x < 0; x++)
             {
-                entMan.SpawnEntity(Wall, new EntityCoordinates(grid, new Vector2(x + 0.5f, -4.5f)));
+                entMan.SpawnAttachedTo(Wall, new EntityCoordinates(grid, new Vector2(x + 0.5f, -4.5f)));
             }
 
             bObserver = b.AttachedEntity!.Value;
             xformSys.SetCoordinates(bObserver, new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
-            adminGhost = entMan.SpawnEntity("AdminObserver", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
-            detached = entMan.SpawnEntity(WGMappingModeSystem.ObserverPrototype,
+            adminGhost = entMan.SpawnAttachedTo("AdminObserver", new EntityCoordinates(grid, new Vector2(2.5f, 1.5f)));
+            detached = entMan.SpawnAttachedTo(WGMappingModeSystem.ObserverPrototype,
                 new EntityCoordinates(grid, new Vector2(3.5f, 1.5f)));
-            var carried = entMan.SpawnEntity("WGMappingProtectTestItem", new EntityCoordinates(bObserver, Vector2.Zero));
-            body = entMan.SpawnEntity("WGMappingProtectTestBody", new EntityCoordinates(grid, new Vector2(-2.5f, 1.5f)));
+            var carried = entMan.SpawnAttachedTo("WGMappingProtectTestItem", new EntityCoordinates(bObserver, Vector2.Zero));
+            body = entMan.SpawnAttachedTo("WGMappingProtectTestBody", new EntityCoordinates(grid, new Vector2(-2.5f, 1.5f)));
             var mind = mindSys.CreateMind(null);
             mindSys.TransferTo(mind, body);
             targets.AddRange(new[] { bObserver, adminGhost, detached, carried, body });
@@ -160,7 +160,7 @@ public sealed class WGMappingProtectionTest
                 Send(new RequestEraseEntityEvent { Entity = entMan.GetNetEntity(target) });
             }
 
-            var item = entMan.SpawnEntity("WGMappingProtectTestItem", new EntityCoordinates(grid, new Vector2(0.5f, -2.5f)));
+            var item = entMan.SpawnAttachedTo("WGMappingProtectTestItem", new EntityCoordinates(grid, new Vector2(0.5f, -2.5f)));
             Send(new RequestEraseEntityEvent { Entity = entMan.GetNetEntity(item) });
             Assert.That(entMan.Deleted(item), Is.True, "An ordinary entity is erased.");
 

@@ -48,7 +48,7 @@ public sealed class WGFeedbackBatch1121FollowTest
                     maps.SetTile(hull.Owner, hull.Comp, new Vector2i(x, y), plating);
 
                 // Took off on the ground, then the ship carried it two levels up.
-                early = em.SpawnEntity("MobAvali", new EntityCoordinates(hull.Owner, new Vector2(1.5f, 1.5f)));
+                early = em.SpawnAttachedTo("MobAvali", new EntityCoordinates(hull.Owner, new Vector2(1.5f, 1.5f)));
                 Assert.That(flight.TryActivateFlight(early), Is.True);
                 Assert.That(em.GetComponent<CEZFlyerComponent>(early).TargetMapHeight, Is.EqualTo(0));
 
@@ -58,7 +58,7 @@ public sealed class WGFeedbackBatch1121FollowTest
                 Assert.That(em.GetComponent<CEZPhysicsComponent>(early).CurrentZLevel, Is.EqualTo(2));
 
                 // Took off aboard, up there.
-                late = em.SpawnEntity("MobAvali", new EntityCoordinates(hull.Owner, new Vector2(3.5f, 3.5f)));
+                late = em.SpawnAttachedTo("MobAvali", new EntityCoordinates(hull.Owner, new Vector2(3.5f, 3.5f)));
                 Assert.That(flight.TryActivateFlight(late), Is.True);
 
                 // Both step off the hull into open air.

@@ -3,7 +3,7 @@ using Content.Shared._WG.Xenonids.Hive;
 namespace Content.Shared._WG.Xenonids.HiveHeart;
 
 /// <summary>Works out the weed regen multiplier a xeno gets from nearby <see cref="WGHiveHeartComponent"/>s.</summary>
-public sealed class WGHiveHeartSystem : EntitySystem
+public sealed partial class WGHiveHeartSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

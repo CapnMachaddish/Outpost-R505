@@ -15,7 +15,7 @@ namespace Content.Server._WG.LogInvestigator;
 /// wglogs [round N] [player GUID|username]... [entity ID]... [text WORDS...]: opens the log investigator filled in.
 /// </summary>
 [AdminCommand(AdminFlags.Logs)]
-public sealed class WGLogsCommand : LocalizedEntityCommands
+public sealed partial class WGLogsCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private GameTicker _ticker = default!;
@@ -69,7 +69,7 @@ public sealed class WGLogsCommand : LocalizedEntityCommands
 
 /// <summary>wginvestigate KEY: opens the investigator on an ahelp ticket, with its encounter report.</summary>
 [AdminCommand(AdminFlags.Logs)]
-public sealed class WGInvestigateCommand : LocalizedEntityCommands
+public sealed partial class WGInvestigateCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private AHelpTicketSystem _tickets = default!;

@@ -226,7 +226,7 @@ public sealed class WGHullRetireTest
             var xforms = entMan.System<SharedTransformSystem>();
             xforms.SetMapCoordinates(hull, new MapCoordinates(new Vector2(3000f, 0f), map.MapId));
 
-            ghost = entMan.SpawnEntity("MobObserver", new EntityCoordinates(hull, new Vector2(0.5f, 0.5f)));
+            ghost = entMan.SpawnAttachedTo("MobObserver", new EntityCoordinates(hull, new Vector2(0.5f, 0.5f)));
             players.SetAttachedEntity(players.Sessions.First(), ghost);
             entMan.System<WGHullRetireSystem>().Retire(hull);
         });
@@ -252,7 +252,7 @@ public sealed class WGHullRetireTest
         var coords = new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f));
         for (var i = 0; i < crates; i++)
         {
-            entMan.SpawnEntity(Crate, coords);
+            entMan.SpawnAttachedTo(Crate, coords);
         }
 
         return grid.Owner;

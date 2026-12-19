@@ -69,15 +69,15 @@ public sealed class LuggageTugTest
                 }
             }
 
-            rig.Tug = entMan.SpawnEntity("WGLuggageTug", new EntityCoordinates(map.Grid.Owner, StartX, StartY));
-            rig.Driver = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, StartX, StartY));
+            rig.Tug = entMan.SpawnAttachedTo("WGLuggageTug", new EntityCoordinates(map.Grid.Owner, StartX, StartY));
+            rig.Driver = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, StartX, StartY));
             // The test map has no air; the rider's health is about the tug, not the vacuum.
             entMan.RemoveComponent<Content.Server.Atmos.Components.BarotraumaComponent>(rig.Driver);
             entMan.RemoveComponent<Content.Server.Body.Components.RespiratorComponent>(rig.Driver);
 
             for (var i = 1; i <= 6; i++)
             {
-                rig.Trolleys.Add(entMan.SpawnEntity("WGLuggageTrolley", new EntityCoordinates(map.Grid.Owner, StartX, StartY + i)));
+                rig.Trolleys.Add(entMan.SpawnAttachedTo("WGLuggageTrolley", new EntityCoordinates(map.Grid.Owner, StartX, StartY + i)));
             }
         });
         await server.WaitRunTicks(5);
@@ -226,7 +226,7 @@ public sealed class LuggageTugTest
 
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, StartX, StartY - 6f));
+            entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, StartX, StartY - 6f));
         });
         await Ride(pair, rig);
 
@@ -275,7 +275,7 @@ public sealed class LuggageTugTest
         {
             // A wall across the grid five tiles behind the tug.
             for (var x = -10; x < 20; x++)
-                entMan.SpawnEntity("WallSolid", new EntityCoordinates(rig.Map.Grid.Owner, x + 0.5f, StartY + 5f));
+                entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(rig.Map.Grid.Owner, x + 0.5f, StartY + 5f));
         });
         await server.WaitAssertion(() =>
         {
@@ -316,9 +316,9 @@ public sealed class LuggageTugTest
         await server.WaitAssertion(() =>
         {
             var tugs = server.System<WGTugSystem>();
-            var beside = entMan.SpawnEntity("WGLuggageTrolley", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY));
-            var inFront = entMan.SpawnEntity("WGLuggageTrolley", new EntityCoordinates(rig.Map.Grid.Owner, StartX, StartY - 1f));
-            var askew = entMan.SpawnEntity("WGLuggageTrolley", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 0.8f, StartY + 1f));
+            var beside = entMan.SpawnAttachedTo("WGLuggageTrolley", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY));
+            var inFront = entMan.SpawnAttachedTo("WGLuggageTrolley", new EntityCoordinates(rig.Map.Grid.Owner, StartX, StartY - 1f));
+            var askew = entMan.SpawnAttachedTo("WGLuggageTrolley", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 0.8f, StartY + 1f));
 
             using (Assert.EnterMultipleScope())
             {
@@ -424,8 +424,8 @@ public sealed class LuggageTugTest
 
             xforms.SetWorldPositionRotation(other.Owner, xforms.GetWorldPosition(home) + new Vector2(0f, -56f), xforms.GetWorldRotation(home));
 
-            dock = entMan.SpawnEntity(null, new EntityCoordinates(home, StartX, -14.5f));
-            otherDock = entMan.SpawnEntity(null, new EntityCoordinates(other.Owner, StartX, 39.5f));
+            dock = entMan.SpawnAttachedTo(null, new EntityCoordinates(home, StartX, -14.5f));
+            otherDock = entMan.SpawnAttachedTo(null, new EntityCoordinates(other.Owner, StartX, 39.5f));
             entMan.AddComponent<DockingComponent>(dock).DockedWith = otherDock;
             entMan.AddComponent<DockingComponent>(otherDock).DockedWith = dock;
 
@@ -540,7 +540,7 @@ public sealed class LuggageTugTest
             tug.Comp.Trail.Clear();
             tug.Comp.Trail.Add(new Vector2(StartX + 2f, StartY));
             tug.Comp.Trail.Add(Local(pair, rig.Tug));
-            wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY));
+            wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY));
         });
         await server.WaitRunTicks(3);
 
@@ -584,8 +584,8 @@ public sealed class LuggageTugTest
         await server.WaitAssertion(() =>
         {
             Assert.That(server.System<WGTugSystem>().TryCouple(Tug(pair, rig), Trolley(pair, trolleyUid)), Is.True);
-            user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY + 1f));
-            crate = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY + 2f));
+            user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY + 1f));
+            crate = entMan.SpawnAttachedTo("CrateGeneric", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1f, StartY + 2f));
             entMan.RemoveComponent<Content.Server.Atmos.Components.BarotraumaComponent>(user);
             entMan.RemoveComponent<Content.Server.Body.Components.RespiratorComponent>(user);
         });
@@ -665,9 +665,9 @@ public sealed class LuggageTugTest
         {
             var tugs = server.System<WGTugSystem>();
             var trolley = Trolley(pair, rig.Trolleys[0]);
-            var crate = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1, StartY + 1));
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1, StartY + 2));
-            var locker = entMan.SpawnEntity("LockerFreezer", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 2, StartY + 2));
+            var crate = entMan.SpawnAttachedTo("CrateGeneric", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1, StartY + 1));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1, StartY + 2));
+            var locker = entMan.SpawnAttachedTo("LockerFreezer", new EntityCoordinates(rig.Map.Grid.Owner, StartX + 2, StartY + 2));
 
             using (Assert.EnterMultipleScope())
             {
@@ -676,7 +676,7 @@ public sealed class LuggageTugTest
                 Assert.That(tugs.TryLoad(trolley, crate), Is.True, "The crate did not strap on.");
                 foreach (var (proto, i) in new[] { ("TradeGoodSupplies", 1), ("CrateTradeSecureNormal", 2), ("CrateTradeContrabandSecureUnderground", 3) })
                 {
-                    var trade = entMan.SpawnEntity(proto, new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1, StartY + 1 + i));
+                    var trade = entMan.SpawnAttachedTo(proto, new EntityCoordinates(rig.Map.Grid.Owner, StartX + 1, StartY + 1 + i));
                     Assert.That(tugs.TryLoad(Trolley(pair, rig.Trolleys[i]), trade), Is.True, $"A {proto} did not strap on.");
                 }
                 Assert.That(trolley.Comp.Cargo!.ContainedEntity, Is.EqualTo(crate));
@@ -711,8 +711,8 @@ public sealed class LuggageTugTest
         await server.WaitAssertion(() =>
         {
             user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
-            held = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
-            tool = entMan.SpawnEntity("Crowbar", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            held = entMan.SpawnAttachedTo("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            tool = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
         });
         await server.WaitRunTicks(2);
 
@@ -760,8 +760,8 @@ public sealed class LuggageTugTest
         await server.WaitAssertion(() =>
         {
             user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
-            held = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
-            loaded = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(grid, StartX + 1f, StartY + 3f));
+            held = entMan.SpawnAttachedTo("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            loaded = entMan.SpawnAttachedTo("CrateGeneric", new EntityCoordinates(grid, StartX + 1f, StartY + 3f));
             Assert.That(tugs.TryLoad(Trolley(pair, rig.Trolleys[1]), loaded), Is.True, "Test setup: the crate did not strap on.");
             Assert.That(tugs.TryCouple(Tug(pair, rig), Trolley(pair, rig.Trolleys[0])), Is.True, "Test setup: the trolley did not couple.");
             Assert.That(hands.TryPickup(user, held), Is.True, "Test setup: the user could not pick up the trade good.");
@@ -806,7 +806,7 @@ public sealed class LuggageTugTest
         {
             user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
             other = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
-            held = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            held = entMan.SpawnAttachedTo("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
         });
         await server.WaitRunTicks(2);
 
@@ -844,8 +844,8 @@ public sealed class LuggageTugTest
         await server.WaitAssertion(() =>
         {
             user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
-            crate = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
-            good = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1.5f, StartY + 3.5f));
+            crate = entMan.SpawnAttachedTo("CrateGeneric", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            good = entMan.SpawnAttachedTo("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1.5f, StartY + 3.5f));
         });
         await server.WaitRunTicks(2);
 
@@ -924,7 +924,7 @@ public sealed class LuggageTugTest
         await server.WaitAssertion(() =>
         {
             user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
-            crate = entMan.SpawnEntity("CrateGeneric", new EntityCoordinates(grid, StartX + 2f, StartY + 1f));
+            crate = entMan.SpawnAttachedTo("CrateGeneric", new EntityCoordinates(grid, StartX + 2f, StartY + 1f));
         });
         await server.WaitRunTicks(2);
 
@@ -1019,8 +1019,8 @@ public sealed class LuggageTugTest
         await server.WaitAssertion(() =>
         {
             user = SpawnHolder(pair, new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
-            crate = entMan.SpawnEntity("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
-            tool = entMan.SpawnEntity("Crowbar", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
+            crate = entMan.SpawnAttachedTo("TradeGoodSupplies", new EntityCoordinates(grid, StartX + 1f, StartY + 2f));
+            tool = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(grid, StartX + 1f, StartY + 1f));
             Assert.That(tugs.TryLoad(Trolley(pair, rig.Trolleys[0]), crate), Is.True, "Test setup: the trade good did not strap on.");
         });
         await server.WaitRunTicks(2);
@@ -1056,7 +1056,7 @@ public sealed class LuggageTugTest
     private static EntityUid SpawnHolder(TestPair pair, EntityCoordinates coordinates)
     {
         var entMan = pair.Server.EntMan;
-        var mob = entMan.SpawnEntity("MobHuman", coordinates);
+        var mob = entMan.SpawnAttachedTo("MobHuman", coordinates);
         entMan.RemoveComponent<Content.Server.Atmos.Components.BarotraumaComponent>(mob);
         entMan.RemoveComponent<Content.Server.Body.Components.RespiratorComponent>(mob);
         return mob;

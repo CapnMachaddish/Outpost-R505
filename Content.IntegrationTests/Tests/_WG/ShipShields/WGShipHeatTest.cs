@@ -43,7 +43,7 @@ public sealed class WGShipHeatTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var timing = pair.Server.ResolveDependency<IGameTiming>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);
@@ -108,11 +108,11 @@ public sealed class WGShipHeatTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var controls = entities.System<WGShipShieldShuntSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             system.Update(1.5f);
             Assert.That(emitter.Shield, Is.Not.Null);
             Assert.That(emitter.UnpoweredBonus, Is.GreaterThan(1f));
@@ -170,7 +170,7 @@ public sealed class WGShipHeatTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var timing = pair.Server.ResolveDependency<IGameTiming>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);
@@ -191,7 +191,7 @@ public sealed class WGShipHeatTest
             Assert.That(system.WantsWolfgateNpcVent(grid, true), Is.True, "With the field already down it has nothing to lose.");
             Assert.That(system.SetWolfgateShieldEnabled(grid, true), Is.True);
 
-            var pilot = entities.SpawnEntity(null, map.GridCoords);
+            var pilot = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.AddComponent<ShipSteererComponent>(pilot);
             // The crews are asked once a second.
             system.Update(1.01f);
@@ -212,15 +212,15 @@ public sealed class WGShipHeatTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var timing = pair.Server.ResolveDependency<IGameTiming>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);
             Assert.That(emitter.Shield, Is.Not.Null);
             var capacity = system.GetWolfgateShipHeat(grid).Capacity;
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
-            var pilot = entities.SpawnEntity(null, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
+            var pilot = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.AddComponent<ShipSteererComponent>(pilot);
             entities.AddComponent<ShipTargetingComponent>(pilot).Target = map.GridCoords;
 
@@ -261,7 +261,7 @@ public sealed class WGShipHeatTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);
@@ -271,7 +271,7 @@ public sealed class WGShipHeatTest
             var rate = cost.HitHeat;
             Assert.That(rate, Is.EqualTo(WGShipShieldEffects.HitHeat).And.GreaterThan(0f).And.LessThan(1f));
 
-            var beam = entities.SpawnEntity(null, map.GridCoords);
+            var beam = entities.SpawnAttachedTo(null, map.GridCoords);
             var damage = entities.EnsureComponent<HitscanBasicDamageComponent>(beam);
             damage.Damage = new DamageSpecifier();
             damage.Damage.DamageDict.Add("Heat", FixedPoint2.New(1000));
@@ -310,7 +310,7 @@ public sealed class WGShipHeatTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(emitterUid);
             power.Powered = true;
@@ -346,7 +346,7 @@ public sealed class WGShipHeatTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorPOI", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorPOI", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             Assert.That(entities.HasComponent<WGShipShieldCostComponent>(emitterUid), Is.False);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
@@ -362,11 +362,11 @@ public sealed class WGShipHeatTest
             Assert.That(system.WolfgateHullCooling(emitterUid), Is.Zero, "An outpost's hull adds no cooling of its own.");
             Assert.That(system.StartWolfgateVent(grid), Is.False, "An outpost's generator has no vent.");
 
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var (round, _) = Round(pair.Server.ResolveDependency<IPrototypeManager>(), entities.ComponentFactory);
             var before = Heat(entities, grid);
-            Fire(entities, gun, user, entities.SpawnEntity(round, map.GridCoords));
+            Fire(entities, gun, user, entities.SpawnAttachedTo(round, map.GridCoords));
             Assert.That(Heat(entities, grid), Is.EqualTo(before), "An outpost's guns don't heat it.");
             SetHeat(entities, emitterUid, system.GetWolfgateShipHeat(grid).Capacity * 0.99f);
             Assert.That(Refused(entities, gun, user), Is.False, "An outpost never holds its guns for heat.");
@@ -385,14 +385,14 @@ public sealed class WGShipHeatTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var controls = entities.System<WGShipShieldShuntSystem>();
-            var emitterUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             Assert.That(entities.HasComponent<FireControllableComponent>(gun), Is.True);
             var (round, damage) = Round(pair.Server.ResolveDependency<IPrototypeManager>(), entities.ComponentFactory);
-            var cartridge = entities.SpawnEntity(round, map.GridCoords);
+            var cartridge = entities.SpawnAttachedTo(round, map.GridCoords);
 
             Fire(entities, gun, user, cartridge);
             var hull = entities.GetComponent<WGShipHeatComponent>(grid);
@@ -463,7 +463,7 @@ public sealed class WGShipHeatTest
             system.AddWolfgateShipHeat(grid, hull.BareCapacity * 2f);
             Assert.That(hull.Heat, Is.EqualTo(hull.BareCapacity), "A bare hull never holds more than its capacity.");
 
-            var emitterUid = entities.SpawnEntity("WGShieldGeneratorDeflector", map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo("WGShieldGeneratorDeflector", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);
@@ -474,11 +474,11 @@ public sealed class WGShipHeatTest
             Assert.That(system.GetWolfgateShipHeat(grid).Capacity, Is.EqualTo(hull.Capacity +
                 WGShipShieldEffects.EffectiveCapacity(emitter.DamageLimit, emitter.MaxDraw, emitter.PowerModifier, emitter.DamageExp)).Within(0.01f),
                 "An installed generator takes the built-in sink's place.");
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var (round, shot) = Round(pair.Server.ResolveDependency<IPrototypeManager>(), entities.ComponentFactory);
             var before = Heat(entities, grid);
-            Fire(entities, gun, user, entities.SpawnEntity(round, map.GridCoords));
+            Fire(entities, gun, user, entities.SpawnAttachedTo(round, map.GridCoords));
             Assert.That(Heat(entities, grid) - before, Is.EqualTo(shot * hull.FireHeat).Within(0.01f), "A deflector's ship heats from its guns like any other.");
             SetHeat(entities, emitterUid, system.GetWolfgateShipHeat(grid).Capacity * 0.99f);
             Assert.That(Refused(entities, gun, user), Is.True, "Too hot, a deflector's ship holds its guns too.");
@@ -497,10 +497,10 @@ public sealed class WGShipHeatTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var controls = entities.System<WGShipShieldShuntSystem>();
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var (round, damage) = Round(pair.Server.ResolveDependency<IPrototypeManager>(), entities.ComponentFactory);
-            var cartridge = entities.SpawnEntity(round, map.GridCoords);
+            var cartridge = entities.SpawnAttachedTo(round, map.GridCoords);
 
             Assert.That(Refused(entities, gun, user), Is.False);
             Fire(entities, gun, user, cartridge);
@@ -535,9 +535,9 @@ public sealed class WGShipHeatTest
         {
             var entities = pair.Server.EntMan;
             var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
-            var gun = entities.SpawnEntity("WeaponTurretHydra", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
-            var shell = entities.SpawnEntity("220mmBulletHE", map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretHydra", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
+            var shell = entities.SpawnAttachedTo("220mmBulletHE", map.GridCoords);
             var explosive = entities.GetComponent<ExplosiveComponent>(shell);
             var perIntensity = (float) prototypes.Index<ExplosionPrototype>(explosive.ExplosionType).DamagePerIntensity.GetTotal();
             var hit = (float) entities.GetComponent<ProjectileComponent>(shell).Damage.GetTotal();
@@ -597,7 +597,7 @@ public sealed class WGShipHeatTest
             var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
             foreach (var id in new[] { "ShieldGeneratorSmall", "ShieldGeneratorMedium", "ShieldGenerator", "ShieldGeneratorTSFCapital", "WGShieldGeneratorDeflector" })
             {
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryGetComponent<ShipShieldEmitterComponent>(out var emitter, entities.ComponentFactory), Is.True);
+                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<ShipShieldEmitterComponent>(out var emitter, entities.ComponentFactory), Is.True);
                 var stats = WGShipShieldEffects.EffectiveCapacity(emitter!.DamageLimit, emitter.MaxDraw, emitter.PowerModifier, emitter.DamageExp);
                 Assert.That(stats / emitter.HealPerSecond, Is.GreaterThan(hull.CoolSeconds / WGShipShieldEffects.FieldDownCooling),
                     $"{id} sheds a full load slower than a bare hull.");
@@ -619,7 +619,7 @@ public sealed class WGShipHeatTest
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
             var timing = pair.Server.ResolveDependency<IGameTiming>();
-            var emitterUid = entities.SpawnEntity(generator, map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo(generator, map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ApcPowerReceiverComponent>(emitterUid).Powered = true;
             system.Update(1.5f);
@@ -703,7 +703,7 @@ public sealed class WGShipHeatTest
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
             var system = entities.System<ShipShieldsSystem>();
-            var activeUid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var activeUid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var active = entities.GetComponent<ShipShieldEmitterComponent>(activeUid);
             entities.GetComponent<ApcPowerReceiverComponent>(activeUid).Powered = true;
             system.Update(1.5f);
@@ -763,33 +763,33 @@ public sealed class WGShipHeatTest
             var entities = pair.Server.EntMan;
             var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
             var grid = map.Grid.Owner;
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
             var (round, damage) = Round(prototypes, entities.ComponentFactory);
             var own = entities.AddComponent<WGShipGunHeatComponent>(gun);
             own.DamageShare = 0.1f;
             Assert.That(entities.EnsureComponent<WGShipHeatComponent>(grid).FireHeat, Is.Not.EqualTo(own.DamageShare));
 
-            Fire(entities, gun, user, entities.SpawnEntity(round, map.GridCoords));
+            Fire(entities, gun, user, entities.SpawnAttachedTo(round, map.GridCoords));
             Assert.That(Heat(entities, grid), Is.EqualTo(damage * 0.1f).Within(0.01f), "A gun with its own share heats by that, not the hull's.");
 
             own.HeatPerShot = 7f;
             var before = Heat(entities, grid);
-            Fire(entities, gun, user, entities.SpawnEntity(round, map.GridCoords));
+            Fire(entities, gun, user, entities.SpawnAttachedTo(round, map.GridCoords));
             Assert.That(Heat(entities, grid) - before, Is.EqualTo(7f).Within(0.01f), "A gun's own heat per shot wins over any share.");
 
             // The Polaris guns carry their own heat; the Flutter, a Phalanx child, sets its own instead of the PD value.
             foreach (var (id, heat) in new[] { ("WeaponLaserTurretL1Phalanx", 3f), ("WeaponTurretAk820", 140f), ("WeaponTurretAk800", 140f),
                          ("WeaponTurretHades", 1500f), ("WGAsfTurretFlutter", 62.5f) })
             {
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryGetComponent<WGShipGunHeatComponent>(out var set, entities.ComponentFactory), Is.True, id);
+                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<WGShipGunHeatComponent>(out var set, entities.ComponentFactory), Is.True, id);
                 Assert.That(set!.HeatPerShot, Is.EqualTo(heat), id);
             }
 
             // Rapid-fire cannons heat at a lower share of their damage.
             foreach (var id in new[] { "WeaponTurretRAC30", "WeaponTurretAC-35" })
             {
-                Assert.That(prototypes.Index<EntityPrototype>(id).TryGetComponent<WGShipGunHeatComponent>(out var set, entities.ComponentFactory), Is.True, id);
+                Assert.That(prototypes.Index<EntityPrototype>(id).TryComp<WGShipGunHeatComponent>(out var set, entities.ComponentFactory), Is.True, id);
                 Assert.That(set!.DamageShare, Is.EqualTo(0.15f), id);
                 Assert.That(set.HeatPerShot, Is.Null, id);
             }
@@ -808,17 +808,17 @@ public sealed class WGShipHeatTest
         {
             var entities = pair.Server.EntMan;
             var grid = map.Grid.Owner;
-            var gun = entities.SpawnEntity("WeaponTurretL85Autocannon", map.GridCoords);
-            var user = entities.SpawnEntity(null, map.GridCoords);
-            var cartridge = entities.SpawnEntity(missile, map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponTurretL85Autocannon", map.GridCoords);
+            var user = entities.SpawnAttachedTo(null, map.GridCoords);
+            var cartridge = entities.SpawnAttachedTo(missile, map.GridCoords);
             var shot = entities.GetComponent<CartridgeAmmoComponent>(cartridge).Prototype;
-            Assert.That(pair.Server.ResolveDependency<IPrototypeManager>().Index(shot).TryGetComponent<WGShipMissileComponent>(out _, entities.ComponentFactory),
+            Assert.That(pair.Server.ResolveDependency<IPrototypeManager>().Index(shot).TryComp<WGShipMissileComponent>(out _, entities.ComponentFactory),
                 Is.True, $"{shot} is marked as a missile.");
 
             Fire(entities, gun, user, cartridge);
             Assert.That(Heat(entities, grid), Is.Zero, "A ship's own missiles add no heat.");
             var (round, _) = Round(pair.Server.ResolveDependency<IPrototypeManager>(), entities.ComponentFactory);
-            Fire(entities, gun, user, entities.SpawnEntity(round, map.GridCoords));
+            Fire(entities, gun, user, entities.SpawnAttachedTo(round, map.GridCoords));
             Assert.That(Heat(entities, grid), Is.GreaterThan(0f), "Its guns still do.");
         });
         await pair.CleanReturnAsync();
@@ -829,10 +829,10 @@ public sealed class WGShipHeatTest
     {
         foreach (var prototype in prototypes.EnumeratePrototypes<EntityPrototype>().OrderBy(p => p.ID))
         {
-            if (prototype.Abstract || !prototype.TryGetComponent<CartridgeAmmoComponent>(out var cartridge, factory) ||
+            if (prototype.Abstract || !prototype.TryComp<CartridgeAmmoComponent>(out var cartridge, factory) ||
                 !prototypes.TryIndex<EntityPrototype>(cartridge.Prototype, out var round) ||
-                round.TryGetComponent<ExplosiveComponent>(out _, factory) || round.TryGetComponent<ProjectileSpreadComponent>(out _, factory) ||
-                !round.TryGetComponent<ProjectileComponent>(out var projectile, factory))
+                round.TryComp<ExplosiveComponent>(out _, factory) || round.TryComp<ProjectileSpreadComponent>(out _, factory) ||
+                !round.TryComp<ProjectileComponent>(out var projectile, factory))
                 continue;
             var damage = (float) projectile.Damage.GetTotal();
             // Heavy enough that one shot's heat shows against a generator's capacity.

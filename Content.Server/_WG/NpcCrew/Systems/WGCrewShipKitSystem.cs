@@ -130,7 +130,7 @@ public sealed partial class WGCrewShipKitSystem : EntitySystem
         if (proto is not { } id || _inventory.TryGetSlotEntity(mob, slot, out _))
             return;
 
-        var item = Spawn(id, coordinates);
+        var item = SpawnAttachedTo(id, coordinates);
         if (!_inventory.TryEquip(mob, item, slot, silent: true, force: true))
             QueueDel(item);
     }
@@ -138,7 +138,7 @@ public sealed partial class WGCrewShipKitSystem : EntitySystem
     /// <summary>Puts a spawned item in the bag on its back, or deletes it when there is no room.</summary>
     private void Stow(EntityUid mob, EntProtoId proto, EntityCoordinates coordinates)
     {
-        var item = Spawn(proto, coordinates);
+        var item = SpawnAttachedTo(proto, coordinates);
         if (!Bag(mob, item))
             QueueDel(item);
     }

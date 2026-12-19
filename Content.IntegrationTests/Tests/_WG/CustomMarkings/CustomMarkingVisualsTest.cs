@@ -73,7 +73,7 @@ public sealed class CustomMarkingVisualsTest
                 new(Hash, CustomMarkingPlacement.Hair),
             });
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             entMan.System<HumanoidAppearanceSystem>().LoadProfile(doll, profile);
 
             var sprite = new Entity<SpriteComponent>(doll, entMan.GetComponent<SpriteComponent>(doll));
@@ -168,7 +168,7 @@ public sealed class CustomMarkingVisualsTest
             resources.Store(GlowHash, glowing.ToPng(), glow: glowing.Glow);
 
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             entMan.System<HumanoidAppearanceSystem>().LoadProfile(doll, profile);
 
             var sprite = new Entity<SpriteComponent>(doll, entMan.GetComponent<SpriteComponent>(doll));

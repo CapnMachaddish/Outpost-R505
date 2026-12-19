@@ -47,7 +47,7 @@ public sealed class WolfmedWoundLadderTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(body, BodyPartType.Arm);
             var leg = Part(body, BodyPartType.Leg);
 
@@ -74,7 +74,7 @@ public sealed class WolfmedWoundLadderTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(body, BodyPartType.Arm);
             var torso = Part(body, BodyPartType.Torso);
 
@@ -100,7 +100,7 @@ public sealed class WolfmedWoundLadderTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(body, BodyPartType.Arm);
             var shrapnel = Create(arm, "WGWolfmedShrapnelWound", 20)!.Value;
             SEntMan.System<WolfmedEmbeddedObjectSystem>().Add(shrapnel, "WGWolfmedShrapnelFragment", 2, 5);
@@ -124,7 +124,7 @@ public sealed class WolfmedWoundLadderTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso);
             var arm = Part(body, BodyPartType.Arm);
 
@@ -170,7 +170,7 @@ public sealed class WolfmedWoundLadderTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(body, BodyPartType.Arm);
             Create(arm, "SlashWound", 40);
             Create(arm, "WGWolfmedArterialBleedWound", 30);
@@ -189,8 +189,8 @@ public sealed class WolfmedWoundLadderTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(body, BodyPartType.Arm);
             var head = Part(body, BodyPartType.Head);
             var routing = SEntMan.System<WoundDamageRoutingSystem>();
@@ -236,7 +236,7 @@ public sealed class WolfmedWoundLadderTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var pain = SEntMan.System<PainSystem>();
             pain.SetPain(Part(body, BodyPartType.Leg), FixedPoint2.New(20));
             pain.SetPain(Part(body, BodyPartType.Torso), FixedPoint2.New(60));

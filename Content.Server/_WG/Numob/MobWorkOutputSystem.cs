@@ -3,7 +3,7 @@ using Robust.Shared.Map;
 namespace Content.Server._WG.Numob;
 
 /// <summary>Spawns a work post's output when a worker finishes a visit there.</summary>
-public sealed class MobWorkOutputSystem : EntitySystem
+public sealed partial class MobWorkOutputSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
 
@@ -28,6 +28,6 @@ public sealed class MobWorkOutputSystem : EntitySystem
                 return;
         }
 
-        Spawn(ent.Comp.Spawn, coordinates);
+        SpawnAttachedTo(ent.Comp.Spawn, coordinates);
     }
 }

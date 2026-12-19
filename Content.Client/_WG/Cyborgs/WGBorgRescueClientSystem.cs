@@ -11,7 +11,7 @@ using Robust.Client.Graphics;
 namespace Content.Client._WG.Cyborgs;
 
 /// <summary>Offsets buckled passengers according to the carrier and camera direction.</summary>
-public sealed class WGBorgRescueClientSystem : EntitySystem
+public sealed partial class WGBorgRescueClientSystem : EntitySystem
 {
     private const float BackViewPatientLift = 0.4f;
     private const float SideViewPatientLift = 0.2f;

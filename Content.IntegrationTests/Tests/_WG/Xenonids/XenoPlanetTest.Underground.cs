@@ -53,12 +53,12 @@ public sealed partial class XenoPlanetTest
             second = two!.Value;
             onSurface = up!.Value;
 
-            traveller = entities.SpawnEntity("CMXenoDrone", planet.At(centre + new Vector2i(-2, 0)));
+            traveller = entities.SpawnAttachedTo("CMXenoDrone", planet.At(centre + new Vector2i(-2, 0)));
             SetHive(planet, hive, traveller);
             var container = containers.EnsureContainer<Container>(first, XenoTunnelComponent.ContainedMobsContainerId);
             Assert.That(containers.Insert(traveller, container), "The drone enters the tunnel.");
 
-            burrower = entities.SpawnEntity("CMXenoBurrower", planet.At(centre));
+            burrower = entities.SpawnAttachedTo("CMXenoBurrower", planet.At(centre));
             SetHive(planet, hive, burrower);
             var burrowed = new BurrowedEvent(true);
             entities.EventBus.RaiseLocalEvent(burrower, ref burrowed, false);
@@ -122,12 +122,12 @@ public sealed partial class XenoPlanetTest
         await server.WaitPost(() =>
         {
             var hive = SpawnHive(planet);
-            queen = entities.SpawnEntity("CMXenoQueen", planet.At(centre));
+            queen = entities.SpawnAttachedTo("CMXenoQueen", planet.At(centre));
             SetHive(planet, hive, queen);
 
             for (var step = 0; step <= 4; step++)
             {
-                SetHive(planet, hive, entities.SpawnEntity("XenoWeedsSource", planet.At(centre + new Vector2i(step * 3, 0))));
+                SetHive(planet, hive, entities.SpawnAttachedTo("XenoWeedsSource", planet.At(centre + new Vector2i(step * 3, 0))));
             }
 
             entities.System<MindSystem>().TransferTo(entities.System<MindSystem>().GetOrCreateMind(session.UserId), queen);

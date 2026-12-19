@@ -226,7 +226,7 @@ public sealed partial class FaunaLineAttackSystem : EntitySystem
 
     private void SpawnEffect(FaunaLineAttackComponent comp, EntProtoId proto, EntityCoordinates coords)
     {
-        var effect = Spawn(proto, coords);
+        var effect = SpawnAttachedTo(proto, coords);
         if (comp.RotateEffects)
             _transform.SetLocalRotation(effect, comp.LineAngle);
     }

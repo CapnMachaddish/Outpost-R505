@@ -25,7 +25,7 @@ namespace Content.Server._WG.Numob;
 /// every mob of the dungeon is swapped for a random mob of that family.
 /// </summary>
 [AdminCommand(AdminFlags.Debug)]
-public sealed class NumobDemoCommand : LocalizedEntityCommands
+public sealed partial class NumobDemoCommand : LocalizedEntityCommands
 {
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -205,7 +205,7 @@ public sealed class NumobDemoCommand : LocalizedEntityCommands
         foreach (var marker in _proto.EnumeratePrototypes<EntityPrototype>())
         {
             if (!marker.ID.StartsWith(SpawnerPrefix, StringComparison.Ordinal)
-                || !marker.TryGetComponent<ConditionalSpawnerComponent>(out var spawner, _factory))
+                || !marker.TryComp<ConditionalSpawnerComponent>(out var spawner, _factory))
                 continue;
 
             foreach (var id in spawner.Prototypes)
@@ -252,7 +252,7 @@ public sealed class NumobDemoCommand : LocalizedEntityCommands
     {
         group = null;
         if (!_proto.TryIndex<EntityPrototype>(eventId, out var rule)
-            || !rule.TryGetComponent<BluespaceErrorRuleComponent>(out var error, _factory))
+            || !rule.TryComp<BluespaceErrorRuleComponent>(out var error, _factory))
             return false;
 
         foreach (var candidate in error.Groups.Values)

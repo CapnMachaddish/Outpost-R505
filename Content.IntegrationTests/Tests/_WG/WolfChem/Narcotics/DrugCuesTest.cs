@@ -28,7 +28,7 @@ public sealed class DrugCuesTest
         await server.WaitAssertion(() =>
         {
             var cues = server.System<WGDrugCuesSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(cues.GetCues(mob, true), Is.EqualTo(((string) null, (string) null)), "A sober body shows nothing.");
 
             var comp = entMan.EnsureComponent<WGIntoxicationComponent>(mob);
@@ -51,7 +51,7 @@ public sealed class DrugCuesTest
             comp.Levels["WGCrystal"] = 10f;
             Assert.That(cues.GetCues(mob, true), Is.EqualTo(("wg-drug-cue-stimulant-face", "wg-drug-cue-stimulant-body-heavy")));
 
-            var glasses = entMan.SpawnEntity("ClothingEyesGlassesSunglasses", map.GridCoords);
+            var glasses = entMan.SpawnAttachedTo("ClothingEyesGlassesSunglasses", map.GridCoords);
             Assert.That(server.System<InventorySystem>().TryEquip(mob, glasses, "eyes", silent: true, force: true), Is.True);
             Assert.That(cues.GetCues(mob, true), Is.EqualTo(((string) null, "wg-drug-cue-stimulant-body-heavy")),
                 "Covered eyes hide the face line, not the body's.");
@@ -71,7 +71,7 @@ public sealed class DrugCuesTest
         await server.WaitAssertion(() =>
         {
             var cues = server.System<WGDrugCuesSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var dependence = entMan.EnsureComponent<WGDependenceComponent>(mob);
             dependence.Stage[WGDrugFamily.Opioid] = 1;
             Assert.That(cues.GetCues(mob, true), Is.EqualTo(((string) null, (string) null)), "Cravings don't show.");
@@ -82,7 +82,7 @@ public sealed class DrugCuesTest
             dependence.Stage[WGDrugFamily.Opioid] = 3;
             Assert.That(cues.GetCues(mob, true), Is.EqualTo(("wg-drug-cue-withdrawal-face", "wg-drug-cue-withdrawal-body-3")));
 
-            var drinker = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var drinker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var status = server.System<StatusEffectsSystem>();
             Assert.That(status.TryAddStatusEffect<DrunkComponent>(drinker, SharedDrunkSystem.DrunkKey,
                 TimeSpan.FromSeconds(WGAlcoholSystem.LightSeconds + 5f), true), Is.True);

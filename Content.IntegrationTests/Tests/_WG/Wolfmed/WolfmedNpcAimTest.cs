@@ -37,8 +37,8 @@ public sealed class WolfmedNpcAimTest
         {
             // Only awake NPCs aim; with no player connected this one would sleep.
             server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.NPCPauseWhenNoPlayersInRange, false);
-            npc = entMan.SpawnEntity("WolfmedNpcAimTestMob", map.GridCoords);
-            player = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            npc = entMan.SpawnAttachedTo("WolfmedNpcAimTestMob", map.GridCoords);
+            player = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         for (var i = 0; i < 30; i++)

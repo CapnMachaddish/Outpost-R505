@@ -149,7 +149,7 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
             if (OpenTileNear((cavern.Owner, cavern.Comp2), landing, area, range.MinWalk, range.MaxWalk) is not { } tile)
                 return null;
 
-            return Spawn(range.Core, _map.GridTileToLocal(cavern.Owner, cavern.Comp2, tile));
+            return SpawnAttachedTo(range.Core, _map.GridTileToLocal(cavern.Owner, cavern.Comp2, tile));
         }
         finally
         {
@@ -187,7 +187,7 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
                     || _turf.IsTileBlocked(ground, tile, CollisionGroup.Impassable, grid))
                     continue;
 
-                return Spawn(range.Marker, _map.GridTileToLocal(ground, grid, tile));
+                return SpawnAttachedTo(range.Marker, _map.GridTileToLocal(ground, grid, tile));
             }
 
             return null;
@@ -213,7 +213,7 @@ public sealed partial class WGWildHiveDirectorSystem : EntitySystem
             return null;
 
         var tile = _map.TileIndicesFor(ground, grid, Transform(marker).Coordinates);
-        var signal = Spawn(WGPlanetPoiSystem.SignalProto, new EntityCoordinates(orbit, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
+        var signal = SpawnAttachedTo(WGPlanetPoiSystem.SignalProto, new EntityCoordinates(orbit, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
         _meta.SetEntityName(signal, Loc.GetString("wg-poi-unknown-signal"));
 
         var comp = EnsureComp<WGPoiSignalComponent>(signal);

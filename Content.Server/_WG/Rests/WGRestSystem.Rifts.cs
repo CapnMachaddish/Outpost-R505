@@ -90,7 +90,7 @@ public sealed partial class WGRestSystem
     public EntityUid OpenRift(MapCoordinates at, EntityUid rest, bool back)
     {
         // On the map itself, never a grid that happens to be there, or the rift would ride off with it.
-        var uid = Spawn(RiftPrototype, new EntityCoordinates(_map.GetMap(at.MapId), at.Position));
+        var uid = SpawnAttachedTo(RiftPrototype, new EntityCoordinates(_map.GetMap(at.MapId), at.Position));
         var rift = EnsureComp<WGRiftComponent>(uid);
         rift.Rest = rest;
         rift.Back = back;
@@ -243,7 +243,7 @@ public sealed partial class WGRestSystem
         if (!HasComp<WGDerelictComponent>(hull))
             return null;
 
-        var card = Spawn(SalvageTitle, Transform(salvager).Coordinates);
+        var card = SpawnAttachedTo(SalvageTitle, Transform(salvager).Coordinates);
         if (!_shipyard.GrantDeed(hull, card, Name(salvager)))
         {
             Del(card);
@@ -262,10 +262,10 @@ public sealed partial class WGRestSystem
     private void LeaveRecord(Entity<MapGridComponent> wreck)
     {
         var open = new List<Vector2i>();
-        var tiles = _map.GetAllTilesEnumerator(wreck, wreck.Comp);
+        var tiles = _map.GetAllTiles(wreck, wreck.Comp);
         while (tiles.MoveNext(out var tile))
         {
-            if (!_map.GetAnchoredEntitiesEnumerator(wreck, wreck.Comp, tile.Value.GridIndices).MoveNext(out _))
+            if (!_map.GetAnchoredEntities(wreck, wreck.Comp, tile.Value.GridIndices).MoveNext(out _))
                 open.Add(tile.Value.GridIndices);
         }
 

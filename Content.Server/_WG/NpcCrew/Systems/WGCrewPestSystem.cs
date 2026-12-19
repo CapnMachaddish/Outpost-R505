@@ -11,7 +11,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// Picks vermin for pest hunters to chase down and hands each to numob as an attack command, so numob's combat
 /// subtree runs it down. One hunter to a pest, by numob's errand claim.
 /// </summary>
-public sealed class WGCrewPestSystem : EntitySystem
+public sealed partial class WGCrewPestSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

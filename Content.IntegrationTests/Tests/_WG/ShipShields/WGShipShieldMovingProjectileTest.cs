@@ -45,7 +45,7 @@ public sealed class WGShipShieldMovingProjectileTest
             server.CfgMan.SetCVar(Robust.Shared.CVars.NetTickrate, 30);
             server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             shieldUid = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-            emitterUid = entities.SpawnEntity(null, map.GridCoords);
+            emitterUid = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.EnsureComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ShipShieldComponent>(shieldUid).Source = emitterUid;
         });
@@ -66,7 +66,7 @@ public sealed class WGShipShieldMovingProjectileTest
                 var localStart = new EntityCoordinates(map.Grid.Owner, localX, localY);
                 var start = transform.ToMapCoordinates(localStart);
                 var ahead = transform.ToMapCoordinates(localStart.Offset(Vector2.UnitX));
-                projectileUid = entities.SpawnEntity(prototype, start);
+                projectileUid = entities.Spawn(prototype, start);
                 Assert.That(entities.HasComponent<ShipWeaponProjectileComponent>(projectileUid), Is.True);
                 projectile = entities.GetComponent<ProjectileComponent>(projectileUid);
                 projectile.Damage *= pulser ? 5f : 4f;
@@ -109,13 +109,13 @@ public sealed class WGShipShieldMovingProjectileTest
             server.CfgMan.SetCVar(Robust.Shared.CVars.NetTickrate, 30);
             server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             var shieldUid = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-            var emitterUid = entities.SpawnEntity(null, map.GridCoords);
+            var emitterUid = entities.SpawnAttachedTo(null, map.GridCoords);
             var emitter = entities.EnsureComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ShipShieldComponent>(shieldUid).Source = emitterUid;
             var transform = entities.System<SharedTransformSystem>();
             var left = entities.GetComponent<WGShipShieldVisualsComponent>(shieldUid).Contours.SelectMany(c => c).Min(p => p.X);
             var start = transform.ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, left - 0.2f, 0.5f));
-            var projectileUid = entities.SpawnEntity(prototype, start);
+            var projectileUid = entities.Spawn(prototype, start);
             var projectile = entities.GetComponent<ProjectileComponent>(projectileUid);
             var physics = entities.System<SharedPhysicsSystem>();
             physics.SetLinearVelocity(projectileUid, new Vector2(speed, 0f));
@@ -131,7 +131,7 @@ public sealed class WGShipShieldMovingProjectileTest
             Assert.That(emitter.Damage, Is.EqualTo(expectedDamage).Within(0.01f));
 
             physics.SetCanCollide(shieldUid, false);
-            var offlineShot = entities.SpawnEntity(prototype, start);
+            var offlineShot = entities.Spawn(prototype, start);
             physics.SetLinearVelocity(offlineShot, new Vector2(speed, 0f));
             physics.WakeBody(offlineShot);
             entities.System<ProjectileSystem>().SweepProjectiles(1f / 30f);
@@ -157,12 +157,12 @@ public sealed class WGShipShieldMovingProjectileTest
             server.CfgMan.SetCVar(Robust.Shared.CVars.NetTickrate, 30);
             server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-            emitterUid = entities.SpawnEntity(null, map.GridCoords);
+            emitterUid = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.EnsureComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ShipShieldComponent>(shield).Source = emitterUid;
             Assert.That(entities.System<ShipShieldsSystem>().SetWolfgateShieldShunt(map.Grid.Owner, 0f, 1f, MathF.PI / 2f), Is.True);
             var start = entities.System<SharedTransformSystem>().ToMapCoordinates(new EntityCoordinates(map.Grid.Owner, -8f, 0.5f));
-            projectileUid = entities.SpawnEntity("ShipM25Projectile", start);
+            projectileUid = entities.Spawn("ShipM25Projectile", start);
             var physics = entities.System<SharedPhysicsSystem>();
             physics.SetLinearVelocity(projectileUid, new Vector2(20f, 0f));
             physics.WakeBody(projectileUid);
@@ -208,7 +208,7 @@ public sealed class WGShipShieldMovingProjectileTest
             var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
             shieldUid = shield;
             simulationStart = server.Timing.CurTime;
-            emitterUid = entities.SpawnEntity(null, map.GridCoords);
+            emitterUid = entities.SpawnAttachedTo(null, map.GridCoords);
             entities.EnsureComponent<ShipShieldEmitterComponent>(emitterUid);
             entities.GetComponent<ShipShieldComponent>(shield).Source = emitterUid;
             var localStart = new EntityCoordinates(map.Grid.Owner, outbound ? 0.5f : -12f, 0.5f);
@@ -216,7 +216,7 @@ public sealed class WGShipShieldMovingProjectileTest
             start = mapStart.Position;
             var mapAhead = transform.ToMapCoordinates(localStart.Offset(new Vector2(1f, 0f)));
             var direction = Vector2.Normalize(mapAhead.Position - start);
-            projectileUid = entities.SpawnEntity(speed == 20f ? "ShipM25Projectile" : "BulletDebugZoom", mapStart);
+            projectileUid = entities.Spawn(speed == 20f ? "ShipM25Projectile" : "BulletDebugZoom", mapStart);
             entities.EnsureComponent<ShipWeaponProjectileComponent>(projectileUid);
             if (outbound)
                 entities.EnsureComponent<ProjectileGridPhaseComponent>(projectileUid).SourceGrid = map.Grid.Owner;

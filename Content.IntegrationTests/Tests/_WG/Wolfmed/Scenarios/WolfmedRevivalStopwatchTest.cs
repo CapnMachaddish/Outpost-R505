@@ -97,15 +97,15 @@ public sealed class WolfmedRevivalStopwatchTest : WolfmedGameTest
                 for (var i = 0; i < runs; i++)
                 {
                     var at = map.GridCoords.Offset(new System.Numerics.Vector2(x += 2f, 0f));
-                    var body = SEntMan.SpawnEntity("MobHuman", at);
-                    var attacker = SEntMan.SpawnEntity("MobHuman", at.Offset(new System.Numerics.Vector2(0f, 3f)));
+                    var body = SEntMan.SpawnAttachedTo("MobHuman", at);
+                    var attacker = SEntMan.SpawnAttachedTo("MobHuman", at.Offset(new System.Numerics.Vector2(0f, 3f)));
                     // The round and the axe wait in nullspace: on the grid it would hit the first body it touched and delete
                     // itself, and it despawns on a timer; the rules read the hit's cause off it all fight.
                     var tool = death switch
                     {
-                        Death.RifleMagazine => SEntMan.SpawnEntity("Bullet556x45mmFMJ", MapCoordinates.Nullspace),
-                        Death.FireAxe => SEntMan.SpawnEntity("FireAxe", MapCoordinates.Nullspace),
-                        _ => SEntMan.SpawnEntity("CombatKnife", at),
+                        Death.RifleMagazine => SEntMan.Spawn("Bullet556x45mmFMJ", MapCoordinates.Nullspace),
+                        Death.FireAxe => SEntMan.Spawn("FireAxe", MapCoordinates.Nullspace),
+                        _ => SEntMan.SpawnAttachedTo("CombatKnife", at),
                     };
                     SEntMan.RemoveComponent<TimedDespawnComponent>(tool);
                     bodies.Add((death, body, attacker, tool));
@@ -303,7 +303,7 @@ public sealed class WolfmedRevivalStopwatchTest : WolfmedGameTest
         if (scenario.Life.GetHeartHealth(body) == null && revival.ExpectsHeart(body))
         {
             var torso = scenario.Part(body, BodyPartType.Torso);
-            var heart = SEntMan.SpawnEntity("OrganHumanHeart", SEntMan.GetComponent<TransformComponent>(body).Coordinates);
+            var heart = SEntMan.SpawnAttachedTo("OrganHumanHeart", SEntMan.GetComponent<TransformComponent>(body).Coordinates);
             SEntMan.System<SharedBodySystem>().InsertOrgan(torso, heart, "heart");
         }
 

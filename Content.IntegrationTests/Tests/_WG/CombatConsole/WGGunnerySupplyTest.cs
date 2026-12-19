@@ -77,7 +77,7 @@ public sealed class WGGunnerySupplyTest
                 ("WeaponTurretFlare", WGWeaponSupplyKind.Infinite),
             })
             {
-                var uid = em.SpawnEntity(prototype, map.GridCoords);
+                var uid = em.SpawnAttachedTo(prototype, map.GridCoords);
                 var supply = system.GetWeaponSupply(uid);
                 Assert.That(supply.Kind, Is.EqualTo(kind), prototype);
                 if (kind == WGWeaponSupplyKind.Infinite)
@@ -89,7 +89,7 @@ public sealed class WGGunnerySupplyTest
                 }
                 em.DeleteEntity(uid);
             }
-            var energy = em.SpawnEntity(null, map.GridCoords);
+            var energy = em.SpawnAttachedTo(null, map.GridCoords);
             var provider = em.AddComponent<ProjectileBatteryAmmoProviderComponent>(energy);
             provider.Shots = 3;
             provider.Capacity = 10;
@@ -396,7 +396,7 @@ public sealed class WGGunnerySupplyTest
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
             EntityUid Spawn(string? prototype, EntityCoordinates coordinates)
             {
-                var entity = em.SpawnEntity(prototype, coordinates);
+                var entity = em.SpawnAttachedTo(prototype, coordinates);
                 entities.Add(entity);
                 return entity;
             }
@@ -478,7 +478,7 @@ public sealed class WGGunnerySupplyTest
             {
                 if (x == 4 && (y == 0 || y == 1))
                     continue;
-                entities.Add(em.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(x + 0.5f, y + 0.5f))));
+                entities.Add(em.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, new Vector2(x + 0.5f, y + 0.5f))));
             }
             Assert.That(em.System<FireControlSystem>().WgFlareTarget(launcher, out _), Is.False,
                 "Countermeasures must not bypass a hull that blocks every firing lane.");

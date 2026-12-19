@@ -121,8 +121,8 @@ public sealed class ContractPlanetTest
 
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             ContractFlowTest.Station(server, map, new Vector2(6000f, 0f), "WGAsfLantern");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Surveyor");
             minds.TransferTo(mind.Owner, mob);
@@ -216,8 +216,8 @@ public sealed class ContractPlanetTest
 
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             ContractFlowTest.Station(server, map, new Vector2(6000f, 0f), "AnomalousLab");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Caver");
             minds.TransferTo(mind.Owner, mob);
@@ -352,8 +352,8 @@ public sealed class ContractPlanetTest
                 var angle = i * System.MathF.Tau / homes.Length;
                 ContractFlowTest.Station(server, map, new Vector2(System.MathF.Cos(angle), System.MathF.Sin(angle)) * 6000f, homes[i]);
             }
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Settler");
             minds.TransferTo(mind.Owner, mob);
@@ -496,7 +496,7 @@ public sealed class ContractPlanetTest
             await server.WaitAssertion(() =>
             {
                 var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
-                field = entMan.SpawnEntity("WGContractBoardPlanetside", new EntityCoordinates(ground, middle + new Vector2(0f, 30f)));
+                field = entMan.SpawnAttachedTo("WGContractBoardPlanetside", new EntityCoordinates(ground, middle + new Vector2(0f, 30f)));
                 var here = contracts.PostOffer("WGContractMarshalsPlanetDens")!;
                 var space = contracts.PostOffer("WGContractMarshalGunship");
                 var listed = contracts.State(mob, WGContractBoards.Planetside, at: field).Offers.Select(o => o.Id).ToList();
@@ -533,7 +533,7 @@ public sealed class ContractPlanetTest
                     Bounds = new Box2i(origin - new Vector2i(6, 6), origin + new Vector2i(6, 6)),
                     Expeditions = false,
                 });
-                var hub = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                var hub = entMan.Spawn(null, MapCoordinates.Nullspace);
                 var hubComp = entMan.AddComponent<Content.Server._WG.PlanetCargoHubs.WGPlanetCargoHubComponent>(hub);
                 hubComp.Ground = ground;
                 hubComp.Origin = origin;
@@ -629,7 +629,7 @@ public sealed class ContractPlanetTest
                 Assert.That(built, Has.Count.EqualTo(2), "The kits did not unfold into anchored machines on the site.");
                 Assert.That(built.Select(b => Tile(entMan, b)), Is.EquivalentTo(new[] { clearA, clearB }), "A kit unfolded on a blocked tile.");
                 var pricing = server.System<PricingSystem>();
-                var bought = entMan.SpawnEntity("Autolathe", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
+                var bought = entMan.Spawn("Autolathe", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
                 Assert.That(pricing.GetPrice(bought), Is.GreaterThan(0), "A bought autolathe should be worth something.");
                 entMan.DeleteEntity(bought);
                 foreach (var machine in built)
@@ -942,7 +942,7 @@ public sealed class ContractPlanetTest
             if (!turfs.IsTileBlocked(ground, tile, CollisionGroup.Impassable, grid))
                 return true;
 
-            var anchored = maps.GetAnchoredEntitiesEnumerator(ground, grid, tile);
+            var anchored = maps.GetAnchoredEntities(ground, grid, tile);
             while (anchored.MoveNext(out var uid))
             {
                 if (entMan.HasComponent<DoorComponent>(uid))

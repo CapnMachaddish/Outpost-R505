@@ -115,12 +115,12 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
             var fractures = entities.System<WoundFractureSystem>();
             var effects = entities.System<FractureEffectSystem>();
             var hands = entities.System<SharedHandsSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             entities.GetComponent<WolfmedBodyPartComponent>(arm).FractureProfile = "WolfmedTestFractureProfileCertain";
 
             // The manipulation multiplier reads the arm on the side of the hand holding the item.
-            var item = entities.SpawnEntity("WolfmedTestFractureHeldItem", map.GridCoords);
+            var item = entities.SpawnAttachedTo("WolfmedTestFractureHeldItem", map.GridCoords);
             var handsComp = entities.GetComponent<HandsComponent>(body);
             var left = hands.EnumerateHands(body, handsComp).Single(hand => hand.Location == HandLocation.Left);
             Assert.That(hands.TryPickup(body, item, left, checkActionBlocker: false, animate: false, handsComp: handsComp));
@@ -174,7 +174,7 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var traits = entities.System<WolfmedWoundTraitSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Blunt(entities, body, TargetBodyPart.LeftArm, 35);
             Blunt(entities, body, TargetBodyPart.RightArm, 8);
@@ -220,8 +220,8 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
 
             for (var i = 0; i < 4; i++)
             {
-                var heavy = entities.SpawnEntity("MobHuman", map.GridCoords);
-                var light = entities.SpawnEntity("MobHuman", map.GridCoords);
+                var heavy = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+                var light = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
                 Blunt(entities, heavy, TargetBodyPart.Torso, 40);
                 Blunt(entities, light, TargetBodyPart.Torso, 35);
 
@@ -256,7 +256,7 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
             var concussions = entities.System<WolfmedConcussionSystem>();
             var healing = entities.System<WoundHealingSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.Head, 25);
 
             // M3 (plan §8): Blunt 25 also passes the head's reach line (15) and takes 3 off the brain, and a brain
@@ -283,7 +283,7 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
             });
 
             // Nothing in a medkit is a cure; the wound carries no damage types to heal.
-            var brutepack = entities.SpawnEntity("BrutepackAdvanced1", map.GridCoords);
+            var brutepack = entities.SpawnAttachedTo("BrutepackAdvanced1", map.GridCoords);
             healing.TryApplyHealing(body, head,
                 (brutepack, entities.GetComponent<HealingComponent>(brutepack)), body, out _, out _);
             Assert.That(entities.GetComponent<WoundComponent>(concussion).Severity, Is.EqualTo(FixedPoint2.New(15)));
@@ -333,7 +333,7 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var effects = entities.System<StatusEffectsSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.Head, 16);
             Assert.That(entities.HasComponent<KnockedDownComponent>(body), Is.True, "the first blow floors them.");
             var grace = entities.GetComponent<WolfmedConcussionComponent>(body).KnockdownGraceUntil;
@@ -376,8 +376,8 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
             var healing = entities.System<WoundHealingSystem>();
             var verbs = entities.System<SharedVerbSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 25);
 
             var leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
@@ -397,7 +397,7 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
 
             foreach (var item in new[] { "Gauze1", "BrutepackAdvanced1" })
             {
-                var topical = entities.SpawnEntity(item, map.GridCoords);
+                var topical = entities.SpawnAttachedTo(item, map.GridCoords);
                 healing.TryApplyHealing(body, leg,
                     (topical, entities.GetComponent<HealingComponent>(topical)), body, out _, out _);
             }
@@ -439,7 +439,7 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             var contusions = entities.System<WolfmedOrganContusionSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso, BodyPartSymmetry.None);
             var before = OrganHealth(entities, torso);
 
@@ -475,7 +475,7 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var analyzer = entities.System<Content.Server.Medical.HealthAnalyzerSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftArm, 35);
 
             var diagnostics = analyzer.BuildWoundDiagnostics(body);
@@ -514,14 +514,14 @@ public sealed class WolfmedBluntWoundTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var healing = entities.System<Content.Shared._Onyx.Wounds.WoundHealingSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             // Ten, under the fracture floor, so the only wound is the bruise.
             Blunt(entities, body, TargetBodyPart.LeftArm, 10);
             Assert.That(Prototypes(entities, wounds, arm), Does.Contain("BluntWound"));
 
-            var pack = entities.SpawnEntity("Brutepack", map.GridCoords);
+            var pack = entities.SpawnAttachedTo("Brutepack", map.GridCoords);
             var item = (pack, entities.GetComponent<HealingComponent>(pack));
             var uses = 0;
             while (uses < 20 && healing.TryApplyHealing(body, arm, item, body, out _, out _))

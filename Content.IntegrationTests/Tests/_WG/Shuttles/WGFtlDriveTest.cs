@@ -42,7 +42,7 @@ public sealed class WGFtlDriveTest
 
             AssertStatus(WGFtlDriveStatus.Missing);
 
-            var first = entities.SpawnEntity(Drive, map.GridCoords);
+            var first = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var firstPower = entities.GetComponent<ApcPowerReceiverComponent>(first);
             firstPower.Powered = false;
             AssertStatus(WGFtlDriveStatus.Unpowered);
@@ -50,7 +50,7 @@ public sealed class WGFtlDriveTest
             firstPower.Powered = true;
             AssertStatus(WGFtlDriveStatus.Ready);
 
-            var second = entities.SpawnEntity(Drive, map.GridCoords);
+            var second = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var secondPower = entities.GetComponent<ApcPowerReceiverComponent>(second);
             secondPower.Powered = false;
             AssertStatus(WGFtlDriveStatus.Ready);
@@ -65,7 +65,7 @@ public sealed class WGFtlDriveTest
             entities.DeleteEntity(second);
             AssertStatus(WGFtlDriveStatus.Missing);
 
-            var elsewhere = entities.SpawnEntity(Drive, other.GridCoords);
+            var elsewhere = entities.SpawnAttachedTo(Drive, other.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(elsewhere).Powered = true;
             AssertStatus(WGFtlDriveStatus.Missing);
             entities.DeleteEntity(elsewhere);
@@ -83,8 +83,8 @@ public sealed class WGFtlDriveTest
         {
             var helms = entities.System<ShuttleConsoleSystem>();
             var ui = entities.System<SharedUserInterfaceSystem>();
-            var console = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var console = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             WGFtlDriveStatus Reported()
             {
@@ -97,7 +97,7 @@ public sealed class WGFtlDriveTest
             Assert.That(Reported(), Is.EqualTo(WGFtlDriveStatus.Missing), "A ship with no drive reports none.");
             ui.CloseUi(console, ShuttleConsoleUiKey.Key, actor);
 
-            var drive = entities.SpawnEntity(Drive, map.GridCoords);
+            var drive = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(drive);
             power.Powered = false;
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
@@ -116,7 +116,7 @@ public sealed class WGFtlDriveTest
             helms.Update(0.3f);
             Assert.That(Reported(), Is.EqualTo(WGFtlDriveStatus.Missing), "A drive removed from the ship reaches an open helm.");
 
-            drive = entities.SpawnEntity(Drive, map.GridCoords);
+            drive = entities.SpawnAttachedTo(Drive, map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(drive).Powered = true;
             helms.Update(0.3f);
             Assert.That(Reported(), Is.EqualTo(WGFtlDriveStatus.Ready), "A drive built on the ship reaches an open helm.");
@@ -139,8 +139,8 @@ public sealed class WGFtlDriveTest
         await pair.Server.WaitAssertion(() =>
         {
             var ui = entities.System<SharedUserInterfaceSystem>();
-            var console = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var console = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var grid = map.Grid.Owner;
             ui.OpenUi(console, ShuttleConsoleUiKey.Key, actor);
 
@@ -155,7 +155,7 @@ public sealed class WGFtlDriveTest
             RequestJump();
             Assert.That(entities.HasComponent<FTLComponent>(grid), Is.False, "A ship with no drive must not jump.");
 
-            var drive = entities.SpawnEntity(Drive, map.GridCoords);
+            var drive = entities.SpawnAttachedTo(Drive, map.GridCoords);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(drive);
             power.Powered = false;
             RequestJump();

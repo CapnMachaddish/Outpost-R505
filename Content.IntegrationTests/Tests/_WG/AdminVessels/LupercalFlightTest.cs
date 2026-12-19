@@ -61,7 +61,7 @@ public sealed class LupercalFlightTest
             var session = server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
             var minds = server.System<SharedMindSystem>();
             minds.WipeMind(session.ContentData()?.Mind);
-            pilot = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, floor + new Vector2(0.5f, 0.5f)));
+            pilot = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, floor + new Vector2(0.5f, 0.5f)));
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, pilot);
             em.EnsureComponent<PilotComponent>(pilot);
             consoles.AddPilot(helm, pilot, em.GetComponent<ShuttleConsoleComponent>(helm));

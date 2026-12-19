@@ -27,7 +27,7 @@ public sealed class PdaStorageTest
         EntityUid pda = default;
         await server.WaitPost(() =>
         {
-            pda = entMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            pda = entMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
         });
 
         await server.WaitAssertion(() =>
@@ -118,7 +118,7 @@ public sealed class PdaStorageTest
         EntityUid pda = default;
         await server.WaitPost(() =>
         {
-            pda = entMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            pda = entMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
         });
 
         await server.WaitAssertion(() =>

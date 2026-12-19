@@ -534,7 +534,7 @@ public sealed partial class WGCrewBartenderSystem : EntitySystem, IMobJob
         if (ent.Comp.Glasses <= 0)
             return false;
 
-        var glass = Spawn(drink.Glass, Transform(ent.Owner).Coordinates);
+        var glass = SpawnAttachedTo(drink.Glass, Transform(ent.Owner).Coordinates);
         if (!_hands.TryPickupAnyHand(ent.Owner, glass, checkActionBlocker: false))
         {
             Del(glass);

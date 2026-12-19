@@ -31,10 +31,10 @@ public sealed class NpcHitscanTest
             for (var x = -2; x <= 8; x++)
             for (var y = -2; y <= 2; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            shooter = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
+            shooter = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
-            gun = entMan.SpawnEntity("WeaponLaserCarbine", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            gun = entMan.SpawnAttachedTo("WeaponLaserCarbine", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(shooter, gun), Is.True);
         });
         await server.WaitRunTicks(5);
@@ -79,10 +79,10 @@ public sealed class NpcHitscanTest
             for (var x = -2; x <= 10; x++)
             for (var y = -4; y <= 4; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            shooter = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            player = entMan.SpawnEntity("MobHuman", spot);
+            shooter = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            player = entMan.SpawnAttachedTo("MobHuman", spot);
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
-            var gun = entMan.SpawnEntity("WeaponLaserCarbine", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var gun = entMan.SpawnAttachedTo("WeaponLaserCarbine", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(shooter, gun), Is.True);
             entMan.AddComponent(shooter, new NPCRangedCombatComponent { Target = player });
         });

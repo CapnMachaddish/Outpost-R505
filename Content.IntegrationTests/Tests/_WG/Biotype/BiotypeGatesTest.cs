@@ -201,7 +201,7 @@ public sealed class BiotypeGatesTest
                 }
             });
 
-            var box = entMan.SpawnEntity("WGBoxSurvivalSynthetic", map.GridCoords);
+            var box = entMan.SpawnAttachedTo("WGBoxSurvivalSynthetic", map.GridCoords);
             var stored = entMan.GetComponent<Content.Shared.Storage.StorageComponent>(box).Container.ContainedEntities;
             Assert.That(stored, Has.Count.EqualTo(9), "the synthetic box doesn't hold its whole fill");
             entMan.DeleteEntity(box);

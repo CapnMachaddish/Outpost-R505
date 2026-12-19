@@ -36,7 +36,7 @@ public sealed class WolfmedReagentWoundMendTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var bicaridine = Effect<EvenHealthChange>("Bicaridine");
             var perTick = -bicaridine.Damage["Brute"] * Server.CfgMan.GetCVar(WolfmedCVars.ReagentWoundMend);
@@ -61,7 +61,7 @@ public sealed class WolfmedReagentWoundMendTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var leg = Part(body, BodyPartType.Leg, BodyPartSymmetry.Left);
             var mend = SEntMan.System<WolfmedReagentWoundMendSystem>();
@@ -91,7 +91,7 @@ public sealed class WolfmedReagentWoundMendTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var wounds = SEntMan.System<WoundSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var mend = SEntMan.System<WolfmedReagentWoundMendSystem>();
 
@@ -128,7 +128,7 @@ public sealed class WolfmedReagentWoundMendTest : WolfmedGameTest
             var wounds = SEntMan.System<WoundSystem>();
             var routing = SEntMan.System<WoundDamageRoutingSystem>();
             var mend = SEntMan.System<WolfmedReagentWoundMendSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(body, BodyPartType.Torso, BodyPartSymmetry.None);
             var biological = new HashSet<TreatmentCapability> { TreatmentCapability.Biological };
             var factor = Server.CfgMan.GetCVar(WolfmedCVars.ReagentWoundMend);
@@ -179,7 +179,7 @@ public sealed class WolfmedReagentWoundMendTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var platelets = SEntMan.EnsureComponent<PlateletFactoriesComponent>(body);
             platelets.DamagePerInterval =
                 new DamageSpecifier(SProtoMan.Index<DamageGroupPrototype>("Brute"), FixedPoint2.New(-0.15f)) +

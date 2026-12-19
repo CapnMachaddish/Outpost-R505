@@ -92,7 +92,7 @@ public sealed class StaffMentionTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, body);
         });
         await pair.RunTicksSync(5);

@@ -29,7 +29,7 @@ public sealed partial class ShipScenarioTest
             Assert.That(vessel, Is.Not.Null, "TSF needs at least one available vessel.");
 
             // Like a planet-city outpost: it spawns players but has no job list.
-            var outpost = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            var outpost = em.Spawn(null, MapCoordinates.Nullspace);
             em.EnsureComponent<StationDataComponent>(outpost);
             em.EnsureComponent<StationSpawningComponent>(outpost);
             Assert.That(em.HasComponent<StationJobsComponent>(outpost), Is.False);

@@ -87,7 +87,7 @@ public sealed class WGPhysicsCensus
 /// Sizes which physics work is worth cutting. The answer goes to <c>wg_physics_awake{bucket}</c>, a log line every
 /// few counts and <c>wg_physcensus</c>.
 /// </summary>
-public sealed class WGPhysicsCensusSystem : EntitySystem
+public sealed partial class WGPhysicsCensusSystem : EntitySystem
 {
     /// <summary>Moving slower than this is jitter, in m/s.</summary>
     private const float JitterSpeed = 0.5f;

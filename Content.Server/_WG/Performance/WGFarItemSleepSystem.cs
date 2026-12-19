@@ -30,7 +30,7 @@ public sealed class WGFarItemSleepCVars
 /// Stops items drifting in space where no player is near. A ship fight leaves hundreds of sheets, cables and rods behind,
 /// and off a grid each takes well over a minute to slow down enough to sleep, solved every tick until then.
 /// </summary>
-public sealed class WGFarItemSleepSystem : EntitySystem
+public sealed partial class WGFarItemSleepSystem : EntitySystem
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
 

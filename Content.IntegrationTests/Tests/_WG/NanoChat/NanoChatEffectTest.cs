@@ -33,11 +33,11 @@ public sealed class NanoChatEffectTest
         EntityUid a = default, b = default, typist = default;
         await server.WaitPost(() =>
         {
-            var telecom = entMan.SpawnEntity(Server, map.GridCoords);
+            var telecom = entMan.SpawnAttachedTo(Server, map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(telecom, false);
-            a = entMan.SpawnEntity(Pda, map.GridCoords);
-            b = entMan.SpawnEntity(Pda, map.GridCoords);
-            typist = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = entMan.SpawnAttachedTo(Pda, map.GridCoords);
+            b = entMan.SpawnAttachedTo(Pda, map.GridCoords);
+            typist = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         // The power net updates twice a second.

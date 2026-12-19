@@ -55,14 +55,14 @@ public sealed class WGShipBehaviourTest
             mindSys.TransferTo(mind, guest, mind: mind.Comp);
 
             entMan.System<SharedMapSystem>().SetTile(grid, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
-            entMan.SpawnEntity("WGShipCrewPostMarine", map.GridCoords);
-            entMan.SpawnEntity("WGShipCrewPostMarine", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
-            entMan.SpawnEntity("WGShipCrewPostPilot", map.GridCoords);
-            entMan.SpawnEntity("WGShipCrewPostRadioOperator", map.GridCoords);
+            entMan.SpawnAttachedTo("WGShipCrewPostMarine", map.GridCoords);
+            entMan.SpawnAttachedTo("WGShipCrewPostMarine", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            entMan.SpawnAttachedTo("WGShipCrewPostPilot", map.GridCoords);
+            entMan.SpawnAttachedTo("WGShipCrewPostRadioOperator", map.GridCoords);
             var ship = new Entity<WGShipRosterComponent>(grid, entMan.AddComponent<WGShipRosterComponent>(grid));
             roster.ReadPosts(ship);
             roster.Staff(ship, null, null);
-            var console = entMan.SpawnEntity("WGComputerShipCommand", map.GridCoords);
+            var console = entMan.SpawnAttachedTo("WGComputerShipCommand", map.GridCoords);
 
             EntityUid Staffed(string role) => ship.Comp.Slots.Values.First(s => s.Role.Id == role).Occupant!.Value;
             var pilot = entMan.GetComponent<WGPilotDutyComponent>(Staffed("WGCrewPilot"));

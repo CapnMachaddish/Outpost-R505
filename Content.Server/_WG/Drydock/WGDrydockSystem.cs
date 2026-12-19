@@ -522,7 +522,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
         // What is left of a broken or dismantled machine on the spot gives way to the rebuilt one.
         ClearMachineFrames(ship, data.EntityPalette[spec.ProtoIndex], _hull.TileOf(ship, spec.LocalPosition));
 
-        var entity = Spawn(data.EntityPalette[spec.ProtoIndex].Id, new EntityCoordinates(ship, spec.LocalPosition));
+        var entity = SpawnAttachedTo(data.EntityPalette[spec.ProtoIndex].Id, new EntityCoordinates(ship, spec.LocalPosition));
         _transform.SetLocalRotation(entity, spec.Rotation);
         // The snapshot only holds anchored entities, but some prototypes, such as the mobile drydock crane, spawn loose.
         if (!Transform(entity).Anchored)
@@ -1249,7 +1249,7 @@ public sealed partial class WGDrydockSystem : EntitySystem
         if (!IsMachine(proto) || !TryComp<MapGridComponent>(ship, out var grid))
             return;
 
-        var anchored = _map.GetAnchoredEntitiesEnumerator(ship, grid, tile);
+        var anchored = _map.GetAnchoredEntities(ship, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (IsMachineFrame(uid.Value))

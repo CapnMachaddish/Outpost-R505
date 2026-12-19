@@ -21,12 +21,12 @@ public sealed class XenoHiveBootstrapTest
 
         await server.WaitAssertion(() =>
         {
-            var larva = entities.SpawnEntity("CMXenoLarva", map.GridCoords);
+            var larva = entities.SpawnAttachedTo("CMXenoLarva", map.GridCoords);
             var hive = hives.GetHive(larva);
             Assert.That(hive, Is.Not.Null, "A hiveless xeno is put in the default hive.");
             Assert.That(entities.GetComponent<MetaDataComponent>(hive!.Value).EntityName, Is.EqualTo(WGXenoHiveBootstrapSystem.DefaultHiveName));
 
-            var drone = entities.SpawnEntity("CMXenoLarva", map.GridCoords);
+            var drone = entities.SpawnAttachedTo("CMXenoLarva", map.GridCoords);
             Assert.That(hives.GetHive(drone), Is.EqualTo(hive), "The second xeno joins the same hive.");
 
             hives.ChangeBurrowedLarva(bootstrap.EnsureDefaultHive(), 3);

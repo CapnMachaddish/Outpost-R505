@@ -44,7 +44,7 @@ public sealed class DependenceTest
         {
             var intox = server.System<WGIntoxicationSystem>();
             var dependence = server.System<WGDependenceSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             intox.AddLevel(mob, Profile, 4f);
             var dep = entMan.GetComponent<WGDependenceComponent>(mob);
@@ -54,7 +54,7 @@ public sealed class DependenceTest
                 Assert.That(dep.Tolerance[WGDrugFamily.Opioid], Is.EqualTo(0.2f).Within(0.001f));
             });
 
-            var patient = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             intox.RegisterDose(patient, Profile, 4f, false);
             Assert.Multiple(() =>
             {
@@ -109,7 +109,7 @@ public sealed class DependenceTest
         await server.WaitAssertion(() =>
         {
             var dependence = server.System<WGDependenceSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.AddComponent<WGDependentStimulantComponent>(mob);
             entMan.AddComponent<WGDependentNicotineComponent>(mob);
 
@@ -165,10 +165,10 @@ public sealed class DependenceTest
             {
                 var proto = protoMan.Index<TraitPrototype>(trait);
 
-                var organic = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                var organic = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 entMan.AddComponents(organic, proto.Components, false);
 
-                var host = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                var host = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 entMan.AddComponent<WGNeurowareHostComponent>(body.GetBodyOrganEntityComps<BrainComponent>(host)[0].Owner);
                 entMan.AddComponents(host, proto.Components, false);
 

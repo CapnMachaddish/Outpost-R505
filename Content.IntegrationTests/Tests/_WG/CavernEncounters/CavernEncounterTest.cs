@@ -307,8 +307,8 @@ public sealed class CavernEncounterTest
                     maps.SetTile(world.Ground, groundGrid, spot + new Vector2i(x, y), new Tile(floor));
 
                 var cavernGrid = entMan.GetComponent<MapGridComponent>(world.Cavern);
-                surveyor = entMan.SpawnEntity("WGMobLostSurveyor", maps.GridTileToLocal(world.Cavern, cavernGrid, spot));
-                leader = entMan.SpawnEntity("MobHuman", maps.GridTileToLocal(world.Cavern, cavernGrid, spot + new Vector2i(1, 0)));
+                surveyor = entMan.SpawnAttachedTo("WGMobLostSurveyor", maps.GridTileToLocal(world.Cavern, cavernGrid, spot));
+                leader = entMan.SpawnAttachedTo("MobHuman", maps.GridTileToLocal(world.Cavern, cavernGrid, spot + new Vector2i(1, 0)));
             });
             await server.WaitRunTicks(pair.SecondsToTicks(1));
 
@@ -357,8 +357,8 @@ public sealed class CavernEncounterTest
         EntityUid attacker = default;
         await server.WaitPost(() =>
         {
-            raider = entMan.SpawnEntity("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            attacker = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -2.5f, 0.5f));
+            raider = entMan.SpawnAttachedTo("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            attacker = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -2.5f, 0.5f));
         });
         await server.WaitRunTicks(5);
 
@@ -400,10 +400,10 @@ public sealed class CavernEncounterTest
         EntityUid crawler = default, mate = default, walker = default, runner = default;
         await server.WaitPost(() =>
         {
-            crawler = entMan.SpawnEntity("WGMobBlindCrawler", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            mate = entMan.SpawnEntity("WGMobBlindCrawler", new EntityCoordinates(map.Grid.Owner, 0.5f, 3.5f));
-            walker = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
-            runner = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -5.5f, 0.5f));
+            crawler = entMan.SpawnAttachedTo("WGMobBlindCrawler", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            mate = entMan.SpawnAttachedTo("WGMobBlindCrawler", new EntityCoordinates(map.Grid.Owner, 0.5f, 3.5f));
+            walker = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
+            runner = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -5.5f, 0.5f));
         });
         await server.WaitRunTicks(5);
 
@@ -446,8 +446,8 @@ public sealed class CavernEncounterTest
         EntityUid lamplighter = default, lantern = default;
         await server.WaitPost(() =>
         {
-            lamplighter = entMan.SpawnEntity("WGMobLamplighter", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            lantern = entMan.SpawnEntity("FlashlightLantern", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
+            lamplighter = entMan.SpawnAttachedTo("WGMobLamplighter", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            lantern = entMan.SpawnAttachedTo("FlashlightLantern", new EntityCoordinates(map.Grid.Owner, 2.5f, 0.5f));
             entMan.GetComponent<WGLamplighterComponent>(lamplighter).NextDouse = TimeSpan.MaxValue;
             Assert.That(handheld.TurnOn(lantern, (lantern, entMan.GetComponent<HandheldLightComponent>(lantern))), Is.True, "The lantern won't light.");
         });
@@ -492,8 +492,8 @@ public sealed class CavernEncounterTest
         EntityUid echo = default, speaker = default;
         await server.WaitPost(() =>
         {
-            echo = entMan.SpawnEntity("WGMobCavernEcho", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            speaker = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 7.5f, 0.5f));
+            echo = entMan.SpawnAttachedTo("WGMobCavernEcho", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            speaker = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 7.5f, 0.5f));
             entMan.GetComponent<WGCavernEchoComponent>(echo).NextLine = TimeSpan.MaxValue;
         });
         await server.WaitRunTicks(5);

@@ -77,7 +77,7 @@ public sealed class NumobFamilyTest
             var prototype = server.ProtoMan.Index<EntityPrototype>(Converted);
             Assert.That(prototype.Components.ContainsKey(entMan.ComponentFactory.GetComponentName(typeof(NumobComponent))),
                 Is.False, "Precondition: the prototype does not carry Numob itself.");
-            converted = entMan.SpawnEntity(Converted, map.GridCoords);
+            converted = entMan.SpawnAttachedTo(Converted, map.GridCoords);
         });
 
         await server.WaitRunTicks(1);
@@ -99,7 +99,7 @@ public sealed class NumobFamilyTest
             await server.WaitPost(() =>
             {
                 cfg.SetCVar(NumobCVars.NumobConvert, false);
-                left = entMan.SpawnEntity(Converted, map.GridCoords);
+                left = entMan.SpawnAttachedTo(Converted, map.GridCoords);
             });
             await server.WaitRunTicks(1);
             await server.WaitAssertion(() =>
@@ -194,9 +194,9 @@ public sealed class NumobFamilyTest
                 var sensesSystem = entMan.System<MobSensesSystem>();
                 var mob = NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 2, 3));
                 entMan.EnsureComponent<MobRulesComponent>(mob);
-                var ignored = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 6, 1));
-                var held = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 6, 3));
-                var engaged = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 6, 5));
+                var ignored = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 6, 1));
+                var held = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 6, 3));
+                var engaged = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 6, 5));
                 probe.Verdicts[(mob, ignored)] = MobVerdict.Ignore;
                 probe.Verdicts[(mob, held)] = MobVerdict.Hold;
 
@@ -280,7 +280,7 @@ public sealed class NumobFamilyTest
     /// <summary>Spawns a mercenary pinned to a family, asleep with its planning off, in only the given faction.</summary>
     private static EntityUid Pinned(IEntityManager entMan, string family, EntityCoordinates at, string faction)
     {
-        var mob = entMan.SpawnEntity(NumobTestKit.Merc, at);
+        var mob = entMan.SpawnAttachedTo(NumobTestKit.Merc, at);
         var ai = entMan.ComponentFactory.GetComponent<NumobComponent>();
         ai.Family = family;
         entMan.AddComponent(mob, ai);
@@ -317,7 +317,7 @@ public sealed class NumobFamilyTest
             NumobTestKit.Floor(pair, map, 12, 8);
             void Spawn(string prototype, string family, int x)
             {
-                mobs.Add(em.SpawnEntity(prototype, NumobTestKit.Tile(map, x, 3)), family);
+                mobs.Add(em.SpawnAttachedTo(prototype, NumobTestKit.Tile(map, x, 3)), family);
             }
 
             Spawn("MobMercenarySpecialistMedic", "MercenaryMedics", 1);

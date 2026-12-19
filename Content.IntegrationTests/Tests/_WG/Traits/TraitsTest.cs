@@ -105,7 +105,7 @@ public sealed class TraitsTest
             Assert.That(conditionsTrait.Effects[1], Is.TypeOf<RemCompsEffect>());
             Assert.That(conditionsTrait.Effects[2], Is.TypeOf<SpawnItemInHandEffect>());
 
-            var mob = entMan.SpawnEntity("MobHuman", map.MapCoords);
+            var mob = entMan.Spawn("MobHuman", map.MapCoords);
             var traitSystem = entMan.System<TraitSystem>();
 
             Assert.That(traitSystem.WgTraitConditionsMet(mob, "PrisonGuard", conditionsTrait), Is.True,

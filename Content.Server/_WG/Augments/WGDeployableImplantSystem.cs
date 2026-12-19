@@ -22,7 +22,7 @@ namespace Content.Server._WG.Augments;
 /// the item in and locks the implant until it wears off. An item whose implant keeps its charge comes back out with
 /// the battery it went in with, plus what it recharged meanwhile.
 /// </summary>
-public sealed class WGDeployableImplantSystem : EntitySystem
+public sealed partial class WGDeployableImplantSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -96,7 +96,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
     /// <summary>Folds an implant item away if one of the part's deployables put it out, and returns whether one did.</summary>
     public bool TryStowItem(EntityUid part, EntityUid item)
     {
-        foreach (var implant in EntityManager.GetComponents<WGDeployableImplantComponent>(part))
+        foreach (var implant in AllComps<WGDeployableImplantComponent>(part))
         {
             if (implant.Deployed != item)
                 continue;
@@ -188,7 +188,7 @@ public sealed class WGDeployableImplantSystem : EntitySystem
             return false;
 
         WGDeployableImplantComponent? implant = null;
-        foreach (var candidate in EntityManager.GetComponents<WGDeployableImplantComponent>(part))
+        foreach (var candidate in AllComps<WGDeployableImplantComponent>(part))
         {
             if (candidate.ActionEntity == action)
                 implant = candidate;

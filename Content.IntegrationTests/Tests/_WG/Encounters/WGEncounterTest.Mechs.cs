@@ -55,7 +55,7 @@ public sealed partial class WGEncounterTest
             var prototype = Server.ResolveDependency<IPrototypeManager>().Index<WGEncounterPrototype>(WGTestAuditZoneGuardedProto);
             Assert.That(Server.System<WGEncounterSystem>().TrySpawn(prototype, new MapCoordinates(new Vector2(57000, -57000), MapData.MapId), out encounter), Is.True);
 
-            mech = SEntMan.SpawnEntity("MechRipley", new MapCoordinates(new Vector2(57100, -57000), MapData.MapId));
+            mech = SEntMan.Spawn("MechRipley", new MapCoordinates(new Vector2(57100, -57000), MapData.MapId));
             // The patrol's guns would otherwise break the mech, and throw its pilot out, before the check.
             Server.System<SharedGodmodeSystem>().EnableGodmode(mech);
             Board(mech, SEntMan.GetEntity(Player));
@@ -88,7 +88,7 @@ public sealed partial class WGEncounterTest
             Assert.That(Server.System<WGEncounterSystem>().TrySpawn(prototype, new MapCoordinates(new Vector2(58000, -58000), MapData.MapId), out var encounter), Is.True);
             var state = SEntMan.GetComponent<WGEncounterComponent>(encounter).Ships["quiet"];
 
-            var mech = SEntMan.SpawnEntity("MechRipley", new MapCoordinates(new Vector2(58300, -58000), MapData.MapId));
+            var mech = SEntMan.Spawn("MechRipley", new MapCoordinates(new Vector2(58300, -58000), MapData.MapId));
             var pilot = SEntMan.GetEntity(Player);
             Board(mech, pilot);
 

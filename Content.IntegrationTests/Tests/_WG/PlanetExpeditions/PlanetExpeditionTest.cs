@@ -129,17 +129,17 @@ public sealed class PlanetExpeditionTest
                 maps.SetTile(ship.Owner, ship.Comp, new Vector2i(x, 0), new Tile(tileDefs["FloorSteel"].TileId));
             }
 
-            console = entMan.SpawnEntity("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+            console = entMan.SpawnAttachedTo("ComputerSalvageExpedition", new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
             station = stations.InitializeNewStation(proto.Index<GameMapPrototype>(MapProto).Stations["Station"], new[] { ship.Owner }, MapProto);
 
             // The contract board, and the homes of contractors with planetside surveys and recoveries for a crew of one.
             var central = ContractFlowTest.Station(server, testMap, new Vector2(0f, 0f), "Frontier");
             ContractFlowTest.Station(server, testMap, new Vector2(6000f, 0f), "AnomalousLab");
-            entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
 
             // The crew's hand waits at the board, away from the ship and the world.
             elsewhere = new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f);
-            mob = entMan.SpawnEntity("MobHuman", elsewhere);
+            mob = entMan.SpawnAttachedTo("MobHuman", elsewhere);
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Expedition Hand");
             minds.TransferTo(mind.Owner, mob);
@@ -188,7 +188,7 @@ public sealed class PlanetExpeditionTest
                 }
 
                 var middle = new Vector2((site.Bounds.Left + site.Bounds.Right) / 2f, (site.Bounds.Bottom + site.Bounds.Top) / 2f);
-                leftover = entMan.SpawnEntity("MobMouse", new EntityCoordinates(ground, middle));
+                leftover = entMan.SpawnAttachedTo("MobMouse", new EntityCoordinates(ground, middle));
                 site.Leftovers.Add(leftover);
 
                 entMan.EventBus.RaiseLocalEvent(console, new ClaimSalvageMessage { Index = offer.Index });
@@ -371,7 +371,7 @@ public sealed class PlanetExpeditionTest
                     added++;
                 }
 
-                otherWorld = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                otherWorld = entMan.Spawn(null, MapCoordinates.Nullspace);
                 var other = entMan.AddComponent<WGPlanetPoiComponent>(otherWorld);
                 other.NetworkReady = true;
                 for (var i = 0; i < 8; i++)

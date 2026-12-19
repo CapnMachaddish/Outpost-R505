@@ -8,7 +8,7 @@ namespace Content.Server._WG.Numob;
 /// Something a mob has to get done, such as opening a dead door, and the means that do it, described by what a thing
 /// does rather than what it is. <see cref="MobNeedSystem"/> picks the cheapest means the mob can have.
 /// </summary>
-[Prototype("mobNeed")]
+[Prototype]
 public sealed partial class MobNeedPrototype : IPrototype
 {
     [IdDataField]

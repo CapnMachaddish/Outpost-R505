@@ -86,7 +86,7 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
                     var outfit = prototypes.Index<EntityPrototype>(id);
                     Assert.That(outfit.Name, Is.Not.Empty, $"{id} has no name.");
                     Assert.That(outfit.Description, Is.Not.Empty, $"{id} has no description.");
-                    Assert.That(outfit.TryGetComponent<ClothingComponent>(out var clothing, factory) && clothing.Slots == slot,
+                    Assert.That(outfit.TryComp<ClothingComponent>(out var clothing, factory) && clothing.Slots == slot,
                         $"{id} is not worn in {slot}.");
 
                     // The hood comes with the cloak, so it is not sold on its own.
@@ -116,8 +116,8 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
                 foreach (var (id, slot) in Recolourable)
                 {
                     var item = prototypes.Index<EntityPrototype>(id);
-                    if (!item.TryGetComponent<ClothingComponent>(out var clothing, factory) || clothing.RsiPath == null ||
-                        !item.TryGetComponent<WGGagsComponent>(out var gags, factory))
+                    if (!item.TryComp<ClothingComponent>(out var clothing, factory) || clothing.RsiPath == null ||
+                        !item.TryComp<WGGagsComponent>(out var gags, factory))
                     {
                         Assert.Fail($"{id} names no clothing sprite, or isn't recolourable.");
                         continue;
@@ -161,7 +161,7 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
         var map = await CreateTestMap();
         var gags = server.System<SharedWGGagsSystem>();
         EntityUid cloak = default;
-        await server.WaitPost(() => cloak = SEntMan.SpawnEntity(Cloak, map.GridCoords));
+        await server.WaitPost(() => cloak = SEntMan.SpawnAttachedTo(Cloak, map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -189,7 +189,7 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
         var map = await CreateTestMap();
         var gags = Pair.Server.System<SharedWGGagsSystem>();
         EntityUid suit = default;
-        await Pair.Server.WaitPost(() => suit = SEntMan.SpawnEntity(HardsuitRecolour, map.GridCoords));
+        await Pair.Server.WaitPost(() => suit = SEntMan.SpawnAttachedTo(HardsuitRecolour, map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await Pair.Server.WaitAssertion(() =>
@@ -228,8 +228,8 @@ public sealed class MoyoOutfitsTest : WolfmedGameTest
         EntityUid cloak = default;
         await server.WaitAssertion(() =>
         {
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            cloak = SEntMan.SpawnEntity(Cloak, map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            cloak = SEntMan.SpawnAttachedTo(Cloak, map.GridCoords);
             Assert.That(inventory.TryEquip(human, cloak, "neck", force: true), "The cloak does not go on the neck.");
         });
         await Pair.RunTicksSync(5);

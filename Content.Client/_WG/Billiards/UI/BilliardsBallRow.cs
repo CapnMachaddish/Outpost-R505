@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.Billiards.UI;
 
 /// <summary>A row of billiard balls drawn with the ball shader, such as a player's group.</summary>
-public sealed class BilliardsBallRow : Control
+public sealed partial class BilliardsBallRow : Control
 {
     private const float Radius = BilliardsSimulation.BallRadius;
 

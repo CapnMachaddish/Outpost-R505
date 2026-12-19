@@ -91,15 +91,15 @@ public sealed class WGFeedbackBatch1205BodiesTest
             var em = server.EntMan;
             var humanoids = server.System<SharedHumanoidAppearanceSystem>();
             var cards = server.System<Content.Server._WG.ExamineCard.ExamineCardSystem>();
-            var mob = em.SpawnEntity("MobHuman", map.GridCoords);
-            var viewer = em.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var viewer = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoids.LoadProfile(mob, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithCustomSpeciesName(CustomSpecies));
             var appearance = em.GetComponent<HumanoidAppearanceComponent>(mob);
 
             Assert.That(humanoids.GetVisibleSpecies(mob, appearance), Is.EqualTo(CustomSpecies));
             Assert.That(cards.BuildCard(mob, viewer).Species, Is.EqualTo(CustomSpecies));
 
-            var mask = em.SpawnEntity("ClothingMaskGas", map.GridCoords);
+            var mask = em.SpawnAttachedTo("ClothingMaskGas", map.GridCoords);
             Assert.That(server.System<InventorySystem>().TryEquip(mob, mask, "mask", silent: true, force: true));
 
             var basic = humanoids.GetSpeciesRepresentation("Human");
@@ -127,9 +127,9 @@ public sealed class WGFeedbackBatch1205BodiesTest
         {
             var em = server.EntMan;
             var containers = server.System<SharedContainerSystem>();
-            var bag = em.SpawnEntity(null, map.GridCoords);
+            var bag = em.SpawnAttachedTo(null, map.GridCoords);
             var pocket = containers.EnsureContainer<Container>(bag, "wg-test-bag");
-            var artifact = em.SpawnEntity(null, map.GridCoords);
+            var artifact = em.SpawnAttachedTo(null, map.GridCoords);
             Assert.That(containers.Insert(artifact, pocket));
 
             // As XAEApplyComponents does: the spawner is added to the artifact where it is, and spawns at once.
@@ -175,10 +175,10 @@ public sealed class WGFeedbackBatch1205BodiesTest
         {
             // Far enough apart that the listener hears only the far phone.
             var there = map.GridCoords.Offset(new Vector2(30, 0));
-            var near = em.SpawnEntity(TestPhone, map.GridCoords);
-            var far = em.SpawnEntity(TestPhone, there);
-            speaker = em.SpawnEntity("MobHuman", map.GridCoords);
-            var listener = em.SpawnEntity("MobHuman", there);
+            var near = em.SpawnAttachedTo(TestPhone, map.GridCoords);
+            var far = em.SpawnAttachedTo(TestPhone, there);
+            speaker = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var listener = em.SpawnAttachedTo("MobHuman", there);
             spawned.AddRange(new[] { near, far, speaker, listener });
             minds.WipeMind(session.ContentData()?.Mind);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, listener);
@@ -283,13 +283,13 @@ public sealed class WGFeedbackBatch1205BodiesTest
             var factory = server.EntMan.ComponentFactory;
             var proto = server.ProtoMan;
 
-            Assert.That(proto.Index<EntityPrototype>("WGAutosurgeonReviver").TryGetComponent<AutoSurgeonComponent>(out var surgeon, factory),
+            Assert.That(proto.Index<EntityPrototype>("WGAutosurgeonReviver").TryComp<AutoSurgeonComponent>(out var surgeon, factory),
                 Is.True);
             var reviver = (WGReviverComponent) surgeon!.ComponentsToUser!["WGReviver"].Component;
 
-            Assert.That(proto.Index<EntityPrototype>("SentientSlimeCore").TryGetComponent<OrganDamageComponent>(out var core, factory),
+            Assert.That(proto.Index<EntityPrototype>("SentientSlimeCore").TryComp<OrganDamageComponent>(out var core, factory),
                 Is.True);
-            Assert.That(proto.Index<EntityPrototype>("OrganHumanBrain").TryGetComponent<OrganDamageComponent>(out var brain, factory),
+            Assert.That(proto.Index<EntityPrototype>("OrganHumanBrain").TryComp<OrganDamageComponent>(out var brain, factory),
                 Is.True);
 
             Assert.Multiple(() =>
@@ -327,7 +327,7 @@ public sealed class WGFeedbackBatch1205BodiesTest
             {
                 foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
                 {
-                    if (proto.Abstract || !proto.TryGetComponent<ReactiveComponent>(out var reactive, factory)
+                    if (proto.Abstract || !proto.TryComp<ReactiveComponent>(out var reactive, factory)
                         || reactive.Reactions == null)
                         continue;
 
@@ -367,8 +367,8 @@ public sealed class WGFeedbackBatch1205BodiesTest
         await server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            body = em.SpawnEntity("MobHuman", map.GridCoords);
-            limb = em.SpawnEntity("LeftArmHuman", map.GridCoords);
+            body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            limb = em.SpawnAttachedTo("LeftArmHuman", map.GridCoords);
             // As a cyborg has: the heal switches it off, so leaving has to put it back.
             em.System<MobThresholdSystem>().SetAllowRevives(body, true);
             allowedBefore = em.GetComponent<MobThresholdsComponent>(body).AllowRevives;

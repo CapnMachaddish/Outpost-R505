@@ -53,17 +53,17 @@ public sealed class WGAvaliCuisineTest : GameTest
 
             foreach (var stock in inventory.StartingInventory.Keys)
             {
-                var spawned = SEntMan.SpawnEntity(stock, map.GridCoords);
+                var spawned = SEntMan.SpawnAttachedTo(stock, map.GridCoords);
                 Assert.That(SEntMan.EntityExists(spawned), $"{stock} spawns");
             }
 
-            var vendor = SEntMan.SpawnEntity("WGVendingMachineAvaliPantry", map.GridCoords);
+            var vendor = SEntMan.SpawnAttachedTo("WGVendingMachineAvaliPantry", map.GridCoords);
             Assert.That(SEntMan.GetComponent<VendingMachineComponent>(vendor).Inventory, Is.Not.Empty,
                 "the vendor fills its shelves");
-            Assert.That(SEntMan.EntityExists(SEntMan.SpawnEntity("WGVendingMachineAvaliPantryFlatpack", map.GridCoords)),
+            Assert.That(SEntMan.EntityExists(SEntMan.SpawnAttachedTo("WGVendingMachineAvaliPantryFlatpack", map.GridCoords)),
                 "the vendor flatpack spawns");
 
-            var flatDough = SEntMan.SpawnEntity("WGFoodFlatPiruDough", map.GridCoords);
+            var flatDough = SEntMan.SpawnAttachedTo("WGFoodFlatPiruDough", map.GridCoords);
             var construction = SEntMan.GetComponent<ConstructionComponent>(flatDough);
             Assert.Multiple(() =>
             {
@@ -90,7 +90,7 @@ public sealed class WGAvaliCuisineTest : GameTest
         {
             await Server.WaitAssertion(() =>
             {
-                var drink = SEntMan.SpawnEntity(glass, map.GridCoords);
+                var drink = SEntMan.SpawnAttachedTo(glass, map.GridCoords);
                 Assert.That(solutions.TryGetSolution(drink, "drink", out _, out var solution), glass);
                 Assert.That(solution!.Contents.Any(quantity => quantity.Reagent.Prototype == reagent),
                     $"{glass} holds {reagent}");

@@ -50,7 +50,7 @@ public sealed class NumobMoraleTest
 
             // The levels of a more brittle mob, just above where its morale stands.
             var senses = entMan.GetComponent<MobSensesComponent>(mob);
-            senses.Hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 6, 2));
+            senses.Hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 6, 2));
             senses.HostileVisible = false;
             senses.HostileDistance = 4f;
             // A nonpositive threshold disables fleeing even when losses drive morale below zero.

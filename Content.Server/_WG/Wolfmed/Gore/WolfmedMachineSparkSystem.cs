@@ -73,7 +73,7 @@ public sealed partial class WolfmedMachineSparkSystem : EntitySystem
                 continue;
             }
 
-            Spawn(spec.Effect, Transform(uid).Coordinates);
+            SpawnAttachedTo(spec.Effect, Transform(uid).Coordinates);
             if (spec.Sound != null)
                 _audio.PlayPvs(spec.Sound, uid);
 

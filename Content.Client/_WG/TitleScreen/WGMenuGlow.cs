@@ -13,7 +13,7 @@ namespace Content.Client._WG.TitleScreen;
 /// are. A menu entry takes the colour its stylesheet gives it on hover, a row the one it is followed with. Under reduced
 /// motion the glow holds steady.
 /// </remarks>
-public sealed class WGMenuGlow : Control
+public sealed partial class WGMenuGlow : Control
 {
     /// <summary>Seconds one breath takes.</summary>
     public const float Period = 2.6f;

@@ -55,7 +55,7 @@ public sealed class BodyRigSegmentTest : InteractionTest
         var client = CEntMan.System<ClientBodyRigSystem>();
         await Client.WaitPost(() => _human = client.Template("Human", Sex.Male)!);
         Assert.That(_human, Is.Not.Null, "The client couldn't read the human art.");
-        await Server.WaitPost(() => _attacker = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
+        await Server.WaitPost(() => _attacker = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
     }
 
     /// <summary>A segment, as the body's last part, drawn on another.</summary>
@@ -402,7 +402,7 @@ public sealed class BodyRigSegmentTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var at = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var suit = SEntMan.SpawnEntity(lined ? "ClothingOuterHardsuitMaxim" : "ClothingOuterHardsuitEngineering", at);
+            var suit = SEntMan.SpawnAttachedTo(lined ? "ClothingOuterHardsuitMaxim" : "ClothingOuterHardsuitEngineering", at);
             var inventory = SEntMan.System<InventorySystem>();
             Assert.That(inventory.TryEquip(_attacker, suit, "outerClothing", silent: true, force: true), Is.True);
 
@@ -422,7 +422,7 @@ public sealed class BodyRigSegmentTest : InteractionTest
             var rig = LongBody(out var front, out _);
             rig.Parts.Add(new BodyRigPart { Name = "tail", Kind = BodyRigKind.Tail, Parent = 0, Pixels = (byte[]) rig.Parts[0].Pixels.Clone() });
             Fit(rig);
-            var uid = SEntMan.SpawnEntity("WolfmedTestAutodoc", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedTestAutodoc", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var pod = new Entity<AutodocComponent>(uid, SEntMan.GetComponent<AutodocComponent>(uid));
             var autodoc = SEntMan.System<AutodocSystem>();
             Assert.That(autodoc.TryInsert(pod, SPlayer), Is.True);

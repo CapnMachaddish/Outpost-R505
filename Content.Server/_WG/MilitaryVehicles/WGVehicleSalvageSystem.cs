@@ -12,7 +12,7 @@ namespace Content.Server._WG.MilitaryVehicles;
 /// Salvage pricing: an NPC crew's vehicle, one claimed from a crew and the parts stripped from either appraise for
 /// <see cref="SalvageResale"/> of their new value, wherever they are sold.
 /// </summary>
-public sealed class WGVehicleSalvageSystem : EntitySystem
+public sealed partial class WGVehicleSalvageSystem : EntitySystem
 {
     /// <summary>Share of the new appraisal salvage sells for.</summary>
     public const float SalvageResale = 0.25f;
@@ -124,7 +124,7 @@ public sealed class WGVehicleSalvageSystem : EntitySystem
 
         var value = _pricing.GetEstimatedPrice(proto);
         if (TryComp<StackComponent>(uid, out var stack)
-            && proto.TryGetComponent<StackComponent>(out var protoStack, EntityManager.ComponentFactory)
+            && proto.TryComp<StackComponent>(out var protoStack, EntityManager.ComponentFactory)
             && protoStack.Count > 0)
             value *= (double) stack.Count / protoStack.Count;
 

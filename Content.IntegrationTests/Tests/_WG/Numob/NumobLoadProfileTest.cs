@@ -92,7 +92,7 @@ public sealed class NumobLoadProfileTest
             var godmode = server.System<GodmodeSystem>();
             if (watched)
             {
-                var player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, Height / 2 - 1.5f)));
+                var player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, Height / 2 - 1.5f)));
                 factions.ClearFactions(player);
                 godmode.EnableGodmode(player);
                 server.PlayerMan.SetAttachedEntity(pair.Player!, player);
@@ -106,7 +106,7 @@ public sealed class NumobLoadProfileTest
                 var side = i % 2;
                 var rank = i / 2;
                 var tile = new Vector2(side == 0 ? -3 - rank % abreast : 3 + rank % abreast, rank / abreast * 2 - Height / 2 + 2);
-                var mob = entMan.SpawnEntity(Mob, new EntityCoordinates(map.Grid, tile + new Vector2(0.5f, 0.5f)));
+                var mob = entMan.SpawnAttachedTo(Mob, new EntityCoordinates(map.Grid, tile + new Vector2(0.5f, 0.5f)));
                 entMan.AddComponent<NumobComponent>(mob);
                 if (fight)
                 {
@@ -153,7 +153,7 @@ public sealed class NumobLoadProfileTest
             NumobTestKit.Floor(pair, map, 24, 16, gravity: true);
             var godmode = server.System<GodmodeSystem>();
             var factions = server.System<NpcFactionSystem>();
-            var player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(12.5f, 15.5f)));
+            var player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(12.5f, 15.5f)));
             factions.ClearFactions(player);
             godmode.EnableGodmode(player);
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
@@ -169,7 +169,7 @@ public sealed class NumobLoadProfileTest
             // Boarders of a faction the crew fights on sight, at the far end of the deck.
             for (var i = 0; i < boarders; i++)
             {
-                var boarder = entMan.SpawnEntity(Mob, new EntityCoordinates(grid, new Vector2(14.5f - i % 3 * 2, 3.5f + i / 3 * 3)));
+                var boarder = entMan.SpawnAttachedTo(Mob, new EntityCoordinates(grid, new Vector2(14.5f - i % 3 * 2, 3.5f + i / 3 * 3)));
                 entMan.AddComponent<NumobComponent>(boarder);
                 factions.ClearFactions(boarder);
                 factions.AddFaction(boarder, "SimpleHostile");
@@ -230,7 +230,7 @@ public sealed class NumobLoadProfileTest
             NumobTestKit.FillAir(pair, map);
             var factions = server.System<NpcFactionSystem>();
             var godmode = server.System<GodmodeSystem>();
-            var player = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, width / 2, height - 1));
+            var player = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, width / 2, height - 1));
             factions.ClearFactions(player);
             godmode.EnableGodmode(player);
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
@@ -240,7 +240,7 @@ public sealed class NumobLoadProfileTest
             {
                 foreach (var y in new[] { 17, 20 })
                 {
-                    var desk = entMan.SpawnEntity("WGCivilianDesk", NumobTestKit.Tile(map, x, y));
+                    var desk = entMan.SpawnAttachedTo("WGCivilianDesk", NumobTestKit.Tile(map, x, y));
                     var post = entMan.GetComponent<MobWorkPostComponent>(desk);
                     post.Duration = TimeSpan.FromSeconds(2);
                     post.Interval = TimeSpan.FromSeconds(20);
@@ -250,19 +250,19 @@ public sealed class NumobLoadProfileTest
 
             for (var x = 3; x < 33; x++)
             {
-                entMan.SpawnEntity("Chair", NumobTestKit.Tile(map, x, 3));
+                entMan.SpawnAttachedTo("Chair", NumobTestKit.Tile(map, x, 3));
             }
 
             for (var y = 6; y < 22; y += 3)
             {
-                entMan.SpawnEntity("DisposalUnit", NumobTestKit.Tile(map, 1, y));
+                entMan.SpawnAttachedTo("DisposalUnit", NumobTestKit.Tile(map, 1, y));
             }
 
             // Vendors need no power here, as MobFindVendorOperator skips an unpowered one.
             var power = server.System<PowerReceiverSystem>();
             for (var i = 0; i < 4; i++)
             {
-                var vendor = entMan.SpawnEntity(i % 2 == 0 ? "VendingMachineCola" : "VendingMachineSnack", NumobTestKit.Tile(map, 34, 6 + i * 3));
+                var vendor = entMan.SpawnAttachedTo(i % 2 == 0 ? "VendingMachineCola" : "VendingMachineSnack", NumobTestKit.Tile(map, 34, 6 + i * 3));
                 power.SetNeedsPower(vendor, false);
             }
 
@@ -270,7 +270,7 @@ public sealed class NumobLoadProfileTest
             var thirsts = server.System<ThirstSystem>();
             for (var i = 0; i < count; i++)
             {
-                var mob = entMan.SpawnEntity("WGMobCivilian", NumobTestKit.Tile(map, 8 + i % 20, 6 + i / 20 % 5 * 2));
+                var mob = entMan.SpawnAttachedTo("WGMobCivilian", NumobTestKit.Tile(map, 8 + i % 20, 6 + i / 20 % 5 * 2));
                 switch (i % 5)
                 {
                     case 1:

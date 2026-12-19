@@ -22,7 +22,7 @@ namespace Content.Server._WG.FactionLock;
 /// <summary>
 /// Persists a character's locked faction on first non-civilian spawn and blocks switching to other non-civilian factions.
 /// </summary>
-public sealed class WGFactionLockSystem : EntitySystem
+public sealed partial class WGFactionLockSystem : EntitySystem
 {
     [Dependency] private IServerDbManager _db = default!;
     [Dependency] private IPlayerManager _players = default!;

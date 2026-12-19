@@ -298,7 +298,7 @@ public sealed partial class WGContractSystem
         if (FreeTile(grid, contract.SiteBounds, ObjectiveTile(contract, grid) ?? contract.SiteFocus) is not { } tile)
             return;
 
-        var uid = Spawn(proto, tile);
+        var uid = SpawnAttachedTo(proto, tile);
         // Contract hostiles are not ghost roles.
         RemComp<GhostTakeoverAvailableComponent>(uid);
         RemComp<GhostRoleComponent>(uid);
@@ -351,7 +351,7 @@ public sealed partial class WGContractSystem
             if (mouth.Count == 0)
                 continue;
 
-            var uid = Spawn(_random.Pick(fauna.Light), _map.GridTileToLocal(ground, grid, _random.Pick(mouth)));
+            var uid = SpawnAttachedTo(_random.Pick(fauna.Light), _map.GridTileToLocal(ground, grid, _random.Pick(mouth)));
             RemComp<GhostTakeoverAvailableComponent>(uid);
             RemComp<GhostRoleComponent>(uid);
             contract.Spawned.Add(uid);

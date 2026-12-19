@@ -10,7 +10,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Xenonids.Vacuum;
 
 /// <summary>Deals <see cref="WGXenoVacuumComponent"/> damage once a second to xenos in low pressure.</summary>
-public sealed class WGXenoVacuumSystem : EntitySystem
+public sealed partial class WGXenoVacuumSystem : EntitySystem
 {
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;

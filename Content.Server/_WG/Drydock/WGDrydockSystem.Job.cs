@@ -181,7 +181,7 @@ public sealed partial class WGDrydockSystem
         if (curTime < job.NextSpark || job.SparkTiles.Count == 0)
             return;
 
-        Spawn(comp.SparkEffect, new EntityCoordinates(job.Ship, RandomTile(job) + RandomOffset(0.4f)));
+        SpawnAttachedTo(comp.SparkEffect, new EntityCoordinates(job.Ship, RandomTile(job) + RandomOffset(0.4f)));
         job.NextSpark = Jittered(curTime, comp.AmbientSparkInterval);
     }
 
@@ -239,7 +239,7 @@ public sealed partial class WGDrydockSystem
 
         if (curTime >= slot.NextSpark)
         {
-            Spawn(comp.SparkEffect, new EntityCoordinates(ship, item.LocalPos + RandomOffset(0.3f)));
+            SpawnAttachedTo(comp.SparkEffect, new EntityCoordinates(ship, item.LocalPos + RandomOffset(0.3f)));
             slot.NextSpark = Jittered(curTime, comp.WorkSparkInterval);
         }
 

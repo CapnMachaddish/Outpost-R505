@@ -4,7 +4,7 @@ using Content.Shared.Chemistry.EntitySystems;
 namespace Content.Server._WG.Shrines;
 
 /// <summary>Shows a shrine fountain dry once its solution is gone.</summary>
-public sealed class WGFountainSystem : EntitySystem
+public sealed partial class WGFountainSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 

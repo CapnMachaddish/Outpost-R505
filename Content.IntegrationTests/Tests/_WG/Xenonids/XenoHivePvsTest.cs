@@ -32,11 +32,11 @@ public sealed class XenoHivePvsTest
             maps.SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
             target = new EntityCoordinates(map.Grid, 1.5f, 0.5f);
 
-            hive = sEntities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            hives.SetHive(sEntities.SpawnEntity("XenoWeeds", target), hive);
-            hives.SetHive(sEntities.SpawnEntity("XenoWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f)), hive);
+            hive = sEntities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            hives.SetHive(sEntities.SpawnAttachedTo("XenoWeeds", target), hive);
+            hives.SetHive(sEntities.SpawnAttachedTo("XenoWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f)), hive);
 
-            queen = sEntities.SpawnEntity("CMXenoQueen", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            queen = sEntities.SpawnAttachedTo("CMXenoQueen", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(queen, hive);
             server.PlayerMan.SetAttachedEntity(pair.Player!, queen);
         });

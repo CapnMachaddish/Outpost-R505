@@ -103,10 +103,10 @@ public sealed class WolfmedPlaytestThreeTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            faint = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            blocked = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            arrest = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            faint = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            blocked = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            arrest = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -307,12 +307,12 @@ public sealed class WolfmedPlaytestThreeTest : WolfmedGameTest
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
 
-            table = SEntMan.SpawnEntity("Table", At(1, 0));
-            downed = SEntMan.SpawnEntity("MobHuman", At(0, 0));
-            standing = SEntMan.SpawnEntity("MobHuman", At(0, 1));
-            medic = SEntMan.SpawnEntity("MobHuman", At(1, 1));
-            crawlTable = SEntMan.SpawnEntity("Table", At(2, -3));
-            crawler = SEntMan.SpawnEntity("MobHuman", At(0, -3));
+            table = SEntMan.SpawnAttachedTo("Table", At(1, 0));
+            downed = SEntMan.SpawnAttachedTo("MobHuman", At(0, 0));
+            standing = SEntMan.SpawnAttachedTo("MobHuman", At(0, 1));
+            medic = SEntMan.SpawnAttachedTo("MobHuman", At(1, 1));
+            crawlTable = SEntMan.SpawnAttachedTo("Table", At(2, -3));
+            crawler = SEntMan.SpawnAttachedTo("MobHuman", At(0, -3));
         });
         await RunSeconds(2);
 

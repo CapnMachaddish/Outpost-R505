@@ -41,8 +41,8 @@ public sealed class WGFeedbackBatch1218NightTest
 
         await server.WaitAssertion(() =>
         {
-            var user = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
-            var held = em.SpawnEntity(pack, new MapCoordinates(new Vector2(200f, 200f), map.MapId));
+            var user = em.Spawn("MobHuman", new MapCoordinates(new Vector2(200f, 200f), map.MapId));
+            var held = em.Spawn(pack, new MapCoordinates(new Vector2(200f, 200f), map.MapId));
             Assert.That(server.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(user, held), Is.True);
 
             em.EventBus.RaiseLocalEvent(held, new ToggleJetpackEvent { Performer = user });

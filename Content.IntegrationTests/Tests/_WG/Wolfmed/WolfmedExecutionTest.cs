@@ -163,21 +163,21 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            sweeper = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            foamClub = SEntMan.SpawnEntity("CavemanClubCursed", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            sweeper = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            foamClub = SEntMan.SpawnAttachedTo("CavemanClubCursed", map.GridCoords);
             foreach (var prototype in SProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
                 if (!prototype.Abstract && prototype.TryComp(out ExecutionComponent? _, factory))
-                    carriers[prototype.ID] = SEntMan.SpawnEntity(prototype.ID, map.GridCoords);
+                    carriers[prototype.ID] = SEntMan.SpawnAttachedTo(prototype.ID, map.GridCoords);
             }
 
             foreach (var id in Guns.Select(gun => gun.Gun).Concat(Blades.Select(blade => blade.Blade))
                          .Concat(Blunts.Select(blunt => blunt.Weapon)))
-                weapons[id] = SEntMan.SpawnEntity(id, map.GridCoords);
+                weapons[id] = SEntMan.SpawnAttachedTo(id, map.GridCoords);
 
             foreach (var (id, _, _) in WieldedBlunts)
-                wielders[id] = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                wielders[id] = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -464,9 +464,9 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid first = default, second = default, bat = default, head = default;
         await Server.WaitPost(() =>
         {
-            first = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            second = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bat = SEntMan.SpawnEntity("BaseBallBat", map.GridCoords);
+            first = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bat = SEntMan.SpawnAttachedTo("BaseBallBat", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -621,7 +621,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         {
             var monkey = await Possess("MobMonkey", map);
             EntityUid weapon = default;
-            await Server.WaitPost(() => weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords));
+            await Server.WaitPost(() => weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords));
             await RunSeconds(1);
 
             await Server.WaitAssertion(() =>
@@ -867,14 +867,14 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            downed = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            standing = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            knifer = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            gunner = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            batter = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            Assert.That(hands.TryPickupAnyHand(knifer, SEntMan.SpawnEntity("KitchenKnife", map.GridCoords)), Is.True);
-            Assert.That(hands.TryPickupAnyHand(batter, SEntMan.SpawnEntity("BaseBallBat", map.GridCoords)), Is.True);
-            Assert.That(hands.TryPickupAnyHand(gunner, SEntMan.SpawnEntity("WeaponPistolViper", map.GridCoords)), Is.True);
+            downed = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            standing = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            knifer = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            gunner = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            batter = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(knifer, SEntMan.SpawnAttachedTo("KitchenKnife", map.GridCoords)), Is.True);
+            Assert.That(hands.TryPickupAnyHand(batter, SEntMan.SpawnAttachedTo("BaseBallBat", map.GridCoords)), Is.True);
+            Assert.That(hands.TryPickupAnyHand(gunner, SEntMan.SpawnAttachedTo("WeaponPistolViper", map.GridCoords)), Is.True);
         });
         await RunSeconds(1);
 
@@ -920,15 +920,15 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            weapon = SEntMan.SpawnEntity("KitchenKnife", map.GridCoords);
-            diona = SEntMan.SpawnEntity("MobDiona", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            weapon = SEntMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
+            diona = SEntMan.SpawnAttachedTo("MobDiona", map.GridCoords);
             foreach (var species in new[] { "MobIPC", "MobSlimePerson" })
             {
                 foreach (var kind in kinds)
                 {
                     foreach (var tier in tiers)
-                        victims.Add((species, new WolfmedKillStrength(kind, tier, 50f), SEntMan.SpawnEntity(species, map.GridCoords)));
+                        victims.Add((species, new WolfmedKillStrength(kind, tier, 50f), SEntMan.SpawnAttachedTo(species, map.GridCoords)));
                 }
             }
         });
@@ -994,8 +994,8 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
             EntityUid body = default, weapon = default, head = default;
             await Server.WaitPost(() =>
             {
-                body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-                weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords);
+                body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords);
             });
             await RunSeconds(2);
 
@@ -1130,10 +1130,10 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid first = default, second = default, knife = default, pistol = default, head = default;
         await Server.WaitPost(() =>
         {
-            first = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            second = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            knife = SEntMan.SpawnEntity("KitchenKnife", map.GridCoords);
-            pistol = SEntMan.SpawnEntity("WeaponPistolViper", map.GridCoords);
+            first = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            knife = SEntMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
+            pistol = SEntMan.SpawnAttachedTo("WeaponPistolViper", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -1266,8 +1266,8 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid victim = default, disabler = default;
         await Server.WaitPost(() =>
         {
-            victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            disabler = SEntMan.SpawnEntity("WeaponDisabler", map.GridCoords);
+            victim = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            disabler = SEntMan.SpawnAttachedTo("WeaponDisabler", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -1310,7 +1310,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
         var body = await Possess("MobHuman", map);
         EntityUid pistol = default, head = default;
-        await Server.WaitPost(() => pistol = SEntMan.SpawnEntity("WeaponPistolViper", map.GridCoords));
+        await Server.WaitPost(() => pistol = SEntMan.SpawnAttachedTo("WeaponPistolViper", map.GridCoords));
         await RunSeconds(2);
 
         await Server.WaitAssertion(() =>
@@ -1359,7 +1359,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
 
         var (executor, gun, _) = await PossessArmed(s, map, gunProto);
         EntityUid victim = default;
-        await Server.WaitPost(() => victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Server.WaitPost(() => victim = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await RunSeconds(2);
         await Server.WaitPost(() => s.Consciousness.SetExternalPressure(victim, "test", 1f));
         await RunSeconds(1);
@@ -1431,10 +1431,10 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
             var provider = "";
             await Server.WaitPost(() =>
             {
-                gun = SEntMan.SpawnEntity(proto, map.GridCoords);
+                gun = SEntMan.SpawnAttachedTo(proto, map.GridCoords);
                 if (SEntMan.TryGetComponent(gun, out BatterySelfRechargerComponent? recharger))
                     recharger.AutoRecharge = false;
-                victim = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                victim = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 provider = string.Join("+", SEntMan.GetComponents(gun).Select(c => c.GetType().Name)
                     .Where(n => n.EndsWith("AmmoProviderComponent")).Select(n => n.Replace("AmmoProviderComponent", "")));
                 s.Consciousness.SetExternalPressure(victim, "test", 1f);
@@ -1663,7 +1663,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            body = SEntMan.SpawnEntity(prototype, map.GridCoords);
+            body = SEntMan.SpawnAttachedTo(prototype, map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, body);
         });
         await RunTicksSync(30);
@@ -1676,7 +1676,7 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
     {
         var body = await Possess("MobHuman", map);
         EntityUid weapon = default, head = default;
-        await Server.WaitPost(() => weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords));
+        await Server.WaitPost(() => weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords));
         await RunSeconds(2);
 
         await Server.WaitAssertion(() =>
@@ -1760,9 +1760,9 @@ public sealed class WolfmedExecutionTest : WolfmedGameTest
         EntityUid victim = default, attacker = default, weapon = default, head = default, brain = default;
         await Server.WaitPost(() =>
         {
-            victim = SEntMan.SpawnEntity(victimProto, map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            weapon = SEntMan.SpawnEntity(weaponProto, map.GridCoords);
+            victim = SEntMan.SpawnAttachedTo(victimProto, map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            weapon = SEntMan.SpawnAttachedTo(weaponProto, map.GridCoords);
         });
         await RunSeconds(2);
 

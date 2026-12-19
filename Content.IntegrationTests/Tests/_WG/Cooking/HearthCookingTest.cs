@@ -39,29 +39,29 @@ public sealed class HearthCookingTest
 
         await server.WaitAssertion(() =>
         {
-            cook = entMan.SpawnEntity("WGCookBowl", map.GridCoords);
-            frying = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
-            stewing = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
-            board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("WGCookBowl", map.GridCoords);
+            frying = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
+            stewing = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
+            board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
             WGHearthFire.Light(entMan, frying);
             WGHearthFire.Light(entMan, stewing);
 
             // A pan on the hob, an egg in the pan.
-            var pan = entMan.SpawnEntity("WGCookPan", map.GridCoords);
+            var pan = entMan.SpawnAttachedTo("WGCookPan", map.GridCoords);
             Use(pan, frying);
-            Use(entMan.SpawnEntity("FoodEgg", map.GridCoords), frying);
+            Use(entMan.SpawnAttachedTo("FoodEgg", map.GridCoords), frying);
             Assert.That(Held(pan, WGPanComponent.Contents), Is.EqualTo(new[] { "FoodEgg" }));
 
             // A pot of water on the other hob.
-            pot = entMan.SpawnEntity("WGCookPot", map.GridCoords);
+            pot = entMan.SpawnAttachedTo("WGCookPot", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pot, "pot", out var soln), Is.True);
             solutions.TryAddReagent(soln!.Value, "Water", FixedPoint2.New(100));
             Use(pot, stewing);
 
             // Batter and three raspberries on the board make a raw cake.
-            Use(entMan.SpawnEntity("FoodCakeBatter", map.GridCoords), board);
+            Use(entMan.SpawnAttachedTo("FoodCakeBatter", map.GridCoords), board);
             for (var i = 0; i < 3; i++)
-                Use(entMan.SpawnEntity("WGFoodRaspberry", map.GridCoords), board);
+                Use(entMan.SpawnAttachedTo("WGFoodRaspberry", map.GridCoords), board);
             Assert.That(Held(board, WGPrepBoardComponent.Contents), Has.Length.EqualTo(4), "The board put things together before being asked.");
             entMan.System<WGCookingSystem>().Assemble((board, entMan.GetComponent<WGPrepBoardComponent>(board)), cook);
             Assert.That(Held(board, WGPrepBoardComponent.Contents), Is.EqualTo(new[] { "WGRawRaspberryCake" }));
@@ -75,7 +75,7 @@ public sealed class HearthCookingTest
             Assert.That(entMan.GetComponent<WGPotComponent>(pot).Boil, Is.GreaterThanOrEqualTo(20f), "The pot didn't boil.");
 
             // Into the pot goes a potato; the raw cake goes in the frying hearth's oven.
-            Use(entMan.SpawnEntity("WGFoodPotatoSliced", map.GridCoords), pot);
+            Use(entMan.SpawnAttachedTo("WGFoodPotatoSliced", map.GridCoords), pot);
             var cake = containers.GetContainer(board, WGPrepBoardComponent.Contents).ContainedEntities[0];
             containers.Remove(cake, containers.GetContainer(board, WGPrepBoardComponent.Contents));
             Use(cake, frying);
@@ -125,11 +125,11 @@ public sealed class HearthCookingTest
 
         await server.WaitAssertion(() =>
         {
-            cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
-            hearth = entMan.SpawnEntity("KitchenElectricRange", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
+            hearth = entMan.SpawnAttachedTo("KitchenElectricRange", map.GridCoords);
             power.SetNeedsPower(hearth, false);
-            var knife = entMan.SpawnEntity("KitchenKnife", map.GridCoords);
+            var knife = entMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
             Assert.That(entMan.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(cook, knife), Is.True);
             var cooking = entMan.System<WGCookingSystem>();
             var boardEnt = (board, entMan.GetComponent<WGPrepBoardComponent>(board));
@@ -137,12 +137,12 @@ public sealed class HearthCookingTest
             // A potato, an onion and some meat, laid on the board and chopped cleanly, as the chopping game reports.
             foreach (var food in new[] { "FoodPotato", "FoodOnion", "FoodMeat" })
             {
-                var item = entMan.SpawnEntity(food, map.GridCoords);
+                var item = entMan.SpawnAttachedTo(food, map.GridCoords);
                 Use(item, board);
                 Assert.That(cooking.ChopItem(boardEnt, item, cook, 1f), Is.True, $"{food} didn't chop.");
             }
 
-            pot = entMan.SpawnEntity("WGCookPot", map.GridCoords);
+            pot = entMan.SpawnAttachedTo("WGCookPot", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pot, "pot", out var soln), Is.True);
             solutions.TryAddReagent(soln!.Value, "Water", FixedPoint2.New(200));
             Use(pot, hearth);
@@ -185,13 +185,13 @@ public sealed class HearthCookingTest
 
         await server.WaitAssertion(() =>
         {
-            cook = entMan.SpawnEntity("WGCookBowl", map.GridCoords);
-            board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
-            hearth = entMan.SpawnEntity("KitchenMicrowave", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("WGCookBowl", map.GridCoords);
+            board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
+            hearth = entMan.SpawnAttachedTo("KitchenMicrowave", map.GridCoords);
             power.SetNeedsPower(hearth, false);
 
             // A slice of dough is the kitchen's bun recipe: put together it is an unbaked bun, not a bun.
-            var ev = new InteractUsingEvent(cook, entMan.SpawnEntity("FoodDoughSlice", map.GridCoords), board, map.GridCoords);
+            var ev = new InteractUsingEvent(cook, entMan.SpawnAttachedTo("FoodDoughSlice", map.GridCoords), board, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(board, ev);
             var unbaked = entMan.System<WGCookingSystem>().Assemble((board, entMan.GetComponent<WGPrepBoardComponent>(board)), cook);
             Assert.That(unbaked, Is.Not.Null, "The board didn't put the dough together.");

@@ -123,7 +123,7 @@ public sealed partial class MeleeFootworkSystem : EntitySystem
         if (steering.Coordinates.EntityId != target || steering.Coordinates.Position != Vector2.Zero
             || !TryComp<NumobComponent>(ent, out var ai) || !ai.Live
             || HasComp<ActiveMeleeFootworkComponent>(ent) || HasComp<NPCJukeComponent>(ent)
-            || !TryComp<TransformComponent>(target, out var xform) || xform.MapID != args.Transform.MapID)
+            || !TryComp(target, out TransformComponent? xform) || xform.MapID != args.Transform.MapID)
             return;
 
         var offset = _transform.GetWorldPosition(xform) - args.WorldPosition;
@@ -161,7 +161,7 @@ public sealed partial class MeleeFootworkSystem : EntitySystem
         var target = _meleeQuery.TryGetComponent(ent, out var melee)
             ? melee.Target
             : _sensesQuery.TryGetComponent(ent, out var senses) ? senses.Hostile ?? default : default;
-        if (!TryComp<TransformComponent>(target, out var targetXform))
+        if (!TryComp(target, out TransformComponent? targetXform))
             return;
 
         var now = _timing.CurTime;

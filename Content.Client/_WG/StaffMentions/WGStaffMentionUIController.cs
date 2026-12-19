@@ -20,7 +20,7 @@ namespace Content.Client._WG.StaffMentions;
 /// Staff pings on the client: Tab completes an online player's username after an "@" for staff, and a ping that
 /// arrives is coloured, tinted, heard and flashes the window.
 /// </summary>
-public sealed class WGStaffMentionUIController : UIController
+public sealed partial class WGStaffMentionUIController : UIController
 {
     /// <summary>A burst of pings plays the sound once.</summary>
     private static readonly TimeSpan SoundCooldown = TimeSpan.FromSeconds(1);

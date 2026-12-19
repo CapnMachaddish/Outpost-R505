@@ -15,7 +15,7 @@ namespace Content.Client._WG.Billiards.UI;
 /// The felt seen from above: press and drag the way the ball should go to aim and set the power, let go to shoot, and
 /// place the cue ball in hand.
 /// </summary>
-public sealed class BilliardsTableControl : Control
+public sealed partial class BilliardsTableControl : Control
 {
     public const float PixelsPerUnit = 240f;
 

@@ -36,8 +36,8 @@ public sealed class NumobArbitrationTest
         {
             NumobTestKit.Floor(pair, map, 12, 5);
             var mob = NumobTestKit.Mob(entMan, Merc, NumobTestKit.Tile(map, 1, 2));
-            var hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 8, 2));
-            var puddle = entMan.SpawnEntity(null, NumobTestKit.Tile(map, 2, 2));
+            var hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 8, 2));
+            var puddle = entMan.SpawnAttachedTo(null, NumobTestKit.Tile(map, 2, 2));
             var factions = entMan.System<NpcFactionSystem>();
             factions.ClearFactions(mob);
             factions.AddFaction(mob, "Syndicate");
@@ -111,7 +111,7 @@ public sealed class NumobArbitrationTest
         {
             NumobTestKit.Floor(pair, map, 16, 10);
             var packs = entMan.System<MobPackSystem>();
-            var hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 8, 5));
+            var hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 8, 5));
             var shadow = NumobTestKit.Mob(entMan, Body, NumobTestKit.Tile(map, 2, 5));
             var pack = entMan.EnsureComponent<MobPackComponent>(shadow);
             NumobTestKit.Freeze(entMan, timing, shadow, hostile);

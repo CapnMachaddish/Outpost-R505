@@ -36,7 +36,7 @@ public sealed class NumobWindowCareTest
 
             server.System<SharedMapSystem>().SetTiles(map.Grid, map.Grid.Comp, tiles);
             entMan.EnsureComponent<GridAtmosphereComponent>(map.Grid);
-            window = entMan.SpawnEntity(proto, new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
+            window = entMan.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
         });
 
         await server.WaitRunTicks(30);

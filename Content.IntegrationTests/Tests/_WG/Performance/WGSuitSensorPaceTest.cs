@@ -22,7 +22,7 @@ public sealed class WGSuitSensorPaceTest
 
         await server.WaitPost(() =>
         {
-            suit = entMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             sensor = entMan.GetComponent<SuitSensorComponent>(suit);
         });
         await pair.RunSeconds(2);

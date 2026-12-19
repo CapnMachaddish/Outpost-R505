@@ -17,7 +17,7 @@ public sealed class SubtleSleepTest
     /// <summary>Check emote permissions in the same tick as sleep, before simulation can wake the mob.</summary>
     private static EntityUid SpawnSleepingHuman(IEntityManager entMan, EntityCoordinates coordinates)
     {
-        var mob = entMan.SpawnEntity("MobHuman", coordinates);
+        var mob = entMan.SpawnAttachedTo("MobHuman", coordinates);
         Assert.That(entMan.System<SleepingSystem>().TrySleeping(mob), Is.True, "The mob didn't fall asleep.");
         Assert.That(entMan.HasComponent<SleepingComponent>(mob), Is.True);
         return mob;

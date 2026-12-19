@@ -86,7 +86,7 @@ public static class WildSlimeWorldChecks
 
                     var extractId = breed.ProducedExtract.Id;
                     Assert.That(protos.TryIndex<EntityPrototype>(extractId, out var extract), Is.True, $"{breed.ID} makes missing {extractId}.");
-                    Assert.That(extract!.TryGetComponent<ReactiveComponent>(out var reactive, factory), Is.True);
+                    Assert.That(extract!.TryComp<ReactiveComponent>(out var reactive, factory), Is.True);
                     Assert.That(reactive!.Reactions, Is.Not.Null.And.Count.EqualTo(3), $"{extractId} reacts to plasma, water and blood.");
                     foreach (var reaction in reactive.Reactions!)
                     {
@@ -98,7 +98,7 @@ public static class WildSlimeWorldChecks
                         CheckEffects(protos, extractId, reaction.Effects);
                     }
 
-                    Assert.That(extract.TryGetComponent<TagComponent>(out var tags, factory), Is.True, $"{extractId} has no tag.");
+                    Assert.That(extract.TryComp<TagComponent>(out var tags, factory), Is.True, $"{extractId} has no tag.");
                     var extractTags = tags!.Tags;
                     var bounty = bounties.FirstOrDefault(b => b.Entries.Any(e => e.Whitelist.Tags?.Any(t => extractTags.Contains(t)) == true));
                     Assert.That(bounty, Is.Not.Null, $"No bounty takes {extractId}.");
@@ -342,7 +342,7 @@ public static class WildSlimeWorldChecks
             outSlime = xeno.SpawnSlimeAt(outMap.GridCoords, habitat.AdultPrototype, habitat.Breed)!.Value.Owner;
             inSlime = xeno.SpawnSlimeAt(inMap.GridCoords, habitat.AdultPrototype, habitat.Breed)!.Value.Owner;
             if (underfoot != null)
-                entMan.SpawnEntity(underfoot, inMap.GridCoords);
+                entMan.SpawnAttachedTo(underfoot, inMap.GridCoords);
         });
 
         await server.WaitRunTicks(5);

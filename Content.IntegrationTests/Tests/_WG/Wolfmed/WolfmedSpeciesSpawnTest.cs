@@ -59,7 +59,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var bloodstream = entities.GetComponent<BloodstreamComponent>(body);
 
@@ -117,7 +117,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var bloodstream = entities.GetComponent<BloodstreamComponent>(body);
             var blood = entities.System<BloodstreamSystem>();
@@ -181,9 +181,9 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var welder = entities.SpawnEntity("Welder", map.GridCoords);
-            var nanite = entities.SpawnEntity("NaniteApplicator", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var welder = entities.SpawnAttachedTo("Welder", map.GridCoords);
+            var nanite = entities.SpawnAttachedTo("NaniteApplicator", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var container = entities.GetComponent<DamageableComponent>(body).DamageContainerID;
@@ -240,14 +240,14 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
             // (i) 140 pure Slash. The IPC arm inherits WGWolfmedBaseLeftArm's organic amputation set - Slash 130
             // (P5-D7: Onyx's own 270/400/600 are NOT ported, they sit on a different part chain) - and
             // PartIPCBase's Slash rung is 210, so the limb survives and AmputationSystem arms it.
-            var first = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var first = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             slashed = Part(entities, first, BodyPartType.Arm, BodyPartSymmetry.Left);
             Assert.That(routing.TryApplyPartDamage(first, slashed, Spec("Slash", 140), null,
                 ignoreResistances: true));
 
             // (ii) 195 pure Blunt on a fresh IPC. Revival pass: the arm stores its cap of 100, short of the 190 rung,
             // and 195 counted with its overflow clears the IPC arm's Blunt amputation threshold of 100.
-            var second = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var second = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             blunted = Part(entities, second, BodyPartType.Arm, BodyPartSymmetry.Left);
             // M1b: somebody deals it; damage with no origin stops at the limb's ambient ceiling.
             Assert.That(routing.TryApplyPartDamage(second, blunted, Spec("Blunt", 195), first,
@@ -287,7 +287,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var routing = Routing(entities);
             var limbs = entities.System<SharedBodySystem>().GetBodyChildren(body)
                 .Where(part => part.Component.PartType is BodyPartType.Arm or BodyPartType.Leg)
@@ -297,7 +297,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
             // 150 per limb; revival pass: each limb stores its cap of 100, so the body holds exactly the old 400
             // threshold, short of the new 1500 one.
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
             foreach (var limb in limbs)
                 Assert.That(routing.TryApplyPartDamage(body, limb, Spec("Blunt", 150), attacker,
                     ignoreResistances: true));
@@ -334,8 +334,8 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
         {
             var graph = entities.System<SharedBodySystem>();
             // Both hosts EXT 3 creates. MobProtogenDummy parents BaseSpeciesDummy and is deliberately not one.
-            hosts[0] = entities.SpawnEntity("MobProtogen", map.GridCoords);
-            hosts[1] = entities.SpawnEntity("MobProtogenRandom", map.GridCoords);
+            hosts[0] = entities.SpawnAttachedTo("MobProtogen", map.GridCoords);
+            hosts[1] = entities.SpawnAttachedTo("MobProtogenRandom", map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -392,7 +392,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobDiona", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobDiona", map.GridCoords);
             arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             Assert.That(entities.System<WolfmedBodyPartSystem>().Get(arm).AmputationThresholds, Is.Empty);
@@ -401,7 +401,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
             // M1b: somebody deals it; damage with no origin stops at the limb's ambient ceiling.
             // M3 (P19): the Blunt rung this used (190) is 400 now, above every limb's Blunt sever threshold; the
             // Slash rung is unchanged, and a diona limb still cannot be severed, so it is still destroyed.
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(Routing(entities).TryApplyPartDamage(body, arm, Spec("Slash", 215), attacker,
                 ignoreResistances: true));
         });
@@ -459,7 +459,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Assert.That(entities.System<AmputationSystem>().TryAmputate(body, arm));
 
@@ -491,7 +491,7 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
         {
             // An IPC is the worst case: no ashing trigger, so a burning chassis never sheds the limbs that hold
             // the damage.
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var parts = entities.System<SharedBodySystem>().GetBodyChildren(body).Select(part => part.Id).ToList();
             var ceilings = entities.System<Content.Shared._WG.Wolfmed.Body.WolfmedBodyPartSystem>();
 
@@ -533,8 +533,8 @@ public sealed class WolfmedSpeciesSpawnTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso, BodyPartSymmetry.None);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var cap = FixedPoint2.New(server.ResolveDependency<Robust.Shared.Configuration.IConfigurationManager>()

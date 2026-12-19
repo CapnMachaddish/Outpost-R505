@@ -71,7 +71,7 @@ public sealed class CustomMarkingLimbsTest
 
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             humanoids.LoadProfile(doll, profile.WithCustomMarkings(new List<CustomMarking> { new(Hash, CustomMarkingPlacement.Skin) }));
 
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(doll);
@@ -240,7 +240,7 @@ public sealed class CustomMarkingLimbsTest
             var system = entMan.System<CustomMarkingSystem>();
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             entMan.System<HumanoidAppearanceSystem>().LoadProfile(doll,
                 profile.WithCustomMarkings(new List<CustomMarking> { new(Hash, CustomMarkingPlacement.Skin) }));
 
@@ -301,7 +301,7 @@ public sealed class CustomMarkingLimbsTest
                 .WithCharacterAppearance(profile.Appearance.WithMarkings(new List<Marking> { new(tail, tailSprites.Count) }))
                 .WithCustomMarkings(new List<CustomMarking> { new(hash, CustomMarkingPlacement.Front) });
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             humanoids.LoadProfile(doll, profile);
 
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(doll);

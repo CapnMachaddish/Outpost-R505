@@ -112,7 +112,7 @@ public sealed partial class ModPatientTransportSystem : EntitySystem
         if (_net.IsClient || ent.Comp.LinkedBag != null || TerminatingOrDeleted(target))
             return;
 
-        var bag = Spawn(ent.Comp.BagPrototype, Transform(target).Coordinates);
+        var bag = SpawnAttachedTo(ent.Comp.BagPrototype, Transform(target).Coordinates);
         if (!_entityStorage.Insert(target, bag))
         {
             QueueDel(bag);
@@ -183,7 +183,7 @@ public sealed partial class ModPatientTransportSystem : EntitySystem
         var added = new List<string>();
         foreach (var (name, entry) in ent.Comp.CaptiveComponents)
         {
-            if (EntityManager.HasComponent(args.Entity, entry.Component.GetType()))
+            if (HasComp(args.Entity, entry.Component.GetType()))
                 continue;
 
             added.Add(name);

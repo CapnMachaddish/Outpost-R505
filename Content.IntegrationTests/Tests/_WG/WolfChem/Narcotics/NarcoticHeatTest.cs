@@ -53,14 +53,14 @@ public sealed class NarcoticHeatTest
             if (!entMan.EntityExists(server.System<SectorServiceSystem>().GetServiceEntity()))
                 entMan.AddComponent<StationSectorServiceHostComponent>(map.MapUid);
             var pad = new EntityCoordinates(grid, 0.5f, 0.5f);
-            var pallet = entMan.SpawnEntity("CargoPalletSell", pad);
+            var pallet = entMan.SpawnAttachedTo("CargoPalletSell", pad);
             var xform = entMan.GetComponent<TransformComponent>(pallet);
             if (!xform.Anchored)
                 server.System<SharedTransformSystem>().AnchorEntity((pallet, xform));
 
-            var console = entMan.SpawnEntity("ComputerPalletConsole", pad);
-            var seller = entMan.SpawnEntity("MobHuman", pad);
-            var bystander = entMan.SpawnEntity("MobHuman", pad);
+            var console = entMan.SpawnAttachedTo("ComputerPalletConsole", pad);
+            var seller = entMan.SpawnAttachedTo("MobHuman", pad);
+            var bystander = entMan.SpawnAttachedTo("MobHuman", pad);
 
             // Takes the cash a sale paid out off the grid, so the next sale doesn't sell it on.
             int TakeCash()
@@ -90,8 +90,8 @@ public sealed class NarcoticHeatTest
             int Tips() => probe.Sent.Count(sent => channels.Contains(sent.Channel));
 
             // A couple of doses: full price, a cold seller, a tip with nothing in it.
-            var rock = entMan.SpawnEntity("WGCrackRock", pad);
-            var baggie = entMan.SpawnEntity("WGBaggieHeroin", pad);
+            var rock = entMan.SpawnAttachedTo("WGCrackRock", pad);
+            var baggie = entMan.SpawnAttachedTo("WGBaggieHeroin", pad);
             var small = goods.StreetValue(rock) + goods.StreetValue(baggie);
             var smallPrice = pricing.GetPrice(rock) + pricing.GetPrice(baggie);
             TakeCash();
@@ -120,11 +120,12 @@ public sealed class NarcoticHeatTest
             {
                 Assert.That(heat.Payout(bystander, low), Is.EqualTo(low).Within(1), "Under the fuzz everyone is paid in full.");
                 Assert.That(heat.Payout(bystander, high), Is.LessThan(high - 1), "Past the fuzz nobody is.");
-                Assert.That(heat.Payout(bystander, high), Is.EqualTo(heat.Payout(bystander, high)), "A look doesn't move the line.");
+                var looked = heat.Payout(bystander, high);
+                Assert.That(heat.Payout(bystander, high), Is.EqualTo(looked), "A look doesn't move the line.");
             });
 
             // A tank of cocaine: most of it goes cheap, and the console says so before it is sold.
-            var tank = entMan.SpawnEntity("WaterTank", pad);
+            var tank = entMan.SpawnAttachedTo("WaterTank", pad);
             Assert.That(solutions.TryGetSolution(tank, "tank", out var soln, out _));
             solutions.TryAddReagent(soln!.Value, "WGCocaine", FixedPoint2.New(1500));
             var value = goods.StreetValue(tank);
@@ -163,7 +164,7 @@ public sealed class NarcoticHeatTest
             });
 
             // A third sale straight after adds no tip: security has heard, and the seller is no hotter.
-            entMan.SpawnEntity("WGCrackRock", pad);
+            entMan.SpawnAttachedTo("WGCrackRock", pad);
             probe.Sent.Clear();
             entMan.EventBus.RaiseLocalEvent(console, new CargoPalletSellMessage { Actor = seller });
             Assert.Multiple(() =>
@@ -192,7 +193,7 @@ public sealed class NarcoticHeatTest
             var ship = map.Grid.Owner;
             entMan.EnsureComponent<ShuttleDeedComponent>(ship);
 
-            var jug = entMan.SpawnEntity("Jug", map.GridCoords);
+            var jug = entMan.SpawnAttachedTo("Jug", map.GridCoords);
             Assert.That(solutions.TryGetSolution(jug, "beaker", out var jugSoln, out _));
             solutions.TryAddReagent(jugSoln!.Value, "WGCocaine", FixedPoint2.New(100));
             stock.Scan();
@@ -202,7 +203,7 @@ public sealed class NarcoticHeatTest
                 Assert.That(entMan.HasComponent<WGNarcoticSignatureComponent>(jug), Is.False, "A small stash stays off the radar.");
             });
 
-            var tank = entMan.SpawnEntity("WaterTank", map.GridCoords);
+            var tank = entMan.SpawnAttachedTo("WaterTank", map.GridCoords);
             Assert.That(solutions.TryGetSolution(tank, "tank", out var tankSoln, out _));
             solutions.TryAddReagent(tankSoln!.Value, "WGCocaine", FixedPoint2.New(300));
             var flat = entMan.GetComponent<ContrabandComponent>(tank).TurnInValues["FederationMilitaryCredit"];
@@ -254,11 +255,11 @@ public sealed class NarcoticHeatTest
             var solutions = server.System<SharedSolutionContainerSystem>();
             var ship = map.Grid.Owner;
 
-            var crate = entMan.SpawnEntity("CrateGenericSteel", map.GridCoords);
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", map.GridCoords);
             var hull = shipyard.GetShipAppraisal(ship);
             Assert.That(hull, Is.GreaterThanOrEqualTo((int) pricing.GetPrice(crate)).And.Positive, "A hull sale pays for a crate.");
 
-            var baggie = entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords);
+            var baggie = entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords);
             Assert.That(pricing.GetPrice(baggie), Is.Positive);
             Assert.That(shipyard.GetShipAppraisal(ship), Is.EqualTo(hull), "A hull sale paid for a baggie on the deck.");
 
@@ -270,7 +271,7 @@ public sealed class NarcoticHeatTest
             Assert.That(pricing.GetPrice(puddle), Is.Positive);
             Assert.That(shipyard.GetShipAppraisal(ship), Is.EqualTo(hull), "A hull sale paid for cocaine spilled on the deck.");
 
-            var tank = entMan.SpawnEntity("WaterTank", map.GridCoords);
+            var tank = entMan.SpawnAttachedTo("WaterTank", map.GridCoords);
             var clean = shipyard.GetShipAppraisal(ship);
             Assert.That(clean, Is.GreaterThan(hull), "A hull sale pays for a clean tank.");
             Assert.That(solutions.TryGetSolution(tank, "tank", out var soln, out _));

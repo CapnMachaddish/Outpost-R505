@@ -45,7 +45,7 @@ public sealed class WolfmedVisualsTest : WolfmedGameTest
         {
             // The test map is a vacuum: pressure damage on another part broke the absent-or-zero checks now and then.
             new Scenarios.WolfmedScenario(entities).SetAir(map.MapUid, true);
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(body), Is.True,
                 "MobHuman is not a wound host; the D21/D32 species wiring is missing.");
 
@@ -125,7 +125,7 @@ public sealed class WolfmedVisualsTest : WolfmedGameTest
         {
             var wounds = entities.System<WoundSystem>();
             var profile = Profile(prototypes);
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
             Assert.That(Stage(entities, body, HumanoidVisualLayers.LArm),
@@ -209,7 +209,7 @@ public sealed class WolfmedVisualsTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             var profile = Profile(prototypes);
 
-            var machine = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var frame = Part(entities, machine, BodyPartType.Arm, BodyPartSymmetry.Left);
             var wound = wounds.CreateOrMergeWound(frame, "IpcMechanicalDamageWound", profile.Stage1);
             Assert.That(wound, Is.Not.Null);
@@ -221,7 +221,7 @@ public sealed class WolfmedVisualsTest : WolfmedGameTest
                 Is.EqualTo(WolfmedPartDegradation.Wiring));
 
             // Necrosis is a state, not a stage: it replaces whatever the severity would have shown.
-            var flesh = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var flesh = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var leg = Part(entities, flesh, BodyPartType.Leg, BodyPartSymmetry.Right);
             Assert.That(wounds.CreateOrMergeWound(leg, "SlashWound", profile.Stage1), Is.Not.Null);
             Assert.That(Stage(entities, flesh, HumanoidVisualLayers.RLeg),
@@ -252,7 +252,7 @@ public sealed class WolfmedVisualsTest : WolfmedGameTest
             var routing = entities.System<WoundDamageRoutingSystem>();
             var profile = Profile(prototypes);
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Assert.That(wounds.CreateOrMergeWound(arm, "SlashWound", profile.Stage2), Is.Not.Null);
             Assert.That(routing.TryApplyPartDamage(body, arm, Spec("Slash", 30)), Is.True);

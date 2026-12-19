@@ -87,7 +87,7 @@ public sealed class BloodColourTest
             var bloodstreams = entMan.System<BloodstreamSystem>();
             var gore = entMan.System<WolfmedGoreSystem>();
 
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var stream = entMan.GetComponent<BloodstreamComponent>(mob);
             var own = proto.Index<ReagentPrototype>(stream.BloodReagent).SubstanceColor;
             var profile = HumanoidCharacterProfile.RandomWithSpecies("Human");
@@ -140,7 +140,7 @@ public sealed class BloodColourTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<SharedHumanoidAppearanceSystem>()
                 .LoadProfile(mob, HumanoidCharacterProfile.RandomWithSpecies("Human").WithBloodColor(Green));
 

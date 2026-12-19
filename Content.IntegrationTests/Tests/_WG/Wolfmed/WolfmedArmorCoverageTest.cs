@@ -96,9 +96,9 @@ public sealed class WolfmedArmorCoverageTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitEngineering", map.GridCoords);
-            var helmet = entities.SpawnEntity("ClothingHeadHelmetRiot", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitEngineering", map.GridCoords);
+            var helmet = entities.SpawnAttachedTo("ClothingHeadHelmetRiot", map.GridCoords);
             var inventory = entities.System<InventorySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var damage = entities.System<WolfmedDamageableSystem>();
@@ -137,7 +137,7 @@ public sealed class WolfmedArmorCoverageTest : WolfmedGameTest
 
     private static ArmorComponent Armor(IEntityManager entities, string id, EntityCoordinates coordinates)
     {
-        var item = entities.SpawnEntity(id, coordinates);
+        var item = entities.SpawnAttachedTo(id, coordinates);
         Assert.That(entities.TryGetComponent(item, out ArmorComponent? armor), $"{id} has no ArmorComponent.");
         return armor!;
     }

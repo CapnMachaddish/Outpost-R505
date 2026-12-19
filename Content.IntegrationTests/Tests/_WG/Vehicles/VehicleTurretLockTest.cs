@@ -26,14 +26,14 @@ public sealed class VehicleTurretLockTest
         EntityUid vehicle = default, turret = default, gunner = default;
         await server.WaitPost(() =>
         {
-            vehicle = entMan.SpawnEntity(null, map.GridCoords);
+            vehicle = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.EnsureComponent<HardpointSlotsComponent>(vehicle);
             entMan.EnsureComponent<ItemSlotsComponent>(vehicle);
-            turret = entMan.SpawnEntity(null, map.GridCoords);
+            turret = entMan.SpawnAttachedTo(null, map.GridCoords);
             var turretComp = entMan.EnsureComponent<VehicleTurretComponent>(turret);
             turretComp.RotateToCursor = true;
             turretComp.StabilizedRotation = true;
-            gunner = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            gunner = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var weapons = entMan.EnsureComponent<VehicleWeaponsComponent>(vehicle);
             weapons.Operator = gunner;
             weapons.OperatorSelections[gunner] = turret;

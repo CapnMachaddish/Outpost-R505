@@ -6,7 +6,7 @@ using Robust.Shared.Player;
 namespace Content.Client._WG.Performance;
 
 /// <summary>Plays the light sounds the server sends, and predicts the local player's own.</summary>
-public sealed class WGLightSoundSystem : SharedWGLightSoundSystem
+public sealed partial class WGLightSoundSystem : SharedWGLightSoundSystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
 

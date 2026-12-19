@@ -28,7 +28,7 @@ public sealed partial class WGGameComponent : Component
 }
 
 /// <summary>Grades butchered game by how clean the kill was.</summary>
-public sealed class WGHuntingSystem : EntitySystem
+public sealed partial class WGHuntingSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MobThresholdSystem _thresholds = default!;
@@ -97,14 +97,14 @@ public sealed class WGHuntingSystem : EntitySystem
 
         if (grade == 0 && game.PrizedCut is { } prized)
         {
-            var cut = Spawn(prized, where);
+            var cut = SpawnAttachedTo(prized, where);
             EnsureComp<WGProduceQualityComponent>(cut).Quality = WGCropQuality.Gold;
         }
 
         foreach (var offal in game.Offal)
         {
             if (_random.Prob(grade switch { 0 => 1f, 1 => 0.6f, _ => 0.2f }))
-                Spawn(offal, where);
+                SpawnAttachedTo(offal, where);
         }
 
         _popup.PopupEntity(Loc.GetString("wg-hunt-kill-" + grade switch { 0 => "clean", 1 => "fair", _ => "messy" }), args.User, args.User);

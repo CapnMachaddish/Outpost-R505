@@ -55,7 +55,7 @@ public sealed class CarcinomaInfestationTest
             {
                 if (x != 0 && x != 6 && y != 0 && y != 6) continue;
                 var opening = x == 3 && y == 0;
-                var wall = em.SpawnEntity(opening ? "Airlock" : "WallSolid", new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
+                var wall = em.SpawnAttachedTo(opening ? "Airlock" : "WallSolid", new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
                 em.RunMapInit(wall, em.GetComponent<MetaDataComponent>(wall));
                 if (opening) door = wall;
             }
@@ -129,7 +129,7 @@ public sealed class CarcinomaInfestationTest
         await server.WaitAssertion(() =>
         {
             Assert.That(server.System<WGPlanetBiomassSystem>().IsPlanet(hull), Is.False);
-            flesh = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
+            flesh = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
             em.RunMapInit(flesh, em.GetComponent<MetaDataComponent>(flesh));
             var kudzu = em.GetComponent<KudzuComponent>(flesh);
             kudzu.GrowthLevel = 3;
@@ -161,7 +161,7 @@ public sealed class CarcinomaInfestationTest
         {
             for (var i = 0; i < WGPlanetBiomassSystem.MaxHullBiomass + 8; i++)
             {
-                var extra = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
+                var extra = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
                 em.RunMapInit(extra, em.GetComponent<MetaDataComponent>(extra));
             }
         });
@@ -186,7 +186,7 @@ public sealed class CarcinomaInfestationTest
 
         await server.WaitAssertion(() =>
         {
-            var flesh = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
+            var flesh = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(3.5f)));
             em.RunMapInit(flesh, em.GetComponent<MetaDataComponent>(flesh));
             var maps = server.System<SharedMapSystem>();
             var grid = em.GetComponent<MapGridComponent>(hull);
@@ -206,7 +206,7 @@ public sealed class CarcinomaInfestationTest
 
             for (var i = 0; i < WGPlanetBiomassSystem.MaxHullBiomass + 8; i++)
             {
-                var extra = em.SpawnEntity("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
+                var extra = em.SpawnAttachedTo("ChimeraFleshKudzu", new EntityCoordinates(hull, new Vector2(2.5f)));
                 em.RunMapInit(extra, em.GetComponent<MetaDataComponent>(extra));
             }
         });

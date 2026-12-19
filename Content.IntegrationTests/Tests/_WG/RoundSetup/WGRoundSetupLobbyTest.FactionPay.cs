@@ -42,12 +42,12 @@ public sealed partial class WGRoundSetupLobbyTest
             preferences.SetProfile(player.UserId, slot, HumanoidCharacterProfile.DefaultWithSpecies("Human")
                 .WithoutAllTraitPreferences().WithBankBalance(0)).Wait();
             ticker.StartRound(force: true);
-            var station = em.SpawnEntity("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
+            var station = em.Spawn("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
             var jobs = server.System<StationJobsSystem>();
             foreach (var job in WGFactionCrewPolicy.Jobs(WGCrewFaction.TSF))
                 Assert.That(jobs.TrySetJobSlot(station, job, 1, createSlot: true), Is.True);
             if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
             wage = server.ProtoMan.Index<WGStationSalaryPrototype>("Deputy").Wage / 4;
         });
 
@@ -59,7 +59,7 @@ public sealed partial class WGRoundSetupLobbyTest
 
             await server.WaitPost(() =>
             {
-                body = em.SpawnEntity("MobHuman", MapCoordinates.Nullspace);
+                body = em.Spawn("MobHuman", MapCoordinates.Nullspace);
                 var minds = server.System<SharedMindSystem>();
                 minds.TransferTo(minds.CreateMind(player.UserId, "Dee Deputy"), body);
                 salaries.AssignRole(body, player, "Deputy", slot);

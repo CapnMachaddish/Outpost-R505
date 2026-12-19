@@ -9,7 +9,7 @@ namespace Content.Server._WG.NetTraffic;
 /// Where each player can see from, as PVS judges it: their body, the entity their eye follows (a vehicle, a ship
 /// camera) and any view they are subscribed to.
 /// </summary>
-public sealed class WGViewPointSystem : EntitySystem
+public sealed partial class WGViewPointSystem : EntitySystem
 {
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

@@ -273,10 +273,10 @@ public sealed class BloodChemistryTransfusionTest
         EntityUid medic = default, patient = default, pack = default, beaker = default;
         await server.WaitPost(() =>
         {
-            medic = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            medic = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             patient = BloodChemistryKit.Subject(entMan, BloodChemistryKit.Human, map);
-            pack = entMan.SpawnEntity(Pack, map.GridCoords);
-            beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
+            pack = entMan.SpawnAttachedTo(Pack, map.GridCoords);
+            beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
         });
 
         await pair.RunSeconds(1);
@@ -372,7 +372,7 @@ public sealed class BloodChemistryTransfusionTest
             foreach (var species in server.ProtoMan.EnumeratePrototypes<SpeciesPrototype>()
                          .Where(s => s.RoundStart && s.ID != MoyoSpecies).OrderBy(s => s.ID))
             {
-                var mob = entMan.SpawnEntity(species.Prototype.Id, map.GridCoords);
+                var mob = entMan.SpawnAttachedTo(species.Prototype.Id, map.GridCoords);
                 if (!entMan.TryGetComponent(mob, out BloodstreamComponent? stream) || chemistry.GetChemistry(mob, stream) == null)
                 {
                     entMan.DeleteEntity(mob);

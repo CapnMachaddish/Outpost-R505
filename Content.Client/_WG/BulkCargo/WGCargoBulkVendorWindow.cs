@@ -24,7 +24,7 @@ namespace Content.Client._WG.BulkCargo;
 /// A trade vendor's bulk crate terminal: a catalogue and cart on one view, and a live ship plot of the chosen delivery
 /// zone on the other. Styled after the soft Wolfgate Retro PDA surfaces rather than the metal console housings.
 /// </summary>
-public sealed class WGCargoBulkVendorWindow : FancyWindow
+public sealed partial class WGCargoBulkVendorWindow : FancyWindow
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceCache _cache = default!;

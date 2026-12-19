@@ -23,8 +23,8 @@ public sealed class WGRoboticArmPileTest
         await server.WaitAssertion(() =>
         {
             var arms = server.System<RoboticArmSystem>();
-            var arm = entMan.SpawnEntity("RoboticArm", map.GridCoords);
-            var filter = entMan.SpawnEntity("AutomationFilterName", map.GridCoords);
+            var arm = entMan.SpawnAttachedTo("RoboticArm", map.GridCoords);
+            var filter = entMan.SpawnAttachedTo("AutomationFilterName", map.GridCoords);
             var comp = entMan.GetComponent<RoboticArmComponent>(arm);
 #pragma warning disable RA0002
             entMan.GetComponent<NameFilterComponent>(filter).Name = Wanted;
@@ -35,7 +35,7 @@ public sealed class WGRoboticArmPileTest
             EntityUid wanted = default;
             for (var i = 0; i < 100; i++)
             {
-                var item = entMan.SpawnEntity("Crowbar", map.GridCoords);
+                var item = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
                 if (i == 0)
                 {
                     wanted = item;

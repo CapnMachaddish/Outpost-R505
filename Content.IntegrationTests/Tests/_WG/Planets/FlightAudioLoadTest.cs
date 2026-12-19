@@ -72,7 +72,7 @@ public sealed class FlightAudioLoadTest
             for (var y = 4; y <= 5; y++)
             for (var x = 0; x < 15 && placed < AlarmCount; x++)
             {
-                var uid = entMan.SpawnEntity("AirAlarm", new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
+                var uid = entMan.SpawnAttachedTo("AirAlarm", new EntityCoordinates(hull, new Vector2(x + 0.5f, y + 0.5f)));
 
                 // No cabling on a code-built hull.
                 receiver.SetNeedsPower(uid, false);
@@ -86,7 +86,7 @@ public sealed class FlightAudioLoadTest
 
             for (var i = 0; i < LooseItems; i++)
             {
-                loose.Add(entMan.SpawnEntity("Crowbar", new EntityCoordinates(hull, new Vector2(i + 0.5f, 6.5f))));
+                loose.Add(entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(hull, new Vector2(i + 0.5f, 6.5f))));
             }
         });
 

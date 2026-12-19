@@ -36,14 +36,14 @@ public sealed class WGSuitTankTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            mob = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitEVA", coords);
-            tank = entities.SpawnEntity("OxygenTankFilled", coords);
-            var mask = entities.SpawnEntity("ClothingMaskBreath", coords);
-            var jetpack = entities.SpawnEntity("JetpackBlueFilled", coords);
-            var crowbar = entities.SpawnEntity("Crowbar", coords);
-            var emergencyA = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
-            var emergencyB = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitEVA", coords);
+            tank = entities.SpawnAttachedTo("OxygenTankFilled", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            var jetpack = entities.SpawnAttachedTo("JetpackBlueFilled", coords);
+            var crowbar = entities.SpawnAttachedTo("Crowbar", coords);
+            var emergencyA = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
+            var emergencyB = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
 
             Assert.That(entities.HasComponent<WGSuitTankStorageComponent>(suit));
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
@@ -106,11 +106,11 @@ public sealed class WGSuitTankTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            mob = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitEVA", coords);
-            var mask = entities.SpawnEntity("ClothingMaskBreath", coords);
-            first = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
-            second = entities.SpawnEntity("EmergencyOxygenTankFilled", coords);
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var suit = entities.SpawnAttachedTo("ClothingOuterHardsuitEVA", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            first = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
+            second = entities.SpawnAttachedTo("EmergencyOxygenTankFilled", coords);
 
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, suit, "outerClothing", silent: true, force: true));
@@ -187,11 +187,11 @@ public sealed class WGSuitTankTest
         await server.WaitAssertion(() =>
         {
             var coords = new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f));
-            mob = entities.SpawnEntity("MobHuman", coords);
-            var chestplate = entities.SpawnEntity("ClothingModsuitChestplateStandard", coords);
-            tank = entities.SpawnEntity("OxygenTankFilled", coords);
-            var mask = entities.SpawnEntity("ClothingMaskBreath", coords);
-            var crowbar = entities.SpawnEntity("Crowbar", coords);
+            mob = entities.SpawnAttachedTo("MobHuman", coords);
+            var chestplate = entities.SpawnAttachedTo("ClothingModsuitChestplateStandard", coords);
+            tank = entities.SpawnAttachedTo("OxygenTankFilled", coords);
+            var mask = entities.SpawnAttachedTo("ClothingMaskBreath", coords);
+            var crowbar = entities.SpawnAttachedTo("Crowbar", coords);
 
             Assert.That(inventory.TryEquip(mob, mask, "mask", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, chestplate, "outerClothing", silent: true, force: true));

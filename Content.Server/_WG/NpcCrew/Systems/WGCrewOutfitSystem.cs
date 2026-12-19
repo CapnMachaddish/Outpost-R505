@@ -22,7 +22,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// and a crewman stripped of any of it fetches it back and puts it on again once it is up and free.
 /// <see cref="HTN.WGCrewFindKitOperator"/> picks the piece and <see cref="HTN.WGCrewWearOperator"/> puts it on.
 /// </summary>
-public sealed class WGCrewOutfitSystem : EntitySystem
+public sealed partial class WGCrewOutfitSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -90,7 +90,7 @@ public sealed class WGCrewOutfitSystem : EntitySystem
                         || !_containers.Remove(old.Value, worn, force: true))
                         continue;
                 }
-                var item = Spawn(_random.Pick(choices.Items), coordinates);
+                var item = SpawnAttachedTo(_random.Pick(choices.Items), coordinates);
                 if (_inventory.TryEquip(mob, item, slot, silent: true, force: true))
                 {
                     QueueDel(old);

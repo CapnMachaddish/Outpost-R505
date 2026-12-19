@@ -45,7 +45,7 @@ public sealed class PlanetViewTest
                 // Looked at from where a viewer stands: in the open air, on the ground or on a grid.
                 float Shrink(EntityUid parent, Vector2 position)
                 {
-                    var viewer = entMan.SpawnEntity(ViewerProto, new EntityCoordinates(parent, position));
+                    var viewer = entMan.SpawnAttachedTo(ViewerProto, new EntityCoordinates(parent, position));
                     var shrink = WGPlanetView.Shrink(entMan, ground, viewer);
                     entMan.DeleteEntity(viewer);
                     return shrink;

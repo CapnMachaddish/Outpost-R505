@@ -78,8 +78,8 @@ public sealed class ShipAccessTest
             var hands = entMan.System<SharedHandsSystem>();
             var readers = entMan.System<AccessReaderSystem>();
             var access = entMan.System<WGShipAccessServerSystem>();
-            var console = entMan.SpawnEntity("ComputerShuttle", map.GridCoords);
-            var door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            var console = entMan.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             var (owner, deed) = SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             GiveDeed(entMan, deed, map.Grid.Owner);
             var (friend, card) = SpawnPersonWithCard(entMan, hands, map, "Ben Ortiz", 2);
@@ -124,12 +124,12 @@ public sealed class ShipAccessTest
         Entity<WGShipAccessComponent> ship = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             (owner, deed) = SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             GiveDeed(entMan, deed, grid);
             (person, card) = SpawnPersonWithCard(entMan, hands, map, "Ben Ortiz", 2);
             (stranger, _) = SpawnPersonWithCard(entMan, hands, map, "Random Stranger", 3);
-            nobody = entMan.SpawnEntity(HumanProto, map.GridCoords);
+            nobody = entMan.SpawnAttachedTo(HumanProto, map.GridCoords);
             ship = (grid, entMan.EnsureComponent<WGShipAccessComponent>(grid));
             access.SetLocked(ship, true);
         });
@@ -197,9 +197,9 @@ public sealed class ShipAccessTest
         EntityUid door = default, ownerDoor = default, ghost = default, stranger = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            ownerDoor = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            ghost = entMan.SpawnEntity(AdminGhostProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            ownerDoor = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            ghost = entMan.SpawnAttachedTo(AdminGhostProto, map.GridCoords);
             (stranger, _) = SpawnPersonWithCard(entMan, hands, map, "Random Stranger", 3);
             var (_, deed) = SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             GiveDeed(entMan, deed, grid);
@@ -238,7 +238,7 @@ public sealed class ShipAccessTest
         Entity<WGShipAccessComponent> ship = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             // The test map has no power grid; a powered-up event stands in for it so the airlock opens and denies.
             var powered = new PowerChangedEvent(true, 0f);
             entMan.EventBus.RaiseLocalEvent(door, ref powered);
@@ -301,8 +301,8 @@ public sealed class ShipAccessTest
         EntityUid door = default, buyer = default, turbine = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            turbine = entMan.SpawnEntity("TurbineUnaffiliatedSmall", map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            turbine = entMan.SpawnAttachedTo("TurbineUnaffiliatedSmall", map.GridCoords);
             // Its prototype has no lock since the access refactor; give it one nobody aboard holds.
             entMan.System<AccessReaderSystem>().SetAccesses(turbine, entMan.GetComponent<AccessReaderComponent>(turbine),
                 new List<ProtoId<AccessLevelPrototype>> { SecureAccess });
@@ -334,11 +334,11 @@ public sealed class ShipAccessTest
         EntityUid laterDoor = default, locker = default, secureLocker = default;
         await server.WaitPost(() =>
         {
-            laterDoor = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            locker = entMan.SpawnEntity(LockerProto, map.GridCoords);
+            laterDoor = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            locker = entMan.SpawnAttachedTo(LockerProto, map.GridCoords);
             Assert.That(xforms.AnchorEntity(locker), Is.True, "Precondition: the locker anchors to the grid.");
             // Someone else's secure locker, brought aboard after the purchase.
-            secureLocker = entMan.SpawnEntity(LockerProto, map.GridCoords);
+            secureLocker = entMan.SpawnAttachedTo(LockerProto, map.GridCoords);
             entMan.System<AccessReaderSystem>().SetAccesses(secureLocker, entMan.GetComponent<AccessReaderComponent>(secureLocker),
                 new List<ProtoId<AccessLevelPrototype>> { SecureAccess });
             Assert.That(xforms.AnchorEntity(secureLocker), Is.True, "Precondition: the secure locker anchors to the grid.");
@@ -378,9 +378,9 @@ public sealed class ShipAccessTest
         {
             entMan.EnsureComponent<ShuttleDeedComponent>(factionGrid);
             entMan.EnsureComponent<CompanyComponent>(factionGrid).CompanyName = Company;
-            factionDoor = entMan.SpawnEntity(DoorProto, factionMap.GridCoords);
-            npc = entMan.SpawnEntity(HumanProto, factionMap.GridCoords);
-            companyCard = entMan.SpawnEntity(CardProto, factionMap.GridCoords);
+            factionDoor = entMan.SpawnAttachedTo(DoorProto, factionMap.GridCoords);
+            npc = entMan.SpawnAttachedTo(HumanProto, factionMap.GridCoords);
+            companyCard = entMan.SpawnAttachedTo(CardProto, factionMap.GridCoords);
             entMan.System<SharedAccessSystem>().TrySetTags(companyCard, new List<ProtoId<AccessLevelPrototype>> { CompanyAccess });
             entMan.EventBus.RaiseEvent(EventSource.Local, new ShipyardShuttlePurchaseEvent(factionGrid, buyer));
         });
@@ -424,8 +424,8 @@ public sealed class ShipAccessTest
         Entity<WGShipAccessComponent> ship = default;
         await server.WaitPost(() =>
         {
-            button = entMan.SpawnEntity(ButtonProto, map.GridCoords);
-            plainSwitch = entMan.SpawnEntity("SignalButton", map.GridCoords);
+            button = entMan.SpawnAttachedTo(ButtonProto, map.GridCoords);
+            plainSwitch = entMan.SpawnAttachedTo("SignalButton", map.GridCoords);
             (owner, deed) = SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             GiveDeed(entMan, deed, grid);
             (stranger, _) = SpawnPersonWithCard(entMan, hands, map, "Random Stranger", 2);
@@ -435,7 +435,7 @@ public sealed class ShipAccessTest
         });
 
         EntityUid laterButton = default;
-        await server.WaitPost(() => laterButton = entMan.SpawnEntity(ButtonProto, map.GridCoords));
+        await server.WaitPost(() => laterButton = entMan.SpawnAttachedTo(ButtonProto, map.GridCoords));
         await pair.RunTicksSync(3);
 
         await server.WaitAssertion(() =>
@@ -489,8 +489,8 @@ public sealed class ShipAccessTest
         Entity<AccessReaderComponent> reader = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            openDoor = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            openDoor = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             Assert.That(readers.GetMainAccessReader(door, out var found), Is.True, "Precondition: the door has electronics.");
             reader = found!.Value;
             readers.SetAccesses(reader, reader.Comp, new List<ProtoId<AccessLevelPrototype>> { SecureAccess });
@@ -576,7 +576,7 @@ public sealed class ShipAccessTest
 
         await server.WaitPost(() =>
         {
-            var buyer = entMan.SpawnEntity(HumanProto, map.GridCoords);
+            var buyer = entMan.SpawnAttachedTo(HumanProto, map.GridCoords);
             entMan.EnsureComponent<ShuttleDeedComponent>(grid);
             entMan.EventBus.RaiseEvent(EventSource.Local, new ShipyardShuttlePurchaseEvent(grid, buyer));
         });
@@ -614,7 +614,7 @@ public sealed class ShipAccessTest
         EntityUid door = default, first = default, firstCard = default, second = default, secondCard = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             (first, firstCard) = SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             (second, secondCard) = SpawnPersonWithCard(entMan, hands, map, "Ben Ortiz", 2);
             GiveDeed(entMan, firstCard, grid);
@@ -688,11 +688,11 @@ public sealed class ShipAccessTest
         {
             // A records holder off the map that is not a station, as Frontier's sector records service is: that
             // is what a spawning player's card is keyed to.
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<StationRecordsComponent>(station);
 
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
-            var card = entMan.SpawnEntity(CardProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
+            var card = entMan.SpawnAttachedTo(CardProto, map.GridCoords);
             entMan.EnsureComponent<StationRecordKeyStorageComponent>(card);
             entMan.System<StationRecordKeyStorageSystem>().AssignKey(card, new StationRecordKey(4, station));
             Assert.That(hands.TryPickupAnyHand(body, card), Is.True, "Precondition: the player picks up their card.");
@@ -738,7 +738,7 @@ public sealed class ShipAccessTest
 
         await server.WaitPost(() =>
         {
-            var card = entMan.SpawnEntity(CardProto, map.GridCoords);
+            var card = entMan.SpawnAttachedTo(CardProto, map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(body, card), Is.True, "Precondition: the player picks up their card.");
             GiveDeed(entMan, card, grid);
             var comp = entMan.EnsureComponent<WGShipAccessComponent>(grid);
@@ -939,7 +939,7 @@ public sealed class ShipAccessTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            body = entMan.SpawnEntity(HumanProto, map.GridCoords);
+            body = entMan.SpawnAttachedTo(HumanProto, map.GridCoords);
             entMan.System<MetaDataSystem>().SetEntityName(body, name);
             var mind = mindSys.CreateMind(session.UserId).Owner;
             mindSys.TransferTo(mind, body);
@@ -956,9 +956,9 @@ public sealed class ShipAccessTest
     /// </summary>
     internal static (EntityUid Person, EntityUid Card) SpawnPersonWithCard(IEntityManager entMan, SharedHandsSystem hands, TestMapData map, string name, uint recordId)
     {
-        var person = entMan.SpawnEntity(HumanProto, map.GridCoords);
+        var person = entMan.SpawnAttachedTo(HumanProto, map.GridCoords);
         entMan.System<MetaDataSystem>().SetEntityName(person, name);
-        var card = entMan.SpawnEntity(CardProto, map.GridCoords);
+        var card = entMan.SpawnAttachedTo(CardProto, map.GridCoords);
         entMan.EnsureComponent<StationRecordKeyStorageComponent>(card);
         entMan.System<StationRecordKeyStorageSystem>().AssignKey(card, new StationRecordKey(recordId, map.MapUid));
         Assert.That(hands.TryPickupAnyHand(person, card), Is.True, $"Precondition: {name} picks up their card.");

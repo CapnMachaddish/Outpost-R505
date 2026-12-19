@@ -44,8 +44,8 @@ public sealed class TradeMarketTest
 
         var setup = new Setup
         {
-            Chute = entMan.SpawnEntity(ChuteProto, map.GridCoords),
-            User = entMan.SpawnEntity(null, map.GridCoords),
+            Chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords),
+            User = entMan.SpawnAttachedTo(null, map.GridCoords),
         };
 
         var far = mapSys.CreateGridEntity(map.MapId);
@@ -63,7 +63,7 @@ public sealed class TradeMarketTest
     /// <summary>A crate made on a grid, then carried to the chute.</summary>
     private static EntityUid Crate(IEntityManager entMan, EntityUid madeOn, EntityCoordinates chute, string proto = CrateProto)
     {
-        var crate = entMan.SpawnEntity(proto, new EntityCoordinates(madeOn, 0.5f, 0.5f));
+        var crate = entMan.SpawnAttachedTo(proto, new EntityCoordinates(madeOn, 0.5f, 0.5f));
         entMan.System<SharedTransformSystem>().SetCoordinates(crate, chute);
         return crate;
     }
@@ -135,13 +135,13 @@ public sealed class TradeMarketTest
         await server.WaitAssertion(() =>
         {
             setup = Build(entMan, map);
-            madeHere = entMan.SpawnEntity(CrateProto, map.GridCoords);
+            madeHere = entMan.SpawnAttachedTo(CrateProto, map.GridCoords);
             madeNear = Crate(entMan, setup.Near, map.GridCoords);
             hauled = Crate(entMan, setup.Far, map.GridCoords);
 
             // A crate made off the market map has no known origin until it shows up on one.
             var elsewhere = entMan.System<SharedMapSystem>().CreateMap(out var otherMap);
-            unknown = entMan.SpawnEntity(CrateProto, new MapCoordinates(Vector2.Zero, otherMap));
+            unknown = entMan.Spawn(CrateProto, new MapCoordinates(Vector2.Zero, otherMap));
             Assert.That(entMan.GetComponent<WGTradeOriginComponent>(unknown).Pending, Is.True);
             entMan.System<SharedTransformSystem>().SetCoordinates(unknown, map.GridCoords);
             entMan.DeleteEntity(elsewhere);
@@ -197,7 +197,7 @@ public sealed class TradeMarketTest
             Assert.That(capped.Reason, Is.EqualTo((LocId) "wg-trade-reason-short"));
 
             // A consignment pays its value and bonus at its destination on time, and little anywhere else.
-            var consignment = entMan.SpawnEntity("WGTradeConsignment", map.GridCoords);
+            var consignment = entMan.SpawnAttachedTo("WGTradeConsignment", map.GridCoords);
             var comp = entMan.GetComponent<WGConsignmentComponent>(consignment);
             comp.Destination = grid;
             comp.Deadline = timing.CurTime + System.TimeSpan.FromMinutes(10);
@@ -208,7 +208,7 @@ public sealed class TradeMarketTest
             Assert.That(special.Price(setup.Chute, consignment), Is.EqualTo(comp.Elsewhere));
 
             // Any other crate is priced from the chute's own table.
-            Assert.That(special.IsSpecial(entMan.SpawnEntity(CrateProto, map.GridCoords)), Is.False);
+            Assert.That(special.IsSpecial(entMan.SpawnAttachedTo(CrateProto, map.GridCoords)), Is.False);
         });
 
         await pair.CleanReturnAsync();
@@ -228,7 +228,7 @@ public sealed class TradeMarketTest
         {
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
-            var crate = entMan.SpawnEntity("CrateTradeSecureHigh", map.GridCoords);
+            var crate = entMan.SpawnAttachedTo("CrateTradeSecureHigh", map.GridCoords);
             Assert.That(cargo.Weight(crate), Is.GreaterThan(0f), "An express trading crate should load the ship carrying it.");
 
             var full = PalletPrice(entMan, crate);
@@ -264,7 +264,7 @@ public sealed class TradeMarketTest
         await server.WaitAssertion(() =>
         {
             var profile = market.Profile(map.Grid.Owner);
-            var crates = Enumerable.Range(0, 3).Select(_ => entMan.SpawnEntity("CrateTradeSecureHigh", map.GridCoords)).ToList();
+            var crates = Enumerable.Range(0, 3).Select(_ => entMan.SpawnAttachedTo("CrateTradeSecureHigh", map.GridCoords)).ToList();
             var prices = crates.Select(crate => PalletPrice(entMan, crate)).ToList();
             Assert.That(PalletPrice(entMan, crates[0]), Is.EqualTo(prices[0]), "Pricing a crate twice in a tick moved it in line.");
             for (var i = 1; i < prices.Count; i++)

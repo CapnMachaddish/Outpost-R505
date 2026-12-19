@@ -22,7 +22,7 @@ namespace Content.Server._WG.Numob.Ship;
 /// attack each other, or a brawl of several crewed ships in a ring, each attacking the nearest of another side.
 /// </summary>
 [AdminCommand(AdminFlags.Debug)]
-public sealed class NumobCrewCommand : LocalizedEntityCommands
+public sealed partial class NumobCrewCommand : LocalizedEntityCommands
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private AdminVesselSpawnSystem _vessels = default!;
@@ -423,7 +423,7 @@ public sealed class NumobCrewCommand : LocalizedEntityCommands
     private List<string> SpawnKit(EntityCoordinates coordinates)
     {
         var missing = new List<string>();
-        var crate = EntityManager.SpawnEntity(Crate, coordinates);
+        var crate = EntityManager.SpawnAttachedTo(Crate, coordinates);
         foreach (var (id, count) in Kit)
         {
             if (!_proto.HasIndex<EntityPrototype>(id))

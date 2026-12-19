@@ -13,7 +13,7 @@ namespace Content.Server._WG.Performance;
 /// built from and the test merged pull requests. Stored beside the other metrics, it tells one build's figures from
 /// another's weeks later.
 /// </summary>
-public sealed class WGBuildInfoSystem : EntitySystem
+public sealed partial class WGBuildInfoSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IResourceManager _resources = default!;

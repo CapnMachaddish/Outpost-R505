@@ -32,9 +32,9 @@ public sealed class XenoAerumnaEncounterTest
             var floor = new Tile(tiles["FloorSteel"].TileId);
             maps.SetTile(map.Grid, map.Grid.Comp, Vector2i.Zero, floor);
             maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(1, 0), floor);
-            var hive = ent.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var source = ent.SpawnEntity("XenoWeedsSource", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            var patch = ent.SpawnEntity("XenoWeeds", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            var hive = ent.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var source = ent.SpawnAttachedTo("XenoWeedsSource", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var patch = ent.SpawnAttachedTo("XenoWeeds", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
             var hives = ent.System<SharedXenoHiveSystem>();
             hives.SetHive(source, hive);
             hives.SetHive(patch, hive);
@@ -146,9 +146,9 @@ public sealed class XenoAerumnaEncounterTest
         var tiles = pair.Server.ResolveDependency<ITileDefinitionManager>();
         await pair.Server.WaitAssertion(() =>
         {
-            var queen = ent.SpawnEntity("CMXenoQueen", map.GridCoords);
-            var boss = ent.SpawnEntity("RMCXenoQueenBlood", map.GridCoords);
-            var member = ent.SpawnEntity("CMXenoRunner", map.GridCoords);
+            var queen = ent.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            var boss = ent.SpawnAttachedTo("RMCXenoQueenBlood", map.GridCoords);
+            var member = ent.SpawnAttachedTo("CMXenoRunner", map.GridCoords);
             var hive = ent.System<SharedXenoHiveSystem>();
             var authority = ent.System<WGHiveAuthoritySystem>();
             Assert.That(authority.SetBanished(boss, member, true), Is.False);
@@ -165,9 +165,9 @@ public sealed class XenoAerumnaEncounterTest
                     maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, y), floor);
             }
 
-            var first = ent.SpawnEntity("XenoWeedsSource", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            var second = ent.SpawnEntity("XenoWeedsSource", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
-            var patch = ent.SpawnEntity("XenoWeeds", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            var first = ent.SpawnAttachedTo("XenoWeedsSource", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var second = ent.SpawnAttachedTo("XenoWeedsSource", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            var patch = ent.SpawnAttachedTo("XenoWeeds", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
             hive.SetSameHive(queen, first);
             hive.SetSameHive(queen, second);
             hive.SetSameHive(queen, patch);
@@ -178,14 +178,14 @@ public sealed class XenoAerumnaEncounterTest
             ent.DeleteEntity(first);
             Assert.That(ent.GetComponent<XenoWeedsComponent>(patch).Source, Is.EqualTo(second));
 
-            var foreign = ent.SpawnEntity("XenoWeedsSource", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
-            var otherHive = ent.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            var foreign = ent.SpawnAttachedTo("XenoWeedsSource", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            var otherHive = ent.Spawn("CMXenoHive", MapCoordinates.Nullspace);
             hive.SetHive(foreign, otherHive);
             ent.DeleteEntity(second);
             Assert.That(ent.GetComponent<XenoWeedsComponent>(patch).Source, Is.Null);
 
-            var blood = ent.SpawnEntity("WGXenoBloodSample", map.GridCoords);
-            var plasma = ent.SpawnEntity("WGXenoPlasmaSample", map.GridCoords);
+            var blood = ent.SpawnAttachedTo("WGXenoBloodSample", map.GridCoords);
+            var plasma = ent.SpawnAttachedTo("WGXenoPlasmaSample", map.GridCoords);
             Assert.That(ent.GetComponent<WGXenoHeartComponent>(blood).Points, Is.EqualTo(7500));
             Assert.That(ent.GetComponent<WGXenoHeartComponent>(plasma).Points, Is.EqualTo(15000));
             Assert.That(WGXenoTacticsSystem.ChooseAbility("CMXenoRunner", 4), Is.EqualTo("ActionXenoLeap"));

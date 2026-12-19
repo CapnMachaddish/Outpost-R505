@@ -315,9 +315,9 @@ public sealed partial class WGEncounterTest
         {
             Assert.That(Server.System<WGCrewAlertSystem>().IsHostileShip(patrol, group, intruder), Is.False, "A neutral ship beyond the zones is nobody's enemy.");
             // A round from one of its guns lands short, inside the attack zone.
-            var gun = SEntMan.SpawnEntity("SheetSteel1", new EntityCoordinates(intruder, new Vector2(0.5f)));
+            var gun = SEntMan.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(intruder, new Vector2(0.5f)));
             var centre = Server.System<SharedTransformSystem>().GetWorldPosition(patrol);
-            var round = SEntMan.SpawnEntity("BulletKinetic", new MapCoordinates(centre + new Vector2(150f, 0f), MapData.MapId));
+            var round = SEntMan.Spawn("BulletKinetic", new MapCoordinates(centre + new Vector2(150f, 0f), MapData.MapId));
             var projectile = SEntMan.GetComponent<Content.Shared.Projectiles.ProjectileComponent>(round);
             projectile.Weapon = gun;
             projectile.Shooter = gun;
@@ -610,7 +610,7 @@ public sealed partial class WGEncounterTest
         await Server.WaitAssertion(() =>
         {
             // The war level lives on the sector service entity, which a station's host component brings up.
-            host = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            host = SEntMan.Spawn(null, MapCoordinates.Nullspace);
             SEntMan.AddComponent<Content.Server._NF.SectorServices.StationSectorServiceHostComponent>(host);
 
             var system = Server.System<WGEncounterSystem>();
@@ -833,7 +833,7 @@ public sealed partial class WGEncounterTest
             await Server.WaitPost(() =>
             {
                 for (var i = 0; i < 12; i++)
-                    crates.Add(SEntMan.SpawnEntity(lot, new EntityCoordinates(MapData.MapUid, new Vector2(70000 + i * 3, 70000))));
+                    crates.Add(SEntMan.SpawnAttachedTo(lot, new EntityCoordinates(MapData.MapUid, new Vector2(70000 + i * 3, 70000))));
             });
             await RunTicks(3);
             await Server.WaitAssertion(() =>

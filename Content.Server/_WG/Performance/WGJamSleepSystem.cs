@@ -26,7 +26,7 @@ public sealed class WGJamSleepCVars
 /// between two walls lies still, awake, for the rest of the round and is solved every tick. Items piled up without
 /// gravity, or driven into a hull, never lie still at all: they push each other about on the spot.
 /// </summary>
-public sealed class WGJamSleepSystem : EntitySystem
+public sealed partial class WGJamSleepSystem : EntitySystem
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
 

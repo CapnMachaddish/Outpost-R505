@@ -63,7 +63,7 @@ public sealed partial class WGFleshPustuleTreeSystem : EntitySystem
         tree.Comp.Harvested = true;
         _appearance.SetData(tree, WGFleshTreeVisuals.Harvested, true);
         PinHarvest(tree);
-        item = Spawn(Item, Transform(user).Coordinates);
+        item = SpawnAttachedTo(Item, Transform(user).Coordinates);
         _hands.TryPickupAnyHand(user, item.Value);
         _audio.PlayPvs(HarvestSound, tree);
         return true;
@@ -96,7 +96,7 @@ public sealed partial class WGFleshPustuleTreeSystem : EntitySystem
         foreach (var entity in _map.GetAnchoredEntities(tile.GridUid, grid, tile.GridIndices))
             if (HasComp<WGFleshPustuleComponent>(entity)) return false;
         item.Comp.Consumed = true;
-        Spawn(Nest, _map.GridTileToLocal(tile.GridUid, grid, tile.GridIndices));
+        SpawnAttachedTo(Nest, _map.GridTileToLocal(tile.GridUid, grid, tile.GridIndices));
         QueueDel(item);
         return true;
     }
@@ -110,7 +110,7 @@ public sealed partial class WGFleshPustuleTreeSystem : EntitySystem
         if (!item.Comp.Thrown || item.Comp.Consumed) return false;
         item.Comp.Consumed = true;
         var coordinates = Transform(item).Coordinates;
-        var nest = Spawn(Nest, coordinates);
+        var nest = SpawnAttachedTo(Nest, coordinates);
         // An impact always pops, even when the shared tick population budget is full.
         _pustules.TryBurst((nest, Comp<WGFleshPustuleComponent>(nest)), forceImpact: true);
         QueueDel(item);

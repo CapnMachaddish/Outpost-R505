@@ -80,7 +80,7 @@ public sealed partial class WGCodaSiteSystem
         while (houses.MoveNext(out var grid, out var house, out var gridComp))
         {
             if (house.Lamp == null || TerminatingOrDeleted(house.Lamp.Value))
-                house.Lamp = Spawn(LampProto, LampSpot(grid, gridComp));
+                house.Lamp = SpawnAttachedTo(LampProto, LampSpot(grid, gridComp));
 
             if (now < house.NextBlink || !TryComp<RadarBlipComponent>(house.Lamp, out var blip))
                 continue;
@@ -143,7 +143,7 @@ public sealed partial class WGCodaSiteSystem
         }
 
         // On the deck where they are, never inside the seat they are strapped to.
-        var flare = Spawn(ent.Comp.Gift, _transform.GetMoverCoordinates(args.User));
+        var flare = SpawnAttachedTo(ent.Comp.Gift, _transform.GetMoverCoordinates(args.User));
         _hands.TryPickupAnyHand(args.User, flare);
         _driftMind.Calm(args.User, ent.Comp.Calm);
         _chat.TrySendInGameICMessage(ent, Loc.GetString("wg-codasite-keeper-gives"), InGameICChatType.Speak, false);
@@ -322,12 +322,12 @@ public sealed partial class WGCodaSiteSystem
             var at = _map.GridTileToLocal(grid, gridComp, tile);
             if (docks.TryGetValue(tile, out var rotation))
             {
-                var dock = Spawn("AirlockGlassShuttle", at);
+                var dock = SpawnAttachedTo("AirlockGlassShuttle", at);
                 Transform(dock).LocalRotation = rotation;
             }
             else
             {
-                Spawn("WallReinforced", at);
+                SpawnAttachedTo("WallReinforced", at);
             }
         }
 
@@ -357,7 +357,7 @@ public sealed partial class WGCodaSiteSystem
         foreach (var (uid, at, rotation) in swap)
         {
             QueueDel(uid);
-            var cot = Spawn("WGHospiceCot", at);
+            var cot = SpawnAttachedTo("WGHospiceCot", at);
             Transform(cot).LocalRotation = rotation;
             cots.Add(at);
         }
@@ -365,7 +365,7 @@ public sealed partial class WGCodaSiteSystem
         // An attendant by each of two cots, on clear floor beside it, never in the wall the cot stands against.
         _random.Shuffle(cots);
         for (var i = 0; i < cots.Count && i < Attendants.Length; i++)
-            Spawn(Attendants[i], SafeSpot(cots[i].Offset(new Vector2(1f, 0f))));
+            SpawnAttachedTo(Attendants[i], SafeSpot(cots[i].Offset(new Vector2(1f, 0f))));
 
         // Placed before its map has started, the spawners roll afterwards: look again for a while.
         _hospiceSweeps[grid] = _timing.CurTime + HospiceSweepFor;
@@ -489,7 +489,7 @@ public sealed partial class WGCodaSiteSystem
     {
         // On clear floor where there is any: never inside a wall, and not out past the hull of the ship they are on.
         var at = SafeSpot(Transform(mob).Coordinates.Offset(_random.NextAngle().ToVec() * _random.NextFloat(2f, 3.5f)));
-        var figure = Spawn(WaitingFigureProto, at);
+        var figure = SpawnAttachedTo(WaitingFigureProto, at);
         _rotate.TryFaceCoordinates(figure, _transform.GetWorldPosition(mob));
         _popup.PopupEntity(Loc.GetString("wg-codasite-waiting-behind"), mob, session, PopupType.MediumCaution);
     }

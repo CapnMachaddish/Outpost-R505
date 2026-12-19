@@ -14,7 +14,7 @@ namespace Content.Client._WG.Augments.UI;
 /// the selection stays outlined. A part with no sprite (a missing limb) falls back to a box where it would be. A custom
 /// body is picked by the art of its own parts.
 /// </summary>
-public sealed class WGAugmentDoll : Control
+public sealed partial class WGAugmentDoll : Control
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IResourceManager _resources = default!;

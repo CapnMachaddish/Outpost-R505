@@ -452,7 +452,7 @@ public sealed class RadarTeleportTest : InteractionTest
         {
             var minds = SEntMan.System<SharedMindSystem>();
             minds.WipeMind(ServerSession.ContentData()?.Mind);
-            ghost = SEntMan.SpawnEntity(prototype, SEntMan.GetCoordinates(PlayerCoords));
+            ghost = SEntMan.SpawnAttachedTo(prototype, SEntMan.GetCoordinates(PlayerCoords));
             minds.TransferTo(minds.CreateMind(ServerSession.UserId).Owner, ghost);
         });
 

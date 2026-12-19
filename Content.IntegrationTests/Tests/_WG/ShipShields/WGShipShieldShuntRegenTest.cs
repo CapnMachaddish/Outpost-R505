@@ -19,7 +19,7 @@ public sealed class WGShipShieldShuntRegenTest
         {
             var entities = server.EntMan;
             var shields = entities.System<ShipShieldsSystem>();
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
             shields.Update(1.5f);

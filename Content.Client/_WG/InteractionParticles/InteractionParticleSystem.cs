@@ -94,7 +94,7 @@ public sealed partial class InteractionParticleSystem : EntitySystem
         var worldDelta = _xform.GetWorldPosition(targetXform) - _xform.GetWorldPosition(performerXform);
         var performerTargetDelta = _eye.CurrentEye.Rotation.RotateVec(worldDelta);
         var inHandDelta = new Vector2(0, 0.75f);
-        var particle = Spawn(InteractionParticleIds[type], performerXform.Coordinates);
+        var particle = SpawnAttachedTo(InteractionParticleIds[type], performerXform.Coordinates);
 
         if (type == InteractionParticleType.InHand)
         {

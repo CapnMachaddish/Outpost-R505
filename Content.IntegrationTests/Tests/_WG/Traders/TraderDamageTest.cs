@@ -44,8 +44,8 @@ public sealed class TraderDamageTest
 
         await server.WaitAssertion(() =>
         {
-            var wanderer = entMan.SpawnEntity(WandererProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            var station = entMan.SpawnEntity(StationProto, new EntityCoordinates(gridUid, 2.5f, 0.5f));
+            var wanderer = entMan.SpawnAttachedTo(WandererProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            var station = entMan.SpawnAttachedTo(StationProto, new EntityCoordinates(gridUid, 2.5f, 0.5f));
 
             Assert.That(entMan.HasComponent<GodmodeComponent>(wanderer), Is.False,
                 "A killable trader should not be invulnerable.");
@@ -91,9 +91,9 @@ public sealed class TraderDamageTest
 
         await server.WaitPost(() =>
         {
-            wanderer = entMan.SpawnEntity(WandererProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            station = entMan.SpawnEntity(StationProto, new EntityCoordinates(gridUid, 2.5f, 0.5f));
-            attacker = entMan.SpawnEntity(AttackerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            wanderer = entMan.SpawnAttachedTo(WandererProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            station = entMan.SpawnAttachedTo(StationProto, new EntityCoordinates(gridUid, 2.5f, 0.5f));
+            attacker = entMan.SpawnAttachedTo(AttackerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
         });
 
         // The Traders family converts him on the tick after he spawns.

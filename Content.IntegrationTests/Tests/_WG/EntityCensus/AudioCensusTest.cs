@@ -24,7 +24,7 @@ public sealed class AudioCensusTest
         {
             var census = server.System<WGAudioCensusSystem>();
             var before = census.Made.GetValueOrDefault(Sound);
-            var source = server.EntMan.SpawnEntity("Crowbar", map.GridCoords);
+            var source = server.EntMan.SpawnAttachedTo("Crowbar", map.GridCoords);
             server.System<SharedAudioSystem>().PlayPvs(new SoundPathSpecifier(Sound), source);
             Assert.That(census.Made.GetValueOrDefault(Sound), Is.EqualTo(before + 1));
         });

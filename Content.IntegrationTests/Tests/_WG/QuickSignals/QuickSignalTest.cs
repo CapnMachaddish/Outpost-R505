@@ -43,11 +43,11 @@ public sealed class QuickSignalTest
     /// <summary>A human out on the map, wearing a headset unless told otherwise.</summary>
     private static EntityUid Crew(IEntityManager entMan, EntityCoordinates where, bool headset = true)
     {
-        var mob = entMan.SpawnEntity("MobHuman", where);
+        var mob = entMan.SpawnAttachedTo("MobHuman", where);
         if (!headset)
             return mob;
 
-        var worn = entMan.SpawnEntity("ClothingHeadsetGrey", where);
+        var worn = entMan.SpawnAttachedTo("ClothingHeadsetGrey", where);
         Assert.That(entMan.System<InventorySystem>().TryEquip(mob, worn, "ears", silent: true, force: true),
             "The headset didn't go on.");
         return mob;
@@ -73,7 +73,7 @@ public sealed class QuickSignalTest
 
             var sender = Crew(entMan, At(0f));
             var near = Crew(entMan, At(100f));
-            var synthetic = entMan.SpawnEntity("MobIPC", At(50f));
+            var synthetic = entMan.SpawnAttachedTo("MobIPC", At(50f));
             var far = Crew(entMan, At(2000f));
             var bare = Crew(entMan, At(10f), headset: false);
             var dead = Crew(entMan, At(60f));
@@ -157,7 +157,7 @@ public sealed class QuickSignalTest
             Assert.That(system.TrySend(corpse, Affirmative, out _), Is.EqualTo(WGQuickSignalResult.Incapacitated));
 
             var bound = Crew(entMan, At(30f));
-            var cuffs = entMan.SpawnEntity("Handcuffs", At(30f));
+            var cuffs = entMan.SpawnAttachedTo("Handcuffs", At(30f));
             Assert.That(entMan.System<SharedCuffableSystem>().TryAddNewCuffs(bound, bound, cuffs), "The cuffs didn't go on.");
             Assert.That(system.TrySend(bound, Affirmative, out _), Is.EqualTo(WGQuickSignalResult.Cuffed));
             entMan.EnsureComponent<WolfmedDownedComponent>(bound);
@@ -279,7 +279,7 @@ public sealed class QuickSignalTest
             var strangers = new List<EntityUid>();
             for (var i = 1; i <= 4; i++)
             {
-                strangers.Add(entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(i * 20f, 0f))));
+                strangers.Add(entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.MapUid, new Vector2(i * 20f, 0f))));
             }
 
             // Farthest first, so the order they were heard in can't be what picks them.
@@ -485,7 +485,7 @@ public sealed class QuickSignalTest
                 Assert.That(system.Chips[^1].Located, Is.False, "The player was pointed to themself.");
 
                 // The icon pops up over a sender the player was told about, and only that one.
-                var body = client.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                var body = client.EntMan.Spawn(null, MapCoordinates.Nullspace);
                 system.Receive(new WGQuickSignalEvent { Signal = Affirmative, Sender = "Near", Source = 30, Body = client.EntMan.GetNetEntity(body) });
                 system.Receive(new WGQuickSignalEvent { Signal = Affirmative, Sender = "Far", Source = 31 });
                 Assert.That(system.Heads.Keys, Is.EquivalentTo(new[] { body }));

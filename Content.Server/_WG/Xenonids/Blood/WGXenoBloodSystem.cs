@@ -85,7 +85,7 @@ public sealed partial class WGXenoBloodSystem : EntitySystem
         var coordinates = _transform.GetMoverCoordinates(xeno);
         for (var i = 0; i < count; i++)
         {
-            var spawner = Spawn(comp.Splatter, coordinates);
+            var spawner = SpawnAttachedTo(comp.Splatter, coordinates);
             _transform.AttachToGridOrMap(spawner);
         }
     }

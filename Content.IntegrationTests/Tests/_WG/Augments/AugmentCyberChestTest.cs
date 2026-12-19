@@ -44,7 +44,7 @@ public sealed class AugmentCyberChestTest
             Assert.That(WGAugmentRules.ValidateImplants("Human", cyber, organic, noTraits, proto, factory), Is.Empty,
                 "An implant that needs living tissue fit the cyber chest.");
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(body,
                 HumanoidCharacterProfile.DefaultWithSpecies("Human").WithAugments(cyber));
             var humanoid = entities.GetComponent<HumanoidAppearanceComponent>(body);

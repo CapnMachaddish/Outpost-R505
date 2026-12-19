@@ -17,7 +17,7 @@ public sealed partial class WGCorruptionSystem
         if (IsWarded(coordinates.EntityId) || IsCorrupted((coordinates.EntityId, grid), indices))
             return null;
 
-        var tile = Spawn(CorruptionProto, _map.GridTileToLocal(coordinates.EntityId, grid, indices));
+        var tile = SpawnAttachedTo(CorruptionProto, _map.GridTileToLocal(coordinates.EntityId, grid, indices));
         RemComp<ActiveEdgeSpreaderComponent>(tile);
         Comp<WGCorruptionComponent>(tile).Grid = coordinates.EntityId;
         _gridTiles[coordinates.EntityId] = GridTiles(coordinates.EntityId) + 1;

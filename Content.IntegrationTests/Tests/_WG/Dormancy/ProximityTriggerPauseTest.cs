@@ -26,7 +26,7 @@ public sealed class ProximityTriggerPauseTest
         TriggerOnProximityComponent trigger = default!;
         await server.WaitPost(() =>
         {
-            flasher = entMan.SpawnEntity(Flasher, map.GridCoords);
+            flasher = entMan.SpawnAttachedTo(Flasher, map.GridCoords);
             trigger = entMan.GetComponent<TriggerOnProximityComponent>(flasher);
         });
 

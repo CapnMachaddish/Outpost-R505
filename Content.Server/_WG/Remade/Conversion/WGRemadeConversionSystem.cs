@@ -165,7 +165,7 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
         }
 
         var coordinates = _transform.GetMoverCoordinates(ent);
-        var remade = Spawn(Pick(ent), coordinates);
+        var remade = SpawnAttachedTo(Pick(ent), coordinates);
         _director.Enlist(remade, ent.Comp.Source ?? _director.NearestMonolith(ent));
         var risen = new WGRemadeRisenEvent(remade, ent);
         RaiseLocalEvent(remade, ref risen, true);

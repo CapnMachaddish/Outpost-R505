@@ -51,8 +51,8 @@ public sealed partial class WGEncounterTest
 
         Server.System<SharedMapSystem>().SetTiles(grid.Owner, grid.Comp, tiles);
         Server.System<SharedTransformSystem>().SetWorldPosition(grid.Owner, at);
-        var dock = SEntMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
-        var helm = SEntMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(2.5f, 0.5f)));
+        var dock = SEntMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+        var helm = SEntMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(2.5f, 0.5f)));
         var power = SEntMan.GetComponent<ApcPowerReceiverComponent>(helm);
         power.NeedsPower = false;
         power.Powered = true;

@@ -28,7 +28,7 @@ public sealed class WolfmedPlateletWoundTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             torso = SEntMan.System<SharedBodySystem>().GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
             bruise = SEntMan.System<WoundSystem>().CreateOrMergeWound(torso, "BluntWound", 10)!.Value;

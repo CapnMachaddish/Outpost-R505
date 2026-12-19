@@ -14,7 +14,7 @@ public sealed partial class SpawnItemInHandEffect : BaseTraitEffect
 
     public override void Apply(TraitEffectContext ctx)
     {
-        var item = ctx.EntMan.SpawnEntity(Item, ctx.Transform.Coordinates);
+        var item = ctx.EntMan.SpawnAttachedTo(Item, ctx.Transform.Coordinates);
 
         if (!ctx.EntMan.TryGetComponent<HandsComponent>(ctx.Player, out var hands))
             return;

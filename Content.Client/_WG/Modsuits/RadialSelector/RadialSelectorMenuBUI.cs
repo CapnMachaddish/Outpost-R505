@@ -8,11 +8,11 @@ namespace Content.Client._WG.Modsuits.RadialSelector;
 
 /// <summary>Centered radial menu used by MODsuit modules with several deployable tools.</summary>
 [UsedImplicitly]
-public sealed class RadialSelectorMenuBUI(EntityUid owner, Enum uiKey)
+public sealed partial class RadialSelectorMenuBUI(EntityUid owner, Enum uiKey)
     : BasedRadialSelectorMenuBUI(owner, uiKey)
 {
-    [Dependency] private readonly IClyde _displayManager = default!;
-    [Dependency] private readonly IInputManager _inputManager = default!;
+    [Dependency] private IClyde _displayManager = default!;
+    [Dependency] private IInputManager _inputManager = default!;
 
     private readonly RadialMenu _menu = new()
     {

@@ -15,7 +15,7 @@ using Robust.Shared.Utility;
 namespace Content.Server._WG.Contracts;
 
 /// <summary>The server side of the admin contracts window: checks permission, acts, and replies with the state.</summary>
-public sealed class WGContractAdminSystem : EntitySystem
+public sealed partial class WGContractAdminSystem : EntitySystem
 {
     [Dependency] private IAdminManager _admins = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;

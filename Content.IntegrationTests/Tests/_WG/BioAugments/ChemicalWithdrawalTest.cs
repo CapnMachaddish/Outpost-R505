@@ -109,10 +109,10 @@ public sealed class ChemicalWithdrawalTest
         Task reload = default!;
         await server.WaitAssertion(() =>
         {
-            var mob = em.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(player, mob);
             server.System<WGAugmentSystem>().Track(user, new WGAugmentSystem.PlayedCharacter(0, EntityUid.Invalid, mob, new(), new()));
-            var atm = em.SpawnEntity("ComputerBankATM", map.GridCoords);
+            var atm = em.SpawnAttachedTo("ComputerBankATM", map.GridCoords);
             em.GetComponent<ApcPowerReceiverComponent>(atm).Powered = true;
             WhileWritesBlocked(db, user, () =>
             {
@@ -171,12 +171,12 @@ public sealed class ChemicalWithdrawalTest
         Task<bool> stale = default!;
         await server.WaitAssertion(() =>
         {
-            mob = em.SpawnEntity("MobHuman", map.GridCoords);
+            mob = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             em.EnsureComponent<BankAccountComponent>(mob);
             server.PlayerMan.SetAttachedEntity(player, mob);
             server.System<WGAugmentSystem>().Track(user, new WGAugmentSystem.PlayedCharacter(0, EntityUid.Invalid, mob, new(), new()));
             prefs.ResendPreferences(user);
-            atm = em.SpawnEntity(prototype, map.GridCoords);
+            atm = em.SpawnAttachedTo(prototype, map.GridCoords);
             var power = em.GetComponent<ApcPowerReceiverComponent>(atm);
             void Request(string id, int units) => em.EventBus.RaiseLocalEvent(atm,
                 new WGWithdrawChemicalMessage(id, units) { UiKey = BankATMMenuUiKey.ATM, Actor = mob });

@@ -113,7 +113,7 @@ public sealed class ShipPaAudienceTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Transform.SetCoordinates(SPlayer, new EntityCoordinates(otherMap.MapUid, 0, 0));
-            camera = SEntMan.SpawnEntity(null, new EntityCoordinates(MapData.MapUid, 1000, 0));
+            camera = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(MapData.MapUid, 1000, 0));
             SEntMan.AddComponent<EyeComponent>(camera);
             Server.System<ViewSubscriberSystem>().AddViewSubscriber(camera, ServerSession);
             AddSpeaker();
@@ -282,7 +282,7 @@ public sealed class ShipPaAudienceTest : InteractionTest
 
     private void AddSpeaker()
     {
-        var speaker = SEntMan.SpawnEntity("WGWallmountShipPaSpeaker", MapData.GridCoords);
+        var speaker = SEntMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", MapData.GridCoords);
         SEntMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
     }
 

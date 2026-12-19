@@ -43,7 +43,7 @@ public sealed class SpinningGridShotTest
             physics.SetAngularVelocity(ship.Owner, 0.5f);
 
             var aboard = new EntityCoordinates(ship.Owner, new Vector2(Length - 0.5f, 0.5f));
-            var gun = em.SpawnEntity(null, aboard);
+            var gun = em.SpawnAttachedTo(null, aboard);
 
             Assert.That((physics.GetMapLinearVelocity(gun) - new Vector2(3f, 0f)).Length(), Is.GreaterThan(5f),
                 "Precondition: the gun is not being carried round by the spin.");

@@ -27,7 +27,7 @@ public sealed class WolfmedBugfixPassTest : WolfmedGameTest
         {
             var graph = entities.System<SharedBodySystem>();
             var wounds = entities.System<WoundSystem>();
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var host = entities.GetComponent<WoundHostComponent>(ipc);
             var torso = graph.GetBodyChildrenOfType(ipc, BodyPartType.Torso).Single().Id;
             var arm = graph.GetBodyChildrenOfType(ipc, BodyPartType.Arm, symmetry: BodyPartSymmetry.Left).Single().Id;
@@ -49,7 +49,7 @@ public sealed class WolfmedBugfixPassTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var inventory = entities.System<InventorySystem>();
             Assert.That(inventory.SpawnItemInSlot(mob, "mask", "ClothingMaskBreath", silent: true, force: true));
             Assert.That(inventory.SpawnItemInSlot(mob, "belt", "OxygenTankFilled", silent: true, force: true));

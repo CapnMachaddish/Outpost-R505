@@ -246,8 +246,8 @@ public sealed class RopeTest
             entities.DeleteEntity(map.Grid);
             var (gridA, gridB, pointA, pointB) = CreatePair(entities, maps, map.MapId);
             var system = entities.System<RopeSystem>();
-            var user = entities.SpawnEntity(null, new EntityCoordinates(gridA, new Vector2(1.5f, 1.5f)));
-            var coil = entities.SpawnEntity("WGTestRopeCoil", new EntityCoordinates(gridA, new Vector2(1.5f, 1.5f)));
+            var user = entities.SpawnAttachedTo(null, new EntityCoordinates(gridA, new Vector2(1.5f, 1.5f)));
+            var coil = entities.SpawnAttachedTo("WGTestRopeCoil", new EntityCoordinates(gridA, new Vector2(1.5f, 1.5f)));
             var stack = entities.GetComponent<StackComponent>(coil);
             var before = stack.Count;
 
@@ -342,8 +342,8 @@ public sealed class RopeTest
 
         var gridA = MakeGrid(Vector2.Zero);
         var gridB = MakeGrid(new Vector2(10f, 0f));
-        var pointA = entities.SpawnEntity(AttachPoint, new EntityCoordinates(gridA, new Vector2(2.5f, 1.5f)));
-        var pointB = entities.SpawnEntity(AttachPoint, new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
+        var pointA = entities.SpawnAttachedTo(AttachPoint, new EntityCoordinates(gridA, new Vector2(2.5f, 1.5f)));
+        var pointB = entities.SpawnAttachedTo(AttachPoint, new EntityCoordinates(gridB, new Vector2(0.5f, 1.5f)));
         Assert.That(entities.GetComponent<TransformComponent>(pointA).Anchored, Is.True);
         Assert.That(entities.GetComponent<TransformComponent>(pointB).Anchored, Is.True);
         Assert.That(entities.GetComponent<PhysicsComponent>(gridA).Mass, Is.GreaterThan(0f));

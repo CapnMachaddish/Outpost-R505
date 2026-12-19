@@ -96,7 +96,7 @@ public sealed class WGAdsInterrogationTest : WGAdsTestBase
             maps.SetTiles(grid, tiles);
             Server.System<MetaDataSystem>().SetEntityName(scene.PlayerShip, "Test Hauler");
             Place(scene.PlayerShip, At);
-            scene.Helm = SEntMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
+            scene.Helm = SEntMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
             Power(scene.Helm);
             Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 1.5f)));
         });

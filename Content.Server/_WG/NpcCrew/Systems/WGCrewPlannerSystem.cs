@@ -174,7 +174,7 @@ public sealed partial class WGCrewPlannerSystem : EntitySystem
             var depths = new Dictionary<Vector2i, int>();
             var queue = new Queue<Vector2i>();
             var tiles = new HashSet<Vector2i>();
-            var all = _map.GetAllTilesEnumerator(grid, gridComp);
+            var all = _map.GetAllTiles(grid, gridComp);
             while (all.MoveNext(out var tileRef))
                 tiles.Add(tileRef.Value.GridIndices);
 

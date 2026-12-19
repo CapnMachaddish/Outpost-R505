@@ -42,12 +42,12 @@ public sealed class WGCockpitCameraTest
             var em = pair.Server.EntMan;
             var cockpit = em.System<WGCockpitGunnerySystem>();
             var cameras = em.System<Content.Server._WG.Shuttles.Systems.ShuttleCameraSystem>();
-            var helm = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            var helm = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             em.RemoveComponent<ApcPowerReceiverComponent>(helm);
             em.RemoveComponent<AccessReaderComponent>(helm);
-            var first = em.SpawnEntity("MobHuman", map.GridCoords);
-            var second = em.SpawnEntity("MobHuman", map.GridCoords);
-            var ordinary = em.SpawnEntity("MobHuman", map.GridCoords);
+            var first = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var second = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ordinary = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, first);
             foreach (var actor in new[] { first, second, ordinary })
             {
@@ -149,10 +149,10 @@ public sealed class WGCockpitCameraTest
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
             // Give the physical pilot a clear seat instead of overlapping the helm's solid fixture.
             var seatPosition = new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 0.5f));
-            actor = em.SpawnEntity("MobHuman", seatPosition);
+            actor = em.SpawnAttachedTo("MobHuman", seatPosition);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
-            helm = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 1.5f)));
-            seat = em.SpawnEntity("ChairPilotSeat", seatPosition);
+            helm = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(map.Grid.Owner, new Vector2(1.5f, 1.5f)));
+            seat = em.SpawnAttachedTo("ChairPilotSeat", seatPosition);
             em.RemoveComponent<ApcPowerReceiverComponent>(helm);
             em.RemoveComponent<AccessReaderComponent>(helm);
             var original = em.AddComponent<ShuttleCameraSettingsComponent>(helm);

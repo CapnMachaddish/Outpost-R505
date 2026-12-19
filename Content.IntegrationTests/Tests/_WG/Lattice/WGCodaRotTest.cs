@@ -26,7 +26,7 @@ public sealed class WGCodaRotTest
             config.SetCVar(WGCodaRotCVars.Grace, 2f);
             config.SetCVar(WGCodaRotCVars.Mutate, 4f);
             entities.System<WGLatticeSystem>().Setup(map.MapUid);
-            mob = entities.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(90000f, 0f), map.MapId));
+            mob = entities.Spawn("MobHuman", new MapCoordinates(new Vector2(90000f, 0f), map.MapId));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
 

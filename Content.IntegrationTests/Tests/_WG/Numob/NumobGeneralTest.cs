@@ -45,8 +45,8 @@ public sealed class NumobGeneralTest
         await pair.Server.WaitAssertion(() =>
         {
             var entities = pair.Server.EntMan;
-            var goliath = entities.SpawnEntity("MobGoliath", map.GridCoords);
-            var target = entities.SpawnEntity(Mob, map.GridCoords);
+            var goliath = entities.SpawnAttachedTo("MobGoliath", map.GridCoords);
+            var target = entities.SpawnAttachedTo(Mob, map.GridCoords);
             entities.DeleteEntity(target);
             Assert.That(entities.System<NPCUseActionOnTargetSystem>().TryUseTentacleAttack(goliath, target), Is.False);
         });
@@ -64,7 +64,7 @@ public sealed class NumobGeneralTest
         {
             var entMan = server.EntMan;
             var commands = entMan.System<MobCommandSystem>();
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             var point = new EntityCoordinates(map.MapUid, new Vector2(6f, 0f));
 
@@ -101,7 +101,7 @@ public sealed class NumobGeneralTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             // A point on another map can never be walked to, and no path test on the mob's grid can say so.
             Assert.That(entMan.System<MobCommandSystem>().Command(mob, MobCommand.MoveTo(elsewhere.GridCoords, issuer: "test")));
@@ -133,10 +133,10 @@ public sealed class NumobGeneralTest
             var places = entMan.System<MobPlacesSystem>();
             var errands = entMan.System<MobErrandSystem>();
             NumobTestKit.Floor(pair, map, 8, 1);
-            var mob = entMan.SpawnEntity(Mob, NumobTestKit.Tile(map, 0, 0));
-            var other = entMan.SpawnEntity(Mob, NumobTestKit.Tile(map, 0, 0));
-            var near = entMan.SpawnEntity("Chair", NumobTestKit.Tile(map, 2, 0));
-            var far = entMan.SpawnEntity("Chair", NumobTestKit.Tile(map, 6, 0));
+            var mob = entMan.SpawnAttachedTo(Mob, NumobTestKit.Tile(map, 0, 0));
+            var other = entMan.SpawnAttachedTo(Mob, NumobTestKit.Tile(map, 0, 0));
+            var near = entMan.SpawnAttachedTo("Chair", NumobTestKit.Tile(map, 2, 0));
+            var far = entMan.SpawnAttachedTo("Chair", NumobTestKit.Tile(map, 6, 0));
             var xforms = entMan.System<SharedTransformSystem>();
             xforms.AnchorEntity(near);
             xforms.AnchorEntity(far);
@@ -164,9 +164,9 @@ public sealed class NumobGeneralTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
-            var stranger = entMan.SpawnEntity(Mob, map.GridCoords);
+            var stranger = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             Assert.That(entMan.System<MobOrdersSystem>().AnswersTo(mob, stranger), Is.False,
                 "a mob takes orders from someone no module vouches for");
         });
@@ -184,13 +184,13 @@ public sealed class NumobGeneralTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             entMan.EnsureComponent<MobRulesComponent>(mob);
             var tame = entMan.EnsureComponent<MobTameComponent>(mob);
             tame.Food = new EntityWhitelist { Tags = new() { "WGTestTameFood" } };
-            var feeder = entMan.SpawnEntity(Mob, map.GridCoords);
-            var food = entMan.SpawnEntity("WGTestTameFood", map.GridCoords);
+            var feeder = entMan.SpawnAttachedTo(Mob, map.GridCoords);
+            var food = entMan.SpawnAttachedTo("WGTestTameFood", map.GridCoords);
 
             var offer = new MobOfferEvent(mob, feeder, food);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref offer);
@@ -202,7 +202,7 @@ public sealed class NumobGeneralTest
             entMan.EventBus.RaiseEvent(EventSource.Local, ref judge);
             Assert.That(judge.Verdict, Is.EqualTo(MobVerdict.Ignore), "the fed mob still goes after its feeder");
 
-            var stranger = entMan.SpawnEntity(Mob, map.GridCoords);
+            var stranger = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             var other = new MobJudgeHostileEvent(mob, stranger);
             other.Rule(MobVerdict.Engage);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref other);
@@ -223,7 +223,7 @@ public sealed class NumobGeneralTest
         {
             var entMan = server.EntMan;
             var timing = server.ResolveDependency<IGameTiming>();
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             var rules = entMan.EnsureComponent<MobRulesComponent>(mob);
             var senses = entMan.EnsureComponent<MobSensesComponent>(mob);
@@ -238,7 +238,7 @@ public sealed class NumobGeneralTest
             rules.Engagement = MobEngagement.WhenAttacked;
             senses.Threat = null;
             Assert.That(mayFight.IsMet(blackboard), Is.False, "a when-attacked mob fights unprovoked");
-            var attacker = entMan.SpawnEntity(Mob, map.GridCoords);
+            var attacker = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             senses.Threat = attacker;
             senses.ThreatUntil = timing.CurTime + TimeSpan.FromSeconds(30);
             Assert.That(mayFight.IsMet(blackboard), "a when-attacked mob may not answer an attack");

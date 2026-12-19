@@ -10,7 +10,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// who keeps its grudge: numob's (<see cref="WGCrewSystem.Remember"/>), never upstream retaliation's memory
 /// (<see cref="MobRetaliateEvent"/>).
 /// </summary>
-public sealed class WGCrewEngagementSystem : EntitySystem
+public sealed partial class WGCrewEngagementSystem : EntitySystem
 {
     [Dependency] private WGCrewSecuritySystem _security = default!;
     [Dependency] private WGCrewSystem _crew = default!;

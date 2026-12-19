@@ -50,7 +50,7 @@ public sealed class ViceStickTest
 
     private static Entity<WGNeurowareStickComponent> Stick(IEntityManager entMan, string proto, EntityCoordinates at)
     {
-        var uid = entMan.SpawnEntity(proto, at);
+        var uid = entMan.SpawnAttachedTo(proto, at);
         return (uid, entMan.GetComponent<WGNeurowareStickComponent>(uid));
     }
 
@@ -70,8 +70,8 @@ public sealed class ViceStickTest
             var status = server.System<StatusEffectsSystem>();
             var readout = server.System<WolfmedSyntheticHudSystem>();
 
-            var ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
-            var organic = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var organic = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var stick = Stick(entMan, "WGNeurowareStickBooze", map.GridCoords);
 
             void Run(int seconds)
@@ -124,7 +124,7 @@ public sealed class ViceStickTest
             });
 
             // Different drinks add up.
-            var mixed = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            var mixed = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             intox.AddLevel(mixed, "WGAlcohol", 4f);
             intox.AddLevel(mixed, "WGAlcoholVintage", 4f);
             neuro.Tick(1f);
@@ -147,7 +147,7 @@ public sealed class ViceStickTest
             var neuro = server.System<WGNeurowareSystem>();
             var solutions = server.System<SharedSolutionContainerSystem>();
             var tags = server.System<TagSystem>();
-            var ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             Entity<WGNeurowareStickComponent> Blank() => Stick(entMan, "WGNeurowareStick", map.GridCoords);
 
@@ -155,11 +155,11 @@ public sealed class ViceStickTest
                 .Sum(s => s.Solution.Comp.Solution.GetTotalPrototypeQuantity(reagent).Float());
 
             // A 50 u beer yields 6 u of ethanol, a 100 u vodka 40.
-            var beer = entMan.SpawnEntity("DrinkBeerBottleFull", map.GridCoords);
+            var beer = entMan.SpawnAttachedTo("DrinkBeerBottleFull", map.GridCoords);
             var light = Blank();
             Assert.That(neuro.TryStartEncode(light, ipc, beer), Is.False, "a capped bottle can't be read.");
             Assert.That(neuro.Encode(light, beer, null), Is.True);
-            var vodka = entMan.SpawnEntity("DrinkVodkaBottleFull", map.GridCoords);
+            var vodka = entMan.SpawnAttachedTo("DrinkVodkaBottleFull", map.GridCoords);
             var strong = Blank();
             Assert.That(neuro.Encode(strong, vodka, null), Is.True);
             TestContext.Out.WriteLine($"Beer: {light.Comp.Loads} x {light.Comp.Amount}; vodka: {strong.Comp.Loads} x {strong.Comp.Amount}, {Left(vodka, "Vodka")} u left");
@@ -176,7 +176,7 @@ public sealed class ViceStickTest
                 Assert.That(tags.HasTag(light, WGNarcoticGoodsSystem.Tag), Is.False, "a drink is legal.");
             });
 
-            var cigarette = entMan.SpawnEntity("Cigarette", map.GridCoords);
+            var cigarette = entMan.SpawnAttachedTo("Cigarette", map.GridCoords);
             var smoke = Blank();
             Assert.That(neuro.Encode(smoke, cigarette, null), Is.True);
             Assert.Multiple(() =>
@@ -189,14 +189,14 @@ public sealed class ViceStickTest
             });
 
             // A pipe is a vessel, whatever it inherits from a cigarette.
-            var pipe = entMan.SpawnEntity("SmokingPipe", map.GridCoords);
+            var pipe = entMan.SpawnAttachedTo("SmokingPipe", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pipe, "smokable", out var bowl, out _), Is.True);
             solutions.RemoveAllSolution(bowl!.Value);
             solutions.TryAddReagent(bowl.Value, "Nicotine", FixedPoint2.New(5));
             Assert.That(neuro.Encode(Blank(), pipe, null), Is.True);
             Assert.That(entMan.IsQueuedForDeletion(pipe), Is.False, "a pipe is left empty.");
 
-            var juice = entMan.SpawnEntity("DrinkJuiceOrangeCarton", map.GridCoords);
+            var juice = entMan.SpawnAttachedTo("DrinkJuiceOrangeCarton", map.GridCoords);
             Assert.That(neuro.Encode(Blank(), juice, null), Is.False, "juice holds no alcohol.");
         });
 
@@ -216,7 +216,7 @@ public sealed class ViceStickTest
             var neuro = server.System<WGNeurowareSystem>();
             var verbs = server.System<SharedVerbSystem>();
             var examine = server.System<ExamineSystem>();
-            var ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var stick = Stick(entMan, "WGNeurowareStickBooze", map.GridCoords);
 
             List<Verb> Verbs(EntityUid target) => verbs.GetLocalVerbs(target, ipc, typeof(AlternativeVerb), true)
@@ -274,7 +274,7 @@ public sealed class ViceStickTest
         {
             var neuro = server.System<WGNeurowareSystem>();
             var appearance = server.System<SharedAppearanceSystem>();
-            var ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var pocket = Stick(entMan, "WGNeurowareStickPersonal", map.GridCoords);
 
             bool Lit() => appearance.TryGetData<bool>(pocket, WGNeurowareStickVisuals.Copied, out var lit) && lit;
@@ -289,12 +289,12 @@ public sealed class ViceStickTest
                 Does.Contain("WGContractorNeurowareStickPersonal"));
 
             Assert.That(pocket.Comp.Profile, Is.Null, "it starts blank.");
-            Assert.That(neuro.Encode(pocket, entMan.SpawnEntity("WGBaggieCocaine", map.GridCoords), null), Is.False,
+            Assert.That(neuro.Encode(pocket, entMan.SpawnAttachedTo("WGBaggieCocaine", map.GridCoords), null), Is.False,
                 "it takes no illegal drug.");
             Assert.That(neuro.TryCopy(Stick(entMan, "WGNeurowareStickWhiteline", map.GridCoords), pocket, null), Is.False,
                 "nor an illegal copy.");
 
-            Assert.That(neuro.Encode(pocket, entMan.SpawnEntity("DrinkBeerBottleFull", map.GridCoords), null), Is.True);
+            Assert.That(neuro.Encode(pocket, entMan.SpawnAttachedTo("DrinkBeerBottleFull", map.GridCoords), null), Is.True);
             Assert.That(Lit(), Is.True);
             Assert.That(neuro.TryCopy(pocket, Stick(entMan, "WGNeurowareStick", map.GridCoords), null), Is.False,
                 "nothing copies off it.");
@@ -310,7 +310,7 @@ public sealed class ViceStickTest
                 Assert.That(entMan.GetComponent<WGNeurowareComponent>(ipc).Programs, Has.Count.EqualTo(2));
             });
 
-            Assert.That(neuro.Encode(pocket, entMan.SpawnEntity("Cigarette", map.GridCoords), null), Is.True, "and refills.");
+            Assert.That(neuro.Encode(pocket, entMan.SpawnAttachedTo("Cigarette", map.GridCoords), null), Is.True, "and refills.");
             Assert.Multiple(() =>
             {
                 Assert.That(pocket.Comp.Profile?.Id, Is.EqualTo("WGNicotine"));
@@ -335,7 +335,7 @@ public sealed class ViceStickTest
             var intox = server.System<WGIntoxicationSystem>();
             var panel = server.System<WGChassisPanelSystem>();
             var readout = server.System<WolfmedSyntheticHudSystem>();
-            var ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var hud = entMan.EnsureComponent<WolfmedSyntheticHudComponent>(ipc);
 
             List<string> Lines()
@@ -385,7 +385,7 @@ public sealed class ViceStickTest
         {
             var intox = server.System<WGIntoxicationSystem>();
             var readout = server.System<WolfmedSyntheticHudSystem>();
-            var ipc = entMan.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var hud = entMan.EnsureComponent<WolfmedSyntheticHudComponent>(ipc);
             if (lightweight)
                 entMan.EnsureComponent<LightweightDrunkComponent>(ipc);
@@ -423,7 +423,7 @@ public sealed class ViceStickTest
 
             Entity<SolutionComponent> Glass(params (string Reagent, float Units)[] drinks)
             {
-                var glass = entMan.SpawnEntity("Beaker", map.GridCoords);
+                var glass = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
                 Assert.That(solutions.TryGetSolution(glass, "beaker", out var soln, out _), Is.True);
                 foreach (var (reagent, units) in drinks)
                     solutions.TryAddReagent(soln!.Value, reagent, FixedPoint2.New(units));
@@ -475,7 +475,7 @@ public sealed class ViceStickTest
 
             double Price(string id) => pricing.GetEstimatedPrice(protoMan.Index<EntityPrototype>(id));
             float Markup(string vendor) =>
-                protoMan.Index<EntityPrototype>(vendor).TryGetComponent<MarketModifierComponent>(out var mod, factory) ? mod.Mod : 1f;
+                protoMan.Index<EntityPrototype>(vendor).TryComp<MarketModifierComponent>(out var mod, factory) ? mod.Mod : 1f;
 
             void Sold(string vendor, string inventory, params string[] ids)
             {

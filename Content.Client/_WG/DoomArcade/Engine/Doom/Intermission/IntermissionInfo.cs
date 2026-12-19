@@ -21,7 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class IntermissionInfo
+    public sealed class IntermissionInfo
     {
         // Episode number (0-2).
         private int episode;

@@ -503,7 +503,7 @@ public sealed partial class TraderRefuelSystem : EntitySystem
         }
         else
         {
-            var fresh = Spawn(line.FuelId, Transform(line.Generator).Coordinates);
+            var fresh = SpawnAttachedTo(line.FuelId, Transform(line.Generator).Coordinates);
             if (!_itemSlots.TryInsert(line.Generator, ame.FuelSlot, fresh, null))
                 QueueDel(fresh);
         }

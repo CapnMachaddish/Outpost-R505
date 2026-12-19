@@ -22,7 +22,7 @@ namespace Content.Server.Symphony;
 /// (opening one tells the players online) and deletes them. The panel reads the answers straight from
 /// wolfgate_census_response. Behind the admin API token; works with wg.census.enabled off too.
 /// </summary>
-public sealed class SymphonyCensusSystem : EntitySystem
+public sealed partial class SymphonyCensusSystem : EntitySystem
 {
     /// <summary>GET lists the censuses, POST creates or updates one.</summary>
     public const string CensusPath = "/symphony/census";

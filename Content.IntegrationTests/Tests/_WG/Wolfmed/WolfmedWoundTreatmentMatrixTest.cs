@@ -291,7 +291,7 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
             var reach = new Dictionary<string, (HashSet<string> Types, HashSet<TreatmentCapability> Capabilities)>();
             foreach (var id in Topicals)
             {
-                var item = entities.SpawnEntity(id, map.GridCoords);
+                var item = entities.SpawnAttachedTo(id, map.GridCoords);
                 var healing = entities.GetComponent<HealingComponent>(item);
                 var treatable = entities.System<WoundHealingSystem>().GetTreatableDamage(healing);
                 reach[id] = (treatable.DamageDict.Where(pair => pair.Value < 0).Select(pair => pair.Key).ToHashSet(),
@@ -301,7 +301,7 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
 
             foreach (var id in WeldingTools)
             {
-                var item = entities.SpawnEntity(id, map.GridCoords);
+                var item = entities.SpawnAttachedTo(id, map.GridCoords);
                 var welding = entities.GetComponent<WeldingHealingComponent>(item);
                 reach[id] = (welding.Damage.DamageDict.Where(pair => pair.Value < 0).Select(pair => pair.Key).ToHashSet(),
                     [TreatmentCapability.Mechanical, TreatmentCapability.Electrical]);
@@ -396,7 +396,7 @@ public sealed class WolfmedWoundTreatmentMatrixTest : WolfmedGameTest
             {
                 foreach (var id in WeldingTools)
                 {
-                    var item = entities.SpawnEntity(id, map.GridCoords);
+                    var item = entities.SpawnAttachedTo(id, map.GridCoords);
                     var welding = entities.GetComponent<WeldingHealingComponent>(item);
                     Assert.That(welding.DamageContainers, Does.Contain("WGSiliconWolfmed"), $"{id}");
                     Assert.That(welding.DamageContainers, Does.Contain("WGInorganicWolfmed"), $"{id}");

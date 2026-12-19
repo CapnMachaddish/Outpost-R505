@@ -156,8 +156,8 @@ public sealed class ContractDepthTest
             central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             halcyon = ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "TSFMCHalcyon");
             camelot = ContractFlowTest.Station(server, map, new Vector2(-4000f, 0f), "USSPCamelot");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Depth");
             minds.TransferTo(mind.Owner, mob);
@@ -334,8 +334,8 @@ public sealed class ContractDepthTest
         {
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "TSFMCHalcyon");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Same Area").Owner, mob);
 

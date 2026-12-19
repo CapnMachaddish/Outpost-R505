@@ -93,7 +93,7 @@ public sealed class PaintingsTest
             Paint(ui, canvasUid, painter, false, noise, (ushort) ((noise + 7) % 121), (ushort) ((noise + 31) % 121));
             ui.RaiseUiMessage(canvasUid, WGCanvasUiKey.Key, new WGCanvasFinishMessage(Guid.NewGuid().ToString("N")[..12], true) { Actor = painter });
 
-            unfinishedUid = entMan.SpawnEntity(Canvas, map.GridCoords);
+            unfinishedUid = entMan.SpawnAttachedTo(Canvas, map.GridCoords);
             unfinished = store.Scan((unfinishedUid, entMan.GetComponent<WGCanvasComponent>(unfinishedUid)), painter, scanner);
             first = store.Scan((canvasUid, entMan.GetComponent<WGCanvasComponent>(canvasUid)), painter, scanner);
         });
@@ -127,15 +127,15 @@ public sealed class PaintingsTest
             hands.TryDrop(painter, hands.GetActiveItem(painter)!.Value);
             Assert.That(hands.TryPickupAnyHand(painter, canvasUid), Is.True);
 
-            largeFrame = entMan.SpawnEntity("WGPaintingFrameLarge", map.GridCoords);
+            largeFrame = entMan.SpawnAttachedTo("WGPaintingFrameLarge", map.GridCoords);
             interaction.InteractUsing(painter, canvasUid, largeFrame, map.GridCoords);
             Assert.That(Framed(entMan, largeFrame), Is.Null, "A small canvas must not fit a large frame.");
 
-            frame = entMan.SpawnEntity("WGPaintingFrame", map.GridCoords);
+            frame = entMan.SpawnAttachedTo("WGPaintingFrame", map.GridCoords);
             interaction.InteractUsing(painter, canvasUid, frame, map.GridCoords);
             Assert.That(Framed(entMan, frame), Is.EqualTo(canvasUid));
 
-            gallery = entMan.SpawnEntity("WGPaintingFrameGallery", map.GridCoords);
+            gallery = entMan.SpawnAttachedTo("WGPaintingFrameGallery", map.GridCoords);
         });
 
         await PoolManager.WaitUntil(server, () => Framed(entMan, gallery) != null);
@@ -195,11 +195,11 @@ public sealed class PaintingsTest
             Assert.That(hands.TryPickupAnyHand(painter, canvasUid), Is.True);
 
             var interaction = entMan.System<SharedInteractionSystem>();
-            var small = entMan.SpawnEntity("WGPaintingFrame", map.GridCoords);
+            var small = entMan.SpawnAttachedTo("WGPaintingFrame", map.GridCoords);
             interaction.InteractUsing(painter, canvasUid, small, map.GridCoords);
             Assert.That(Framed(entMan, small), Is.Null);
 
-            var large = entMan.SpawnEntity("WGPaintingFrameLarge", map.GridCoords);
+            var large = entMan.SpawnAttachedTo("WGPaintingFrameLarge", map.GridCoords);
             interaction.InteractUsing(painter, canvasUid, large, map.GridCoords);
             Assert.That(Framed(entMan, large), Is.EqualTo(canvasUid));
         });
@@ -291,7 +291,7 @@ public sealed class PaintingsTest
             var ui = entMan.System<SharedUserInterfaceSystem>();
             var (painter, canvasUid) = SpawnPainter(entMan, map.GridCoords, Canvas);
             hands.TryDrop(painter, hands.GetActiveItem(painter)!.Value);
-            var paletteUid = entMan.SpawnEntity("WGPaintPalette", map.GridCoords);
+            var paletteUid = entMan.SpawnAttachedTo("WGPaintPalette", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(painter, paletteUid), Is.True);
             var palette = entMan.GetComponent<WGPaintPaletteComponent>(paletteUid);
             var starting = palette.Swatches.Count;
@@ -318,7 +318,7 @@ public sealed class PaintingsTest
             // A framed painting opens up close with an empty hand.
             Paint(ui, canvasUid, painter, false, 3);
             ui.RaiseUiMessage(canvasUid, WGCanvasUiKey.Key, new WGCanvasFinishMessage("Teal", false) { Actor = painter });
-            var frame = entMan.SpawnEntity("WGPaintingFrame", map.GridCoords);
+            var frame = entMan.SpawnAttachedTo("WGPaintingFrame", map.GridCoords);
             var interaction = entMan.System<SharedInteractionSystem>();
             interaction.InteractHand(painter, frame);
             Assert.That(ui.IsUiOpen(frame, WGPaintingViewUiKey.Key, painter), Is.False, "An empty frame has nothing to show.");
@@ -349,8 +349,8 @@ public sealed class PaintingsTest
             var maps = entMan.System<SharedMapSystem>();
             for (var x = 1; x <= 3; x++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
 
             var large = new WGPaintingFrameSpace { Large = true };
             var small = new WGPaintingFrameSpace();
@@ -364,7 +364,7 @@ public sealed class PaintingsTest
                 Assert.That(large.Condition(EntityUid.Invalid, second, Direction.South), Is.False, "The tile east of it must be a wall.");
             });
 
-            var frame = entMan.SpawnEntity("WGPaintingFrameLarge", first);
+            var frame = entMan.SpawnAttachedTo("WGPaintingFrameLarge", first);
             new WGHangLargeFrame().PerformAction(frame, null, entMan);
             var position = entMan.GetComponent<TransformComponent>(frame).LocalPosition;
             Assert.Multiple(() =>
@@ -422,10 +422,10 @@ public sealed class PaintingsTest
     private static (EntityUid Painter, EntityUid Canvas) SpawnPainter(IEntityManager entMan, EntityCoordinates coords,
         string canvas)
     {
-        var painter = entMan.SpawnEntity("MobHuman", coords);
-        var crayon = entMan.SpawnEntity("CrayonRed", coords);
+        var painter = entMan.SpawnAttachedTo("MobHuman", coords);
+        var crayon = entMan.SpawnAttachedTo("CrayonRed", coords);
         Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(painter, crayon), Is.True);
-        return (painter, entMan.SpawnEntity(canvas, coords));
+        return (painter, entMan.SpawnAttachedTo(canvas, coords));
     }
 
     private static void Paint(SharedUserInterfaceSystem ui, EntityUid canvas, EntityUid painter, bool erase,

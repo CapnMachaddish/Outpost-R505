@@ -31,7 +31,7 @@ public sealed class WGAdsMiningTest : WGAdsTestBase
         Assert.That(ads.TryLaunchSweep(node), Is.True);
         var ship = SpawnGrid(CentreOf(AdsHome.Neighbour(1)), "Test Hauler");
         Board(ship);
-        var gun = SEntMan.SpawnEntity(Laser, new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+        var gun = SEntMan.SpawnAttachedTo(Laser, new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
         return (ship, gun, ads.Sweeps().Single().Owner);
     }
 
@@ -47,7 +47,7 @@ public sealed class WGAdsMiningTest : WGAdsTestBase
 
     private EntityUid Rock(WGSectorCell cell)
     {
-        return SEntMan.SpawnEntity(null, new MapCoordinates(CentreOf(cell), MapData.MapId));
+        return SEntMan.Spawn(null, new MapCoordinates(CentreOf(cell), MapData.MapId));
     }
 
     private WGEncounterShipState SweepShip(EntityUid sweep)

@@ -120,7 +120,7 @@ public sealed class DrydockDurasteelTest
         {
             foreach (var console in new[] { "WGComputerDrydock", "WGComputerMobileDrydock" })
             {
-                Assert.That(protoMan.Index<EntityPrototype>(console).TryGetComponent<WGDrydockConsoleComponent>(out var comp, factory), console);
+                Assert.That(protoMan.Index<EntityPrototype>(console).TryComp<WGDrydockConsoleComponent>(out var comp, factory), console);
                 Assert.That(comp!.Refits, Does.Contain(DurasteelRefit), $"{console} should sell durasteel plating.");
             }
         });

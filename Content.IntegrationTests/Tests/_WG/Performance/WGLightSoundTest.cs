@@ -34,8 +34,8 @@ public sealed class WGLightSoundTest
         NetEntity sourceNet = default;
         await server.WaitPost(() =>
         {
-            listener = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            source = entMan.SpawnEntity("CrowbarRed", map.GridCoords);
+            listener = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            source = entMan.SpawnAttachedTo("CrowbarRed", map.GridCoords);
             sourceNet = entMan.GetNetEntity(source);
             server.PlayerMan.SetAttachedEntity(session, listener);
         });
@@ -112,8 +112,8 @@ public sealed class WGLightSoundTest
         EntityUid far = default;
         await server.WaitPost(() =>
         {
-            listener = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            far = entMan.SpawnEntity("CrowbarRed", new MapCoordinates(new Vector2(500f, 0f), map.MapId));
+            listener = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            far = entMan.Spawn("CrowbarRed", new MapCoordinates(new Vector2(500f, 0f), map.MapId));
             server.PlayerMan.SetAttachedEntity(session, listener);
             server.CfgMan.SetCVar(CVars.NetPVS, true);
         });

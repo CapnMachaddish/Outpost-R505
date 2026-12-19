@@ -37,12 +37,12 @@ public sealed class XenoAcidPillarTest
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
 
             var hives = entities.System<SharedXenoHiveSystem>();
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var weeds = entities.SpawnEntity("XenoHiveWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var weeds = entities.SpawnAttachedTo("XenoHiveWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(weeds, hive);
-            pillar = entities.SpawnEntity("HiveAcidPillarXeno", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            pillar = entities.SpawnAttachedTo("HiveAcidPillarXeno", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(pillar, hive);
-            target = entities.SpawnEntity(targetProto, new EntityCoordinates(map.Grid, 3.5f, 0.5f));
+            target = entities.SpawnAttachedTo(targetProto, new EntityCoordinates(map.Grid, 3.5f, 0.5f));
         });
 
         var sprayed = false;
@@ -90,15 +90,15 @@ public sealed class XenoAcidPillarTest
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
 
             var hives = entities.System<SharedXenoHiveSystem>();
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var weeds = entities.SpawnEntity("XenoHiveWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var weeds = entities.SpawnAttachedTo("XenoHiveWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(weeds, hive);
-            var pillar = entities.SpawnEntity("HiveAcidPillarXeno", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var pillar = entities.SpawnAttachedTo("HiveAcidPillarXeno", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(pillar, hive);
-            wild = entities.SpawnEntity("WGXenoDroneWild", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
+            wild = entities.SpawnAttachedTo("WGXenoDroneWild", new EntityCoordinates(map.Grid, 2.5f, 0.5f));
             // Without its AI it stands still instead of going for the human.
             entities.RemoveComponent<HTNComponent>(wild);
-            human = entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
+            human = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
         });
 
         var reachedWild = false;
@@ -148,12 +148,12 @@ public sealed class XenoAcidPillarTest
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
 
             var hives = entities.System<SharedXenoHiveSystem>();
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var weeds = entities.SpawnEntity("XenoHiveWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var weeds = entities.SpawnAttachedTo("XenoHiveWeeds", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(weeds, hive);
-            var pillar = entities.SpawnEntity("HiveAcidPillarXeno", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var pillar = entities.SpawnAttachedTo("HiveAcidPillarXeno", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             hives.SetHive(pillar, hive);
-            entities.SpawnEntity("WGXenoDroneWild", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
+            entities.SpawnAttachedTo("WGXenoDroneWild", new EntityCoordinates(map.Grid, 3.5f, 0.5f));
         });
 
         for (var i = 0; i < 30; i++)

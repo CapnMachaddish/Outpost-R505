@@ -35,7 +35,7 @@ public sealed class WGCrewSidestepPruneTest
 
             EntityUid Walker()
             {
-                var uid = entMan.SpawnEntity(null, new MapCoordinates(0, 0, map.MapId));
+                var uid = entMan.Spawn(null, new MapCoordinates(0, 0, map.MapId));
                 entMan.AddComponent<NPCSteeringComponent>(uid);
                 return uid;
             }

@@ -54,7 +54,7 @@ public sealed class AirLayerAtmosphereTest
             {
                 var grid = BuildBlock(pair, layer, room, deck);
                 grids[layer] = grid;
-                mobs[layer] = entMan.SpawnEntity(Mob, new EntityCoordinates(grid, 2.5f, 2.5f));
+                mobs[layer] = entMan.SpawnAttachedTo(Mob, new EntityCoordinates(grid, 2.5f, 2.5f));
             }
         });
 
@@ -111,7 +111,7 @@ public sealed class AirLayerAtmosphereTest
 
         foreach (var index in block.Except(room))
         {
-            entMan.SpawnEntity(Wall, new EntityCoordinates(grid, index.X + 0.5f, index.Y + 0.5f));
+            entMan.SpawnAttachedTo(Wall, new EntityCoordinates(grid, index.X + 0.5f, index.Y + 0.5f));
         }
 
         return grid;

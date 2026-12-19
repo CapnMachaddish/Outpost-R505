@@ -99,7 +99,7 @@ public sealed class WGRestTest
             var rift = rests.RiftOf(rest);
             Assert.That(rift, Is.Not.Null, "A Rest should have its rift.");
 
-            var junk = em.SpawnEntity("Crowbar", new MapCoordinates(centre + new Vector2(200f, 0f), map.MapId));
+            var junk = em.Spawn("Crowbar", new MapCoordinates(centre + new Vector2(200f, 0f), map.MapId));
             Assert.Multiple(() =>
             {
                 Assert.That(cleanup.WGShouldEntityCleanup(junk, 1f), Is.True, "Lonely junk should go, or this test shows nothing.");
@@ -216,7 +216,7 @@ public sealed class WGRestTest
             Assert.That(em.GetComponent<TransformComponent>(ship).MapUid, Is.EqualTo(map.MapUid),
                 "A ship with no exotic matter aboard should be turned away.");
             Assert.That(em.HasComponent<FTLComponent>(ship), Is.False);
-            em.SpawnEntity("WGMaterialExoticMatter1", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
+            em.SpawnAttachedTo("WGMaterialExoticMatter1", new EntityCoordinates(ship, new Vector2(0.5f, 0.5f)));
         });
         // The hold, the jump, and long enough after that a rift she came out beside would have taken her again.
         await pair.RunSeconds(65f);
@@ -290,9 +290,9 @@ public sealed class WGRestTest
             em.System<WGLatticeSystem>().Setup(map.MapUid);
             pocket = rests.EnsurePocket(rests.PlaceAt(map.MapUid, new Vector2(100000f, 0f)));
             var inPocket = new MapCoordinates(new Vector2(200f, 0f), em.GetComponent<MapComponent>(pocket).MapId);
-            first = em.SpawnEntity("WGSurveyLogger", inPocket);
+            first = em.Spawn("WGSurveyLogger", inPocket);
             // One that never leaves the sector records nothing.
-            home = em.SpawnEntity("WGSurveyLogger", new MapCoordinates(Vector2.Zero, map.MapId));
+            home = em.Spawn("WGSurveyLogger", new MapCoordinates(Vector2.Zero, map.MapId));
             foreach (var logger in new[] { first, home })
             {
                 em.GetComponent<WGSurveyLoggerComponent>(logger).SurveySeconds = 4f;
@@ -310,7 +310,7 @@ public sealed class WGRestTest
             Assert.That(pricing.GetPrice(first) - pricing.GetPrice(home), Is.EqualTo(comp.PricePerSurvey).Within(1.0),
                 "A recorded pocket should be what the logger sells for.");
 
-            second = em.SpawnEntity("WGSurveyLogger", em.GetComponent<TransformComponent>(first).Coordinates);
+            second = em.SpawnAttachedTo("WGSurveyLogger", em.GetComponent<TransformComponent>(first).Coordinates);
             em.GetComponent<WGSurveyLoggerComponent>(second).SurveySeconds = 4f;
         });
         await pair.RunSeconds(8f);
@@ -425,7 +425,7 @@ public sealed class WGRestTest
             }
 
             var (hull, at) = em.EntityQuery<WGDerelictComponent, TransformComponent>().Select(e => (e.Item1.Owner, e.Item2)).First();
-            var salvager = em.SpawnEntity("MobHuman", new EntityCoordinates(hull, Vector2.Zero));
+            var salvager = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(hull, Vector2.Zero));
             var title = rests.GrantSalvage(hull, salvager);
             Assert.That(title, Is.Not.Null, "A derelict brought home earned no title.");
             Assert.That(em.GetComponent<Content.Shared._NF.Shipyard.Components.ShuttleDeedComponent>(title!.Value).ShuttleUid, Is.EqualTo(hull));

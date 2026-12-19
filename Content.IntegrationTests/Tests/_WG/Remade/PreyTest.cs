@@ -35,7 +35,7 @@ public sealed class PreyTest
     /// </summary>
     private static EntityUid Downed(IEntityManager entMan, EntityCoordinates at)
     {
-        var human = entMan.SpawnEntity("MobHuman", at);
+        var human = entMan.SpawnAttachedTo("MobHuman", at);
         var damage = new DamageSpecifier { DamageDict = { ["Asphyxiation"] = FixedPoint2.New(130) } };
         entMan.System<DamageableSystem>().TryChangeDamage(human, damage, ignoreResistances: true);
         Assert.That(entMan.System<NumobSystem>().IsDowned(human), Is.True, "the test's human isn't down.");
@@ -250,10 +250,10 @@ public sealed class PreyTest
         {
             // Someone to keep the deck awake, out of the way.
             LimbsTest.SpawnCrewman(pair, NumobTestKit.Tile(map, 16, 8));
-            slasher = entMan.SpawnEntity(Slasher, NumobTestKit.Tile(map, 3, 2));
+            slasher = entMan.SpawnAttachedTo(Slasher, NumobTestKit.Tile(map, 3, 2));
             body = Downed(entMan, NumobTestKit.Tile(map, 5, 2));
-            den = entMan.SpawnEntity(Slasher, NumobTestKit.Tile(map, 30, 2));
-            entMan.SpawnEntity(Slasher, NumobTestKit.Tile(map, 31, 2));
+            den = entMan.SpawnAttachedTo(Slasher, NumobTestKit.Tile(map, 30, 2));
+            entMan.SpawnAttachedTo(Slasher, NumobTestKit.Tile(map, 31, 2));
             // The others stay where they are: only the one beside the body thinks.
             foreach (var other in new[] { den })
             {

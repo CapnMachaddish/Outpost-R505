@@ -133,7 +133,7 @@ public sealed partial class WGEncounterTest
             Server.System<SharedMapSystem>().SetTiles(grid, tiles);
             var transform = Server.System<SharedTransformSystem>();
             transform.SetCoordinates(scene.PlayerShip, new EntityCoordinates(MapData.MapUid, at));
-            scene.Helm = SEntMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
+            scene.Helm = SEntMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(scene.PlayerShip, new Vector2(1.5f, 0.5f)));
             // The power update is throttled, so don't wait on it to notice.
             var power = SEntMan.GetComponent<ApcPowerReceiverComponent>(scene.Helm);
             power.NeedsPower = false;

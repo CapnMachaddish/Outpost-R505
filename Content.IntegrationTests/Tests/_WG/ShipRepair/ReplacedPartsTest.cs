@@ -215,7 +215,7 @@ public sealed class ReplacedPartsTest
         await server.WaitAssertion(() =>
         {
             SetFloor(pair, grid, 6);
-            var sink = em.SpawnEntity("SinkEmpty", new EntityCoordinates(grid, 5.5f, 5.5f));
+            var sink = em.SpawnAttachedTo("SinkEmpty", new EntityCoordinates(grid, 5.5f, 5.5f));
             Assert.That(em.GetComponent<TransformComponent>(sink).Anchored, Is.True, "A sink has to spawn anchored: the snapshot skips loose parts.");
             em.DeleteEntity(sink);
 

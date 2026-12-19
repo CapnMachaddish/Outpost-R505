@@ -298,7 +298,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         args.Handled = true;
         if (_net.IsServer)
         {
-            var weeds = Spawn(args.Prototype, coordinates);
+            var weeds = SpawnAttachedTo(args.Prototype, coordinates);
             _adminLogs.Add(LogType.Action, $"Xeno {ToPrettyString(xeno):xeno} planted weeds {ToPrettyString(weeds):weeds} at {coordinates}"); // WOLFGATE: no RMC log types here
             _hive.SetSameHive(xeno.Owner, weeds);
         }
@@ -382,7 +382,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            var newWeeds = Spawn(toSpawn, coordinates);
+            var newWeeds = SpawnAttachedTo(toSpawn, coordinates);
             _adminLogs.Add(LogType.Action, $"Xeno {ToPrettyString(xeno):xeno} planted weeds {ToPrettyString(newWeeds):weeds} at {coordinates}"); // WOLFGATE: no RMC log types here
             _hive.SetSameHive(xeno.Owner, newWeeds);
 
@@ -494,7 +494,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             {
                 BeginStructureUpgrade(upgradeable);
                 Del(upgradeable);
-                var spawn = Spawn(to, snapped);
+                var spawn = SpawnAttachedTo(to, snapped);
                 _hive.SetSameHive(xeno.Owner, spawn);
             }
             finally
@@ -547,7 +547,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         if (_net.IsServer && _prototype.HasIndex(effectId))
         {
-            effect = Spawn(effectId, entityCoords);
+            effect = SpawnAttachedTo(effectId, entityCoords);
             RaiseNetworkEvent(new XenoConstructionAnimationStartEvent(GetNetEntity(effect.Value), GetNetEntity(xeno), finalBuildTime), Filter.PvsExcept(effect.Value));
         }
 
@@ -627,7 +627,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 }
             }
 
-            var structure = Spawn(structureToSpawn, coordinates);
+            var structure = SpawnAttachedTo(structureToSpawn, coordinates);
             _hive.SetSameHive(xeno.Owner, structure);
             AlignDoorToWalls(structure, coordinates);
             if (TryComp(structure, out DesignNodeComponent? nodeComp))
@@ -783,7 +783,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return;
 
         var coordinates = target.SnapToGrid(EntityManager, _mapSystem);
-        var structure = Spawn(args.StructureId, coordinates);
+        var structure = SpawnAttachedTo(args.StructureId, coordinates);
 
         _hive.SetSameHive(xeno.Owner, structure);
         AlignDoorToWalls(structure, coordinates);
@@ -900,7 +900,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             floorWeeds = _xenoWeeds.GetWeedsOnFloor(transform.Coordinates);
         }
 
-        var spawn = Spawn(node.Spawn, transform.Coordinates);
+        var spawn = SpawnAttachedTo(node.Spawn, transform.Coordinates);
 
         var hive = _hive.GetHive(target);
         _hive.SetHive(spawn, hive);

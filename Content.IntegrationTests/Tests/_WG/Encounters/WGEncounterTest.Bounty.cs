@@ -85,7 +85,7 @@ public sealed partial class WGEncounterTest
         if (Server.System<SectorServiceSystem>().GetServiceEntity().IsValid())
             return null;
 
-        return SEntMan.SpawnEntity("WGTestSectorHost", MapCoordinates.Nullspace);
+        return SEntMan.Spawn("WGTestSectorHost", MapCoordinates.Nullspace);
     }
 
     private EntityUid SpawnBountyEncounter(string id, Vector2 at)

@@ -59,8 +59,8 @@ public sealed class FireUnderlayTest
         EntityUid item = default;
         await client.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity(Mob, MapCoordinates.Nullspace);
-            item = entMan.SpawnEntity(Item, MapCoordinates.Nullspace);
+            mob = entMan.Spawn(Mob, MapCoordinates.Nullspace);
+            item = entMan.Spawn(Item, MapCoordinates.Nullspace);
         });
         await pair.RunTicksSync(2);
 

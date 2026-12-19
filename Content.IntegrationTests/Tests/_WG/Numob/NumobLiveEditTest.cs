@@ -61,7 +61,7 @@ public sealed class NumobLiveEditTest
 
         await server.WaitPost(() =>
         {
-            mob = server.EntMan.SpawnEntity(Livestock, map.GridCoords);
+            mob = server.EntMan.SpawnAttachedTo(Livestock, map.GridCoords);
             server.EntMan.EnsureComponent<NumobComponent>(mob);
         });
 

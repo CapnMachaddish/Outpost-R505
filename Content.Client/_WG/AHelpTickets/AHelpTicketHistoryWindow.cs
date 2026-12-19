@@ -8,7 +8,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.AHelpTickets;
 
 /// <summary>Stored tickets: a player's history or a search, and the transcript of the one picked.</summary>
-public sealed class AHelpTicketHistoryWindow : DefaultWindow
+public sealed partial class AHelpTicketHistoryWindow : DefaultWindow
 {
     [Dependency] private IEntityManager _entities = default!;
 

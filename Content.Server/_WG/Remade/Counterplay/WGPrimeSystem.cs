@@ -26,7 +26,7 @@ namespace Content.Server._WG.Remade.Counterplay;
 /// harms it, it carries a sector bounty and it sings a verse every ten minutes while it stands. When any Monolith is destroyed it leaves a husk and its Remade go feral, and a Prime pays
 /// its bounty to the players who brought it down.
 /// </summary>
-public sealed class WGPrimeSystem : EntitySystem
+public sealed partial class WGPrimeSystem : EntitySystem
 {
     [Dependency] private BountyContractSystem _board = default!;
     [Dependency] private ChatSystem _chat = default!;
@@ -203,7 +203,7 @@ public sealed class WGPrimeSystem : EntitySystem
     {
         var prime = CompOrNull<WGPrimeComponent>(ent);
         var coordinates = Transform(ent).Coordinates;
-        Spawn(prime != null ? PrimeHusk : Husk, coordinates);
+        SpawnAttachedTo(prime != null ? PrimeHusk : Husk, coordinates);
         var freed = _feral.Release(ent);
 
         if (prime == null)

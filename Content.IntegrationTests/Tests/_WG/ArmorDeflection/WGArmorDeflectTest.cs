@@ -59,17 +59,17 @@ public sealed class WGArmorDeflectTest
         {
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var human = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity(Suit, coords);
+            var human = entities.Spawn("MobHuman", coords);
+            var suit = entities.Spawn(Suit, coords);
             Assert.That(inventory.TryEquip(human, suit, "outerClothing", silent: true, force: true), Is.True);
             Assert.That(entities.HasComponent<WGArmorDeflectWearerComponent>(human), Is.True);
 
-            var light = entities.SpawnEntity("Bullet9x19mmFMJ", new MapCoordinates(2, 0, mapId));
+            var light = entities.Spawn("Bullet9x19mmFMJ", new MapCoordinates(2, 0, mapId));
             var lightEv = new ProjectileReflectAttemptEvent(light, entities.GetComponent<ProjectileComponent>(light), false);
             entities.EventBus.RaiseLocalEvent(human, ref lightEv);
             Assert.That(lightEv.Cancelled, Is.True, "A 9mm round ricochets off the plate.");
 
-            var heavy = entities.SpawnEntity("Bullet762x51mmFMJ", new MapCoordinates(2, 0, mapId));
+            var heavy = entities.Spawn("Bullet762x51mmFMJ", new MapCoordinates(2, 0, mapId));
             var heavyEv = new ProjectileReflectAttemptEvent(heavy, entities.GetComponent<ProjectileComponent>(heavy), false);
             entities.EventBus.RaiseLocalEvent(human, ref heavyEv);
             Assert.That(heavyEv.Cancelled, Is.False, "A full-power rifle round gets through.");
@@ -95,7 +95,7 @@ public sealed class WGArmorDeflectTest
 
         bool Bounces()
         {
-            var round = entities.SpawnEntity("Bullet9x19mmFMJ", new MapCoordinates(2, 0, coords.MapId));
+            var round = entities.Spawn("Bullet9x19mmFMJ", new MapCoordinates(2, 0, coords.MapId));
             var ev = new ProjectileReflectAttemptEvent(round, entities.GetComponent<ProjectileComponent>(round), false);
             entities.EventBus.RaiseLocalEvent(human, ref ev);
             return ev.Cancelled;
@@ -105,9 +105,9 @@ public sealed class WGArmorDeflectTest
         {
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             coords = new MapCoordinates(0, 0, mapId);
-            human = entities.SpawnEntity("MobHuman", coords);
-            emitter = entities.SpawnEntity("WGEnergyShieldBulwark", coords);
-            Assert.That(inventory.TryEquip(human, entities.SpawnEntity(Suit, coords), "outerClothing", silent: true, force: true));
+            human = entities.Spawn("MobHuman", coords);
+            emitter = entities.Spawn("WGEnergyShieldBulwark", coords);
+            Assert.That(inventory.TryEquip(human, entities.Spawn(Suit, coords), "outerClothing", silent: true, force: true));
             Assert.That(inventory.TryEquip(human, emitter, "neck", silent: true, force: true));
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(emitter, human, predicted: false), Is.True);
         });
@@ -138,12 +138,12 @@ public sealed class WGArmorDeflectTest
 
         await pair.Server.WaitAssertion(() =>
         {
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, human);
-            Assert.That(inventory.TryEquip(human, entities.SpawnEntity(Suit, map.GridCoords), "outerClothing", silent: true, force: true));
+            Assert.That(inventory.TryEquip(human, entities.SpawnAttachedTo(Suit, map.GridCoords), "outerClothing", silent: true, force: true));
             if (!field)
                 return;
-            var emitter = entities.SpawnEntity("WGEnergyShieldBulwark", map.GridCoords);
+            var emitter = entities.SpawnAttachedTo("WGEnergyShieldBulwark", map.GridCoords);
             Assert.That(inventory.TryEquip(human, emitter, "neck", silent: true, force: true));
             Assert.That(entities.System<ItemToggleSystem>().TryActivate(emitter, human, predicted: false), Is.True);
         });

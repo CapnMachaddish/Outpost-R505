@@ -49,7 +49,7 @@ public sealed class SiegeTest
             var hull = maps.CreateGridEntity(map.MapId);
             xforms.SetWorldPosition(hull.Owner, new Vector2(9000f, 0f));
             maps.SetTile(hull.Owner, hull.Comp, Vector2i.Zero, map.Tile.Tile);
-            var scion = entities.SpawnEntity("WGMonolithScion", new EntityCoordinates(hull.Owner, new Vector2(0.5f, 0.5f)));
+            var scion = entities.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(hull.Owner, new Vector2(0.5f, 0.5f)));
             var monolith = entities.GetComponent<WGMonolithComponent>(scion);
             monolith.Resonance = 60f;
 

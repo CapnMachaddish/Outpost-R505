@@ -41,7 +41,7 @@ public sealed class TradeBulkPriceTest
         {
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             market.SetVendorStock(grid, Fabric, (int) profile.StockTarget);
             var available = market.AvailableStock(grid, Fabric);
             Assert.That(available, Is.GreaterThan(0));
@@ -92,7 +92,7 @@ public sealed class TradeBulkPriceTest
         await server.WaitAssertion(() =>
         {
             var grid = map.Grid.Owner;
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             var profile = market.Profile(grid);
             var reserve = (int) (profile.StockTarget * profile.ScarceLevel);
             market.SetVendorStock(grid, Fabric, reserve + 5);
@@ -123,7 +123,7 @@ public sealed class TradeBulkPriceTest
         {
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             market.SetVendorStock(grid, Fabric, (int) profile.StockTarget);
 
             var plain = market.CartQuote(vendor, Line(Fabric, 10))!;
@@ -155,7 +155,7 @@ public sealed class TradeBulkPriceTest
         {
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             market.SetVendorStock(grid, Fabric, (int) profile.StockTarget);
             market.SetVendorStock(grid, Ammo, (int) profile.StockTarget);
 
@@ -195,7 +195,7 @@ public sealed class TradeBulkPriceTest
         {
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
 
             // A lagging price above the shelf, as a station left dear by a past shortage: the cart still charges at
             // least the live single-crate price and walks the real shelf from there.
@@ -224,7 +224,7 @@ public sealed class TradeBulkPriceTest
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
             var target = (int) profile.StockTarget;
-            var vendor = entMan.SpawnEntity(Vendor, map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo(Vendor, map.GridCoords);
             market.SetVendorStock(grid, Fabric, target);
             var available = market.AvailableStock(grid, Fabric);
 

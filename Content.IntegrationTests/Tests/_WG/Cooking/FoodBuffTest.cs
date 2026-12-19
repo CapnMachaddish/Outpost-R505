@@ -28,15 +28,15 @@ public sealed class FoodBuffTest
 
         await server.WaitAssertion(() =>
         {
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var dish = entMan.SpawnEntity("WGFoodRoastSeeds", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var dish = entMan.SpawnAttachedTo("WGFoodRoastSeeds", map.GridCoords);
             var meal = entMan.GetComponent<WGMealComponent>(dish);
             var before = meal.Strength;
             Assert.That(meal.Traits, Has.Count.EqualTo(2));
 
             void Use(string id)
             {
-                var item = entMan.SpawnEntity(id, map.GridCoords);
+                var item = entMan.SpawnAttachedTo(id, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(dish, new InteractUsingEvent(cook, item, dish, map.GridCoords));
             }
 
@@ -68,7 +68,7 @@ public sealed class FoodBuffTest
 
         await server.WaitAssertion(() =>
         {
-            var eater = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var eater = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var organs = entMan.System<OrganHealthSystem>();
             var inner = entMan.System<SharedBodySystem>().GetBodyOrgans(eater)
                 .Where(o => o.Component.SlotId is "heart" or "liver")
@@ -106,7 +106,7 @@ public sealed class FoodBuffTest
         // Comfort with no meal behind it fades and is removed.
         await server.WaitAssertion(() =>
         {
-            warmed = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            warmed = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<WGMealSystem>().AddComfort(warmed, 1f);
             Assert.That(entMan.HasComponent<WGComfortComponent>(warmed), Is.True);
         });
@@ -131,8 +131,8 @@ public sealed class FoodBuffTest
         await server.WaitAssertion(() =>
         {
             var meals = entMan.System<WGMealSystem>();
-            var nurse = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var patient = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var nurse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var damage = entMan.System<DamageableSystem>();
             var hurt = new DamageSpecifier();
             hurt.DamageDict["Blunt"] = 20;
@@ -143,7 +143,7 @@ public sealed class FoodBuffTest
             entMan.System<StandingStateSystem>().Down(patient);
             Assert.That(meals.Tend(nurse, patient), Is.False, "Tended without a spoon.");
 
-            Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(nurse, entMan.SpawnEntity("Spoon", map.GridCoords)), Is.True);
+            Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(nurse, entMan.SpawnAttachedTo("Spoon", map.GridCoords)), Is.True);
             var before = entMan.GetComponent<DamageableComponent>(patient).TotalDamage;
             Assert.That(meals.Tend(nurse, patient), Is.True, "Spoon-feeding someone lying down didn't tend them.");
             Assert.That(entMan.GetComponent<DamageableComponent>(patient).TotalDamage, Is.LessThan(before), "Tending healed nothing.");

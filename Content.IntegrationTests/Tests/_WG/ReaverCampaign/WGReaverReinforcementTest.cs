@@ -191,8 +191,8 @@ public sealed class WGReaverReinforcementTest : WGReaverTestBase
             Assert.That(home.Level, Is.Zero);
 
             Place(ship, Server.System<SharedTransformSystem>().GetWorldPosition(hub) + new Vector2(0f, 40f));
-            var hubDock = SEntMan.SpawnEntity("AirlockShuttle", AnyTile(hub));
-            var shipDock = SEntMan.SpawnEntity("AirlockShuttle", AnyTile(ship));
+            var hubDock = SEntMan.SpawnAttachedTo("AirlockShuttle", AnyTile(hub));
+            var shipDock = SEntMan.SpawnAttachedTo("AirlockShuttle", AnyTile(ship));
             docking.Dock((hubDock, SEntMan.GetComponent<DockingComponent>(hubDock)), (shipDock, SEntMan.GetComponent<DockingComponent>(shipDock)));
             Assert.That(docking.AreGridsDocked(ship, hub), Is.True);
 

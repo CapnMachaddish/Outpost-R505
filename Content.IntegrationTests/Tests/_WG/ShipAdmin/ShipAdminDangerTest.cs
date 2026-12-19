@@ -51,7 +51,7 @@ public sealed class ShipAdminDangerTest
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null), ship.Ben);
             xforms.SetCoordinates(ship.Ben, new EntityCoordinates(grid, Vector2.Zero));
-            ghost = entMan.SpawnEntity(GhostProto, new EntityCoordinates(map.MapUid, new Vector2(-500, -500)));
+            ghost = entMan.SpawnAttachedTo(GhostProto, new EntityCoordinates(map.MapUid, new Vector2(-500, -500)));
             server.PlayerMan.SetAttachedEntity(session, ghost);
             Assert.That(entMan.GetComponent<TransformComponent>(ship.Ben).GridUid, Is.EqualTo(grid), "Precondition: Ben is aboard.");
 

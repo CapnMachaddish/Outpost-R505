@@ -25,7 +25,7 @@ namespace Content.Server._WG.PlanetNpcGear;
 /// suit for it, and air they can't breathe a mask and an oxygen tank on internals, kept topped up. Crew bring their own
 /// kit (<see cref="WGCrewEvaSystem"/>) and are left alone.
 /// </summary>
-public sealed class WGPlanetNpcGearSystem : EntitySystem
+public sealed partial class WGPlanetNpcGearSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -138,7 +138,7 @@ public sealed class WGPlanetNpcGearSystem : EntitySystem
                 if (!ent.Comp.Played)
                     QueueDel(old);
             }
-            var item = Spawn(proto, coordinates);
+            var item = SpawnAttachedTo(proto, coordinates);
             if (!_inventory.TryEquip(uid, item, slot, silent: true, force: true))
                 QueueDel(item);
         }
@@ -173,7 +173,7 @@ public sealed class WGPlanetNpcGearSystem : EntitySystem
         {
             if (_inventory.TryGetSlotEntity(uid, slot, out _))
                 continue;
-            var tank = Spawn(Tank, coordinates);
+            var tank = SpawnAttachedTo(Tank, coordinates);
             if (_inventory.TryEquip(uid, tank, slot, silent: true, force: true))
                 return tank;
             QueueDel(tank);

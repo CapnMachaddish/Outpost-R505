@@ -76,7 +76,7 @@ public sealed class DirectorBehaviourTest
 
     private static EntityUid SpawnRemade(IEntityManager entMan, EntityUid scion, EntityCoordinates at, string proto = "WGRemadeSlasher")
     {
-        var remade = entMan.SpawnEntity(proto, at);
+        var remade = entMan.SpawnAttachedTo(proto, at);
         entMan.System<WGRemadeDirectorSystem>().Enlist(remade, scion);
         entMan.GetComponent<WGRemadeBehaviourComponent>(remade).NextDrift = TimeSpan.FromDays(1);
         return remade;
@@ -99,12 +99,12 @@ public sealed class DirectorBehaviourTest
         {
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 3, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
-            start = entMan.SpawnEntity("GasVentPump", At(map, -20, -18));
-            entMan.SpawnEntity("GasVentScrubber", At(map, -8, -10));
-            entMan.SpawnEntity("GasVentPump", At(map, 8, -1));
-            end = entMan.SpawnEntity("GasVentPump", At(map, 19, 6));
+            start = entMan.SpawnAttachedTo("GasVentPump", At(map, -20, -18));
+            entMan.SpawnAttachedTo("GasVentScrubber", At(map, -8, -10));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 8, -1));
+            end = entMan.SpawnAttachedTo("GasVentPump", At(map, 19, 6));
             directors.ForgetVents();
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>()).Prey = crewman;
 
@@ -200,7 +200,7 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, -18, -18));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             walked = SpawnRemade(entMan, scion, At(map, 0, 0));
@@ -258,14 +258,14 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, -4, 14));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             remade = SpawnRemade(entMan, scion, At(map, -8, -6));
             // It wanders while it hears nothing; blind it, so a stroll within sight of the crewman can't turn it on them instead of the shot.
             entMan.System<Content.Server.NPC.Systems.NPCSystem>().SetBlackboard(remade, "VisionRadius", 1f);
             entMan.System<Content.Server.NPC.Systems.NPCSystem>().SetBlackboard(remade, "AggroVisionRadius", 1f);
-            gun = entMan.SpawnEntity("WGDirectorTestGun", shotAt);
+            gun = entMan.SpawnAttachedTo("WGDirectorTestGun", shotAt);
         });
         await pair.RunTicksSync(30);
 
@@ -315,13 +315,13 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, -4, 14));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             remade = SpawnRemade(entMan, scion, At(map, -6, -6));
             entMan.System<Content.Server.NPC.Systems.NPCSystem>().SetBlackboard(remade, "VisionRadius", 1f);
             entMan.System<Content.Server.NPC.Systems.NPCSystem>().SetBlackboard(remade, "AggroVisionRadius", 1f);
-            speaker = entMan.SpawnEntity("MobHuman", At(map, 2, -6));
+            speaker = entMan.SpawnAttachedTo("MobHuman", At(map, 2, -6));
         });
         await pair.RunTicksSync(30);
 
@@ -371,7 +371,7 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, -20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, -20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             remade = SpawnRemade(entMan, scion, At(map, -21, 0));
@@ -417,12 +417,12 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 3, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 60f;
             foreach (var (x, y) in new[] { (20, 0), (-20, 0), (0, 20), (0, -20) })
             {
-                vents.Add(entMan.SpawnEntity("GasVentPump", At(map, x, y)));
+                vents.Add(entMan.SpawnAttachedTo("GasVentPump", At(map, x, y)));
             }
         });
         await pair.RunSeconds(2f);
@@ -485,10 +485,10 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(WGGarrisonCVars.Enabled, false);
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 3, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
-            entMan.SpawnEntity("GasVentPump", At(map, 20, 0));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 20, 0));
         });
         await pair.RunSeconds(2f);
 
@@ -534,7 +534,7 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(WGGarrisonCVars.Enabled, false);
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 3, 0));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
         });
@@ -580,12 +580,12 @@ public sealed class DirectorBehaviourTest
         {
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
-            near1 = entMan.SpawnEntity("Airlock", At(map, 4, 0));
-            near2 = entMan.SpawnEntity("Airlock", At(map, -4, 3));
-            far = entMan.SpawnEntity("Airlock", At(map, 0, 17));
+            near1 = entMan.SpawnAttachedTo("Airlock", At(map, 4, 0));
+            near2 = entMan.SpawnAttachedTo("Airlock", At(map, -4, 3));
+            far = entMan.SpawnAttachedTo("Airlock", At(map, 0, 17));
             foreach (var door in new[] { near1, near2, far })
             {
                 entMan.GetComponent<ApcPowerReceiverComponent>(door).NeedsPower = false;
@@ -638,7 +638,7 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             stalker = SpawnRemade(entMan, scion, At(map, 15, 0));
@@ -689,13 +689,13 @@ public sealed class DirectorBehaviourTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, -18, -18));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, -20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, -20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             var director = Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             director.RetreatMin = 3f;
             director.RetreatMax = 3f;
-            nearVent = entMan.SpawnEntity("GasVentPump", At(map, 20, 18));
-            hideout = entMan.SpawnEntity("GasVentPump", At(map, -20, 18));
+            nearVent = entMan.SpawnAttachedTo("GasVentPump", At(map, 20, 18));
+            hideout = entMan.SpawnAttachedTo("GasVentPump", At(map, -20, 18));
             directors.ForgetVents();
             remade = SpawnRemade(entMan, scion, At(map, 18, 18));
         });
@@ -754,12 +754,12 @@ public sealed class DirectorBehaviourTest
         {
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
-            door = entMan.SpawnEntity("Airlock", At(map, 4, 0));
+            door = entMan.SpawnAttachedTo("Airlock", At(map, 4, 0));
             entMan.GetComponent<ApcPowerReceiverComponent>(door).NeedsPower = false;
-            entMan.SpawnEntity("PoweredSmallLight", At(map, 0, 5));
+            entMan.SpawnAttachedTo("PoweredSmallLight", At(map, 0, 5));
         });
         await pair.RunTicksSync(60);
 
@@ -796,11 +796,11 @@ public sealed class DirectorBehaviourTest
         {
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, 0, 0));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, 3, 3));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 3));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 90f;
-            entMan.SpawnEntity("GasVentPump", At(map, 20, 0));
-            entMan.SpawnEntity("GasVentPump", At(map, -20, 0));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, 20, 0));
+            entMan.SpawnAttachedTo("GasVentPump", At(map, -20, 0));
             for (var i = 0; i < 16; i++)
             {
                 SpawnRemade(entMan, scion, At(map, -20 + i * 2, 12 + i % 3));
@@ -818,7 +818,7 @@ public sealed class DirectorBehaviourTest
             var extra = new List<EntityUid>();
             for (var i = 0; i < 9; i++)
             {
-                var body = entMan.SpawnEntity("MobCarp", At(map, -16 + i * 4, -10 + i % 3 * 3));
+                var body = entMan.SpawnAttachedTo("MobCarp", At(map, -16 + i * 4, -10 + i % 3 * 3));
                 entMan.AddComponent<Robust.Shared.Player.ActorComponent>(body);
                 extra.Add(body);
             }

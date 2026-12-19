@@ -59,8 +59,8 @@ public sealed class WGMappingLinksLayerTest
             {
                 (new Vector2i(0, 0), plating), (new Vector2i(1, 0), plating), (new Vector2i(2, 0), plating),
             });
-            var button = entMan.SpawnEntity("SignalButton", new EntityCoordinates(grid, 0.5f, 0.5f));
-            var door = entMan.SpawnEntity("Airlock", new EntityCoordinates(grid, 2.5f, 0.5f));
+            var button = entMan.SpawnAttachedTo("SignalButton", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var door = entMan.SpawnAttachedTo("Airlock", new EntityCoordinates(grid, 2.5f, 0.5f));
             links.LinkDefaults(null, button, door);
             Assert.That(entMan.GetComponent<DeviceLinkSourceComponent>(button).LinkedPorts, Has.Count.EqualTo(1),
                 "The button is linked to the door.");

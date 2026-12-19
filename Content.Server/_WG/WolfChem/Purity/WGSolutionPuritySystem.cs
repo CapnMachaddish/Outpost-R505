@@ -5,7 +5,7 @@ namespace Content.Server._WG.WolfChem.Purity;
 /// <summary>
 /// Applies <see cref="WGSolutionPurityComponent"/> grades once the entity's solutions exist.
 /// </summary>
-public sealed class WGSolutionPuritySystem : EntitySystem
+public sealed partial class WGSolutionPuritySystem : EntitySystem
 {
     [Dependency] private SolutionContainerSystem _solutions = default!;
 

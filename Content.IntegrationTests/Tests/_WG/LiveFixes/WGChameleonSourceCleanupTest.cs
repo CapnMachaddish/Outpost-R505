@@ -41,7 +41,7 @@ public sealed class WGChameleonSourceCleanupTest : InteractionTest
             var comp = SEntMan.GetComponent<ChameleonDisguiseComponent>(disguise);
             Assert.That(comp.SourceEntity, Is.EqualTo(source));
 
-            SEntMan.DeleteEntity(SEntMan.SpawnEntity(Source, MapCoordinates.Nullspace));
+            SEntMan.DeleteEntity(SEntMan.Spawn(Source, MapCoordinates.Nullspace));
             Assert.That(comp.SourceEntity, Is.EqualTo(source), "Deleting another object made the disguise forget its own.");
 
             // Sends the state a player who walks up to the disguise later would get. An error logged for it fails the test.
@@ -62,7 +62,7 @@ public sealed class WGChameleonSourceCleanupTest : InteractionTest
 
         await Client.WaitAssertion(() =>
         {
-            var fresh = CEntMan.SpawnEntity(Source, MapCoordinates.Nullspace);
+            var fresh = CEntMan.Spawn(Source, MapCoordinates.Nullspace);
             var expected = Layers(fresh);
             Assert.Multiple(() =>
             {

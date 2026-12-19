@@ -32,7 +32,9 @@ public static class WGCaseFileText
             if (keep != null && string.Equals(name, keep, StringComparison.OrdinalIgnoreCase))
                 continue;
 
+#pragma warning disable RA0026 // Each name is its own pattern, so there is none to keep.
             result = Regex.Replace(result, $@"(?<![\w]){Regex.Escape(name)}(?![\w])", hidden, RegexOptions.IgnoreCase);
+#pragma warning restore RA0026
         }
 
         return result;

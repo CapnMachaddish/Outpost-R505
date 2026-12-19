@@ -111,7 +111,7 @@ public sealed partial class WGShipModuleSystem : EntitySystem
         _poweredHelms.Clear();
         _shieldsOn.Clear();
         // With no module fitted anywhere there is nothing to keep current.
-        if (EntityManager.Count<WGShipModuleBayComponent>() > 0)
+        if (Count<WGShipModuleBayComponent>() > 0)
         {
             var helms = EntityQueryEnumerator<ShuttleConsoleComponent, TransformComponent>();
             while (helms.MoveNext(out var uid, out _, out var xform))

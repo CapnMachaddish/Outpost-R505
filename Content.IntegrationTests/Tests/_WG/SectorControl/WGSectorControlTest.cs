@@ -32,9 +32,9 @@ public sealed class WGSectorControlTest : WGSectorTestBase
             var territory = Server.System<WGSectorTerritorySystem>();
             var map = MapData.MapId;
             var at = new EntityCoordinates(MapData.MapUid, Vector2.Zero);
-            first = SEntMan.SpawnEntity(null, at);
-            second = SEntMan.SpawnEntity(null, at);
-            third = SEntMan.SpawnEntity(null, at);
+            first = SEntMan.SpawnAttachedTo(null, at);
+            second = SEntMan.SpawnAttachedTo(null, at);
+            third = SEntMan.SpawnAttachedTo(null, at);
 
             Assert.That(territory.Owner(map, Far), Is.Null);
             Assert.That(territory.CanClaim(map, Far, Holder, first), Is.True);
@@ -193,7 +193,7 @@ public sealed class WGSectorControlTest : WGSectorTestBase
             Assert.That(recorder.Attempts.Count(attempt => attempt.Cell == Far), Is.EqualTo(3));
 
             recorder.Vetoed.Clear();
-            var source = SEntMan.SpawnEntity(null, new EntityCoordinates(MapData.MapUid, Vector2.Zero));
+            var source = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(MapData.MapUid, Vector2.Zero));
             Assert.That(territory.TryClaim(map, Far, Holder, source), Is.True);
             var changed = recorder.Changed.Single();
             Assert.That(changed.Cell, Is.EqualTo(Far));
@@ -258,7 +258,7 @@ public sealed class WGSectorControlTest : WGSectorTestBase
             var map = MapData.MapId;
             recorder.Reset();
             var deadline = STiming.CurTime + TimeSpan.FromSeconds(4);
-            source = SEntMan.SpawnEntity(null, new EntityCoordinates(MapData.MapUid, Vector2.Zero));
+            source = SEntMan.SpawnAttachedTo(null, new EntityCoordinates(MapData.MapUid, Vector2.Zero));
 
             Assert.That(territory.Contest(map, quiet, Holder, deadline), Is.True);
             Assert.That(territory.Contest(map, flown, Holder, deadline), Is.True);

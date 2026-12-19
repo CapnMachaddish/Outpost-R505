@@ -16,7 +16,7 @@ using static Content.Client._WG.Contracts.WGContractKeyIcon;
 namespace Content.Client._WG.Contracts;
 
 /// <summary>The sector chart: starfield, Lattice bands, Kyphrus, worlds, stations and contract markers. Right-drag pans, wheel zooms, click picks.</summary>
-public sealed class WGContractMapControl : Control
+public sealed partial class WGContractMapControl : Control
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IEntityManager _entManager = default!;

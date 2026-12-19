@@ -58,7 +58,7 @@ public sealed class ShuttleCameraTest : InteractionTest
             tiles.Add((new Vector2i(2, 4), new Tile(1)));
             mapSystem.SetTiles(grid.Owner, grid.Comp, tiles);
 
-            console = SEntMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 1.5f)));
+            console = SEntMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 1.5f)));
 
             SEntMan.EnsureComponent<PilotComponent>(SPlayer);
             consoleSystem.AddPilot(console, SPlayer, SEntMan.GetComponent<ShuttleConsoleComponent>(console));

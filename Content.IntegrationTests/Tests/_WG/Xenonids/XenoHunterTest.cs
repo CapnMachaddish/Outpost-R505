@@ -60,7 +60,7 @@ public sealed class XenoHunterTest
         {
             foreach (var id in Castes)
             {
-                xenos.Add(entities.SpawnEntity(id, map.GridCoords));
+                xenos.Add(entities.SpawnAttachedTo(id, map.GridCoords));
             }
         });
         await pair.RunTicksSync(5);
@@ -98,7 +98,7 @@ public sealed class XenoHunterTest
         var map = await pair.CreateTestMap();
 
         EntityUid lurker = default;
-        await server.WaitPost(() => lurker = entities.SpawnEntity("CMXenoLurker", map.GridCoords));
+        await server.WaitPost(() => lurker = entities.SpawnAttachedTo("CMXenoLurker", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -133,7 +133,7 @@ public sealed class XenoHunterTest
         var map = await pair.CreateTestMap();
 
         EntityUid runner = default;
-        await server.WaitPost(() => runner = entities.SpawnEntity("CMXenoRunner", map.GridCoords));
+        await server.WaitPost(() => runner = entities.SpawnAttachedTo("CMXenoRunner", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -171,7 +171,7 @@ public sealed class XenoHunterTest
         var map = await pair.CreateTestMap();
 
         EntityUid ravager = default;
-        await server.WaitPost(() => ravager = entities.SpawnEntity("CMXenoRavager", map.GridCoords));
+        await server.WaitPost(() => ravager = entities.SpawnAttachedTo("CMXenoRavager", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

@@ -240,7 +240,7 @@ public abstract class WGAdsTestBase : WGReaverTestBase
     /// <summary>Claims a cell for the Reavers with a stand-in source at the origin, as a stronghold elsewhere would.</summary>
     protected EntityUid ClaimForReavers(WGSectorCell cell)
     {
-        var source = SEntMan.SpawnEntity(null, new MapCoordinates(System.Numerics.Vector2.Zero, MapData.MapId));
+        var source = SEntMan.Spawn(null, new MapCoordinates(System.Numerics.Vector2.Zero, MapData.MapId));
         Assert.That(Server.System<WGSectorTerritorySystem>().TryClaim(MapData.MapId, cell, Reavers, source), Is.True);
         return source;
     }

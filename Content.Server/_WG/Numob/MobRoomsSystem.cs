@@ -239,7 +239,7 @@ public sealed partial class MobRoomsSystem : EntitySystem
     /// <summary>A door a mob can get through, floor it can stand on, or neither.</summary>
     private TileKind Kind(EntityUid grid, MapGridComponent comp, Vector2i tile)
     {
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, comp, tile);
+        var anchored = _maps.GetAnchoredEntities(grid, comp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (!TryComp<DoorComponent>(uid, out var door))

@@ -23,9 +23,9 @@ public sealed class GhostOrbitNullspaceTest
         EntityUid ghost = default, hive = default, onMap = default;
         await server.WaitPost(() =>
         {
-            ghost = entities.SpawnEntity("MobObserver", map.GridCoords);
-            hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            onMap = entities.SpawnEntity("CMXenoHive", map.GridCoords);
+            ghost = entities.SpawnAttachedTo("MobObserver", map.GridCoords);
+            hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            onMap = entities.SpawnAttachedTo("CMXenoHive", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, ghost);
         });
         await pair.RunTicksSync(5);

@@ -35,13 +35,13 @@ public sealed class UsedShipStripTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
             var coords = new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f));
 
-            var backpack = entMan.SpawnEntity(Backpack, coords);
+            var backpack = entMan.SpawnAttachedTo(Backpack, coords);
             for (var i = 0; i < 2; i++)
             {
-                Assert.That(storages.Insert(backpack, entMan.SpawnEntity(Item, coords), out _, playSound: false), Is.True);
+                Assert.That(storages.Insert(backpack, entMan.SpawnAttachedTo(Item, coords), out _, playSound: false), Is.True);
             }
 
-            var paper = entMan.SpawnEntity("Paper", coords);
+            var paper = entMan.SpawnAttachedTo("Paper", coords);
             entMan.AddComponent<WGUnsavableTestComponent>(paper).Broken = 2;
 
             // The engine logs the component that failed as an error, which is right live but fails a test.

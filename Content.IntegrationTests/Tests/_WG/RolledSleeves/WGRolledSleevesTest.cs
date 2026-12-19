@@ -31,7 +31,7 @@ public sealed class WGRolledSleevesTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            suit = SEntMan.SpawnEntity(suitId, SEntMan.GetCoordinates(TargetCoords));
+            suit = SEntMan.SpawnAttachedTo(suitId, SEntMan.GetCoordinates(TargetCoords));
             Assert.That(SEntMan.HasComponent<WGRolledSleevesComponent>(suit), Is.True,
                 "The jumpsuit didn't get rollable sleeves.");
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, suit, "jumpsuit", force: true), Is.True);
@@ -92,8 +92,8 @@ public sealed class WGRolledSleevesTest : InteractionTest
         // Spawned and dressed in one tick, so the client never sees the equip happen.
         await Server.WaitAssertion(() =>
         {
-            mob = SEntMan.SpawnEntity("MobHuman", SEntMan.GetCoordinates(TargetCoords));
-            suit = SEntMan.SpawnEntity("ClothingUniformJumpsuitEngineering", SEntMan.GetCoordinates(TargetCoords));
+            mob = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetCoordinates(TargetCoords));
+            suit = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitEngineering", SEntMan.GetCoordinates(TargetCoords));
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, suit, "jumpsuit", force: true), Is.True);
         });
         await RunTicks(5);
@@ -120,7 +120,7 @@ public sealed class WGRolledSleevesTest : InteractionTest
             var mob = ToServer(target);
             SEntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob,
                 HumanoidCharacterProfile.DefaultWithSpecies("Human").WithSex(Sex.Male).WithLegStance(stance));
-            var suit = SEntMan.SpawnEntity("WGAsfClothingUniformStarfleetJumpskirt", SEntMan.GetCoordinates(TargetCoords));
+            var suit = SEntMan.SpawnAttachedTo("WGAsfClothingUniformStarfleetJumpskirt", SEntMan.GetCoordinates(TargetCoords));
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, suit, "jumpsuit", force: true), Is.True);
             var comp = SEntMan.GetComponent<WGRolledSleevesComponent>(suit);
             SEntMan.System<WGRolledSleevesSystem>().SetStyle((suit, comp), WGJumpsuitStyle.SleevesRolled, mob);
@@ -169,7 +169,7 @@ public sealed class WGRolledSleevesTest : InteractionTest
 
             await Server.WaitAssertion(() =>
             {
-                var suit = SEntMan.SpawnEntity("ClothingUniformJumpsuitDetective", SEntMan.GetCoordinates(TargetCoords));
+                var suit = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitDetective", SEntMan.GetCoordinates(TargetCoords));
                 equipped = SEntMan.System<InventorySystem>().TryEquip(mob, suit, "jumpsuit", force: true);
                 if (equipped)
                 {

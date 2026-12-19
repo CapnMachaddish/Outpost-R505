@@ -44,7 +44,7 @@ public sealed class MobileDrydockBreakTest
         DrydockTest.SpawnAnchored(pair, ship, "WallPlastitanium", new Vector2i(3, 3));
         DrydockTest.PlaceOver(pair, ship, yard.Grid, berth.Area.Center);
 
-        var actor = pair.Server.EntMan.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map));
+        var actor = pair.Server.EntMan.Spawn("MobHuman", new MapCoordinates(0, 0, map));
         return (yard.Console, yard.Crane, ship, actor);
     }
 
@@ -80,7 +80,7 @@ public sealed class MobileDrydockBreakTest
         await server.WaitAssertion(() =>
         {
             (console, crane, ship, actor) = SetUpBreak(pair, map.MapId);
-            aboard = em.SpawnEntity("MobHuman", new EntityCoordinates(ship, 1.5f, 1.5f));
+            aboard = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 1.5f, 1.5f));
             DrydockTest.SpawnAnchored(pair, ship, Gun, new Vector2i(2, 1));
             DrydockTest.SpawnAnchored(pair, ship, "Autolathe", new Vector2i(2, 2));
             DrydockTest.SpawnAnchored(pair, ship, "ReinforcedWindow", new Vector2i(1, 0));
@@ -223,7 +223,7 @@ public sealed class MobileDrydockBreakTest
         await server.WaitAssertion(() =>
         {
             var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
-            var actor = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+            var actor = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
             Assert.That(drydock.TryStartBreak(console, comp, ship, actor), Is.True, "The break should start.");
         });
 
@@ -306,7 +306,7 @@ public sealed class MobileDrydockBreakTest
         await server.WaitAssertion(() =>
         {
             var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
-            var actor = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+            var actor = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
             Assert.That(drydock.TryStartBreak(console, comp, ship, actor), Is.True, "The break should start.");
         });
 

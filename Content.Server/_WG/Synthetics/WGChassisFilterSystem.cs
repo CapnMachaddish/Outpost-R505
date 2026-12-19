@@ -12,7 +12,7 @@ namespace Content.Server._WG.Synthetics;
 /// Flushes a chassis's chemical stream of anything it can't metabolise, so drugs and darts do nothing and never fill it.
 /// Only contaminant reagents, such as Letoferol, stay in to work on the chassis.
 /// </summary>
-public sealed class WGChassisFilterSystem : EntitySystem
+public sealed partial class WGChassisFilterSystem : EntitySystem
 {
     /// <summary>The metabolism group a chassis processes.</summary>
     public static readonly ProtoId<MetabolismGroupPrototype> Contaminant = "WGContaminant";

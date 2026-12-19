@@ -96,8 +96,8 @@ public sealed class WolfmedPainkillerTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            pill = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            swig = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            pill = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            swig = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -151,10 +151,10 @@ public sealed class WolfmedPainkillerTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            pained = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bled = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            penA = SEntMan.SpawnEntity(pen, map.GridCoords);
-            penB = SEntMan.SpawnEntity(pen, map.GridCoords);
+            pained = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bled = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            penA = SEntMan.SpawnAttachedTo(pen, map.GridCoords);
+            penB = SEntMan.SpawnAttachedTo(pen, map.GridCoords);
         });
         await RunSeconds(2);
 

@@ -10,7 +10,7 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Server._WG.WildSlimes;
 
 /// <summary>Holds slimes with <see cref="WGSlimeClimateComponent"/> back from growing and splitting outside their climate.</summary>
-public sealed class WGSlimeClimateSystem : EntitySystem
+public sealed partial class WGSlimeClimateSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;

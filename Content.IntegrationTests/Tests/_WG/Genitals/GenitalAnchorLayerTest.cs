@@ -206,7 +206,7 @@ public sealed class GenitalAnchorLayerTest
             // Resting, nothing worn: a sheathed penis shows the sheath instead of the shaft.
             await client.WaitPost(() =>
             {
-                doll = entMan.SpawnEntity(HumanDoll, MapCoordinates.Nullspace);
+                doll = entMan.Spawn(HumanDoll, MapCoordinates.Nullspace);
                 humanoid.LoadProfile(doll, profile);
             });
             await pair.RunTicksSync(1);
@@ -304,7 +304,7 @@ public sealed class GenitalAnchorLayerTest
             // Species offsets move every layer of the region.
             await client.WaitPost(() =>
             {
-                resomi = entMan.SpawnEntity(ResomiDoll, MapCoordinates.Nullspace);
+                resomi = entMan.Spawn(ResomiDoll, MapCoordinates.Nullspace);
                 humanoid.LoadProfile(resomi, MakeProfile(ResomiSpecies).WithGenitals(FullProfile()));
             });
 
@@ -371,7 +371,7 @@ public sealed class GenitalAnchorLayerTest
         {
             await client.WaitPost(() =>
             {
-                doll = entMan.SpawnEntity(HumanDoll, MapCoordinates.Nullspace);
+                doll = entMan.Spawn(HumanDoll, MapCoordinates.Nullspace);
                 humanoid.LoadProfile(doll, MakeProfile().WithGenitals(FullProfile()));
             });
             await pair.RunTicksSync(1);

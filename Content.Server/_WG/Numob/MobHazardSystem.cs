@@ -343,7 +343,7 @@ public sealed partial class MobHazardSystem : EntitySystem
             return cached;
 
         var found = false;
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, gridComp, tile);
+        var anchored = _map.GetAnchoredEntities(grid, gridComp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (!Matches(uid.Value, set))
@@ -517,7 +517,7 @@ public sealed partial class MobHazardSystem : EntitySystem
     private bool OnHazardEntity(Entity<MobHazardComponent> mob, EntityUid grid, MapGridComponent gridComp,
         Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, gridComp, tile);
+        var anchored = _map.GetAnchoredEntities(grid, gridComp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (Matches(uid.Value, mob.Comp.Set))
@@ -810,7 +810,7 @@ public sealed partial class MobHazardSystem : EntitySystem
     /// <summary>Whether a tile fire is anchored on the tile.</summary>
     private bool HasTileFire(EntityUid grid, MapGridComponent gridComp, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, gridComp, tile);
+        var anchored = _map.GetAnchoredEntities(grid, gridComp, tile);
         while (anchored.MoveNext(out var ent))
         {
             if (HasComp<ESTileFireComponent>(ent))
@@ -856,7 +856,7 @@ public sealed partial class MobHazardSystem : EntitySystem
     {
         foreach (var registration in Registrations(set))
         {
-            if (EntityManager.HasComponent(uid, registration.Type))
+            if (HasComp(uid, registration.Type))
                 return true;
         }
 

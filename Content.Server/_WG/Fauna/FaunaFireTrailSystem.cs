@@ -61,6 +61,6 @@ public sealed partial class FaunaFireTrailSystem : EntitySystem
         if (_turf.IsTileBlocked(grid, tile, CollisionGroup.Impassable, grid.Comp))
             return;
 
-        Spawn(ent.Comp.Fire, _map.GridTileToLocal(grid, grid.Comp, tile));
+        SpawnAttachedTo(ent.Comp.Fire, _map.GridTileToLocal(grid, grid.Comp, tile));
     }
 }

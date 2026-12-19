@@ -140,7 +140,7 @@ public sealed class SnowMarksTest
                     cover.SetDepth(map.Grid, new Vector2i(x, y), 100);
             }
 
-            vehicle = server.EntMan.SpawnEntity(null, new EntityCoordinates(map.Grid, new Vector2(-5.5f, 0.5f)));
+            vehicle = server.EntMan.SpawnAttachedTo(null, new EntityCoordinates(map.Grid, new Vector2(-5.5f, 0.5f)));
             server.EntMan.AddComponent<Content.Shared._WG.Vehicles.Core.WGVehicleEngineComponent>(vehicle);
         });
 
@@ -188,7 +188,7 @@ public sealed class SnowMarksTest
             if (pair.Player!.AttachedEntity != null)
                 return;
 
-            var mob = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 6.5f)));
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 6.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
     }

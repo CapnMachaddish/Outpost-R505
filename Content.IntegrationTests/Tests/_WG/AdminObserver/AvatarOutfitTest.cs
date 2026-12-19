@@ -51,7 +51,7 @@ public sealed class AvatarOutfitTest
             Assert.That(ui.IsUiOpen(body, StrippingUiKey.Key, observer));
 
             // Dressed by hand and saved, the outfit is the preset's from then on, and the body is kept as it is.
-            var hat = entMan.SpawnEntity(Hat, map.GridCoords);
+            var hat = entMan.SpawnAttachedTo(Hat, map.GridCoords);
             Assert.That(inventory.TryEquip(body, hat, "head", silent: true, force: true));
             Assert.That(bodies.SaveOutfit(session, "captain"));
 

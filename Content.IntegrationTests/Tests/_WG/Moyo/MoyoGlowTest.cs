@@ -48,7 +48,7 @@ public sealed class MoyoGlowTest : WolfmedGameTest
         var lights = server.System<SharedPointLightSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -98,7 +98,7 @@ public sealed class MoyoGlowTest : WolfmedGameTest
         var prototypes = server.ResolveDependency<IPrototypeManager>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -135,7 +135,7 @@ public sealed class MoyoGlowTest : WolfmedGameTest
         var prototypes = server.ResolveDependency<IPrototypeManager>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -200,7 +200,7 @@ public sealed class MoyoGlowTest : WolfmedGameTest
             var entMan = client.EntMan;
             var prototypes = client.ResolveDependency<IPrototypeManager>();
             var species = prototypes.Index<SpeciesPrototype>(profile.Species);
-            var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             var appearance = entMan.System<HumanoidAppearanceSystem>();
             var worn = new[] { prototypes.Index<MarkingPrototype>(top), prototypes.Index<MarkingPrototype>(tail) };
 

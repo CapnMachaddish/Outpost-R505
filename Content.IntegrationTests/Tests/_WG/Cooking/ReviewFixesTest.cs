@@ -47,21 +47,21 @@ public sealed class ReviewFixesTest
             var cooking = entMan.System<WGCookingSystem>();
             var solutions = entMan.System<SharedSolutionContainerSystem>();
             var power = entMan.System<SharedPowerReceiverSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            plain = entMan.SpawnEntity("KitchenMicrowave", map.GridCoords);
-            donk = entMan.SpawnEntity("SyndicateMicrowave", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            plain = entMan.SpawnAttachedTo("KitchenMicrowave", map.GridCoords);
+            donk = entMan.SpawnAttachedTo("SyndicateMicrowave", map.GridCoords);
             power.SetNeedsPower(plain, false);
             power.SetNeedsPower(donk, false);
 
             // The same ingredients on a board beside the Donk Co. microwave and on one far from any.
             EntityUid Assemble(EntityCoordinates at)
             {
-                var board = entMan.SpawnEntity("WGPrepBoard", at);
-                var beaker = entMan.SpawnEntity("Beaker", at);
+                var board = entMan.SpawnAttachedTo("WGPrepBoard", at);
+                var beaker = entMan.SpawnAttachedTo("Beaker", at);
                 Assert.That(solutions.TryGetSolution(beaker, "beaker", out var soln), Is.True);
                 solutions.TryAddReagent(soln!.Value, "TableSalt", FixedPoint2.New(5));
                 solutions.TryAddReagent(soln.Value, "Blackpepper", FixedPoint2.New(5));
-                foreach (var item in new[] { entMan.SpawnEntity("FoodDough", at), entMan.SpawnEntity("PartRodMetal1", at), beaker })
+                foreach (var item in new[] { entMan.SpawnAttachedTo("FoodDough", at), entMan.SpawnAttachedTo("PartRodMetal1", at), beaker })
                     entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, item, board, at));
 
                 var raw = cooking.Assemble((board, entMan.GetComponent<WGPrepBoardComponent>(board)), cook);
@@ -82,7 +82,7 @@ public sealed class ReviewFixesTest
             Assert.That(refused.Handled, Is.True);
             var plainOven = containers.GetContainer(plain, WGHearthComponent.Oven);
             Assert.That(plainOven.ContainedEntities, Is.Empty, "A plain microwave took a secret dish.");
-            Assert.That(containers.Insert(entMan.SpawnEntity("PartRodMetal1", map.GridCoords), plainOven), Is.False,
+            Assert.That(containers.Insert(entMan.SpawnAttachedTo("PartRodMetal1", map.GridCoords), plainOven), Is.False,
                 "The oven took something it can't cook.");
             entMan.EventBus.RaiseLocalEvent(plain, new InteractUsingEvent(cook, ordinary, plain, map.GridCoords));
             entMan.EventBus.RaiseLocalEvent(donk, new InteractUsingEvent(cook, secret, donk, map.GridCoords));
@@ -111,11 +111,11 @@ public sealed class ReviewFixesTest
 
         await server.WaitAssertion(() =>
         {
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
             for (var i = 0; i < 4; i++)
             {
-                var slice = entMan.SpawnEntity("FoodDoughSlice", map.GridCoords);
+                var slice = entMan.SpawnAttachedTo("FoodDoughSlice", map.GridCoords);
                 if (i == 0)
                     entMan.AddComponent<WGProduceQualityComponent>(slice).Quality = WGCropQuality.Gold;
                 entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, slice, board, map.GridCoords));
@@ -144,10 +144,10 @@ public sealed class ReviewFixesTest
 
         await server.WaitAssertion(() =>
         {
-            cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            hearth = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            hearth = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
             WGHearthFire.Light(entMan, hearth);
-            pot = entMan.SpawnEntity("WGCookPot", map.GridCoords);
+            pot = entMan.SpawnAttachedTo("WGCookPot", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pot, "pot", out var soln), Is.True);
             solutions.TryAddReagent(soln!.Value, "Water", FixedPoint2.New(60));
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, pot, hearth, map.GridCoords));
@@ -158,7 +158,7 @@ public sealed class ReviewFixesTest
         await server.WaitAssertion(() =>
         {
             foreach (var id in new[] { "WheatBushel", "OatBushel" })
-                entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, entMan.SpawnEntity(id, map.GridCoords), hearth, map.GridCoords));
+                entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, entMan.SpawnAttachedTo(id, map.GridCoords), hearth, map.GridCoords));
             Assert.That(entMan.GetComponent<WGPotComponent>(pot).Jobs, Has.Count.EqualTo(2));
             Assert.That(solutions.TryGetSolution(pot, "pot", out var soln), Is.True);
             solutions.RemoveReagent(soln!.Value, "Water", FixedPoint2.New(30));
@@ -195,12 +195,12 @@ public sealed class ReviewFixesTest
             var cooking = entMan.System<WGCookingSystem>();
             var solutions = entMan.System<SharedSolutionContainerSystem>();
             var containers = entMan.System<SharedContainerSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(cook, entMan.SpawnEntity("KitchenKnife", map.GridCoords)), Is.True);
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(cook, entMan.SpawnAttachedTo("KitchenKnife", map.GridCoords)), Is.True);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
 
             // A cake eaten down to nothing but poison.
-            var cake = entMan.SpawnEntity("FoodCakePlain", map.GridCoords);
+            var cake = entMan.SpawnAttachedTo("FoodCakePlain", map.GridCoords);
             Assert.That(solutions.TryGetSolution(cake, entMan.GetComponent<FoodComponent>(cake).Solution, out var soln), Is.True);
             solutions.RemoveAllSolution(soln!.Value);
             solutions.TryAddReagent(soln.Value, "Toxin", FixedPoint2.New(10));
@@ -238,10 +238,10 @@ public sealed class ReviewFixesTest
 
         await server.WaitAssertion(() =>
         {
-            cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            hearth = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
+            cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            hearth = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
             WGHearthFire.Light(entMan, hearth);
-            pot = entMan.SpawnEntity("WGCookPot", map.GridCoords);
+            pot = entMan.SpawnAttachedTo("WGCookPot", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pot, "pot", out var soln), Is.True);
             solutions.TryAddReagent(soln!.Value, "Water", FixedPoint2.New(60));
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, pot, hearth, map.GridCoords));
@@ -251,7 +251,7 @@ public sealed class ReviewFixesTest
         await pair.RunTicksSync(pair.SecondsToTicks(25));
         await server.WaitAssertion(() =>
         {
-            var wheat = entMan.SpawnEntity("WheatBushel", map.GridCoords);
+            var wheat = entMan.SpawnAttachedTo("WheatBushel", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, wheat, hearth, map.GridCoords));
             Assert.That(entMan.GetComponent<WGPotComponent>(pot).Jobs, Has.Count.EqualTo(1), "The wheat didn't go in.");
             Assert.That(solutions.TryGetSolution(pot, "pot", out var soln), Is.True);
@@ -282,7 +282,7 @@ public sealed class ReviewFixesTest
         await server.WaitAssertion(() =>
         {
             var damage = entMan.System<DamageableSystem>();
-            var goat = entMan.SpawnEntity("WGGameGoat", map.GridCoords);
+            var goat = entMan.SpawnAttachedTo("WGGameGoat", map.GridCoords);
 
             // A goat dies at 50; this blow is a clean kill.
             damage.TryChangeDamage(goat, new DamageSpecifier(server.ProtoMan.Index(Blunt), 55), true);
@@ -307,11 +307,11 @@ public sealed class ReviewFixesTest
 
         await server.WaitAssertion(() =>
         {
-            var angler = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var rod = entMan.SpawnEntity("WGFishingRod", map.GridCoords);
+            var angler = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var rod = entMan.SpawnAttachedTo("WGFishingRod", map.GridCoords);
             foreach (var id in new[] { "WGBaitDoughball", "WGBaitDoughball", "WGBaitWorm" })
             {
-                var bait = entMan.SpawnEntity(id, map.GridCoords);
+                var bait = entMan.SpawnAttachedTo(id, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(rod, new InteractUsingEvent(angler, bait, rod, map.GridCoords));
             }
 

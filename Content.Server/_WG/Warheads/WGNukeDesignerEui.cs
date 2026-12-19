@@ -42,8 +42,8 @@ public sealed partial class WGNukeDesignerEui : BaseEui
         foreach (var proto in _proto.EnumeratePrototypes<EntityPrototype>())
         {
             if (proto.Abstract
-                || !proto.TryGetComponent<WGWarheadComponent>(out _, factory)
-                || proto.TryGetComponent<WGImpactFuzeComponent>(out _, factory))
+                || !proto.TryComp<WGWarheadComponent>(out _, factory)
+                || proto.TryComp<WGImpactFuzeComponent>(out _, factory))
                 continue;
 
             state.Chassis[proto.ID] = proto.Name;
@@ -110,7 +110,7 @@ public sealed partial class WGNukeDesignerEui : BaseEui
     private string? ValidateChassis(string chassis)
     {
         return _proto.TryIndex<EntityPrototype>(chassis, out var proto)
-               && proto.TryGetComponent<WGWarheadComponent>(out _, _entMan.ComponentFactory)
+               && proto.TryComp<WGWarheadComponent>(out _, _entMan.ComponentFactory)
             ? null
             : Loc.GetString("wg-nuke-designer-status-bad-chassis");
     }

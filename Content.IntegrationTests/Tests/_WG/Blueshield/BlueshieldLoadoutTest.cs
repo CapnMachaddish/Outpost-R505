@@ -95,7 +95,7 @@ public sealed class BlueshieldLoadoutTest
                     var loadout = proto.Index<LoadoutPrototype>(loadoutId);
                     foreach (var entityId in loadout.Equipment.Values)
                     {
-                        var entity = entMan.SpawnEntity(entityId, MapCoordinates.Nullspace);
+                        var entity = entMan.Spawn(entityId, MapCoordinates.Nullspace);
                         Assert.That(entMan.HasComponent<ClothingComponent>(entity), Is.True, entityId.Id);
                         entMan.DeleteEntity(entity);
                     }

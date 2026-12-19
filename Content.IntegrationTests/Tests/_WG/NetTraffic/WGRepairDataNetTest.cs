@@ -26,7 +26,7 @@ public sealed class WGRepairDataNetTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             server.System<ShipRepairSystem>().GenerateRepairData(map.Grid);
             Assert.That(entMan.HasComponent<ShipRepairDataComponent>(map.Grid), "The grid got no repair snapshot.");

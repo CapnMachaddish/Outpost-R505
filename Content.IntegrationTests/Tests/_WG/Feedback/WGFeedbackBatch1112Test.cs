@@ -30,8 +30,8 @@ public sealed class WGFeedbackBatch1112Test
         EntityUid human = default, bot = default, onHuman = default, onBot = default;
         await server.WaitPost(() =>
         {
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            bot = entMan.SpawnEntity("MobMedibot", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bot = entMan.SpawnAttachedTo("MobMedibot", map.GridCoords);
             var xeno = entMan.System<XenobiologySystem>();
             var a = xeno.SpawnSlimeAt(map.GridCoords, "MobSlimeXenobioBaby", "GreyMutation")!.Value;
             var b = xeno.SpawnSlimeAt(map.GridCoords, "MobSlimeXenobioBaby", "GreyMutation")!.Value;
@@ -71,10 +71,10 @@ public sealed class WGFeedbackBatch1112Test
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Robust.Shared.Maths.Vector2i(0, y), new Robust.Shared.Map.Tile(plating));
 
             var lights = entMan.System<Content.Shared.Light.EntitySystems.SharedPoweredLightSystem>();
-            entMan.SpawnEntity("APCBasic", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            entMan.SpawnEntity("CableApcExtension", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            early = entMan.SpawnEntity("PoweredlightEmpty", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 12.5f));
-            lights.InsertBulb(early, entMan.SpawnEntity("LightTube", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 12.5f)));
+            entMan.SpawnAttachedTo("APCBasic", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("CableApcExtension", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            early = entMan.SpawnAttachedTo("PoweredlightEmpty", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 12.5f));
+            lights.InsertBulb(early, entMan.SpawnAttachedTo("LightTube", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 12.5f)));
         });
         await server.WaitRunTicks(pair.SecondsToTicks(2f));
 
@@ -83,12 +83,12 @@ public sealed class WGFeedbackBatch1112Test
             Assert.That(entMan.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(early).Powered, Is.False,
                 "The light was powered with no cable near it.");
             for (var y = 1; y <= 12; y++)
-                entMan.SpawnEntity("CableApcExtension", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, y + 0.5f));
+                entMan.SpawnAttachedTo("CableApcExtension", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, y + 0.5f));
 
             // The control: a light built once the cable is there.
             var lights = entMan.System<Content.Shared.Light.EntitySystems.SharedPoweredLightSystem>();
-            late = entMan.SpawnEntity("PoweredlightEmpty", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 11.5f));
-            lights.InsertBulb(late, entMan.SpawnEntity("LightTube", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 11.5f)));
+            late = entMan.SpawnAttachedTo("PoweredlightEmpty", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 11.5f));
+            lights.InsertBulb(late, entMan.SpawnAttachedTo("LightTube", new Robust.Shared.Map.EntityCoordinates(map.Grid.Owner, 0.5f, 11.5f)));
         });
         await server.WaitRunTicks(pair.SecondsToTicks(2f));
 
@@ -114,11 +114,11 @@ public sealed class WGFeedbackBatch1112Test
         await server.WaitAssertion(() =>
         {
             var doors = entMan.System<SharedDoorSystem>();
-            var door = entMan.SpawnEntity("CMBarricadeMetalDoor", map.GridCoords);
+            var door = entMan.SpawnAttachedTo("CMBarricadeMetalDoor", map.GridCoords);
             if (!entMan.GetComponent<TransformComponent>(door).Anchored)
                 entMan.System<SharedTransformSystem>().AnchorEntity(door);
-            var xeno = entMan.SpawnEntity("CMXenoDrone", map.GridCoords);
-            var person = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var xeno = entMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            var person = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = entMan.GetComponent<DoorComponent>(door);
 
             Assert.That(comp.State, Is.EqualTo(DoorState.Closed));
@@ -250,8 +250,8 @@ public sealed class WGFeedbackBatch1112SpriteTest
         EntityUid wearer = default;
         await server.WaitPost(() =>
         {
-            wearer = entMan.SpawnEntity(mob, map.GridCoords);
-            var helmet = entMan.SpawnEntity("ClothingModsuitHelmetAtmostech", map.GridCoords);
+            wearer = entMan.SpawnAttachedTo(mob, map.GridCoords);
+            var helmet = entMan.SpawnAttachedTo("ClothingModsuitHelmetAtmostech", map.GridCoords);
             Assert.That(entMan.System<Content.Shared.Inventory.InventorySystem>().TryEquip(wearer, helmet, "head", force: true), Is.True);
             entMan.System<SharedAppearanceSystem>().SetData(helmet, Content.Shared._WG.Modsuits.Components.ModSuitVisuals.Sealed, true);
         });

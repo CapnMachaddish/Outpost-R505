@@ -45,7 +45,7 @@ public sealed partial class NuclearReactorSystem
         if (GetPart(reactor, slot) is not { } part || part.Melted)
             return null;
 
-        var item = Spawn(part.ProtoId, Transform(ent).Coordinates);
+        var item = SpawnAttachedTo(part.ProtoId, Transform(ent).Coordinates);
         RemComp<ReactorPartComponent>(item);
         AddComp(item, new ReactorPartComponent(part));
         reactor.ComponentGrid![slot.X, slot.Y] = null;

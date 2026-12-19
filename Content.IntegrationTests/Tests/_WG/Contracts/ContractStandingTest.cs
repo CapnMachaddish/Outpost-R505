@@ -134,8 +134,8 @@ public sealed class ContractStandingTest
         {
             central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             sevastopol = ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "Sevastopol");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Standing");
             minds.TransferTo(mind.Owner, mob);
@@ -224,7 +224,7 @@ public sealed class ContractStandingTest
         await server.WaitPost(() =>
         {
             var minds = server.System<SharedMindSystem>();
-            var mob = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             minds.TransferTo(minds.CreateMind(user, name).Owner, mob);
         });
         for (var i = 0; i < 60 && contracts.Standing(holder, Contractor) == 0; i++)
@@ -258,8 +258,8 @@ public sealed class ContractStandingTest
         {
             var sevastopol = ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "Sevastopol");
             var grid = ContractFlowTest.Largest(server, sevastopol);
-            var vendor = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(grid, 4.5f, 4.5f));
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 2.5f, 2.5f));
+            var vendor = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(grid, 4.5f, 4.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             // A name of its own: standing granted here is stored, and the pooled player's other shoppers would read it back.
             var mind = minds.CreateMind(pair.Player!.UserId, $"Test Shopper {Guid.NewGuid().ToString()[..6]}");
@@ -299,7 +299,7 @@ public sealed class ContractStandingTest
 
                 // Central never turns anyone away: its Hostile pay a quarter more instead.
                 var central = ContractFlowTest.Station(server, map, new Vector2(-4000f, 0f), "Frontier");
-                var plaza = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+                var plaza = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
                 contracts.GrantStanding(holder, "WGContractorCaelPort", -600);
                 Assert.That(services.Refuses(plaza, mob, WGShipServiceKind.Vending, out _), Is.False, "Central turned the Hostile away.");
                 Assert.That(services.Quote(plaza, mob, WGShipServiceKind.Vending, 1000), Is.EqualTo(1250), "Central's Hostile did not pay a quarter more.");
@@ -307,7 +307,7 @@ public sealed class ContractStandingTest
                 // Off any station only trade discounts apply.
                 var loose = entMan.System<SharedMapSystem>().CreateGridEntity(map.MapId);
                 entMan.System<SharedMapSystem>().SetTile(loose.Owner, loose.Comp, Robust.Shared.Maths.Vector2i.Zero, map.Tile.Tile);
-                var stall = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(loose.Owner, 0.5f, 0.5f));
+                var stall = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(loose.Owner, 0.5f, 0.5f));
                 Assert.That(services.Quote(stall, mob, WGShipServiceKind.Vending, 1000), Is.EqualTo(1000));
                 Assert.That(services.Quote(stall, mob, WGShipServiceKind.Drydock, 1000), Is.EqualTo(memberRate));
             });
@@ -335,8 +335,8 @@ public sealed class ContractStandingTest
         {
             var central = ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier");
             sevastopol = ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "Sevastopol");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Regular");
             minds.TransferTo(mind.Owner, mob);
@@ -520,7 +520,7 @@ public sealed class ContractStandingTest
         await server.WaitPost(() =>
         {
             // In the round, as the retainer is paid only to a character who is.
-            var body = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var body = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(retained.User, retained.Character).Owner, body);
             _ = contracts.LoadStanding(retained);
@@ -536,13 +536,13 @@ public sealed class ContractStandingTest
 
             var station = ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "Sevastopol");
             var grid = ContractFlowTest.Largest(server, station);
-            var console = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(grid, 4.5f, 4.5f));
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 2.5f, 2.5f));
+            var console = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(grid, 4.5f, 4.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Seller");
             minds.TransferTo(mind.Owner, mob);
             var seller = contracts.HolderOf(mob)!.Value;
-            var good = entMan.SpawnEntity("SheetSteel", new EntityCoordinates(grid, 1.5f, 1.5f));
+            var good = entMan.SpawnAttachedTo("SheetSteel", new EntityCoordinates(grid, 1.5f, 1.5f));
             var price = entMan.System<Content.Server.Cargo.Systems.PricingSystem>().GetPrice(good, includeContents: false);
             Assert.That(price, Is.GreaterThan(0));
 

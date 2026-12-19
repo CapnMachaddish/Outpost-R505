@@ -50,7 +50,7 @@ public sealed class AugmentTraitLimbsTest
                 .WithAugments(choices)
                 .WithAugmentImplants(implants);
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.System<SharedHumanoidAppearanceSystem>().LoadProfile(body, profile);
             Assert.That(augments.ReadInstalled(body), Does.Contain(Hand).And.Contain(Blade));
 

@@ -10,7 +10,7 @@ namespace Content.Shared._WG.AdminVessels;
 /// Cycles an interlocked pair like an airlock: a door asked to open while its partner stands open stays shut, the
 /// partner closes, and the door then opens for whoever asked.
 /// </summary>
-public sealed class WGDoorInterlockSystem : EntitySystem
+public sealed partial class WGDoorInterlockSystem : EntitySystem
 {
     [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private INetManager _net = default!;

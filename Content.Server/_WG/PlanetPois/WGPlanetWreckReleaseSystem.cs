@@ -17,7 +17,7 @@ namespace Content.Server._WG.PlanetPois;
 /// Settling makes a hull part of the ground (city grid, z-level anchor, static body, inherent gravity, a roof over
 /// every tile), and none of that should follow it off the planet, however it got out.
 /// </summary>
-public sealed class WGPlanetWreckReleaseSystem : EntitySystem
+public sealed partial class WGPlanetWreckReleaseSystem : EntitySystem
 {
     [Dependency] private GravitySystem _gravity = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;

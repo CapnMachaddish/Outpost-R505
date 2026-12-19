@@ -44,7 +44,7 @@ public sealed partial class WGSynthManualSystem : SharedWGSyntheticsSystem
             return false;
 
         EnsureComp<WGSynthManualGivenComponent>(body);
-        var book = Spawn(Book, Transform(body).Coordinates);
+        var book = SpawnAttachedTo(Book, Transform(body).Coordinates);
 
         if (_inventory.TryGetSlotEntity(body, BackSlot, out var pack) &&
             TryComp(pack, out StorageComponent? storage) &&

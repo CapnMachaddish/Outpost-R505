@@ -24,7 +24,7 @@ public sealed class WGAsteroidRockDamageTest
 
         await server.WaitAssertion(() =>
         {
-            var rock = entMan.SpawnEntity("WGAsteroidRockSmall", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var rock = entMan.SpawnAttachedTo("WGAsteroidRockSmall", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             var structural = server.ProtoMan.Index<DamageTypePrototype>("Structural");
             entMan.System<DamageableSystem>().TryChangeDamage(rock, new DamageSpecifier(structural, FixedPoint2.New(100)));
 

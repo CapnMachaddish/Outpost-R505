@@ -11,7 +11,7 @@ namespace Content.Server._WG.PdaUi;
 /// The flag lives on <see cref="CartridgeLoaderComponent"/> and gates
 /// <see cref="CartridgeLoaderSystem.SendNotification"/>.
 /// </summary>
-public sealed class PdaNotificationsSystem : EntitySystem
+public sealed partial class PdaNotificationsSystem : EntitySystem
 {
     [Dependency] private PdaSystem _pda = default!;
 

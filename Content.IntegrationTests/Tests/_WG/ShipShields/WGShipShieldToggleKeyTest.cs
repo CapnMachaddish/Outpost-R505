@@ -19,15 +19,15 @@ public sealed class WGShipShieldToggleKeyTest
     private static (EntityUid Helm, EntityUid Pilot, EntityUid Bystander) Spawn(IEntityManager entities,
         EntityCoordinates at)
     {
-        var generator = entities.SpawnEntity("ShieldGeneratorSmall", at);
+        var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", at);
         entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
         entities.System<ShipShieldsSystem>().Update(1.5f);
 
-        var helm = entities.SpawnEntity("ComputerShuttle", at);
+        var helm = entities.SpawnAttachedTo("ComputerShuttle", at);
         entities.RemoveComponent<AccessReaderComponent>(helm);
         entities.GetComponent<ApcPowerReceiverComponent>(helm).Powered = true;
-        var bystander = entities.SpawnEntity("MobHuman", at);
-        var pilot = entities.SpawnEntity("MobHuman", at);
+        var bystander = entities.SpawnAttachedTo("MobHuman", at);
+        var pilot = entities.SpawnAttachedTo("MobHuman", at);
         entities.EnsureComponent<PilotComponent>(pilot);
         entities.System<ShuttleConsoleSystem>().AddPilot(helm, pilot, entities.GetComponent<ShuttleConsoleComponent>(helm));
         return (helm, pilot, bystander);

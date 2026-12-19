@@ -40,7 +40,7 @@ public sealed class MarketPdaTest
                     continue;
 
                 checkedPdas++;
-                var pda = entMan.SpawnEntity(proto.ID, map.GridCoords);
+                var pda = entMan.SpawnAttachedTo(proto.ID, map.GridCoords);
                 var installed = loaders.GetInstalled(pda)
                     .Select(program => entMan.GetComponent<MetaDataComponent>(program).EntityPrototype?.ID);
                 if (!installed.Contains(WGMarketCartridgeSystem.MarketCartridge.Id))

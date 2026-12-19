@@ -38,7 +38,7 @@ public sealed class WGTsfPayrollAccessTest
 
             foreach (var id in new[] { "StationAdminBankATMNfsd", "ComputerTabletopStationAdminBankATMNfsd" })
             {
-                var console = entMan.SpawnEntity(id, MapCoordinates.Nullspace);
+                var console = entMan.Spawn(id, MapCoordinates.Nullspace);
                 var comp = entMan.GetComponent<AccessReaderComponent>(console);
                 Assert.That(reader.IsAllowed(access, new List<StationRecordKey>(), console, comp), Is.True, $"A Fireteam Leader can't open the {id}.");
                 Assert.That(reader.IsAllowed(marine, new List<StationRecordKey>(), console, comp), Is.False, $"A plain marine can open the {id}.");

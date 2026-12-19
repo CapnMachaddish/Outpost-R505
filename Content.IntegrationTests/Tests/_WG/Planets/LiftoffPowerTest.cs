@@ -176,12 +176,12 @@ public sealed class LiftoffPowerTest
         await server.WaitPost(() =>
         {
             var cable = new EntityCoordinates(hull, EdgeTile(CableX));
-            em.SpawnEntity("CableApcExtension", cable);
-            var apc = em.SpawnEntity("APCBasic", cable);
+            em.SpawnAttachedTo("CableApcExtension", cable);
+            var apc = em.SpawnAttachedTo("APCBasic", cable);
 
             foreach (var x in new[] { engineX, StayX })
             {
-                var uid = em.SpawnEntity("Thruster", new EntityCoordinates(hull, EdgeTile(x)));
+                var uid = em.SpawnAttachedTo("Thruster", new EntityCoordinates(hull, EdgeTile(x)));
                 server.System<ThrusterSystem>().WgSetRatedThrust(uid, EngineForce);
                 engines.Add(uid);
             }

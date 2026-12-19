@@ -60,7 +60,7 @@ public sealed class MoyoRevivalTest : WolfmedGameTest
             await server.WaitPost(() =>
             {
                 foreach (var c in cases)
-                    c.Body = SEntMan.SpawnEntity(c.Prototype, map.GridCoords);
+                    c.Body = SEntMan.SpawnAttachedTo(c.Prototype, map.GridCoords);
             });
             await Pair.RunTicksSync(5);
 

@@ -53,7 +53,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
             var hudSystem = entities.System<WolfmedSyntheticHudSystem>();
             var wounds = entities.System<WoundSystem>();
 
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             Assert.That(hudSystem.IsMechanicalBody(body), Is.True);
 
             var torso = Part(entities, body, BodyPartType.Torso);
@@ -121,7 +121,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var hudSystem = entities.System<WolfmedSyntheticHudSystem>();
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, human, BodyPartType.Torso);
             entities.System<WoundSystem>().CreateOrMergeWound(torso, "WGWolfmedGunshotWound", FixedPoint2.New(30));
 
@@ -371,7 +371,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
             var mobState = entities.System<MobStateSystem>();
             var damage = entities.System<DamageableSystem>();
 
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var hud = entities.EnsureComponent<WolfmedSyntheticHudComponent>(body);
 
             // Small hits spread over the chassis, under the finishing damage so nothing is severed. While
@@ -403,7 +403,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
 
             // The cause the spec names, on a fresh chassis: the micro pump out of it, and that one does
             // stop the machine rather than only telling it that it stopped.
-            var down = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var down = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var downHud = entities.EnsureComponent<WolfmedSyntheticHudComponent>(down);
             shut = down;
 
@@ -462,7 +462,7 @@ public sealed class WolfmedSyntheticHudTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var hudSystem = entities.System<WolfmedSyntheticHudSystem>();
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var hud = entities.EnsureComponent<WolfmedSyntheticHudComponent>(body);
             hudSystem.Refresh((body, hud));
             Assert.Multiple(() =>

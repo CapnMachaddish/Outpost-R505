@@ -49,13 +49,13 @@ public sealed class WGCrewBartenderTest
             var soda = EntityUid.Invalid;
             if (dispensers)
             {
-                booze = entMan.SpawnEntity("BoozeDispenser", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
-                soda = entMan.SpawnEntity("SodaDispenser", map.GridCoords.Offset(new System.Numerics.Vector2(0, 1)));
+                booze = entMan.SpawnAttachedTo("BoozeDispenser", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
+                soda = entMan.SpawnAttachedTo("SodaDispenser", map.GridCoords.Offset(new System.Numerics.Vector2(0, 1)));
                 Stock(entMan, booze, "DrinkGinBottleFull");
                 Stock(entMan, soda, "DrinkTonicWaterBottleFull");
             }
 
-            var customer = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1, 1)));
+            var customer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1, 1)));
             scene = new Scene(pair, (bartender, entMan.GetComponent<WGCrewBartenderComponent>(bartender)), customer, booze, soda);
         });
         return scene;
@@ -72,7 +72,7 @@ public sealed class WGCrewBartenderTest
 
         var slots = entMan.System<ItemSlotsSystem>();
         var free = comp.StorageSlots.First(slot => slot.Item == null);
-        var spawned = entMan.SpawnEntity(bottle, entMan.GetComponent<TransformComponent>(dispenser).Coordinates);
+        var spawned = entMan.SpawnAttachedTo(bottle, entMan.GetComponent<TransformComponent>(dispenser).Coordinates);
         Assert.That(slots.TryInsert(dispenser, free, spawned, null), Is.True, $"Precondition: a {bottle} goes into the dispenser.");
     }
 

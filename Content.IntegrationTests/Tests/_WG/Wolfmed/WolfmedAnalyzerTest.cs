@@ -80,8 +80,8 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var analyzer = entities.System<HealthAnalyzerSystem>();
-            var plain = entities.SpawnEntity("WolfmedAnalyzerPlainTarget", map.GridCoords);
-            var surgical = entities.SpawnEntity("WolfmedAnalyzerSurgeryTarget", map.GridCoords);
+            var plain = entities.SpawnAttachedTo("WolfmedAnalyzerPlainTarget", map.GridCoords);
+            var surgical = entities.SpawnAttachedTo("WolfmedAnalyzerSurgeryTarget", map.GridCoords);
 
             Assert.That(entities.HasComponent<WoundHostComponent>(surgical), Is.False);
 
@@ -114,7 +114,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var graph = entities.System<SharedBodySystem>();
             var wounds = entities.System<WoundSystem>();
@@ -173,7 +173,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var graph = entities.System<SharedBodySystem>();
             var fractures = entities.System<WoundFractureSystem>();
@@ -224,7 +224,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var graph = entities.System<SharedBodySystem>();
             var wounds = entities.System<WoundSystem>();
@@ -295,7 +295,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var pain = entities.System<PainSystem>();
             var arm = entities.System<SharedBodySystem>().GetBodyChildren(body).Single(part =>
@@ -326,7 +326,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var rows = analyzer.BuildOrganInfo(body);
 
@@ -354,7 +354,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
             // A wound host whose body graph declares no organs at all: an EMPTY list, not null. Null is
             // reserved for "not a wound host" and the client renders the two differently.
-            var organless = entities.SpawnEntity("WolfmedSurgeryBody", map.GridCoords);
+            var organless = entities.SpawnAttachedTo("WolfmedSurgeryBody", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(organless), Is.True);
             var none = analyzer.BuildOrganInfo(organless);
             Assert.Multiple(() =>
@@ -376,7 +376,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var solutions = entities.System<SharedSolutionContainerSystem>();
             var bloodstream = entities.GetComponent<BloodstreamComponent>(body);
@@ -414,7 +414,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var thresholds = entities.System<MobThresholdSystem>();
             var damageable = entities.GetComponent<DamageableComponent>(body);
@@ -466,7 +466,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var analyzer = entities.System<HealthAnalyzerSystem>();
             var arm = entities.System<SharedBodySystem>().GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Arm &&
@@ -523,7 +523,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
                     part.Component.PartType == type &&
                     (symmetry == null || part.Component.Symmetry == symmetry)).Id;
 
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             // `ruleOnly` gates only the default per-damage-type pass; a direct create is still allowed,
             // which is what lets this assert the ballistic wound without firing a gun.
             Assert.That(wounds.CreateOrMergeWound(
@@ -531,7 +531,7 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
             // BurnWound declares no analyzerCategory at all: Heat in its damageTypes is what makes it a burn.
             Assert.That(wounds.CreateOrMergeWound(Part(human, BodyPartType.Head), "BurnWound", 20), Is.Not.Null);
 
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             Assert.That(wounds.CreateOrMergeWound(
                 Part(ipc, BodyPartType.Arm, BodyPartSymmetry.Left), "IpcMechanicalDamageWound", 30), Is.Not.Null);
 
@@ -645,8 +645,8 @@ public sealed class WolfmedAnalyzerTest : WolfmedGameTest
         {
             var s = new WolfmedScenario(entities);
             var analyzer = entities.System<HealthAnalyzerSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             s.SetBlood(body, 0.45f);
             s.Consciousness.Refresh(body);
             s.Life.UpdateVitalSigns(body);

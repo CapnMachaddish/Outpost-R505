@@ -137,7 +137,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid); // M1b: the ten-minute stretch outlived Mono's grid cleanup in full runs.
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -219,7 +219,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         EntityUid b = default;
         await Server.WaitAssertion(() =>
         {
-            b = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            b = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
@@ -238,7 +238,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         EntityUid c = default;
         await Server.WaitAssertion(() =>
         {
-            c = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            c = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
@@ -286,7 +286,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
 
         // --- A machine: pain past the faint line reboots it for wolfmed.reboot_faint_seconds, then Downs it (OD9 b). ---
         EntityUid ipc = default;
-        await Server.WaitPost(() => ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords));
+        await Server.WaitPost(() => ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords));
         await RunSeconds(2);
         await Server.WaitAssertion(() =>
         {
@@ -348,7 +348,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitPost(() => SEntMan.System<FlammableSystem>().SetFireStacks(a, 10, ignite: true));
@@ -451,7 +451,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         var map = await CreateTestMap();
         EntityUid a = default;
 
-        await Server.WaitPost(() => a = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Server.WaitPost(() => a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await RunSeconds(1);
 
         await Server.WaitAssertion(() =>
@@ -525,8 +525,8 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            b = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            b = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -611,7 +611,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, false);
-            c = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            c = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             // A sedating dose that holds sedation at 1.0 while it lasts. M2: a target past full, reached in 20 s.
             SEntMan.System<WolfmedPainReliefSystem>().AddDose(c, "overdose", WolfmedPainReliefTier.Strong, 0f,
                 TimeSpan.FromSeconds(600), 1.5f);
@@ -673,7 +673,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         EntityUid cell = default;
         await Server.WaitPost(() =>
         {
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc); // the charge loop runs only on a chassis with a mind
         });
@@ -754,7 +754,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             // The charge loop skips a chassis with no mind, so this one has one.
             var minds = SEntMan.System<SharedMindSystem>();
@@ -848,7 +848,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         EntityUid burning = default;
         await Server.WaitPost(() =>
         {
-            burning = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            burning = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(1);
         await Server.WaitPost(() => SEntMan.System<FlammableSystem>().SetFireStacks(burning, 10, ignite: true));

@@ -134,8 +134,8 @@ public sealed class MoyoLaminarBladeTest : InteractionTest
             loadout.SetWGGagsColors(group, BladeLoadout, new List<Color> { Picked });
 
             var inventory = SEntMan.System<InventorySystem>();
-            var mob = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
-            Assert.That(inventory.TryEquip(mob, SEntMan.SpawnEntity("ClothingBackpack", SEntMan.GetComponent<TransformComponent>(mob).Coordinates), "back", force: true));
+            var mob = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            Assert.That(inventory.TryEquip(mob, SEntMan.SpawnAttachedTo("ClothingBackpack", SEntMan.GetComponent<TransformComponent>(mob).Coordinates), "back", force: true));
             SEntMan.System<SharedStationSpawningSystem>().EquipRoleLoadout(mob, loadout, role);
 
             Assert.That(inventory.TryGetSlotEntity(mob, "back", out var bag), "The mob lost its bag.");
@@ -166,16 +166,16 @@ public sealed class MoyoLaminarBladeTest : InteractionTest
 
             var hands = SEntMan.System<SharedHandsSystem>();
             var coords = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            mob = SEntMan.SpawnEntity("MobHuman", coords);
-            Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, SEntMan.SpawnEntity("ClothingModsuitParamedicPowerCell", coords), "back", force: true),
+            mob = SEntMan.SpawnAttachedTo("MobHuman", coords);
+            Assert.That(SEntMan.System<InventorySystem>().TryEquip(mob, SEntMan.SpawnAttachedTo("ClothingModsuitParamedicPowerCell", coords), "back", force: true),
                 "The modsuit doesn't go on the back.");
             for (var i = 0; handsFull && i < 2; i++)
             {
-                Assert.That(hands.TryPickupAnyHand(mob, SEntMan.SpawnEntity("Machete", coords), checkActionBlocker: false, animate: false));
+                Assert.That(hands.TryPickupAnyHand(mob, SEntMan.SpawnAttachedTo("Machete", coords), checkActionBlocker: false, animate: false));
             }
 
             // Another blade in reach keeps its own colour.
-            var other = SEntMan.SpawnEntity(Blade, coords);
+            var other = SEntMan.SpawnAttachedTo(Blade, coords);
             SEntMan.System<SharedStationSpawningSystem>().EquipRoleLoadout(mob, loadout, role);
 
             var query = SEntMan.EntityQueryEnumerator<WGGagsComponent, MetaDataComponent>();

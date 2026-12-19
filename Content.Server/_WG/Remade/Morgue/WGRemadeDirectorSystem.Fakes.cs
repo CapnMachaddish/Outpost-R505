@@ -89,7 +89,7 @@ public sealed partial class WGRemadeDirectorSystem
             return false;
 
         var site = _random.Pick(sites);
-        var remade = Spawn(proto, site.At);
+        var remade = SpawnAttachedTo(proto, site.At);
         Enlist(remade, ent.Owner);
         PlayDead(remade);
         if (site.Tray is { } tray)

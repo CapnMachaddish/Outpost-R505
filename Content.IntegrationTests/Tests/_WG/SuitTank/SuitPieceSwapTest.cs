@@ -25,10 +25,10 @@ public sealed class SuitPieceSwapTest
             var modSuitSystem = entMan.System<ModSuitSystem>();
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var mob = entMan.SpawnEntity("MobHuman", coords);
-            var hat = entMan.SpawnEntity("ClothingHeadHatBeret", coords);
-            var hardsuit = entMan.SpawnEntity("ClothingOuterHardsuitSpatio", coords);
-            var modsuit = entMan.SpawnEntity("ClothingModsuitParamedic", coords);
+            var mob = entMan.Spawn("MobHuman", coords);
+            var hat = entMan.Spawn("ClothingHeadHatBeret", coords);
+            var hardsuit = entMan.Spawn("ClothingOuterHardsuitSpatio", coords);
+            var modsuit = entMan.Spawn("ClothingModsuitParamedic", coords);
             Assert.That(inventory.TryEquip(mob, hat, "head", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, hardsuit, "outerClothing", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, modsuit, "back", silent: true, force: true));
@@ -68,9 +68,9 @@ public sealed class SuitPieceSwapTest
             var inventory = entMan.System<InventorySystem>();
             maps.CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var mob = entMan.SpawnEntity("MobHuman", coords);
-            var hat = entMan.SpawnEntity("ClothingHeadHatBeret", coords);
-            var hardsuit = entMan.SpawnEntity("ClothingOuterHardsuitSpatio", coords);
+            var mob = entMan.Spawn("MobHuman", coords);
+            var hat = entMan.Spawn("ClothingHeadHatBeret", coords);
+            var hardsuit = entMan.Spawn("ClothingOuterHardsuitSpatio", coords);
             Assert.That(inventory.TryEquip(mob, hat, "head", silent: true, force: true));
             Assert.That(inventory.TryEquip(mob, hardsuit, "outerClothing", silent: true, force: true));
 

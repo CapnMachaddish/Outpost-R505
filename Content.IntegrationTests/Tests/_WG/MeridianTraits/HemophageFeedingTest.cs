@@ -54,7 +54,7 @@ public sealed class HemophageFeedingTest
         {
             biter = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
             sipper = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            donor = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            donor = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             entMan.System<WGBloodChemistrySystem>().Apply(donor, BloodChemistryKit.Haemocyanin);
         });
 
@@ -123,8 +123,8 @@ public sealed class HemophageFeedingTest
         await server.WaitPost(() =>
         {
             biter = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            copper = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
-            diona = entMan.SpawnEntity("MobDiona", map.GridCoords);
+            copper = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            diona = entMan.SpawnAttachedTo("MobDiona", map.GridCoords);
             entMan.System<WGBloodChemistrySystem>().Apply(copper, BloodChemistryKit.Haemocyanin);
         });
 
@@ -172,8 +172,8 @@ public sealed class HemophageFeedingTest
         {
             withMind = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
             withoutMind = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            minded = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
-            mindless = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            minded = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            mindless = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
 
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(null);
@@ -225,7 +225,7 @@ public sealed class HemophageFeedingTest
         await server.WaitPost(() =>
         {
             hemophage = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            monkey = entMan.SpawnEntity("MobMonkey", map.GridCoords);
+            monkey = entMan.SpawnAttachedTo("MobMonkey", map.GridCoords);
         });
 
         await pair.RunSeconds(2);
@@ -271,8 +271,8 @@ public sealed class HemophageFeedingTest
         await server.WaitPost(() =>
         {
             hemophage = HemophageKit.Spawn(entMan, server.ProtoMan, map.GridCoords);
-            hydraulic = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
-            deepBlue = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            hydraulic = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            deepBlue = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             var bloodstream = entMan.System<BloodstreamSystem>();
             bloodstream.ChangeBloodReagent(hydraulic, "WGWolfmedHydraulicFluid");
             bloodstream.ChangeBloodReagent(deepBlue, "WGDeepBlue");
@@ -428,7 +428,7 @@ internal static class HemophageKit
     /// <summary>A human given the Hemophagia trait; the tumor goes in a tick later, so run a second or two first.</summary>
     public static EntityUid Spawn(IEntityManager entMan, IPrototypeManager protoMan, EntityCoordinates coords)
     {
-        var uid = entMan.SpawnEntity(BloodChemistryKit.Human, coords);
+        var uid = entMan.SpawnAttachedTo(BloodChemistryKit.Human, coords);
         entMan.AddComponents(uid, protoMan.Index(Trait).Components, false);
         return uid;
     }

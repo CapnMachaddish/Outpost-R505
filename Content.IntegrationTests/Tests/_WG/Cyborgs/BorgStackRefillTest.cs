@@ -44,8 +44,8 @@ public sealed class BorgStackRefillTest
             var containers = server.System<SharedContainerSystem>();
             var batteries = server.System<BatterySystem>();
 
-            var borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            var cell = entMan.SpawnEntity(Cell, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            var cell = entMan.SpawnAttachedTo(Cell, map.GridCoords);
             // Straight into the container: the chassis is locked, so the slot refuses an insert.
             Assert.That(containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true), "The cyborg did not take a power cell.");
             var battery = entMan.GetComponent<BatteryComponent>(cell);

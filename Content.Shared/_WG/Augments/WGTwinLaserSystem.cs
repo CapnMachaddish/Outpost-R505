@@ -11,7 +11,7 @@ namespace Content.Shared._WG.Augments;
 /// Fires both arm lasers together when one is in each hand, and widens their spread while they are. Shared, so the
 /// shooter's client predicts the second shot as well.
 /// </summary>
-public sealed class WGTwinLaserSystem : EntitySystem
+public sealed partial class WGTwinLaserSystem : EntitySystem
 {
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedHandsSystem _hands = default!;

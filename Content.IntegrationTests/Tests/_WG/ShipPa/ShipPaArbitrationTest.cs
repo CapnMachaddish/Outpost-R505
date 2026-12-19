@@ -25,7 +25,7 @@ public sealed class ShipPaArbitrationTest
         var pa = entMan.System<ShipPaSystem>();
         await server.WaitPost(() =>
         {
-            var speaker = entMan.SpawnEntity("WGWallmountShipPaSpeaker", map.GridCoords);
+            var speaker = entMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", map.GridCoords);
             entMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
         });
 
@@ -63,7 +63,7 @@ public sealed class ShipPaArbitrationTest
         var pa = entMan.System<ShipPaSystem>();
         await server.WaitPost(() =>
         {
-            var speaker = entMan.SpawnEntity("WGWallmountShipPaSpeaker", map.GridCoords);
+            var speaker = entMan.SpawnAttachedTo("WGWallmountShipPaSpeaker", map.GridCoords);
             entMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
         });
 

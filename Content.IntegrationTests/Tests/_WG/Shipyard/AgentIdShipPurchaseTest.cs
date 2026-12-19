@@ -63,7 +63,7 @@ public sealed class AgentIdShipPurchaseTest
             Assert.That(slots.TryEject(console, ShipyardConsoleComponent.TargetIdCardSlotId, null, out _), Is.True);
             entMan.DeleteEntity(slotted);
 
-            agentCard = entMan.SpawnEntity(AgentCard, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            agentCard = entMan.SpawnAttachedTo(AgentCard, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             Assert.That(entMan.System<SharedIdCardSystem>().TryChangeFullName(agentCard, Alias), Is.True);
             Assert.That(slots.TryInsert(console, ShipyardConsoleComponent.TargetIdCardSlotId, agentCard, null), Is.True);
         });
@@ -155,14 +155,14 @@ public sealed class AgentIdShipPurchaseTest
 
             mapSys.SetTile(dockGrid.Owner, dockGrid.Comp, new Vector2i(40, 40), map.Tile.Tile);
             mapSys.SetTile(dockGrid.Owner, dockGrid.Comp, new Vector2i(41, 40), map.Tile.Tile);
-            console = entMan.SpawnEntity("ComputerShipyard", new EntityCoordinates(dockGrid.Owner, 40.5f, 40.5f));
+            console = entMan.SpawnAttachedTo("ComputerShipyard", new EntityCoordinates(dockGrid.Owner, 40.5f, 40.5f));
 
             var minds = entMan.System<SharedMindSystem>();
             minds.WipeMind(session.ContentData()?.Mind);
-            customer = entMan.SpawnEntity("MobHuman", new EntityCoordinates(dockGrid.Owner, 41.5f, 40.5f));
+            customer = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(dockGrid.Owner, 41.5f, 40.5f));
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, customer);
 
-            card = entMan.SpawnEntity(AgentCard, new EntityCoordinates(dockGrid.Owner, 40.5f, 40.5f));
+            card = entMan.SpawnAttachedTo(AgentCard, new EntityCoordinates(dockGrid.Owner, 40.5f, 40.5f));
             Assert.That(entMan.System<SharedIdCardSystem>().TryChangeFullName(card, Alias), Is.True);
             Assert.That(entMan.System<ItemSlotsSystem>().TryInsert(console, ShipyardConsoleComponent.TargetIdCardSlotId, card, null), Is.True);
         });
@@ -272,7 +272,7 @@ public sealed class AgentIdShipPurchaseTest
             Assert.That(slots.TryEject(console, ShipyardConsoleComponent.TargetIdCardSlotId, null, out _), Is.True);
             entMan.DeleteEntity(slotted);
 
-            voucher = entMan.SpawnEntity(VoucherProto, map.GridCoords);
+            voucher = entMan.SpawnAttachedTo(VoucherProto, map.GridCoords);
             Assert.That(slots.TryInsert(console, ShipyardConsoleComponent.TargetIdCardSlotId, voucher, null), Is.True);
         });
         await pair.RunTicksSync(5);

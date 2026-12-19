@@ -40,7 +40,7 @@ public sealed class ContractAnchorClearanceTest
             for (var i = 0; i < anchors.Length; i++)
             {
                 anchors[i] = new Angle(System.Math.PI / 3 * i).ToVec() * 3000f;
-                entMan.SpawnEntity("WGLatticeAnchorMarker", new MapCoordinates(anchors[i], map.MapId));
+                entMan.Spawn("WGLatticeAnchorMarker", new MapCoordinates(anchors[i], map.MapId));
             }
 
             for (var i = 0; i < 50; i++)
@@ -177,7 +177,7 @@ public sealed class ContractAnchorClearanceTest
         await server.WaitAssertion(() =>
         {
             var spot = new Vector2(20000f, 0f);
-            var player = entMan.SpawnEntity("MobHuman", new MapCoordinates(spot, map.MapId));
+            var player = entMan.Spawn("MobHuman", new MapCoordinates(spot, map.MapId));
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Bystander").Owner, player);
 
@@ -189,7 +189,7 @@ public sealed class ContractAnchorClearanceTest
             Assert.That(Near(near, player), Is.False, "The crew kept their own raiders away.");
 
             // Aboard a grid one of the crew stands on, a player rides with them.
-            var crewMate = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var crewMate = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             xforms.SetCoordinates(player, map.GridCoords);
             var aboard = xforms.GetMapCoordinates(map.Grid.Owner);
             Assert.That(Near(aboard), Is.True, "A player aboard a ship with no crew on it was not a bystander.");

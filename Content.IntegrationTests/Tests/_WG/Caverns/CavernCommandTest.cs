@@ -109,7 +109,7 @@ public sealed class CavernCommandTest
             // A planet answers to its sector body's name, the name it was built under and its surface id, ignoring case.
             await server.WaitPost(() =>
             {
-                body = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+                body = entMan.Spawn(null, MapCoordinates.Nullspace);
                 server.System<MetaDataSystem>().SetEntityName(body, BodyName);
                 entMan.GetComponent<WGPlanetNetworkComponent>(world.Network).Planet = body;
                 entMan.GetComponent<WGPlanetWeatherComponent>(world.Network).PlanetName = BuiltName;

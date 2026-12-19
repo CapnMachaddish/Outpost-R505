@@ -46,7 +46,7 @@ public sealed partial class WGPerfProbeSystem
         _componentCounts.Clear();
         foreach (var (name, type) in _componentTypes)
         {
-            var count = EntityManager.Count(type);
+            var count = Count(type);
             if (count > 0)
                 _componentCounts[name] = count;
         }

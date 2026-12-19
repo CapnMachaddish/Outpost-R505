@@ -27,8 +27,8 @@ public sealed partial class WGCrashScenarioSystem
                     || !TryFindFloor(grid, out var at))
                     continue;
 
-                Spawn("WGCrashCountdownBurst", at);
-                var fire = Spawn("WGCrashCountdownFlame", at);
+                SpawnAttachedTo("WGCrashCountdownBurst", at);
+                var fire = SpawnAttachedTo("WGCrashCountdownFlame", at);
                 _burstAudio.PlayPvs(BurstSound, fire, AudioParams.Default.WithVolume(-6f).WithMaxDistance(15f));
                 scenario.CosmeticBursts++;
                 scenario.NextBurstRemaining = remaining - TimeSpan.FromSeconds(_random.Next(40, 56));

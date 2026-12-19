@@ -35,8 +35,8 @@ public sealed class BorerEntryConsentTest
 
         await server.WaitAssertion(() =>
         {
-            var borer = entMan.SpawnEntity(BorerProto, map.GridCoords);
-            var host = entMan.SpawnEntity(HostProto, map.GridCoords);
+            var borer = entMan.SpawnAttachedTo(BorerProto, map.GridCoords);
+            var host = entMan.SpawnAttachedTo(HostProto, map.GridCoords);
             Assert.That(entry.Allows(borer, host), Is.True, "A body with no consent settings refused a borer.");
 
             var consent = entMan.EnsureComponent<ConsentComponent>(host);
@@ -79,13 +79,13 @@ public sealed class BorerEntryConsentTest
         {
             EntityUid Consenting(string proto)
             {
-                var host = entMan.SpawnEntity(proto, map.GridCoords);
+                var host = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 entMan.EnsureComponent<ConsentComponent>(host).ConsentSettings = new PlayerConsentSettings(string.Empty,
                     new Dictionary<ProtoId<ConsentTogglePrototype>, string> { [BorerEntryConsentSystem.Toggle] = "on" });
                 return host;
             }
 
-            var borer = entMan.SpawnEntity(BorerProto, map.GridCoords);
+            var borer = entMan.SpawnAttachedTo(BorerProto, map.GridCoords);
             var organic = Consenting(HostProto);
             Assert.That(intoxication.IsNeurowareHost(organic), Is.False, "A human spawned with a synthetic brain.");
             Assert.That(entry.Allows(borer, organic), Is.True, "A consenting organic host refused a borer.");

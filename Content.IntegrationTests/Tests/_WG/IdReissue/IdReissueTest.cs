@@ -69,8 +69,8 @@ public sealed class IdReissueTest
             for (var y = -4; y < 6; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            entMan.SpawnEntity("Table", counter);
-            dealer = entMan.SpawnEntity(DealerProto, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("Table", counter);
+            dealer = entMan.SpawnAttachedTo(DealerProto, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
         });
 
         var body = await AttachPlayer(pair, new EntityCoordinates(map.Grid.Owner, 1.5f, -1.5f));
@@ -97,7 +97,7 @@ public sealed class IdReissueTest
             ShipAccessTest.GiveDeed(entMan, farCard, farShip);
 
             // Someone else copied the near ship's deed onto their own card.
-            thief = entMan.SpawnEntity(CardProto, map.GridCoords);
+            thief = entMan.SpawnAttachedTo(CardProto, map.GridCoords);
             ShipAccessTest.GiveDeed(entMan, thief, nearShip);
 
             // No cash on the counter and no bank account: the dealer quotes, then refuses, and nothing changes.
@@ -106,7 +106,7 @@ public sealed class IdReissueTest
             Confirm(entMan, dealer, body);
             Assert.That(entMan.Deleted(lost), Is.False, "An unpaid reissue voids nothing.");
 
-            var cash = entMan.SpawnEntity("SpaceCash", counter);
+            var cash = entMan.SpawnAttachedTo("SpaceCash", counter);
             entMan.System<SharedStackSystem>().SetCount(cash, 1000);
         });
 
@@ -149,7 +149,7 @@ public sealed class IdReissueTest
             // The near ship is registered to the player: its locked door hints only once they are without their card.
             entMan.EnsureComponent<ShipOwnershipComponent>(nearShip).OwnerUserId = pair.Client.Session!.UserId;
             Assert.That(entMan.GetComponent<ShuttleDeedComponent>(nearShip).ShuttleOwner, Is.EqualTo(Name), "Precondition: the ship's own deed names the character.");
-            door = entMan.SpawnEntity(DoorProto, new EntityCoordinates(nearShip, 0.5f, 0.5f));
+            door = entMan.SpawnAttachedTo(DoorProto, new EntityCoordinates(nearShip, 0.5f, 0.5f));
             var reader = (door, entMan.GetComponent<AccessReaderComponent>(door));
             Assert.That(reissue.NeedsHint(reader, body), Is.False, "An owner carrying their card gets no hint.");
 
@@ -247,7 +247,7 @@ public sealed class IdReissueTest
     /// <summary>An ID card on the station floor carrying the character's crew record.</summary>
     private static EntityUid SpawnCard(IEntityManager entMan, TestMapData map, StationRecordKey key)
     {
-        var card = entMan.SpawnEntity(CardProto, map.GridCoords);
+        var card = entMan.SpawnAttachedTo(CardProto, map.GridCoords);
         entMan.EnsureComponent<StationRecordKeyStorageComponent>(card);
         entMan.System<StationRecordKeyStorageSystem>().AssignKey(card, key);
         return card;
@@ -265,7 +265,7 @@ public sealed class IdReissueTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            body = entMan.SpawnEntity(HumanProto, coords);
+            body = entMan.SpawnAttachedTo(HumanProto, coords);
             entMan.System<MetaDataSystem>().SetEntityName(body, Name);
             var mind = mindSys.CreateMind(session.UserId).Owner;
             mindSys.TransferTo(mind, body);

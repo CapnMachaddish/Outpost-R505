@@ -53,18 +53,18 @@ public sealed class NumobGrenadeTest
             // A wall between the thrower's corner and the hostile, open at its left end.
             for (var x = 5; x < 13; x++)
             {
-                entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, new Vector2(x + 0.5f, 4.5f)));
+                entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, new Vector2(x + 0.5f, 4.5f)));
             }
 
-            hostile = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(8.5f, 6.5f)));
+            hostile = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(8.5f, 6.5f)));
 
             EntityUid Thrower()
             {
                 var at = new EntityCoordinates(grid, new Vector2(1.5f, 1.5f));
-                var mob = entMan.SpawnEntity(Mob, at);
+                var mob = entMan.SpawnAttachedTo(Mob, at);
                 entMan.AddComponent<NumobComponent>(mob);
                 inventory.TryUnequip(mob, "pocket2", silent: true, force: true);
-                inventory.TryEquip(mob, entMan.SpawnEntity("ExGrenade", at), "pocket2", silent: true, force: true);
+                inventory.TryEquip(mob, entMan.SpawnAttachedTo("ExGrenade", at), "pocket2", silent: true, force: true);
                 return mob;
             }
 
@@ -103,7 +103,7 @@ public sealed class NumobGrenadeTest
             }
 
             // A friend beside the hostile is in the blast of every spot that reaches it.
-            var friend = entMan.SpawnEntity(Mob, new EntityCoordinates(grid, new Vector2(6.5f, 6.5f)));
+            var friend = entMan.SpawnAttachedTo(Mob, new EntityCoordinates(grid, new Vector2(6.5f, 6.5f)));
             LostSight(careful);
             Assert.That(grenades.TryPlan(careful, Rules, out _, out _, out _), Is.False, "it threw with a friend in the blast");
             entMan.DeleteEntity(friend);

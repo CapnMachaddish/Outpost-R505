@@ -23,9 +23,9 @@ public sealed class RevolverStaleRoundTest
     /// <summary>Spawns a revolver whose chamber at the given offset from the current one holds a deleted round.</summary>
     private static (EntityUid Revolver, RevolverAmmoProviderComponent Comp, int Index) Stale(IEntityManager entMan, TestMapData map, int offset)
     {
-        var revolver = entMan.SpawnEntity(Revolver, map.GridCoords);
+        var revolver = entMan.SpawnAttachedTo(Revolver, map.GridCoords);
         var comp = entMan.GetComponent<RevolverAmmoProviderComponent>(revolver);
-        var gone = entMan.SpawnEntity(comp.FillPrototype, map.GridCoords);
+        var gone = entMan.SpawnAttachedTo(comp.FillPrototype, map.GridCoords);
         entMan.DeleteEntity(gone);
 
         var index = (comp.CurrentIndex + offset + comp.Capacity) % comp.Capacity;

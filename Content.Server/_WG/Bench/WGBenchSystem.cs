@@ -300,7 +300,7 @@ public sealed partial class WGBenchSystem : EntitySystem
     /// <summary>Spawns the stamped ticket in the judge's hand for them to give over.</summary>
     private void HandOver(EntityUid judge, WGBenchTicket ticket)
     {
-        var paper = Spawn(TicketPaper, Transform(judge).Coordinates);
+        var paper = SpawnAttachedTo(TicketPaper, Transform(judge).Coordinates);
         if (TryComp<PaperComponent>(paper, out var comp))
         {
             _paper.SetContent((paper, comp), TicketText(ticket));

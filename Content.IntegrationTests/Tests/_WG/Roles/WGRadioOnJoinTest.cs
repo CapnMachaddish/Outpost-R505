@@ -35,13 +35,13 @@ public sealed class WGRadioOnJoinTest
         await server.WaitAssertion(() =>
         {
             var probe = entMan.System<WGRadioOnJoinProbeSystem>();
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
 
-            var receiver = entMan.SpawnEntity(null, map.GridCoords);
+            var receiver = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.EnsureComponent<ActiveRadioComponent>(receiver).Channels.Add("Mieyo");
             entMan.EnsureComponent<WGRadioOnJoinProbeComponent>(receiver);
 
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<TelecomExemptComponent>(mob);
             foreach (var special in proto.Index<JobPrototype>(job).Special.OfType<AddComponentSpecial>())
             {

@@ -36,7 +36,7 @@ public sealed class LoadoutIconCache
     {
         if (!_slots.TryGetValue(id, out var slot))
         {
-            var uid = _entManager.SpawnEntity(id, MapCoordinates.Nullspace);
+            var uid = _entManager.Spawn(id, MapCoordinates.Nullspace);
             slot = new Slot(uid);
 
             if (_entManager.TryGetComponent(uid, out SpriteComponent? sprite))

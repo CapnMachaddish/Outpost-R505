@@ -59,7 +59,7 @@ public sealed class WGBenchTest : InteractionTest
         await PoolManager.WaitUntil(Server, () => save.IsCompleted, maxTicks: 300);
 
         EntityUid judge = default;
-        await Server.WaitPost(() => judge = SEntMan.SpawnEntity(Judge, SEntMan.GetCoordinates(PlayerCoords)));
+        await Server.WaitPost(() => judge = SEntMan.SpawnAttachedTo(Judge, SEntMan.GetCoordinates(PlayerCoords)));
 
         int Balance()
         {
@@ -177,7 +177,7 @@ public sealed class WGBenchTest : InteractionTest
         EntityUid gun = default;
         await Server.WaitPost(() =>
         {
-            gun = SEntMan.SpawnEntity("WGBenchHarpoonGun", MapCoordinates.Nullspace);
+            gun = SEntMan.Spawn("WGBenchHarpoonGun", MapCoordinates.Nullspace);
             SEntMan.GetComponent<WGBenchHarpoonComponent>(gun).Interval = System.TimeSpan.FromSeconds(1);
         });
         await RunTicks(1);

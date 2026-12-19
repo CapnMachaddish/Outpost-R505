@@ -35,7 +35,7 @@ public sealed class WGCodaGearTest
 
         EntityUid Fit(string proto, Vector2 offset)
         {
-            var uid = entities.SpawnEntity(proto, map.GridCoords.Offset(offset));
+            var uid = entities.SpawnAttachedTo(proto, map.GridCoords.Offset(offset));
             if (!entities.GetComponent<TransformComponent>(uid).Anchored)
                 transform.AnchorEntity(uid);
             entities.GetComponent<ApcPowerReceiverComponent>(uid).NeedsPower = false;
@@ -112,7 +112,7 @@ public sealed class WGCodaGearTest
 
         EntityUid Fit(string proto)
         {
-            var uid = entities.SpawnEntity(proto, map.GridCoords);
+            var uid = entities.SpawnAttachedTo(proto, map.GridCoords);
             if (!entities.GetComponent<TransformComponent>(uid).Anchored)
                 transform.AnchorEntity(uid);
             entities.GetComponent<ApcPowerReceiverComponent>(uid).NeedsPower = false;
@@ -154,7 +154,7 @@ public sealed class WGCodaGearTest
 
         await server.WaitAssertion(() =>
         {
-            var scrubber = entities.SpawnEntity("WGAsfHullScrubber", map.GridCoords);
+            var scrubber = entities.SpawnAttachedTo("WGAsfHullScrubber", map.GridCoords);
             if (!entities.GetComponent<TransformComponent>(scrubber).Anchored)
                 transform.AnchorEntity(scrubber);
             entities.GetComponent<ApcPowerReceiverComponent>(scrubber).NeedsPower = false;

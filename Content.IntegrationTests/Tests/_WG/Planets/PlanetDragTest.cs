@@ -146,7 +146,7 @@ public sealed class PlanetDragTest
 
             Assert.That(console, Is.Not.EqualTo(EntityUid.Invalid), "The hull has no shuttle console to pilot from.");
 
-            var pilot = entMan.SpawnEntity(ViewerProto, new EntityCoordinates(hull, new Vector2(2.5f, 3.5f)));
+            var pilot = entMan.SpawnAttachedTo(ViewerProto, new EntityCoordinates(hull, new Vector2(2.5f, 3.5f)));
             var pilotComp = entMan.EnsureComponent<PilotComponent>(pilot);
             pilotComp.Console = console;
             pilotComp.HeldButtons = ShuttleButtons.StrafeUp;

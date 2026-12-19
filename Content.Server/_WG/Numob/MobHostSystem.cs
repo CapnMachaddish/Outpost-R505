@@ -39,7 +39,7 @@ public enum MobHostStage : byte
 /// walks to the host, pulls it to the nearest grown egg and nests it on a resin wall there, else lets go beside the
 /// egg, whose own step trigger opens it. A nested host is never fought, and the host being taken is held, not fought.
 /// </summary>
-public sealed class MobHostSystem : EntitySystem, IMobJob
+public sealed partial class MobHostSystem : EntitySystem, IMobJob
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

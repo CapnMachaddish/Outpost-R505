@@ -167,7 +167,7 @@ public sealed class WGShiftEndTest
         await server.WaitAssertion(() =>
         {
             var taxes = 0;
-            if (server.ProtoMan.Index<EntityPrototype>("ComputerBankATM").TryGetComponent<BankATMComponent>(out var atm, entMan.ComponentFactory))
+            if (server.ProtoMan.Index<EntityPrototype>("ComputerBankATM").TryComp<BankATMComponent>(out var atm, entMan.ComponentFactory))
             {
                 foreach (var (_, coeff) in atm.TaxAccounts)
                     taxes += coeff > 0 ? (int) Math.Floor(500 * coeff) : 0;
@@ -189,8 +189,8 @@ public sealed class WGShiftEndTest
         await server.WaitPost(() =>
         {
             var tickets = server.System<WGScratchTicketSystem>();
-            winner = entMan.SpawnEntity("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
-            fresh = entMan.SpawnEntity("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
+            winner = entMan.SpawnAttachedTo("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
+            fresh = entMan.SpawnAttachedTo("WGScratchTicket", entMan.GetComponent<TransformComponent>(payer).Coordinates);
             var ticket = entMan.GetComponent<WGScratchTicketComponent>(winner);
             ticket.Prize = 1000;
             tickets.Reveal((winner, ticket), payer);

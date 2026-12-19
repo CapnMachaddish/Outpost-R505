@@ -237,7 +237,7 @@ public sealed class TerrainUnloadTest
                 var chip = new DamageSpecifier();
                 chip.DamageDict.Add("Blunt", 1);
                 server.System<DamageableSystem>().TryChangeDamage(damaged, chip, true);
-                entMan.SpawnEntity("CableApcExtension", maps.GridTileToLocal(world.Cavern, grid, mountedTile));
+                entMan.SpawnAttachedTo("CableApcExtension", maps.GridTileToLocal(world.Cavern, grid, mountedTile));
             });
 
             Assert.That(loaded, Is.GreaterThan(100), "Precondition: the cavern here has too little rock to tell.");

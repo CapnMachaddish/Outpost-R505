@@ -271,7 +271,7 @@ public sealed partial class WGAsteroidCullSystem : EntitySystem
         if (_fieldByChunk.TryGetValue(chunk, out var existing) && !TerminatingOrDeleted(existing))
             return existing;
 
-        var field = Spawn(null, new EntityCoordinates(map, Vector2.Zero));
+        var field = SpawnAttachedTo(null, new EntityCoordinates(map, Vector2.Zero));
         _metaData.SetEntityName(field, Loc.GetString("wg-asteroid-field-name"));
         AddComp<WGAsteroidFieldComponent>(field);
         _pvs.AddForceSend(field);

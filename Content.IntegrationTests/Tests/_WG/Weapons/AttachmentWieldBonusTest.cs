@@ -40,8 +40,8 @@ public sealed class AttachmentWieldBonusTest
 
         await server.WaitAssertion(() =>
         {
-            var holder = em.SpawnEntity(Wielder, map.GridCoords);
-            var item = em.SpawnEntity("WeaponRifleMR3CRegistered", map.GridCoords);
+            var holder = em.SpawnAttachedTo(Wielder, map.GridCoords);
+            var item = em.SpawnAttachedTo("WeaponRifleMR3CRegistered", map.GridCoords);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(holder, item), Is.True);
             em.DeleteEntity(holder);
             Assert.That(em.Deleted(item), Is.True);
@@ -70,9 +70,9 @@ public sealed class AttachmentWieldBonusTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entMan.SpawnEntity(Wielder, map.GridCoords);
-            var gun = entMan.SpawnEntity(WieldedGun, map.GridCoords);
-            var grip = entMan.SpawnEntity(Grip, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(Wielder, map.GridCoords);
+            var gun = entMan.SpawnAttachedTo(WieldedGun, map.GridCoords);
+            var grip = entMan.SpawnAttachedTo(Grip, map.GridCoords);
             var gunComp = entMan.GetComponent<GunComponent>(gun);
 
             (double Min, double Max, double Decay, double Increase) Spread()
@@ -133,7 +133,7 @@ public sealed class AttachmentWieldBonusTest
         {
             (double Min, double Max, double Decay, double Increase) WieldedSpread(EntityUid gun)
             {
-                var user = entMan.SpawnEntity(Wielder, map.GridCoords);
+                var user = entMan.SpawnAttachedTo(Wielder, map.GridCoords);
                 Assert.That(hands.TryPickupAnyHand(user, gun), Is.True);
                 Assert.That(wield.TryWield(gun, entMan.GetComponent<WieldableComponent>(gun), user), Is.True);
 
@@ -145,8 +145,8 @@ public sealed class AttachmentWieldBonusTest
                 return (min.Degrees, max.Degrees, decay.Degrees, increase.Degrees);
             }
 
-            var fresh = entMan.SpawnEntity(WieldedGun, map.GridCoords);
-            var grip = entMan.SpawnEntity(Grip, map.GridCoords);
+            var fresh = entMan.SpawnAttachedTo(WieldedGun, map.GridCoords);
+            var grip = entMan.SpawnAttachedTo(Grip, map.GridCoords);
             Assert.That(attachments.TryFindEmptyValidSlot(fresh, grip, out var slot), Is.True);
             Assert.That(attachments.TryInsertAttachment(fresh, grip, slot!.Value), Is.True);
 
@@ -173,8 +173,8 @@ public sealed class AttachmentWieldBonusTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entMan.SpawnEntity(Wielder, map.GridCoords);
-            var gun = entMan.SpawnEntity(ScopedGun, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(Wielder, map.GridCoords);
+            var gun = entMan.SpawnAttachedTo(ScopedGun, map.GridCoords);
             var fitted = entMan.System<ESSharedGunAttachmentsSystem>().EnumerateAttachments((gun, entMan.GetComponent<ESAttachableGunComponent>(gun)));
             Assert.That(fitted.Any(attachment => entMan.HasComponent<ESGunComponentAttachmentComponent>(attachment)), Is.True, "Precondition: the gun has a scope.");
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(user, gun), Is.True);
@@ -202,8 +202,8 @@ public sealed class AttachmentWieldBonusTest
 
         await server.WaitAssertion(() =>
         {
-            var gun = entMan.SpawnEntity(Pistol, map.GridCoords);
-            var suppressor = entMan.SpawnEntity(Suppressor, map.GridCoords);
+            var gun = entMan.SpawnAttachedTo(Pistol, map.GridCoords);
+            var suppressor = entMan.SpawnAttachedTo(Suppressor, map.GridCoords);
             Assert.That(entMan.HasComponent<GunWieldBonusComponent>(gun), Is.False, "the pistol gained a wield bonus");
 
             Assert.That(attachments.TryFindEmptyValidSlot(gun, suppressor, out var slot), Is.True);

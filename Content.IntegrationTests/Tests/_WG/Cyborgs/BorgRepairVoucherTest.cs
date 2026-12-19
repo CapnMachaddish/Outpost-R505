@@ -47,8 +47,8 @@ public sealed class BorgRepairVoucherTest
         await server.WaitPost(() =>
         {
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
-            borg = entMan.SpawnEntity(Borg, coords);
-            containers.Insert(entMan.SpawnEntity(Cell, coords), containers.GetContainer(borg, "cell_slot"), force: true);
+            borg = entMan.SpawnAttachedTo(Borg, coords);
+            containers.Insert(entMan.SpawnAttachedTo(Cell, coords), containers.GetContainer(borg, "cell_slot"), force: true);
 
             // A cyborg only selects modules with a player in it.
             minds.WipeMind(session.ContentData()?.Mind);
@@ -70,7 +70,7 @@ public sealed class BorgRepairVoucherTest
             Assert.That(hands.TryDrop(borg, cell), "The cyborg could not empty its gripper hand.");
 
             var coords = entMan.GetComponent<TransformComponent>(borg).Coordinates;
-            var voucher = entMan.SpawnEntity(Voucher, coords);
+            var voucher = entMan.SpawnAttachedTo(Voucher, coords);
             var interaction = entMan.System<SharedInteractionSystem>();
             foreach (var placeholder in hands.EnumerateHeld(borg).Where(entMan.HasComponent<HandPlaceholderComponent>).ToArray())
             {

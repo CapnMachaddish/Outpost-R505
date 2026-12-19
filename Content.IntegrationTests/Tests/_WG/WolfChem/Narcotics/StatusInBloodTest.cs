@@ -32,7 +32,7 @@ public sealed class StatusInBloodTest
             var chloral = server.ProtoMan.Index<ReagentPrototype>("ChloralHydrate");
             var drowsy = chloral.Metabolisms!["Poison"].Effects.OfType<GenericStatusEffect>()
                 .Single(e => e.Key == "Drowsiness");
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             double Left()
             {

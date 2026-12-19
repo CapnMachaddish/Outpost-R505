@@ -193,7 +193,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
 
         for (var i = 0; i < count; i++)
         {
-            Spawn(_random.Pick(profile.HunterMobs), at);
+            SpawnAttachedTo(_random.Pick(profile.HunterMobs), at);
         }
 
         return count;
@@ -275,7 +275,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
 
         for (var i = 0; i < size; i++)
         {
-            ship.Hunters.Add(Spawn(_random.Pick(profile.HunterMobs), at));
+            ship.Hunters.Add(SpawnAttachedTo(_random.Pick(profile.HunterMobs), at));
         }
 
         ship.HuntersAfter = now + TimeSpan.FromSeconds(profile.HunterCooldown);
@@ -332,7 +332,7 @@ public sealed partial class WGCodaHazardSystem : EntitySystem
         for (var attempt = 0; attempt < targets * 6 && hit < targets; attempt++)
         {
             var tile = _random.Pick(tiles);
-            var anchored = _maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile.GridIndices);
+            var anchored = _maps.GetAnchoredEntities(grid.Owner, grid.Comp, tile.GridIndices);
             while (anchored.MoveNext(out var uid))
             {
                 if (HasComp<MobStateComponent>(uid) || HasComp<WGLatticeAnchorComponent>(uid) || !HasComp<DamageableComponent>(uid))

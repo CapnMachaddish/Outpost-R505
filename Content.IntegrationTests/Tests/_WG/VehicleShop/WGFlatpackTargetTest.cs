@@ -25,10 +25,10 @@ public sealed class WGFlatpackTargetTest
             {
                 foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
                 {
-                    if (proto.Abstract || !proto.TryGetComponent<FlatpackComponent>(out var flatpack, factory) || flatpack.Entity is not { } target)
+                    if (proto.Abstract || !proto.TryComp<FlatpackComponent>(out var flatpack, factory) || flatpack.Entity is not { } target)
                         continue;
 
-                    Assert.That(server.ProtoMan.Index(target).TryGetComponent<FixturesComponent>(out _, factory),
+                    Assert.That(server.ProtoMan.Index(target).TryComp<FixturesComponent>(out _, factory),
                         $"{proto.ID} unpacks {target}, which has no fixtures and so never unpacks");
                 }
             });

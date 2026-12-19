@@ -436,7 +436,7 @@ public sealed partial class WGRemadeDirectorSystem : EntitySystem
     {
         var director = ent.Comp1;
         var from = origin is { } o && point.Vent != null && VentDistance(o, point.Vent.Value) > TripMin ? o : (EntityUid?) null;
-        var remade = Spawn(proto, from != null ? Transform(from.Value).Coordinates : point.At);
+        var remade = SpawnAttachedTo(proto, from != null ? Transform(from.Value).Coordinates : point.At);
         Enlist(remade, ent.Owner);
         var behaviour = EnsureComp<WGRemadeBehaviourComponent>(remade);
         behaviour.AfterVent = role;

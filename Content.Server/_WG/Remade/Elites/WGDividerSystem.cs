@@ -55,7 +55,7 @@ public sealed partial class WGDividerSystem : EntitySystem
             return;
 
         var angle = _random.NextAngle();
-        var part = Spawn(proto, _transform.GetMoverCoordinates(ent).Offset(angle.ToVec() * 0.4f));
+        var part = SpawnAttachedTo(proto, _transform.GetMoverCoordinates(ent).Offset(angle.ToVec() * 0.4f));
         ent.Comp.Released.Add(part);
 
         var source = CompOrNull<WGRemadeComponent>(ent)?.Source;

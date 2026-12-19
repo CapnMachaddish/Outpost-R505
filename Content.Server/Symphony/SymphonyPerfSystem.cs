@@ -15,7 +15,7 @@ namespace Content.Server.Symphony;
 /// answers the seconds since the last one the panel saw; GET /symphony/perf/detail the tables of what the time and the
 /// entities go to, which are only built while they are being asked for.
 /// </summary>
-public sealed class SymphonyPerfSystem : EntitySystem
+public sealed partial class SymphonyPerfSystem : EntitySystem
 {
     /// <summary>Status host path that answers the latest seconds.</summary>
     public const string PerfPath = "/symphony/perf";

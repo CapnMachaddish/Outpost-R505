@@ -93,12 +93,12 @@ public sealed class SlimeHeartTest
             var protos = server.ResolveDependency<IPrototypeManager>();
 
             var hull = CreateHull(pair, map.MapId, new Vector2(40, 40));
-            var wall = entMan.SpawnEntity(Wall, At(hull, 0, 0));
-            var heart = entMan.SpawnEntity(Heart, At(hull, 2, 2));
+            var wall = entMan.SpawnAttachedTo(Wall, At(hull, 0, 0));
+            var heart = entMan.SpawnAttachedTo(Heart, At(hull, 2, 2));
             var comp = entMan.GetComponent<WGSlimeHeartComponent>(heart);
             var damage = entMan.GetComponent<DamageableComponent>(wall);
             // Not just armor: windows and thrusters regrow too.
-            var others = new[] { entMan.SpawnEntity("Window", At(hull, 3, 0)), entMan.SpawnEntity("Thruster", At(hull, 0, 3)) };
+            var others = new[] { entMan.SpawnAttachedTo("Window", At(hull, 3, 0)), entMan.SpawnAttachedTo("Thruster", At(hull, 0, 3)) };
 
             // Far more than one beat heals, so the share healed is not a round two-decimal ratio of it.
             damageable.TryChangeDamage(wall, new DamageSpecifier(protos.Index(Structural), 700), true);
@@ -122,7 +122,7 @@ public sealed class SlimeHeartTest
             Assert.That(hearts.IsBeating((heart, comp)), Is.False);
             hearts.Tick((heart, comp));
             Assert.That(damage.TotalDamage, Is.EqualTo(hurt));
-            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnEntity(Extract, At(hull, 1, 1))));
+            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnAttachedTo(Extract, At(hull, 1, 1))));
             Assert.That(hearts.IsBeating((heart, comp)));
 
             // Fresh damage waits out the quiet delay.
@@ -170,12 +170,12 @@ public sealed class SlimeHeartTest
             });
 
             // An extract of its breed wakes it; a full heart refuses more.
-            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnEntity(Extract, At(hull, 1, 1))));
+            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnAttachedTo(Extract, At(hull, 1, 1))));
             Assert.That(hearts.IsBeating((heart, comp)));
-            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnEntity(Extract, At(hull, 1, 1))));
-            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnEntity(Extract, At(hull, 1, 1))));
-            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnEntity(Extract, At(hull, 1, 1))), Is.False);
-            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnEntity("GreySlimeExtract", At(hull, 1, 1))), Is.False);
+            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnAttachedTo(Extract, At(hull, 1, 1))));
+            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnAttachedTo(Extract, At(hull, 1, 1))));
+            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnAttachedTo(Extract, At(hull, 1, 1))), Is.False);
+            Assert.That(hearts.TryFeed((heart, comp), entMan.SpawnAttachedTo("GreySlimeExtract", At(hull, 1, 1))), Is.False);
         });
 
         await pair.CleanReturnAsync();
@@ -192,7 +192,7 @@ public sealed class SlimeHeartTest
 
         await server.WaitAssertion(() =>
         {
-            var extract = entMan.SpawnEntity(Extract, map.GridCoords);
+            var extract = entMan.SpawnAttachedTo(Extract, map.GridCoords);
             var solution = new Solution("Blood", FixedPoint2.New(5));
             entMan.System<ReactiveSystem>().DoEntityReaction(extract, solution, ReactionMethod.Injection);
             var pack = entMan.EntityQuery<FlatpackComponent>()
@@ -217,8 +217,8 @@ public sealed class SlimeHeartTest
         {
             var xforms = server.System<SharedTransformSystem>();
             var hull = CreateHull(pair, map.MapId, new Vector2(40, 40));
-            var first = entMan.SpawnEntity(Heart, At(hull, 0, 0));
-            var second = entMan.SpawnEntity(Heart, At(hull, 2, 2));
+            var first = entMan.SpawnAttachedTo(Heart, At(hull, 0, 0));
+            var second = entMan.SpawnAttachedTo(Heart, At(hull, 2, 2));
 
             Assert.That(Refused(pair, second), Is.False);
             xforms.AnchorEntity(first);
@@ -237,8 +237,8 @@ public sealed class SlimeHeartTest
             var hearts = server.System<WGSlimeHeartSystem>();
             Entity<WGSlimeHeartComponent> a = (first, entMan.GetComponent<WGSlimeHeartComponent>(first));
             Entity<WGSlimeHeartComponent> b = (second, entMan.GetComponent<WGSlimeHeartComponent>(second));
-            Assert.That(hearts.TryFeed(a, entMan.SpawnEntity(Extract, At(hull, 1, 1))));
-            Assert.That(hearts.TryFeed(b, entMan.SpawnEntity(Extract, At(hull, 1, 1))));
+            Assert.That(hearts.TryFeed(a, entMan.SpawnAttachedTo(Extract, At(hull, 1, 1))));
+            Assert.That(hearts.TryFeed(b, entMan.SpawnAttachedTo(Extract, At(hull, 1, 1))));
             Assert.That(hearts.IsOutbeaten(a) ^ hearts.IsOutbeaten(b), "Exactly one of the two must stand idle.");
         });
 

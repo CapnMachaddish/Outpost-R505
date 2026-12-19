@@ -55,7 +55,7 @@ public sealed class WGBeltJamTest
                 // Unrotated, a belt runs south and a directional window stands on its tile's south edge.
                 for (var y = 1; y < Length; y++)
                 {
-                    var belt = em.SpawnEntity("ConveyorBelt", At(grid, y));
+                    var belt = em.SpawnAttachedTo("ConveyorBelt", At(grid, y));
                     belts.Add(belt);
                     server.System<SharedPowerReceiverSystem>().SetNeedsPower(belt, false);
                     var conveyor = em.GetComponent<ConveyorComponent>(belt);
@@ -63,10 +63,10 @@ public sealed class WGBeltJamTest
                     conveyor.State = ConveyorState.Forward;
                 }
 
-                em.SpawnEntity("WindowReinforcedDirectional", At(grid, 1));
+                em.SpawnAttachedTo("WindowReinforcedDirectional", At(grid, 1));
                 for (var i = 0; i < 8; i++)
                 {
-                    items.Add(em.SpawnEntity(Item, new EntityCoordinates(grid, 0.4f + i * 0.03f, 3.2f + i * 0.04f)));
+                    items.Add(em.SpawnAttachedTo(Item, new EntityCoordinates(grid, 0.4f + i * 0.03f, 3.2f + i * 0.04f)));
                 }
             });
             await pair.RunSeconds(15);

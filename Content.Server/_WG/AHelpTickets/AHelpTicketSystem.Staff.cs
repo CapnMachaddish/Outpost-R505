@@ -370,7 +370,7 @@ public sealed partial class AHelpTicketSystem
         {
             foreach (var proto in WGCompanyLoadouts.Items(_prototypes, loadout))
             {
-                var item = Spawn(proto, coordinates);
+                var item = SpawnAttachedTo(proto, coordinates);
                 count++;
                 if (_inventory.TryGetSlotEntity(body, "back", out var bag) && _storage.Insert(bag.Value, item, out _, playSound: false))
                     continue;

@@ -63,7 +63,7 @@ public sealed partial class WGEncounterTest
             Server.System<SharedMapSystem>().SetTile(grid, Vector2i.Zero, new Tile(1));
             Server.System<SharedTransformSystem>().SetWorldPosition(grid.Owner, at);
             SEntMan.System<MetaDataSystem>().SetEntityName(grid.Owner, name);
-            SEntMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(0.5f)));
+            SEntMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(0.5f)));
             return grid.Owner;
         }
     }

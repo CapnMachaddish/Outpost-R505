@@ -28,8 +28,8 @@ public sealed class BatterAndMessKitTest
         {
             var containers = entMan.System<SharedContainerSystem>();
             var cooking = entMan.System<WGCookingSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
             var boardEnt = (board, entMan.GetComponent<WGPrepBoardComponent>(board));
             var contents = containers.GetContainer(board, WGPrepBoardComponent.Contents);
 
@@ -38,7 +38,7 @@ public sealed class BatterAndMessKitTest
 
             void Lay(string id)
             {
-                var item = entMan.SpawnEntity(id, map.GridCoords);
+                var item = entMan.SpawnAttachedTo(id, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, item, board, map.GridCoords));
                 Assert.That(contents.Contains(item), Is.True, $"The board didn't take {id}.");
             }
@@ -97,7 +97,7 @@ public sealed class BatterAndMessKitTest
 
             foreach (var (drink, (brew, other)) in mixes)
             {
-                var beaker = entMan.SpawnEntity("LargeBeaker", map.GridCoords);
+                var beaker = entMan.SpawnAttachedTo("LargeBeaker", map.GridCoords);
                 Assert.That(solutions.TryGetRefillableSolution(beaker, out var soln, out var solution), Is.True);
                 solutions.TryAddReagent(soln!.Value, brew, FixedPoint2.New(20));
                 solutions.TryAddReagent(soln.Value, other, FixedPoint2.New(20));
@@ -120,7 +120,7 @@ public sealed class BatterAndMessKitTest
         {
             var containers = entMan.System<SharedContainerSystem>();
             var storage = entMan.System<SharedStorageSystem>();
-            var kit = entMan.SpawnEntity("WGMessKit", map.GridCoords);
+            var kit = entMan.SpawnAttachedTo("WGMessKit", map.GridCoords);
             var packed = containers.GetContainer(kit, "storagebase").ContainedEntities
                 .Select(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID ?? "?").OrderBy(i => i).ToArray();
 
@@ -139,15 +139,15 @@ public sealed class BatterAndMessKitTest
             }
 
             foreach (var id in new[] { "WGCookCup", "WGCookKettle", "FoodPotato", "FoodBreadPlainSlice", "ReagentContainerFlour", "DrinkWaterBottleFull" })
-                Assert.That(storage.CanInsert(kit, entMan.SpawnEntity(id, map.GridCoords), out _), Is.True, $"The kit refuses {id}.");
+                Assert.That(storage.CanInsert(kit, entMan.SpawnAttachedTo(id, map.GridCoords), out _), Is.True, $"The kit refuses {id}.");
 
             // Any eating utensil packs, not only the ones it is sold with.
             foreach (var id in new[] { "ForkPlastic", "SpoonPlastic", "KnifePlastic", "BarSpoon", "ChopSticks" })
-                Assert.That(storage.CanInsert(kit, entMan.SpawnEntity(id, map.GridCoords), out _), Is.True, $"The kit refuses {id}.");
+                Assert.That(storage.CanInsert(kit, entMan.SpawnAttachedTo(id, map.GridCoords), out _), Is.True, $"The kit refuses {id}.");
 
             // It is no spare bag: tools, weapons and valuables stay out, and so does a blade that only counts as a utensil.
             foreach (var id in new[] { "Crowbar", "Flash", "PowerCellSmall", "Multitool", "Wrench", "CombatKnife", "SurvivalKnife", "Scalpel" })
-                Assert.That(storage.CanInsert(kit, entMan.SpawnEntity(id, map.GridCoords), out _), Is.False, $"The kit takes {id}.");
+                Assert.That(storage.CanInsert(kit, entMan.SpawnAttachedTo(id, map.GridCoords), out _), Is.False, $"The kit takes {id}.");
         });
 
         await pair.CleanReturnAsync();

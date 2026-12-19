@@ -34,15 +34,15 @@ public sealed class CrateMaterialTest
 
         await server.WaitAssertion(() =>
         {
-            var lathe = entMan.SpawnEntity(Lathe, map.GridCoords);
+            var lathe = entMan.SpawnAttachedTo(Lathe, map.GridCoords);
             entMan.RemoveComponent<ApcPowerReceiverComponent>(lathe);
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
 
-            var unwanted = entMan.SpawnEntity(Ammo, map.GridCoords);
+            var unwanted = entMan.SpawnAttachedTo(Ammo, map.GridCoords);
             Assert.That(storage.TryInsertMaxPossibleMaterialEntity(user, unwanted, lathe, out _), Is.False, "A medical lathe has no use for munitions.");
             Assert.That(entMan.EntityExists(unwanted), Is.True, "A refused crate should be left alone.");
 
-            var crate = entMan.SpawnEntity(Medical, map.GridCoords);
+            var crate = entMan.SpawnAttachedTo(Medical, map.GridCoords);
             Assert.That(storage.TryInsertMaxPossibleMaterialEntity(user, crate, lathe, out _), Is.True);
             Assert.That(storage.GetMaterialAmount(lathe, MedicalStock), Is.EqualTo(10000));
             Assert.That(entMan.EntityExists(crate), Is.False, "A crate should be used up going in, or it's no sink.");
@@ -63,16 +63,16 @@ public sealed class CrateMaterialTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
             foreach (var machine in new[] { "MachineMaterialSilo", "MachineFlatpacker" })
             {
-                var uid = entMan.SpawnEntity(machine, map.GridCoords);
+                var uid = entMan.SpawnAttachedTo(machine, map.GridCoords);
                 entMan.RemoveComponent<ApcPowerReceiverComponent>(uid);
-                var crate = entMan.SpawnEntity(Ammo, map.GridCoords);
+                var crate = entMan.SpawnAttachedTo(Ammo, map.GridCoords);
                 Assert.That(storage.TryInsertMaxPossibleMaterialEntity(user, crate, uid, out _), Is.False, $"{machine} took a crate it can't give back.");
                 Assert.That(entMan.EntityExists(crate), Is.True);
 
-                var sheet = entMan.SpawnEntity("SheetSteel1", map.GridCoords);
+                var sheet = entMan.SpawnAttachedTo("SheetSteel1", map.GridCoords);
                 Assert.That(storage.TryInsertMaxPossibleMaterialEntity(user, sheet, uid, out _), Is.True, $"{machine} should still take sheets.");
             }
         });
@@ -93,7 +93,7 @@ public sealed class CrateMaterialTest
             var used = protoMan.EnumeratePrototypes<LatheRecipePrototype>().SelectMany(recipe => recipe.Materials.Keys).Select(material => material.Id).ToHashSet();
             foreach (var crate in Crates)
             {
-                Assert.That(protoMan.Index<EntityPrototype>(crate).TryGetComponent<PhysicalCompositionComponent>(out var composition, factory), Is.True, crate);
+                Assert.That(protoMan.Index<EntityPrototype>(crate).TryComp<PhysicalCompositionComponent>(out var composition, factory), Is.True, crate);
                 foreach (var material in composition!.MaterialComposition.Keys)
                 {
                     Assert.That(used, Does.Contain(material), $"Nothing uses {material} from {crate}.");
@@ -118,7 +118,7 @@ public sealed class CrateMaterialTest
         {
             var crateMaterials = Crates.SelectMany(crate =>
             {
-                protoMan.Index<EntityPrototype>(crate).TryGetComponent<PhysicalCompositionComponent>(out var composition, factory);
+                protoMan.Index<EntityPrototype>(crate).TryComp<PhysicalCompositionComponent>(out var composition, factory);
                 return composition!.MaterialComposition.Keys;
             }).ToHashSet();
 
@@ -142,8 +142,8 @@ public sealed class CrateMaterialTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(server.ProtoMan.Index<EntityPrototype>("MarketFrontierOutpost").TryGetComponent<CargoMarketDataComponent>(out var market, entMan.ComponentFactory), Is.True);
-            var crate = entMan.SpawnEntity(Ammo, map.GridCoords);
+            Assert.That(server.ProtoMan.Index<EntityPrototype>("MarketFrontierOutpost").TryComp<CargoMarketDataComponent>(out var market, entMan.ComponentFactory), Is.True);
+            var crate = entMan.SpawnAttachedTo(Ammo, map.GridCoords);
             Assert.That(entMan.System<EntityWhitelistSystem>().IsBlacklistPass(market!.Blacklist, crate), Is.True,
                 "Being a material shouldn't put a crate sold at a pallet on the market console.");
         });

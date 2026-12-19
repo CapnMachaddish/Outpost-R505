@@ -8,7 +8,7 @@ using Robust.Client.UserInterface.CustomControls;
 namespace Content.Client._WG.AHelpTickets;
 
 /// <summary>Picks a setting from the options window, searched by name or tab, to share in a ticket as a link.</summary>
-public sealed class WGSettingPickerWindow : DefaultWindow
+public sealed partial class WGSettingPickerWindow : DefaultWindow
 {
     [Dependency] private IUserInterfaceManager _ui = default!;
 

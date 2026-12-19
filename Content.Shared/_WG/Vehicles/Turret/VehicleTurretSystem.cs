@@ -248,7 +248,7 @@ public sealed partial class VehicleTurretSystem : EntitySystem
         if (turret.VisualEntity is { } existing && Exists(existing))
             return;
 
-        var visual = Spawn(TurretVisual, new EntityCoordinates(vehicle, Vector2.Zero));
+        var visual = SpawnAttachedTo(TurretVisual, new EntityCoordinates(vehicle, Vector2.Zero));
         var visualComp = EnsureComp<VehicleTurretVisualComponent>(visual);
         visualComp.Turret = GetNetEntity(turretUid);
         Dirty(visual, visualComp);

@@ -112,8 +112,8 @@ public sealed class DeviceNetGuardTest
     /// <summary>Queues <see cref="Packets"/> numbered packets from one new device to another.</summary>
     private static void QueueCounted(IEntityManager entMan, DeviceNetworkSystem deviceNet)
     {
-        var sender = entMan.SpawnEntity("WGDeviceNetGuardDummy", MapCoordinates.Nullspace);
-        var receiver = entMan.SpawnEntity("WGDeviceNetGuardDummy", MapCoordinates.Nullspace);
+        var sender = entMan.Spawn("WGDeviceNetGuardDummy", MapCoordinates.Nullspace);
+        var receiver = entMan.Spawn("WGDeviceNetGuardDummy", MapCoordinates.Nullspace);
         var address = entMan.GetComponent<DeviceNetworkComponent>(receiver).Address;
 
         for (var i = 0; i < Packets; i++)

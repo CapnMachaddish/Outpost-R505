@@ -9,7 +9,7 @@ namespace Content.Server._WG.Lattice;
 
 /// <summary>Brings on the Lattice's end, or a Scion's flesh ships, on the caller's map or the first sector.</summary>
 [AdminCommand(AdminFlags.Fun)]
-public sealed class WGLatticeEndCommand : LocalizedEntityCommands
+public sealed partial class WGLatticeEndCommand : LocalizedEntityCommands
 {
     [Dependency] private WGLatticeSystem _lattice = default!;
     [Dependency] private WGSiegeSystem _siege = default!;

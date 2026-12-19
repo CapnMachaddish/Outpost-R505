@@ -176,7 +176,7 @@ public sealed partial class WGFlightSystem
         foreach (var (tile, position) in bursts)
         {
             // Explicit above-deck animation remains visible when the explosion flood selects the terrain grid below.
-            Spawn("WGCrashBurst", new EntityCoordinates(ground, position));
+            SpawnAttachedTo("WGCrashBurst", new EntityCoordinates(ground, position));
             // A burst would set off a hazard beside it, and a gyroscope's shrapnel chains through the wreck.
             if (hazards.Any(e => Math.Max(Math.Abs(e.X - tile.X), Math.Abs(e.Y - tile.Y)) <= CrashBurstClearance))
                 continue;

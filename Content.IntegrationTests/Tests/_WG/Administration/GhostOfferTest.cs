@@ -201,7 +201,7 @@ public sealed class GhostOfferTest : InteractionTest
         {
             var minds = SEntMan.System<SharedMindSystem>();
             minds.WipeMind(ServerSession.ContentData()?.Mind);
-            ghost = SEntMan.SpawnEntity(Ghost, SEntMan.GetCoordinates(PlayerCoords));
+            ghost = SEntMan.SpawnAttachedTo(Ghost, SEntMan.GetCoordinates(PlayerCoords));
             minds.TransferTo(minds.CreateMind(ServerSession.UserId).Owner, ghost);
         });
 

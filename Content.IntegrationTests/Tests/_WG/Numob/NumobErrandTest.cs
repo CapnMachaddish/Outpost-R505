@@ -33,7 +33,7 @@ public sealed class NumobErrandTest
         await server.WaitPost(() =>
         {
             NumobTestKit.Floor(pair, map, 6, 6);
-            medic = em.SpawnEntity("MobMercenarySpecialistMedic", NumobTestKit.Tile(map, 2, 2));
+            medic = em.SpawnAttachedTo("MobMercenarySpecialistMedic", NumobTestKit.Tile(map, 2, 2));
         });
         await server.WaitRunTicks(3);
         await server.WaitAssertion(() =>
@@ -131,10 +131,10 @@ public sealed class NumobErrandTest
         {
             var entMan = server.EntMan;
             var errands = entMan.System<MobErrandSystem>();
-            var mob = entMan.SpawnEntity("MobCow", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobCow", map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             // Nothing on the map has the first component, so only the second can match.
-            var sheet = entMan.SpawnEntity("SheetSteel1", map.GridCoords);
+            var sheet = entMan.SpawnAttachedTo("SheetSteel1", map.GridCoords);
 
             var find = new MobFindEntityOperator
             {
@@ -182,9 +182,9 @@ public sealed class NumobErrandTest
             var entMan = server.EntMan;
             var errands = entMan.System<MobErrandSystem>();
             var numob = entMan.System<NumobSystem>();
-            var first = entMan.SpawnEntity("MobCow", map.GridCoords);
-            var second = entMan.SpawnEntity("MobCow", map.GridCoords);
-            var patient = entMan.SpawnEntity("SheetSteel1", map.GridCoords);
+            var first = entMan.SpawnAttachedTo("MobCow", map.GridCoords);
+            var second = entMan.SpawnAttachedTo("MobCow", map.GridCoords);
+            var patient = entMan.SpawnAttachedTo("SheetSteel1", map.GridCoords);
             var grid = map.Grid.Owner;
             var tile = new Vector2i(2, 0);
 
@@ -233,9 +233,9 @@ public sealed class NumobErrandTest
         {
             var entMan = server.EntMan;
             var errands = entMan.System<MobErrandSystem>();
-            var sitter = entMan.SpawnEntity("MobCow", map.GridCoords);
-            var pilot = entMan.SpawnEntity("MobCow", map.GridCoords);
-            var chair = entMan.SpawnEntity("Chair", map.GridCoords);
+            var sitter = entMan.SpawnAttachedTo("MobCow", map.GridCoords);
+            var pilot = entMan.SpawnAttachedTo("MobCow", map.GridCoords);
+            var chair = entMan.SpawnAttachedTo("Chair", map.GridCoords);
 
             Assert.That(errands.TryClaim(sitter, chair, MobClaimPurpose.Sitting, 0, revision: 1));
             Assert.That(errands.Claimant(chair, MobClaimPurpose.Sitting), Is.EqualTo(sitter));

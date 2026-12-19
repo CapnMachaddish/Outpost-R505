@@ -82,11 +82,11 @@ public sealed class SafetyDepositStateTest
         {
             var entMan = server.EntMan;
             var storage = entMan.System<SharedStorageSystem>();
-            box = entMan.SpawnEntity(BoxProto, map.GridCoords);
-            bag = entMan.SpawnEntity(BagProto, map.GridCoords);
-            shortItem = entMan.SpawnEntity(ShortProto, map.GridCoords);
-            longItem = entMan.SpawnEntity(LongProto, map.GridCoords);
-            var beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
+            box = entMan.SpawnAttachedTo(BoxProto, map.GridCoords);
+            bag = entMan.SpawnAttachedTo(BagProto, map.GridCoords);
+            shortItem = entMan.SpawnAttachedTo(ShortProto, map.GridCoords);
+            longItem = entMan.SpawnAttachedTo(LongProto, map.GridCoords);
+            var beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
 
             Assert.That(storage.InsertAt(bag, shortItem, new ItemStorageLocation(Angle.Zero, new Vector2i(3, 0)), out _, playSound: false),
                 "Couldn't put the short item in the bag's far cell.");
@@ -126,11 +126,11 @@ public sealed class SafetyDepositStateTest
         {
             var entMan = client.EntMan;
             var containers = entMan.System<SharedContainerSystem>();
-            var box = entMan.SpawnEntity(BoxProto, map.CGridCoords);
-            var bag = entMan.SpawnEntity(BagProto, map.CGridCoords);
-            var shortItem = entMan.SpawnEntity(ShortProto, map.CGridCoords);
-            var longItem = entMan.SpawnEntity(LongProto, map.CGridCoords);
-            var refused = entMan.SpawnEntity(RefusedProto, map.CGridCoords);
+            var box = entMan.SpawnAttachedTo(BoxProto, map.CGridCoords);
+            var bag = entMan.SpawnAttachedTo(BagProto, map.CGridCoords);
+            var shortItem = entMan.SpawnAttachedTo(ShortProto, map.CGridCoords);
+            var longItem = entMan.SpawnAttachedTo(LongProto, map.CGridCoords);
+            var refused = entMan.SpawnAttachedTo(RefusedProto, map.CGridCoords);
             var boxContainer = entMan.GetComponent<StorageComponent>(box).Container;
             var bagContainer = entMan.GetComponent<StorageComponent>(bag).Container;
 
@@ -166,7 +166,7 @@ public sealed class SafetyDepositStateTest
         {
             var entMan = server.EntMan;
             var solutions = entMan.System<SharedSolutionContainerSystem>();
-            var beaker = entMan.SpawnEntity("Beaker", map.GridCoords);
+            var beaker = entMan.SpawnAttachedTo("Beaker", map.GridCoords);
             Assert.That(solutions.EnumerateSolutions(beaker).Count(), Is.EqualTo(1), "Precondition: the beaker has one solution.");
             Assert.That(solutions.TryGetSolution(beaker, "beaker", out var solution), "The beaker has no solution.");
 

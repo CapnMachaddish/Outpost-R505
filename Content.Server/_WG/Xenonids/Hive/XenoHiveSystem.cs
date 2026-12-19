@@ -111,7 +111,7 @@ public sealed partial class XenoHiveSystem : SharedXenoHiveSystem
         RemComp<XenoConstructionRequiresSupportComponent>(ent);
 
         if (ent.Comp.BlockerId != null)
-            ent.Comp.Blocker = Spawn(ent.Comp.BlockerId, ent.Owner.ToCoordinates());
+            ent.Comp.Blocker = SpawnAttachedTo(ent.Comp.BlockerId, ent.Owner.ToCoordinates());
 
         _rmcSprite.SetColor(ent.Owner, ent.Comp.Color);
     }

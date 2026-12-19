@@ -162,7 +162,7 @@ public sealed partial class WGXenoSpoilsSystem : EntitySystem
 
         ent.Comp.Dissected = true;
         RemComp<ButcherableComponent>(ent);
-        var heart = Spawn(specimen, Transform(ent).Coordinates.Offset(_random.NextVector2(0.3f)));
+        var heart = SpawnAttachedTo(specimen, Transform(ent).Coordinates.Offset(_random.NextVector2(0.3f)));
         if (TryComp<WGXenoHeartComponent>(heart, out var record))
         {
             record.Caste = CompOrNull<XenoComponent>(ent)?.Role.Id is { Length: > 0 } role
@@ -174,7 +174,7 @@ public sealed partial class WGXenoSpoilsSystem : EntitySystem
         if (record != null && HasComp<Content.Shared._WG.Xenonids.Hive.WGBloodQueenComponent>(ent))
             record.Caste = "WGXenoHeartBloodQueen";
 
-        var sample = Spawn("WGXenoBloodSample", Transform(ent).Coordinates);
+        var sample = SpawnAttachedTo("WGXenoBloodSample", Transform(ent).Coordinates);
         if (record != null)
             Comp<WGXenoHeartComponent>(sample).Caste = $"blood-{record.Caste}";
         if (ent.Comp.Immature)

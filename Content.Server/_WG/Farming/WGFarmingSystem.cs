@@ -24,7 +24,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.Farming;
 
 /// <summary>Botany's growth, reworked after Stardew and RimWorld, for every plant holder.</summary>
-public sealed class WGFarmingSystem : EntitySystem
+public sealed partial class WGFarmingSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

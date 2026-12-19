@@ -94,10 +94,10 @@ public sealed class ShipAccessOwnerTest
         EntityUid door = default, captain = default, captainCard = default, stranger = default, voucher = default;
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             (captain, captainCard) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             (stranger, _) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Ben Ortiz", 2);
-            voucher = entMan.SpawnEntity(VoucherProto, map.GridCoords);
+            voucher = entMan.SpawnAttachedTo(VoucherProto, map.GridCoords);
             ShipAccessTest.GiveDeed(entMan, voucher, grid);
             Assert.That(hands.TryPickupAnyHand(captain, voucher), Is.True, "Precondition: the captain holds the voucher.");
             entMan.EventBus.RaiseEvent(EventSource.Local, new ShipyardShuttlePurchaseEvent(grid, captain));
@@ -153,7 +153,7 @@ public sealed class ShipAccessOwnerTest
         EntityUid door = default, stranger = default;
         await server.WaitAssertion(() =>
         {
-            door = entMan.SpawnEntity(DoorProto, map.GridCoords);
+            door = entMan.SpawnAttachedTo(DoorProto, map.GridCoords);
             (stranger, _) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Ben Ortiz", 2);
             var vessel = server.ProtoMan.EnumeratePrototypes<VesselPrototype>().First(v => !v.Abstract);
 
@@ -173,7 +173,7 @@ public sealed class ShipAccessOwnerTest
         var body = await Attach(pair, session, HumanProto, map.GridCoords, "Ada Vance");
         await server.WaitPost(() =>
         {
-            var card = entMan.SpawnEntity(CardProto, map.GridCoords);
+            var card = entMan.SpawnAttachedTo(CardProto, map.GridCoords);
             entMan.EnsureComponent<StationRecordKeyStorageComponent>(card);
             entMan.System<StationRecordKeyStorageSystem>().AssignKey(card, new StationRecordKey(1, map.MapUid));
             Assert.That(entMan.System<InventorySystem>().TryEquip(body, card, "id", force: true), Is.True, "Precondition: the body wears the card.");
@@ -230,7 +230,7 @@ public sealed class ShipAccessOwnerTest
             if (entMan.System<SectorServiceSystem>().GetServiceEntity().Valid)
                 return;
 
-            host = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            host = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<StationSectorServiceHostComponent>(host.Value);
         });
 
@@ -392,7 +392,7 @@ public sealed class ShipAccessOwnerTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            body = entMan.SpawnEntity(proto, at);
+            body = entMan.SpawnAttachedTo(proto, at);
             entMan.System<MetaDataSystem>().SetEntityName(body, name);
             var mind = mindSys.CreateMind(session.UserId).Owner;
             mindSys.TransferTo(mind, body);

@@ -413,7 +413,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     private EntityUid? SpawnNear(EntProtoId proto, Entity<MapGridComponent> grid, Vector2i centre, int min, int max, bool anchored = true)
     {
         return FreeTileNear(grid, centre, min, max, anchored) is { } tile
-            ? Spawn(proto, _map.GridTileToLocal(grid, grid.Comp, tile))
+            ? SpawnAttachedTo(proto, _map.GridTileToLocal(grid, grid.Comp, tile))
             : null;
     }
 
@@ -448,7 +448,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
         if (_stairs.IsNearOpening(grid.Owner, tile))
             return false;
 
-        var standing = _map.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+        var standing = _map.GetAnchoredEntities(grid, grid.Comp, tile);
         while (standing.MoveNext(out var other))
         {
             if (other is { } uid && !HasComp<XenoWeedsComponent>(uid))
@@ -462,7 +462,7 @@ public sealed partial class WGWildHiveSystem : EntitySystem
     {
         for (var i = 0; i < count; i++)
         {
-            Spawn(proto, coords.Offset(_random.NextVector2(0.4f)));
+            SpawnAttachedTo(proto, coords.Offset(_random.NextVector2(0.4f)));
         }
     }
 

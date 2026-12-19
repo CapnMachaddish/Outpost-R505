@@ -97,7 +97,7 @@ public sealed partial class NumobSystem : EntitySystem
     private EntityQuery<MobSensesComponent> _sensesQuery;
 
     /// <summary>How many living mobs run numob.</summary>
-    public int Count { get; private set; }
+    public new int Count { get; private set; }
 
     /// <summary>
     /// Whether any numob work is needed: at least one living mob runs it, with the cvar on or in a family that
@@ -311,7 +311,7 @@ public sealed partial class NumobSystem : EntitySystem
     private string? PrototypeRoot(EntityUid uid)
     {
         return MetaData(uid).EntityPrototype is { } prototype
-               && prototype.TryGetComponent<HTNComponent>(out var original, _factory)
+               && prototype.TryComp<HTNComponent>(out var original, _factory)
             ? original.RootTask.Task
             : null;
     }
@@ -697,7 +697,7 @@ public sealed partial class NumobSystem : EntitySystem
     /// <summary>Copies a registry entry's data fields onto the mob's component of that name, keeping its runtime state.</summary>
     private void CopyOnto(EntityUid uid, string name, EntityPrototype.ComponentRegistryEntry entry)
     {
-        if (!EntityManager.TryGetComponent(uid, _factory.GetRegistration(name).Type, out var existing))
+        if (!TryComp(uid, _factory.GetRegistration(name).Type, out var existing))
             return;
 
         object? target = existing;
@@ -1176,7 +1176,7 @@ public sealed partial class NumobSystem : EntitySystem
     private static readonly string[] DecisionNames = Enum.GetNames<MobDecisionKind>();
 
     /// <summary>Records one of numob's own decisions in the mob's log and counts it.</summary>
-    public void Log(EntityUid uid, MobDecisionKind kind, MapCoordinates? position = null, float score = 0f)
+    public new void Log(EntityUid uid, MobDecisionKind kind, MapCoordinates? position = null, float score = 0f)
     {
         if (_trace && TryComp<NumobComponent>(uid, out var ai))
             TraceDecision((uid, ai), kind, position, score);
@@ -1187,7 +1187,7 @@ public sealed partial class NumobSystem : EntitySystem
     /// Records a decision another module names in the mob's log and counts it, while
     /// <see cref="NumobCVars.NumobDecisionLog"/> is on.
     /// </summary>
-    public void Log(EntityUid uid, string kind, MapCoordinates? position = null, float score = 0f)
+    public new void Log(EntityUid uid, string kind, MapCoordinates? position = null, float score = 0f)
     {
         if (!_decisionLog || !TryComp<NumobComponent>(uid, out var ai))
             return;
@@ -1262,7 +1262,7 @@ public sealed partial class NumobSystem : EntitySystem
         foreach (var tile in MobHazardSystem.TilesOutward(origin, range))
         {
             if (_map.TryGetTileRef(grid, gridComp, tile, out var tileRef) && !tileRef.Tile.IsEmpty
-                || _map.GetAnchoredEntitiesEnumerator(grid, gridComp, tile).MoveNext(out _))
+                || _map.GetAnchoredEntities(grid, gridComp, tile).MoveNext(out _))
                 continue;
 
             open = _map.GridTileToLocal(grid, gridComp, tile);

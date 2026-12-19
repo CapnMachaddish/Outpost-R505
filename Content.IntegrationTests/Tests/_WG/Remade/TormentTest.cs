@@ -68,7 +68,7 @@ public sealed class TormentTest
             observer.Plays.Clear();
             LayDeck(pair, map);
             crewman = SpawnCrewman(pair, At(map, 0, 0));
-            door = entMan.SpawnEntity("Airlock", At(map, 4, 0));
+            door = entMan.SpawnAttachedTo("Airlock", At(map, 4, 0));
             entMan.GetComponent<ApcPowerReceiverComponent>(door).NeedsPower = false;
         });
         await pair.RunTicksSync(30);

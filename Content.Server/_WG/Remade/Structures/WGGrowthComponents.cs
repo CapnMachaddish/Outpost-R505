@@ -274,7 +274,7 @@ public sealed partial class WGHarvesterComponent : Component
     public TimeSpan? ActiveAt;
 
     [ViewVariables]
-    public bool Running;
+    public new bool Running;
 
     /// <summary>Biomass a second at the last count.</summary>
     [ViewVariables]

@@ -2973,7 +2973,7 @@ namespace Content.Client._WG.DoomArcade.Engine.Video
 
 
 
-        private class ClipRange
+        private sealed class ClipRange
         {
             public int First;
             public int Last;
@@ -2985,7 +2985,7 @@ namespace Content.Client._WG.DoomArcade.Engine.Video
             }
         }
 
-        private class VisWallRange
+        private sealed class VisWallRange
         {
             public Seg Seg;
 
@@ -3018,6 +3018,7 @@ namespace Content.Client._WG.DoomArcade.Engine.Video
             Both = 3
         }
 
+        [Virtual]
         private class VisSprite
         {
             public int X1;
@@ -3048,7 +3049,7 @@ namespace Content.Client._WG.DoomArcade.Engine.Video
             public MobjFlags MobjFlags;
         }
 
-        private class VisSpriteComparer : IComparer<VisSprite>
+        private sealed class VisSpriteComparer : IComparer<VisSprite>
         {
             public int Compare(VisSprite x, VisSprite y)
             {

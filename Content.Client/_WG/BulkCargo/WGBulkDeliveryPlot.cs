@@ -21,10 +21,10 @@ namespace Content.Client._WG.BulkCargo;
 /// The delivery tab's live plot: the ship around the chosen zone drawn as simplified hull tiles, the zone boxed in
 /// amber, its free tiles faint, and crates filling in as small squares, one per arrival.
 /// </summary>
-public sealed class WGBulkDeliveryPlot : Control
+public sealed partial class WGBulkDeliveryPlot : Control
 {
     /// <summary>Tiles of ship drawn around the zone.</summary>
-    private const int Margin = 4;
+    private new const int Margin = 4;
 
     /// <summary>Pixels kept clear of the plot's edges.</summary>
     private const float Edge = 16f;

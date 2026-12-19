@@ -41,7 +41,7 @@ public sealed class WGCodaHazardTest
             var remade = entities.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype is { } proto && hunters.Contains(proto.ID));
             Assert.That(remade, Is.GreaterThanOrEqualTo(2));
 
-            var wall = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid, new Vector2(3.5f, 0.5f)));
+            var wall = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid, new Vector2(3.5f, 0.5f)));
             for (var i = 0; i < 40; i++)
             {
                 hazards.RotNow(grid, 1f, profile);
@@ -83,10 +83,10 @@ public sealed class WGCodaHazardTest
                 maps.SetTile(map.Grid, new Vector2i(x, 0), floor);
             }
 
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
-            apc = entities.SpawnEntity("APCBasic", map.GridCoords.Offset(new Vector2(2f, 0f)));
-            door = entities.SpawnEntity("AirlockGlass", map.GridCoords.Offset(new Vector2(-2f, 0f)));
+            apc = entities.SpawnAttachedTo("APCBasic", map.GridCoords.Offset(new Vector2(2f, 0f)));
+            door = entities.SpawnAttachedTo("AirlockGlass", map.GridCoords.Offset(new Vector2(-2f, 0f)));
             // No APC feeds it here; a powered door is what the fault acts on.
             entities.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(door).NeedsPower = false;
         });
@@ -158,7 +158,7 @@ public sealed class WGCodaHazardTest
             maps.SetTile(map.Grid, new Vector2i(12, 2), floor);
             tilesBefore = maps.GetAllTiles(map.Grid, gridComp).Count();
 
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
         });
 

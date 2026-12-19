@@ -11,7 +11,7 @@ namespace Content.Server._WG.ShipCommand;
 /// A commanded ship's staff-controlled shield generator: only the staff list and up may open it, and they may set the
 /// field to any strength. Power at full load stays the same, and the field takes as long to refill, at any strength.
 /// </summary>
-public sealed class WGShipShieldControlSystem : EntitySystem
+public sealed partial class WGShipShieldControlSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private WGShipCommandSystem _command = default!;

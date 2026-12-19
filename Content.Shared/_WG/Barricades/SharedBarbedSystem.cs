@@ -150,7 +150,7 @@ public abstract partial class SharedBarbedSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        Spawn(ent.Comp.Spawn, _transform.GetMoverCoordinates(ent));
+        SpawnAttachedTo(ent.Comp.Spawn, _transform.GetMoverCoordinates(ent));
     }
 
     private void OnDoorStateChanged(Entity<BarbedComponent> ent, ref DoorStateChangedEvent args)

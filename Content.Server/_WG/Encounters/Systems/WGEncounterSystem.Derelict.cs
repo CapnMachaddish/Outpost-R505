@@ -26,7 +26,7 @@ public sealed partial class WGEncounterSystem
 
         if (derelict.King is { } kingId)
         {
-            var king = Spawn(kingId, tiles[0]);
+            var king = SpawnAttachedTo(kingId, tiles[0]);
             var drop = EnsureComp<WGSalvageClaimDropComponent>(king);
             drop.Ship = state.Grid;
             drop.Claim = derelict.Claim;
@@ -36,13 +36,13 @@ public sealed partial class WGEncounterSystem
 
         for (var i = 0; i < derelict.Dwellers && derelict.DwellerPool.Count > 0; i++)
         {
-            Spawn(_random.Pick(derelict.DwellerPool), _random.Pick(tiles));
+            SpawnAttachedTo(_random.Pick(derelict.DwellerPool), _random.Pick(tiles));
         }
 
         for (var i = 0; i < derelict.Debris && derelict.DebrisPool.Count > 0; i++)
         {
             var at = _random.Pick(tiles);
-            Spawn(_random.Pick(derelict.DebrisPool), new EntityCoordinates(at.EntityId, at.Position + _random.NextVector2(0.35f)));
+            SpawnAttachedTo(_random.Pick(derelict.DebrisPool), new EntityCoordinates(at.EntityId, at.Position + _random.NextVector2(0.35f)));
         }
     }
 

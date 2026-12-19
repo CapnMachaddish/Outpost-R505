@@ -67,7 +67,7 @@ public sealed partial class WGUnstuckSystem
     /// <summary>Whether a wall, window, door or the like is anchored on the tile and would stop the body.</summary>
     private bool HasWall(Frame frame, Entity<MapGridComponent> grid, Vector2i indices)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid.Comp, indices);
+        var anchored = _map.GetAnchoredEntities(grid, grid.Comp, indices);
         while (anchored.MoveNext(out var uid))
         {
             if (Blocks(frame, uid.Value, WallLayers))

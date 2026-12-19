@@ -37,14 +37,14 @@ public sealed class WolfmedEmpTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var graph = entities.System<SharedBodySystem>();
-            ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            cyborg = entities.SpawnEntity("MobHuman", map.GridCoords);
+            ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            cyborg = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var torso = graph.GetBodyChildrenOfType(cyborg, BodyPartType.Torso).Single().Id;
             var old = graph.GetBodyChildrenOfType(cyborg, BodyPartType.Leg, symmetry: BodyPartSymmetry.Left).Single().Id;
             Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(old), Is.True);
-            leg = entities.SpawnEntity("SpeedLeftLeg", map.GridCoords);
+            leg = entities.SpawnAttachedTo("SpeedLeftLeg", map.GridCoords);
             Assert.That(graph.AttachPart(torso, "left leg", leg), Is.True);
 
             entities.System<SharedEmpSystem>().EmpPulse(map.GridCoords, 3f, 10000f, System.TimeSpan.FromSeconds(5));
@@ -88,16 +88,16 @@ public sealed class WolfmedEmpTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var graph = SEntMan.System<SharedBodySystem>();
-            var cyborg = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var cyborg = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = graph.GetBodyChildrenOfType(cyborg, BodyPartType.Torso).Single().Id;
             var old = graph.GetBodyChildrenOfType(cyborg, BodyPartType.Leg, symmetry: BodyPartSymmetry.Left).Single().Id;
             Assert.That(SEntMan.System<WolfmedBodySystem>().TryDetachPart(old), Is.True);
-            leg = SEntMan.SpawnEntity("SpeedLeftLeg", map.GridCoords);
+            leg = SEntMan.SpawnAttachedTo("SpeedLeftLeg", map.GridCoords);
             Assert.That(graph.AttachPart(torso, "left leg", leg), Is.True);
 
             var flesh = graph.GetBodyOrgans(cyborg).Single(organ => organ.Component.SlotId == "heart").Id;
             Assert.That(graph.RemoveOrgan(flesh), Is.True);
-            heart = SEntMan.SpawnEntity("OrganHeartTSFShunt", map.GridCoords);
+            heart = SEntMan.SpawnAttachedTo("OrganHeartTSFShunt", map.GridCoords);
             Assert.That(graph.InsertOrgan(torso, heart, "heart"), Is.True);
         });
 

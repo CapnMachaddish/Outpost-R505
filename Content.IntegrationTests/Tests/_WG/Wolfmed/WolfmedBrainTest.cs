@@ -54,7 +54,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         {
             var life = entities.System<WolfmedLifeSystem>();
             var mobState = entities.System<MobStateSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             life.Tick(body, 1f);
             Assert.That(life.InArrest(body), Is.False, "a healthy body started in arrest.");
@@ -102,7 +102,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         {
             var life = entities.System<WolfmedLifeSystem>();
             var graph = entities.System<SharedBodySystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var heart = Organ<HeartComponent>(entities, body);
             var torso = graph.GetBodyChildrenOfType(body, BodyPartType.Torso).First().Id;
@@ -134,7 +134,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var life = entities.System<WolfmedLifeSystem>();
-            untreated = entities.SpawnEntity("MobHuman", map.GridCoords);
+            untreated = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(life.StartArrest(untreated, "test"), Is.True);
 
             // 180 s of a stopped heart is the whole tank (playtest 5; was 120).
@@ -146,7 +146,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
                 "the brain was destroyed inside the first three minutes.");
 
             // Under CPR the same wall time barely moves it.
-            var cpr = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var cpr = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(life.StartArrest(cpr, "test"), Is.True);
             Assert.That(entities.System<WolfmedRevivalSystem>().StartCpr(cpr, TimeSpan.FromMinutes(30)), Is.True);
             Run(life, cpr, 180);
@@ -157,7 +157,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
             });
 
             // Cold is even better: a tenth of the drain below 20 C.
-            var cold = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var cold = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.GetComponent<TemperatureComponent>(cold).CurrentTemperature = 280f;
             Assert.That(life.StartArrest(cold, "test"), Is.True);
             Run(life, cold, 180);
@@ -208,7 +208,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var life = entities.System<WolfmedLifeSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var brain = life.GetBrainOrgan(body);
             Assert.That(brain, Is.Not.Null);
             entities.System<OrganHealthSystem>().SetHealth(brain!.Value, FixedPoint2.Zero);
@@ -282,7 +282,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.System<WolfmedLifeSystem>().GetBrainOrgan(body), Is.Not.Null);
             Assert.Multiple(() =>
             {
@@ -308,7 +308,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var stale = entities.EnsureComponent<Content.Shared._WG.Wolfmed.Wounds.WolfmedConcussionComponent>(body);
             stale.Stutter = true;
             stale.Blur = 2f;
@@ -337,7 +337,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         {
             var life = entities.System<WolfmedLifeSystem>();
             var revival = entities.System<WolfmedRevivalSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Bleed(entities, body, 0.2f);
             life.Tick(body, 1f);
             Assert.That(life.InArrest(body), Is.True);
@@ -351,7 +351,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
             var text = revival.LocalizeLine(body, line);
             Assert.That(text, Does.Contain("≈ 45 u").And.Contain("≈ 120 u"), $"the refusal names no units: {text}");
 
-            var healthy = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var healthy = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(revival.TryDefibrillate(healthy, out var pulse), Is.False, "the paddles restarted a beating heart.");
             Assert.That(pulse, Is.EqualTo(WolfmedRevivalSystem.PulsePresent));
             revival.ForcedRoll = null;
@@ -372,7 +372,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
             var graph = entities.System<SharedBodySystem>();
             var mobState = entities.System<MobStateSystem>();
 
-            var debrained = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var debrained = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var brain = entities.System<WolfmedLifeSystem>().GetBrainOrgan(debrained);
             Assert.That(brain, Is.Not.Null);
             Assert.That(graph.RemoveOrgan(brain!.Value), Is.True);
@@ -396,7 +396,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedBrainlessBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedBrainlessBody", map.GridCoords);
             var life = entities.System<WolfmedLifeSystem>();
             for (var second = 0; second < 30; second++)
                 life.Tick(body, 10f);
@@ -438,7 +438,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         {
             var life = entities.System<WolfmedLifeSystem>();
             scenario.SetAir(map.MapUid, true);
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             entities.System<DamageableSystem>().TryChangeDamage(body, Spec("Asphyxiation", 150), ignoreResistances: true);
             Run(life, body, 60);
@@ -498,7 +498,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var life = entities.System<WolfmedLifeSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(life.StartArrest(body, "test"), Is.True);
             Run(life, body, 200);
 
@@ -525,7 +525,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var organs = entities.System<OrganHealthSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var damaged = entities.System<SharedBodySystem>().GetBodyOrgans(body)
                 .Where(organ => entities.HasComponent<WolfmedOrganComponent>(organ.Id))
                 .Select(organ => (organ.Id, Health: entities.GetComponent<WolfmedOrganComponent>(organ.Id)))
@@ -568,7 +568,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
             var graph = entities.System<SharedBodySystem>();
             var shutdown = entities.System<WolfmedShutdownSystem>();
             var life = entities.System<WolfmedLifeSystem>();
-            ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             Assert.That(shutdown.IsMechanical(ipc), Is.True, "the IPC fixture is not mechanical.");
             Assert.That(life.GetBrain(ipc), Is.Null, "a chassis is running an oxygenation clock.");
@@ -639,7 +639,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
         {
             var life = entities.System<WolfmedLifeSystem>();
             var graph = entities.System<SharedBodySystem>();
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             Assert.That(life.GetBrain(ipc), Is.Null, "the chassis fixture runs an oxygenation clock.");
 
             var pump = Organ<HeartComponent>(entities, ipc);
@@ -678,7 +678,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
             var life = entities.System<WolfmedLifeSystem>();
             var mobState = entities.System<MobStateSystem>();
 
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             Assert.That(life.HasBrain(ipc), Is.True, "the chassis fixture has no positronic brain.");
             Assert.That(amputation.TryAmputate(ipc, Part(entities, ipc, BodyPartType.Head)), Is.True);
 
@@ -690,7 +690,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
             });
 
             // The control: flesh dies on the brain leaving with the head, and still must.
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(amputation.TryAmputate(human, Part(entities, human, BodyPartType.Head)), Is.True);
             Assert.Multiple(() =>
             {
@@ -715,7 +715,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
 
         await server.WaitPost(() =>
         {
-            ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var gibs = entities.System<BodySystem>().GibPart(Part(entities, ipc, BodyPartType.Head));
             Assert.That(gibs, Is.Not.Empty, "the head did not gib.");
         });
@@ -744,7 +744,7 @@ public sealed class WolfmedBrainTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var brain = Organ<BrainComponent>(entities, ipc);
 
             Assert.That(entities.System<SharedBodySystem>().RemoveOrgan(brain), Is.True);

@@ -49,12 +49,12 @@ public sealed partial class WGLockOnSystem
         {
             if (uid == console ||
                 TerminatingOrDeleted(uid) ||
-                !EntityManager.EntityExists(uid) ||
+                !Exists(uid) ||
                 HasComp<MapComponent>(uid) ||
                 HasComp<GhostComponent>(uid))
                 continue;
 
-            if (!TryComp<TransformComponent>(uid, out var xform) || xform.MapID != point.MapId)
+            if (!TryComp(uid, out TransformComponent? xform) || xform.MapID != point.MapId)
                 continue;
 
             // Everything aboard the ship doing the locking is off limits, including its own hull.
@@ -97,7 +97,7 @@ public sealed partial class WGLockOnSystem
 
         foreach (var grid in grids)
         {
-            if (grid == ship || TerminatingOrDeleted(grid) || !EntityManager.EntityExists(grid))
+            if (grid == ship || TerminatingOrDeleted(grid) || !Exists(grid))
                 continue;
 
             var distance = ContactDistance(grid, point.Position);

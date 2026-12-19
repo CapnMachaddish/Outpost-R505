@@ -39,7 +39,7 @@ public sealed class WGLatticeFtlTest
             Assert.That(reason, Is.EqualTo(Robust.Shared.Localization.Loc.GetString("wg-lattice-ftl-dead")), "the ship was refused for something other than the Lattice.");
 
             // With a drive aboard, the band is what stops it.
-            entities.SpawnEntity("WGFtlDriveUnrestricted", map.GridCoords);
+            entities.SpawnAttachedTo("WGFtlDriveUnrestricted", map.GridCoords);
             var drift = entities.EnsureComponent<WGDriftComponent>(map.Grid);
             drift.NoFtl = true;
             Assert.That(shuttles.GetFtlDriveStatus(map.Grid), Is.EqualTo(WGFtlDriveStatus.Unmoored));

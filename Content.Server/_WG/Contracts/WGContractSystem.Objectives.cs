@@ -334,7 +334,7 @@ public sealed partial class WGContractSystem
     public bool FlatpackFits(EntProtoId wanted, EntProtoId machine)
     {
         if (!_proto.TryIndex(wanted, out var wantedProto)
-            || !wantedProto.TryGetComponent<FlatpackComponent>(out var wantedPack, _factory)
+            || !wantedProto.TryComp<FlatpackComponent>(out var wantedPack, _factory)
             || wantedPack.Entity is not { } target)
             return false;
 
@@ -368,13 +368,13 @@ public sealed partial class WGContractSystem
     private bool NonLethalRound(EntProtoId round)
     {
         return _proto.TryIndex(round, out var proto)
-               && (proto.TryGetComponent<TagComponent>(out var tags, _factory) && _tags.HasTag(tags, NonLethalAmmo)
-                   || proto.TryGetComponent<CartridgeAmmoComponent>(out var cartridge, _factory) && NonLethalShot(cartridge.Prototype));
+               && (proto.TryComp<TagComponent>(out var tags, _factory) && _tags.HasTag(tags, NonLethalAmmo)
+                   || proto.TryComp<CartridgeAmmoComponent>(out var cartridge, _factory) && NonLethalShot(cartridge.Prototype));
     }
 
     private bool NonLethalShot(EntProtoId shot)
     {
-        return _proto.TryIndex(shot, out var proto) && proto.TryGetComponent<TagComponent>(out var tags, _factory)
+        return _proto.TryIndex(shot, out var proto) && proto.TryComp<TagComponent>(out var tags, _factory)
                && _tags.HasTag(tags, NonLethalAmmo);
     }
 
@@ -421,7 +421,7 @@ public sealed partial class WGContractSystem
                     if ((contract.Origin is { } origin ? Anchor(origin) : BoardDrop(board)) is not { } coords)
                         return false;
 
-                    var package = Spawn(courier.Package, coords);
+                    var package = SpawnAttachedTo(courier.Package, coords);
                     if (PrivateJob(contract))
                         EnsureComp<Content.Shared.Contraband.ContrabandComponent>(package);
                     Track(contract, package);
@@ -436,7 +436,7 @@ public sealed partial class WGContractSystem
                 if (BoardDrop(board) is not { } coords)
                     return false;
 
-                var crate = Spawn(supply.Crate, coords);
+                var crate = SpawnAttachedTo(supply.Crate, coords);
                 Track(contract, crate);
                 _meta.SetEntityName(crate, Loc.GetString("wg-contract-crate-name", ("id", contract.Id),
                     ("destination", StationName(contract.Destination))));
@@ -473,7 +473,7 @@ public sealed partial class WGContractSystem
 
                 for (var i = 0; i < Math.Max(1, contract.Count) && FreeTile(grid, contract.SiteBounds) is { } tile; i++)
                 {
-                    Track(contract, Spawn(recovery.Item, tile));
+                    Track(contract, SpawnAttachedTo(recovery.Item, tile));
                 }
 
                 if (contract.Items.Count == 0)
@@ -599,7 +599,7 @@ public sealed partial class WGContractSystem
                 if (contract.PlanetSite != null)
                     PlaceNative(contract, grid, spawn.Entity);
                 else if (FreeTile(grid) is { } tile)
-                    Spawn(spawn.Entity, tile);
+                    SpawnAttachedTo(spawn.Entity, tile);
             }
         }
     }
@@ -1287,7 +1287,7 @@ public sealed partial class WGContractSystem
 
     private bool HasDoor(Entity<MapGridComponent> grid, Vector2i index)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid.Comp, index);
+        var anchored = _map.GetAnchoredEntities(grid, grid.Comp, index);
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<Content.Shared.Doors.Components.DoorComponent>(uid))

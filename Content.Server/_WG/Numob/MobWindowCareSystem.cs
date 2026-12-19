@@ -81,7 +81,7 @@ public sealed partial class MobWindowCareSystem : EntitySystem
                 continue;
 
             var tile = _map.LocalToTile(node.GraphUid, grid, node.Coordinates);
-            var anchored = _map.GetAnchoredEntitiesEnumerator(node.GraphUid, grid, tile);
+            var anchored = _map.GetAnchoredEntities(node.GraphUid, grid, tile);
             while (anchored.MoveNext(out var ent))
             {
                 if (IsVentingWindow(ent.Value))

@@ -77,7 +77,7 @@ public sealed class CargoReadoutTest
         await server.WaitAssertion(() =>
         {
             ship = CargoDeck.Create(entMan, map, new Vector2(30f, 0f));
-            ballast = entMan.SpawnEntity(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
+            ballast = entMan.SpawnAttachedTo(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
             SetTonnes(entMan, profile, ballast, tonnes);
         });
 
@@ -142,7 +142,7 @@ public sealed class CargoReadoutTest
         await server.WaitAssertion(() =>
         {
             ship = CargoDeck.Create(entMan, map, new Vector2(30f, 0f));
-            helm = entMan.SpawnEntity(Helm, new EntityCoordinates(ship, 5.5f, 5.5f));
+            helm = entMan.SpawnAttachedTo(Helm, new EntityCoordinates(ship, 5.5f, 5.5f));
         });
 
         await pair.RunTicksSync(90);
@@ -163,7 +163,7 @@ public sealed class CargoReadoutTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entMan.HasComponent<WGCargoHelmComponent>(helm), Is.False, "An empty ship's helm has no readout.");
-            ballast = entMan.SpawnEntity(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
+            ballast = entMan.SpawnAttachedTo(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
         });
 
         await Step(between, new[] { 0 }, "Below the first band, it warns.");
@@ -204,10 +204,10 @@ public sealed class CargoReadoutTest
         await server.WaitAssertion(() =>
         {
             ship = CargoDeck.Create(entMan, map, new Vector2(30f, 0f));
-            helm = entMan.SpawnEntity(Helm, new EntityCoordinates(ship, 5.5f, 5.5f));
+            helm = entMan.SpawnAttachedTo(Helm, new EntityCoordinates(ship, 5.5f, 5.5f));
             for (var i = 0; i < 3; i++)
             {
-                crates.Add(entMan.SpawnEntity("TradeGoodMetals", new EntityCoordinates(ship, 1.5f + i * 2, 2.5f)));
+                crates.Add(entMan.SpawnAttachedTo("TradeGoodMetals", new EntityCoordinates(ship, 1.5f + i * 2, 2.5f)));
             }
         });
 
@@ -235,7 +235,7 @@ public sealed class CargoReadoutTest
             Assert.That(entMan.HasComponent<WGCargoReadoutComponent>(ship), Is.False, "An unloaded ship shows no gauge.");
             Assert.That(entMan.HasComponent<WGCargoHelmComponent>(helm), Is.False);
 
-            ballast = entMan.SpawnEntity(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
+            ballast = entMan.SpawnAttachedTo(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
             SetTonnes(entMan, profile, ballast, WGCargoReadoutComponent.ShownLoad / 2f);
         });
 
@@ -324,8 +324,8 @@ public sealed class CargoReadoutTest
         await server.WaitAssertion(() =>
         {
             ship = CargoDeck.Create(entMan, map, new Vector2(30f, 0f));
-            helm = entMan.SpawnEntity(Helm, new EntityCoordinates(ship, 5.5f, 5.5f));
-            pilot = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ship, 4.5f, 5.5f));
+            helm = entMan.SpawnAttachedTo(Helm, new EntityCoordinates(ship, 5.5f, 5.5f));
+            pilot = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 4.5f, 5.5f));
             entMan.System<SharedGodmodeSystem>().EnableGodmode(pilot);
             server.PlayerMan.SetAttachedEntity(pair.Player!, pilot);
             Board();
@@ -335,7 +335,7 @@ public sealed class CargoReadoutTest
 
         await Step(() =>
         {
-            ballast = entMan.SpawnEntity(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
+            ballast = entMan.SpawnAttachedTo(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
             SetTonnes(entMan, profile, ballast, LoadFor(entMan, profile, ship, below));
         }, 1, 0, "Crossing every band in one sweep warns once.");
 
@@ -392,7 +392,7 @@ public sealed class CargoReadoutTest
             empty = Thrust();
             Assert.That(empty, Is.GreaterThan(0f));
 
-            var ballast = entMan.SpawnEntity(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
+            var ballast = entMan.SpawnAttachedTo(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
             SetTonnes(entMan, profile, ballast, LoadFor(entMan, profile, ship, 0.7f));
         });
 
@@ -427,7 +427,7 @@ public sealed class CargoReadoutTest
         {
             ship = CargoDeck.Create(entMan, map, new Vector2(30f, 0f));
             entMan.EnsureComponent<WGEncounterGridComponent>(ship);
-            var ballast = entMan.SpawnEntity(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
+            var ballast = entMan.SpawnAttachedTo(Ballast, new EntityCoordinates(ship, 2.5f, 2.5f));
             SetTonnes(entMan, profile, ballast, tonnes);
         });
 

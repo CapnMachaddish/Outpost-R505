@@ -15,7 +15,7 @@ namespace Content.Client._WG.Branding.UiBranding;
 /// window opts in: every frame it checks each open window, popped-out ones included, and restores either mark if
 /// something removed, hid, reordered or faded it.
 /// </summary>
-public sealed class WGBrandingUIController : UIController
+public sealed partial class WGBrandingUIController : UIController
 {
     [Dependency] private IResourceCache _cache = default!;
 

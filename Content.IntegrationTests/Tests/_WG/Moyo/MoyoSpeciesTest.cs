@@ -94,7 +94,7 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -144,7 +144,7 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -191,8 +191,8 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default, human = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -230,7 +230,7 @@ public sealed class MoyoSpeciesTest
         EntityUid moyo = default;
         await server.WaitAssertion(() =>
         {
-            moyo = entMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = entMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await pair.RunSeconds(15);
 
@@ -266,7 +266,7 @@ public sealed class MoyoSpeciesTest
         {
             foreach (var proto in Spawnable)
             {
-                var uid = entMan.SpawnEntity(proto, map.GridCoords);
+                var uid = entMan.SpawnAttachedTo(proto, map.GridCoords);
                 Assert.That(entMan.EntityExists(uid), $"{proto} did not spawn.");
             }
         });

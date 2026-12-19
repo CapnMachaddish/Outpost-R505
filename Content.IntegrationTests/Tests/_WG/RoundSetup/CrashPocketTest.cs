@@ -20,7 +20,7 @@ public sealed class CrashPocketTest
         await server.WaitAssertion(() =>
         {
             var crash = entMan.System<WGCrashScenarioSystem>();
-            var world = entMan.SpawnEntity(null, map.MapCoords);
+            var world = entMan.Spawn(null, map.MapCoords);
             Assert.That(crash.CanCrashOn(world), Is.True, "a world in the open sector can't be crashed on.");
             entMan.EnsureComponent<WGPocketComponent>(map.MapUid);
             Assert.That(crash.CanCrashOn(world), Is.False, "a world in a pocket can be crashed on.");

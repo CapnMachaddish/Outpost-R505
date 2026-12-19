@@ -28,7 +28,7 @@ namespace Content.Server._WG.TitleScreen;
 /// or pass on the clicks made on its own live preview, a few a second at most.
 /// Behind the admin API token, as the other lobby endpoints are.
 /// </remarks>
-public sealed class WGLetterSystem : EntitySystem
+public sealed partial class WGLetterSystem : EntitySystem
 {
     /// <summary>
     /// GET: the settings and the reactions. POST {"trigger": id} plays one now; {"press": {"letter", "reaction"}} clicks

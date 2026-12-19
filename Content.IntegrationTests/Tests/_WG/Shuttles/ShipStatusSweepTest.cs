@@ -44,10 +44,10 @@ public sealed class ShipStatusSweepTest
                 tiles.Add((new Vector2i(x, y), new Tile(1)));
             maps.SetTiles(grid.Owner, grid.Comp, tiles);
 
-            var console = em.SpawnEntity("ComputerShuttle", At(0, 0));
-            var a = em.SpawnEntity("WallSolid", At(1, 1));
-            var b = em.SpawnEntity("WallSolid", At(2, 1));
-            em.SpawnEntity("WallSolid", At(3, 1));
+            var console = em.SpawnAttachedTo("ComputerShuttle", At(0, 0));
+            var a = em.SpawnAttachedTo("WallSolid", At(1, 1));
+            var b = em.SpawnAttachedTo("WallSolid", At(2, 1));
+            em.SpawnAttachedTo("WallSolid", At(3, 1));
 
             var blunt = server.ProtoMan.Index<DamageTypePrototype>(BluntProto);
             damageSystem.TryChangeDamage(a, new DamageSpecifier(blunt, FixedPoint2.New(100)), ignoreResistances: true);

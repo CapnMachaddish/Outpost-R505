@@ -41,8 +41,8 @@ public sealed class TradeWarTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            var chute = entMan.SpawnEntity(TsfChute, map.GridCoords);
-            var pdv = entMan.SpawnEntity(null, map.GridCoords);
+            var chute = entMan.SpawnAttachedTo(TsfChute, map.GridCoords);
+            var pdv = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.AddComponent<CompanyComponent>(pdv).CompanyName = "PDV";
 
             // The war level lives on the sector service; a test map hosts one if the server has none.
@@ -59,13 +59,13 @@ public sealed class TradeWarTest
             Assert.That(hot.Amount, Is.GreaterThan(peace.Amount), "The TSF should pay a PDV seller more for ammunition in wartime.");
 
             // The TSF's own people get faction credits on top for a hauled war-goods crate.
-            var tsf = entMan.SpawnEntity(null, map.GridCoords);
+            var tsf = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.AddComponent<CompanyComponent>(tsf).CompanyName = "TSF";
             var mapSys = entMan.System<SharedMapSystem>();
             var far = mapSys.CreateGridEntity(map.MapId);
             mapSys.SetTile(far.Owner, far.Comp, Vector2i.Zero, map.Tile.Tile);
             entMan.System<SharedTransformSystem>().SetLocalPosition(far.Owner, new Vector2(5000f, 0f));
-            var crate = entMan.SpawnEntity(Ammo, new EntityCoordinates(far.Owner, 0.5f, 0.5f));
+            var crate = entMan.SpawnAttachedTo(Ammo, new EntityCoordinates(far.Owner, 0.5f, 0.5f));
             entMan.System<SharedTransformSystem>().SetCoordinates(crate, map.GridCoords);
             market.Sell(chute, crate, tsf);
 

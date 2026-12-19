@@ -57,7 +57,7 @@ public sealed class WolfmedArrestLooksDeadTest : WolfmedGameTest
         {
             var life = entities.System<WolfmedLifeSystem>();
             var mobState = entities.System<MobStateSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(life.StartArrest(body, "test"), Is.True);
 
@@ -89,8 +89,8 @@ public sealed class WolfmedArrestLooksDeadTest : WolfmedGameTest
             var consciousness = entities.System<WolfmedConsciousnessSystem>();
             var life = entities.System<WolfmedLifeSystem>();
 
-            breathing = entities.SpawnEntity("WolfmedTestGasper", map.GridCoords);
-            arrested = entities.SpawnEntity("WolfmedTestGasper", map.GridCoords);
+            breathing = entities.SpawnAttachedTo("WolfmedTestGasper", map.GridCoords);
+            arrested = entities.SpawnAttachedTo("WolfmedTestGasper", map.GridCoords);
 
             // Both unconscious on the airless test map. An unconscious wound host breathes since M1a, but
             // there is nothing here to breathe, so both stay under the threshold and the only difference
@@ -130,8 +130,8 @@ public sealed class WolfmedArrestLooksDeadTest : WolfmedGameTest
         {
             var look = entities.System<WolfmedVisualInspectionSystem>();
             var life = entities.System<WolfmedLifeSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var examiner = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var examiner = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             var before = Notes(look, body, examiner, detailed: true);
             Assert.That(before.Any(note => note.Contains("appears to be dead")), Is.False,

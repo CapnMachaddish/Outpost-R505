@@ -7,7 +7,7 @@ using Robust.Shared.Physics.Events;
 namespace Content.Server._WG.Weapons.Projectiles;
 
 /// <summary>Keeps wide-circle shrapnel from hitting through walls.</summary>
-public sealed class WGProximityShrapnelSystem : EntitySystem
+public sealed partial class WGProximityShrapnelSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

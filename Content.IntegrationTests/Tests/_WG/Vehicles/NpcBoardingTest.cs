@@ -49,8 +49,8 @@ public sealed class NpcBoardingTest
             gravity.Inherent = true;
             entMan.Dirty(map.Grid.Owner, gravity);
 
-            vehicle = entMan.SpawnEntity("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
-            player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, VehicleSpot + new Vector2(1f, 0f)));
+            vehicle = entMan.SpawnAttachedTo("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
+            player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, VehicleSpot + new Vector2(1f, 0f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         await server.WaitRunTicks(5);
@@ -66,7 +66,7 @@ public sealed class NpcBoardingTest
                 entMan.GetComponent<VehicleLockComponent>(vehicle).Locked = true;
 #pragma warning restore RA0002
             }
-            mugger = entMan.SpawnEntity("WGStrangerMugger", new EntityCoordinates(map.Grid.Owner, MuggerSpot));
+            mugger = entMan.SpawnAttachedTo("WGStrangerMugger", new EntityCoordinates(map.Grid.Owner, MuggerSpot));
         });
         await server.WaitRunTicks(2);
         await server.WaitPost(() =>
@@ -181,7 +181,7 @@ public sealed class NpcBoardingTest
             for (var x = -4; x < 16; x++)
             for (var y = -4; y < 16; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            vehicle = entMan.SpawnEntity("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
+            vehicle = entMan.SpawnAttachedTo("WGInteriorTestVehicle", new EntityCoordinates(map.Grid.Owner, VehicleSpot));
         });
         await server.WaitRunTicks(5);
         await server.WaitAssertion(() =>

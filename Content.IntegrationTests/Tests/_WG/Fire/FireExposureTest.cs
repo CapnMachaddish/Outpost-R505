@@ -44,9 +44,9 @@ public sealed class FireExposureTest
 
             var roof = entities.EnsureComponent<RoofComponent>(ground);
             server.System<SharedRoofSystem>().SetRoof((ground, grid, roof), new Vector2i(5, 0), true);
-            open = entities.SpawnEntity("ESTileFireStage4", new EntityCoordinates(ground, 0.5f, 0.5f));
-            covered = entities.SpawnEntity("ESTileFireStage4", new EntityCoordinates(ground, 5.5f, 0.5f));
-            human = entities.SpawnEntity("MobHuman", new EntityCoordinates(ground, 10.5f, 0.5f));
+            open = entities.SpawnAttachedTo("ESTileFireStage4", new EntityCoordinates(ground, 0.5f, 0.5f));
+            covered = entities.SpawnAttachedTo("ESTileFireStage4", new EntityCoordinates(ground, 5.5f, 0.5f));
+            human = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, 10.5f, 0.5f));
             server.System<FlammableSystem>().SetFireStacks(human, 5, ignite: true);
             server.System<SharedWolfWeatherSystem>().SetWeather(ground, "WGRainLight", null, 0);
         });
@@ -83,7 +83,7 @@ public sealed class FireExposureTest
             var grid = server.EntMan.GetComponent<MapGridComponent>(ground);
             var tile = new Tile(server.ResolveDependency<ITileDefinitionManager>()[FloorTile].TileId);
             server.System<SharedMapSystem>().SetTile(ground, grid, Vector2i.Zero, tile);
-            var fire = server.EntMan.SpawnEntity("ESTileFire", new EntityCoordinates(ground, 0.5f, 0.5f));
+            var fire = server.EntMan.SpawnAttachedTo("ESTileFire", new EntityCoordinates(ground, 0.5f, 0.5f));
             var comp = server.EntMan.GetComponent<ESTileFireComponent>(fire);
             var now = server.ResolveDependency<IGameTiming>().CurTime;
             Assert.That(comp.SmolderTime - now, Is.EqualTo(WGGroundFireSystem.Lifetime));
@@ -104,7 +104,7 @@ public sealed class FireExposureTest
         await server.WaitPost(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            fire = server.EntMan.SpawnEntity("ESTileFire", map.GridCoords);
+            fire = server.EntMan.SpawnAttachedTo("ESTileFire", map.GridCoords);
             var comp = server.EntMan.GetComponent<ESTileFireComponent>(fire);
             comp.SmolderDeleteFireChance = 0f;
             comp.SmolderTime = server.ResolveDependency<IGameTiming>().CurTime;
@@ -132,7 +132,7 @@ public sealed class FireExposureTest
         await server.WaitPost(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            human = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.System<FlammableSystem>().SetFireStacks(human, 1, ignite: true);
         });
 
@@ -159,8 +159,8 @@ public sealed class FireExposureTest
         await server.WaitPost(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
-            fire = entities.SpawnEntity("ESTileFire", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            fire = entities.SpawnAttachedTo("ESTileFire", map.GridCoords);
         });
 
         await RunWorldSeconds(pair, 8);

@@ -41,7 +41,7 @@ public sealed class MobCommandTest
         {
             var entMan = server.EntMan;
             var commands = entMan.System<MobCommandSystem>();
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             // Off the grid, so the point operator walks there directly instead of waiting on a path.
             point = new EntityCoordinates(map.MapUid, new Vector2(6f, 0f));
@@ -92,7 +92,7 @@ public sealed class MobCommandTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             var commands = entMan.System<MobCommandSystem>();
             Assert.That(commands.Command(mob, MobCommand.Hold(map.GridCoords, duration: TimeSpan.FromSeconds(0.2))));
@@ -123,7 +123,7 @@ public sealed class MobCommandTest
         EntityUid mob = default;
         await server.WaitAssertion(() =>
         {
-            mob = server.EntMan.SpawnEntity(Mob, map.GridCoords);
+            mob = server.EntMan.SpawnAttachedTo(Mob, map.GridCoords);
             server.EntMan.EnsureComponent<NumobComponent>(mob);
             Assert.That(commands.Command(mob, MobCommand.Hold(map.GridCoords,
                 duration: TimeSpan.FromSeconds(0.2), issuer: "patrol")));
@@ -153,8 +153,8 @@ public sealed class MobCommandTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
-            target = entMan.SpawnEntity(Mob, map.GridCoords.Offset(new Vector2(4f, 0f)));
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
+            target = entMan.SpawnAttachedTo(Mob, map.GridCoords.Offset(new Vector2(4f, 0f)));
             entMan.EnsureComponent<NumobComponent>(mob);
             var commands = entMan.System<MobCommandSystem>();
             var factions = entMan.System<NpcFactionSystem>();
@@ -195,14 +195,14 @@ public sealed class MobCommandTest
             var factions = entMan.System<NpcFactionSystem>();
 
             // Something to follow that isn't a mob.
-            follower = entMan.SpawnEntity(Mob, map.GridCoords);
+            follower = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(follower);
-            crate = entMan.SpawnEntity("CrateGenericSteel", map.GridCoords.Offset(new Vector2(2f, 0f)));
+            crate = entMan.SpawnAttachedTo("CrateGenericSteel", map.GridCoords.Offset(new Vector2(2f, 0f)));
             Assert.That(commands.Command(follower, MobCommand.Follow(crate)));
 
             // An attack target that hits back keeps its aggro once the order is called off.
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
-            var target = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(4f, 0f)));
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
+            var target = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(4f, 0f)));
             entMan.EnsureComponent<NumobComponent>(mob);
             Assert.That(commands.Command(mob, MobCommand.Attack(target)));
             var senses = entMan.System<MobSensesSystem>();
@@ -211,7 +211,7 @@ public sealed class MobCommandTest
             Assert.That(factions.GetHostiles(mob).ToList(), Does.Contain(target), "a target that hit the mob lost its aggro with the order");
 
             // One that never hit it doesn't.
-            var other = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(-4f, 0f)));
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(-4f, 0f)));
             Assert.That(commands.Command(mob, MobCommand.Attack(other)));
             commands.Clear(mob);
             Assert.That(factions.GetHostiles(mob).ToList(), Does.Not.Contain(other), "the order's aggro outlived it");
@@ -237,10 +237,10 @@ public sealed class MobCommandTest
         {
             var entMan = server.EntMan;
             var commands = entMan.System<MobCommandSystem>();
-            var plain = entMan.SpawnEntity(Mob, map.GridCoords);
+            var plain = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             Assert.That(commands.Command(plain, MobCommand.StandDown()), Is.False, "a mob without numob took a command");
 
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             Assert.That(commands.Command(mob, MobCommand.MoveTo(EntityCoordinates.Invalid)), Is.False, "a move to nowhere was taken");
             Assert.That(commands.Command(mob, MobCommand.StandDown(issuer: "test")));
@@ -270,7 +270,7 @@ public sealed class MobCommandTest
         {
             var entMan = server.EntMan;
             var commands = entMan.System<MobCommandSystem>();
-            var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             var point = new EntityCoordinates(map.MapUid, new Vector2(6f, 0f));
 
@@ -308,7 +308,7 @@ public sealed class MobCommandTest
             var entMan = server.EntMan;
             var commands = entMan.System<MobCommandSystem>();
             // A cavern person: a stock HTN tree with the numob command subtrees, and a family that never converts.
-            var person = entMan.SpawnEntity("WGMobLostSurveyor", map.GridCoords);
+            var person = entMan.SpawnAttachedTo("WGMobLostSurveyor", map.GridCoords);
             var point = new EntityCoordinates(map.MapUid, new Vector2(6f, 0f));
 
             Assert.That(entMan.HasComponent<NumobComponent>(person), Is.False, "Precondition: numob doesn't run him.");
@@ -336,7 +336,7 @@ public sealed class MobCommandTest
             cfg.SetCVar(NumobCVars.NumobEnabled, false);
             try
             {
-                var mob = entMan.SpawnEntity(Mob, map.GridCoords);
+                var mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
                 Assert.That(entMan.EnsureComponent<NumobComponent>(mob).Live, Is.False, "Precondition: numob is off for cows.");
                 Assert.That(entMan.System<MobCommandSystem>().Command(mob, MobCommand.StandDown()), Is.False,
                     "a mob on its stock root, which has no command branches, took a command it can't follow");
@@ -362,7 +362,7 @@ public sealed class MobCommandTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            mob = entMan.SpawnEntity(Mob, map.GridCoords);
+            mob = entMan.SpawnAttachedTo(Mob, map.GridCoords);
             entMan.EnsureComponent<NumobComponent>(mob);
             point = new EntityCoordinates(map.MapUid, new Vector2(6f, 0f));
             Assert.That(entMan.System<MobCommandSystem>().Command(mob, MobCommand.Hold(point)));

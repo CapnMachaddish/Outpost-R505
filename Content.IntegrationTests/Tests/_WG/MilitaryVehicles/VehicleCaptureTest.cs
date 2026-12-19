@@ -114,10 +114,10 @@ public sealed class VehicleCaptureTest
             for (var y = -8; y < 16; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            vehicle = entMan.SpawnEntity(Vehicle, new EntityCoordinates(map.Grid.Owner, new Vector2(5.5f, 5.5f)));
+            vehicle = entMan.SpawnAttachedTo(Vehicle, new EntityCoordinates(map.Grid.Owner, new Vector2(5.5f, 5.5f)));
             server.System<SharedTransformSystem>().SetLocalRotation(vehicle, Angle.Zero);
-            user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, new Vector2(7.5f, 5.5f)));
-            kit = entMan.SpawnEntity(Kit, new EntityCoordinates(map.Grid.Owner, new Vector2(7.5f, 5.5f)));
+            user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, new Vector2(7.5f, 5.5f)));
+            kit = entMan.SpawnAttachedTo(Kit, new EntityCoordinates(map.Grid.Owner, new Vector2(7.5f, 5.5f)));
         });
         await server.WaitRunTicks(5);
 
@@ -173,7 +173,7 @@ public sealed class VehicleCaptureTest
             }
 
             // A part the new owner fits keeps its full value.
-            var fresh = entMan.SpawnEntity(Part, new EntityCoordinates(map.Grid.Owner, new Vector2(7.5f, 5.5f)));
+            var fresh = entMan.SpawnAttachedTo(Part, new EntityCoordinates(map.Grid.Owner, new Vector2(7.5f, 5.5f)));
             Assert.That(slots.TryGetSlot(vehicle, "gun", out var slot), Is.True);
             Assert.That(containers.Insert(fresh, slot!.ContainerSlot!), Is.True, "Test setup: the new part would not fit.");
             Assert.That(pricing.GetPrice(vehicle), Is.EqualTo(vehicleNew * WGVehicleSalvageSystem.SalvageResale + partNew).Within(1),
@@ -201,8 +201,8 @@ public sealed class VehicleCaptureTest
             for (var y = -8; y < 8; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            vehicle = entMan.SpawnEntity(Vehicle, new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
-            kit = entMan.SpawnEntity(Kit, new EntityCoordinates(map.Grid.Owner, new Vector2(4.5f, 4.5f)));
+            vehicle = entMan.SpawnAttachedTo(Vehicle, new EntityCoordinates(map.Grid.Owner, new Vector2(0.5f, 0.5f)));
+            kit = entMan.SpawnAttachedTo(Kit, new EntityCoordinates(map.Grid.Owner, new Vector2(4.5f, 4.5f)));
         });
         await server.WaitRunTicks(5);
 

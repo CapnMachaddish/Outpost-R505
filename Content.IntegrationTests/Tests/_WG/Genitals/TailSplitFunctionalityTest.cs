@@ -160,7 +160,7 @@ public sealed class TailSplitFunctionalityTest
             Assert.That(validTail.MarkingColors, Has.Count.EqualTo(chosen.Sprites.Count),
                 $"{chosen.ID}: profile validation must pad the saved colour onto the added halves.");
 
-            var mob = entMan.SpawnEntity(TestMob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(TestMob, map.GridCoords);
             humanoidSys.LoadProfile(mob, profile.WithCharacterAppearance(valid));
 
             var loaded = LoadedTail(entMan, mob, chosen.ID);
@@ -297,7 +297,7 @@ public sealed class TailSplitFunctionalityTest
             profile = profile.WithCharacterAppearance(
                 profile.Appearance.WithMarkings(new List<Marking> { new(chosen.ID, colors) }));
 
-            var mob = entMan.SpawnEntity(TestMob, map.GridCoords);
+            var mob = entMan.SpawnAttachedTo(TestMob, map.GridCoords);
             humanoidSys.LoadProfile(mob, profile);
 
             Assert.That(entMan.HasComponent<WaggingComponent>(mob), Is.True,
@@ -385,9 +385,9 @@ public sealed class TailSplitFunctionalityTest
         {
             await server.WaitPost(() =>
             {
-                mob = sEntMan.SpawnEntity(TestMob, Beside(player));
+                mob = sEntMan.Spawn(TestMob, Beside(player));
                 humanoidSys.LoadProfile(mob, profile);
-                coat = sEntMan.SpawnEntity(TestCoat, Beside(player));
+                coat = sEntMan.Spawn(TestCoat, Beside(player));
             });
             await pair.RunTicksSync(5);
 

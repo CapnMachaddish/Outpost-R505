@@ -68,7 +68,7 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
@@ -126,8 +126,8 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var host = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var host = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var cyberArm = AttachCybernetic(entities, map.GridCoords, host);
@@ -206,7 +206,7 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
             var arm = AttachCybernetic(entities, map.GridCoords, body);
 
@@ -247,7 +247,7 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
             // `bleedingMultiplier: 0.5`: 40 * 0.08 * 0.5 = 1.6. The same wound shape on an IPC chassis
             // (IpcBodyPartProfile, bleedingMultiplier: 1) would give 3.2 - exactly twice.
             var second = AttachCybernetic(entities, map.GridCoords,
-                entities.SpawnEntity("MobHuman", map.GridCoords));
+                entities.SpawnAttachedTo("MobHuman", map.GridCoords));
             var bleedWound = wounds.CreateOrMergeWound(second, "CyberneticMechanicalDamageWound", 40);
             Assert.That(bleedWound, Is.Not.Null);
             Assert.That(entities.GetComponent<WoundBleedingComponent>(bleedWound!.Value).CurrentRate,
@@ -286,13 +286,13 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = AttachCybernetic(entities, map.GridCoords, body);
             var fractures = entities.System<WoundFractureSystem>();
             // WolfmedWoundSurgeryTest's two bare effect entities. [TestPrototypes] is one global pool across
             // the whole suite (PLAN2 §4 rule 3), so they are reused rather than redeclared.
-            var setBone = entities.SpawnEntity("WolfmedStepSetBone", map.GridCoords);
-            var mendBone = entities.SpawnEntity("WolfmedStepMendBone", map.GridCoords);
+            var setBone = entities.SpawnAttachedTo("WolfmedStepSetBone", map.GridCoords);
+            var mendBone = entities.SpawnAttachedTo("WolfmedStepMendBone", map.GridCoords);
 
             Assert.That(Routing(entities).TryApplyPartDamage(body, arm, Spec("Blunt", 75), null,
                 ignoreResistances: true));
@@ -340,11 +340,11 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             slashed = AttachCybernetic(entities, map.GridCoords, body);
             // Revival pass: an attacker behind every hit. Damage with no origin is ambient harm and stops at 0.8 of
             // the part's cap.
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Structural half. CyberneticPartBase's block is first in every concrete limb's parent list and
             // `thresholds` is a plain non-Always DataField, so the child list REPLACES MajorLimb's three rungs
@@ -371,7 +371,7 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
             // (ii) Heat 260 on a fresh prosthetic, on its own host: above the OLD inherited MajorLimb Heat rung
             // of 250, and nothing must happen, because U15(a) deleted that rung.
-            var host = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var host = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             burned = AttachCybernetic(entities, map.GridCoords, host);
             Assert.That(Routing(entities).TryApplyPartDamage(host, burned, Spec("Heat", 260), attacker,
                 ignoreResistances: true));
@@ -407,8 +407,8 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobSlimePerson", map.GridCoords);
-            var control = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobSlimePerson", map.GridCoords);
+            var control = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
@@ -471,8 +471,8 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var slime = entities.SpawnEntity("MobSlimePerson", map.GridCoords);
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var slime = entities.SpawnAttachedTo("MobSlimePerson", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
 
             // Equal severity, same stage (Minor spans severity 0-24) and the same per-stage `rate: 0.1` on both
@@ -519,7 +519,7 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobDiona", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobDiona", map.GridCoords);
             var wounds = entities.System<WoundSystem>();
             var routing = Routing(entities);
             arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
@@ -590,7 +590,7 @@ public sealed class WolfmedSpeciesProfileTest : WolfmedGameTest
         var organic = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
 
         Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(organic));
-        var cybernetic = entities.SpawnEntity("JawsOfLifeLeftArm", coords);
+        var cybernetic = entities.SpawnAttachedTo("JawsOfLifeLeftArm", coords);
         Assert.That(graph.AttachPart(torso, "left arm", cybernetic), Is.True,
             "JawsOfLifeLeftArm is an Arm/Left part, so the human left-arm slot accepts it.");
         return cybernetic;

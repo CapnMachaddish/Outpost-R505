@@ -120,7 +120,7 @@ public sealed class WGShipCrewTest
             entMan.EnsureComponent<WGShipCommandComponent>(grid);
             var zones = entMan.EnsureComponent<WGShipZonesComponent>(grid);
             zones.Zones.Add(new WGShipZone { Id = "core", Name = "wg-ship-zone-test", Mode = WGShipZoneMode.Public });
-            var door = entMan.SpawnEntity("AirlockShuttle", map.GridCoords);
+            var door = entMan.SpawnAttachedTo("AirlockShuttle", map.GridCoords);
             entMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(door);
             entMan.EnsureComponent<WGDoorAccessRuleComponent>(door).Zone = "core";
 

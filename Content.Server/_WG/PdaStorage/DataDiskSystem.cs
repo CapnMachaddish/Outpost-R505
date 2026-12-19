@@ -11,7 +11,7 @@ namespace Content.Server._WG.PdaStorage;
 /// Gives every data disk its own program container and reports used space on examine.
 /// Contents are ordinary program entities, so they survive ejection and save/load with the disk.
 /// </summary>
-public sealed class DataDiskSystem : EntitySystem
+public sealed partial class DataDiskSystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -49,7 +49,7 @@ public sealed class DataDiskSystem : EntitySystem
             if (used + size > disk.Capacity)
                 continue;
 
-            var program = Spawn(prototype, new EntityCoordinates(uid, 0, 0));
+            var program = SpawnAttachedTo(prototype, new EntityCoordinates(uid, 0, 0));
             if (!TryComp<CartridgeComponent>(program, out _))
             {
                 QueueDel(program);

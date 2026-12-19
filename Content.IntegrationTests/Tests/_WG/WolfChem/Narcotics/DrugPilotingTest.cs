@@ -39,7 +39,7 @@ public sealed class DrugPilotingTest
             var ahead = new ShuttleInput(new Vector2(0f, 1f), 0f, 0f);
 
             // Sober, with the component still on: nothing changes.
-            var sober = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var sober = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<WGIntoxicationComponent>(sober);
             var plain = Fly(entMan, sober, ahead);
             Assert.That(plain.Input, Is.EqualTo(ahead));
@@ -47,7 +47,7 @@ public sealed class DrugPilotingTest
             Assert.That(plain.AccelMul, Is.EqualTo(1f));
 
             // Stimulants: sharper, and duller in the crash.
-            var fast = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var fast = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var fastComp = entMan.EnsureComponent<WGIntoxicationComponent>(fast);
             fastComp.Levels["WGCrystal"] = 10f;
             var sharp = Fly(entMan, fast, ahead);
@@ -62,7 +62,7 @@ public sealed class DrugPilotingTest
             Assert.That(dull.AccelMul, Is.LessThan(1f / sharp.AccelMul));
 
             // Opioids: the ship trails the stick, and coasts on after it is let go.
-            var slow = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var slow = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<WGIntoxicationComponent>(slow).Levels["WGHeroin"] = 10f;
             var late = Fly(entMan, slow, ahead);
             Assert.That(late.Input, Is.Not.Null);
@@ -86,14 +86,14 @@ public sealed class DrugPilotingTest
             Assert.That(coast.Input, Is.Null, "The stick comes to rest.");
 
             // Cannabis: soft brakes and a slower turn.
-            var mellow = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mellow = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<WGIntoxicationComponent>(mellow).Levels["WGCannabis"] = 10f;
             var braking = Fly(entMan, mellow, new ShuttleInput(Vector2.Zero, 0f, 1f));
             Assert.That(braking.Input!.Value.Brakes, Is.EqualTo(0.65f).Within(0.001f));
             Assert.That(braking.AngularMul, Is.LessThan(1f));
 
             // Drink: the heading wanders while flying, and a parked ship stays parked.
-            var drunk = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var drunk = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(server.System<StatusEffectsSystem>().TryAddStatusEffect<DrunkComponent>(drunk,
                 SharedDrunkSystem.DrunkKey, TimeSpan.FromSeconds(WGAlcoholSystem.HeavySeconds + 30f), true), Is.True);
             Assert.That(piloting.GetHandling(drunk).Wander, Is.GreaterThan(0f));

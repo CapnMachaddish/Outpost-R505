@@ -23,8 +23,8 @@ public sealed class PilotSeatSwivelTest
         await server.WaitAssertion(() =>
         {
             var xforms = em.System<SharedTransformSystem>();
-            seat = em.SpawnEntity("ChairPilotSeat", map.GridCoords);
-            pilot = em.SpawnEntity("MobHuman", map.GridCoords);
+            seat = em.SpawnAttachedTo("ChairPilotSeat", map.GridCoords);
+            pilot = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(em.GetComponent<TransformComponent>(seat).Anchored, Is.True);
             Assert.That(em.System<SharedBuckleSystem>().TryBuckle(pilot, pilot, seat), Is.True);
 

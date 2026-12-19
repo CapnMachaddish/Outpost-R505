@@ -24,7 +24,7 @@ public sealed class FarmingDataTest
             var machines = new HashSet<string>();
             foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>())
             {
-                if (!proto.Abstract && proto.TryGetComponent<WGProcessorComponent>(out var processor, factory))
+                if (!proto.Abstract && proto.TryComp<WGProcessorComponent>(out var processor, factory))
                     machines.Add(processor.Machine);
             }
 

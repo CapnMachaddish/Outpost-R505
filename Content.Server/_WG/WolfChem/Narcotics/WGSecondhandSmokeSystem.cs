@@ -19,7 +19,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// tile, which builds up in closed rooms and thins out in big or scrubbed ones; what by the reservoirs' size and
 /// distance.
 /// </summary>
-public sealed class WGSecondhandSmokeSystem : EntitySystem
+public sealed partial class WGSecondhandSmokeSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;

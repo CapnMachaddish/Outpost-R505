@@ -27,7 +27,7 @@ public enum GhostNoticeKind : byte
 /// Ghost notices, after SS13's ghost alerts: a chip on every ghost's screen and a chat line, both of which orbit the
 /// source when clicked. Other systems call <see cref="Notify"/>; the events with a hook of their own are caught here.
 /// </summary>
-public sealed class GhostNoticeSystem : EntitySystem
+public sealed partial class GhostNoticeSystem : EntitySystem
 {
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IGameTiming _timing = default!;

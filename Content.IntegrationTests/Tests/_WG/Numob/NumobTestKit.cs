@@ -86,7 +86,7 @@ internal static class NumobTestKit
     /// <summary>Spawns a mob running numob: asleep, or awake with its planning off so only the test moves it.</summary>
     public static EntityUid Mob(IEntityManager entMan, string proto, EntityCoordinates at, bool awake = false)
     {
-        var mob = entMan.SpawnEntity(proto, at);
+        var mob = entMan.SpawnAttachedTo(proto, at);
         var ai = entMan.EnsureComponent<NumobComponent>(mob);
         Assert.That(ai.Live, Is.True, $"{proto} did not run numob");
         var npc = entMan.System<NPCSystem>();

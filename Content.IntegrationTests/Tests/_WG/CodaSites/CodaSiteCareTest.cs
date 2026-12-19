@@ -77,12 +77,12 @@ public sealed class CodaSiteCareTest
         // The test grid has no air at all, and a player stands by so nobody is left dormant.
         await server.WaitAssertion(() =>
         {
-            var watcher = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var watcher = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), watcher, force: true);
             foreach (var id in new[] { "WGLighthouseKeeper", "WGLastAnchorTender", "WGGravedigger", "WGOrchardGardener",
                          "WGWaitingClerk", "WGTowerOperator", "WGHospiceAttendantSister", "WGEchoFigureClerk" })
             {
-                residents.Add(entMan.SpawnEntity(id, map.GridCoords));
+                residents.Add(entMan.SpawnAttachedTo(id, map.GridCoords));
             }
         });
 

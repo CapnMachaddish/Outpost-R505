@@ -40,7 +40,7 @@ public sealed class MarkingToggleTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            body = entMan.SpawnEntity(MobProto, map.GridCoords);
+            body = entMan.SpawnAttachedTo(MobProto, map.GridCoords);
             humanoidSys.AddMarking(body, Hair, Color.Red, forced: true);
             var humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(body);
             humanoid.CustomMarkings.Add(Custom);

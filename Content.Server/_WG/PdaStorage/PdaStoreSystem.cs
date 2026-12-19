@@ -15,7 +15,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._WG.PdaStorage;
 
 /// <summary>Installs the app store on every PDA at map init, like the GameHub installer.</summary>
-public sealed class PdaStoreInstallerSystem : EntitySystem
+public sealed partial class PdaStoreInstallerSystem : EntitySystem
 {
     [Dependency] private CartridgeLoaderSystem _cartridges = default!;
 
@@ -37,7 +37,7 @@ public sealed class PdaStoreInstallerSystem : EntitySystem
 /// Server-authoritative app store: catalogue flags, timed downloads, install/uninstall over the
 /// existing cartridge storage, and the state the store fragment renders.
 /// </summary>
-public sealed class PdaStoreSystem : EntitySystem
+public sealed partial class PdaStoreSystem : EntitySystem
 {
     /// <summary>Fixed overhead of a download, seconds.</summary>
     private const float DownloadBaseSeconds = 0.5f;
@@ -316,7 +316,7 @@ public sealed class PdaStoreSystem : EntitySystem
             return;
         }
 
-        var copy = Spawn(prototype, new EntityCoordinates(diskUid, 0, 0));
+        var copy = SpawnAttachedTo(prototype, new EntityCoordinates(diskUid, 0, 0));
         if (!TryComp<CartridgeComponent>(copy, out var copyCartridge))
         {
             QueueDel(copy);

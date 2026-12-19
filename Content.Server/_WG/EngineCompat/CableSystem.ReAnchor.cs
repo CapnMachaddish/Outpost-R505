@@ -44,7 +44,7 @@ public sealed partial class CableSystem
             if (xform.Anchored)
                 continue;
 
-            Spawn(cable.CableDroppedOnCutPrototype, xform.Coordinates);
+            SpawnAttachedTo(cable.CableDroppedOnCutPrototype, xform.Coordinates);
             QueueDel(uid);
         }
 

@@ -19,7 +19,7 @@ namespace Content.Shared._WG.SafetyDepositBox;
 /// Keeps refused items out of a safety deposit box, restricted items and reagents unless its allow list lets them in,
 /// and what its limits count to no more than they allow across the whole box.
 /// </summary>
-public sealed class SafetyDepositAllowListSystem : EntitySystem
+public sealed partial class SafetyDepositAllowListSystem : EntitySystem
 {
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;

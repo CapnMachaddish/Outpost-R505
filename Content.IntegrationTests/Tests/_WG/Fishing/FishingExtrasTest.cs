@@ -45,9 +45,9 @@ public sealed class FishingExtrasTest
         {
             var containers = entMan.System<SharedContainerSystem>();
             var cooking = entMan.System<WGCookingSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
-            var knife = entMan.SpawnEntity("KitchenKnife", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
+            var knife = entMan.SpawnAttachedTo("KitchenKnife", map.GridCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(cook, knife), Is.True);
             var boardEnt = (board, entMan.GetComponent<WGPrepBoardComponent>(board));
             var contents = containers.GetContainer(board, WGPrepBoardComponent.Contents);
@@ -55,7 +55,7 @@ public sealed class FishingExtrasTest
             var pearls = 0;
             for (var i = 0; i < 100 && pearls == 0; i++)
             {
-                var oyster = entMan.SpawnEntity("WGFishOyster", map.GridCoords);
+                var oyster = entMan.SpawnAttachedTo("WGFishOyster", map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, oyster, board, map.GridCoords));
                 Assert.That(cooking.ChopItem(boardEnt, oyster, cook, 1f), Is.True, "An oyster didn't shuck.");
                 pearls = contents.ContainedEntities.Count(e => entMan.GetComponent<MetaDataComponent>(e).EntityPrototype?.ID == "WGPearl");
@@ -85,8 +85,8 @@ public sealed class FishingExtrasTest
             var order = proto.Index<WGFarmOrderPrototype>("WGOrderFineDishes");
             bool Takes(EntityUid item) => tags.HasAnyTag(item, order.Tags) && !tags.HasAnyTag(item, order.ExcludeTags);
 
-            Assert.That(Takes(entMan.SpawnEntity("FoodPieApple", map.GridCoords)), Is.True, "The order won't take a whole pie.");
-            Assert.That(Takes(entMan.SpawnEntity("FoodPieAppleSlice", map.GridCoords)), Is.False, "The order takes a slice.");
+            Assert.That(Takes(entMan.SpawnAttachedTo("FoodPieApple", map.GridCoords)), Is.True, "The order won't take a whole pie.");
+            Assert.That(Takes(entMan.SpawnAttachedTo("FoodPieAppleSlice", map.GridCoords)), Is.False, "The order takes a slice.");
         });
 
         await pair.CleanReturnAsync();

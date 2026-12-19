@@ -85,7 +85,7 @@ public sealed class OpenItemsTest
 
         EntityUid Spawn(float x)
         {
-            var undying = entMan.SpawnEntity("WGRemadeUndying", At(map, x, 0));
+            var undying = entMan.SpawnAttachedTo("WGRemadeUndying", At(map, x, 0));
             entMan.GetComponent<WGRisesComponent>(undying).RiseDelay = 4f;
             return undying;
         }
@@ -94,14 +94,14 @@ public sealed class OpenItemsTest
         {
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, 0, 10));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             lost = Spawn(-10);
             burnt = Spawn(-5);
             held = Spawn(5);
             directors.Enlist(lost, scion);
             directors.Enlist(burnt, scion);
-            bed = entMan.SpawnEntity("StasisBed", At(map, 5, 0));
+            bed = entMan.SpawnAttachedTo("StasisBed", At(map, 5, 0));
             entMan.GetComponent<ApcPowerReceiverComponent>(bed).NeedsPower = false;
             foreach (var undying in new[] { lost, burnt, held })
                 Pound(pair, undying, "Blunt", 5000);
@@ -154,9 +154,9 @@ public sealed class OpenItemsTest
         {
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, 0, 10));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
-            undying = entMan.SpawnEntity("WGRemadeUndying", At(map, 5, 0));
+            undying = entMan.SpawnAttachedTo("WGRemadeUndying", At(map, 5, 0));
             directors.Enlist(undying, scion);
             entMan.DeleteEntity(scion);
         });
@@ -181,13 +181,13 @@ public sealed class OpenItemsTest
         await server.WaitPost(() =>
         {
             LayDeck(pair, map);
-            var shooter = entMan.SpawnEntity("MobCarp", At(map, 8, 0));
-            var twitcher = entMan.SpawnEntity("WGRemadeTwitcher", At(map, 0, 0));
+            var shooter = entMan.SpawnAttachedTo("MobCarp", At(map, 8, 0));
+            var twitcher = entMan.SpawnAttachedTo("WGRemadeTwitcher", At(map, 0, 0));
             var pool = entMan.GetComponent<WGDodgePoolComponent>(twitcher);
 
             void Fire()
             {
-                var beam = entMan.SpawnEntity("RedLaser", At(map, 8, 0));
+                var beam = entMan.SpawnAttachedTo("RedLaser", At(map, 8, 0));
                 var ev = new HitscanTraceEvent
                 {
                     FromCoordinates = At(map, 8, 0),
@@ -229,9 +229,9 @@ public sealed class OpenItemsTest
         {
             LayDeck(pair, map);
             SpawnCrewman(pair, At(map, -12, 5));
-            gun = entMan.SpawnEntity("WGOpenItemsGun", At(map, -15, 0));
-            slasher = entMan.SpawnEntity("WGRemadeSlasher", At(map, 0, 1));
-            hunter = entMan.SpawnEntity("WGRemadeHunter", At(map, 8, 8));
+            gun = entMan.SpawnAttachedTo("WGOpenItemsGun", At(map, -15, 0));
+            slasher = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, 0, 1));
+            hunter = entMan.SpawnAttachedTo("WGRemadeHunter", At(map, 8, 8));
         });
         await pair.RunTicksSync(10);
 
@@ -281,9 +281,9 @@ public sealed class OpenItemsTest
         await server.WaitPost(() =>
         {
             LayDeck(pair, map);
-            brute = entMan.SpawnEntity("WGRemadeBrute", At(map, 0, 0));
-            victim = entMan.SpawnEntity("MobCarp", At(map, 1, 0));
-            lurker = entMan.SpawnEntity("WGRemadeLurker", At(map, 10, 10));
+            brute = entMan.SpawnAttachedTo("WGRemadeBrute", At(map, 0, 0));
+            victim = entMan.SpawnAttachedTo("MobCarp", At(map, 1, 0));
+            lurker = entMan.SpawnAttachedTo("WGRemadeLurker", At(map, 10, 10));
             entMan.EventBus.RaiseLocalEvent(brute, new MeleeHitEvent(new List<EntityUid> { victim }, brute, brute, new DamageSpecifier(), null), false);
         });
         await pair.RunSeconds(1f);
@@ -319,10 +319,10 @@ public sealed class OpenItemsTest
             LayDeck(pair, map);
             // Far off, so the head has nobody in sight to leave the body for.
             SpawnCrewman(pair, At(map, -20, -20));
-            scion = entMan.SpawnEntity("WGMonolithScion", At(map, -20, 20));
+            scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, -20, 20));
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
-            human = entMan.SpawnEntity("MobHuman", At(map, 0, 0));
-            head = entMan.SpawnEntity("WGRemadeDividerHead", At(map, 0, 0));
+            human = entMan.SpawnAttachedTo("MobHuman", At(map, 0, 0));
+            head = entMan.SpawnAttachedTo("WGRemadeDividerHead", At(map, 0, 0));
             // They sit on each other; keep them from shoving one another out of the head's reach.
             entMan.System<WGEliteSystem>().SetSolid(head, false);
             entMan.System<WGEliteSystem>().SetSolid(human, false);
@@ -363,9 +363,9 @@ public sealed class OpenItemsTest
             LayDeck(pair, map);
             // Out of sight, but within the 32 m sleep range of the whole walk.
             SpawnCrewman(pair, At(map, 4, -24));
-            human = entMan.SpawnEntity("MobHuman", At(map, 8, 0));
+            human = entMan.SpawnAttachedTo("MobHuman", At(map, 8, 0));
             entMan.System<MobStateSystem>().ChangeMobState(human, MobState.Dead);
-            head = entMan.SpawnEntity("WGRemadeDividerHead", At(map, 0, 0));
+            head = entMan.SpawnAttachedTo("WGRemadeDividerHead", At(map, 0, 0));
         });
 
         await RunUntil(pair, () => entMan.Deleted(human) || entMan.HasComponent<WGRemadeConvertingComponent>(human), 60);
@@ -400,7 +400,7 @@ public sealed class OpenItemsTest
             LayDeck(pair, map);
             EntityUid Corpse()
             {
-                var corpse = entMan.SpawnEntity("MobHuman", At(map, 0, 0));
+                var corpse = entMan.SpawnAttachedTo("MobHuman", At(map, 0, 0));
                 mobState.ChangeMobState(corpse, MobState.Dead);
                 return corpse;
             }
@@ -430,7 +430,7 @@ public sealed class OpenItemsTest
 
             // Heavy armour: no leaper.
             var armoured = Corpse();
-            var vest = entMan.SpawnEntity("ClothingOuterArmorBulletproof", At(map, 0, 0));
+            var vest = entMan.SpawnAttachedTo("ClothingOuterArmorBulletproof", At(map, 0, 0));
             Assert.That(inventory.TryEquip(armoured, vest, "outerClothing", force: true), Is.True, "the test vest wouldn't go on.");
             Assert.That(Can(armoured), Does.Not.Contain("WGRemadeLeaper"), "a body in a bulletproof vest turned into a leaper.");
 
@@ -441,14 +441,14 @@ public sealed class OpenItemsTest
 
             // A job from the ID: a divider at the full weight, from the right department.
             var engineer = Corpse();
-            var card = entMan.SpawnEntity("PassengerIDCard", At(map, 0, 0));
+            var card = entMan.SpawnAttachedTo("PassengerIDCard", At(map, 0, 0));
             entMan.GetComponent<IdCardComponent>(card).JobDepartments = new List<Robust.Shared.Prototypes.ProtoId<Content.Shared.Roles.DepartmentPrototype>> { "Engineering" };
             Assert.That(inventory.TryEquip(engineer, card, "id", force: true), Is.True, "the test card wouldn't go on.");
             var weight = conversion.Weights(engineer).First(pair => pair.Key.ID == "WGRemadeDivider").Value;
             Assert.That(weight, Is.GreaterThan(2f), "an engineer's body should be a divider at the full weight.");
 
             var janitor = Corpse();
-            var civilian = entMan.SpawnEntity("PassengerIDCard", At(map, 0, 0));
+            var civilian = entMan.SpawnAttachedTo("PassengerIDCard", At(map, 0, 0));
             entMan.GetComponent<IdCardComponent>(civilian).JobDepartments = new List<Robust.Shared.Prototypes.ProtoId<Content.Shared.Roles.DepartmentPrototype>> { "Civilian" };
             inventory.TryEquip(janitor, civilian, "id", force: true);
             Assert.That(Can(janitor), Does.Not.Contain("WGRemadeDivider"), "a civilian turned into a divider.");
@@ -484,8 +484,8 @@ public sealed class OpenItemsTest
             Assert.That(corruption.IsSanctuary(far.Owner), Is.False, "a grid 900 m off was.");
             Assert.That(corruption.IsSanctuary(null), Is.False);
 
-            var adrift = entMan.SpawnEntity("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(300f, 100f)));
-            var distant = entMan.SpawnEntity("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(900f, 100f)));
+            var adrift = entMan.SpawnAttachedTo("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(300f, 100f)));
+            var distant = entMan.SpawnAttachedTo("MobCarp", new EntityCoordinates(map.MapUid, new Vector2(900f, 100f)));
             Assert.That(corruption.IsSanctuaryAt(adrift), Is.True, "a Monolith adrift 300 m off wasn't barred.");
             Assert.That(corruption.IsSanctuaryAt(distant), Is.False);
 

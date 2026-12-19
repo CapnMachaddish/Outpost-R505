@@ -10,7 +10,7 @@ namespace Content.Server._WG.Numob;
 /// it unseen past <see cref="MobOverwatchComponent.Limit"/>. Run by <c>MobOverwatchOperator</c>. Not to be confused
 /// with <see cref="MobSensesSystem.Brace"/>, which only sharpens a mob's senses after a report.
 /// </summary>
-public sealed class MobOverwatchSystem : EntitySystem
+public sealed partial class MobOverwatchSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobSensesSystem _senses = default!;

@@ -22,7 +22,7 @@ public sealed class XenoSpriteHideTest
         await server.WaitPost(() =>
         {
             foreach (var proto in protos)
-                uids.Add(server.EntMan.SpawnEntity(proto, map.GridCoords));
+                uids.Add(server.EntMan.SpawnAttachedTo(proto, map.GridCoords));
         });
         await pair.RunTicksSync(10);
 

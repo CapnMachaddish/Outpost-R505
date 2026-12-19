@@ -33,7 +33,7 @@ public sealed class BarricadeUpgradeTest
             var plating = server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId;
             maps.SetTile(grid, grid.Comp, new Vector2i(0, 0), new Tile(plating));
 
-            var cade = em.SpawnEntity("CMBarricadeMetal", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            var cade = em.SpawnAttachedTo("CMBarricadeMetal", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             xforms.SetLocalRotation(cade, Angle.FromDegrees(90));
             var target = em.GetComponent<RMCConstructionUpgradeTargetComponent>(cade);
 

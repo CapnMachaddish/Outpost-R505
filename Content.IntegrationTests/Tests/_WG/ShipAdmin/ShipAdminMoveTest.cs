@@ -54,7 +54,7 @@ public sealed class ShipAdminMoveTest
             Assert.That((xforms.GetWorldPosition(grid) - new Vector2(-400, 250)).Length(), Is.LessThan(150f), "It lands near the position asked for.");
 
             // The admin is a ghost on the test map; the ship comes to them.
-            var ghost = entMan.SpawnEntity(GhostProto, new EntityCoordinates(map.MapUid, new Vector2(600, 600)));
+            var ghost = entMan.SpawnAttachedTo(GhostProto, new EntityCoordinates(map.MapUid, new Vector2(600, 600)));
             server.PlayerMan.SetAttachedEntity(session, ghost);
             var toMe = new WGShipAdminMoveMessage(netGrid, WGShipAdminMoveKind.ToMe, null, Vector2.Zero);
             Assert.That(ships.Move(session, grid, toMe, out result), Is.True, result);

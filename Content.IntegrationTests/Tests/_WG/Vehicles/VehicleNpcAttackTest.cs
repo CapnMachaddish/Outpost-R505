@@ -47,8 +47,8 @@ public sealed class VehicleNpcAttackTest
             for (var y = -4; y < 16; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            vehicle = entMan.SpawnEntity("WGNpcTargetTestVehicle", new EntityCoordinates(map.Grid.Owner, spot));
-            user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, spot + new Vector2(1f, 0f)));
+            vehicle = entMan.SpawnAttachedTo("WGNpcTargetTestVehicle", new EntityCoordinates(map.Grid.Owner, spot));
+            user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, spot + new Vector2(1f, 0f)));
         });
         await server.WaitRunTicks(3);
         await server.WaitPost(() => server.System<SharedInteractionSystem>().InteractionActivate(user, vehicle));
@@ -58,7 +58,7 @@ public sealed class VehicleNpcAttackTest
         {
             Assert.That(entMan.GetComponent<TransformComponent>(user).MapID, Is.EqualTo(entMan.GetComponent<VehicleInteriorComponent>(vehicle).MapId),
                 "Test setup: the user did not get in.");
-            entMan.SpawnEntity("MobCarp", new EntityCoordinates(map.Grid.Owner, spot + new Vector2(0f, 4f)));
+            entMan.SpawnAttachedTo("MobCarp", new EntityCoordinates(map.Grid.Owner, spot + new Vector2(0f, 4f)));
         });
 
         // A lone carp shadows its prey for numob's pack ShadowTime before it commits.

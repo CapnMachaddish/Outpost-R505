@@ -70,13 +70,13 @@ public sealed class ShrapnelBehaviorTest
             }
 
             var centre = new Vector2(0.5f, 0.5f);
-            gyroscope = entMan.SpawnEntity("Gyroscope", new EntityCoordinates(map.Grid, centre));
+            gyroscope = entMan.SpawnAttachedTo("Gyroscope", new EntityCoordinates(map.Grid, centre));
 
             // A ring of crew a tile and a half out, clear of where the shrapnel starts.
             for (var i = 0; i < TargetCount; i++)
             {
                 var pos = centre + Angle.FromDegrees(i * 360.0 / TargetCount).ToVec() * 1.5f;
-                targets.Add(entMan.SpawnEntity(Target, new EntityCoordinates(map.Grid, pos)));
+                targets.Add(entMan.SpawnAttachedTo(Target, new EntityCoordinates(map.Grid, pos)));
             }
         });
 

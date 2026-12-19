@@ -54,7 +54,7 @@ public sealed class BetrayalTest
 
     private static EntityUid SpawnDeadHuman(IEntityManager entMan, EntityCoordinates at)
     {
-        var human = entMan.SpawnEntity("MobHuman", at);
+        var human = entMan.SpawnAttachedTo("MobHuman", at);
         entMan.System<MobStateSystem>().ChangeMobState(human, MobState.Dead);
         return human;
     }
@@ -62,7 +62,7 @@ public sealed class BetrayalTest
     /// <summary>A Scion with its Director removed, so a test sees only what the betrayal systems do.</summary>
     private static EntityUid SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance)
     {
-        var uid = entMan.SpawnEntity("WGMonolithScion", at);
+        var uid = entMan.SpawnAttachedTo("WGMonolithScion", at);
         entMan.GetComponent<WGRemadeDirectorComponent>(uid).BuildUp = false;
         entMan.RemoveComponent<WGRemadeDirectorComponent>(uid);
         var comp = entMan.GetComponent<WGMonolithComponent>(uid);
@@ -109,14 +109,14 @@ public sealed class BetrayalTest
             WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 8, 0));
 
             // No Monolith stirring: an ordinary death stays quiet.
-            var quiet = entMan.SpawnEntity("MobHuman", At(map, 2, 0));
-            var quietSet = entMan.SpawnEntity("ClothingHeadsetGrey", At(map, 2, 0));
+            var quiet = entMan.SpawnAttachedTo("MobHuman", At(map, 2, 0));
+            var quietSet = entMan.SpawnAttachedTo("ClothingHeadsetGrey", At(map, 2, 0));
             Assert.That(entMan.System<InventorySystem>().TryEquip(quiet, quietSet, "ears", force: true), Is.True);
             entMan.System<MobStateSystem>().ChangeMobState(quiet, MobState.Dead);
             Assert.That(entMan.HasComponent<WGLureComponent>(quietSet), Is.False, "a headset pleaded with no Monolith about.");
 
             SpawnScion(entMan, At(map, -6, 0), 20f);
-            human = entMan.SpawnEntity("MobHuman", At(map, 0, 0));
+            human = entMan.SpawnAttachedTo("MobHuman", At(map, 0, 0));
             for (var i = 1; i <= 7; i++)
             {
                 voice.Remember(human, $"Is anyone in medbay? {i}");
@@ -175,9 +175,9 @@ public sealed class BetrayalTest
             observer.Radio.Clear();
             WGRemadeDirectorTest.LayDeck(pair, map);
             WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 8, 0));
-            human = entMan.SpawnEntity("MobHuman", At(map, 0, 0));
+            human = entMan.SpawnAttachedTo("MobHuman", At(map, 0, 0));
             voice.Remember(human, "Is anyone in medbay?");
-            headset = entMan.SpawnEntity("ClothingHeadsetGrey", At(map, 0, 0));
+            headset = entMan.SpawnAttachedTo("ClothingHeadsetGrey", At(map, 0, 0));
             Assert.That(entMan.System<InventorySystem>().TryEquip(human, headset, "ears", force: true), Is.True);
             entMan.System<MobStateSystem>().ChangeMobState(human, MobState.Dead);
 
@@ -223,9 +223,9 @@ public sealed class BetrayalTest
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 8, 0));
-            human = entMan.SpawnEntity("MobHuman", At(map, 0, 0));
-            suit = entMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", At(map, 0, 0));
-            var card = entMan.SpawnEntity("PassengerIDCard", At(map, 0, 0));
+            human = entMan.SpawnAttachedTo("MobHuman", At(map, 0, 0));
+            suit = entMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", At(map, 0, 0));
+            var card = entMan.SpawnAttachedTo("PassengerIDCard", At(map, 0, 0));
             var inventory = entMan.System<InventorySystem>();
             Assert.That(inventory.TryEquip(human, suit, "jumpsuit", force: true), Is.True);
             Assert.That(inventory.TryEquip(human, card, "id", force: true), Is.True);
@@ -290,7 +290,7 @@ public sealed class BetrayalTest
         });
 
         // A wall between them: nobody has a line to the body now.
-        await server.WaitPost(() => entMan.SpawnEntity("WallSolid", At(map, 4, 0)));
+        await server.WaitPost(() => entMan.SpawnAttachedTo("WallSolid", At(map, 4, 0)));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -322,7 +322,7 @@ public sealed class BetrayalTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             SpawnScion(entMan, At(map, -10, 10), 100f);
             player = WGRemadeDirectorTest.SpawnCrewman(pair, At(map, 4, 0));
-            bystander = entMan.SpawnEntity("MobCarp", At(map, 6, 0));
+            bystander = entMan.SpawnAttachedTo("MobCarp", At(map, 6, 0));
             entMan.EnsureComponent<WGRemadeStressComponent>(player).Stress = 100f;
             entMan.EnsureComponent<WGRemadeStressComponent>(bystander).Stress = 100f;
         });

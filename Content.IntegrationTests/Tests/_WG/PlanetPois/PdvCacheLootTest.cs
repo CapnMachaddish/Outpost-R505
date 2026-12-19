@@ -25,7 +25,7 @@ public sealed class PdvCacheLootTest
             var inventory = server.System<InventorySystem>();
             foreach (var id in Guards)
             {
-                var guard = em.SpawnEntity(id, map.GridCoords);
+                var guard = em.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(inventory.TryGetSlotEntity(guard, "back", out var pack), Is.True, $"{id} has no pack.");
                 var contents = em.GetComponent<StorageComponent>(pack!.Value).Container.ContainedEntities
                     .Select(item => em.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID ?? string.Empty)

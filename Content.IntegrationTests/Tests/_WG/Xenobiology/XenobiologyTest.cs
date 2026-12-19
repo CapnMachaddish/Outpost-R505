@@ -43,7 +43,7 @@ public sealed class XenobiologyTest
     private static EntityUid SpawnGrey(IEntityManager entities, Robust.Shared.Map.EntityCoordinates coords)
     {
         var before = entities.EntityQuery<SlimeComponent>().Select(s => s.Uid()).ToHashSet();
-        var marker = entities.SpawnEntity(GreyPending, coords);
+        var marker = entities.SpawnAttachedTo(GreyPending, coords);
         entities.System<XenobiologySystem>().SpawnPending((marker, entities.GetComponent<PendingSlimeSpawnComponent>(marker)));
         return entities.EntityQuery<SlimeComponent>().Select(s => s.Uid()).Single(uid => !before.Contains(uid));
     }
@@ -60,7 +60,7 @@ public sealed class XenobiologyTest
         await server.WaitAssertion(() =>
         {
             var slime = SpawnGrey(entities, map.GridCoords);
-            var monkey = entities.SpawnEntity("MobMonkey", map.GridCoords.Offset(new Vector2(1f, 0)));
+            var monkey = entities.SpawnAttachedTo("MobMonkey", map.GridCoords.Offset(new Vector2(1f, 0)));
             var factions = entities.System<Content.Shared.NPC.Systems.NpcFactionSystem>();
             Assert.That(factions.GetNearbyHostiles(slime, 5f), Does.Contain(monkey));
         });
@@ -109,8 +109,8 @@ public sealed class XenobiologyTest
             var containers = entities.System<SharedContainerSystem>();
             var latch = entities.System<SlimeLatchSystem>();
             var slime = SpawnGrey(entities, map.GridCoords);
-            var victim = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var tank = entities.SpawnEntity("ClothingBackpackXenoBioTank", map.GridCoords);
+            var victim = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var tank = entities.SpawnAttachedTo("ClothingBackpackXenoBioTank", map.GridCoords);
             var ent = new Entity<SlimeComponent>(slime, entities.GetComponent<SlimeComponent>(slime));
 
             latch.Latch(ent, victim);
@@ -192,8 +192,8 @@ public sealed class XenobiologyTest
         await server.WaitPost(() =>
         {
             var reactive = entities.System<ReactiveSystem>();
-            reagentExtract = entities.SpawnEntity("GreySlimeExtract", map.GridCoords);
-            spawnExtract = entities.SpawnEntity("GreySlimeExtract", map.GridCoords);
+            reagentExtract = entities.SpawnAttachedTo("GreySlimeExtract", map.GridCoords);
+            spawnExtract = entities.SpawnAttachedTo("GreySlimeExtract", map.GridCoords);
 
             reactive.DoEntityReaction(reagentExtract, new Solution("Water", FixedPoint2.New(5)), ReactionMethod.Injection);
             reactive.DoEntityReaction(spawnExtract, new Solution("Blood", FixedPoint2.New(5)), ReactionMethod.Injection);
@@ -234,7 +234,7 @@ public sealed class XenobiologyTest
 
         await server.WaitPost(() =>
         {
-            var extract = entities.SpawnEntity("AdamantineSlimeExtract", map.GridCoords);
+            var extract = entities.SpawnAttachedTo("AdamantineSlimeExtract", map.GridCoords);
             entities.System<ReactiveSystem>().DoEntityReaction(extract, new Solution("Plasma", FixedPoint2.New(5)), ReactionMethod.Injection);
         });
 
@@ -262,7 +262,7 @@ public sealed class XenobiologyTest
         var produced = 0;
         await server.WaitPost(() =>
         {
-            grinder = entities.SpawnEntity("SlimeGrinder", map.GridCoords);
+            grinder = entities.SpawnAttachedTo("SlimeGrinder", map.GridCoords);
             // No power net on the test map; a grinder without a receiver always runs.
             entities.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(grinder);
         });
@@ -306,7 +306,7 @@ public sealed class XenobiologyTest
         await server.WaitPost(() =>
         {
             var slime = SpawnGrey(entities, map.GridCoords);
-            target = entities.SpawnEntity("MobMonkey", map.GridCoords.Offset(new Vector2(0.5f, 0)));
+            target = entities.SpawnAttachedTo("MobMonkey", map.GridCoords.Offset(new Vector2(0.5f, 0)));
             var comp = entities.GetComponent<SlimeComponent>(slime);
             entities.System<SlimeLatchSystem>().Latch((slime, comp), target);
             entities.System<XenobiologySystem>().DoMitosis((slime, comp));
@@ -335,7 +335,7 @@ public sealed class XenobiologyTest
         await server.WaitPost(() =>
         {
             slime = SpawnGrey(entities, map.GridCoords);
-            target = entities.SpawnEntity("MobMonkey", map.GridCoords.Offset(new Vector2(0.5f, 0)));
+            target = entities.SpawnAttachedTo("MobMonkey", map.GridCoords.Offset(new Vector2(0.5f, 0)));
             entities.System<SlimeLatchSystem>().Latch((slime, entities.GetComponent<SlimeComponent>(slime)), target);
             startHunger = entities.System<HungerSystem>().GetHunger(entities.GetComponent<HungerComponent>(slime));
         });
@@ -443,7 +443,7 @@ public sealed class XenobiologyTest
         var entities = server.ResolveDependency<IEntityManager>();
 
         EntityUid crate = default;
-        await server.WaitPost(() => crate = entities.SpawnEntity("WGCrateXenobiologyStarter", map.GridCoords));
+        await server.WaitPost(() => crate = entities.SpawnAttachedTo("WGCrateXenobiologyStarter", map.GridCoords));
         await server.WaitRunTicks(5);
         await server.WaitAssertion(() =>
         {
@@ -468,9 +468,9 @@ public sealed class XenobiologyTest
 
         await server.WaitAssertion(() =>
         {
-            entities.SpawnEntity("ResearchAndDevelopmentServer", map.GridCoords);
-            var first = entities.SpawnEntity("ComputerScienceXenobiologyBounty", map.GridCoords);
-            var second = entities.SpawnEntity("ComputerScienceXenobiologyBounty", map.GridCoords);
+            entities.SpawnAttachedTo("ResearchAndDevelopmentServer", map.GridCoords);
+            var first = entities.SpawnAttachedTo("ComputerScienceXenobiologyBounty", map.GridCoords);
+            var second = entities.SpawnAttachedTo("ComputerScienceXenobiologyBounty", map.GridCoords);
             var system = entities.System<XenobiologyBountyConsoleSystem>();
 
             Assert.That(system.TryGetBoard(first, out _, out var board), Is.True, "A console links to its grid's research server.");
@@ -509,8 +509,8 @@ public sealed class XenobiologyTest
 
         await server.WaitAssertion(() =>
         {
-            var research = entities.SpawnEntity("ResearchAndDevelopmentServer", map.GridCoords);
-            var console = entities.SpawnEntity("ComputerScienceXenobiologyBounty", map.GridCoords);
+            var research = entities.SpawnAttachedTo("ResearchAndDevelopmentServer", map.GridCoords);
+            var console = entities.SpawnAttachedTo("ComputerScienceXenobiologyBounty", map.GridCoords);
             var system = entities.System<XenobiologyBountyConsoleSystem>();
             var any = protos.Index(BountyExtractAnyThreeProto);
             Assert.That(system.TryGetBoard(console, out _, out var board), Is.True);
@@ -518,12 +518,12 @@ public sealed class XenobiologyTest
             board.Bounties.Add(new XenobiologyBountyData(any, 1));
             var id = board.Bounties[0].Id;
 
-            var bag = entities.SpawnEntity("ClothingBackpack", map.GridCoords);
+            var bag = entities.SpawnAttachedTo("ClothingBackpack", map.GridCoords);
             var storage = entities.System<Content.Shared.Storage.EntitySystems.SharedStorageSystem>();
             var extracts = new List<EntityUid>();
             for (var i = 0; i < 3; i++)
             {
-                extracts.Add(entities.SpawnEntity("GreySlimeExtract", map.GridCoords));
+                extracts.Add(entities.SpawnAttachedTo("GreySlimeExtract", map.GridCoords));
                 storage.Insert(bag, extracts[i], out _, playSound: false);
             }
 

@@ -252,7 +252,7 @@ public sealed partial class WGShipScenarioSystem : EntitySystem
         // A cyborg host takes the deed on its issued card, which is stowed in its chassis or module.
         if (!_credentials.TryGetCard(body, out var card))
         {
-            card = Spawn("PassengerIDCard", Transform(body).Coordinates);
+            card = SpawnAttachedTo("PassengerIDCard", Transform(body).Coordinates);
             _cards.TryChangeFullName(card, Name(body));
             _hands.TryPickupAnyHand(body, card);
         }

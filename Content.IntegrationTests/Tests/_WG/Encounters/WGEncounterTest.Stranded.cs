@@ -95,7 +95,7 @@ public sealed partial class WGEncounterTest
             Assert.That(mainSpot, Is.Not.Null, "The frigate had a main thruster.");
 
             // A side thruster back on, where one stood: the ship can nudge, not drive.
-            var side = SEntMan.SpawnEntity("Thruster", new EntityCoordinates(ship, sideSpot!.Value.Position));
+            var side = SEntMan.SpawnAttachedTo("Thruster", new EntityCoordinates(ship, sideSpot!.Value.Position));
             Server.System<SharedTransformSystem>().SetLocalRotation(side, sideSpot.Value.Rotation);
             // The wreck's power is its own problem; the thrusters here run regardless, so only the thrust is tested.
             SEntMan.GetComponent<ApcPowerReceiverComponent>(side).NeedsPower = false;
@@ -111,7 +111,7 @@ public sealed partial class WGEncounterTest
             Assert.That(shuttle.LinearThrust[2], Is.EqualTo(0f), "Precondition: nothing drives it forward.");
             Assert.That(state.Rescued, Is.False, "A side thruster alone does not count as a rescue.");
 
-            var main = SEntMan.SpawnEntity("Thruster", new EntityCoordinates(ship, mainSpot!.Value.Position));
+            var main = SEntMan.SpawnAttachedTo("Thruster", new EntityCoordinates(ship, mainSpot!.Value.Position));
             Server.System<SharedTransformSystem>().SetLocalRotation(main, mainSpot.Value.Rotation);
             SEntMan.GetComponent<ApcPowerReceiverComponent>(main).NeedsPower = false;
         });

@@ -44,7 +44,7 @@ public sealed class WolfmedMedicalLoopPassTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var organs = entities.System<OrganHealthSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var heart = Organ(entities, body, "OrganHumanHeart");
             var brain = Organ(entities, body, "OrganHumanBrain");
             organs.SetHealth(heart, FixedPoint2.New(5));
@@ -74,7 +74,7 @@ public sealed class WolfmedMedicalLoopPassTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var organs = entities.System<OrganHealthSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             heart = Organ(entities, body, "OrganHumanHeart");
             liver = Organ(entities, body, "OrganHumanLiver");
             organs.SetHealth(heart, heart.Comp.MaxHealth * 0.8f);
@@ -105,7 +105,7 @@ public sealed class WolfmedMedicalLoopPassTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var heart = Organ(entities, body, "OrganHumanHeart");
             entities.System<OrganHealthSystem>().SetHealth(heart, FixedPoint2.Zero);
             Assert.That(entities.System<WolfmedRevivalSystem>().GetRefusal(body), Is.EqualTo(WolfmedRevivalSystem.NoHeart),
@@ -126,7 +126,7 @@ public sealed class WolfmedMedicalLoopPassTest : WolfmedGameTest
         {
             var revival = entities.System<WolfmedRevivalSystem>();
             var life = entities.System<WolfmedLifeSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             life.StartArrest(body, "heart", atOnce: true);
             life.SetOxygenation(body, 0f);
             var first = revival.GetChance(body);

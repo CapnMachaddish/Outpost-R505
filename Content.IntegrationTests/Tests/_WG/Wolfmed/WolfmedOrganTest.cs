@@ -207,7 +207,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedOrganTestBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedOrganTestBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var torso = graph.GetBodyChildren(body)
@@ -249,8 +249,8 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedOrganReachBody", map.GridCoords);
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedOrganReachBody", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var torso = graph.GetBodyChildren(body)
@@ -290,7 +290,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             torso = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
@@ -342,7 +342,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var torso = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
@@ -379,7 +379,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var head = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Head).Id;
@@ -418,7 +418,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var head = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Head).Id;
@@ -457,7 +457,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("WolfmedOrganFuncBody", map.GridCoords);
+            body = entities.SpawnAttachedTo("WolfmedOrganFuncBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var torso = graph.GetBodyChildren(body)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
@@ -497,7 +497,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
         {
             // Same graph, same torso profile (organ-damage chance forced to 1.0) and the same organ as
             // T-ORG-CAP - the ONLY difference is the missing WoundHostComponent.
-            var body = entities.SpawnEntity("WolfmedOrganControlBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedOrganControlBody", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(body), Is.False);
 
             var graph = entities.System<SharedBodySystem>();
@@ -532,7 +532,7 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
         string destructionWound,
         int destructionSeverity)
     {
-        var organ = entities.SpawnEntity(prototype, coords);
+        var organ = entities.SpawnAttachedTo(prototype, coords);
         var health = entities.GetComponent<WolfmedOrganComponent>(organ);
         var policy = entities.GetComponent<OrganDamageComponent>(organ);
 

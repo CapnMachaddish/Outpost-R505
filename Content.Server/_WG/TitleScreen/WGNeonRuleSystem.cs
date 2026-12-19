@@ -24,7 +24,7 @@ namespace Content.Server._WG.TitleScreen;
 /// The lobby title's neon rule as the SSymphony panel runs it: the settings every client's rule follows, kept over a
 /// restart, and effects set off for everyone at once. Behind the admin API token, as the other lobby endpoints are.
 /// </summary>
-public sealed class WGNeonRuleSystem : EntitySystem
+public sealed partial class WGNeonRuleSystem : EntitySystem
 {
     /// <summary>GET: the settings and the effects. POST {"trigger": id} plays one now; {"settings": {...}} changes them.</summary>
     public const string Path = "/symphony/lobby/neon";

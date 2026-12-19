@@ -27,7 +27,7 @@ public sealed class MachinePlaceTest
         await server.WaitPost(() =>
         {
             // The station beside the ship has the only beacon.
-            em.SpawnEntity(Beacon, map.GridCoords);
+            em.SpawnAttachedTo(Beacon, map.GridCoords);
 
             var maps = server.System<SharedMapSystem>();
             var grid = maps.CreateGridEntity(map.MapId);
@@ -35,7 +35,7 @@ public sealed class MachinePlaceTest
             maps.SetTile(ship, grid.Comp, Vector2i.Zero, map.Tile.Tile);
             server.System<SharedTransformSystem>().SetCoordinates(ship, new EntityCoordinates(map.MapUid, new Vector2(10f, 0f)));
             server.System<MetaDataSystem>().SetEntityName(ship, ShipName);
-            machine = em.SpawnEntity("Autolathe", new EntityCoordinates(ship, 0.5f, 0.5f));
+            machine = em.SpawnAttachedTo("Autolathe", new EntityCoordinates(ship, 0.5f, 0.5f));
         });
         await pair.RunTicksSync(2);
 
@@ -44,7 +44,7 @@ public sealed class MachinePlaceTest
             var navMap = server.System<NavMapSystem>();
             Assert.That(navMap.WgMachinePlace(machine), Is.EqualTo(ShipName), "A ship with no beacon of its own should give its name.");
 
-            var beacon = em.SpawnEntity(Beacon, new EntityCoordinates(ship, 0.5f, 0.5f));
+            var beacon = em.SpawnAttachedTo(Beacon, new EntityCoordinates(ship, 0.5f, 0.5f));
             Assert.That(navMap.WgMachinePlace(machine), Is.EqualTo(em.GetComponent<NavMapBeaconComponent>(beacon).Text),
                 "A beacon on the ship should place its machines.");
         });

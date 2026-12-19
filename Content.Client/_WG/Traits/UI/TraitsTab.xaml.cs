@@ -155,7 +155,7 @@ public sealed partial class TraitsTab : BoxContainer
     {
         _pendingRebuild = false;
         _updating = true;
-        CategoriesContainer.DisposeAllChildren();
+        CategoriesContainer.RemoveAllChildren();
         _categories.Clear();
         _entries.Clear();
         _selected.Clear();

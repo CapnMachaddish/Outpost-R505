@@ -237,7 +237,7 @@ public sealed class WGCockpitFireInputTest
             var ship = maps.CreateGridEntity(map);
             entities.System<SharedMapSystem>().SetTile(ship.Owner, ship.Comp, new Vector2i(1, 1), new Tile(1));
             transforms.SetWorldPosition(ship.Owner, new Vector2(100, 40));
-            var pilot = entities.SpawnEntity(null, new EntityCoordinates(ship.Owner, new Vector2(1.5f, 1.5f)));
+            var pilot = entities.SpawnAttachedTo(null, new EntityCoordinates(ship.Owner, new Vector2(1.5f, 1.5f)));
             Assert.That(entities.GetComponent<TransformComponent>(pilot).GridUid, Is.EqualTo(ship.Owner));
             var point = new MapCoordinates(new Vector2(130, 55), map);
             var aim = WGCockpitFireInput.ShipRelative(entities, pilot, point);
@@ -246,7 +246,7 @@ public sealed class WGCockpitFireInputTest
             transforms.SetWorldPosition(ship.Owner, new Vector2(160, 40));
             Assert.That((transforms.ToMapCoordinates(aim).Position - new Vector2(190, 55)).Length(), Is.LessThan(0.001f),
                 "When the ship moves the aim point moves with it, as the pointer does on the ship cam.");
-            var adrift = entities.SpawnEntity(null, new MapCoordinates(new Vector2(5, 5), map));
+            var adrift = entities.Spawn(null, new MapCoordinates(new Vector2(5, 5), map));
             Assert.That(WGCockpitFireInput.ShipRelative(entities, adrift, point).EntityId, Is.Not.EqualTo(ship.Owner),
                 "Without a ship the point stays on the map.");
             Assert.That(WGCockpitFireInput.ShipRelative(entities, null, point).IsValid(entities));
@@ -321,8 +321,8 @@ public sealed class WGCockpitFireInputTest
             var preview = new WGCockpitAimPreview(() => fire.AimTarget, weapon => weapon == selectedWeapon);
             var lines = new WGCockpitAimLines(nav, preview);
             Assert.That(lines.Lines(), Is.Empty, "No weapons, no preview.");
-            var mount = pair.Client.EntMan.SpawnEntity(null, new MapCoordinates(new Vector2(6, 3), map));
-            var idle = pair.Client.EntMan.SpawnEntity(null, new MapCoordinates(new Vector2(-4, 2), map));
+            var mount = pair.Client.EntMan.Spawn(null, new MapCoordinates(new Vector2(6, 3), map));
+            var idle = pair.Client.EntMan.Spawn(null, new MapCoordinates(new Vector2(-4, 2), map));
             preview.UpdateWeapons(new[]
             {
                 new FireControllableEntry { NetEntity = selectedWeapon, Coordinates = pair.Client.EntMan.GetNetCoordinates(new EntityCoordinates(mount, Vector2.Zero)), IgnoresLos = true },
@@ -458,7 +458,7 @@ public sealed class WGCockpitFireInputTest
             world.Viewport.Eye = eye;
             nav.SetMatrix(new EntityCoordinates(mapEntity, new Vector2(10, 20)), Angle.Zero);
 
-            var mount = entities.SpawnEntity(null, new MapCoordinates(new Vector2(6, 3), map));
+            var mount = entities.Spawn(null, new MapCoordinates(new Vector2(6, 3), map));
             var mountAt = entities.GetNetCoordinates(new EntityCoordinates(mount, Vector2.Zero));
             preview.UpdateWeapons(new[]
             {
@@ -507,7 +507,7 @@ public sealed class WGCockpitFireInputTest
             selection.Add(gunA);
             aim = new EntityCoordinates(mapEntity, new Vector2(12, 4));
             var tracked = lines.Lines().ToArray();
-            var carrier = entities.SpawnEntity(null, new MapCoordinates(new Vector2(4, -2), map));
+            var carrier = entities.Spawn(null, new MapCoordinates(new Vector2(4, -2), map));
             nav.SetMatrix(new EntityCoordinates(carrier, new Vector2(6, 22)), Angle.Zero);
             var panned = lines.Lines().ToArray();
             Assert.That(panned, Has.Length.EqualTo(tracked.Length), "Which entity the radar tracks cannot change which lines draw.");

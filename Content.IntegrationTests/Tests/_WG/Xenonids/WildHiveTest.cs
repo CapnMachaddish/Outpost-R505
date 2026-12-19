@@ -24,7 +24,7 @@ public sealed class WildHiveTest
         EntityUid egg = default;
         await server.WaitAssertion(() =>
         {
-            egg = entities.SpawnEntity("WGXenoEggWild", map.GridCoords);
+            egg = entities.SpawnAttachedTo("WGXenoEggWild", map.GridCoords);
             var comp = entities.GetComponent<XenoEggComponent>(egg);
             Assert.That(comp.State, Is.EqualTo(XenoEggState.Grown), "A wild egg starts grown.");
             Assert.That(comp.Cultivated, Is.True, "A wild egg needs no weeds under it.");
@@ -58,8 +58,8 @@ public sealed class WildHiveTest
         EntityUid human = default;
         await server.WaitAssertion(() =>
         {
-            egg = entities.SpawnEntity("WGXenoEggWild", map.GridCoords);
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            egg = entities.SpawnAttachedTo("WGXenoEggWild", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         await server.WaitRunTicks(5 * 30);
@@ -83,7 +83,7 @@ public sealed class WildHiveTest
         var entities = server.EntMan;
         var map = await pair.CreateTestMap();
 
-        await server.WaitPost(() => entities.SpawnEntity("WGXenoWeedsWild", map.GridCoords));
+        await server.WaitPost(() => entities.SpawnAttachedTo("WGXenoWeedsWild", map.GridCoords));
         await server.WaitRunTicks(20 * 30);
         await server.WaitAssertion(() =>
         {

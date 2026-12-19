@@ -121,12 +121,12 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
             var podTile = maps.TileIndicesFor(map.Grid.Owner, gridComp, map.GridCoords);
             foreach (var offset in new[] { Vector2i.Up, Vector2i.Down, Vector2i.Left, Vector2i.Right })
                 maps.SetTile(map.Grid.Owner, gridComp, podTile + offset, map.Tile.Tile);
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             pod = Pod(entities, map);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
             var slots = entities.System<ItemSlotsSystem>();
-            gauze = entities.SpawnEntity("Gauze", map.GridCoords);
+            gauze = entities.SpawnAttachedTo("Gauze", map.GridCoords);
             slots.SetLock(pod.Owner, AutodocComponent.TraySlotId, false);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.TraySlotId, gauze, null), Is.True, "the tray took nothing.");
             slots.SetLock(pod.Owner, AutodocComponent.TraySlotId, true);
@@ -176,7 +176,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
 
@@ -243,13 +243,13 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         {
             var autodoc = entities.System<AutodocSystem>();
             var slots = entities.System<ItemSlotsSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             entities.System<Content.Shared._WG.Wolfmed.Compat.WolfmedBodySystem>().TryDetachPart(arm);
 
             pod = Pod(entities, map);
             slots.TryInsert(pod.Owner, AutodocComponent.DiskSlotId,
-                entities.SpawnEntity("WGAutodocProgramDiskLimb", map.GridCoords), null);
+                entities.SpawnAttachedTo("WGAutodocProgramDiskLimb", map.GridCoords), null);
 
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
@@ -274,7 +274,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
             Assert.That(pod.Comp!.State, Is.EqualTo(AutodocState.Waiting),
                 "the insert step has no limb, so the pod is waiting with its tray open.");
             Assert.That(pod.Comp.Pending?.Kind, Is.EqualTo(AutodocRequirementKind.Part));
-            Assert.That(autodoc.Matches(pod.Comp.Pending, entities.SpawnEntity("Scalpel", map.GridCoords)), Is.False,
+            Assert.That(autodoc.Matches(pod.Comp.Pending, entities.SpawnAttachedTo("Scalpel", map.GridCoords)), Is.False,
                 "a scalpel is not a left arm.");
             Assert.That(autodoc.Matches(pod.Comp.Pending, arm), Is.True);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.TraySlotId, arm, null), Is.True,
@@ -316,7 +316,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
             });
 
             slots.TryInsert(pod.Owner, AutodocComponent.DiskSlotId,
-                entities.SpawnEntity("WGAutodocProgramDiskTransplant", map.GridCoords), null);
+                entities.SpawnAttachedTo("WGAutodocProgramDiskTransplant", map.GridCoords), null);
 
             Assert.That(autodoc.IsKnown(pod, "SurgeryRemoveHeart"), Is.True, "the disk unlocks it.");
             Assert.That(autodoc.IsKnown(pod, "SurgeryInsertBrain"), Is.False, "and only it: brains need neuro.");
@@ -338,13 +338,13 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
             var slots = entities.System<ItemSlotsSystem>();
 
             var dry = Pod(entities, map);
-            var patient = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var patient = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(autodoc.PushReagent(dry, patient, AutodocReagentRole.Anaesthetic, 15f), Is.False,
                 "no beaker, no anaesthetic.");
 
             var wet = Pod(entities, map);
             slots.TryInsert(wet.Owner, AutodocComponent.ReservoirSlotIds[0],
-                entities.SpawnEntity("WolfmedTestOpiateBeaker", map.GridCoords), null);
+                entities.SpawnAttachedTo("WolfmedTestOpiateBeaker", map.GridCoords), null);
 
             Assert.That(autodoc.PushReagent(wet, patient, AutodocReagentRole.Anaesthetic, 15f), Is.True,
                 "the opiate is on the administrable list.");
@@ -372,10 +372,10 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
             var autodoc = entities.System<AutodocSystem>();
             var slots = entities.System<ItemSlotsSystem>();
             var pod = Pod(entities, map);
-            var patient = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var patient = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             slots.TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[0],
-                entities.SpawnEntity("WolfmedTestPlasmaBeaker", map.GridCoords), null);
+                entities.SpawnAttachedTo("WolfmedTestPlasmaBeaker", map.GridCoords), null);
 
             Assert.Multiple(() =>
             {
@@ -399,8 +399,8 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         {
             var blocker = entities.System<ActionBlockerSystem>();
             var pod = Pod(entities, map);
-            var downed = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var locker = entities.SpawnEntity("ClosetSteelBase", map.GridCoords);
+            var downed = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var locker = entities.SpawnAttachedTo("ClosetSteelBase", map.GridCoords);
 
             entities.EnsureComponent<WolfmedDownedComponent>(downed);
 
@@ -412,7 +412,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
                     "and nothing else became reachable with it.");
             });
 
-            var out_ = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var out_ = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.System<MobStateSystem>().ChangeMobState(out_, Content.Shared.Mobs.MobState.Critical);
             Assert.That(blocker.CanInteract(out_, pod.Owner), Is.False, "an unconscious body cannot climb in.");
         });
@@ -431,7 +431,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
 
             pod = Pod(entities, map);
@@ -489,13 +489,13 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             pod = Pod(entities, map);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
 
             // What EmagSystem.DoEmagEffect does: raise the event, then leave EmaggedComponent behind. The
             // pod reads the component, so the test has to leave it too.
-            var emag = new GotEmaggedEvent(entities.SpawnEntity("MobHuman", map.GridCoords), EmagType.Interaction);
+            var emag = new GotEmaggedEvent(entities.SpawnAttachedTo("MobHuman", map.GridCoords), EmagType.Interaction);
             entities.EventBus.RaiseLocalEvent(pod.Owner, ref emag);
             entities.EnsureComponent<EmaggedComponent>(pod.Owner).EmagType = EmagType.Interaction;
 
@@ -535,7 +535,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         {
             var autodoc = entities.System<AutodocSystem>();
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
             before = wounds.GetWounds(leg).Count();
@@ -618,7 +618,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
             var life = entities.System<Content.Server._WG.Wolfmed.Life.WolfmedLifeSystem>();
             var revival = entities.System<Content.Server._WG.Wolfmed.Life.WolfmedRevivalSystem>();
             var pod = Pod(entities, map);
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
             Assert.That(life.StartArrest(body, "test"), Is.True);
@@ -629,7 +629,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
 
             var slots = entities.System<ItemSlotsSystem>();
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.ModuleSlotId,
-                entities.SpawnEntity("WGAutodocDefibModule", map.GridCoords), null), Is.True);
+                entities.SpawnAttachedTo("WGAutodocDefibModule", map.GridCoords), null), Is.True);
             Assert.That(autodoc.HasDefibModule(pod), Is.True);
 
             revival.ForcedRoll = 0f;
@@ -768,7 +768,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             pod = Pod(entities, map);
         });
@@ -817,7 +817,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             Slash(entities, body, TargetBodyPart.Torso, 40);
 
@@ -858,7 +858,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             entities.System<Content.Shared._WG.Wolfmed.Compat.WolfmedBodySystem>().TryDetachPart(arm);
 
@@ -885,7 +885,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
                 "the pod planned a procedure its disks do not unlock.");
 
             slots.TryInsert(pod.Owner, AutodocComponent.DiskSlotId,
-                entities.SpawnEntity("WGAutodocProgramDiskLimb", map.GridCoords), null);
+                entities.SpawnAttachedTo("WGAutodocProgramDiskLimb", map.GridCoords), null);
             autodoc.TryPlan(pod);
             Assert.That(Planned(pod), Does.Contain("SurgeryAttachLeftArm"),
                 "with the arm in the tray and the disk in the slot the pod still would not plan it.");
@@ -905,7 +905,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
 
             pod = Pod(entities, map);
@@ -953,13 +953,13 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
 
             pod = Pod(entities, map);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                entities.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                entities.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             Assert.That(autodoc.HasAutofixModule(pod), Is.True);
 
             autodoc.SetAuto(pod, true);
             Assert.That(pod.Comp.Auto, Is.True);
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
@@ -997,10 +997,10 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
 
             pod = Pod(entities, map);
             Assert.That(slots.TryInsert(pod.Owner, AutodocComponent.AutofixSlotId,
-                entities.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                entities.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
             autodoc.SetAuto(pod, true);
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
             Assert.That(autodoc.Plan(pod, body).Select(entry => $"{entry.Surgery.Id} {entry.Part}"), Is.Empty,
                 "the planner found work to do on a body with nothing wrong with it.");
@@ -1033,7 +1033,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             pod = Pod(entities, map);
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.System<AutodocSystem>().TryInsert(pod, body), Is.True);
         });
 
@@ -1095,7 +1095,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
 
             pod = Pod(entities, map);
@@ -1114,7 +1114,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
             Assert.That(pod.Comp!.LastLine, Is.EqualTo(locale.GetString("wolfmed-autodoc-voice-goodbye")),
                 "an eject from an idle pod raised the alarm.");
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Blunt(entities, body, TargetBodyPart.LeftLeg, 60);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
             Assert.That(autodoc.TryQueue(pod, "WGSurgeryMendFracture", TargetBodyPart.LeftLeg), Is.True);
@@ -1169,7 +1169,7 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
 
     private static Entity<AutodocComponent> Pod(IEntityManager entities, TestMapData map)
     {
-        var pod = entities.SpawnEntity("WolfmedTestAutodoc", map.GridCoords);
+        var pod = entities.SpawnAttachedTo("WolfmedTestAutodoc", map.GridCoords);
         return (pod, entities.GetComponent<AutodocComponent>(pod));
     }
 
@@ -1212,8 +1212,8 @@ public sealed class WolfmedAutodocTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var autodoc = entities.System<AutodocSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Slash(entities, body, TargetBodyPart.Torso, 40);
             Blunt(entities, body, TargetBodyPart.LeftArm, 60);
             var pod = Pod(entities, map);

@@ -166,7 +166,7 @@ public sealed class PlanetPoiRotationTest
             var factory = client.ResolveDependency<IComponentFactory>();
             foreach (var proto in client.ProtoMan.EnumeratePrototypes<EntityPrototype>())
             {
-                squareOnClient[proto.ID] = proto.TryGetComponent<IconSmoothComponent>(out var smooth, factory)
+                squareOnClient[proto.ID] = proto.TryComp<IconSmoothComponent>(out var smooth, factory)
                                            && smooth.Mode is IconSmoothingMode.CardinalFlags or IconSmoothingMode.Bitmask;
             }
         });

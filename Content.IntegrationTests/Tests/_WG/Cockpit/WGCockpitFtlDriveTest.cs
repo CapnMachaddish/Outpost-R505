@@ -163,7 +163,7 @@ public sealed class WGCockpitFtlDriveTest
         await pair.Client.WaitAssertion(() =>
         {
             var entities = pair.Client.ResolveDependency<IEntityManager>();
-            var ship = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var ship = entities.Spawn(null, MapCoordinates.Nullspace);
             using var helm = new ShuttleConsoleWindow();
             var map = helm.FindControl<MapScreen>("MapContainer");
             map.SetShuttle(ship);

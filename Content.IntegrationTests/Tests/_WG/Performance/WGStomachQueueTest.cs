@@ -30,7 +30,7 @@ public sealed class WGStomachQueueTest
         StomachComponent stomach = default!;
         var first = TimeSpan.Zero;
 
-        await server.WaitPost(() => human = entMan.SpawnEntity("MobHuman", map.GridCoords));
+        await server.WaitPost(() => human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await server.WaitRunTicks(1);
 
         await server.WaitAssertion(() =>

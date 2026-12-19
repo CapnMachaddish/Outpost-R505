@@ -28,9 +28,9 @@ public sealed class GhostPlanetPoiTest
         EntityUid ghost = default, signal = default;
         await server.WaitPost(() =>
         {
-            ghost = entMan.SpawnEntity("MobObserver", orbit.GridCoords);
+            ghost = entMan.SpawnAttachedTo("MobObserver", orbit.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, ghost);
-            signal = entMan.SpawnEntity("WGPoiSignal", orbit.GridCoords);
+            signal = entMan.SpawnAttachedTo("WGPoiSignal", orbit.GridCoords);
             var comp = entMan.EnsureComponent<WGPoiSignalComponent>(signal);
             comp.Ground = ground.MapUid;
             comp.Origin = new Vector2i(3, 4);

@@ -65,7 +65,7 @@ public sealed class GroundFireTest
             foreach (var index in Area(new Vector2i(-40, -40), new Vector2i(40, 40)))
             {
                 if ((index.X + index.Y * 3) % 4 == 0 && index != Vector2i.Zero)
-                    entMan.SpawnEntity(Tree, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
+                    entMan.SpawnAttachedTo(Tree, new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
             }
         });
 

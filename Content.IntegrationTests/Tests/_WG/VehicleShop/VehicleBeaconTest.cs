@@ -47,12 +47,12 @@ public sealed class VehicleBeaconTest
             for (var y = -10; y < 30; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            beacon = entMan.SpawnEntity(Beacon, new EntityCoordinates(map.Grid.Owner, 5.5f, 5.5f));
+            beacon = entMan.SpawnAttachedTo(Beacon, new EntityCoordinates(map.Grid.Owner, 5.5f, 5.5f));
             beacons.Arm((beacon, entMan.GetComponent<WGVehicleBeaconComponent>(beacon)), null);
 
             // A crate where the second would open keeps it shut.
-            blocked = entMan.SpawnEntity(Beacon, new EntityCoordinates(map.Grid.Owner, 20.5f, 20.5f));
-            entMan.SpawnEntity("CrateGenericSteel", new EntityCoordinates(map.Grid.Owner, 20.5f, 21.5f));
+            blocked = entMan.SpawnAttachedTo(Beacon, new EntityCoordinates(map.Grid.Owner, 20.5f, 20.5f));
+            entMan.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(map.Grid.Owner, 20.5f, 21.5f));
             beacons.Arm((blocked, entMan.GetComponent<WGVehicleBeaconComponent>(blocked)), null);
         });
 
@@ -88,18 +88,18 @@ public sealed class VehicleBeaconTest
             var pricing = server.System<PricingSystem>();
             var catalog = server.ProtoMan.Index<WGVehicleCatalogPrototype>(Catalog);
             var beacons = server.ProtoMan.EnumeratePrototypes<EntityPrototype>()
-                .Where(proto => !proto.Abstract && proto.TryGetComponent<WGVehicleBeaconComponent>(out _, entMan.ComponentFactory))
+                .Where(proto => !proto.Abstract && proto.TryComp<WGVehicleBeaconComponent>(out _, entMan.ComponentFactory))
                 .ToList();
             Assert.That(beacons, Has.Count.EqualTo(catalog.Vehicles.Count), "Every mechanic listing should have one beacon.");
 
             foreach (var proto in beacons)
             {
-                proto.TryGetComponent<WGVehicleBeaconComponent>(out var comp, entMan.ComponentFactory);
+                proto.TryComp<WGVehicleBeaconComponent>(out var comp, entMan.ComponentFactory);
                 var listing = catalog.Vehicles.FirstOrDefault(entry => entry.Vehicle == comp!.Vehicle);
                 Assert.That(listing, Is.Not.Null, $"{proto.ID} delivers a vehicle its catalogue doesn't list.");
                 Assert.That(pricing.GetEstimatedVendPrice(proto), Is.EqualTo(listing!.Price), $"{proto.ID} isn't sold at its listing.");
 
-                var spawned = entMan.SpawnEntity(proto.ID, new MapCoordinates(0, 0, map.MapId));
+                var spawned = entMan.Spawn(proto.ID, new MapCoordinates(0, 0, map.MapId));
                 Assert.That(pricing.GetPrice(spawned), Is.InRange(1, listing.Price - 1), $"{proto.ID} resells for nothing, or for what it cost.");
                 entMan.DeleteEntity(spawned);
             }
@@ -125,8 +125,8 @@ public sealed class VehicleBeaconTest
             for (var y = -10; y < 10; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            vehicle = entMan.SpawnEntity(Vehicle, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            kit = entMan.SpawnEntity("WGVehicleRepairKit", new EntityCoordinates(map.Grid.Owner, 5.5f, 5.5f));
+            vehicle = entMan.SpawnAttachedTo(Vehicle, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            kit = entMan.SpawnAttachedTo("WGVehicleRepairKit", new EntityCoordinates(map.Grid.Owner, 5.5f, 5.5f));
         });
         await server.WaitRunTicks(5);
 

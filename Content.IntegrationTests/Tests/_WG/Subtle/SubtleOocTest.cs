@@ -43,7 +43,7 @@ public sealed class SubtleOocTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            var body = entMan.SpawnEntity(MobProto, map.GridCoords);
+            var body = entMan.SpawnAttachedTo(MobProto, map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, body);
         });
         await pair.RunTicksSync(5);

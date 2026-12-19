@@ -58,7 +58,7 @@ public sealed partial class WGShipAdminSystem
             return true;
 
         var tiles = new List<(float Distance, TileRef Tile)>();
-        var enumerator = _maps.GetAllTilesEnumerator(grid, gridComp);
+        var enumerator = _maps.GetAllTiles(grid, gridComp);
         while (enumerator.MoveNext(out var tile))
         {
             if (_turfs.IsSpace(tile.Value))

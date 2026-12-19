@@ -22,8 +22,8 @@ public sealed class WGStaleRefSweepTest
 
         await server.WaitAssertion(() =>
         {
-            var holder = entMan.SpawnEntity("Crowbar", map.GridCoords);
-            var gone = entMan.SpawnEntity("Crowbar", map.GridCoords);
+            var holder = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
+            var gone = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
 
             entMan.EnsureComponent<PortalTimeoutComponent>(holder).EnteredPortal = gone;
             var lockout = entMan.EnsureComponent<WGEnergyShieldLockoutComponent>(holder);

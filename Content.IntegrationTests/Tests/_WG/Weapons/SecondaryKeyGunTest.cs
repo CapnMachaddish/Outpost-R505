@@ -54,7 +54,7 @@ public sealed class SecondaryKeyGunTest : InteractionTest
         var owns = !expected;
         await Client.WaitPost(() =>
         {
-            var uid = CEntMan.SpawnEntity(proto, MapCoordinates.Nullspace);
+            var uid = CEntMan.Spawn(proto, MapCoordinates.Nullspace);
             owns = CEntMan.System<ClientMeleeSystem>().WGGunOwnsSecondaryKey(uid);
             CEntMan.DeleteEntity(uid);
         });

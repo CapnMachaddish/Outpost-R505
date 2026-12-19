@@ -58,7 +58,7 @@ public sealed class WolfmedCompressionCprTest : WolfmedGameTest
             s.KeepGrid(map.Grid);
             for (var i = 0; i < prototypes.Length; i++)
             {
-                bodies[i] = SEntMan.SpawnEntity(prototypes[i], map.GridCoords);
+                bodies[i] = SEntMan.SpawnAttachedTo(prototypes[i], map.GridCoords);
             }
         });
         await RunSeconds(2);

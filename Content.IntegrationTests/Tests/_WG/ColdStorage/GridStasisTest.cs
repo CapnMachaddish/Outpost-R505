@@ -107,7 +107,7 @@ public sealed class GridStasisTest
             await Look(pair);
             Assert.That(stasis.IsInStasis(wreck.Grid), Is.True, "The wreck didn't sleep once the viewer left.");
             var newcomer = EntityUid.Invalid;
-            await server.WaitPost(() => newcomer = entMan.SpawnEntity("SheetSteel1", new EntityCoordinates(wreck.Grid, new Vector2(1.5f, 3.5f))));
+            await server.WaitPost(() => newcomer = entMan.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(wreck.Grid, new Vector2(1.5f, 3.5f))));
             await server.WaitAssertion(() => Assert.That(Paused(entMan, newcomer), Is.False, "Precondition: a new item starts awake."));
             await server.WaitRunTicks(pair.SecondsToTicks(1.5f));
             await server.WaitAssertion(() => Assert.That(Paused(entMan, newcomer), Is.True, "The sweep left a newcomer awake."));
@@ -169,9 +169,9 @@ public sealed class GridStasisTest
             entMan.AddComponent<WGCrewShipProfileComponent>(ship.Grid); // claimed from an NPC crew
 
             var minds = entMan.System<SharedMindSystem>();
-            body = entMan.SpawnEntity("MobHuman", new EntityCoordinates(minded.Grid, new Vector2(1.5f, 1.5f)));
+            body = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(minded.Grid, new Vector2(1.5f, 1.5f)));
             minds.TransferTo(minds.CreateMind(null), body);
-            stationBody = entMan.SpawnEntity("MobHuman", new EntityCoordinates(station.Grid, new Vector2(1.5f, 1.5f)));
+            stationBody = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(station.Grid, new Vector2(1.5f, 1.5f)));
             minds.TransferTo(minds.CreateMind(null), stationBody);
         });
 
@@ -223,7 +223,7 @@ public sealed class GridStasisTest
             await server.WaitPost(() =>
             {
                 var minds = entMan.System<SharedMindSystem>();
-                var guest = entMan.SpawnEntity("MobHuman", new EntityCoordinates(berthed.Grid, new Vector2(1.5f, 1.5f)));
+                var guest = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(berthed.Grid, new Vector2(1.5f, 1.5f)));
                 minds.TransferTo(minds.CreateMind(null), guest);
             });
             await Look(pair);
@@ -310,7 +310,7 @@ public sealed class GridStasisTest
             await server.WaitPost(() =>
             {
                 other = BuildWreck(pair, map.MapId, origin + new Vector2(0f, 2000f));
-                goal = entMan.SpawnEntity(null, new EntityCoordinates(map.MapUid, Far));
+                goal = entMan.SpawnAttachedTo(null, new EntityCoordinates(map.MapUid, Far));
             });
             await Look(pair);
             Assert.That(stasis.IsInStasis(other.Grid), Is.True, "Precondition: the other wreck sleeps.");
@@ -465,7 +465,7 @@ public sealed class GridStasisTest
 
         await server.WaitAssertion(() =>
         {
-            var meat = entMan.SpawnEntity(null, map.GridCoords);
+            var meat = entMan.SpawnAttachedTo(null, map.GridCoords);
             var perishable = entMan.EnsureComponent<PerishableComponent>(meat);
             rotting.WGAdvanceRot(meat, perishable.RotAfter - TimeSpan.FromSeconds(100));
             Assert.That(entMan.HasComponent<RottingComponent>(meat), Is.False, "Precondition: it hasn't turned yet.");
@@ -519,17 +519,17 @@ public sealed class GridStasisTest
             tiles.Add((new Vector2i(x, y), pair.TestMap!.Tile.Tile));
 
         maps.SetTiles(grid.Owner, grid.Comp, tiles);
-        var wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid.Owner, new Vector2(4.5f, 4.5f)));
-        var item = entMan.SpawnEntity("SheetSteel1", new EntityCoordinates(grid.Owner, new Vector2(2.5f, 2.5f)));
-        var goat = entMan.SpawnEntity("MobGoat", new EntityCoordinates(grid.Owner, new Vector2(3.5f, 2.5f)));
+        var wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid.Owner, new Vector2(4.5f, 4.5f)));
+        var item = entMan.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(grid.Owner, new Vector2(2.5f, 2.5f)));
+        var goat = entMan.SpawnAttachedTo("MobGoat", new EntityCoordinates(grid.Owner, new Vector2(3.5f, 2.5f)));
         return new Wreck(grid.Owner, wall, item, goat);
     }
 
     /// <summary>Docks two hulls through a port on each.</summary>
     private static void Dock(IEntityManager entMan, EntityUid a, EntityUid b)
     {
-        var portA = entMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(a, new Vector2(4.5f, 0.5f)));
-        var portB = entMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(b, new Vector2(0.5f, 0.5f)));
+        var portA = entMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(a, new Vector2(4.5f, 0.5f)));
+        var portB = entMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(b, new Vector2(0.5f, 0.5f)));
         entMan.System<DockingSystem>().Dock((portA, entMan.GetComponent<DockingComponent>(portA)),
             (portB, entMan.GetComponent<DockingComponent>(portB)));
     }

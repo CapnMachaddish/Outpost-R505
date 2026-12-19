@@ -66,7 +66,7 @@ public sealed class MerakHeatTest
                 for (var gas = 0; gas < Atmospherics.TotalNumberOfGases; gas++)
                     mix.AdjustMoles(gas, air.GetMoles(gas));
                 atmos.SetMapAtmosphere(testMaps[i].MapUid, false, mix);
-                var mob = em.SpawnEntity(Mobs[i], new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+                var mob = em.SpawnAttachedTo(Mobs[i], new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
                 // Keep flying wildlife on its test grid for the full heat exposure.
                 if (em.TryGetComponent<Content.Server.NPC.HTN.HTNComponent>(mob, out var htn))
                     htn.Enabled = false;

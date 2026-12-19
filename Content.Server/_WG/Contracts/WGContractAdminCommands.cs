@@ -80,7 +80,7 @@ internal static class WGContractCommandHelpers
 
 /// <summary>Opens the admin contracts window.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class WGContractsCommand : LocalizedEntityCommands
+public sealed partial class WGContractsCommand : LocalizedEntityCommands
 {
     [Dependency] private WGContractAdminSystem _admin = default!;
 
@@ -100,7 +100,7 @@ public sealed class WGContractsCommand : LocalizedEntityCommands
 
 /// <summary>Shows, sets or moves a character's standing with the contractors.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class ContractStandingCommand : LocalizedEntityCommands
+public sealed partial class ContractStandingCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -169,7 +169,7 @@ public sealed class ContractStandingCommand : LocalizedEntityCommands
 
 /// <summary>Sets how many favours a contractor owes a character.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class ContractFavoursCommand : LocalizedEntityCommands
+public sealed partial class ContractFavoursCommand : LocalizedEntityCommands
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -214,7 +214,7 @@ public sealed class ContractFavoursCommand : LocalizedEntityCommands
 
 /// <summary>Runs a sector event: lists them, starts one at a chapter, moves one on, or stops it.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class ContractSectorCommand : LocalizedEntityCommands
+public sealed partial class ContractSectorCommand : LocalizedEntityCommands
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -290,7 +290,7 @@ public sealed class ContractSectorCommand : LocalizedEntityCommands
 
 /// <summary>Picks the contractor short of hands this shift, or the station holding its sale day.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class ContractShiftCommand : LocalizedEntityCommands
+public sealed partial class ContractShiftCommand : LocalizedEntityCommands
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -335,7 +335,7 @@ public sealed class ContractShiftCommand : LocalizedEntityCommands
 
 /// <summary>Posts offers from a template with an admin's own title, briefing, pay and time: an event's one-off work.</summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class ContractCustomCommand : LocalizedEntityCommands
+public sealed partial class ContractCustomCommand : LocalizedEntityCommands
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IPlayerManager _players = default!;

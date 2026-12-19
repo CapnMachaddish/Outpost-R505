@@ -68,7 +68,7 @@ public sealed partial class FaunaPhaseSummonSystem : EntitySystem
     private void Fire(Entity<FaunaPhaseSummonComponent> ent, FaunaSummonPhase phase)
     {
         if (ent.Comp.Effect is { } effect)
-            Spawn(effect, Transform(ent).Coordinates);
+            SpawnAttachedTo(effect, Transform(ent).Coordinates);
 
         if (phase.Popup is { } popup)
             _popup.PopupEntity(Loc.GetString(popup, ("user", ent.Owner)), ent, PopupType.LargeCaution);
@@ -78,17 +78,17 @@ public sealed partial class FaunaPhaseSummonSystem : EntitySystem
         if (ent.Comp.TeleportRange > 0 && PickFreeTile(ent, ent.Comp.TeleportRange) is { } landing)
         {
             if (ent.Comp.Gore is { } gore)
-                Spawn(gore, Transform(ent).Coordinates);
+                SpawnAttachedTo(gore, Transform(ent).Coordinates);
 
             _transform.SetCoordinates(ent, landing);
             if (ent.Comp.Effect is { } arrival)
-                Spawn(arrival, landing);
+                SpawnAttachedTo(arrival, landing);
         }
 
         foreach (var proto in phase.Spawns)
         {
             var coords = PickFreeTile(ent, ent.Comp.SpawnRange) ?? Transform(ent).Coordinates;
-            Spawn(proto, coords);
+            SpawnAttachedTo(proto, coords);
         }
 
         if (phase.ArrivalPopup is { } arrivalPopup)

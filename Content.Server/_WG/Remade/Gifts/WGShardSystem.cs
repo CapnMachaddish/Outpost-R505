@@ -142,7 +142,7 @@ public sealed partial class WGShardSystem : EntitySystem
     /// <summary>Plants a shard of a woken stone already rooted where it lands. Null if nothing can root there.</summary>
     public EntityUid? PlantRooted(Entity<WGMonolithComponent> parent, EntityCoordinates at)
     {
-        var shard = Spawn(ShardProto, at);
+        var shard = SpawnAttachedTo(ShardProto, at);
         var comp = Comp<WGMonolithShardComponent>(shard);
         comp.Parent = parent;
         comp.Last = Transform(shard).Coordinates;
@@ -225,7 +225,7 @@ public sealed partial class WGShardSystem : EntitySystem
         if (!Transform(ent).Anchored || !CanChip(ent, args.User))
             return;
 
-        var shard = Spawn(ShardProto, Transform(ent).Coordinates);
+        var shard = SpawnAttachedTo(ShardProto, Transform(ent).Coordinates);
         Comp<WGMonolithShardComponent>(shard).Parent = ent;
         ent.Comp.Shards.Add(shard);
         _monolith.AddResonance(ent, WGMonolithMath.ChipResonance);

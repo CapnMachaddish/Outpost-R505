@@ -12,7 +12,7 @@ namespace Content.Server._WG.Traders;
 /// A mechanic's repair: the customer's vehicle parked nearby is quoted by how badly it is hurt and what it is worth,
 /// and made whole once they pay.
 /// </summary>
-public sealed class TraderVehicleRepairSystem : EntitySystem
+public sealed partial class TraderVehicleRepairSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private HardpointSystem _hardpoints = default!;

@@ -55,7 +55,7 @@ public sealed class VerdaSlimesTest
             server.System<DamageableSystem>().TryChangeDamage(slime, blunt, true);
             server.System<DamageableSystem>().TryChangeDamage(dry, blunt, true);
             hurt = entMan.GetComponent<DamageableComponent>(slime).TotalDamage;
-            entMan.SpawnEntity("MonoFloorWaterEntity", map.GridCoords);
+            entMan.SpawnAttachedTo("MonoFloorWaterEntity", map.GridCoords);
         });
 
         await pair.RunSeconds(6);

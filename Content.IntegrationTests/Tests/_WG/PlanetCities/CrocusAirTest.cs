@@ -67,7 +67,7 @@ public sealed class CrocusAirTest
                 var roof = entMan.GetComponent<RoofComponent>(level);
                 // Indoors where the level has a roof; the top level is open to the sky.
                 Vector2i? spot = null;
-                var tiles = maps.GetAllTilesEnumerator(level, grid);
+                var tiles = maps.GetAllTiles(level, grid);
                 while (tiles.MoveNext(out var tile))
                 {
                     var index = tile.Value.GridIndices;
@@ -83,7 +83,7 @@ public sealed class CrocusAirTest
                 }
 
                 Assert.That(spot, Is.Not.Null, $"No open floor on level {depth}.");
-                mobs[depth] = entMan.SpawnEntity(Mob, maps.GridTileToLocal(level, grid, spot!.Value));
+                mobs[depth] = entMan.SpawnAttachedTo(Mob, maps.GridTileToLocal(level, grid, spot!.Value));
                 TestContext.Out.WriteLine($"Mob on level {depth} at {spot}, {(roofs.IsRooved((level, grid, roof), spot.Value) ? "indoors" : "outdoors")}.");
             }
         });
@@ -103,7 +103,7 @@ public sealed class CrocusAirTest
                 var grid = entMan.GetComponent<MapGridComponent>(level);
                 var roof = entMan.GetComponent<RoofComponent>(level);
                 var (indoors, outdoors, thin) = (0, 0, new List<Vector2i>());
-                var tiles = maps.GetAllTilesEnumerator(level, grid);
+                var tiles = maps.GetAllTiles(level, grid);
                 while (tiles.MoveNext(out var tile))
                 {
                     var index = tile.Value.GridIndices;

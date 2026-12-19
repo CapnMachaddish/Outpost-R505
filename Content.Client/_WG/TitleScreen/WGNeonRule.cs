@@ -18,7 +18,7 @@ namespace Content.Client._WG.TitleScreen;
 /// it behaves and can set any effect off. It holds still, and plays nothing, under reduced motion. A skin whose rule is
 /// clear draws nothing.
 /// </remarks>
-public sealed class WGNeonRule : PanelContainer
+public sealed partial class WGNeonRule : PanelContainer
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IEntitySystemManager _systems = default!;

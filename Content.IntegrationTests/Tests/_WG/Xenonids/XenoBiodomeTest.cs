@@ -20,10 +20,10 @@ public sealed class XenoBiodomeTest
 
         await server.WaitAssertion(() =>
         {
-            var dome = entities.SpawnEntity("ShieldGeneratorPOIBio", map.GridCoords);
+            var dome = entities.SpawnAttachedTo("ShieldGeneratorPOIBio", map.GridCoords);
             var dealer = entities.GetComponent<FixtureDamageDealerComponent>(dome);
-            var drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
-            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            var human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(whitelist.IsWhitelistPass(dealer.Whitelist, drone), "The biodome's field burns a xeno.");
             Assert.That(whitelist.IsWhitelistPass(dealer.Whitelist, human), Is.False, "It leaves people alone.");
         });

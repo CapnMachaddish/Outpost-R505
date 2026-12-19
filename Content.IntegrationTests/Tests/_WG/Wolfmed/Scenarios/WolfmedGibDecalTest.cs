@@ -54,7 +54,7 @@ public sealed class WolfmedGibDecalTest : WolfmedGameTest
             s.SetAir(map.MapUid, true);
             // The client's player stands in the body: the server only sends decal chunks to a session that can see them.
             minds.WipeMind(session.ContentData()?.Mind);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, a);
         });
         await RunSeconds(2);
@@ -120,7 +120,7 @@ public sealed class WolfmedGibDecalTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(2);
         await Server.WaitAssertion(() =>

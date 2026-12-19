@@ -405,7 +405,7 @@ public sealed partial class BodyRigSystem
                 RemoveQuietly(limb);
             }
 
-            var added = Spawn(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
+            var added = SpawnAttachedTo(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
             var comp = Comp<BodyPartComponent>(added);
             comp.Symmetry = side;
             // A tail or segment of a body without bones, such as a slime's, has none either.

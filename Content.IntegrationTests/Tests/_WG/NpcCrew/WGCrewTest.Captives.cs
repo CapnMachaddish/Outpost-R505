@@ -38,7 +38,7 @@ public sealed partial class WGCrewTest
         factions.ClearFactions(crew);
         factions.AddFaction(crew, faction);
         Server.System<ThirstSystem>().SetThirst(crew, SEntMan.GetComponent<ThirstComponent>(crew), 220f);
-        var machine = SEntMan.SpawnEntity("VendingMachineCola", new EntityCoordinates(deck, new Vector2(5.5f, 4.5f)));
+        var machine = SEntMan.SpawnAttachedTo("VendingMachineCola", new EntityCoordinates(deck, new Vector2(5.5f, 4.5f)));
         SEntMan.RemoveComponent<ApcPowerReceiverComponent>(machine);
         // The vendor randomly starts with missing stock. These tests require an available drink.
         SEntMan.GetComponent<VendingMachineComponent>(machine).Inventory["DrinkColaCan"].Amount = 4;
@@ -68,9 +68,9 @@ public sealed partial class WGCrewTest
                 stock = Drinks();
                 var at = new EntityCoordinates(deck, new Vector2(4.5f, 5.5f));
                 Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, at);
-                cuffs = SEntMan.SpawnEntity("Handcuffs", at);
+                cuffs = SEntMan.SpawnAttachedTo("Handcuffs", at);
                 Assert.That(restraint.TryAddNewCuffs(crew, crew, cuffs), Is.True);
-                guard = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(deck, new Vector2(3.5f, 4.5f)));
+                guard = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(3.5f, 4.5f)));
                 Assert.That(pull.TryStartPull(guard, crew), Is.True);
             });
             await RunTicks(Ticks(2));
@@ -135,7 +135,7 @@ public sealed partial class WGCrewTest
             var stock = Stock();
             await Server.WaitAssertion(() =>
             {
-                var cuffs = SEntMan.SpawnEntity("Handcuffs", SEntMan.GetComponent<TransformComponent>(crew).Coordinates);
+                var cuffs = SEntMan.SpawnAttachedTo("Handcuffs", SEntMan.GetComponent<TransformComponent>(crew).Coordinates);
                 Assert.That(Server.System<SharedCuffableSystem>().TryAddNewCuffs(crew, crew, cuffs), Is.True);
                 Assert.That(htn.Plan, Is.Null);
                 Assert.That(htn.PlanningJob, Is.Null);
@@ -178,9 +178,9 @@ public sealed partial class WGCrewTest
 
             var hands = Server.System<SharedHandsSystem>();
             var here = SEntMan.GetComponent<TransformComponent>(crew).Coordinates;
-            var paper = SEntMan.SpawnEntity("Paper", here);
+            var paper = SEntMan.SpawnAttachedTo("Paper", here);
             Assert.That(hands.TryPickupAnyHand(crew, paper), Is.True);
-            Assert.That(hands.TryPickupAnyHand(crew, SEntMan.SpawnEntity("Paper", here)), Is.True);
+            Assert.That(hands.TryPickupAnyHand(crew, SEntMan.SpawnAttachedTo("Paper", here)), Is.True);
             Assert.That(buy.Update(board, 0), Is.EqualTo(HTNOperatorStatus.Failed));
             Assert.That(vendor.Ejecting, Is.False);
 

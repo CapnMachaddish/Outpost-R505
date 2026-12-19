@@ -64,7 +64,7 @@ public sealed class TradePricingTest
     /// <summary>An anchored chute on a grid's tile.</summary>
     private static EntityUid Chute(IEntityManager entMan, EntityUid grid, string proto = ChuteProto)
     {
-        var chute = entMan.SpawnEntity(proto, new EntityCoordinates(grid, 0.5f, 0.5f));
+        var chute = entMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, 0.5f, 0.5f));
         if (!entMan.GetComponent<TransformComponent>(chute).Anchored)
             entMan.System<SharedTransformSystem>().AnchorEntity(chute);
 
@@ -74,7 +74,7 @@ public sealed class TradePricingTest
     /// <summary>A crate made on a grid, then carried somewhere.</summary>
     private static EntityUid Crate(IEntityManager entMan, EntityUid madeOn, EntityCoordinates to, string proto = CrateProto)
     {
-        var crate = entMan.SpawnEntity(proto, new EntityCoordinates(madeOn, 0.5f, 0.5f));
+        var crate = entMan.SpawnAttachedTo(proto, new EntityCoordinates(madeOn, 0.5f, 0.5f));
         entMan.System<SharedTransformSystem>().SetCoordinates(crate, to);
         return crate;
     }
@@ -120,8 +120,8 @@ public sealed class TradePricingTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            var chute = entMan.SpawnEntity(ChuteProto, map.GridCoords);
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
             var far = Grid(entMan, map, new Vector2(5000f, 0f));
             var grid = map.Grid.Owner;
             var profile = market.Profile(grid);
@@ -161,11 +161,11 @@ public sealed class TradePricingTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            var first = entMan.SpawnEntity(ChuteProto, map.GridCoords);
-            var second = entMan.SpawnEntity(ChuteProto, map.GridCoords);
+            var first = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
+            var second = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
             var otherStation = Grid(entMan, map, new Vector2(10000f, 0f));
             var elsewhere = Chute(entMan, otherStation);
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
             var far = Grid(entMan, map, new Vector2(5000f, 0f));
 
             var basePrice = market.Quote(second, CrateProto)!.Value.Amount;
@@ -221,10 +221,10 @@ public sealed class TradePricingTest
                 if (proto.Abstract)
                     continue;
 
-                if (proto.TryGetComponent<DispenserComponent>(out var dispenser, factory) && dispenser.Inventory.Count > 0)
+                if (proto.TryComp<DispenserComponent>(out var dispenser, factory) && dispenser.Inventory.Count > 0)
                     chutes.Add(Chute(entMan, grid, proto.ID));
-                else if (proto.TryGetComponent<WGTradeVendorComponent>(out _, factory))
-                    vendors.Add(entMan.SpawnEntity(proto.ID, map.GridCoords));
+                else if (proto.TryComp<WGTradeVendorComponent>(out _, factory))
+                    vendors.Add(entMan.SpawnAttachedTo(proto.ID, map.GridCoords));
             }
 
             Assert.That(chutes, Is.Not.Empty);
@@ -304,8 +304,8 @@ public sealed class TradePricingTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            chute = entMan.SpawnEntity(ChuteProto, map.GridCoords);
-            user = entMan.SpawnEntity(null, map.GridCoords);
+            chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
+            user = entMan.SpawnAttachedTo(null, map.GridCoords);
             var dispenser = entMan.GetComponent<DispenserComponent>(chute);
 
             // One good off its base, so the sheet has to be live rather than the static manifest. (Sell would leave a
@@ -375,8 +375,8 @@ public sealed class TradePricingTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            chute = entMan.SpawnEntity(ChuteProto, map.GridCoords);
-            user = entMan.SpawnEntity(null, map.GridCoords);
+            chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
+            user = entMan.SpawnAttachedTo(null, map.GridCoords);
             far = Grid(entMan, map, new Vector2(5000f, 0f));
             var dispenser = entMan.GetComponent<DispenserComponent>(chute);
             paperProto = dispenser.DefaultItem;
@@ -435,7 +435,7 @@ public sealed class TradePricingTest
         await server.WaitAssertion(() =>
         {
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            var navy = entMan.SpawnEntity(TsfChute, map.GridCoords);
+            var navy = entMan.SpawnAttachedTo(TsfChute, map.GridCoords);
             var civil = Chute(entMan, Grid(entMan, map, new Vector2(10000f, 0f)));
             var profile = market.Profile(map.Grid.Owner);
             Assert.That(profile.WarDemandChutes.Contains(TsfChute), Is.True, $"{TsfChute} no longer pays war demand.");
@@ -492,7 +492,7 @@ public sealed class TradePricingTest
             // Shortages only expire while a round runs.
             StartRound(entMan.System<GameTicker>(), null);
             entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-            chute = entMan.SpawnEntity(ChuteProto, map.GridCoords);
+            chute = entMan.SpawnAttachedTo(ChuteProto, map.GridCoords);
             basePrice = market.Quote(chute, CrateProto)!.Value.Amount;
 
             shortages.StartLocal(map.Grid.Owner, new HashSet<string> { CrateProto }, 2f, System.TimeSpan.FromSeconds(1), "wg-trade-goods-textiles");
@@ -549,7 +549,7 @@ public sealed class TradePricingTest
             busyShip = Grid(entMan, map, busyCentre + new Vector2(200f, 0f), "WG Trade Test Runner");
             quietShip = Grid(entMan, map, WGSectorHex.Centre(quiet, territory.CellSize) + new Vector2(200f, 0f), "WG Trade Test Idler");
             var maker = Grid(entMan, map, busyCentre + new Vector2(5000f, 0f));
-            var user = entMan.SpawnEntity(null, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             var deadline = timing.CurTime + System.TimeSpan.FromSeconds(2);
             Assert.That(territory.Contest(map.MapId, busy, Blockader, deadline), Is.True);
@@ -567,7 +567,7 @@ public sealed class TradePricingTest
             Assert.That(activity.IsQuiet(map.MapId, busy, started), Is.False, "A hauled delivery should mark its cell as traffic.");
 
             // A crate made at the quiet station names a seller but isn't traffic.
-            var local = entMan.SpawnEntity(CrateProto, new EntityCoordinates(quietStation, 0.5f, 0.5f));
+            var local = entMan.SpawnAttachedTo(CrateProto, new EntityCoordinates(quietStation, 0.5f, 0.5f));
             entMan.GetComponent<WGTradeOriginComponent>(local).Carrier = quietShip;
             market.Sell(quietChute, local, user);
             Assert.That(activity.IsQuiet(map.MapId, quiet, started), Is.True, "An unhauled sale shouldn't count as traffic.");

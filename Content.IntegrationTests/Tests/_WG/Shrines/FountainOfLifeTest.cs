@@ -35,8 +35,8 @@ public sealed class FountainOfLifeTest
         EntityUid dosed = default, underdosed = default;
         await server.WaitAssertion(() =>
         {
-            dosed = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            underdosed = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            dosed = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            underdosed = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -50,7 +50,7 @@ public sealed class FountainOfLifeTest
                 damage.TryChangeDamage(mob, new DamageSpecifier(heat, 20), true);
             }
 
-            var cuffs = entMan.SpawnEntity("Handcuffs", map.GridCoords);
+            var cuffs = entMan.SpawnAttachedTo("Handcuffs", map.GridCoords);
             Assert.That(entMan.System<SharedCuffableSystem>().TryAddNewCuffs(dosed, dosed, cuffs), Is.True);
             Assert.That(blood.TryAddToChemicals(dosed, new Solution(Vitae, 10)), Is.True);
             Assert.That(blood.TryAddToChemicals(underdosed, new Solution(Vitae, 5)), Is.True);
@@ -92,7 +92,7 @@ public sealed class FountainOfLifeTest
         EntityUid fountain = default;
         await server.WaitAssertion(() =>
         {
-            fountain = entMan.SpawnEntity("WGFountainOfLife", map.GridCoords);
+            fountain = entMan.SpawnAttachedTo("WGFountainOfLife", map.GridCoords);
             Assert.That(solutions.TryGetSolution(fountain, "fountain", out var soln, out var solution), Is.True);
             Assert.That(solution!.GetTotalPrototypeQuantity(Vitae), Is.EqualTo(FixedPoint2.New(30)));
             solutions.SplitSolution(soln!.Value, solution.Volume);

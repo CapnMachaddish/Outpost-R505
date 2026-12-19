@@ -145,7 +145,7 @@ public sealed class VehicleCrushingTest
         {
             for (var y = 0; y < 6; y++)
             {
-                var target = entMan.SpawnEntity(prototype, new EntityCoordinates(rig.Grid, TargetX, y + 0.5f));
+                var target = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(rig.Grid, TargetX, y + 0.5f));
                 column.Add(target);
 
                 // A locker or crate is a loose body until it is anchored, and a vehicle shoves what it can neither smash nor
@@ -241,7 +241,7 @@ public sealed class VehicleCrushingTest
         {
             for (var y = 0; y < 6; y++)
             {
-                var door = server.EntMan.SpawnEntity(prototype, new EntityCoordinates(rig.Grid, x, y + 0.5f));
+                var door = server.EntMan.SpawnAttachedTo(prototype, new EntityCoordinates(rig.Grid, x, y + 0.5f));
                 server.System<SharedPowerReceiverSystem>().SetNeedsPower(door, false);
                 column.Add(door);
             }
@@ -369,12 +369,12 @@ public sealed class VehicleCrushingTest
                 var at = new EntityCoordinates(rig.Grid, TargetX, y + 0.5f);
 
                 if (grilleFirst)
-                    grilles.Add(entMan.SpawnEntity("Grille", at));
+                    grilles.Add(entMan.SpawnAttachedTo("Grille", at));
 
-                windows.Add(entMan.SpawnEntity("ReinforcedWindow", at));
+                windows.Add(entMan.SpawnAttachedTo("ReinforcedWindow", at));
 
                 if (!grilleFirst)
-                    grilles.Add(entMan.SpawnEntity("Grille", at));
+                    grilles.Add(entMan.SpawnAttachedTo("Grille", at));
             }
 
             VehicleRigs.Mover(rig).WeightClass = weight;
@@ -429,7 +429,7 @@ public sealed class VehicleCrushingTest
 
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("FenceMetalStraight", new EntityCoordinates(rig.Grid, TargetX, TargetY));
+            entMan.SpawnAttachedTo("FenceMetalStraight", new EntityCoordinates(rig.Grid, TargetX, TargetY));
             VehicleRigs.Mover(rig).WeightClass = weight;
         });
         await server.WaitRunTicks(10);
@@ -464,7 +464,7 @@ public sealed class VehicleCrushingTest
 
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("FenceMetalStraight", new EntityCoordinates(rig.Grid, TargetX, TargetY));
+            entMan.SpawnAttachedTo("FenceMetalStraight", new EntityCoordinates(rig.Grid, TargetX, TargetY));
             VehicleRigs.Mover(rig).WeightClass = VehicleWeightClass.Light;
         });
         await server.WaitRunTicks(10);
@@ -513,7 +513,7 @@ public sealed class VehicleCrushingTest
         var server = pair.Server;
         var entMan = server.EntMan;
 
-        await server.WaitPost(() => entMan.SpawnEntity("Table", new EntityCoordinates(rig.Grid, TargetX, TargetY)));
+        await server.WaitPost(() => entMan.SpawnAttachedTo("Table", new EntityCoordinates(rig.Grid, TargetX, TargetY)));
         await server.WaitRunTicks(10);
 
         await VehicleRigs.Seat(rig);
@@ -552,9 +552,9 @@ public sealed class VehicleCrushingTest
 
         await server.WaitPost(() =>
         {
-            locker = entMan.SpawnEntity("ClosetEmergency", new EntityCoordinates(rig.Grid, TargetX, TargetY));
-            crowbar = entMan.SpawnEntity("Crowbar", new EntityCoordinates(rig.Grid, TargetX, TargetY));
-            toolbox = entMan.SpawnEntity("ToolboxEmergency", new EntityCoordinates(rig.Grid, TargetX, TargetY));
+            locker = entMan.SpawnAttachedTo("ClosetEmergency", new EntityCoordinates(rig.Grid, TargetX, TargetY));
+            crowbar = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(rig.Grid, TargetX, TargetY));
+            toolbox = entMan.SpawnAttachedTo("ToolboxEmergency", new EntityCoordinates(rig.Grid, TargetX, TargetY));
             VehicleRigs.Mover(rig).WeightClass = VehicleWeightClass.Light;
 
             var storage = server.System<SharedEntityStorageSystem>();
@@ -606,7 +606,7 @@ public sealed class VehicleCrushingTest
         await server.WaitPost(() =>
         {
             trackedBefore = server.System<GridVehicleMoverSystem>().TrackedMobCollisions;
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Grid, TargetX, TargetY));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Grid, TargetX, TargetY));
             VehicleRigs.Mover(rig).WeightClass = weight;
         });
         await server.WaitRunTicks(10);

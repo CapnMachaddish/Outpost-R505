@@ -13,7 +13,7 @@ namespace Content.Client._WG.Lattice;
 /// its heart, and readouts for the field's integrity, the hex, the flesh ships and the band the viewer is in. It reads the
 /// networked field on its viewer's map, so the PDA app and the console share it.
 /// </summary>
-public sealed class WGLatticeStatusPanel : Control
+public sealed partial class WGLatticeStatusPanel : Control
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IGameTiming _timing = default!;

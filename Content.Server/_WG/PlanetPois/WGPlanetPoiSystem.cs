@@ -97,7 +97,7 @@ public sealed partial class WGPlanetPoiSystem : EntitySystem
         if (TerminatingOrDeleted(orbit))
             return EntityUid.Invalid;
 
-        var signal = Spawn(SignalProto, new EntityCoordinates(orbit, new Vector2(origin.X + 0.5f, origin.Y + 0.5f)));
+        var signal = SpawnAttachedTo(SignalProto, new EntityCoordinates(orbit, new Vector2(origin.X + 0.5f, origin.Y + 0.5f)));
         _meta.SetEntityName(signal, Loc.GetString("wg-poi-unknown-signal"));
 
         var comp = EnsureComp<WGPoiSignalComponent>(signal);

@@ -54,8 +54,8 @@ public sealed class PlanetLayerReturnTest
             await server.WaitPost(() =>
             {
                 groundNet = sEntMan.GetNetEntity(ground);
-                wall = sEntMan.GetNetEntity(sEntMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 0.5f))));
-                item = sEntMan.GetNetEntity(sEntMan.SpawnEntity("Crowbar", new EntityCoordinates(ground, new Vector2(1.5f, 0.5f))));
+                wall = sEntMan.GetNetEntity(sEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 0.5f))));
+                item = sEntMan.GetNetEntity(sEntMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(ground, new Vector2(1.5f, 0.5f))));
             });
             await pair.RunTicksSync(15);
             Assert.That(cEntMan.TryGetEntity(wall, out _), "The client never received the wall.");
@@ -126,8 +126,8 @@ public sealed class PlanetLayerReturnTest
             await server.WaitPost(() =>
             {
                 grid = sEntMan.GetNetEntity(room.Grid.Owner);
-                wall = sEntMan.GetNetEntity(sEntMan.SpawnEntity("WallSolid", room.GridCoords));
-                item = sEntMan.GetNetEntity(sEntMan.SpawnEntity("Crowbar", room.GridCoords));
+                wall = sEntMan.GetNetEntity(sEntMan.SpawnAttachedTo("WallSolid", room.GridCoords));
+                item = sEntMan.GetNetEntity(sEntMan.SpawnAttachedTo("Crowbar", room.GridCoords));
             });
             var viewer = await AttachViewer(pair, room.MapUid, Vector2.Zero);
             await pair.RunTicksSync(15);

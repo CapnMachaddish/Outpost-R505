@@ -199,7 +199,7 @@ public sealed partial class WGCrewMedicSystem
             {
                 if (slot.Part is { } partId
                     && _protos.TryIndex(partId, out var partProto)
-                    && partProto.TryGetComponent<BodyPartComponent>(out var part, EntityManager.ComponentFactory)
+                    && partProto.TryComp<BodyPartComponent>(out var part, EntityManager.ComponentFactory)
                     && part.PartType == requirement.PartType
                     && (requirement.Symmetry == null || part.Symmetry == requirement.Symmetry))
                     return partId;
@@ -384,7 +384,7 @@ public sealed partial class WGCrewMedicSystem
     /// <summary>The one reagent a stock bottle comes filled with; null for anything else.</summary>
     private ReagentId? StockReagent(EntProtoId bottle)
     {
-        if (!_protos.Index(bottle).TryGetComponent<SolutionContainerManagerComponent>(out var manager, EntityManager.ComponentFactory)
+        if (!_protos.Index(bottle).TryComp<SolutionContainerManagerComponent>(out var manager, EntityManager.ComponentFactory)
             || manager.Solutions is not { Count: 1 } solutions)
             return null;
 

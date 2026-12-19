@@ -42,7 +42,7 @@ public sealed partial class WGCrewWorkSystem
         if (ent.Comp.Srd is not { } proto)
             return;
 
-        var srd = Spawn(proto, Transform(ent).Coordinates);
+        var srd = SpawnAttachedTo(proto, Transform(ent).Coordinates);
         if (_mobInventory.TakeInto(ent, srd)
             || !_inventory.TryGetSlotEntity(ent, BeltSlot, out _) && _inventory.TryEquip(ent, srd, BeltSlot, silent: true))
             return;

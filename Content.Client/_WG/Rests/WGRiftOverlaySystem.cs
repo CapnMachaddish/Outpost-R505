@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.Rests;
 
 /// <summary>Keeps the rift overlay on while the client runs.</summary>
-public sealed class WGRiftOverlaySystem : EntitySystem
+public sealed partial class WGRiftOverlaySystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPrototypeManager _proto = default!;

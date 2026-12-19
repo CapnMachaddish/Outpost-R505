@@ -10,7 +10,7 @@ namespace Content.Client._WG.Augments;
 /// Draws a raised shoulder cannon on its body: just under the helmet where the cannon is on the near side, under the
 /// whole body where it is on the far side, with an unshaded glow over each while it charges.
 /// </summary>
-public sealed class WGShoulderCannonVisualsSystem : EntitySystem
+public sealed partial class WGShoulderCannonVisualsSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private BodyRigSystem _bodyRig = default!;

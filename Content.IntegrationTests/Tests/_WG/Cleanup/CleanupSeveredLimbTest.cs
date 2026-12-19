@@ -25,7 +25,7 @@ public sealed class CleanupSeveredLimbTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var leg = body.GetBodyChildrenOfType(mob, BodyPartType.Leg, symmetry: BodyPartSymmetry.Left).First();
             var foot = body.GetBodyChildrenOfType(mob, BodyPartType.Foot, symmetry: BodyPartSymmetry.Left).First();
 

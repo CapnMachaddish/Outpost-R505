@@ -61,8 +61,8 @@ public sealed class SafetyDepositBoxPurchaseTest
                     new WGShipPriceRule { Name = "rule", Services = WGShipServiceKind.Deposit, Multiplier = multiplier }, null);
             }
 
-            console = entMan.SpawnEntity("SafetyDepositConsole", map.GridCoords);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            console = entMan.SpawnAttachedTo("SafetyDepositConsole", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(player.UserId).Owner, body);
             entMan.EnsureComponent<BankAccountComponent>(body);
 

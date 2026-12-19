@@ -92,7 +92,7 @@ public sealed partial class FaunaChargeLookSystem : EntitySystem
         if (!TryComp<SpriteComponent>(mob, out var source))
             return;
 
-        var ghost = Spawn(null, coords);
+        var ghost = SpawnAttachedTo(null, coords);
         _transform.SetWorldRotation(ghost, _transform.GetWorldRotation(mob));
         var sprite = AddComp<SpriteComponent>(ghost);
         _sprite.CopySprite((mob, source), (ghost, sprite));

@@ -235,11 +235,11 @@ public sealed class CarcinomaLifeTest
         EntityUid aberrant = default, chimera = default;
         await server.WaitPost(() =>
         {
-            aberrant = entMan.SpawnEntity("MobFleshJaredExpeditions", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
-            chimera = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
+            aberrant = entMan.SpawnAttachedTo("MobFleshJaredExpeditions", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
+            chimera = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
             server.System<NpcFactionSystem>().AddFaction(chimera, "Chimera");
             foreach (var id in new[] { "WGMobCarcinomaBurrower", "WGMobCarcinomaSpider", "WGMobCarcinomaSlurva" })
-                mobs.Add(entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+                mobs.Add(entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
         });
         await pair.RunSeconds(0.5f);
 

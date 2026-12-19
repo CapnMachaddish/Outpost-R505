@@ -18,7 +18,7 @@ namespace Content.Server._WG.Drones;
 /// its aim point crosses the carrier whose console commands it, another drone of that console, or a ship showing a
 /// company of the same faction on its IFF.
 /// </summary>
-public sealed class WGDroneFireGuardSystem : EntitySystem
+public sealed partial class WGDroneFireGuardSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DeviceListSystem _deviceList = default!;

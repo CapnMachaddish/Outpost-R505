@@ -31,7 +31,7 @@ public sealed class WGNavmeshBuildTest
 
         void Spawn(string proto, float x, float y, double degrees = 0)
         {
-            var uid = entMan.SpawnEntity(proto, new EntityCoordinates(grid, x, y));
+            var uid = entMan.SpawnAttachedTo(proto, new EntityCoordinates(grid, x, y));
             entMan.System<SharedTransformSystem>().SetLocalRotation(uid, Angle.FromDegrees(degrees));
         }
 
@@ -137,8 +137,8 @@ public sealed class WGNavmeshBuildTest
         {
             comp = entMan.GetComponent<GridPathfindingComponent>(grid);
             BuildRoom(entMan, server.System<SharedMapSystem>(), map.Grid, map.Tile.Tile);
-            inside = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 3.5f, 3.5f));
-            edge = entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 8.5f, 2.5f));
+            inside = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 3.5f, 3.5f));
+            edge = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 8.5f, 2.5f));
         });
         await pair.RunTicksSync(60);
 
@@ -146,8 +146,8 @@ public sealed class WGNavmeshBuildTest
         await server.WaitPost(() =>
         {
             entMan.DeleteEntity(inside);
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(grid, 7.5f, 1.5f));
-            entMan.SpawnEntity("Railing", new EntityCoordinates(grid, 10.5f, 10.5f));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 7.5f, 1.5f));
+            entMan.SpawnAttachedTo("Railing", new EntityCoordinates(grid, 10.5f, 10.5f));
         });
         await pair.RunTicksSync(60);
 
@@ -192,13 +192,13 @@ public sealed class WGNavmeshBuildTest
 
             foreach (var proto in new[] { "Crowbar", "BulletMinigun", "CartridgeMinigun", "Paper" })
             {
-                var loose = entMan.SpawnEntity(proto, at);
+                var loose = entMan.SpawnAttachedTo(proto, at);
                 Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.False, $"Spawning {proto} rebuilds the mesh.");
                 entMan.DeleteEntity(loose);
                 Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.False, $"Deleting {proto} rebuilds the mesh.");
             }
 
-            wall = entMan.SpawnEntity("WallSolid", at);
+            wall = entMan.SpawnAttachedTo("WallSolid", at);
             Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.True, "A new wall doesn't rebuild the mesh.");
         });
         await pair.RunTicksSync(60);
@@ -214,7 +214,7 @@ public sealed class WGNavmeshBuildTest
         await server.WaitAssertion(() =>
         {
             server.CfgMan.SetCVar(WGPathfindingBuildCVars.SkipLoose, false);
-            entMan.SpawnEntity("Crowbar", at);
+            entMan.SpawnAttachedTo("Crowbar", at);
             Assert.That(pathfinding.WgIsDirty(grid, Vector2i.Zero), Is.True, "With the cvar off an item rebuilds the mesh.");
             server.CfgMan.SetCVar(WGPathfindingBuildCVars.SkipLoose, WGPathfindingBuildCVars.SkipLoose.DefaultValue);
         });

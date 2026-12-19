@@ -18,7 +18,7 @@ namespace Content.Client._WG.Hope;
 /// fades out and is held off; the hymn swells as they come near and fades as they walk away. It gives way to combat
 /// music rather than holding it off.
 /// </summary>
-public sealed class WGHymnSystem : EntitySystem
+public sealed partial class WGHymnSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPlayerManager _player = default!;

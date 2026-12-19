@@ -96,10 +96,10 @@ public sealed class LandingHoldTest
             var grid = entMan.GetComponent<MapGridComponent>(hull);
             Assert.That(levels.TryEnterTransit((hull, grid), preferUpperGap: true), Is.True, "Precondition: the hull would not lift off.");
 
-            tree = entMan.SpawnEntity("FloraTree", new EntityCoordinates(ground, new Vector2(5.5f, 2.5f)));
+            tree = entMan.SpawnAttachedTo("FloraTree", new EntityCoordinates(ground, new Vector2(5.5f, 2.5f)));
             server.System<SharedTransformSystem>().AnchorEntity(tree);
-            underWall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
-            clearWall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 5.5f)));
+            underWall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
+            clearWall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 5.5f)));
 
             // What a lift-lost hull does: the hold-off is never asked.
             Assert.That(levels.TryExitTransit((hull, grid)), Is.True, "Precondition: the hull would not set down.");
@@ -142,8 +142,8 @@ public sealed class LandingHoldTest
         await server.WaitAssertion(() =>
         {
             // The hull spans 1.7 to 4.7 up, overlapping the wall below by 0.3 and the one above by 0.7.
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 1.5f)));
-            entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 4.5f)));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 1.5f)));
+            entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 4.5f)));
             transform.SetCoordinates(hull, new EntityCoordinates(ground, new Vector2(1f, 1.7f)));
             entMan.EnsureComponent<CEZGridFallerComponent>(hull);
             server.System<SharedPhysicsSystem>().SetBodyType(hull, BodyType.Dynamic);

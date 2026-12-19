@@ -10,7 +10,7 @@ namespace Content.Server._WG.FlatpackPrices;
 /// Prices a turret's flatpack at the static price of the turret it unpacks into, so a gun is worth the same packed or
 /// built. A flatpack's own static price was a fraction of its turret's.
 /// </summary>
-public sealed class WGFlatpackPriceSystem : EntitySystem
+public sealed partial class WGFlatpackPriceSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IComponentFactory _factory = default!;
@@ -35,7 +35,7 @@ public sealed class WGFlatpackPriceSystem : EntitySystem
     private void OnEstimatedPrice(ref EstimatedPriceCalculationEvent args)
     {
         if (args.Handled
-            || !args.Prototype.TryGetComponent<FlatpackComponent>(out var flatpack, _factory)
+            || !args.Prototype.TryComp<FlatpackComponent>(out var flatpack, _factory)
             || TurretPrice(flatpack.Entity) is not { } price)
             return;
 
@@ -52,7 +52,7 @@ public sealed class WGFlatpackPriceSystem : EntitySystem
         if (built is not { } id
             || !_proto.TryIndex(id, out var proto)
             || !proto.HasComp<GunComponent>(_factory)
-            || !proto.TryGetComponent<StaticPriceComponent>(out var price, _factory))
+            || !proto.TryComp<StaticPriceComponent>(out var price, _factory))
             return null;
 
         return price.Price;

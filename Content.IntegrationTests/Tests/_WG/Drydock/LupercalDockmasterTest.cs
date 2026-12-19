@@ -61,9 +61,9 @@ public sealed class LupercalDockmasterTest
             SetPowered(em, desk);
 
             DrydockTest.SetFloor(pair, map.Grid, 3);
-            helm = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
+            helm = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(map.Grid, new Vector2(1.5f, 0.5f)));
             SetPowered(em, helm);
-            pilot = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            pilot = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             ui.OpenUi(helm, ShuttleConsoleUiKey.Key, pilot);
         });
         await server.WaitRunTicks(30);

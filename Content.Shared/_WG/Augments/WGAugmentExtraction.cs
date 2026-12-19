@@ -21,7 +21,7 @@ public sealed partial class WGAugmentExtractStepComponent : Component;
 /// Which upgrade augments a torso or head carries, and taking one out. The surgery window runs the checks on the
 /// client; the server's step hands back the spent autosurgeon.
 /// </summary>
-public sealed class WGAugmentExtractionSystem : EntitySystem
+public sealed partial class WGAugmentExtractionSystem : EntitySystem
 {
     [Dependency] private AutoSurgeonSystem _autoSurgeon = default!;
     [Dependency] private IComponentFactory _factory = default!;

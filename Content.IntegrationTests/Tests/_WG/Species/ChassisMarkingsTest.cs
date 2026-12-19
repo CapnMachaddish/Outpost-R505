@@ -176,7 +176,7 @@ public sealed class ChassisMarkingsTest
 
                     foreach (var prototype in new[] { species.DollPrototype, species.Prototype })
                     {
-                        var fresh = entMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+                        var fresh = entMan.Spawn(prototype, MapCoordinates.Nullspace);
                         var freshSprite = entMan.GetComponent<SpriteComponent>(fresh);
                         foreach (var layer in layers)
                         {
@@ -188,7 +188,7 @@ public sealed class ChassisMarkingsTest
 
                         foreach (var marking in Pickable(species, markings, proto))
                         {
-                            var mob = entMan.SpawnEntity(prototype, MapCoordinates.Nullspace);
+                            var mob = entMan.Spawn(prototype, MapCoordinates.Nullspace);
                             humanoids.LoadProfile(mob, Wearing(species, marking));
                             var sprite = entMan.GetComponent<SpriteComponent>(mob);
 

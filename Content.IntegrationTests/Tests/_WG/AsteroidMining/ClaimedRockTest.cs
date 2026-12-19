@@ -56,9 +56,9 @@ public sealed class ClaimedRockTest
                 maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), map.Tile.Tile);
             }
 
-            filter = em.SpawnEntity("GasFilterOn", new EntityCoordinates(rock, 1.5f, 1.5f));
-            first = em.SpawnEntity(Banner, new EntityCoordinates(rock, 2.5f, 2.5f));
-            second = em.SpawnEntity(Banner, new EntityCoordinates(rock, 3.5f, 2.5f));
+            filter = em.SpawnAttachedTo("GasFilterOn", new EntityCoordinates(rock, 1.5f, 1.5f));
+            first = em.SpawnAttachedTo(Banner, new EntityCoordinates(rock, 2.5f, 2.5f));
+            second = em.SpawnAttachedTo(Banner, new EntityCoordinates(rock, 3.5f, 2.5f));
         });
         await pair.RunTicksSync(5);
 

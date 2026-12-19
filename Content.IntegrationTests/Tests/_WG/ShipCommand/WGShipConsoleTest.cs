@@ -52,7 +52,7 @@ public sealed class WGShipConsoleTest
             Assert.That(keys.TryGetKey(officerCard, out var officerKey), Is.True);
             Assert.That(command.AddPerson(cmd, WGShipCommandList.Officers, officerKey, null, "Ben Ortiz"), Is.True);
 
-            var console = entMan.SpawnEntity("WGComputerShipCommand", map.GridCoords);
+            var console = entMan.SpawnAttachedTo("WGComputerShipCommand", map.GridCoords);
 
             var seen = consoles.State(console, stranger);
             Assert.Multiple(() =>

@@ -44,7 +44,7 @@ public sealed class BulkVendorUiTest
             buyer = BulkCargoTestWorld.Payer(pair, map.MapId);
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-            var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+            var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
             var power = em.EnsureComponent<ApcPowerReceiverComponent>(vendor);
             power.NeedsPower = false;
             power.PowerDisabled = false;

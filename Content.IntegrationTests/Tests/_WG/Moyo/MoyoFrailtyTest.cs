@@ -49,9 +49,9 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         EntityUid moyo = default, human = default, baton = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            baton = SEntMan.SpawnEntity("Stunbaton", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            baton = SEntMan.SpawnAttachedTo("Stunbaton", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -107,8 +107,8 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -159,9 +159,9 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         EntityUid resting = default, running = default, blocked = default;
         await server.WaitPost(() =>
         {
-            resting = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            running = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            blocked = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            resting = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            running = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            blocked = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -235,11 +235,11 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         EntityUid moyo = default, human = default, hardsuit = default, coat = default, scout = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            hardsuit = SEntMan.SpawnEntity("ClothingOuterHardsuitEngineering", map.GridCoords);
-            coat = SEntMan.SpawnEntity("ClothingOuterWinterCoat", map.GridCoords);
-            scout = SEntMan.SpawnEntity("WGClothingOuterArmorAbyssScout", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            hardsuit = SEntMan.SpawnAttachedTo("ClothingOuterHardsuitEngineering", map.GridCoords);
+            coat = SEntMan.SpawnAttachedTo("ClothingOuterWinterCoat", map.GridCoords);
+            scout = SEntMan.SpawnAttachedTo("WGClothingOuterArmorAbyssScout", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -275,7 +275,7 @@ public sealed class MoyoFrailtyTest : WolfmedGameTest
         const string marking = "WGMoyoMembraneRimLArm";
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

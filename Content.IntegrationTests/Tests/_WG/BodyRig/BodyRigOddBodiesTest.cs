@@ -252,7 +252,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
             Fit(rig);
             var hands = SEntMan.GetComponent<HandsComponent>(SPlayer);
             Assert.That(hands.Count, Is.EqualTo(2));
-            var item = SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var item = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var held = SEntMan.System<SharedHandsSystem>();
             Assert.That(held.TryPickupAnyHand(SPlayer, item), Is.True);
             var parts = _bodies.GetBodyChildren(SPlayer).Select(p => p.Id).ToList();
@@ -285,8 +285,8 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
         EntityUid chair = default;
         await Server.WaitAssertion(() =>
         {
-            chair = SEntMan.SpawnEntity("Chair", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
-            var cuffs = SEntMan.SpawnEntity("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            chair = SEntMan.SpawnAttachedTo("Chair", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var cuffs = SEntMan.SpawnAttachedTo("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var cuffable = SEntMan.System<SharedCuffableSystem>();
             Assert.That(cuffable.TryAddNewCuffs(SPlayer, SPlayer, cuffs), Is.True);
             Assert.That(buckle.TryBuckle(SPlayer, SPlayer, chair), Is.False, "Cuffed.");
@@ -303,7 +303,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
             Assert.That(buckle.TryUnbuckle(SPlayer, SPlayer), Is.True);
 
             SEntMan.DeleteEntity(chair);
-            var unit = SEntMan.SpawnEntity("DisposalUnit", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var unit = SEntMan.SpawnAttachedTo("DisposalUnit", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var comp = SEntMan.GetComponent<DisposalUnitComponent>(unit);
             var containers = SEntMan.System<SharedContainerSystem>();
             Assert.That(containers.Insert(SPlayer, comp.Container), Is.True);
@@ -365,7 +365,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
 
             var tail = Only(BodyPartType.Tail);
             var slash = new DamageSpecifier(Server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Slash"), 30);
-            var attacker = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var attacker = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             for (var i = 0; i < 20 && _bodies.GetBodyChildrenOfType(SPlayer, BodyPartType.Tail).Any(); i++)
             {
                 SEntMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(SPlayer, tail, slash, attacker, ignoreResistances: true);
@@ -405,8 +405,8 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
                 return SEntMan.GetComponent<MovementSpeedModifierComponent>(SPlayer).WalkSpeedModifier;
             }
 
-            var held = SEntMan.SpawnEntity("Crowbar", at);
-            var other = SEntMan.SpawnEntity("Crowbar", at);
+            var held = SEntMan.SpawnAttachedTo("Crowbar", at);
+            var other = SEntMan.SpawnAttachedTo("Crowbar", at);
             var comp = SEntMan.GetComponent<HandsComponent>(SPlayer);
             var slot = SharedBodySystem.GetPartSlotContainerId(SEntMan.GetComponent<BodyPartComponent>(limbs.Shows[limb]).ParentSlot!.Value.Id);
             Assert.That(hands.TryPickup(SPlayer, held, comp.Hands[slot], checkActionBlocker: false, animate: false), Is.True);
@@ -439,7 +439,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
             var blunt = new DamageSpecifier(Server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt"), 60);
             Assert.That(SEntMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(SPlayer, limbs.Shows[limb], blunt, ignoreResistances: true), Is.True);
             Assert.That(fractures.GetFracture(limbs.Shows[limb]), Is.Not.Null);
-            var splint = SEntMan.SpawnEntity("WGWolfmedSplint", at);
+            var splint = SEntMan.SpawnAttachedTo("WGWolfmedSplint", at);
             Assert.That(SEntMan.System<WolfmedSplintSystem>().CanApply((splint, SEntMan.GetComponent<WolfmedSplintComponent>(splint)), limbs.Shows[limb]),
                 Is.EqualTo(WolfmedSplintRefusal.None));
         });
@@ -466,7 +466,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
             var items = new List<EntityUid>();
             foreach (var part in new[] { hand, hand2 })
             {
-                var item = SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+                var item = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
                 var slot = SEntMan.GetComponent<BodyPartComponent>(limbs.Shows[part]).ParentSlot!.Value.Id;
                 Assert.That(hands.TryPickup(SPlayer, item, comp.Hands[SharedBodySystem.GetPartSlotContainerId(slot)], checkActionBlocker: false, animate: false), Is.True);
                 items.Add(item);
@@ -485,7 +485,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
     {
         await Server.WaitAssertion(() =>
         {
-            var slime = SEntMan.SpawnEntity("MobSlimePerson", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var slime = SEntMan.SpawnAttachedTo("MobSlimePerson", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var rig = _human.Clone();
             Add(rig, BodyRigKind.Tail, 0);
             SEntMan.System<ServerBodyRigSystem>().FitLimbs(slime, ServerBodyRigSystem.Hash(rig), rig);
@@ -500,7 +500,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
     {
         await Server.WaitAssertion(() =>
         {
-            var cuffs = SEntMan.SpawnEntity("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var cuffs = SEntMan.SpawnAttachedTo("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(SEntMan.System<SharedCuffableSystem>().TryAddNewCuffs(SPlayer, SPlayer, cuffs), Is.True);
             var cuffable = SEntMan.GetComponent<CuffableComponent>(SPlayer);
             Assert.That(cuffable.CanStillInteract, Is.False);
@@ -524,8 +524,8 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
         {
             var inventory = SEntMan.System<InventorySystem>();
             var at = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var gloves = SEntMan.SpawnEntity("ClothingHandsGlovesColorBlack", at);
-            var shoes = SEntMan.SpawnEntity("ClothingShoesColorBlack", at);
+            var gloves = SEntMan.SpawnAttachedTo("ClothingHandsGlovesColorBlack", at);
+            var shoes = SEntMan.SpawnAttachedTo("ClothingShoesColorBlack", at);
             bool Fits(EntityUid item, string slot)
             {
                 foreach (var worn in new[] { "gloves", "shoes" })
@@ -658,13 +658,13 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
             var hands = SEntMan.GetComponent<HandsComponent>(SPlayer);
             Assert.That(hands.Count, Is.EqualTo(2 + tails));
             var at = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            var held = SEntMan.SpawnEntity("Crowbar", at);
+            var held = SEntMan.SpawnAttachedTo("Crowbar", at);
             var inHands = SEntMan.System<SharedHandsSystem>();
             Assert.That(inHands.TryPickup(SPlayer, held, hands.Hands.Values.Last(), checkActionBlocker: false), Is.True);
 
             var system = SEntMan.System<SharedCuffableSystem>();
-            var cuffs = SEntMan.SpawnEntity("Handcuffs", at);
-            var more = SEntMan.SpawnEntity("Handcuffs", at);
+            var cuffs = SEntMan.SpawnAttachedTo("Handcuffs", at);
+            var more = SEntMan.SpawnAttachedTo("Handcuffs", at);
             var cuffable = SEntMan.GetComponent<CuffableComponent>(SPlayer);
             Assert.That(system.TryAddNewCuffs(SPlayer, SPlayer, cuffs), Is.True);
             typeof(HandcuffComponent).GetField(nameof(HandcuffComponent.Used))!.SetValue(SEntMan.GetComponent<HandcuffComponent>(cuffs), true);
@@ -696,7 +696,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
         {
             Fit(_human.Clone());
             var hands = SEntMan.GetComponent<HandsComponent>(SPlayer);
-            var cuffs = SEntMan.SpawnEntity("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var cuffs = SEntMan.SpawnAttachedTo("Handcuffs", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(SEntMan.System<SharedCuffableSystem>().TryAddNewCuffs(SPlayer, SPlayer, cuffs), Is.True);
             var cuffable = SEntMan.GetComponent<CuffableComponent>(SPlayer);
 
@@ -730,7 +730,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
 
             var limbs = SEntMan.GetComponent<BodyRigLimbsComponent>(SPlayer);
             var comp = SEntMan.GetComponent<HandsComponent>(SPlayer);
-            var hot = SEntMan.SpawnEntity("Chair", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var hot = SEntMan.SpawnAttachedTo("Chair", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             var burns = SEntMan.AddComponent<DamageOnInteractComponent>(hot);
             burns.Damage = new DamageSpecifier(Server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Heat"), 5);
             SEntMan.System<DamageOnInteractSystem>().SetIsDamageActiveTo((hot, burns), true);
@@ -766,8 +766,8 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
 
             var inventory = SEntMan.System<InventorySystem>();
             var at = SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates;
-            Assert.That(inventory.TryEquip(SPlayer, SEntMan.SpawnEntity("ClothingHandsGlovesColorBlack", at), "gloves", silent: true, force: true), Is.True);
-            Assert.That(inventory.TryEquip(SPlayer, SEntMan.SpawnEntity("ClothingShoesColorBlack", at), "shoes", silent: true, force: true), Is.True);
+            Assert.That(inventory.TryEquip(SPlayer, SEntMan.SpawnAttachedTo("ClothingHandsGlovesColorBlack", at), "gloves", silent: true, force: true), Is.True);
+            Assert.That(inventory.TryEquip(SPlayer, SEntMan.SpawnAttachedTo("ClothingShoesColorBlack", at), "shoes", silent: true, force: true), Is.True);
             bool Worn(string slot) => inventory.TryGetSlotEntity(SPlayer, slot, out _);
             void CutOff(BodyPartType type)
             {
@@ -922,7 +922,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
                 names.Add(SharedBodySystem.GetPartSlotContainerId(slot));
                 Assert.That(comp.Hands.Values.Single(h => h.Name == names[^1]).Location,
                     Is.EqualTo(part == tail ? HandLocation.Middle : HandLocation.Right));
-                var item = SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+                var item = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
                 Assert.That(SEntMan.System<SharedHandsSystem>().TryPickup(SPlayer, item, comp.Hands[names[^1]], checkActionBlocker: false, animate: false), Is.True);
             }
         });
@@ -978,7 +978,7 @@ public sealed class BodyRigOddBodiesTest : InteractionTest
             {
                 var slot = SEntMan.GetComponent<BodyPartComponent>(limbs.Shows[part]).ParentSlot!.Value.Id;
                 names.Add(SharedBodySystem.GetPartSlotContainerId(slot));
-                items.Add(SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
+                items.Add(SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates));
                 Assert.That(hands.TryPickup(SPlayer, items[^1], comp.Hands[names[^1]], checkActionBlocker: false, animate: false), Is.True);
             }
         });

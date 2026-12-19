@@ -36,7 +36,7 @@ public sealed partial class CustomMarkingBodySampler : Control
     public int Facing;
 
     /// <summary>The size of the canvas read, in art pixels: the art's.</summary>
-    public int Size = Frame;
+    public new int Size = Frame;
 
     /// <summary>The pixels of the body that are erased, which it is read without, as the canvas shows it.</summary>
     public byte[]? Erase;

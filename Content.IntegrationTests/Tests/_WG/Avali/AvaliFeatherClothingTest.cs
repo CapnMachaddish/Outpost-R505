@@ -24,8 +24,8 @@ public sealed class AvaliFeatherClothingTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            headFeather = SEntMan.SpawnEntity("AvaliFeather", SEntMan.GetCoordinates(TargetCoords));
-            earFeather = SEntMan.SpawnEntity("AvaliFeather", SEntMan.GetCoordinates(TargetCoords));
+            headFeather = SEntMan.SpawnAttachedTo("AvaliFeather", SEntMan.GetCoordinates(TargetCoords));
+            earFeather = SEntMan.SpawnAttachedTo("AvaliFeather", SEntMan.GetCoordinates(TargetCoords));
             var appearance = SEntMan.System<SharedAppearanceSystem>();
             appearance.SetData(headFeather, FeatherVisuals.FeatherColor, headColor);
             appearance.SetData(earFeather, FeatherVisuals.FeatherColor, earColor);

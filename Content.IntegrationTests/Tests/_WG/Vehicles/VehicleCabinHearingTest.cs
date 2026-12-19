@@ -21,8 +21,8 @@ public sealed class VehicleCabinHearingTest
         EntityUid vehicle = default, body = default;
         await server.WaitPost(() =>
         {
-            vehicle = entMan.SpawnEntity(null, outside.GridCoords);
-            body = entMan.SpawnEntity("MobHuman", outside.GridCoords);
+            vehicle = entMan.SpawnAttachedTo(null, outside.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", outside.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
 #pragma warning disable RA0002 // A test seats the body in the cabin directly.
             entMan.EnsureComponent<VehicleInteriorOccupantComponent>(body).Vehicle = vehicle;

@@ -80,11 +80,11 @@ public sealed class WolfmedIvDripTest : WolfmedGameTest
         {
             SEntMan.EnsureComponent<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(map.Grid);
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, StationAir());
-            var uid = SEntMan.SpawnEntity(Drip, map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo(Drip, map.GridCoords);
             drip = (uid, SEntMan.GetComponent<WolfmedIvDripComponent>(uid));
-            patient = SEntMan.SpawnEntity(mob, map.GridCoords.Offset(new Vector2(1f, 0f)));
+            patient = SEntMan.SpawnAttachedTo(mob, map.GridCoords.Offset(new Vector2(1f, 0f)));
 
-            item = SEntMan.SpawnEntity(hung, map.GridCoords);
+            item = SEntMan.SpawnAttachedTo(hung, map.GridCoords);
             if (packs > 0)
                 SEntMan.System<SharedStackSystem>().SetCount(item, packs);
 
@@ -349,7 +349,7 @@ public sealed class WolfmedIvDripTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(drip.Comp.Patient, Is.EqualTo(patient));
-            var pod = SEntMan.SpawnEntity("WGMachineAutodoc", map.GridCoords.Offset(new Vector2(1f, 1f)));
+            var pod = SEntMan.SpawnAttachedTo("WGMachineAutodoc", map.GridCoords.Offset(new Vector2(1f, 1f)));
             Assert.That(SEntMan.System<AutodocSystem>().TryInsert((pod, SEntMan.GetComponent<AutodocComponent>(pod)), patient),
                 Is.True);
         });

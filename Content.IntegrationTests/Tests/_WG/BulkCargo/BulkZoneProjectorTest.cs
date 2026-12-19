@@ -50,8 +50,8 @@ public sealed class BulkZoneProjectorTest
         {
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 8, 8);
-            var user = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
-            var projector = em.SpawnEntity(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
+            var user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
+            var projector = em.SpawnAttachedTo(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
 
             em.EventBus.RaiseLocalEvent(projector, Click(user, projector, new EntityCoordinates(grid, 0.5f, 0.5f)));
             Assert.That(Corners(em), Is.EqualTo(1));
@@ -82,8 +82,8 @@ public sealed class BulkZoneProjectorTest
         {
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 8, 8);
-            var user = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
-            var projector = em.SpawnEntity(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
+            var user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
+            var projector = em.SpawnAttachedTo(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
 
             em.EventBus.RaiseLocalEvent(projector, Click(user, projector, new EntityCoordinates(grid, 0.5f, 0.5f)));
             var corner = PendingCorner(em);
@@ -113,8 +113,8 @@ public sealed class BulkZoneProjectorTest
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 8, 8);
             var far = BulkCargoTestWorld.Grid(em, map, new Vector2(40, 40), 4, 4);
-            var user = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
-            var projector = em.SpawnEntity(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
+            var user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
+            var projector = em.SpawnAttachedTo(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
 
             em.EventBus.RaiseLocalEvent(projector, Click(user, projector, new EntityCoordinates(grid, 0.5f, 0.5f)));
 
@@ -143,8 +143,8 @@ public sealed class BulkZoneProjectorTest
         {
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 8, 8);
-            var user = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
-            var projector = em.SpawnEntity(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
+            var user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 5.5f, 5.5f));
+            var projector = em.SpawnAttachedTo(Projector, new EntityCoordinates(grid, 5.5f, 5.5f));
 
             em.EventBus.RaiseLocalEvent(projector, Click(user, projector, new EntityCoordinates(grid, 0.5f, 0.5f)));
             em.EventBus.RaiseLocalEvent(projector, Click(user, projector, new EntityCoordinates(grid, 3.5f, 2.5f)));

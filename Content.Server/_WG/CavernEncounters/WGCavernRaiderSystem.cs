@@ -30,7 +30,7 @@ public sealed partial class WGCavernRaiderSystem : EntitySystem
         var coords = Transform(ent).Coordinates;
         foreach (var loot in ent.Comp.Loot)
         {
-            Spawn(loot, coords);
+            SpawnAttachedTo(loot, coords);
         }
 
         var cash = _random.Next(ent.Comp.CashMin, ent.Comp.CashMax + 1);

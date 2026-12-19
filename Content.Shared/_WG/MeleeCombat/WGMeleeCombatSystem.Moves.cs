@@ -17,7 +17,9 @@ namespace Content.Shared._WG.MeleeCombat;
 public sealed partial class WGMeleeCombatSystem
 {
     /// <summary>The mode of a weapon that offers none, so a blow always has one.</summary>
+#pragma warning disable RA0039 // Stands in for "no mode": every field at its default, and never indexed.
     private static readonly WGMeleeModePrototype NoMode = new();
+#pragma warning restore RA0039
 
     #region Windup
 

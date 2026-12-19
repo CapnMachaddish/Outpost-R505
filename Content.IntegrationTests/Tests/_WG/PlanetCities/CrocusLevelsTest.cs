@@ -134,7 +134,7 @@ public sealed class CrocusLevelsTest
 
                 var grid = entMan.GetComponent<MapGridComponent>(level);
                 var tiles = 0;
-                var enumerator = server.System<SharedMapSystem>().GetAllTilesEnumerator(level, grid);
+                var enumerator = server.System<SharedMapSystem>().GetAllTiles(level, grid);
                 while (enumerator.MoveNext(out var tile))
                 {
                     if (Contains(bounds, tile.Value.GridIndices))
@@ -200,7 +200,7 @@ public sealed class CrocusLevelsTest
             var options = new DeserializationOptions { InitializeMaps = false };
             Assert.That(loader.TryLoadMap(path, out var map, out _, options), Is.True, $"Cannot load {path}.");
             var grid = entMan.GetComponent<MapGridComponent>(map!.Value);
-            var enumerator = server.System<SharedMapSystem>().GetAllTilesEnumerator(map.Value, grid);
+            var enumerator = server.System<SharedMapSystem>().GetAllTiles(map.Value, grid);
             while (enumerator.MoveNext(out var t))
             {
                 result.Tiles++;
@@ -294,7 +294,7 @@ public sealed class CrocusLevelsTest
     {
         var server = pair.Server;
         var mob = EntityUid.Invalid;
-        await server.WaitPost(() => mob = server.EntMan.SpawnEntity(Mob, new EntityCoordinates(map, position)));
+        await server.WaitPost(() => mob = server.EntMan.SpawnAttachedTo(Mob, new EntityCoordinates(map, position)));
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
         return mob;
     }

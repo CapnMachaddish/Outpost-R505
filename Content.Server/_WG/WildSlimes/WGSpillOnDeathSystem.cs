@@ -4,7 +4,7 @@ using Content.Shared.Mobs;
 namespace Content.Server._WG.WildSlimes;
 
 /// <summary>Spills a mob's <see cref="WGSpillOnDeathComponent"/> solution where it dies.</summary>
-public sealed class WGSpillOnDeathSystem : EntitySystem
+public sealed partial class WGSpillOnDeathSystem : EntitySystem
 {
     [Dependency] private PuddleSystem _puddle = default!;
 

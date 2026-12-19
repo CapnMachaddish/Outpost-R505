@@ -21,7 +21,7 @@ namespace Content.Server._WG.Wolfmed.Body;
 /// until the slot is filled. A body with no such slot, which is most species, is left alone. Eyes blind only a body
 /// that lost a pair: slimes, dionae and skeletons have the slot and see without them.
 /// </summary>
-public sealed class WolfmedSenseOrganSystem : EntitySystem
+public sealed partial class WolfmedSenseOrganSystem : EntitySystem
 {
     [Dependency] private DeafnessSystem _deafness = default!;
     [Dependency] private IGameTiming _timing = default!;

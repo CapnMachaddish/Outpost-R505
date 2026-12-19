@@ -29,8 +29,8 @@ public sealed class WolfmedSpawnedGearUnequipTest
         await server.WaitPost(() =>
         {
             // Same tick as spawnoutfit: the mob, its gear and the player attach all reach the client together.
-            mob = sEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            helmet = sEntMan.SpawnEntity("ClothingHeadHelmetHardsuitBasic", map.GridCoords);
+            mob = sEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            helmet = sEntMan.SpawnAttachedTo("ClothingHeadHelmetHardsuitBasic", map.GridCoords);
             Assert.That(inventory.TryEquip(mob, helmet, "head", silent: true, force: true), Is.True);
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });

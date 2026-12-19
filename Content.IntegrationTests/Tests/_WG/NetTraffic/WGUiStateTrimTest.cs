@@ -40,9 +40,9 @@ public sealed class WGUiStateTrimTest
 
         await server.WaitAssertion(() =>
         {
-            borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            cell = entMan.SpawnEntity(Cell, map.GridCoords);
-            viewer = entMan.SpawnEntity(Viewer, map.GridCoords);
+            borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            cell = entMan.SpawnAttachedTo(Cell, map.GridCoords);
+            viewer = entMan.SpawnAttachedTo(Viewer, map.GridCoords);
             // Straight into the container: the chassis is locked, so the slot refuses an insert.
             Assert.That(containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true));
             step = entMan.GetComponent<BatteryComponent>(cell).MaxCharge * 0.05f;
@@ -102,7 +102,7 @@ public sealed class WGUiStateTrimTest
         var ui = server.System<UserInterfaceSystem>();
         EntityUid canister = default;
 
-        await server.WaitPost(() => canister = entMan.SpawnEntity(Canister, map.GridCoords));
+        await server.WaitPost(() => canister = entMan.SpawnAttachedTo(Canister, map.GridCoords));
         await pair.RunTicksSync(30);
 
         await server.WaitAssertion(() =>
@@ -122,7 +122,7 @@ public sealed class WGUiStateTrimTest
         var ui = server.System<UserInterfaceSystem>();
         EntityUid helm = default;
 
-        await server.WaitPost(() => helm = entMan.SpawnEntity(Helm, map.GridCoords));
+        await server.WaitPost(() => helm = entMan.SpawnAttachedTo(Helm, map.GridCoords));
         await pair.RunTicksSync(10);
 
         await server.WaitAssertion(() =>

@@ -26,7 +26,7 @@ namespace Content.Server._WG.Remade.Environment;
 /// Rapture. Each corruption tile rolls once per stage, a slice of the tiles a second, and the decor is parented to its tile so it goes with it.
 /// It also plays the odd wet noise near the crew and sparks a glyph screen.
 /// </summary>
-public sealed class WGEnvDecorSystem : EntitySystem
+public sealed partial class WGEnvDecorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -237,7 +237,7 @@ public sealed class WGEnvDecorSystem : EntitySystem
             return;
 
         var index = _map.TileIndicesFor(gridUid, grid, tile.Comp.Coordinates);
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, index);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, index);
         while (anchored.MoveNext(out var found))
         {
             if (found is not { } uid)
@@ -271,7 +271,7 @@ public sealed class WGEnvDecorSystem : EntitySystem
         for (var i = 0; i < Cardinals.Length; i++)
         {
             var step = Cardinals[(start + i) % Cardinals.Length];
-            var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, index + step);
+            var anchored = _map.GetAnchoredEntities(gridUid, grid, index + step);
             while (anchored.MoveNext(out var found))
             {
                 if (found is { } uid && _tag.HasTag(uid, WallTag))
@@ -284,7 +284,7 @@ public sealed class WGEnvDecorSystem : EntitySystem
 
     private void Place(EntProtoId proto, Entity<TransformComponent> tile, Vector2 offset, Entity<WGMonolithComponent> stone, WGEnvStateComponent state, bool counted = true)
     {
-        var decor = Spawn(proto, new EntityCoordinates(tile, offset));
+        var decor = SpawnAttachedTo(proto, new EntityCoordinates(tile, offset));
         var comp = EnsureComp<WGEnvDecorComponent>(decor);
         comp.Stone = stone;
         comp.Counted = counted;
@@ -323,7 +323,7 @@ public sealed class WGEnvDecorSystem : EntitySystem
             state.NextSpark = now + TimeSpan.FromSeconds(_random.NextFloat(14f, 30f));
             if (PickDecor(stone, 14f, true) is { } screen)
             {
-                Spawn(SparkEffect, Transform(screen).Coordinates);
+                SpawnAttachedTo(SparkEffect, Transform(screen).Coordinates);
                 _audio.PlayPvs(SparkSound, screen);
                 state.Sparked++;
             }

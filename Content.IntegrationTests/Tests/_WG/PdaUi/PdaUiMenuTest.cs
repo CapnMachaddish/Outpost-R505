@@ -158,7 +158,7 @@ public sealed class PdaUiMenuTest
         EntityUid pda = default;
         await server.WaitPost(() =>
         {
-            pda = sEntMan.SpawnEntity("PassengerPDA", MapCoordinates.Nullspace);
+            pda = sEntMan.Spawn("PassengerPDA", MapCoordinates.Nullspace);
         });
 
         await server.WaitAssertion(() =>

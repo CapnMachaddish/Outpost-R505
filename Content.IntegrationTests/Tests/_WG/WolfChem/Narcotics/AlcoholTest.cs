@@ -33,7 +33,7 @@ public sealed class AlcoholTest
             var timing = server.ResolveDependency<IGameTiming>();
             var ethanol = server.ProtoMan.Index<ReagentPrototype>("Ethanol");
             var drunk = ethanol.Metabolisms!["Alcohol"].Effects.OfType<Drunk>().Single();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             double Left()
             {
@@ -75,7 +75,7 @@ public sealed class AlcoholTest
             var timing = server.ResolveDependency<IGameTiming>();
             var bicaridine = server.ProtoMan.Index<ReagentPrototype>("Bicaridine");
             var drunk = bicaridine.Metabolisms!["Medicine"].Effects.OfType<Drunk>().Single();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             double Left()
             {

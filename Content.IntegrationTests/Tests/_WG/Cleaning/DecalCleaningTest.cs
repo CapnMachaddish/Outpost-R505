@@ -80,8 +80,8 @@ public sealed class DecalCleaningTest
             Assert.That(decals.TryAddDecal(Splatter, at, out _, cleanable: true), Is.True);
             Assert.That(decals.TryAddDecal(Marking, at, out _), Is.True);
 
-            var user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
-            var mop = entMan.SpawnEntity("MopItem", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            var user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            var mop = entMan.SpawnAttachedTo("MopItem", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
             entMan.RemoveComponent<UseDelayComponent>(mop);
             Assert.That(solutions.TryGetSolution(mop, AbsorbentComponent.SolutionName, out var soln, out _), Is.True);
             Assert.That(solutions.TryAddReagent(soln!.Value, "Water", 20), Is.True);
@@ -112,14 +112,14 @@ public sealed class DecalCleaningTest
         await server.WaitAssertion(() =>
         {
             LayFloor(entMan, map);
-            var wall = entMan.SpawnEntity(target, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var wall = entMan.SpawnAttachedTo(target, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             Assert.That(entMan.GetComponent<TransformComponent>(wall).Anchored, Is.True, "Precondition: the wall is fixed in place.");
             // Off the middle of its tile, as a mapped one can be, and one on the next tile, which stays.
-            var splat = entMan.SpawnEntity(blood, new EntityCoordinates(map.Grid, 0.5f, 0.9f));
-            var next = entMan.SpawnEntity(blood, new EntityCoordinates(map.Grid, 1.1f, 0.5f));
+            var splat = entMan.SpawnAttachedTo(blood, new EntityCoordinates(map.Grid, 0.5f, 0.9f));
+            var next = entMan.SpawnAttachedTo(blood, new EntityCoordinates(map.Grid, 1.1f, 0.5f));
 
-            var user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
-            var mop = entMan.SpawnEntity("MopItem", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            var user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            var mop = entMan.SpawnAttachedTo("MopItem", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
             entMan.RemoveComponent<UseDelayComponent>(mop);
             Assert.That(solutions.TryGetSolution(mop, AbsorbentComponent.SolutionName, out var soln, out var solution), Is.True);
             Assert.That(solutions.TryAddReagent(soln!.Value, "Water", 20), Is.True);
@@ -161,9 +161,9 @@ public sealed class DecalCleaningTest
         await server.WaitAssertion(() =>
         {
             LayFloor(entMan, map);
-            var blood = entMan.SpawnEntity(mark, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            var user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
-            var mop = entMan.SpawnEntity("MopItem", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            var blood = entMan.SpawnAttachedTo(mark, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
+            var mop = entMan.SpawnAttachedTo("MopItem", new EntityCoordinates(map.Grid, 0.5f, 1.5f));
             entMan.RemoveComponent<UseDelayComponent>(mop);
             Assert.That(solutions.TryGetSolution(mop, AbsorbentComponent.SolutionName, out var soln, out _), Is.True);
             Assert.That(solutions.TryAddReagent(soln!.Value, "Water", 20), Is.True);

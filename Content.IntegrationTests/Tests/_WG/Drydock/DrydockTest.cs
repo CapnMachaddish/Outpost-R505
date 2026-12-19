@@ -522,7 +522,7 @@ public sealed class DrydockTest
             SpawnAnchored(pair, station.Grid, "WallSolid", new Vector2i(1, 1));
 
             SetFloor(pair, grid, 5);
-            serverUid = em.SpawnEntity(null, map.GridCoords);
+            serverUid = em.SpawnAttachedTo(null, map.GridCoords);
             var fireServer = em.AddComponent<Content.Server._Mono.FireControl.FireControlServerComponent>(serverUid);
             fireServer.ConnectedGrid = grid;
             fireServer.ProcessingPower = 100;
@@ -557,7 +557,7 @@ public sealed class DrydockTest
     internal static EntityUid SpawnAnchored(TestPair pair, EntityUid grid, string proto, Vector2i tile)
     {
         var em = pair.Server.EntMan;
-        var uid = em.SpawnEntity(proto, new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f));
+        var uid = em.SpawnAttachedTo(proto, new EntityCoordinates(grid, tile.X + 0.5f, tile.Y + 0.5f));
         if (!em.GetComponent<TransformComponent>(uid).Anchored)
             pair.Server.System<SharedTransformSystem>().AnchorEntity(uid);
 
@@ -704,7 +704,7 @@ public sealed class DrydockTest
                 em.DeleteEntity(part);
             }
 
-            var stack = em.SpawnEntity("MicroManipulatorStockPart", em.GetComponent<TransformComponent>(gyroscope).Coordinates);
+            var stack = em.SpawnAttachedTo("MicroManipulatorStockPart", em.GetComponent<TransformComponent>(gyroscope).Coordinates);
             stacks.SetCount(stack, 2);
             containers.Insert(stack, parts);
 
@@ -955,7 +955,7 @@ public sealed class DrydockTest
         var session = server.PlayerMan.GetSessionById(pair.Client.Session!.UserId);
         var mindSys = server.System<SharedMindSystem>();
         mindSys.WipeMind(session.ContentData()?.Mind);
-        var payer = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map));
+        var payer = em.Spawn("MobHuman", new MapCoordinates(0, 0, map));
         mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, payer);
         em.EnsureComponent<BankAccountComponent>(payer);
         Assert.That(server.System<BankSystem>().TryBankDeposit(payer, PayerFunds, tax: false), Is.True, "Could not fund the payer.");
@@ -1878,7 +1878,7 @@ public sealed class DrydockTest
             Assert.That(drydock.TryGetBerth(yard.Console, comp, out var berth), "The host's crane should make a berth.");
             PlaceOver(pair, ship, yard.Grid, berth.Area.Center);
 
-            voucher = em.SpawnEntity("WGDrydockRepairVoucher", em.GetComponent<TransformComponent>(payer).Coordinates);
+            voucher = em.SpawnAttachedTo("WGDrydockRepairVoucher", em.GetComponent<TransformComponent>(payer).Coordinates);
             Assert.That(server.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(payer, voucher), "The payer should hold the voucher.");
         });
 
@@ -1919,9 +1919,9 @@ public sealed class DrydockTest
             var coords = new EntityCoordinates(ship, new Vector2(0.5f));
             var crew = new List<EntityUid>
             {
-                em.SpawnEntity("MobHuman", coords),
-                em.SpawnEntity("MobHuman", coords),
-                em.SpawnEntity("MobHuman", new EntityCoordinates(loose, new Vector2(0.5f))),
+                em.SpawnAttachedTo("MobHuman", coords),
+                em.SpawnAttachedTo("MobHuman", coords),
+                em.SpawnAttachedTo("MobHuman", new EntityCoordinates(loose, new Vector2(0.5f))),
             };
 
             Assert.That(drydock.IssueShipVouchers("WGDrydockRepairVoucher", crew), Is.EqualTo(1), "One voucher for the deeded ship, none for a ship with no deed.");
@@ -1957,9 +1957,9 @@ public sealed class DrydockTest
             em.EnsureComponent<Content.Shared._NF.Shipyard.Components.ShuttleDeedComponent>(visited);
             em.EnsureComponent<Content.Shared._NF.Shipyard.Components.ShipOwnershipComponent>(owned).OwnerUserId = pair.Player!.UserId;
 
-            var aboardOwned = em.SpawnEntity("MobHuman", new EntityCoordinates(owned, new Vector2(0.5f)));
-            var guest = em.SpawnEntity("MobHuman", new EntityCoordinates(visited, new Vector2(0.5f)));
-            var owner = em.SpawnEntity("MobHuman", new EntityCoordinates(visited, new Vector2(0.5f)));
+            var aboardOwned = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(owned, new Vector2(0.5f)));
+            var guest = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(visited, new Vector2(0.5f)));
+            var owner = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(visited, new Vector2(0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player, owner);
 
             Assert.That(drydock.IssueShipVouchers("WGDrydockRepairVoucher", new List<EntityUid> { aboardOwned, guest, owner }), Is.EqualTo(2));

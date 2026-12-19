@@ -145,7 +145,7 @@ public sealed class EmoteVoiceTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.LoadProfile(mob, voiced);
         });
 
@@ -208,11 +208,11 @@ public sealed class EmoteVoiceTest
         EntityUid? child = null;
         await server.WaitPost(() =>
         {
-            source = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            source = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.LoadProfile(source, HumanoidCharacterProfile.DefaultWithSpecies("Human").WithScreamVoice(ClassicScream));
 
             // CloningSystem's order: spawn the species prototype, copy the appearance, raise CloningEvent on the source.
-            clone = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            clone = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             humanoid.CloneAppearance(source, clone);
             var ev = new CloningEvent(source, clone);
             entMan.EventBus.RaiseLocalEvent(source, ref ev);

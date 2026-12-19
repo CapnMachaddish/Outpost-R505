@@ -21,7 +21,7 @@ using System;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class Mobj : Thinker
+    public sealed class Mobj : Thinker
     {
         //
         // NOTES: mobj_t

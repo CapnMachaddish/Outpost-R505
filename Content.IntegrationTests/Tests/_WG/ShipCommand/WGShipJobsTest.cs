@@ -74,7 +74,7 @@ public sealed class WGShipJobsTest
         EntityUid body = default;
         await server.WaitPost(() =>
         {
-            body = entMan.SpawnEntity("MobHuman", new Robust.Shared.Map.EntityCoordinates(grid, Vector2.Zero));
+            body = entMan.SpawnAttachedTo("MobHuman", new Robust.Shared.Map.EntityCoordinates(grid, Vector2.Zero));
             entMan.System<Content.Server.Mind.MindSystem>().ControlMob(session.UserId, body);
             Assert.That(stationJobs.TryAssignJob(station, "WGLupercalPilot", session.UserId), Is.True);
             var ev = new PlayerSpawnCompleteEvent(body, session, "WGLupercalPilot", true, true, 1, station, HumanoidCharacterProfile.DefaultWithSpecies());
@@ -105,7 +105,7 @@ public sealed class WGShipJobsTest
         {
             var jobs = entMan.GetComponent<WGShipJobsComponent>(grid);
             Assert.That(shipJobs.SetSlots((grid, jobs), "WGLupercalDockmaster", 1, null), Is.True);
-            other = entMan.SpawnEntity("MobHuman", new Robust.Shared.Map.EntityCoordinates(grid, Vector2.Zero));
+            other = entMan.SpawnAttachedTo("MobHuman", new Robust.Shared.Map.EntityCoordinates(grid, Vector2.Zero));
             entMan.System<Content.Server.Mind.MindSystem>().ControlMob(session.UserId, other);
             var ev = new PlayerSpawnCompleteEvent(other, session, "WGLupercalDockmaster", true, true, 2, station, HumanoidCharacterProfile.DefaultWithSpecies());
             entMan.EventBus.RaiseLocalEvent(other, ev, true);
@@ -159,7 +159,7 @@ public sealed class WGShipJobsTest
         var n = 10;
         EntityUid Take(string job)
         {
-            var body = entMan.SpawnEntity("MobHuman", new Robust.Shared.Map.EntityCoordinates(grid, Vector2.Zero));
+            var body = entMan.SpawnAttachedTo("MobHuman", new Robust.Shared.Map.EntityCoordinates(grid, Vector2.Zero));
             entMan.System<Content.Server.Mind.MindSystem>().ControlMob(session.UserId, body);
             var ev = new PlayerSpawnCompleteEvent(body, session, job, true, true, n++, station, HumanoidCharacterProfile.DefaultWithSpecies());
             entMan.EventBus.RaiseLocalEvent(body, ev, true);

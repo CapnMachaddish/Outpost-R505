@@ -92,7 +92,7 @@ public sealed partial class WGCompanyTest
             await server.WaitPost(() =>
             {
                 ticker.PlayerJoinGame(worker, silent: true);
-                var body = workerBody = em.SpawnEntity("MobHuman", map.GridCoords);
+                var body = workerBody = em.SpawnAttachedTo("MobHuman", map.GridCoords);
                 var minds = server.System<SharedMindSystem>();
                 workerMind = minds.CreateMind(worker.UserId, "Dee Worker");
                 minds.TransferTo(workerMind, body);
@@ -116,7 +116,7 @@ public sealed partial class WGCompanyTest
             await server.WaitPost(() =>
             {
                 var minds = server.System<SharedMindSystem>();
-                minds.TransferTo(minds.CreateMind(worker.UserId, "ADS unit"), em.SpawnEntity("MobHuman", map.GridCoords));
+                minds.TransferTo(minds.CreateMind(worker.UserId, "ADS unit"), em.SpawnAttachedTo("MobHuman", map.GridCoords));
             });
             await pair.RunTicksSync(5);
             await server.WaitPost(() => companies.SamplePayroll(WGCompanyPolicy.PayrollHourSeconds));

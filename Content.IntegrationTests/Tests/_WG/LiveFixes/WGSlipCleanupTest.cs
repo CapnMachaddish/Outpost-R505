@@ -18,8 +18,8 @@ public sealed class WGSlipCleanupTest : MovementTest
         await Server.WaitPost(() =>
         {
             var at = SEntMan.GetCoordinates(TargetCoords);
-            disk = SEntMan.SpawnEntity("VinylDiskBanana", at);
-            mob = SEntMan.SpawnEntity("MobHuman", at);
+            disk = SEntMan.SpawnAttachedTo("VinylDiskBanana", at);
+            mob = SEntMan.SpawnAttachedTo("MobHuman", at);
         });
         await RunTicks(3);
 

@@ -11,7 +11,7 @@ namespace Content.Server._WG.Lattice;
 /// watch lamp keeps boarders off the floor round it, a hull scrubber bleeds off soaked-in Drift and a survey array
 /// clears its scopes.
 /// </summary>
-public sealed class WGCodaGearSystem : EntitySystem
+public sealed partial class WGCodaGearSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

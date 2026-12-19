@@ -31,7 +31,7 @@ public sealed class WGCrewManifestBuildTest
 
         await server.WaitAssertion(() =>
         {
-            var station = entMan.SpawnEntity(null, Robust.Shared.Map.MapCoordinates.Nullspace);
+            var station = entMan.Spawn(null, Robust.Shared.Map.MapCoordinates.Nullspace);
             var comp = entMan.AddComponent<StationRecordsComponent>(station);
 
             var keys = new List<StationRecordKey>();

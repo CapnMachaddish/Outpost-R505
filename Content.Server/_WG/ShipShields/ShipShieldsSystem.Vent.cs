@@ -165,7 +165,7 @@ public sealed partial class ShipShieldsSystem
         hull.Plumes.Clear();
         if (hull.VentEffect is null || !TryComp<MapGridComponent>(grid, out var map))
             return;
-        var tiles = _wgShieldMap.GetAllTilesEnumerator(grid, map);
+        var tiles = _wgShieldMap.GetAllTiles(grid, map);
         while (tiles.MoveNext(out var tile))
         {
             var centre = (Vector2) tile.Value.GridIndices * map.TileSize + new Vector2(map.TileSize / 2f);

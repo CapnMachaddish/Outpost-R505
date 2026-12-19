@@ -20,7 +20,7 @@ public sealed class WGShipShieldGeneratorControlTest
         var entities = server.EntMan;
         await server.WaitAssertion(() =>
         {
-            var uid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var uid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var transform = entities.System<SharedTransformSystem>();
             Assert.That(entities.GetComponent<TransformComponent>(uid).Anchored, Is.True, "The generator prototype spawns installed.");
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(uid);
@@ -30,7 +30,7 @@ public sealed class WGShipShieldGeneratorControlTest
             var controls = entities.System<WGShipShieldShuntSystem>();
             shields.Update(1.5f);
             var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
-            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var ui = entities.System<SharedUserInterfaceSystem>();
             ui.OpenUi(uid, WGShipShieldUiKey.Key, actor);
             Assert.That(ui.TryGetUiState<WGShipShieldGeneratorUiState>(uid, WGShipShieldUiKey.Key, out var opened), Is.True);

@@ -15,7 +15,7 @@ public sealed partial class WGUniversalLoadoutGroupPrototype : IPrototype
 }
 
 /// <summary>Adds each <c>wgUniversalLoadoutGroup</c> to every job's loadout at startup.</summary>
-public sealed class WGUniversalLoadoutSystem : EntitySystem
+public sealed partial class WGUniversalLoadoutSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

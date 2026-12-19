@@ -298,7 +298,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
         if (_hive.FromSameHive(spit.Owner, target) ||
             HasComp<XenoComponent>(target))
         {
-            PredictedQueueDel(spit.Owner);
+            QueueDel(spit.Owner);
             return;
         }
 

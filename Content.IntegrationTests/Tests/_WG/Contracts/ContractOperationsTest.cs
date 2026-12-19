@@ -36,8 +36,8 @@ public sealed class ContractOperationsTest
             hokkaido = ContractFlowTest.Station(server, map, new Vector2(0f, 3000f), "Hokkaido");
             colony = ContractFlowTest.Station(server, map, new Vector2(-600f, 0f), "TSFMCIndustry");
             lab = ContractFlowTest.Station(server, map, new Vector2(0f, -4000f), "AnomalousLab");
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Operator");
             minds.TransferTo(mind.Owner, mob);
@@ -112,7 +112,7 @@ public sealed class ContractOperationsTest
             repair = Take(contracts, mob, board, "WGContractCaelBeacon");
             beacon = repair.Targets.Single();
             Assert.That(entMan.GetComponent<DamageableComponent>(beacon).TotalDamage > 0, Is.True, "The beacon started whole.");
-            var cell = entMan.SpawnEntity("PowerCellSmall", entMan.GetComponent<TransformComponent>(beacon).Coordinates);
+            var cell = entMan.SpawnAttachedTo("PowerCellSmall", entMan.GetComponent<TransformComponent>(beacon).Coordinates);
             Assert.That(entMan.System<ItemSlotsSystem>().TryInsert(beacon, "cell_slot", cell, null), Is.True);
         });
         await pair.RunTicksSync(90);
@@ -184,14 +184,14 @@ public sealed class ContractOperationsTest
         {
             var ammo = new WGContract { Prototype = "WGContractTSFFactionAmmo", Goods = { (0, 6) } };
             var at = new EntityCoordinates(ContractFlowTest.Largest(server, central), 1.5f, 1.5f);
-            var crate = entMan.SpawnEntity("CrateGenericSteel", at);
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", at);
             var storage = entMan.System<Content.Shared.Storage.EntitySystems.SharedEntityStorageSystem>();
             foreach (var item in new[] { "Magazine9x19mmPistolFMJ", "AmmoBox9x19mmFMJ", "Magazine9x19mmPistolEmpty", "WeaponShotgunKammerer" })
             {
-                Assert.That(storage.Insert(entMan.SpawnEntity(item, at), crate), Is.True);
+                Assert.That(storage.Insert(entMan.SpawnAttachedTo(item, at), crate), Is.True);
             }
 
-            var shortMag = entMan.SpawnEntity("Magazine9x19mmPistolFMJ", at);
+            var shortMag = entMan.SpawnAttachedTo("Magazine9x19mmPistolFMJ", at);
             var provider = entMan.GetComponent<Content.Shared.Weapons.Ranged.Components.BallisticAmmoProviderComponent>(shortMag);
             Assert.That(provider.UnspawnedCount, Is.GreaterThan(0), "Precondition: the magazine has unspawned rounds to take.");
             provider.UnspawnedCount--;
@@ -210,7 +210,7 @@ public sealed class ContractOperationsTest
             Assert.That(buoys.Items, Has.Count.EqualTo(buoys.Count));
             Assert.That(buoys.Points, Has.Count.EqualTo(buoys.Count));
             // At the point but packed in a crate floating there: not adrift.
-            packing = entMan.SpawnEntity("CrateGenericSteel", buoys.Points[0]);
+            packing = entMan.Spawn("CrateGenericSteel", buoys.Points[0]);
             Assert.That(crates.Insert(buoys.Items[0], packing), Is.True);
         });
         await pair.RunTicksSync(150);
@@ -303,8 +303,8 @@ public sealed class ContractOperationsTest
             ContractFlowTest.Station(server, map, new Vector2(4000f, 0f), "Sevastopol");
             ContractFlowTest.Station(server, map, new Vector2(0f, 3000f), "Hokkaido");
             ContractFlowTest.Station(server, map, new Vector2(-3500f, -2000f), "AnomalousLab");
-            var board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
+            var board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(ContractFlowTest.Largest(server, central), 4.5f, 4.5f));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Hunter");
             minds.TransferTo(mind.Owner, mob);

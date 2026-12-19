@@ -8,7 +8,7 @@ using Robust.Shared.Physics.Systems;
 namespace Content.Shared._WG.Tugs;
 
 /// <summary>The tug's seat: the rider drives, the tug never shoves its own rider off, and dismounting puts them on free floor.</summary>
-public sealed class WGTugSeatSystem : EntitySystem
+public sealed partial class WGTugSeatSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private RMCVehicleSystem _vehicles = default!;

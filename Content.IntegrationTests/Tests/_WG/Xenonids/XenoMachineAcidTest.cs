@@ -34,7 +34,7 @@ public sealed class XenoMachineAcidTest
 
         void Hit(string id)
         {
-            var shot = entities.SpawnEntity(id, map.GridCoords);
+            var shot = entities.SpawnAttachedTo(id, map.GridCoords);
             var ev = new ProjectileHitEvent(new DamageSpecifier(), target);
             entities.EventBus.RaiseLocalEvent(shot, ref ev);
             entities.DeleteEntity(shot);
@@ -42,7 +42,7 @@ public sealed class XenoMachineAcidTest
 
         await server.WaitAssertion(() =>
         {
-            target = entities.SpawnEntity(prototype, map.GridCoords);
+            target = entities.SpawnAttachedTo(prototype, map.GridCoords);
             start = Integrity();
             Hit("XenoSpitProjectile");
             Assert.That(entities.HasComponent<WGMachineAcidComponent>(target), Is.False);
@@ -77,8 +77,8 @@ public sealed class XenoMachineAcidTest
         EntityUid visual = default;
         await server.WaitAssertion(() =>
         {
-            mech = entities.SpawnEntity("MechGygax", map.GridCoords);
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(Vector2.UnitX));
+            mech = entities.SpawnAttachedTo("MechGygax", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(Vector2.UnitX));
             server.System<SharedXenoAcidSystem>().ApplyAcid("XenoAcidNormal", XenoAcidStrength.Normal,
                 mech, 8, 1, TimeSpan.FromSeconds(1));
             Assert.That(entities.HasComponent<TimedCorrodingComponent>(mech), Is.False);

@@ -124,7 +124,7 @@ public sealed partial class WGCorruptionSystem
             return;
         }
 
-        growth ??= Spawn(WallGrowthProto, _map.GridTileToLocal(grid, grid.Comp, wall));
+        growth ??= SpawnAttachedTo(WallGrowthProto, _map.GridTileToLocal(grid, grid.Comp, wall));
         _appearance.SetData(growth.Value, WGCorruptionVisuals.Mask, mask);
     }
 

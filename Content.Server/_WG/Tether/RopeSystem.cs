@@ -86,7 +86,7 @@ public sealed partial class RopeSystem : VirtualController
             return false;
 
         length = Math.Clamp(length, RopeMath.MinLength, MathF.Max(RopeMath.MinLength, proto.MaxLength));
-        var uid = Spawn(null, xformA.Coordinates);
+        var uid = SpawnAttachedTo(null, xformA.Coordinates);
         var comp = EnsureComp<RopeComponent>(uid);
         comp.EndA = GetNetEntity(a);
         comp.EndB = GetNetEntity(b);

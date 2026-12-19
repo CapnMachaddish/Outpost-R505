@@ -34,7 +34,7 @@ namespace Content.Server._WG.MilitaryVehicles;
 /// people still standing where it lands are thrown clear instead.
 /// Sold from a catalogue that lists the beacons themselves.
 /// </summary>
-public sealed class WGOrbitalDropSystem : EntitySystem
+public sealed partial class WGOrbitalDropSystem : EntitySystem
 {
     /// <summary>The key handed over with a dropped vehicle.</summary>
     private static readonly EntProtoId VehicleKey = "RMCVehicleKey";
@@ -242,13 +242,13 @@ public sealed class WGOrbitalDropSystem : EntitySystem
         var gridComp = Comp<MapGridComponent>(ground);
         var spot = _map.GridTileToLocal(ground, gridComp, _map.TileIndicesFor(ground, gridComp, xform.Coordinates));
 
-        var vehicle = Spawn(ent.Comp.Vehicle, spot);
+        var vehicle = SpawnAttachedTo(ent.Comp.Vehicle, spot);
         _transform.SetLocalRotation(vehicle, Angle.Zero);
 
         EntityUid? key = null;
         if (HasComp<RMCVehicleComponent>(vehicle))
         {
-            key = Spawn(VehicleKey, spot);
+            key = SpawnAttachedTo(VehicleKey, spot);
             _locks.BindKey((key.Value, EnsureComp<VehicleKeyComponent>(key.Value)), _locks.EnsureVehicleKeyId(vehicle), vehicle);
         }
 
@@ -258,9 +258,9 @@ public sealed class WGOrbitalDropSystem : EntitySystem
 
         // Dust thrown up at the middle and corners of where it came down.
         var room = _shop.Footprint(new[] { ent.Comp.Vehicle });
-        Spawn(ent.Comp.LandEffect, spot);
+        SpawnAttachedTo(ent.Comp.LandEffect, spot);
         foreach (var corner in new[] { room.BottomLeft, room.BottomRight, room.TopLeft, room.TopRight })
-            Spawn(ent.Comp.LandEffect, spot.Offset(corner));
+            SpawnAttachedTo(ent.Comp.LandEffect, spot.Offset(corner));
 
         _audio.PlayPvs(ent.Comp.LandSound, vehicle, AudioParams.Default.WithMaxDistance(SoundRange));
         _popup.PopupEntity(Loc.GetString("wg-orbital-drop-landed", ("vehicle", vehicle)), vehicle, PopupType.Large);

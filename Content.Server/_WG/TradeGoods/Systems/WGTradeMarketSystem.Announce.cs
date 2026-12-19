@@ -106,7 +106,7 @@ public sealed partial class WGTradeMarketSystem
         if (!_map.TryGetMap(_ticker.DefaultMap, out var mapUid) || mapUid is not { } uid)
             return null;
 
-        var exchange = Spawn(null, new EntityCoordinates(uid, Vector2.Zero));
+        var exchange = SpawnAttachedTo(null, new EntityCoordinates(uid, Vector2.Zero));
         Transform(exchange).GridTraversal = false;
         _meta.SetEntityName(exchange, Loc.GetString("wg-trade-exchange"));
         EnsureComp<TelecomExemptComponent>(exchange);

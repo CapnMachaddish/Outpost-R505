@@ -76,7 +76,7 @@ public sealed class NumobTraitSlotTest
             var system = server.System<NumobSystem>();
             foreach (var trait in new[] { "WGTestNumobSlotTrait", "WGTestNumobSlotTraitTwin" })
             {
-                var mob = server.EntMan.SpawnEntity("WGMobCivilian", map.GridCoords);
+                var mob = server.EntMan.SpawnAttachedTo("WGMobCivilian", map.GridCoords);
                 board.SetValue(NPCBlackboard.Owner, mob);
                 var ai = server.EntMan.GetComponent<NumobComponent>(mob);
                 Assert.That(gate.IsMet(board), Is.False);

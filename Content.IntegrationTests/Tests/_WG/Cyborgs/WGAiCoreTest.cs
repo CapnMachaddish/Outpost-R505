@@ -62,7 +62,7 @@ public sealed class WGAiCoreTest
         EntityUid brain = default;
         await server.WaitPost(() =>
         {
-            core = entMan.SpawnEntity("PlayerStationAiTSFMC", map.GridCoords);
+            core = entMan.SpawnAttachedTo("PlayerStationAiTSFMC", map.GridCoords);
             Assert.That(entMan.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out brain), "The core spawned empty.");
         });
         await pair.RunTicksSync(5);
@@ -85,7 +85,7 @@ public sealed class WGAiCoreTest
         EntityUid borg = default;
         await server.WaitPost(() =>
         {
-            borg = entMan.SpawnEntity("WGAiCoreTestBorg", map.GridCoords);
+            borg = entMan.SpawnAttachedTo("WGAiCoreTestBorg", map.GridCoords);
             entMan.System<AiRemoteControlSystem>().AiTakeControl(brain, borg);
         });
         await pair.RunSeconds(6);
@@ -125,9 +125,9 @@ public sealed class WGAiCoreTest
         EntityUid borg = default;
         await server.WaitPost(() =>
         {
-            core = entMan.SpawnEntity("PlayerStationAiTSFMC", map.GridCoords);
+            core = entMan.SpawnAttachedTo("PlayerStationAiTSFMC", map.GridCoords);
             entMan.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out brain);
-            borg = entMan.SpawnEntity("WGAiCoreTestBorg", map.GridCoords);
+            borg = entMan.SpawnAttachedTo("WGAiCoreTestBorg", map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -164,9 +164,9 @@ public sealed class WGAiCoreTest
         EntityUid stranger = default;
         await server.WaitPost(() =>
         {
-            var core = entMan.SpawnEntity("PlayerStationAiTSFMC", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("PlayerStationAiTSFMC", map.GridCoords);
             entMan.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out brain);
-            linked = entMan.SpawnEntity("WGAiCoreTestBorg", map.GridCoords);
+            linked = entMan.SpawnAttachedTo("WGAiCoreTestBorg", map.GridCoords);
             entMan.System<WGAiRemoteLinkSystem>().Link(brain, linked);
         });
         await pair.RunTicksSync(5);
@@ -177,7 +177,7 @@ public sealed class WGAiCoreTest
             var space = new EntityCoordinates(map.MapUid, new Vector2(500f, 500f));
             var xforms = entMan.System<SharedTransformSystem>();
             xforms.SetCoordinates(linked, space);
-            stranger = entMan.SpawnEntity("WGAiCoreTestBorg", space);
+            stranger = entMan.SpawnAttachedTo("WGAiCoreTestBorg", space);
 
             var links = entMan.System<WGAiRemoteLinkSystem>();
             Assert.That(entMan.GetComponent<TransformComponent>(linked).GridUid, Is.Null, "The borg is still on the grid.");
@@ -214,12 +214,12 @@ public sealed class WGAiCoreTest
                          ("PlayerStationAiPDV", "VendingMachinePDVUplink", "PDVOverwatchComputer"),
                      })
             {
-                var core = entMan.SpawnEntity(coreProto, map.GridCoords);
+                var core = entMan.SpawnAttachedTo(coreProto, map.GridCoords);
                 Assert.That(stationAi.TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out var brain));
 
                 foreach (var machineProto in new[] { requisition, overwatch })
                 {
-                    var machine = entMan.SpawnEntity(machineProto, map.GridCoords);
+                    var machine = entMan.SpawnAttachedTo(machineProto, map.GridCoords);
                     var required = entMan.GetComponent<CompanyAccessReaderComponent>(machine).RequiredCompanies;
                     Assert.That(entMan.TryGetComponent<CompanyComponent>(brain, out var company)
                                 && required.Contains(company.CompanyName),
@@ -251,8 +251,8 @@ public sealed class WGAiCoreTest
                          ("BorgChassisSelectablePDV", "VendingMachinePDVUplink"),
                      })
             {
-                var chassis = entMan.SpawnEntity(chassisProto, map.GridCoords);
-                var machine = entMan.SpawnEntity(requisition, map.GridCoords);
+                var chassis = entMan.SpawnAttachedTo(chassisProto, map.GridCoords);
+                var machine = entMan.SpawnAttachedTo(requisition, map.GridCoords);
                 var required = entMan.GetComponent<CompanyAccessReaderComponent>(machine).RequiredCompanies;
                 Assert.That(entMan.TryGetComponent<CompanyComponent>(chassis, out var company)
                             && required.Contains(company.CompanyName),
@@ -278,12 +278,12 @@ public sealed class WGAiCoreTest
         await server.WaitAssertion(() =>
         {
             var stationAi = entMan.System<SharedStationAiSystem>();
-            var core = entMan.SpawnEntity("PlayerStationAiTSFMC", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("PlayerStationAiTSFMC", map.GridCoords);
             Assert.That(stationAi.TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out var brain));
             Assert.That(entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity, Is.Not.Null);
             eye = entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value;
 
-            var console = entMan.SpawnEntity("TSFOverwatchComputer", map.GridCoords);
+            var console = entMan.SpawnAttachedTo("TSFOverwatchComputer", map.GridCoords);
             var view = new BoundUserInterfaceMessageAttempt(brain, console, OverwatchUiKey.Key,
                 new OverwatchViewCameraMessage(NetEntity.Invalid));
             entMan.EventBus.RaiseLocalEvent(console, ref view);
@@ -292,7 +292,7 @@ public sealed class WGAiCoreTest
                 "The AI's remote eye wasn't marked while it watches.");
 
             // Stand-in for OverwatchSystem.OnViewCamera, which needs a worn camera on a faction member.
-            var target = entMan.SpawnEntity(null, map.GridCoords);
+            var target = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.System<SharedEyeSystem>().SetTarget(brain, target);
             entMan.AddComponent<RatOverwatchWatchingComponent>(brain).Watching = target;
             var ownZoom = entMan.GetComponent<ContentEyeComponent>(brain).MaxZoom;
@@ -336,12 +336,12 @@ public sealed class WGAiCoreTest
         EntityUid console = default;
         await server.WaitAssertion(() =>
         {
-            var core = entMan.SpawnEntity("PlayerStationAiTSFMC", map.GridCoords);
+            var core = entMan.SpawnAttachedTo("PlayerStationAiTSFMC", map.GridCoords);
             Assert.That(entMan.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out brain));
-            console = entMan.SpawnEntity("TSFOverwatchComputer", map.GridCoords);
+            console = entMan.SpawnAttachedTo("TSFOverwatchComputer", map.GridCoords);
 
             // Stand-in for OverwatchSystem.OnViewCamera, which needs a worn camera on a faction member.
-            var target = entMan.SpawnEntity(null, map.GridCoords);
+            var target = entMan.SpawnAttachedTo(null, map.GridCoords);
             var watching = entMan.AddComponent<RatOverwatchWatchingComponent>(brain);
             watching.Watching = target;
             watching.Console = console;

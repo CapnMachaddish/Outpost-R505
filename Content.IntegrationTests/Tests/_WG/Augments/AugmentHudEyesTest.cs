@@ -31,12 +31,12 @@ public sealed class AugmentHudEyesTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var own = bodies.GetBodyOrgans(mob).First(o => o.Component.SlotId == "eyes").Id;
             var head = entities.GetComponent<TransformComponent>(own).ParentUid;
             bodies.RemoveOrgan(own);
             entities.DeleteEntity(own);
-            eyes = entities.SpawnEntity(eyesId, map.GridCoords);
+            eyes = entities.SpawnAttachedTo(eyesId, map.GridCoords);
             Assert.That(bodies.InsertOrgan(head, eyes, "eyes"));
 
             Hud(true, "The eyes don't start with their HUD on.");

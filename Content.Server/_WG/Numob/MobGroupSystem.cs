@@ -32,7 +32,7 @@ public readonly record struct MobGroupChangedEvent(MobGroupKey? Old, MobGroupKey
 /// grid, leash or a module's answer can change with no event; a module that changes it, as on a faction change, calls
 /// <see cref="Refresh"/> to re-key at once. A mob whose key changed gets <see cref="MobGroupChangedEvent"/>.
 /// </summary>
-public sealed class MobGroupSystem : EntitySystem
+public sealed partial class MobGroupSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 

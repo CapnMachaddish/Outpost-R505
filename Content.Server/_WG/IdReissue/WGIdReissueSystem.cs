@@ -283,7 +283,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         var newPda = false;
         if (pda == null && Read(card, template)?.Pda is { } pdaProto && _proto.HasIndex(pdaProto))
         {
-            pda = Spawn(pdaProto, coordinates);
+            pda = SpawnAttachedTo(pdaProto, coordinates);
             var spawned = Comp<PdaComponent>(pda.Value);
             if (spawned.IdSlot.Item is { } stock)
                 Del(stock);
@@ -447,14 +447,14 @@ public sealed partial class WGIdReissueSystem : EntitySystem
         if (template.Pda is not { } pdaProto || !_proto.HasIndex(pdaProto))
             return PrintCard(template, user);
 
-        var pda = Spawn(pdaProto, Transform(user).Coordinates);
+        var pda = SpawnAttachedTo(pdaProto, Transform(user).Coordinates);
         var pdaComp = Comp<PdaComponent>(pda);
         if (pdaComp.IdSlot.Item is not { } card || !HasComp<IdCardComponent>(card))
         {
             if (pdaComp.IdSlot.Item is { } other)
                 Del(other);
 
-            card = Spawn(template.Card, Transform(user).Coordinates);
+            card = SpawnAttachedTo(template.Card, Transform(user).Coordinates);
             _itemSlots.TryInsert(pda, pdaComp.IdSlot, card, null);
         }
 
@@ -467,7 +467,7 @@ public sealed partial class WGIdReissueSystem : EntitySystem
     /// <summary>Prints a bare card into the user's hands.</summary>
     private EntityUid PrintCard(WGIdTemplate template, EntityUid user)
     {
-        var card = Spawn(template.Card, Transform(user).Coordinates);
+        var card = SpawnAttachedTo(template.Card, Transform(user).Coordinates);
         Apply(card, template, user);
         _hands.PickupOrDrop(user, card);
         return card;

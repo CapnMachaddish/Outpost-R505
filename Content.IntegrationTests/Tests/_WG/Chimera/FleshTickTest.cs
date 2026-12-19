@@ -44,8 +44,8 @@ public sealed class FleshTickTest
             for (var x = -4; x <= 4; x++)
             for (var y = -4; y <= 4; y++)
                 maps.SetTile((ground, em.GetComponent<Robust.Shared.Map.Components.MapGridComponent>(ground)), new Vector2i(x, y), new Tile(floor.TileId));
-            host = em.SpawnEntity("MobHuman", new EntityCoordinates(ground, new Vector2(3.3f, 0.5f)));
-            tick = em.SpawnEntity("WGMobFleshTick", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
+            host = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, new Vector2(3.3f, 0.5f)));
+            tick = em.SpawnAttachedTo("WGMobFleshTick", new EntityCoordinates(ground, new Vector2(0.5f, 0.5f)));
         });
         await pair.RunSeconds(0.25f);
         await server.WaitAssertion(() => Assert.That(em.GetComponent<WGFleshTickComponent>(tick).Leaping, Is.True, "The tick must actually be in flight before testing a miss."));
@@ -74,8 +74,8 @@ public sealed class FleshTickTest
         {
             server.System<SharedMapSystem>().CreateMap(out var mapId);
             var coords = new MapCoordinates(Vector2.Zero, mapId);
-            var host = em.SpawnEntity("MobHuman", coords);
-            var tick = em.SpawnEntity("WGMobFleshTick", coords);
+            var host = em.Spawn("MobHuman", coords);
+            var tick = em.Spawn("WGMobFleshTick", coords);
             var hit = new MeleeHitEvent(new() { host }, tick, tick, new DamageSpecifier(), null);
             hit.IsHit = false;
             em.EventBus.RaiseLocalEvent(tick, hit);
@@ -112,8 +112,8 @@ public sealed class FleshTickTest
             for (var x = -4; x <= 4; x++)
             for (var y = -4; y <= 4; y++)
                 maps.SetTile(grid, new Vector2i(x, y), new Tile(floor.TileId));
-            host = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(2.5f, 0.5f)));
-            tick = em.SpawnEntity("WGMobFleshTick", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            host = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(2.5f, 0.5f)));
+            tick = em.SpawnAttachedTo("WGMobFleshTick", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
         });
         await pair.RunSeconds(1);
         await server.WaitAssertion(() =>
@@ -140,8 +140,8 @@ public sealed class FleshTickTest
             server.System<SharedMapSystem>().CreateMap(out var mapId);
             var coordinates = new MapCoordinates(Vector2.Zero, mapId);
             // Latch before the NPC gets a turn to bite the host on its own.
-            var host = em.SpawnEntity("MobHuman", coordinates);
-            var tick = em.SpawnEntity("WGMobFleshTick", coordinates);
+            var host = em.Spawn("MobHuman", coordinates);
+            var tick = em.Spawn("WGMobFleshTick", coordinates);
             var system = server.System<WGFleshTickSystem>();
             var component = em.GetComponent<WGFleshTickComponent>(tick);
             Assert.That(system.TryLatch((tick, component), host), Is.True);
@@ -208,22 +208,22 @@ public sealed class FleshTickTest
         {
             server.System<SharedMapSystem>().CreateMap(out var mapId);
             var coordinates = new MapCoordinates(Vector2.Zero, mapId);
-            var host = em.SpawnEntity("MobHuman", coordinates);
+            var host = em.Spawn("MobHuman", coordinates);
             var system = server.System<WGFleshTickSystem>();
 
             server.System<TagSystem>().AddTag(host, new ProtoId<TagPrototype>("Chimera"));
-            var immuneTick = em.SpawnEntity("WGMobFleshTick", coordinates);
+            var immuneTick = em.Spawn("WGMobFleshTick", coordinates);
             var immuneComponent = em.GetComponent<WGFleshTickComponent>(immuneTick);
             Assert.That(system.TryLatch((immuneTick, immuneComponent), host), Is.False);
 
             server.System<TagSystem>().RemoveTag(host, new ProtoId<TagPrototype>("Chimera"));
             for (var i = 0; i < 3; i++)
             {
-                var tick = em.SpawnEntity("WGMobFleshTick", coordinates);
+                var tick = em.Spawn("WGMobFleshTick", coordinates);
                 Assert.That(system.TryLatch((tick, em.GetComponent<WGFleshTickComponent>(tick)), host), Is.True);
             }
 
-            var fourth = em.SpawnEntity("WGMobFleshTick", coordinates);
+            var fourth = em.Spawn("WGMobFleshTick", coordinates);
             Assert.That(system.TryLatch((fourth, em.GetComponent<WGFleshTickComponent>(fourth)), host), Is.False);
         });
 

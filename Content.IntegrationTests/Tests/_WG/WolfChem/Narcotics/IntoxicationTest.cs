@@ -146,7 +146,7 @@ public sealed class IntoxicationTest
         await server.WaitAssertion(() =>
         {
             var sys = server.System<WGIntoxicationSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             sys.AddLevel(mob, Profile, 4f);
             var comp = entMan.GetComponent<WGIntoxicationComponent>(mob);
@@ -211,7 +211,7 @@ public sealed class IntoxicationTest
         {
             var sys = server.System<WGIntoxicationSystem>();
             var proto = server.ProtoMan.Index<WGDrugProfilePrototype>(profile);
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             sys.AddLevel(mob, profile, 12f);
             var comp = entMan.GetComponent<WGIntoxicationComponent>(mob);
 
@@ -260,7 +260,7 @@ public sealed class IntoxicationTest
         {
             var sys = server.System<WGIntoxicationSystem>();
             var bloodstream = server.System<BloodstreamSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             void Inject(float units)
             {
@@ -332,7 +332,7 @@ public sealed class IntoxicationTest
                 return entMan.EnsureComponent<WGIntoxicationComponent>(mob);
             }
 
-            var cut = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var cut = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var cutComp = Inject(cut, 4f, 0.5f);
             sys.Tick(0f);
             Assert.Multiple(() =>
@@ -342,7 +342,7 @@ public sealed class IntoxicationTest
                 Assert.That(cutComp.Phases[profile], Is.EqualTo(WGDrugPhase.Light));
             });
 
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = Inject(mob, 12f, 1f);
             sys.Tick(10f);
             Assert.That(Left(mob), Is.EqualTo(FixedPoint2.New(10)),
@@ -376,8 +376,8 @@ public sealed class IntoxicationTest
         {
             var sys = server.System<WGIntoxicationSystem>();
             var damageable = server.System<DamageableSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var control = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var control = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             const string damper = "WGIntoxTestDamper";
 
             FixedPoint2 Damage(EntityUid uid, string type) => entMan.GetComponent<DamageableComponent>(uid).Damage.DamageDict.GetValueOrDefault(type);
@@ -440,13 +440,13 @@ public sealed class IntoxicationTest
                 dose.Effect(new EntityEffectReagentArgs(target, entMan, null, solution, FixedPoint2.New(4), reagent, null, FixedPoint2.New(1)));
             }
 
-            var organic = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var organic = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(sys.IsNeurowareHost(organic), Is.False);
             Dose(organic, 0.5f);
             Assert.That(entMan.HasComponent<WGIntoxicationComponent>(organic), Is.True, "A metabolised dose starts tracking the body.");
             Assert.That(sys.GetLevel(organic, Profile), Is.EqualTo(0f), "The level comes from the blood, not from the dose.");
 
-            var host = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var host = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var brain = body.GetBodyOrganEntityComps<BrainComponent>(host);
             Assert.That(brain, Is.Not.Empty);
             entMan.AddComponent<WGNeurowareHostComponent>(brain[0].Owner);
@@ -470,7 +470,7 @@ public sealed class IntoxicationTest
         await server.WaitAssertion(() =>
         {
             var sys = server.System<WGIntoxicationSystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var speed = entMan.GetComponent<MovementSpeedModifierComponent>(mob);
 
             sys.AddLevel(mob, Profile, 4f);
@@ -503,7 +503,7 @@ public sealed class IntoxicationTest
         {
             var sys = server.System<WGIntoxicationSystem>();
 
-            var patient = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var dose = new Solution();
             dose.AddReagent("WGIntoxTestMedicine", FixedPoint2.New(6));
             Assert.That(server.System<BloodstreamSystem>().TryAddToChemicals(patient, dose), Is.True);
@@ -511,7 +511,7 @@ public sealed class IntoxicationTest
             sys.Tick(0f);
             Assert.That(patientComp.Levels, Is.Empty, "A dependence-only dose raises no level.");
 
-            var corpse = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var corpse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             sys.AddLevel(corpse, Profile, 20f);
             var comp = entMan.GetComponent<WGIntoxicationComponent>(corpse);
             Assert.That(sys.GetTier(comp, Profile), Is.EqualTo(1));
@@ -542,7 +542,7 @@ public sealed class IntoxicationTest
 
         await server.WaitAssertion(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var organ in server.System<SharedBodySystem>().GetBodyOrganEntityComps<MetabolizerComponent>(mob))
             {
                 foreach (var group in organ.Comp1.MetabolismGroups ?? new())

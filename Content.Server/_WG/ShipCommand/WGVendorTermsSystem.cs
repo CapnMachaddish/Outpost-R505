@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.ShipCommand;
 
 /// <summary>Sends a vending menu its viewer's own prices and the reasons.</summary>
-public sealed class WGVendorTermsSystem : EntitySystem
+public sealed partial class WGVendorTermsSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;

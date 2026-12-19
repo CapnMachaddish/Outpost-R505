@@ -259,7 +259,7 @@ public sealed partial class WGCorruptionSystem : EntitySystem
     /// <summary>Puts down a tile fed by a node, or by the Monolith itself when there is none.</summary>
     private void Grow(Entity<WGMonolithComponent> source, EntityCoordinates coordinates, Entity<WGCorruptionNodeComponent>? node)
     {
-        var tile = Spawn(CorruptionProto, coordinates);
+        var tile = SpawnAttachedTo(CorruptionProto, coordinates);
         var comp = Comp<WGCorruptionComponent>(tile);
         comp.Source = source;
         comp.Grid = coordinates.EntityId;

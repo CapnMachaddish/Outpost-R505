@@ -9,7 +9,7 @@ namespace Content.Shared._WG.HandSelect;
 /// <summary>
 /// "Swap to left hand" and "Swap to right hand": the key picks that side's hand outright, rather than cycling.
 /// </summary>
-public sealed class WGHandSelectSystem : EntitySystem
+public sealed partial class WGHandSelectSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedHandsSystem _hands = default!;

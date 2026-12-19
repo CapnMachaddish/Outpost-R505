@@ -14,7 +14,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// at least a shard is sent to its owner's screen as a light, further out the deeper the high. The carrier it rides
 /// gains Drift faster for it.
 /// </summary>
-public sealed class WGExoticSenseSystem : EntitySystem
+public sealed partial class WGExoticSenseSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

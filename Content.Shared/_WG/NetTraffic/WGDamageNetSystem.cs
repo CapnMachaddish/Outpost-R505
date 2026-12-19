@@ -12,7 +12,7 @@ namespace Content.Shared._WG.NetTraffic;
 /// every hit, and each change went to every player in view. Mobs, body parts, items and anything else not anchored, and
 /// anything on the client, are sent as before.
 /// </summary>
-public sealed class WGDamageNetSystem : EntitySystem
+public sealed partial class WGDamageNetSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;

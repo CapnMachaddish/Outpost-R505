@@ -15,7 +15,7 @@ namespace Content.Server._WG.ShipCommand;
 /// gunners open fire, what the pilot does under attack, and the callsign on the air. Whoever is staffed later gets the
 /// same orders.
 /// </summary>
-public sealed class WGShipBehaviourSystem : EntitySystem
+public sealed partial class WGShipBehaviourSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private WGCrewSystem _crew = default!;

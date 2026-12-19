@@ -21,7 +21,7 @@ namespace Content.Server._WG.NetTraffic;
 /// maps exempted through <see cref="WGMapScopeExemptEvent"/> are left as they were, as are rocks
 /// <see cref="WGAsteroidCullSystem"/> sends only to players near them.
 /// </remarks>
-public sealed class WGMapScopedPvsSystem : EntitySystem
+public sealed partial class WGMapScopedPvsSystem : EntitySystem
 {
     [Dependency] private WGAsteroidCullSystem _asteroids = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

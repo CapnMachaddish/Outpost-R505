@@ -51,7 +51,7 @@ public sealed class SynthRechargeTest
 
         await server.WaitPost(() =>
         {
-            cell = sEntMan.SpawnEntity(Cell, coords);
+            cell = sEntMan.SpawnAttachedTo(Cell, coords);
             // Wolfmed shuts a chassis down at zero charge and a shut-down chassis cannot drink, so leave a sip.
             battery.SetCharge(own, sEntMan.GetComponent<BatteryComponent>(own).MaxCharge * 0.05f);
         });
@@ -85,7 +85,7 @@ public sealed class SynthRechargeTest
 
         await server.WaitPost(() =>
         {
-            apc = sEntMan.SpawnEntity(Apc, coords);
+            apc = sEntMan.SpawnAttachedTo(Apc, coords);
             // Wolfmed shuts a chassis down at zero charge and a shut-down chassis cannot drink, so leave a sip.
             battery.SetCharge(own, sEntMan.GetComponent<BatteryComponent>(own).MaxCharge * 0.05f);
         });
@@ -119,7 +119,7 @@ public sealed class SynthRechargeTest
 
         await server.WaitPost(() =>
         {
-            apc = sEntMan.SpawnEntity(Apc, coords);
+            apc = sEntMan.SpawnAttachedTo(Apc, coords);
             battery.SetCharge(apc, 0f);
             // Wolfmed shuts a chassis down at zero charge and a shut-down chassis cannot drink, so leave a sip.
             battery.SetCharge(own, sEntMan.GetComponent<BatteryComponent>(own).MaxCharge * 0.05f);
@@ -143,7 +143,7 @@ public sealed class SynthRechargeTest
         var drinker = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            drinker = sEntMan.SpawnEntity(proto, map.GridCoords);
+            drinker = sEntMan.SpawnAttachedTo(proto, map.GridCoords);
 
             // The stock speed would outlast the test's tick budget.
             sEntMan.GetComponent<BatteryDrinkerComponent>(drinker).DrinkSpeed = DrinkSpeed;

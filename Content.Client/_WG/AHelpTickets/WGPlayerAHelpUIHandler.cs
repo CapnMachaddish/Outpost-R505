@@ -19,7 +19,7 @@ namespace Content.Client._WG.AHelpTickets;
 /// happened, Submit. Once a ticket is filed, or staff write first, it turns into the conversation as message bubbles,
 /// with the ticket's number and state on top and an export to a text file.
 /// </summary>
-public sealed class WGPlayerAHelpUIHandler : IAHelpUIHandler
+public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
 {
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IFileDialogManager _fileDialog = default!;

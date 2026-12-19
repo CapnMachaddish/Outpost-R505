@@ -368,7 +368,7 @@ public sealed partial class WGCrewSetupSystem : EntitySystem
                 continue;
             var xform = Transform(swap.Old);
             var rotation = xform.LocalRotation;
-            var spawned = Spawn(swap.New, xform.Coordinates);
+            var spawned = SpawnAttachedTo(swap.New, xform.Coordinates);
             QueueDel(swap.Old);
             _transform.SetLocalRotation(spawned, rotation);
             if (!Transform(spawned).Anchored)

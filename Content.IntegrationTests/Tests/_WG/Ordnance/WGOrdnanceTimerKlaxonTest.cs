@@ -22,8 +22,8 @@ public sealed class WGOrdnanceTimerKlaxonTest
 
         await server.WaitAssertion(() =>
         {
-            var warhead = entMan.SpawnEntity(Warhead, map.GridCoords);
-            var beacon = entMan.SpawnEntity("WGOrdnanceBeaconTactical", map.GridCoords);
+            var warhead = entMan.SpawnAttachedTo(Warhead, map.GridCoords);
+            var beacon = entMan.SpawnAttachedTo("WGOrdnanceBeaconTactical", map.GridCoords);
 
             Assert.That(entMan.GetComponent<WGTimerFuzeComponent>(warhead).Options.Min(), Is.GreaterThanOrEqualTo(90f));
             Assert.That(entMan.GetComponent<WGRemoteFuzeComponent>(warhead).SignalTimer, Is.GreaterThanOrEqualTo(90f));
@@ -50,7 +50,7 @@ public sealed class WGOrdnanceTimerKlaxonTest
         var uid = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            uid = entMan.SpawnEntity(Warhead, map.GridCoords);
+            uid = entMan.SpawnAttachedTo(Warhead, map.GridCoords);
             warheads.StartCountdown((uid, entMan.GetComponent<WGWarheadComponent>(uid)), null);
         });
         await pair.RunTicksSync(5);

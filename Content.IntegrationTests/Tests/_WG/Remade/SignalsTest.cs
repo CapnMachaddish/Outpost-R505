@@ -39,7 +39,7 @@ public sealed class SignalsTest
     /// <summary>A Scion set to a resonance. The Director stays unless asked to go, so a test sees only the Signals.</summary>
     private static Entity<WGMonolithComponent> SpawnScion(IEntityManager entMan, EntityCoordinates at, float resonance, bool keepDirector = false)
     {
-        var uid = entMan.SpawnEntity("WGMonolithScion", at);
+        var uid = entMan.SpawnAttachedTo("WGMonolithScion", at);
         entMan.GetComponent<WGRemadeDirectorComponent>(uid).BuildUp = false;
         if (!keepDirector)
             entMan.RemoveComponent<WGRemadeDirectorComponent>(uid);
@@ -53,7 +53,7 @@ public sealed class SignalsTest
     /// <summary>Puts the test player in a ghost, the way a dead player would be.</summary>
     private static EntityUid MakeGhost(TestPair pair, TestMapData map)
     {
-        var ghost = pair.Server.EntMan.SpawnEntity("MobObserver", At(map, 8, 8));
+        var ghost = pair.Server.EntMan.SpawnAttachedTo("MobObserver", At(map, 8, 8));
         pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, ghost);
         return ghost;
     }
@@ -215,9 +215,9 @@ public sealed class SignalsTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 20f, keepDirector: true);
             MakeGhost(pair, map);
-            remade = entMan.SpawnEntity("WGRemadeSlasher", At(map, 3, 0));
+            remade = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, 3, 0));
             entMan.System<WGRemadeDirectorSystem>().Enlist(remade, scion);
-            prey = entMan.SpawnEntity("MobCarp", At(map, -15, 15));
+            prey = entMan.SpawnAttachedTo("MobCarp", At(map, -15, 15));
         });
         await pair.RunSeconds(2.5f);
 
@@ -303,9 +303,9 @@ public sealed class SignalsTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 20f, keepDirector: true);
             MakeGhost(pair, map);
-            undying = entMan.SpawnEntity("WGRemadeUndying", At(map, 3, 0));
+            undying = entMan.SpawnAttachedTo("WGRemadeUndying", At(map, 3, 0));
             entMan.System<WGRemadeDirectorSystem>().Enlist(undying, scion);
-            foreign = entMan.SpawnEntity("WGRemadeSlasher", At(map, 0, 3));
+            foreign = entMan.SpawnAttachedTo("WGRemadeSlasher", At(map, 0, 3));
             entMan.EnsureComponent<WGRemadeComponent>(foreign);
         });
         await pair.RunSeconds(2.5f);
@@ -339,8 +339,8 @@ public sealed class SignalsTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 20f);
             MakeGhost(pair, map);
-            bait = entMan.SpawnEntity("MobCarp", At(map, 4, 0));
-            door = entMan.SpawnEntity("Airlock", At(map, 5, 3));
+            bait = entMan.SpawnAttachedTo("MobCarp", At(map, 4, 0));
+            door = entMan.SpawnAttachedTo("Airlock", At(map, 5, 3));
             entMan.GetComponent<ApcPowerReceiverComponent>(door).NeedsPower = false;
         });
         await pair.RunSeconds(2.5f);

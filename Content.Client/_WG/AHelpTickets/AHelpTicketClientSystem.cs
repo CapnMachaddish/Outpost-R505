@@ -8,7 +8,7 @@ using Robust.Shared.Player;
 namespace Content.Client._WG.AHelpTickets;
 
 /// <summary>Keeps the round's tickets for the staff panel and the player's own ticket status, and sends staff actions.</summary>
-public sealed class AHelpTicketClientSystem : EntitySystem
+public sealed partial class AHelpTicketClientSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
 

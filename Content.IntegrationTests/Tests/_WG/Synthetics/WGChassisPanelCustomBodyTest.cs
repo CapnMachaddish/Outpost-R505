@@ -51,7 +51,7 @@ public sealed class WGChassisPanelCustomBodyTest : WolfmedGameTest
 
         Add("Tail", BodyRigKind.Tail, 2, abilities: BodyRigAbility.Holds);
 
-        var body = SEntMan.SpawnEntity(kind, at);
+        var body = SEntMan.SpawnAttachedTo(kind, at);
         var hash = BodyRigSystem.Hash(_rig);
         SEntMan.GetComponent<HumanoidAppearanceComponent>(body).BodyRig = hash;
         SEntMan.System<BodyRigSystem>().FitLimbs(body, hash, _rig);
@@ -141,7 +141,7 @@ public sealed class WGChassisPanelCustomBodyTest : WolfmedGameTest
             });
 
             // A body nobody customized is still reported by its slots.
-            var plain = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            var plain = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var arm = SEntMan.System<SharedBodySystem>().GetBodyChildrenOfType(plain, BodyPartType.Arm).First();
             Assert.That(SEntMan.System<WGChassisPanelSystem>().TryDetach(plain, arm.Id, plain), Is.True);
             Assert.Multiple(() =>
@@ -202,7 +202,7 @@ public sealed class WGChassisPanelCustomBodyTest : WolfmedGameTest
         {
             var body = Quadruped("MobIPC", map.GridCoords);
             var panel = SEntMan.System<WGChassisPanelSystem>();
-            var cuffs = SEntMan.SpawnEntity("Handcuffs", map.GridCoords);
+            var cuffs = SEntMan.SpawnAttachedTo("Handcuffs", map.GridCoords);
             Assert.That(SEntMan.System<SharedCuffableSystem>().TryAddNewCuffs(body, body, cuffs), Is.True);
             Assert.That(SEntMan.GetComponent<CuffableComponent>(body).CuffedHandCount, Is.GreaterThan(0));
             Assert.Multiple(() =>

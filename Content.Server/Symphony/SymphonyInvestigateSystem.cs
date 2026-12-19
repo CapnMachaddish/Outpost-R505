@@ -24,7 +24,7 @@ namespace Content.Server.Symphony;
 /// them, and the investigator's scripted reports for any round, built by the same code as the in-game window (the
 /// <see cref="LogReportBuilder"/>). Behind the admin API token.
 /// </summary>
-public sealed class SymphonyInvestigateSystem : EntitySystem
+public sealed partial class SymphonyInvestigateSystem : EntitySystem
 {
     /// <summary>GET answers the log types, impacts, categories and report kinds.</summary>
     public const string MetaPath = "/symphony/investigate/meta";

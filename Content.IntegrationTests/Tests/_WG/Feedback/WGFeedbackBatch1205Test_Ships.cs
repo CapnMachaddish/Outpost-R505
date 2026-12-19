@@ -81,9 +81,9 @@ public sealed class WGFeedbackBatch1205ShipsTest
             for (var y = -3; y <= 1; y++)
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            trader = em.SpawnEntity("WGTraderWolfgate", new EntityCoordinates(grid, 0.5f, 0.5f));
-            table = em.SpawnEntity("Table", new EntityCoordinates(grid, 0.5f, -0.5f));
-            customer = em.SpawnEntity("MobHuman", new EntityCoordinates(grid, 0.5f, -1.5f));
+            trader = em.SpawnAttachedTo("WGTraderWolfgate", new EntityCoordinates(grid, 0.5f, 0.5f));
+            table = em.SpawnAttachedTo("Table", new EntityCoordinates(grid, 0.5f, -0.5f));
+            customer = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 0.5f, -1.5f));
             server.System<TraderSystem>().RefreshTable((trader, em.GetComponent<TraderComponent>(trader)));
 
             Assert.That(Buy(bulky), Is.True, "the tug and trolley didn't sell.");
@@ -138,7 +138,7 @@ public sealed class WGFeedbackBatch1205ShipsTest
             var price = ids.Sum(id => stock.First(e => e.Item == id).Price);
             if (price > 0)
             {
-                var cash = em.SpawnEntity("SpaceCash", new EntityCoordinates(grid, 0.5f, -0.5f));
+                var cash = em.SpawnAttachedTo("SpaceCash", new EntityCoordinates(grid, 0.5f, -0.5f));
                 server.System<SharedStackSystem>().SetCount(cash, price);
             }
 
@@ -180,11 +180,11 @@ public sealed class WGFeedbackBatch1205ShipsTest
             foreach (var x in new[] { 1, 2, 3, 4 })
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
 
-            var wall = em.SpawnEntity("WallSolid", new EntityCoordinates(grid, 2.5f, 0.5f));
-            var door = em.SpawnEntity("Airlock", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            var wall = em.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, 2.5f, 0.5f));
+            var door = em.SpawnAttachedTo("Airlock", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
             // Both triangles fill the half of the tile below its centre's y = x line.
-            var diagonalWall = em.SpawnEntity("WallShuttleDiagonal", new EntityCoordinates(grid, 3.5f, 0.5f));
-            var diagonalWindow = em.SpawnEntity("WindowDiagonal", new EntityCoordinates(grid, 4.5f, 0.5f));
+            var diagonalWall = em.SpawnAttachedTo("WallShuttleDiagonal", new EntityCoordinates(grid, 3.5f, 0.5f));
+            var diagonalWindow = em.SpawnAttachedTo("WindowDiagonal", new EntityCoordinates(grid, 4.5f, 0.5f));
 
             (Robust.Shared.Physics.Dynamics.Fixture Fix, Robust.Shared.Physics.Transform Xf, Vector2 At) Body(EntityUid uid) =>
                 (em.GetComponent<FixturesComponent>(uid).Fixtures.Values.First(f => f.Hard),
@@ -230,7 +230,7 @@ public sealed class WGFeedbackBatch1205ShipsTest
 
         await server.WaitAssertion(() =>
         {
-            var arm = server.EntMan.SpawnEntity("JawsOfLifeLeftArm", new MapCoordinates(new Vector2(2000f, 2000f), map.MapId));
+            var arm = server.EntMan.Spawn("JawsOfLifeLeftArm", new MapCoordinates(new Vector2(2000f, 2000f), map.MapId));
             Assert.That(server.System<SpaceCleanupSystem>().WGShouldEntityCleanup(arm, 1f), Is.False,
                 "space cleanup deletes a detached cybernetic arm.");
         });
@@ -312,7 +312,7 @@ public sealed class WGFeedbackBatch1205ShipsTest
             // lone obstacle it is stopped by, so a single girder would only be driven past.
             for (var y = 0; y < 6; y++)
             {
-                var girder = em.SpawnEntity("Girder", new EntityCoordinates(rig.Grid, 12.5f, y + 0.5f));
+                var girder = em.SpawnAttachedTo("Girder", new EntityCoordinates(rig.Grid, 12.5f, y + 0.5f));
                 em.AddComponent<VehicleSmashableComponent>(girder);
                 column.Add(girder);
             }
@@ -383,7 +383,7 @@ public sealed class WGFeedbackBatch1205ShipsTest
             var splitAgain = maps.CreateGridEntity(map.MapId).Owner;
             drydock.MarkSplitPieces(splitPiece, new[] { splitPiece, splitAgain });
 
-            var console = em.SpawnEntity("WGComputerChopShop", new MapCoordinates(0, 0, map.MapId));
+            var console = em.Spawn("WGComputerChopShop", new MapCoordinates(0, 0, map.MapId));
             var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
 
             Assert.Multiple(() =>
@@ -459,9 +459,9 @@ public sealed class WGFeedbackBatch1205ShipsTest
             for (var x = 0; x < 3; x++)
                 maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
             xforms.SetWorldPosition(grid.Owner, at);
-            var dock = em.SpawnEntity("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(dockTile + 0.5f, 0.5f)));
+            var dock = em.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(dockTile + 0.5f, 0.5f)));
             xforms.SetLocalRotation(dock, facing.ToWorldAngle());
-            var helm = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(helmTile + 0.5f, 0.5f)));
+            var helm = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(helmTile + 0.5f, 0.5f)));
             return (grid.Owner, dock, helm);
         }
 

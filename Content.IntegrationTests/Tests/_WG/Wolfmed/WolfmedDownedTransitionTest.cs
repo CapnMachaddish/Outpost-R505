@@ -41,7 +41,7 @@ public sealed class WolfmedDownedTransitionTest : WolfmedGameTest
         {
             var consciousness = entities.System<WolfmedConsciousnessSystem>();
             var standing = entities.System<StandingStateSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // A stun baton: the knockdown puts them on the floor on its own.
             entities.System<SharedStunSystem>().TryKnockdown(body, TimeSpan.FromSeconds(4), true);
@@ -107,8 +107,8 @@ public sealed class WolfmedDownedTransitionTest : WolfmedGameTest
         {
             var consciousness = entities.System<WolfmedConsciousnessSystem>();
             var hands = entities.System<SharedHandsSystem>();
-            body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            pen = entities.SpawnEntity("EmergencyMedipen", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pen = entities.SpawnAttachedTo("EmergencyMedipen", map.GridCoords);
 
             Assert.That(hands.TryPickupAnyHand(body, pen), Is.True, "the fixture could not put a pen in a hand.");
             Assert.That(entities.GetComponent<TransformComponent>(pen).ParentUid, Is.EqualTo(body));

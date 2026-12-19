@@ -39,14 +39,14 @@ public sealed class ContractFlatpackGoodsTest
 
             EntityUid Pack(string flatpack, string machine)
             {
-                var uid = entMan.SpawnEntity(flatpack, map.GridCoords);
+                var uid = entMan.SpawnAttachedTo(flatpack, map.GridCoords);
                 flatpacks.SetupSalvagedFlatpack(uid, machine, "flatpack", "flatpack");
                 return uid;
             }
 
             Assert.Multiple(() =>
             {
-                Assert.That(Count(thrusters, entMan.SpawnEntity("ThrusterFlatpack", map.GridCoords)), Is.EqualTo(1),
+                Assert.That(Count(thrusters, entMan.SpawnAttachedTo("ThrusterFlatpack", map.GridCoords)), Is.EqualTo(1),
                     "The line refused its own flatpack prototype.");
                 Assert.That(Count(thrusters, Pack("BaseFlatpack", "Thruster")), Is.EqualTo(1),
                     "The line refused a thruster flatpack from a flatpacker.");
@@ -86,9 +86,9 @@ public sealed class ContractFlatpackGoodsTest
                 if (proto.Abstract)
                     continue;
 
-                if (proto.TryGetComponent<MachineBoardComponent>(out var machine, factory) && machine.Flatpackable)
+                if (proto.TryComp<MachineBoardComponent>(out var machine, factory) && machine.Flatpackable)
                     boards.Add(machine.Prototype);
-                else if (proto.TryGetComponent<ComputerBoardComponent>(out var computer, factory) && computer.Prototype is { } made)
+                else if (proto.TryComp<ComputerBoardComponent>(out var computer, factory) && computer.Prototype is { } made)
                     boards.Add(made);
             }
 
@@ -101,7 +101,7 @@ public sealed class ContractFlatpackGoodsTest
                 foreach (var goods in supply.Goods)
                 {
                     if (goods.Entity is not { } wanted
-                        || !protos.Index<EntityPrototype>(wanted).TryGetComponent<FlatpackComponent>(out _, factory))
+                        || !protos.Index<EntityPrototype>(wanted).TryComp<FlatpackComponent>(out _, factory))
                         continue;
 
                     if (!boards.Any(made => contracts.FlatpackFits(wanted, made)))

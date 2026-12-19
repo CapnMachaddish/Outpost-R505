@@ -138,9 +138,9 @@ public sealed partial class WGEncounterTest
 
             // The dredger burns chemicals; an antimatter reactor with a full jar is set in its hold, with no jars stowed for it.
             var tiles = Server.System<Content.Server._WG.NpcCrew.Systems.WGCrewPlannerSystem>().HoldTiles(ship, 8);
-            var ame = SEntMan.SpawnEntity("AmeController", tiles[^1]);
+            var ame = SEntMan.SpawnAttachedTo("AmeController", tiles[^1]);
             Assert.That(SEntMan.GetComponent<TransformComponent>(ame).Anchored, Is.True);
-            var jar = SEntMan.SpawnEntity("AmeJar", tiles[^1]);
+            var jar = SEntMan.SpawnAttachedTo("AmeJar", tiles[^1]);
             Assert.That(SEntMan.System<Content.Shared.Containers.ItemSlots.ItemSlotsSystem>()
                 .TryInsert(ame, SEntMan.GetComponent<AmeControllerComponent>(ame).FuelSlot, jar, null), Is.True);
             Assert.That(Jars(FuelCrate(ship)!.Value), Is.Zero);

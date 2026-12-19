@@ -53,7 +53,7 @@ public sealed class WGSavingsTest
                 new PlayerSpawnCompleteEvent(bench.Body, pair.Player!, null, false, true, 0, EntityUid.Invalid, profile),
             });
 
-            atm = entMan.SpawnEntity("ComputerBankATM", bench.Coords);
+            atm = entMan.SpawnAttachedTo("ComputerBankATM", bench.Coords);
             var message = new WGSavingsTransferMessage(amount, toSavings) { Actor = bench.Body, UiKey = BankATMMenuUiKey.ATM };
             entMan.EventBus.RaiseLocalEvent(atm, message);
         });
@@ -158,7 +158,7 @@ public sealed class WGSavingsTest
             await server.WaitPost(() =>
             {
                 var mindSys = entMan.System<SharedMindSystem>();
-                bench.Body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                bench.Body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 mindSys.TransferTo(mindSys.CreateMind(player.UserId).Owner, bench.Body);
                 entMan.EnsureComponent<BankAccountComponent>(bench.Body);
 

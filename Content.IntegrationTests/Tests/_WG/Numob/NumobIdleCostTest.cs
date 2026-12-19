@@ -75,7 +75,7 @@ public sealed class NumobIdleCostTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.GetComponent<MobSensesComponent>(mob).Passes, Is.EqualTo(passes));
-            var player = entities.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 5, 5));
+            var player = entities.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 5, 5));
             server.System<NpcFactionSystem>().ClearFactions(player);
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
@@ -197,7 +197,7 @@ public sealed class NumobIdleCostTest
                 NumobTestKit.FillAir(pair, map);
                 rescuer = NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 1, 1), true);
                 fallen = NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 4, 1));
-                entMan.SpawnEntity("MedicalBed", NumobTestKit.Tile(map, 11, 1));
+                entMan.SpawnAttachedTo("MedicalBed", NumobTestKit.Tile(map, 11, 1));
                 entMan.EnsureComponent<MobRescueComponent>(rescuer);
                 Assert.That(entMan.System<NumobSystem>().IsAlly(rescuer, fallen), Is.True, "Precondition: the two are no allies.");
 

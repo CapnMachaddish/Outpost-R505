@@ -317,7 +317,7 @@ public sealed class MismatchedPartsTest
                     foreach (var enabled in new[] { true, false })
                     {
                         var profile = Profile(species, enabled, markings, proto, out var hair, out var beard, out var foreign);
-                        var doll = entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+                        var doll = entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
                         humanoids.LoadProfile(doll, profile);
                         var sprite = entMan.GetComponent<SpriteComponent>(doll);
 

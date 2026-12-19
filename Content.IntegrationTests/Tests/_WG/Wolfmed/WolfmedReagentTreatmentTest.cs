@@ -336,7 +336,7 @@ public sealed class WolfmedReagentTreatmentTest : WolfmedGameTest
 
             // D2: the HasComponent<WoundHostComponent> gate. The control body has the same graph and the same
             // parts and simply is not a wound host, so it has no fracture to mend and the effect returns early.
-            var control = entities.SpawnEntity("WolfmedReagentControlBody", map.GridCoords);
+            var control = entities.SpawnAttachedTo("WolfmedReagentControlBody", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(control), Is.False);
             new MendFractures { Amount = 10, Wounds = [] }.Effect(Args(entities, control));
             Assert.That(fracture.Comp1.Severity, Is.EqualTo(FixedPoint2.New(60)),
@@ -497,7 +497,7 @@ public sealed class WolfmedReagentTreatmentTest : WolfmedGameTest
         Robust.Shared.Map.EntityCoordinates coords,
         string prototype)
     {
-        var body = entities.SpawnEntity(prototype, coords);
+        var body = entities.SpawnAttachedTo(prototype, coords);
         var parts = entities.System<SharedBodySystem>().GetBodyChildren(body).ToList();
         return (body,
             parts.Single(part => part.Component.PartType == BodyPartType.Head).Id,

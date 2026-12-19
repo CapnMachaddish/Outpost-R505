@@ -287,7 +287,7 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
         // The heart sits on the open tile nearest the fragment's middle.
         var centre = tiles.Aggregate(Vector2.Zero, (sum, t) => sum + t.Position) / tiles.Count;
         var heartAt = tiles.MinBy(t => (t.Position - centre).LengthSquared());
-        comp.HeartUid = Spawn(comp.Heart, heartAt);
+        comp.HeartUid = SpawnAttachedTo(comp.Heart, heartAt);
 
         // The rest lands over the next few ticks rather than all in this one.
         for (var i = 0; i < comp.DecorCount && comp.Decor.Count > 0; i++)
@@ -618,7 +618,7 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
             if (remade)
                 comp.Remade.Add(SpawnRemade(proto, at));
             else
-                Spawn(proto, at);
+                SpawnAttachedTo(proto, at);
         }
 
         comp.Pending.RemoveRange(0, count);
@@ -627,7 +627,7 @@ public sealed partial class WGFragmentRuleSystem : StationEventSystem<WGFragment
     /// <summary>A Remade answering to no Monolith: it never starves, and nothing it kills turns.</summary>
     private EntityUid SpawnRemade(EntProtoId proto, EntityCoordinates at)
     {
-        var remade = Spawn(proto, at);
+        var remade = SpawnAttachedTo(proto, at);
         EnsureComp<WGRemadeComponent>(remade);
         return remade;
     }

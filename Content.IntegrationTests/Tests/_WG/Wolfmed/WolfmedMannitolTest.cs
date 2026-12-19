@@ -34,7 +34,7 @@ public sealed class WolfmedMannitolTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             new WolfmedScenario(SEntMan).SetAir(map.MapUid, true);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 

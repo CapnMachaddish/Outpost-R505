@@ -14,7 +14,7 @@ namespace Content.Server._WG.NetTraffic;
 /// Sends each explosion's overlay and sound to the players near it as one message. The server keeps its visuals entity
 /// for its own bookkeeping but never sends it, so no client gets an entity, its every iteration, and audio entities.
 /// </summary>
-public sealed class WGNetExplosionSystem : EntitySystem
+public sealed partial class WGNetExplosionSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IServerReplayRecordingManager _replay = default!;

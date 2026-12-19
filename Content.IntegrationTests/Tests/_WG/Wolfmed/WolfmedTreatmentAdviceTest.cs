@@ -186,7 +186,7 @@ public sealed class WolfmedTreatmentAdviceTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = entities.System<SharedBodySystem>().GetBodyChildren(body).Single(part =>
                 part.Component.PartType == BodyPartType.Arm &&
                 part.Component.Symmetry == BodyPartSymmetry.Left).Id;

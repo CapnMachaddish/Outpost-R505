@@ -13,7 +13,7 @@ namespace Content.Server._WG.Fire;
 /// Keeps a tile fire on planet ground to a small patch that burns out. Upstream tile fires spread to every flammable
 /// tile for as long as there is air, and a planet never runs out of it.
 /// </summary>
-public sealed class WGGroundFireSystem : EntitySystem
+public sealed partial class WGGroundFireSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

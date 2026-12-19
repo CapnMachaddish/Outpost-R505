@@ -41,7 +41,7 @@ public sealed class WolfmedPainSettleTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -82,7 +82,7 @@ public sealed class WolfmedPainSettleTest : WolfmedGameTest
         EntityUid whole = default, half = default;
         var wholeFloor = 0f;
         await OverrideCVar(Side.Server, WolfmedCVars.PainScale, 1f);
-        await Server.WaitPost(() => whole = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Server.WaitPost(() => whole = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await RunSeconds(1);
         await Server.WaitAssertion(() =>
         {
@@ -93,7 +93,7 @@ public sealed class WolfmedPainSettleTest : WolfmedGameTest
         });
 
         await OverrideCVar(Side.Server, WolfmedCVars.PainScale, 0.5f);
-        await Server.WaitPost(() => half = SEntMan.SpawnEntity("MobHuman", map.GridCoords));
+        await Server.WaitPost(() => half = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await RunSeconds(1);
         await Server.WaitAssertion(() =>
         {

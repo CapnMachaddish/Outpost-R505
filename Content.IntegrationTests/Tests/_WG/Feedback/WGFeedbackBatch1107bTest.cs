@@ -30,12 +30,10 @@ using Content.Shared._WG.Vehicles.Compat;
 using Content.Shared._WG.Planets.Flight;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Client.Graphics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
-using Robust.Shared.Prototypes;
 using Robust.UnitTesting;
 
 namespace Content.IntegrationTests.Tests._WG.Feedback;
@@ -56,7 +54,7 @@ public sealed class WGFeedbackBatch1107bTest
 
         await server.WaitAssertion(() =>
         {
-            var console = em.SpawnEntity("ComputerCargoBounty", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerCargoBounty", map.GridCoords);
             var liaison = SpawnWithCard(server, map.GridCoords, "MieyoLiason");
             var crew = SpawnWithCard(server, map.GridCoords, "Maintenance");
 
@@ -80,12 +78,12 @@ public sealed class WGFeedbackBatch1107bTest
 
         await server.WaitAssertion(() =>
         {
-            var door = em.SpawnEntity("Airlock", map.GridCoords);
+            var door = em.SpawnAttachedTo("Airlock", map.GridCoords);
             var rider = SpawnWithCard(server, map.GridCoords, "Maintenance");
             Assert.That(server.System<InventorySystem>().TryGetSlotEntity(rider, "id", out var card), Is.True);
             Assert.That(idCards.TryChangeFullName(card!.Value, "Testy Rider"), Is.True);
 
-            var vehicle = em.SpawnEntity("VehicleATV", map.GridCoords);
+            var vehicle = em.SpawnAttachedTo("VehicleATV", map.GridCoords);
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(rider, rider, vehicle), Is.True, "The rider did not mount.");
             Assert.That(em.GetComponent<VehicleComponent>(vehicle).Rider, Is.EqualTo(rider));
 
@@ -117,9 +115,9 @@ public sealed class WGFeedbackBatch1107bTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            var listener = em.SpawnEntity("MobHuman", map.GridCoords);
+            var listener = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, listener);
-            talker = em.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            talker = em.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(1f, 0f)));
             var comp = em.EnsureComponent<SpeechVoiceComponent>(talker);
             comp.Voice = new SpeechVoice { Speed = SpeechVoice.MaxSpeed };
             em.Dirty(talker, comp);
@@ -157,7 +155,7 @@ public sealed class WGFeedbackBatch1107bTest
             foreach (var id in new[] { "OrganHumanHeart", "OrganSynthHeart" })
             {
                 var proto = server.ProtoMan.Index<EntityPrototype>(id);
-                Assert.That(proto.TryGetComponent<MetabolizerComponent>(out var metabolizer, factory), Is.True);
+                Assert.That(proto.TryComp<MetabolizerComponent>(out var metabolizer, factory), Is.True);
                 Assert.That(metabolizer!.MetabolismGroups!.Select(g => g.Id.Id), Does.Contain("Cryogenic"), $"{id} cannot process cryoxadone.");
             }
         });
@@ -183,9 +181,9 @@ public sealed class WGFeedbackBatch1107bTest
         await server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            wearer = em.SpawnEntity("MobHuman", map.GridCoords);
+            wearer = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, wearer);
-            helmet = em.SpawnEntity("ClothingHelmetHardsuitMieyoCombat", map.GridCoords);
+            helmet = em.SpawnAttachedTo("ClothingHelmetHardsuitMieyoCombat", map.GridCoords);
             var nv = em.GetComponent<NightVisionComponent>(helmet);
             nv.Enabled = true;
             em.Dirty(helmet, nv);
@@ -235,20 +233,20 @@ public sealed class WGFeedbackBatch1107bTest
         {
             if (how == "stale")
             {
-                crate = em.SpawnEntity("CrateGeneric", new EntityCoordinates(hull, 5.5f, 5.5f));
-                mob = em.SpawnEntity("MobHuman", new EntityCoordinates(hull, 6.5f, 6.5f));
+                crate = em.SpawnAttachedTo("CrateGeneric", new EntityCoordinates(hull, 5.5f, 5.5f));
+                mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(hull, 6.5f, 6.5f));
                 xforms.SetParent(crate, ground);
                 xforms.SetParent(mob, ground);
             }
             else
             {
-                crate = em.SpawnEntity("CrateGeneric", new MapCoordinates(new Vector2(-1.5f, 5.5f), mapId));
-                mob = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(-1.5f, 6.5f), mapId));
+                crate = em.Spawn("CrateGeneric", new MapCoordinates(new Vector2(-1.5f, 5.5f), mapId));
+                mob = em.Spawn("MobHuman", new MapCoordinates(new Vector2(-1.5f, 6.5f), mapId));
                 xforms.SetWorldPosition(crate, new Vector2(5.5f, 5.5f));
                 xforms.SetWorldPosition(mob, new Vector2(6.5f, 6.5f));
             }
 
-            anchoredOutside = em.SpawnEntity("CrateGeneric", new MapCoordinates(new Vector2(-1.5f, -1.5f), mapId));
+            anchoredOutside = em.Spawn("CrateGeneric", new MapCoordinates(new Vector2(-1.5f, -1.5f), mapId));
         });
         await server.WaitRunTicks(2);
 
@@ -318,8 +316,8 @@ public sealed class WGFeedbackBatch1107bTest
             if (floorBeside)
                 maps.SetTile(grid, gridEnt.Comp, new Vector2i(-1, 0), floor);
 
-            puller = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(20, 20), mapId));
-            body = em.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(20, 20), mapId));
+            puller = em.Spawn("MobHuman", new MapCoordinates(new Vector2(20, 20), mapId));
+            body = em.Spawn("MobHuman", new MapCoordinates(new Vector2(20, 20), mapId));
         });
         await server.WaitRunTicks(5);
 
@@ -383,7 +381,7 @@ public sealed class WGFeedbackBatch1107bTest
         await server.WaitAssertion(() =>
         {
             var proto = server.ProtoMan.Index<EntityPrototype>("MobMothroach");
-            Assert.That(proto.TryGetComponent<InventoryComponent>(out var inventory, server.EntMan.ComponentFactory), Is.True);
+            Assert.That(proto.TryComp<InventoryComponent>(out var inventory, server.EntMan.ComponentFactory), Is.True);
             var resources = server.ResolveDependency<Robust.Shared.ContentPack.IResourceManager>();
             Assert.That(inventory!.Displacements, Is.Not.Empty);
 
@@ -407,7 +405,7 @@ public sealed class WGFeedbackBatch1107bTest
 
     private static EntityUid SpawnWithCard(RobustIntegrationTest.ServerIntegrationInstance server, EntityCoordinates coords, string tag)
     {
-        var mob = server.EntMan.SpawnEntity("MobHuman", coords);
+        var mob = server.EntMan.SpawnAttachedTo("MobHuman", coords);
         var inventory = server.System<InventorySystem>();
         Assert.That(inventory.SpawnItemInSlot(mob, "id", "PassengerIDCard", force: true), Is.True);
         Assert.That(inventory.TryGetSlotEntity(mob, "id", out var card), Is.True);
@@ -473,7 +471,7 @@ public sealed class WGFeedbackBatch1107bTest
         var mobState = entMan.System<Content.Shared.Mobs.Systems.MobStateSystem>();
 
         EntityUid body = default;
-        await server.WaitAssertion(() => body = entMan.SpawnEntity("MobHuman", map.GridCoords));
+        await server.WaitAssertion(() => body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

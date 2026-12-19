@@ -26,14 +26,14 @@ public sealed class PlaytestFeedbackTest
         {
             var solutions = entMan.System<SharedSolutionContainerSystem>();
             var containers = entMan.System<SharedContainerSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
 
             // The forest mushroom soup's water is poured into the bowl it uses, with no other container.
-            var bowl = entMan.SpawnEntity("FoodBowlBig", map.GridCoords);
+            var bowl = entMan.SpawnAttachedTo("FoodBowlBig", map.GridCoords);
             Assert.That(solutions.TryGetRefillableSolution(bowl, out var bowlSoln, out _), Is.True);
             solutions.TryAddReagent(bowlSoln!.Value, "Water", FixedPoint2.New(10));
-            foreach (var item in new[] { bowl, entMan.SpawnEntity("WGVerdaMushroom", map.GridCoords), entMan.SpawnEntity("WGVerdaMushroom", map.GridCoords) })
+            foreach (var item in new[] { bowl, entMan.SpawnAttachedTo("WGVerdaMushroom", map.GridCoords), entMan.SpawnAttachedTo("WGVerdaMushroom", map.GridCoords) })
             {
                 var ev = new InteractUsingEvent(cook, item, board, map.GridCoords);
                 entMan.EventBus.RaiseLocalEvent(board, ev);
@@ -59,12 +59,12 @@ public sealed class PlaytestFeedbackTest
         await server.WaitAssertion(() =>
         {
             var solutions = entMan.System<SharedSolutionContainerSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
-            var beaker = entMan.SpawnEntity("LargeBeaker", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
+            var beaker = entMan.SpawnAttachedTo("LargeBeaker", map.GridCoords);
             Assert.That(solutions.TryGetRefillableSolution(beaker, out var soln, out _), Is.True);
             solutions.TryAddReagent(soln!.Value, "Water", FixedPoint2.New(50));
-            foreach (var item in new[] { beaker, entMan.SpawnEntity("RiceBushel", map.GridCoords), entMan.SpawnEntity("RiceBushel", map.GridCoords) })
+            foreach (var item in new[] { beaker, entMan.SpawnAttachedTo("RiceBushel", map.GridCoords), entMan.SpawnAttachedTo("RiceBushel", map.GridCoords) })
                 entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, item, board, map.GridCoords));
 
             Assert.That(entMan.System<UserInterfaceSystem>().TryGetUiState<WGPrepBoardState>(board, WGPrepBoardUiKey.Key, out var state), Is.True);
@@ -87,9 +87,9 @@ public sealed class PlaytestFeedbackTest
         await server.WaitAssertion(() =>
         {
             var solutions = entMan.System<SharedSolutionContainerSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var kettle = entMan.SpawnEntity("WGCookKettle", map.GridCoords);
-            var cup = entMan.SpawnEntity("WGCookCup", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var kettle = entMan.SpawnAttachedTo("WGCookKettle", map.GridCoords);
+            var cup = entMan.SpawnAttachedTo("WGCookCup", map.GridCoords);
             Assert.That(solutions.TryGetSolution(kettle, "pot", out var kettleSoln), Is.True);
             solutions.TryAddReagent(kettleSoln!.Value, "WGTeaBlack", FixedPoint2.New(60));
 
@@ -116,9 +116,9 @@ public sealed class PlaytestFeedbackTest
         {
             var solutions = entMan.System<SharedSolutionContainerSystem>();
             var transfer = entMan.System<SolutionTransferSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var kettle = entMan.SpawnEntity("WGCookKettle", map.GridCoords);
-            var cup = entMan.SpawnEntity("WGCookCup", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var kettle = entMan.SpawnAttachedTo("WGCookKettle", map.GridCoords);
+            var cup = entMan.SpawnAttachedTo("WGCookCup", map.GridCoords);
             Assert.That(solutions.TryGetSolution(kettle, "pot", out var kettleSoln), Is.True);
             Assert.That(solutions.TryGetRefillableSolution(cup, out var cupSoln, out _), Is.True);
 

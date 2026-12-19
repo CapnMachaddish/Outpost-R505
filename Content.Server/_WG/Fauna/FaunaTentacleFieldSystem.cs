@@ -45,7 +45,7 @@ public sealed partial class FaunaTentacleFieldSystem : EntitySystem
             foreach (var tile in _tiles)
             {
                 if (_random.Prob(comp.Chance))
-                    Spawn(comp.Tentacle, _map.GridTileToLocal(xform.ParentUid, grid, tile));
+                    SpawnAttachedTo(comp.Tentacle, _map.GridTileToLocal(xform.ParentUid, grid, tile));
             }
         }
     }

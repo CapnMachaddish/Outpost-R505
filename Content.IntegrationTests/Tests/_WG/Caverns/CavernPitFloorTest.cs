@@ -50,7 +50,7 @@ public sealed class CavernPitFloorTest
                 }
             }
 
-            shade = server.EntMan.SpawnEntity(Shade, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            shade = server.EntMan.SpawnAttachedTo(Shade, new EntityCoordinates(gridUid, 0.5f, 0.5f));
         });
         await pair.RunTicksSync(10);
 
@@ -100,7 +100,7 @@ public sealed class CavernPitFloorTest
                 }
             }
 
-            shade = server.EntMan.SpawnEntity(Shade, new EntityCoordinates(ground, 0.5f, 0.5f));
+            shade = server.EntMan.SpawnAttachedTo(Shade, new EntityCoordinates(ground, 0.5f, 0.5f));
 
             var created = mapSys.CreateGridEntity(mapId);
             hull = created.Owner;

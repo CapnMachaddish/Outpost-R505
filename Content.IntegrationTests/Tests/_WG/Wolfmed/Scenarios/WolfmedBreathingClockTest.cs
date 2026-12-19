@@ -94,7 +94,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            a = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            a = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -320,7 +320,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         // --- Blood held at 60% for ten minutes: Bloodloss damage never reaches the brain (P7). ---
         await Server.WaitAssertion(() =>
         {
-            var d = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var d = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             s.SetBlood(d, 0.6f);
             SEntMan.System<DamageableSystem>().TryChangeDamage(d, WolfmedScenario.Spec("Bloodloss", 60),
                 ignoreResistances: true);
@@ -334,7 +334,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         EntityUid e = default;
         await Server.WaitAssertion(() =>
         {
-            e = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            e = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             s.SetBlood(e, 0.58f);
             SEntMan.System<DamageableSystem>().TryChangeDamage(e, WolfmedScenario.Spec("Slash", 25),
                 origin: null, targetPart: TargetBodyPart.LeftArm);
@@ -399,8 +399,8 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            artery = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            cut = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            artery = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            cut = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(3);
 
@@ -585,7 +585,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, false);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         await WaitForSuffocation(s, body);
@@ -660,7 +660,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, false);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         int? downedAt = null;
@@ -707,8 +707,8 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var inventory = SEntMan.System<InventorySystem>();
-            var mask = SEntMan.SpawnEntity("ClothingMaskBreath", map.GridCoords);
-            var tank = SEntMan.SpawnEntity("EmergencyOxygenTankFilled", map.GridCoords);
+            var mask = SEntMan.SpawnAttachedTo("ClothingMaskBreath", map.GridCoords);
+            var tank = SEntMan.SpawnAttachedTo("EmergencyOxygenTankFilled", map.GridCoords);
             Assert.That(inventory.TryEquip(body, mask, "mask", silent: true, force: true), Is.True);
             Assert.That(inventory.TryEquip(body, tank, "belt", silent: true, force: true), Is.True);
             var internals = SEntMan.System<InternalsSystem>();
@@ -755,7 +755,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.SetAir(map.MapUid, true);
-            lungless = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            lungless = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = SEntMan.System<SharedBodySystem>();
             foreach (var lung in graph.GetBodyOrganEntityComps<LungComponent>((lungless, null)).ToList())
                 Assert.That(graph.RemoveOrgan(lung.Owner), Is.True);
@@ -786,9 +786,9 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.SetAir(map.MapUid, true);
-            control = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            ten = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            twenty = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            control = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            ten = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            twenty = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // All three below full so all three regenerate alike; the difference is the bleed.
             foreach (var body in new[] { control, ten, twenty })
@@ -836,7 +836,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
                 "the pain-shock arrest is back on by default.");
 
             s.SetAir(map.MapUid, true);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             s.SetBlood(body, 0.45f);
 
             var routing = SEntMan.System<WoundDamageRoutingSystem>();
@@ -874,8 +874,8 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.SetAir(map.MapUid, true);
-            stock = SEntMan.SpawnEntity("WolfmedStockBreather", map.GridCoords);
-            host = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            stock = SEntMan.SpawnAttachedTo("WolfmedStockBreather", map.GridCoords);
+            host = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(SEntMan.HasComponent<WoundHostComponent>(stock), Is.False);
             SEntMan.System<MobStateSystem>().ChangeMobState(stock, MobState.Critical);
@@ -903,7 +903,7 @@ public sealed class WolfmedBreathingClockTest : WolfmedGameTest
     /// </summary>
     private EntityUid ArrestAndShock(WolfmedScenario s, TestMapData map)
     {
-        var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+        var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         s.SetBlood(body, 0.29f);
         s.Life.Tick(body, 1f);
         Assert.That(s.Life.InArrest(body), Is.True, "29% blood kept a pulse.");

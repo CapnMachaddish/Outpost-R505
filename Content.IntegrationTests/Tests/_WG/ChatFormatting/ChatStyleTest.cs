@@ -123,7 +123,7 @@ public sealed class ChatStyleTest
 
         await pair.Server.WaitPost(() =>
         {
-            var device = pair.Server.EntMan.SpawnEntity(null, player.Map.GridCoords);
+            var device = pair.Server.EntMan.SpawnAttachedTo(null, player.Map.GridCoords);
             var message = Typed;
             using (chat.WgBeginStyle(player.Body, ref message))
             {

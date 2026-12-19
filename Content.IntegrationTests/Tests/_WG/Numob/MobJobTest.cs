@@ -112,7 +112,7 @@ public sealed class MobJobTest
         {
             var entMan = server.EntMan;
             var jobs = entMan.System<MobJobSystem>();
-            var mob = entMan.SpawnEntity("MobCow", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobCow", map.GridCoords);
             var htn = entMan.GetComponent<HTNComponent>(mob);
             var blackboard = htn.Blackboard;
             var running = htn.Plan;

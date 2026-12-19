@@ -170,7 +170,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var sfx = entities.System<WolfmedWoundSfxSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 30);
             var spawned = Debris(entities, map);
@@ -215,7 +215,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
 
             // Created straight on the part, exactly as the infection and necrosis timers create theirs.
@@ -249,7 +249,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var sfx = entities.System<WolfmedWoundSfxSystem>();
-            var burned = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var burned = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // BurnWound carries no WoundBleedingBehavior at any stage, so this cannot open a bleed.
             Damage(entities, burned, TargetBodyPart.Torso, "Heat", 60);
@@ -265,7 +265,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
         {
             var sfx = entities.System<WolfmedWoundSfxSystem>();
             var wounds = entities.System<WoundSystem>();
-            var bruised = entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 3, 3));
+            var bruised = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 3, 3));
             var torso = Part(entities, bruised, BodyPartType.Torso);
 
             // A bruise that is already weeping. Placed by hand rather than rolled for, because the blunt
@@ -303,7 +303,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
         {
             var sfx = entities.System<WolfmedWoundSfxSystem>();
             var spec = sfx.Profile!.HitSplatter;
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var state = entities.EnsureComponent<WolfmedWoundSfxComponent>(body);
 
             Assert.That(spec.BurstBudget, Is.GreaterThan(0), "a budget of zero would disable the cap.");
@@ -343,8 +343,8 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
             var dismemberment = entities.System<WolfmedDismembermentSystem>();
             var profile = prototypes.Index<WolfmedSfxProfilePrototype>(WolfmedWoundSfxSystem.DefaultProfile);
 
-            var flesh = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var machine = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var flesh = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -400,7 +400,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
 
             var embedded = new WolfmedEmbeddedObjectComponent();
             var tourniquet = new WolfmedTourniquetComponent();
-            var wrench = entities.SpawnEntity("Wrench", map.GridCoords);
+            var wrench = entities.SpawnAttachedTo("Wrench", map.GridCoords);
 
             var sounds = new (string What, SoundSpecifier? Sound)[]
             {
@@ -456,7 +456,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var sfx = entities.System<WolfmedWoundSfxSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 40);
 

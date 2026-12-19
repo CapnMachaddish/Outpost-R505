@@ -169,7 +169,7 @@ public sealed class WGMappingExportTest
             var x = 0;
             foreach (var part in Parts)
             {
-                entMan.SpawnEntity(part, new EntityCoordinates(grid, x++ + 0.5f, 1.5f));
+                entMan.SpawnAttachedTo(part, new EntityCoordinates(grid, x++ + 0.5f, 1.5f));
             }
         });
         await pair.RunTicksSync(10);
@@ -518,7 +518,7 @@ public sealed class WGMappingExportTest
             Assert.That(mapping.TryCreateSession(player, LintName, out var created), Is.True);
             session = created!;
             grid = MakeGrid(entMan, mapSys, tileDefs, session.RootMap, 4, 3);
-            entMan.SpawnEntity("WallPlastitaniumIndestructible", new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo("WallPlastitaniumIndestructible", new EntityCoordinates(grid, 0.5f, 0.5f));
             Assert.That(Linted(issues.Check(session, WGMappingIssueScope.Grid)), Is.False);
             Assert.That(Linted(issues.Check(session, WGMappingIssueScope.Map)), Is.True);
             Assert.That(Linted(issues.Check(session, WGMappingIssueScope.Ship)), Is.True);
@@ -537,7 +537,7 @@ public sealed class WGMappingExportTest
         // Something no kind may hold, and the older version still refused with no session to check it against.
         await server.WaitAssertion(() =>
         {
-            entMan.SpawnEntity("SpawnPointPassenger", new EntityCoordinates(grid, 1.5f, 0.5f));
+            entMan.SpawnAttachedTo("SpawnPointPassenger", new EntityCoordinates(grid, 1.5f, 0.5f));
             Assert.That(Linted(issues.Check(session, WGMappingIssueScope.Grid)), Is.True);
             Assert.That(library.Autosave(session), Is.True);
             Assert.That(library.TryFindVersion(player.UserId, LintName, null, out var map, out var newest), Is.True);

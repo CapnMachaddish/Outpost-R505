@@ -31,7 +31,7 @@ public sealed class AugmentTraitOverlapTest
             var x = 0f;
             EntityUid Spawn()
             {
-                var mob = entities.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(x += 2f, 0f)));
+                var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(x += 2f, 0f)));
                 // The test map is airless, and low pressure deals Blunt.
                 entities.RemoveComponent<BarotraumaComponent>(mob);
                 return mob;

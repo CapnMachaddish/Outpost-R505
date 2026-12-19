@@ -94,7 +94,7 @@ public sealed class UnstuckTest
 
         await server.WaitAssertion(() =>
         {
-            var cuffs = em.SpawnEntity("Handcuffs", em.GetComponent<TransformComponent>(mob).Coordinates);
+            var cuffs = em.SpawnAttachedTo("Handcuffs", em.GetComponent<TransformComponent>(mob).Coordinates);
             Assert.That(server.System<SharedCuffableSystem>().TryAddNewCuffs(mob, mob, cuffs), Is.True, "The cuffs didn't go on.");
             Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out _), Is.False, "A cuffed body slipped out of the vehicle.");
             Assert.That(em.HasComponent<VehicleInteriorOccupantComponent>(mob), Is.True, "A cuffed body left the vehicle.");
@@ -140,8 +140,8 @@ public sealed class UnstuckTest
             for (var y = -4; y < 16; y++)
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            vehicle = em.SpawnEntity(VehicleProto, new EntityCoordinates(grid, VehicleSpot));
-            mob = em.SpawnEntity(MobProto, new EntityCoordinates(grid, VehicleSpot + new Vector2(1f, 0f)));
+            vehicle = em.SpawnAttachedTo(VehicleProto, new EntityCoordinates(grid, VehicleSpot));
+            mob = em.SpawnAttachedTo(MobProto, new EntityCoordinates(grid, VehicleSpot + new Vector2(1f, 0f)));
         });
         await server.WaitRunTicks(5);
 
@@ -168,7 +168,7 @@ public sealed class UnstuckTest
         {
             DrydockTest.SetFloor(pair, grid, 5);
             DrydockTest.SpawnAnchored(pair, grid, WallProto, WallTile);
-            var mob = em.SpawnEntity(MobProto, new EntityCoordinates(grid, WallTile.X + 0.5f, WallTile.Y + 0.8f));
+            var mob = em.SpawnAttachedTo(MobProto, new EntityCoordinates(grid, WallTile.X + 0.5f, WallTile.Y + 0.8f));
 
             var unstuck = server.System<WGUnstuckSystem>();
             Assert.That(unstuck.TryUnstuck(mob, out var message), Is.True, message);
@@ -220,7 +220,7 @@ public sealed class UnstuckTest
             Assert.That(atmos.IsTileMixtureProbablySafe(grid, map.MapUid, WallTile + new Vector2i(0, 1)), Is.True, "The air above isn't breathable.");
             Assert.That(atmos.IsTileMixtureProbablySafe(grid, map.MapUid, WallTile - new Vector2i(0, 1)), Is.False, "The floor below has air.");
 
-            var mob = em.SpawnEntity(MobProto, new EntityCoordinates(grid, WallTile.X + 0.5f, WallTile.Y + 0.2f));
+            var mob = em.SpawnAttachedTo(MobProto, new EntityCoordinates(grid, WallTile.X + 0.5f, WallTile.Y + 0.2f));
             Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out var message), Is.True, message);
             var tile = server.System<SharedMapSystem>()
                 .TileIndicesFor(grid, em.GetComponent<MapGridComponent>(grid), em.GetComponent<TransformComponent>(mob).Coordinates);
@@ -271,7 +271,7 @@ public sealed class UnstuckTest
             Assert.That(atmos.IsTileMixtureProbablySafe(grid, map.MapUid, WallTile - new Vector2i(0, 1)), Is.False, "The floor below has air.");
 
             // 1.49 tiles from the floor below and 1.51 from the air, inside the tie.
-            var mob = em.SpawnEntity(MobProto, new EntityCoordinates(grid, WallTile.X + 0.5f, WallTile.Y + 0.99f));
+            var mob = em.SpawnAttachedTo(MobProto, new EntityCoordinates(grid, WallTile.X + 0.5f, WallTile.Y + 0.99f));
             Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out var message), Is.True, message);
             var tile = server.System<SharedMapSystem>()
                 .TileIndicesFor(grid, em.GetComponent<MapGridComponent>(grid), em.GetComponent<TransformComponent>(mob).Coordinates);
@@ -302,7 +302,7 @@ public sealed class UnstuckTest
             DrydockTest.SpawnAnchored(pair, grid, WallProto, WallTile + new Vector2i(0, 1));
 
             // 0.81 tiles from the diagonal floor's centre, whose path clips the wall to the right; 1.47 from the floor below.
-            var mob = em.SpawnEntity(MobProto, new EntityCoordinates(grid, WallTile.X + 0.95f, WallTile.Y + 0.9f));
+            var mob = em.SpawnAttachedTo(MobProto, new EntityCoordinates(grid, WallTile.X + 0.95f, WallTile.Y + 0.9f));
             Assert.That(server.System<WGUnstuckSystem>().TryUnstuck(mob, out var message), Is.True, message);
             var tile = server.System<SharedMapSystem>()
                 .TileIndicesFor(grid, em.GetComponent<MapGridComponent>(grid), em.GetComponent<TransformComponent>(mob).Coordinates);
@@ -338,7 +338,7 @@ public sealed class UnstuckTest
             DrydockTest.SpawnAnchored(pair, grid, ArmorProto, new Vector2i(2, hullRow));
 
             var spot = xforms.ToMapCoordinates(new EntityCoordinates(grid, 2.5f, hullRow + 1.45f));
-            var mob = em.SpawnEntity(MobProto, spot);
+            var mob = em.Spawn(MobProto, spot);
             Assert.That(em.GetComponent<TransformComponent>(mob).GridUid, Is.Null, "The body isn't out in space.");
 
             var unstuck = server.System<WGUnstuckSystem>();
@@ -371,7 +371,7 @@ public sealed class UnstuckTest
             foreach (var spot in new[] { new Vector2(0.5f, 0.5f), new Vector2(WallTile.X + 0.5f, WallTile.Y + 1.4f) })
             {
                 var start = new EntityCoordinates(grid, spot);
-                var mob = em.SpawnEntity(MobProto, start);
+                var mob = em.SpawnAttachedTo(MobProto, start);
                 Assert.That(unstuck.TryUnstuck(mob, out _), Is.False, $"A body at {spot} counted as stuck.");
                 Assert.That(em.GetComponent<TransformComponent>(mob).Coordinates, Is.EqualTo(start), $"A body at {spot} was moved.");
                 em.DeleteEntity(mob);

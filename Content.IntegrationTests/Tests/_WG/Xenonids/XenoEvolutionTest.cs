@@ -39,13 +39,13 @@ public sealed class XenoEvolutionTest
         EntityUid mind = default;
         await server.WaitPost(() =>
         {
-            hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
 
             // Larvae may only evolve on weeds early in the round.
-            var weeds = entities.SpawnEntity("XenoWeeds", map.GridCoords);
+            var weeds = entities.SpawnAttachedTo("XenoWeeds", map.GridCoords);
             hives.SetHive(weeds, hive);
 
-            larva = entities.SpawnEntity("CMXenoLarva", map.GridCoords);
+            larva = entities.SpawnAttachedTo("CMXenoLarva", map.GridCoords);
             hives.SetHive(larva, hive);
             mind = minds.CreateMind(null);
             minds.TransferTo(mind, larva);
@@ -116,11 +116,11 @@ public sealed class XenoEvolutionTest
         EntityUid ghost = default;
         await server.WaitPost(() =>
         {
-            hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var host = entities.SpawnEntity("CMXenoLarva", map.GridCoords);
+            hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var host = entities.SpawnAttachedTo("CMXenoLarva", map.GridCoords);
             hives.SetHive(host, hive);
 
-            ghost = entities.SpawnEntity("MobObserver", map.GridCoords);
+            ghost = entities.SpawnAttachedTo("MobObserver", map.GridCoords);
             hives.ChangeBurrowedLarva((hive, entities.GetComponent<HiveComponent>(hive)), 1);
         });
 

@@ -43,10 +43,10 @@ public sealed class XenoSensorTest
             Assert.That(prototypes.Index<EntityPrototype>(Node).TryComp(out HiveConstructionNodeComponent? node, factory), Is.True);
             Assert.That(node!.Spawn.Id, Is.EqualTo(Sensor));
 
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var sensor = entities.SpawnEntity(Sensor, map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var sensor = entities.SpawnAttachedTo(Sensor, map.GridCoords);
             hives.SetHive(sensor, hive);
-            var drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
+            var drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
             hives.SetHive(drone, hive);
 
             Assert.That(entities.HasComponent<RadarConsoleComponent>(sensor), "The sensor should be a radar console.");
@@ -74,15 +74,15 @@ public sealed class XenoSensorTest
         EntityUid sensor = default, drone = default, human = default, stranger = default;
         await server.WaitPost(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var other = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            sensor = entities.SpawnEntity(Sensor, map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var other = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            sensor = entities.SpawnAttachedTo(Sensor, map.GridCoords);
             hives.SetHive(sensor, hive);
-            drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
+            drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
             hives.SetHive(drone, hive);
-            stranger = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
+            stranger = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
             hives.SetHive(stranger, other);
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         await pair.RunTicksSync(5);

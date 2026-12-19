@@ -8,7 +8,7 @@ namespace Content.Server._WG.ShipShields;
 /// Keeps a ship to one shield generator: another refuses to bolt down beside it, whether by wrench, flatpack or
 /// construction. A hull loaded from a save never map-inits, so one saved with two keeps them.
 /// </summary>
-public sealed class WGShipShieldLimitSystem : EntitySystem
+public sealed partial class WGShipShieldLimitSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

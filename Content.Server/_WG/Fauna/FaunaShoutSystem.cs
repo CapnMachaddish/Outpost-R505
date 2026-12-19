@@ -46,7 +46,7 @@ public sealed partial class FaunaShoutSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString(popup, ("user", ent.Owner)), ent, PopupType.MediumCaution);
 
         if (ent.Comp.Effect is { } effect)
-            Spawn(effect, Transform(ent).Coordinates);
+            SpawnAttachedTo(effect, Transform(ent).Coordinates);
 
         if (ent.Comp.Jitter > TimeSpan.Zero)
         {

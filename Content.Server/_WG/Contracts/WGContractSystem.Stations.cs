@@ -21,8 +21,8 @@ public sealed partial class WGContractSystem
     {
         // Called many times a tick and scans every station, so cached briefly and dropped when a station comes, goes or arrives.
         var now = _timing.CurTime;
-        var stations = EntityManager.Count<StationDataComponent>();
-        var arriving = EntityManager.Count<WGPoiArrivalComponent>();
+        var stations = Count<StationDataComponent>();
+        var arriving = Count<WGPoiArrivalComponent>();
         if (_homes != null && stations == _homesStations && arriving == _homesArriving && now >= _homesAt && now - _homesAt < HomesLifetime
             && _homes.Values.All(home => !TerminatingOrDeleted(home)))
             return new Dictionary<string, EntityUid>(_homes);
@@ -137,7 +137,7 @@ public sealed partial class WGContractSystem
         if (crate is { } standing && _entityStorage.Insert(goods, standing))
             return;
 
-        crate = Spawn(ReceivingCrate, at);
+        crate = SpawnAttachedTo(ReceivingCrate, at);
         var lockComp = EnsureComp<WGContractReceivingComponent>(crate.Value);
         lockComp.Companies = companies;
         Dirty(crate.Value, lockComp);

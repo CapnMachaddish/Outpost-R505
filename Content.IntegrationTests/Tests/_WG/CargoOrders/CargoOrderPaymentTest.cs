@@ -42,7 +42,7 @@ public sealed class CargoOrderPaymentTest
 
             var minds = server.System<SharedMindSystem>();
             minds.WipeMind(session.ContentData()?.Mind);
-            buyer = em.SpawnEntity("MobHuman", map.GridCoords);
+            buyer = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, buyer);
         });
         await pair.RunTicksSync(5);
@@ -50,7 +50,7 @@ public sealed class CargoOrderPaymentTest
         await server.WaitAssertion(() =>
         {
             var database = em.EnsureComponent<StationCargoOrderDatabaseComponent>(station);
-            var console = em.SpawnEntity("ComputerCargoOrders", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerCargoOrders", map.GridCoords);
             var bank = server.System<BankSystem>();
             var account = em.EnsureComponent<BankAccountComponent>(buyer);
             em.EventBus.RaiseLocalEvent(console, new CargoConsoleAddOrderMessage("Buyer", "Fuel", "AtmosphericsPlasma", 1)

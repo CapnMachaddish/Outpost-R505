@@ -12,7 +12,7 @@ namespace Content.Client._WG.Warheads.UI;
 /// <summary>
 /// The warhead control panel: a status lamp row, a seven-segment countdown, and a section per fuze it has.
 /// </summary>
-public sealed class WGWarheadWindow : FancyWindow
+public sealed partial class WGWarheadWindow : FancyWindow
 {
     [Dependency] private IGameTiming _timing = default!;
 

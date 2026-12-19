@@ -46,7 +46,7 @@ public sealed class WGShipShieldFtlTest
         {
             var entities = pair.Server.EntMan;
             var shields = entities.System<ShipShieldsSystem>();
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", source.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", source.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             shields.Update(1.5f);
@@ -98,7 +98,7 @@ public sealed class WGShipShieldFtlTest
         {
             var entities = pair.Server.EntMan;
             var shields = entities.System<ShipShieldsSystem>();
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             shields.Update(1.5f);
@@ -136,7 +136,7 @@ public sealed class WGShipShieldFtlTest
         {
             var entities = pair.Server.EntMan;
             var shields = entities.System<ShipShieldsSystem>();
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", childMap.GridCoords);
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", childMap.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             shields.Update(1.5f);
@@ -176,14 +176,14 @@ public sealed class WGShipShieldFtlTest
             var mainShuttle = entities.EnsureComponent<ShuttleComponent>(source.Grid.Owner);
             entities.EnsureComponent<ShuttleComponent>(partner.Owner);
             Assert.That(entities.EnsureComponent<FTLLockComponent>(partner.Owner).Enabled, Is.True);
-            var mainDockUid = entities.SpawnEntity("AirlockShuttle", source.GridCoords);
-            var partnerDockUid = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(partner.Owner, 0.5f, 0.5f));
+            var mainDockUid = entities.SpawnAttachedTo("AirlockShuttle", source.GridCoords);
+            var partnerDockUid = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(partner.Owner, 0.5f, 0.5f));
             Entity<DockingComponent> mainDock = (mainDockUid, entities.GetComponent<DockingComponent>(mainDockUid));
             Entity<DockingComponent> partnerDock = (partnerDockUid, entities.GetComponent<DockingComponent>(partnerDockUid));
             var docking = entities.System<DockingSystem>();
             docking.Dock(mainDock, partnerDock);
             Assert.That(partnerDock.Comp.Docked, Is.True);
-            var generator = entities.SpawnEntity("ShieldGeneratorSmall", new EntityCoordinates(partner.Owner, 1.5f, 0.5f));
+            var generator = entities.SpawnAttachedTo("ShieldGeneratorSmall", new EntityCoordinates(partner.Owner, 1.5f, 0.5f));
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
             entities.GetComponent<ApcPowerReceiverComponent>(generator).Powered = true;
             var shields = entities.System<ShipShieldsSystem>();

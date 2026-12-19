@@ -29,7 +29,7 @@ public sealed class WGMetabolizerQueueTest
         var organs = new List<MetabolizerComponent>();
         var firstUpdates = new List<TimeSpan>();
 
-        await server.WaitPost(() => human = entMan.SpawnEntity("MobHuman", map.GridCoords));
+        await server.WaitPost(() => human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords));
         await server.WaitRunTicks(1);
 
         await server.WaitAssertion(() =>

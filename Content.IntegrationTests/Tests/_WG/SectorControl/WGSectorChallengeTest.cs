@@ -33,7 +33,7 @@ public sealed class WGSectorChallengeTest : WGSectorTestBase
 
     private EntityUid SpawnSource()
     {
-        return SEntMan.SpawnEntity(null, new EntityCoordinates(MapData.MapUid, Vector2.Zero));
+        return SEntMan.SpawnAttachedTo(null, new EntityCoordinates(MapData.MapUid, Vector2.Zero));
     }
 
     /// <summary>Runs the server, reporting presence as drivers would, until no contest is left on the cells.</summary>

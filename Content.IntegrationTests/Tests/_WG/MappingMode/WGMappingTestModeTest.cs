@@ -101,10 +101,10 @@ public sealed class WGMappingTestModeTest
             ownGrid = grid.Owner;
             var plating = new Tile(tileDefs["Plating"].TileId);
             mapSys.SetTiles(grid, grid.Comp, new List<(Vector2i, Tile)> { (new Vector2i(0, 0), plating), (new Vector2i(0, 1), plating) });
-            entMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid, 0.5f, 1.5f));
+            entMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid, 0.5f, 1.5f));
 
             // An ordinary comms console announces to the whole server; its running copy must not.
-            var liveComms = entMan.SpawnEntity("ComputerComms", new EntityCoordinates(grid, 0.5f, 1.5f));
+            var liveComms = entMan.SpawnAttachedTo("ComputerComms", new EntityCoordinates(grid, 0.5f, 1.5f));
             Assert.That(entMan.GetComponent<CommunicationsConsoleComponent>(liveComms).Global, Is.True);
 
             Assert.That(testing.TryStart(a), Is.True, "The test should start.");

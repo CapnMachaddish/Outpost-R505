@@ -342,7 +342,7 @@ public sealed partial class WGAugmentEditor : BoxContainer
         if (_dollSpecies != species || !_entities.EntityExists(_dollEntity))
         {
             DeleteDoll();
-            _dollEntity = _entities.SpawnEntity(_proto.Index<SpeciesPrototype>(species).DollPrototype, MapCoordinates.Nullspace);
+            _dollEntity = _entities.Spawn(_proto.Index<SpeciesPrototype>(species).DollPrototype, MapCoordinates.Nullspace);
             _dollSpecies = species;
             _doll.SetEntity(_dollEntity);
         }

@@ -23,7 +23,7 @@ public sealed partial class ChameleonProjectorSystem
             source = (ent.Comp.SourceEntity, live);
         else if (ent.Comp.SourceProto is { } id
                  && _wgProto.TryIndex<EntityPrototype>(id, out var proto)
-                 && proto.TryGetComponent<SpriteComponent>(out var drawn, EntityManager.ComponentFactory))
+                 && proto.TryComp<SpriteComponent>(out var drawn, EntityManager.ComponentFactory))
             source = (EntityUid.Invalid, drawn);
         else
             return;

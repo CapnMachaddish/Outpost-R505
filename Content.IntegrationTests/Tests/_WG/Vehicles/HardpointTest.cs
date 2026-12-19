@@ -757,8 +757,8 @@ public sealed class HardpointTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var spot = SEntMan.GetCoordinates(TargetCoords).Offset(new Vector2(0f, 4f));
-            seat = SEntMan.SpawnEntity("WGHardpointTestSeat", spot);
-            gunner = SEntMan.SpawnEntity("MobHuman", spot);
+            seat = SEntMan.SpawnAttachedTo("WGHardpointTestSeat", spot);
+            gunner = SEntMan.SpawnAttachedTo("MobHuman", spot);
         });
         await RunTicks(3);
 
@@ -810,8 +810,8 @@ public sealed class HardpointTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var spot = SEntMan.GetCoordinates(PlayerCoords);
-            installer = SEntMan.SpawnEntity("MobHuman", spot);
-            var treads = SEntMan.SpawnEntity("VehicleTankTreads", spot);
+            installer = SEntMan.SpawnAttachedTo("MobHuman", spot);
+            var treads = SEntMan.SpawnAttachedTo("VehicleTankTreads", spot);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(installer, treads), Is.True, "The installer could not hold the treads.");
             SEntMan.System<SharedInteractionSystem>().InteractUsing(installer, treads, vehicle, SEntMan.GetComponent<TransformComponent>(vehicle).Coordinates);
         });
@@ -854,8 +854,8 @@ public sealed class HardpointTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var spot = SEntMan.GetCoordinates(TargetCoords).Offset(new Vector2(0f, 4f));
-            wheel = SEntMan.SpawnEntity("RMCVanWheel", spot);
-            treads = SEntMan.SpawnEntity("VehicleTankTreads", spot);
+            wheel = SEntMan.SpawnAttachedTo("RMCVanWheel", spot);
+            treads = SEntMan.SpawnAttachedTo("VehicleTankTreads", spot);
 
             var slots = SEntMan.System<ItemSlotsSystem>();
             Assert.That(slots.TryInsert(vehicle, "wheel-1", wheel, null), Is.True, "Test setup: a user-less insert should skip the install check.");

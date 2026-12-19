@@ -87,7 +87,7 @@ public sealed class PlanetCommsTest
                 (_, listenerSet) = SpawnWithHeadset(server, offworld.GridCoords);
                 (offSpeaker, offSpeakerSet) = SpawnWithHeadset(server, offworld.GridCoords);
 
-                handheld = entMan.SpawnEntity(Handheld, new EntityCoordinates(ground, new Vector2(1.5f, 1.5f)));
+                handheld = entMan.SpawnAttachedTo(Handheld, new EntityCoordinates(ground, new Vector2(1.5f, 1.5f)));
                 entMan.EnsureComponent<ActiveRadioComponent>(handheld).Channels.Add(Channel);
                 entMan.EnsureComponent<WGPlanetCommsTestReceiverComponent>(handheld);
             });
@@ -129,7 +129,7 @@ public sealed class PlanetCommsTest
             // An unpowered transceiver does nothing.
             await server.WaitPost(() =>
             {
-                transceiver = entMan.SpawnEntity("WGMassTransceiver", new EntityCoordinates(ground, new Vector2(5.5f, 0.5f)));
+                transceiver = entMan.SpawnAttachedTo("WGMassTransceiver", new EntityCoordinates(ground, new Vector2(5.5f, 0.5f)));
             });
             await server.WaitRunTicks(2);
             await server.WaitAssertion(() =>
@@ -207,8 +207,8 @@ public sealed class PlanetCommsTest
 
             await server.WaitPost(() =>
             {
-                local = entMan.SpawnEntity(null, new EntityCoordinates(layers[1], Vector2.Zero));
-                remote = entMan.SpawnEntity(null, offworld.GridCoords);
+                local = entMan.SpawnAttachedTo(null, new EntityCoordinates(layers[1], Vector2.Zero));
+                remote = entMan.SpawnAttachedTo(null, offworld.GridCoords);
             });
 
             await server.WaitAssertion(() =>
@@ -224,7 +224,7 @@ public sealed class PlanetCommsTest
 
             await server.WaitPost(() =>
             {
-                transceiver = entMan.SpawnEntity("WGMassTransceiver", new EntityCoordinates(ground, new Vector2(5.5f, 0.5f)));
+                transceiver = entMan.SpawnAttachedTo("WGMassTransceiver", new EntityCoordinates(ground, new Vector2(5.5f, 0.5f)));
                 power.SetNeedsPower(transceiver, false);
             });
             await server.WaitRunTicks(60);
@@ -256,7 +256,7 @@ public sealed class PlanetCommsTest
         var map = await pair.CreateTestMap();
 
         EntityUid wreck = default;
-        await server.WaitPost(() => wreck = entMan.SpawnEntity("WGMassTransceiverBroken", map.GridCoords));
+        await server.WaitPost(() => wreck = entMan.SpawnAttachedTo("WGMassTransceiverBroken", map.GridCoords));
         await server.WaitRunTicks(1);
 
         await server.WaitAssertion(() =>
@@ -313,8 +313,8 @@ public sealed class PlanetCommsTest
         EntityCoordinates coords)
     {
         var entMan = server.EntMan;
-        var mob = entMan.SpawnEntity(Mob, coords);
-        var headset = entMan.SpawnEntity(Headset, coords);
+        var mob = entMan.SpawnAttachedTo(Mob, coords);
+        var headset = entMan.SpawnAttachedTo(Headset, coords);
         Assert.That(server.System<InventorySystem>().TryEquip(mob, headset, "ears", silent: true, force: true), Is.True);
         var active = entMan.EnsureComponent<ActiveRadioComponent>(headset);
         active.Channels.Add(Channel);

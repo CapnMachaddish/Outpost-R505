@@ -63,13 +63,13 @@ public sealed partial class XenoborgExtractorSystem : EntitySystem
     {
         if (ent.Comp.Proto is { } proto)
         {
-            Spawn(proto, xform.Coordinates);
+            SpawnAttachedTo(proto, xform.Coordinates);
             return;
         }
 
         foreach (var spawn in _entityTable.GetSpawns(ent.Comp.Table))
         {
-            Spawn(spawn, xform.Coordinates);
+            SpawnAttachedTo(spawn, xform.Coordinates);
         }
     }
 

@@ -36,7 +36,7 @@ public sealed class LegStyleMarkingOrderTest
 
         await client.WaitAssertion(() =>
         {
-            var doll = entities.SpawnEntity("MobHumanDummy", MapCoordinates.Nullspace);
+            var doll = entities.Spawn("MobHumanDummy", MapCoordinates.Nullspace);
             var sprites = entities.System<SpriteSystem>();
             var sprite = entities.GetComponent<SpriteComponent>(doll);
             humanoids.LoadProfile(doll, profile);

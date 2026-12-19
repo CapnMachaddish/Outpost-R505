@@ -22,7 +22,7 @@ using System.Collections.Generic;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class TextBoxMenuItem : MenuItem
+    public sealed class TextBoxMenuItem : MenuItem
     {
         private int itemX;
         private int itemY;

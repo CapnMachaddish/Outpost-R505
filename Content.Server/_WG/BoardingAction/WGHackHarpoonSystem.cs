@@ -420,7 +420,7 @@ public sealed partial class WGHackHarpoonSystem : EntitySystem
             var engine = hacked.Engines[hacked.EnginesArcing++];
             if (!TerminatingOrDeleted(engine))
             {
-                var arc = Spawn(gun.Comp.ArcEffect, new EntityCoordinates(engine, Vector2.Zero));
+                var arc = SpawnAttachedTo(gun.Comp.ArcEffect, new EntityCoordinates(engine, Vector2.Zero));
                 _transform.SetLocalRotation(arc, _random.NextAngle());
                 hacked.Arcs.Add(arc);
             }
@@ -435,7 +435,7 @@ public sealed partial class WGHackHarpoonSystem : EntitySystem
             return;
 
         var coordinates = Transform(sparking).Coordinates;
-        Spawn(gun.Comp.SparkEffect, coordinates);
+        SpawnAttachedTo(gun.Comp.SparkEffect, coordinates);
         _audio.PlayPvs(gun.Comp.ArcSound, coordinates);
     }
 

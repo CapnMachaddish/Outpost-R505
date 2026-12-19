@@ -30,7 +30,7 @@ public sealed class GroundCoverOverlayTest
 
         await server.WaitPost(() =>
         {
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             server.System<SharedWolfWeatherSystem>().SetWeather(map.MapUid, "WGRainHeavy", null, 0);
 

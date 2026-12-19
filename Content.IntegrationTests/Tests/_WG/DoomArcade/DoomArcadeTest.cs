@@ -256,9 +256,9 @@ public sealed class DoomArcadeTest
 
         await server.WaitPost(() =>
         {
-            var player = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var player = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.Single(), player);
-            var cabinet = server.EntMan.SpawnEntity("WGDoomArcade", map.GridCoords);
+            var cabinet = server.EntMan.SpawnAttachedTo("WGDoomArcade", map.GridCoords);
             server.System<SharedUserInterfaceSystem>().OpenUi(cabinet, DoomArcadeUiKey.Key, player);
         });
 

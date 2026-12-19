@@ -72,7 +72,7 @@ public sealed partial class WGRoundSetupLobbyTest
                     HumanoidCharacterProfile.DefaultWithSpecies("Human").WithoutAllTraitPreferences().WithName("Crew Scout")).Wait();
                 ticker.StartRound(force: true);
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace));
+                    server.EntMan.AddComponent<StationSectorServiceHostComponent>(server.EntMan.Spawn(null, MapCoordinates.Nullspace));
             });
             var state = await Request(pair, new(WGRoundSetupAction.Create) { Scenario = WGRoundScenario.Ship, Title = "Quiet Crew" });
             var id = state.OwnLobby!.Value;
@@ -118,7 +118,7 @@ public sealed partial class WGRoundSetupLobbyTest
             EntityUid outsiderBody = default;
             await server.WaitAssertion(() =>
             {
-                outsiderBody = server.EntMan.SpawnEntity("MobHuman", server.EntMan.GetComponent<TransformComponent>(hostBody).Coordinates);
+                outsiderBody = server.EntMan.SpawnAttachedTo("MobHuman", server.EntMan.GetComponent<TransformComponent>(hostBody).Coordinates);
                 server.PlayerMan.SetAttachedEntity(outsider, outsiderBody);
                 server.EntMan.EnsureComponent<ActiveRadioComponent>(outsiderBody).ReceiveAllChannels = true;
                 server.EntMan.EnsureComponent<IntrinsicRadioReceiverComponent>(outsiderBody);

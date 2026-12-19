@@ -32,7 +32,7 @@ public sealed class ItemSwitchTest
         await server.WaitAssertion(() =>
         {
             var system = entMan.System<ItemSwitchSystem>();
-            var blueShield = entMan.SpawnEntity("ClothingNeckEnsembleBlueshield", MapCoordinates.Nullspace);
+            var blueShield = entMan.Spawn("ClothingNeckEnsembleBlueshield", MapCoordinates.Nullspace);
             var itemSwitch = entMan.GetComponent<ItemSwitchComponent>(blueShield);
             var clothing = entMan.GetComponent<ClothingComponent>(blueShield);
 
@@ -73,7 +73,7 @@ public sealed class ItemSwitchTest
             {
                 foreach (var id in Ensembles)
                 {
-                    var entity = entMan.SpawnEntity(id, MapCoordinates.Nullspace);
+                    var entity = entMan.Spawn(id, MapCoordinates.Nullspace);
                     Assert.That(entMan.TryGetComponent<ItemSwitchComponent>(entity, out var itemSwitch), Is.True, id);
                     Assert.That(itemSwitch!.States.Count, Is.GreaterThan(1), id);
                     entMan.DeleteEntity(entity);

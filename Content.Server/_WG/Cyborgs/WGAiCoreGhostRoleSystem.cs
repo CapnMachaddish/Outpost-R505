@@ -18,7 +18,7 @@ namespace Content.Server._WG.Cyborgs;
 /// Reopens the ghost role of an AI core whose player ghosted, and names a player who takes one after the cyborg
 /// name in their character's loadout, since the Station AI job and its loadout are hidden from the editor.
 /// </summary>
-public sealed class WGAiCoreGhostRoleSystem : EntitySystem
+public sealed partial class WGAiCoreGhostRoleSystem : EntitySystem
 {
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(5);
     private static readonly string AiLoadout = LoadoutSystem.GetJobPrototype("Borg");

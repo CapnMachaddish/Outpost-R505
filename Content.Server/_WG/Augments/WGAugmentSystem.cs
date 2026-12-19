@@ -225,7 +225,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
         if (parent is not { Valid: true } parentUid || !TryComp(parentUid, out BodyPartComponent? parentPart))
             return null;
 
-        var limb = Spawn(proto, new EntityCoordinates(body, Vector2.Zero));
+        var limb = SpawnAttachedTo(proto, new EntityCoordinates(body, Vector2.Zero));
         if (!TryComp(limb, out BodyPartComponent? limbPart)
             || !_body.AttachPart(parentUid, slotId, limb, parentPart, limbPart))
         {
@@ -290,7 +290,7 @@ public sealed partial class WGAugmentSystem : EntitySystem
             _body.WgDeleteOrgan(body, old);
         }
 
-        var organ = Spawn(proto, new EntityCoordinates(body, Vector2.Zero));
+        var organ = SpawnAttachedTo(proto, new EntityCoordinates(body, Vector2.Zero));
         if (!_body.InsertOrgan(part.Id, organ, organSlot, part.Component))
             Del(organ);
     }

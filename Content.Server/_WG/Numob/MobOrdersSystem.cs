@@ -11,7 +11,7 @@ namespace Content.Server._WG.Numob;
 /// its Boss; nobody by default. The orders are <see cref="MobCommandSystem"/> commands under one issuer, above a
 /// director's, so a director's order resumes once the player says carry on.
 /// </summary>
-public sealed class MobOrdersSystem : EntitySystem
+public sealed partial class MobOrdersSystem : EntitySystem
 {
     [Dependency] private MobCommandSystem _commands = default!;
     [Dependency] private MobStateSystem _mobState = default!;

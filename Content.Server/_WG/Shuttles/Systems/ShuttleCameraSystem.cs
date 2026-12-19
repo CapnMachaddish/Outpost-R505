@@ -352,7 +352,7 @@ public sealed partial class ShuttleCameraSystem : EntitySystem
             {
                 // It hangs off the hull over open space, where traversal would hand it to the map.
                 // That has to be off before it's placed, so it can't be spawned straight there.
-                camera = Spawn(CameraProto, new EntityCoordinates(coords.EntityId, Vector2.Zero));
+                camera = SpawnAttachedTo(CameraProto, new EntityCoordinates(coords.EntityId, Vector2.Zero));
                 Transform(camera).GridTraversal = false;
                 _transform.SetCoordinates(camera, coords);
                 comp.Camera = camera;

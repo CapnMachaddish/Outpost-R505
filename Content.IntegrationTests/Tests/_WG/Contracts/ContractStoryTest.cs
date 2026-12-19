@@ -236,17 +236,17 @@ public sealed class ContractStoryTest
         {
             // A long station: the board and its pad at one end, a second pad 26 m down the hall.
             var central = LongStation(server, map, "Frontier", out grid);
-            board = entMan.SpawnEntity("WGContractBoard", new EntityCoordinates(grid, 1.5f, 2.5f));
-            entMan.SpawnEntity("WGContractCargoPad", new EntityCoordinates(grid, 2.5f, 2.5f));
-            farPad = entMan.SpawnEntity("WGContractCargoPad", new EntityCoordinates(grid, 28.5f, 2.5f));
+            board = entMan.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(grid, 1.5f, 2.5f));
+            entMan.SpawnAttachedTo("WGContractCargoPad", new EntityCoordinates(grid, 2.5f, 2.5f));
+            farPad = entMan.SpawnAttachedTo("WGContractCargoPad", new EntityCoordinates(grid, 28.5f, 2.5f));
             Assert.That(contracts.BoardStation(), Is.EqualTo(central));
 
             // The Halcyon, with two of its own pads far apart, for the TSF's story.
             LongStation(server, map, "TSFMCHalcyon", out halcyonGrid, new Vector2(0f, 60f));
-            entMan.SpawnEntity("WGContractCargoPad", new EntityCoordinates(halcyonGrid, 2.5f, 2.5f));
-            entMan.SpawnEntity("WGContractCargoPad", new EntityCoordinates(halcyonGrid, 28.5f, 2.5f));
+            entMan.SpawnAttachedTo("WGContractCargoPad", new EntityCoordinates(halcyonGrid, 2.5f, 2.5f));
+            entMan.SpawnAttachedTo("WGContractCargoPad", new EntityCoordinates(halcyonGrid, 28.5f, 2.5f));
 
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, 3.5f, 2.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, 3.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Errand Runner");
             minds.TransferTo(mind.Owner, mob);

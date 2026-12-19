@@ -285,7 +285,7 @@ public sealed partial class WGTradeMarketSystem : EntitySystem
         if (itemId != dispenser.DefaultItem)
             return false;
 
-        var paper = Spawn(itemId, coordinates);
+        var paper = SpawnAttachedTo(itemId, coordinates);
         if (TryComp<PaperComponent>(paper, out var paperComp))
             _paper.SetContent((paper, paperComp), PriceSheet(chute, dispenser));
 

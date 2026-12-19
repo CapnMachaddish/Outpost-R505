@@ -31,7 +31,7 @@ public sealed class OrbitalMobFallTest
         var landed = false;
         await pair.Server.WaitPost(() =>
         {
-            mob = em.SpawnEntity("MobHuman", new EntityCoordinates(layers[^1], new Vector2(0.5f)));
+            mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(layers[^1], new Vector2(0.5f)));
             em.RunMapInit(mob, em.GetComponent<MetaDataComponent>(mob));
             pair.Server.System<SharedTransformSystem>().SetCoordinates(mob,
                 new EntityCoordinates(layers[^1], new Vector2(3.5f)));
@@ -93,13 +93,13 @@ public sealed class OrbitalMobFallTest
         await server.WaitPost(() =>
         {
             // Came down from orbit and was set down too gently to count as an impact.
-            landed = em.SpawnEntity("MobHuman", new EntityCoordinates(layers[0], new Vector2(0.5f)));
+            landed = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(layers[0], new Vector2(0.5f)));
             em.AddComponent<WGOrbitalMobFallComponent>(landed).Ground = layers[0];
 
             // Still in the air, a layer up, with a lit atmospheric jetpack holding it there.
             em.GetComponent<Content.Shared._WG.Planets.WGPlanetLayerComponent>(layers[1]).Gravity = 1f;
-            flying = em.SpawnEntity("MobHuman", new EntityCoordinates(layers[1], new Vector2(0.5f)));
-            var pack = em.SpawnEntity("WGJetpackAtmospheric", new EntityCoordinates(layers[1], new Vector2(0.5f)));
+            flying = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(layers[1], new Vector2(0.5f)));
+            var pack = em.SpawnAttachedTo("WGJetpackAtmospheric", new EntityCoordinates(layers[1], new Vector2(0.5f)));
             Assert.That(server.System<Content.Shared.Inventory.InventorySystem>().TryEquip(flying, pack, "back", force: true), Is.True);
             server.System<Content.Server.Movement.Systems.JetpackSystem>()
                 .SetEnabled(pack, em.GetComponent<Content.Shared.Movement.Components.JetpackComponent>(pack), true, flying);
@@ -139,7 +139,7 @@ public sealed class OrbitalMobFallTest
         await pair.Server.WaitAssertion(() =>
         {
             var em = pair.Server.EntMan;
-            var mob = em.SpawnEntity("MobHuman", new EntityCoordinates(layers[0], new Vector2(0.5f)));
+            var mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(layers[0], new Vector2(0.5f)));
             var hit = new CEZLevelHitEvent(1f);
             em.EventBus.RaiseLocalEvent(mob, ref hit);
             var body = pair.Server.System<SharedBodySystem>();

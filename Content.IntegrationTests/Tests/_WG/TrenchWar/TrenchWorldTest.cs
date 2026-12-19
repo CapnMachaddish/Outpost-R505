@@ -134,13 +134,13 @@ public sealed class TrenchWorldTest
 
                 // The shield: a hull on the orbit layer may not hop out; one on the ground is nobody's business.
                 Assert.That(entMan.HasComponent<WGPlanetShieldComponent>(orbit), Is.True);
-                var held = entMan.SpawnEntity(WGSquadSystem.SquadPrototype, new EntityCoordinates(orbit, Vector2.Zero));
+                var held = entMan.SpawnAttachedTo(WGSquadSystem.SquadPrototype, new EntityCoordinates(orbit, Vector2.Zero));
                 var leaving = new WGPlanetHopAttemptEvent(held, false, string.Empty);
                 entMan.EventBus.RaiseEvent(EventSource.Local, ref leaving);
                 Assert.That(leaving.Cancelled, Is.True, "The shield let a hull hop out of orbit.");
                 Assert.That(leaving.Reason, Is.Not.Empty);
 
-                var below = entMan.SpawnEntity(WGSquadSystem.SquadPrototype, new EntityCoordinates(ground, Vector2.Zero));
+                var below = entMan.SpawnAttachedTo(WGSquadSystem.SquadPrototype, new EntityCoordinates(ground, Vector2.Zero));
                 var landed = new WGPlanetHopAttemptEvent(below, false, string.Empty);
                 entMan.EventBus.RaiseEvent(EventSource.Local, ref landed);
                 Assert.That(landed.Cancelled, Is.False);
@@ -429,7 +429,7 @@ public sealed class TrenchWorldTest
                 var across = new Vector2(-open!.Value.Y, open.Value.X);
                 for (var i = -2; i <= 2; i++)
                 {
-                    entMan.SpawnEntity("WGTrenchBank", new EntityCoordinates(ground, at + open.Value * (between / 2f) + across * i));
+                    entMan.SpawnAttachedTo("WGTrenchBank", new EntityCoordinates(ground, at + open.Value * (between / 2f) + across * i));
                 }
 
                 Assert.That(director.InSight(ground, at + open.Value * between), Is.False, "A place behind a bank is in sight.");
@@ -460,12 +460,12 @@ public sealed class TrenchWorldTest
             var factions = entMan.System<Content.Shared.NPC.Systems.NpcFactionSystem>();
             var inventory = entMan.System<Content.Shared.Inventory.InventorySystem>();
             var at = map.GridCoords;
-            var wearer = entMan.SpawnEntity("MobHuman", at);
+            var wearer = entMan.SpawnAttachedTo("MobHuman", at);
             var member = entMan.EnsureComponent<NpcFactionMemberComponent>(wearer);
             var before = member.Factions.Select(f => f.Id).OrderBy(f => f).ToList();
             Assert.That(factions.IsMember((wearer, member), "TSFMC"), Is.False);
 
-            var brassard = entMan.SpawnEntity("WGTrenchBrassardUn", at);
+            var brassard = entMan.SpawnAttachedTo("WGTrenchBrassardUn", at);
             Assert.That(inventory.TryEquip(wearer, brassard, "neck", force: true), Is.True, "The brassard would not go on.");
             Assert.That(member.Factions.Select(f => f.Id), Is.EquivalentTo(new[] { "TSFMC" }), "The wearer is not the army's alone.");
             Assert.That(inventory.TryUnequip(wearer, "neck", force: true), Is.True);
@@ -473,13 +473,13 @@ public sealed class TrenchWorldTest
 
             // A logger with a pocket and a world on it, and nobody to pay: nothing is lost.
             var loggers = entMan.System<Content.Server._WG.Rests.WGSurveyLoggerSystem>();
-            var logger = entMan.SpawnEntity("WGSurveyLogger", at);
+            var logger = entMan.SpawnAttachedTo("WGSurveyLogger", at);
             var comp = entMan.GetComponent<Content.Server._WG.Rests.WGSurveyLoggerComponent>(logger);
             comp.Surveys = 1;
             comp.Worlds = 1;
             Assert.That(loggers.Worth(comp), Is.EqualTo(comp.PricePerSurvey + comp.PricePerWorld));
             Assert.That(comp.PricePerSurvey, Is.GreaterThanOrEqualTo(150000f), "A pocket's survey pays too little for the trip.");
-            var telephone = entMan.SpawnEntity("WGTrenchFieldTelephone", at);
+            var telephone = entMan.SpawnAttachedTo("WGTrenchFieldTelephone", at);
             var used = new Content.Shared.Interaction.InteractUsingEvent(wearer, logger, telephone, at);
             entMan.EventBus.RaiseLocalEvent(telephone, used);
             Assert.That(used.Handled, Is.True, "The telephone ignored a survey logger.");
@@ -524,7 +524,7 @@ public sealed class TrenchWorldTest
             await server.WaitPost(() =>
             {
                 entMan.EnsureComponent<GodmodeComponent>(viewer);
-                var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ground, second));
+                var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, second));
                 entMan.EnsureComponent<GodmodeComponent>(mob);
                 server.PlayerMan.SetAttachedEntity(other, mob);
             });

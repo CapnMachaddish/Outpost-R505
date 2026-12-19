@@ -40,7 +40,7 @@ public sealed class CleanupCVarTest
         {
             // no full pass may take the junk first
             cfg.SetCVar(WGCleanupCVars.SpaceInterval, 0f);
-            junk = entMan.SpawnEntity(Junk, new MapCoordinates(Lonely + new Vector2(2f, 0f), map.MapId));
+            junk = entMan.Spawn(Junk, new MapCoordinates(Lonely + new Vector2(2f, 0f), map.MapId));
         });
         // a young server's clock is still under the delay, which hid the sweep running at once
         await pair.RunSeconds(SweepDelay + 2f);
@@ -103,8 +103,8 @@ public sealed class CleanupCVarTest
         await server.WaitPost(() =>
         {
             cfg.SetCVar(WGCleanupCVars.SpaceInterval, 0f);
-            debris = entMan.SpawnEntity(Junk, new MapCoordinates(Lonely + new Vector2(2f, 0f), map.MapId));
-            bystander = entMan.SpawnEntity(Junk, new MapCoordinates(Lonely + flown + new Vector2(2f, 0f), map.MapId));
+            debris = entMan.Spawn(Junk, new MapCoordinates(Lonely + new Vector2(2f, 0f), map.MapId));
+            bystander = entMan.Spawn(Junk, new MapCoordinates(Lonely + flown + new Vector2(2f, 0f), map.MapId));
 
             var xforms = entMan.System<SharedTransformSystem>();
             var hull = CreateHull(entMan, map);
@@ -254,7 +254,7 @@ public sealed class CleanupCVarTest
         await server.WaitPost(() =>
         {
             cfg.SetCVar(WGCleanupCVars.SpaceInterval, 0f);
-            junk = entMan.SpawnEntity(Junk, new MapCoordinates(Lonely, map.MapId));
+            junk = entMan.Spawn(Junk, new MapCoordinates(Lonely, map.MapId));
         });
         await pair.RunTicksSync(5);
 

@@ -50,8 +50,8 @@ public sealed class NumobCommsTest
                 mapSys.SetTile(other, new Vector2i(0, 0), map.Tile.Tile);
                 entMan.System<SharedTransformSystem>().SetCoordinates(other, new EntityCoordinates(map.MapUid, new Vector2(4f, 8f)));
 
-                hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 28, 3));
-                jammed = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 28, 1));
+                hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 28, 3));
+                jammed = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 28, 1));
                 for (var i = 0; i < 8; i++)
                 {
                     allies.Add(NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 1 + i * 2, 3), awake: true));
@@ -109,7 +109,7 @@ public sealed class NumobCommsTest
                 // A jammer beside the caller keeps the next report off the air.
                 var caller = allies.Last(ally => entMan.GetComponent<MobCommsComponent>(ally) is { RespondingTo: null, Pending: null }
                     && timing.CurTime >= entMan.GetComponent<MobCommsComponent>(ally).NextReport);
-                var jammer = entMan.SpawnEntity("RadioJammer", entMan.GetComponent<TransformComponent>(caller).Coordinates);
+                var jammer = entMan.SpawnAttachedTo("RadioJammer", entMan.GetComponent<TransformComponent>(caller).Coordinates);
                 entMan.EnsureComponent<ActiveRadioJammerComponent>(jammer);
                 Report(caller, jammed);
             });

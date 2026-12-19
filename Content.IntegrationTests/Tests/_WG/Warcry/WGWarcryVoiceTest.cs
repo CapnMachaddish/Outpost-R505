@@ -22,7 +22,7 @@ public sealed class WGWarcryVoiceTest
 
         await server.WaitAssertion(() =>
         {
-            var crier = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var crier = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var humanoid = entities.GetComponent<HumanoidAppearanceComponent>(crier);
 
             humanoid.Sex = Sex.Unsexed;

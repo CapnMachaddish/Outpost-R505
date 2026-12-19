@@ -81,7 +81,7 @@ public sealed class WolfmedPlaytestOneTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.SetAir(map.MapUid, true);
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             s.SetBlood(body, 0.29f);
             s.Life.Tick(body, 1f);
             Assert.That(s.Life.InArrest(body), Is.True, "29% blood kept a pulse.");
@@ -130,7 +130,7 @@ public sealed class WolfmedPlaytestOneTest : WolfmedGameTest
             Assert.That(s.Life.InArrest(body), Is.False);
 
             // Not a body the paddles read: says so rather than "No response".
-            var stock = SEntMan.SpawnEntity("WolfmedPlaytestStockMob", map.GridCoords);
+            var stock = SEntMan.SpawnAttachedTo("WolfmedPlaytestStockMob", map.GridCoords);
             Assert.That(s.Revival.TryDefibrillate(stock, out var stockLine), Is.False);
             Assert.That(stockLine, Is.EqualTo(WolfmedRevivalSystem.NotMonitored));
         });
@@ -141,7 +141,7 @@ public sealed class WolfmedPlaytestOneTest : WolfmedGameTest
         EntityUid dead = default;
         await Server.WaitAssertion(() =>
         {
-            dead = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            dead = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             s.SetBlood(dead, 0.29f);
             s.Life.Tick(dead, 1f);
             s.Advance(dead, 900);
@@ -176,8 +176,8 @@ public sealed class WolfmedPlaytestOneTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            bleeder = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            bleeder = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.System<DamageableSystem>().TryChangeDamage(bleeder, WolfmedScenario.Spec("Slash", 21), origin: null,
                 targetPart: Content.Shared._Shitmed.Targeting.TargetBodyPart.LeftArm);
         });
@@ -270,7 +270,7 @@ public sealed class WolfmedPlaytestOneTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc);
         });
@@ -316,7 +316,7 @@ public sealed class WolfmedPlaytestOneTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             var minds = SEntMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null).Owner, ipc);
         });
@@ -374,9 +374,9 @@ public sealed class WolfmedPlaytestOneTest : WolfmedGameTest
         // same tick it fires is a state the connected client has never seen.
         await Server.WaitPost(() =>
         {
-            revolver = SEntMan.SpawnEntity("WeaponRevolverPython", map.GridCoords);
+            revolver = SEntMan.SpawnAttachedTo("WeaponRevolverPython", map.GridCoords);
             var comp = SEntMan.GetComponent<RevolverAmmoProviderComponent>(revolver);
-            round = SEntMan.SpawnEntity(comp.FillPrototype, map.GridCoords);
+            round = SEntMan.SpawnAttachedTo(comp.FillPrototype, map.GridCoords);
         });
         await RunTicksSync(5);
         await Server.WaitPost(() =>

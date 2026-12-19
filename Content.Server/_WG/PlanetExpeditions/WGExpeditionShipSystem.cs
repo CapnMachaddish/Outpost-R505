@@ -12,7 +12,7 @@ namespace Content.Server._WG.PlanetExpeditions;
 /// A ship carrying an expedition console is built for the worlds: every linear thruster on it is converted for landing,
 /// as the kit converts one. Conversion happens on purchase and keeps up with thrusters built or consoles installed later.
 /// </summary>
-public sealed class WGExpeditionShipSystem : EntitySystem
+public sealed partial class WGExpeditionShipSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ThrusterSystem _thrusters = default!;

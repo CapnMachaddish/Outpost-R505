@@ -92,7 +92,7 @@ public sealed partial class WGPlanetPoiSystem
         foreach (var cell in rock)
         {
             anchored.Clear();
-            var enumerator = _maps.GetAnchoredEntitiesEnumerator(ground, grid, cell);
+            var enumerator = _maps.GetAnchoredEntities(ground, grid, cell);
             while (enumerator.MoveNext(out var uid))
                 anchored.Add(uid.Value);
             foreach (var uid in anchored)
@@ -108,7 +108,7 @@ public sealed partial class WGPlanetPoiSystem
             await _preload.Breathe();
             if (TerminatingOrDeleted(ground))
                 return;
-            created.Add(Spawn(tunnels.Wall, new EntityCoordinates(ground, cell + new Vector2(0.5f))));
+            created.Add(SpawnAttachedTo(tunnels.Wall, new EntityCoordinates(ground, cell + new Vector2(0.5f))));
         }
 
         EnsureComp<RoofComponent>(ground);
@@ -126,7 +126,7 @@ public sealed partial class WGPlanetPoiSystem
             await _preload.Breathe();
             if (TerminatingOrDeleted(ground))
                 return;
-            created.Add(Spawn(_random.Pick(tunnels.Clutter), new EntityCoordinates(ground, cell + new Vector2(0.5f))));
+            created.Add(SpawnAttachedTo(_random.Pick(tunnels.Clutter), new EntityCoordinates(ground, cell + new Vector2(0.5f))));
         }
 
         if (tunnels.Lurkers is { } lurkers)
@@ -140,7 +140,7 @@ public sealed partial class WGPlanetPoiSystem
                     await _preload.Breathe();
                     if (TerminatingOrDeleted(ground))
                         return;
-                    created.Add(Spawn(id, new EntityCoordinates(ground, (Vector2) _random.Pick(inside) + new Vector2(0.5f))));
+                    created.Add(SpawnAttachedTo(id, new EntityCoordinates(ground, (Vector2) _random.Pick(inside) + new Vector2(0.5f))));
                 }
             }
         }

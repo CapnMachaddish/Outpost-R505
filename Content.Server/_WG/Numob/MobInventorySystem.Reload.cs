@@ -155,7 +155,7 @@ public sealed partial class MobInventorySystem
         if (FreshMagazine(uid, slot) is not { } proto)
             return false;
 
-        var magazine = Spawn(proto, Transform(gun).Coordinates);
+        var magazine = SpawnAttachedTo(proto, Transform(gun).Coordinates);
         if (!_slots.TryInsert(gun, slot, magazine, null))
         {
             Del(magazine);
@@ -214,7 +214,7 @@ public sealed partial class MobInventorySystem
             || ContainerFill(uid, owner, provider) is not { } proto)
             return false;
 
-        var round = Spawn(proto, Transform(owner).Coordinates);
+        var round = SpawnAttachedTo(proto, Transform(owner).Coordinates);
         if (_container.Insert(round, container))
             return true;
 
@@ -273,7 +273,7 @@ public sealed partial class MobInventorySystem
         if (!TryGetSlot(uid, cellSlot.CellSlotId, out var slot) || slot.HasItem || slot.StartingItem is not { } proto)
             return false;
 
-        var fresh = Spawn(proto, Transform(uid).Coordinates);
+        var fresh = SpawnAttachedTo(proto, Transform(uid).Coordinates);
         if (_slots.TryInsert(uid, slot, fresh, null))
         {
             if (TryComp<BatteryComponent>(fresh, out var freshBattery))

@@ -25,7 +25,7 @@ namespace Content.Server._WG.Savings;
 /// <summary>
 /// Moves money between a character's bank and the player's savings at an ATM, and pays savings interest at round end.
 /// </summary>
-public sealed class WGSavingsSystem : EntitySystem
+public sealed partial class WGSavingsSystem : EntitySystem
 {
     [Dependency] private BankSystem _bank = default!;
     [Dependency] private MonoCoinsManager _coins = default!;

@@ -85,7 +85,7 @@ public sealed class ThunderboltTest
         await server.WaitPost(() =>
         {
             LayOpenGround(pair, map.Grid);
-            mob = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
         });
         await pair.RunTicksSync(5);

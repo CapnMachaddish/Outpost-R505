@@ -24,11 +24,11 @@ public sealed class OreProcessorUpgradeKitTest
         {
             var kits = server.System<UpgradeKitSystem>();
             var coords = map.MapCoords;
-            var processor = em.SpawnEntity(OreProcessor, coords);
-            var lathe = em.SpawnEntity(Autolathe, coords);
-            var user = em.SpawnEntity("MobHuman", coords);
-            var hyper = em.SpawnEntity(HyperKit, coords);
-            var cryo = em.SpawnEntity(CryoKit, coords);
+            var processor = em.Spawn(OreProcessor, coords);
+            var lathe = em.Spawn(Autolathe, coords);
+            var user = em.Spawn("MobHuman", coords);
+            var hyper = em.Spawn(HyperKit, coords);
+            var cryo = em.Spawn(CryoKit, coords);
             var hyperKit = new Entity<UpgradeKitComponent>(hyper, em.GetComponent<UpgradeKitComponent>(hyper));
             var cryoKit = new Entity<UpgradeKitComponent>(cryo, em.GetComponent<UpgradeKitComponent>(cryo));
 

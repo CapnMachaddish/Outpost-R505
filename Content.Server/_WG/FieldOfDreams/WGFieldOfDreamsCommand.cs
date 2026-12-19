@@ -7,7 +7,7 @@ namespace Content.Server._WG.FieldOfDreams;
 
 /// <summary>`wgdream send <player> [seconds]` takes a player to the Field of Dreams; `wgdream wake <player>` brings them back.</summary>
 [AdminCommand(AdminFlags.Fun)]
-public sealed class WGFieldOfDreamsCommand : LocalizedEntityCommands
+public sealed partial class WGFieldOfDreamsCommand : LocalizedEntityCommands
 {
     [Dependency] private WGFieldOfDreamsSystem _dreams = default!;
     [Dependency] private IPlayerManager _players = default!;

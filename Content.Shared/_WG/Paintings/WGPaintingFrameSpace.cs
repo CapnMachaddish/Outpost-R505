@@ -67,7 +67,7 @@ public sealed partial class WGPaintingFrameSpace : IConstructionCondition
     private static bool HasWall(IEntityManager entMan, SharedMapSystem maps, Entity<MapGridComponent> grid, Vector2i tile)
     {
         var tags = entMan.System<TagSystem>();
-        var anchored = maps.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile);
+        var anchored = maps.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (tags.HasTag(uid.Value, WallTag))

@@ -64,7 +64,7 @@ public sealed class ModSuitWindowTest
         var netSuit = NetEntity.Invalid;
         await server.WaitPost(() =>
         {
-            var suit = server.EntMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
+            var suit = server.EntMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
             netSuit = server.EntMan.GetNetEntity(suit);
             var modules = server.EntMan.GetComponent<ModSuitComponent>(suit).ModulesContainer.ContainedEntities;
             Assert.That(modules, Is.Not.Empty, "the suit should start with modules");

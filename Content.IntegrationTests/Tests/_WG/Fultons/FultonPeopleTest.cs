@@ -49,10 +49,10 @@ public sealed class FultonPeopleTest
             for (var x = 0; x < 12; x++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
 
-            user = entMan.SpawnEntity("MobHuman", At(0.5f));
-            target = entMan.SpawnEntity("MobHuman", At(1.5f));
-            beacon = entMan.SpawnEntity("FultonBeacon", At(10.5f));
-            fulton = entMan.SpawnEntity("Fulton1", At(0.5f));
+            user = entMan.SpawnAttachedTo("MobHuman", At(0.5f));
+            target = entMan.SpawnAttachedTo("MobHuman", At(1.5f));
+            beacon = entMan.SpawnAttachedTo("FultonBeacon", At(10.5f));
+            fulton = entMan.SpawnAttachedTo("Fulton1", At(0.5f));
             var comp = entMan.GetComponent<FultonComponent>(fulton);
             comp.Beacon = beacon;
             comp.ApplyFultonDuration = TimeSpan.FromSeconds(0.2);
@@ -63,7 +63,7 @@ public sealed class FultonPeopleTest
                 mobs.ChangeMobState(target, MobState.Dead);
             if (condition == Condition.Cuffed)
             {
-                var cuffs = entMan.SpawnEntity("Handcuffs", At(1.5f));
+                var cuffs = entMan.SpawnAttachedTo("Handcuffs", At(1.5f));
                 entMan.System<SharedCuffableSystem>()
                     .TryAddNewCuffs(target, user, cuffs, entMan.GetComponent<CuffableComponent>(target));
             }
@@ -111,8 +111,8 @@ public sealed class FultonPeopleTest
         await server.WaitAssertion(() =>
         {
             var fultons = entMan.System<FultonSystem>();
-            var person = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var chair = entMan.SpawnEntity("ChairOfficeDark", map.GridCoords);
+            var person = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var chair = entMan.SpawnAttachedTo("ChairOfficeDark", map.GridCoords);
             Assert.That(fultons.WgRefusal(chair), Is.Null, "An empty chair was refused.");
             Assert.That(entMan.System<SharedBuckleSystem>().TryBuckle(person, person, chair,
                 entMan.GetComponent<BuckleComponent>(person)), Is.True, "Precondition: they sit down.");

@@ -18,7 +18,7 @@ namespace Content.Server._WG.Bonfires;
 /// Burns a fire's fuel down a second at a time, puts it out when it's spent, and takes wood, paper and a flame to feed
 /// and relight it. A fire that is out gives no warmth (<c>EntityRadiusHeaterSystem.IsActive</c> asks), light or sound.
 /// </summary>
-public sealed class WGBonfireFuelSystem : EntitySystem
+public sealed partial class WGBonfireFuelSystem : EntitySystem
 {
     [Dependency] private SharedAmbientSoundSystem _ambient = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;

@@ -66,7 +66,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             var healing = entities.System<WoundHealingSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
 
             // Two moderate burns: 60 severity is short of the critical stage at 80.
@@ -88,7 +88,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
 
             foreach (var item in new[] { "Ointment1", "RegenerativeMesh" })
             {
-                var topical = entities.SpawnEntity(item, map.GridCoords);
+                var topical = entities.SpawnAttachedTo(item, map.GridCoords);
                 healing.TryApplyHealing(body, torso,
                     (topical, entities.GetComponent<HealingComponent>(topical)), body, out _, out _);
             }
@@ -127,7 +127,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var wounds = entities.System<WoundSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
 
             for (var i = 0; i < 7; i++)
@@ -172,7 +172,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             // Arterial bleeds are the case this system owns: Wolfgate's bloodloss modifier set already
             // takes ordinary bleeding severity off a heat hit, and W2 exempts arteries from that path.
             // 24 Slash at the rule's 0.5 is severity 12, the most a stray hot hit can close.
-            var nicked = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var nicked = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Damage(entities, nicked, TargetBodyPart.Torso, "Slash", 24);
 
             var nickedTorso = Part(entities, nicked, BodyPartType.Torso);
@@ -198,7 +198,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             });
 
             // A severed artery: severity 15 (30 Slash) is past the 12 a stray hit can close.
-            var severed = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var severed = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Damage(entities, severed, TargetBodyPart.Torso, "Slash", 30);
 
             var severedTorso = Part(entities, severed, BodyPartType.Torso);
@@ -238,7 +238,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             var traits = entities.System<WolfmedWoundTraitSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
 
             Damage(entities, body, TargetBodyPart.Torso, "Cold", 30);
@@ -300,7 +300,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             var wounds = entities.System<WoundSystem>();
             var residue = entities.System<WolfmedChemicalBurnSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
 
             Damage(entities, body, TargetBodyPart.Torso, "Caustic", 20);
@@ -367,7 +367,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
             var electrical = entities.System<WolfmedElectricalBurnSystem>();
             var hands = entities.System<SharedHandsSystem>();
 
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso);
 
             Damage(entities, body, TargetBodyPart.Torso, "Shock", 40);
@@ -397,8 +397,8 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
 
             // On a fresh patient: the shocked one is already on the floor from the spasm the wound itself
             // caused, and a stunned mob cannot be handed anything.
-            var bystander = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var held = entities.SpawnEntity("Crowbar", map.GridCoords);
+            var bystander = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var held = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(bystander, held), Is.True);
 
             electrical.Spasm(bystander, TimeSpan.FromSeconds(1), dropHeld: true);
@@ -424,7 +424,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
         {
             var hands = entities.System<SharedHandsSystem>();
             var effects = entities.System<StatusEffectsSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Damage(entities, body, TargetBodyPart.Torso, "Shock", 16);
             Assert.That(entities.HasComponent<StunnedComponent>(body), Is.True, "the first burn locks them up.");
@@ -436,7 +436,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
                 "a burn on someone already stunned neither locks them again nor extends the grace.");
 
             effects.TryRemoveAllStatusEffects(body);
-            var held = entities.SpawnEntity("Crowbar", map.GridCoords);
+            var held = entities.SpawnAttachedTo("Crowbar", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(body, held, checkActionBlocker: false), Is.True);
             Damage(entities, body, TargetBodyPart.Torso, "Shock", 16);
             Assert.That(hands.EnumerateHeld(body), Does.Contain(held), "just back up, a burn doesn't make them let go.");
@@ -461,7 +461,7 @@ public sealed class WolfmedBurnWoundTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var analyzer = entities.System<Content.Server.Medical.HealthAnalyzerSystem>();
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Damage(entities, body, TargetBodyPart.Torso, "Cold", 30);
 
             var diagnostics = analyzer.BuildWoundDiagnostics(body);

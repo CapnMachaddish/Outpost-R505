@@ -69,7 +69,7 @@ public sealed partial class WGEncounterTest
             Server.System<SharedMapSystem>().SetTiles(grid, tiles);
             var transform = Server.System<SharedTransformSystem>();
             transform.SetCoordinates(playerShip, new EntityCoordinates(MapData.MapUid, at));
-            helm = SEntMan.SpawnEntity("ComputerShuttle", new EntityCoordinates(playerShip, new Vector2(1.5f, 0.5f)));
+            helm = SEntMan.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(playerShip, new Vector2(1.5f, 0.5f)));
             var power = SEntMan.GetComponent<ApcPowerReceiverComponent>(helm);
             power.NeedsPower = false;
             power.Powered = true;

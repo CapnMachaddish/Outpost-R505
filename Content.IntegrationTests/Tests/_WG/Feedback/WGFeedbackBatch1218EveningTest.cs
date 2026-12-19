@@ -30,8 +30,8 @@ public sealed class WGFeedbackBatch1218EveningTest
         await server.WaitAssertion(() =>
         {
             var containers = server.System<ContainerSystem>();
-            var machine = em.SpawnEntity(storage, map.GridCoords);
-            var stored = em.SpawnEntity(item, map.GridCoords);
+            var machine = em.SpawnAttachedTo(storage, map.GridCoords);
+            var stored = em.SpawnAttachedTo(item, map.GridCoords);
             Assert.That(containers.Insert(stored, containers.GetContainer(machine, "smart_fridge_inventory")));
 
             em.EventBus.RaiseLocalEvent(machine, new MachineDeconstructedEvent());
@@ -58,7 +58,7 @@ public sealed class WGFeedbackBatch1218EveningTest
             // Two decks 0.1 m apart, their ports facing each other across the gap.
             ship = Deck(new Vector2(500f, 500f), 0, new Vector2(-1f, 0f));
             yard = Deck(new Vector2(500f - 3.1f, 500f), 2, new Vector2(1f, 0f));
-            helm = em.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship.Grid, new Vector2(2.5f, 0.5f)));
+            helm = em.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship.Grid, new Vector2(2.5f, 0.5f)));
             em.EnsureComponent<PreventPilotComponent>(yard.Grid);
             if (visitors)
                 em.EnsureComponent<WGVisitorDocksComponent>(yard.Grid);
@@ -90,7 +90,7 @@ public sealed class WGFeedbackBatch1218EveningTest
             for (var x = 0; x < 3; x++)
                 maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
             xforms.SetWorldPosition(grid.Owner, at);
-            var dock = em.SpawnEntity("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(dockTile + 0.5f, 0.5f)));
+            var dock = em.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(dockTile + 0.5f, 0.5f)));
             xforms.SetLocalRotation(dock, facing.ToWorldAngle());
             return (grid.Owner, dock);
         }

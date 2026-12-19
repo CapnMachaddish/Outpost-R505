@@ -32,8 +32,8 @@ public sealed class XenoParalyzingSlashTest
         await server.WaitPost(() =>
         {
             entities.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
-            human = entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
-            sentinel = entities.SpawnEntity("CMXenoSentinel", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            human = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            sentinel = entities.SpawnAttachedTo("CMXenoSentinel", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
         });
         await pair.RunTicksSync(5);
 
@@ -84,12 +84,12 @@ public sealed class XenoParalyzingSlashTest
         var map = await pair.CreateTestMap();
 
         EntityUid human = default;
-        await server.WaitPost(() => human = entities.SpawnEntity("MobHuman", map.GridCoords));
+        await server.WaitPost(() => human = entities.SpawnAttachedTo("MobHuman", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
         {
-            var spit = entities.SpawnEntity("XenoSlowingSpitProjectile", map.GridCoords);
+            var spit = entities.SpawnAttachedTo("XenoSlowingSpitProjectile", map.GridCoords);
             var ev = new ProjectileHitEvent(new DamageSpecifier(), human);
             entities.EventBus.RaiseLocalEvent(spit, ref ev);
 

@@ -46,7 +46,7 @@ public sealed class AsfDiskChuteTest
         {
             EntityUid Place(string id, int y, Angle rotation = default)
             {
-                var uid = entities.SpawnEntity(id, new EntityCoordinates(map.Grid, 0.5f, y + 0.5f));
+                var uid = entities.SpawnAttachedTo(id, new EntityCoordinates(map.Grid, 0.5f, y + 0.5f));
                 transforms.SetLocalRotation(uid, rotation);
                 var xform = entities.GetComponent<TransformComponent>(uid);
                 if (!xform.Anchored)
@@ -83,20 +83,20 @@ public sealed class AsfDiskChuteTest
             var at = entities.GetComponent<TransformComponent>(chute).Coordinates;
             foreach (var id in Refused)
             {
-                var other = entities.SpawnEntity(id, at);
+                var other = entities.SpawnAttachedTo(id, at);
                 Assert.That(disposals.CanInsert(chute, unit, other), Is.False, $"The disk chute takes {id}.");
                 entities.DeleteEntity(other);
             }
 
             // Dumping takes the disks and leaves the rest in the box. The construction box holds both.
             var storage = entities.System<SharedStorageSystem>();
-            var box = entities.SpawnEntity("NFMagnetBoxConstruction", at);
-            var steel = entities.SpawnEntity("SheetSteel1", at);
-            var dumped = entities.SpawnEntity("ResearchDisk", at);
+            var box = entities.SpawnAttachedTo("NFMagnetBoxConstruction", at);
+            var steel = entities.SpawnAttachedTo("SheetSteel1", at);
+            var dumped = entities.SpawnAttachedTo("ResearchDisk", at);
             Assert.That(storage.Insert(box, steel, out _, playSound: false), Is.True);
             Assert.That(storage.Insert(box, dumped, out _, playSound: false), Is.True);
 
-            var user = entities.SpawnEntity("MobHuman", at);
+            var user = entities.SpawnAttachedTo("MobHuman", at);
             var contents = entities.GetComponent<StorageComponent>(box).Container;
             Assert.That(contents.ContainedEntities, Is.EquivalentTo(new[] { steel, dumped }));
             var dump = new DumpEvent(new Queue<EntityUid>(contents.ContainedEntities), user, false, false);
@@ -107,7 +107,7 @@ public sealed class AsfDiskChuteTest
             entities.DeleteEntity(user);
             entities.DeleteEntity(box);
 
-            disks = Disks.Select(id => entities.SpawnEntity(id, at)).ToArray();
+            disks = Disks.Select(id => entities.SpawnAttachedTo(id, at)).ToArray();
             foreach (var disk in disks)
             {
                 Assert.That(disposals.TryInsert(chute, disk, null), Is.True, $"The disk chute refuses {entities.ToPrettyString(disk)}.");

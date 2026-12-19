@@ -55,9 +55,9 @@ public sealed class ContractFlowTest
             hokkaido = Station(server, map, new Vector2(0f, 3000f), "Hokkaido");
             colony = Station(server, map, new Vector2(-600f, 0f), "TSFMCIndustry");
             lab = Station(server, map, new Vector2(0f, -4000f), "AnomalousLab");
-            board = entMan.SpawnEntity(Board, new EntityCoordinates(Largest(server, central), 4.5f, 4.5f));
+            board = entMan.SpawnAttachedTo(Board, new EntityCoordinates(Largest(server, central), 4.5f, 4.5f));
 
-            mob = entMan.SpawnEntity(Mob, new EntityCoordinates(Largest(server, central), 2.5f, 2.5f));
+            mob = entMan.SpawnAttachedTo(Mob, new EntityCoordinates(Largest(server, central), 2.5f, 2.5f));
             var minds = entMan.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Contractor");
             minds.TransferTo(mind.Owner, mob);
@@ -88,7 +88,7 @@ public sealed class ContractFlowTest
         {
             var offer = contracts.PostOffer("WGContractSevDataInbound")!;
             // The test station's middle is (3, 3); this board is further from it than the main one, but nearer Sevastopol.
-            var arm = entMan.SpawnEntity(Board, new EntityCoordinates(Largest(server, central), 5.5f, 0.5f));
+            var arm = entMan.SpawnAttachedTo(Board, new EntityCoordinates(Largest(server, central), 5.5f, 0.5f));
             try
             {
                 xforms.SetCoordinates(mob, new EntityCoordinates(Largest(server, central), 5.5f, 1.5f));
@@ -113,7 +113,7 @@ public sealed class ContractFlowTest
 
             // A table on the tile in front of the board: the cargo goes to the nearest clear floor instead, all on one tile.
             var grid = Largest(server, central);
-            entMan.SpawnEntity("Table", new EntityCoordinates(grid, 4.5f, 3.5f));
+            entMan.SpawnAttachedTo("Table", new EntityCoordinates(grid, 4.5f, 3.5f));
             Assert.That(contracts.TryAccept(mob, offer.Id, board), Is.Null);
             Assert.That(offer.Items, Has.Count.EqualTo(offer.Count));
             var maps = entMan.System<SharedMapSystem>();
@@ -150,7 +150,7 @@ public sealed class ContractFlowTest
         await server.WaitAssertion(() =>
         {
             // MMC stocks Hokkaido's silo with what its supply runs bring in.
-            hokkaidoSilo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(Largest(server, hokkaido), 4.5f, 4.5f));
+            hokkaidoSilo = entMan.SpawnAttachedTo("MachineMaterialSilo", new EntityCoordinates(Largest(server, hokkaido), 4.5f, 4.5f));
             entMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(hokkaidoSilo);
             supply = contracts.PostOffer("WGContractMMCIronQuota")!;
             Assert.That(contracts.TryAccept(mob, supply.Id, board), Is.Null);
@@ -158,7 +158,7 @@ public sealed class ContractFlowTest
             Assert.That(entMan.HasComponent<WGContractParcelComponent>(parcel), Is.True, "Supply work should hand out a parcel.");
             entMan.System<SharedContainerSystem>().TryRemoveFromContainer(parcel);
             Fill(server, contracts, mob, parcel, "SteelOre1", supply.Goods.Single().Count - 1);
-            stowaway = entMan.SpawnEntity(Mob, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
+            stowaway = entMan.SpawnAttachedTo(Mob, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
             contracts.FillParcel(parcel, stowaway, mob);
             xforms.SetCoordinates(parcel, new EntityCoordinates(Largest(server, hokkaido), 1.5f, 1.5f));
         });
@@ -169,7 +169,7 @@ public sealed class ContractFlowTest
             Assert.That(contracts.Packed(supply, parcel).Single(), Is.EqualTo(supply.Goods.Single().Count - 1));
             Assert.That(entMan.GetComponent<TransformComponent>(stowaway).ParentUid, Is.Not.EqualTo(parcel), "A parcel took a mob.");
             // A stack bigger than what is missing: one unit goes in, the rest stays.
-            surplus = entMan.SpawnEntity("SteelOre1", entMan.GetComponent<TransformComponent>(parcel).Coordinates);
+            surplus = entMan.SpawnAttachedTo("SteelOre1", entMan.GetComponent<TransformComponent>(parcel).Coordinates);
             entMan.System<SharedStackSystem>().SetCount(surplus, 6);
             Assert.That(contracts.FillParcel(parcel, surplus, mob), Is.True);
             Assert.That(entMan.GetComponent<StackComponent>(surplus).Count, Is.EqualTo(5), "The parcel took more than it needed.");
@@ -237,7 +237,7 @@ public sealed class ContractFlowTest
         var cratedBefore = 0;
         await server.WaitAssertion(() =>
         {
-            silo = entMan.SpawnEntity("MachineMaterialSilo", new EntityCoordinates(Largest(server, colony), 4.5f, 4.5f));
+            silo = entMan.SpawnAttachedTo("MachineMaterialSilo", new EntityCoordinates(Largest(server, colony), 4.5f, 4.5f));
             entMan.RemoveComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(silo);
             cratedBefore = ReceivingCrated(server, colony);
 
@@ -344,7 +344,7 @@ public sealed class ContractFlowTest
             // One scanner per anomaly: a scanner remembers only its last scan.
             foreach (var anomaly in survey.Anomalies)
             {
-                var scanner = entMan.SpawnEntity("AnomalyScanner", entMan.GetComponent<TransformComponent>(anomaly).Coordinates);
+                var scanner = entMan.SpawnAttachedTo("AnomalyScanner", entMan.GetComponent<TransformComponent>(anomaly).Coordinates);
                 entMan.System<AnomalySystem>().UpdateScannerWithNewAnomaly(scanner, anomaly);
             }
         });
@@ -363,8 +363,8 @@ public sealed class ContractFlowTest
             Assert.That(contracts.TryAccept(mob, tow.Id, board), Is.Not.Null, "A tow was taken without a tow kit.");
             var hands = entMan.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>();
             var at = entMan.GetComponent<TransformComponent>(mob).Coordinates;
-            hands.PickupOrDrop(mob, entMan.SpawnEntity("WGRopeTowCableCoil", at));
-            hands.PickupOrDrop(mob, entMan.SpawnEntity("WGTetherInstaller", at));
+            hands.PickupOrDrop(mob, entMan.SpawnAttachedTo("WGRopeTowCableCoil", at));
+            hands.PickupOrDrop(mob, entMan.SpawnAttachedTo("WGTetherInstaller", at));
             Assert.That(contracts.TryAccept(mob, tow.Id, board), Is.Null);
             Assert.That(tow.WreckGrid, Is.Not.Null);
             Assert.That(contracts.TowGap(tow), Is.GreaterThan(1000f));
@@ -432,7 +432,7 @@ public sealed class ContractFlowTest
         {
             var central = Station(server, map, Vector2.Zero, "Frontier");
             var bystander = new Vector2(3750f, 0f);
-            var mob = entMan.SpawnEntity(Mob, new MapCoordinates(bystander, map.MapId));
+            var mob = entMan.Spawn(Mob, new MapCoordinates(bystander, map.MapId));
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Bystander").Owner, mob);
             Assert.That(entMan.HasComponent<Robust.Shared.Player.ActorComponent>(mob), Is.True);
@@ -476,7 +476,7 @@ public sealed class ContractFlowTest
         var entMan = server.EntMan;
         while (count > 0)
         {
-            var stack = entMan.SpawnEntity(single, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
+            var stack = entMan.SpawnAttachedTo(single, entMan.GetComponent<TransformComponent>(parcel).Coordinates);
             var size = System.Math.Min(30, count);
             entMan.System<SharedStackSystem>().SetCount(stack, size);
             Assert.That(contracts.FillParcel(parcel, stack, user), Is.True);

@@ -31,14 +31,14 @@ public sealed class LostWorldsRecordTest
         await server.WaitAssertion(() =>
         {
             var records = proto.EnumeratePrototypes<EntityPrototype>()
-                .Where(e => !e.Abstract && e.ID.StartsWith(Record) && e.TryGetComponent<PaperComponent>(out _, factory))
+                .Where(e => !e.Abstract && e.ID.StartsWith(Record) && e.TryComp<PaperComponent>(out _, factory))
                 .ToList();
             Assert.That(records, Has.Count.GreaterThanOrEqualTo(30), "The records are missing.");
             Assert.Multiple(() =>
             {
                 foreach (var record in records)
                 {
-                    record.TryGetComponent<PaperComponent>(out var paper, factory);
+                    record.TryComp<PaperComponent>(out var paper, factory);
                     Assert.That(loc.TryGetString(paper!.Content, out var words), $"{record.ID} names no string: {paper.Content}");
                     Assert.That(words, Has.Length.GreaterThan(40), $"{record.ID} says almost nothing.");
                 }
@@ -92,7 +92,7 @@ public sealed class LostWorldsRecordTest
         var map = await pair.CreateTestMap();
         var entities = server.EntMan;
 
-        await server.WaitPost(() => entities.SpawnEntity("WGLostWorldsScrapSpawnerSector", map.GridCoords));
+        await server.WaitPost(() => entities.SpawnAttachedTo("WGLostWorldsScrapSpawnerSector", map.GridCoords));
         await server.WaitRunTicks(5);
 
         await server.WaitAssertion(() =>
@@ -130,13 +130,13 @@ public sealed class LostWorldsRecordTest
             var letters = 0;
             foreach (var record in proto.EnumeratePrototypes<EntityPrototype>())
             {
-                if (!record.TryGetComponent<Content.Server._WG.LostWorlds.WGLostWorldsLetterComponent>(out var letter, entities.ComponentFactory))
+                if (!record.TryComp<Content.Server._WG.LostWorlds.WGLostWorldsLetterComponent>(out var letter, entities.ComponentFactory))
                     continue;
 
                 letters++;
                 Assert.That(proto.HasIndex(letter.World), Is.True, $"{record.ID} is addressed to a world that does not exist.");
                 Assert.That(proto.TryIndex<EntityPrototype>(letter.Reply, out var reply), Is.True, $"{record.ID} has no answer.");
-                Assert.That(reply!.TryGetComponent<PaperComponent>(out var paper, entities.ComponentFactory), Is.True);
+                Assert.That(reply!.TryComp<PaperComponent>(out var paper, entities.ComponentFactory), Is.True);
                 Assert.That(loc.GetString(paper!.Content).Length, Is.GreaterThan(40), $"{reply.ID} says nothing.");
             }
 

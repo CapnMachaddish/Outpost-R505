@@ -9,7 +9,7 @@ namespace Content.Server._WG.LiveFixes;
 /// The gun kept pointing at the deleted hook, so every state sent for it failed to resolve the hook, and the gun stayed
 /// unloaded until used.
 /// </summary>
-public sealed class WGGrapplingHookCleanupSystem : EntitySystem
+public sealed partial class WGGrapplingHookCleanupSystem : EntitySystem
 {
     [Dependency] private SharedGrapplingGunSystem _grappling = default!;
 

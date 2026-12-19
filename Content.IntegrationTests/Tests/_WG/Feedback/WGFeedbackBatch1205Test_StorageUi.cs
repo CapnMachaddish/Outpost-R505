@@ -36,8 +36,8 @@ public sealed class WGFeedbackBatch1205StorageUiTest
         {
             var em = server.EntMan;
             var solutions = server.System<SharedSolutionContainerSystem>();
-            var box = em.SpawnEntity(BoxProto, map.GridCoords);
-            var welder = em.SpawnEntity(welderProto, map.GridCoords);
+            var box = em.SpawnAttachedTo(BoxProto, map.GridCoords);
+            var welder = em.SpawnAttachedTo(welderProto, map.GridCoords);
 
             Assert.That(solutions.TryGetSolution(welder, "Welder", out var fuel), Is.True, $"{welderProto} has no fuel tank.");
             Assert.That(solutions.TryAddReagent(fuel!.Value, "WeldingFuel", 50, out _), Is.True, $"Couldn't refuel {welderProto}.");
@@ -63,8 +63,8 @@ public sealed class WGFeedbackBatch1205StorageUiTest
         await server.WaitAssertion(() =>
         {
             var em = server.EntMan;
-            var box = em.SpawnEntity(BoxProto, map.GridCoords);
-            var module = em.SpawnEntity(moduleProto, map.GridCoords);
+            var box = em.SpawnAttachedTo(BoxProto, map.GridCoords);
+            var module = em.SpawnAttachedTo(moduleProto, map.GridCoords);
 
             Assert.That(server.System<SharedStorageSystem>().CanInsert(box, module, out _), Is.False,
                 $"{BoxProto} took a {moduleProto}.");
@@ -87,14 +87,14 @@ public sealed class WGFeedbackBatch1205StorageUiTest
         await server.WaitAssertion(() =>
         {
             var em = server.EntMan;
-            var fried = em.SpawnEntity("FoodDonkpocket", map.GridCoords);
+            var fried = em.SpawnAttachedTo("FoodDonkpocket", map.GridCoords);
             var original = em.GetComponent<MetaDataComponent>(fried).EntityName;
             em.EnsureComponent<DeepFriedComponent>(fried);
             var friedName = em.GetComponent<MetaDataComponent>(fried).EntityName;
             Assert.That(friedName, Is.Not.EqualTo(original), "Frying didn't change the item's name.");
 
             // A saved item comes back with its prefixed name and the original name in the component.
-            var loaded = em.SpawnEntity("FoodDonkpocket", map.GridCoords);
+            var loaded = em.SpawnAttachedTo("FoodDonkpocket", map.GridCoords);
             server.System<MetaDataSystem>().SetEntityName(loaded, friedName);
             var comp = em.ComponentFactory.GetComponent<DeepFriedComponent>();
             comp.OriginalName = original;
@@ -123,8 +123,8 @@ public sealed class WGFeedbackBatch1205StorageUiTest
             {
                 foreach (var proto in server.ProtoMan.EnumeratePrototypes<EntityPrototype>())
                 {
-                    if (proto.Abstract || !proto.TryGetComponent<AgentIDCardComponent>(out _, factory)
-                        || !proto.TryGetComponent<ClothingComponent>(out var clothing, factory))
+                    if (proto.Abstract || !proto.TryComp<AgentIDCardComponent>(out _, factory)
+                        || !proto.TryComp<ClothingComponent>(out var clothing, factory))
                         continue;
 
                     checkedCards++;
@@ -179,7 +179,7 @@ public sealed class WGFeedbackBatch1205StorageUiTest
             Assert.That(defcon.Profile(), Is.Not.Null);
             defcon.SetLevel(3, locked: false, announce: false);
 
-            var pda = em.SpawnEntity("PassengerPDA", map.GridCoords);
+            var pda = em.SpawnAttachedTo("PassengerPDA", map.GridCoords);
             server.System<PdaSystem>().UpdatePdaUi(pda);
             var comp = em.GetComponent<PdaComponent>(pda);
             Assert.That(comp.StationAlertLevel, Is.EqualTo("wgdefcon3"), "The PDA shows the legacy alert level, not DEFCON.");
@@ -232,8 +232,8 @@ public sealed class WGFeedbackBatch1205StorageUiTest
         await server.WaitAssertion(() =>
         {
             var em = server.EntMan;
-            var chicken = em.SpawnEntity("MobChicken", map.GridCoords);
-            var grain = em.SpawnEntity(grainProto, map.GridCoords);
+            var chicken = em.SpawnAttachedTo("MobChicken", map.GridCoords);
+            var grain = em.SpawnAttachedTo(grainProto, map.GridCoords);
             Assert.That(server.System<FoodSystem>().IsDigestibleBy(chicken, grain), Is.True,
                 $"A chicken can't digest a {grainProto}.");
 

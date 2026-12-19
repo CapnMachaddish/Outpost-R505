@@ -181,7 +181,7 @@ public sealed partial class WGCompanyTest
                 Assert.That(record!.WGCompanyRank, Is.EqualTo(topRank));
 
                 // A ship bought with the member's ID flies under the company, name and colour included.
-                var bought = em.SpawnEntity(null, Robust.Shared.Map.MapCoordinates.Nullspace);
+                var bought = em.Spawn(null, Robust.Shared.Map.MapCoordinates.Nullspace);
                 em.AddComponent<Content.Shared.Shuttles.Components.IFFComponent>(bought);
                 em.EnsureComponent<Content.Shared._Mono.Company.CompanyComponent>(bought);
                 companies.MarkBoughtShip(bought, card);
@@ -189,7 +189,7 @@ public sealed partial class WGCompanyTest
                 Assert.That(em.GetComponent<Content.Shared._WG.Companies.WGCompanyShipComponent>(bought).Tag, Is.EqualTo("RANK"));
 
                 // One that flies for a faction shows the faction instead.
-                factionShip = em.SpawnEntity(null, Robust.Shared.Map.MapCoordinates.Nullspace);
+                factionShip = em.Spawn(null, Robust.Shared.Map.MapCoordinates.Nullspace);
                 em.AddComponent<Content.Shared.Shuttles.Components.IFFComponent>(factionShip);
                 em.EnsureComponent<Content.Shared._Mono.Company.CompanyComponent>(factionShip).CompanyName = "TSF";
                 companies.MarkBoughtShip(factionShip, card);

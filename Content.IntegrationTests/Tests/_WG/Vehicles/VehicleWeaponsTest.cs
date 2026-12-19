@@ -329,7 +329,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
                 }
             }
 
-            rig.Vehicle = SEntMan.SpawnEntity(prototype, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
+            rig.Vehicle = SEntMan.SpawnAttachedTo(prototype, new EntityCoordinates(MapData.Grid.Owner, VehicleSpot));
             Transform.SetLocalRotation(rig.Vehicle, Angle.Zero);
         });
         await RunTicks(5);
@@ -373,7 +373,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
         await Server.WaitPost(() =>
         {
             var grid = SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid;
-            seat = SEntMan.SpawnEntity(seatPrototype, new EntityCoordinates(grid, seatSpot));
+            seat = SEntMan.SpawnAttachedTo(seatPrototype, new EntityCoordinates(grid, seatSpot));
             Transform.SetCoordinates(user, new EntityCoordinates(grid, seatSpot));
         });
         await RunTicks(3);
@@ -640,7 +640,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
     {
         await Server.WaitPost(() =>
         {
-            var viewport = SEntMan.SpawnEntity("VehicleViewport", new EntityCoordinates(SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid, 2.5f, 2.5f));
+            var viewport = SEntMan.SpawnAttachedTo("VehicleViewport", new EntityCoordinates(SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid, 2.5f, 2.5f));
             SEntMan.System<VehicleViewToggleSystem>().EnableViewToggle(user, rig.Vehicle, viewport, insideTarget: null, isOutside: true);
         });
         await RunTicks(3);
@@ -650,7 +650,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
     private async Task<EntityUid> SpawnAtDoorway(int doorway)
     {
         var mob = EntityUid.Invalid;
-        await Server.WaitPost(() => mob = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(MapData.Grid.Owner, Doorway(doorway))));
+        await Server.WaitPost(() => mob = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(MapData.Grid.Owner, Doorway(doorway))));
         await RunTicks(3);
         return mob;
     }
@@ -787,7 +787,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
             await Server.WaitPost(() =>
             {
                 var grid = SEntMan.GetComponent<VehicleInteriorComponent>(rig.Vehicle).Grid;
-                seat = SEntMan.SpawnEntity(Seat, new EntityCoordinates(grid, 1.5f, 2.5f));
+                seat = SEntMan.SpawnAttachedTo(Seat, new EntityCoordinates(grid, 1.5f, 2.5f));
                 Transform.SetCoordinates(SPlayer, new EntityCoordinates(grid, 1.5f, 2.5f));
             });
             await RunTicks(3);
@@ -826,7 +826,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
     {
         var rig = await BuildRig();
         var first = EntityUid.Invalid;
-        await Server.WaitPost(() => first = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(MapData.Grid.Owner, Doorway(0))));
+        await Server.WaitPost(() => first = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(MapData.Grid.Owner, Doorway(0))));
         await RunTicks(3);
 
         await Enter(rig, first, 0);
@@ -1220,15 +1220,15 @@ public sealed class VehicleWeaponsTest : InteractionTest
             var slots = SEntMan.System<ItemSlotsSystem>();
             var containers = SEntMan.System<SharedContainerSystem>();
 
-            crate = SEntMan.SpawnEntity("CrateGeneric", spot);
-            carried = SEntMan.SpawnEntity("WGWeaponsTestTurret", spot);
+            crate = SEntMan.SpawnAttachedTo("CrateGeneric", spot);
+            carried = SEntMan.SpawnAttachedTo("WGWeaponsTestTurret", spot);
             Assert.That(containers.Insert(carried, SEntMan.GetComponent<ServerEntityStorage>(crate).Contents), Is.True, "The turret did not go in the crate.");
             Assert.That(slots.TryInsert(rig.Vehicle, "cargo", crate, null), Is.True, "The crate did not load on the vehicle.");
 
             bareTurret = slots.GetItemOrNull(rig.Vehicle, "turret-bare") ?? EntityUid.Invalid;
             Assert.That(bareTurret, Is.Not.EqualTo(EntityUid.Invalid), "The bare turret was not fitted.");
 
-            plain = SEntMan.SpawnEntity("WGWeaponsTestPlainGun", spot);
+            plain = SEntMan.SpawnAttachedTo("WGWeaponsTestPlainGun", spot);
             Assert.That(slots.TryInsert(bareTurret, "turret-cannon", plain, null), Is.True, "The plain gun did not go in the turret.");
         });
         await RunSeconds(1f);
@@ -1411,7 +1411,7 @@ public sealed class VehicleWeaponsTest : InteractionTest
             }
 
             // A gun without the component aims from its user.
-            var held = CEntMan.SpawnEntity(null, new EntityCoordinates(grid, Vector2.Zero));
+            var held = CEntMan.SpawnAttachedTo(null, new EntityCoordinates(grid, Vector2.Zero));
             Assert.That(guns.GetAimCoordinates(held, CPlayer, point).EntityId, Is.EqualTo(CPlayer), "A hand-held gun no longer aims from its user.");
         });
     }

@@ -41,7 +41,7 @@ public sealed class WGShipShieldTransitionTest
         {
             server.CfgMan.SetCVar(Robust.Shared.CVars.NetTickrate, 30);
             var system = entities.System<ShipShieldsSystem>();
-            var generator = entities.SpawnEntity(null, map.GridCoords);
+            var generator = entities.SpawnAttachedTo(null, map.GridCoords);
             var emitter = entities.EnsureComponent<ShipShieldEmitterComponent>(generator);
             var power = entities.EnsureComponent<ApcPowerReceiverComponent>(generator);
             power.Powered = true;

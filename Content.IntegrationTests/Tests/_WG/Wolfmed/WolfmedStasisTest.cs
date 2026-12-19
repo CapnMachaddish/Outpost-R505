@@ -199,7 +199,7 @@ public sealed class WolfmedStasisTest : WolfmedGameTest
 
     private EntityUid Avali(EntityCoordinates coordinates)
     {
-        var avali = SEntMan.SpawnEntity("MobAvali", coordinates);
+        var avali = SEntMan.SpawnAttachedTo("MobAvali", coordinates);
         SEntMan.RemoveComponent<BarotraumaComponent>(avali);
         SEntMan.RemoveComponent<TemperatureComponent>(avali);
         return avali;

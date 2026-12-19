@@ -11,7 +11,7 @@ namespace Content.Server._WG.Numob;
 /// Walks mobs between grids docked together: a goal on another grid is reached leg by leg through the docking ports,
 /// each leg pathed on one grid, instead of a straight line into whatever stands between.
 /// </summary>
-public sealed class MobNavigationSystem : EntitySystem
+public sealed partial class MobNavigationSystem : EntitySystem
 {
     [Dependency] private WGDockIndexSystem _index = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

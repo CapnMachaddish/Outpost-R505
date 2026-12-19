@@ -28,7 +28,7 @@ public sealed class AbilitiesTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             LimbsTest.LayDeck(pair, map);
             crewman = LimbsTest.SpawnCrewman(pair, LimbsTest.At(map, 0, 0));
-            slasher = entMan.SpawnEntity("WGRemadeSlasher", LimbsTest.At(map, 10, 0));
+            slasher = entMan.SpawnAttachedTo("WGRemadeSlasher", LimbsTest.At(map, 10, 0));
             // Start in charge range, before a stroll takes it elsewhere.
             entMan.System<WGAbilitySystem>().KeepTarget(slasher, crewman);
         });
@@ -80,7 +80,7 @@ public sealed class AbilitiesTest
 
         await server.WaitPost(() =>
         {
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entMan.System<WGAbilitySystem>().Knockdown(human, 2f), Is.True);
             Assert.That(entMan.HasComponent<KnockedDownComponent>(human), Is.True);
             entMan.DeleteEntity(human);
@@ -100,8 +100,8 @@ public sealed class AbilitiesTest
         await server.WaitPost(() =>
         {
             LimbsTest.LayDeck(pair, map);
-            var shooter = entMan.SpawnEntity("MobCarp", LimbsTest.At(map, 8, 0));
-            var slasher = entMan.SpawnEntity("WGRemadeSlasher", LimbsTest.At(map, 0, 0));
+            var shooter = entMan.SpawnAttachedTo("MobCarp", LimbsTest.At(map, 8, 0));
+            var slasher = entMan.SpawnAttachedTo("WGRemadeSlasher", LimbsTest.At(map, 0, 0));
             entMan.DeleteEntity(shooter);
 
             Assert.DoesNotThrow(() => LimbsTest.Hit(pair, slasher, "Piercing", 5, null, shooter));
@@ -124,8 +124,8 @@ public sealed class AbilitiesTest
         await server.WaitPost(() =>
         {
             LimbsTest.LayDeck(pair, map);
-            var shooter = entMan.SpawnEntity("MobCarp", LimbsTest.At(map, 8, 0));
-            var slasher = entMan.SpawnEntity("WGRemadeSlasher", LimbsTest.At(map, 0, 0));
+            var shooter = entMan.SpawnAttachedTo("MobCarp", LimbsTest.At(map, 8, 0));
+            var slasher = entMan.SpawnAttachedTo("WGRemadeSlasher", LimbsTest.At(map, 0, 0));
             var start = transforms.GetWorldPosition(slasher);
 
             LimbsTest.Hit(pair, slasher, "Piercing", 5, null, shooter);
@@ -137,8 +137,8 @@ public sealed class AbilitiesTest
             LimbsTest.Hit(pair, slasher, "Piercing", 5, null, shooter);
             Assert.That(transforms.GetWorldPosition(slasher), Is.EqualTo(dodged), "it dodged again with the first dodge on cooldown.");
 
-            var close = entMan.SpawnEntity("WGRemadeSlasher", LimbsTest.At(map, -10, -10));
-            var near = entMan.SpawnEntity("MobCarp", LimbsTest.At(map, -10, -9));
+            var close = entMan.SpawnAttachedTo("WGRemadeSlasher", LimbsTest.At(map, -10, -10));
+            var near = entMan.SpawnAttachedTo("MobCarp", LimbsTest.At(map, -10, -9));
             var closeStart = transforms.GetWorldPosition(close);
             LimbsTest.Hit(pair, close, "Piercing", 5, null, near);
             Assert.That(transforms.GetWorldPosition(close), Is.EqualTo(closeStart), "it dodged something beside it.");

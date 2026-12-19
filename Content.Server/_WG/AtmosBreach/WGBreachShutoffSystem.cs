@@ -6,7 +6,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.AtmosBreach;
 
 /// <summary>Watches devices shut off for feeding a breached room, and has atmos start them again once it is sealed.</summary>
-public sealed class WGBreachShutoffSystem : EntitySystem
+public sealed partial class WGBreachShutoffSystem : EntitySystem
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15);
 

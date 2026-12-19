@@ -108,8 +108,8 @@ public sealed class MoyoSurvivalKitTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var medkit = SEntMan.SpawnEntity(kit, map.GridCoords);
-            var pack = SEntMan.SpawnEntity("WGDeepBluePack1", map.GridCoords);
+            var medkit = SEntMan.SpawnAttachedTo(kit, map.GridCoords);
+            var pack = SEntMan.SpawnAttachedTo("WGDeepBluePack1", map.GridCoords);
             Assert.That(storage.CanInsert(medkit, pack, out var reason), $"A Deep-Blue pack does not go in a {kit}: {reason}");
         });
 
@@ -118,8 +118,8 @@ public sealed class MoyoSurvivalKitTest : WolfmedGameTest
         await client.WaitAssertion(() =>
         {
             var entities = client.EntMan;
-            var medkit = entities.SpawnEntity(kit, MapCoordinates.Nullspace);
-            var pack = entities.SpawnEntity("WGDeepBluePack1", MapCoordinates.Nullspace);
+            var medkit = entities.Spawn(kit, MapCoordinates.Nullspace);
+            var pack = entities.Spawn("WGDeepBluePack1", MapCoordinates.Nullspace);
             Assert.That(entities.System<SharedStorageSystem>().CanInsert(medkit, pack, out var reason),
                 $"A client refuses a Deep-Blue pack in a {kit}: {reason}");
             entities.DeleteEntity(medkit);

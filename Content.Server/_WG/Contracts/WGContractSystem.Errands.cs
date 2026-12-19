@@ -265,7 +265,7 @@ public sealed partial class WGContractSystem
         {
             var at = _map.GridTileToLocal(gridUid, grid, _random.Pick(floor));
 
-            var pest = Spawn(_random.Pick(pests.Mobs), at);
+            var pest = SpawnAttachedTo(_random.Pick(pests.Mobs), at);
             // Not ghost roles: a player in one could keep it out of reach for good, and it is deleted when the job ends.
             RemComp<GhostTakeoverAvailableComponent>(pest);
             RemComp<GhostRoleComponent>(pest);
@@ -327,7 +327,7 @@ public sealed partial class WGContractSystem
     /// <summary>Whether a tile holds a door anyone may open.</summary>
     private bool PublicDoor(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
         var door = false;
         while (anchored.MoveNext(out var uid))
         {

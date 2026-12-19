@@ -82,7 +82,7 @@ public sealed partial class BalloonTwistingSystem : EntitySystem
         // Spawn at the user, because spawning at a held item would attach the new balloon to them.
         var coords = Transform(user).Coordinates;
 
-        var newItem = Spawn(args.TargetPrototype, coords);
+        var newItem = SpawnAttachedTo(args.TargetPrototype, coords);
 
         // Deletion is delayed, so free the hand first or the pickup below fails.
         if (_containers.TryGetContainingContainer(ent.Owner, out var container))

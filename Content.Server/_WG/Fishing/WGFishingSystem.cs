@@ -87,7 +87,7 @@ public sealed partial class WGBaitComponent : Component
 public sealed partial class WGFishingSpotComponent : Component;
 
 /// <summary>Fishing.</summary>
-public sealed class WGFishingSystem : EntitySystem
+public sealed partial class WGFishingSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -221,14 +221,14 @@ public sealed class WGFishingSystem : EntitySystem
         var legendary = false;
         if (loot != null && loot.Junk.Count > 0 && _random.Prob(loot.JunkChance / (1f + bait)))
         {
-            caught = Spawn(Pick(loot.Junk), at);
+            caught = SpawnAttachedTo(Pick(loot.Junk), at);
             _popup.PopupEntity(Loc.GetString("wg-fish-caught-junk", ("item", caught)), user, user);
         }
         else
         {
             legendary = loot != null && extras?.Legendary != null
                 && _random.Prob(loot.LegendaryChance * (1f + 0.5f * bait) * rod.Comp.Luck);
-            caught = Spawn(legendary ? extras!.Legendary!.Value : Pick(FishFor(user, table, extras)), at);
+            caught = SpawnAttachedTo(legendary ? extras!.Legendary!.Value : Pick(FishFor(user, table, extras)), at);
             var quality = legendary ? WGCropQuality.Normal : Roll(bait + rod.Comp.QualityBonus);
             if (quality != WGCropQuality.Normal)
                 EnsureComp<WGProduceQualityComponent>(caught).Quality = quality;
@@ -241,7 +241,7 @@ public sealed class WGFishingSystem : EntitySystem
 
         if (loot?.Treasure is { } treasure && _random.Prob(loot.TreasureChance * rod.Comp.Luck))
         {
-            var chest = Spawn(treasure, at);
+            var chest = SpawnAttachedTo(treasure, at);
             _hands.PickupOrDrop(user, chest);
             _popup.PopupEntity(Loc.GetString("wg-fish-caught-treasure"), user, user, PopupType.Large);
         }

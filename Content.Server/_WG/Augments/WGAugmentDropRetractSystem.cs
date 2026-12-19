@@ -10,7 +10,7 @@ using Robust.Shared.Player;
 namespace Content.Server._WG.Augments;
 
 /// <summary>Folds an arm augment's item back in when its owner presses drop with it in the active hand.</summary>
-public sealed class WGAugmentDropRetractSystem : EntitySystem
+public sealed partial class WGAugmentDropRetractSystem : EntitySystem
 {
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedHandsSystem _hands = default!;

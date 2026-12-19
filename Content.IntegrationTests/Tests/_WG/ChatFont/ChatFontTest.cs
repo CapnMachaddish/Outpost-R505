@@ -174,7 +174,7 @@ public sealed class ChatFontTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<SharedHumanoidAppearanceSystem>()
                 .LoadProfile(body, HumanoidCharacterProfile.RandomWithSpecies("Human").WithChatFont(Iceberg));
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, body);

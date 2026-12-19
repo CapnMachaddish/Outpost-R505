@@ -111,7 +111,7 @@ public sealed partial class FaunaPowerDrainSystem : EntitySystem
             return;
 
         var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
         while (anchored.MoveNext(out var ent))
         {
             if (!HasComp<CableComponent>(ent) || !TryComp<NodeContainerComponent>(ent, out var nodes))

@@ -20,8 +20,8 @@ public sealed class WolfmedGunCauteryTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = entities.SpawnEntity("WeaponEnergyGun", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entities.SpawnAttachedTo("WeaponEnergyGun", map.GridCoords);
 
             var used = new SurgeryToolUsedEvent(user, user);
             entities.EventBus.RaiseLocalEvent(gun, ref used);

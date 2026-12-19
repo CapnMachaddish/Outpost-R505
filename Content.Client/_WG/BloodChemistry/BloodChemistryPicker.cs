@@ -16,7 +16,7 @@ namespace Content.Client._WG.BloodChemistry;
 /// Body card dropdown for the character's blood chemistry, with the picked one's colour, cure and blurb, and the reason
 /// when the character has no choice.
 /// </summary>
-public sealed class BloodChemistryPicker : BoxContainer
+public sealed partial class BloodChemistryPicker : BoxContainer
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

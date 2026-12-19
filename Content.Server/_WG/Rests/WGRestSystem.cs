@@ -186,7 +186,7 @@ public sealed partial class WGRestSystem : EntitySystem
     public EntityUid PlaceAt(EntityUid map, Vector2 position, ProtoId<WGPocketPrototype>? kind = null, bool kept = false)
     {
         // On the map itself, never a grid that happens to be there.
-        var rest = Spawn(RestPrototype, new EntityCoordinates(map, position));
+        var rest = SpawnAttachedTo(RestPrototype, new EntityCoordinates(map, position));
         var radius = Reach(map, rest);
         var comp = Comp<WGRestComponent>(rest);
         comp.Radius = radius;

@@ -63,11 +63,11 @@ public sealed class BorgShipAccessTest
             entMan.EnsureComponent<StationSectorServiceHostComponent>(station);
             entMan.System<StationSystem>().AddGridToStation(station, gridUid);
 
-            door = entMan.SpawnEntity(Door, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            borg = entMan.SpawnEntity(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
-            stranger = entMan.SpawnEntity(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            door = entMan.SpawnAttachedTo(Door, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            borg = entMan.SpawnAttachedTo(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            stranger = entMan.SpawnAttachedTo(Borg, new EntityCoordinates(gridUid, 1.5f, 0.5f));
 
-            var cell = entMan.SpawnEntity(Cell, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            var cell = entMan.SpawnAttachedTo(Cell, new EntityCoordinates(gridUid, 1.5f, 0.5f));
             containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true);
 
             minds.WipeMind(session.ContentData()?.Mind);

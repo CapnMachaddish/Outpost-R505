@@ -30,7 +30,7 @@ public sealed class WolfmedMissingFootTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var body = SEntMan.SpawnEntity(mobId, map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo(mobId, map.GridCoords);
             var graph = SEntMan.System<SharedBodySystem>();
             var movement = SEntMan.System<MovementSpeedModifierSystem>();
             var speed = SEntMan.GetComponent<MovementSpeedModifierComponent>(body);

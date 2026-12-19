@@ -13,7 +13,7 @@ namespace Content.Server._WG.IreWarnings;
 /// Sounds an alarm and shows a popup to people near an injecting IRE controller whose cores have fallen below
 /// <see cref="WarnBelow"/> percent stability, at most once per <see cref="Cooldown"/>.
 /// </summary>
-public sealed class WGIreWarningSystem : EntitySystem
+public sealed partial class WGIreWarningSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private AmeControllerSystem _ame = default!;

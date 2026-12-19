@@ -367,7 +367,7 @@ public sealed partial class WGCrewWorkSystem
                     _ame.SetInjecting(machine, false, null, controller);
                 if (controller.FuelSlot.Item is { } spent && _slots.TryEject(machine, controller.FuelSlot, null, out _))
                     QueueDel(spent);
-                var jar = Spawn(Jar, Transform(machine).Coordinates);
+                var jar = SpawnAttachedTo(Jar, Transform(machine).Coordinates);
                 if (!_slots.TryInsert(machine, controller.FuelSlot, jar, null))
                     QueueDel(jar);
             }
@@ -533,7 +533,7 @@ public sealed partial class WGCrewWorkSystem
 
             if (controller.FuelSlot.Item == null)
             {
-                var jar = Spawn(Jar, xform.Coordinates);
+                var jar = SpawnAttachedTo(Jar, xform.Coordinates);
                 if (!_slots.TryInsert(uid, controller.FuelSlot, jar, null))
                     QueueDel(jar);
             }
@@ -553,7 +553,7 @@ public sealed partial class WGCrewWorkSystem
         if (tiles.Count == 0)
             return false;
 
-        var crate = Spawn(StoresCrate, tiles[0]);
+        var crate = SpawnAttachedTo(StoresCrate, tiles[0]);
         var stocked = 0;
         foreach (var machine in Plant(grid))
         {
@@ -564,7 +564,7 @@ public sealed partial class WGCrewWorkSystem
 
                 for (var i = 0; i < stores; i++)
                 {
-                    var stack = Spawn(stackId, tiles[0]);
+                    var stack = SpawnAttachedTo(stackId, tiles[0]);
                     _stacks.SetCount(stack, StackSize);
                     Stow(stack, crate);
                     stocked++;
@@ -572,14 +572,14 @@ public sealed partial class WGCrewWorkSystem
             }
             else if (HasComp<ChemicalFuelGeneratorAdapterComponent>(machine))
             {
-                Stow(Spawn(WeldingFuelCan, tiles[0]), crate);
+                Stow(SpawnAttachedTo(WeldingFuelCan, tiles[0]), crate);
                 stocked++;
             }
             else if (HasComp<AmeControllerComponent>(machine))
             {
                 for (var i = 0; i < stores; i++)
                 {
-                    Stow(Spawn(Jar, tiles[0]), crate);
+                    Stow(SpawnAttachedTo(Jar, tiles[0]), crate);
                     stocked++;
                 }
             }
@@ -588,7 +588,7 @@ public sealed partial class WGCrewWorkSystem
                 // One fresh rod for every fuel slot: a full change of core.
                 for (var i = 0; i < FuelSlots(reactor).Count; i++)
                 {
-                    Stow(Spawn(FuelRod, tiles[0]), crate);
+                    Stow(SpawnAttachedTo(FuelRod, tiles[0]), crate);
                     stocked++;
                 }
             }
@@ -653,7 +653,7 @@ public sealed partial class WGCrewWorkSystem
             var missing = Math.Max(0, StoresPerMachine * count - have);
             for (var i = 0; i < missing; i++)
             {
-                var stack = Spawn(stackId, Transform(stores).Coordinates);
+                var stack = SpawnAttachedTo(stackId, Transform(stores).Coordinates);
                 _stacks.SetCount(stack, StackSize);
                 Stow(stack, stores);
                 added = true;
@@ -672,7 +672,7 @@ public sealed partial class WGCrewWorkSystem
             var missing = Math.Max(0, StoresPerMachine * jars - have);
             for (var i = 0; i < missing; i++)
             {
-                Stow(Spawn(Jar, Transform(stores).Coordinates), stores);
+                Stow(SpawnAttachedTo(Jar, Transform(stores).Coordinates), stores);
                 added = true;
             }
         }
@@ -683,7 +683,7 @@ public sealed partial class WGCrewWorkSystem
             var have = contents.Count(item => MetaData(item).EntityPrototype?.ID == WeldingFuelCan.Id);
             for (var i = have; i < cans; i++)
             {
-                Stow(Spawn(WeldingFuelCan, Transform(stores).Coordinates), stores);
+                Stow(SpawnAttachedTo(WeldingFuelCan, Transform(stores).Coordinates), stores);
                 added = true;
             }
         }
@@ -694,7 +694,7 @@ public sealed partial class WGCrewWorkSystem
                 && part.HasRodType(ReactorPartComponent.RodTypes.FuelRod) && !Spent(part));
             for (var i = have; i < rods; i++)
             {
-                Stow(Spawn(FuelRod, Transform(stores).Coordinates), stores);
+                Stow(SpawnAttachedTo(FuelRod, Transform(stores).Coordinates), stores);
                 added = true;
             }
         }
@@ -883,7 +883,7 @@ public sealed partial class WGCrewWorkSystem
                 QueueDel(spent);
             }
 
-            var fresh = Spawn(FuelRod, Transform(reactor).Coordinates);
+            var fresh = SpawnAttachedTo(FuelRod, Transform(reactor).Coordinates);
             if (_reactors.TryLoadPart(reactor, slot, fresh))
                 continue;
 

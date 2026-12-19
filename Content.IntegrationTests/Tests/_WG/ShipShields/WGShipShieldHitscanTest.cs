@@ -40,17 +40,17 @@ public sealed class WGShipShieldHitscanTest
             var center = (points.Aggregate(Vector2.Min) + points.Aggregate(Vector2.Max)) * 0.5f;
             var left = points.Min(p => p.X);
             var outside = new Vector2(left - 10f, center.Y);
-            var emitterUid = entities.SpawnEntity(null, new EntityCoordinates(map.Grid.Owner, center));
+            var emitterUid = entities.SpawnAttachedTo(null, new EntityCoordinates(map.Grid.Owner, center));
             var emitter = entities.EnsureComponent<ShipShieldEmitterComponent>(emitterUid);
             emitter.Shield = shield;
             emitter.Shielded = map.Grid.Owner;
             entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Source = emitterUid;
             entities.GetComponent<ShipShieldComponent>(shield).Source = emitterUid;
-            var wall = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, center));
+            var wall = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, center));
             var wallDamage = entities.GetComponent<DamageableComponent>(wall);
             var originalHullDamage = wallDamage.TotalDamage;
-            var gun = entities.SpawnEntity(null, transforms.ToCoordinates(transforms.ToMapCoordinates(new EntityCoordinates(shield, outside))));
-            var hitscan = entities.SpawnEntity(null, entities.GetComponent<TransformComponent>(gun).Coordinates);
+            var gun = entities.SpawnAttachedTo(null, transforms.ToCoordinates(transforms.ToMapCoordinates(new EntityCoordinates(shield, outside))));
+            var hitscan = entities.SpawnAttachedTo(null, entities.GetComponent<TransformComponent>(gun).Coordinates);
             const float maximum = 100f;
             if (piercing)
             {
@@ -84,7 +84,7 @@ public sealed class WGShipShieldHitscanTest
             if (diffracting)
                 entities.RemoveComponent<HitscanDiffractComponent>(hitscan);
 
-            var ownGun = entities.SpawnEntity(null, new EntityCoordinates(map.Grid.Owner, center + new Vector2(2f, 0f)));
+            var ownGun = entities.SpawnAttachedTo(null, new EntityCoordinates(map.Grid.Owner, center + new Vector2(2f, 0f)));
             Fire(new EntityCoordinates(map.Grid.Owner, center + new Vector2(2f, 0f)), Vector2.UnitX, ownGun);
             Assert.That(probe.Distance, Is.EqualTo(maximum), "The originating grid may fire outward through its shield.");
             Assert.That(emitter.Damage, Is.EqualTo(expectedDamage).Within(0.01f));
@@ -102,7 +102,7 @@ public sealed class WGShipShieldHitscanTest
 
             Assert.That(shields.SetWolfgateShieldShunt(map.Grid.Owner, 0f, 0f, MathF.Tau), Is.True);
             var obstacleCoords = transforms.ToCoordinates(transforms.ToMapCoordinates(new EntityCoordinates(shield, outside + new Vector2(4f, 0f))));
-            var obstacle = entities.SpawnEntity("WallSolid", obstacleCoords);
+            var obstacle = entities.SpawnAttachedTo("WallSolid", obstacleCoords);
             if (piercing)
             {
                 entities.GetComponent<HitscanMultiRaycastComponent>(hitscan).PierceCollisionMask = CollisionGroup.None;

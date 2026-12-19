@@ -42,7 +42,7 @@ public sealed class BulkOrderTransactionTest
             buyer = BulkCargoTestWorld.Payer(pair, map.MapId);
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-            var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+            var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
             var profile = market.Profile(grid);
             var target = (int) profile.StockTarget;
             market.SetVendorStock(grid, Good, target);
@@ -125,7 +125,7 @@ public sealed class BulkOrderTransactionTest
             buyer = BulkCargoTestWorld.Payer(pair, map.MapId);
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-            var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+            var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
             var profile = market.Profile(grid);
             var target = (int) profile.StockTarget;
             market.SetVendorStock(grid, Good, target);
@@ -227,7 +227,7 @@ public sealed class BulkOrderTransactionTest
             buyer = BulkCargoTestWorld.Payer(pair, map.MapId);
             var grid = map.Grid.Owner;
             BulkCargoTestWorld.Floor(em, grid, map.Tile.Tile, 12, 12);
-            var vendor = em.SpawnEntity(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
+            var vendor = em.SpawnAttachedTo(BulkCargoTestWorld.Vendor, new EntityCoordinates(grid, 9.5f, 9.5f));
             var profile = market.Profile(grid);
             var target = (int) profile.StockTarget;
             market.SetVendorStock(grid, Good, target);
@@ -249,14 +249,14 @@ public sealed class BulkOrderTransactionTest
             Assert.That(left, Is.EqualTo(start - 2));
 
             // The delivered crate records the sale; the shelf already lost those crates at payment.
-            var crate = em.SpawnEntity(Good, new EntityCoordinates(grid, 0.5f, 0.5f));
+            var crate = em.SpawnAttachedTo(Good, new EntityCoordinates(grid, 0.5f, 0.5f));
             em.EnsureComponent<WGBulkPurchasedComponent>(crate);
             purchase.MarkAsPurchased(crate, vendor, order.Prices[0]);
             Assert.That(market.AvailableStock(grid, Good), Is.EqualTo(left),
                 "A bulk-delivered crate must not take stock off the shelf again.");
 
             // An ordinary vend still does.
-            var ordinary = em.SpawnEntity(Good, new EntityCoordinates(grid, 1.5f, 1.5f));
+            var ordinary = em.SpawnAttachedTo(Good, new EntityCoordinates(grid, 1.5f, 1.5f));
             purchase.MarkAsPurchased(ordinary, vendor, order.Prices[0]);
             Assert.That(market.AvailableStock(grid, Good), Is.EqualTo(left - 1));
 

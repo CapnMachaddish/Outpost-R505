@@ -55,8 +55,8 @@ public sealed class LogInvestigatorTest
         await server.WaitPost(() =>
         {
             // On the test map's one tile, so both are on its grid.
-            attacker = server.EntMan.SpawnEntity(null, map.GridCoords);
-            victim = server.EntMan.SpawnEntity(null, map.GridCoords.Offset(new System.Numerics.Vector2(0.25f, 0f)));
+            attacker = server.EntMan.SpawnAttachedTo(null, map.GridCoords);
+            victim = server.EntMan.SpawnAttachedTo(null, map.GridCoords.Offset(new System.Numerics.Vector2(0.25f, 0f)));
             for (var i = 0; i < 3; i++)
             {
                 logs.Add(LogType.MeleeHit, LogImpact.Medium,

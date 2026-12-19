@@ -93,11 +93,11 @@ public sealed partial class WGRoundSetupLobbyTest
                 ticker.StartRound(force: true);
                 if (faction != WGCrewFaction.None)
                 {
-                    factionStation = em.SpawnEntity("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
+                    factionStation = em.Spawn("WGRoundSetupQuotaTestStation", MapCoordinates.Nullspace);
                     server.System<StationJobsSystem>().TrySetJobSlot(factionStation, job, 8, createSlot: true);
                 }
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                    em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
             });
             var state = await Request(pair, new(WGRoundSetupAction.Create)
             { Scenario = faction == WGCrewFaction.None ? WGRoundScenario.Ship : WGRoundScenario.FactionShip, Faction = faction });
@@ -139,7 +139,7 @@ public sealed partial class WGRoundSetupLobbyTest
                 replacementNet = em.GetNetEntity(replacementGrid);
                 foreach (var coords in new[] { new EntityCoordinates(oldGrid, default), replacement.GridCoords })
                 {
-                    var speaker = em.SpawnEntity("WGWallmountShipPaSpeaker", coords);
+                    var speaker = em.SpawnAttachedTo("WGWallmountShipPaSpeaker", coords);
                     em.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
                 }
             });

@@ -38,7 +38,7 @@ namespace Content.Server._WG.Numob;
 /// rules of their own through <see cref="MobGrenadeAttemptEvent"/>, <see cref="MobGrenadeTargetsEvent"/> and
 /// <see cref="MobGrenadeSpareEvent"/>.
 /// </summary>
-public sealed class MobGrenadeSystem : EntitySystem
+public sealed partial class MobGrenadeSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

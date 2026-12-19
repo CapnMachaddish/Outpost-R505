@@ -19,7 +19,7 @@ public sealed partial class AnomalySystem
         if (chambers.Count == 0)
             return false;
 
-        Spawn(toSpawn, Transform(Random.Pick(chambers)).Coordinates);
+        SpawnAttachedTo(toSpawn, Transform(Random.Pick(chambers)).Coordinates);
         return true;
     }
 }

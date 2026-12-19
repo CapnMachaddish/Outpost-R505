@@ -24,7 +24,7 @@ public sealed class WGPolymorphInventoryTest
 
         await server.WaitAssertion(() =>
         {
-            var shark = entMan.SpawnEntity("MobSharkSalvage", new MapCoordinates(0, 0, map.MapId));
+            var shark = entMan.Spawn("MobSharkSalvage", new MapCoordinates(0, 0, map.MapId));
             var human = polymorph.PolymorphEntity(shark, "TestHumanMorph");
             Assert.That(human, Is.Not.Null, "The shark did not polymorph.");
             Assert.That(polymorph.Revert(human!.Value), Is.EqualTo(shark), "The human did not revert to the shark.");

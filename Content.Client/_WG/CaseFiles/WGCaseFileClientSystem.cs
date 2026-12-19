@@ -9,7 +9,7 @@ namespace Content.Client._WG.CaseFiles;
 /// The case files this staffer can see: this round's, kept current while any panel shows them, and past rounds' they
 /// opened. Which file is open is shared, so the investigator and the ticket panel work on the same one.
 /// </summary>
-public sealed class WGCaseFileClientSystem : EntitySystem
+public sealed partial class WGCaseFileClientSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
 

@@ -46,7 +46,7 @@ public sealed class GridDeleteTest
                 for (var y = 0; y < 8; y++)
                 {
                     maps.SetTile(grid, gridEnt.Comp, new Vector2i(x, y), new Tile(1));
-                    children.Add(entMan.SpawnEntity(null, new EntityCoordinates(grid, x + 0.5f, y + 0.5f)));
+                    children.Add(entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, x + 0.5f, y + 0.5f)));
                 }
             }
 
@@ -105,11 +105,11 @@ public sealed class GridDeleteTest
             second = MakeHull(new Vector2(400f, 400f));
 
             // Neither mind has a player connected, as when someone leaves while aboard.
-            ghost = entMan.SpawnEntity(GameTicker.ObserverPrototypeName, new EntityCoordinates(first, new Vector2(1.5f, 1.5f)));
+            ghost = entMan.SpawnAttachedTo(GameTicker.ObserverPrototypeName, new EntityCoordinates(first, new Vector2(1.5f, 1.5f)));
             ghostMind = minds.CreateMind(null, "Ghost aboard");
             minds.TransferTo(ghostMind, ghost);
 
-            body = entMan.SpawnEntity("MobHuman", new EntityCoordinates(first, new Vector2(2.5f, 2.5f)));
+            body = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(first, new Vector2(2.5f, 2.5f)));
             bodyMind = minds.CreateMind(null, "Body aboard");
             minds.TransferTo(bodyMind, body);
 
@@ -159,7 +159,7 @@ public sealed class GridDeleteTest
                 for (var y = 0; y < 4; y++)
                 {
                     maps.SetTile(hull.Owner, hull.Comp, new Vector2i(x, y), new Tile(1));
-                    entMan.SpawnEntity(null, new EntityCoordinates(hull.Owner, x + 0.5f, y + 0.5f));
+                    entMan.SpawnAttachedTo(null, new EntityCoordinates(hull.Owner, x + 0.5f, y + 0.5f));
                 }
             }
 
@@ -203,7 +203,7 @@ public sealed class GridDeleteTest
             var grid = maps.CreateGridEntity(testMap.MapId);
             server.System<SharedTransformSystem>().SetWorldPosition(grid.Owner, at);
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, new Tile(1));
-            return (grid.Owner, entMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f))));
+            return (grid.Owner, entMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f))));
         }
     }
 
@@ -253,7 +253,7 @@ public sealed class GridDeleteTest
 
             for (var i = 0; i < 40; i++)
             {
-                entMan.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             }
         }
     }
@@ -275,7 +275,7 @@ public sealed class GridDeleteTest
             var gridEnt = maps.CreateGridEntity(testMap.MapId);
             grid = gridEnt.Owner;
             maps.SetTile(grid, gridEnt.Comp, Vector2i.Zero, new Tile(1));
-            entMan.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             deleter.QueueDel(grid);
             Assert.That(deleter.Pending, Is.EqualTo(0), "with no budget the engine's own queued deletion is used");
         });

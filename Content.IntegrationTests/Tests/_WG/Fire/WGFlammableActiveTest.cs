@@ -51,7 +51,7 @@ public sealed class WGFlammableActiveTest
         {
             server.CfgMan.SetCVar(WGFlammableCVars.TrackActive, track);
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            uid = entMan.SpawnEntity("WGFlammableActiveDummy", map.GridCoords);
+            uid = entMan.SpawnAttachedTo("WGFlammableActiveDummy", map.GridCoords);
             comp = entMan.GetComponent<FlammableComponent>(uid);
         });
         await pair.RunTicksSync(150);
@@ -86,10 +86,10 @@ public sealed class WGFlammableActiveTest
         await server.WaitAssertion(() =>
         {
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            idle = entMan.SpawnEntity("WGFlammableActiveDummy", map.GridCoords);
-            wet = entMan.SpawnEntity("WGFlammableActiveDummy", map.GridCoords);
-            burning = entMan.SpawnEntity("WGFlammableActiveDummy", map.GridCoords);
-            lit = entMan.SpawnEntity("WGFlammableActiveLit", map.GridCoords);
+            idle = entMan.SpawnAttachedTo("WGFlammableActiveDummy", map.GridCoords);
+            wet = entMan.SpawnAttachedTo("WGFlammableActiveDummy", map.GridCoords);
+            burning = entMan.SpawnAttachedTo("WGFlammableActiveDummy", map.GridCoords);
+            lit = entMan.SpawnAttachedTo("WGFlammableActiveLit", map.GridCoords);
 
             Assert.That(system.WgIsActive(wet), Is.False);
             system.AdjustFireStacks(wet, -2f);

@@ -23,7 +23,7 @@ public sealed partial class WGCodaSiteSystem
             return;
 
         var box = gridComp.LocalAABB;
-        var singer = Spawn(SingerProto, new EntityCoordinates(grid, box.Center));
+        var singer = SpawnAttachedTo(SingerProto, new EntityCoordinates(grid, box.Center));
         var source = EnsureComp<WGSongSourceComponent>(singer);
         source.Source = site.Song;
         source.Range = box.Size.Length() / 2f + site.SongReach;

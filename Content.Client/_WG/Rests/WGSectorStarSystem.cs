@@ -7,7 +7,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.Rests;
 
 /// <summary>Keeps the sector star overlay on while the client runs, and rebuilds it when the pockets change.</summary>
-public sealed class WGSectorStarSystem : EntitySystem
+public sealed partial class WGSectorStarSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

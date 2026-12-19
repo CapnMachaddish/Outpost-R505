@@ -31,7 +31,7 @@ public sealed partial class XenoPlanetTest
         var transform = server.System<SharedTransformSystem>();
         EntityUid xeno = default;
         Vector2 origin = default;
-        await server.WaitPost(() => xeno = entities.SpawnEntity(caste, planet.At(centre - new Vector2i(2, 0))));
+        await server.WaitPost(() => xeno = entities.SpawnAttachedTo(caste, planet.At(centre - new Vector2i(2, 0))));
         await server.WaitRunTicks(8);
         await server.WaitAssertion(() =>
         {
@@ -75,8 +75,8 @@ public sealed partial class XenoPlanetTest
         await server.WaitAssertion(() =>
         {
             var hive = SpawnHive(planet);
-            var healer = entities.SpawnEntity("CMXenoDroneHealer", planet.At(centre));
-            patient = entities.SpawnEntity(caste, planet.At(centre + new Vector2i(1, 0)));
+            var healer = entities.SpawnAttachedTo("CMXenoDroneHealer", planet.At(centre));
+            patient = entities.SpawnAttachedTo(caste, planet.At(centre + new Vector2i(1, 0)));
             SetHive(planet, hive, healer);
             SetHive(planet, hive, patient);
             server.System<DamageableSystem>().TryChangeDamage(patient,
@@ -123,10 +123,10 @@ public sealed partial class XenoPlanetTest
         EntityUid runner = default;
         await server.WaitAssertion(() =>
         {
-            runner = entities.SpawnEntity("CMXenoRunner", planet.At(centre));
+            runner = entities.SpawnAttachedTo("CMXenoRunner", planet.At(centre));
             server.System<DamageableSystem>().TryChangeDamage(runner,
                 new DamageSpecifier { DamageDict = { ["Heat"] = 119 } }, true);
-            var fruit = entities.SpawnEntity(prototype, planet.At(centre));
+            var fruit = entities.SpawnAttachedTo(prototype, planet.At(centre));
             var consume = new XenoFruitConsumeDoAfterEvent();
             Finish(planet, consume, runner, runner);
             entities.EventBus.RaiseLocalEvent(fruit, consume);

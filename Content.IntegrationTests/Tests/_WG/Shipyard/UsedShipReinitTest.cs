@@ -32,7 +32,7 @@ public sealed class UsedShipReinitTest
 
         await server.WaitAssertion(() =>
         {
-            var vendor = entMan.SpawnEntity("VendingMachineCola", map.GridCoords);
+            var vendor = entMan.SpawnAttachedTo("VendingMachineCola", map.GridCoords);
             var slotName = entMan.GetComponent<CreditReceiverComponent>(vendor).CashSlotName;
 
             // The slot list is not saved with the grid, so a resold machine loads without it.
@@ -65,7 +65,7 @@ public sealed class UsedShipReinitTest
         await server.WaitAssertion(() =>
         {
             DrydockTest.SetFloor(pair, grid, 5);
-            serverUid = entMan.SpawnEntity(null, map.GridCoords);
+            serverUid = entMan.SpawnAttachedTo(null, map.GridCoords);
             var fireServer = entMan.AddComponent<FireControlServerComponent>(serverUid);
             fireServer.ConnectedGrid = grid;
             fireServer.ProcessingPower = 100;

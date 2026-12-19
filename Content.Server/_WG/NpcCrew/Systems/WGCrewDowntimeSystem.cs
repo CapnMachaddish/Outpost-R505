@@ -14,7 +14,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// on one is numob's needs tree (<c>WGNumobNeedsCompound</c>). This system only adds the crew's own vetoes: Code Green,
 /// nothing else on, at home, and one of each role away at a time.
 /// </summary>
-public sealed class WGCrewDowntimeSystem : EntitySystem
+public sealed partial class WGCrewDowntimeSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private MobWorkBoardSystem _board = default!;

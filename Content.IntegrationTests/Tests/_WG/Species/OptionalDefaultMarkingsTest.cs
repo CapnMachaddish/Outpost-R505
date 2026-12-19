@@ -33,7 +33,7 @@ public sealed class OptionalDefaultMarkingsTest
             var tailless = profile.WithCharacterAppearance(profile.Appearance.WithMarkings(
                 profile.Appearance.Markings.Where(m => m.MarkingId != "SynthTail").ToList()));
 
-            var mob = entities.SpawnEntity("MobSynth", MapCoordinates.Nullspace);
+            var mob = entities.Spawn("MobSynth", MapCoordinates.Nullspace);
             humanoid.LoadProfile(mob, tailless);
 
             var markings = entities.GetComponent<HumanoidAppearanceComponent>(mob).MarkingSet;

@@ -10,7 +10,7 @@ namespace Content.Server._WG.Vehicles.Audio;
 /// Keeps the world round a vehicle in view of the players in its cabin, so their client has the sounds out there to
 /// play through the hull (WGVehicleCabinAudioSystem).
 /// </summary>
-public sealed class WGVehicleCabinHearingSystem : EntitySystem
+public sealed partial class WGVehicleCabinHearingSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private ViewSubscriberSystem _views = default!;

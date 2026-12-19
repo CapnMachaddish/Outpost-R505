@@ -148,7 +148,7 @@ public sealed class BodyRigShapeTest : InteractionTest
             var large = _human.Clone();
             Add(large, BodyRigKind.None, true);
             Fit(large);
-            var wall = SEntMan.SpawnEntity("WallSolid", SEntMan.GetCoordinates(TargetCoords));
+            var wall = SEntMan.SpawnAttachedTo("WallSolid", SEntMan.GetCoordinates(TargetCoords));
             var fixtures = SEntMan.GetComponent<FixturesComponent>(SPlayer);
             var hit = fixtures.Fixtures[BodyRigShapeSystem.HitFixture];
             SEntMan.System<SharedPhysicsSystem>().SetCollisionMask(SPlayer, BodyRigShapeSystem.HitFixture, hit, (int) CollisionGroup.MobMask, fixtures);
@@ -263,7 +263,7 @@ public sealed class BodyRigShapeTest : InteractionTest
             var head = Only(BodyPartType.Head);
             var torso = Only(BodyPartType.Torso);
             var coords = SEntMan.GetCoordinates(TargetCoords);
-            EntityUid Item(string id) => SEntMan.SpawnEntity(id, coords);
+            EntityUid Item(string id) => SEntMan.SpawnAttachedTo(id, coords);
             bool Wears(string id, string slot) => inventory.CanEquip(SPlayer, Item(id), slot, out _);
 
             Fit(_human);
@@ -315,7 +315,7 @@ public sealed class BodyRigShapeTest : InteractionTest
         {
             var barotrauma = SEntMan.EnsureComponent<BarotraumaComponent>(SPlayer);
             barotrauma.ProtectionSlots = new List<string> { "head", "outerClothing" };
-            var suit = SEntMan.SpawnEntity("ClothingOuterHardsuitEngineering", SEntMan.GetCoordinates(TargetCoords));
+            var suit = SEntMan.SpawnAttachedTo("ClothingOuterHardsuitEngineering", SEntMan.GetCoordinates(TargetCoords));
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(SPlayer, suit, "outerClothing", force: true), Is.True);
             Assert.That(barotrauma.LowPressureMultiplier, Is.EqualTo(1f));
             var headless = Headless();
@@ -335,7 +335,7 @@ public sealed class BodyRigShapeTest : InteractionTest
         {
             var armor = SEntMan.System<WolfmedPartArmorSystem>();
             var inventory = SEntMan.System<InventorySystem>();
-            var suit = SEntMan.SpawnEntity("ClothingOuterArmorBasic", SEntMan.GetCoordinates(TargetCoords));
+            var suit = SEntMan.SpawnAttachedTo("ClothingOuterArmorBasic", SEntMan.GetCoordinates(TargetCoords));
             var comp = SEntMan.GetComponent<ArmorComponent>(suit);
             Assert.That(inventory.TryEquip(SPlayer, suit, "outerClothing", force: true), Is.True);
 
@@ -375,7 +375,7 @@ public sealed class BodyRigShapeTest : InteractionTest
             var unarmed = _human.Clone();
             unarmed.Parts[unarmed.Parts.FindIndex(p => p.Kind == BodyRigKind.Arm && p.Side == BodyRigSide.Left)].WearAll(BodyRigWear.None);
             Fit(unarmed);
-            var other = SEntMan.SpawnEntity("MobHuman", SEntMan.GetCoordinates(TargetCoords));
+            var other = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetCoordinates(TargetCoords));
             var arm = Arm(SPlayer);
             var armPart = SEntMan.GetComponent<BodyPartComponent>(arm);
             var theirs = Arm(other);
@@ -416,7 +416,7 @@ public sealed class BodyRigShapeTest : InteractionTest
             var transform = SEntMan.System<SharedTransformSystem>();
             var interaction = SEntMan.System<SharedInteractionSystem>();
             var doors = SEntMan.System<SharedDoorSystem>();
-            var door = SEntMan.SpawnEntity(Airlock, SEntMan.GetCoordinates(TargetCoords));
+            var door = SEntMan.SpawnAttachedTo(Airlock, SEntMan.GetCoordinates(TargetCoords));
             var grid = SEntMan.GetComponent<TransformComponent>(door).GridUid!.Value;
             var at = transform.GetWorldPosition(SPlayer);
 
@@ -424,7 +424,7 @@ public sealed class BodyRigShapeTest : InteractionTest
 
             float Reach(bool own)
             {
-                var item = SEntMan.SpawnEntity("MobHuman", transform.GetMapCoordinates(SPlayer));
+                var item = SEntMan.Spawn("MobHuman", transform.GetMapCoordinates(SPlayer));
                 var found = 0f;
                 for (var x = 1f; x < 4f; x += 0.05f)
                 {
@@ -484,8 +484,8 @@ public sealed class BodyRigShapeTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var at = SEntMan.GetCoordinates(PlayerCoords);
-            var mask = SEntMan.SpawnEntity("ClothingMaskBreath", at);
-            var tank = SEntMan.SpawnEntity("OxygenTankFilled", at);
+            var mask = SEntMan.SpawnAttachedTo("ClothingMaskBreath", at);
+            var tank = SEntMan.SpawnAttachedTo("OxygenTankFilled", at);
             var internals = SEntMan.EnsureComponent<InternalsComponent>(SPlayer);
             SEntMan.System<SharedInternalsSystem>().ConnectBreathTool((SPlayer, internals), mask);
             internals.GasTankEntity = tank;
@@ -534,7 +534,7 @@ public sealed class BodyRigShapeTest : InteractionTest
                 return (ev.WalkModifier, ev.RunModifier);
             }
 
-            var other = SEntMan.SpawnEntity("MobHuman", SEntMan.GetCoordinates(TargetCoords));
+            var other = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetCoordinates(TargetCoords));
             Fit(_human);
             Assert.Multiple(() =>
             {

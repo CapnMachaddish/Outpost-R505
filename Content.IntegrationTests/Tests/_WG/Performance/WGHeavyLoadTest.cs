@@ -30,9 +30,9 @@ public sealed class WGHeavyLoadTest
         EntityUid idle = default;
         await server.WaitAssertion(() =>
         {
-            gun = entMan.SpawnEntity(null, map.MapCoords);
+            gun = entMan.Spawn(null, map.MapCoords);
             entMan.AddComponent<WGTurretTraverseComponent>(gun);
-            idle = entMan.SpawnEntity(null, map.MapCoords);
+            idle = entMan.Spawn(null, map.MapCoords);
             entMan.AddComponent<WGTurretTraverseComponent>(idle);
 
             Assert.That(traverse.AimingCount, Is.Zero, "A gun nobody aimed should not be walked.");
@@ -107,7 +107,7 @@ public sealed class WGHeavyLoadTest
     {
         var grid = maps.CreateGridEntity(mapId);
         maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, new Tile(1));
-        entMan.SpawnEntity(null, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
+        entMan.SpawnAttachedTo(null, new EntityCoordinates(grid.Owner, new Vector2(0.5f, 0.5f)));
         return grid.Owner;
     }
 }

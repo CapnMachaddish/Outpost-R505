@@ -32,7 +32,7 @@ public sealed class CMUCargoWarheadTest
             for (var y = -10; y < 20; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            carrier = server.EntMan.SpawnEntity(CarrierId, new EntityCoordinates(map.Grid.Owner, 4.5f, 4.5f));
+            carrier = server.EntMan.SpawnAttachedTo(CarrierId, new EntityCoordinates(map.Grid.Owner, 4.5f, 4.5f));
         });
         await server.WaitRunTicks(5);
 
@@ -51,8 +51,8 @@ public sealed class CMUCargoWarheadTest
 
         await server.WaitPost(() =>
         {
-            user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.7f, 4.5f));
-            warhead = entMan.SpawnEntity(WarheadId, new EntityCoordinates(map.Grid.Owner, 5.7f, 5.7f));
+            user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.7f, 4.5f));
+            warhead = entMan.SpawnAttachedTo(WarheadId, new EntityCoordinates(map.Grid.Owner, 5.7f, 5.7f));
         });
         await server.WaitRunTicks(2);
 
@@ -125,7 +125,7 @@ public sealed class CMUCargoWarheadTest
             Assert.That(entMan.HasComponent<VehicleEnterComponent>(carrier), Is.True, "The carrier has no cab.");
             Assert.That(vehicle.Operator, Is.EqualTo(carrier), "The carrier is not its own operator at rest.");
 
-            var driver = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var driver = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             Assert.That(vehicles.TrySetOperator((carrier, vehicle), driver), Is.True);
             Assert.That(vehicle.Operator, Is.EqualTo(driver));
 

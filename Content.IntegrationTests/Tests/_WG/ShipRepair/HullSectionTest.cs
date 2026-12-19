@@ -313,7 +313,7 @@ public sealed class HullSectionTest
         var map = await pair.CreateTestMap();
         var spot = new Vector2i(3, 3);
         var table = EntityUid.Invalid;
-        var (hull, section) = await BuildSplitHull(pair, map.MapId, built => table = em.SpawnEntity(Fixture, TileCentre(built, spot)));
+        var (hull, section) = await BuildSplitHull(pair, map.MapId, built => table = em.SpawnAttachedTo(Fixture, TileCentre(built, spot)));
         var debris = await BuildDebris(pair, map.MapId, 3, new Vector2(-40f, -40f));
 
         await server.WaitPost(() => Hold(pair, hull, section, debris));
@@ -390,7 +390,7 @@ public sealed class HullSectionTest
 
         await server.WaitPost(() =>
         {
-            table = em.SpawnEntity(Fixture, TileCentre(hull, spot));
+            table = em.SpawnAttachedTo(Fixture, TileCentre(hull, spot));
             server.System<ShipRepairSystem>().GenerateRepairData(hull);
         });
         var (user, tool) = await Worker(pair, () => new EntityCoordinates(hull, new Vector2(5.5f, 5.5f)));
@@ -433,9 +433,9 @@ public sealed class HullSectionTest
         var bare = EntityUid.Invalid;
         var (hull, section) = await BuildSplitHull(pair, map.MapId, built =>
         {
-            em.SpawnEntity("Grille", TileCentre(built, windowSpot));
-            window = em.SpawnEntity("Window", TileCentre(built, windowSpot));
-            bare = em.SpawnEntity("Window", TileCentre(built, strangerSpot));
+            em.SpawnAttachedTo("Grille", TileCentre(built, windowSpot));
+            window = em.SpawnAttachedTo("Window", TileCentre(built, windowSpot));
+            bare = em.SpawnAttachedTo("Window", TileCentre(built, strangerSpot));
         });
         var debris = await BuildDebris(pair, map.MapId, 3, new Vector2(-40f, -40f));
 
@@ -452,7 +452,7 @@ public sealed class HullSectionTest
         {
             em.DeleteEntity(window);
             em.DeleteEntity(bare);
-            em.SpawnEntity("Grille", TileCentre(hull, strangerSpot));
+            em.SpawnAttachedTo("Grille", TileCentre(hull, strangerSpot));
         });
         await server.WaitPost(() => Click(em, user, tool, TileCentre(hull, windowSpot)));
         await server.WaitRunTicks(pair.SecondsToTicks(1f));
@@ -650,8 +650,8 @@ public sealed class HullSectionTest
                     engine = uid;
             }
 
-            aboard[em.SpawnEntity("Crowbar", new EntityCoordinates(grid, new Vector2(12.3f, 4.7f)))] = new Vector2(12.3f, 4.7f);
-            aboard[em.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(13.5f, 10.5f)))] = new Vector2(13.5f, 10.5f);
+            aboard[em.SpawnAttachedTo("Crowbar", new EntityCoordinates(grid, new Vector2(12.3f, 4.7f)))] = new Vector2(12.3f, 4.7f);
+            aboard[em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(13.5f, 10.5f)))] = new Vector2(13.5f, 10.5f);
             aboard[drive] = new Vector2(11.5f, 2.5f);
             aboard[engine] = new Vector2(13.5f, 1.5f);
             Assert.That(decals.TryAddDecal("Arrows", new EntityCoordinates(grid, decalSpot), out _), Is.True);
@@ -669,7 +669,7 @@ public sealed class HullSectionTest
             xforms.SetWorldRotation(section, Angle.FromDegrees(30));
 
             // Something held to the section off its tiles, as a sound playing at its centre is.
-            stray = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            stray = em.Spawn(null, MapCoordinates.Nullspace);
             em.GetComponent<TransformComponent>(stray).GridTraversal = false;
             xforms.SetCoordinates(stray, new EntityCoordinates(section, OnSection(pair, section, new Vector2(16.5f, 7.5f))));
         });
@@ -731,8 +731,8 @@ public sealed class HullSectionTest
             FillSeam(pair, hull);
             var aboard = new[]
             {
-                em.SpawnEntity("MobHuman", new EntityCoordinates(section, OnSection(pair, section, new Vector2(13.5f, 10.5f)))),
-                em.SpawnEntity("Crowbar", new EntityCoordinates(section, OnSection(pair, section, new Vector2(12.3f, 4.7f)))),
+                em.SpawnAttachedTo("MobHuman", new EntityCoordinates(section, OnSection(pair, section, new Vector2(13.5f, 10.5f)))),
+                em.SpawnAttachedTo("Crowbar", new EntityCoordinates(section, OnSection(pair, section, new Vector2(12.3f, 4.7f)))),
             };
 
             physics.SetBodyType(section, BodyType.Dynamic);
@@ -766,8 +766,8 @@ public sealed class HullSectionTest
 
         await server.WaitAssertion(() =>
         {
-            gunnery = em.SpawnEntity("GunneryServerLow", new EntityCoordinates(hull, new Vector2(4.5f, 11.5f)));
-            gun = em.SpawnEntity("ShuttleGunKinetic", new EntityCoordinates(hull, new Vector2(12.5f, 11.5f)));
+            gunnery = em.SpawnAttachedTo("GunneryServerLow", new EntityCoordinates(hull, new Vector2(4.5f, 11.5f)));
+            gun = em.SpawnAttachedTo("ShuttleGunKinetic", new EntityCoordinates(hull, new Vector2(12.5f, 11.5f)));
             foreach (var uid in new[] { gunnery, gun })
             {
                 Assert.That(em.GetComponent<TransformComponent>(uid).Anchored, Is.True, $"{em.ToPrettyString(uid)} spawned loose.");
@@ -1017,8 +1017,8 @@ public sealed class HullSectionTest
         await server.WaitAssertion(() =>
         {
             var coords = at();
-            user = entMan.SpawnEntity("MobHuman", coords);
-            tool = entMan.SpawnEntity("ShipRepairDevice", coords);
+            user = entMan.SpawnAttachedTo("MobHuman", coords);
+            tool = entMan.SpawnAttachedTo("ShipRepairDevice", coords);
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(user, tool), Is.True);
             entMan.GetComponent<ShipRepairToolComponent>(tool).RepairTimeMultiplier = multiplier;
         });

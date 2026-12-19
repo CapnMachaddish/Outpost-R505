@@ -38,7 +38,7 @@ public readonly record struct WGGcReading(
 /// exports <c>wg_gc_heap_bytes{part}</c> and <c>wg_gc_pause_seconds_total</c>. A whole-process freeze stops this too,
 /// so its line is written on the first tick after.
 /// </summary>
-public sealed class WGGcWatchSystem : EntitySystem
+public sealed partial class WGGcWatchSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

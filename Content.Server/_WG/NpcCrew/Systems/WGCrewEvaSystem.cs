@@ -66,7 +66,7 @@ public sealed partial class WGCrewEvaSystem : EntitySystem
                     _shipKit.FreeSlot(mob, slot);
                 else if (_inventory.TryGetSlotEntity(mob, slot, out var old) && _inventory.TryUnequip(mob, slot, silent: true, force: true))
                     QueueDel(old);
-                var item = Spawn(proto, coordinates);
+                var item = SpawnAttachedTo(proto, coordinates);
                 if (!_inventory.TryEquip(mob, item, slot, silent: true, force: true))
                     QueueDel(item);
             }

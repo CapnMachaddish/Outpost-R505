@@ -48,15 +48,15 @@ public sealed class TradeChuteTest
         {
             entMan.AddComponent<WGTradeMarketMapComponent>(map.MapUid);
             var coords = map.GridCoords;
-            chute = entMan.SpawnEntity(ChuteProto, coords);
-            user = entMan.SpawnEntity(null, coords);
+            chute = entMan.SpawnAttachedTo(ChuteProto, coords);
+            user = entMan.SpawnAttachedTo(null, coords);
 
             var chuteComp = entMan.GetComponent<DispenserComponent>(chute);
             Assert.That(chuteComp.Inventory.ContainsKey(CrateProto), Is.True,
                 $"{ChuteProto} no longer takes {CrateProto}; pick a crate it does take.");
 
-            var vendor = entMan.SpawnEntity(VendorProto, coords);
-            local = entMan.SpawnEntity(CrateProto, coords);
+            var vendor = entMan.SpawnAttachedTo(VendorProto, coords);
+            local = entMan.SpawnAttachedTo(CrateProto, coords);
             purchase.MarkAsPurchased(local, vendor, 1000);
 
             // Another station well past the haul distance: its crate is stamped there, then carried to the chute.
@@ -64,8 +64,8 @@ public sealed class TradeChuteTest
             mapSys.SetTile(otherGrid.Owner, otherGrid.Comp, Vector2i.Zero, map.Tile.Tile);
             xformSys.SetLocalPosition(otherGrid.Owner, new Vector2(4000f, 0f));
 
-            var otherVendor = entMan.SpawnEntity(VendorProto, new EntityCoordinates(otherGrid.Owner, 0.5f, 0.5f));
-            imported = entMan.SpawnEntity(CrateProto, new EntityCoordinates(otherGrid.Owner, 0.5f, 0.5f));
+            var otherVendor = entMan.SpawnAttachedTo(VendorProto, new EntityCoordinates(otherGrid.Owner, 0.5f, 0.5f));
+            imported = entMan.SpawnAttachedTo(CrateProto, new EntityCoordinates(otherGrid.Owner, 0.5f, 0.5f));
             purchase.MarkAsPurchased(imported, otherVendor, 1000);
             xformSys.SetCoordinates(imported, coords);
             Assert.That(purchase.WasPurchasedOnGrid(imported, otherGrid.Owner), Is.True,

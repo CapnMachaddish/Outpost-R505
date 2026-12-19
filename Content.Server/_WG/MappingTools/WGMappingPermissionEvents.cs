@@ -45,8 +45,14 @@ public readonly record struct WGMappingHistoryLimits(int MaxSteps, long MaxBytes
 /// the player why. Nothing cancels it outside mapping mode.
 /// </summary>
 public sealed class WGMappingCanEditEvent(ICommonSession session, EntityUid map, WGMappingEditKind kind)
-    : CancellableEntityEventArgs
+    : EntityEventArgs, ICancellableEvent
 {
+    /// <inheritdoc/>
+    public bool Cancelled { get; set; }
+
+    /// <summary>Cancels the event.</summary>
+    public void Cancel() => Cancelled = true;
+
     public readonly ICommonSession Session = session;
     public readonly EntityUid Map = map;
     public readonly WGMappingEditKind Kind = kind;

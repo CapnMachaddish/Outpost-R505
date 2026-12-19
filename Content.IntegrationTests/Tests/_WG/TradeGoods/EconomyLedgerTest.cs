@@ -429,7 +429,7 @@ public sealed class EconomyLedgerTest
         {
             var fence = TradeTestWorld.MarketChute(entMan, map, "CargoChuteHideout");
             var grid = map.Grid.Owner;
-            var seller = entMan.SpawnEntity(null, map.GridCoords);
+            var seller = entMan.SpawnAttachedTo(null, map.GridCoords);
             var far = TradeTestWorld.Grid(entMan, map, new Vector2(5000f, 0f), "WG test yard");
 
             market.Sell(fence, TradeTestWorld.Hauled(entMan, far, map.GridCoords, Medical), seller);

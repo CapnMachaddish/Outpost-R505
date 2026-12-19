@@ -23,15 +23,15 @@ public sealed class GunneryChipTest
         var map = await pair.CreateTestMap();
         await server.WaitAssertion(() =>
         {
-            var gunnery = entMan.SpawnEntity("GunneryServerLow", map.GridCoords);
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var gunnery = entMan.SpawnAttachedTo("GunneryServerLow", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = entMan.GetComponent<FireControlServerComponent>(gunnery);
             var start = comp.ProcessingPower;
             var interaction = server.System<SharedInteractionSystem>();
 
             foreach (var id in new[] { "WGGunneryChipBasic", "WGGunneryChipAdvanced", "WGGunneryChipMilitary", "WGGunneryChipMilitary" })
             {
-                var chip = entMan.SpawnEntity(id, map.GridCoords);
+                var chip = entMan.SpawnAttachedTo(id, map.GridCoords);
                 var ev = new InteractUsingEvent(user, chip, gunnery, entMan.GetComponent<TransformComponent>(gunnery).Coordinates);
                 entMan.EventBus.RaiseLocalEvent(gunnery, ev);
             }
@@ -54,14 +54,14 @@ public sealed class GunneryChipTest
             var containers = server.System<SharedContainerSystem>();
             for (var i = 0; i < 10; i++)
             {
-                var guns = entMan.SpawnEntity("WGWreckShipgunCrate", map.GridCoords);
+                var guns = entMan.SpawnAttachedTo("WGWreckShipgunCrate", map.GridCoords);
                 var packed = containers.GetContainer(guns, "entity_storage").ContainedEntities
                     .Select(item => entMan.GetComponent<MetaDataComponent>(item).EntityPrototype!.ID).ToList();
                 Assert.That(packed.Count(id => id.StartsWith("WGFlatpackTurret")), Is.EqualTo(1), "An armament crate holds one gun.");
                 Assert.That(packed.Count(id => id.StartsWith("WGFlatpackHardpoint")), Is.EqualTo(1), "...and the hardpoint it mounts on.");
 
                 // A found record (LostWorlds) may lie among them.
-                var chips = entMan.SpawnEntity("WGWreckGunneryChipCrate", map.GridCoords);
+                var chips = entMan.SpawnAttachedTo("WGWreckGunneryChipCrate", map.GridCoords);
                 var boards = containers.GetContainer(chips, "entity_storage").ContainedEntities
                     .Where(item => !entMan.GetComponent<MetaDataComponent>(item).EntityPrototype!.ID.StartsWith("WGLostWorlds")).ToList();
                 Assert.That(boards.All(chip => entMan.HasComponent<WGGunneryChipComponent>(chip)), Is.True);

@@ -56,9 +56,9 @@ public sealed class WGFeedbackBatch1218LastTest
 
         await server.WaitAssertion(() =>
         {
-            var grinder = em.SpawnEntity("KitchenReagentGrinder", map.GridCoords);
-            beaker = em.SpawnEntity("Beaker", map.GridCoords);
-            ingots = em.SpawnEntity("IngotSilver", map.GridCoords);
+            var grinder = em.SpawnAttachedTo("KitchenReagentGrinder", map.GridCoords);
+            beaker = em.SpawnAttachedTo("Beaker", map.GridCoords);
+            ingots = em.SpawnAttachedTo("IngotSilver", map.GridCoords);
             server.System<SharedStackSystem>().SetCount(ingots, 100);
             Assert.That(em.GetComponent<StackComponent>(ingots).Count, Is.EqualTo(100));
 
@@ -93,7 +93,7 @@ public sealed class WGFeedbackBatch1218LastTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = em.SpawnEntity("MobReptilian", map.GridCoords);
+            var mob = em.SpawnAttachedTo("MobReptilian", map.GridCoords);
             server.System<WGBiotypeSystem>().Apply(mob, biotype, server.ProtoMan.Index<SpeciesPrototype>("Reptilian"));
             foreach (var emote in new[] { "Beep", "Buzz", "Buzz-Two", "Chime", "Ping" })
             {
@@ -126,13 +126,13 @@ public sealed class WGFeedbackBatch1218LastTest
 
         FixedPoint2 Operate(WGBiotype biotype)
         {
-            var surgeon = em.SpawnEntity("MobHuman", map.GridCoords);
-            var patient = em.SpawnEntity("MobReptilian", map.GridCoords);
+            var surgeon = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var patient = em.SpawnAttachedTo("MobReptilian", map.GridCoords);
             server.System<WGBiotypeSystem>().Apply(patient, biotype, server.ProtoMan.Index<SpeciesPrototype>("Reptilian"));
             var torso = server.System<SharedBodySystem>().GetBodyChildren(patient)
                 .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
             var before = em.GetComponent<DamageableComponent>(patient).TotalDamage;
-            var step = em.SpawnEntity("WGTestBareSurgeryStep", map.GridCoords);
+            var step = em.SpawnAttachedTo("WGTestBareSurgeryStep", map.GridCoords);
             var ev = new SurgeryStepEvent(surgeon, patient, torso, new List<EntityUid>(), step);
             em.EventBus.RaiseLocalEvent(step, ref ev);
             return em.GetComponent<DamageableComponent>(patient).TotalDamage - before;
@@ -151,9 +151,9 @@ public sealed class WGFeedbackBatch1218LastTest
 
         await server.WaitPost(() =>
         {
-            bath = em.SpawnEntity("MachineThermobath", map.GridCoords);
-            chemicals = em.SpawnEntity("WGMachineChemicalSilo", map.GridCoords);
-            parts = em.SpawnEntity("WGMachinePartsSilo", map.GridCoords);
+            bath = em.SpawnAttachedTo("MachineThermobath", map.GridCoords);
+            chemicals = em.SpawnAttachedTo("WGMachineChemicalSilo", map.GridCoords);
+            parts = em.SpawnAttachedTo("WGMachinePartsSilo", map.GridCoords);
         });
         await pair.RunTicksSync(2);
 
@@ -211,10 +211,10 @@ public sealed class WGFeedbackBatch1218LastTest
 
         await server.WaitAssertion(() =>
         {
-            npc = em.SpawnEntity("WGStrangerBeggar", map.GridCoords);
+            npc = em.SpawnAttachedTo("WGStrangerBeggar", map.GridCoords);
             var inventory = server.System<InventorySystem>();
             inventory.TryUnequip(npc, "outerClothing", silent: true, force: true);
-            clothes = em.SpawnEntity(worn, map.GridCoords);
+            clothes = em.SpawnAttachedTo(worn, map.GridCoords);
             Assert.That(inventory.TryEquip(npc, clothes, "outerClothing", silent: true, force: true), Is.True);
             if (played)
                 server.PlayerMan.SetAttachedEntity(pair.Player!, npc);

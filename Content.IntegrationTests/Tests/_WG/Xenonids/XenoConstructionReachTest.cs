@@ -66,11 +66,11 @@ public sealed class XenoConstructionReachTest
             for (var y = -2; y <= 2; y++)
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
 
-            hive = sEntities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            hive = sEntities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
             for (var x = -1; x <= 1; x++)
             for (var y = -1; y <= 1; y++)
             {
-                var weeds = sEntities.SpawnEntity("XenoWeeds", new EntityCoordinates(map.Grid, x + 0.5f, y + 0.5f));
+                var weeds = sEntities.SpawnAttachedTo("XenoWeeds", new EntityCoordinates(map.Grid, x + 0.5f, y + 0.5f));
                 sEntities.System<SharedXenoHiveSystem>().SetHive(weeds, hive);
             }
         });
@@ -80,7 +80,7 @@ public sealed class XenoConstructionReachTest
             EntityUid drone = default;
             await server.WaitPost(() =>
             {
-                drone = sEntities.SpawnEntity("WGTestXenoReachBuilder", new EntityCoordinates(map.Grid, dronePos));
+                drone = sEntities.SpawnAttachedTo("WGTestXenoReachBuilder", new EntityCoordinates(map.Grid, dronePos));
                 sEntities.System<SharedXenoHiveSystem>().SetHive(drone, hive);
                 var plasma = sEntities.GetComponent<XenoPlasmaComponent>(drone);
                 sEntities.System<XenoPlasmaSystem>().SetPlasma((drone, plasma), plasma.MaxPlasma);

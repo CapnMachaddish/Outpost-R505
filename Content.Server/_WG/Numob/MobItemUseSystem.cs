@@ -442,7 +442,7 @@ public sealed partial class MobItemUseSystem : EntitySystem
     private bool TryGetOuter(EntityUid item, [NotNullWhen(true)] out BaseContainer? container)
     {
         container = null;
-        return TryComp<TransformComponent>(item, out var xform)
+        return TryComp(item, out TransformComponent? xform)
             && _container.TryGetOuterContainer(item, xform, out container);
     }
 

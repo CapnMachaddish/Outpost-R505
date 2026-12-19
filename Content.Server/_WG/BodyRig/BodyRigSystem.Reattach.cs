@@ -202,7 +202,7 @@ public sealed partial class BodyRigSystem
         if (stock == null || !TryComp<BodyRigSocketsComponent>(limb, out var sockets))
             return;
 
-        var made = Spawn(stock.Id, Transform(limb).Coordinates);
+        var made = SpawnAttachedTo(stock.Id, Transform(limb).Coordinates);
         foreach (var socket in sockets.Open)
         {
             if (!TryComp<BodyPartComponent>(made, out var part)

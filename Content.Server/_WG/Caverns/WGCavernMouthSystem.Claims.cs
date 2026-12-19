@@ -657,7 +657,7 @@ public sealed partial class WGCavernMouthSystem
         if (ground.Comp.Shades.ContainsKey(index))
             return;
 
-        var shade = Spawn(context.Spec.Shade, _map.GridTileToLocal(ground.Owner, context.Ground.Comp2, index));
+        var shade = SpawnAttachedTo(context.Spec.Shade, _map.GridTileToLocal(ground.Owner, context.Ground.Comp2, index));
         var shaft = EnsureComp<WGCavernShaftComponent>(shade);
         shaft.Cavern = context.Cavern.ID;
         shaft.Air = WGCavernAirClassifier.Classify(_proto.Index(context.Cavern.Level).Atmosphere);
@@ -746,7 +746,7 @@ public sealed partial class WGCavernMouthSystem
     /// <summary>Spawns an entity on a tile and anchors it there.</summary>
     private EntityUid SpawnAnchored(EntProtoId proto, Entity<MapGridComponent> grid, Vector2i index)
     {
-        var uid = Spawn(proto, _map.GridTileToLocal(grid, grid.Comp, index));
+        var uid = SpawnAttachedTo(proto, _map.GridTileToLocal(grid, grid.Comp, index));
         var xform = Transform(uid);
 
         if (!xform.Anchored && !_transform.AnchorEntity((uid, xform), grid, index))

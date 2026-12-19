@@ -55,11 +55,11 @@ public sealed class NumobHiveTest
                     for (var y = 5; y <= 9; y++)
                     {
                         if (x is 11 or 15 || y is 5 or 9)
-                            entMan.SpawnEntity("WallSolid", NumobTestKit.Tile(map, x, y));
+                            entMan.SpawnAttachedTo("WallSolid", NumobTestKit.Tile(map, x, y));
                     }
                 }
 
-                hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 13, 7));
+                hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 13, 7));
                 for (var i = 0; i < Bodies; i++)
                 {
                     bodies[i] = NumobTestKit.Mob(entMan, Body, NumobTestKit.Tile(map, 1 + i, 2), awake: true);

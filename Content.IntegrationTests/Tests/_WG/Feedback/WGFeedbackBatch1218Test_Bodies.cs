@@ -44,7 +44,7 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var bodies = SEntMan.System<SharedBodySystem>();
             head = bodies.GetBodyChildrenOfType(human, BodyPartType.Head).Single().Id;
             eyes = bodies.GetPartOrgans(head).Single(organ => SEntMan.HasComponent<EyesComponent>(organ.Id)).Id;
@@ -74,7 +74,7 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
     {
         var map = await CreateTestMap();
         EntityUid mob = default;
-        await Server.WaitPost(() => mob = SEntMan.SpawnEntity(species, map.GridCoords));
+        await Server.WaitPost(() => mob = SEntMan.SpawnAttachedTo(species, map.GridCoords));
         await RunSeconds(1.5f);
         await Server.WaitAssertion(() =>
             Assert.That(SEntMan.HasComponent<TemporaryBlindnessComponent>(mob), Is.False, $"{species} spawned blind."));
@@ -117,7 +117,7 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             (human, wall, nest) = SpawnNested(map.GridCoords);
-            bag = SEntMan.SpawnEntity("BodyBag", map.GridCoords);
+            bag = SEntMan.SpawnAttachedTo("BodyBag", map.GridCoords);
             Assert.That(SEntMan.System<EntityStorageSystem>().Insert(human, bag), "The host didn't go in the bag.");
         });
         await RunTicksSync(5);
@@ -145,10 +145,10 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            door = SEntMan.SpawnEntity("DoorXenoResin", map.GridCoords);
-            airlock = SEntMan.SpawnEntity("AirlockShuttle", map.GridCoords);
-            drone = SEntMan.SpawnEntity("CMXenoDrone", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            door = SEntMan.SpawnAttachedTo("DoorXenoResin", map.GridCoords);
+            airlock = SEntMan.SpawnAttachedTo("AirlockShuttle", map.GridCoords);
+            drone = SEntMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var ship = map.Grid.Owner;
             SEntMan.System<WGShipAccessServerSystem>().SetLocked((ship, SEntMan.EnsureComponent<WGShipAccessComponent>(ship)), true);
         });
@@ -175,7 +175,7 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity(target, map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo(target, map.GridCoords);
             var origin = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(map.GridCoords.Offset(new Vector2(-1f, 0f)));
             SEntMan.System<RMCSizeStunSystem>().KnockBack(uid, origin, 2f, 2f, 10f);
             Assert.That(SEntMan.HasComponent<ThrownItemComponent>(uid), Is.EqualTo(thrown));
@@ -192,7 +192,7 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var uid = SEntMan.SpawnEntity(nuke, map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo(nuke, map.GridCoords);
             Assert.That(SEntMan.System<SharedXenoAcidSystem>().TryGetCorrodible(uid, out _), Is.False, $"Acid melts {nuke}.");
         });
     }
@@ -205,10 +205,10 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var zombie = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var egg = SEntMan.SpawnEntity("WGXenoEggWild", map.GridCoords);
-            var parasite = SEntMan.SpawnEntity("CMXenoParasite", map.GridCoords);
+            var human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var zombie = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var egg = SEntMan.SpawnAttachedTo("WGXenoEggWild", map.GridCoords);
+            var parasite = SEntMan.SpawnAttachedTo("CMXenoParasite", map.GridCoords);
             SEntMan.System<ZombieSystem>().ZombifyEntity(zombie);
 
             bool Opens(EntityUid tripper)
@@ -236,9 +236,9 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             SEntMan.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(3, 0), map.Tile.Tile);
-            var shooter = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
-            var uid = SEntMan.SpawnEntity(target, new EntityCoordinates(map.Grid, 3.5f, 0.5f));
-            var beam = SEntMan.SpawnEntity("RedHeavyLaser", map.GridCoords);
+            var shooter = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            var uid = SEntMan.SpawnAttachedTo(target, new EntityCoordinates(map.Grid, 3.5f, 0.5f));
+            var beam = SEntMan.SpawnAttachedTo("RedHeavyLaser", map.GridCoords);
 
             var ev = new HitscanTraceEvent
             {
@@ -257,8 +257,8 @@ public sealed class WGFeedbackBatch1218BodiesTest : WolfmedGameTest
     /// <summary>A human in a nest on a resin wall, put together as the nesting do-after does it.</summary>
     private (EntityUid Human, EntityUid Wall, EntityUid Nest) SpawnNested(EntityCoordinates coords)
     {
-        var human = SEntMan.SpawnEntity("MobHuman", coords);
-        var wall = SEntMan.SpawnEntity("WallXenoResin", coords);
+        var human = SEntMan.SpawnAttachedTo("MobHuman", coords);
+        var wall = SEntMan.SpawnAttachedTo("WallXenoResin", coords);
         var nest = SEntMan.SpawnAttachedTo("XenoNest", new EntityCoordinates(wall, new Vector2(0f, -0.52f)));
 
         var nestComp = SEntMan.EnsureComponent<XenoNestComponent>(nest);

@@ -477,7 +477,7 @@ public sealed partial class WGGroundCoverSystem
 
     private EntityUid? WaterAt(Entity<MapGridComponent> grid, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid, grid, tile);
+        var anchored = _map.GetAnchoredEntities(grid, grid, tile);
         while (anchored.MoveNext(out var ent))
         {
             if (HasComp<WGFreezableWaterComponent>(ent.Value))

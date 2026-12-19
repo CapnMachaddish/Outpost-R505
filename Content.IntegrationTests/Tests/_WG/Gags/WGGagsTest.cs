@@ -102,7 +102,7 @@ public sealed class WGGagsTest
             loadout.SetWGGagsColors(group, loadoutProto.ID, new List<Color> { Picked.WithAlpha(0.2f) });
             equalAfter = loadout.Equals(copy);
 
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             spawning.EquipRoleLoadout(mob, loadout, role);
 
             foreach (var slot in loadoutProto.Equipment.Keys)
@@ -140,10 +140,10 @@ public sealed class WGGagsTest
         await server.WaitAssertion(() =>
         {
             var coordinates = map.GridCoords;
-            var vendor = entMan.SpawnEntity("VendingMachineClothing", coordinates);
-            var otherVendor = entMan.SpawnEntity("VendingMachineTheater", coordinates);
-            var user = entMan.SpawnEntity("MobHuman", coordinates);
-            var item = entMan.SpawnEntity(itemId, coordinates);
+            var vendor = entMan.SpawnAttachedTo("VendingMachineClothing", coordinates);
+            var otherVendor = entMan.SpawnAttachedTo("VendingMachineTheater", coordinates);
+            var user = entMan.SpawnAttachedTo("MobHuman", coordinates);
+            var item = entMan.SpawnAttachedTo(itemId, coordinates);
             var vendorComponent = entMan.GetComponent<VendingMachineComponent>(vendor);
             var originalAmount = vendorComponent.Inventory[itemId].Amount;
 
@@ -172,7 +172,7 @@ public sealed class WGGagsTest
 
             var containers = entMan.System<SharedContainerSystem>();
             var pockets = entMan.GetComponent<StorageComponent>(item).Container;
-            var pen = entMan.SpawnEntity("Pen", coordinates);
+            var pen = entMan.SpawnAttachedTo("Pen", coordinates);
             Assert.That(containers.Insert(pen, pockets), Is.True);
 
             var fullPockets = new AfterInteractUsingEvent(user, item, vendor, coordinates, true);
@@ -197,7 +197,7 @@ public sealed class WGGagsTest
                 Assert.That(vendorComponent.Inventory[itemId].Amount, Is.EqualTo(originalAmount + 1));
             });
 
-            var repurchased = entMan.SpawnEntity(itemId, coordinates);
+            var repurchased = entMan.SpawnAttachedTo(itemId, coordinates);
             Assert.That(entMan.GetComponent<WGGagsComponent>(repurchased).Colors, Is.EqualTo(defaults),
                 "A later customer should receive a fresh item and choose new colours.");
         });
@@ -229,7 +229,7 @@ public sealed class WGGagsTest
 
             foreach (var proto in protos)
             {
-                var uid = entMan.SpawnEntity(proto.ID, MapCoordinates.Nullspace);
+                var uid = entMan.Spawn(proto.ID, MapCoordinates.Nullspace);
                 count++;
                 if (!entMan.TryGetComponent<WGGagsComponent>(uid, out var gags))
                 {

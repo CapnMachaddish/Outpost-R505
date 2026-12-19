@@ -18,7 +18,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// Builds the health analyzer's conditions readout: drug levels and the reagents raising them, status effects a
 /// reagent, high, crash or withdrawal is holding, crashes, and dependence, each with what clears it.
 /// </summary>
-public sealed class WGAnalyzerConditionsSystem : EntitySystem
+public sealed partial class WGAnalyzerConditionsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

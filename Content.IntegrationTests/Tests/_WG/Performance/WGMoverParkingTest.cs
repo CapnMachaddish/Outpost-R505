@@ -30,7 +30,7 @@ public sealed class WGMoverParkingTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
         });
         await server.WaitRunTicks(5);
 
@@ -77,7 +77,7 @@ public sealed class WGMoverParkingTest
         EntityUid driver = default;
         await server.WaitPost(() =>
         {
-            driver = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(2.5f, 0.5f)));
+            driver = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new Vector2(2.5f, 0.5f)));
             mover.SetRelay(driver, mob);
         });
         await server.WaitRunTicks(1);

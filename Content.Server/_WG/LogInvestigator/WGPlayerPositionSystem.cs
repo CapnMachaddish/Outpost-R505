@@ -16,7 +16,7 @@ namespace Content.Server._WG.LogInvestigator;
 /// Samples where every player's body is every few seconds and stores it, so the investigator can say who was near an
 /// event even when they never appear in its logs. The rows are pruned with the admin logs, outside the game.
 /// </summary>
-public sealed class WGPlayerPositionSystem : EntitySystem
+public sealed partial class WGPlayerPositionSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _players = default!;

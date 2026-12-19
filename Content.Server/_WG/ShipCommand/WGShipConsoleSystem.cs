@@ -28,7 +28,7 @@ namespace Content.Server._WG.ShipCommand;
 /// log is for the owner and admins. Every change goes through the same system call the commands use, so it is logged
 /// the same way.
 /// </summary>
-public sealed class WGShipConsoleSystem : EntitySystem
+public sealed partial class WGShipConsoleSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;

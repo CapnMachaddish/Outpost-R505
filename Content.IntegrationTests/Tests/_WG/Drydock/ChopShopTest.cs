@@ -39,7 +39,7 @@ public sealed class ChopShopTest
         var yard = MobileDrydockTest.SpawnMobileYard(pair, map);
         var at = em.GetComponent<TransformComponent>(yard.Console).Coordinates;
         em.DeleteEntity(yard.Console);
-        var console = em.SpawnEntity("WGComputerChopShop", at);
+        var console = em.SpawnAttachedTo("WGComputerChopShop", at);
         DrydockTest.LinkCrane(pair, console, yard.Crane);
 
         var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
@@ -93,7 +93,7 @@ public sealed class ChopShopTest
             yard = em.GetComponent<TransformComponent>(console).GridUid!.Value;
             em.AddComponent<VesselComponent>(ship).VesselId = "Guppy";
             expected = (int) (server.ProtoMan.Index<VesselPrototype>(GuppyProto).Price * 0.8);
-            actor = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+            actor = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
         });
 
         await MobileDrydockTest.WaitForCranePower(pair, crane);
@@ -168,7 +168,7 @@ public sealed class ChopShopTest
             yard = em.GetComponent<TransformComponent>(console).GridUid!.Value;
             em.AddComponent<VesselComponent>(ship).VesselId = "Guppy";
             expected = (int) (server.ProtoMan.Index<VesselPrototype>(GuppyProto).Price * 0.8);
-            actor = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+            actor = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
             berthed = xforms.GetWorldPosition(ship);
         });
 
@@ -233,9 +233,9 @@ public sealed class ChopShopTest
 
         await server.WaitAssertion(() =>
         {
-            var console = em.SpawnEntity("WGComputerChopShop", new MapCoordinates(0, 0, map.MapId));
+            var console = em.Spawn("WGComputerChopShop", new MapCoordinates(0, 0, map.MapId));
             var chop = em.GetComponent<WGDrydockChopShopComponent>(console);
-            var breaker = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+            var breaker = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
             server.System<MetaDataSystem>().SetEntityName(breaker, "Jo Breaker");
 
             var deeded = DrydockTest.CreateShip(pair, map.MapId, new Vector2(100f, 0f));
@@ -286,7 +286,7 @@ public sealed class ChopShopTest
 
             EntityUid Breaker(string faction)
             {
-                var mob = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+                var mob = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
                 em.EnsureComponent<CompanyComponent>(mob).CompanyName = faction;
                 return mob;
             }
@@ -315,7 +315,7 @@ public sealed class ChopShopTest
     {
         var em = pair.Server.EntMan;
         var ship = DrydockTest.CreateShip(pair, map, new Vector2(-100f, 0f));
-        var encounter = em.SpawnEntity(null, new MapCoordinates(0, 0, map));
+        var encounter = em.Spawn(null, new MapCoordinates(0, 0, map));
         var comp = em.AddComponent<WGEncounterComponent>(encounter);
         comp.Prototype = prototype;
         comp.Ships[key] = new WGEncounterShipState { Grid = ship, Derelict = derelict };
@@ -346,7 +346,7 @@ public sealed class ChopShopTest
             var ship = spawned!.Value;
             Assert.That(em.HasComponent<StationMemberComponent>(ship), "The spawned vessel should be a station member.");
 
-            var console = em.SpawnEntity("WGComputerChopShop", new MapCoordinates(0, 0, map.MapId));
+            var console = em.Spawn("WGComputerChopShop", new MapCoordinates(0, 0, map.MapId));
             var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
             Assert.That(drydock.BreakRefusal(console, comp, ship), Is.Null, "An ownerless spawned vessel should be breakable.");
 

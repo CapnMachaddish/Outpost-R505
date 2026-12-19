@@ -14,7 +14,7 @@ namespace Content.Shared._WG.Augments;
 /// Decides whether a raised hand shield covers a hit, on both sides, so a shooter's client stops its predicted shot at
 /// the shield instead of showing a hit the server will refuse.
 /// </summary>
-public abstract class SharedWGHandShieldSystem : EntitySystem
+public abstract partial class SharedWGHandShieldSystem : EntitySystem
 {
     [Dependency] private WGEnergyShieldSystem _energyShield = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;

@@ -42,7 +42,7 @@ public sealed class ShadekinAugmentNightVisionTest
         Color own = default;
         await server.WaitPost(() =>
         {
-            body = entities.SpawnEntity("MobShadekin", map.GridCoords);
+            body = entities.SpawnAttachedTo("MobShadekin", map.GridCoords);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Shadekin").WithAugments(
                 new Dictionary<WGAugmentPlace, WGAugmentChoice> { [WGAugmentSlot.Eyes] = new("WGAugmentThermalTintEyes", null) });
             var ev = new WGApplyAugmentsEvent(profile);
@@ -61,7 +61,7 @@ public sealed class ShadekinAugmentNightVisionTest
         await server.WaitPost(() =>
             entities.EventBus.RaiseLocalEvent(body, new WGCycleThermalTintEvent { Performer = body }));
         var light = EntityUid.Invalid;
-        await server.WaitPost(() => light = entities.SpawnEntity("WGShadekinAugmentTestLight", map.GridCoords));
+        await server.WaitPost(() => light = entities.SpawnAttachedTo("WGShadekinAugmentTestLight", map.GridCoords));
         await server.WaitRunTicks(UpdateTicks);
         await server.WaitAssertion(() =>
         {

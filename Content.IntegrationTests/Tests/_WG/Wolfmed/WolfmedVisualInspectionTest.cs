@@ -82,8 +82,8 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Wound(entities, arm, "SlashWound", 30);
 
@@ -97,7 +97,7 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
                 Assert.That(Look(entities, body, body), Does.Contain(cut));
             });
 
-            var uniform = entities.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            var uniform = entities.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(entities.System<InventorySystem>().TryEquip(body, uniform, "jumpsuit", true, true), Is.True);
 
             Assert.Multiple(() =>
@@ -124,12 +124,12 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Bleed(entities, Wound(entities, arm, "SlashWound", 30), 2f);
 
-            var uniform = entities.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            var uniform = entities.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(entities.System<InventorySystem>().TryEquip(body, uniform, "jumpsuit", true, true), Is.True);
 
             Assert.Multiple(() =>
@@ -153,10 +153,10 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
-            var uniform = entities.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            var uniform = entities.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(entities.System<InventorySystem>().TryEquip(body, uniform, "jumpsuit", true, true), Is.True);
 
             // Hairline: stage 12 in BoneFractureWound's own table.
@@ -198,8 +198,8 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var torso = Part(entities, body, BodyPartType.Torso, BodyPartSymmetry.None);
             var head = Part(entities, body, BodyPartType.Head, BodyPartSymmetry.None);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
@@ -239,8 +239,8 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var leg = Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Left);
 
@@ -254,7 +254,7 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
             // Comminuted at 60 Blunt, which is what the splint needs before it will go on.
             entities.System<DamageableSystem>()
                 .TryChangeDamage(body, Blunt(60), origin: null, targetPart: TargetBodyPart.LeftLeg);
-            var splint = entities.SpawnEntity("WGWolfmedSplint", map.GridCoords);
+            var splint = entities.SpawnAttachedTo("WGWolfmedSplint", map.GridCoords);
             Assert.That(entities.System<WolfmedSplintSystem>()
                 .TryApply((splint, entities.GetComponent<WolfmedSplintComponent>(splint)), body, leg, medic), Is.True);
 
@@ -284,8 +284,8 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Wound(entities, Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left),
                 "WGWolfmedLodgedRoundWound", 10);
             Wound(entities, Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Right),
@@ -318,7 +318,7 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             var wound = Bleed(entities, Wound(entities, arm, "SlashWound", 30), 2f);
             entities.GetComponent<WoundBleedingComponent>(wound).Treatment = BleedingTreatment.Bandaged;
@@ -345,8 +345,8 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var machine = entities.SpawnEntity("MobIPC", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, machine, BodyPartType.Arm, BodyPartSymmetry.Left);
             Bleed(entities, Wound(entities, arm, "WGWolfmedBreachWound", 10), 2f);
 
@@ -375,8 +375,8 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Wound(entities, Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left), "SlashWound", 30);
             Wound(entities, Part(entities, body, BodyPartType.Leg, BodyPartSymmetry.Right),
                 "WGWolfmedDislocationWound", 10);
@@ -419,12 +419,12 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             var s = new WolfmedScenario(entities);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var sedated = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var pale = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var weak = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var faint = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var machine = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var sedated = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var pale = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var weak = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var faint = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var machine = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             Assert.That(Look(entities, sedated, medic), Does.Not.Contain("breathing").And.Not.Contain("pulse"),
                 "a healthy patient already read as short of breath or pulse.");
@@ -607,8 +607,8 @@ public sealed class WolfmedVisualInspectionTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var medic = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var medic = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var arm = Part(entities, body, BodyPartType.Arm, BodyPartSymmetry.Left);
             Bleed(entities, Wound(entities, arm, "SlashWound", 40), 2f);
             Wound(entities, arm, "WGWolfmedShrapnelWound", 10);

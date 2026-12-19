@@ -6,7 +6,7 @@ namespace Content.Client._WG.TitleScreen;
 
 /// <summary>Keeps the server's shift status and test merges, and writes the shift details into the window title.</summary>
 /// <remarks>The title is rebuilt each minute for the shift clock.</remarks>
-public sealed class WGTitleScreenSystem : EntitySystem
+public sealed partial class WGTitleScreenSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private TitleWindowManager _titleWindow = default!;

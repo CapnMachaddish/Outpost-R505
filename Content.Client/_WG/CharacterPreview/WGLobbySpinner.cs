@@ -12,7 +12,7 @@ namespace Content.Client._WG.CharacterPreview;
 /// slowly on its own. A fast fling always comes to rest facing the player.
 /// </summary>
 /// <remarks>The heading is counted in quarter turns, positive towards the character's right, south at 0.</remarks>
-public sealed class WGLobbySpinner : Control
+public sealed partial class WGLobbySpinner : Control
 {
     [Dependency] private IConfigurationManager _cfg = default!;
 

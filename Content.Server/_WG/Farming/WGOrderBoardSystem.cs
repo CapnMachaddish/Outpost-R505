@@ -39,7 +39,7 @@ public sealed class WGPostedOrder
 }
 
 /// <summary>Posts <c>wgFarmOrder</c> orders on boards and pays for goods handed in.</summary>
-public sealed class WGOrderBoardSystem : EntitySystem
+public sealed partial class WGOrderBoardSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

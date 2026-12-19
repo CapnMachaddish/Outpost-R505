@@ -41,8 +41,8 @@ public sealed class WGDurasteelWallTest
             {
                 foreach (var (plastitaniumId, durasteelId) in Pairs)
                 {
-                    var plastitanium = em.SpawnEntity(plastitaniumId, map.MapCoords);
-                    var durasteel = em.SpawnEntity(durasteelId, map.MapCoords);
+                    var plastitanium = em.Spawn(plastitaniumId, map.MapCoords);
+                    var durasteel = em.Spawn(durasteelId, map.MapCoords);
                     Assert.That(destructible.TryGetDestroyedAt(plastitanium, out var plastitaniumAt), plastitaniumId);
                     Assert.That(destructible.TryGetDestroyedAt(durasteel, out var durasteelAt), durasteelId);
                     Assert.That(durasteelAt!.Value.Float(), Is.EqualTo(plastitaniumAt!.Value.Float() * 5f / 3f).Within(5f),

@@ -100,7 +100,7 @@ public sealed class MobileDrydockBerthTest
         await server.WaitAssertion(() =>
         {
             (host, crane, console, ship) = SpawnScene(pair, map.MapId, againstCrane);
-            mob = em.SpawnEntity("MobHuman", new EntityCoordinates(host, 4.5f, 0.5f));
+            mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(host, 4.5f, 0.5f));
             Assert.That(ui.TryOpenUi(console, WGDrydockConsoleUiKey.Key, mob), Is.True, "The mob should open the console.");
         });
 

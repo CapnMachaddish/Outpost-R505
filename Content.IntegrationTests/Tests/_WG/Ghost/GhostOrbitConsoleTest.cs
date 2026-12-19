@@ -30,8 +30,8 @@ public sealed class GhostOrbitConsoleTest
         await server.WaitPost(() =>
         {
             console = SpawnConsole(entities, map.GridCoords);
-            user = entities.SpawnEntity("MobHuman", map.GridCoords);
-            ghost = entities.SpawnEntity("MobObserver", map.GridCoords);
+            user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            ghost = entities.SpawnAttachedTo("MobObserver", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, ghost);
             entities.System<FollowerSystem>().StartFollowingEntity(ghost, user);
         });
@@ -74,9 +74,9 @@ public sealed class GhostOrbitConsoleTest
         await server.WaitPost(() =>
         {
             console = SpawnConsole(entities, map.GridCoords);
-            user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, user);
-            ghost = entities.SpawnEntity("MobObserver", map.GridCoords);
+            ghost = entities.SpawnAttachedTo("MobObserver", map.GridCoords);
             entities.System<FollowerSystem>().StartFollowingEntity(ghost, user);
         });
         await pair.RunTicksSync(10);
@@ -90,7 +90,7 @@ public sealed class GhostOrbitConsoleTest
 
     private static EntityUid SpawnConsole(IEntityManager entities, EntityCoordinates coords)
     {
-        var console = entities.SpawnEntity(ConsoleProto, coords);
+        var console = entities.SpawnAttachedTo(ConsoleProto, coords);
         entities.System<SharedPowerReceiverSystem>().SetNeedsPower(console, false);
         return console;
     }

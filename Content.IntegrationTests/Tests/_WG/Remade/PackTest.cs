@@ -42,7 +42,7 @@ public sealed class PackTest
         IEntityManager entMan, IGameTiming timing, TestMapData map, int row)
     {
         var slasher = NumobTestKit.Mob(entMan, Slasher, NumobTestKit.Tile(map, 2, row), awake: true);
-        var prey = entMan.SpawnEntity("MobCarp", NumobTestKit.Tile(map, 10, row));
+        var prey = entMan.SpawnAttachedTo("MobCarp", NumobTestKit.Tile(map, 10, row));
         // The prey only stands where the test puts it, facing the way the test turns it.
         if (entMan.TryGetComponent<HTNComponent>(prey, out var preyHtn))
         {
@@ -116,7 +116,7 @@ public sealed class PackTest
         await server.WaitAssertion(() =>
         {
             NumobTestKit.Floor(pair, map, 12, 6);
-            var prey = entMan.SpawnEntity("MobCarp", NumobTestKit.Tile(map, 6, 3));
+            var prey = entMan.SpawnAttachedTo("MobCarp", NumobTestKit.Tile(map, 6, 3));
             var pack = new List<EntityUid>();
             foreach (var (x, y) in new[] { (5, 3), (7, 3), (6, 4), (6, 2), (4, 3) })
             {
@@ -280,7 +280,7 @@ public sealed class PackTest
             {
                 NumobTestKit.Floor(pair, map, 30, 14);
                 var hider = Lurker(entMan, timing, map, 2);
-                var victim = entMan.SpawnEntity("MobCarp", NumobTestKit.Tile(map, 6, 8));
+                var victim = entMan.SpawnAttachedTo("MobCarp", NumobTestKit.Tile(map, 6, 8));
                 var holder = NumobTestKit.Mob(entMan, Slasher, NumobTestKit.Tile(map, 7, 8), awake: true);
                 // Out of reach of the call.
                 var far = NumobTestKit.Mob(entMan, Slasher, NumobTestKit.Tile(map, 29, 13), awake: true);

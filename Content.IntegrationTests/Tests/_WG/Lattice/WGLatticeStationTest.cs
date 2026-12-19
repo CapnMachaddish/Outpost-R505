@@ -90,7 +90,7 @@ public sealed class WGLatticeStationTest
             entities.DeleteEntity(stations[1]);
             entities.DeleteEntity(entities.GetComponent<WGLatticeAnchorStationComponent>(stations[2]).Core);
 
-            relay = entities.SpawnEntity("WGLatticeRelayAnchor", map.GridCoords);
+            relay = entities.SpawnAttachedTo("WGLatticeRelayAnchor", map.GridCoords);
             entities.GetComponent<ApcPowerReceiverComponent>(relay).NeedsPower = false;
             entities.GetComponent<WGLatticeRelayComponent>(relay).SettleSeconds = 1f;
             Assert.That(entities.GetComponent<WGLatticeRelayComponent>(relay).Fuel, Is.Zero, "a new relay came fuelled.");
@@ -204,7 +204,7 @@ public sealed class WGLatticeStationTest
             // Just inside the edge on either side, off the station's deck.
             var matrix = transform.GetWorldMatrix(station);
             var personAt = System.Numerics.Vector2.Transform(centre + new System.Numerics.Vector2(radii.X * 0.9f, 0f), matrix);
-            person = entities.SpawnEntity("MobHuman", new MapCoordinates(personAt, map.MapId));
+            person = entities.Spawn("MobHuman", new MapCoordinates(personAt, map.MapId));
 
             var grid = maps.CreateGridEntity(map.MapId);
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, new Tile(server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId));
@@ -259,7 +259,7 @@ public sealed class WGLatticeStationTest
             {
                 var spire = transform.GetWorldPosition(spireUid);
                 var at = spire + System.Numerics.Vector2.Normalize(core - spire) * 2.5f;
-                boarders.Add(entities.SpawnEntity("MobHuman", new MapCoordinates(at, map.MapId)));
+                boarders.Add(entities.Spawn("MobHuman", new MapCoordinates(at, map.MapId)));
             }
 
             var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
@@ -321,7 +321,7 @@ public sealed class WGLatticeStationTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, new Tile(server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId));
             transform.SetWorldPosition(grid.Owner, transform.GetWorldPosition(station) + new System.Numerics.Vector2(400f, 0f));
             attacker = grid.Owner;
-            crewman = entities.SpawnEntity("MobHuman", new EntityCoordinates(attacker, new System.Numerics.Vector2(0.5f, 0.5f)));
+            crewman = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(attacker, new System.Numerics.Vector2(0.5f, 0.5f)));
             // A player aboard the attacking ship, so it counts as crewed whatever the NPCs do.
             var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
             players.SetAttachedEntity(players.Sessions.Single(), crewman, force: true);
@@ -411,7 +411,7 @@ public sealed class WGLatticeStationTest
                             && entities.HasComponent<Content.Shared.Construction.Components.AnchorableComponent>(h.Owner));
             Assert.That(loose, Is.Zero, "a station hardpoint can still be unwrenched.");
 
-            vandal = entities.SpawnEntity("MobHuman", new MapCoordinates(transform.GetWorldPosition(station) + new System.Numerics.Vector2(60f, 0f), map.MapId));
+            vandal = entities.Spawn("MobHuman", new MapCoordinates(transform.GetWorldPosition(station) + new System.Numerics.Vector2(60f, 0f), map.MapId));
             var damage = new Content.Shared.Damage.DamageSpecifier(
                 server.ResolveDependency<Robust.Shared.Prototypes.IPrototypeManager>().Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Blunt"), 5);
             entities.System<Content.Shared.Damage.DamageableSystem>().TryChangeDamage(part, damage, ignoreResistances: true, origin: vandal);
@@ -463,7 +463,7 @@ public sealed class WGLatticeStationTest
                 maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), plating);
             transform.SetWorldPosition(grid.Owner, transform.GetWorldPosition(station) + new System.Numerics.Vector2(600f, 0f));
             ship = grid.Owner;
-            crewman = entities.SpawnEntity("MobHuman", new EntityCoordinates(ship, new System.Numerics.Vector2(0.5f, 0.5f)));
+            crewman = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, new System.Numerics.Vector2(0.5f, 0.5f)));
             var players = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
             players.SetAttachedEntity(players.Sessions.Single(), crewman, force: true);
         });
@@ -473,7 +473,7 @@ public sealed class WGLatticeStationTest
         {
             Assert.That(Bolts(entities), Is.Zero, "the lances fired on a ship carrying no Scion.");
             Assert.That(entities.GetComponent<WGLatticeAnchorStationComponent>(station).ScionTarget, Is.Null);
-            scion = entities.SpawnEntity("WGMonolithScion", new EntityCoordinates(ship, new System.Numerics.Vector2(2.5f, 2.5f)));
+            scion = entities.SpawnAttachedTo("WGMonolithScion", new EntityCoordinates(ship, new System.Numerics.Vector2(2.5f, 2.5f)));
             entities.RemoveComponent<Content.Server._WG.Remade.Director.WGRemadeDirectorComponent>(scion);
         });
 

@@ -147,7 +147,7 @@ public sealed partial class WGCompanyTest
                 ticker.SetGamePreset("Sandbox");
                 ticker.StartRound(force: true);
                 if (!server.System<SectorServiceSystem>().GetServiceEntity().Valid)
-                    em.AddComponent<StationSectorServiceHostComponent>(em.SpawnEntity(null, MapCoordinates.Nullspace));
+                    em.AddComponent<StationSectorServiceHostComponent>(em.Spawn(null, MapCoordinates.Nullspace));
             });
             state = await Send(new(WGCompanyAction.Launch) { CompanyId = id.Value, LicenceId = licence });
             Assert.That(state.Own!.Licences.Single().Launched, Is.True, state.Message);
@@ -212,7 +212,7 @@ public sealed partial class WGCompanyTest
                 Assert.That(ownerCard.Comp.LocalizedJobTitle, Is.EqualTo(ownerRank), "A member in the overflow job shows their rank, not Vagrant.");
 
                 // Breaking it or stripping it for sale pays nothing.
-                var console = em.SpawnEntity(null, MapCoordinates.Nullspace);
+                var console = em.Spawn(null, MapCoordinates.Nullspace);
                 var drydock = em.AddComponent<WGDrydockConsoleComponent>(console);
                 Assert.That(server.System<WGDrydockSystem>().BreakRefusal(console, drydock, grid), Is.Not.Null);
                 em.DeleteEntity(console);
@@ -227,7 +227,7 @@ public sealed partial class WGCompanyTest
                     Assert.That(pricing.GetPrice(uid, includeContents: false), Is.Zero, $"{em.ToPrettyString(uid)} sells for nothing.");
                 }
                 Assert.That(properties, Is.GreaterThan(10));
-                var loose = em.SpawnEntity("SheetSteel", new EntityCoordinates(grid, default));
+                var loose = em.SpawnAttachedTo("SheetSteel", new EntityCoordinates(grid, default));
                 Assert.That(pricing.GetPrice(loose), Is.GreaterThan(0), "Things brought aboard later keep their value.");
             });
             state = await Send(new(WGCompanyAction.Launch) { CompanyId = id.Value, LicenceId = licence });

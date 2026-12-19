@@ -12,7 +12,7 @@ namespace Content.Client._WG.Contracts.Admin;
 
 /// <summary>The admin contracts window: character standing, favours and stories; board offers; sector events.</summary>
 [UsedImplicitly]
-public sealed class WGContractAdminWindow : DefaultWindow
+public sealed partial class WGContractAdminWindow : DefaultWindow
 {
     [Dependency] private IEntityManager _entities = default!;
 

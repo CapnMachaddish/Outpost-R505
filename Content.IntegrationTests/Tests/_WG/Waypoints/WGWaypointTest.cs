@@ -45,8 +45,8 @@ public sealed class WGWaypointTest
         await pair.Server.WaitAssertion(() =>
         {
             var system = entities.System<WGWaypointSystem>();
-            var scanner = entities.SpawnEntity("ComputerRadar", map.GridCoords);
-            var floating = entities.SpawnEntity(null, new MapCoordinates(new Vector2(500, 500), map.MapId));
+            var scanner = entities.SpawnAttachedTo("ComputerRadar", map.GridCoords);
+            var floating = entities.Spawn(null, new MapCoordinates(new Vector2(500, 500), map.MapId));
 
             Assert.That(system.TryAdd(floating, "Lost", Vector2.One), Is.False, "No grid means nowhere to keep it.");
             Assert.That(system.TryAdd(scanner, "Bad", new Vector2(float.NaN, 0)), Is.False);
@@ -111,8 +111,8 @@ public sealed class WGWaypointTest
         EntityUid console = default, actor = default;
         await pair.Server.WaitAssertion(() =>
         {
-            console = entities.SpawnEntity("ComputerShuttle", map.GridCoords);
-            actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            console = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             // An unpowered helm's planner would fail the move and clear the target before it can be read.
             entities.GetComponent<HTNComponent>(console).Enabled = false;
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
@@ -207,8 +207,8 @@ public sealed class WGWaypointTest
         EntityUid scanner = default, actor = default;
         await pair.Server.WaitAssertion(() =>
         {
-            scanner = entities.SpawnEntity("ComputerRadar", map.GridCoords);
-            actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            scanner = entities.SpawnAttachedTo("ComputerRadar", map.GridCoords);
+            actor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
             entities.System<WGWaypointSystem>().TryAdd(scanner, "Rally", new Vector2(1, 2));
             entities.System<SharedUserInterfaceSystem>().OpenUi(scanner, RadarConsoleUiKey.Key, actor);
@@ -271,11 +271,11 @@ public sealed class WGWaypointTest
                 maps.SetTile(grid, map.Grid.Comp, new Vector2i(x, y), plating);
             entities.EnsureComponent<ShuttleComponent>(grid);
             foreach (var (position, rotation) in new[] { (new Vector2(0.5f, 3.5f), 0), (new Vector2(0.5f, -2.5f), 180), (new Vector2(3.5f, 0.5f), 270), (new Vector2(-2.5f, 0.5f), 90) })
-                transforms.SetLocalRotation(entities.SpawnEntity("DebugThruster", new EntityCoordinates(grid, position)), Angle.FromDegrees(rotation));
-            entities.SpawnEntity("DebugGyroscope", new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
-            console = entities.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+                transforms.SetLocalRotation(entities.SpawnAttachedTo("DebugThruster", new EntityCoordinates(grid, position)), Angle.FromDegrees(rotation));
+            entities.SpawnAttachedTo("DebugGyroscope", new EntityCoordinates(grid, new Vector2(1.5f, 1.5f)));
+            console = entities.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             entities.RemoveComponent<ApcPowerReceiverComponent>(console);
-            actor = entities.SpawnEntity(ghost ? "AdminObserver" : "MobHuman", new EntityCoordinates(grid, new Vector2(-0.5f, 0.5f)));
+            actor = entities.SpawnAttachedTo(ghost ? "AdminObserver" : "MobHuman", new EntityCoordinates(grid, new Vector2(-0.5f, 0.5f)));
             pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
             start = transforms.GetWorldPosition(grid);
         });

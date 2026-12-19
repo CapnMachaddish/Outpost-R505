@@ -39,8 +39,8 @@ public sealed class XenoWeedsTest
 
         await server.WaitPost(() =>
         {
-            hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            otherHive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            otherHive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
 
             // One weeds tile per mob so the contacts don't overlap.
             Weeds(0, hive);
@@ -100,14 +100,14 @@ public sealed class XenoWeedsTest
 
         void Weeds(int x, EntityUid? weedHive)
         {
-            var weeds = entities.SpawnEntity("XenoWeeds", new EntityCoordinates(map.Grid, x + 0.5f, 0.5f));
+            var weeds = entities.SpawnAttachedTo("XenoWeeds", new EntityCoordinates(map.Grid, x + 0.5f, 0.5f));
             if (weedHive != null)
                 hives.SetHive(weeds, weedHive);
         }
 
         EntityUid Mob(string proto, float x, EntityUid? mobHive)
         {
-            var mob = entities.SpawnEntity(proto, new EntityCoordinates(map.Grid, x + 0.5f, 0.5f));
+            var mob = entities.SpawnAttachedTo(proto, new EntityCoordinates(map.Grid, x + 0.5f, 0.5f));
             if (mobHive != null)
                 hives.SetHive(mob, mobHive);
             return mob;
@@ -140,12 +140,12 @@ public sealed class XenoWeedsTest
             }
 
             // A table and a machine beside the node must not stop the weeds spreading under them.
-            entities.SpawnEntity("TableFrame", new EntityCoordinates(grid, 1.5f, 0.5f));
-            entities.SpawnEntity("Table", new EntityCoordinates(grid, -0.5f, 0.5f));
-            entities.SpawnEntity("VendingMachineCoffee", new EntityCoordinates(grid, 0.5f, 1.5f));
+            entities.SpawnAttachedTo("TableFrame", new EntityCoordinates(grid, 1.5f, 0.5f));
+            entities.SpawnAttachedTo("Table", new EntityCoordinates(grid, -0.5f, 0.5f));
+            entities.SpawnAttachedTo("VendingMachineCoffee", new EntityCoordinates(grid, 0.5f, 1.5f));
 
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var node = entities.SpawnEntity("XenoWeedsSource", new EntityCoordinates(grid, 0.5f, 0.5f));
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var node = entities.SpawnAttachedTo("XenoWeedsSource", new EntityCoordinates(grid, 0.5f, 0.5f));
             hives.SetHive(node, hive);
         });
 

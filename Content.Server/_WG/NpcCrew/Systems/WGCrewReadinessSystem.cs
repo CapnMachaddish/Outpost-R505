@@ -27,7 +27,7 @@ public enum WGCrewReadiness : byte
 /// Reads a ship's readiness from its situation code and general quarters (ShipPa) and has its crew answer a change:
 /// breaks end, plans are redone, and they say so.
 /// </summary>
-public sealed class WGCrewReadinessSystem : EntitySystem
+public sealed partial class WGCrewReadinessSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private HTNSystem _htn = default!;

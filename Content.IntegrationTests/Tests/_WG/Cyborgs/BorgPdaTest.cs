@@ -53,10 +53,10 @@ public sealed class BorgPdaTest
         EntityUid pda = default;
         await server.WaitPost(() =>
         {
-            var telecom = entMan.SpawnEntity(Server, map.GridCoords);
+            var telecom = entMan.SpawnAttachedTo(Server, map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(telecom, false);
-            borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            pda = entMan.SpawnEntity(Pda, map.GridCoords);
+            borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            pda = entMan.SpawnAttachedTo(Pda, map.GridCoords);
         });
 
         // The power net updates twice a second.
@@ -130,8 +130,8 @@ public sealed class BorgPdaTest
         EntityUid borg = default;
         await server.WaitPost(() =>
         {
-            borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            var cell = entMan.SpawnEntity(Cell, map.GridCoords);
+            borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            var cell = entMan.SpawnAttachedTo(Cell, map.GridCoords);
             containers.Insert(cell, containers.GetContainer(borg, "cell_slot"), force: true);
 
             minds.WipeMind(session.ContentData()?.Mind);
@@ -175,10 +175,10 @@ public sealed class BorgPdaTest
         await server.WaitAssertion(() =>
         {
             var itemSlots = entMan.System<ItemSlotsSystem>();
-            var borg = entMan.SpawnEntity(Borg, map.GridCoords);
-            var user = entMan.SpawnEntity(User, map.GridCoords);
-            var item = entMan.SpawnEntity(Stray, map.GridCoords);
-            var card = entMan.SpawnEntity(PlainCard, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(Borg, map.GridCoords);
+            var user = entMan.SpawnAttachedTo(User, map.GridCoords);
+            var item = entMan.SpawnAttachedTo(Stray, map.GridCoords);
+            var card = entMan.SpawnAttachedTo(PlainCard, map.GridCoords);
             entMan.System<SharedAccessSystem>().TrySetTags(card, new ProtoId<AccessLevelPrototype>[] { Access });
 
             // The panel is shut, so the cell slot is closed too.

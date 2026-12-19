@@ -672,7 +672,7 @@ public sealed class BodyRigLoopsTest : InteractionTest
             EntityUid vest = default;
             await Server.WaitAssertion(() =>
             {
-                vest = SEntMan.SpawnEntity("ClothingOuterArmorReflective", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+                vest = SEntMan.SpawnAttachedTo("ClothingOuterArmorReflective", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
                 Assert.That(SEntMan.System<InventorySystem>().TryEquip(SPlayer, vest, "outerClothing", true, true), Is.True);
             });
             await RunTicks(10);
@@ -702,7 +702,7 @@ public sealed class BodyRigLoopsTest : InteractionTest
         await Wear(Array.Empty<string>());
         await Server.WaitAssertion(() =>
         {
-            var vest = SEntMan.SpawnEntity("ClothingOuterArmorReflective", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var vest = SEntMan.SpawnAttachedTo("ClothingOuterArmorReflective", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(SPlayer, vest, "outerClothing", true, true), Is.True);
         });
         await RunTicks(10);
@@ -815,7 +815,7 @@ public sealed class BodyRigLoopsTest : InteractionTest
     {
         await Server.WaitAssertion(() =>
         {
-            var tool = SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var tool = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(SPlayer, tool, checkActionBlocker: false), Is.True);
         });
         await RunTicks(10);
@@ -919,7 +919,7 @@ public sealed class BodyRigLoopsTest : InteractionTest
         await Wear(Array.Empty<string>(), Loop("Sway", BodyRigWhen.Always, sway));
         await Server.WaitAssertion(() =>
         {
-            var tool = SEntMan.SpawnEntity("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var tool = SEntMan.SpawnAttachedTo("Crowbar", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickup(SPlayer, tool, "body_part_slot_tail", checkActionBlocker: false), Is.True);
         });
         await RunTicks(30);

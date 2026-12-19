@@ -28,7 +28,7 @@ public sealed class WolfmedSleepThroughDeathTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var life = SEntMan.System<WolfmedLifeSystem>();
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(life.StartArrest(body, "blood"), Is.True, "the fixture could not stop the heart.");
             Assert.That(SEntMan.System<SleepingSystem>().TrySleeping(body), Is.True, "a body in arrest cannot sleep.");

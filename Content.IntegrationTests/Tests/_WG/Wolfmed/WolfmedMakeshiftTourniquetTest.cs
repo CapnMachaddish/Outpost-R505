@@ -38,9 +38,9 @@ public sealed class WolfmedMakeshiftTourniquetTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            worn = SEntMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
-            held = SEntMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            worn = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
+            held = SEntMan.SpawnAttachedTo("ClothingUniformJumpsuitColorGrey", map.GridCoords);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(user, worn, "jumpsuit", silent: true, force: true), Is.True);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, held), Is.True);
         });
@@ -87,9 +87,9 @@ public sealed class WolfmedMakeshiftTourniquetTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -172,8 +172,8 @@ public sealed class WolfmedMakeshiftTourniquetTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -186,7 +186,7 @@ public sealed class WolfmedMakeshiftTourniquetTest : WolfmedGameTest
             routing.TryApplyPartDamage(patient, leg, WolfmedScenario.Spec("Slash", 40), attacker);
             routing.TryApplyPartDamage(patient, foot, WolfmedScenario.Spec("Slash", 30), attacker);
 
-            var strap = SEntMan.SpawnEntity(Makeshift, map.GridCoords);
+            var strap = SEntMan.SpawnAttachedTo(Makeshift, map.GridCoords);
             Assert.That(SEntMan.System<Content.Shared._Onyx.Medical.Tourniquet.TourniquetSystem>().Apply(patient, leg), Is.True);
             SEntMan.System<WolfmedTourniquetSlipSystem>().OnApplied(leg, strap);
             Assert.That(bleeding.GetPartRate(foot), Is.EqualTo(0f), "the strap on the leg did not tie off the foot.");
@@ -214,8 +214,8 @@ public sealed class WolfmedMakeshiftTourniquetTest : WolfmedGameTest
         await Server.WaitPost(() =>
         {
             s.SetAir(map.MapUid, true);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            attacker = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -259,7 +259,7 @@ public sealed class WolfmedMakeshiftTourniquetTest : WolfmedGameTest
 
     private EntityUid SpawnInHand(EntityUid user, string id, TestMapData map)
     {
-        var item = SEntMan.SpawnEntity(id, map.GridCoords);
+        var item = SEntMan.SpawnAttachedTo(id, map.GridCoords);
         Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, item), Is.True);
         return item;
     }

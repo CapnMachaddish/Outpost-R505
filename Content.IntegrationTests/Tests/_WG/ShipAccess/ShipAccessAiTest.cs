@@ -29,7 +29,7 @@ public sealed class ShipAccessAiTest
             var readers = entMan.System<AccessReaderSystem>();
             var access = entMan.System<WGShipAccessServerSystem>();
             var hands = entMan.System<SharedHandsSystem>();
-            var door = entMan.SpawnEntity("AirlockShuttle", map.GridCoords);
+            var door = entMan.SpawnAttachedTo("AirlockShuttle", map.GridCoords);
             var (_, deed) = ShipAccessTest.SpawnPersonWithCard(entMan, hands, map, "Ada Vance", 1);
             ShipAccessTest.GiveDeed(entMan, deed, map.Grid.Owner);
             var ship = new Entity<WGShipAccessComponent>(map.Grid.Owner, entMan.EnsureComponent<WGShipAccessComponent>(map.Grid.Owner));
@@ -50,7 +50,7 @@ public sealed class ShipAccessAiTest
     /// <summary>Spawns an anchored vessel AI core and returns the AI held in it.</summary>
     private static EntityUid SpawnAi(IEntityManager entMan, Robust.Shared.Map.EntityCoordinates coords)
     {
-        var core = entMan.SpawnEntity("PlayerStationAiVessel", coords);
+        var core = entMan.SpawnAttachedTo("PlayerStationAiVessel", coords);
         var xform = entMan.GetComponent<TransformComponent>(core);
         if (!xform.Anchored)
             entMan.System<SharedTransformSystem>().AnchorEntity((core, xform));

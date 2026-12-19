@@ -30,9 +30,9 @@ public sealed class WGFeedbackBatch1109Test : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var rules = SEntMan.System<WolfmedWoundRuleSystem>();
-            var bare = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            var lined = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            var suit = SEntMan.SpawnEntity("ClothingOuterHardsuitAshen", map.GridCoords);
+            var bare = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var lined = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            var suit = SEntMan.SpawnAttachedTo("ClothingOuterHardsuitAshen", map.GridCoords);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(lined, suit, "outerClothing", silent: true, force: true), Is.True);
 
             rules.ForcedRoll = 0f;
@@ -40,7 +40,7 @@ public sealed class WGFeedbackBatch1109Test : WolfmedGameTest
             {
                 foreach (var body in new[] { bare, lined })
                 {
-                    var bullet = SEntMan.SpawnEntity("Bullet9x19mmFMJ", map.GridCoords);
+                    var bullet = SEntMan.SpawnAttachedTo("Bullet9x19mmFMJ", map.GridCoords);
                     var hit = new DamageSpecifier();
                     hit.DamageDict["Piercing"] = FixedPoint2.New(30);
                     SEntMan.System<DamageableSystem>().TryChangeDamage(body, hit, origin: bare, tool: bullet,
@@ -74,7 +74,7 @@ public sealed class WGFeedbackBatch1109Test : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity(mob, map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo(mob, map.GridCoords);
             var bodies = SEntMan.System<SharedBodySystem>();
             var organ = bodies.GetBodyOrgans(body).First(o => o.Component.SlotId == slot).Id;
             var health = SEntMan.GetComponent<WolfmedOrganComponent>(organ);
@@ -92,7 +92,7 @@ public sealed class WGFeedbackBatch1109Test : WolfmedGameTest
             var step = listed.Replace("WGSurgery", "WGSurgeryStep");
             var singleton = surgery.GetSingleton(step);
             Assert.That(singleton, Is.Not.Null, $"{step} has no singleton.");
-            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             for (var i = 0; i < 40 && health.Health < health.MaxHealth; i++)
             {
                 var ev = new SurgeryStepEvent(user, body, part, new List<EntityUid>(), singleton!.Value);

@@ -55,7 +55,7 @@ public sealed class AsfShipWeaponsTest
         await server.WaitPost(() =>
         {
             maps.CreateMap(out mapId);
-            gun = entities.SpawnEntity("WGAsfTurretFlutter", new MapCoordinates(0, 0, mapId));
+            gun = entities.Spawn("WGAsfTurretFlutter", new MapCoordinates(0, 0, mapId));
             entities.RemoveComponent<BatterySelfRechargerComponent>(gun);
             full = entities.GetComponent<BatteryComponent>(gun).CurrentCharge;
         });
@@ -128,9 +128,9 @@ public sealed class AsfShipWeaponsTest
         await server.WaitPost(() =>
         {
             maps.CreateMap(out var mapId);
-            gun = entities.SpawnEntity("WGAsfTurretHummingbird", new MapCoordinates(0, 0, mapId));
+            gun = entities.Spawn("WGAsfTurretHummingbird", new MapCoordinates(0, 0, mapId));
             for (var i = 0; i < targets.Length; i++)
-                targets[i] = entities.SpawnEntity("WGAsfShipWeaponsTestTarget", new MapCoordinates(3 + 2 * i, 0, mapId));
+                targets[i] = entities.Spawn("WGAsfShipWeaponsTestTarget", new MapCoordinates(3 + 2 * i, 0, mapId));
         });
         await pair.RunTicksSync(5);
 

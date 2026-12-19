@@ -51,7 +51,7 @@ public sealed partial class WGCrabCageComponent : Component
 }
 
 /// <summary>Sets, fills and empties crab cages.</summary>
-public sealed class WGCrabCageSystem : EntitySystem
+public sealed partial class WGCrabCageSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -141,7 +141,7 @@ public sealed class WGCrabCageSystem : EntitySystem
             return;
 
         args.Handled = true;
-        var item = Spawn(caught, Transform(args.User).Coordinates);
+        var item = SpawnAttachedTo(caught, Transform(args.User).Coordinates);
         if (ent.Comp.CatchQuality != WGCropQuality.Normal)
             EnsureComp<WGProduceQualityComponent>(item).Quality = ent.Comp.CatchQuality;
         _hands.PickupOrDrop(args.User, item);

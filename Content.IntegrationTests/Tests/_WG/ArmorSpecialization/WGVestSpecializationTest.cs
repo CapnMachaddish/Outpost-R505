@@ -26,13 +26,13 @@ public sealed class WGVestSpecializationTest
             var map = entities.System<SharedMapSystem>().CreateMap(out var mapId);
             var at = new MapCoordinates(0, 0, mapId);
 
-            Assert.That(entities.HasComponent<ArmorPlateHolderComponent>(entities.SpawnEntity("WGRMCArmorM3", at)));
-            var scout = entities.SpawnEntity("WGRMCArmorM3Scout", at);
+            Assert.That(entities.HasComponent<ArmorPlateHolderComponent>(entities.Spawn("WGRMCArmorM3", at)));
+            var scout = entities.Spawn("WGRMCArmorM3Scout", at);
             Assert.That(entities.HasComponent<WGLowSignatureComponent>(scout));
             Assert.That(entities.HasComponent<SpeedModifierContactCapClothingComponent>(scout));
-            Assert.That(entities.HasComponent<WGUnrestrictedComponent>(entities.SpawnEntity("WGRMCArmorM3L", at)));
-            Assert.That(entities.HasComponent<WGFastHandsComponent>(entities.SpawnEntity("WGRMCArmorUL6", at)));
-            Assert.That(entities.HasComponent<WGSecondWindComponent>(entities.SpawnEntity("WGRMCArmorMilitiaVest", at)));
+            Assert.That(entities.HasComponent<WGUnrestrictedComponent>(entities.Spawn("WGRMCArmorM3L", at)));
+            Assert.That(entities.HasComponent<WGFastHandsComponent>(entities.Spawn("WGRMCArmorUL6", at)));
+            Assert.That(entities.HasComponent<WGSecondWindComponent>(entities.Spawn("WGRMCArmorMilitiaVest", at)));
 
             entities.DeleteEntity(map);
         });
@@ -55,14 +55,14 @@ public sealed class WGVestSpecializationTest
             var inventory = entities.System<InventorySystem>();
 
             // Gun first, then the vest goes on and comes off.
-            var wearer = entities.SpawnEntity("MobHuman", at);
-            var gun = entities.SpawnEntity("WeaponPistolMk58", at);
+            var wearer = entities.Spawn("MobHuman", at);
+            var gun = entities.Spawn("WeaponPistolMk58", at);
             var comp = entities.GetComponent<GunComponent>(gun);
             Assert.That(hands.TryPickupAnyHand(wearer, gun));
             var baseMax = comp.MaxAngleModified.Theta;
             var baseMin = comp.MinAngleModified.Theta;
 
-            var vest = entities.SpawnEntity("WGRMCArmorM3L", at);
+            var vest = entities.Spawn("WGRMCArmorM3L", at);
             Assert.That(inventory.TryEquip(wearer, vest, "outerClothing", force: true));
             Assert.That(comp.MaxAngleModified.Theta, Is.EqualTo(baseMax * 0.8).Within(1e-4), "equipping the vest left the held gun's spread alone.");
             Assert.That(comp.MinAngleModified.Theta, Is.EqualTo(baseMin * 0.8).Within(1e-4));
@@ -72,10 +72,10 @@ public sealed class WGVestSpecializationTest
             Assert.That(comp.MinAngleModified.Theta, Is.EqualTo(baseMin).Within(1e-4));
 
             // Vest first, then the gun is picked up.
-            var other = entities.SpawnEntity("MobHuman", at);
-            var otherVest = entities.SpawnEntity("WGRMCArmorM3L", at);
+            var other = entities.Spawn("MobHuman", at);
+            var otherVest = entities.Spawn("WGRMCArmorM3L", at);
             Assert.That(inventory.TryEquip(other, otherVest, "outerClothing", force: true));
-            var otherGun = entities.SpawnEntity("WeaponPistolMk58", at);
+            var otherGun = entities.Spawn("WeaponPistolMk58", at);
             Assert.That(hands.TryPickupAnyHand(other, otherGun));
             var otherComp = entities.GetComponent<GunComponent>(otherGun);
             Assert.That(otherComp.MaxAngleModified.Theta, Is.EqualTo(baseMax * 0.8).Within(1e-4), "a gun picked up in the vest missed its modifier.");

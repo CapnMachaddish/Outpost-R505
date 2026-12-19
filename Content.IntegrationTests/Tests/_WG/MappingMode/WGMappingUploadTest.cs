@@ -92,8 +92,8 @@ public sealed class WGMappingUploadTest
             var grid = mapSys.CreateGridEntity(mapId);
             var plating = new Tile(tileDefs["Plating"].TileId);
             mapSys.SetTiles(grid, grid.Comp, Enumerable.Range(0, 5).Select(x => (new Vector2i(x, 0), plating)).ToList());
-            var wall = entMan.SpawnEntity(Wall, new EntityCoordinates(grid, 1.5f, 0.5f));
-            var denied = entMan.SpawnEntity(Wall, new EntityCoordinates(grid, 3.5f, 0.5f));
+            var wall = entMan.SpawnAttachedTo(Wall, new EntityCoordinates(grid, 1.5f, 0.5f));
+            var denied = entMan.SpawnAttachedTo(Wall, new EntityCoordinates(grid, 3.5f, 0.5f));
             entMan.AddComponent<SingularityDistortionComponent>(denied);
 
             using var writer = new StringWriter();
@@ -103,8 +103,8 @@ public sealed class WGMappingUploadTest
             Assert.That(yaml, Does.Contain($"proto: {Wall}"));
 
             // The same map with an item parented to a wall and one loose on the grid, and the walls' prototype unknown.
-            entMan.SpawnEntity(OnWall, new EntityCoordinates(wall, 0f, 0f));
-            entMan.SpawnEntity(Loose, new EntityCoordinates(grid, 2.5f, 0.5f));
+            entMan.SpawnAttachedTo(OnWall, new EntityCoordinates(wall, 0f, 0f));
+            entMan.SpawnAttachedTo(Loose, new EntityCoordinates(grid, 2.5f, 0.5f));
             using var withItems = new StringWriter();
             Assert.That(loader.TrySaveMap(source.RootMap, withItems), Is.True);
             missingYaml = withItems.ToString().Replace($"proto: {Wall}", $"proto: {Missing}");

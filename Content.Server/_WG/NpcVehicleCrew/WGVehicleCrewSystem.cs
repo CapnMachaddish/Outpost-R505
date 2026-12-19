@@ -166,7 +166,7 @@ public sealed partial class WGVehicleCrewSystem : EntitySystem
             return false;
         }
 
-        vehicle = Spawn(proto.Vehicle, coords);
+        vehicle = SpawnAttachedTo(proto.Vehicle, coords);
         if (TryCrew(vehicle, protoId, behaviour, group))
             return true;
 

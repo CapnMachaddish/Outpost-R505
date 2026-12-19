@@ -9,7 +9,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._WG.MilitaryVehicles;
 
 /// <summary>Weapon and turret hardpoints fit military chassis only.</summary>
-public sealed class WGMilitaryHardpointSystem : EntitySystem
+public sealed partial class WGMilitaryHardpointSystem : EntitySystem
 {
     /// <summary>The hardpoint type of turrets, which count as weapons whether or not they carry a gun.</summary>
     public static readonly EntProtoId TurretType = "HardpointTypeTurret";
@@ -72,7 +72,7 @@ public sealed class WGMilitaryHardpointSystem : EntitySystem
         if (part.HasComponent<GunComponent>(EntityManager.ComponentFactory))
             return true;
 
-        return part.TryGetComponent<HardpointItemComponent>(out var hardpoint, EntityManager.ComponentFactory)
+        return part.TryComp<HardpointItemComponent>(out var hardpoint, EntityManager.ComponentFactory)
                && hardpoint.HardpointType == TurretType;
     }
 }

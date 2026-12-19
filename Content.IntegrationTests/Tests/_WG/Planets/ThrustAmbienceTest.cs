@@ -58,7 +58,7 @@ public sealed class ThrustAmbienceTest
             }
 
             var console = FindShuttleConsole(entMan, hull);
-            var pilot = entMan.SpawnEntity(ViewerProto, new EntityCoordinates(hull, Vector2.Zero));
+            var pilot = entMan.SpawnAttachedTo(ViewerProto, new EntityCoordinates(hull, Vector2.Zero));
             var pilotComp = entMan.EnsureComponent<PilotComponent>(pilot);
             pilotComp.Console = console;
             pilotComp.HeldButtons = ShuttleButtons.StrafeRight;

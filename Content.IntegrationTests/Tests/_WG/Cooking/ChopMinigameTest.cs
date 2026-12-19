@@ -25,11 +25,11 @@ public sealed class ChopMinigameTest
 
         await server.WaitAssertion(() =>
         {
-            var board = sEntMan.SpawnEntity("WGPrepBoard", map.GridCoords);
+            var board = sEntMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
             var cooking = sEntMan.System<WGCookingSystem>();
             foreach (var id in meats)
             {
-                var meat = sEntMan.SpawnEntity(id, map.GridCoords);
+                var meat = sEntMan.SpawnAttachedTo(id, map.GridCoords);
                 var ev = new InteractUsingEvent(meat, meat, board, map.GridCoords);
                 sEntMan.EventBus.RaiseLocalEvent(board, ev);
                 Assert.That(cooking.TryGetChop(meat, out _, out _), Is.True, $"{id} doesn't chop.");

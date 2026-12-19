@@ -32,7 +32,7 @@ public sealed partial class TractorBeamSystem
             : TransformSystem.ToCoordinates(source, TransformSystem.GetMapCoordinates(emitterTransform));
         if (beam.Visual is not { } visual || TerminatingOrDeleted(visual))
         {
-            visual = Spawn(null, coordinates);
+            visual = SpawnAttachedTo(null, coordinates);
             beam.Visual = visual;
             _beamPvs.AddGlobalOverride(visual);
         }

@@ -151,7 +151,7 @@ public sealed class IronmanShipPurchaseTest
             entMan.EnsureComponent<IronmanComponent>(customer);
             var frozen = bank.Balance;
 
-            var cash = entMan.SpawnEntity(Cash, map.GridCoords);
+            var cash = entMan.SpawnAttachedTo(Cash, map.GridCoords);
             var receiver = entMan.GetComponent<CreditReceiverComponent>(console);
             Assert.That(itemSlots.TryInsert(console, receiver.CashSlotName, cash, null), Is.True,
                 "The cash should go in the console's slot.");
@@ -198,15 +198,15 @@ public sealed class IronmanShipPurchaseTest
         entMan.EnsureComponent<StationSectorServiceHostComponent>(station);
         entMan.System<StationSystem>().AddGridToStation(station, gridUid);
 
-        var console = entMan.SpawnEntity(consoleProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+        var console = entMan.SpawnAttachedTo(consoleProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
 
         // A customer with a real session: the account is read through the player's preferences.
         mindSys.WipeMind(session.ContentData()?.Mind);
-        var customer = entMan.SpawnEntity(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+        var customer = entMan.SpawnAttachedTo(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
         var mind = mindSys.CreateMind(session.UserId, characterName).Owner;
         mindSys.TransferTo(mind, customer);
 
-        var idCard = entMan.SpawnEntity(IdProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+        var idCard = entMan.SpawnAttachedTo(IdProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
         Assert.That(entMan.System<ItemSlotsSystem>().TryInsert(console, ShipyardConsoleComponent.TargetIdCardSlotId, idCard, null),
             Is.True, "The card should go in the console's slot.");
 

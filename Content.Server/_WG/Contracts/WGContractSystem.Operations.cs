@@ -15,6 +15,7 @@ using Content.Shared.Xenoarchaeology.Artifact.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._WG.Contracts;
@@ -22,6 +23,8 @@ namespace Content.Server._WG.Contracts;
 /// <summary>Mail runs, sweeps, buoys, pickets, clearing, repairs, downloads, inspections, salvage operations, departures and chains.</summary>
 public sealed partial class WGContractSystem
 {
+    private static readonly ProtoId<DamageTypePrototype> OperationDamage = "Blunt";
+
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedXenoArtifactSystem _artifacts = default!;
@@ -243,7 +246,7 @@ public sealed partial class WGContractSystem
 
                 foreach (var stop in contract.Stops)
                 {
-                    var parcel = Spawn(mail.Package, coords);
+                    var parcel = SpawnAttachedTo(mail.Package, coords);
                     Track(contract, parcel);
                     contract.ParcelStops[parcel] = stop;
                     _meta.SetEntityName(parcel, Loc.GetString("wg-contract-package-name", ("name", Name(parcel)),
@@ -263,7 +266,7 @@ public sealed partial class WGContractSystem
 
                 for (var i = 0; i < contract.Count; i++)
                 {
-                    Track(contract, Spawn(deploy.Buoy, coords));
+                    Track(contract, SpawnAttachedTo(deploy.Buoy, coords));
                 }
 
                 return true;
@@ -293,7 +296,7 @@ public sealed partial class WGContractSystem
                 {
                     for (var i = 0; i < count; i++)
                     {
-                        var kit = Spawn(construct.Kits[line].Entity, drop);
+                        var kit = SpawnAttachedTo(construct.Kits[line].Entity, drop);
                         Track(contract, kit);
                         if (pod is { } inside)
                             _entityStorage.Insert(kit, inside);
@@ -316,7 +319,7 @@ public sealed partial class WGContractSystem
                 var count = contract.Count > 0 ? contract.Count : RollTargets(clear);
                 for (var i = 0; i < count && FreeTile(grid, contract.SiteBounds) is { } tile; i++)
                 {
-                    contract.Targets.Add(Spawn(clear.Targets.Entity, tile));
+                    contract.Targets.Add(SpawnAttachedTo(clear.Targets.Entity, tile));
                 }
 
                 if (contract.Targets.Count == 0)
@@ -341,7 +344,7 @@ public sealed partial class WGContractSystem
                 return StartDevice(contract, repair.Device, repair.MinDistance, repair.MaxDistance, repair.StationClearance,
                     repair.Infestation, device =>
                     {
-                        if (_proto.TryIndex<DamageTypePrototype>("Blunt", out var blunt))
+                        if (_proto.TryIndex(OperationDamage, out var blunt))
                             _damageable.TryChangeDamage(device, new DamageSpecifier(blunt, 80), ignoreResistances: true);
                     });
             case WGContractDownload download:
@@ -359,7 +362,7 @@ public sealed partial class WGContractSystem
                     return false;
                 }
 
-                Track(contract, Spawn(operation.Item, itemTile));
+                Track(contract, SpawnAttachedTo(operation.Item, itemTile));
                 PlaceAnomalies(contract, new List<Entity<MapGridComponent>> { grid }, operation.Anomalies);
                 if (contract.Anomalies.Count < contract.Count)
                 {
@@ -407,7 +410,7 @@ public sealed partial class WGContractSystem
             return false;
         }
 
-        var placed = Spawn(device, tile);
+        var placed = SpawnAttachedTo(device, tile);
         contract.Targets.Add(placed);
         setup?.Invoke(placed);
         Infest(contract, grid, infestation);
@@ -423,7 +426,7 @@ public sealed partial class WGContractSystem
             if (FreeTile(grids[i % grids.Count], contract.SiteBounds) is not { } tile)
                 break;
 
-            var anomaly = Spawn(_random.Pick(anomalies), tile);
+            var anomaly = SpawnAttachedTo(_random.Pick(anomalies), tile);
             if (TryComp<Content.Shared.Anomaly.Components.AnomalyComponent>(anomaly, out var comp) && comp.Severity > SurveyStartSeverity)
                 _anomalies.ChangeAnomalySeverity(anomaly, SurveyStartSeverity - comp.Severity, comp);
             contract.Anomalies.Add(anomaly);
@@ -573,7 +576,7 @@ public sealed partial class WGContractSystem
                     item.Delivered = true;
                     contract.Delivered++;
                     _dirty = true;
-                    var built = Spawn(unfold.Unfold, Transform(kit).Coordinates);
+                    var built = SpawnAttachedTo(unfold.Unfold, Transform(kit).Coordinates);
                     if (!Transform(built).Anchored)
                         _transform.AnchorEntity(built);
                     // Contract property: worthless to a buyer and not to be stripped for parts.

@@ -24,8 +24,8 @@ public sealed class XenoDevourTest
         EntityUid human = default;
         await server.WaitAssertion(() =>
         {
-            drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(entities.HasComponent<DevourableComponent>(human), "Species can be devoured.");
             Assert.That(entities.HasComponent<XenoDevourComponent>(drone));

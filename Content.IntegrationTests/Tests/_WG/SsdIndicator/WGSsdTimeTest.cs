@@ -32,8 +32,8 @@ public sealed class WGSsdTimeTest
 
         await server.WaitAssertion(() =>
         {
-            var examiner = em.SpawnEntity("MobHuman", map.GridCoords);
-            var body = em.SpawnEntity("MobHuman", map.GridCoords);
+            var examiner = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var body = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var mind = minds.CreateMind(null);
             minds.TransferTo(mind, body);
             // A player who has left: the mind keeps their account, but no session is open for it.

@@ -41,7 +41,7 @@ public sealed class ContractEscortTest
 
             EntityUid Crew(EntityUid ship, string faction)
             {
-                var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ship, 0.5f, 0.5f));
+                var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 0.5f, 0.5f));
                 factions.ClearFactions(mob, false);
                 factions.AddFaction(mob, faction);
                 return mob;
@@ -54,7 +54,7 @@ public sealed class ContractEscortTest
             Crew(raider, "WGAds");
             Crew(trader, "NanoTrasen");
             Crew(boarded, "WGAshfallReavers");
-            var player = entMan.SpawnEntity("MobHuman", new EntityCoordinates(boarded, 1.5f, 0.5f));
+            var player = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(boarded, 1.5f, 0.5f));
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Boarded Player").Owner, player);
 
             Assert.That(alert.IsFoe(escort, raider), Is.True, "Any ship counts as a foe for a wing with no foes listed.");

@@ -153,8 +153,8 @@ public sealed class TraderTest
 
             mapSys.SetTile(gridUid, map.Grid.Comp, new Vector2i(0, -1), map.Tile.Tile);
 
-            trader = entMan.SpawnEntity(TraderProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            customer = entMan.SpawnEntity(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            trader = entMan.SpawnAttachedTo(TraderProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            customer = entMan.SpawnAttachedTo(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
 
             Assert.That(entMan.HasComponent<GodmodeComponent>(trader), Is.True, "The trader should be invulnerable.");
             Assert.That(entMan.HasComponent<PullableComponent>(trader), Is.False, "The trader should not be draggable.");
@@ -204,7 +204,7 @@ public sealed class TraderTest
         // Part 3: a table one tile ahead becomes the barter zone.
         await server.WaitAssertion(() =>
         {
-            table = entMan.SpawnEntity(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            table = entMan.SpawnAttachedTo(TableProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
 
             var comp = entMan.GetComponent<TraderComponent>(trader);
             traderSys.RefreshTable((trader, comp));
@@ -227,7 +227,7 @@ public sealed class TraderTest
             price = shopSys.GetStock((trader, shop)).First(e => e.Item == FuelItemProto).Price;
             Assert.That(price, Is.GreaterThan(0), $"{FuelItemProto} should cost something.");
 
-            var cash = entMan.SpawnEntity(CashProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            var cash = entMan.SpawnAttachedTo(CashProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
             stackSys.SetCount(cash, price + overpay);
 
             // No session is involved: with enough cash in the zone no ID or bank account is looked at.
@@ -294,7 +294,7 @@ public sealed class TraderTest
 
             basketPrice = fuel.Price * 2 + other.Price;
 
-            var cash = entMan.SpawnEntity(CashProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
+            var cash = entMan.SpawnAttachedTo(CashProto, new EntityCoordinates(gridUid, 0.5f, -0.5f));
             stackSys.SetCount(cash, basketPrice + basketOverpay);
 
             Assert.That(shopSys.TryCheckout((trader, shop), (trader, traderComp), customer,
@@ -411,8 +411,8 @@ public sealed class TraderTest
             var refuel = entMan.GetComponent<TraderRefuelComponent>(trader);
             var solutionSys = entMan.System<SharedSolutionContainerSystem>();
 
-            var solid = entMan.SpawnEntity(GeneratorProto, new EntityCoordinates(gridUid, 3.5f, 0.5f));
-            var chemical = entMan.SpawnEntity(ChemGeneratorProto, new EntityCoordinates(gridUid, 2.5f, 0.5f));
+            var solid = entMan.SpawnAttachedTo(GeneratorProto, new EntityCoordinates(gridUid, 3.5f, 0.5f));
+            var chemical = entMan.SpawnAttachedTo(ChemGeneratorProto, new EntityCoordinates(gridUid, 2.5f, 0.5f));
 
             Assert.That(entMan.TryGetComponent(solid, out MaterialStorageComponent? storage), Is.True);
             Assert.That(storage!.StorageLimit, Is.Not.Null, $"{GeneratorProto} has no storage limit to fill to.");
@@ -440,9 +440,9 @@ public sealed class TraderTest
             var chemUnitPrice = ExpectedPrice(chemItem) / (double) ReagentsPerItem(chemItem, compFactory, FuelReagent);
 
             // Two AME controllers: one with an empty slot, one with a half-used jar.
-            var emptyAme = entMan.SpawnEntity(AmeControllerProto, new EntityCoordinates(gridUid, 4.5f, 0.5f));
-            var jarAme = entMan.SpawnEntity(AmeControllerProto, new EntityCoordinates(gridUid, 5.5f, 0.5f));
-            var jar = entMan.SpawnEntity(AmeJarProto, new EntityCoordinates(gridUid, 5.5f, 0.5f));
+            var emptyAme = entMan.SpawnAttachedTo(AmeControllerProto, new EntityCoordinates(gridUid, 4.5f, 0.5f));
+            var jarAme = entMan.SpawnAttachedTo(AmeControllerProto, new EntityCoordinates(gridUid, 5.5f, 0.5f));
+            var jar = entMan.SpawnAttachedTo(AmeJarProto, new EntityCoordinates(gridUid, 5.5f, 0.5f));
             var jarComp = entMan.GetComponent<AmeFuelContainerComponent>(jar);
             jarComp.FuelAmount = jarComp.FuelCapacity / 2;
             Assert.That(entMan.System<ItemSlotsSystem>().TryInsert(jarAme,

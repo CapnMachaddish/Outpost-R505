@@ -8,7 +8,7 @@ namespace Content.Server._WG.Numob;
 /// Puts the subtrees traits list under <see cref="MobTraitPrototype.Slots"/> into the slot compounds of the shared
 /// layers, so a trait adds behaviour without a family writing its own root. Each branch requires one of its contributing traits.
 /// </summary>
-public sealed class MobTraitSlotSystem : EntitySystem
+public sealed partial class MobTraitSlotSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

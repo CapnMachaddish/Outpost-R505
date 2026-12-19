@@ -23,16 +23,16 @@ public sealed class WGSongExcisionTest
 
         await server.WaitAssertion(() =>
         {
-            var patient = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var surgeon = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var patient = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var surgeon = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             entities.System<WGChoirSystem>().Join(patient);
             Assert.That(entities.HasComponent<UnrevivableComponent>(patient), Is.True);
 
             var head = entities.System<SharedBodySystem>().GetBodyChildren(patient).First(part => part.Component.PartType == Content.Shared.Body.Part.BodyPartType.Head).Id;
-            var shards = entities.SpawnEntity("WGMaterialExoticMatter", map.GridCoords);
+            var shards = entities.SpawnAttachedTo("WGMaterialExoticMatter", map.GridCoords);
             var before = entities.GetComponent<StackComponent>(shards).Count;
 
-            var step = entities.SpawnEntity("WGLatticeStepExciseSong", map.GridCoords);
+            var step = entities.SpawnAttachedTo("WGLatticeStepExciseSong", map.GridCoords);
             entities.GetComponent<WGSongExcisionEffectComponent>(step).FailChance = 0f;
             var ev = new SurgeryStepEvent(surgeon, patient, head, new List<EntityUid> { shards }, step);
             entities.EventBus.RaiseLocalEvent(step, ref ev);

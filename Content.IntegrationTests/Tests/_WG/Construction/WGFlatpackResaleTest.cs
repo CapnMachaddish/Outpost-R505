@@ -31,7 +31,7 @@ public sealed class WGFlatpackResaleTest
         await server.WaitAssertion(() =>
         {
             var pricing = server.System<PricingSystem>();
-            var found = server.EntMan.SpawnEntity(Flatpack, map.GridCoords);
+            var found = server.EntMan.SpawnAttachedTo(Flatpack, map.GridCoords);
             Assert.That(server.System<WGFlatpackResaleSystem>().ResalePrice(found), Is.Null,
                 "A flatpack nobody bought should keep its normal price.");
             var turretPrice = server.System<WGFlatpackPriceSystem>().TurretPrice(server.EntMan.GetComponent<FlatpackComponent>(found).Entity);
@@ -39,7 +39,7 @@ public sealed class WGFlatpackResaleTest
             Assert.That(pricing.GetPrice(found), Is.EqualTo(turretPrice!.Value).Within(0.01),
                 "A found turret flatpack should keep FlatpackPrices' turret price.");
 
-            var bought = server.EntMan.SpawnEntity(Flatpack, map.GridCoords);
+            var bought = server.EntMan.SpawnAttachedTo(Flatpack, map.GridCoords);
             server.EntMan.AddComponent<VendingMachinePurchaseComponent>(bought).OriginalPurchasePrice = 750;
             Assert.That(pricing.GetPrice(bought), Is.EqualTo(600).Within(0.01),
                 "A bought flatpack, turret or not, should resell for 80% of what was paid.");
@@ -73,7 +73,7 @@ public sealed class WGFlatpackResaleTest
             var pricing = server.System<PricingSystem>();
 
             // Bought below list price on a commanded ship: the shop records what was paid and marks the bargain.
-            var bought = entMan.SpawnEntity(Flatpack, map.GridCoords);
+            var bought = entMan.SpawnAttachedTo(Flatpack, map.GridCoords);
             entMan.AddComponent<VendingMachinePurchaseComponent>(bought).OriginalPurchasePrice = paid;
             server.System<WGShipServiceSystem>().MarkBargainGoods(bought, paid * 2, paid);
             Assert.That(entMan.TryGetComponent<WGBargainComponent>(bought, out var bargain) && bargain.Discount > 0, Is.True,
@@ -90,7 +90,7 @@ public sealed class WGFlatpackResaleTest
                 "Repairs and value caps should still go by the flatpack's own price.");
 
             // Unpacked, the turret keeps the bargain and resells for no more than the flatpack would have.
-            var turret = entMan.SpawnEntity(built, map.GridCoords);
+            var turret = entMan.SpawnAttachedTo(built, map.GridCoords);
             var unpacked = new WGFlatpackUnpackedEvent(turret);
             entMan.EventBus.RaiseLocalEvent(bought, ref unpacked);
             Assert.That(entMan.HasComponent<WGBargainComponent>(turret), Is.True,

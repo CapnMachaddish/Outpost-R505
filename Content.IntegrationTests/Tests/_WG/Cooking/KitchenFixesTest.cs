@@ -30,9 +30,9 @@ public sealed class KitchenFixesTest
 
         await server.WaitAssertion(() =>
         {
-            feeder = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            eater = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            food = entMan.SpawnEntity("WGFoodFriedEgg", map.GridCoords);
+            feeder = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            eater = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            food = entMan.SpawnAttachedTo("WGFoodFriedEgg", map.GridCoords);
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(feeder, food), Is.True);
         });
 
@@ -69,17 +69,17 @@ public sealed class KitchenFixesTest
 
         await server.WaitAssertion(() =>
         {
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var hearth = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var hearth = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
             WGHearthFire.Light(entMan, hearth);
-            pan = entMan.SpawnEntity("WGCookPan", map.GridCoords);
+            pan = entMan.SpawnAttachedTo("WGCookPan", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, pan, hearth, map.GridCoords));
 
-            var egg = entMan.SpawnEntity("FoodEgg", map.GridCoords);
+            var egg = entMan.SpawnAttachedTo("FoodEgg", map.GridCoords);
             entMan.AddComponent<WGProduceQualityComponent>(egg).Quality = WGCropQuality.Gold;
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, egg, hearth, map.GridCoords));
             // The mess doesn't fry, so it goes in the oven, where it sits on the heat all the same.
-            mess = entMan.SpawnEntity("WGFoodBurnedMess", map.GridCoords);
+            mess = entMan.SpawnAttachedTo("WGFoodBurnedMess", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, mess, hearth, map.GridCoords));
             Assert.That(containers.GetContainer(pan, WGPanComponent.Contents).ContainedEntities, Has.Count.EqualTo(1));
             Assert.That(containers.GetContainer(hearth, WGHearthComponent.Oven).ContainedEntities, Does.Contain(mess));
@@ -116,12 +116,12 @@ public sealed class KitchenFixesTest
         await server.WaitAssertion(() =>
         {
             var cooking = entMan.System<WGCookingSystem>();
-            var cook = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(cook, entMan.SpawnEntity("KitchenKnife", map.GridCoords)), Is.True);
-            var board = entMan.SpawnEntity("WGPrepBoard", map.GridCoords);
+            var cook = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(cook, entMan.SpawnAttachedTo("KitchenKnife", map.GridCoords)), Is.True);
+            var board = entMan.SpawnAttachedTo("WGPrepBoard", map.GridCoords);
 
             // Meat chops into our mince or the game's cutlets, which 11 kitchen recipes need.
-            var meat = entMan.SpawnEntity("FoodMeat", map.GridCoords);
+            var meat = entMan.SpawnAttachedTo("FoodMeat", map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(board, new InteractUsingEvent(cook, meat, board, map.GridCoords));
             var options = cooking.ChopOptions(meat);
             Assert.That(options.Select(o => o.Result.Id), Is.EqualTo(new[] { "WGFoodMeatMince", "FoodMeatCutlet" }));
@@ -132,19 +132,19 @@ public sealed class KitchenFixesTest
             Assert.That(onBoard, Has.Count.EqualTo(options[1].Count));
 
             // A pot isn't laid on the board.
-            var spare = entMan.SpawnEntity("WGCookPot", map.GridCoords);
+            var spare = entMan.SpawnAttachedTo("WGCookPot", map.GridCoords);
             var put = new InteractUsingEvent(cook, spare, board, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(board, put);
             Assert.That(put.Handled, Is.False, "The board took a pot.");
 
             // A bowl used on the hearth ladles soup, not water, out of the pot on the hob.
-            var hearth = entMan.SpawnEntity("WGHearthStove", map.GridCoords);
-            var pot = entMan.SpawnEntity("WGCookPot", map.GridCoords);
+            var hearth = entMan.SpawnAttachedTo("WGHearthStove", map.GridCoords);
+            var pot = entMan.SpawnAttachedTo("WGCookPot", map.GridCoords);
             Assert.That(solutions.TryGetSolution(pot, "pot", out var potSoln), Is.True);
             solutions.TryAddReagent(potSoln!.Value, "Water", FixedPoint2.New(100));
             solutions.TryAddReagent(potSoln.Value, "WGSoupPotatoSoup", FixedPoint2.New(30));
             entMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(cook, pot, hearth, map.GridCoords));
-            var bowl = entMan.SpawnEntity("WGCookBowl", map.GridCoords);
+            var bowl = entMan.SpawnAttachedTo("WGCookBowl", map.GridCoords);
             var ladle = new InteractUsingEvent(cook, bowl, hearth, map.GridCoords);
             entMan.EventBus.RaiseLocalEvent(hearth, ladle);
             Assert.That(ladle.Handled, Is.True, "The hearth didn't pass the bowl to the pot.");
@@ -167,23 +167,23 @@ public sealed class KitchenFixesTest
 
         await server.WaitAssertion(() =>
         {
-            farmer = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            farmer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Fertilizer laid in empty soil before planting stays there.
-            tray = entMan.SpawnEntity("HydroponicsTrayEmpty", map.GridCoords);
-            var fertilizer = entMan.SpawnEntity("WGFertilizerQuality", map.GridCoords);
+            tray = entMan.SpawnAttachedTo("HydroponicsTrayEmpty", map.GridCoords);
+            var fertilizer = entMan.SpawnAttachedTo("WGFertilizerQuality", map.GridCoords);
             var use = new AfterInteractEvent(farmer, fertilizer, tray, map.GridCoords, true);
             entMan.EventBus.RaiseLocalEvent(fertilizer, use);
             Assert.That(entMan.GetComponent<WGFarmPlotComponent>(tray).FertQuality, Is.GreaterThan(0));
 
             // The seed maker takes plain produce, which names its seed only by prototype.
-            var maker = entMan.SpawnEntity("WGFarmSeedMaker", map.GridCoords);
-            var potato = entMan.SpawnEntity("FoodPotato", map.GridCoords);
+            var maker = entMan.SpawnAttachedTo("WGFarmSeedMaker", map.GridCoords);
+            var potato = entMan.SpawnAttachedTo("FoodPotato", map.GridCoords);
             Assert.That(entMan.GetComponent<ProduceComponent>(potato).Seed, Is.Null, "The test needs plain produce.");
             entMan.EventBus.RaiseLocalEvent(maker, new InteractUsingEvent(farmer, potato, maker, map.GridCoords));
             Assert.That(entMan.GetComponent<WGProcessorComponent>(maker).Recipe, Is.EqualTo("WGSeedMaker"), "The seed maker refused a potato.");
 
-            board = entMan.SpawnEntity("WGFarmOrderBoard", map.GridCoords);
+            board = entMan.SpawnAttachedTo("WGFarmOrderBoard", map.GridCoords);
         });
 
         await pair.RunTicksSync(pair.SecondsToTicks(12));
@@ -202,7 +202,7 @@ public sealed class KitchenFixesTest
                 var order = protos.Index<WGFarmOrderPrototype>(posted.Order);
                 foreach (var id in order.Items.Select(i => i.Id).Concat(candidates))
                 {
-                    var goods = entMan.SpawnEntity(id, map.GridCoords);
+                    var goods = entMan.SpawnAttachedTo(id, map.GridCoords);
                     var hand = new InteractUsingEvent(farmer, goods, board, map.GridCoords);
                     entMan.EventBus.RaiseLocalEvent(board, hand);
                     if (!hand.Handled)

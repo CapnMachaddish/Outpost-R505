@@ -82,7 +82,7 @@ public sealed class DoomedScenarioTest
                 Assert.That(air.Pressure, Is.InRange(80f, 150f));
             }
 
-            actor = em.SpawnEntity("MobHuman", spawn);
+            actor = em.SpawnAttachedTo("MobHuman", spawn);
             server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
             system.NotifyArrival(lobby, pair.Player!);
             system.NotifyArrival(lobby, pair.Player!);

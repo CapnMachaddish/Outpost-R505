@@ -302,7 +302,7 @@ public sealed partial class WGCargoBulkOrderSystem
         }
 
         _nextProjector[actor] = now + ProjectorCooldown;
-        var projector = Spawn(Projector, Transform(actor).Coordinates);
+        var projector = SpawnAttachedTo(Projector, Transform(actor).Coordinates);
         _hands.TryPickupAnyHand(actor, projector);
         return true;
     }
@@ -320,7 +320,7 @@ public sealed partial class WGCargoBulkOrderSystem
     {
         var cells = new List<Vector2i>(8);
         if (!TryComp<MapGridComponent>(grid, out var gridComp)
-            || !TryComp<TransformComponent>(vendor, out var xform))
+            || !TryComp(vendor, out TransformComponent? xform))
             return cells;
 
         var centre = _map.TileIndicesFor(grid, gridComp, xform.Coordinates);
@@ -348,7 +348,7 @@ public sealed partial class WGCargoBulkOrderSystem
     {
         var landed = new List<Vector2i>();
         if (!TryComp<MapGridComponent>(grid, out var gridComp)
-            || !TryComp<TransformComponent>(grid, out var gridXform))
+            || !TryComp(grid, out TransformComponent? gridXform))
             return landed;
 
         var local = new Box2(
@@ -362,7 +362,7 @@ public sealed partial class WGCargoBulkOrderSystem
         foreach (var uid in _landedFound)
         {
             if (!HasComp<WGBulkPurchasedComponent>(uid)
-                || !TryComp<TransformComponent>(uid, out var xform)
+                || !TryComp(uid, out TransformComponent? xform)
                 || xform.GridUid != grid
                 || xform.ParentUid != grid)
                 continue;

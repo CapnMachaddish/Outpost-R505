@@ -52,7 +52,7 @@ public sealed partial class WGCodaRotComponent : Component
 /// coming apart that no suit keeps out, and an arm twisting into a blade. Whoever dies out there rises Remade. Back aboard,
 /// it stops. The Choir are at home in it.
 /// </summary>
-public sealed class WGCodaRotSystem : EntitySystem
+public sealed partial class WGCodaRotSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;

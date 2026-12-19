@@ -13,7 +13,7 @@ namespace Content.Server._WG.NanoChat;
 /// letter); a heavy stimulant high rushes the text and a heavy opioid high trails it off, as in speech. Species and
 /// other speech accents don't apply to typing.
 /// </summary>
-public sealed class NanoChatTypingSystem : EntitySystem
+public sealed partial class NanoChatTypingSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;

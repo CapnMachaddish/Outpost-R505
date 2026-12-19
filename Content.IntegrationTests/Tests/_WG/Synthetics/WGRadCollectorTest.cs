@@ -164,7 +164,7 @@ public sealed class WGRadCollectorTest : WolfmedGameTest
             {
                 foreach (var proto in new[] { "MobIPC", "MobSynth" })
                 {
-                    var mob = SEntMan.SpawnEntity(proto, map.GridCoords);
+                    var mob = SEntMan.SpawnAttachedTo(proto, map.GridCoords);
                     Assert.That(collectors.GetCollector(mob), Is.Not.Null, $"{proto} has no radiation collector.");
                 }
             });

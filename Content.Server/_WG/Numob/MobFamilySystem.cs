@@ -295,7 +295,7 @@ public sealed partial class MobFamilySystem : EntitySystem
     /// </summary>
     public MobFamilyPrototype? FindForPrototype(EntityPrototype prototype)
     {
-        var factions = prototype.TryGetComponent<NpcFactionMemberComponent>(out var member, _factory)
+        var factions = prototype.TryComp<NpcFactionMemberComponent>(out var member, _factory)
             ? member.Factions
             : null;
 

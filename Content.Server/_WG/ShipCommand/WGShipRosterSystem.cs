@@ -23,7 +23,7 @@ namespace Content.Server._WG.ShipCommand;
 /// <see cref="WGCrewSystem.SpawnCrewman"/> and <see cref="WGCrewSetupSystem.ApplyMission"/>, which leave the rest of the
 /// crew and the grid's faction alone; restaffed crew come aboard at the crew bay and walk to their posts.
 /// </summary>
-public sealed class WGShipRosterSystem : EntitySystem
+public sealed partial class WGShipRosterSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -289,7 +289,7 @@ public sealed class WGShipRosterSystem : EntitySystem
             if (slot.Trader is not { } proto)
                 return false;
 
-            mob = Spawn(proto, slot.Post);
+            mob = SpawnAttachedTo(proto, slot.Post);
             _transform.SetLocalRotation(mob, slot.Rotation);
             // Map init looked for the counter before the trader was turned to face it.
             if (TryComp<TraderComponent>(mob, out var trader))

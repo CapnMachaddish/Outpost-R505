@@ -443,7 +443,7 @@ public sealed class WGMappingScreenTest
         await server.WaitPost(() =>
         {
             var map = server.EntMan.System<SharedMapSystem>().CreateMap(out var mapId);
-            elsewhere = server.EntMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, mapId));
+            elsewhere = server.EntMan.Spawn(null, new MapCoordinates(Vector2.Zero, mapId));
             server.ResolveDependency<Robust.Server.Player.IPlayerManager>().SetAttachedEntity(pair.Player!, elsewhere, force: true);
             Assert.That(map.IsValid(), Is.True);
         });

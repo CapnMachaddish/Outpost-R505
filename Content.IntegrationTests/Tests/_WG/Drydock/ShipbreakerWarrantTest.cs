@@ -60,7 +60,7 @@ public sealed class ShipbreakerWarrantTest
         await server.WaitAssertion(() =>
         {
             hunter = DrydockTest.CreatePayer(pair, map.MapId);
-            breaker = em.SpawnEntity("MobHuman", new MapCoordinates(2, 0, map.MapId));
+            breaker = em.Spawn("MobHuman", new MapCoordinates(2, 0, map.MapId));
             warrants.Issue(breaker, "Alpha", Reward, "first", "office");
             warrants.Issue(breaker, "Beta", Reward, "second", "office");
             Assert.That(em.GetComponent<WGShipbreakerWarrantComponent>(breaker).Reward, Is.EqualTo(2 * Reward),
@@ -98,7 +98,7 @@ public sealed class ShipbreakerWarrantTest
         EntityUid breaker = default;
         await server.WaitAssertion(() =>
         {
-            breaker = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+            breaker = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
             server.System<WGShipbreakerWarrantSystem>().Issue(breaker, "Alpha", Reward, "first", "office");
             Kill(pair, breaker, null);
         });
@@ -133,7 +133,7 @@ public sealed class ShipbreakerWarrantTest
             var yard = MobileDrydockTest.SpawnMobileYard(pair, map.MapId);
             var at = em.GetComponent<TransformComponent>(yard.Console).Coordinates;
             em.DeleteEntity(yard.Console);
-            console = em.SpawnEntity("WGComputerChopShop", at);
+            console = em.SpawnAttachedTo("WGComputerChopShop", at);
             crane = yard.Crane;
             DrydockTest.LinkCrane(pair, console, crane);
             var comp = em.GetComponent<WGDrydockConsoleComponent>(console);
@@ -142,13 +142,13 @@ public sealed class ShipbreakerWarrantTest
             ship = DrydockTest.CreateShip(pair, map.MapId);
             DrydockTest.SetFloor(pair, ship, 4);
             DrydockTest.PlaceOver(pair, ship, yard.Grid, berth.Area.Center);
-            crewman = em.SpawnEntity("MobHuman", new EntityCoordinates(ship, 1.5f, 1.5f));
+            crewman = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(ship, 1.5f, 1.5f));
             em.EnsureComponent<WGCrewComponent>(crewman);
             em.EnsureComponent<NpcFactionMemberComponent>(crewman);
 
             own = DrydockTest.CreateShip(pair, map.MapId, new Vector2(400f, 0f));
             DrydockTest.SetFloor(pair, own, 2);
-            breaker = em.SpawnEntity("MobHuman", new MapCoordinates(0, 0, map.MapId));
+            breaker = em.Spawn("MobHuman", new MapCoordinates(0, 0, map.MapId));
             Assert.That(server.System<InventorySystem>().SpawnItemInSlot(breaker, "jumpsuit", "ClothingUniformJumpsuitColorBlack", true)
                 && server.System<InventorySystem>().SpawnItemInSlot(breaker, "id", "PassengerIDCard", true), "The breaker needs an ID.");
             Assert.That(server.System<InventorySystem>().TryGetSlotEntity(breaker, "id", out var card), "The breaker's ID should be worn.");
@@ -198,7 +198,7 @@ public sealed class ShipbreakerWarrantTest
             var yard = MobileDrydockTest.SpawnMobileYard(pair, map.MapId);
             var at = em.GetComponent<TransformComponent>(yard.Console).Coordinates;
             em.DeleteEntity(yard.Console);
-            console = em.SpawnEntity("WGComputerChopShop", at);
+            console = em.SpawnAttachedTo("WGComputerChopShop", at);
             crane = yard.Crane;
             DrydockTest.LinkCrane(pair, console, crane);
             var comp = em.GetComponent<WGDrydockConsoleComponent>(console);

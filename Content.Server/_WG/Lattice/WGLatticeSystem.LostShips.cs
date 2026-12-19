@@ -118,7 +118,7 @@ public sealed partial class WGLatticeSystem
         var count = _random.Next(profile.LostShipCount.X, profile.LostShipCount.Y + 1);
         for (var i = 0; i < count; i++)
         {
-            Spawn(_random.Pick(profile.LostShipMobs), _maps.GridTileToLocal(wreck, grid, _random.Pick(_floor)));
+            SpawnAttachedTo(_random.Pick(profile.LostShipMobs), _maps.GridTileToLocal(wreck, grid, _random.Pick(_floor)));
         }
 
         EnsureComp<WGLatticeLostShipComponent>(wreck);

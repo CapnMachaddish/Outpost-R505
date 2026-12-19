@@ -25,7 +25,7 @@ namespace Content.Server._WG.Remade.Variants;
 /// Steering only climbs or smashes what the navmesh shows, so it walks a Remade straight into anything the navmesh missed or
 /// hasn't rebuilt for yet; this covers that.
 /// </summary>
-public sealed class WGStuckBreakerSystem : EntitySystem
+public sealed partial class WGStuckBreakerSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;

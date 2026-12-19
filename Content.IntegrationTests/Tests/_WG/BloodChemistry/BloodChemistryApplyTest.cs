@@ -34,8 +34,8 @@ public sealed class BloodChemistryApplyTest
         EntityUid picked = default, fresh = default;
         await server.WaitPost(() =>
         {
-            picked = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
-            fresh = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            picked = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            fresh = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
         });
 
         // Lets the forensics system give the blood its DNA first.
@@ -97,7 +97,7 @@ public sealed class BloodChemistryApplyTest
             var humanoid = entMan.System<SharedHumanoidAppearanceSystem>();
             var profile = HumanoidCharacterProfile.RandomWithSpecies("Human");
 
-            var plain = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            var plain = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             humanoid.LoadProfile(plain, profile.WithBloodColor(null).WithBloodChemistry(BloodChemistryKit.Haemerythrin));
             Assert.Multiple(() =>
             {
@@ -106,7 +106,7 @@ public sealed class BloodChemistryApplyTest
                 Assert.That(entMan.HasComponent<WGBloodChemistryComponent>(plain));
             });
 
-            var coloured = entMan.SpawnEntity(BloodChemistryKit.Human, map.GridCoords);
+            var coloured = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
             humanoid.LoadProfile(coloured, profile.WithBloodColor(Green).WithBloodChemistry(BloodChemistryKit.Haemerythrin));
             var colour = entMan.GetComponent<WGBloodColourComponent>(coloured);
             var blood = BloodChemistryKit.BloodSolution(entMan, coloured);
@@ -139,7 +139,7 @@ public sealed class BloodChemistryApplyTest
 
         await server.WaitAssertion(() =>
         {
-            var avali = entMan.SpawnEntity(BloodChemistryKit.Avali, map.GridCoords);
+            var avali = entMan.SpawnAttachedTo(BloodChemistryKit.Avali, map.GridCoords);
             var stream = entMan.GetComponent<BloodstreamComponent>(avali);
             Assert.That(stream.BloodReagent.Id, Is.EqualTo("AvaliBlood"), "The fixture is not Avali-blooded.");
 
@@ -171,8 +171,8 @@ public sealed class BloodChemistryApplyTest
 
         await server.WaitAssertion(() =>
         {
-            var slime = entMan.SpawnEntity(BloodChemistryKit.SlimePerson, map.GridCoords);
-            var ipc = entMan.SpawnEntity(BloodChemistryKit.Ipc, map.GridCoords);
+            var slime = entMan.SpawnAttachedTo(BloodChemistryKit.SlimePerson, map.GridCoords);
+            var ipc = entMan.SpawnAttachedTo(BloodChemistryKit.Ipc, map.GridCoords);
             var slimeBlood = entMan.GetComponent<BloodstreamComponent>(slime).BloodReagent.Id;
             var ipcBlood = entMan.GetComponent<BloodstreamComponent>(ipc).BloodReagent.Id;
             Assert.Multiple(() =>

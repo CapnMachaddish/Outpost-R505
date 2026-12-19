@@ -3,6 +3,9 @@
     <OutputPath>..\bin\Content.IntegrationTests\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Nullable>disable</Nullable>
+    <!-- WOLFGATE(Ci): tests write prototype ids out, and make prototypes and patterns on the spot -->
+    <NoWarn>$(NoWarn);RA0026;RA0033;RA0039</NoWarn>
+
   </PropertyGroup>
   <Import Project="../MSBuild/Content.props" />
   <ItemGroup>

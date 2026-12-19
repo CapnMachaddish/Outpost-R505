@@ -19,7 +19,7 @@ namespace Content.Shared._WG.Billiards;
 /// Opens billiards tables, seats players and takes their shots. The server works each shot out to its end; clients
 /// replay it with the same <see cref="BilliardsSimulation"/>.
 /// </summary>
-public abstract class SharedBilliardsTableSystem : EntitySystem
+public abstract partial class SharedBilliardsTableSystem : EntitySystem
 {
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] protected SharedUserInterfaceSystem UserInterface = default!;

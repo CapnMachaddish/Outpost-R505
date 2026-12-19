@@ -230,7 +230,7 @@ public sealed class BioAdminCommandTest
             Assert.That(hardware.SaveBody(user, played, mob), Is.Null);
             Assert.That(bio.CaptureDna(mob), Is.EqualTo(Stored().BioAugments));
             Assert.That(entities.GetComponent<WGBioStatusComponent>(mob).State, Is.Empty);
-            var kit = entities.SpawnEntity("WGAutosurgeonPainEditor", map.GridCoords);
+            var kit = entities.SpawnAttachedTo("WGAutosurgeonPainEditor", map.GridCoords);
             var component = entities.GetComponent<AutoSurgeonComponent>(kit);
             var surgeon = server.System<AutoSurgeonSystem>();
             Assert.That(surgeon.WgRefusesHost((kit, component), mob, mob), Is.True);

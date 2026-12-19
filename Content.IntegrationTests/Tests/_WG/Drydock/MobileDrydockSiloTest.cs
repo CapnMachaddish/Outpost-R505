@@ -91,7 +91,7 @@ public sealed class MobileDrydockSiloTest
             // Neither a trade good of the installed type and rating nor a Mk I part is a part the refit installs.
             foreach (var proto in new[] { EconomyCapacitor, MkICapacitor })
             {
-                var other = em.SpawnEntity(proto, em.GetComponent<TransformComponent>(yard.Crane).Coordinates);
+                var other = em.SpawnAttachedTo(proto, em.GetComponent<TransformComponent>(yard.Crane).Coordinates);
                 Assert.That(silos.ReturnPart(yard.Crane, other), Is.True, $"{proto} should go into the crane's silo.");
             }
             var before = State(pair, yard.Console);
@@ -104,7 +104,7 @@ public sealed class MobileDrydockSiloTest
                 Assert.That(quoted.NextMaterials, Is.Not.Empty, "Without its part, the refit should bill materials.");
             });
 
-            var part = em.SpawnEntity(MkIICapacitor, em.GetComponent<TransformComponent>(yard.Crane).Coordinates);
+            var part = em.SpawnAttachedTo(MkIICapacitor, em.GetComponent<TransformComponent>(yard.Crane).Coordinates);
             Assert.That(silos.IsAcceptedPart(part), Is.True, "A parts silo should take machine parts for the cranes.");
             Assert.That(silos.ReturnPart(yard.Crane, part), Is.True, "The part should go into the crane's silo.");
 

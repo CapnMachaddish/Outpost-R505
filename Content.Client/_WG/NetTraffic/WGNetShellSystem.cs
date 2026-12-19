@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._WG.NetTraffic;
 
 /// <summary>Draws the ship shells the server keeps off the network: a local sprite flown straight from where it was fired.</summary>
-public sealed class WGNetShellSystem : EntitySystem
+public sealed partial class WGNetShellSystem : EntitySystem
 {
     [Dependency] private IClientGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -21,7 +21,7 @@ public sealed class WGNetShellSystem : EntitySystem
     private readonly Dictionary<int, Shell> _shells = new();
 
     /// <summary>How many shells are being drawn.</summary>
-    public int Count => _shells.Count;
+    public new int Count => _shells.Count;
     private readonly Dictionary<string, ComponentRegistry> _registries = new();
     private readonly List<int> _expired = new();
 

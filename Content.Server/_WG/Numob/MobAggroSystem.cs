@@ -13,7 +13,7 @@ namespace Content.Server._WG.Numob;
 /// the set and the last one gone takes it out, unless it was there before the first claim or an unexpired retaliation
 /// memory still holds it. While claims last, hostility something untracked took away is put back.
 /// </summary>
-public sealed class MobAggroSystem : EntitySystem
+public sealed partial class MobAggroSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private NpcFactionSystem _faction = default!;

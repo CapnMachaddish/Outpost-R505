@@ -32,7 +32,7 @@ namespace Content.Server._WG.Cowardice;
 /// Civilians lose their nerve (<see cref="WGCowardiceComponent"/>): a gun drawn near one, or a few hits on him, may make
 /// him cower where he is or run, and until he calms down he moves no more than that and attacks nobody.
 /// </summary>
-public sealed class WGCowardiceSystem : EntitySystem
+public sealed partial class WGCowardiceSystem : EntitySystem
 {
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private ChatSystem _chat = default!;

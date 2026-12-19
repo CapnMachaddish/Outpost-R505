@@ -94,9 +94,9 @@ public sealed class WolfmedPodWeldsChassisTest : WolfmedGameTest
             var s = new WolfmedScenario(SEntMan);
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            battered = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            battered = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -172,7 +172,7 @@ public sealed class WolfmedPodWeldsChassisTest : WolfmedGameTest
             foreach (var ent in new[] { pod, batteredPod })
             {
                 Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(ent.Owner, AutodocComponent.AutofixSlotId,
-                    SEntMan.SpawnEntity("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
+                    SEntMan.SpawnAttachedTo("WGAutodocAutofixModule", map.GridCoords), null), Is.True);
                 autodoc.SetAuto(ent, true);
             }
         });
@@ -238,7 +238,7 @@ public sealed class WolfmedPodWeldsChassisTest : WolfmedGameTest
 
     private Entity<AutodocComponent> Pod(TestMapData map)
     {
-        var uid = SEntMan.SpawnEntity("WolfmedWeldTestAutodoc", map.GridCoords);
+        var uid = SEntMan.SpawnAttachedTo("WolfmedWeldTestAutodoc", map.GridCoords);
         return (uid, SEntMan.GetComponent<AutodocComponent>(uid));
     }
 

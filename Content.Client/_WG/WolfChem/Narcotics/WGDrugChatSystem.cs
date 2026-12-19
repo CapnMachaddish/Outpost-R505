@@ -13,7 +13,7 @@ namespace Content.Client._WG.WolfChem.Narcotics;
 /// jumble a few; opioids grey speech out, empathogens warm it and cannabinoids tint it green. Only speech, radio and
 /// emotes change, and the strength follows the high.
 /// </summary>
-public sealed class WGDrugChatSystem : EntitySystem
+public sealed partial class WGDrugChatSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private WGIntoxicationSystem _intoxication = default!;

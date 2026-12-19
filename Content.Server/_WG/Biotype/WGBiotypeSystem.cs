@@ -175,7 +175,7 @@ public sealed partial class WGBiotypeSystem : SharedWGBiotypeSystem
                 slot.ContainerSlot is not { } container)
                 continue;
 
-            var item = Spawn(starting, Transform(mob).Coordinates);
+            var item = SpawnAttachedTo(starting, Transform(mob).Coordinates);
             if (!_containers.Insert(item, container))
                 Del(item);
         }

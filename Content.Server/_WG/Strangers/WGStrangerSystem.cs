@@ -396,7 +396,7 @@ public sealed partial class WGStrangerSystem : EntitySystem
 
         if (option.Items.Count > 0)
         {
-            var item = Spawn(_random.Pick(option.Items), Transform(user).Coordinates);
+            var item = SpawnAttachedTo(_random.Pick(option.Items), Transform(user).Coordinates);
             _hands.PickupOrDrop(user, item);
         }
 
@@ -648,7 +648,7 @@ public sealed partial class WGStrangerSystem : EntitySystem
         var markTile = _maps.TileIndicesFor(ship, grid, Transform(mark).Coordinates);
         var floor = _maps.GetAllTiles(ship, grid)
             .Select(tile => tile.GridIndices)
-            .Where(tile => !_maps.GetAnchoredEntitiesEnumerator(ship, grid, tile).MoveNext(out _))
+            .Where(tile => !_maps.GetAnchoredEntities(ship, grid, tile).MoveNext(out _))
             .OrderByDescending(tile => (tile - markTile).LengthSquared)
             .Take(8)
             .ToList();

@@ -16,7 +16,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.LivingWorld;
 
 /// <summary>Runs <see cref="WGRegrowingHarvestComponent"/>: picking a plant for its loot, and regrowing it.</summary>
-public sealed class WGRegrowingHarvestSystem : EntitySystem
+public sealed partial class WGRegrowingHarvestSystem : EntitySystem
 {
     [Dependency] private EntityTableSystem _tables = default!;
     [Dependency] private IGameTiming _timing = default!;

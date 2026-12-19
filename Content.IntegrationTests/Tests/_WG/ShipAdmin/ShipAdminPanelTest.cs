@@ -63,7 +63,7 @@ public sealed class ShipAdminPanelTest
             var vessel = server.ProtoMan.Index<VesselPrototype>(VesselProto);
             Assert.That(spawner.TrySpawnVessel(vessel, map.MapId, new Vector2(80, 0), null, out var spawned), Is.True);
             grid = spawned!.Value;
-            card = entMan.SpawnEntity(IdProto, map.GridCoords);
+            card = entMan.SpawnAttachedTo(IdProto, map.GridCoords);
             Assert.That(shipyard.TryAssignDeed(grid, card, session, vessel), Is.True);
 
             var rows = ships.BuildList(WGShipAdminFilter.PlayerShips, out var truncated);
@@ -177,7 +177,7 @@ public sealed class ShipAdminPanelTest
             Assert.That(spawner.TrySpawnVessel(vessel, map.MapId, new Vector2(80, 0), null, out var spawned), Is.True);
             grid = spawned!.Value;
             var floor = entMan.System<SharedMapSystem>().GetAllTiles(grid, entMan.GetComponent<MapGridComponent>(grid)).First().GridIndices;
-            body = entMan.SpawnEntity(HumanProto, new EntityCoordinates(grid, new Vector2(floor.X + 0.5f, floor.Y + 0.5f)));
+            body = entMan.SpawnAttachedTo(HumanProto, new EntityCoordinates(grid, new Vector2(floor.X + 0.5f, floor.Y + 0.5f)));
             server.PlayerMan.SetAttachedEntity(session, body);
             Assert.That(ships.ShipUnder(session), Is.EqualTo(grid));
             Assert.That(ships.HasOpenAction(session), Is.False, "Precondition: the action is given on the next check.");

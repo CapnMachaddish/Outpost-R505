@@ -37,7 +37,7 @@ public sealed class WGWarcryTest
             var at = transform.ToMapCoordinates(map.GridCoords).Position;
             EntityUid Spawn(float x, string company)
             {
-                var mob = entities.SpawnEntity("MobHuman", new MapCoordinates(at + new Vector2(x, 0f), map.MapId));
+                var mob = entities.Spawn("MobHuman", new MapCoordinates(at + new Vector2(x, 0f), map.MapId));
                 entities.EnsureComponent<CompanyComponent>(mob).CompanyName = company;
                 return mob;
             }
@@ -96,7 +96,7 @@ public sealed class WGWarcryTest
             var tsf = protos.Index<WGWarcryPrototype>("WGWarcryTsf");
             string Collection(string mob)
             {
-                var voice = warcry.Voice(entities.SpawnEntity(mob, map.GridCoords), tsf);
+                var voice = warcry.Voice(entities.SpawnAttachedTo(mob, map.GridCoords), tsf);
                 Assert.That(voice?.Sound, Is.TypeOf<SoundCollectionSpecifier>(), $"{mob} had no cry of the warcry's own.");
                 return ((SoundCollectionSpecifier) voice!.Value.Sound).Collection.ToString();
             }
@@ -106,7 +106,7 @@ public sealed class WGWarcryTest
             Assert.That(Collection("MobReptilian"), Is.EqualTo("WGWarcryLizardMale"), "a lizard did not cry with the lizard voice.");
 
             // A scream the cry has no voice for is used as the cry itself, pitched down.
-            var goat = entities.SpawnEntity("MobGoat", map.GridCoords);
+            var goat = entities.SpawnAttachedTo("MobGoat", map.GridCoords);
             var bleat = warcry.Voice(goat, tsf);
             var own = entities.GetComponent<VocalComponent>(goat).EmoteSounds!;
             Assert.That(bleat?.Sound, Is.SameAs(own.Sounds.GetValueOrDefault("Scream") ?? own.FallbackSound),

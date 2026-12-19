@@ -35,7 +35,7 @@ public sealed partial class WGPlanetPoiSystem
             for (var y = site.Bounds.Bottom; y < site.Bounds.Top; y++)
             {
                 var tile = new Vector2i(x, y);
-                if (!_maps.GetTileRef(ground, grid, tile).Tile.IsEmpty && !_maps.GetAnchoredEntitiesEnumerator(ground, grid, tile).MoveNext(out _)
+                if (!_maps.GetTileRef(ground, grid, tile).Tile.IsEmpty && !_maps.GetAnchoredEntities(ground, grid, tile).MoveNext(out _)
                     && TryComp<Content.Shared.Light.Components.RoofComponent>(ground, out var roof) && _roof.IsRooved((ground, grid, roof), tile))
                     floor.Add(tile);
             }
@@ -46,7 +46,7 @@ public sealed partial class WGPlanetPoiSystem
                 var size = (Vector2) site.Bounds.Size;
                 SpawnHome(home, new EntityCoordinates(ground, (Vector2) site.Bounds.Center), MathF.Max(size.X, size.Y) / 2f + 1f);
             }
-            Spawn(resident, new EntityCoordinates(ground, (Vector2) _random.Pick(floor) + new Vector2(0.5f)));
+            SpawnAttachedTo(resident, new EntityCoordinates(ground, (Vector2) _random.Pick(floor) + new Vector2(0.5f)));
         }
     }
 
@@ -97,10 +97,10 @@ public sealed partial class WGPlanetPoiSystem
                     var tile = spot.Floored();
                     // Open ground: no site, road or anything standing there.
                     if (_biome.WgIsPinned((ground, biome), tile) || _biome.WgIsWater((ground, biome), tile) || _maps.GetTileRef(ground, grid, tile).Tile.IsEmpty
-                        || _maps.GetAnchoredEntitiesEnumerator(ground, grid, tile).MoveNext(out _))
+                        || _maps.GetAnchoredEntities(ground, grid, tile).MoveNext(out _))
                         continue;
 
-                    Spawn(roamer.Id, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
+                    SpawnAttachedTo(roamer.Id, new EntityCoordinates(ground, (Vector2) tile + new Vector2(0.5f)));
                     break;
                 }
             }

@@ -46,7 +46,7 @@ public sealed class PlanetTimepieceTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            timepiece = entMan.SpawnEntity(TimepieceProto, entMan.GetComponent<TransformComponent>(user).Coordinates);
+            timepiece = entMan.SpawnAttachedTo(TimepieceProto, entMan.GetComponent<TransformComponent>(user).Coordinates);
             Assert.That(entMan.GetComponent<ClothingComponent>(timepiece).QuickEquip, Is.False,
                 "Quick-equip would handle use-in-hand before the timepiece can show its report.");
             Assert.That(entMan.System<SharedHandsSystem>().TryPickupAnyHand(user, timepiece), Is.True,

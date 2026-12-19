@@ -17,7 +17,7 @@ namespace Content.Client._WG.Billiards;
 /// Replays shots on every billiards table and draws the balls: on the table's own sprite when it has a balls layer,
 /// and in the game window.
 /// </summary>
-public sealed class BilliardsTableSystem : SharedBilliardsTableSystem
+public sealed partial class BilliardsTableSystem : SharedBilliardsTableSystem
 {
     public const float Apron = 0.175f;
 

@@ -50,7 +50,7 @@ public sealed class LimbsTest
     /// <summary>A player's body that lives in the test map's vacuum, where a human drops into crit and NPCs sleep without a living player.</summary>
     internal static EntityUid SpawnCrewman(TestPair pair, EntityCoordinates coordinates)
     {
-        var crewman = pair.Server.EntMan.SpawnEntity("MobCarp", coordinates);
+        var crewman = pair.Server.EntMan.SpawnAttachedTo("MobCarp", coordinates);
         pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, crewman);
         return crewman;
     }
@@ -97,7 +97,7 @@ public sealed class LimbsTest
         {
             LimbsTest.LayDeck(pair, map);
             LimbsTest.SpawnCrewman(pair, LimbsTest.At(map, 0, 0));
-            slasher = entMan.SpawnEntity(Slasher, LimbsTest.At(map, 3, 0));
+            slasher = entMan.SpawnAttachedTo(Slasher, LimbsTest.At(map, 3, 0));
         });
         await pair.RunTicksSync(10);
 
@@ -166,8 +166,8 @@ public sealed class LimbsTest
 
         await server.WaitPost(() =>
         {
-            cut = entMan.SpawnEntity(Slasher, map.GridCoords);
-            shot = entMan.SpawnEntity(Slasher, map.GridCoords);
+            cut = entMan.SpawnAttachedTo(Slasher, map.GridCoords);
+            shot = entMan.SpawnAttachedTo(Slasher, map.GridCoords);
             var parts = new[] { TargetBodyPart.Head, TargetBodyPart.LeftLeg, TargetBodyPart.RightLeg, TargetBodyPart.LeftArm, TargetBodyPart.RightArm };
             foreach (var part in parts)
             {
@@ -206,8 +206,8 @@ public sealed class LimbsTest
 
         await server.WaitPost(() =>
         {
-            var slashed = entMan.SpawnEntity(Slasher, map.GridCoords);
-            var bashed = entMan.SpawnEntity(Slasher, map.GridCoords);
+            var slashed = entMan.SpawnAttachedTo(Slasher, map.GridCoords);
+            var bashed = entMan.SpawnAttachedTo(Slasher, map.GridCoords);
             Hit(pair, slashed, "Slash", 20, TargetBodyPart.LeftLeg);
             Hit(pair, bashed, "Blunt", 20, TargetBodyPart.LeftLeg);
             Assert.That(entMan.GetComponent<WGRemadeLimbsComponent>(slashed).Severed, Does.Contain("l_leg"), "a slash didn't sever a leg.");
@@ -231,7 +231,7 @@ public sealed class LimbsTest
 
         await server.WaitPost(() =>
         {
-            slasher = entMan.SpawnEntity(Slasher, map.GridCoords);
+            slasher = entMan.SpawnAttachedTo(Slasher, map.GridCoords);
             whole = entMan.GetComponent<MovementSpeedModifierComponent>(slasher).CurrentSprintSpeed;
             limbs.TrySever(slasher, "l_leg");
         });
@@ -267,7 +267,7 @@ public sealed class LimbsTest
 
         await server.WaitPost(() =>
         {
-            var slasher = entMan.SpawnEntity(Slasher, map.GridCoords);
+            var slasher = entMan.SpawnAttachedTo(Slasher, map.GridCoords);
             var htn = entMan.GetComponent<HTNComponent>(slasher);
             var before = htn.Blackboard.GetValueOrDefault<float>("AggroVisionRadius", entMan);
             Assert.That(limbs.Can(slasher, WGRemadeLimbStat.Voice), Is.True);
@@ -293,9 +293,9 @@ public sealed class LimbsTest
 
         await server.WaitPost(() =>
         {
-            var whole = entMan.SpawnEntity(Infector, map.GridCoords);
-            var maimed = entMan.SpawnEntity(Infector, map.GridCoords);
-            var corpse = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var whole = entMan.SpawnAttachedTo(Infector, map.GridCoords);
+            var maimed = entMan.SpawnAttachedTo(Infector, map.GridCoords);
+            var corpse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
 
             Assert.That(limbs.TrySever(maimed, "proboscis"), Is.True);
@@ -320,7 +320,7 @@ public sealed class LimbsTest
 
         await server.WaitPost(() =>
         {
-            var infector = entMan.SpawnEntity(Infector, map.GridCoords);
+            var infector = entMan.SpawnAttachedTo(Infector, map.GridCoords);
             Assert.That(limbs.Stat(infector, WGRemadeLimbStat.Speed), Is.EqualTo(1f));
             limbs.TrySever(infector, "l_wing");
             limbs.TrySever(infector, "r_wing");
@@ -343,7 +343,7 @@ public sealed class LimbsTest
             var crewman = LimbsTest.SpawnCrewman(pair, map.GridCoords);
             var targeting = entMan.EnsureComponent<TargetingComponent>(crewman);
             targeting.Target = TargetBodyPart.RightLeg;
-            var slasher = entMan.SpawnEntity(Slasher, map.GridCoords.Offset(new Vector2(2f, 0f)));
+            var slasher = entMan.SpawnAttachedTo(Slasher, map.GridCoords.Offset(new Vector2(2f, 0f)));
             entMan.GetComponent<WGRemadeLimbsComponent>(slasher).AimedChance = 1f;
 
             Hit(pair, slasher, "Slash", 20, null, crewman);

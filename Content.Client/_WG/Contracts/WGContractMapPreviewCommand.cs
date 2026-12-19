@@ -16,7 +16,7 @@ using Color = Robust.Shared.Maths.Color;
 namespace Content.Client._WG.Contracts;
 
 /// <summary>Debug only. Opens the board on sample data and steps through its states; args: shots, quit, small, pda, admin.</summary>
-public sealed class WGContractMapPreviewCommand : LocalizedCommands
+public sealed partial class WGContractMapPreviewCommand : LocalizedCommands
 {
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IResourceManager _resources = default!;

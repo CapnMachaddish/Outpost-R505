@@ -42,7 +42,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// timer, takes out what comes of it and puts it on the counter. Nothing is made from nothing: without ingredients it
 /// waits, and the only new ones are a pantry's slow restock while it is alive and at work.
 /// </summary>
-public sealed class WGCrewChefSystem : EntitySystem, IMobJob
+public sealed partial class WGCrewChefSystem : EntitySystem, IMobJob
 {
     private static readonly IReadOnlyCollection<string> JobStages = MobJobSystem.StagesOf<WGCrewChefStage>();
 
@@ -1045,7 +1045,7 @@ public sealed class WGCrewChefSystem : EntitySystem, IMobJob
             {
                 // One that won't go in (a full or open crate) is not made at all: left beside it, it wasn't counted
                 // next time and another came.
-                var item = Spawn(solid, at);
+                var item = SpawnAttachedTo(solid, at);
                 if (_storage.Insert(item, pantry))
                     stored = true;
                 else

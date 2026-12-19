@@ -12,7 +12,7 @@ namespace Content.Server._WG.Cyborgs;
 /// <summary>
 /// Names a cyborg's built-in PDA after the cyborg and shows the cyborg its app notifications.
 /// </summary>
-public sealed class WGBorgPdaSystem : EntitySystem
+public sealed partial class WGBorgPdaSystem : EntitySystem
 {
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private PdaSystem _pda = default!;

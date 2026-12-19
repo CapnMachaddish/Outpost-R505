@@ -528,8 +528,8 @@ public sealed class TractorBeamConsoleTest
         var emitter = SpawnPoweredEmitter(source);
         var foreignEmitter = SpawnPoweredEmitter(target);
         var coordinates = new EntityCoordinates(source, new Vector2(1.5f, 0.5f));
-        var console = entities.SpawnEntity("WGComputerTractorBeam", coordinates);
-        var actor = entities.SpawnEntity("MobHuman", coordinates);
+        var console = entities.SpawnAttachedTo("WGComputerTractorBeam", coordinates);
+        var actor = entities.SpawnAttachedTo("MobHuman", coordinates);
         entities.GetComponent<ApcPowerReceiverComponent>(console).Powered = true;
         Assert.That(entities.GetComponent<TransformComponent>(console).Anchored, Is.True);
 
@@ -541,7 +541,7 @@ public sealed class TractorBeamConsoleTest
 
         EntityUid SpawnPoweredEmitter(EntityUid grid)
         {
-            var dish = entities.SpawnEntity("WGTractorBeamEmitter", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            var dish = entities.SpawnAttachedTo("WGTractorBeamEmitter", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             transform.SetWorldRotation(dish, Angle.FromDegrees(-90));
             var beam = entities.GetComponent<TractorBeamEmitterComponent>(dish);
             // Supply the power solver result directly, matching the physics integration fixture.

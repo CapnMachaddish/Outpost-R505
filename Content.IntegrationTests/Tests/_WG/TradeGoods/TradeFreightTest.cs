@@ -71,7 +71,7 @@ public sealed class TradeFreightTest
     /// <summary>Spawns a crate in a hull's hold as cargo loaded for its run.</summary>
     private static EntityUid Load(IEntityManager entMan, string good, EntityUid ship, int slot)
     {
-        var crate = entMan.SpawnEntity(good, new EntityCoordinates(ship, slot + 0.5f, 0.5f));
+        var crate = entMan.SpawnAttachedTo(good, new EntityCoordinates(ship, slot + 0.5f, 0.5f));
         entMan.GetComponent<WGTradeOriginComponent>(crate).Run = TradeTestWorld.Name(entMan, ship);
         return crate;
     }
@@ -105,7 +105,7 @@ public sealed class TradeFreightTest
             entMan.EnsureComponent<StationDataComponent>(station);
             entMan.System<StationSystem>().AddGridToStation(station, stop);
             entMan.EnsureComponent<CargoMarketDataComponent>(station);
-            entMan.SpawnEntity("VendingMachineTraderDepot", map.GridCoords);
+            entMan.SpawnAttachedTo("VendingMachineTraderDepot", map.GridCoords);
             market.SetVendorStock(stop, Fabric, 0);
             market.SetVendorStock(stop, luxuries, 0);
             market.Row(stop, Fabric).Inbound = Plenty;
@@ -153,14 +153,14 @@ public sealed class TradeFreightTest
             TradeTestWorld.MarketChute(entMan, map);
             var first = map.Grid.Owner;
             var (second, _) = TradeTestWorld.Station(entMan, map, new Vector2(0f, 60f), "WG test second stop");
-            entMan.SpawnEntity(vendor, map.GridCoords);
-            entMan.SpawnEntity(vendor, new EntityCoordinates(second, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(vendor, map.GridCoords);
+            entMan.SpawnAttachedTo(vendor, new EntityCoordinates(second, 0.5f, 0.5f));
             market.SetVendorStock(first, Medical, 0);
             market.SetVendorStock(second, Medical, 0);
             market.Row(first, Medical).Inbound = Plenty;
             market.Row(second, Medical).Inbound = Plenty;
 
-            var standIn = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
+            var standIn = entMan.Spawn(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
             var run = Run(entMan, MedicalManifest, first, second);
             Board(entMan, run, standIn);
 
@@ -207,7 +207,7 @@ public sealed class TradeFreightTest
                 crates.Add(Load(entMan, Fabric, ship, i));
             }
 
-            stowed = entMan.SpawnEntity(Fabric, new EntityCoordinates(ship, 4.5f, 0.5f));
+            stowed = entMan.SpawnAttachedTo(Fabric, new EntityCoordinates(ship, 4.5f, 0.5f));
 
             entMan.System<WGTradeMarketSystem>().Row(map.Grid.Owner, Fabric).Inbound = Plenty;
             var docked = new WGPilotDockedEvent(EntityUid.Invalid, ship, map.Grid.Owner);
@@ -242,14 +242,14 @@ public sealed class TradeFreightTest
             entMan.EnsureComponent<StationDataComponent>(station);
             entMan.System<StationSystem>().AddGridToStation(station, stop);
             entMan.EnsureComponent<CargoMarketDataComponent>(station);
-            entMan.SpawnEntity("VendingMachineTraderDepot", map.GridCoords);
+            entMan.SpawnAttachedTo("VendingMachineTraderDepot", map.GridCoords);
             market.SetVendorStock(stop, Fabric, 0);
             market.Row(stop, Fabric).Inbound = Plenty;
 
             var ship = TradeTestWorld.Grid(entMan, map, new Vector2(0f, -60f), "WG test robbed freighter");
             var run = Run(entMan, GeneralManifest, stop);
             Board(entMan, run, ship);
-            var crate = entMan.SpawnEntity(Fabric, new EntityCoordinates(ship, 0.5f, 0.5f));
+            var crate = entMan.SpawnAttachedTo(Fabric, new EntityCoordinates(ship, 0.5f, 0.5f));
             var loaded = new WGEncounterCargoLoadedEvent(run, ship, crate);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref loaded);
             entMan.DeleteEntity(crate);
@@ -314,7 +314,7 @@ public sealed class TradeFreightTest
             // A simulated freighter has no hold to look in; its manifest says what it brings.
             market.SetVendorStock(stop, Medical, 0);
             market.Row(stop, Medical).Inbound = Plenty;
-            var standIn = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
+            var standIn = entMan.Spawn(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
             var simulated = Run(entMan, MedicalManifest, stop);
             Board(entMan, simulated, standIn);
             var virtualDock = new WGCrewVirtualDockedEvent(standIn, stop);
@@ -361,7 +361,7 @@ public sealed class TradeFreightTest
             comp.Stops.Add(stop);
             Assert.That(sector.IsBlockaded(stop), Is.True);
 
-            var standIn = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
+            var standIn = entMan.Spawn(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
             var run = Run(entMan, MedicalManifest, stop);
             Board(entMan, run, standIn);
             var dock = new WGCrewVirtualDockedEvent(standIn, stop);
@@ -397,7 +397,7 @@ public sealed class TradeFreightTest
             var bare = TradeTestWorld.Grid(entMan, map, new Vector2(0f, 120f), "WG test bare stop");
             var (finished, _) = TradeTestWorld.Station(entMan, map, new Vector2(0f, 180f), "WG test finished stop");
 
-            var standIn = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
+            var standIn = entMan.Spawn(null, new MapCoordinates(new Vector2(0f, -300f), map.MapId));
             var run = Run(entMan, MedicalManifest, reached, missed, bare);
             Board(entMan, run, standIn);
             var dock = new WGCrewVirtualDockedEvent(standIn, reached);
@@ -498,7 +498,7 @@ public sealed class TradeFreightTest
             var run = Run(entMan, GeneralManifest, stops);
             Board(entMan, run, ship);
 
-            var crate = entMan.SpawnEntity(Fabric, new EntityCoordinates(ship, 0.5f, 0.5f));
+            var crate = entMan.SpawnAttachedTo(Fabric, new EntityCoordinates(ship, 0.5f, 0.5f));
             var loaded = new WGEncounterCargoLoadedEvent(run, ship, crate);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref loaded);
             var origin = entMan.GetComponent<WGTradeOriginComponent>(crate);
@@ -507,7 +507,7 @@ public sealed class TradeFreightTest
 
             // The hull rebuilt from the simulation, same name and run: its fresh hold is sealed the same way.
             var rebuilt = TradeTestWorld.Grid(entMan, map, new Vector2(0f, -120f), "WG test hauler", 2);
-            var reloaded = entMan.SpawnEntity(Fabric, new EntityCoordinates(rebuilt, 0.5f, 0.5f));
+            var reloaded = entMan.SpawnAttachedTo(Fabric, new EntityCoordinates(rebuilt, 0.5f, 0.5f));
             var again = new WGEncounterCargoLoadedEvent(run, rebuilt, reloaded);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref again);
             var reloadedOrigin = entMan.GetComponent<WGTradeOriginComponent>(reloaded);
@@ -516,7 +516,7 @@ public sealed class TradeFreightTest
 
             // A run with no route seals nothing.
             var nowhere = Run(entMan, GeneralManifest);
-            var loose = entMan.SpawnEntity(Fabric, new EntityCoordinates(ship, 1.5f, 0.5f));
+            var loose = entMan.SpawnAttachedTo(Fabric, new EntityCoordinates(ship, 1.5f, 0.5f));
             var unrouted = new WGEncounterCargoLoadedEvent(nowhere, ship, loose);
             entMan.EventBus.RaiseEvent(EventSource.Local, ref unrouted);
             Assert.That(entMan.GetComponent<WGTradeOriginComponent>(loose).Run, Is.Null);

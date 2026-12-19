@@ -36,8 +36,8 @@ public sealed class WGTennisBallTest
         await server.WaitAssertion(() =>
         {
             var inventory = server.System<InventorySystem>();
-            var wearer = server.EntMan.SpawnEntity(mob, map.GridCoords);
-            var ball = server.EntMan.SpawnEntity(Ball, map.GridCoords);
+            var wearer = server.EntMan.SpawnAttachedTo(mob, map.GridCoords);
+            var ball = server.EntMan.SpawnAttachedTo(Ball, map.GridCoords);
 
             Assert.That(inventory.TryEquip(wearer, ball, "mask", silent: true), $"{mob} should hold a tennis ball in its mouth.");
             Assert.That(inventory.TryGetSlotEntity(wearer, "mask", out var held) && held == ball);
@@ -66,10 +66,10 @@ public sealed class WGTennisBallTest
                 var physics = server.System<SharedPhysicsSystem>();
                 var origin = map.MapCoords;
                 // Two lanes far apart, each with its own wall 1.5 tiles ahead.
-                ball = server.EntMan.SpawnEntity(Ball, origin.Offset(new Vector2(0f, 10f)));
-                server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 10f)));
-                item = server.EntMan.SpawnEntity("Football", origin.Offset(new Vector2(0f, 20f)));
-                server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 20f)));
+                ball = server.EntMan.Spawn(Ball, origin.Offset(new Vector2(0f, 10f)));
+                server.EntMan.Spawn("WallSolid", origin.Offset(new Vector2(1.5f, 10f)));
+                item = server.EntMan.Spawn("Football", origin.Offset(new Vector2(0f, 20f)));
+                server.EntMan.Spawn("WallSolid", origin.Offset(new Vector2(1.5f, 20f)));
                 physics.SetLinearVelocity(ball, new Vector2(speed, 0f));
                 physics.SetLinearVelocity(item, new Vector2(speed, 0f));
             });
@@ -104,8 +104,8 @@ public sealed class WGTennisBallTest
             var entMan = server.EntMan;
             var inventory = server.System<InventorySystem>();
             var actions = server.System<SharedActionsSystem>();
-            var wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var ball = entMan.SpawnEntity(Ball, map.GridCoords);
+            var wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ball = entMan.SpawnAttachedTo(Ball, map.GridCoords);
 
             Assert.That(entMan.HasComponent<MumbleAccentComponent>(wearer), Is.False);
             Assert.That(server.System<FoodSystem>().IsMouthBlocked(wearer), Is.False);
@@ -137,8 +137,8 @@ public sealed class WGTennisBallTest
             var entMan = server.EntMan;
             var inventory = server.System<InventorySystem>();
             var roll = server.System<WGChewToyRollSystem>();
-            var wearer = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var ball = entMan.SpawnEntity(Ball, map.GridCoords);
+            var wearer = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ball = entMan.SpawnAttachedTo(Ball, map.GridCoords);
             var toy = entMan.GetComponent<WGChewToyComponent>(ball);
             Assert.That(inventory.TryEquip(wearer, ball, "mask", silent: true));
             Assert.That(toy.Squeak, "The ball should squeak by default.");
@@ -161,7 +161,7 @@ public sealed class WGTennisBallTest
             roll.Chew((ball, toy), wearer, 0.005f);
             Assert.That(entMan.Deleted(ball) || entMan.IsQueuedForDeletion(ball), "A break should destroy the ball.");
 
-            var other = entMan.SpawnEntity(Ball, map.GridCoords);
+            var other = entMan.SpawnAttachedTo(Ball, map.GridCoords);
             var otherToy = entMan.GetComponent<WGChewToyComponent>(other);
             server.System<WGChewToySystem>().ToggleSound((other, otherToy));
             Assert.That(otherToy.Squeak, Is.False, "The verb should switch the ball to the chew sound.");

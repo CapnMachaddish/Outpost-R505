@@ -262,7 +262,7 @@ public sealed partial class WGCanvasSystem : EntitySystem
             || pixels.Length != entry.Width * entry.Height * 4)
             return null;
 
-        var uid = Spawn(size.Prototype, coordinates);
+        var uid = SpawnAttachedTo(size.Prototype, coordinates);
         var comp = Comp<WGCanvasComponent>(uid);
         comp.Pixels = (byte[]) pixels.Clone();
         comp.Used = true;

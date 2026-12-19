@@ -229,10 +229,10 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var inventory = Server.System<InventorySystem>();
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            Assert.That(inventory.TryEquip(moyo, SEntMan.SpawnEntity(Suit, map.GridCoords), "outerClothing", force: true), "Could not put the suit on.");
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            Assert.That(inventory.TryEquip(moyo, SEntMan.SpawnAttachedTo(Suit, map.GridCoords), "outerClothing", force: true), "Could not put the suit on.");
             if (helmet)
-                Assert.That(inventory.TryEquip(moyo, SEntMan.SpawnEntity(Helmet, map.GridCoords), "head", force: true), "Could not put the helmet on.");
+                Assert.That(inventory.TryEquip(moyo, SEntMan.SpawnAttachedTo(Helmet, map.GridCoords), "head", force: true), "Could not put the helmet on.");
 
             var thirst = SEntMan.GetComponent<ThirstComponent>(moyo);
             Server.System<ThirstSystem>().SetThirst(moyo, thirst,
@@ -273,7 +273,7 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
         {
             var pieces = new Dictionary<string, EntityUid>();
             foreach (var id in new[] { Suit, Helmet, "ClothingOuterHardsuitBasic", "ClothingHeadHelmetHardsuitBasic" })
-                pieces[id] = SEntMan.SpawnEntity(id, map.GridCoords);
+                pieces[id] = SEntMan.SpawnAttachedTo(id, map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -289,7 +289,7 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
                     Is.EqualTo(SEntMan.GetComponent<ClothingSpeedModifierComponent>(pieces["ClothingOuterHardsuitBasic"]).SprintModifier));
             });
 
-            var moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            var moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
             Assert.That(inventory.TryEquip(moyo, pieces[Suit], "outerClothing", force: true), "Could not put the suit on.");
             Assert.That(inventory.TryEquip(moyo, pieces[Helmet], "head", force: true), "Could not put the helmet on.");
 
@@ -321,7 +321,7 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
             {
                 foreach (var machine in new[] { "VendingMachineAstroVend", "VendingMachineAstroVendPOI" })
                 {
-                    var vendor = SEntMan.SpawnEntity(machine, map.GridCoords);
+                    var vendor = SEntMan.SpawnAttachedTo(machine, map.GridCoords);
                     Assert.That(vending.GetAvailableInventory(vendor).Any(entry => entry.ID == Suit && entry.Amount > 0),
                         $"{machine} does not sell the abyssal hardsuit.");
                 }
@@ -363,10 +363,10 @@ public sealed class MoyoHardsuitTest : WolfmedGameTest
             if (air != null)
                 Server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, air);
 
-            mob = SEntMan.SpawnEntity(body, map.GridCoords);
-            suit = SEntMan.SpawnEntity(Suit, map.GridCoords);
-            helmet = SEntMan.SpawnEntity(Helmet, map.GridCoords);
-            tank = SEntMan.SpawnEntity(tankId, map.GridCoords);
+            mob = SEntMan.SpawnAttachedTo(body, map.GridCoords);
+            suit = SEntMan.SpawnAttachedTo(Suit, map.GridCoords);
+            helmet = SEntMan.SpawnAttachedTo(Helmet, map.GridCoords);
+            tank = SEntMan.SpawnAttachedTo(tankId, map.GridCoords);
         });
         await Server.WaitAssertion(() =>
         {

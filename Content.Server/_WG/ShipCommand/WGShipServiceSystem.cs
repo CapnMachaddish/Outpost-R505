@@ -20,7 +20,7 @@ namespace Content.Server._WG.ShipCommand;
 /// (standing with contractors) and nothing is logged. The service's own grid decides, not the customer's, since a
 /// hail can reach a service from afar.
 /// </summary>
-public sealed class WGShipServiceSystem : EntitySystem
+public sealed partial class WGShipServiceSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IGameTiming _timing = default!;

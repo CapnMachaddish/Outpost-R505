@@ -45,7 +45,7 @@ public sealed class ShuttleNavMapTest
             Assert.That(entManager.HasComponent<NavMapComponent>(grid.Owner), Is.False,
                 "A bare grid should not carry nav map data.");
 
-            entManager.SpawnEntity("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 1.5f)));
+            entManager.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(grid.Owner, new Vector2(1.5f, 1.5f)));
 
             Assert.That(entManager.TryGetComponent<NavMapComponent>(grid.Owner, out var navMap), Is.True,
                 "Spawning a shuttle console should give its grid nav map data.");

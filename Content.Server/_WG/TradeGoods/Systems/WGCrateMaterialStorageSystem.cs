@@ -9,7 +9,7 @@ namespace Content.Server._WG.TradeGoods.Systems;
 /// Keeps trade crates out of silos and flatpackers. A crate's material has no stack entity, so storage that isn't a lathe
 /// could never give it back; these take only materials they can eject.
 /// </summary>
-public sealed class WGCrateMaterialStorageSystem : EntitySystem
+public sealed partial class WGCrateMaterialStorageSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedMaterialStorageSystem _storage = default!;

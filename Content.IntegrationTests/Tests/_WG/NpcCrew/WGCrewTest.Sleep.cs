@@ -52,7 +52,7 @@ public sealed partial class WGCrewTest
             FillCrewTestAir(deck);
             var crew = Server.System<WGCrewSystem>().SpawnCrewman(WGCrewRoles.Deckhand,
                 new EntityCoordinates(deck, new Vector2(2.5f)), "fire")!.Value;
-            var plank = SEntMan.SpawnEntity("MaterialWoodPlank1", new EntityCoordinates(deck, new Vector2(3.5f)));
+            var plank = SEntMan.SpawnAttachedTo("MaterialWoodPlank1", new EntityCoordinates(deck, new Vector2(3.5f)));
             Server.System<FlammableSystem>().Ignite(plank, plank);
             Assert.That(Server.System<WGCrewFireSystem>().Burns(deck), Is.True);
             Assert.That(Server.System<WGCrewSleepSystem>().WakeOf(crew), Is.EqualTo(WGCrewWake.Full));

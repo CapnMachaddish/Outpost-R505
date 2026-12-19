@@ -39,11 +39,11 @@ public sealed class EntityCensusTest
             maps.SetTile(grid, made.Comp, Vector2i.Zero, map.Tile.Tile);
             for (var i = 0; i < 6; i++)
             {
-                spawned.Add(entMan.SpawnEntity(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
+                spawned.Add(entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
             }
 
             meta.SetEntityPaused(spawned[0], true);
-            var loose = entMan.SpawnEntity(Prototype, new MapCoordinates(500f, 500f, map.MapId));
+            var loose = entMan.Spawn(Prototype, new MapCoordinates(500f, 500f, map.MapId));
             spawned.Add(loose);
 
             var after = census.TakeNow();
@@ -67,9 +67,9 @@ public sealed class EntityCensusTest
         {
             entMan.DeleteEntity(spawned[1]);
             entMan.DeleteEntity(spawned[2]);
-            entMan.SpawnEntity(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f));
             // One that comes and goes between two counts still counts both ways.
-            entMan.DeleteEntity(entMan.SpawnEntity(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
+            entMan.DeleteEntity(entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid, 0.5f, 0.5f)));
 
             var flow = census.TakeNow();
             Assert.Multiple(() =>
@@ -105,12 +105,12 @@ public sealed class EntityCensusTest
             maps.SetTile(ship.Owner, ship.Comp, Vector2i.Zero, map.Tile.Tile);
             entMan.AddComponent<ShuttleDeedComponent>(ship.Owner);
             entMan.AddComponent<StationMemberComponent>(ship.Owner);
-            entMan.SpawnEntity(Prototype, new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(ship.Owner, 0.5f, 0.5f));
 
             var station = maps.CreateGridEntity(map.MapId);
             maps.SetTile(station.Owner, station.Comp, Vector2i.Zero, map.Tile.Tile);
             entMan.AddComponent<StationMemberComponent>(station.Owner);
-            entMan.SpawnEntity(Prototype, new EntityCoordinates(station.Owner, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(station.Owner, 0.5f, 0.5f));
 
             var after = census.TakeNow();
             Assert.Multiple(() =>
@@ -132,7 +132,7 @@ public sealed class EntityCensusTest
                 "A deleted grid was counted under a bare (none).");
 
             // One that becomes what it is after it is made is named the same way in both tables of one count.
-            var mind = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var mind = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<MindComponent>(mind);
             var named = census.TakeNow();
             Assert.Multiple(() =>
@@ -143,7 +143,7 @@ public sealed class EntityCensusTest
             });
 
             // Made and deleted between counts: counted once each way, under one name.
-            var brief = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var brief = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<MindComponent>(brief);
             entMan.DeleteEntity(brief);
             var flow = census.TakeNow();
@@ -172,13 +172,13 @@ public sealed class EntityCensusTest
             var kept = new List<EntityUid>();
             for (var i = 0; i < 5; i++)
             {
-                kept.Add(entMan.SpawnEntity(Prototype, new EntityCoordinates(grid.Owner, 0.5f, 0.5f)));
+                kept.Add(entMan.SpawnAttachedTo(Prototype, new EntityCoordinates(grid.Owner, 0.5f, 0.5f)));
             }
 
-            var mind = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var mind = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.AddComponent<MindComponent>(mind);
             entMan.DeleteEntity(kept[0]);
-            entMan.DeleteEntity(entMan.SpawnEntity(null, MapCoordinates.Nullspace));
+            entMan.DeleteEntity(entMan.Spawn(null, MapCoordinates.Nullspace));
             AssertMatches(census);
 
             entMan.DeleteEntity(grid.Owner);

@@ -63,7 +63,7 @@ public sealed class WGReaverStarvedTest : WGReaverTestBase
                 var coordinates = SEntMan.GetComponent<TransformComponent>(uid).Coordinates;
                 SEntMan.DeleteEntity(uid);
                 // Switched off at the breaker, so the hub's own mains never bring it up.
-                var gun = SEntMan.SpawnEntity(PoweredGun, coordinates);
+                var gun = SEntMan.SpawnAttachedTo(PoweredGun, coordinates);
                 power.TogglePower(gun, false);
                 Assert.That(SEntMan.GetComponent<ApcPowerReceiverComponent>(gun).Powered, Is.False, "Spawned with no power.");
             }

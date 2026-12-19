@@ -39,10 +39,10 @@ public sealed class WGFeedbackBatch1102bTest
         await server.WaitAssertion(() =>
         {
             var proto = server.ProtoMan.Index<EntityPrototype>("XenoArtifactStealth");
-            Assert.That(proto.TryGetComponent<XAEApplyComponentsComponent>(out var apply, entMan.ComponentFactory));
+            Assert.That(proto.TryComp<XAEApplyComponentsComponent>(out var apply, entMan.ComponentFactory));
 
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var artifact = entMan.SpawnEntity(null, map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var artifact = entMan.SpawnAttachedTo(null, map.GridCoords);
             entMan.AddComponents(artifact, apply!.Components);
             entMan.System<SharedStealthSystem>().SetVisibility(artifact, -1f);
 
@@ -95,9 +95,9 @@ public sealed class WGFeedbackBatch1102bTest
 
         await server.WaitAssertion(() =>
         {
-            var speaker = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var stranger = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var ghost = entMan.SpawnEntity("MobObserver", map.GridCoords);
+            var speaker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var stranger = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var ghost = entMan.SpawnAttachedTo("MobObserver", map.GridCoords);
 
             foreach (var id in new[] { WGCompanySystem.CompanyChannel, WGRoundSetupSystem.CrewChannel })
             {
@@ -128,7 +128,7 @@ public sealed class WGFeedbackBatch1102bTest
         {
             var grid = map.Grid.Owner;
             EntityUid piece = entMan.System<SharedMapSystem>().CreateGridEntity(map.MapId);
-            var console = entMan.SpawnEntity(null, map.GridCoords);
+            var console = entMan.SpawnAttachedTo(null, map.GridCoords);
             Assert.That(entMan.System<WGWaypointSystem>().TryAdd(console, "Claim", new Vector2(100f, 200f)));
 
             var ev = new GridSplitEvent(new[] { piece }, grid);
@@ -155,10 +155,10 @@ public sealed class WGFeedbackBatch1102bTest
 
         await server.WaitAssertion(() =>
         {
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = entMan.SpawnEntity("WeaponFlareGun", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entMan.SpawnAttachedTo("WeaponFlareGun", map.GridCoords);
             // A fired flare has lost its casing, so it is ammo that shoots itself.
-            flare = entMan.SpawnEntity("FlareActivated", map.GridCoords);
+            flare = entMan.SpawnAttachedTo("FlareActivated", map.GridCoords);
             entMan.RemoveComponent<CartridgeAmmoComponent>(flare);
             Assert.That(containers.Insert(flare, containers.GetContainer(gun, "gun_chamber")));
             var guns = entMan.System<SharedGunSystem>();

@@ -131,7 +131,7 @@ public sealed class AugmentRespawnTest
 
         EntityUid Body()
         {
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var ev = new WGApplyAugmentsEvent(bought);
             entities.EventBus.RaiseLocalEvent(mob, ref ev);
             return mob;
@@ -184,7 +184,7 @@ public sealed class AugmentRespawnTest
         EntityUid ghost = default;
         await server.WaitPost(() =>
         {
-            ghost = entities.SpawnEntity("MobObserver", map.GridCoords);
+            ghost = entities.SpawnAttachedTo("MobObserver", map.GridCoords);
             minds.TransferTo(mind, ghost);
         });
         await Run(() => augments.SaveAtRoundEnd(userId, played));
@@ -310,8 +310,8 @@ public sealed class AugmentRespawnTest
             EntityUid station = default;
             await server.WaitPost(() =>
             {
-                mob = entities.SpawnEntity(proto, map.GridCoords);
-                station = entities.SpawnEntity(null, map.GridCoords);
+                mob = entities.SpawnAttachedTo(proto, map.GridCoords);
+                station = entities.SpawnAttachedTo(null, map.GridCoords);
                 mind = minds.CreateMind(userId).Owner;
                 minds.TransferTo(mind, mob);
 

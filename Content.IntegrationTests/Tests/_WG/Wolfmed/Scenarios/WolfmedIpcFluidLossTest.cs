@@ -80,7 +80,7 @@ public sealed class WolfmedIpcFluidLossTest : WolfmedGameTest
             {
                 s.SetAir(map.MapUid, true);
                 s.KeepGrid(map.Grid);
-                bodies[index] = SEntMan.SpawnEntity(protos[index], map.GridCoords);
+                bodies[index] = SEntMan.SpawnAttachedTo(protos[index], map.GridCoords);
             });
         }
 

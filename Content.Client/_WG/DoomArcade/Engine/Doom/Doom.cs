@@ -25,7 +25,7 @@ using Content.Client._WG.DoomArcade.Engine.UserInput;
 
 namespace Content.Client._WG.DoomArcade.Engine
 {
-    public class Doom
+    public sealed class Doom
     {
         private CommandLineArgs args;
         private Config config;

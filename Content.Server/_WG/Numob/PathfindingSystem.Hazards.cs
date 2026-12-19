@@ -41,7 +41,7 @@ public sealed partial class PathfindingSystem
     /// <summary>Whether an anchored hazard sits on the tile, for a build without the chunk lookup.</summary>
     private bool WgHazardTile(Entity<MapGridComponent> grid, Vector2i tile)
     {
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+        var anchored = _maps.GetAnchoredEntities(grid, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (_wgHazard.IsHazardEntity(uid.Value))

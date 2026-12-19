@@ -287,7 +287,7 @@ public sealed partial class WGContractSystem
         else if (roll < sweep.AmbushChance + sweep.CacheChance && _proto.HasIndex(sweep.Cache)
                  && GroundAround((ground, grid), tile, CacheMin, CacheMax) is { Count: > 0 } spots)
         {
-            contract.Spawned.Add(Spawn(sweep.Cache, _map.GridTileToLocal(ground, grid, _random.Pick(spots))));
+            contract.Spawned.Add(SpawnAttachedTo(sweep.Cache, _map.GridTileToLocal(ground, grid, _random.Pick(spots))));
             message = "wg-contract-road-cache";
         }
 
@@ -331,7 +331,7 @@ public sealed partial class WGContractSystem
         _random.Shuffle(spots);
         for (var i = 0; i < attackers.Count; i++)
         {
-            var uid = Spawn(attackers[i], _map.GridTileToLocal(grid, grid.Comp, spots[i % spots.Count]));
+            var uid = SpawnAttachedTo(attackers[i], _map.GridTileToLocal(grid, grid.Comp, spots[i % spots.Count]));
             // Contract hostiles are not ghost roles.
             RemComp<GhostTakeoverAvailableComponent>(uid);
             RemComp<GhostRoleComponent>(uid);

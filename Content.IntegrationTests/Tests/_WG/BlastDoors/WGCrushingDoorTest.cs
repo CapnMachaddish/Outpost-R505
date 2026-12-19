@@ -59,9 +59,9 @@ public sealed class WGCrushingDoorTest
             for (var x = 0; x < 8; x++)
                 maps.SetTile(rig.Map.Grid.Owner, rig.Map.Grid.Comp, new Vector2i(x, 0), rig.Map.Tile.Tile);
 
-            rig.Door = rig.EntMan.SpawnEntity(door, rig.At(1));
+            rig.Door = rig.EntMan.SpawnAttachedTo(door, rig.At(1));
             rig.DoorComp = rig.EntMan.GetComponent<DoorComponent>(rig.Door);
-            rig.Blocker = rig.EntMan.SpawnEntity(blocker, rig.At(1));
+            rig.Blocker = rig.EntMan.SpawnAttachedTo(blocker, rig.At(1));
             Assert.That(rig.DoorComp.State, Is.EqualTo(DoorState.Open), "Precondition: the door starts open.");
         });
         await pair.Server.WaitRunTicks(5);

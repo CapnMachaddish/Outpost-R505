@@ -31,9 +31,9 @@ public sealed class AugmentExtractionTest
 
         await server.WaitAssertion(() =>
         {
-            var patient = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var doctor = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var kit = entities.SpawnEntity("WGAutosurgeonReviver", map.GridCoords);
+            var patient = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var doctor = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var kit = entities.SpawnAttachedTo("WGAutosurgeonReviver", map.GridCoords);
             Assert.That(surgeons.WgApplyUpgrade(patient, entities.GetComponent<AutoSurgeonComponent>(kit)), "The reviver didn't go in.");
 
             var torso = body.GetBodyChildrenOfType(patient, BodyPartType.Torso).First().Id;

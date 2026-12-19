@@ -31,22 +31,22 @@ public sealed class PhysicsCensusTest
             var before = census.TakeNow();
 
             // Off any grid, far from the test grid: one drifting, one held awake at rest.
-            var drifting = entMan.SpawnEntity(Prototype, new MapCoordinates(500f, 500f, map.MapId));
+            var drifting = entMan.Spawn(Prototype, new MapCoordinates(500f, 500f, map.MapId));
             var drifter = entMan.GetComponent<PhysicsComponent>(drifting);
             physics.SetLinearVelocity(drifting, new Vector2(3f, 0f), body: drifter);
 
-            var resting = entMan.SpawnEntity(Prototype, new MapCoordinates(520f, 500f, map.MapId));
+            var resting = entMan.Spawn(Prototype, new MapCoordinates(520f, 500f, map.MapId));
             var rester = entMan.GetComponent<PhysicsComponent>(resting);
             physics.SetSleepingAllowed(resting, rester, false);
             physics.WakeBody(resting, body: rester);
 
             // 5 cm/s is inside the solver's sleep tolerance (a squared speed of 0.01), 20 cm/s is just over it.
-            var creeping = entMan.SpawnEntity(Prototype, new MapCoordinates(540f, 500f, map.MapId));
+            var creeping = entMan.Spawn(Prototype, new MapCoordinates(540f, 500f, map.MapId));
             physics.SetLinearVelocity(creeping, new Vector2(0.05f, 0f));
             physics.WakeBody(creeping);
             entMan.EnsureComponent<PilotedShuttleComponent>(creeping).ActiveSources = 1;
 
-            var jittering = entMan.SpawnEntity(Prototype, new MapCoordinates(560f, 500f, map.MapId));
+            var jittering = entMan.Spawn(Prototype, new MapCoordinates(560f, 500f, map.MapId));
             physics.SetLinearVelocity(jittering, new Vector2(0.2f, 0f));
 
             var after = census.TakeNow();
@@ -90,18 +90,18 @@ public sealed class PhysicsCensusTest
 
         await server.WaitAssertion(() =>
         {
-            var player = entMan.SpawnEntity("MobHuman", new MapCoordinates(0f, 0f, map.MapId));
+            var player = entMan.Spawn("MobHuman", new MapCoordinates(0f, 0f, map.MapId));
             Assert.That(server.PlayerMan.SetAttachedEntity(pair.Player!, player), Is.True);
             var before = census.TakeNow();
 
             // Within the 96 m default of the player, then beyond it.
-            var near = entMan.SpawnEntity(Prototype, new MapCoordinates(50f, 0f, map.MapId));
+            var near = entMan.Spawn(Prototype, new MapCoordinates(50f, 0f, map.MapId));
             physics.SetLinearVelocity(near, new Vector2(3f, 0f));
 
-            var far = entMan.SpawnEntity(Prototype, new MapCoordinates(300f, 0f, map.MapId));
+            var far = entMan.Spawn(Prototype, new MapCoordinates(300f, 0f, map.MapId));
             physics.SetLinearVelocity(far, new Vector2(3f, 0f));
 
-            var farResting = entMan.SpawnEntity(Prototype, new MapCoordinates(320f, 0f, map.MapId));
+            var farResting = entMan.Spawn(Prototype, new MapCoordinates(320f, 0f, map.MapId));
             var rester = entMan.GetComponent<PhysicsComponent>(farResting);
             physics.SetSleepingAllowed(farResting, rester, false);
             physics.WakeBody(farResting, body: rester);

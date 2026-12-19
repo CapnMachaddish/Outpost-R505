@@ -21,7 +21,7 @@ namespace Content.Server._WG.Augments;
 /// Turns optical camouflage on and off: on, the body takes the implant's stealth until it runs out, attacks, shoots,
 /// gets hurt by someone or catches an EMP. Then the action cools down. Hidden, it strips people unseen: they only feel it.
 /// </summary>
-public sealed class WGOpticalCamoSystem : EntitySystem
+public sealed partial class WGOpticalCamoSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAudioSystem _audio = default!;

@@ -10,7 +10,7 @@ namespace Content.Server._WG.WolfChem.Purity;
 /// Moves each graded reaction's optimal temperature by up to its <see cref="WGReactionPurityPrototype.Drift"/> at
 /// round start, so last round's numbers are only close.
 /// </summary>
-public sealed class WGPurityDriftSystem : EntitySystem
+public sealed partial class WGPurityDriftSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;

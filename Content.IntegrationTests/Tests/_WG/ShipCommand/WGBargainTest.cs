@@ -63,12 +63,12 @@ public sealed class WGBargainTest
             // A grid with no deed counts the buyer as its owner, who is served free.
             var command = em.EnsureComponent<WGShipCommandComponent>(grid);
             command.OwnerServedFree = command.AdminsServedFree = true;
-            terminal = em.SpawnEntity(Terminal, new EntityCoordinates(grid, 3.5f, 3.5f));
-            em.SpawnEntity("WGVehicleDeliveryPad", new EntityCoordinates(grid, 12.5f, 12.5f));
+            terminal = em.SpawnAttachedTo(Terminal, new EntityCoordinates(grid, 3.5f, 3.5f));
+            em.SpawnAttachedTo("WGVehicleDeliveryPad", new EntityCoordinates(grid, 12.5f, 12.5f));
             payer = DrydockTest.CreatePayer(pair, map.MapId);
-            var licence = em.SpawnEntity("WGHeavyVehicleLicence", em.GetComponent<TransformComponent>(payer).Coordinates);
+            var licence = em.SpawnAttachedTo("WGHeavyVehicleLicence", em.GetComponent<TransformComponent>(payer).Coordinates);
             server.System<SharedHandsSystem>().PickupOrDrop(payer, licence);
-            trader = em.SpawnEntity(Apothecary, map.GridCoords.Offset(new Vector2(1f, 0f)));
+            trader = em.SpawnAttachedTo(Apothecary, map.GridCoords.Offset(new Vector2(1f, 0f)));
         });
         await server.WaitRunTicks(5);
 

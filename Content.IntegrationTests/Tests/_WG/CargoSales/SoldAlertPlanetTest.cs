@@ -43,18 +43,18 @@ public sealed class SoldAlertPlanetTest
                 if (!entMan.EntityExists(server.System<SectorServiceSystem>().GetServiceEntity()))
                     entMan.AddComponent<StationSectorServiceHostComponent>(offworld.MapUid);
 
-                listener = entMan.SpawnEntity(null, offworld.GridCoords);
+                listener = entMan.SpawnAttachedTo(null, offworld.GridCoords);
                 entMan.EnsureComponent<ActiveRadioComponent>(listener).Channels.Add("Command");
                 entMan.EnsureComponent<WGPlanetCommsTestReceiverComponent>(listener);
 
                 var pad = new EntityCoordinates(ground, new Vector2(0.5f, 0.5f));
-                var pallet = entMan.SpawnEntity("CargoPalletSell", pad);
+                var pallet = entMan.SpawnAttachedTo("CargoPalletSell", pad);
                 var xform = entMan.GetComponent<TransformComponent>(pallet);
                 if (!xform.Anchored)
                     server.System<SharedTransformSystem>().AnchorEntity((pallet, xform));
 
-                console = entMan.SpawnEntity("ComputerPalletConsole", pad);
-                crate = entMan.SpawnEntity(Crate, pad);
+                console = entMan.SpawnAttachedTo("ComputerPalletConsole", pad);
+                crate = entMan.SpawnAttachedTo(Crate, pad);
             });
             await server.WaitRunTicks(2);
 

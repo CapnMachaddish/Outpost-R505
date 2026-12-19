@@ -20,7 +20,7 @@ namespace Content.Client._WG.UserInterface.ResizeEdges;
 /// held, which covers the press, and tracks the hover itself each frame, setting the resize cursor directly once the
 /// engine has set its own for the frame.
 /// </remarks>
-public sealed class WGResizeEdge : Control
+public sealed partial class WGResizeEdge : Control
 {
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IClyde _clyde = default!;

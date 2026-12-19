@@ -39,7 +39,7 @@ public sealed class IndoorHeightTest
                 if (index == centre || x == 3)
                     continue;
 
-                var part = entities.SpawnEntity("WallSolid", maps.GridTileToLocal(grid, grid.Comp, index));
+                var part = entities.SpawnAttachedTo("WallSolid", maps.GridTileToLocal(grid, grid.Comp, index));
                 if (x == 2 && y == 1)
                     wall = part;
             }
@@ -48,7 +48,7 @@ public sealed class IndoorHeightTest
             Assert.That(rooms.Indoors(grid, new Vector2i(3, 1)), Is.False);
             entities.DeleteEntity(wall);
             Assert.That(rooms.Indoors(grid, centre), Is.False);
-            var eva = entities.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(30f, 20f), map.MapId));
+            var eva = entities.Spawn("MobHuman", new MapCoordinates(new Vector2(30f, 20f), map.MapId));
             Assert.That(rooms.Indoors(eva), Is.False);
         });
         await pair.CleanReturnAsync();

@@ -5,7 +5,7 @@ using Content.Shared.Chat;
 namespace Content.Client._WG.Administration.AdminFollow;
 
 /// <summary>Puts a follow link in front of each admin alert that names an entity, for an active admin.</summary>
-public sealed class AdminFollowLinkSystem : EntitySystem
+public sealed partial class AdminFollowLinkSystem : EntitySystem
 {
     [Dependency] private IClientAdminManager _admin = default!;
 

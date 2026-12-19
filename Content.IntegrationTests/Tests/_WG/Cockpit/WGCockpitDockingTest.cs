@@ -56,7 +56,7 @@ public sealed class WGCockpitDockingTest
             var entities = pair.Client.ResolveDependency<IEntityManager>();
             var settings = pair.Client.ResolveDependency<IConfigurationManager>();
             var originalTheme = settings.GetCVar(WolfgateCVars.UiStyle);
-            var owner = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var owner = entities.Spawn(null, MapCoordinates.Nullspace);
             var ownGrid = entities.GetNetEntity(owner);
             var own = Port(new NetEntity(710), ownGrid);
             var other = Port(new NetEntity(711), ownGrid);
@@ -203,7 +203,7 @@ public sealed class WGCockpitDockingTest
             var entities = pair.Client.ResolveDependency<IEntityManager>();
             var settings = pair.Client.ResolveDependency<IConfigurationManager>();
             var originalTheme = settings.GetCVar(WolfgateCVars.UiStyle);
-            var owner = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var owner = entities.Spawn(null, MapCoordinates.Nullspace);
             var grid = entities.GetNetEntity(owner);
             var visitorGrid = new NetEntity(901);
             var alpha = Port(new NetEntity(720), grid, "Alpha", Vector2.Zero);
@@ -399,7 +399,7 @@ public sealed class WGCockpitDockingTest
         {
             var ui = pair.Client.ResolveDependency<IUserInterfaceManager>();
             var entities = pair.Client.ResolveDependency<IEntityManager>();
-            var owner = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var owner = entities.Spawn(null, MapCoordinates.Nullspace);
             var grid = entities.GetNetEntity(owner);
             var visitorGrid = new NetEntity(902);
             var alpha = Port(new NetEntity(730), grid, "Alpha", Vector2.Zero);

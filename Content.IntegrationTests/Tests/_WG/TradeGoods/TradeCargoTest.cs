@@ -57,9 +57,9 @@ public sealed class TradeCargoTest
             TradeTestWorld.MarketChute(entMan, map);
             var laden = TradeTestWorld.Grid(entMan, map, new Vector2(0f, -60f), "WG test laden ship", 3);
             var empty = TradeTestWorld.Grid(entMan, map, new Vector2(0f, -120f), "WG test empty ship");
-            entMan.SpawnEntity(Fabric, new EntityCoordinates(laden, 0.5f, 0.5f));
-            entMan.SpawnEntity(Fabric, new EntityCoordinates(laden, 1.5f, 0.5f));
-            var console = entMan.SpawnEntity(ConsoleCrate, new EntityCoordinates(laden, 2.5f, 0.5f));
+            entMan.SpawnAttachedTo(Fabric, new EntityCoordinates(laden, 0.5f, 0.5f));
+            entMan.SpawnAttachedTo(Fabric, new EntityCoordinates(laden, 1.5f, 0.5f));
+            var console = entMan.SpawnAttachedTo(ConsoleCrate, new EntityCoordinates(laden, 2.5f, 0.5f));
 
             // Trade goods at the best base price any chute pays; console crates at their destination value.
             var best = market.Chutes().Select(chute => market.BasePrice(chute.Dispenser, Fabric) ?? 0).DefaultIfEmpty(0).Max();
@@ -106,13 +106,13 @@ public sealed class TradeCargoTest
             entMan.System<StationSystem>().AddGridToStation(station, depot);
             entMan.AddComponent(station, new TradeCrateDestinationComponent { DestinationProto = "CargoA" });
 
-            Assert.That(crates.Destination(entMan.SpawnEntity(Fabric, map.GridCoords)), Is.Null, "A trade good has no console destination.");
+            Assert.That(crates.Destination(entMan.SpawnAttachedTo(Fabric, map.GridCoords)), Is.Null, "A trade good has no console destination.");
 
             // A new trading crate picks its destination from every depot on the server; keep one bound for the test's.
             EntityUid crate = default;
             for (var i = 0; i < 30 && !crate.IsValid(); i++)
             {
-                var candidate = entMan.SpawnEntity(ConsoleCrate, map.GridCoords);
+                var candidate = entMan.SpawnAttachedTo(ConsoleCrate, map.GridCoords);
                 if (entMan.GetComponent<TradeCrateComponent>(candidate).DestinationStation == station)
                     crate = candidate;
                 else

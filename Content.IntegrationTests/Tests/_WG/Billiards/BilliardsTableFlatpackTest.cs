@@ -106,9 +106,9 @@ public sealed class BilliardsTableFlatpackTest
             em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero, Robust.Shared.Map.Tile.Empty);
 
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
-            var user = em.SpawnEntity(null, coords);
-            var tool = em.SpawnEntity("Multitool", coords);
-            flatpack = em.SpawnEntity("WGBilliardsTableLargeFlatpack", coords);
+            var user = em.SpawnAttachedTo(null, coords);
+            var tool = em.SpawnAttachedTo("Multitool", coords);
+            flatpack = em.SpawnAttachedTo("WGBilliardsTableLargeFlatpack", coords);
             em.EventBus.RaiseLocalEvent(flatpack, new InteractUsingEvent(user, tool, flatpack, coords));
         });
 
@@ -138,9 +138,9 @@ public sealed class BilliardsTableFlatpackTest
     private static EntityUid Unpack(IEntityManager em, TestMapData map, string id)
     {
         var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
-        var user = em.SpawnEntity(null, coords);
-        var tool = em.SpawnEntity("Multitool", coords);
-        var flatpack = em.SpawnEntity(id, coords);
+        var user = em.SpawnAttachedTo(null, coords);
+        var tool = em.SpawnAttachedTo("Multitool", coords);
+        var flatpack = em.SpawnAttachedTo(id, coords);
         var ev = new InteractUsingEvent(user, tool, flatpack, coords);
         em.EventBus.RaiseLocalEvent(flatpack, ev);
         Assert.That(ev.Handled, Is.True);

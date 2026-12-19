@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.WildSlimes;
 
 /// <summary>Heals mobs with <see cref="WGReagentBathHealComponent"/> while they touch a pool or puddle of their reagent.</summary>
-public sealed class WGReagentBathHealSystem : EntitySystem
+public sealed partial class WGReagentBathHealSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DamageableSystem _damage = default!;

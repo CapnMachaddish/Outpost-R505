@@ -64,7 +64,7 @@ public sealed class WGFlammableDebrisTest
             server.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
             for (var i = 0; i < 8; i++)
             {
-                var uid = entMan.SpawnEntity("WGFlammableSplitter", map.GridCoords);
+                var uid = entMan.SpawnAttachedTo("WGFlammableSplitter", map.GridCoords);
                 flammable.AdjustFireStacks(uid, 5f, entMan.GetComponent<FlammableComponent>(uid), ignite: true);
                 splitters.Add(uid);
             }

@@ -36,7 +36,7 @@ public sealed class HoldsTest
     /// <summary>Spawns a mob that only does what the test makes it do: its own thinking is off, whatever the server's NPCs are set to.</summary>
     private static EntityUid Inert(IEntityManager entMan, string proto, EntityCoordinates at)
     {
-        var uid = entMan.SpawnEntity(proto, at);
+        var uid = entMan.SpawnAttachedTo(proto, at);
         if (entMan.TryGetComponent<HTNComponent>(uid, out var htn))
         {
             htn.Enabled = false;
@@ -321,7 +321,7 @@ public sealed class HoldsTest
             LimbsTest.LayDeck(pair, map);
             crewman = LimbsTest.SpawnCrewman(pair, LimbsTest.At(map, 0, 0));
             // Close enough that it is cornered and fights at once.
-            slasher = entMan.SpawnEntity(Slasher, LimbsTest.At(map, 2, 0));
+            slasher = entMan.SpawnAttachedTo(Slasher, LimbsTest.At(map, 2, 0));
         });
 
         var system = entMan.System<WGAbilitySystem>();

@@ -38,14 +38,14 @@ public sealed class WGShipFacingTest
 
         await server.WaitPost(() =>
         {
-            helm = em.SpawnEntity("ComputerShuttle", map.GridCoords);
+            helm = em.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
             em.GetComponent<ApcPowerReceiverComponent>(helm).NeedsPower = false;
 
             // About 2 rad/s² of turn, as if from gyroscopes.
             var body = em.GetComponent<PhysicsComponent>(grid);
             em.EnsureComponent<ShuttleComponent>(grid).AngularThrust = 2f / body.InvI;
 
-            pilot = em.SpawnEntity("MobHuman", map.GridCoords);
+            pilot = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             em.EnsureComponent<PilotComponent>(pilot);
             server.System<ShuttleConsoleSystem>().AddPilot(helm, pilot, em.GetComponent<ShuttleConsoleComponent>(helm));
 

@@ -95,11 +95,11 @@ public sealed class WGFeedbackBatch1213ItemsTest
         {
             var hands = server.System<SharedHandsSystem>();
             var xform = server.System<SharedTransformSystem>();
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             while (hands.TryGetEmptyHand(human, out _))
-                Assert.That(hands.TryPickupAnyHand(human, entMan.SpawnEntity("Crowbar", map.GridCoords), checkActionBlocker: false), Is.True);
+                Assert.That(hands.TryPickupAnyHand(human, entMan.SpawnAttachedTo("Crowbar", map.GridCoords), checkActionBlocker: false), Is.True);
 
-            var album = entMan.SpawnEntity("WGPhotoAlbumPersonal", MapCoordinates.Nullspace);
+            var album = entMan.Spawn("WGPhotoAlbumPersonal", MapCoordinates.Nullspace);
             var give = typeof(PhotoAlbumSystem).GetMethod("Give", BindingFlags.Instance | BindingFlags.NonPublic)!;
             give.Invoke(server.System<PhotoAlbumSystem>(), new object[] { human, album });
 
@@ -150,9 +150,9 @@ public sealed class WGFeedbackBatch1213ItemsTest
         await server.WaitAssertion(() =>
         {
             var hands = server.System<SharedHandsSystem>();
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = entMan.SpawnEntity("Crowbar", map.GridCoords);
-            var slice = entMan.SpawnEntity("FoodBreadPlainSlice", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entMan.SpawnAttachedTo("Crowbar", map.GridCoords);
+            var slice = entMan.SpawnAttachedTo("FoodBreadPlainSlice", map.GridCoords);
             var projectile = entMan.GetComponent<ProjectileComponent>(slice);
 
             float Friction()
@@ -208,7 +208,7 @@ public sealed class WGFeedbackBatch1213ItemsTest
                         continue;
 
                     crewed++;
-                    if (!server.ProtoMan.Index(config.StationPrototype).TryGetComponent<StationRecordsComponent>(out _, factory)
+                    if (!server.ProtoMan.Index(config.StationPrototype).TryComp<StationRecordsComponent>(out _, factory)
                         && !config.StationComponentOverrides.TryGetComponent<StationRecordsComponent>(factory, out _))
                         without.Add($"{gameMap.ID}/{name} ({config.StationPrototype})");
                 }
@@ -233,12 +233,12 @@ public sealed class WGFeedbackBatch1213ItemsTest
         await server.WaitAssertion(() =>
         {
             var records = server.System<StationRecordsSystem>();
-            entMan.EnsureComponent<StationSectorServiceHostComponent>(entMan.SpawnEntity(null, map.GridCoords));
+            entMan.EnsureComponent<StationSectorServiceHostComponent>(entMan.SpawnAttachedTo(null, map.GridCoords));
             var sector = server.System<SectorServiceSystem>().GetServiceEntity();
             Assert.That(entMan.HasComponent<StationRecordsComponent>(sector), Is.True, "The sector keeps no records to test.");
 
-            var station = entMan.SpawnEntity("MarketFrontierOutpost", MapCoordinates.Nullspace);
-            var ship = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = entMan.Spawn("MarketFrontierOutpost", MapCoordinates.Nullspace);
+            var ship = entMan.Spawn(null, MapCoordinates.Nullspace);
             entMan.EnsureComponent<StationRecordsComponent>(ship);
 
             var create = typeof(StationRecordsSystem).GetMethod("CreateGeneralRecord", BindingFlags.Instance | BindingFlags.NonPublic,
@@ -300,10 +300,10 @@ public sealed class WGFeedbackBatch1213ItemsTest
 
         await server.WaitAssertion(() =>
         {
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var machine = entMan.SpawnEntity("ChemMaster", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var machine = entMan.SpawnAttachedTo("ChemMaster", map.GridCoords);
             Assert.That(server.System<ItemSlotsSystem>().TryInsert(machine, SharedChemMaster.InputSlotName,
-                entMan.SpawnEntity("Beaker", map.GridCoords), null), Is.True);
+                entMan.SpawnAttachedTo("Beaker", map.GridCoords), null), Is.True);
             Assert.That(server.System<SharedWiresSystem>().TogglePanel(machine, entMan.GetComponent<WiresPanelComponent>(machine), true), Is.True);
 
             var verbs = server.System<VerbSystem>().GetLocalVerbs(machine, human, typeof(AlternativeVerb), force: true);
@@ -326,8 +326,8 @@ public sealed class WGFeedbackBatch1213ItemsTest
 
         await server.WaitAssertion(() =>
         {
-            var harpy = entMan.SpawnEntity("MobHarpy", map.GridCoords);
-            var other = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var harpy = entMan.SpawnAttachedTo("MobHarpy", map.GridCoords);
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             int Styles(EntityUid user) => server.System<VerbSystem>()
                 .GetLocalVerbs(harpy, user, typeof(AlternativeVerb), force: true)
@@ -351,8 +351,8 @@ public sealed class WGFeedbackBatch1213ItemsTest
 
         await server.WaitAssertion(() =>
         {
-            var garbage = entMan.SpawnEntity(Garbage, new MapCoordinates(50, 50, map.MapId));
-            var wall = entMan.SpawnEntity(Wall, new MapCoordinates(50, 50, map.MapId));
+            var garbage = entMan.Spawn(Garbage, new MapCoordinates(50, 50, map.MapId));
+            var wall = entMan.Spawn(Wall, new MapCoordinates(50, 50, map.MapId));
             var ourBody = entMan.GetComponent<PhysicsComponent>(garbage);
             var wallBody = entMan.GetComponent<PhysicsComponent>(wall);
             var ourFixture = entMan.GetComponent<FixturesComponent>(garbage).Fixtures["fix1"];
@@ -389,9 +389,9 @@ public sealed class WGFeedbackBatch1213ItemsTest
 
         await server.WaitAssertion(() =>
         {
-            gun = entMan.SpawnEntity("WeaponGrapplingGun", new MapCoordinates(0, 0, there.MapId));
-            hook = entMan.SpawnEntity("GrapplingHook", new MapCoordinates(2, 0, here.MapId));
-            var wall = entMan.SpawnEntity(Wall, new MapCoordinates(2, 0, here.MapId));
+            gun = entMan.Spawn("WeaponGrapplingGun", new MapCoordinates(0, 0, there.MapId));
+            hook = entMan.Spawn("GrapplingHook", new MapCoordinates(2, 0, here.MapId));
+            var wall = entMan.Spawn(Wall, new MapCoordinates(2, 0, here.MapId));
             entMan.GetComponent<ProjectileComponent>(hook).Weapon = gun;
             entMan.GetComponent<GrapplingGunComponent>(gun).Projectile = hook;
 
@@ -424,20 +424,20 @@ public sealed class WGFeedbackBatch1213ItemsTest
         await server.WaitAssertion(() =>
         {
             var containers = server.System<SharedContainerSystem>();
-            var frame = entMan.SpawnEntity("MachineFrame", map.GridCoords);
-            var exchanger = entMan.SpawnEntity("RPED", map.GridCoords);
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var frame = entMan.SpawnAttachedTo("MachineFrame", map.GridCoords);
+            var exchanger = entMan.SpawnAttachedTo("RPED", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var parts = entMan.GetComponent<MachineFrameComponent>(frame);
             var storage = entMan.GetComponent<StorageComponent>(exchanger);
 
-            Assert.That(containers.Insert(entMan.SpawnEntity("AutolatheMachineCircuitboard", map.GridCoords), parts.BoardContainer), Is.True);
+            Assert.That(containers.Insert(entMan.SpawnAttachedTo("AutolatheMachineCircuitboard", map.GridCoords), parts.BoardContainer), Is.True);
             var old = new List<EntityUid>();
             for (var i = 0; i < 3; i++)
             {
-                var part = entMan.SpawnEntity("MatterBinStockPart", map.GridCoords);
+                var part = entMan.SpawnAttachedTo("MatterBinStockPart", map.GridCoords);
                 old.Add(part);
                 Assert.That(containers.Insert(part, parts.PartContainer), Is.True);
-                Assert.That(containers.Insert(entMan.SpawnEntity("AdvancedMatterBinStockPart", map.GridCoords), storage.Container), Is.True);
+                Assert.That(containers.Insert(entMan.SpawnAttachedTo("AdvancedMatterBinStockPart", map.GridCoords), storage.Container), Is.True);
             }
 
             server.System<MachineFrameSystem>().RegenerateProgress(parts);

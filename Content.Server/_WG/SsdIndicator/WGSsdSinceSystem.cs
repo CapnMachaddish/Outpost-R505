@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.SsdIndicator;
 
 /// <summary>Notes on a player's body when they disconnect, so close examine can say roughly how long ago (#1321).</summary>
-public sealed class WGSsdSinceSystem : EntitySystem
+public sealed partial class WGSsdSinceSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;

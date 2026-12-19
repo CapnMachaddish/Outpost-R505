@@ -46,7 +46,7 @@ public sealed class BilliardsTableTest
                 for (var y = 0; y < 2; y++)
                 {
                     maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
-                    var piece = em.SpawnEntity("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
+                    var piece = em.SpawnAttachedTo("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
                     Assert.That(em.GetComponent<TransformComponent>(piece).Anchored, Is.True);
                     pieces.Add(piece);
                 }
@@ -56,8 +56,8 @@ public sealed class BilliardsTableTest
             farPiece = pieces[5];
 
             // Beside the far end of the table: three tiles from the root piece, one from the nearest.
-            alice = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
-            bob = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 1.5f));
+            alice = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 0.5f));
+            bob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 1.5f));
 
             foreach (var piece in pieces)
             {
@@ -85,7 +85,7 @@ public sealed class BilliardsTableTest
             var hands = em.System<SharedHandsSystem>();
             foreach (var player in new[] { alice, bob })
             {
-                var cue = em.SpawnEntity("WGBilliardsCue", em.GetComponent<TransformComponent>(player).Coordinates);
+                var cue = em.SpawnAttachedTo("WGBilliardsCue", em.GetComponent<TransformComponent>(player).Coordinates);
                 Assert.That(hands.TryPickupAnyHand(player, cue), Is.True);
             }
 
@@ -173,13 +173,13 @@ public sealed class BilliardsTableTest
 
                 // A row of eight pieces, under the twelve-piece limit.
                 if (x < 8)
-                    pieces.Add(em.SpawnEntity("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, 0.5f)));
+                    pieces.Add(em.SpawnAttachedTo("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, 0.5f)));
             }
 
             root = pieces[0];
 
             // Eight tiles from the root piece, past the window's own range of it, and one from the end piece.
-            player = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 8.5f, 0.5f));
+            player = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 8.5f, 0.5f));
             em.EventBus.RaiseLocalEvent(pieces[7], new ActivateInWorldEvent(player, pieces[7], true));
             Assert.That(ui.IsUiOpen(root, WGBilliardsUiKey.Key, player), Is.True);
         });
@@ -223,13 +223,13 @@ public sealed class BilliardsTableTest
                 for (var y = 0; y < 2; y++)
                 {
                     if (x != 3)
-                        pieces.Add(em.SpawnEntity("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f)));
+                        pieces.Add(em.SpawnAttachedTo("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f)));
                 }
             }
 
             root = pieces[0];
-            var alice = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 2.5f));
-            var cue = em.SpawnEntity("WGBilliardsCue", em.GetComponent<TransformComponent>(alice).Coordinates);
+            var alice = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 2.5f));
+            var cue = em.SpawnAttachedTo("WGBilliardsCue", em.GetComponent<TransformComponent>(alice).Coordinates);
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(alice, cue), Is.True);
             em.EventBus.RaiseLocalEvent(root, new ActivateInWorldEvent(alice, root, true));
 
@@ -242,7 +242,7 @@ public sealed class BilliardsTableTest
             // Filling the gap mid-shot joins them into one fourteen-piece cluster.
             for (var y = 0; y < 2; y++)
             {
-                gap.Add(em.SpawnEntity("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, 3.5f, y + 0.5f)));
+                gap.Add(em.SpawnAttachedTo("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, 3.5f, y + 0.5f)));
             }
         });
 
@@ -293,10 +293,10 @@ public sealed class BilliardsTableTest
                 }
             }
 
-            var table = em.SpawnEntity("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var table = em.SpawnAttachedTo("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             var comp = em.GetComponent<WGBilliardsTableComponent>(table);
-            var alice = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
-            var cue = em.SpawnEntity("WGBilliardsCue", em.GetComponent<TransformComponent>(alice).Coordinates);
+            var alice = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
+            var cue = em.SpawnAttachedTo("WGBilliardsCue", em.GetComponent<TransformComponent>(alice).Coordinates);
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(alice, cue), Is.True);
             em.EventBus.RaiseLocalEvent(table, new ActivateInWorldEvent(alice, table, true));
 
@@ -350,8 +350,8 @@ public sealed class BilliardsTableTest
                 }
             }
 
-            var table = em.SpawnEntity("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            var player = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
+            var table = em.SpawnAttachedTo("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var player = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
             var rack = racks.GetRack(table)!.Value;
             Assert.That(rack.Comp.Cues, Is.EqualTo(8), "A new table comes with a full rack.");
 
@@ -361,7 +361,7 @@ public sealed class BilliardsTableTest
 
             Assert.That(racks.TryReturnCue(rack, cue), Is.True);
             Assert.That(rack.Comp.Cues, Is.EqualTo(8));
-            Assert.That(racks.TryReturnCue(rack, em.SpawnEntity("WGBilliardsCue", map.GridCoords)), Is.False,
+            Assert.That(racks.TryReturnCue(rack, em.SpawnAttachedTo("WGBilliardsCue", map.GridCoords)), Is.False,
                 "A full rack took another cue.");
 
             for (var i = 0; i < 8; i++)
@@ -372,7 +372,7 @@ public sealed class BilliardsTableTest
             Assert.That(racks.TryTakeCue(rack, player), Is.False, "An empty rack gave a cue.");
 
             // A table built by hand starts with an empty rack.
-            var built = em.SpawnEntity("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 5.5f));
+            var built = em.SpawnAttachedTo("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 5.5f));
             new Content.Server._WG.Billiards.WGEmptyCueRack().PerformAction(built, null, em);
             Assert.That(em.GetComponent<WGBilliardsCueRackComponent>(built).Cues, Is.Zero);
         });
@@ -398,7 +398,7 @@ public sealed class BilliardsTableTest
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, 0), map.Tile.Tile);
             }
 
-            var table = em.SpawnEntity("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var table = em.SpawnAttachedTo("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             var rack = racks.GetRack(table)!.Value;
             rack.Comp.Cues = 5;
 
@@ -459,11 +459,11 @@ public sealed class BilliardsTableTest
                 for (var y = 0; y < 2; y++)
                 {
                     maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
-                    pieces.Add(em.SpawnEntity("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f)));
+                    pieces.Add(em.SpawnAttachedTo("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f)));
                 }
             }
 
-            var player = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 2.5f));
+            var player = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 3.5f, 2.5f));
             foreach (var piece in pieces)
             {
                 em.EventBus.RaiseLocalEvent(piece, new ActivateInWorldEvent(player, piece, true));
@@ -502,7 +502,7 @@ public sealed class BilliardsTableTest
                     maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
                     // Two six-piece tables, with the middle column left open.
                     if (x != 3)
-                        em.SpawnEntity("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
+                        em.SpawnAttachedTo("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, x + 0.5f, y + 0.5f));
                 }
             }
 
@@ -523,9 +523,9 @@ public sealed class BilliardsTableTest
             right = PieceAt(4);
             Assert.That(left, Is.Not.EqualTo(right));
 
-            alice = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 2.5f));
-            bob = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.5f, 2.5f));
-            var cue = em.SpawnEntity("WGBilliardsCue", em.GetComponent<TransformComponent>(alice).Coordinates);
+            alice = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 2.5f));
+            bob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 5.5f, 2.5f));
+            var cue = em.SpawnAttachedTo("WGBilliardsCue", em.GetComponent<TransformComponent>(alice).Coordinates);
             Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(alice, cue), Is.True);
             em.EventBus.RaiseLocalEvent(left, new ActivateInWorldEvent(alice, left, true));
             em.EventBus.RaiseLocalEvent(right, new ActivateInWorldEvent(bob, right, true));
@@ -535,7 +535,7 @@ public sealed class BilliardsTableTest
             // Filling the gap joins them into one fourteen-piece cluster.
             for (var y = 0; y < 2; y++)
             {
-                em.SpawnEntity("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, 3.5f, y + 0.5f));
+                em.SpawnAttachedTo("CoyoteTableSnooker", new EntityCoordinates(map.Grid.Owner, 3.5f, y + 0.5f));
             }
         });
 
@@ -578,13 +578,13 @@ public sealed class BilliardsTableTest
                 }
             }
 
-            var table = em.SpawnEntity("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var table = em.SpawnAttachedTo("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             var comp = em.GetComponent<WGBilliardsTableComponent>(table);
             var players = new EntityUid[3];
             for (var i = 0; i < players.Length; i++)
             {
-                players[i] = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, i - 0.5f, 1.5f));
-                var cue = em.SpawnEntity("WGBilliardsCue", em.GetComponent<TransformComponent>(players[i]).Coordinates);
+                players[i] = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, i - 0.5f, 1.5f));
+                var cue = em.SpawnAttachedTo("WGBilliardsCue", em.GetComponent<TransformComponent>(players[i]).Coordinates);
                 Assert.That(hands.TryPickupAnyHand(players[i], cue), Is.True);
                 em.EventBus.RaiseLocalEvent(table, new ActivateInWorldEvent(players[i], table, true));
             }
@@ -646,13 +646,13 @@ public sealed class BilliardsTableTest
                 }
             }
 
-            table = em.SpawnEntity("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            table = em.SpawnAttachedTo("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             var hands = em.System<SharedHandsSystem>();
             var players = new List<EntityUid>();
             foreach (var x in new[] { 0.5f, -0.5f })
             {
-                var player = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, x, 1.5f));
-                var cue = em.SpawnEntity("WGBilliardsCue", em.GetComponent<TransformComponent>(player).Coordinates);
+                var player = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, x, 1.5f));
+                var cue = em.SpawnAttachedTo("WGBilliardsCue", em.GetComponent<TransformComponent>(player).Coordinates);
                 Assert.That(hands.TryPickupAnyHand(player, cue), Is.True);
                 em.EventBus.RaiseLocalEvent(table, new ActivateInWorldEvent(player, table, true));
                 players.Add(player);
@@ -746,13 +746,13 @@ public sealed class BilliardsTableTest
                 }
             }
 
-            table = em.SpawnEntity("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            alice = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
-            var bob = em.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -0.5f, 1.5f));
+            table = em.SpawnAttachedTo("WGBilliardsTable", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            alice = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 1.5f));
+            var bob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -0.5f, 1.5f));
             var hands = em.System<SharedHandsSystem>();
             foreach (var player in new[] { alice, bob })
             {
-                var cue = em.SpawnEntity("WGBilliardsCue", em.GetComponent<TransformComponent>(player).Coordinates);
+                var cue = em.SpawnAttachedTo("WGBilliardsCue", em.GetComponent<TransformComponent>(player).Coordinates);
                 Assert.That(hands.TryPickupAnyHand(player, cue), Is.True);
                 em.EventBus.RaiseLocalEvent(table, new ActivateInWorldEvent(player, table, true));
             }

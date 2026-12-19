@@ -32,7 +32,7 @@ public sealed class WolfmedOverheatTest : WolfmedGameTest
         {
             var overheat = entities.System<WolfmedOverheatSystem>();
             var mobState = entities.System<MobStateSystem>();
-            var ipc = entities.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
 
             Assert.That(overheat.TryOverheat(ipc, "ipc-overheat-popup"), Is.True,
                 "a wound host's overheating was left to the upstream kill.");
@@ -60,7 +60,7 @@ public sealed class WolfmedOverheatTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var mouse = entities.SpawnEntity("MobMouse", map.GridCoords);
+            var mouse = entities.SpawnAttachedTo("MobMouse", map.GridCoords);
             Assert.That(entities.System<WolfmedOverheatSystem>().TryOverheat(mouse, "ipc-overheat-popup"),
                 Is.False, "Wolfmed took over the overheat kill for a mob whose death it does not own.");
         });

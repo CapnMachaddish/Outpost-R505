@@ -57,12 +57,12 @@ public sealed class GridVehicleMoverTest
             {
                 for (var y = 0; y < 6; y++)
                 {
-                    entMan.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, WallX + 0.5f, y + 0.5f));
+                    entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, WallX + 0.5f, y + 0.5f));
                 }
             }
 
-            rig.Vehicle = entMan.SpawnEntity("WGVehicleTestChassis", new EntityCoordinates(map.Grid.Owner, StartX, StartY));
-            rig.Driver = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -2.5f, 0.5f));
+            rig.Vehicle = entMan.SpawnAttachedTo("WGVehicleTestChassis", new EntityCoordinates(map.Grid.Owner, StartX, StartY));
+            rig.Driver = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -2.5f, 0.5f));
         });
         await server.WaitRunTicks(5);
 
@@ -259,7 +259,7 @@ public sealed class GridVehicleMoverTest
 
         await server.WaitPost(() =>
         {
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, 14.5f, StartY));
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Map.Grid.Owner, 14.5f, StartY));
         });
         await server.WaitRunTicks(5);
 

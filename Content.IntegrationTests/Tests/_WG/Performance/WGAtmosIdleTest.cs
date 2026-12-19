@@ -211,7 +211,7 @@ public sealed class WGAtmosIdleTest
             foreach (var (index, _) in tiles)
             {
                 if (index.X is 0 or Edge || index.Y is 0 or Edge)
-                    entMan.SpawnEntity("WallSolid", At(map.Grid, index));
+                    entMan.SpawnAttachedTo("WallSolid", At(map.Grid, index));
             }
 
             entMan.EnsureComponent<GridAtmosphereComponent>(map.Grid);
@@ -234,7 +234,7 @@ public sealed class WGAtmosIdleTest
             if (device == null)
                 return;
 
-            uid = entMan.SpawnEntity(device, At(map.Grid, Spot));
+            uid = entMan.SpawnAttachedTo(device, At(map.Grid, Spot));
             server.System<SharedPowerReceiverSystem>().SetNeedsPower(uid, false);
         });
 

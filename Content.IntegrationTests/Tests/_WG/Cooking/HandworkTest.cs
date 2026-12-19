@@ -46,11 +46,11 @@ public sealed class HandworkTest : InteractionTest
         EntityUid hearth = default;
         await Server.WaitPost(() =>
         {
-            hearth = SEntMan.SpawnEntity("KitchenElectricRange", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            hearth = SEntMan.SpawnAttachedTo("KitchenElectricRange", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             SEntMan.System<SharedPowerReceiverSystem>().SetNeedsPower(hearth, false);
             Containers.TryRemoveFromContainer(item);
             // Put in by a hand that is no player's, so no hearth window opens the moment the range appears.
-            var hand = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(hearth).Coordinates);
+            var hand = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(hearth).Coordinates);
             SEntMan.EventBus.RaiseLocalEvent(hearth, new InteractUsingEvent(hand, item, hearth, SEntMan.GetComponent<TransformComponent>(hearth).Coordinates));
         });
         Assert.That(Containers.GetContainer(hearth, WGHearthComponent.Oven).ContainedEntities, Does.Contain(item), "It didn't go in the oven.");

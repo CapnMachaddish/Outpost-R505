@@ -43,7 +43,7 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
     private EntityUid SpawnBody(string kind, EntityCoordinates coords)
     {
         if (kind != SyntheticHuman)
-            return SEntMan.SpawnEntity(kind, coords);
+            return SEntMan.SpawnAttachedTo(kind, coords);
 
         var profile = HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic);
         return SEntMan.System<StationSpawningSystem>().SpawnPlayerMob(coords, job: null, profile, station: null);
@@ -80,7 +80,7 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.Multiple(() =>
             {
                 Assert.That(SEntMan.HasComponent<WGChassisComponent>(body), Is.False, "an organic body got a chassis.");
@@ -315,7 +315,7 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
             Assert.That(SEntMan.GetComponent<BodyPartComponent>(leg).Body, Is.EqualTo(body),
                 "a dead chassis detached its own leg.");
 
-            var mechanic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mechanic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EventBus.RaiseLocalEvent(body, (object) Detach(mechanic));
             Assert.That(SEntMan.GetComponent<BodyPartComponent>(leg).Body, Is.Null,
                 "a mechanic could not detach a dead chassis's leg.");
@@ -422,8 +422,8 @@ public sealed class WGChassisPanelTest : WolfmedGameTest
             SEntMan.EventBus.RaiseLocalEvent(body, (object) message);
             Assert.That(SEntMan.HasComponent<WGIsolatedPartComponent>(leg), "the isolate message did nothing.");
 
-            mechanic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var tool = SEntMan.SpawnEntity("Multitool", map.GridCoords);
+            mechanic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var tool = SEntMan.SpawnAttachedTo("Multitool", map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(mechanic, tool));
             SEntMan.System<SharedInteractionSystem>().InteractUsing(mechanic, tool, body, map.GridCoords);
         });

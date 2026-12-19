@@ -9,7 +9,7 @@ namespace Content.Shared._WG.WolfChem.Narcotics;
 /// <summary>
 /// Drug levels, tiers and the speed they give. The server ticks levels and runs effects; the client draws overlays.
 /// </summary>
-public abstract class SharedWGIntoxicationSystem : EntitySystem
+public abstract partial class SharedWGIntoxicationSystem : EntitySystem
 {
     [Dependency] protected IPrototypeManager Proto = default!;
     [Dependency] private SharedBodySystem _body = default!;

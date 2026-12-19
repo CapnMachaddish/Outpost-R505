@@ -23,7 +23,7 @@ public sealed class WGBeltJamCVars
 /// on its own tile, whose centre isn't ahead of the item. A pile of trash there jitters, never still enough for the solver
 /// or <see cref="WGJamSleepSystem"/>, and is simulated all round.
 /// </summary>
-public sealed class WGBeltJamSystem : EntitySystem
+public sealed partial class WGBeltJamSystem : EntitySystem
 {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 

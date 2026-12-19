@@ -24,10 +24,10 @@ public sealed class PdaActivationTest
             var ui = entMan.System<SharedUserInterfaceSystem>();
             var hands = entMan.System<SharedHandsSystem>();
             var inventory = entMan.System<InventorySystem>();
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, human);
 
-            var held = entMan.SpawnEntity("PassengerPDA", map.GridCoords);
+            var held = entMan.SpawnAttachedTo("PassengerPDA", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(human, held));
             interaction.UseInHandInteraction(human, held);
             Assert.That(ui.IsUiOpen(held, PdaUiKey.Key, human), "Z on a held PDA should open it");
@@ -36,7 +36,7 @@ public sealed class PdaActivationTest
             interaction.InteractionActivate(human, held);
             Assert.That(ui.IsUiOpen(held, PdaUiKey.Key, human), "E on a held PDA should open it");
 
-            var worn = entMan.SpawnEntity("PassengerPDA", map.GridCoords);
+            var worn = entMan.SpawnAttachedTo("PassengerPDA", map.GridCoords);
             Assert.That(inventory.TryEquip(human, worn, "id", silent: true, force: true));
             interaction.InteractionActivate(human, worn);
             Assert.That(ui.IsUiOpen(worn, PdaUiKey.Key, human), "E on a worn PDA should open it");

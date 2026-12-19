@@ -74,7 +74,7 @@ public sealed class WGChameleonDisguiseSpriteTest : InteractionTest
         await Client.WaitAssertion(() =>
         {
             var disguise = Disguise();
-            var fresh = CEntMan.SpawnEntity(source, MapCoordinates.Nullspace);
+            var fresh = CEntMan.Spawn(source, MapCoordinates.Nullspace);
             Assert.Multiple(() =>
             {
                 AssertDrawnAs(disguise, fresh);

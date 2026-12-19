@@ -51,8 +51,8 @@ public sealed class VehicleRadioTest
 
         (EntityUid, EntityUid) SpawnWithHeadset(EntityCoordinates coords)
         {
-            var mob = entMan.SpawnEntity("MobHuman", coords);
-            var headset = entMan.SpawnEntity("ClothingHeadsetGrey", coords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", coords);
+            var headset = entMan.SpawnAttachedTo("ClothingHeadsetGrey", coords);
             Assert.That(server.System<InventorySystem>().TryEquip(mob, headset, "ears", silent: true, force: true), Is.True);
             var active = entMan.EnsureComponent<ActiveRadioComponent>(headset);
             active.Channels.Add(ServerChannel);
@@ -72,11 +72,11 @@ public sealed class VehicleRadioTest
 
         await server.WaitPost(() =>
         {
-            vehicle = entMan.SpawnEntity(null, outside.GridCoords);
+            vehicle = entMan.SpawnAttachedTo(null, outside.GridCoords);
 #pragma warning disable RA0002 // A test links the cabin to its hull directly.
             entMan.EnsureComponent<VehicleInteriorLinkComponent>(cabin.MapUid).Vehicle = vehicle;
 #pragma warning restore RA0002
-            telecom = entMan.SpawnEntity(Server, outside.GridCoords);
+            telecom = entMan.SpawnAttachedTo(Server, outside.GridCoords);
             entMan.GetComponent<EncryptionKeyHolderComponent>(telecom).Channels.Add(ServerChannel);
             crew = SpawnWithHeadset(cabin.GridCoords);
             walker = SpawnWithHeadset(outside.GridCoords.Offset(new Vector2(3f, 0f)));

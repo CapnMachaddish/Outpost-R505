@@ -43,8 +43,8 @@ public sealed class WGShowerTest : WolfmedGameTest
         await server.WaitPost(() =>
         {
             var coords = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
-            body = entities.SpawnEntity("MobHuman", coords);
-            shower = entities.SpawnEntity("WGShower", coords);
+            body = entities.SpawnAttachedTo("MobHuman", coords);
+            shower = entities.SpawnAttachedTo("WGShower", coords);
             torso = entities.System<SharedBodySystem>().GetBodyChildren(body)
                 .First(part => part.Component.PartType == BodyPartType.Torso).Id;
 
@@ -95,16 +95,16 @@ public sealed class WGShowerTest : WolfmedGameTest
             var coldCoords = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
             var hotCoords = map.GridCoords.Offset(new Vector2(1.5f, 0.5f));
             entities.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
-            cold = entities.SpawnEntity("MobHuman", coldCoords);
-            hot = entities.SpawnEntity("MobHuman", hotCoords);
+            cold = entities.SpawnAttachedTo("MobHuman", coldCoords);
+            hot = entities.SpawnAttachedTo("MobHuman", hotCoords);
             coldBefore = entities.GetComponent<TemperatureComponent>(cold).CurrentTemperature;
 
-            var coldShower = entities.SpawnEntity("WGShower", coldCoords);
+            var coldShower = entities.SpawnAttachedTo("WGShower", coldCoords);
             var coldComp = entities.GetComponent<WGShowerComponent>(coldShower);
             coldComp.Temperature = WGShowerTemperature.Freezing;
             Assert.That(system.TrySetOn((coldShower, coldComp), true));
 
-            var hotShower = entities.SpawnEntity("WGShower", hotCoords);
+            var hotShower = entities.SpawnAttachedTo("WGShower", hotCoords);
             var hotComp = entities.GetComponent<WGShowerComponent>(hotShower);
             hotComp.Temperature = WGShowerTemperature.Boiling;
             Assert.That(system.TrySetOn((hotShower, hotComp), true));
@@ -138,7 +138,7 @@ public sealed class WGShowerTest : WolfmedGameTest
         {
             var solutions = entities.System<SharedSolutionContainerSystem>();
             var system = entities.System<WGShowerSystem>();
-            shower = entities.SpawnEntity("WGShower", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+            shower = entities.SpawnAttachedTo("WGShower", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
             var comp = entities.GetComponent<WGShowerComponent>(shower);
             solutions.TryGetSolution(shower, comp.Solution, out var tankEnt, out _);
 

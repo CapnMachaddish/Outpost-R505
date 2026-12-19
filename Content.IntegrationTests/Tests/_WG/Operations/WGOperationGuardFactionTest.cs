@@ -38,7 +38,7 @@ public sealed class WGOperationGuardFactionTest
                 {
                     var guard = op.GuardFaction is { } joined
                         ? new List<string> { joined.Id }
-                        : protos.Index(npc.Proto).TryGetComponent<NpcFactionMemberComponent>(out var member, factory)
+                        : protos.Index(npc.Proto).TryComp<NpcFactionMemberComponent>(out var member, factory)
                             ? member.Factions.Select(f => f.Id).ToList()
                             : new List<string>();
                     Assert.That(guard, Is.Not.Empty, $"{op.ID}: {npc.Proto} has no faction");

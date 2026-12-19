@@ -67,18 +67,18 @@ public sealed class PodBloodTest : WolfmedGameTest
         {
             SEntMan.EnsureComponent<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(map.Grid);
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var uid = SEntMan.SpawnEntity("WolfmedTestBloodPod", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedTestBloodPod", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
 
             if (packs > 0)
             {
-                pack = SEntMan.SpawnEntity(WolfmedIvDripSystem.PackPrototype, map.GridCoords);
+                pack = SEntMan.SpawnAttachedTo(WolfmedIvDripSystem.PackPrototype, map.GridCoords);
                 SEntMan.System<SharedStackSystem>().SetCount(pack.Value, packs);
                 Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(uid, WolfmedAutodocBloodComponent.SlotId,
                     pack.Value, null), Is.True, "the blood slot refused a Bloodpack stack.");
             }
 
-            body = SEntMan.SpawnEntity("WolfmedPodBloodTestHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("WolfmedPodBloodTestHuman", map.GridCoords);
             FixedPoint2 pool = SEntMan.GetComponent<BloodstreamComponent>(body).BloodMaxVolume;
             Bloodstream.TryModifyBloodLevel(body, FixedPoint2.New(-(1f - blood) * pool.Float()));
             Assert.That(Autodoc.TryInsert(pod, body), Is.True);
@@ -189,7 +189,7 @@ public sealed class PodBloodTest : WolfmedGameTest
                     "blood arrived from an empty reservoir.");
             });
 
-            var pack = SEntMan.SpawnEntity(WolfmedIvDripSystem.PackPrototype,
+            var pack = SEntMan.SpawnAttachedTo(WolfmedIvDripSystem.PackPrototype,
                 SEntMan.GetComponent<TransformComponent>(pod).Coordinates);
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod.Owner, WolfmedAutodocBloodComponent.SlotId, pack, null),
                 Is.True);
@@ -245,7 +245,7 @@ public sealed class PodBloodTest : WolfmedGameTest
             });
 
             // The second pack goes in while the first is still running.
-            var next = SEntMan.SpawnEntity(WolfmedIvDripSystem.PackPrototype, SEntMan.GetComponent<TransformComponent>(pod).Coordinates);
+            var next = SEntMan.SpawnAttachedTo(WolfmedIvDripSystem.PackPrototype, SEntMan.GetComponent<TransformComponent>(pod).Coordinates);
             SEntMan.System<SharedStackSystem>().SetCount(next, 1);
             Assert.That(slots.TryInsert(pod.Owner, WolfmedAutodocBloodComponent.SlotId, next, null), Is.True, "the blood slot refused the second pack.");
         });

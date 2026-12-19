@@ -48,8 +48,8 @@ public sealed class WGFeedbackBatch1213WorldTest
 
         await server.WaitPost(() =>
         {
-            filter = em.SpawnEntity(proto, map.GridCoords);
-            blank = em.SpawnEntity("GasFilterOn", map.GridCoords.Offset(new System.Numerics.Vector2(0f, 5f)));
+            filter = em.SpawnAttachedTo(proto, map.GridCoords);
+            blank = em.SpawnAttachedTo("GasFilterOn", map.GridCoords.Offset(new System.Numerics.Vector2(0f, 5f)));
         });
         await pair.RunTicksSync(5);
 
@@ -94,10 +94,10 @@ public sealed class WGFeedbackBatch1213WorldTest
 
         await server.WaitAssertion(() =>
         {
-            var silo = em.SpawnEntity("MachineMaterialSilo", map.GridCoords);
+            var silo = em.SpawnAttachedTo("MachineMaterialSilo", map.GridCoords);
             server.System<SharedPowerReceiverSystem>().SetNeedsPower(silo, false);
             em.GetComponent<ApcPowerReceiverComponent>(silo).Powered = true;
-            var client = em.SpawnEntity(Client, map.GridCoords);
+            var client = em.SpawnAttachedTo(Client, map.GridCoords);
 
             Assert.That(storage.TryChangeMaterialAmount(silo, "Steel", 100));
             Assert.That(storage.IsMaterialWhitelisted(silo, Refused), Is.False, "The silo takes the material, so the test proves nothing.");

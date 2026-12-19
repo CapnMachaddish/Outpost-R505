@@ -40,7 +40,7 @@ namespace Content.Server._WG.Operations;
 /// Runs operations called in from faction uplinks: places the site away from both bases, warns the sector, spawns the
 /// site with its payloads and guards, pays out a cleared PvE site and removes the site when its time is up.
 /// </summary>
-public sealed class WGOperationSystem : EntitySystem
+public sealed partial class WGOperationSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private CurrencyInjectionSystem _currency = default!;
@@ -381,7 +381,7 @@ public sealed class WGOperationSystem : EntitySystem
 
             var coords = Transform(child).Coordinates;
             Del(child);
-            Spawn(replacement, coords);
+            SpawnAttachedTo(replacement, coords);
         }
 
         ent.Comp.ArrivedAt = _timing.CurTime;
@@ -408,7 +408,7 @@ public sealed class WGOperationSystem : EntitySystem
             for (var i = 0; i < payload.Count; i++)
             {
                 var at = Exists(anchor) && !payload.Scatter ? Transform(anchor).Coordinates : _random.Pick(tiles);
-                Spawn(payload.Proto, at);
+                SpawnAttachedTo(payload.Proto, at);
             }
         }
 
@@ -420,7 +420,7 @@ public sealed class WGOperationSystem : EntitySystem
             var count = op.Npcs[n].Count + (n == 0 ? extra : 0);
             for (var i = 0; i < count; i++)
             {
-                var npc = Spawn(op.Npcs[n].Proto, _random.Pick(tiles));
+                var npc = SpawnAttachedTo(op.Npcs[n].Proto, _random.Pick(tiles));
                 // Remade on a site answer to no Monolith: they never starve and nothing they kill turns.
                 if (_faction.IsMember(npc, "WGRemade"))
                     EnsureComp<WGRemadeComponent>(npc);
@@ -554,7 +554,7 @@ public sealed class WGOperationSystem : EntitySystem
             for (var i = 0; i < spoil.Count; i++)
             {
                 var at = Exists(anchor) && !spoil.Scatter ? Transform(anchor).Coordinates : _random.Pick(tiles);
-                Spawn(spoil.Proto, at);
+                SpawnAttachedTo(spoil.Proto, at);
             }
         }
     }

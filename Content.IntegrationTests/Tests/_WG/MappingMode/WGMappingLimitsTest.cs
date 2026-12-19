@@ -129,7 +129,7 @@ public sealed class WGMappingLimitsTest
             cfg.SetCVar(WGMappingModeCVars.MaxEntitiesPerTile, 2);
             for (var i = 0; i < 2; i++)
             {
-                entMan.SpawnEntity("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(2.5f, 0.5f)));
+                entMan.SpawnAttachedTo("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(2.5f, 0.5f)));
             }
 
             Assert.Multiple(() =>
@@ -276,8 +276,8 @@ public sealed class WGMappingLimitsTest
         await server.WaitAssertion(() =>
         {
             cfg.SetCVar(WGMappingModeCVars.MaxEntitiesPerTile, 2);
-            var holder = entMan.SpawnEntity("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
-            entMan.SpawnEntity("WGMappingModeLimitItem", new EntityCoordinates(holder, Vector2.Zero));
+            var holder = entMan.SpawnAttachedTo("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(5.5f, 0.5f)));
+            entMan.SpawnAttachedTo("WGMappingModeLimitItem", new EntityCoordinates(holder, Vector2.Zero));
             var onHolder = entMan.GetNetCoordinates(new EntityCoordinates(holder, Vector2.Zero));
             Assert.Multiple(() =>
             {
@@ -289,7 +289,7 @@ public sealed class WGMappingLimitsTest
                 Assert.That(mapping.AllowPlacement(a, PlaceEntity(OnMap(6.5f, 0.5f), "WGMappingModeLimitItem")), Is.True);
             });
 
-            var mover = entMan.SpawnEntity("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(7.5f, 0.5f)));
+            var mover = entMan.SpawnAttachedTo("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(7.5f, 0.5f)));
             var single = new MappingSelection { Grid = entMan.GetNetEntity(grid) };
             single.Entities.Add(entMan.GetNetEntity(mover));
             tools.Move(a, single, new Vector2i(-2, 0), 0);
@@ -317,7 +317,7 @@ public sealed class WGMappingLimitsTest
             erase.Size = new Vector2(2f, 2f);
             Assert.That(mapping.AllowPlacement(a, erase), Is.False);
 
-            var survivor = entMan.SpawnEntity("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f)));
+            var survivor = entMan.SpawnAttachedTo("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f)));
             var cells = new List<Vector2i>();
             for (var x = 0; x < 70; x++)
             {
@@ -338,7 +338,7 @@ public sealed class WGMappingLimitsTest
         await server.WaitAssertion(() =>
         {
             items = Enumerable.Range(0, 3)
-                .Select(_ => entMan.SpawnEntity("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f))))
+                .Select(_ => entMan.SpawnAttachedTo("WGMappingModeLimitItem", new EntityCoordinates(grid, new Vector2(3.5f, 0.5f))))
                 .ToArray();
             var selection = new MappingSelection { Grid = entMan.GetNetEntity(grid) };
             foreach (var item in items)

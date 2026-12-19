@@ -59,8 +59,8 @@ public sealed class OrbitalDropTest
         await server.WaitAssertion(() =>
         {
             var at = new EntityCoordinates(ground, new Vector2(Site.X + 0.5f, Site.Y + 0.5f));
-            beacon = entMan.SpawnEntity(Beacon, at);
-            user = entMan.SpawnEntity("MobHuman", at.Offset(new Vector2(8f, 0f)));
+            beacon = entMan.SpawnAttachedTo(Beacon, at);
+            user = entMan.SpawnAttachedTo("MobHuman", at.Offset(new Vector2(8f, 0f)));
             var comp = entMan.GetComponent<WGOrbitalDropBeaconComponent>(beacon);
             var ent = (beacon, comp);
 
@@ -80,13 +80,13 @@ public sealed class OrbitalDropTest
             roofs.SetRoof((ground, grid, null), Site + new Vector2i(1, 1), false);
 
             // So does a crate in the way, which is named.
-            var crate = entMan.SpawnEntity("CrateGenericSteel", at.Offset(new Vector2(1f, 0f)));
+            var crate = entMan.SpawnAttachedTo("CrateGenericSteel", at.Offset(new Vector2(1f, 0f)));
             Assert.That(drops.CheckDropZone(ent, at, out var thing), Is.EqualTo("wg-orbital-drop-blocked"), "A crate in the way didn't block the drop.");
             Assert.That(thing, Is.EqualTo(crate), "The drop named the wrong thing in the way.");
             entMan.DeleteEntity(crate);
 
             // Whoever sets it off stands on the spot: that arms it, and the touchdown throws them clear (report 452).
-            caller = entMan.SpawnEntity("MobHuman", at);
+            caller = entMan.SpawnAttachedTo("MobHuman", at);
             Assert.That(drops.CheckDropZone(ent, at, out _, mobs: false), Is.Null, "The one calling the drop blocked it.");
             Assert.That(drops.CheckDropZone(ent, at, out _), Is.EqualTo("wg-orbital-drop-blocked"), "Someone under the drop isn't seen.");
 
@@ -159,7 +159,7 @@ public sealed class OrbitalDropTest
             var pricing = server.System<PricingSystem>();
             var catalog = server.ProtoMan.Index<WGVehicleCatalogPrototype>(Catalog);
             var beacons = server.ProtoMan.EnumeratePrototypes<EntityPrototype>()
-                .Where(proto => !proto.Abstract && proto.TryGetComponent<WGOrbitalDropBeaconComponent>(out _, entMan.ComponentFactory))
+                .Where(proto => !proto.Abstract && proto.TryComp<WGOrbitalDropBeaconComponent>(out _, entMan.ComponentFactory))
                 .ToList();
             Assert.That(beacons, Is.Not.Empty, "There are no orbital drop beacons.");
 
@@ -167,19 +167,19 @@ public sealed class OrbitalDropTest
             {
                 foreach (var proto in beacons)
                 {
-                    proto.TryGetComponent<WGOrbitalDropBeaconComponent>(out var comp, entMan.ComponentFactory);
+                    proto.TryComp<WGOrbitalDropBeaconComponent>(out var comp, entMan.ComponentFactory);
                     Assert.That(comp!.Catalog.Id, Is.EqualTo(Catalog), $"{proto.ID} is priced off another catalogue.");
                     var listing = catalog.Vehicles.FirstOrDefault(entry => entry.Vehicle == proto.ID);
                     Assert.That(listing, Is.Not.Null, $"{proto.ID} isn't sold in {Catalog}.");
                     if (listing == null)
                         continue;
 
-                    var spawned = entMan.SpawnEntity(proto.ID, new MapCoordinates(0, 0, map.MapId));
+                    var spawned = entMan.Spawn(proto.ID, new MapCoordinates(0, 0, map.MapId));
                     Assert.That(pricing.GetPrice(spawned), Is.InRange(1, listing.Price - 1), $"{proto.ID} resells for nothing, or for what it cost.");
                     entMan.DeleteEntity(spawned);
 
                     // The vehicle as it lands, parts and all, sells for less than the beacon cost.
-                    var vehicle = entMan.SpawnEntity(comp.Vehicle, new MapCoordinates(0, 0, map.MapId));
+                    var vehicle = entMan.Spawn(comp.Vehicle, new MapCoordinates(0, 0, map.MapId));
                     var value = pricing.GetPrice(vehicle);
                     TestContext.Out.WriteLine($"{comp.Vehicle}: appraised {value:0}, beacon listed {listing.Price}");
                     Assert.That(value, Is.LessThan(listing.Price), $"{comp.Vehicle} appraises for more than its drop beacon costs.");

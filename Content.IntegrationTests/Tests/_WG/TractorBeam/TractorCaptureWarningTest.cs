@@ -29,9 +29,9 @@ public sealed class TractorCaptureWarningTest
             entities.DeleteEntity(map.Grid);
             var (source, target, _, _) = TractorBeamTest.CreateLock(entities, maps, map.MapId);
             entities.System<MetaDataSystem>().SetEntityName(source, "SECRET ARRESTOR NAME");
-            var helm = entities.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
+            var helm = entities.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
             // A helm only holds a state while someone has it open.
-            var pilot = entities.SpawnEntity("MobHuman", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
+            var pilot = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
             entities.System<SharedUserInterfaceSystem>().OpenUi(helm, ShuttleConsoleUiKey.Key, pilot);
             Assert.That(entities.System<SharedUserInterfaceSystem>().IsUiOpen(helm, ShuttleConsoleUiKey.Key),
                 "The helm must be open to hold a state.");
@@ -82,12 +82,12 @@ public sealed class TractorCaptureWarningTest
                 target, new Vector2(-15, 0));
             metadata.SetEntityName(source, "ARRESTOR ALPHA");
             metadata.SetEntityName(secondSource, "ARRESTOR BETA");
-            var victimHelm = entities.SpawnEntity("ComputerShuttle", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
-            var arrestorHelm = entities.SpawnEntity("ComputerShuttle", new EntityCoordinates(source, new Vector2(3.5f, 0.5f)));
+            var victimHelm = entities.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
+            var arrestorHelm = entities.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(source, new Vector2(3.5f, 0.5f)));
             // A helm only holds a state while someone has it open.
             var ui = entities.System<SharedUserInterfaceSystem>();
-            var victimPilot = entities.SpawnEntity("MobHuman", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
-            var arrestorPilot = entities.SpawnEntity("MobHuman", new EntityCoordinates(source, new Vector2(3.5f, 0.5f)));
+            var victimPilot = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(target, new Vector2(0.5f, 0.5f)));
+            var arrestorPilot = entities.SpawnAttachedTo("MobHuman", new EntityCoordinates(source, new Vector2(3.5f, 0.5f)));
             ui.OpenUi(victimHelm, ShuttleConsoleUiKey.Key, victimPilot);
             ui.OpenUi(arrestorHelm, ShuttleConsoleUiKey.Key, arrestorPilot);
             Assert.That(ui.IsUiOpen(victimHelm, ShuttleConsoleUiKey.Key) && ui.IsUiOpen(arrestorHelm, ShuttleConsoleUiKey.Key),
@@ -97,7 +97,7 @@ public sealed class TractorCaptureWarningTest
 
             // A second functioning dish on ALPHA must not duplicate that vessel in the banner.
             var firstBeam = entities.GetComponent<TractorBeamEmitterComponent>(emitter);
-            var extraDish = entities.SpawnEntity("WGTractorBeamEmitter",
+            var extraDish = entities.SpawnAttachedTo("WGTractorBeamEmitter",
                 new EntityCoordinates(source, new Vector2(2.5f, 0.5f)));
             entities.System<SharedTransformSystem>().SetWorldRotation(extraDish, Angle.FromDegrees(-90));
             var extraBeam = entities.GetComponent<TractorBeamEmitterComponent>(extraDish);

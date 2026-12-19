@@ -132,7 +132,7 @@ public sealed partial class RopeSystem
         CancelCarry(user);
         var units = GetCoilUnits(coil);
         var reach = MathF.Min(units * MathF.Max(coil.Comp.MetresPerUnit, 0.1f), proto.MaxLength);
-        var rope = Spawn(null, Transform(point).Coordinates);
+        var rope = SpawnAttachedTo(null, Transform(point).Coordinates);
         var comp = EnsureComp<RopeComponent>(rope);
         comp.EndA = GetNetEntity(point);
         comp.EndB = GetNetEntity(user);

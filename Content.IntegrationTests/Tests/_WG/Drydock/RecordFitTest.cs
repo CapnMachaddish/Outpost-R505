@@ -216,7 +216,7 @@ public sealed class RecordFitTest
                 Assert.That(drydock.TryRecordFit(console, comp, ship, payer), Is.False, "A namesake changed the ship's record.");
             Assert.That(Balance(em, payer), Is.EqualTo(before), "A refusal charged the player.");
 
-            var card = em.SpawnEntity("PassengerIDCard", em.GetComponent<TransformComponent>(payer).Coordinates);
+            var card = em.SpawnAttachedTo("PassengerIDCard", em.GetComponent<TransformComponent>(payer).Coordinates);
 #pragma warning disable RA0002
             em.EnsureComponent<ShuttleDeedComponent>(card).ShuttleUid = ship;
 #pragma warning restore RA0002
@@ -275,7 +275,7 @@ public sealed class RecordFitTest
     private static (EntityUid Console, WGDrydockConsoleComponent Comp) SpawnConsole(TestPair pair, MapId map)
     {
         var em = pair.Server.EntMan;
-        var console = em.SpawnEntity("WGComputerDrydock", new MapCoordinates(new Vector2(40f, 0f), map));
+        var console = em.Spawn("WGComputerDrydock", new MapCoordinates(new Vector2(40f, 0f), map));
         return (console, em.GetComponent<WGDrydockConsoleComponent>(console));
     }
 

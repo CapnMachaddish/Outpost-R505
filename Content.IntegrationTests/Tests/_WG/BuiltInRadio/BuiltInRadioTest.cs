@@ -48,7 +48,7 @@ public sealed class BuiltInRadioTest
 
         await server.WaitAssertion(() =>
         {
-            var headset = server.EntMan.SpawnEntity("ClothingHeadsetGrey", map.GridCoords);
+            var headset = server.EntMan.SpawnAttachedTo("ClothingHeadsetGrey", map.GridCoords);
             var holder = server.EntMan.GetComponent<EncryptionKeyHolderComponent>(headset);
             Assert.That(holder.Channels, Is.EquivalentTo(new[] { "Common", Shortband }));
             Assert.That(holder.DefaultChannel, Is.EqualTo("Common"));
@@ -76,8 +76,8 @@ public sealed class BuiltInRadioTest
         {
             var entMan = server.EntMan;
             var probe = entMan.System<WGRadioOnJoinProbeSystem>();
-            var speaker = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var receiver = entMan.SpawnEntity(null, new EntityCoordinates(map.MapUid, new Vector2(distance, 0f)));
+            var speaker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var receiver = entMan.SpawnAttachedTo(null, new EntityCoordinates(map.MapUid, new Vector2(distance, 0f)));
             entMan.EnsureComponent<ActiveRadioComponent>(receiver).Channels.Add(Shortband);
             entMan.EnsureComponent<WGRadioOnJoinProbeComponent>(receiver);
 
@@ -102,7 +102,7 @@ public sealed class BuiltInRadioTest
 
         await server.WaitAssertion(() =>
         {
-            var ipc = server.EntMan.SpawnEntity("MobIPC", map.GridCoords);
+            var ipc = server.EntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             Assert.That(server.EntMan.GetComponent<IntrinsicRadioTransmitterComponent>(ipc).Channels.Any(c => c.Id == Shortband),
                 "It can't speak on shortband.");
             Assert.That(server.EntMan.GetComponent<ActiveRadioComponent>(ipc).Channels.Any(c => c.Id == Shortband),

@@ -13,7 +13,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// uncovered and a close look, and shows from a light high; a body line is how they move, which a sealed suit doesn't
 /// hide, and shows from a heavy one at any distance. Each is the strongest thing going on, and none names a drug.
 /// </summary>
-public sealed class WGDrugCuesSystem : EntitySystem
+public sealed partial class WGDrugCuesSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private WGAlcoholSystem _alcohol = default!;

@@ -189,7 +189,7 @@ public sealed partial class WGOrdnanceSystem : EntitySystem
                 continue;
 
             station.Placed = true;
-            Spawn(station.Terminal, _maps.GridTileToLocal(uid, grid, tile));
+            SpawnAttachedTo(station.Terminal, _maps.GridTileToLocal(uid, grid, tile));
             Log.Info($"Placed the ordnance terminal {station.Terminal} on {ToPrettyString(uid)}.");
         }
     }
@@ -230,7 +230,7 @@ public sealed partial class WGOrdnanceSystem : EntitySystem
 
     private bool Anchored(EntityUid grid, MapGridComponent gridComp, Vector2i tile)
     {
-        var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, gridComp, tile);
+        var anchored = _maps.GetAnchoredEntities(grid, gridComp, tile);
         return anchored.MoveNext(out _);
     }
 
@@ -238,7 +238,7 @@ public sealed partial class WGOrdnanceSystem : EntitySystem
     {
         foreach (var offset in new[] { new Vector2i(1, 0), new Vector2i(-1, 0), new Vector2i(0, 1), new Vector2i(0, -1) })
         {
-            var anchored = _maps.GetAnchoredEntitiesEnumerator(grid, gridComp, tile + offset);
+            var anchored = _maps.GetAnchoredEntities(grid, gridComp, tile + offset);
             while (anchored.MoveNext(out var uid))
             {
                 if (HasComp<Content.Server.Construction.Components.ComputerComponent>(uid))

@@ -54,7 +54,7 @@ public sealed class WGScratchTicketTest
 
             for (var i = 0; i < Tickets.Length; i++)
             {
-                var uid = entMan.SpawnEntity(Tickets[i], map.GridCoords);
+                var uid = entMan.SpawnAttachedTo(Tickets[i], map.GridCoords);
                 var ticket = entMan.GetComponent<WGScratchTicketComponent>(uid);
                 var total = ticket.LoseWeight + ticket.Symbols.Sum(symbol => symbol.Weight);
                 var chance = ticket.Symbols.Sum(symbol => symbol.Weight) / total;
@@ -90,7 +90,7 @@ public sealed class WGScratchTicketTest
         {
             for (var i = 0; i < 300; i++)
             {
-                var ticket = entMan.GetComponent<WGScratchTicketComponent>(entMan.SpawnEntity(Tickets[i % Tickets.Length], map.GridCoords));
+                var ticket = entMan.GetComponent<WGScratchTicketComponent>(entMan.SpawnAttachedTo(Tickets[i % Tickets.Length], map.GridCoords));
                 var winner = WGScratchTicketRules.Winner(ticket.Format, ticket.Cells);
 
                 Assert.Multiple(() =>
@@ -114,7 +114,7 @@ public sealed class WGScratchTicketTest
         var map = await pair.CreateTestMap();
         var seller = EntityUid.Invalid;
 
-        await server.WaitPost(() => seller = entMan.SpawnEntity("WGScratchTicketSeller", map.GridCoords));
+        await server.WaitPost(() => seller = entMan.SpawnAttachedTo("WGScratchTicketSeller", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -152,8 +152,8 @@ public sealed class WGScratchTicketTest
 
         await server.WaitPost(() =>
         {
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            pile = entMan.SpawnEntity(TicketProto + "20", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pile = entMan.SpawnAttachedTo(TicketProto + "20", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(body, pile, checkActionBlocker: false));
             Assert.That(entMan.System<SharedInteractionSystem>().UseInHandInteraction(body, pile, checkCanUse: false, checkCanInteract: false));
         });
@@ -237,9 +237,9 @@ public sealed class WGScratchTicketTest
         await server.WaitPost(() =>
         {
             var mindSys = entMan.System<SharedMindSystem>();
-            atm = entMan.SpawnEntity("ComputerBankATM", map.GridCoords);
+            atm = entMan.SpawnAttachedTo("ComputerBankATM", map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(atm, false);
-            body = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(player.UserId).Owner, body);
             entMan.EnsureComponent<BankAccountComponent>(body);
 
@@ -248,9 +248,9 @@ public sealed class WGScratchTicketTest
             setBank = prefs.SetProfile(player.UserId, current.SelectedCharacterIndex, profile.WithBankBalance(Balance));
             entMan.System<BankSystem>().RefreshBalance(body);
 
-            loser = entMan.SpawnEntity(TicketProto, map.GridCoords);
+            loser = entMan.SpawnAttachedTo(TicketProto, map.GridCoords);
             entMan.GetComponent<WGScratchTicketComponent>(loser).Prize = 0;
-            winner = entMan.SpawnEntity(TicketProto, map.GridCoords);
+            winner = entMan.SpawnAttachedTo(TicketProto, map.GridCoords);
             entMan.GetComponent<WGScratchTicketComponent>(winner).Prize = 1000;
         });
         await setBank;
@@ -294,7 +294,7 @@ public sealed class WGScratchTicketTest
         var withdrawOnly = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
-            withdrawOnly = entMan.SpawnEntity("ComputerWithdrawBankATM", map.GridCoords);
+            withdrawOnly = entMan.SpawnAttachedTo("ComputerWithdrawBankATM", map.GridCoords);
             entMan.System<SharedPowerReceiverSystem>().SetNeedsPower(withdrawOnly, false);
         });
         await PoolManager.WaitUntil(server, () => entMan.GetComponent<ApcPowerReceiverComponent>(withdrawOnly).Powered);

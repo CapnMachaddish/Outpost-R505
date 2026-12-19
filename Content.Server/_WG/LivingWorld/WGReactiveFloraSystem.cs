@@ -30,7 +30,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._WG.LivingWorld;
 
 /// <summary>Runs <see cref="WGReactiveFloraComponent"/>: finds mobs near each plant when its timer runs out and reacts.</summary>
-public sealed class WGReactiveFloraSystem : EntitySystem
+public sealed partial class WGReactiveFloraSystem : EntitySystem
 {
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -457,7 +457,7 @@ public sealed class WGReactiveFloraSystem : EntitySystem
             return;
 
         var coords = _map.MapToGrid(grid, _transform.GetMapCoordinates(uid, xform));
-        var cloud = Spawn(flora.CloudPrototype, coords.SnapToGrid());
+        var cloud = SpawnAttachedTo(flora.CloudPrototype, coords.SnapToGrid());
         if (!TryComp<SmokeComponent>(cloud, out var smoke))
         {
             Log.Error($"{flora.CloudPrototype} has no SmokeComponent");
@@ -502,7 +502,7 @@ public sealed class WGReactiveFloraSystem : EntitySystem
         if (flora.BurstSpill != null)
             _puddle.TrySpillAt(coords, flora.BurstSpill.Clone(), out _, false);
         foreach (var spawn in flora.BurstSpawns)
-            Spawn(spawn, coords);
+            SpawnAttachedTo(spawn, coords);
         ReleaseCloud(ent, flora.Solution);
         if (flora.ExplosionType != null)
         {

@@ -61,9 +61,9 @@ public sealed class WolfmedSynthCareTest : WolfmedGameTest
         {
             SEntMan.EnsureComponent<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(map.Grid);
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords.Offset(new Vector2(1f, 0f)));
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            pack = SEntMan.SpawnEntity(Pack, map.GridCoords);
+            synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords.Offset(new Vector2(1f, 0f)));
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            pack = SEntMan.SpawnAttachedTo(Pack, map.GridCoords);
 
             var bloodstream = SEntMan.GetComponent<BloodstreamComponent>(synth);
             Assert.That(bloodstream.BloodReagent.Id, Is.EqualTo(Fluid), "a synth does not run on hydraulic fluid.");
@@ -77,9 +77,9 @@ public sealed class WolfmedSynthCareTest : WolfmedGameTest
             Assert.That(moved, Is.GreaterThan(FixedPoint2.Zero));
             Assert.That(Volume(synth, bloodstream.BloodSolutionName), Is.GreaterThan(before), "the pack did not refill the synth.");
 
-            var dripUid = SEntMan.SpawnEntity("WGWolfmedIvDrip", map.GridCoords);
+            var dripUid = SEntMan.SpawnAttachedTo("WGWolfmedIvDrip", map.GridCoords);
             drip = (dripUid, SEntMan.GetComponent<WolfmedIvDripComponent>(dripUid));
-            dripPack = SEntMan.SpawnEntity(Pack, map.GridCoords);
+            dripPack = SEntMan.SpawnAttachedTo(Pack, map.GridCoords);
             var containers = SEntMan.System<SharedContainerSystem>();
             Assert.That(containers.TryGetContainer(dripUid, WolfmedIvDripComponent.ContainerId, out var slot), Is.True);
             Assert.That(containers.Insert(dripPack, slot!), Is.True);
@@ -105,8 +105,8 @@ public sealed class WolfmedSynthCareTest : WolfmedGameTest
         {
             SEntMan.EnsureComponent<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(map.Grid);
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
-            medic = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
+            medic = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -128,7 +128,7 @@ public sealed class WolfmedSynthCareTest : WolfmedGameTest
                     "a power cell implant is offered on a synth that has one.");
             });
 
-            var multitool = SEntMan.SpawnEntity("Multitool", map.GridCoords);
+            var multitool = SEntMan.SpawnAttachedTo("Multitool", map.GridCoords);
             RunSteps(surgery, medic, synth, torso, new List<EntityUid> { multitool },
                 "WGSurgeryStepLocateSynthPowerCell", "WGSurgeryStepDisconnectSynthPowerCell", "WGSurgeryStepExtractSynthPowerCell");
 
@@ -168,7 +168,7 @@ public sealed class WolfmedSynthCareTest : WolfmedGameTest
 
             SEntMan.EnsureComponent<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(map.Grid);
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            synth = SEntMan.SpawnEntity("MobSynth", map.GridCoords);
+            synth = SEntMan.SpawnAttachedTo("MobSynth", map.GridCoords);
         });
         await RunSeconds(1);
 
@@ -186,7 +186,7 @@ public sealed class WolfmedSynthCareTest : WolfmedGameTest
             Assert.That(surgery.WolfmedSurgeryValid(synth, torso, "SurgeryInsertHeart"), Is.True,
                 "a new heart cannot go into a synth.");
 
-            var printed = SEntMan.SpawnEntity("OrganSynthHeart", map.GridCoords);
+            var printed = SEntMan.SpawnAttachedTo("OrganSynthHeart", map.GridCoords);
             Assert.That(body.InsertOrgan(torso, printed, "heart"), Is.True, "a printed synth heart does not fit.");
         });
     }

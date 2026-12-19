@@ -47,9 +47,9 @@ public sealed class WolfmedEdibleLimbTest : WolfmedGameTest
 
         await Server.WaitAssertion(() =>
         {
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            patient = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            arm = SEntMan.SpawnEntity("LeftArmHuman", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            arm = SEntMan.SpawnAttachedTo("LeftArmHuman", map.GridCoords);
             Assert.That(SEntMan.HasComponent<FoodComponent>(arm), Is.True, "the arm is not food; this test guards nothing.");
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(user, arm), Is.True);
 
@@ -121,9 +121,9 @@ public sealed class WolfmedEdibleLimbTest : WolfmedGameTest
 
         await Server.WaitPost(() =>
         {
-            eater = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            arm = SEntMan.SpawnEntity("LeftArmHuman", map.GridCoords);
-            donut = SEntMan.SpawnEntity("FoodDonutPlain", map.GridCoords);
+            eater = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            arm = SEntMan.SpawnAttachedTo("LeftArmHuman", map.GridCoords);
+            donut = SEntMan.SpawnAttachedTo("FoodDonutPlain", map.GridCoords);
         });
 
         await RunTicksSync(5);

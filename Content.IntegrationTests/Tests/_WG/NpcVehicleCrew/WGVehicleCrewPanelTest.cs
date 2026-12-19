@@ -34,7 +34,7 @@ public sealed class WGVehicleCrewPanelTest
             for (var x = -4; x <= 30; x++)
             for (var y = -4; y <= 30; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            var admin = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            var admin = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, admin);
         });
         await pair.RunTicksSync(5);

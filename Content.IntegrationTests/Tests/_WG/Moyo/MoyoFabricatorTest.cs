@@ -51,7 +51,7 @@ public sealed class MoyoFabricatorTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(prototypes.Index<EntityPrototype>(Fabricator).TryGetComponent(out LatheComponent? lathe, factory),
+            Assert.That(prototypes.Index<EntityPrototype>(Fabricator).TryComp(out LatheComponent? lathe, factory),
                 "The biofabricator is no lathe.");
             var results = lathe!.StaticPacks
                 .SelectMany(pack => prototypes.Index(pack).Recipes)
@@ -72,14 +72,14 @@ public sealed class MoyoFabricatorTest : WolfmedGameTest
             Assert.That(results, Does.Contain(HollowHead), "The biofabricator grows no hollow Moyo head.");
             foreach (var id in results.Where(result => result.StartsWith("WGOrganMoyo") || result.StartsWith("WGPartMoyo")))
             {
-                var piece = SEntMan.SpawnEntity(id, map.GridCoords);
+                var piece = SEntMan.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(SEntMan.HasComponent<WGMoyoTissueComponent>(piece), $"{id} is not Moyo tissue: another species could take it.");
                 SEntMan.DeleteEntity(piece);
             }
 
             // The grown macrochondria is the macrochondria in everything but the plasma it has yet to burn.
-            var natural = SEntMan.SpawnEntity("WGOrganMoyoMacrochondria", map.GridCoords);
-            var grownHeart = SEntMan.SpawnEntity(GrownHeart, map.GridCoords);
+            var natural = SEntMan.SpawnAttachedTo("WGOrganMoyoMacrochondria", map.GridCoords);
+            var grownHeart = SEntMan.SpawnAttachedTo(GrownHeart, map.GridCoords);
             Assert.Multiple(() =>
             {
                 Assert.That(Fuel(natural), Is.GreaterThan(0f), "The macrochondria holds no plasma, so the test compares nothing.");
@@ -89,8 +89,8 @@ public sealed class MoyoFabricatorTest : WolfmedGameTest
             });
 
             // The hollow head says what it is, and is a Moyo head in every other way.
-            var hollow = SEntMan.SpawnEntity(HollowHead, map.GridCoords);
-            var plain = SEntMan.SpawnEntity("WGPartMoyoHead", map.GridCoords);
+            var hollow = SEntMan.SpawnAttachedTo(HollowHead, map.GridCoords);
+            var plain = SEntMan.SpawnAttachedTo("WGPartMoyoHead", map.GridCoords);
             Assert.Multiple(() =>
             {
                 Assert.That(Name(hollow), Is.Not.Empty.And.Not.EqualTo(Name(plain)), "The hollow head does not say it is hollow.");
@@ -131,7 +131,7 @@ public sealed class MoyoFabricatorTest : WolfmedGameTest
         var toxin = server.System<WolfmedToxinSystem>();
 
         EntityUid moyo = default;
-        await server.WaitPost(() => moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords));
+        await server.WaitPost(() => moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords));
         await Pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>
@@ -143,8 +143,8 @@ public sealed class MoyoFabricatorTest : WolfmedGameTest
             Assert.That(SEntMan.HasComponent<WGMoyoPurgeComponent>(moyo), Is.False, "A Moyo without a vent kept its purge.");
             Assert.That(body.RemoveOrgan(heart), "The macrochondria would not come out.");
 
-            var grownVent = SEntMan.SpawnEntity("WGOrganMoyoVent", map.GridCoords);
-            var grownHeart = SEntMan.SpawnEntity(GrownHeart, map.GridCoords);
+            var grownVent = SEntMan.SpawnAttachedTo("WGOrganMoyoVent", map.GridCoords);
+            var grownHeart = SEntMan.SpawnAttachedTo(GrownHeart, map.GridCoords);
             Assert.That(body.InsertOrgan(torso, grownVent, "vent"), "The grown vent would not go in.");
             Assert.That(body.InsertOrgan(torso, grownHeart, "heart"), "The grown macrochondria would not go in.");
             Assert.That(SEntMan.HasComponent<WGMoyoPurgeComponent>(moyo), "A grown vent gave the body no purge.");
@@ -183,8 +183,8 @@ public sealed class MoyoFabricatorTest : WolfmedGameTest
         EntityUid moyo = default, other = default, head = default, hollow = default, synthetic = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            other = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            other = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -215,7 +215,7 @@ public sealed class MoyoFabricatorTest : WolfmedGameTest
                     Assert.That(humanoid.MarkingSet.TryGetMarking(MarkingCategories.HeadTop, Antennae, out _), Is.False, "The lost head left its antennae on the body.");
                 });
 
-                var replacement = SEntMan.SpawnEntity(patient == moyo ? HollowHead : "BioSynthHeadEmpty", map.GridCoords);
+                var replacement = SEntMan.SpawnAttachedTo(patient == moyo ? HollowHead : "BioSynthHeadEmpty", map.GridCoords);
                 Assert.That(body.AttachPart(torso, "head", replacement), "The new head would not go on.");
                 if (patient == moyo)
                     (head, hollow) = (own, replacement);

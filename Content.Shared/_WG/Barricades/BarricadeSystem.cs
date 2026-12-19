@@ -95,7 +95,7 @@ public sealed partial class BarricadeSystem : EntitySystem
             return;
 
         var coordinates = GetCoordinates(args.Coordinates);
-        var full = Spawn(barricade.Material, coordinates);
+        var full = SpawnAttachedTo(barricade.Material, coordinates);
 
         var bagsSalvaged = barricade.MaxMaterial;
         if (bagsSalvaged <= 0 && TryComp(full, out FullSandbagComponent? fullSandbag))
@@ -104,7 +104,7 @@ public sealed partial class BarricadeSystem : EntitySystem
             bagsSalvaged -= Math.Max((int) damageable.TotalDamage / barricade.MaterialLossDamageInterval - 1, 0);
 
         if (TryComp(args.Target, out BarbedComponent? barbed) && barbed.IsBarbed)
-            Spawn(barbed.Spawn, coordinates);
+            SpawnAttachedTo(barbed.Spawn, coordinates);
 
         Del(args.Target);
 
@@ -299,7 +299,7 @@ public sealed partial class BarricadeSystem : EntitySystem
 
             if (_net.IsServer)
             {
-                var filled = Spawn(empty.Comp.Filled, coordinates);
+                var filled = SpawnAttachedTo(empty.Comp.Filled, coordinates);
                 var filledStack = EnsureComp<StackComponent>(filled);
                 _stack.SetCount(filled, toRemove, filledStack);
             }

@@ -45,7 +45,7 @@ public sealed class MeridianTraitsTest
         {
             for (var i = 0; i < TraitSets.Length; i++)
             {
-                mobs[i] = entMan.SpawnEntity("MobHuman", map.MapCoords);
+                mobs[i] = entMan.Spawn("MobHuman", map.MapCoords);
                 foreach (var id in TraitSets[i])
                 {
                     entMan.AddComponents(mobs[i], protoMan.Index<TraitPrototype>(id).Components, false);
@@ -97,8 +97,8 @@ public sealed class MeridianTraitsTest
         await server.WaitAssertion(() =>
         {
             var surgeons = entMan.System<AutoSurgeonSystem>();
-            var kit = entMan.GetComponent<AutoSurgeonComponent>(entMan.SpawnEntity("AutosurgeonDermalArmorPDV", map.GridCoords));
-            var station = entMan.SpawnEntity(null, map.GridCoords);
+            var kit = entMan.GetComponent<AutoSurgeonComponent>(entMan.SpawnAttachedTo("AutosurgeonDermalArmorPDV", map.GridCoords));
+            var station = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             string[] Buffs(EntityUid mob) => entMan.TryGetComponent(mob, out DamageProtectionBuffComponent? buff)
                 ? buff.Modifiers.Keys.ToArray()
@@ -115,7 +115,7 @@ public sealed class MeridianTraitsTest
             // The spawn order: implants are fitted with the body, traits once it has a player.
             foreach (var (trait, key) in new[] { ("WGRadFiend", "radFiend"), ("WGFragility", "fragility"), ("HardenedLymphocytes", "lymphocytes") })
             {
-                var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 Assert.That(surgeons.WgApplyUpgrade(mob, kit), "The armor didn't go in.");
                 var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithTraitPreference(trait, server.ProtoMan);
                 entMan.EventBus.RaiseLocalEvent(mob,
@@ -130,7 +130,7 @@ public sealed class MeridianTraitsTest
             }
 
             // Armor bought after the spawn, then taken out.
-            var late = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var late = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             ProtoId<TraitPrototype> radFiend = "WGRadFiend";
             entMan.AddComponents(late, server.ProtoMan.Index(radFiend).Components, false);
             Assert.That(surgeons.WgApplyUpgrade(late, kit), "The armor didn't go in.");

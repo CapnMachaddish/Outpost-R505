@@ -149,14 +149,14 @@ public sealed class VehicleGunHookTest : InteractionTest
                 }
             }
 
-            rig.Vehicle = SEntMan.SpawnEntity("WGVehicleGunTestVehicle", new EntityCoordinates(MapData.Grid.Owner, 5f, 5f));
+            rig.Vehicle = SEntMan.SpawnAttachedTo("WGVehicleGunTestVehicle", new EntityCoordinates(MapData.Grid.Owner, 5f, 5f));
             Transform.SetLocalRotation(rig.Vehicle, Angle.Zero);
 
-            rig.Gun = SEntMan.SpawnEntity(gunPrototype, new EntityCoordinates(MapData.Grid.Owner, 1f, 1f));
+            rig.Gun = SEntMan.SpawnAttachedTo(gunPrototype, new EntityCoordinates(MapData.Grid.Owner, 1f, 1f));
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(rig.Vehicle, "gun", rig.Gun, null), "The gun did not mount.");
 
             rig.MapB = MapSystem.CreateMap(out _);
-            rig.Operator = gunner ?? SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.MapB, Vector2.Zero));
+            rig.Operator = gunner ?? SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.MapB, Vector2.Zero));
 
             var operatorComp = SEntMan.EnsureComponent<VehicleWeaponsOperatorComponent>(rig.Operator);
             operatorComp.Vehicle = rig.Vehicle;
@@ -294,8 +294,8 @@ public sealed class VehicleGunHookTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            user = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(MapData.Grid.Owner, 3.5f, 3.5f));
-            gun = SEntMan.SpawnEntity(HandHeld, new EntityCoordinates(MapData.Grid.Owner, 3.5f, 3.5f));
+            user = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(MapData.Grid.Owner, 3.5f, 3.5f));
+            gun = SEntMan.SpawnAttachedTo(HandHeld, new EntityCoordinates(MapData.Grid.Owner, 3.5f, 3.5f));
             Assert.That(HandSys.TryPickupAnyHand(user, gun), Is.True, "The gun was not picked up.");
         });
 

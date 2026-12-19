@@ -213,7 +213,7 @@ public sealed partial class ShipScenarioTest
         await SetProfile(pair, slot, original.WithoutAllTraitPreferences().WithBankBalance(10000));
         await server.WaitAssertion(() =>
         {
-            var active = server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var active = server.EntMan.Spawn(null, MapCoordinates.Nullspace);
             server.EntMan.EnsureComponent<VesselComponent>(active).VesselId = "WGRoundSetupPurchaseTestLimited";
             server.EntMan.EnsureComponent<ShipActivityComponent>(active);
             Assert.That(system.TryPrepare(19106, "WGRoundSetupPurchaseTestLimited", out _, out var reason), Is.True, reason);
@@ -450,7 +450,7 @@ public sealed partial class ShipScenarioTest
             Assert.That(server.System<MapLoaderSystem>().TryLoadGrid(ticker.DefaultMap, vessel.ShuttlePath,
                 out var loaded, offset: new Vector2(800, 800)), Is.True);
             var central = loaded!.Value.Owner;
-            var station = em.SpawnEntity(null, MapCoordinates.Nullspace);
+            var station = em.Spawn(null, MapCoordinates.Nullspace);
             em.EnsureComponent<StationDataComponent>(station);
             em.EnsureComponent<StationSectorServiceHostComponent>(station);
             server.System<StationSystem>().AddGridToStation(station, central);
@@ -498,7 +498,7 @@ public sealed partial class ShipScenarioTest
     {
         if (pair.Server.System<SectorServiceSystem>().GetServiceEntity().Valid)
             return null;
-        var host = pair.Server.EntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+        var host = pair.Server.EntMan.Spawn(null, MapCoordinates.Nullspace);
         pair.Server.EntMan.AddComponent<StationSectorServiceHostComponent>(host);
         Assert.That(pair.Server.System<SectorServiceSystem>().GetServiceEntity().Valid, Is.True);
         return host;

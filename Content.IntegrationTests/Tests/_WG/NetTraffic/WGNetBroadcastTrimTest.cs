@@ -69,10 +69,10 @@ public sealed class WGNetBroadcastTrimTest
 
         await server.WaitAssertion(() =>
         {
-            var viewer = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(2f, 4f), map.MapId));
+            var viewer = entMan.Spawn(null, new MapCoordinates(new Vector2(2f, 4f), map.MapId));
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
-            var source = entMan.SpawnEntity(null, new MapCoordinates(Vector2.Zero, map.MapId));
-            var target = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(5f, 0f), map.MapId));
+            var source = entMan.Spawn(null, new MapCoordinates(Vector2.Zero, map.MapId));
+            var target = entMan.Spawn(null, new MapCoordinates(new Vector2(5f, 0f), map.MapId));
             server.System<BeamSystem>().TryCreateBeam(source, target, Beam);
         });
 

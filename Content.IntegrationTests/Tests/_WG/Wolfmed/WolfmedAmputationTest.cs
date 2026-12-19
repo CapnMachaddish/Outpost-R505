@@ -124,7 +124,7 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
         await server.WaitAssertion(() =>
         {
             // (a) the wound-host half.
-            var body = entities.SpawnEntity("WolfmedAmputationBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedAmputationBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var thresholds = entities.System<MobThresholdSystem>();
@@ -135,7 +135,7 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
 
             // Revival pass: the head holds at most 100 and piled-up damage never takes it off, so the head is
             // filled to its cap and then removed the way an execution or a blast does.
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
             Assert.That(routing.TryApplyPartDamage(body, head, Spec("Slash", 100), attacker));
 
             // CheckVitalDamage sums the ATTACHED Head + Torso part damage plus SystemicDamageComponent
@@ -177,7 +177,7 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
             // (b) the D2 half: an entity without WoundHostComponent must behave exactly as it did before
             // the port. This is the assertion the withdrawn HOOK 19 (`BaseHead.vitalDamage: 300`) would
             // have failed - BaseHead has 26 descendants and ten of them are not wound hosts.
-            var monkey = entities.SpawnEntity("MobMonkey", map.GridCoords);
+            var monkey = entities.SpawnAttachedTo("MobMonkey", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(monkey), Is.False,
                 "MobMonkey must stay a non-wound-host for this regression guard to mean anything.");
 
@@ -209,10 +209,10 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             // M1b: a shooter behind every round. Damage with no origin is ambient harm and stops at a hand's
             // ceiling (0.8 x 150 = 120), short of these thresholds.
-            var shooter = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var shooter = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(entities.HasComponent<WoundHostComponent>(body), Is.True,
                 "MobHuman is not a wound host; the D21/D32 species wiring is missing.");
 
@@ -347,8 +347,8 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
             // (a) Revival pass: the head is capped at 100 and never comes off from piled-up damage. Past the cap the
             // hits accumulate as overflow, which is brain injury, and the head is never armed for severing; Blunt 50,
             // the host's finishing minimum, leaves it on.
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var head = graph.GetBodyChildren(body)
@@ -368,7 +368,7 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
 
             // (b) the same mechanism on a bespoke part with maxDamage: 50 accumulates, proving it is
             // data-gated rather than code-dead.
-            var overflowBody = entities.SpawnEntity("WolfmedAmputationOverflowBody", map.GridCoords);
+            var overflowBody = entities.SpawnAttachedTo("WolfmedAmputationOverflowBody", map.GridCoords);
             var overflowArm = graph.GetBodyChildren(overflowBody)
                 .Single(part => part.Component.PartType == BodyPartType.Arm).Id;
             var overflowWoundable = entities.GetComponent<WoundableComponent>(overflowArm);
@@ -405,7 +405,7 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var parts = graph.GetBodyChildren(body).ToList();
@@ -473,7 +473,7 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("WolfmedAmputationBody", map.GridCoords);
+            var body = entities.SpawnAttachedTo("WolfmedAmputationBody", map.GridCoords);
             var graph = entities.System<SharedBodySystem>();
             var routing = entities.System<WoundDamageRoutingSystem>();
             var parts = graph.GetBodyChildren(body).ToList();
@@ -483,7 +483,7 @@ public sealed class WolfmedAmputationTest : WolfmedGameTest
 
             // Arm Slash threshold 130 arms the limb; Slash 15 == the host finishing minimum detaches it.
             // Both arms hang off the same torso, so both stumps land on the same parent.
-            var attacker = entities.SpawnEntity("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
+            var attacker = entities.SpawnAttachedTo("MobHuman", map.GridCoords); // no origin is ambient harm, held under the cap
             foreach (var arm in new[] { leftArm, rightArm })
             {
                 Assert.That(routing.TryApplyPartDamage(body, arm, Spec("Slash", 130), attacker));

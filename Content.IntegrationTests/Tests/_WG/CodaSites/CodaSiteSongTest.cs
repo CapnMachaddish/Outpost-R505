@@ -180,7 +180,7 @@ public sealed class CodaSiteSongTest
             var rests = em.System<Content.Server._WG.Rests.WGRestSystem>();
             em.System<Content.Server._WG.Lattice.WGLatticeSystem>().Setup(map.MapUid);
             var at = new System.Numerics.Vector2(90000f, 10000f);
-            var asked = em.SpawnEntity(null, new Robust.Shared.Map.MapCoordinates(at, map.MapId));
+            var asked = em.Spawn(null, new Robust.Shared.Map.MapCoordinates(at, map.MapId));
             foreach (var (uid, _, _) in rests.RestsOn(map.MapUid))
             {
                 em.DeleteEntity(uid);

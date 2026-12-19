@@ -13,9 +13,8 @@ namespace Content.Shared._WG.Xenonids.Projectile.Parasite;
 public abstract partial class SharedXenoParasiteThrowerSystem : EntitySystem
 {
     [Dependency] protected SharedAppearanceSystem _appearance = default!;
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
-    [Dependency] protected readonly IRobustRandom _random = default!;
+    [Dependency] protected IRobustRandom _random = default!;
 
     public override void Initialize()
     {

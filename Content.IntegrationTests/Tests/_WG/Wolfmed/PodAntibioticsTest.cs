@@ -80,12 +80,12 @@ public sealed class PodAntibioticsTest : WolfmedGameTest
         {
             SEntMan.EnsureComponent<Content.Server._Mono.Cleanup.CleanupImmuneComponent>(map.Grid);
             SEntMan.System<AtmosphereSystem>().SetMapAtmosphere(map.MapUid, false, WolfmedIvDripTest.StationAir());
-            var uid = SEntMan.SpawnEntity("WolfmedTestAntibioticPod", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedTestAntibioticPod", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
             if (loaded)
                 LoadBeaker(pod);
 
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var slash = SProtoMan.Index<DamageTypePrototype>(SlashProto);
             SEntMan.System<DamageableSystem>().TryChangeDamage(body, new DamageSpecifier(slash, FixedPoint2.New(20)),
                 origin: null, targetPart: TargetBodyPart.Torso);
@@ -161,7 +161,7 @@ public sealed class PodAntibioticsTest : WolfmedGameTest
 
     private void LoadBeaker(Entity<AutodocComponent> pod)
     {
-        var beaker = SEntMan.SpawnEntity("WolfmedTestSpaceacillinBeaker", SEntMan.GetComponent<TransformComponent>(pod).Coordinates);
+        var beaker = SEntMan.SpawnAttachedTo("WolfmedTestSpaceacillinBeaker", SEntMan.GetComponent<TransformComponent>(pod).Coordinates);
         Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[0], beaker, null),
             Is.True, "the reservoir refused the beaker.");
     }

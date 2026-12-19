@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._WG.RMCClothing.Patterns;
 
 /// <summary>Switches camouflage clothing between its patterns by copying the visuals of a pattern prototype.</summary>
-public sealed class WGCamoPatternSystem : EntitySystem
+public sealed partial class WGCamoPatternSystem : EntitySystem
 {
     [Dependency] private ClothingSystem _clothing = default!;
     [Dependency] private SharedItemSystem _item = default!;
@@ -59,11 +59,11 @@ public sealed class WGCamoPatternSystem : EntitySystem
             return;
 
         if (TryComp<ClothingComponent>(ent, out var clothing) &&
-            look.TryGetComponent<ClothingComponent>(out var lookClothing, EntityManager.ComponentFactory))
+            look.TryComp<ClothingComponent>(out var lookClothing, EntityManager.ComponentFactory))
             _clothing.CopyVisuals(ent, lookClothing, clothing);
 
         if (TryComp<ItemComponent>(ent, out var item) &&
-            look.TryGetComponent<ItemComponent>(out var lookItem, EntityManager.ComponentFactory))
+            look.TryComp<ItemComponent>(out var lookItem, EntityManager.ComponentFactory))
             _item.CopyVisuals(ent, lookItem, item);
 
         var ev = new WGCamoPatternChangedEvent(look);

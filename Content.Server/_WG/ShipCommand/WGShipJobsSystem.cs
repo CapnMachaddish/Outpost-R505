@@ -22,10 +22,9 @@ namespace Content.Server._WG.ShipCommand;
 /// lowering a standing or lifting a bar (the barred are turned away from the jobs); cryosleep, a deleted body or a
 /// release hands the post back to the roster, puts a raised standing back, and reopens the slot.
 /// </summary>
-public sealed class WGShipJobsSystem : EntitySystem
+public sealed partial class WGShipJobsSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private StationJobsSystem _jobs = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private WGShipAccessSystem _access = default!;

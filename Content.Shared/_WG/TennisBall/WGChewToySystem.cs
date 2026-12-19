@@ -7,7 +7,7 @@ using Content.Shared.Verbs;
 namespace Content.Shared._WG.TennisBall;
 
 /// <summary>Gives a worn chew toy's wearer the chew action, and lets anyone holding it pick its sound.</summary>
-public sealed class WGChewToySystem : EntitySystem
+public sealed partial class WGChewToySystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
 

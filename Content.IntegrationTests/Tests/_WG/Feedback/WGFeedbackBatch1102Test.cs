@@ -50,8 +50,8 @@ public sealed partial class WGFeedbackBatch1102Test
         await server.WaitPost(() =>
         {
             var space = new MapCoordinates(new Vector2(500f, 500f), map.MapId);
-            user = entMan.SpawnEntity("MobHuman", space);
-            crate = entMan.SpawnEntity("MobHuman", space);
+            user = entMan.Spawn("MobHuman", space);
+            crate = entMan.Spawn("MobHuman", space);
         });
 
         bool Working()
@@ -110,11 +110,11 @@ public sealed partial class WGFeedbackBatch1102Test
         await server.WaitAssertion(() =>
         {
             var hands = entMan.System<SharedHandsSystem>();
-            var user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var microwave = entMan.SpawnEntity("KitchenMicrowave", map.GridCoords);
+            var user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var microwave = entMan.SpawnAttachedTo("KitchenMicrowave", map.GridCoords);
             entMan.GetComponent<ApcPowerReceiverComponent>(microwave).Powered = true;
-            var emag = entMan.SpawnEntity("Emag", map.GridCoords);
-            var food = entMan.SpawnEntity("FoodApple", map.GridCoords);
+            var emag = entMan.SpawnAttachedTo("Emag", map.GridCoords);
+            var food = entMan.SpawnAttachedTo("FoodApple", map.GridCoords);
             // The microwave cooks by hand now (Cooking): what it takes goes into its oven.
             var storage = entMan.System<SharedContainerSystem>().GetContainer(microwave, Content.Server._WG.Cooking.WGHearthComponent.Oven);
             Assert.That(entMan.HasComponent<EmagComponent>(emag));
@@ -152,10 +152,10 @@ public sealed partial class WGFeedbackBatch1102Test
         await server.WaitAssertion(() =>
         {
             var system = entMan.System<NPCCombatSystem>();
-            var crew = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var crew = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.AddComponent<MobAimComponent>(crew).SemiAutoInterval = 0.5f;
-            var other = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var gun = entMan.GetComponent<GunComponent>(entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords));
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var gun = entMan.GetComponent<GunComponent>(entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords));
             var combat = new NPCRangedCombatComponent();
 
             system.PaceMobFire(other, gun, combat);

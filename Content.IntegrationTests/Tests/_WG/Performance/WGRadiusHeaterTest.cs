@@ -42,9 +42,9 @@ public sealed class WGRadiusHeaterTest
         EntityUid far = default;
         await server.WaitPost(() =>
         {
-            entMan.SpawnEntity("WGRadiusHeaterDummy", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
-            near = entMan.SpawnEntity("WGRadiusHeaterTarget", new MapCoordinates(new Vector2(501f, 500f), map.MapId));
-            far = entMan.SpawnEntity("WGRadiusHeaterTarget", new MapCoordinates(new Vector2(520f, 500f), map.MapId));
+            entMan.Spawn("WGRadiusHeaterDummy", new MapCoordinates(new Vector2(500f, 500f), map.MapId));
+            near = entMan.Spawn("WGRadiusHeaterTarget", new MapCoordinates(new Vector2(501f, 500f), map.MapId));
+            far = entMan.Spawn("WGRadiusHeaterTarget", new MapCoordinates(new Vector2(520f, 500f), map.MapId));
         });
 
         float Temp(EntityUid uid) => entMan.GetComponent<TemperatureComponent>(uid).CurrentTemperature;

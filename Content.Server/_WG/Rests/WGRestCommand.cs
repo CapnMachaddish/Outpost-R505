@@ -13,7 +13,7 @@ namespace Content.Server._WG.Rests;
 /// Rest opens on.
 /// </summary>
 [AdminCommand(AdminFlags.Mapping)]
-public sealed class WGRestCommand : LocalizedEntityCommands
+public sealed partial class WGRestCommand : LocalizedEntityCommands
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

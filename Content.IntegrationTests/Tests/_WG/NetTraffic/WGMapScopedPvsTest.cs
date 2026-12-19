@@ -36,7 +36,7 @@ public sealed partial class WGMapScopedPvsTest
             mapB = em.GetNetEntity(b.MapUid);
             gridA = em.GetNetEntity(a.Grid.Owner);
             gridB = em.GetNetEntity(b.Grid.Owner);
-            server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, a.MapId)));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, em.Spawn(null, new MapCoordinates(Vector2.Zero, a.MapId)));
         });
         await pair.RunTicksSync(30);
 
@@ -57,7 +57,7 @@ public sealed partial class WGMapScopedPvsTest
 
             // Going to the other system swaps what the client holds.
             await server.WaitPost(() =>
-                server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, b.MapId))));
+                server.PlayerMan.SetAttachedEntity(pair.Player!, em.Spawn(null, new MapCoordinates(Vector2.Zero, b.MapId))));
             await pair.RunTicksSync(30);
             Assert.Multiple(() =>
             {
@@ -78,7 +78,7 @@ public sealed partial class WGMapScopedPvsTest
             Assert.That(cEm.TryGetEntity(late, out _), "a new grid in the viewed system is sent");
 
             await server.WaitPost(() =>
-                server.PlayerMan.SetAttachedEntity(pair.Player!, em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, a.MapId))));
+                server.PlayerMan.SetAttachedEntity(pair.Player!, em.Spawn(null, new MapCoordinates(Vector2.Zero, a.MapId))));
             await pair.RunTicksSync(30);
             Assert.Multiple(() =>
             {
@@ -98,7 +98,7 @@ public sealed partial class WGMapScopedPvsTest
             EntityUid camera = default;
             await server.WaitPost(() =>
             {
-                camera = em.SpawnEntity(null, new MapCoordinates(Vector2.Zero, b.MapId));
+                camera = em.Spawn(null, new MapCoordinates(Vector2.Zero, b.MapId));
                 server.System<ViewSubscriberSystem>().AddViewSubscriber(camera, pair.Player!);
             });
             await pair.RunTicksSync(30);

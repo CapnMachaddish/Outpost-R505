@@ -17,7 +17,7 @@ namespace Content.Server._WG.StaffMentions;
 /// message as it was. In channels that show character names the pings are taken out of the text first, so a
 /// username is never tied to a character.
 /// </summary>
-public sealed class WGStaffMentionSystem : EntitySystem
+public sealed partial class WGStaffMentionSystem : EntitySystem
 {
     /// <summary>The channels an in-character, LOOC or dead chat message reaches. A ping in them is taken out of the text.</summary>
     public const ChatChannel HiddenChannels = ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Emotes

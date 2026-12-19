@@ -71,7 +71,7 @@ public sealed class AugmentPersistenceTest
 
         await server.WaitAssertion(() =>
         {
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Apply(entities, mob, Cyberware, Implants);
 
             var read = augments.ReadBody(mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>(), Cyberware);
@@ -146,7 +146,7 @@ public sealed class AugmentPersistenceTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Apply(entities, mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.Heart] = new("WGAugmentSandevistan", null),
@@ -206,7 +206,7 @@ public sealed class AugmentPersistenceTest
         EntityUid mob = default;
         await server.WaitPost(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Apply(entities, mob, new Dictionary<WGAugmentPlace, WGAugmentChoice>
             {
                 [WGAugmentSlot.Eyes] = new("WGAugmentCyberEyes", null),
@@ -259,12 +259,12 @@ public sealed class AugmentPersistenceTest
         Task? save = null;
         await server.WaitPost(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Apply(entities, mob, none, implants);
             augments.MarkPaid(mob, profile, new WGAugmentOwner(userId, slot));
             foreach (var id in new[] { kit, found }.OfType<string>())
             {
-                var surgeon = entities.SpawnEntity(server.ProtoMan.Index<WGAugmentPrototype>(id).Autosurgeon, map.GridCoords);
+                var surgeon = entities.SpawnAttachedTo(server.ProtoMan.Index<WGAugmentPrototype>(id).Autosurgeon, map.GridCoords);
                 Assert.That(surgeons.WgApplyUpgrade(mob, entities.GetComponent<AutoSurgeonComponent>(surgeon)));
                 if (id == found)
                 {
@@ -410,7 +410,7 @@ public sealed class AugmentPersistenceTest
         // A body with the bought eyes, marked as the victim's when it spawns.
         EntityUid Victim()
         {
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             Apply(entities, mob, picked);
             augments.MarkPaid(mob, Stored(victim), new WGAugmentOwner(userId, victim));
             return mob;
@@ -441,7 +441,7 @@ public sealed class AugmentPersistenceTest
         await server.WaitPost(() =>
         {
             robbed = Victim();
-            robber = entities.SpawnEntity("MobHuman", map.GridCoords);
+            robber = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             PutIn(CutOut(robbed), robber);
         });
         await Run(() => augments.SaveBody(userId, thiefPlayed, robber));
@@ -483,7 +483,7 @@ public sealed class AugmentPersistenceTest
         {
             Assert.That(Stored(victim).BankBalance, Is.EqualTo(balance), "The victim was paid for eyes someone else has.");
             Assert.That(Stored(victim).AugmentUnlocks, Is.Empty);
-            robber = entities.SpawnEntity("MobHuman", map.GridCoords);
+            robber = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             PutIn(loose, robber);
         });
         await Run(() => augments.SaveBody(userId, thiefPlayed, robber));
@@ -546,7 +546,7 @@ public sealed class AugmentPersistenceTest
         ProtoId<WGAugmentPrototype> armor = "WGAugmentDermalArmor";
 
         // The spawner leaves one marked find that nobody owns, worth at least what its augment sells back for.
-        await server.WaitPost(() => entities.SpawnEntity("WGAugmentScavengeSpawner", map.GridCoords));
+        await server.WaitPost(() => entities.SpawnAttachedTo("WGAugmentScavengeSpawner", map.GridCoords));
         await pair.RunTicksSync(2);
         await server.WaitAssertion(() =>
         {
@@ -566,8 +566,8 @@ public sealed class AugmentPersistenceTest
         EntityUid mob = default;
         await server.WaitAssertion(() =>
         {
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var found = entities.SpawnEntity("BasicCyberneticEyes", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var found = entities.SpawnAttachedTo("BasicCyberneticEyes", map.GridCoords);
             Assert.That(augments.MarkLoot(found), "Cyber eyes aren't a priced augment's hardware.");
             var own = body.GetBodyOrgans(mob).First(o => o.Component.SlotId == "eyes").Id;
             var head = entities.GetComponent<TransformComponent>(own).ParentUid;
@@ -575,7 +575,7 @@ public sealed class AugmentPersistenceTest
             entities.DeleteEntity(own);
             Assert.That(body.InsertOrgan(head, found, "eyes"));
 
-            var surgeon = entities.SpawnEntity("AutosurgeonDermalArmorPDV", map.GridCoords);
+            var surgeon = entities.SpawnAttachedTo("AutosurgeonDermalArmorPDV", map.GridCoords);
             Assert.That(augments.MarkLoot(surgeon));
             Assert.That(pricing.GetPrice(surgeon), Is.GreaterThanOrEqualTo(WGAugmentRules.Refund(server.ProtoMan.Index(armor))));
             Assert.That(surgeons.WgApplyUpgrade(mob, entities.GetComponent<AutoSurgeonComponent>(surgeon)));

@@ -30,9 +30,9 @@ public sealed class ChimeraConversionTest
 
         await server.WaitAssertion(() =>
         {
-            var victim = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            var beast = entMan.SpawnEntity("MobLetoferolBeast", map.GridCoords);
-            var suit = entMan.SpawnEntity("ClothingOuterBioGeneral", map.GridCoords);
+            var victim = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var beast = entMan.SpawnAttachedTo("MobLetoferolBeast", map.GridCoords);
+            var suit = entMan.SpawnAttachedTo("ClothingOuterBioGeneral", map.GridCoords);
             Assert.That(entMan.System<InventorySystem>().TryEquip(victim, suit, "outerClothing", force: true), Is.True);
 
             var hit = new MeleeHitEvent(new List<EntityUid> { victim }, beast, beast, new DamageSpecifier(), null);
@@ -61,7 +61,7 @@ public sealed class ChimeraConversionTest
 
         await server.WaitAssertion(() =>
         {
-            victim = entMan.SpawnEntity(species, map.GridCoords);
+            victim = entMan.SpawnAttachedTo(species, map.GridCoords);
             // Wolfmed bodies die of their wounds over time, not on a damage threshold.
             entMan.System<MobStateSystem>().ChangeMobState(victim, MobState.Dead);
             Assert.That(entMan.System<MobStateSystem>().IsDead(victim), Is.True);

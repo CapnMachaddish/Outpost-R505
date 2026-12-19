@@ -48,7 +48,7 @@ public readonly record struct MobClaimBumpedEvent(EntityUid Target, MobClaimPurp
 /// nothing is held back for a while per mob. A claim stops counting once its owner is dead, critical, gone or played.
 /// Errand nodes, item searches, cover points, <c>MobOperator</c> retries, jobs and crew chores read and write it.
 /// </summary>
-public sealed class MobErrandSystem : EntitySystem
+public sealed partial class MobErrandSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;

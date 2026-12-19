@@ -34,7 +34,7 @@ public sealed class WGGridMomentumTest
             physics.SetBodyType(grid, BodyType.Dynamic, body: body);
             physics.SetLinearDamping(grid, body, 0f);
             physics.SetAngularDamping(grid, body, 0f);
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             physics.SetLinearVelocity(grid, shipVelocity, body: body);
         });
 
@@ -96,7 +96,7 @@ public sealed class WGGridMomentumTest
             physics.SetLinearDamping(grid, body, 0f);
             physics.SetAngularDamping(grid, body, 0f);
             var origin = xforms.GetWorldPosition(grid);
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(origin + new Vector2(0.5f, 2.5f), map.MapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(origin + new Vector2(0.5f, 2.5f), map.MapId));
         });
 
         await HoldShip(server, physics, grid, shipVelocity, 30);
@@ -124,7 +124,7 @@ public sealed class WGGridMomentumTest
         EntityUid floater = default;
         EntityUid stander = default;
         await server.WaitPost(() =>
-            floater = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f))));
+            floater = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f))));
         await server.WaitRunTicks(5);
 
         // One mob floats off beside the grid and still remembers it as the grid it left; another takes its place.
@@ -132,7 +132,7 @@ public sealed class WGGridMomentumTest
         {
             var origin = xforms.GetWorldPosition(grid);
             xforms.SetMapCoordinates(floater, new MapCoordinates(origin + new Vector2(2.5f, 0.5f), map.MapId));
-            stander = entMan.SpawnEntity("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            stander = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
         });
         await server.WaitRunTicks(5);
 

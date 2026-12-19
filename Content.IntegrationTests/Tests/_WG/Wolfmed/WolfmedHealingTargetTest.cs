@@ -39,8 +39,8 @@ public sealed class WolfmedHealingTargetTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            var body = entities.SpawnEntity("MobHuman", map.GridCoords);
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             foreach (var mob in new[] { body, user })
             {
                 entities.RemoveComponent<BarotraumaComponent>(mob);
@@ -54,8 +54,8 @@ public sealed class WolfmedHealingTargetTest : WolfmedGameTest
             {
                 Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(left), Is.True);
                 Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(right), Is.True);
-                left = entities.SpawnEntity("SpeedLeftLeg", map.GridCoords);
-                right = entities.SpawnEntity("SpeedRightLeg", map.GridCoords);
+                left = entities.SpawnAttachedTo("SpeedLeftLeg", map.GridCoords);
+                right = entities.SpawnAttachedTo("SpeedRightLeg", map.GridCoords);
                 Assert.That(graph.AttachPart(torso, "left leg", left), Is.True);
                 Assert.That(graph.AttachPart(torso, "right leg", right), Is.True);
             }
@@ -67,7 +67,7 @@ public sealed class WolfmedHealingTargetTest : WolfmedGameTest
             if (missingPart)
                 Assert.That(entities.System<WolfmedBodySystem>().TryDetachPart(left), Is.True);
 
-            var medicine = entities.SpawnEntity(item, map.GridCoords);
+            var medicine = entities.SpawnAttachedTo(item, map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(user, medicine), Is.True);
             entities.GetComponent<TargetingComponent>(user).Target = TargetBodyPart.LeftLeg;
             var interact = new AfterInteractEvent(user, medicine, body, map.GridCoords, true);

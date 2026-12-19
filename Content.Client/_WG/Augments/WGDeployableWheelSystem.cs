@@ -7,7 +7,7 @@ using Robust.Shared.Player;
 namespace Content.Client._WG.Augments;
 
 /// <summary>Opens the wheel of a deployable implant under the mouse and sends the server the item picked on it.</summary>
-public sealed class WGDeployableWheelSystem : EntitySystem
+public sealed partial class WGDeployableWheelSystem : EntitySystem
 {
     [Dependency] private IClyde _display = default!;
     [Dependency] private IInputManager _input = default!;

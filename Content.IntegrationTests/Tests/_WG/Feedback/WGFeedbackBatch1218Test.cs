@@ -56,14 +56,14 @@ public sealed class WGFeedbackBatch1218Test
 
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity(Door, map.GridCoords);
+            door = entMan.SpawnAttachedTo(Door, map.GridCoords);
             doorComp = entMan.GetComponent<DoorComponent>(door);
             bolts = entMan.GetComponent<DoorBoltComponent>(door);
             var away = map.GridCoords.Offset(new Vector2(5f, 0f));
-            user = entMan.SpawnEntity("MobHuman", away);
+            user = entMan.SpawnAttachedTo("MobHuman", away);
             // Doors answer to the access breaker; the emag proper works on machines only.
-            breaker = entMan.SpawnEntity("AccessBreaker", away);
-            demag = entMan.SpawnEntity("Demag", away);
+            breaker = entMan.SpawnAttachedTo("AccessBreaker", away);
+            demag = entMan.SpawnAttachedTo("Demag", away);
         });
         // The power net runs twice a second.
         await server.WaitRunTicks(60);
@@ -129,7 +129,7 @@ public sealed class WGFeedbackBatch1218Test
 
         await server.WaitPost(() =>
         {
-            door = entMan.SpawnEntity("AirlockShuttle", map.GridCoords);
+            door = entMan.SpawnAttachedTo("AirlockShuttle", map.GridCoords);
             entMan.EnsureComponent<EmaggedComponent>(door).EmagType = EmagType.Access;
             var ship = map.Grid.Owner;
             entMan.System<Content.Server._WG.ShipAccess.WGShipAccessServerSystem>().SetLocked(
@@ -164,8 +164,8 @@ public sealed class WGFeedbackBatch1218Test
             var grid = map.Grid.Owner;
             maps.SetTile(grid, map.Grid.Comp, Vector2i.Zero, new Tile(tiles[under].TileId));
             var at = maps.GridTileToLocal(grid, map.Grid.Comp, Vector2i.Zero);
-            var user = entMan.SpawnEntity("MobHuman", at);
-            var tile = entMan.SpawnEntity(item, at);
+            var user = entMan.SpawnAttachedTo("MobHuman", at);
+            var tile = entMan.SpawnAttachedTo(item, at);
 
             entMan.EventBus.RaiseLocalEvent(tile, new AfterInteractEvent(user, tile, null, at, true));
 

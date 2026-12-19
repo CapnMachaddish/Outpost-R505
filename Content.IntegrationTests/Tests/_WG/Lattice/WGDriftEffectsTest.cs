@@ -27,7 +27,7 @@ public sealed class WGDriftEffectsTest
         await server.WaitAssertion(() =>
         {
             var session = players.Sessions.Single();
-            var mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(session, mob, force: true);
 
             foreach (var kind in Enum.GetValues<WGLatticeHallucinationKind>())
@@ -35,7 +35,7 @@ public sealed class WGDriftEffectsTest
                 Assert.DoesNotThrow(() => effects.Show(session, mob, kind), kind.ToString());
             }
 
-            mouse = entities.SpawnEntity("MobMouse", map.GridCoords);
+            mouse = entities.SpawnAttachedTo("MobMouse", map.GridCoords);
             Assert.That(effects.TryTake(map.Grid, 0.01f), Is.False, "a mouse counted as small under a 10 g limit.");
             Assert.That(effects.TryTake(map.Grid, 30f), Is.True);
             Assert.That(mobs.IsDead(mouse), Is.True);

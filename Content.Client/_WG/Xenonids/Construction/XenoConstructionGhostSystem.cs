@@ -299,7 +299,7 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
             return;
 
         var playerCoords = xform.Coordinates;
-        var ghost = Spawn("XenoConstructionGhost", playerCoords);
+        var ghost = SpawnAttachedTo("XenoConstructionGhost", playerCoords);
         var actualPrototype = GetActualBuildPrototype(player, structurePrototype);
 
         ConfigureGhostSprite(ghost, actualPrototype);

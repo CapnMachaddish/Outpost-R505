@@ -4,7 +4,7 @@ using Robust.Server.Physics;
 namespace Content.Server._WG.EngineCompat;
 
 /// <inheritdoc/>
-public sealed class WGReanchorSystem : SharedWGReanchorSystem
+public sealed partial class WGReanchorSystem : SharedWGReanchorSystem
 {
     [Dependency] private GridFixtureSystem _gridFixture = default!;
 

@@ -4,7 +4,7 @@ using Robust.Shared.Containers;
 namespace Content.Server._WG.Wolfmed.Stasis;
 
 /// <summary>Holds a body's bleeding from when it goes into a <see cref="WolfmedBleedHoldContainerComponent"/> until it comes out.</summary>
-public sealed class WolfmedBleedHoldContainerSystem : EntitySystem
+public sealed partial class WolfmedBleedHoldContainerSystem : EntitySystem
 {
     [Dependency] private WolfmedStasisSystem _stasis = default!;
 

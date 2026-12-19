@@ -165,17 +165,17 @@ public sealed partial class WGCodaSiteSystem
         if (berth is { } dockTile)
         {
             _map.SetTile(grid, gridComp, dockTile, new Tile(_tiles["Plating"].TileId));
-            var dock = Spawn("AirlockGlassShuttle", _map.GridTileToLocal(grid, gridComp, dockTile));
+            var dock = SpawnAttachedTo("AirlockGlassShuttle", _map.GridTileToLocal(grid, gridComp, dockTile));
             Transform(dock).LocalRotation = Angle.FromDegrees(90);
             if (lamp is { } lampTile)
-                Spawn(FallowstoneLamp, _map.GridTileToLocal(grid, gridComp, lampTile));
+                SpawnAttachedTo(FallowstoneLamp, _map.GridTileToLocal(grid, gridComp, lampTile));
         }
 
         all = home.Concat(ground).ToHashSet();
 
         // The colony's set stands out on the grass, to the west of the home.
         var west = ground.OrderBy(t => t.X).ThenBy(t => MathF.Abs(t.Y - middle.Y)).First() + new Vector2i(2, 0);
-        Spawn(FallowstoneBeacon, _map.GridTileToLocal(grid, gridComp, all.Contains(west) && !home.Contains(west) ? west : ground.First()));
+        SpawnAttachedTo(FallowstoneBeacon, _map.GridTileToLocal(grid, gridComp, all.Contains(west) && !home.Contains(west) ? west : ground.First()));
 
         // Its papers and the plans lie on its tables and dressers, one to each, or on the floor where it has too few.
         _random.Shuffle(furniture);
@@ -183,7 +183,7 @@ public sealed partial class WGCodaSiteSystem
         var laid = 0;
         foreach (var proto in FallowstoneRecords.Append(FallowstonePlans))
         {
-            Spawn(proto, laid < furniture.Count ? furniture[laid] : SafeSpot(floor.Offset(new Vector2(laid - furniture.Count, 0f))));
+            SpawnAttachedTo(proto, laid < furniture.Count ? furniture[laid] : SafeSpot(floor.Offset(new Vector2(laid - furniture.Count, 0f))));
             laid++;
         }
 

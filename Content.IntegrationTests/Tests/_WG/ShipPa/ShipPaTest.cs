@@ -53,8 +53,8 @@ public sealed class ShipPaTest
         {
             mapSys.SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
 
-            speakerA = entMan.SpawnEntity(SpeakerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
-            speakerB = entMan.SpawnEntity(SpeakerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
+            speakerA = entMan.SpawnAttachedTo(SpeakerProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+            speakerB = entMan.SpawnAttachedTo(SpeakerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
 
             entMan.GetComponent<ApcPowerReceiverComponent>(speakerA).NeedsPower = false;
             entMan.GetComponent<ApcPowerReceiverComponent>(speakerB).NeedsPower = false;

@@ -155,7 +155,7 @@ internal readonly record struct MobPathFailure(IMobJob Job, int Revision, string
 /// Also the shared recovery every job uses: per-worker cooldowns on targets it could not reach, progress tracking that
 /// tells a stalled walk, and a watch that drops a walk whose assignment changed.
 /// </summary>
-public sealed class MobJobSystem : EntitySystem
+public sealed partial class MobJobSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private HTNSystem _htn = default!;

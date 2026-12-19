@@ -37,10 +37,10 @@ public sealed class WGDriftDepthTest
             lattice.Setup(map.MapUid);
             entities.EnsureComponent<Content.Server.Shuttles.Components.ShuttleComponent>(map.Grid);
             transform.SetWorldPosition(map.Grid.Owner, new Vector2(72000f, 0f));
-            mob = entities.SpawnEntity("MobHuman", map.GridCoords);
+            mob = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             players.SetAttachedEntity(players.Sessions.Single(), mob, force: true);
             entities.EnsureComponent<WGDriftComponent>(map.Grid).Drift = 60f;
-            logger = entities.SpawnEntity("WGDriftLogger", map.GridCoords);
+            logger = entities.SpawnAttachedTo("WGDriftLogger", map.GridCoords);
             Assert.That(entities.System<SharedHandsSystem>().TryPickupAnyHand(mob, logger), Is.True);
         });
 

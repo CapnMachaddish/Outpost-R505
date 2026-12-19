@@ -133,7 +133,7 @@ public sealed partial class WGShipAdminSystem
         var plain = light.BulbType == LightBulbType.Bulb ? SpareBulb : SpareTube;
         foreach (var proto in new[] { light.HasLampOnSpawn ?? plain, plain })
         {
-            var lamp = Spawn(proto, at);
+            var lamp = SpawnAttachedTo(proto, at);
             if (TryComp<LightBulbComponent>(lamp, out var comp) && comp.Type == light.BulbType && comp.State == LightBulbState.Normal)
                 return lamp;
 

@@ -35,8 +35,8 @@ public sealed class WGAutoDockTest
             (new Vector2i(0, 0), new Tile(1)), (new Vector2i(0, 1), new Tile(1)), (new Vector2i(0, 2), new Tile(1)),
         });
         entities.EnsureComponent<ShuttleComponent>(ship.Owner);
-        var shipDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 0.5f)));
-        var console = entities.SpawnEntity("ComputerShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 2.5f)));
+        var shipDock = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 0.5f)));
+        var console = entities.SpawnAttachedTo("ComputerShuttle", new EntityCoordinates(ship.Owner, new Vector2(0.5f, 2.5f)));
         entities.GetComponent<HTNComponent>(console).Enabled = false;
 
         var station = maps.CreateGridEntity(mapId);
@@ -46,7 +46,7 @@ public sealed class WGAutoDockTest
             (new Vector2i(0, 0), new Tile(1)), (new Vector2i(0, 1), new Tile(1)), (new Vector2i(0, 2), new Tile(1)),
             (new Vector2i(-1, 2), new Tile(1)), (new Vector2i(1, 2), new Tile(1)),
         });
-        var stationDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(station.Owner, new Vector2(0.5f, 0.5f)));
+        var stationDock = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(station.Owner, new Vector2(0.5f, 0.5f)));
         return new Setup(ship.Owner, shipDock, console, station.Owner, stationDock);
     }
 
@@ -138,7 +138,7 @@ public sealed class WGAutoDockTest
             // A world 6 km off whose orbit reaches 2 km out.
             var orbitMap = maps.CreateMap(out _);
             entities.EnsureComponent<Content.Shared._WG.Planets.WGOrbitLayerComponent>(orbitMap).Range = 2000f;
-            var planet = entities.SpawnEntity(null, new MapCoordinates(new Vector2(6000f, 0f), map.MapId));
+            var planet = entities.Spawn(null, new MapCoordinates(new Vector2(6000f, 0f), map.MapId));
             var sector = entities.EnsureComponent<Content.Shared._WG.Planets.WGSectorPlanetComponent>(planet);
             sector.OrbitMap = entities.GetNetEntity(orbitMap);
             sector.Sanctioned = false;

@@ -33,14 +33,14 @@ public sealed class XenoGhostMenuTest
         EntityUid human = default;
         await server.WaitPost(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
             hives.ChangeBurrowedLarva((hive, entities.GetComponent<HiveComponent>(hive)), 2);
 
-            viewer = entities.SpawnEntity("MobObserver", map.GridCoords);
-            drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
-            queen = entities.SpawnEntity("CMXenoQueen", map.GridCoords);
-            mindless = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
-            human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            viewer = entities.SpawnAttachedTo("MobObserver", map.GridCoords);
+            drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            mindless = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            human = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Only one session is connected, so its mind visits each body in turn.
             minds.TransferTo(minds.CreateMind(session.UserId), drone);

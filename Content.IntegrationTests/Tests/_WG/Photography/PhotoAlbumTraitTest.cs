@@ -42,7 +42,7 @@ public sealed class PhotoAlbumTraitTest
         var data = string.Empty;
         await server.WaitAssertion(() =>
         {
-            var album = entMan.SpawnEntity("WGPhotoAlbumPersonal", map.GridCoords);
+            var album = entMan.SpawnAttachedTo("WGPhotoAlbumPersonal", map.GridCoords);
             var owner = entMan.AddComponent<PhotoAlbumOwnerComponent>(album);
             owner.AlbumId = albumId.ToString();
             owner.ProfileId = profile;
@@ -58,13 +58,13 @@ public sealed class PhotoAlbumTraitTest
         });
 
         EntityUid station = default;
-        await server.WaitPost(() => station = entMan.SpawnEntity(null, map.GridCoords));
+        await server.WaitPost(() => station = entMan.SpawnAttachedTo(null, map.GridCoords));
 
         async Task Spawn(bool photographer)
         {
             await server.WaitPost(() =>
             {
-                var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+                var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                 if (photographer)
                     entMan.EnsureComponent<PhotographerComponent>(mob);
                 var minds = entMan.System<SharedMindSystem>();

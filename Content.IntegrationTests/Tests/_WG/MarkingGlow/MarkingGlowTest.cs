@@ -62,7 +62,7 @@ public sealed class MarkingGlowTest
             Assert.That(valid.MarkingGlow, Is.EqualTo(new[] { MarkingGlowRules.Eyes, Tattoo }),
                 "glow for a marking the character doesn't wear is dropped");
 
-            var mob = server.EntMan.SpawnEntity("MobHuman", MapCoordinates.Nullspace);
+            var mob = server.EntMan.Spawn("MobHuman", MapCoordinates.Nullspace);
             server.EntMan.System<SharedHumanoidAppearanceSystem>().LoadProfile(mob, valid);
             Assert.That(server.EntMan.GetComponent<HumanoidAppearanceComponent>(mob).MarkingGlow, Is.EqualTo(valid.MarkingGlow));
             server.EntMan.DeleteEntity(mob);
@@ -115,7 +115,7 @@ public sealed class MarkingGlowTest
         await client.WaitAssertion(() =>
         {
             var species = client.ResolveDependency<IPrototypeManager>().Index<SpeciesPrototype>(glowing.Species);
-            doll = client.EntMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+            doll = client.EntMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
             client.EntMan.System<HumanoidAppearanceSystem>().LoadProfile(doll, glowing);
             AssertGlow(client.EntMan, doll, true, "glowing");
 

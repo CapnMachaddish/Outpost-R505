@@ -89,7 +89,7 @@ public sealed class WolfmedConditionEmoteTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -125,7 +125,7 @@ public sealed class WolfmedConditionEmoteTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -154,9 +154,9 @@ public sealed class WolfmedConditionEmoteTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            healthy = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            dead = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            ipc = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            healthy = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            dead = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            ipc = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -200,7 +200,7 @@ public sealed class WolfmedConditionEmoteTest : WolfmedGameTest
         {
             s.SetAir(map.MapUid, true);
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await RunSeconds(2);
 
@@ -238,10 +238,10 @@ public sealed class WolfmedConditionEmoteTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var emotes = SEntMan.System<WolfmedConditionEmoteSystem>();
-            var awake = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var arrested = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var unconscious = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            var mouse = SEntMan.SpawnEntity("MobMouse", map.GridCoords);
+            var awake = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var arrested = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var unconscious = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var mouse = SEntMan.SpawnAttachedTo("MobMouse", map.GridCoords);
             SEntMan.EnsureComponent<Content.Shared._WG.Wolfmed.Life.WolfmedCardiacArrestComponent>(arrested);
             SEntMan.System<MobStateSystem>().ChangeMobState(unconscious, Content.Shared.Mobs.MobState.Critical);
             SEntMan.System<MobStateSystem>().ChangeMobState(mouse, Content.Shared.Mobs.MobState.Dead);

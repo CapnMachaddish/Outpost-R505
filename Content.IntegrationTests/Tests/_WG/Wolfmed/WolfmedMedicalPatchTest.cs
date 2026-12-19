@@ -116,9 +116,9 @@ public sealed class WolfmedMedicalPatchTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            patch = entities.SpawnEntity("WolfmedPatchItem", map.GridCoords);
-            target = entities.SpawnEntity("WolfmedPatchTarget", map.GridCoords);
-            user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            patch = entities.SpawnAttachedTo("WolfmedPatchItem", map.GridCoords);
+            target = entities.SpawnAttachedTo("WolfmedPatchTarget", map.GridCoords);
+            user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.That(Contained(entities, target), Is.EqualTo(FixedPoint2.Zero),
                 "the target must start dry for the on-attach dose to be measurable.");
@@ -190,9 +190,9 @@ public sealed class WolfmedMedicalPatchTest : WolfmedGameTest
 
         await server.WaitAssertion(() =>
         {
-            patch = entities.SpawnEntity("WolfmedPatchSingleUse", map.GridCoords);
-            var target = entities.SpawnEntity("WolfmedPatchTarget", map.GridCoords);
-            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            patch = entities.SpawnAttachedTo("WolfmedPatchSingleUse", map.GridCoords);
+            var target = entities.SpawnAttachedTo("WolfmedPatchTarget", map.GridCoords);
+            var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
             var sticky = entities.System<StickySystem>();
 
             Assert.That(CountTrash(entities), Is.Zero);

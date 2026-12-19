@@ -68,7 +68,7 @@ public sealed class LegStyleBodyTest : InteractionTest
 
         await Server.WaitAssertion(() =>
         {
-            var clone = SEntMan.SpawnEntity(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var clone = SEntMan.SpawnAttachedTo(PlayerPrototype, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             humanoids.CloneAppearance(SPlayer, clone);
             var cloned = SEntMan.GetComponent<HumanoidAppearanceComponent>(clone);
             Assert.That(cloned.LegStyle?.Id, Is.EqualTo(Style), "The clone dropped the style.");

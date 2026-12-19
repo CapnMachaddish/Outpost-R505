@@ -26,14 +26,14 @@ public sealed class WGShipShieldLifecycleTest
         await server.WaitAssertion(() =>
         {
             var system = entities.System<ShipShieldsSystem>();
-            var ownerUid = entities.SpawnEntity(null, map.GridCoords);
+            var ownerUid = entities.SpawnAttachedTo(null, map.GridCoords);
             var owner = entities.EnsureComponent<ShipShieldEmitterComponent>(ownerUid);
             entities.EnsureComponent<ApcPowerReceiverComponent>(ownerUid).Powered = true;
             system.Update(1.5f);
             var original = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
             Assert.That(owner.Shield, Is.EqualTo(original));
 
-            var standbyUid = entities.SpawnEntity(null, map.GridCoords);
+            var standbyUid = entities.SpawnAttachedTo(null, map.GridCoords);
             var standby = entities.EnsureComponent<ShipShieldEmitterComponent>(standbyUid);
             var standbyPower = entities.EnsureComponent<ApcPowerReceiverComponent>(standbyUid);
             standbyPower.Powered = true;
@@ -77,7 +77,7 @@ public sealed class WGShipShieldLifecycleTest
         await server.WaitAssertion(() =>
         {
             var system = entities.System<ShipShieldsSystem>();
-            var uid = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var uid = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(uid);
             var power = entities.GetComponent<ApcPowerReceiverComponent>(uid);
             power.Powered = true;
@@ -85,7 +85,7 @@ public sealed class WGShipShieldLifecycleTest
             var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
             emitter.Damage = emitter.DamageLimit * 0.75f;
             Assert.That(ShipShieldsSystem.GetWolfgateShieldHealth(emitter), Is.EqualTo(0.25f).Within(0.001f));
-            var projectileUid = entities.SpawnEntity("BulletDebugZoom", map.GridCoords);
+            var projectileUid = entities.SpawnAttachedTo("BulletDebugZoom", map.GridCoords);
             entities.EnsureComponent<ShipWeaponProjectileComponent>(projectileUid);
             var projectile = entities.GetComponent<ProjectileComponent>(projectileUid);
             entities.System<ProjectileSystem>().ProjectileCollide(

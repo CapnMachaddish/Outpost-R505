@@ -63,7 +63,7 @@ public sealed class DugHoleAtmosphereTest
 
             foreach (var index in Area(new Vector2i(1, 1), new Vector2i(5, 3)).Except(pit))
             {
-                entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
+                entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, index.X + 0.5f, index.Y + 0.5f));
             }
         });
 
@@ -135,8 +135,8 @@ public sealed class DugHoleAtmosphereTest
         var mobs = new List<EntityUid>();
         await server.WaitPost(() =>
         {
-            mobs.Add(entMan.SpawnEntity("MobHuman", new EntityCoordinates(ground, 3.5f, 2.5f)));
-            mobs.Add(entMan.SpawnEntity("MobHuman", new EntityCoordinates(ground, open.X + 0.5f, open.Y + 0.5f)));
+            mobs.Add(entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, 3.5f, 2.5f)));
+            mobs.Add(entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, open.X + 0.5f, open.Y + 0.5f)));
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(5f));

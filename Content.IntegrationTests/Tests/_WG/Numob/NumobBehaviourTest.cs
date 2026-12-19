@@ -159,7 +159,7 @@ public sealed class NumobBehaviourTest
             {
                 NumobTestKit.Floor(pair, map, 20, 5);
                 cow = NumobTestKit.Mob(entMan, Livestock, NumobTestKit.Tile(map, 1, 2), awake: true);
-                var human = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 18, 2));
+                var human = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 18, 2));
                 senses = entMan.EnsureComponent<MobSensesComponent>(cow);
                 wary = entMan.EnsureComponent<MobWaryComponent>(cow);
                 wary.Reaction = MobWaryReaction.Flee;
@@ -213,7 +213,7 @@ public sealed class NumobBehaviourTest
             {
                 NumobTestKit.Floor(pair, map, 12, 5);
                 mob = NumobTestKit.Mob(entMan, Livestock, NumobTestKit.Tile(map, 1, 2), awake: true);
-                var human = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 8, 2));
+                var human = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 8, 2));
                 dormant = entMan.EnsureComponent<MobDormantComponent>(mob);
                 dormant.WakeDelay = TimeSpan.FromSeconds(0.5);
                 // Long while it wakes, so the quiet that follows doesn't put it back to sleep before the check.
@@ -276,7 +276,7 @@ public sealed class NumobBehaviourTest
             (EntityUid Mob, EntityUid Hostile, MobLurkComponent Lurk) Lurker(int row)
             {
                 var mob = NumobTestKit.Mob(entMan, Body, NumobTestKit.Tile(map, 1, row));
-                var hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 9, row));
+                var hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 9, row));
                 var lurk = entMan.EnsureComponent<MobLurkComponent>(mob);
                 lurk.Range = 5f;
                 lurk.Notice = 12f;
@@ -339,7 +339,7 @@ public sealed class NumobBehaviourTest
         {
             NumobTestKit.Floor(pair, map, 16, 10);
             var packs = entMan.System<MobPackSystem>();
-            var hostile = entMan.SpawnEntity("MobHuman", NumobTestKit.Tile(map, 8, 5));
+            var hostile = entMan.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 8, 5));
             var shadow = NumobTestKit.Mob(entMan, Body, NumobTestKit.Tile(map, 2, 5));
             var rusher = NumobTestKit.Mob(entMan, Body, NumobTestKit.Tile(map, 14, 5));
             var shadowPack = entMan.EnsureComponent<MobPackComponent>(shadow);
@@ -386,7 +386,7 @@ public sealed class NumobBehaviourTest
         {
             NumobTestKit.Floor(pair, map, 4, 4);
             var groups = entMan.System<MobGroupSystem>();
-            var mob = entMan.SpawnEntity(null, NumobTestKit.Tile(map, 1, 1));
+            var mob = entMan.SpawnAttachedTo(null, NumobTestKit.Tile(map, 1, 1));
             entMan.System<NpcFactionSystem>().AddFaction(mob, "Syndicate");
             Assert.That(groups.TryGetKey(mob, out var key), Is.True, "Precondition: a mob in a faction resolves to a group.");
             Assert.That(groups.Members(key), Does.Not.Contain(mob), "Precondition: nothing tracks the mob yet.");
@@ -427,7 +427,7 @@ public sealed class NumobBehaviourTest
             var first = NumobTestKit.Mob(entMan, Body, NumobTestKit.Tile(map, 2, 2));
             var second = NumobTestKit.Mob(entMan, Body, NumobTestKit.Tile(map, 3, 2));
             // Off the grid and out of any sight range, so only the report places it.
-            var hostile = entMan.SpawnEntity("MobHuman", new Robust.Shared.Map.MapCoordinates(new System.Numerics.Vector2(60f, 0f), map.MapId));
+            var hostile = entMan.Spawn("MobHuman", new Robust.Shared.Map.MapCoordinates(new System.Numerics.Vector2(60f, 0f), map.MapId));
 
             // Placed long enough ago on an empty floor tile the mob sees.
             var senses = entMan.GetComponent<MobSensesComponent>(first);
@@ -551,7 +551,7 @@ public sealed class NumobBehaviourTest
             var normal = NumobTestKit.Mob(entMan, NumobTestKit.Merc, NumobTestKit.Tile(map, 1, 1));
 
             // The difficulty goes on before numob takes the mob, as on a mob spawned with it.
-            var hard = entMan.SpawnEntity(NumobTestKit.Merc, NumobTestKit.Tile(map, 4, 1));
+            var hard = entMan.SpawnAttachedTo(NumobTestKit.Merc, NumobTestKit.Tile(map, 4, 1));
             entMan.AddComponent<MobDifficultyComponent>(hard).Difficulty = 2f;
             Assert.That(entMan.EnsureComponent<NumobComponent>(hard).Live, Is.True, "Precondition: the hard mob runs numob.");
 

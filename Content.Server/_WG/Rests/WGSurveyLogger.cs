@@ -48,7 +48,7 @@ public sealed partial class WGSurveyLoggerComponent : Component
 }
 
 /// <summary>Survey loggers record the pockets and the worlds they are taken to, and sell for them.</summary>
-public sealed class WGSurveyLoggerSystem : EntitySystem
+public sealed partial class WGSurveyLoggerSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedPopupSystem _popup = default!;

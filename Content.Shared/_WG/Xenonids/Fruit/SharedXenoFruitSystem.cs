@@ -463,7 +463,7 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            var entity = Spawn(xeno.Comp.FruitChoice, coordinates);
+            var entity = SpawnAttachedTo(xeno.Comp.FruitChoice, coordinates);
             var fruit = EnsureComp<XenoFruitComponent>(entity);
             var xform = Transform(entity);
 

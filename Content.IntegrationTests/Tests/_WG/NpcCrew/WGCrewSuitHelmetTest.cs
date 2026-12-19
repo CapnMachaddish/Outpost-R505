@@ -29,7 +29,7 @@ public sealed class WGCrewSuitHelmetTest
         await server.WaitAssertion(() =>
         {
             maps.CreateMap(out var mapId);
-            var mob = entities.SpawnEntity("MobHuman", new MapCoordinates(0, 0, mapId));
+            var mob = entities.Spawn("MobHuman", new MapCoordinates(0, 0, mapId));
             entities.System<WGCrewEvaSystem>().GiveVoidKit(mob);
 
             Assert.That(inventory.TryGetSlotEntity(mob, "outerClothing", out var worn));
@@ -67,8 +67,8 @@ public sealed class WGCrewSuitHelmetTest
             var inventory = entities.System<InventorySystem>();
             entities.System<SharedMapSystem>().CreateMap(out var mapId);
             var coords = new MapCoordinates(0, 0, mapId);
-            var mob = entities.SpawnEntity("MobHuman", coords);
-            var suit = entities.SpawnEntity("ClothingOuterHardsuitSpatio", coords);
+            var mob = entities.Spawn("MobHuman", coords);
+            var suit = entities.Spawn("ClothingOuterHardsuitSpatio", coords);
             Assert.That(inventory.TryEquip(mob, suit, "outerClothing", silent: true, force: true));
 
             entities.System<WGCrewEvaSystem>().FitSuitHelmet(mob);

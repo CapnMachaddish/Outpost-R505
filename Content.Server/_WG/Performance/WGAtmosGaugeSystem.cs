@@ -17,7 +17,7 @@ namespace Content.Server._WG.Performance;
 /// Every few seconds, works out which grids have a player near, has atmos report its load on them and on the rest, and
 /// has it run the rest slower.
 /// </summary>
-public sealed class WGAtmosGaugeSystem : EntitySystem
+public sealed partial class WGAtmosGaugeSystem : EntitySystem
 {
     /// <summary>Seconds between samples.</summary>
     private const float Interval = 5f;

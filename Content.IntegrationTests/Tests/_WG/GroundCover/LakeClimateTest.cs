@@ -272,11 +272,11 @@ public sealed class LakeClimateTest
                 foreach (var id in WaterOf(server, biome.Layers))
                 {
                     var entity = proto.Index<EntityPrototype>(id);
-                    var pool = entity.TryGetComponent<SolutionContainerManagerComponent>(out var solutions, factory)
+                    var pool = entity.TryComp<SolutionContainerManagerComponent>(out var solutions, factory)
                         ? solutions.Solutions?.GetValueOrDefault("pool")
                         : null;
                     var water = pool != null && pool.Contents.All(r => r.Reagent.Prototype == "Water");
-                    var freezable = entity.TryGetComponent<WGFreezableWaterComponent>(out var kind, factory);
+                    var freezable = entity.TryComp<WGFreezableWaterComponent>(out var kind, factory);
                     if (water)
                     {
                         Assert.That(freezable, Is.True, $"{surface.ID}'s {id} is water that can't freeze.");
@@ -424,7 +424,7 @@ public sealed class LakeClimateTest
             for (var y = PondMin.Y; y < PondMin.Y + 7; y++)
             {
                 var at = new Vector2i(x, y);
-                waters[at] = entMan.SpawnEntity(lake, new EntityCoordinates(grid, at + new Vector2(0.5f, 0.5f)));
+                waters[at] = entMan.SpawnAttachedTo(lake, new EntityCoordinates(grid, at + new Vector2(0.5f, 0.5f)));
             }
         }
 

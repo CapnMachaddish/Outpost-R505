@@ -37,7 +37,7 @@ public sealed class FTLDockedGroupArrivalTest
                 (new Vector2i(0, 1), new Tile(1)),
                 (new Vector2i(0, 2), new Tile(1)),
             });
-            var shuttleDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(shuttle.Owner, new Vector2(0.5f, 0.5f)));
+            var shuttleDock = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(shuttle.Owner, new Vector2(0.5f, 0.5f)));
 
             var carried = maps.CreateGridEntity(testMap.MapId);
             xforms.SetWorldPosition(carried.Owner, new Vector2(0f, -2f));
@@ -45,7 +45,7 @@ public sealed class FTLDockedGroupArrivalTest
             for (var x = 0; x < 80; x++)
                 tiles.Add((new Vector2i(x, 0), new Tile(1)));
             maps.SetTiles(carried.Owner, carried.Comp, tiles);
-            var carriedDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(carried.Owner, new Vector2(0.5f, 0.5f)));
+            var carriedDock = entities.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(carried.Owner, new Vector2(0.5f, 0.5f)));
 
             docking.Dock((shuttleDock, entities.GetComponent<DockingComponent>(shuttleDock)),
                 (carriedDock, entities.GetComponent<DockingComponent>(carriedDock)));

@@ -23,7 +23,7 @@ namespace Content.Client._WG.DoomArcade.Engine
 {
     public static partial class DoomInfo
     {
-        private class PlayerActions
+        private sealed class PlayerActions
         {
             public void Light0(World world, Player player, PlayerSpriteDef psp)
             {

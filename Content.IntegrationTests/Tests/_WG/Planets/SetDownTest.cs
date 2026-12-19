@@ -55,12 +55,12 @@ public sealed class SetDownTest
             var grid = entMan.GetComponent<MapGridComponent>(hull);
             Assert.That(levels.TryEnterTransit(new Entity<MapGridComponent>(hull, grid), preferUpperGap: true), Is.True, "Precondition: the hull would not lift off.");
 
-            under = entMan.SpawnEntity(Tree, new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
-            beside = entMan.SpawnEntity(Tree, new EntityCoordinates(ground, new Vector2(5.5f, 2.5f)));
-            apart = entMan.SpawnEntity(Tree, new EntityCoordinates(ground, new Vector2(6.5f, 2.5f)));
-            crate = entMan.SpawnEntity("CrateGenericSteel", new EntityCoordinates(ground, new Vector2(1.5f, 1.5f)));
-            wall = entMan.SpawnEntity("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 5.5f)));
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(ground, new Vector2(3.5f, 3.5f)));
+            under = entMan.SpawnAttachedTo(Tree, new EntityCoordinates(ground, new Vector2(2.5f, 2.5f)));
+            beside = entMan.SpawnAttachedTo(Tree, new EntityCoordinates(ground, new Vector2(5.5f, 2.5f)));
+            apart = entMan.SpawnAttachedTo(Tree, new EntityCoordinates(ground, new Vector2(6.5f, 2.5f)));
+            crate = entMan.SpawnAttachedTo("CrateGenericSteel", new EntityCoordinates(ground, new Vector2(1.5f, 1.5f)));
+            wall = entMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(ground, new Vector2(2.5f, 5.5f)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(ground, new Vector2(3.5f, 3.5f)));
 
             // The biome roots what it grows and knows it for its own; a tree spawned by hand is loose and nobody's.
             foreach (var tree in new[] { under, beside, apart })

@@ -198,10 +198,10 @@ public sealed class CodaSitesTest
             // Spawned inside one of the Lighthouse's walls: it has to be moved out.
             var wall = em.EntityQuery<TransformComponent, MetaDataComponent>()
                 .First(e => e.Item1.ParentUid == lighthouse && e.Item2.EntityPrototype?.ID == "WGWallDurasteel").Item1;
-            walled = em.SpawnEntity("WGEchoFigureJanitor", wall.Coordinates);
+            walled = em.SpawnAttachedTo("WGEchoFigureJanitor", wall.Coordinates);
 
             // A visitor beside the keeper, so he goes about his round.
-            var player = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(keeper).Coordinates);
+            var player = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(keeper).Coordinates);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Visitor").Owner, player);
         });
@@ -256,11 +256,11 @@ public sealed class CodaSitesTest
             var kinds = 0;
             foreach (var proto in protos.EnumeratePrototypes<EntityPrototype>())
             {
-                if (proto.Abstract || !proto.TryGetComponent<WGEchoFigureComponent>(out var figure, em.ComponentFactory) || !figure.Persona)
+                if (proto.Abstract || !proto.TryComp<WGEchoFigureComponent>(out var figure, em.ComponentFactory) || !figure.Persona)
                     continue;
 
                 kinds++;
-                var spawned = em.SpawnEntity(proto.ID, new EntityCoordinates(lighthouse, new Vector2(2.5f, 2.5f)));
+                var spawned = em.SpawnAttachedTo(proto.ID, new EntityCoordinates(lighthouse, new Vector2(2.5f, 2.5f)));
                 Assert.That(inventory.TryGetSlotEntity(spawned, "jumpsuit", out _), Is.True, $"{proto.ID} isn't dressed.");
                 em.DeleteEntity(spawned);
             }
@@ -350,7 +350,7 @@ public sealed class CodaSitesTest
             keeper = Find<WGLighthouseKeeperComponent>(em, grid.Value.Owner);
             started = em.GetComponent<TransformComponent>(keeper).LocalPosition;
             // A ghost at his elbow.
-            var ghost = em.SpawnEntity("MobObserver", em.GetComponent<TransformComponent>(keeper).Coordinates);
+            var ghost = em.SpawnAttachedTo("MobObserver", em.GetComponent<TransformComponent>(keeper).Coordinates);
             server.PlayerMan.SetAttachedEntity(pair.Player, ghost);
         });
         await pair.RunSeconds(25f);
@@ -365,7 +365,7 @@ public sealed class CodaSitesTest
                 "The keeper has a sleeper's mark over his head.");
 
             // The same player, alive and beside him.
-            player = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(keeper).Coordinates.Offset(new Vector2(1f, -1f)));
+            player = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(keeper).Coordinates.Offset(new Vector2(1f, -1f)));
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(user, "Test Visitor").Owner, player);
         });
@@ -436,7 +436,7 @@ public sealed class CodaSitesTest
                 out var grid), Is.True);
             core = Find<WGLastAnchorComponent>(em, grid!.Value.Owner);
             // A visitor's lantern, switched off, on the deck beside the core.
-            lantern = em.SpawnEntity("FlashlightLantern", em.GetComponent<TransformComponent>(core).Coordinates.Offset(new Vector2(1f, 0f)));
+            lantern = em.SpawnAttachedTo("FlashlightLantern", em.GetComponent<TransformComponent>(core).Coordinates.Offset(new Vector2(1f, 0f)));
         });
         await pair.RunSeconds(2.5f);
 
@@ -490,7 +490,7 @@ public sealed class CodaSitesTest
 
         await server.WaitPost(() =>
         {
-            wall = em.SpawnEntity("WallReinforced", map.GridCoords);
+            wall = em.SpawnAttachedTo("WallReinforced", map.GridCoords);
             var hull = em.EnsureComponent<WGHullRegenComponent>(map.Grid.Owner);
             hull.RegrowDelay = TimeSpan.FromSeconds(1);
             hull.FleshTime = TimeSpan.FromSeconds(1);
@@ -501,8 +501,8 @@ public sealed class CodaSitesTest
         {
             // Broken down to its girder, as a wall is by damage, with a cable run through the breach.
             em.DeleteEntity(wall);
-            em.SpawnEntity("Girder", map.GridCoords);
-            em.SpawnEntity("CableApcExtension", map.GridCoords);
+            em.SpawnAttachedTo("Girder", map.GridCoords);
+            em.SpawnAttachedTo("CableApcExtension", map.GridCoords);
         });
         await pair.RunSeconds(8f);
 
@@ -538,10 +538,10 @@ public sealed class CodaSitesTest
         {
             // A bare deck that is already the Echo: there is nothing on it to decay.
             em.EnsureComponent<WGEchoStationComponent>(echo).Decayed = true;
-            var player = em.SpawnEntity("MobHuman", map.GridCoords);
+            var player = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(pair.Player!.UserId, "Test Visitor").Owner, player);
-            steel = em.SpawnEntity("SheetSteel", map.GridCoords);
+            steel = em.SpawnAttachedTo("SheetSteel", map.GridCoords);
             Assert.That(server.System<Content.Shared.Hands.EntitySystems.SharedHandsSystem>().TryPickupAnyHand(player, steel), Is.True);
         });
         await pair.RunSeconds(2.5f);
@@ -554,9 +554,9 @@ public sealed class CodaSitesTest
             Assert.That(em.HasComponent<WGEchoForeignComponent>(half!.Value), Is.True, "Part of a visitor's stack wasn't theirs.");
 
             // A round unloaded onto the deck, and something that simply turns up there.
-            round = em.SpawnEntity("CartridgeCap", map.GridCoords);
+            round = em.SpawnAttachedTo("CartridgeCap", map.GridCoords);
             Assert.That(em.HasComponent<Content.Shared.Weapons.Ranged.Components.CartridgeAmmoComponent>(round), Is.True);
-            glass = em.SpawnEntity("SheetGlass", map.GridCoords);
+            glass = em.SpawnAttachedTo("SheetGlass", map.GridCoords);
         });
         await pair.RunSeconds(7.5f);
 
@@ -604,7 +604,7 @@ public sealed class CodaSitesTest
             // A visitor at the clerk's desk.
             var clerk = Find<WGWaitingClerkComponent>(em, grids["waiting_room"]);
             Assert.That(clerk, Is.Not.EqualTo(EntityUid.Invalid), "The Waiting Room has no clerk.");
-            player = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(clerk).Coordinates);
+            player = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(clerk).Coordinates);
             var minds = server.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(user, "Test Visitor").Owner, player);
         });
@@ -700,7 +700,7 @@ public sealed class CodaSitesTest
             em.GetComponent<WGOrchardRootComponent>(root).GrowEvery = TimeSpan.FromSeconds(1);
             vinesBefore = em.EntityQuery<WGOrchardVineComponent, TransformComponent>().Count(e => e.Item2.GridUid == orchard);
             // Where a living player draws the vines in SitesLoadAndRun.
-            ghost = em.SpawnEntity("MobObserver", em.GetComponent<TransformComponent>(root).Coordinates.Offset(new Vector2(6f, 0f)));
+            ghost = em.SpawnAttachedTo("MobObserver", em.GetComponent<TransformComponent>(root).Coordinates.Offset(new Vector2(6f, 0f)));
             server.PlayerMan.SetAttachedEntity(pair.Player, ghost);
         });
         await pair.RunSeconds(5f);
@@ -761,7 +761,7 @@ public sealed class CodaSitesTest
             board.Ticketed.Add(pair.Player!.UserId);
 
             // A player, later moved to the Orchard's clearing.
-            player = em.SpawnEntity("MobHuman", new EntityCoordinates(grids["hospice"], new Vector2(10.5f, 5.5f)));
+            player = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(grids["hospice"], new Vector2(10.5f, 5.5f)));
             var minds = server.System<SharedMindSystem>();
             var mind = minds.CreateMind(pair.Player!.UserId, "Test Visitor");
             minds.TransferTo(mind.Owner, player);
@@ -774,7 +774,7 @@ public sealed class CodaSitesTest
             Assert.That(keeper, Is.Not.EqualTo(EntityUid.Invalid), "The keeper is missing.");
             var inventory = server.System<Content.Shared.Inventory.InventorySystem>();
             Assert.That(inventory.TryGetSlotEntity(keeper, "jumpsuit", out _), Is.True, "The keeper should be dressed.");
-            var figure = em.SpawnEntity("WGEchoFigure", new EntityCoordinates(grids["hospice"], new Vector2(4.5f, 4.5f)));
+            var figure = em.SpawnAttachedTo("WGEchoFigure", new EntityCoordinates(grids["hospice"], new Vector2(4.5f, 4.5f)));
             Assert.That(inventory.TryGetSlotEntity(figure, "jumpsuit", out _), Is.True, "An Echo figure should be dressed.");
             Assert.That(em.HasComponent<Content.Shared._WG.Lattice.WGLatticeShelterComponent>(grids["lighthouse"]), Is.True,
                 "The Lighthouse should shelter.");
@@ -821,7 +821,7 @@ public sealed class CodaSitesTest
         await server.WaitPost(() =>
         {
             var cot = Find<WGHospiceCotComponent>(em, grids["hospice"]);
-            patient = em.SpawnEntity("MobHuman", em.GetComponent<TransformComponent>(cot).Coordinates);
+            patient = em.SpawnAttachedTo("MobHuman", em.GetComponent<TransformComponent>(cot).Coordinates);
             var brute = server.ResolveDependency<IPrototypeManager>().Index<DamageTypePrototype>("Blunt");
             server.System<DamageableSystem>().TryChangeDamage(patient, new DamageSpecifier(brute, 30), true);
             Assert.That(server.System<SharedBuckleSystem>().TryBuckle(patient, null, cot), Is.True, "The patient couldn't lie down.");

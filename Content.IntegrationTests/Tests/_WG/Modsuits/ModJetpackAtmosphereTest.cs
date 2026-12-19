@@ -38,9 +38,9 @@ public sealed class ModJetpackAtmosphereTest
         await server.WaitAssertion(() =>
         {
             var deck = new EntityCoordinates(hull, new Vector2(1.5f));
-            wearer = entities.SpawnEntity("MobHuman", deck);
-            suit = entities.SpawnEntity("ClothingModsuitStandardPowerCell", deck);
-            module = entities.SpawnEntity("ModsuitModuleJetpack", deck);
+            wearer = entities.SpawnAttachedTo("MobHuman", deck);
+            suit = entities.SpawnAttachedTo("ClothingModsuitStandardPowerCell", deck);
+            module = entities.SpawnAttachedTo("ModsuitModuleJetpack", deck);
             Assert.That(entities.System<InventorySystem>().TryEquip(wearer, suit, "back", silent: true, force: true));
             var panel = entities.GetComponent<WiresPanelComponent>(suit);
             Assert.That(wires.TogglePanel(suit, panel, true, wearer));

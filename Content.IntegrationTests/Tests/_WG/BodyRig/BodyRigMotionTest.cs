@@ -73,7 +73,7 @@ public sealed class BodyRigMotionTest : InteractionTest
             var inventory = SEntMan.System<InventorySystem>();
             foreach (var (item, slot) in new[] { ("ClothingUniformJumpsuitColorGrey", "jumpsuit"), ("ClothingHeadHatWelding", "head") })
             {
-                var worn = SEntMan.SpawnEntity(item, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+                var worn = SEntMan.SpawnAttachedTo(item, SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
                 Assert.That(inventory.TryEquip(SPlayer, worn, slot, true, true), Is.True, item);
             }
 
@@ -154,7 +154,7 @@ public sealed class BodyRigMotionTest : InteractionTest
         // Put on while a frame shows, a garment is fitted to that frame.
         await Server.WaitAssertion(() =>
         {
-            var coat = SEntMan.SpawnEntity("ClothingOuterCoatLab", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
+            var coat = SEntMan.SpawnAttachedTo("ClothingOuterCoatLab", SEntMan.GetComponent<TransformComponent>(SPlayer).Coordinates);
             Assert.That(SEntMan.System<InventorySystem>().TryEquip(SPlayer, coat, "outerClothing", true, true), Is.True);
         });
         await RunTicks(10);

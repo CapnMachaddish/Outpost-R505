@@ -467,7 +467,7 @@ public sealed class MobileDrydockTest
 
         await server.WaitAssertion(() =>
         {
-            var board = em.SpawnEntity("WGMobileDrydockCraneMachineCircuitboard", new MapCoordinates(0, 0, map.MapId));
+            var board = em.Spawn("WGMobileDrydockCraneMachineCircuitboard", new MapCoordinates(0, 0, map.MapId));
             Assert.That(em.GetComponent<MachineBoardComponent>(board).Prototype.Id, Is.EqualTo("WGMobileDrydockCrane"),
                 "The crane board should build a mobile drydock crane.");
             Assert.That(em.GetComponent<MachineBoardComponent>(board).FrameSize, Is.EqualTo("2x2"),
@@ -661,7 +661,7 @@ public sealed class MobileDrydockTest
         {
             foreach (var proto in new[] { "WGDrydockCrane", "WGDrydockCraneMirrored", "WGComputerDrydock", "WGComputerDrydockTraffic" })
             {
-                var uid = em.SpawnEntity(proto, new MapCoordinates(0, 0, map.MapId));
+                var uid = em.Spawn(proto, new MapCoordinates(0, 0, map.MapId));
 #pragma warning disable RA0002
                 var flags = em.GetComponent<AnchorableComponent>(uid).Flags;
 #pragma warning restore RA0002
@@ -751,8 +751,8 @@ public sealed class MobileDrydockTest
         {
             (host, crane, console) = SpawnMobileYard(pair, map.MapId);
             station = DrydockTest.SpawnAnchored(pair, host, "WGDrydockCrane", new Vector2i(2, 1));
-            user = em.SpawnEntity("MobHuman", new EntityCoordinates(host, 2.5f, 3.5f));
-            cutters = em.SpawnEntity("Wirecutter", new EntityCoordinates(host, 2.5f, 3.5f));
+            user = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(host, 2.5f, 3.5f));
+            cutters = em.SpawnAttachedTo("Wirecutter", new EntityCoordinates(host, 2.5f, 3.5f));
             Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(user, cutters), Is.True, "The user should hold the wirecutters.");
 
             bodyBefore = BodyBox(em, crane);

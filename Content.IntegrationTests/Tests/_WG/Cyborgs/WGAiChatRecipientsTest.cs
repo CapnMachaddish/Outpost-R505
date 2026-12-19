@@ -43,7 +43,7 @@ public sealed class WGAiChatRecipientsTest
         EntityUid drone = default;
         await server.WaitPost(() =>
         {
-            drone = entMan.SpawnEntity("WGAiChatTestDrone", map.GridCoords);
+            drone = entMan.SpawnAttachedTo("WGAiChatTestDrone", map.GridCoords);
             entMan.System<AiRemoteControlSystem>().AiTakeControl(brain, drone);
             Assert.That(pair.Player!.AttachedEntity, Is.EqualTo(drone), "The AI never reached the drone.");
         });
@@ -77,7 +77,7 @@ public sealed class WGAiChatRecipientsTest
             maps.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, map.Tile.Tile);
 
             var onShuttle = new EntityCoordinates(shuttle, new Vector2(0.5f, 0.5f));
-            var drone = entMan.SpawnEntity("WGAiChatTestDrone", onShuttle);
+            var drone = entMan.SpawnAttachedTo("WGAiChatTestDrone", onShuttle);
             entMan.System<WGAiRemoteLinkSystem>().Link(brain, drone);
             // The AI looks at the drone before taking it, so its hologram spawns on the shuttle.
             xforms.SetCoordinates(entMan.GetComponent<StationAiCoreComponent>(core).RemoteEntity!.Value, onShuttle);
@@ -130,7 +130,7 @@ public sealed class WGAiChatRecipientsTest
         EntityUid brain = default;
         await server.WaitPost(() =>
         {
-            core = entMan.SpawnEntity("PlayerStationAiTSFMC", coords);
+            core = entMan.SpawnAttachedTo("PlayerStationAiTSFMC", coords);
             Assert.That(entMan.System<SharedStationAiSystem>().TryGetHeld(new Entity<StationAiCoreComponent?>(core, null), out brain));
         });
         await pair.RunTicksSync(5);
@@ -151,7 +151,7 @@ public sealed class WGAiChatRecipientsTest
         var entMan = pair.Server.EntMan;
         await pair.Server.WaitAssertion(() =>
         {
-            var speaker = entMan.SpawnEntity(null, coords);
+            var speaker = entMan.SpawnAttachedTo(null, coords);
             var recipients = new Dictionary<ICommonSession, ChatSystem.ICChatRecipientData>();
             Assert.DoesNotThrow(() => entMan.EventBus.RaiseEvent(EventSource.Local, new ExpandICChatRecipientsEvent(speaker, 10f, recipients)),
                 "An AI core with a deleted remote entity broke local chat.");

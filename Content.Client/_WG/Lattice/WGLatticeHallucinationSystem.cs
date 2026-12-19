@@ -117,7 +117,7 @@ public sealed partial class WGLatticeHallucinationSystem : EntitySystem
                 if (!coordinates.IsValid(EntityManager))
                     return;
 
-                var figure = Spawn(FigurePrototype, coordinates);
+                var figure = SpawnAttachedTo(FigurePrototype, coordinates);
                 _figures.Add((figure, ends, ev.Kind == WGLatticeHallucinationKind.Phantom));
                 break;
             case WGLatticeHallucinationKind.Bleed:
@@ -149,7 +149,7 @@ public sealed partial class WGLatticeHallucinationSystem : EntitySystem
             var angle = random.NextDouble() * Math.Tau;
             var distance = near + (far - near) * (float) random.NextDouble();
             var offset = new Vector2((float) Math.Cos(angle), (float) Math.Sin(angle)) * distance;
-            var thing = Spawn(prototype, centre.Offset(offset));
+            var thing = SpawnAttachedTo(prototype, centre.Offset(offset));
             if (remade)
                 Dress(thing, random.Next(WGDreadGlimpses.All.Length));
             else if (TryComp<SpriteComponent>(thing, out var sprite))
@@ -171,7 +171,7 @@ public sealed partial class WGLatticeHallucinationSystem : EntitySystem
         var stand = EntityUid.Invalid;
         if (remade)
         {
-            stand = Spawn(FigurePrototype, new EntityCoordinates(target, Vector2.Zero));
+            stand = SpawnAttachedTo(FigurePrototype, new EntityCoordinates(target, Vector2.Zero));
             Dress(stand, new System.Random(seed).Next(WGDreadGlimpses.All.Length));
         }
 

@@ -76,7 +76,7 @@ public sealed class ShipPaInternetSoundTest
             {
                 mapSys.SetTile(map.Grid, new Vector2i(i, 0), map.Tile.Tile);
 
-                var speaker = entMan.SpawnEntity(SpeakerProto, new EntityCoordinates(grid, i + 0.5f, 0.5f));
+                var speaker = entMan.SpawnAttachedTo(SpeakerProto, new EntityCoordinates(grid, i + 0.5f, 0.5f));
                 entMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
                 speakers.Add(speaker);
             }
@@ -160,7 +160,7 @@ public sealed class ShipPaInternetSoundTest
             {
                 mapSys.SetTile(map.Grid, new Vector2i(i, 0), map.Tile.Tile);
 
-                var speaker = entMan.SpawnEntity(SpeakerProto, new EntityCoordinates(grid, i + 0.5f, 0.5f));
+                var speaker = entMan.SpawnAttachedTo(SpeakerProto, new EntityCoordinates(grid, i + 0.5f, 0.5f));
                 entMan.GetComponent<ApcPowerReceiverComponent>(speaker).NeedsPower = false;
             }
         });

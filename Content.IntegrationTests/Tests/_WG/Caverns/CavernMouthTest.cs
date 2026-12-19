@@ -521,8 +521,8 @@ public sealed class CavernMouthTest
             await LoadChunks(pair, world.Ground, from, to);
             await server.WaitPost(() =>
             {
-                item = entMan.SpawnEntity("Crowbar", new EntityCoordinates(world.Ground, TileCentre(origin)));
-                mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(world.Ground, TileCentre(origin + site.Value.Shape.Ring.First())));
+                item = entMan.SpawnAttachedTo("Crowbar", new EntityCoordinates(world.Ground, TileCentre(origin)));
+                mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(world.Ground, TileCentre(origin + site.Value.Shape.Ring.First())));
             });
             await server.WaitRunTicks(pair.SecondsToTicks(3f));
             await UnloadChunks(pair, world.Ground, from, to);

@@ -43,9 +43,9 @@ public sealed class MinigameHostTest
             for (var y = -4; y < 6; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), map.Tile.Tile);
 
-            entMan.SpawnEntity("Table", counter);
-            hostUid = entMan.SpawnEntity(host, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            customer = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, -1.5f));
+            entMan.SpawnAttachedTo("Table", counter);
+            hostUid = entMan.SpawnAttachedTo(host, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            customer = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, -1.5f));
             var trader = entMan.GetComponent<TraderComponent>(hostUid);
             var traders = server.System<TraderSystem>();
             traders.RefreshTable((hostUid, trader));
@@ -54,7 +54,7 @@ public sealed class MinigameHostTest
 
             if (cash > 0)
             {
-                var stack = entMan.SpawnEntity("SpaceCash", counter);
+                var stack = entMan.SpawnAttachedTo("SpaceCash", counter);
                 server.System<SharedStackSystem>().SetCount(stack, cash);
             }
         });
@@ -186,7 +186,7 @@ public sealed class MinigameHostTest
 
         await server.WaitAssertion(() =>
         {
-            stranger = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -0.5f, -1.5f));
+            stranger = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -0.5f, -1.5f));
             var comp = entMan.GetComponent<WGMinigameHostComponent>(host);
             Assert.That(games.TryMove((host, comp), customer, new MinigameMove(LiarsDiceGame.Bid, 2, 3)), Is.False,
                 "Moved with no game dealt.");

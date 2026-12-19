@@ -26,11 +26,11 @@ public sealed class XenoLineTest
 
         await server.WaitAssertion(() =>
         {
-            var praetorian = entities.SpawnEntity("CMXenoPraetorian", map.GridCoords);
-            var dancer = entities.SpawnEntity("RMCXenoPraetorianDancer", map.GridCoords);
-            var defender = entities.SpawnEntity("CMXenoDefender", map.GridCoords);
-            var crusher = entities.SpawnEntity("RMCXenoCrusher", map.GridCoords);
-            var charger = entities.SpawnEntity("RMCXenoCrusherCharger", map.GridCoords);
+            var praetorian = entities.SpawnAttachedTo("CMXenoPraetorian", map.GridCoords);
+            var dancer = entities.SpawnAttachedTo("RMCXenoPraetorianDancer", map.GridCoords);
+            var defender = entities.SpawnAttachedTo("CMXenoDefender", map.GridCoords);
+            var crusher = entities.SpawnAttachedTo("RMCXenoCrusher", map.GridCoords);
+            var charger = entities.SpawnAttachedTo("RMCXenoCrusherCharger", map.GridCoords);
 
             foreach (var xeno in new[] { praetorian, dancer, defender, crusher, charger })
             {
@@ -60,8 +60,8 @@ public sealed class XenoLineTest
         EntityUid defender = default;
         await server.WaitPost(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            defender = entities.SpawnEntity("CMXenoDefender", map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            defender = entities.SpawnAttachedTo("CMXenoDefender", map.GridCoords);
             hives.SetHive(defender, hive);
         });
 

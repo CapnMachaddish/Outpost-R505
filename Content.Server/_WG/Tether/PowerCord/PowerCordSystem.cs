@@ -146,7 +146,7 @@ public sealed partial class PowerCordSystem : EntitySystem
             return;
         }
 
-        var clamp = Spawn(cord.Clamp, _maps.GridTileToLocal(gridUid, gridComp, tile));
+        var clamp = SpawnAttachedTo(cord.Clamp, _maps.GridTileToLocal(gridUid, gridComp, tile));
         var clampXform = Transform(clamp);
         if (!clampXform.Anchored)
             _transform.AnchorEntity((clamp, clampXform), grid, tile);
@@ -210,7 +210,7 @@ public sealed partial class PowerCordSystem : EntitySystem
             return;
 
         _audio.PlayPvs(SnapSound, ent.Owner);
-        Spawn(SparkEffect, Transform(ent).Coordinates);
+        SpawnAttachedTo(SparkEffect, Transform(ent).Coordinates);
     }
 
     /// <summary>Unbolting a clamp cuts it out of the net even though the cord may still hang there.</summary>

@@ -35,9 +35,9 @@ public sealed class WGShipShieldDeflectorTest
             var projectiles = entities.System<ProjectileSystem>();
             var prototypes = server.ResolveDependency<IPrototypeManager>();
 
-            var generator = entities.SpawnEntity(Deflector, map.GridCoords);
+            var generator = entities.SpawnAttachedTo(Deflector, map.GridCoords);
             var emitter = entities.GetComponent<ShipShieldEmitterComponent>(generator);
-            var sentinel = entities.SpawnEntity("ShieldGeneratorSmall", map.GridCoords);
+            var sentinel = entities.SpawnAttachedTo("ShieldGeneratorSmall", map.GridCoords);
             var deflectorStats = shields.GetWolfgateGeneratorStats(generator, emitter);
             var sentinelStats = shields.GetWolfgateGeneratorStats(sentinel, entities.GetComponent<ShipShieldEmitterComponent>(sentinel));
             Assert.That(deflectorStats.Capacity, Is.EqualTo(sentinelStats.Capacity).Within(1f));
@@ -53,8 +53,8 @@ public sealed class WGShipShieldDeflectorTest
             // A high-explosive shell loses the field's share of its hit and blast, and keeps flying.
             var kept = 1f - entities.GetComponent<WGShipShieldDeflectorComponent>(generator).Reduction;
             Assert.That(kept, Is.EqualTo(0.3f).Within(0.001f));
-            var shooter = entities.SpawnEntity(null, map.GridCoords);
-            var shellUid = entities.SpawnEntity("220mmBulletHE", map.GridCoords);
+            var shooter = entities.SpawnAttachedTo(null, map.GridCoords);
+            var shellUid = entities.SpawnAttachedTo("220mmBulletHE", map.GridCoords);
             var shell = entities.GetComponent<ProjectileComponent>(shellUid);
             var shellBody = entities.GetComponent<PhysicsComponent>(shellUid);
             var explosive = entities.GetComponent<ExplosiveComponent>(shellUid);
@@ -94,7 +94,7 @@ public sealed class WGShipShieldDeflectorTest
             foreach (var stopped in new[] { "ShipMissileASM150", "ShipMediumPlasmaProjectile" })
             {
                 var (before, capacity) = shields.GetWolfgateShipHeat(map.Grid.Owner);
-                var uid = entities.SpawnEntity(stopped, map.GridCoords);
+                var uid = entities.SpawnAttachedTo(stopped, map.GridCoords);
                 var projectile = entities.GetComponent<ProjectileComponent>(uid);
                 projectiles.ProjectileCollide((uid, projectile, entities.GetComponent<PhysicsComponent>(uid)), shield);
                 Assert.That(projectile.ProjectileSpent, Is.True, stopped);

@@ -34,7 +34,7 @@ public sealed partial class WGDreadGlimpseSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
 
-    private const string Prototype = "WGRemadeGlimpse";
+    private new const string Prototype = "WGRemadeGlimpse";
     private const float LightSearch = 14f;
     private const float Fade = 0.06f;
     private const int Attempts = 16;
@@ -110,7 +110,7 @@ public sealed partial class WGDreadGlimpseSystem : EntitySystem
             return false;
 
         var glimpse = WGDreadGlimpses.All[ev.Sprite];
-        var uid = Spawn(Prototype, spot);
+        var uid = SpawnAttachedTo(Prototype, spot);
         var sprite = Comp<SpriteComponent>(uid);
         sprite.LayerSetRSI(0, new ResPath(glimpse.Rsi));
         sprite.LayerSetState(0, WGDreadGlimpses.State);

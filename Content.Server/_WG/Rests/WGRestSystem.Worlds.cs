@@ -34,7 +34,7 @@ public sealed partial class WGRestSystem
         if (!_sung.Add(map) || pocket.Kind is not { } kindId || !_proto.TryIndex(kindId, out var kind) || kind.Song == null)
             return;
 
-        var singer = Spawn(PocketSinger, new EntityCoordinates(map, Vector2.Zero));
+        var singer = SpawnAttachedTo(PocketSinger, new EntityCoordinates(map, Vector2.Zero));
         var source = EnsureComp<WGSongSourceComponent>(singer);
         source.Source = kind.Song;
         source.Range = SongReach;

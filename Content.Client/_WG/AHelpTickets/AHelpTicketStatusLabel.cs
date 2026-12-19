@@ -4,7 +4,7 @@ using Robust.Client.UserInterface.Controls;
 namespace Content.Client._WG.AHelpTickets;
 
 /// <summary>Tells a player in their ahelp window which ticket they have and whether staff have picked it up.</summary>
-public sealed class AHelpTicketStatusLabel : Label
+public sealed partial class AHelpTicketStatusLabel : Label
 {
     [Dependency] private IEntityManager _entities = default!;
 

@@ -166,6 +166,6 @@ public sealed class PoiArrivalTest
         entMan.System<SharedTransformSystem>().SetLocalPosition(grid.Owner, new Vector2(0f, 300f));
         var proto = server.ProtoMan.Index<GameMapPrototype>("Frontier");
         entMan.System<StationSystem>().InitializeNewStation(proto.Stations.Values.First(), new[] { grid.Owner }, proto.MapName);
-        entMan.SpawnEntity(Board, new EntityCoordinates(grid.Owner, 2.5f, 2.5f));
+        entMan.SpawnAttachedTo(Board, new EntityCoordinates(grid.Owner, 2.5f, 2.5f));
     }
 }

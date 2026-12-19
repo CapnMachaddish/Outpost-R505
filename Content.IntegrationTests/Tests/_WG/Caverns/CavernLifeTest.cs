@@ -147,7 +147,7 @@ public sealed class CavernLifeTest
             foreach (var id in Mobs.Concat(Plants).Concat(markers))
             {
                 Assert.That(server.ProtoMan.HasIndex<EntityPrototype>(id), Is.True, $"{id} is not a prototype.");
-                var uid = entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var uid = entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 spawned.Add(uid);
                 if (!id.StartsWith("WGCavernFauna"))
                     kept.Add(uid);
@@ -247,7 +247,7 @@ public sealed class CavernLifeTest
         await server.WaitPost(() =>
         {
             foreach (var (plant, _) in Harvests)
-                plants.Add(entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+                plants.Add(entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
         });
 
         int Count(string id) => entMan.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == id);
@@ -373,9 +373,9 @@ public sealed class CavernLifeTest
             for (var y = -8; y <= 8; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
 
-            plantUid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            plantUid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             for (var i = 0; i < distances.Length; i++)
-                mobs[i] = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
+                mobs[i] = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
         });
 
         return (plantUid, mobs);

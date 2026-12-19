@@ -159,7 +159,7 @@ public sealed class WGGunPredictionTest : InteractionTest
         await Server.WaitPost(() =>
         {
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(SPlayer, true);
-            uid = SEntMan.SpawnEntity(gun, SEntMan.GetCoordinates(PlayerCoords));
+            uid = SEntMan.SpawnAttachedTo(gun, SEntMan.GetCoordinates(PlayerCoords));
             picked = HandSys.TryPickupAnyHand(SPlayer, uid);
         });
         Assert.That(picked, "gun not picked up");
@@ -443,7 +443,7 @@ public sealed class WGGunPredictionTest : InteractionTest
     [Test]
     public async Task PredictedDiffractionDrawsOnceAndCleansUp()
     {
-        await Server.WaitPost(() => SEntMan.SpawnEntity("PlasmaWindow", SEntMan.GetCoordinates(PlayerCoords).Offset(new Vector2(2f, 0f))));
+        await Server.WaitPost(() => SEntMan.SpawnAttachedTo("PlasmaWindow", SEntMan.GetCoordinates(PlayerCoords).Offset(new Vector2(2f, 0f))));
         var gun = SEntMan.GetNetEntity(await ArmPlayer("WGPredTestDiffractLaser"));
         var aim = new NetCoordinates(Player, new Vector2(5f, 0f));
 

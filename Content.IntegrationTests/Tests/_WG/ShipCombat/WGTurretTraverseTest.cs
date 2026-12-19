@@ -41,7 +41,7 @@ public sealed class WGTurretTraverseTest
             var gun = Spawn(em, map.GridCoords);
             em.RemoveComponent<FireControlRotateComponent>(gun);
             var target = new EntityCoordinates(map.MapUid, new Vector2(10, 10));
-            var legacy = em.SpawnEntity("ShuttleGunSvalinnMachineGun", map.GridCoords);
+            var legacy = em.SpawnAttachedTo("ShuttleGunSvalinnMachineGun", map.GridCoords);
             var airborne = Spawn(em, gap.GridCoords);
             bool Blocked(EntityUid uid)
             {
@@ -58,9 +58,9 @@ public sealed class WGTurretTraverseTest
             Assert.That(Blocked(gun), Is.True);
             Assert.That(Blocked(legacy), Is.True);
             Assert.That(Blocked(airborne), Is.True);
-            Assert.That(Blocked(em.SpawnEntity("WeaponTurretFlare", map.GridCoords)), Is.False);
-            Assert.That(Blocked(em.SpawnEntity("WGWeaponTurretMiningBeam", map.GridCoords)), Is.False);
-            Assert.That(Blocked(em.SpawnEntity("WeaponPistolMk58", map.GridCoords)), Is.False);
+            Assert.That(Blocked(em.SpawnAttachedTo("WeaponTurretFlare", map.GridCoords)), Is.False);
+            Assert.That(Blocked(em.SpawnAttachedTo("WGWeaponTurretMiningBeam", map.GridCoords)), Is.False);
+            Assert.That(Blocked(em.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords)), Is.False);
             em.AddComponent<WGOrbitLayerComponent>(map.MapUid);
             Assert.That(Blocked(gun), Is.False);
             Assert.That(fire.AttemptFire(gun, gun, target, noServer: true), Is.True);
@@ -81,11 +81,11 @@ public sealed class WGTurretTraverseTest
         await pair.Client.WaitPost(popups.Start);
         await server.WaitAssertion(() =>
         {
-            var actor = em.SpawnEntity("MobHuman", map.GridCoords);
+            var actor = em.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, actor);
-            var console = em.SpawnEntity("ComputerGunneryConsole", map.GridCoords);
+            var console = em.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
             var control = em.GetComponent<FireControlConsoleComponent>(console);
-            var host = em.SpawnEntity(null, map.GridCoords);
+            var host = em.SpawnAttachedTo(null, map.GridCoords);
             var link = em.AddComponent<FireControlServerComponent>(host);
             link.ConnectedGrid = map.Grid.Owner;
             link.Consoles.Add(console);
@@ -99,8 +99,8 @@ public sealed class WGTurretTraverseTest
                 em.EventBus.RaiseLocalEvent(console, command);
             }
 
-            Command(em.SpawnEntity("WeaponTurretFlare", map.GridCoords));
-            Command(em.SpawnEntity("WGWeaponTurretMiningBeam", map.GridCoords));
+            Command(em.SpawnAttachedTo("WeaponTurretFlare", map.GridCoords));
+            Command(em.SpawnAttachedTo("WGWeaponTurretMiningBeam", map.GridCoords));
             Assert.That(control.NextLog, Is.Not.Null);
             Assert.That(em.HasComponent<WGPlanetFireWarningComponent>(actor), Is.False);
             var gun = Spawn(em, map.GridCoords);
@@ -180,7 +180,7 @@ public sealed class WGTurretTraverseTest
         {
             // A wall one tile east of the gun blocks bearings within 45 degrees of east.
             em.System<SharedMapSystem>().SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(1, 0), map.Tile.Tile);
-            em.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            em.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
             gun = Spawn(em, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             em.GetComponent<FireControllableComponent>(gun).IgnoreLos = false;
             position = xform.GetWorldPosition(gun);
@@ -216,7 +216,7 @@ public sealed class WGTurretTraverseTest
     /// <summary>Spawns the gun without a power receiver, so it counts as powered on the bare test grid.</summary>
     private static EntityUid Spawn(IEntityManager em, EntityCoordinates coords)
     {
-        var uid = em.SpawnEntity(Gun, coords);
+        var uid = em.SpawnAttachedTo(Gun, coords);
         em.RemoveComponent<ApcPowerReceiverComponent>(uid);
         em.GetComponent<FireControllableComponent>(uid).IgnoreLos = true;
         return uid;

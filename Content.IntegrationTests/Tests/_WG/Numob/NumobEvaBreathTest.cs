@@ -56,8 +56,8 @@ public sealed class NumobEvaBreathTest
         {
             var entMan = server.EntMan;
             var eva = entMan.System<MobEvaSystem>();
-            var vox = entMan.SpawnEntity("MobVox", map.GridCoords);
-            var human = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var vox = entMan.SpawnAttachedTo("MobVox", map.GridCoords);
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var voxBreath = eva.Breath(vox);
             var humanBreath = eva.Breath(human);
 
@@ -93,7 +93,7 @@ public sealed class NumobEvaBreathTest
             gate.Initialize(em.EntitySysManager);
             foreach (var cautious in new[] { true, false })
             {
-                var mob = em.SpawnEntity(cautious ? "WGTimidGoat" : "WGPatternDragon", map.GridCoords);
+                var mob = em.SpawnAttachedTo(cautious ? "WGTimidGoat" : "WGPatternDragon", map.GridCoords);
                 var use = em.EnsureComponent<MobItemUseComponent>(mob);
                 var board = em.GetComponent<HTNComponent>(mob).Blackboard;
                 var wound = new DamageSpecifier { DamageDict = { ["Blunt"] = 10 } };
@@ -126,8 +126,8 @@ public sealed class NumobEvaBreathTest
             air.AdjustMoles(Gas.Nitrogen, Atmospherics.NitrogenMolesStandard);
             air.AdjustMoles(Gas.Oxygen, Atmospherics.OxygenMolesStandard);
             air.Temperature = Atmospherics.T20C;
-            var human = em.SpawnEntity("MobHuman", map.GridCoords);
-            var vox = em.SpawnEntity("MobVox", map.GridCoords);
+            var human = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var vox = em.SpawnAttachedTo("MobVox", map.GridCoords);
             var eva = server.System<MobEvaSystem>();
             Assert.That(eva.InBreathableAir(human, 1f));
             Assert.That(eva.InBreathableAir(vox, 1f), Is.False);
@@ -149,7 +149,7 @@ public sealed class NumobEvaBreathTest
             var hazards = entMan.System<MobHazardSystem>();
             var grid = map.Grid.Owner;
             var tile = map.Tile.GridIndices;
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Assert.Multiple(() =>
             {
@@ -186,15 +186,15 @@ public sealed class NumobEvaBreathTest
         {
             var entMan = server.EntMan;
             var inventory = entMan.System<MobInventorySystem>();
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.EnsureComponent<MobInventoryComponent>(mob).Bottomless = true;
 
-            var revolver = entMan.SpawnEntity("WeaponRevolverInspector", map.GridCoords);
+            var revolver = entMan.SpawnAttachedTo("WeaponRevolverInspector", map.GridCoords);
             var cylinder = entMan.GetComponent<RevolverAmmoProviderComponent>(revolver);
             for (var i = 0; i < cylinder.Chambers.Length; i++)
                 cylinder.Chambers[i] = null;
 
-            var laser = entMan.SpawnEntity("WeaponLaserGun", map.GridCoords);
+            var laser = entMan.SpawnAttachedTo("WeaponLaserGun", map.GridCoords);
             Assert.That(entMan.TryGetComponent<BatteryComponent>(laser, out var battery), "the laser has no battery of its own");
             entMan.System<BatterySystem>().SetCharge(laser, 0f, battery);
 
@@ -223,9 +223,9 @@ public sealed class NumobEvaBreathTest
         {
             var entMan = server.EntMan;
             var items = entMan.System<MobItemUseSystem>();
-            var pistol = entMan.SpawnEntity("WeaponPistolMk58", map.GridCoords);
+            var pistol = entMan.SpawnAttachedTo("WeaponPistolMk58", map.GridCoords);
             var loaded = entMan.System<ItemSlotsSystem>().GetItemOrNull(pistol, "gun_magazine");
-            var loose = entMan.SpawnEntity("Magazine45_ACPPistolFMJ", map.GridCoords);
+            var loose = entMan.SpawnAttachedTo("Magazine45_ACPPistolFMJ", map.GridCoords);
 
             Assert.That(loaded, Is.Not.Null, "the pistol spawned without a magazine");
             Assert.Multiple(() =>

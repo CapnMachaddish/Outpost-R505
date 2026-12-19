@@ -31,15 +31,15 @@ public sealed class FactionBorgCardTest
         await server.WaitAssertion(() =>
         {
             var shipyard = entMan.System<ShipyardSystem>();
-            var console = entMan.SpawnEntity(consoleProto, map.GridCoords);
-            var station = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var console = entMan.SpawnAttachedTo(consoleProto, map.GridCoords);
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
 
             // A blank card is refused, so the gate this test passes is real.
-            var blank = entMan.SpawnEntity("WGBorgIdCard", map.GridCoords);
+            var blank = entMan.SpawnAttachedTo("WGBorgIdCard", map.GridCoords);
             Assert.That(shipyard.GetAvailableShuttles(console, key, targetId: blank).available, Does.Not.Contain(vessel),
                 $"{vessel} should need {tag} access.");
 
-            var borg = entMan.SpawnEntity(chassis, map.GridCoords);
+            var borg = entMan.SpawnAttachedTo(chassis, map.GridCoords);
             var profile = HumanoidCharacterProfile.DefaultWithSpecies("Human");
             entMan.EventBus.RaiseLocalEvent(borg, new PlayerSpawnCompleteEvent(borg, session, job, false, true, 1, station, profile), true);
 

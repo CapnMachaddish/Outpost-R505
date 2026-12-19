@@ -51,7 +51,7 @@ public sealed class PlanetWeatherRoofTest
 
             // A vessel on the planet is under cover everywhere.
             var hullGrid = entMan.GetComponent<MapGridComponent>(hull);
-            var enumerator = maps.GetAllTilesEnumerator(hull, hullGrid);
+            var enumerator = maps.GetAllTiles(hull, hullGrid);
             Assert.That(enumerator.MoveNext(out var hullTile), Is.True);
             Assert.That(weather.CanWeatherAffect(hull, hullGrid, hullTile!.Value), Is.False, "It rained inside a vessel.");
 

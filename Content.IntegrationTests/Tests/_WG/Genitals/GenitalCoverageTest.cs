@@ -450,7 +450,7 @@ public sealed class GenitalCoverageTest
             Humanoids = entMan.System<SharedHumanoidAppearanceSystem>();
             Coords = coords;
 
-            Mob = entMan.SpawnEntity("MobHuman", coords);
+            Mob = entMan.SpawnAttachedTo("MobHuman", coords);
             Humanoid = entMan.GetComponent<HumanoidAppearanceComponent>(Mob);
             Humanoid.MarkingSet.RemoveCategory(MarkingCategories.UndergarmentTop);
             Humanoid.MarkingSet.RemoveCategory(MarkingCategories.UndergarmentBottom);
@@ -467,7 +467,7 @@ public sealed class GenitalCoverageTest
 
         public EntityUid Spawn(string id)
         {
-            return EntMan.SpawnEntity(id, Coords);
+            return EntMan.SpawnAttachedTo(id, Coords);
         }
 
         public GenitalCoverage GetCoverage()

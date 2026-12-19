@@ -9,7 +9,7 @@ using Robust.Shared.Random;
 namespace Content.Server._WG.Xenonids.Stab;
 
 /// <summary>Missed tail stabs can spear ordinary local fish in reach.</summary>
-public sealed class WGXenoFishingSystem : EntitySystem
+public sealed partial class WGXenoFishingSystem : EntitySystem
 {
     [Dependency] private WGFishingSystem _fish = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
@@ -30,7 +30,7 @@ public sealed class WGXenoFishingSystem : EntitySystem
             !_proto.TryIndex<WGFishTablePrototype>(id, out var table) || table.Fish.Count == 0)
             return;
 
-        Spawn(_fish.Pick(_fish.FishFor(xeno.Owner, table, _fish.Extras(id))), Transform(xeno).Coordinates);
+        SpawnAttachedTo(_fish.Pick(_fish.FishFor(xeno.Owner, table, _fish.Extras(id))), Transform(xeno).Coordinates);
         _popup.PopupEntity(Loc.GetString("wg-xeno-tail-fish"), xeno, xeno);
     }
 }

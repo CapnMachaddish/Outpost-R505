@@ -8,7 +8,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.AHelpTickets;
 
 /// <summary>Picks a guidebook page, searched by title, to share in a ticket as a link the player can open.</summary>
-public sealed class WGGuidePickerWindow : DefaultWindow
+public sealed partial class WGGuidePickerWindow : DefaultWindow
 {
     [Dependency] private IPrototypeManager _proto = default!;
 

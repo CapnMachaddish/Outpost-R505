@@ -24,9 +24,9 @@ public sealed class WolfmedDownedSidearmTest : WolfmedGameTest
         var map = await CreateTestMap();
         await Server.WaitAssertion(() =>
         {
-            var body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             SEntMan.EnsureComponent<WolfmedDownedComponent>(body);
-            var gun = SEntMan.SpawnEntity(gunProto, map.GridCoords);
+            var gun = SEntMan.SpawnAttachedTo(gunProto, map.GridCoords);
             Assert.That(SEntMan.System<SharedHandsSystem>().TryPickupAnyHand(body, gun), Is.True, "no hand took the gun.");
             // The gun system's own gate before the shot attempt: CanAttack with no target and no weapon.
             Assert.That(SEntMan.System<ActionBlockerSystem>().CanAttack(body), Is.EqualTo(!cancelled), $"{gunProto}: CanAttack from the floor.");

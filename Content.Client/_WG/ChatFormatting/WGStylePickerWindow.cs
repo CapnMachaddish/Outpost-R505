@@ -14,7 +14,7 @@ namespace Content.Client._WG.ChatFormatting;
 /// Picks a colour or a gradient for chat, with a sample and the player's saved palettes. Palettes are copied and pasted
 /// as text, so players can trade them.
 /// </summary>
-public sealed class WGStylePickerWindow : DefaultWindow
+public sealed partial class WGStylePickerWindow : DefaultWindow
 {
     [Dependency] private IClipboardManager _clipboard = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

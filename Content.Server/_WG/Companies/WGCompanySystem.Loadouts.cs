@@ -90,7 +90,7 @@ public sealed partial class WGCompanySystem
         {
             foreach (var proto in WGCompanyLoadouts.Items(_prototypes, loadout))
             {
-                var item = Spawn(proto, coordinates);
+                var item = SpawnAttachedTo(proto, coordinates);
                 if (_inventory.TryGetSlotEntity(body, "back", out var bag) && _storage.Insert(bag.Value, item, out _, playSound: false))
                     continue;
                 _hands.PickupOrDrop(body, item, checkActionBlocker: false, animate: false);

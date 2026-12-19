@@ -31,7 +31,7 @@ public sealed class VehicleRunoverTest
         await server.WaitPost(() =>
         {
             var timing = server.ResolveDependency<IGameTiming>();
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(rig.Grid, 10.5f + sideways, 2.5f));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(rig.Grid, 10.5f + sideways, 2.5f));
 
             var runover = entMan.EnsureComponent<VehicleRunoverComponent>(mob);
             runover.Vehicle = rig.Vehicle;
@@ -69,7 +69,7 @@ public sealed class VehicleRunoverTest
 
             // The same coordinates as the hull, on a map of its own.
             var other = maps.CreateMap();
-            mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(other, xforms.GetWorldPosition(rig.Vehicle)));
+            mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(other, xforms.GetWorldPosition(rig.Vehicle)));
 
             var runover = entMan.EnsureComponent<VehicleRunoverComponent>(mob);
             runover.Vehicle = rig.Vehicle;

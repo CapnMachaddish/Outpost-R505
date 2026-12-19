@@ -27,7 +27,7 @@ public sealed class NodTest
             var nods = server.System<WGNodSystem>();
             var intoxication = server.System<WGIntoxicationSystem>();
             var now = server.ResolveDependency<IGameTiming>().CurTime;
-            var mob = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mob = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var comp = entMan.EnsureComponent<WGIntoxicationComponent>(mob);
             var move = entMan.GetComponent<MovementSpeedModifierComponent>(mob);
             var walk = move.CurrentWalkSpeed;

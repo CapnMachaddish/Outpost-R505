@@ -60,8 +60,8 @@ public sealed partial class WGEncounterTest
 
         EntityUid Encounter(MapId map, Vector2 at, bool engaged)
         {
-            var ship = SEntMan.SpawnEntity(null, new MapCoordinates(at, map));
-            var uid = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var ship = SEntMan.Spawn(null, new MapCoordinates(at, map));
+            var uid = SEntMan.Spawn(null, MapCoordinates.Nullspace);
             var encounter = SEntMan.AddComponent<WGEncounterComponent>(uid);
             var state = new WGEncounterShipState { Grid = ship };
             if (engaged)

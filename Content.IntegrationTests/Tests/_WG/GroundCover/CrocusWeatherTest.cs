@@ -58,7 +58,7 @@ public sealed class CrocusWeatherTest
             var cover = server.System<WGGroundCoverSystem>();
             var roofs = server.System<SharedRoofSystem>();
 
-            var tiles = maps.GetAllTilesEnumerator(ground, grid);
+            var tiles = maps.GetAllTiles(ground, grid);
             while (tiles.MoveNext(out var tile))
             {
                 var index = tile.Value.GridIndices;

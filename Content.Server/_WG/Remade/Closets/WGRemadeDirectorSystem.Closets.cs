@@ -102,7 +102,7 @@ public sealed partial class WGRemadeDirectorSystem
             return false;
 
         var locker = _random.Pick(lockers);
-        var remade = Spawn(proto, Transform(locker).Coordinates);
+        var remade = SpawnAttachedTo(proto, Transform(locker).Coordinates);
         Enlist(remade, ent.Owner);
         PlayDead(remade);
         Comp<WGRemadePlayingDeadComponent>(remade).WakeRadius = ClosetWake;

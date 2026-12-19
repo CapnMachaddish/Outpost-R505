@@ -187,8 +187,8 @@ public sealed class WGReaverGunPlatformTest : WGReaverTestBase
             var maps = Server.System<SharedMapSystem>();
             var hull = SEntMan.GetComponent<MapGridComponent>(_hull);
             var tile = maps.GetAllTiles(_hull, hull).First(entry => !entry.Tile.IsEmpty).GridIndices;
-            var hubDock = SEntMan.SpawnEntity("AirlockShuttle", maps.GridTileToLocal(_hull, hull, tile));
-            var allyDock = SEntMan.SpawnEntity("AirlockShuttle", new EntityCoordinates(ally, new Vector2(0.5f)));
+            var hubDock = SEntMan.SpawnAttachedTo("AirlockShuttle", maps.GridTileToLocal(_hull, hull, tile));
+            var allyDock = SEntMan.SpawnAttachedTo("AirlockShuttle", new EntityCoordinates(ally, new Vector2(0.5f)));
             Server.System<DockingSystem>().Dock((hubDock, SEntMan.GetComponent<DockingComponent>(hubDock)),
                 (allyDock, SEntMan.GetComponent<DockingComponent>(allyDock)));
             Assert.That(Server.System<DockingSystem>().AreGridsDocked(_hull, ally), Is.True);

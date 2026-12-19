@@ -57,7 +57,7 @@ public sealed partial class WGCrewAccessSystem : EntitySystem
 
         if (!_access.TryGetWornCard(uid, out var card))
         {
-            card = Spawn(CrewCard, Transform(uid).Coordinates);
+            card = SpawnAttachedTo(CrewCard, Transform(uid).Coordinates);
             if (!_inventory.TryEquip(uid, card, "id", silent: true, force: true))
             {
                 Del(card);

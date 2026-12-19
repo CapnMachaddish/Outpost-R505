@@ -149,8 +149,8 @@ public sealed class WGMeleeCombatTest
                     continue;
 
                 var body = server.ProtoMan.Index(species.Prototype);
-                Assert.That(body.TryGetComponent<WGMeleeCombatantComponent>(out _, factory), $"{species.ID} ({body.ID}) has no melee combatant.");
-                Assert.That(body.TryGetComponent<StaminaComponent>(out _, factory), $"{species.ID} ({body.ID}) has no stamina to spend.");
+                Assert.That(body.TryComp<WGMeleeCombatantComponent>(out _, factory), $"{species.ID} ({body.ID}) has no melee combatant.");
+                Assert.That(body.TryComp<StaminaComponent>(out _, factory), $"{species.ID} ({body.ID}) has no stamina to spend.");
             }
         });
 

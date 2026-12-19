@@ -161,7 +161,7 @@ public sealed class VehicleRosterTest
 
         await server.WaitPost(() =>
         {
-            vehicle = entMan.SpawnEntity(entry.Id, new EntityCoordinates(map.Grid.Owner, VehicleSpot));
+            vehicle = entMan.SpawnAttachedTo(entry.Id, new EntityCoordinates(map.Grid.Owner, VehicleSpot));
             if (entMan.TryGetComponent<WGVehicleEngineComponent>(vehicle, out var engine))
             {
                 engine.Running = true;
@@ -241,7 +241,7 @@ public sealed class VehicleRosterTest
 
             await server.WaitPost(() =>
             {
-                user = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, doorway));
+                user = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, doorway));
                 users.Add(user);
             });
             await server.WaitRunTicks(3);
@@ -336,7 +336,7 @@ public sealed class VehicleRosterTest
         // Deleting the vehicle with someone aboard leaves them alive where it stood.
         var occupant = EntityUid.Invalid;
         var stood = Vector2.Zero;
-        await server.WaitPost(() => occupant = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, VehicleSpot + entry.Doorways[0])));
+        await server.WaitPost(() => occupant = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, VehicleSpot + entry.Doorways[0])));
         await server.WaitRunTicks(3);
         await server.WaitPost(() => server.System<SharedInteractionSystem>().InteractionActivate(occupant, vehicle));
         await server.WaitRunTicks(120);

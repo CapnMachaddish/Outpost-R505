@@ -72,7 +72,7 @@ public sealed class WolfmedAutodocFaintTest : WolfmedGameTest
 
     private Entity<AutodocComponent> Pod(TestMapData map)
     {
-        var pod = SEntMan.SpawnEntity("WolfmedFaintTestAutodoc", map.GridCoords);
+        var pod = SEntMan.SpawnAttachedTo("WolfmedFaintTestAutodoc", map.GridCoords);
         return (pod, SEntMan.GetComponent<AutodocComponent>(pod));
     }
 
@@ -101,12 +101,12 @@ public sealed class WolfmedAutodocFaintTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             var autodoc = SEntMan.System<AutodocSystem>();
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             BreakLegs(body);
 
             pod = Pod(map);
             Assert.That(SEntMan.System<ItemSlotsSystem>().TryInsert(pod.Owner, AutodocComponent.ReservoirSlotIds[0],
-                SEntMan.SpawnEntity("WolfmedFaintTestOpiateJug", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WolfmedFaintTestOpiateJug", map.GridCoords), null), Is.True);
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });
         await RunTicksSync(10);
@@ -148,7 +148,7 @@ public sealed class WolfmedAutodocFaintTest : WolfmedGameTest
         EntityUid body = default;
         await Server.WaitAssertion(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(SEntMan.System<AutodocSystem>().TryInsert(Pod(map), body), Is.True);
             BreakLegs(body);
         });
@@ -186,12 +186,12 @@ public sealed class WolfmedAutodocFaintTest : WolfmedGameTest
             var slots = SEntMan.System<ItemSlotsSystem>();
 
             // Rotten: dead, and rot has set in.
-            var rotten = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var rotten = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             Assert.That(life.Kill(rotten), Is.True);
             SEntMan.EnsureComponent<RottingComponent>(rotten);
             var first = Pod(map);
             Assert.That(slots.TryInsert(first.Owner, AutodocComponent.ModuleSlotId,
-                SEntMan.SpawnEntity("WGAutodocDefibModule", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGAutodocDefibModule", map.GridCoords), null), Is.True);
             Assert.That(autodoc.TryInsert(first, rotten), Is.True);
             Assert.That(autodoc.TryDefibrillateOccupant(first, rotten), Is.False);
             Assert.Multiple(() =>
@@ -202,7 +202,7 @@ public sealed class WolfmedAutodocFaintTest : WolfmedGameTest
             });
 
             // Heartless: the heart out of the chest stops it, and no shock is worth giving.
-            var heartless = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var heartless = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var body = SEntMan.System<SharedBodySystem>();
             var heart = body.GetBodyOrgans(heartless).First(organ => SEntMan.HasComponent<HeartComponent>(organ.Id)).Id;
             Assert.That(body.RemoveOrgan(heart), Is.True);
@@ -210,7 +210,7 @@ public sealed class WolfmedAutodocFaintTest : WolfmedGameTest
 
             var second = Pod(map);
             Assert.That(slots.TryInsert(second.Owner, AutodocComponent.ModuleSlotId,
-                SEntMan.SpawnEntity("WGAutodocDefibModule", map.GridCoords), null), Is.True);
+                SEntMan.SpawnAttachedTo("WGAutodocDefibModule", map.GridCoords), null), Is.True);
             Assert.That(autodoc.TryInsert(second, heartless), Is.True);
             Assert.That(autodoc.TryDefibrillateOccupant(second, heartless), Is.False);
             Assert.Multiple(() =>

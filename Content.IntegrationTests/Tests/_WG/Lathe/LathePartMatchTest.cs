@@ -18,10 +18,10 @@ public sealed class LathePartMatchTest
 
         await server.WaitAssertion(() =>
         {
-            var screw = entities.SpawnEntity("MaterialScrewSingle", MapCoordinates.Nullspace);
-            var crowbar = entities.SpawnEntity("CrowbarGreen", MapCoordinates.Nullspace);
-            var wrench = entities.SpawnEntity("Wrench", MapCoordinates.Nullspace);
-            var emergency = entities.SpawnEntity("CrowbarRed", MapCoordinates.Nullspace);
+            var screw = entities.Spawn("MaterialScrewSingle", MapCoordinates.Nullspace);
+            var crowbar = entities.Spawn("CrowbarGreen", MapCoordinates.Nullspace);
+            var wrench = entities.Spawn("Wrench", MapCoordinates.Nullspace);
+            var emergency = entities.Spawn("CrowbarRed", MapCoordinates.Nullspace);
 
             Assert.Multiple(() =>
             {

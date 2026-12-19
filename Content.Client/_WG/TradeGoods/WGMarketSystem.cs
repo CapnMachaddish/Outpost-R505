@@ -5,7 +5,7 @@ using Robust.Client.Player;
 namespace Content.Client._WG.TradeGoods;
 
 /// <summary>Keeps the full Market app state the server sent this player privately, per PDA.</summary>
-public sealed class WGMarketSystem : EntitySystem
+public sealed partial class WGMarketSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     private readonly Dictionary<EntityUid, (WGMarketUiState State, int Version)> _private = new();
@@ -24,7 +24,7 @@ public sealed class WGMarketSystem : EntitySystem
     }
 
     private bool Holding(EntityUid loader) => _player.LocalEntity is { } holder
-        && TryComp<TransformComponent>(loader, out var transform) && transform.ParentUid == holder;
+        && TryComp(loader, out TransformComponent? transform) && transform.ParentUid == holder;
 
     private void OnParentChanged(Entity<CartridgeLoaderComponent> ent, ref EntParentChangedMessage args)
     {

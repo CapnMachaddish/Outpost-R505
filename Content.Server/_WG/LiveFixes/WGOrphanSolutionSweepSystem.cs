@@ -8,7 +8,7 @@ namespace Content.Server._WG.LiveFixes;
 /// the owner's container; one taken out of it outlives the owner, and every state sent for it then fails to resolve the
 /// owner (one such entity logged 86 errors in an evening).
 /// </summary>
-public sealed class WGOrphanSolutionSweepSystem : EntitySystem
+public sealed partial class WGOrphanSolutionSweepSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 

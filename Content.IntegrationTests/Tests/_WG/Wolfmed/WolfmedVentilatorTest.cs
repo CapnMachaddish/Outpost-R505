@@ -43,7 +43,7 @@ public sealed class WolfmedVentilatorTest : WolfmedGameTest
         EntityUid body = default;
         await Server.WaitAssertion(() =>
         {
-            body = SEntMan.SpawnEntity("MobHuman", coords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", coords);
             var graph = SEntMan.System<SharedBodySystem>();
             foreach (var lung in graph.GetBodyOrganEntityComps<LungComponent>((body, null)).ToList())
                 Assert.That(graph.RemoveOrgan(lung.Owner), Is.True);
@@ -93,7 +93,7 @@ public sealed class WolfmedVentilatorTest : WolfmedGameTest
             });
 
             // The mask on with no tank: the stand alarms and carries nobody.
-            var uid = SEntMan.SpawnEntity("WGWolfmedVentilator", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WGWolfmedVentilator", map.GridCoords);
             state = SEntMan.GetComponent<WolfmedVentilatorComponent>(uid);
             stand = (uid, state);
             ventilators.Attach(stand, body);
@@ -110,7 +110,7 @@ public sealed class WolfmedVentilatorTest : WolfmedGameTest
                 Assert.That(Drain(s, body), Is.GreaterThan(0f));
             });
 
-            tank = SEntMan.SpawnEntity("OxygenTankFilled", map.GridCoords);
+            tank = SEntMan.SpawnAttachedTo("OxygenTankFilled", map.GridCoords);
             Assert.That(SEntMan.System<ItemSlotsSystem>()
                 .TryInsert(stand, WolfmedVentilatorComponent.TankSlotId, tank, null), Is.True);
         });
@@ -169,14 +169,14 @@ public sealed class WolfmedVentilatorTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.KeepGrid(map.Grid);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            firstUid = SEntMan.SpawnEntity("WGWolfmedVentilator", map.GridCoords);
-            secondUid = SEntMan.SpawnEntity("WGWolfmedVentilator", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            firstUid = SEntMan.SpawnAttachedTo("WGWolfmedVentilator", map.GridCoords);
+            secondUid = SEntMan.SpawnAttachedTo("WGWolfmedVentilator", map.GridCoords);
             first = SEntMan.GetComponent<WolfmedVentilatorComponent>(firstUid);
             second = SEntMan.GetComponent<WolfmedVentilatorComponent>(secondUid);
             foreach (var stand in new[] { firstUid, secondUid })
             {
-                var tank = SEntMan.SpawnEntity("OxygenTankFilled", map.GridCoords);
+                var tank = SEntMan.SpawnAttachedTo("OxygenTankFilled", map.GridCoords);
                 Assert.That(slots.TryInsert(stand, WolfmedVentilatorComponent.TankSlotId, tank, null), Is.True);
             }
 
@@ -214,7 +214,7 @@ public sealed class WolfmedVentilatorTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             s.KeepGrid(map.Grid);
-            var uid = SEntMan.SpawnEntity("WolfmedTestVentilatorPod", map.GridCoords);
+            var uid = SEntMan.SpawnAttachedTo("WolfmedTestVentilatorPod", map.GridCoords);
             pod = (uid, SEntMan.GetComponent<AutodocComponent>(uid));
             Assert.That(autodoc.TryInsert(pod, body), Is.True);
         });

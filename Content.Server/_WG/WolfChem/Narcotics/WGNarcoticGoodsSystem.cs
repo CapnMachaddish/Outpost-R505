@@ -19,7 +19,7 @@ namespace Content.Server._WG.WolfChem.Narcotics;
 /// with the <c>WGNarcotic</c> tag and the contraband, sale tax and stock marker of <c>WGNarcoticMarks</c>, and loses
 /// them once the drug is out. A blank stick that takes a copy is marked for good.
 /// </summary>
-public sealed class WGNarcoticGoodsSystem : EntitySystem
+public sealed partial class WGNarcoticGoodsSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPrototypeManager _prototype = default!;

@@ -42,8 +42,8 @@ public sealed class SprayPaintingTest
 
         await server.WaitPost(() =>
         {
-            user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            painter = entMan.SpawnEntity("SprayPainter", map.GridCoords);
+            user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            painter = entMan.SpawnAttachedTo("SprayPainter", map.GridCoords);
             entMan.RemoveComponent<UseDelayComponent>(painter);
             entMan.GetComponent<TransformComponent>(user).LocalRotation = Angle.FromDegrees(90);
 
@@ -131,8 +131,8 @@ public sealed class SprayPaintingTest
 
         await server.WaitPost(() =>
         {
-            user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            painter = entMan.SpawnEntity("SprayPainter", map.GridCoords);
+            user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            painter = entMan.SpawnAttachedTo("SprayPainter", map.GridCoords);
             entMan.RemoveComponent<UseDelayComponent>(painter);
 
             var expansion = entMan.GetComponent<SprayPainterExpansionComponent>(painter);
@@ -185,10 +185,10 @@ public sealed class SprayPaintingTest
 
         await server.WaitPost(() =>
         {
-            user = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            painter = entMan.SpawnEntity("SprayPainter", map.GridCoords);
-            chair = entMan.SpawnEntity("Chair", map.GridCoords);
-            light = entMan.SpawnEntity("AlwaysPoweredWallLight", map.GridCoords);
+            user = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            painter = entMan.SpawnAttachedTo("SprayPainter", map.GridCoords);
+            chair = entMan.SpawnAttachedTo("Chair", map.GridCoords);
+            light = entMan.SpawnAttachedTo("AlwaysPoweredWallLight", map.GridCoords);
 
             var sprayPainter = entMan.GetComponent<SprayPainterComponent>(painter);
             sprayPainter.PipeSprayTime = TimeSpan.FromSeconds(0.05);

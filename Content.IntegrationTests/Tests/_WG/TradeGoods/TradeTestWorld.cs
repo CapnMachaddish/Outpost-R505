@@ -20,7 +20,7 @@ public static class TradeTestWorld
     public static EntityUid MarketChute(IEntityManager entMan, TestMapData map, string chute = Chute)
     {
         entMan.EnsureComponent<WGTradeMarketMapComponent>(map.MapUid);
-        return entMan.SpawnEntity(chute, map.GridCoords);
+        return entMan.SpawnAttachedTo(chute, map.GridCoords);
     }
 
     /// <summary>A named grid of a row of tiles on the test map.</summary>
@@ -43,13 +43,13 @@ public static class TradeTestWorld
         string chute = Chute)
     {
         var grid = Grid(entMan, map, position, name);
-        return (grid, entMan.SpawnEntity(chute, new EntityCoordinates(grid, 0.5f, 0.5f)));
+        return (grid, entMan.SpawnAttachedTo(chute, new EntityCoordinates(grid, 0.5f, 0.5f)));
     }
 
     /// <summary>A crate made on one grid, then carried somewhere else.</summary>
     public static EntityUid Hauled(IEntityManager entMan, EntityUid madeOn, EntityCoordinates to, string proto = Fabric)
     {
-        var crate = entMan.SpawnEntity(proto, new EntityCoordinates(madeOn, 0.5f, 0.5f));
+        var crate = entMan.SpawnAttachedTo(proto, new EntityCoordinates(madeOn, 0.5f, 0.5f));
         entMan.System<SharedTransformSystem>().SetCoordinates(crate, to);
         return crate;
     }

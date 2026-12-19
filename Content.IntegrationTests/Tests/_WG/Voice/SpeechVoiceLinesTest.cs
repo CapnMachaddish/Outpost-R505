@@ -65,8 +65,8 @@ public sealed class SpeechVoiceLinesTest
         await server.WaitPost(() =>
         {
             talker = SpawnTalker(pair, map.GridCoords.Offset(new Vector2(1f, 0f)));
-            off = entMan.SpawnEntity("WGTestVoiceSpeakerOff", map.GridCoords);
-            on = entMan.SpawnEntity("WGTestVoiceSpeakerOn", map.GridCoords);
+            off = entMan.SpawnAttachedTo("WGTestVoiceSpeakerOff", map.GridCoords);
+            on = entMan.SpawnAttachedTo("WGTestVoiceSpeakerOn", map.GridCoords);
         });
         await pair.RunTicksSync(5);
         var speech = received.Speech;
@@ -197,7 +197,7 @@ public sealed class SpeechVoiceLinesTest
         await server.WaitPost(() =>
         {
             talker = SpawnTalker(pair, map.GridCoords.Offset(new Vector2(1f, 0f)));
-            on = entMan.SpawnEntity("WGTestVoiceSpeakerOn", map.GridCoords);
+            on = entMan.SpawnAttachedTo("WGTestVoiceSpeakerOn", map.GridCoords);
             entMan.GetComponent<SpeechVoiceComponent>(talker).Voice.Enabled = false;
         });
         await pair.RunTicksSync(5);
@@ -264,7 +264,7 @@ public sealed class SpeechVoiceLinesTest
         await pair.Server.WaitPost(() =>
         {
             minds.WipeMind(session.ContentData()?.Mind);
-            listener = entMan.SpawnEntity("MobHuman", coords);
+            listener = entMan.SpawnAttachedTo("MobHuman", coords);
             minds.TransferTo(minds.CreateMind(session.UserId).Owner, listener);
         });
 
@@ -275,7 +275,7 @@ public sealed class SpeechVoiceLinesTest
     private static EntityUid SpawnTalker(TestPair pair, EntityCoordinates coords)
     {
         var entMan = pair.Server.EntMan;
-        var talker = entMan.SpawnEntity("MobHuman", coords);
+        var talker = entMan.SpawnAttachedTo("MobHuman", coords);
         var comp = entMan.EnsureComponent<SpeechVoiceComponent>(talker);
         comp.Voice = new SpeechVoice { Speed = SpeechVoice.MaxSpeed };
         entMan.Dirty(talker, comp);

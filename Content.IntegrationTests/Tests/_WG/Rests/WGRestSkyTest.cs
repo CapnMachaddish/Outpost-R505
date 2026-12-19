@@ -147,7 +147,7 @@ public sealed class WGRestSkyTest
                 ("swell", "Float"), ("riftLight", "Vec3"));
 
             var rift = protos.Index<EntityPrototype>("WGRift");
-            Assert.That(rift.TryGetComponent<WGRiftVisualsComponent>(out _, factory), Is.True, "The client finds rifts by this.");
+            Assert.That(rift.TryComp<WGRiftVisualsComponent>(out _, factory), Is.True, "The client finds rifts by this.");
             Assert.That(rift.Components.ContainsKey("Sprite"), Is.False, "A rift's sprite would be drawn under the overlay's.");
         });
         await pair.CleanReturnAsync();

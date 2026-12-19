@@ -26,7 +26,7 @@ public sealed partial class WGCrewTest
             var coward = ConvoyCrew(deck, "WGCrewDeckhand", "panic", new Vector2(1.5f));
             var fighter = ConvoyCrew(deck, "WGCrewDeckhand", "panic", new Vector2(2.5f, 1.5f));
             crew.SetEngagement(coward, WGCrewEngagement.Never);
-            var attacker = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(deck, new Vector2(4.5f, 1.5f)));
+            var attacker = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(4.5f, 1.5f)));
             Server.System<NpcFactionSystem>().ClearFactions(attacker);
 
             Assert.That(SEntMan.HasComponent<MobWaryComponent>(coward), Is.True, "A crewman who never fights is wary.");

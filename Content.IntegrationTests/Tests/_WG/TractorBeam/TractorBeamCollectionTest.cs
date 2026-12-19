@@ -116,12 +116,12 @@ public sealed class TractorBeamCollectionTest
             entities.System<SharedPhysicsSystem>().SetBodyType(staticGrid, BodyType.Static);
             var disabledGrid = MakeGrid(entities, maps, map.MapId, 2, new Vector2(39, 1));
             entities.GetComponent<ShuttleComponent>(disabledGrid).Enabled = false;
-            var cargo = entities.SpawnEntity("SheetSteel1", new EntityCoordinates(caughtGrid, new Vector2(0.5f, 0.5f)));
-            var anchored = entities.SpawnEntity("SheetSteel1", new EntityCoordinates(caughtGrid, new Vector2(1.5f, 0.5f)));
+            var cargo = entities.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(caughtGrid, new Vector2(0.5f, 0.5f)));
+            var anchored = entities.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(caughtGrid, new Vector2(1.5f, 0.5f)));
             Assert.That(entities.System<SharedTransformSystem>().AnchorEntity(anchored), Is.True);
-            var ownCargo = entities.SpawnEntity("SheetSteel1", new EntityCoordinates(source, new Vector2(2.5f, 0.5f)));
+            var ownCargo = entities.SpawnAttachedTo("SheetSteel1", new EntityCoordinates(source, new Vector2(2.5f, 0.5f)));
             // A container with no physics prevents the holder itself from contributing a force.
-            var holder = entities.SpawnEntity(null, new MapCoordinates(new Vector2(20, 1), map.MapId));
+            var holder = entities.Spawn(null, new MapCoordinates(new Vector2(20, 1), map.MapId));
             var contained = Debris(entities, map.MapId, new Vector2(20, 1));
             var containers = entities.System<SharedContainerSystem>();
             var container = containers.EnsureContainer<Container>(holder, "tractor-test");
@@ -286,7 +286,7 @@ public sealed class TractorBeamCollectionTest
 
     private static EntityUid Debris(IEntityManager entities, MapId map, Vector2 position)
     {
-        var uid = entities.SpawnEntity("SheetSteel1", new MapCoordinates(position, map));
+        var uid = entities.Spawn("SheetSteel1", new MapCoordinates(position, map));
         entities.System<SharedPhysicsSystem>().SetBodyType(uid, BodyType.Dynamic);
         Assert.That(entities.GetComponent<TransformComponent>(uid).GridUid, Is.Null,
             "Loose test debris must begin in space, rather than on a ship.");

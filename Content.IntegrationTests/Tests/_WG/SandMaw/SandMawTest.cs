@@ -34,8 +34,8 @@ public sealed class SandMawTest
             for (var x = -10; x <= 10; x++)
             for (var y = -10; y <= 10; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            maw = entMan.SpawnEntity("WGMerakSandMaw", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distance, 0.5f));
+            maw = entMan.SpawnAttachedTo("WGMerakSandMaw", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f + distance, 0.5f));
         });
         return (maw, victim);
     }
@@ -200,7 +200,7 @@ public sealed class SandMawTest
             var ground = entMan.GetComponent<TransformComponent>(maw).MapUid!.Value;
             lower = maps.CreateMap(out _);
             entMan.AddComponent<MapGridComponent>(lower);
-            var network = entMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            var network = entMan.Spawn(null, MapCoordinates.Nullspace);
             var comp = entMan.AddComponent<WGPlanetNetworkComponent>(network);
             comp.Layers.Add(ground);
             comp.LowerLayers.Add(lower);

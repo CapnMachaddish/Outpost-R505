@@ -113,8 +113,8 @@ public sealed class MoyoPlayerSpawnTest : WolfmedGameTest
         EntityUid moyo = default, human = default;
         await server.WaitPost(() =>
         {
-            moyo = SEntMan.SpawnEntity("WGMobMoyo", map.GridCoords);
-            human = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            moyo = SEntMan.SpawnAttachedTo("WGMobMoyo", map.GridCoords);
+            human = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
         await Pair.RunTicksSync(5);
 
@@ -124,7 +124,7 @@ public sealed class MoyoPlayerSpawnTest : WolfmedGameTest
         {
             var (torso, torsoPart) = body.GetBodyChildrenOfType(moyo, BodyPartType.Torso).First();
             Assert.That(body.TryCreateOrganSlot(torso, "liver", out _, torsoPart), "The fixture could not add a liver slot.");
-            liver = SEntMan.SpawnEntity("OrganHumanLiver", map.GridCoords);
+            liver = SEntMan.SpawnAttachedTo("OrganHumanLiver", map.GridCoords);
             Assert.That(body.InsertOrgan(torso, liver, "liver", torsoPart), "The human liver would not go in.");
         });
         await Pair.RunSeconds(3);

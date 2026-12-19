@@ -54,20 +54,20 @@ public sealed class TetherContentTest
 
             foreach (var id in CoilEntities)
             {
-                var uid = entities.SpawnEntity(id, map.GridCoords);
+                var uid = entities.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(entities.Deleted(uid), Is.False, $"{id} failed to spawn.");
                 Assert.That(entities.HasComponent<RopeCoilComponent>(uid), Is.True);
                 Assert.That(entities.HasComponent<StackComponent>(uid), Is.True);
                 entities.DeleteEntity(uid);
             }
 
-            var eye = entities.SpawnEntity("WGTetherAnchorEye", map.GridCoords);
+            var eye = entities.SpawnAttachedTo("WGTetherAnchorEye", map.GridCoords);
             Assert.That(entities.Deleted(eye), Is.False, "WGTetherAnchorEye failed to spawn.");
             Assert.That(entities.HasComponent<RopeAttachPointComponent>(eye), Is.True);
             Assert.That(entities.GetComponent<RopeAttachPointComponent>(eye).MaxRopes, Is.EqualTo(2));
             entities.DeleteEntity(eye);
 
-            var installer = entities.SpawnEntity("WGTetherInstaller", map.GridCoords);
+            var installer = entities.SpawnAttachedTo("WGTetherInstaller", map.GridCoords);
             Assert.That(entities.Deleted(installer), Is.False, "WGTetherInstaller failed to spawn.");
             Assert.That(entities.HasComponent<TetherInstallerComponent>(installer), Is.True);
             Assert.That(entities.HasComponent<MaterialStorageComponent>(installer), Is.True);
@@ -95,11 +95,11 @@ public sealed class TetherContentTest
             var grid = MakeFloorGrid(server, map.MapId);
             var origin = new EntityCoordinates(grid, new Vector2(2.5f, 2.5f));
             target = new EntityCoordinates(grid, new Vector2(3.5f, 2.5f));
-            user = entities.SpawnEntity(null, origin);
+            user = entities.SpawnAttachedTo(null, origin);
             entities.EnsureComponent<HandsComponent>(user);
             entities.EnsureComponent<DoAfterComponent>(user);
             entities.System<SharedHandsSystem>().AddHand(user, "hand", HandLocation.Right);
-            installer = entities.SpawnEntity("WGTetherInstaller", origin);
+            installer = entities.SpawnAttachedTo("WGTetherInstaller", origin);
             Assert.That(materials.TryChangeMaterialAmount(installer, "Steel", 400), Is.True,
                 "Test setup must be able to load steel into the installer.");
 
@@ -163,10 +163,10 @@ public sealed class TetherContentTest
 
             foreach (var (ropeType, coilId) in coilByType)
             {
-                var pointA = entities.SpawnEntity("WGTetherAnchorEye", new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
-                var pointB = entities.SpawnEntity("WGTetherAnchorEye", new EntityCoordinates(grid, new Vector2(6.5f, 2.5f)));
-                var user = entities.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
-                var coil = entities.SpawnEntity(coilId, new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
+                var pointA = entities.SpawnAttachedTo("WGTetherAnchorEye", new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
+                var pointB = entities.SpawnAttachedTo("WGTetherAnchorEye", new EntityCoordinates(grid, new Vector2(6.5f, 2.5f)));
+                var user = entities.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
+                var coil = entities.SpawnAttachedTo(coilId, new EntityCoordinates(grid, new Vector2(2.5f, 2.5f)));
 
                 Interact(entities, user, coil, pointA);
                 Assert.That(entities.HasComponent<RopeCarrierComponent>(user), Is.True,

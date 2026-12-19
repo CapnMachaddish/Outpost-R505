@@ -133,7 +133,7 @@ public sealed partial class WGEncounterTest
         await Server.WaitAssertion(() =>
         {
             // Outside the cell; the player stands aboard too, or the crew's AI stays asleep.
-            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, AbductorDeck));
+            captive = SEntMan.SpawnAttachedTo("MobHuman", Transform(ship.Grid, AbductorDeck));
             Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, AbductorDeck));
             var grabbers = Server.System<WGCrewGrabberSystem>();
             var crew = SEntMan.EntityQueryEnumerator<WGCrewComponent>();
@@ -204,7 +204,7 @@ public sealed partial class WGEncounterTest
         var mob = default(EntityUid);
         await Server.WaitAssertion(() =>
         {
-            mob = SEntMan.SpawnEntity("MobHuman", SEntMan.GetComponent<TransformComponent>(cell).Coordinates);
+            mob = SEntMan.SpawnAttachedTo("MobHuman", SEntMan.GetComponent<TransformComponent>(cell).Coordinates);
             SEntMan.EnsureComponent<BankAccountComponent>(SPlayer);
             var bank = Server.System<BankSystem>();
             bank.TryGetBalance(SPlayer, out var balance);
@@ -319,7 +319,7 @@ public sealed partial class WGEncounterTest
             }
 
             Assert.That(mob.IsValid(), Is.True, "The crew are non-lethal.");
-            var baton = SEntMan.SpawnEntity("WGCrewAbductorBaton", SEntMan.GetComponent<TransformComponent>(mob).Coordinates);
+            var baton = SEntMan.SpawnAttachedTo("WGCrewAbductorBaton", SEntMan.GetComponent<TransformComponent>(mob).Coordinates);
             var battery = SEntMan.GetComponent<Content.Shared.Power.Components.BatteryComponent>(baton);
             Server.System<Content.Server.Power.EntitySystems.BatterySystem>().SetCharge(baton, 1f, battery);
             var toggle = Server.System<Content.Shared.Item.ItemToggle.ItemToggleSystem>();
@@ -362,7 +362,7 @@ public sealed partial class WGEncounterTest
             Assert.That(abduct.Mark, Is.Null);
 
             // The test body is bare: the player takes a real one aboard.
-            body = SEntMan.SpawnEntity("MobHuman", Transform(mark, AbductorDeck));
+            body = SEntMan.SpawnAttachedTo("MobHuman", Transform(mark, AbductorDeck));
             Server.ResolveDependency<Robust.Server.Player.IPlayerManager>().SetAttachedEntity(ServerSession, body, force: true);
             Assert.That(encounters.AdminOrder((encounter, comp), "abductor", WGEncounterAdminOrder.Board, mark, null), Is.Null);
             Assert.That(abduct.Mark, Is.EqualTo(mark));
@@ -486,7 +486,7 @@ public sealed partial class WGEncounterTest
             mapSystem.SetTiles(grid, deck);
             Server.System<SharedTransformSystem>().SetCoordinates(home, new EntityCoordinates(MapData.MapUid, new Vector2(-3000f, -2900f)));
 
-            captive = SEntMan.SpawnEntity("MobHuman", Transform(ship.Grid, AbductorDeck));
+            captive = SEntMan.SpawnAttachedTo("MobHuman", Transform(ship.Grid, AbductorDeck));
             Server.System<SharedTransformSystem>().SetCoordinates(SPlayer, Transform(ship.Grid, AbductorDeck));
             abduct.Mark = home;
             abduct.Prisoner = captive;
@@ -607,7 +607,7 @@ public sealed partial class WGEncounterTest
         });
     }
 
-    private EntityCoordinates Transform(EntityUid parent, Vector2 offset)
+    private new EntityCoordinates Transform(EntityUid parent, Vector2 offset)
     {
         return new EntityCoordinates(parent, offset);
     }

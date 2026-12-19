@@ -25,7 +25,7 @@ public sealed class XenoWeightlessThrowTest
 
         await server.WaitPost(() =>
         {
-            drone = entMan.SpawnEntity("CMXenoDrone", new MapCoordinates(new Vector2(200, 200), map.MapId));
+            drone = entMan.Spawn("CMXenoDrone", new MapCoordinates(new Vector2(200, 200), map.MapId));
             server.System<ThrowingSystem>().TryThrow(drone, new Vector2(3, 0), 8f, animated: false);
         });
 

@@ -23,9 +23,9 @@ public sealed class WGMeleeModeHudTest
 
         await server.WaitPost(() =>
         {
-            body = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, body);
-            knife = server.EntMan.SpawnEntity("CombatKnife", map.GridCoords);
+            knife = server.EntMan.SpawnAttachedTo("CombatKnife", map.GridCoords);
             Assert.That(server.System<SharedHandsSystem>().TryPickup(body, knife, checkActionBlocker: false, animate: false));
         });
         await pair.RunTicksSync(pair.SecondsToTicks(1f));

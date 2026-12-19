@@ -75,7 +75,7 @@ public sealed class ThunderSoundTest
         await server.WaitPost(() =>
         {
             Lay(pair, map.Grid);
-            mob = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             server.System<WolfWeatherSystem>().SetWeather(map.MapUid, Storm, null);
             lightning = server.ProtoMan.Index<WolfWeatherPrototype>(Storm).Lightning!;
@@ -105,7 +105,7 @@ public sealed class ThunderSoundTest
         await server.WaitPost(() =>
         {
             Lay(pair, map.Grid);
-            mob = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            mob = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, mob);
             server.System<WolfWeatherSystem>().SetWeather(map.MapUid, Storm, null);
         });

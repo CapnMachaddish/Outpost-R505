@@ -38,7 +38,7 @@ public sealed class WGBattleFlagTest
             var at = transform.ToMapCoordinates(map.GridCoords).Position;
             EntityUid Spawn(float x, string company)
             {
-                var mob = entities.SpawnEntity("MobHuman", new MapCoordinates(at + new Vector2(x, 0f), map.MapId));
+                var mob = entities.Spawn("MobHuman", new MapCoordinates(at + new Vector2(x, 0f), map.MapId));
                 entities.EnsureComponent<CompanyComponent>(mob).CompanyName = company;
                 return mob;
             }
@@ -46,7 +46,7 @@ public sealed class WGBattleFlagTest
             bearer = Spawn(0f, "TSF");
             beside = Spawn(2f, "TSF");
             vanguard = Spawn(-2f, "PDV");
-            flag = entities.SpawnEntity("WGBattleFlagTsf", new MapCoordinates(at, map.MapId));
+            flag = entities.Spawn("WGBattleFlagTsf", new MapCoordinates(at, map.MapId));
             far = Spawn(entities.GetComponent<WGBattleFlagComponent>(flag).Range + 20f, "TSF");
 
             Assert.That(flags.IsRaised(flag), Is.False, "a flag lying on the ground counted as raised.");
@@ -113,7 +113,7 @@ public sealed class WGBattleFlagTest
             var at = transform.ToMapCoordinates(map.GridCoords).Position;
             EntityUid Spawn(string prototype, float x)
             {
-                return entities.SpawnEntity(prototype, new MapCoordinates(at + new Vector2(x, 0f), map.MapId));
+                return entities.Spawn(prototype, new MapCoordinates(at + new Vector2(x, 0f), map.MapId));
             }
 
             marine = Spawn("MobHuman", 0f);

@@ -39,7 +39,7 @@ public sealed class CowardiceTest
             gravity.Enabled = true;
             gravity.Inherent = true;
             server.EntMan.Dirty(map.Grid.Owner, gravity);
-            player = server.EntMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            player = server.EntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             server.PlayerMan.SetAttachedEntity(pair.Player!, player);
         });
         return (map, player);
@@ -54,7 +54,7 @@ public sealed class CowardiceTest
         await server.WaitPost(() =>
         {
             var entMan = server.EntMan;
-            npc = entMan.SpawnEntity(prototype, new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
+            npc = entMan.SpawnAttachedTo(prototype, new EntityCoordinates(map.Grid.Owner, 5.5f, 0.5f));
             var coward = entMan.GetComponent<WGCowardiceComponent>(npc);
             coward.Cowardice = cowardice;
             coward.Flee = flee;
@@ -68,7 +68,7 @@ public sealed class CowardiceTest
                 entMan.DeleteEntity(held);
             if (armed)
             {
-                var gun = entMan.SpawnEntity("WeaponPistolMk58", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var gun = entMan.SpawnAttachedTo("WeaponPistolMk58", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(player, gun), Is.True);
             }
         });

@@ -60,8 +60,8 @@ public sealed class NpcIntentTest
             for (var x = -20; x <= 20; x++)
             for (var y = -20; y <= 20; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            raider = entMan.SpawnEntity("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            victim = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
+            raider = entMan.SpawnAttachedTo("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            victim = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 1.5f, 0.5f));
             var comp = entMan.GetComponent<WGNpcIntentComponent>(raider);
             comp.Set = set;
             comp.Holds = holds;
@@ -101,7 +101,7 @@ public sealed class NpcIntentTest
     private static EntityUid GiveCash(ServerIntegrationInstance server, EntityUid body, int amount)
     {
         var entMan = server.EntMan;
-        var cash = entMan.SpawnEntity("SpaceCash", entMan.GetComponent<TransformComponent>(body).Coordinates);
+        var cash = entMan.SpawnAttachedTo("SpaceCash", entMan.GetComponent<TransformComponent>(body).Coordinates);
         server.System<SharedStackSystem>().SetCount(cash, amount);
         Assert.That(server.System<SharedHandsSystem>().TryPickupAnyHand(body, cash, checkActionBlocker: false), Is.True);
         return cash;
@@ -269,12 +269,12 @@ public sealed class NpcIntentTest
         EntityUid second = default, other = default;
         await server.WaitPost(() =>
         {
-            second = entMan.SpawnEntity("WGMobTunnelRaiderGunner", new EntityCoordinates(map.Grid.Owner, -4.5f, 0.5f));
-            other = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, -3.5f, 0.5f));
+            second = entMan.SpawnAttachedTo("WGMobTunnelRaiderGunner", new EntityCoordinates(map.Grid.Owner, -4.5f, 0.5f));
+            other = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, -3.5f, 0.5f));
             var comp = entMan.GetComponent<WGNpcIntentComponent>(second);
             comp.PlayersOnly = false;
             Begin(server, second, other, WGNpcIntentKind.HoldUp);
-            var drop = entMan.SpawnEntity("SpaceCash", new EntityCoordinates(map.Grid.Owner, -4.5f, 1.0f));
+            var drop = entMan.SpawnAttachedTo("SpaceCash", new EntityCoordinates(map.Grid.Owner, -4.5f, 1.0f));
             server.System<SharedStackSystem>().SetCount(drop, comp.Demand);
         });
 
@@ -288,8 +288,8 @@ public sealed class NpcIntentTest
         // No bank account, no payment.
         await server.WaitPost(() =>
         {
-            var third = entMan.SpawnEntity("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
-            var mark = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 7.5f, 0.5f));
+            var third = entMan.SpawnAttachedTo("WGMobTunnelRaider", new EntityCoordinates(map.Grid.Owner, 6.5f, 0.5f));
+            var mark = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 7.5f, 0.5f));
             var comp = entMan.GetComponent<WGNpcIntentComponent>(third);
             comp.PlayersOnly = false;
             Begin(server, third, mark, WGNpcIntentKind.HoldUp);
@@ -520,7 +520,7 @@ public sealed class NpcIntentTest
             entMan.EventBus.RaiseLocalEvent(raider, spared, true);
             Assert.That(spared.Cancelled, Is.True, "A mugger's blow on a downed target was allowed.");
 
-            var standing = entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(raider).Coordinates);
+            var standing = entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(raider).Coordinates);
             var live = new AttackAttemptEvent(raider, standing);
             entMan.EventBus.RaiseLocalEvent(raider, live, true);
             Assert.That(live.Cancelled, Is.False, "A mugger could not hit a standing target.");
@@ -631,11 +631,11 @@ public sealed class NpcIntentTest
         EntityUid boarder = default, mate = default, player = default, other = default, home = default;
         await server.WaitPost(() =>
         {
-            boarder = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            mate = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            home = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            player = entMan.SpawnEntity("MobHuman", map.GridCoords);
-            other = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            boarder = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            mate = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            home = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            player = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             // Their post is somewhere that is not this grid, so they are boarding.
             foreach (var uid in new[] { boarder, mate })
@@ -784,7 +784,7 @@ public sealed class NpcIntentTest
             var factory = server.ResolveDependency<IComponentFactory>();
             foreach (var entity in proto.EnumeratePrototypes<EntityPrototype>())
             {
-                if (entity.TryGetComponent(out WGNpcIntentComponent? comp, factory))
+                if (entity.TryComp(out WGNpcIntentComponent? comp, factory))
                     Assert.That(proto.HasIndex(comp.Set), Is.True, $"{entity.ID} names a missing set.");
             }
         });

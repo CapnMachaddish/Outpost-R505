@@ -28,9 +28,9 @@ public sealed class AtmosphericJetpackTest
 
         await pair.Server.WaitPost(() =>
         {
-            mob = em.SpawnEntity("MobHuman", new EntityCoordinates(layer, new Vector2(3.5f)));
+            mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(layer, new Vector2(3.5f)));
             em.RunMapInit(mob, em.GetComponent<MetaDataComponent>(mob));
-            pack = em.SpawnEntity(proto, new EntityCoordinates(layer, new Vector2(3.5f)));
+            pack = em.SpawnAttachedTo(proto, new EntityCoordinates(layer, new Vector2(3.5f)));
 
             Assert.That(pair.Server.System<InventorySystem>().TryEquip(mob, pack, "back", force: true), Is.True,
                 "The pack did not go on the mob's back.");

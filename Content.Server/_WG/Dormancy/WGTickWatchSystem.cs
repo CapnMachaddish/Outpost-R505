@@ -24,7 +24,7 @@ public sealed class WGTickWatchCVars
 /// the time, the round, and the systems and engine stages that took the most of it, read from the engine's own timing.
 /// Systems are only named while <c>metrics.enabled</c> is on; without it they count as one.
 /// </summary>
-public sealed class WGTickWatchSystem : EntitySystem
+public sealed partial class WGTickWatchSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IEntitySystemManager _systems = default!;

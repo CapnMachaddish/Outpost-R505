@@ -23,8 +23,8 @@ public sealed class WGGrapplingHookCleanupTest
 
         await server.WaitAssertion(() =>
         {
-            gun = entMan.SpawnEntity("WeaponGrapplingGun", new MapCoordinates(0, 0, map.MapId));
-            hook = entMan.SpawnEntity("GrapplingHook", new MapCoordinates(5, 0, map.MapId));
+            gun = entMan.Spawn("WeaponGrapplingGun", new MapCoordinates(0, 0, map.MapId));
+            hook = entMan.Spawn("GrapplingHook", new MapCoordinates(5, 0, map.MapId));
             entMan.GetComponent<ProjectileComponent>(hook).Weapon = gun;
             entMan.GetComponent<GrapplingGunComponent>(gun).Projectile = hook;
 
@@ -33,8 +33,8 @@ public sealed class WGGrapplingHookCleanupTest
                 "The gun still points at its deleted hook.");
 
             // A hook the gun no longer holds leaves the gun alone.
-            other = entMan.SpawnEntity("GrapplingHook", new MapCoordinates(5, 0, map.MapId));
-            hook = entMan.SpawnEntity("GrapplingHook", new MapCoordinates(6, 0, map.MapId));
+            other = entMan.Spawn("GrapplingHook", new MapCoordinates(5, 0, map.MapId));
+            hook = entMan.Spawn("GrapplingHook", new MapCoordinates(6, 0, map.MapId));
             entMan.GetComponent<ProjectileComponent>(other).Weapon = gun;
             entMan.GetComponent<GrapplingGunComponent>(gun).Projectile = hook;
             entMan.DeleteEntity(other);

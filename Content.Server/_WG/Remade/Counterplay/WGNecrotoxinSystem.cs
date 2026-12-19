@@ -15,7 +15,7 @@ namespace Content.Server._WG.Remade.Counterplay;
 /// Necrotoxin poisons the Remade through their blood and keeps a dosed corpse from ever turning. Crew take it far more gently,
 /// through the reagent's own metabolism.
 /// </summary>
-public sealed class WGNecrotoxinSystem : EntitySystem
+public sealed partial class WGNecrotoxinSystem : EntitySystem
 {
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IGameTiming _timing = default!;

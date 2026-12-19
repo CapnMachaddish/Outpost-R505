@@ -43,14 +43,14 @@ public sealed class WGSpallLinerSyntheticTest : WolfmedGameTest
                 {
                     foreach (var part in Parts)
                     {
-                        var bare = SEntMan.SpawnEntity(mob, map.GridCoords);
-                        var lined = SEntMan.SpawnEntity(mob, map.GridCoords);
-                        var suit = SEntMan.SpawnEntity(suitId, map.GridCoords);
+                        var bare = SEntMan.SpawnAttachedTo(mob, map.GridCoords);
+                        var lined = SEntMan.SpawnAttachedTo(mob, map.GridCoords);
+                        var suit = SEntMan.SpawnAttachedTo(suitId, map.GridCoords);
                         Assert.That(SEntMan.System<InventorySystem>().TryEquip(lined, suit, "outerClothing", silent: true, force: true), Is.True);
 
                         foreach (var body in new[] { bare, lined })
                         {
-                            var bullet = SEntMan.SpawnEntity("Bullet9x19mmFMJ", map.GridCoords);
+                            var bullet = SEntMan.SpawnAttachedTo("Bullet9x19mmFMJ", map.GridCoords);
                             var hit = new DamageSpecifier();
                             hit.DamageDict["Piercing"] = FixedPoint2.New(30);
                             SEntMan.System<DamageableSystem>().TryChangeDamage(body, hit, origin: bare, tool: bullet,
@@ -84,20 +84,20 @@ public sealed class WGSpallLinerSyntheticTest : WolfmedGameTest
                 var bodies = new EntityUid[2];
                 for (var i = 0; i < 2; i++)
                 {
-                    var body = bodies[i] = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                    var body = bodies[i] = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
                     var torso = graph.GetBodyChildrenOfType(body, BodyPartType.Torso).Single().Id;
                     var old = graph.GetBodyChildrenOfType(body, BodyPartType.Leg, symmetry: BodyPartSymmetry.Left).Single().Id;
                     Assert.That(SEntMan.System<WolfmedBodySystem>().TryDetachPart(old), Is.True);
-                    var leg = SEntMan.SpawnEntity("SpeedLeftLeg", map.GridCoords);
+                    var leg = SEntMan.SpawnAttachedTo("SpeedLeftLeg", map.GridCoords);
                     Assert.That(graph.AttachPart(torso, "left leg", leg), Is.True);
                 }
 
-                var suit = SEntMan.SpawnEntity(suitId, map.GridCoords);
+                var suit = SEntMan.SpawnAttachedTo(suitId, map.GridCoords);
                 Assert.That(SEntMan.System<InventorySystem>().TryEquip(bodies[1], suit, "outerClothing", silent: true, force: true), Is.True);
 
                 foreach (var body in bodies)
                 {
-                    var bullet = SEntMan.SpawnEntity("Bullet9x19mmFMJ", map.GridCoords);
+                    var bullet = SEntMan.SpawnAttachedTo("Bullet9x19mmFMJ", map.GridCoords);
                     var hit = new DamageSpecifier();
                     hit.DamageDict["Piercing"] = FixedPoint2.New(30);
                     SEntMan.System<DamageableSystem>().TryChangeDamage(body, hit, origin: bodies[0], tool: bullet,
@@ -132,8 +132,8 @@ public sealed class WGSpallLinerSyntheticTest : WolfmedGameTest
             rules.ForcedRoll = roll;
             try
             {
-                var body = SEntMan.SpawnEntity("MobIPC", map.GridCoords);
-                var bullet = SEntMan.SpawnEntity("Bullet9x19mmFMJ", map.GridCoords);
+                var body = SEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
+                var bullet = SEntMan.SpawnAttachedTo("Bullet9x19mmFMJ", map.GridCoords);
                 var hit = new DamageSpecifier();
                 hit.DamageDict["Piercing"] = FixedPoint2.New(damage);
                 SEntMan.System<DamageableSystem>().TryChangeDamage(body, hit, origin: body, tool: bullet,

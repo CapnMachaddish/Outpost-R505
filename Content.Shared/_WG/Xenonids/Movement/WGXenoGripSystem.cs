@@ -3,7 +3,7 @@ using Content.Shared.Gravity;
 namespace Content.Shared._WG.Xenonids.Movement;
 
 /// <summary>Keeps a gripping xeno weightless only off a grid, as active magboots do.</summary>
-public sealed class WGXenoGripSystem : EntitySystem
+public sealed partial class WGXenoGripSystem : EntitySystem
 {
     [Dependency] private SharedGravitySystem _gravity = default!;
 

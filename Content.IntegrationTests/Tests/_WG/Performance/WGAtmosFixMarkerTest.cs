@@ -44,7 +44,7 @@ public sealed class WGAtmosFixMarkerTest
             }
 
             entMan.EnsureComponent<GridAtmosphereComponent>(grid);
-            marker = entMan.SpawnEntity("AtmosFixBlockerMarker", maps.GridTileToLocal(grid, gridEnt.Comp, new Vector2i(1, 1)));
+            marker = entMan.SpawnAttachedTo("AtmosFixBlockerMarker", maps.GridTileToLocal(grid, gridEnt.Comp, new Vector2i(1, 1)));
         });
 
         await server.WaitRunTicks(5);

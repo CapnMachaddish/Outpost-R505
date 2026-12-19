@@ -52,8 +52,8 @@ public sealed class BattleLoadTest
         await server.WaitPost(() =>
         {
             var grid = MakeGrid(entMan, server.ResolveDependency<ITileDefinitionManager>(), out mapId);
-            wall = entMan.SpawnEntity(Wall, new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
-            var bomb = entMan.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            wall = entMan.SpawnAttachedTo(Wall, new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            var bomb = entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
             explosions.QueueExplosion(bomb, "Default", 5f, 1f, 1f);
             entMan.DeleteEntity(bomb);
         });
@@ -88,11 +88,11 @@ public sealed class BattleLoadTest
         await server.WaitPost(() =>
         {
             var grid = MakeGrid(entMan, server.ResolveDependency<ITileDefinitionManager>(), out mapId);
-            wall = entMan.SpawnEntity("WallPlastitanium", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
-            outside =entMan.SpawnEntity("Girder", new EntityCoordinates(grid, new Vector2(-0.5f, 0.5f)));
-            behind = entMan.SpawnEntity("Girder", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            wall = entMan.SpawnAttachedTo("WallPlastitanium", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            outside =entMan.SpawnAttachedTo("Girder", new EntityCoordinates(grid, new Vector2(-0.5f, 0.5f)));
+            behind = entMan.SpawnAttachedTo("Girder", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
             // Just inside the wall's west face, where a shell held on the hull bursts.
-            var bomb = entMan.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(0.05f, 0.5f)));
+            var bomb = entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(0.05f, 0.5f)));
             explosions.QueueExplosion(bomb, "Default", 5f, 1f, 1f);
             entMan.DeleteEntity(bomb);
         });
@@ -132,15 +132,15 @@ public sealed class BattleLoadTest
         await server.WaitPost(() =>
         {
             var grid = MakeGrid(entMan, server.ResolveDependency<ITileDefinitionManager>(), out mapId);
-            var wall = entMan.SpawnEntity("WallPlastitanium", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
-            behind = entMan.SpawnEntity("Girder", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
+            var wall = entMan.SpawnAttachedTo("WallPlastitanium", new EntityCoordinates(grid, new Vector2(0.5f, 0.5f)));
+            behind = entMan.SpawnAttachedTo("Girder", new EntityCoordinates(grid, new Vector2(1.5f, 0.5f)));
 
             // Battered to within a hair of falling.
             var destroyedAt = entMan.System<Content.Server.Destructible.DestructibleSystem>().DestroyedAt(wall);
             var structural = server.ProtoMan.Index<Content.Shared.Damage.Prototypes.DamageTypePrototype>("Structural");
             entMan.System<DamageableSystem>().TryChangeDamage(wall, new DamageSpecifier(structural, destroyedAt - 0.5f), ignoreResistances: true);
 
-            var bomb = entMan.SpawnEntity(null, new EntityCoordinates(grid, new Vector2(0.05f, 0.5f)));
+            var bomb = entMan.SpawnAttachedTo(null, new EntityCoordinates(grid, new Vector2(0.05f, 0.5f)));
             explosions.QueueExplosion(bomb, "Default", 5f, 1f, 1f);
             entMan.DeleteEntity(bomb);
         });
@@ -209,7 +209,7 @@ public sealed class BattleLoadTest
             // Apart from the others, so its mob doesn't stand over them too.
             entMan.System<SharedTransformSystem>().SetWorldPosition(crewedGrid.Owner, new Vector2(30f, 0f));
             maps.SetTile(crewedGrid, Vector2i.Zero, plating);
-            var mob = entMan.SpawnEntity("MobHuman", new EntityCoordinates(crewed, new Vector2(0.5f, 0.5f)));
+            var mob = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(crewed, new Vector2(0.5f, 0.5f)));
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null), mob);
             var largeGrid = maps.CreateGridEntity(mapId);
@@ -262,7 +262,7 @@ public sealed class BattleLoadTest
             maps.SetTile(steppedGrid, Vector2i.Zero, new Tile(tiles["Lattice"].TileId));
 
             // In space just past the tile's edge, so parented to the map rather than the fragment.
-            mob = entMan.SpawnEntity("MobHuman", new MapCoordinates(new Vector2(31.3f, 0.5f), mapId));
+            mob = entMan.Spawn("MobHuman", new MapCoordinates(new Vector2(31.3f, 0.5f), mapId));
             var minds = entMan.System<SharedMindSystem>();
             minds.TransferTo(minds.CreateMind(null), mob);
 

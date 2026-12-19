@@ -81,9 +81,9 @@ public sealed class FireSnappedSpriteTest
         EntityUid sign = default;
         await client.WaitPost(() =>
         {
-            machine = entMan.SpawnEntity(Machine, MapCoordinates.Nullspace);
-            furnace = entMan.SpawnEntity(Furnace, MapCoordinates.Nullspace);
-            sign = entMan.SpawnEntity(Sign, MapCoordinates.Nullspace);
+            machine = entMan.Spawn(Machine, MapCoordinates.Nullspace);
+            furnace = entMan.Spawn(Furnace, MapCoordinates.Nullspace);
+            sign = entMan.Spawn(Sign, MapCoordinates.Nullspace);
         });
         await pair.RunTicksSync(2);
 

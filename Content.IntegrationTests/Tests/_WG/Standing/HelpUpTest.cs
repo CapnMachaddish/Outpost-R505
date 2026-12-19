@@ -38,8 +38,8 @@ public sealed class HelpUpTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            helper = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
-            body = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            helper = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            body = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             if (!withHugPopup)
                 SEntMan.RemoveComponent<InteractionPopupComponent>(body);
 

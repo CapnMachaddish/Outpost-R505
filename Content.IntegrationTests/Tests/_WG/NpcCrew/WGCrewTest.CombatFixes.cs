@@ -191,7 +191,7 @@ public sealed partial class WGCrewTest
         {
             guard = ConvoyCrew(deck, "WGCrewMarine", "rally", new Vector2(1.5f));
             victim = ConvoyCrew(deck, "WGCrewDeckhand", "rally", new Vector2(3.5f, 1.5f));
-            attacker = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
             var intent = SEntMan.EnsureComponent<WGNpcIntentComponent>(guard);
             intent.Set = "WGIntentsReaver";
             intent.Cooldowns[attacker] = TimeSpan.MaxValue;
@@ -229,7 +229,7 @@ public sealed partial class WGCrewTest
         await Server.WaitAssertion(() =>
         {
             ConvoyCrew(deck, "WGCrewPilot", "boarded");
-            attacker = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
+            attacker = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
             Server.System<WGCrewSystem>().AnswerAttack(deck, "boarded", attacker);
             Assert.That(Server.System<WGCrewAlertSystem>().GetHostileShips(deck, "boarded"), Is.Empty, "Aboard the crew's own ship he has no vessel to blame.");
             Server.System<SharedTransformSystem>().SetCoordinates(attacker, new EntityCoordinates(other, new Vector2(2.5f)));
@@ -251,7 +251,7 @@ public sealed partial class WGCrewTest
         {
             var victim = ConvoyCrew(deck, "WGCrewDeckhand", "stripped", new Vector2(1.5f));
             var guard = ConvoyCrew(deck, "WGCrewMarine", "stripped", new Vector2(3.5f, 1.5f));
-            var thief = SEntMan.SpawnEntity("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
+            var thief = SEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(deck, new Vector2(2.5f)));
             var crew = Server.System<WGCrewSystem>();
             Assert.That(crew.HasGrudge(guard, thief), Is.False);
             Server.System<Content.Shared.Strip.SharedStrippableSystem>().GetStripTimeModifiers(thief, victim, null, TimeSpan.FromSeconds(1));
@@ -308,8 +308,8 @@ public sealed partial class WGCrewTest
         {
             for (var y = 1; y <= 2; y++)
             {
-                eastGuns.Add(SEntMan.SpawnEntity("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(8.5f, y + 0.5f))));
-                westGuns.Add(SEntMan.SpawnEntity("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(0.5f, y + 0.5f))));
+                eastGuns.Add(SEntMan.SpawnAttachedTo("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(8.5f, y + 0.5f))));
+                westGuns.Add(SEntMan.SpawnAttachedTo("WGTestCrewCannon", new EntityCoordinates(deck, new Vector2(0.5f, y + 0.5f))));
             }
 
             SEntMan.EnsureComponent<ShuttleComponent>(deck);

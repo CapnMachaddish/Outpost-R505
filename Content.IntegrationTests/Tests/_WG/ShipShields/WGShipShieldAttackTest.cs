@@ -60,16 +60,16 @@ public sealed class WGShipShieldAttackTest
             transforms.SetWorldPosition(attacker.Owner, new Vector2(-20f, 0f));
             var launch = new EntityCoordinates(attacker.Owner, new Vector2(0.5f, 0.5f));
             entities.System<SharedMapSystem>().SetTile(attacker.Owner, attacker.Comp, launch, map.Tile.Tile);
-            var externalGun = entities.SpawnEntity(null, launch);
-            var externalShooter = entities.SpawnEntity(null, launch.Offset(new Vector2(0.25f, 0f)));
+            var externalGun = entities.SpawnAttachedTo(null, launch);
+            var externalShooter = entities.SpawnAttachedTo(null, launch.Offset(new Vector2(0.25f, 0f)));
             Assert.That(entities.GetComponent<TransformComponent>(externalGun).GridUid, Is.EqualTo(attacker.Owner));
             Assert.That(entities.GetComponent<TransformComponent>(externalShooter).GridUid, Is.EqualTo(attacker.Owner));
-            var ownGun = entities.SpawnEntity(null, map.GridCoords);
+            var ownGun = entities.SpawnAttachedTo(null, map.GridCoords);
             server.ResolveDependency<IConsoleHost>().ExecuteCommand($"shieldentity {map.Grid.Owner}");
             var shield = entities.GetComponent<ShipShieldedComponent>(map.Grid.Owner).Shield;
             if (withEmitter)
             {
-                var source = entities.SpawnEntity(null, map.GridCoords);
+                var source = entities.SpawnAttachedTo(null, map.GridCoords);
                 var emitter = entities.EnsureComponent<ShipShieldEmitterComponent>(source);
                 emitter.Shield = shield;
                 emitter.Shielded = map.Grid.Owner;
@@ -130,7 +130,7 @@ public sealed class WGShipShieldAttackTest
 
             EntityUid SpawnRound()
             {
-                var round = entities.SpawnEntity("BulletDebugZoom", contact);
+                var round = entities.SpawnAttachedTo("BulletDebugZoom", contact);
                 entities.EnsureComponent<ShipWeaponProjectileComponent>(round);
                 var projectile = entities.GetComponent<ProjectileComponent>(round);
                 projectile.Weapon = externalGun;
@@ -178,10 +178,10 @@ public sealed class WGShipShieldAttackTest
             transforms.SetWorldPosition(attacker.Owner, transforms.ToMapCoordinates(outside).Position - new Vector2(0.5f, 0.5f));
             var launch = new EntityCoordinates(attacker.Owner, new Vector2(0.5f, 0.5f));
             entities.System<SharedMapSystem>().SetTile(attacker.Owner, attacker.Comp, launch, map.Tile.Tile);
-            var gun = entities.SpawnEntity(null, launch);
-            var shooter = entities.SpawnEntity(null, launch.Offset(new Vector2(0.25f, 0f)));
-            var wall = entities.SpawnEntity("WallSolid", new EntityCoordinates(map.Grid.Owner, center));
-            var beam = entities.SpawnEntity(null, outside);
+            var gun = entities.SpawnAttachedTo(null, launch);
+            var shooter = entities.SpawnAttachedTo(null, launch.Offset(new Vector2(0.25f, 0f)));
+            var wall = entities.SpawnAttachedTo("WallSolid", new EntityCoordinates(map.Grid.Owner, center));
+            var beam = entities.SpawnAttachedTo(null, outside);
             if (piercing)
             {
                 var ray = entities.EnsureComponent<HitscanMultiRaycastComponent>(beam);
@@ -226,7 +226,7 @@ public sealed class WGShipShieldAttackTest
             Assert.That(attacks, Has.Count.EqualTo(1), "Probes, zero strength, and zero damage cannot report attacks.");
 
             var inside = new EntityCoordinates(map.Grid.Owner, center + new Vector2(2f, 0f));
-            var ownGun = entities.SpawnEntity(null, inside);
+            var ownGun = entities.SpawnAttachedTo(null, inside);
             Fire(inside, ownGun, null);
             Assert.That(attacks, Has.Count.EqualTo(1), "Outgoing fire must not alert its own ship.");
             Assert.That(shields.SetWolfgateShieldShunt(map.Grid.Owner, 0f, 1f, MathF.PI / 2f), Is.True);

@@ -202,7 +202,7 @@ public sealed class CavernWildlifeTest
             for (var x = -1; x <= 1; x++)
             for (var y = -1; y <= 1; y++)
             {
-                var enumerator = maps.GetAnchoredEntitiesEnumerator(world.Ground, grid, tile + new Vector2i(x, y));
+                var enumerator = maps.GetAnchoredEntities(world.Ground, grid, tile + new Vector2i(x, y));
                 while (enumerator.MoveNext(out var uid))
                     anchored.Add(uid.Value);
             }
@@ -215,7 +215,7 @@ public sealed class CavernWildlifeTest
                 cleared.Add(tile + new Vector2i(x, y));
             server.System<BiomeSystem>().WgUnpinTiles((world.Ground, entMan.GetComponent<BiomeComponent>(world.Ground)), cleared);
 
-            mob = entMan.SpawnEntity(MobProto, new EntityCoordinates(world.Ground, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
+            mob = entMan.SpawnAttachedTo(MobProto, new EntityCoordinates(world.Ground, new Vector2(tile.X + 0.5f, tile.Y + 0.5f)));
 
             if (!wildlife)
                 return;

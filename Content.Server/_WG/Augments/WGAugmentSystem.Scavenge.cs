@@ -24,7 +24,7 @@ public sealed partial class WGAugmentSystem
         var coords = Transform(ent).Coordinates;
         foreach (var proto in _entityTable.GetSpawns(ent.Comp.Table))
         {
-            MarkLoot(Spawn(proto, coords));
+            MarkLoot(SpawnAttachedTo(proto, coords));
         }
 
         QueueDel(ent);

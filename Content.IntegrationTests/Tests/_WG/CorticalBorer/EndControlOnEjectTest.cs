@@ -159,12 +159,12 @@ public sealed class EndControlOnEjectTest
     {
         var mindSys = entMan.System<SharedMindSystem>();
 
-        var host = entMan.SpawnEntity(HostProto, coords);
+        var host = entMan.SpawnAttachedTo(HostProto, coords);
         var hostMind = mindSys.CreateMind(player.UserId).Owner;
         mindSys.TransferTo(hostMind, host);
         Assert.That(player.AttachedEntity, Is.EqualTo(host), "The player didn't get the host's body.");
 
-        var borer = entMan.SpawnEntity(BorerProto, coords);
+        var borer = entMan.SpawnAttachedTo(BorerProto, coords);
         var borerMind = mindSys.CreateMind(null).Owner;
         mindSys.TransferTo(borerMind, borer);
 
@@ -186,7 +186,7 @@ public sealed class EndControlOnEjectTest
         Assert.That(surgery, Is.Not.Null, $"{Surgery} has no singleton.");
         Assert.That(step, Is.Not.Null, $"{RemovalStep} has no singleton.");
 
-        var surgeon = entMan.SpawnEntity(HostProto, coords);
+        var surgeon = entMan.SpawnAttachedTo(HostProto, coords);
         var head = entMan.System<SharedBodySystem>().GetBodyChildrenOfType(host, BodyPartType.Head).First().Id;
 
         var ev = new SurgeryStepEvent(surgeon, host, head, new List<EntityUid>(), surgery!.Value);

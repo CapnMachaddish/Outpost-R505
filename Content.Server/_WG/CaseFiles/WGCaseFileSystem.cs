@@ -22,7 +22,7 @@ namespace Content.Server._WG.CaseFiles;
 /// Each round's files are saved under the server's data folder as they change; at round end they become read-only
 /// archives that can still be opened and pasted from.
 /// </summary>
-public sealed class WGCaseFileSystem : EntitySystem
+public sealed partial class WGCaseFileSystem : EntitySystem
 {
     [Dependency] private IAdminManager _admins = default!;
     [Dependency] private IAdminLogManager _adminLogs = default!;

@@ -210,7 +210,7 @@ public sealed class VerdaLifeTest
             var coords = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
             foreach (var id in mobIds.Concat(otherIds).Distinct())
             {
-                var uid = entMan.SpawnEntity(id, coords);
+                var uid = entMan.SpawnAttachedTo(id, coords);
                 if (mobIds.Contains(id))
                     Assert.That(entMan.HasComponent<MobStateComponent>(uid), Is.True, $"{id} is rolled as an animal but is not a mob.");
             }
@@ -238,9 +238,9 @@ public sealed class VerdaLifeTest
             for (var x = -8; x <= 8; x++)
             for (var y = -8; y <= 8; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
-            plantUid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            plantUid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
             for (var i = 0; i < distances.Length; i++)
-                mobs[i] = entMan.SpawnEntity(mobProto, new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
+                mobs[i] = entMan.SpawnAttachedTo(mobProto, new EntityCoordinates(map.Grid.Owner, 0.5f + distances[i], 0.5f));
         });
         return (plantUid, mobs);
     }
@@ -256,7 +256,7 @@ public sealed class VerdaLifeTest
         var entMan = server.EntMan;
         var (plant, mobs) = await Rig(pair, "WGVerdaPlantBramble", "MobHuman", 0.9f, 5f);
         EntityUid deer = default;
-        await server.WaitPost(() => deer = entMan.SpawnEntity("WGMobVerdaDeer", new EntityCoordinates(entMan.GetComponent<TransformComponent>(plant).ParentUid, -0.6f, 0.5f)));
+        await server.WaitPost(() => deer = entMan.SpawnAttachedTo("WGMobVerdaDeer", new EntityCoordinates(entMan.GetComponent<TransformComponent>(plant).ParentUid, -0.6f, 0.5f)));
         await pair.RunSeconds(1.5f);
 
         await server.WaitAssertion(() =>
@@ -304,7 +304,7 @@ public sealed class VerdaLifeTest
         var entMan = server.EntMan;
         var map = await pair.CreateTestMap();
         EntityUid uid = default;
-        await server.WaitPost(() => uid = entMan.SpawnEntity(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
+        await server.WaitPost(() => uid = entMan.SpawnAttachedTo(plant, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f)));
 
         int Count() => entMan.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == produce);
         await server.WaitAssertion(() =>
@@ -343,7 +343,7 @@ public sealed class VerdaLifeTest
             foreach (var (id, reagent) in new[] { ("WGVerdaLotusBlossom", "Tricordrazine"), ("WGVerdaShoreSage", "Bicaridine"),
                          ("WGVerdaGlowroot", "Uranium"), ("WGFoodSoupVerdaMushroom", "Nutriment") })
             {
-                var uid = entMan.SpawnEntity(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+                var uid = entMan.SpawnAttachedTo(id, new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
                 Assert.That(solutions.TryGetSolution(uid, "food", out _, out var food), Is.True, $"{id} has no food solution.");
                 Assert.That(food!.GetTotalPrototypeQuantity(reagent), Is.GreaterThan(FixedPoint2.Zero), $"{id} holds no {reagent}.");
             }
@@ -370,8 +370,8 @@ public sealed class VerdaLifeTest
             for (var y = -12; y <= 12; y++)
                 maps.SetTile(map.Grid.Owner, map.Grid.Comp, new Vector2i(x, y), new Tile(plating));
             maps.SetAmbientLight(map.MapId, Color.White);
-            person = entMan.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
-            deer = entMan.SpawnEntity("WGMobVerdaDeer", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
+            person = entMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f));
+            deer = entMan.SpawnAttachedTo("WGMobVerdaDeer", new EntityCoordinates(map.Grid.Owner, 4.5f, 0.5f));
         });
         var xforms = server.System<SharedTransformSystem>();
         var start = Vector2.Zero;

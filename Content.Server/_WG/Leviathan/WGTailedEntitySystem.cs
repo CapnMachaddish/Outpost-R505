@@ -7,7 +7,7 @@ namespace Content.Server._WG.Leviathan;
 /// Drags each tail along behind its head like a chain: every segment keeps its spacing from the one ahead, so the
 /// body follows the path the head took. Server-side only; the segments are visuals and collide with nothing.
 /// </summary>
-public sealed class WGTailedEntitySystem : EntitySystem
+public sealed partial class WGTailedEntitySystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -68,7 +68,7 @@ public sealed class WGTailedEntitySystem : EntitySystem
         var back = -rotation.ToWorldVec();
         for (var i = 1; i <= tail.Amount; i++)
         {
-            var segment = Spawn(tail.Prototype, new EntityCoordinates(map, head + back * tail.Spacing * i));
+            var segment = SpawnAttachedTo(tail.Prototype, new EntityCoordinates(map, head + back * tail.Spacing * i));
             _transform.SetWorldRotation(segment, rotation);
             tail.Segments.Add(segment);
         }

@@ -5,6 +5,7 @@ using Robust.Shared.Map;
 namespace Content.Server._WG.Numob;
 
 /// <summary>A hostile some member of a squad or hive has seen.</summary>
+[Virtual]
 public class MobGroupHostile
 {
     /// <summary>Where a member last saw it.</summary>

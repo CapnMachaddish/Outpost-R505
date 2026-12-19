@@ -12,7 +12,7 @@ namespace Content.Server._WG.Numob;
 /// takes payment, a mercenary is hired, a beast eats. Numob answers it for a mob with <see cref="MobTameComponent"/>:
 /// it eats food it likes and leaves the feeder be for a while.
 /// </summary>
-public sealed class MobOfferSystem : EntitySystem
+public sealed partial class MobOfferSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;

@@ -34,8 +34,8 @@ public sealed class XenoMeleeDamageTest
             for (var y = -1; y <= 1; y++)
                 maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
 
-            target = entities.SpawnEntity(targetProto, new EntityCoordinates(map.Grid, 1.5f, 0.5f));
-            xeno = entities.SpawnEntity(xenoProto, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
+            target = entities.SpawnAttachedTo(targetProto, new EntityCoordinates(map.Grid, 1.5f, 0.5f));
+            xeno = entities.SpawnAttachedTo(xenoProto, new EntityCoordinates(map.Grid, 0.5f, 0.5f));
             if (bolt)
             {
                 // bolting needs power; without a receiver the door counts as powered

@@ -244,7 +244,7 @@ public sealed partial class WGArtAppSystem : EntitySystem
         if (_canvas.SpawnPrint(entry, pixels, coordinates) is not { } print)
             return;
 
-        var parcel = Spawn(Parcel, coordinates);
+        var parcel = SpawnAttachedTo(Parcel, coordinates);
         var contents = _container.EnsureContainer<Container>(parcel, "contents");
         _container.Insert(print, contents);
         _mail.SetupMail(parcel, sectorMail!, recipient!.Value);

@@ -28,13 +28,13 @@ public sealed class WGChassisSpeechTest
         await server.WaitAssertion(() =>
         {
             var prototype = server.ProtoMan.Index(Ipc);
-            Assert.That(prototype.TryGetComponent<DamagedSiliconAccentComponent>(out var accent, factory), Is.True);
-            Assert.That(prototype.TryGetComponent<BloodstreamComponent>(out var blood, factory), Is.True);
+            Assert.That(prototype.TryComp<DamagedSiliconAccentComponent>(out var accent, factory), Is.True);
+            Assert.That(prototype.TryComp<BloodstreamComponent>(out var blood, factory), Is.True);
             Assert.That(blood!.BloodlossThreshold, Is.EqualTo(0.5f).Within(1e-4), "Low fluid stutters above the Downed line.");
 
             Assert.That(accent!.DamageAtStartCorruption, Is.GreaterThan(FixedPoint2.Zero), "Any scratch garbles an IPC again.");
 
-            var speaker = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var speaker = entities.Spawn(null, MapCoordinates.Nullspace);
             var comp = entities.AddComponent<DamagedSiliconAccentComponent>(speaker);
             comp.DamageAtStartCorruption = accent.DamageAtStartCorruption;
             comp.DamageAtMaxCorruption = accent.DamageAtMaxCorruption;

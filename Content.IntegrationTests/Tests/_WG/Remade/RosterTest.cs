@@ -66,7 +66,7 @@ public sealed class RosterTest
             var x = -8;
             foreach (var id in All)
             {
-                mobs[id] = entMan.SpawnEntity(id, WGRemadeDirectorTest.At(map, x, 3));
+                mobs[id] = entMan.SpawnAttachedTo(id, WGRemadeDirectorTest.At(map, x, 3));
                 x += 3;
             }
         });
@@ -145,7 +145,7 @@ public sealed class RosterTest
             await server.WaitPost(() =>
             {
                 crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-                mob = entMan.SpawnEntity(id, WGRemadeDirectorTest.At(map, 9, 0));
+                mob = entMan.SpawnAttachedTo(id, WGRemadeDirectorTest.At(map, 9, 0));
                 // Start the hunt before an idle wander can take the mob out of sight.
                 entMan.System<WGAbilitySystem>().KeepTarget(mob, crewman);
             });
@@ -185,7 +185,7 @@ public sealed class RosterTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            exploder = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
+            exploder = entMan.SpawnAttachedTo(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
             // Start the hunt before an idle wander can take it out of sight.
             entMan.System<WGAbilitySystem>().KeepTarget(exploder, crewman);
         });
@@ -224,7 +224,7 @@ public sealed class RosterTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            exploder = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
+            exploder = entMan.SpawnAttachedTo(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
             Assert.That(entMan.System<WGRemadeLimbsSystem>().TrySever(exploder, "l_arm"), Is.True);
             // Start the hunt before an idle wander can take it out of sight.
             entMan.System<WGAbilitySystem>().KeepTarget(exploder, crewman);
@@ -263,13 +263,13 @@ public sealed class RosterTest
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
-            var shooter = entMan.SpawnEntity("MobCarp", WGRemadeDirectorTest.At(map, 9, 0));
-            shot = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, 0, 0));
-            bystander = entMan.SpawnEntity("MobCarp", WGRemadeDirectorTest.At(map, 1, 1));
+            var shooter = entMan.SpawnAttachedTo("MobCarp", WGRemadeDirectorTest.At(map, 9, 0));
+            shot = entMan.SpawnAttachedTo(Exploder, WGRemadeDirectorTest.At(map, 0, 0));
+            bystander = entMan.SpawnAttachedTo("MobCarp", WGRemadeDirectorTest.At(map, 1, 1));
             LimbsTest.Hit(pair, shot, "Piercing", 40, TargetBodyPart.LeftArm, shooter);
 
-            var near = entMan.SpawnEntity("MobCarp", WGRemadeDirectorTest.At(map, -10, -9));
-            cut = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, -10, -10));
+            var near = entMan.SpawnAttachedTo("MobCarp", WGRemadeDirectorTest.At(map, -10, -9));
+            cut = entMan.SpawnAttachedTo(Exploder, WGRemadeDirectorTest.At(map, -10, -10));
             LimbsTest.Hit(pair, cut, "Slash", 40, TargetBodyPart.LeftArm, near);
             Assert.That(entMan.GetComponent<WGRemadeLimbsComponent>(cut).Severed, Does.Contain("l_arm"), "the cut didn't take the pustule off.");
             // Only the cut was wanted of it: left beside the exploder, it can bite it to death before the check.
@@ -300,11 +300,11 @@ public sealed class RosterTest
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
-            var shooter = entMan.SpawnEntity("MobCarp", WGRemadeDirectorTest.At(map, 12, 0));
+            var shooter = entMan.SpawnAttachedTo("MobCarp", WGRemadeDirectorTest.At(map, 12, 0));
             // Held in place: awake, they would set off after the shooter and break up the row before the blast reached them.
             for (var i = 0; i < 5; i++)
             {
-                row.Add(entMan.SpawnEntity(i % 2 == 0 ? Exploder : ExploderEnhanced, WGRemadeDirectorTest.At(map, i, 0)));
+                row.Add(entMan.SpawnAttachedTo(i % 2 == 0 ? Exploder : ExploderEnhanced, WGRemadeDirectorTest.At(map, i, 0)));
                 server.System<SharedPhysicsSystem>().SetBodyType(row[^1], BodyType.Static);
             }
 
@@ -337,7 +337,7 @@ public sealed class RosterTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            exploder = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
+            exploder = entMan.SpawnAttachedTo(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
             // Start the hunt before an idle wander can take it out of sight.
             entMan.System<WGAbilitySystem>().KeepTarget(exploder, crewman);
         });
@@ -378,7 +378,7 @@ public sealed class RosterTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             for (var i = 0; i < 4; i++)
-                horde.Add(entMan.SpawnEntity(i == 3 ? ExploderEnhanced : Exploder, WGRemadeDirectorTest.At(map, 10, i * 2 - 3)));
+                horde.Add(entMan.SpawnAttachedTo(i == 3 ? ExploderEnhanced : Exploder, WGRemadeDirectorTest.At(map, 10, i * 2 - 3)));
         });
 
         bool Went(EntityUid uid) => entMan.Deleted(uid) || entMan.GetComponent<WGRemadeExploderComponent>(uid).Detonated;
@@ -410,7 +410,7 @@ public sealed class RosterTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            leaper = entMan.SpawnEntity(Leaper, WGRemadeDirectorTest.At(map, 10, 0));
+            leaper = entMan.SpawnAttachedTo(Leaper, WGRemadeDirectorTest.At(map, 10, 0));
             // Start in leap range, before a stroll takes it out of it or close enough to bite.
             abilities.KeepTarget(leaper, crewman);
         });
@@ -430,7 +430,7 @@ public sealed class RosterTest
             entMan.DeleteEntity(leaper);
             entMan.DeleteEntity(crewman);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            maimed = entMan.SpawnEntity(Leaper, WGRemadeDirectorTest.At(map, 7, 0));
+            maimed = entMan.SpawnAttachedTo(Leaper, WGRemadeDirectorTest.At(map, 7, 0));
             var limbs = entMan.System<WGRemadeLimbsSystem>();
             Assert.That(limbs.TrySever(maimed, "l_leg"), Is.True);
             Assert.That(limbs.TrySever(maimed, "r_leg"), Is.True);
@@ -470,7 +470,7 @@ public sealed class RosterTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            far = entMan.SpawnEntity(Spitter, WGRemadeDirectorTest.At(map, 10, 0));
+            far = entMan.SpawnAttachedTo(Spitter, WGRemadeDirectorTest.At(map, 10, 0));
             // Start in range of its long spit, before a stroll takes it elsewhere.
             abilities.KeepTarget(far, crewman);
         });
@@ -495,7 +495,7 @@ public sealed class RosterTest
             entMan.DeleteEntity(far);
             entMan.DeleteEntity(crewman);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            close = entMan.SpawnEntity(Spitter, WGRemadeDirectorTest.At(map, 2, 0));
+            close = entMan.SpawnAttachedTo(Spitter, WGRemadeDirectorTest.At(map, 2, 0));
         });
 
         await WGRemadeDirectorTest.RunUntil(pair, () => Distance(transforms, close, crewman) > 4.5f, 30);
@@ -526,8 +526,8 @@ public sealed class RosterTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             // Far off and out of sight, but alive, so the puker's AI stays awake.
             WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, -20, -20));
-            victim = entMan.SpawnEntity("MobHuman", WGRemadeDirectorTest.At(map, 0, 0));
-            puker = entMan.SpawnEntity(Puker, WGRemadeDirectorTest.At(map, 4, 0));
+            victim = entMan.SpawnAttachedTo("MobHuman", WGRemadeDirectorTest.At(map, 0, 0));
+            puker = entMan.SpawnAttachedTo(Puker, WGRemadeDirectorTest.At(map, 4, 0));
             // Vomit while the victim is up: a human passes out in this vacuum, which can come before the puker notices them.
             abilities.KeepTarget(puker, victim);
         });
@@ -565,7 +565,7 @@ public sealed class RosterTest
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
-            lurker = entMan.SpawnEntity(Lurker, WGRemadeDirectorTest.At(map, 11, 0));
+            lurker = entMan.SpawnAttachedTo(Lurker, WGRemadeDirectorTest.At(map, 11, 0));
             Assert.That(shell.IsOpen(lurker), Is.False, "it spawned with its shell open.");
             // Start in range of its spines, before a stroll takes it elsewhere.
             abilities.KeepTarget(lurker, crewman);
@@ -611,7 +611,7 @@ public sealed class RosterTest
 
         await server.WaitPost(() =>
         {
-            var lurker = entMan.SpawnEntity(Lurker, map.GridCoords);
+            var lurker = entMan.SpawnAttachedTo(Lurker, map.GridCoords);
             var limbs = entMan.GetComponent<WGRemadeLimbsComponent>(lurker);
             var spines = new[] { "tentacle_1", "tentacle_2", "tentacle_3" };
 
@@ -652,12 +652,12 @@ public sealed class RosterTest
             {
                 Assert.That(protos.HasIndex<EntityPrototype>(mob.Entity.Id), Is.True, $"{mob.ID} names {mob.Entity}, which doesn't exist.");
                 Assert.That(mob.Cost, Is.GreaterThan(0f), $"{mob.ID} costs nothing.");
-                var spawned = entMan.SpawnEntity(mob.Entity, map.GridCoords);
+                var spawned = entMan.SpawnAttachedTo(mob.Entity, map.GridCoords);
                 Assert.That(entMan.HasComponent<WGRemadeLimbsComponent>(spawned), Is.True, $"{mob.ID} has no limbs.");
                 entMan.DeleteEntity(spawned);
             }
 
-            var corpse = entMan.SpawnEntity("MobHuman", map.GridCoords);
+            var corpse = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             entMan.System<MobStateSystem>().ChangeMobState(corpse, MobState.Dead);
             var risen = new HashSet<string>();
             for (var i = 0; i < 4000; i++)

@@ -32,16 +32,16 @@ public sealed class NarcoticRefusalTest
                 entMan.AddComponent<WGRefusesNarcoticsComponent>(map.Grid.Owner);
 
             var pad = new EntityCoordinates(map.Grid.Owner, 0.5f, 0.5f);
-            var pallet = entMan.SpawnEntity("CargoPalletSell", pad);
+            var pallet = entMan.SpawnAttachedTo("CargoPalletSell", pad);
             var xform = entMan.GetComponent<TransformComponent>(pallet);
             if (!xform.Anchored)
                 entMan.System<SharedTransformSystem>().AnchorEntity((pallet, xform));
-            var console = entMan.SpawnEntity("ComputerPalletConsole", pad);
+            var console = entMan.SpawnAttachedTo("ComputerPalletConsole", pad);
 
-            var loose = entMan.SpawnEntity("WGBaggieCocaine", pad);
-            var packed = entMan.SpawnEntity("CrateGenericSteel", pad);
-            Assert.That(storage.Insert(entMan.SpawnEntity("WGBaggieCocaine", pad), packed), "The crate should take the baggie.");
-            var clean = entMan.SpawnEntity("CrateGenericSteel", pad);
+            var loose = entMan.SpawnAttachedTo("WGBaggieCocaine", pad);
+            var packed = entMan.SpawnAttachedTo("CrateGenericSteel", pad);
+            Assert.That(storage.Insert(entMan.SpawnAttachedTo("WGBaggieCocaine", pad), packed), "The crate should take the baggie.");
+            var clean = entMan.SpawnAttachedTo("CrateGenericSteel", pad);
 
             entMan.EventBus.RaiseLocalEvent(console, new CargoPalletSellMessage());
 

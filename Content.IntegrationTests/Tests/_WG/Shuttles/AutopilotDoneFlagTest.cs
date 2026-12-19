@@ -35,8 +35,8 @@ public sealed class AutopilotDoneFlagTest
             op.Initialize(entMan.EntitySysManager);
 
             // Two helms: each SteeringDoneEvent plays the arrival cue at the helm it was raised on.
-            var firstHelm = entMan.SpawnEntity("ComputerShuttle", new MapCoordinates(0, 0, map.MapId));
-            var secondHelm = entMan.SpawnEntity("ComputerShuttle", new MapCoordinates(20, 0, map.MapId));
+            var firstHelm = entMan.Spawn("ComputerShuttle", new MapCoordinates(0, 0, map.MapId));
+            var secondHelm = entMan.Spawn("ComputerShuttle", new MapCoordinates(20, 0, map.MapId));
             int Cues(EntityUid helm)
             {
                 var count = 0;

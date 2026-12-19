@@ -41,8 +41,8 @@ public sealed class XenoCoreTest
 
         await server.WaitAssertion(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var larva = entities.SpawnEntity("CMXenoLarva", map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var larva = entities.SpawnAttachedTo("CMXenoLarva", map.GridCoords);
             hives.SetHive(larva, hive);
 
             Assert.That(entities.HasComponent<XenoComponent>(larva), "A larva is a xeno.");
@@ -68,14 +68,14 @@ public sealed class XenoCoreTest
         EntityUid offWeeds = default;
         await server.WaitPost(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var weeds = entities.SpawnEntity("XenoWeeds", map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var weeds = entities.SpawnAttachedTo("XenoWeeds", map.GridCoords);
             hives.SetHive(weeds, hive);
 
-            onWeeds = entities.SpawnEntity("WGTestXenoLarvaWeedPlasma", map.GridCoords);
+            onWeeds = entities.SpawnAttachedTo("WGTestXenoLarvaWeedPlasma", map.GridCoords);
             hives.SetHive(onWeeds, hive);
 
-            offWeeds = entities.SpawnEntity("WGTestXenoLarvaWeedPlasma", new MapCoordinates(map.MapCoords.Position + new Vector2(20, 20), map.MapId));
+            offWeeds = entities.Spawn("WGTestXenoLarvaWeedPlasma", new MapCoordinates(map.MapCoords.Position + new Vector2(20, 20), map.MapId));
             hives.SetHive(offWeeds, hive);
         });
 
@@ -103,7 +103,7 @@ public sealed class XenoCoreTest
         var map = await pair.CreateTestMap();
 
         EntityUid larva = default;
-        await server.WaitPost(() => larva = entities.SpawnEntity("CMXenoLarva", map.GridCoords));
+        await server.WaitPost(() => larva = entities.SpawnAttachedTo("CMXenoLarva", map.GridCoords));
         await pair.RunTicksSync(5);
 
         await server.WaitAssertion(() =>

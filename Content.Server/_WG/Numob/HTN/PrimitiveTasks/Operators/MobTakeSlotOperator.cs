@@ -4,6 +4,7 @@ namespace Content.Server._WG.Numob.HTN.PrimitiveTasks.Operators;
 
 /// <summary>Reserve an attack slot on the visible target.</summary>
 [NumobRequires]
+[Virtual]
 public partial class MobTakeSlotOperator : MobOperator
 {
     [Dependency] protected IEntityManager EntManager = default!;

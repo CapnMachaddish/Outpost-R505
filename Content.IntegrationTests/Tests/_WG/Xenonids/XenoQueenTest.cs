@@ -28,18 +28,18 @@ public sealed class XenoQueenTest
 
         await server.WaitAssertion(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            var queen = entities.SpawnEntity("CMXenoQueen", map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            var queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
             hives.SetHive(queen, hive);
 
             Assert.That(entities.HasComponent<XenoComponent>(queen), "A queen is a xeno.");
             Assert.That(entities.GetComponent<HiveComponent>(hive).CurrentQueen, Is.EqualTo(queen), "The queen should be the hive's queen.");
             Assert.That(entities.HasComponent<PressureImmunityComponent>(queen), "Pressure doesn't hurt the queen.");
             Assert.That(entities.GetComponent<MovedByPressureComponent>(queen).Enabled, Is.False, "Pressure doesn't throw the queen.");
-            var king = entities.SpawnEntity("RMCXenoKing", map.GridCoords);
+            var king = entities.SpawnAttachedTo("RMCXenoKing", map.GridCoords);
             Assert.That(entities.HasComponent<PressureImmunityComponent>(king), "Pressure doesn't hurt the king.");
             Assert.That(entities.GetComponent<MovedByPressureComponent>(king).Enabled, Is.False, "Pressure doesn't throw the king.");
-            var drone = entities.SpawnEntity("CMXenoDrone", map.GridCoords);
+            var drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
             Assert.That(entities.HasComponent<PressureImmunityComponent>(drone), Is.False, "Other castes keep RMC's pressure rules.");
         });
 
@@ -59,7 +59,7 @@ public sealed class XenoQueenTest
         {
             foreach (var id in new[] { "RMCXenoKing", "CMXenoHivelord", "CMXenoCarrier", "CMXenoHivelordDesigner", "RMCXenoCarrierEggsac" })
             {
-                var ent = entities.SpawnEntity(id, map.GridCoords);
+                var ent = entities.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(entities.HasComponent<XenoComponent>(ent), $"{id} should be a xeno.");
             }
         });
@@ -80,8 +80,8 @@ public sealed class XenoQueenTest
         EntityUid queen = default;
         await server.WaitPost(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            queen = entities.SpawnEntity("CMXenoQueen", map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
             hives.SetHive(queen, hive);
 
             // Maturing normally grants these.
@@ -122,8 +122,8 @@ public sealed class XenoQueenTest
         EntityUid queen = default;
         await server.WaitPost(() =>
         {
-            var hive = entities.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
-            queen = entities.SpawnEntity("CMXenoQueen", map.GridCoords);
+            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
+            queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
             hives.SetHive(queen, hive);
         });
 

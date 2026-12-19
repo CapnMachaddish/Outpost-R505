@@ -185,7 +185,7 @@ public sealed partial class WGCargoBulkOrderSystem
     {
         var settings = Bulk(order.Vendor);
         var coords = _map.GridTileToLocal(order.ZoneGrid, gridComp, tile);
-        var crate = Spawn(order.Goods[order.Delivered], coords);
+        var crate = SpawnAttachedTo(order.Goods[order.Delivered], coords);
 
         // The shelf already lost this crate when the order was paid for. The marker must exist before
         // MarkAsPurchased adds VendingMachinePurchaseComponent: its ComponentStartup hook (OnPurchased) only skips the
@@ -193,7 +193,7 @@ public sealed partial class WGCargoBulkOrderSystem
         EnsureComp<WGBulkPurchasedComponent>(crate);
         _purchase.MarkAsPurchased(crate, order.Vendor, order.Prices[order.Delivered]);
 
-        Spawn(settings.TeleportEffect, coords);
+        SpawnAttachedTo(settings.TeleportEffect, coords);
         _audio.PlayPvs(settings.TeleportSound, coords, AudioParams.Default.WithVolume(ArrivalVolume));
 
         // One crate per interval per vendor, not per order. The gate advances only when a crate actually lands.

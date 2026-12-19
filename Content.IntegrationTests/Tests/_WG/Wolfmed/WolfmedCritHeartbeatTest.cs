@@ -45,7 +45,7 @@ public sealed class WolfmedCritHeartbeatTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            body = sEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = sEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             var mind = mindSys.CreateMind(session.UserId).Owner;
             mindSys.TransferTo(mind, body);
         });
@@ -86,7 +86,7 @@ public sealed class WolfmedCritHeartbeatTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            human = sEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            human = sEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, human);
 
             // 100 on the torso and 100 on the head: 200 summed, past the 189 faint line.
@@ -115,7 +115,7 @@ public sealed class WolfmedCritHeartbeatTest
         EntityUid ipc = default;
         await server.WaitPost(() =>
         {
-            ipc = sEntMan.SpawnEntity("MobIPC", map.GridCoords);
+            ipc = sEntMan.SpawnAttachedTo("MobIPC", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, ipc);
         });
         await pair.RunTicksSync(30);
@@ -153,7 +153,7 @@ public sealed class WolfmedCritHeartbeatTest
         await server.WaitPost(() =>
         {
             mindSys.WipeMind(session.ContentData()?.Mind);
-            body = sEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            body = sEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
             mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, body);
         });
         await pair.RunTicksSync(30);

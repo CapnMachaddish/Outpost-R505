@@ -51,7 +51,7 @@ public sealed class WGCrewMedicTest
 
             var medic = entMan.System<WGCrewSystem>().SpawnCrewman(role, map.GridCoords, "medictest")!.Value;
             entMan.System<NPCSystem>().SleepNPC(medic, entMan.GetComponent<HTNComponent>(medic));
-            var patient = entMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
+            var patient = entMan.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
             scene = new Scene(pair, map.Grid.Owner, (medic, entMan.GetComponent<WGCrewMedicComponent>(medic)), patient,
                 map.GridCoords.Offset(new System.Numerics.Vector2(1, 1)));
         });
@@ -158,7 +158,7 @@ public sealed class WGCrewMedicTest
         EntityUid patient = default;
         await server.WaitPost(() =>
         {
-            patient = entMan.SpawnEntity("MobHuman", entMan.GetComponent<TransformComponent>(scene.Patient).Coordinates);
+            patient = entMan.SpawnAttachedTo("MobHuman", entMan.GetComponent<TransformComponent>(scene.Patient).Coordinates);
             mobs.ChangeMobState(patient, MobState.Critical);
             Assert.That(medics.NeedsTakingIn(scene.Medic, patient), Is.True, "Precondition: a downed patient goes to Medical.");
             medics.Assign(scene.Medic, patient);
@@ -182,7 +182,7 @@ public sealed class WGCrewMedicTest
         await server.WaitPost(() =>
         {
             medics.Release(scene.Medic);
-            body = entMan.SpawnEntity("MobHuman", scene.Corner);
+            body = entMan.SpawnAttachedTo("MobHuman", scene.Corner);
             entMan.EnsureComponent<UnrevivableComponent>(body);
             mobs.ChangeMobState(body, MobState.Dead);
             medics.Assign(scene.Medic, body);
@@ -242,7 +242,7 @@ public sealed class WGCrewMedicTest
         var mobs = entMan.System<MobStateSystem>();
         await server.WaitPost(() =>
         {
-            var body = entMan.SpawnEntity("MobHuman", scene.Corner);
+            var body = entMan.SpawnAttachedTo("MobHuman", scene.Corner);
             entMan.EnsureComponent<UnrevivableComponent>(body);
             mobs.ChangeMobState(body, MobState.Dead);
             Assert.That(medics.NeedsTakingIn(scene.Medic, body), Is.True, "Precondition: the body is for the morgue.");
@@ -275,7 +275,7 @@ public sealed class WGCrewMedicTest
         EntityUid bed = default;
         await scene.Pair.Server.WaitPost(() =>
         {
-            bed = entMan.SpawnEntity("MedicalBed", scene.Corner);
+            bed = entMan.SpawnAttachedTo("MedicalBed", scene.Corner);
             var torso = Part(entMan, scene.Patient, BodyPartType.Torso);
             Assert.That(entMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(scene.Patient, torso, Blunt(140)), Is.True);
             Assert.That(medics.NeedsTakingIn(scene.Medic, scene.Patient), Is.True, "Precondition: too hurt to patch up where they lie.");
@@ -301,7 +301,7 @@ public sealed class WGCrewMedicTest
         var medics = entMan.System<WGCrewMedicSystem>();
         await scene.Pair.Server.WaitPost(() =>
         {
-            var bed = entMan.SpawnEntity("MedicalBed", scene.Corner);
+            var bed = entMan.SpawnAttachedTo("MedicalBed", scene.Corner);
             var arm = Part(entMan, scene.Patient, BodyPartType.Arm, BodyPartSymmetry.Right);
             Assert.That(entMan.System<WoundDamageRoutingSystem>().TryApplyPartDamage(scene.Patient, arm, Blunt(15)), Is.True);
             entMan.System<SharedTransformSystem>().SetCoordinates(scene.Patient, scene.Corner);

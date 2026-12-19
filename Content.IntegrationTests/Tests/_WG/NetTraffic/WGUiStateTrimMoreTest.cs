@@ -47,8 +47,8 @@ public sealed class WGUiStateTrimMoreTest
 
         await server.WaitPost(() =>
         {
-            lathe = entMan.SpawnEntity(Lathe, map.GridCoords);
-            viewer = entMan.SpawnEntity(Viewer, map.GridCoords);
+            lathe = entMan.SpawnAttachedTo(Lathe, map.GridCoords);
+            viewer = entMan.SpawnAttachedTo(Viewer, map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -89,8 +89,8 @@ public sealed class WGUiStateTrimMoreTest
 
         await server.WaitPost(() =>
         {
-            timer = entMan.SpawnEntity(Timer, map.GridCoords);
-            viewer = entMan.SpawnEntity(Viewer, map.GridCoords);
+            timer = entMan.SpawnAttachedTo(Timer, map.GridCoords);
+            viewer = entMan.SpawnAttachedTo(Viewer, map.GridCoords);
         });
         await pair.RunTicksSync(2);
 
@@ -128,8 +128,8 @@ public sealed class WGUiStateTrimMoreTest
 
         await server.WaitPost(() =>
         {
-            monitor = entMan.SpawnEntity(Monitor, map.GridCoords);
-            viewer = entMan.SpawnEntity(Viewer, map.GridCoords);
+            monitor = entMan.SpawnAttachedTo(Monitor, map.GridCoords);
+            viewer = entMan.SpawnAttachedTo(Viewer, map.GridCoords);
             server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
         });
 
@@ -167,8 +167,8 @@ public sealed class WGUiStateTrimMoreTest
 
         await server.WaitPost(() =>
         {
-            chem = entMan.SpawnEntity(ChemMaster, map.GridCoords);
-            viewer = entMan.SpawnEntity(Viewer, map.GridCoords);
+            chem = entMan.SpawnAttachedTo(ChemMaster, map.GridCoords);
+            viewer = entMan.SpawnAttachedTo(Viewer, map.GridCoords);
         });
         await pair.RunTicksSync(5);
 
@@ -187,7 +187,7 @@ public sealed class WGUiStateTrimMoreTest
         var closed = entMan.GetComponent<UserInterfaceComponent>(chem).LastModifiedTick;
         await server.WaitAssertion(() =>
         {
-            var beaker = entMan.SpawnEntity(Beaker, map.GridCoords);
+            var beaker = entMan.SpawnAttachedTo(Beaker, map.GridCoords);
             Assert.That(slots.TryInsert(chem, SharedChemMaster.InputSlotName, beaker, null), "The beaker did not go in.");
         });
         await pair.RunTicksSync(2);

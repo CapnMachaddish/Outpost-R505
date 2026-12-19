@@ -17,7 +17,7 @@ namespace Content.Server._WG.Construction;
 /// Every other flatpack, such as one found or made with a flatpacker, keeps its normal price. Salvaged hardware keeps
 /// the drydock's own resale share.
 /// </summary>
-public sealed class WGFlatpackResaleSystem : EntitySystem
+public sealed partial class WGFlatpackResaleSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private StationSystem _station = default!;

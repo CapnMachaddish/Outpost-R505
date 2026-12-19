@@ -52,7 +52,7 @@ public sealed class GridCleanupOwnerTest
             var state = entMan.GetComponent<GridCleanupGridComponent>(ship);
             Assert.That(state.CleanupAccumulator, Is.GreaterThan(TimeSpan.Zero), "The wait should run with no owner about.");
 
-            var body = entMan.SpawnEntity(Mob, away.MapCoords);
+            var body = entMan.Spawn(Mob, away.MapCoords);
             server.PlayerMan.SetAttachedEntity(session, body);
             Assert.That(cleanup.WGShouldEntityCleanup(ship), Is.False);
             Assert.That(state.CleanupAccumulator, Is.EqualTo(TimeSpan.Zero), "An owner should start the wait over.");
@@ -92,7 +92,7 @@ public sealed class GridCleanupOwnerTest
             ship = CreateHull(entMan, map);
             entMan.AddComponent<ShuttleDeedComponent>(ship);
             entMan.AddComponent<ShipOwnershipComponent>(ship).OwnerUserId = session.UserId;
-            body = entMan.SpawnEntity(Mob, away.MapCoords);
+            body = entMan.Spawn(Mob, away.MapCoords);
             minds.TransferTo(minds.CreateMind(session.UserId), body);
         });
 

@@ -37,7 +37,7 @@ public sealed class WGFeedbackBatch1121ShipsTest
             var slots = entMan.System<ItemSlotsSystem>();
             Assert.That(slots.TryEject(console, ShipyardConsoleComponent.TargetIdCardSlotId, null, out var card), Is.True);
             entMan.DeleteEntity(card!.Value);
-            voucherUid = entMan.SpawnEntity("ShipVoucherFrontierIronMan", map.GridCoords);
+            voucherUid = entMan.SpawnAttachedTo("ShipVoucherFrontierIronMan", map.GridCoords);
             Assert.That(slots.TryInsert(console, ShipyardConsoleComponent.TargetIdCardSlotId, voucherUid, null), Is.True);
         });
         await pair.RunTicksSync(5);

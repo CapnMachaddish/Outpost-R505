@@ -20,9 +20,9 @@ public sealed class MessKitStowingTest
 
         await server.WaitPost(() =>
         {
-            suit = entMan.SpawnEntity("ClothingModsuitStandardPowerCell", map.GridCoords);
-            kit = entMan.SpawnEntity("WGMessKit", map.GridCoords);
-            other = entMan.SpawnEntity("WGMessKit", map.GridCoords);
+            suit = entMan.SpawnAttachedTo("ClothingModsuitStandardPowerCell", map.GridCoords);
+            kit = entMan.SpawnAttachedTo("WGMessKit", map.GridCoords);
+            other = entMan.SpawnAttachedTo("WGMessKit", map.GridCoords);
         });
         await server.WaitRunTicks(5);
 

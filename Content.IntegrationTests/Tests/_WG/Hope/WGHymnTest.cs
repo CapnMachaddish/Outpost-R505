@@ -24,10 +24,10 @@ public sealed class WGHymnTest
 
         await server.WaitAssertion(() =>
         {
-            var altar = entities.SpawnEntity("WGAltarSultan", map.GridCoords);
+            var altar = entities.SpawnAttachedTo("WGAltarSultan", map.GridCoords);
             var at = transform.GetWorldPosition(altar);
-            var near = entities.SpawnEntity("MobHuman", new MapCoordinates(at + new Vector2(3f, 0f), map.MapId));
-            var far = entities.SpawnEntity("MobHuman", new MapCoordinates(at + new Vector2(40f, 0f), map.MapId));
+            var near = entities.Spawn("MobHuman", new MapCoordinates(at + new Vector2(3f, 0f), map.MapId));
+            var far = entities.Spawn("MobHuman", new MapCoordinates(at + new Vector2(40f, 0f), map.MapId));
 
             hymns.Hear(near);
             hymns.Hear(far);

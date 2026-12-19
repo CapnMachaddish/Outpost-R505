@@ -54,7 +54,7 @@ public sealed class WGChassisPowerTest : WolfmedGameTest
         await Server.WaitAssertion(() =>
         {
             body = SpawnBody(kind, map.GridCoords);
-            user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            user = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
         });
 
         // A synth's starting cell is seated on its battery system's first update.
@@ -283,7 +283,7 @@ public sealed class WGChassisPowerTest : WolfmedGameTest
     private EntityUid SpawnBody(string kind, EntityCoordinates coords)
     {
         if (kind != SyntheticHuman)
-            return SEntMan.SpawnEntity(kind, coords);
+            return SEntMan.SpawnAttachedTo(kind, coords);
 
         var profile = HumanoidCharacterProfile.RandomWithSpecies("Human").WithBiotype(WGBiotype.Synthetic);
         return SEntMan.System<StationSpawningSystem>().SpawnPlayerMob(coords, job: null, profile, station: null);

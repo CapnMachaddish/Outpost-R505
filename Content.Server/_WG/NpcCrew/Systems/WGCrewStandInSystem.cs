@@ -15,7 +15,7 @@ namespace Content.Server._WG.NpcCrew.Systems;
 /// is a gunnery console), the fittest free hand aboard is given it and keeps it, whether or not the ship ever had the
 /// role. The shuttle console passes on through <see cref="WGCrewObjectiveSystem"/>.
 /// </summary>
-public sealed class WGCrewStandInSystem : EntitySystem
+public sealed partial class WGCrewStandInSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobCapabilitiesSystem _capabilities = default!;

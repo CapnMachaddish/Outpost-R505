@@ -34,7 +34,7 @@ public sealed partial class ShipShieldsSystem
             return;
         if (_wgShieldTails.Remove(grid, out var previous))
             TryQueueDel(previous);
-        var tail = Spawn(null, transform.Coordinates);
+        var tail = SpawnAttachedTo(null, transform.Coordinates);
         _transformSystem.SetWorldRotation(tail, _transformSystem.GetWorldRotation(shield));
         var visuals = EnsureComp<WGShipShieldVisualsComponent>(tail);
         visuals.Contours = source.Contours.Select(contour => (System.Numerics.Vector2[]) contour.Clone()).ToArray();

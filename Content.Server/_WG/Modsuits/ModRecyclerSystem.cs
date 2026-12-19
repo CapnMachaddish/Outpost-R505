@@ -121,7 +121,7 @@ public sealed partial class ModRecyclerSystem : VirtualController
 
             for (var i = 0; i < count; i++)
             {
-                Spawn(product, coords);
+                SpawnAttachedTo(product, coords);
             }
 
             ent.Comp.Products -= count;

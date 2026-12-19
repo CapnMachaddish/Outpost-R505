@@ -13,7 +13,7 @@ namespace Content.Server._WG.Numob;
 /// the mob holds is validated and performed as a player's request is, so its handler checks plasma, range and the rest
 /// as it would for a player.
 /// </summary>
-public sealed class MobPlayerActionsSystem : EntitySystem
+public sealed partial class MobPlayerActionsSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobSensesSystem _senses = default!;

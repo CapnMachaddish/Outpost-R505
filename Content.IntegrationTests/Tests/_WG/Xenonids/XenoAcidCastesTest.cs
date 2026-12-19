@@ -181,7 +181,7 @@ public sealed class XenoAcidCastesTest
             ally = ent.SpawnAtPosition("CMXenoRunner", map.GridCoords);
             bystander = ent.SpawnAtPosition("MobHuman", map.GridCoords);
             var hives = ent.System<SharedXenoHiveSystem>();
-            var hive = ent.SpawnEntity("CMXenoHive", MapCoordinates.Nullspace);
+            var hive = ent.Spawn("CMXenoHive", MapCoordinates.Nullspace);
             hives.SetHive(shooter, hive);
             hives.SetHive(ally, hive);
             for (var i = 0; i < 7; i++)
@@ -216,9 +216,9 @@ public sealed class XenoAcidCastesTest
         var map = await pair.CreateTestMap();
         await pair.Server.WaitAssertion(() =>
         {
-            var despoiler = ent.SpawnEntity("WGXenoDespoilerWild", map.GridCoords);
+            var despoiler = ent.SpawnAttachedTo("WGXenoDespoilerWild", map.GridCoords);
             Assert.That(ent.GetComponent<XenoComponent>(despoiler).Tier, Is.EqualTo(3));
-            var uid = ent.SpawnEntity("RMCXenoSpitterDissolver", map.GridCoords);
+            var uid = ent.SpawnAttachedTo("RMCXenoSpitterDissolver", map.GridCoords);
             var plasma = ent.GetComponent<XenoPlasmaComponent>(uid);
             ent.System<XenoPlasmaSystem>().SetPlasma((uid, plasma), plasma.MaxPlasma);
             var action = ent.System<SharedRMCActionsSystem>().GetActionsWithEvent<WGStoreAcidEvent>(uid).Single();

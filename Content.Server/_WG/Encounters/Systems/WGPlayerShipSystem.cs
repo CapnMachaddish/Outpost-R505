@@ -12,7 +12,7 @@ namespace Content.Server._WG.Encounters.Systems;
 /// Tells the ships players fly from stations, outposts and debris for NPC logic. A round-start faction ship has no
 /// deed but belongs to a vessel's station, so it is a ship.
 /// </summary>
-public sealed class WGPlayerShipSystem : EntitySystem
+public sealed partial class WGPlayerShipSystem : EntitySystem
 {
     [Dependency] private WGLooseDebrisSystem _debris = default!;
 
