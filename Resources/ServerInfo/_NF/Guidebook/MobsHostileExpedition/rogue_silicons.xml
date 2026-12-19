@@ -8,7 +8,7 @@
   # Known Variants
   # "Scrap units"
   
-  These bots come in various shapes and forms, reflecting a wide range of designs and purposes. Many seem to be put together using locally available materials, leading to their disparate appearances. Notably, some units are equipped with thrusters and embedded laser weapons.
+  <!-- WOLFGATE: wording -->These bots come in various shapes and forms. Many seem to be put together using locally available materials. Some units are equipped with thrusters and embedded laser weapons.
   
   [color=#a4885c]Regeneration (strong)[/color]: can slowly regenerate lost health even after death.
   
@@ -148,7 +148,7 @@
   
   # "Viscerator unit"
   
-  Small, quick, and nimble, these drones are designed to chase its targets through narrow areas and incapacitate those it catches. Often accompanies catcher units.
+  <!-- WOLFGATE: grammar -->Small, quick, and nimble, these drones are designed to chase their targets through narrow areas and incapacitate those it catches. Often accompanies catcher units.
   
   <Box>
   <GuideEntityEmbed Entity="MobRogueSiliconViscerator"/>

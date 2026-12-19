@@ -2,7 +2,7 @@
 
 # Autodoc
 
-A one-tile surgical pod running S.A.M., the Surgical Automation Module. It does not heal anybody. It performs the same surgeries a doctor performs, with the same steps, the same tools and the same consequences, and it will keep going whether or not you gave it anaesthetic.
+A one-tile surgical pod running S.A.M., the Surgical Automation Module. It performs the same surgeries a doctor performs, with the same steps, tools and consequences, and it will keep going whether or not you gave it anaesthetic.
 
   <Box>
     <GuideEntityEmbed Entity="WGMachineAutodoc"/>

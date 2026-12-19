@@ -264,7 +264,7 @@ Damage totals no longer kill anybody with a body. Two things do: the heart stopp
 
 [bold]Cardiac arrest[/bold] is the heart stopping. The analyzer says CARDIAC ARREST and [bold]pulse: none[/bold], the bleeding drops to a trickle because there is no pressure behind it, and the heartbeat you can hear in your own ears goes flat. It comes from a destroyed or missing heart, from blood under 30%, from a brain that is already out of oxygen, from a pain shock on somebody who has already bled out, and from a big enough electric shock.
 
-An organ shot or burned to nothing is [bold]failed[/bold], not gone. It stays where it is and does nothing until it is healed: open the ribcage and heal it in place, no spare needed. A failed heart is an arrest that will not end until it is healed.
+An organ shot or burned to nothing is [bold]failed[/bold]. It stays where it is and does nothing until it is healed: open the ribcage and heal it in place, no spare needed. A failed heart is an arrest that will not end until it is healed.
 
 The medical HUD shows [bold]Dying[/bold] with a purple flatline as soon as the heart stops. The patient may stay conscious for up to 20 seconds. Some causes bring them down immediately. Once they collapse, they can look dead to the naked eye. Check the analyzer and start care immediately. The grey skull means [bold]Dead[/bold].
 

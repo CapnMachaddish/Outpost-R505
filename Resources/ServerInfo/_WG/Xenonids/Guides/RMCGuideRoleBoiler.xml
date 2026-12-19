@@ -2,7 +2,7 @@
   #Boiler, Tier 3
   <GuideEntityEmbed Entity="RMCXenoBoiler"/>
   ##Playing as a Boiler
-  Become the ultimate ranged warrior of the Hive with your signature bombard capable of stalling any hosts. It is now slow, large and returns to being a supportive role on the frontline, attaining an upgraded acid spray, corrosive acid and tail stab toxin.
+  Become a ranged warrior of the Hive with your signature bombard, which can stall any hosts. It is now slow, large and returns to being a supportive role on the frontline, attaining an upgraded acid spray, corrosive acid and tail stab toxin.
 
   Make sure to always stay behind other sisters as you are weak alone. 
 
@@ -10,7 +10,7 @@
   <Box>
     <GuideEntityEmbed Entity="CMGuidebookXenoBombardAcidProjectile"/>
     <GuideEntityEmbed Entity="CMGuidebookXenoBombardNeurotoxinProjectile"/>
-  </Box>\n
+  </Box>
 
     Due to high acid reserves, the Boiler glows in the dark making it seen by any host easily.
   ##Door tech

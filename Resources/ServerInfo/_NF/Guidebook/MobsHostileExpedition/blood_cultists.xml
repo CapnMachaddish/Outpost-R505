@@ -27,7 +27,7 @@
   
   # "Blood Cult Janitor"
   
-  The fate of blood cults on space stations hinges on the actions of a single individual - the station janitor. This humble worker serves as the primary line of defense against the presence of blood cults, but even the most resolute individuals can be swayed by corruption.
+  <!-- WOLFGATE: wording -->The fate of blood cults on space stations hinges on the actions of a single individual - the station janitor. This humble worker is the primary line of defense against the presence of blood cults, but even the most resolute individuals can be swayed by corruption.
   
   <Box>
   <GuideEntityEmbed Entity="MobBloodCultistJanitor"/>
@@ -43,14 +43,14 @@
   
   # "Blood Cult Acolyte"
   
-  The acolyte - The most trusted cult follower and bodyguard of a priest, clad in the finest armor the cult has to offer and armed with the most vile weapons: eldrich blades and unholy halberds.
+  <!-- WOLFGATE: typo -->The acolyte - The most trusted cult follower and bodyguard of a priest, clad in the finest armor the cult has to offer and armed with the most vile weapons: eldritch blades and unholy halberds.
   
   <Box>
   <GuideEntityEmbed Entity="MobBloodCultistAcolyte"/>
   </Box>
   - [bold][color=#a4885c]Health thresholds:[/color][/bold] 100 (crit), 140 (death)
   - [bold][color=#a4885c]Run (walk) speed:[/color][/bold] 4.5 m/s (2.5 m/s)
-  - [bold][color=#a4885c]Damage (type):[/color][/bold] 16 [color=red]Slash[/color] (eldrich sword)
+  <!-- WOLFGATE: typo -->- [bold][color=#a4885c]Damage (type):[/color][/bold] 16 [color=red]Slash[/color] (eldritch sword)
   - [bold][color=#a4885c]Damage resistances:[/color][/bold] [color=red]Blunt[/color], [color=red]Slash[/color] and [color=orange]Heat[/color] 50%; [color=yellow]Piercing[/color] 40% (acolyte armor)
   - [bold][color=#a4885c]Special abilities:[/color][/bold] none
   

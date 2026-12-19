@@ -9,7 +9,7 @@
   # Known Variants
   # "Syndicate deckhand"
 
-  Lowest ranking member of the Syndicate Naval Forces. Your regular "Johnny-on-the-spot" when it comes to menial tasks.
+  <!-- WOLFGATE: wording -->Lowest ranking member of the Syndicate Naval Forces. Your regular "Johnny-on-the-spot" for menial tasks.
 
   <Box>
   <GuideEntityEmbed Entity="MobSyndicateNavalDeckhandA"/>

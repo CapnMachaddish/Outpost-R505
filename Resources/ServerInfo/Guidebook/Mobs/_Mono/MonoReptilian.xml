@@ -44,7 +44,7 @@
 
   ## Temperature
 
-  Due to being cold-blooded, they are not capable of generating enough heat to sustain themselfs in the [color=#4169E1]20C[/color] environment.
+  <!-- WOLFGATE: typo -->Due to being cold-blooded, they are not capable of generating enough heat to sustain themselves in the [color=#4169E1]20C[/color] environment.
   Temperatures lower than [color=#4169E1]22C[/color] are extremely dangerous for them! They will start getting [color=#FF0000]drowsy and start periodically falling unconscious[/color].
   However, they receive small regeneration and speed boost if they manage to sustain body temperature higher than [color=#FFA500]47C[/color].
 
@@ -56,6 +56,6 @@
     <GuideEntityEmbed Entity="Flare" Caption=""/>
     <GuideEntityEmbed Entity="Bonfire" Caption=""/>
   </Box>
-  - Wearing winter clothes or hardsuits will let you to generate enough heat to stay somewhat comfortable.
+  <!-- WOLFGATE: grammar -->- Wearing winter clothes or hardsuits will let you generate enough heat to stay somewhat comfortable.
   - Reptilians are capable of exchanging heat with other creatures by hugging them. Hugging colder creature, however, will make situation worse.
 </Document>

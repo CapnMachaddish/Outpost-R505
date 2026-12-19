@@ -81,7 +81,7 @@
   <Box>
     <GuideEntityEmbed Entity="XenoborgChassisStealth" Caption=""/>
   </Box>
-  The [bold]Stealth Xenoborg[/bold] have a built in hypopen that regenerates a sleeping reagent to disable bodies with sentient brains. They also contain a cloaking device making the borg nearly invisible. They also have a chameleon projector allowing the borg to disguise itself as random objects.
+  <!-- WOLFGATE: grammar -->The [bold]Stealth Xenoborg[/bold] has a built-in hypopen that regenerates a sleeping reagent to disable bodies with sentient brains. They also contain a cloaking device making the borg nearly invisible. They also have a chameleon projector allowing the borg to disguise itself as random objects.
 
   <!-- WOLFGATE(Xenoborgs): wizden upgrade modules -->A xenoborg holds one [color=red]primary weapon[/color] module and one [color=orange]secondary weapon[/color] module at a time; examine a module to see which it is.
 

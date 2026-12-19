@@ -1,6 +1,6 @@
 <Document>
 # Farming
-There's something special about food you grew yourself. Farming is slow, steady work: plant a seed, keep it watered and fed, make sure it gets its light, and it will see you right. Look after your plants well, and the harvest comes out all the finer for it.
+Farming grows crops from seed. A plant needs water, light and the right weather, and fertilizer lifts the harvest's quality. Look after your plants well, and the harvest comes out all the finer for it.
 
 <Box>
 <GuideEntityEmbed Entity="hydroponicsTray"/>

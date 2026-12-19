@@ -16,13 +16,13 @@
   <Box>
     <GuideEntityEmbed Entity="HandheldHealthAnalyzer"/>
   </Box>
-  The Cortical Borer can use the host's blood in order to inspect its condition.
+  <!-- WOLFGATE: wording -->The Cortical Borer can use the host's blood to inspect its condition.
 
   ### Take Control
   <Box>
     <GuideEntityEmbed Entity="OrganHumanBrain"/>
   </Box>
-  The Cortical Borer take's control of the host fully for 40 seconds.
+  <!-- WOLFGATE: typo -->The Cortical Borer takes control of the host fully for 40 seconds.
 
   ### Lay Egg
   <Box>

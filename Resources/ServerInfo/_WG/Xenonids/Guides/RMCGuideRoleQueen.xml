@@ -3,8 +3,8 @@
   #So, you've ascended to the throne of the Hive!
   <Box>
     <GuideEntityEmbed Entity="CMXenoQueen"/>
-  </Box>\n
-  - As the matriarch, your duty is to expand, defend, and lead. Without you, the Hive crumbles, but with you, it thrives.
+  </Box>
+  - As the matriarch, your duty is to expand, defend, and lead. Without you, the Hive crumbles.
   - For intermediate players wishing to try out the commanding side of Xenonids, this will start with what should be done at the start.
 
   #Now what?
@@ -12,18 +12,18 @@
   <Box>
     <GuideEntityEmbed Entity="RMCGuidebookActionXenoOrderConstruction"/>
     <GuideEntityEmbed Entity="HiveCoreXeno"/>
-  </Box>\n
+  </Box>
 
   - Use your Order Construction ability to create a hive core and then fill it with your plasma.
   - You can emit recovery pheromones to gain plasma to fill the hivecore, remember your pheromones are the strongest in the hive!
   <Box>
     <GuideEntityEmbed Entity="XenoHiveWeeds"/>
-  </Box>\n
+  </Box>
 
   - Once filled, move on top of the new hive weeds emitted from the hivecore then grow your ovipositor.
 
   Well done, you have successfully grown your ovipositor to allow for your children to gain evolution and thrive, now you can set hive leaders which will emit the same pheromones you are.
-  \n
+
 
   - Use the Watch xeno ability to find the xeno you wish to promote to leader.
   - Once watching them, use the Choose leader ability to promote them to a leader, remember you can only have a max of 4.

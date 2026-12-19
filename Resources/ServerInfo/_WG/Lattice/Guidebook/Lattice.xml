@@ -5,7 +5,7 @@
 
   ## Bands
 
-  Your radar draws the band edges as rings, in place of the old drone zone rings. Crossing one shows a warning.
+  Your radar draws the band edges as rings. Crossing one shows a warning.
 
   - [bold]Unison[/bold], up to about 20 km from the centre: safe. Drift fades here.
   - [bold]Detune[/bold], 20 to 34 km: Drift builds slowly. Fewer rocks, but ore yields a little more.

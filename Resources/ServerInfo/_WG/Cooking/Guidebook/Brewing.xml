@@ -1,6 +1,6 @@
 <Document>
 # Brewing
-There's no better way to start a shift, or to end one, than with a hot cup in your hands. Tea, coffee and cocoa are brewed in a kettle on the hob, and a cup brewed with care does you good.
+Tea, coffee and cocoa are brewed in a kettle on the hob, and a cup brewed with care does you good.
 
 <Box>
 <GuideEntityEmbed Entity="WGCookKettle"/>

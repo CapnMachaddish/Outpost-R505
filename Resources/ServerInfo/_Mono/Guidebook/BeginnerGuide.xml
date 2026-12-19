@@ -1,10 +1,10 @@
 <Document>
   # Beginner's Guide
 
-  Starting out on Monolith (even with some knowledge of operations on other forks) can be daunting, with all of our unique content.
+  <!-- WOLFGATE: wording -->Starting out (even with some knowledge of operations on other forks) can be intimidating, with all of our unique content.
   With zero hours, you only have access to a few roles: TSF Contractor, PDV Freeman, and MMC Employee.
 
-  This guide aims to help you through your first shift, get accustomed to Monolith gameplay, and get some more money in your account.
+  <!-- WOLFGATE: server name -->This guide aims to help you through your first shift, get accustomed to Wolfgate gameplay, and get some more money in your account.
 
   <!-- WOLFGATE(LoreBook): point new players at the lore book -->For who your character is and why they are here, read [lorelink="Welcome to Colossus" link="BasicLore"] in the lore book.
 
@@ -72,7 +72,7 @@
 
   ## Round End
 
-  <!-- WOLFGATE(Currency): the currency is thalers -->Before entering cryosleep or otherwise disconnecting after a run, make sure to dock your ship to a station with a shipyard console and sell it. This will give back roughly 75% of the value on the ship. Additionally, make sure to deposit all your thalers at an ATM
+  <!-- WOLFGATE(Currency): the currency is thalers -->Before entering cryosleep or otherwise disconnecting after a run, make sure to dock your ship to a station with a shipyard console and sell it. This will give back roughly 75% of the value on the ship. Also, make sure to deposit all your thalers at an ATM
   so that they aren't lost!
 
 </Document>
