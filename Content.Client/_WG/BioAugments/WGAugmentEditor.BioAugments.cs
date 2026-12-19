@@ -147,8 +147,7 @@ public sealed partial class WGAugmentEditor
     {
         var saved = WGBioReserve.Read(profile.BioAugments, _proto);
         var state = _liveState != null ? WGBioReserve.Read(_liveState, _proto) : BioQuote(profile)?.Reserve ?? saved;
-        var reason = !WGBioOrder.Organic(profile, _proto) ? "wg-bio-needs-organic"
-            : WGBioOrder.HasCyberware(profile, _proto) ? "wg-bio-remove-hardware" : null;
+        var reason = !WGBioOrder.Organic(profile, _proto) ? "wg-bio-needs-organic" : null; // OUTPOST R505 - no more biomod incompatibility with cyberware
         _part.AddChild(_theme.Wrapped(Loc.GetString(reason ?? (BioLocked ? "wg-bio-locked" : "wg-bio-help")),
             reason == null ? _theme.Muted : _theme.Bad));
         foreach (var mutation in _proto.EnumeratePrototypes<WGBioAugmentPrototype>().OrderBy(m => m.ID))

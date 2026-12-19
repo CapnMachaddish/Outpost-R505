@@ -108,8 +108,7 @@ public sealed partial class WGAugmentSystem
         if (spawnSlot is not { } slot)
             return;
 
-        if (profile.BioAugments.Length > 0 && WGBioOrder.Organic(profile, _proto)
-            && !WGBioOrder.HasCyberware(profile, _proto))
+        if (profile.BioAugments.Length > 0 && WGBioOrder.Organic(profile, _proto)) // OUTPOST R505 - no more biomod incompatibility with cyberware
             Bio.Restore(mob, profile.BioAugments, newRound: true);
         Track(user, new PlayedCharacter(slot.Slot,
             slot.Mind,
