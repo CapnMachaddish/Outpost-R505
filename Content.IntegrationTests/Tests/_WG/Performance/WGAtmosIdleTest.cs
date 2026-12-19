@@ -4,10 +4,12 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server.Atmos.Components;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Atmos.Piping.Binary.EntitySystems;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
 using Content.Shared._WG.Performance;
 using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Power.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -94,6 +96,38 @@ public sealed class WGAtmosIdleTest
             }
 
             Assert.That(left, Is.LessThan(5f), "The scrubber left carbon dioxide in the room.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2453: a pump fed by a passive vent fills a closed pipe to far more than the room's own pressure.</summary>
+    [Test]
+    public async Task PumpPushesPastItsIntakePressure()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var grid = await BuildRoom(pair, "GasPressurePump");
+
+        await server.WaitPost(() =>
+        {
+            // The pump takes in from the north: the vent and a pipe feed it, and the pipe south of it leads nowhere.
+            entMan.SpawnAttachedTo("GasPassiveVent", At(grid.Grid, Spot + new Vector2i(0, 2)));
+            entMan.SpawnAttachedTo("GasPipeStraight", At(grid.Grid, Spot + new Vector2i(0, 1)));
+            entMan.SpawnAttachedTo("GasPipeStraight", At(grid.Grid, Spot + new Vector2i(0, -1)));
+
+            var pumps = server.System<GasPressurePumpSystem>();
+            var pump = (grid.Device, entMan.GetComponent<GasPressurePumpComponent>(grid.Device));
+            pumps.SetPumpPressure(pump, 500f, grid.Device);
+            pumps.SetPumpStatus(pump, true, grid.Device);
+        });
+
+        await pair.RunSeconds(60);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.System<NodeContainerSystem>().TryGetNode(grid.Device, "outlet", out PipeNode? outlet), Is.True);
+            Assert.That(outlet!.Air.Pressure, Is.GreaterThan(450f), "The pump stopped at the pressure of the room it draws from.");
         });
 
         await pair.CleanReturnAsync();

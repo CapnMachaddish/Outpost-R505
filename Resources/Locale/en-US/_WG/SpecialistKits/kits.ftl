@@ -85,3 +85,21 @@ ent-WGMechVoucherGygaxTSF = TSF Gygax voucher
     .desc = Use it in hand to set down a TSF Gygax with a charged power cage. Step clear first.
 ent-WGMechVoucherGygaxPDV = PDV Gygax voucher
     .desc = Use it in hand to set down a PDV Gygax with a charged power cage. Step clear first.
+
+# A variant doesn't take its parent's name from here, so each names it.
+ent-WGKitArmorM3G4 = { ent-WGRMCArmorM3G4 }
+    .desc = { ent-WGRMCArmorM3G4.desc }
+ent-WGKitArmorM3T = { ent-WGRMCArmorM3T }
+    .desc = { ent-WGRMCArmorM3T.desc }
+ent-WGKitArmorUH7 = { ent-WGRMCArmorUH7 }
+    .desc = { ent-WGRMCArmorUH7.desc }
+ent-WGKitArmorM35 = { ent-WGRMCArmorM35 }
+    .desc = { ent-WGRMCArmorM35.desc }
+ent-WGKitArmorUM5CU = { ent-WGRMCArmorUM5CU }
+    .desc = { ent-WGRMCArmorUM5CU.desc }
+ent-WGKitArmorUL6 = { ent-WGRMCArmorUL6 }
+    .desc = { ent-WGRMCArmorUL6.desc }
+ent-WGKitArmorML66A = { ent-WGRMCArmorML66A }
+    .desc = { ent-WGRMCArmorML66A.desc }
+ent-WGKitArmorMilitiaHauberk = { ent-WGRMCArmorMilitiaHauberk }
+    .desc = { ent-WGRMCArmorMilitiaHauberk.desc }

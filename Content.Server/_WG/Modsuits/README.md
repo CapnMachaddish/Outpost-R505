@@ -226,6 +226,9 @@ module that grips the void like magboots grip a hull.
 - [`Content.Shared/Emp/SharedEmpSystem.cs`](../../../Content.Shared/Emp/SharedEmpSystem.cs)
   - the EMP ward module shields whatever container it sits in.
   - walks the container chain looking for an EMP ward.
+- [`Content.Shared/Movement/Systems/SharedJetpackSystem.cs`](../../../Content.Shared/Movement/Systems/SharedJetpackSystem.cs)
+  - only its suit lights it, on the suit's charge
+  - a module in hand flew for free
 - [`Content.Shared/Stunnable/SharedStunSystem.cs`](../../../Content.Shared/Stunnable/SharedStunSystem.cs): rolling MOD spheres shrug off knockdowns
 - [`Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs`](../../../Content.Shared/Weapons/Ranged/Systems/SharedGunSystem.cs): the shooting assistant module reacts to player-fired projectiles.
 - [`Resources/Audio/_Goobstation/Items/Modsuit/attributions.yml`](../../../Resources/Audio/_Goobstation/Items/Modsuit/attributions.yml): MODsuit module sounds ported from GoobStation.

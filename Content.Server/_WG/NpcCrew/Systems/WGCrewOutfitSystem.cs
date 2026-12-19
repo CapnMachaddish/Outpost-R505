@@ -83,14 +83,23 @@ public sealed class WGCrewOutfitSystem : EntitySystem
                     continue;
                 if (_inventory.TryGetSlotEntity(mob, slot, out var old))
                 {
-                    // A suit's own helmet or a piece that won't come off stays.
-                    if (HasComp<AttachedClothingComponent>(old) || !_inventory.TryUnequip(mob, slot, silent: true, force: true))
+                    // A suit's own helmet or a piece that won't come off stays. It is lifted straight out of its slot:
+                    // unequipping a jumpsuit drops the ID and what is in the pockets, a connected air tank among it.
+                    if (HasComp<AttachedClothingComponent>(old)
+                        || !_inventory.TryGetSlotContainer(mob, slot, out var worn, out _)
+                        || !_containers.Remove(old.Value, worn, force: true))
                         continue;
-                    QueueDel(old);
                 }
                 var item = Spawn(_random.Pick(choices.Items), coordinates);
-                if (!_inventory.TryEquip(mob, item, slot, silent: true, force: true))
-                    QueueDel(item);
+                if (_inventory.TryEquip(mob, item, slot, silent: true, force: true))
+                {
+                    QueueDel(old);
+                    continue;
+                }
+
+                QueueDel(item);
+                if (old is { } kept)
+                    _inventory.TryEquip(mob, kept, slot, silent: true, force: true);
             }
         }
     }

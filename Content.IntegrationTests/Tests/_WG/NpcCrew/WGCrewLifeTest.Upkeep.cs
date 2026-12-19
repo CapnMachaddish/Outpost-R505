@@ -99,6 +99,54 @@ public sealed partial class WGCrewLifeTest
         await scene.Pair.CleanReturnAsync();
     }
 
+    /// <summary>A crewman given another jumpsuit from the wardrobe keeps his ID and what is in his pockets.</summary>
+    [Test]
+    public async Task NewJumpsuitKeepsIdAndPockets()
+    {
+        var scene = await Setup();
+        var entMan = scene.Pair.Server.EntMan;
+        await scene.Pair.Server.WaitAssertion(() =>
+        {
+            var inventory = entMan.System<InventorySystem>();
+            var deckhand = Crewman(entMan, scene, "WGCrewDeckhand");
+            var crew = entMan.GetComponent<WGCrewComponent>(deckhand);
+            // Crew get a card only on a grid that counts as a ship.
+            if (!inventory.TryGetSlotEntity(deckhand, "id", out _))
+            {
+                var card = entMan.SpawnEntity("PassengerIDCard", scene.Origin);
+                Assert.That(inventory.TryEquip(deckhand, card, "id", silent: true, force: true), Is.True, "Precondition: he takes a card.");
+            }
+
+            var carried = new Dictionary<string, EntityUid>();
+            foreach (var slot in new[] { "id", "pocket1", "pocket2" })
+            {
+                if (inventory.TryGetSlotEntity(deckhand, slot, out var item))
+                    carried[slot] = item.Value;
+            }
+
+            Assert.That(carried, Contains.Key("id"), "Precondition: he has an ID.");
+            Assert.That(carried, Has.Count.GreaterThan(1), "Precondition: he has something in a pocket.");
+            Assert.That(inventory.TryGetSlotEntity(deckhand, "jumpsuit", out var first), Is.True, "Precondition: he wears a jumpsuit.");
+
+            // The wardrobe changes a jumpsuit by chance.
+            var now = first;
+            for (var i = 0; i < 100 && now == first; i++)
+            {
+                entMan.System<WGCrewOutfitSystem>().Dress(deckhand, crew);
+                Assert.That(inventory.TryGetSlotEntity(deckhand, "jumpsuit", out now), Is.True, "He was left without a jumpsuit.");
+            }
+
+            Assert.That(now, Is.Not.EqualTo(first), "Precondition: the wardrobe gave him another jumpsuit.");
+            Assert.Multiple(() =>
+            {
+                foreach (var (slot, item) in carried)
+                    Assert.That(inventory.TryGetSlotEntity(deckhand, slot, out var held) && held == item, Is.True, $"He dropped what was in {slot}.");
+            });
+        });
+
+        await scene.Pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task JanitorsBinSpentPens()
     {

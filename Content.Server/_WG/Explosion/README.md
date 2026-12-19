@@ -55,6 +55,9 @@ unbreakable until it is taken off.
 
 ## Non-modular edits
 
+- [`Content.Client/Explosion/ExplosionOverlaySystem.cs`](../../../Content.Client/Explosion/ExplosionOverlaySystem.cs)
+  - deletes the light whichever component goes first
+  - engine v299 removes a deleted entity's components in reverse name order, so this one
 - [`Content.Server/Explosion/EntitySystems/ExplosionGridTileFlood.cs`](../../Explosion/EntitySystems/ExplosionGridTileFlood.cs): lets a tile's processing tell what another tile of the blast will hit
 - [`Content.Server/Explosion/EntitySystems/ExplosionSystem.Airtight.cs`](../../Explosion/EntitySystems/ExplosionSystem.Airtight.cs)
   - a fan on a door's tile doesn't make the door unbreakable

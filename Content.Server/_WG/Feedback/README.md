@@ -183,6 +183,7 @@ refresh of everyone.
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218EveningTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218EveningTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218FloorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218FloorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218LastTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218LastTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218NightTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218NightTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test_Bodies.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGFeedbackBatch1218Test_Bodies.cs)
 - [`Content.IntegrationTests/Tests/_WG/Feedback/WGGasTankLeakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Feedback/WGGasTankLeakTest.cs)
@@ -218,6 +219,8 @@ refresh of everyone.
 - [`Content.Shared/Access/Systems/AccessReaderSystem.cs`](../../../Content.Shared/Access/Systems/AccessReaderSystem.cs): a vehicle opens doors for its rider, so the rider is the one logged
 - [`Content.Shared/NightVision/SharedNightVisionSystem.cs`](../../../Content.Shared/NightVision/SharedNightVisionSystem.cs): clear the wearer's overlay, not the clothing's
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml): cryoxadone drains from a Synth like it does from a human
+- [`Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml): unlimited, as the other vendors are; each was 10
 - [`Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml`](../../../Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml): atmos techs can use air alarms
+- [`Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.xml`](../../../Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.xml): bold was never closed and the colour closed twice, which broke the page
 
 <!-- WOLFGATE-GENERATED END -->

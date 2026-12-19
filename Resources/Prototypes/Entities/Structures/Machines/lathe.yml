@@ -692,6 +692,7 @@
       - Sheet
       - RawMaterial
       - Ingot
+  - type: OreSiloClient # WOLFGATE(Lathe): the uniform printer draws from a material silo
 
 - type: entity
   id: Biogenerator

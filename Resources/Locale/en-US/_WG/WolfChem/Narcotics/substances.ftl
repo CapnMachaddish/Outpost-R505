@@ -92,3 +92,15 @@ ent-WGVialChorus = { ent-WGVial }
     .desc = A sealed vial of shimmering violet liquid.
 ent-WGVialHalo = { ent-WGVial }
     .desc = A sealed vial of sweet golden liquid.
+
+# A variant doesn't take its parent's name from here, so each names it.
+ent-WGBaggieCocaineCut = { ent-WGBaggieCocaine }
+    .desc = { ent-WGBaggieCocaine.desc }
+ent-WGBaggieHeroinCut = { ent-WGBaggieHeroin }
+    .desc = { ent-WGBaggieHeroin.desc }
+ent-WGCrackRockCut = { ent-WGCrackRock }
+    .desc = { ent-WGCrackRock.desc }
+ent-WGCrystalShardCut = { ent-WGCrystalShard }
+    .desc = { ent-WGCrystalShard.desc }
+ent-WGVialHaloCut = { ent-WGVialHalo }
+    .desc = { ent-WGVialHalo.desc }

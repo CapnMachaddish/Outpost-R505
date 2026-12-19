@@ -102,3 +102,15 @@ wg-neuroware-habit-loop = HABIT LOOP: process not found
 wg-neuroware-false-fault-1 = SECTOR 0 CHECKSUM MISMATCH
 wg-neuroware-false-fault-2 = COOLANT LOOP RUPTURE
 wg-neuroware-false-fault-3 = MOTOR CORTEX UNRESPONSIVE
+
+# A variant doesn't take its parent's name from here, so each names it.
+ent-WGNeurowareStickWhitelineCopy = { ent-WGNeurowareStickWhiteline }
+    .desc = { ent-WGNeurowareStickWhiteline.desc }
+ent-WGNeurowareStickNullLoopCopy = { ent-WGNeurowareStickNullLoop }
+    .desc = { ent-WGNeurowareStickNullLoop.desc }
+ent-WGNeurowareStickBurstCopy = { ent-WGNeurowareStickBurst }
+    .desc = { ent-WGNeurowareStickBurst.desc }
+ent-WGNeurowareStickHaloCopy = { ent-WGNeurowareStickHalo }
+    .desc = { ent-WGNeurowareStickHalo.desc }
+ent-WGNeurowareStickIdleCopy = { ent-WGNeurowareStickIdle }
+    .desc = { ent-WGNeurowareStickIdle.desc }

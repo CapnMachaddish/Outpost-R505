@@ -247,6 +247,9 @@ public abstract partial class SharedJetpackSystem : EntitySystem
         if (args.Handled)
             return;
 
+        if (WgIsSuitModule(uid)) // WOLFGATE(Modsuits): only its suit lights it, on the suit's charge
+            return; // WOLFGATE(Modsuits)
+
         // WOLFGATE(Planets) START: an atmosphere refusal is said plainly, rather than the gravity line, which is not why it failed.
         if (!IsEnabled(uid) && WgInAtmosphere(args.Performer, uid))
         {
@@ -276,6 +279,7 @@ public abstract partial class SharedJetpackSystem : EntitySystem
 
     private void OnJetpackGetAction(EntityUid uid, JetpackComponent component, GetItemActionsEvent args)
     {
+        if (!WgIsSuitModule(uid)) // WOLFGATE(Modsuits): a module in hand flew for free
         args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
     }
 

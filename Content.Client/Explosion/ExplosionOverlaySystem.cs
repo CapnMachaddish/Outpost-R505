@@ -29,6 +29,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentRemove>(OnCompRemove);
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentHandleState>(OnExplosionHandleState);
+        SubscribeLocalEvent<ExplosionVisualsTexturesComponent, ComponentShutdown>(WgOnTexturesShutdown); // WOLFGATE(Explosion): deletes the light whichever component goes first
         _overlayMan.AddOverlay(new ExplosionOverlay(_appearance));
     }
 
@@ -57,6 +58,15 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         if (TryComp(uid, out ExplosionVisualsTexturesComponent? textures) && !Deleted(textures.LightEntity))
             QueueDel(textures.LightEntity);
     }
+
+    // WOLFGATE(Explosion) START: engine v299 removes a deleted entity's components in reverse name order, so this one
+    // was already gone when OnCompRemove looked for the light, and the light stayed on for good
+    private void WgOnTexturesShutdown(Entity<ExplosionVisualsTexturesComponent> ent, ref ComponentShutdown args)
+    {
+        if (!Deleted(ent.Comp.LightEntity))
+            QueueDel(ent.Comp.LightEntity);
+    }
+    // WOLFGATE END
 
     private void OnExplosionInit(EntityUid uid, ExplosionVisualsComponent component, ComponentInit args)
     {

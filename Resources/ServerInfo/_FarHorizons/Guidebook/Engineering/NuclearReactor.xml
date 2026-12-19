@@ -206,7 +206,7 @@
 
 	If the [color=DarkOrange]Turbine[/color] [color=MediumTurquoise]RPM[/color] gets too high, it will start to take damage.
 
-	Prolonged time spent at [color=red]overspeed[/color] or [bold][color=crimson]excessive overspeed[/color][/color] will cause the [color=DarkOrange]Turbine[/color] to [color=red]tear itself apart[/color].
+	<!-- WOLFGATE(Feedback): bold was never closed and the colour closed twice, which broke the page -->Prolonged time spent at [color=red]overspeed[/color] or [bold][color=crimson]excessive overspeed[/color][/bold] will cause the [color=DarkOrange]Turbine[/color] to [color=red]tear itself apart[/color].
 
 	Damage to the [color=DarkOrange]Turbine[/color] can be repaired with a [color=yellow]welder[/color], though it will likely take multiple attempts to fully repair it.
 
