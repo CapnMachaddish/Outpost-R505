@@ -38,7 +38,6 @@
       types:
         Slash: 11
         Blunt: -3
-    gunSpreadMultiplier: 1.1
     meleeDamageModifiers:
       coefficients:
         Blunt: 0.95
@@ -55,7 +54,6 @@
         Slash: 13
         Piercing: 2
         Blunt: -3
-    gunSpreadMultiplier: 1.25
     canWideSwing: true
     meleeDamageModifiers:
       coefficients:
@@ -73,7 +71,6 @@
         Slash: 15
         Piercing: 5
         Blunt: -3
-    gunSpreadMultiplier: 1.45
     canWideSwing: true
     meleeDamageModifiers:
       coefficients:
@@ -91,9 +88,10 @@
         Slash: 18
         Piercing: 12
         Blunt: -3
+    # OUTPOST R505: Nah, this is bullshit. Removed gun spread effects from all claws except huge.
     # WOLFGATE START: huge claws never stop a lizard shooting; they take the worst spread instead
     # canShoot: false
-    gunSpreadMultiplier: 1.65
+    gunSpreadMultiplier: 1.2
     # WOLFGATE END
     canWideSwing: true
     meleeDamageModifiers:
