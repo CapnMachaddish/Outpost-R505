@@ -13204,3 +13204,16 @@ Entries:
   id: 100804
   time: '2026-12-19T22:02:49.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1204
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        NPC ships and helm autopilots no longer misjudge where some hulls are
+        when they steer round them.
+    - type: Fix
+      message: >-
+        Remade travelling through the vents no longer wake up and attack from
+        inside their Monolith.
+  id: 100805
+  time: '2026-12-19T22:03:48.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1219
