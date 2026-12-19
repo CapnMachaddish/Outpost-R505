@@ -22,7 +22,7 @@ public sealed partial class WGBioAugmentPrototype : IPrototype
     [DataField] public EntProtoId[] Actions = Array.Empty<EntProtoId>();
     [DataField] public int Fee = 25000;
     [DataField] public int[] Costs = { 30, 75, 150 };
-    [DataField] public int[] Upkeep = { 5, 15, 40 };
+    [DataField] public int[] Upkeep = { 0, 0, 0 };
 }
 
 /// <summary>Six hundred subdivisions represent both 0.01u chemistry and 120 upkeep ticks per hour exactly.</summary>

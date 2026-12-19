@@ -18,10 +18,7 @@ public sealed record WGBioOrder(WGBioReserve Reserve, int Credits, int GooCost)
         proto.TryIndex<SpeciesPrototype>(profile.Species, out var species)
         && WGBiotypeRules.Resolve(profile.Biotype, species) == WGBiotype.Organic;
 
-    /// <summary>Include trait prosthetics and unsold hardware in the exclusivity check.</summary>
-    public static bool HasCyberware(HumanoidCharacterProfile profile, IPrototypeManager proto) =>
-        profile.Augments.Count != 0 || profile.AugmentImplants.Count != 0 || profile.AugmentUnlocks.Count != 0
-        || profile.TraitPreferences.Any(id => proto.TryIndex<WGAugmentTraitSlotsPrototype>(id.Id, out var trait) && trait.Cybernetic);
+    // OUTPOST R505 - no more biomod incompatibility with cyberware
 
     /// <summary>Preview a fresh deployment and charge only for newly purchased stages.</summary>
     public static WGBioOrder? Quote(HumanoidCharacterProfile profile, IPrototypeManager proto)
@@ -48,7 +45,7 @@ public sealed record WGBioOrder(WGBioReserve Reserve, int Credits, int GooCost)
             state.Stages[id] = stage;
         }
 
-        if (state.Stages.Count > 0 && (!Organic(profile, proto) || HasCyberware(profile, proto)))
+        if (state.Stages.Count > 0 && !Organic(profile, proto))
             return null;
 
         if (state.Stages.Count > 0)
