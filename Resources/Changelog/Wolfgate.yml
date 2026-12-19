@@ -13115,3 +13115,16 @@ Entries:
   id: 100800
   time: '2026-12-19T16:45:12.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1233
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Xenonid queens and hivelords can grow acid spires to attack ship engines
+        outside the protected central landing zone.
+    - type: Add
+      message: >-
+        Playing a xenonid earns your selected character 5u of black goo every 10
+        active minutes, up to 150u per round.
+  id: 100801
+  time: '2026-12-19T17:40:11.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1215
