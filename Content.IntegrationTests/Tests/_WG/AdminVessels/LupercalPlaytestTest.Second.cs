@@ -42,7 +42,7 @@ public sealed partial class LupercalPlaytestTest
     {
         var server = pair.Server;
         var em = server.EntMan;
-        // Ten seconds in all since the spawn: long enough for every door's auto-close and the crew's first rounds.
+        // Give every windoor time to auto-close after the initial patrols.
         await pair.RunTicksSync(240);
 
         await server.WaitAssertion(() =>

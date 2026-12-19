@@ -93,6 +93,10 @@ public sealed partial class SlipperySystem : EntitySystem
 
     public void TrySlip(EntityUid uid, SlipperyComponent component, EntityUid other, bool requiresContact = true)
     {
+        // WOLFGATE(LiveFixes): ending a collision during deletion can no longer add a knockdown to the mob
+        if (TerminatingOrDeleted(other))
+            return;
+
         if (HasComp<KnockedDownComponent>(other) && !component.SlipData.SuperSlippery)
             return;
 

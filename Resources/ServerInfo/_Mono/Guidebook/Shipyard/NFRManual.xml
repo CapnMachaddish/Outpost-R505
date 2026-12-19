@@ -1,7 +1,7 @@
 <Document>
   # NUCLEAR FISSION REACTOR VESSEL OPERATION MANUAL
-  <Box>
-    <!-- WOLFGATE: unclosed markup tag -->[color=#999999][italic]DISTRIBUTED BY INTERNATIONAL SPACEFLIGHT NUCLEAR COMMISSION - 23-04-2357[/italic][/color]
+  <!-- WOLFGATE: unclosed markup tag --><Box>
+    [color=#999999][italic]DISTRIBUTED BY INTERNATIONAL SPACEFLIGHT NUCLEAR COMMISSION - 23-04-2357[/italic][/color]
   </Box>
 
   ## STARTUP

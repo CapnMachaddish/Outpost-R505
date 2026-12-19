@@ -135,6 +135,19 @@ public sealed partial class LupercalPlaytestTest
             Assert.That(doorSystem.CanOpen(partner, partnerDoor), Is.True, "Once it closes, the partner opens again.");
         });
 
+        // A patrol can open a windoor, and the medic can pick up the dead marine before the carry check.
+        var npcEnabled = Content.Shared.CCVar.CCVars.NPCEnabled;
+        var wasEnabled = server.CfgMan.GetCVar(npcEnabled);
+        await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, false));
+        try
+        {
+            await SecondPlaytest(pair, map, grid);
+        }
+        finally
+        {
+            await server.WaitPost(() => server.CfgMan.SetCVar(npcEnabled, wasEnabled));
+        }
+
         // A dead crewman no longer bumps doors open.
         await server.WaitAssertion(() =>
         {
@@ -145,8 +158,6 @@ public sealed partial class LupercalPlaytestTest
             server.System<MobStateSystem>().ChangeMobState(crewman, MobState.Dead);
             Assert.That(tags.HasTag(crewman, "DoorBumpOpener"), Is.False, "A dead one doesn't.");
         });
-
-        await SecondPlaytest(pair, map, grid);
 
         await pair.CleanReturnAsync();
     }

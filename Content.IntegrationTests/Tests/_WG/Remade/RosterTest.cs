@@ -146,13 +146,15 @@ public sealed class RosterTest
             {
                 crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
                 mob = entMan.SpawnEntity(id, WGRemadeDirectorTest.At(map, 9, 0));
+                // Start the hunt before an idle wander can take the mob out of sight.
+                entMan.System<WGAbilitySystem>().KeepTarget(mob, crewman);
             });
 
             await WGRemadeDirectorTest.RunUntil(pair, () => LimbsTest.Total(pair, crewman) > 0f || entMan.Deleted(crewman), 45);
             await server.WaitPost(() =>
             {
                 if (!entMan.Deleted(crewman) && LimbsTest.Total(pair, crewman) <= 0f)
-                    failures.Add(id);
+                    failures.Add(entMan.Deleted(mob) ? $"{id} deleted" : $"{id}: {WGRemadeDirectorTest.Describe(pair, mob)}");
 
                 entMan.DeleteEntity(mob);
                 entMan.DeleteEntity(crewman);

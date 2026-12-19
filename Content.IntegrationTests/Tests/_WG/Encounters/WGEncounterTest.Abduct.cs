@@ -346,6 +346,15 @@ public sealed partial class WGEncounterTest
                 .TrySpawnVessel(vessel, MapData.MapId, new Vector2(9000f, 9300f), null, out var grid), Is.True);
             mark = grid!.Value;
 
+            // Docking tries to open each port once. Keep both ships' airlocks powered through the boarding.
+            var power = Server.System<Content.Server.Power.EntitySystems.PowerReceiverSystem>();
+            var airlocks = SEntMan.EntityQueryEnumerator<AirlockComponent, TransformComponent>();
+            while (airlocks.MoveNext(out var door, out _, out var xform))
+            {
+                if (xform.GridUid == ship.Grid || xform.GridUid == mark)
+                    power.SetNeedsPower(door, false);
+            }
+
             var encounters = Server.System<WGEncounterSystem>();
             var comp = SEntMan.GetComponent<WGEncounterComponent>(encounter);
             Assert.That(encounters.AdminOrder((encounter, comp), "abductor", WGEncounterAdminOrder.Board, mark, null), Is.Not.Null,
@@ -376,6 +385,12 @@ public sealed partial class WGEncounterTest
                 var at = SEntMan.GetComponent<TransformComponent>(body);
                 story.Append($"\n{(i + 1) / 2}s {abduct.Phase} body on {at.GridUid} {at.LocalPosition} cuffs {SEntMan.GetComponent<CuffableComponent>(body).CuffedHandCount} ");
                 story.Append($"stamina {SEntMan.GetComponent<StaminaComponent>(body).StaminaDamage} puller {SEntMan.GetComponent<Content.Shared.Movement.Pulling.Components.PullableComponent>(body).Puller}");
+                var docking = Server.System<Content.Server.Shuttles.Systems.DockingSystem>();
+                foreach (var dock in docking.GetDocks(ship.Grid).Concat(docking.GetDocks(mark)))
+                {
+                    var door = SEntMan.GetComponent<DoorComponent>(dock.Owner);
+                    story.Append($" | dock {dock.Owner} {door.State} powered {SEntMan.GetComponent<AirlockComponent>(dock.Owner).Powered}");
+                }
                 var crew = SEntMan.EntityQueryEnumerator<WGCrewGrabberComponent, TransformComponent>();
                 while (crew.MoveNext(out var uid, out var job, out var where))
                 {

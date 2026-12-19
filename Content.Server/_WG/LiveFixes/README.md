@@ -96,6 +96,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGGrapplingHookCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGOrphanSolutionSweepTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGPolymorphInventoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGSlipCleanupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGSlipCleanupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/LiveFixes/WGWarningAuditTest.cs`](../../../Content.IntegrationTests/Tests/_WG/LiveFixes/WGWarningAuditTest.cs)
 
 ### Unit tests
@@ -169,6 +170,7 @@ Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 - [`Content.Shared/DoAfter/SharedDoAfterSystem.cs`](../../../Content.Shared/DoAfter/SharedDoAfterSystem.cs): a user that can't do this just fails, which isn't an error
 - [`Content.Shared/Hands/EntitySystems/SharedHandsSystem.Interactions.cs`](../../../Content.Shared/Hands/EntitySystems/SharedHandsSystem.Interactions.cs): a client can send a drop at coordinates on no entity
 - [`Content.Shared/MouseRotator/SharedMouseRotatorSystem.cs`](../../../Content.Shared/MouseRotator/SharedMouseRotatorSystem.cs): a request sent just before the player changed bodies arrives late, which isn't an error
+- [`Content.Shared/Slippery/SlipperySystem.cs`](../../../Content.Shared/Slippery/SlipperySystem.cs): ending a collision during deletion can no longer add a knockdown to the mob
 - [`Content.Shared/Species/Systems/GibActionSystem.cs`](../../../Content.Shared/Species/Systems/GibActionSystem.cs): a later state change tried to remove the old action again
 - [`Content.Shared/Station/SharedStationSpawningSystem.cs`](../../../Content.Shared/Station/SharedStationSpawningSystem.cs): a mob deleted during spawn can't take gear
 - [`Content.Shared/Store/Components/StoreComponent.cs`](../../../Content.Shared/Store/Components/StoreComponent.cs): not saved; a ship copy can't reference the map it left, and a loaded copy has no refund map
