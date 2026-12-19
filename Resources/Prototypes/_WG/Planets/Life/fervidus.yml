@@ -202,11 +202,28 @@
   - type: TypingIndicator
     proto: slime
 
+# The HellSpawn set with a hide that takes the edge off bullets.
+- type: damageModifierSet
+  id: WGHellspawnFervidus
+  coefficients:
+    Piercing: 0.6
+    Heat: 0.0
+    Radiation: 0.0
+    Shock: 0.8
+    Bloodloss: 0.4
+    Holy: 1
+
 - type: entity
   id: WGMobHellspawnFervidus
   parent: MobHellspawn
   suffix: Fervidus
   components:
+  - type: Damageable
+    damageModifierSet: WGHellspawnFervidus
+  - type: SlowOnDamage
+    speedModifierThresholds:
+      200: 0.8
+      350: 0.6
   - type: NpcFactionMember
     factions:
     - Xeno

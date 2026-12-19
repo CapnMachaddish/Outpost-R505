@@ -148,7 +148,10 @@ public sealed partial class NPCSteeringSystem
                     return SteeringObstacleStatus.Completed;
             }
             // Try climbing obstacles
-            else if ((component.Flags & PathFlags.Climbing) != 0x0 && isClimbable)
+            // WOLFGATE(Xenonids) START: what can't be climbed, such as a wired barricade, is smashed below
+            // else if ((component.Flags & PathFlags.Climbing) != 0x0 && isClimbable)
+            else if ((component.Flags & PathFlags.Climbing) != 0x0 && isClimbable && !WgMustSmash(uid, component, obstacleEnts))
+            // WOLFGATE END
             {
                 if (TryComp<ClimbingComponent>(uid, out var climbing))
                 {
@@ -178,10 +181,20 @@ public sealed partial class NPCSteeringSystem
 
                 if (obstacleEnts.Count == 0)
                     return SteeringObstacleStatus.Completed;
+
+                // WOLFGATE(Xenonids) START: a climb turned down as it starts is smashed instead, from the next update
+                if (WgSmashAfterRefusedClimb(component))
+                    return SteeringObstacleStatus.Continuing;
+                // WOLFGATE END
             }
             // Try smashing obstacles.
             else if ((component.Flags & PathFlags.Smashing) != 0x0)
             {
+                // WOLFGATE(Xenonids) START: with nothing left in the way the smash is over, whoever cleared it
+                if (obstacleEnts.Count == 0)
+                    return SteeringObstacleStatus.Completed;
+                // WOLFGATE END
+
                 // WOLFGATE(Numob) START: attack with the weapon the component is on, a held one asserted when attacked as the mob
                 // if (_melee.TryGetWeapon(uid, out _, out var meleeWeapon) && meleeWeapon.NextAttack <= _timing.CurTime && TryComp<CombatModeComponent>(uid, out var combatMode))
                 if (_melee.TryGetWeapon(uid, out var meleeUid, out var meleeWeapon) && meleeWeapon.NextAttack <= _timing.CurTime && TryComp<CombatModeComponent>(uid, out var combatMode))

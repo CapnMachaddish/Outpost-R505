@@ -262,7 +262,8 @@ the shadow and watches the viewer (`black_hole.swsl`, set in `StarOverlay.BlackH
 **The Choir.** A player at 80 Drift or more is offered the song once a round (`WGChoirSystem`): a popup, a line in chat
 and an "Answer the song" action for five minutes. Using it is the only way in: two confirmation dialogs spell out the
 coin toss, then half join and half die where they stand and rise as Remade, with the player in the Remade
-(`WGDeepRisingSystem.Raise`). Members are `Unrevivable`; one lying dead 30 s turns Remade and takes the player with it.
+(`WGDeepRisingSystem.Raise`). A body that can never turn, such as a cyborg's, always joins; one only necrotoxin
+protects loses the offer when the toss goes against it. Members are `Unrevivable`; one lying dead 30 s turns Remade and takes the player with it.
 Members show a white C on red (`WGChoirFaction`) to ghosts, admins and each other, carry the `WGMindRoleChoir`
 antagonist role, and their PDA examines with red glyphs (`WGChoirMarkComponent`). Surgeons can cut the song out
 (`WGSurgeryExciseSong`, `WGSongExcisionSystem`): saw the skull, then excise with a shard of exotic matter (used up),

@@ -246,6 +246,13 @@ public sealed partial class NPCSteeringSystem
                     moveMultiplier = 0f;
                 // WOLFGATE END
 
+                // WOLFGATE(Xenonids) START: one that climbs or smashes its way settles too, or it sways in and out of reach and never starts
+                // Not at a door, which some of them open by walking into it.
+                if ((steering.Flags & (PathFlags.Climbing | PathFlags.Smashing)) != 0x0
+                    && (node.Data.Flags & PathfindingBreadcrumbFlag.Door) == 0x0)
+                    moveMultiplier = 0f;
+                // WOLFGATE END
+
                 // Breaking behaviours and the likes.
                 lock (_obstacles)
                 {

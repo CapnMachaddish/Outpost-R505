@@ -91,6 +91,8 @@
         true
       NavInteract: !type:Bool
         true
+      NavSmash: !type:Bool
+        true
 
 - type: entity
   parent: [ CMXenoRunner, WGXenoWildBase ]

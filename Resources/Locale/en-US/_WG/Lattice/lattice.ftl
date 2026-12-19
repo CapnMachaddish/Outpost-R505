@@ -196,6 +196,9 @@ wg-choir-confirm-final-text = Last chance. Half of those who answer die and come
 wg-choir-confirm-final-accept = Answer the song
 wg-choir-abomination-popup = The song pours in, and there's too much of it. Your body breaks open and something else stands up.
 wg-choir-admin-abomination = answered the Choir and lost the coin toss: turning Remade.
+wg-choir-withdrawn-popup = The song reaches for you, tastes the necrotoxin and lets go.
+wg-choir-withdrawn = The song wanted your body, and the necrotoxin in it won't let it turn. The offer is gone, and you are still yourself.
+wg-choir-admin-withdrawn = answered the Choir and lost the coin toss, but necrotoxin stopped the change: offer withdrawn.
 wg-choir-unrevivable = The Choir has this one. The body won't take a heartbeat, and it is already changing.
 wg-choir-pda-mark = [color=#c43434]Red glyphs are scratched over the casing:[/color] [color=#c43434][font="WGLoreGlyphs" size=10]THESONGHASME[/font][/color]
 wg-choir-antag-name = Choir

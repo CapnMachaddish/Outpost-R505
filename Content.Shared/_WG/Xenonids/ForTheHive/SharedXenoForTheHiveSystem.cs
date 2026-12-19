@@ -210,7 +210,7 @@ public abstract partial class SharedXenoForTheHiveSystem : EntitySystem
 
                     foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(origin, burnRange))
                     {
-                        if (!_xeno.CanAbilityAttackTarget(xeno, mob))
+                        if (!_xeno.CanAreaAttackTarget(xeno, mob))
                             continue;
 
                         //Do the acid check here

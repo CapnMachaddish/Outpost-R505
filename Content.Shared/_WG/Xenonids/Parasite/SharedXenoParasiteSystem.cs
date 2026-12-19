@@ -515,9 +515,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             DuplicateCondition = DuplicateConditions.SameEvent,
             AttemptFrequency = AttemptFrequency.EveryTick
         };
-        _doAfter.TryStartDoAfter(doAfter);
-
-        return true;
+        return _doAfter.TryStartDoAfter(doAfter);
     }
 
     private bool IsInfectable(Entity<XenoParasiteComponent> parasite, EntityUid victim)

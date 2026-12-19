@@ -60,6 +60,7 @@ public abstract partial class SharedXenoDestroySystem : EntitySystem
     [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private XenoSystem _xeno = default!;
     [Dependency] private RMCGibSystem _rmcGib = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private RMCCameraShakeSystem _cameraShake = default!;
@@ -263,7 +264,7 @@ public abstract partial class SharedXenoDestroySystem : EntitySystem
             return false;
 
         // hiveless xenos can attack eachother
-        if (_hive.FromSameHive(king, target))
+        if (_hive.FromSameHive(king, target) || _xeno.SparesWild(king, target))
             return false;
 
         if (HasComp<DevouredComponent>(target))

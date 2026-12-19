@@ -174,7 +174,7 @@ public abstract class SharedWGIntoxicationSystem : EntitySystem
         }
     }
 
-    /// <summary>True while any profile of a family is at or above its first tier.</summary>
+    /// <summary>True while any profile of a family is at or above its first tier, leaving out quiet ones.</summary>
     public bool IsFamilyHigh(EntityUid uid, WGDrugFamily family)
     {
         if (!TryComp<WGIntoxicationComponent>(uid, out var comp))
@@ -182,20 +182,20 @@ public abstract class SharedWGIntoxicationSystem : EntitySystem
 
         foreach (var (profile, level) in comp.Levels)
         {
-            if (Proto.TryIndex(profile, out var proto) && proto.Family == family && proto.TierAt(level) >= 0)
+            if (Proto.TryIndex(profile, out var proto) && !proto.Quiet && proto.Family == family && proto.TierAt(level) >= 0)
                 return true;
         }
 
         return false;
     }
 
-    /// <summary>The furthest phase any profile of a family is in.</summary>
+    /// <summary>The furthest phase any profile of a family is in, leaving out quiet ones.</summary>
     public WGDrugPhase FamilyPhase(WGIntoxicationComponent comp, WGDrugFamily family)
     {
         var phase = WGDrugPhase.None;
         foreach (var (profile, level) in comp.Levels)
         {
-            if (!Proto.TryIndex(profile, out var proto) || proto.Family != family)
+            if (!Proto.TryIndex(profile, out var proto) || proto.Quiet || proto.Family != family)
                 continue;
 
             var reached = proto.PhaseOf(proto.TierAt(level));

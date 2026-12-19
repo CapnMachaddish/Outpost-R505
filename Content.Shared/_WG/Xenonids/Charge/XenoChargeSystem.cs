@@ -271,7 +271,7 @@ public sealed partial class XenoChargeSystem : EntitySystem
         foreach (var slower in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(xeno),
                      xeno.Comp.SlowRange))
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, slower))
+            if (!_xeno.CanAreaAttackTarget(xeno, slower))
                 continue;
 
             _slow.TrySlowdown(slower, xeno.Comp.SlowTime, ignoreDurationModifier: true);

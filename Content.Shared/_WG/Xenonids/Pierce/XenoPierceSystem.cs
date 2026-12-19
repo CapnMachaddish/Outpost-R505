@@ -99,7 +99,7 @@ public sealed partial class XenoPierceSystem : EntitySystem
                     continue;
                 }
 
-                if (!_xeno.CanAbilityAttackTarget(xeno, ent))
+                if (!_xeno.CanAreaAttackTarget(xeno, ent))
                     continue;
 
                 if (!_hitAlready.Add(ent))

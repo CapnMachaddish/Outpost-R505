@@ -54,6 +54,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     [Dependency] private   WolfmedOrganicSoundSystem _wolfmedSounds = default!; // WOLFGATE(Wolfmed): Bob's stab and melee hit sounds on flesh
     [Dependency] private   BarricadeMeleeBlockSystem _barricadeMelee = default!; // WOLFGATE(Barricades): melee hits on barricades in the way
     [Dependency] private   WGMeleeCombatSystem _wgMeleeCombat = default!; // WOLFGATE(MeleeCombat): guard, parry and windups decide each swing
+    [Dependency] private   Content.Shared._WG.Xenonids.XenoSystem _wgXeno = default!; // WOLFGATE(Xenonids): a hive's wide swings spare wild xenos
 
     private const int AttackMask = (int) (CollisionGroup.MobMask | CollisionGroup.Opaque);
 
@@ -701,6 +702,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             return true;
         }
 
+        // WOLFGATE(Xenonids): a hive's wide swing passes over wild xenos, which take up none of its targets; a light attack still hits one
+        var wgSpared = entities.RemoveAll(hit => _wgXeno.SparesWild(user, hit)) > 0;
+
         // Naughty input
         if (entities.Count > MaxTargets)
         {
@@ -835,6 +839,12 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             _meleeSound.PlayHitSound(target, playerUid, GetHighestDamageSound(appliedDamage, _protoManager), hitEvent.HitSoundOverride ?? _wolfmedSounds.GetHitSound(target, appliedDamage, meleeUid, user, component), component); // WOLFGATE(Wolfmed): flesh takes Bob's stab or melee sound
             _wolfmedSounds.PlayHitOverlays(target, playerUid, meleeUid, appliedDamage); // WOLFGATE(Wolfmed): playtest 4, as above
         }
+        // WOLFGATE(Xenonids) START: a swing that met only wild xenos sounds like a miss
+        else if (wgSpared)
+        {
+            _meleeSound.PlaySwingSound(playerUid, meleeUid, component);
+        }
+        // WOLFGATE END
 
         if (appliedDamage.GetTotal() > FixedPoint2.Zero)
         {

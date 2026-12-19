@@ -245,6 +245,9 @@ public sealed partial class WGIntoxicationSystem : SharedWGIntoxicationSystem
         else
             ent.Comp.Phases[profile] = phase;
 
+        if (proto.Quiet)
+            return;
+
         var line = (phase, phase > before) switch
         {
             (WGDrugPhase.Light, true) => "wg-drug-phase-light",

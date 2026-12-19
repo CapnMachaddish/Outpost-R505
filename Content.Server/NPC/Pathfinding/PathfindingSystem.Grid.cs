@@ -560,6 +560,8 @@ public sealed partial class PathfindingSystem
                         var damage = 0f;
                         // WOLFGATE(Numob): whether only loose crates block this point
                         var movable = (bool?) null;
+                        // WOLFGATE(NpcNav): whether everything solid at this point can be climbed
+                        var climbable = (bool?) null;
                         // WOLFGATE(NpcNav): door, access and climb flags belong to the points an entity covers, not every later point in the tile
                         flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
 
@@ -625,7 +627,14 @@ public sealed partial class PathfindingSystem
 
                             // If entity doesn't intersect this node (e.g. thindows) then ignore it.
                             if (!colliding)
+                            // WOLFGATE(NpcNav) START: one that adds no collision to what is already here may still bar the way over
+                            //     continue;
+                            {
+                                if (climbable == true && WgBarsClimb(ent, xform, fixtures, localPos))
+                                    climbable = false;
                                 continue;
+                            }
+                            // WOLFGATE END
 
                             // WOLFGATE(Numob): one solid thing that is not a loose crate rules out shoving
                             movable = (movable ?? true) && IsShovable(ent, xform);
@@ -646,10 +655,13 @@ public sealed partial class PathfindingSystem
                                 flags |= PathfindingBreadcrumbFlag.Sealed;
                             // WOLFGATE END
 
-                            if (_climbableQuery.HasComponent(ent))
-                            {
-                                flags |= PathfindingBreadcrumbFlag.Climb;
-                            }
+                            // WOLFGATE(NpcNav) START: a window on a table, barbed wire or an autodoc is no way over
+                            // if (_climbableQuery.HasComponent(ent))
+                            // {
+                            //     flags |= PathfindingBreadcrumbFlag.Climb;
+                            // }
+                            climbable = (climbable ?? true) && _climbableQuery.HasComponent(ent) && !WgRefusesClimbers(ent);
+                            // WOLFGATE END
 
                             if (_destructibleQuery.TryGetComponent(ent, out var damageable))
                             {
@@ -664,6 +676,11 @@ public sealed partial class PathfindingSystem
                             // DebugTools.Assert(tileEntities.Count == 0);
                         }
                         */
+
+                        // WOLFGATE(NpcNav) START: set once everything solid here has been seen
+                        if (climbable == true)
+                            flags |= PathfindingBreadcrumbFlag.Climb;
+                        // WOLFGATE END
 
                         // WOLFGATE(Numob) START: mark points held only by loose crates; flags carry over between points, this must not
                         var pointFlags = movable == true ? flags | PathfindingBreadcrumbFlag.Movable : flags;

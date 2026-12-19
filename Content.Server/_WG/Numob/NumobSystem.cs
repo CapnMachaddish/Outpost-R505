@@ -930,6 +930,8 @@ public sealed partial class NumobSystem : EntitySystem
         var position = _transform.GetWorldPosition(uid);
         if (!TryComp<NPCSteeringComponent>(uid, out var steering)
             || steering.Status != SteeringStatus.Moving
+            // The first look at a new mob has no earlier position to compare with.
+            || senses.StuckSince == TimeSpan.Zero
             || (position - senses.StuckPosition).Length() > senses.StuckDistance
             // What it walked to was deleted, so there is nowhere left to be stuck on the way to.
             || !steering.Coordinates.IsValid(EntityManager)

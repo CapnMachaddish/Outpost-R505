@@ -95,7 +95,7 @@
   entities:
     BlankMediPen: 1
   reagents:
-    Desoxyephedrine: 10
+    Desoxyephedrine: 4 # WOLFGATE(WolfChem): was 10, what the pen now holds
     Dylovene: 10
 
 - type: latheRecipe

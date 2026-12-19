@@ -77,7 +77,7 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
                 continue;
             }
 
-            if (!_xeno.CanAbilityAttackTarget(xeno, ent, false, true))
+            if (!_xeno.CanAreaAttackTarget(xeno, ent, false, true))
                 continue;
             mobs.Add(ent);
         }

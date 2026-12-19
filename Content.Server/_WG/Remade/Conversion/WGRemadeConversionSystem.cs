@@ -72,15 +72,16 @@ public sealed partial class WGRemadeConversionSystem : EntitySystem
 
     /// <summary>
     /// Whether this body can still turn: a dead, whole-headed humanoid or animal not already turning.
-    /// <paramref name="once"/> skips the death check, for a body that would turn once it dies.
+    /// <paramref name="once"/> skips the death check, for a body that would turn once it dies;
+    /// <paramref name="ignoreNecrotoxin"/> asks about the body itself, whatever it was dosed with.
     /// </summary>
-    public bool CanConvert(EntityUid uid, bool once = false)
+    public bool CanConvert(EntityUid uid, bool once = false, bool ignoreNecrotoxin = false)
     {
         if (TerminatingOrDeleted(uid)
             || !IsTurnable(uid)
             || !once && !_mobState.IsDead(uid)
             || HasComp<WGRemadeConvertingComponent>(uid)
-            || HasComp<WGNecrotoxinProtectedComponent>(uid))
+            || !ignoreNecrotoxin && HasComp<WGNecrotoxinProtectedComponent>(uid))
         {
             return false;
         }
