@@ -22,6 +22,14 @@
     {
       "name": "shadekin_big_FRONT",
       "directions": 4
+    },
+	{
+      "name": "shadekin_big_fluff_BEHIND",
+      "directions": 4
+    },
+    {
+      "name": "shadekin_big_fluff_FRONT",
+      "directions": 4
     }
   ]
 }
