@@ -15,6 +15,7 @@ Needs that for the old NF lockers that are still in the code. Technicly dont nee
 - [`Resources/Prototypes/_WG/Entities/Clothing/OuterClothing/OuterClothing.yml`](../../../Resources/Prototypes/_WG/Entities/Clothing/OuterClothing/OuterClothing.yml)
 - [`Resources/Prototypes/_WG/Entities/Clothing/Uniforms/Uniforms.yml`](../../../Resources/Prototypes/_WG/Entities/Clothing/Uniforms/Uniforms.yml)
 - [`Resources/Prototypes/_WG/Entities/loadouts.yml`](../../../Resources/Prototypes/_WG/Entities/loadouts.yml)
+- [`Resources/Prototypes/_WG/Entities/SpaceArtillery/SpaceArtillery/Kinetic/tarnyx_launcher.yml`](../../../Resources/Prototypes/_WG/Entities/SpaceArtillery/SpaceArtillery/Kinetic/tarnyx_launcher.yml)
 - [`Resources/Prototypes/_WG/Entities/Structures/Storage/Closets/wg_base_structureclosets.yml`](../../../Resources/Prototypes/_WG/Entities/Structures/Storage/Closets/wg_base_structureclosets.yml)
 
 ## Non-modular edits

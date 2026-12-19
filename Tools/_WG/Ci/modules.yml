@@ -3253,6 +3253,9 @@ unmarked:
   - path: "Resources/Textures/_NF/Clothing/OuterClothing/Hardsuits/*.rsi/meta.json"
     module: null
     reason: A removed species' equipped states dropped from the RSI.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/talonuran.yml
+    module: null
+    reason: Swapped out the talonuran's EMP for an EMP burst cannon.
   - path: Resources/Textures/_Mono/Clothing/Head/Hardsuits/m82.rsi/
     module: null
     reason: Vulpkanin sprites for Faction suits.

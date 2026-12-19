@@ -1,0 +1,34 @@
+# WOLFGATE: restore the licence header removed by Kill Spdx
+# SPDX-FileCopyrightText: 2025 Ilya246
+# SPDX-FileCopyrightText: 2025 Redrover1760
+# SPDX-FileCopyrightText: 2025 starch
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+
+# WOLFGATE: add Blackout burst EMP cannon (Syndicate Tarnyx variant)
+- type: entity
+  id: WeaponTurretTarnyxReloadBurst
+  name: BLACKOUT 90mm Burst EMP Cannon
+  parent: WeaponTurretTarnyxReload
+  suffix: Medium, T2 - Infinite EMP, Burst
+  description: A EMP cannon of syndicate origin from the corporate wars. The Blackout fires a burst of three EMP shells, used to shut down unshielded NanoTrasen frigates in ages past.
+  components:
+  - type: Sprite
+    sprite: _WG/Objects/ShuttleWeapons/tarnyx_burst.rsi
+    layers:
+    - state: space_artillery
+  - type: Gun
+    fireRate: 2
+    burstCooldown: 15
+    burstFireRate: 2
+    shotsPerBurst: 3
+    selectedMode: Burst
+    availableModes:
+    - Burst
+    minAngle: 0
+    maxAngle: 6
+    angleIncrease: 2.5
+    angleDecay: 20
+    projectileSpeed: 400
+    shootThermalSignature: 8000000
