@@ -38,7 +38,10 @@ public partial class ChatSystem
                     dict[lowerWord] = value.Add(emote);
 
                     var errMsg = $"Duplicate of emote word {lowerWord}";
-                    Log.Warning(errMsg);
+                    // WOLFGATE(LiveFixes) START: several emotes may share a word, and each body gets the one it can do
+                    // Log.Warning(errMsg);
+                    Log.Debug(errMsg);
+                    // WOLFGATE END
 
                     continue;
                 }

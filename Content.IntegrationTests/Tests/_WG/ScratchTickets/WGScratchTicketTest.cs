@@ -1,9 +1,11 @@
 #nullable enable
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._Mono.VendingMachine;
 using Content.Server._NF.Bank;
 using Content.Server._WG.ScratchTickets;
 using Content.Server._WG.Traders;
+using Content.Server.Cargo.Systems;
 using Content.Shared.Cargo.Components;
 using Content.Server.Power.Components;
 using Content.Server.Preferences.Managers;
@@ -167,6 +169,49 @@ public sealed class WGScratchTicketTest
 
             entMan.System<WGScratchTicketSystem>().Reveal((pulled[0], entMan.GetComponent<WGScratchTicketComponent>(pulled[0])), body);
             Assert.That(entMan.HasComponent<StackComponent>(pulled[0]), Is.False, "A scratched ticket can go back in a pile.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// A ticket sells for the same once it is opened, and one sold where it was bought fetches half, alone or in a pile.
+    /// </summary>
+    [Test]
+    public async Task TicketsKeepTheirResalePrice()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var pricing = entMan.System<PricingSystem>();
+        var tickets = entMan.System<WGScratchTicketSystem>();
+        var bought = entMan.System<VendingMachinePurchaseSystem>();
+
+        await server.WaitAssertion(() =>
+        {
+            foreach (var proto in Tickets)
+            {
+                var pile = entMan.SpawnAttachedTo(proto + "20", map.GridCoords);
+                var ticket = entMan.SpawnAttachedTo(proto, map.GridCoords);
+                var grid = entMan.GetComponent<TransformComponent>(ticket).GridUid!.Value;
+                var each = entMan.GetComponent<StackPriceComponent>(ticket).Price;
+
+                Assert.That(each, Is.GreaterThan(0));
+                Assert.That(pricing.GetPrice(pile), Is.EqualTo(each * 20).Within(0.01), $"{proto} sells for the wrong price in a pile.");
+                Assert.That(pricing.GetPrice(ticket), Is.EqualTo(each).Within(0.01));
+
+                bought.MarkAsPurchased(pile, pile, 0);
+                bought.MarkAsPurchased(ticket, ticket, 0);
+                Assert.That(pricing.GetPriceWithVendingDiscount(pile, grid), Is.EqualTo(each * 10).Within(0.01), $"A pile of {proto} sells for full price where it was bought.");
+                Assert.That(pricing.GetPriceWithVendingDiscount(ticket, grid), Is.EqualTo(each / 2).Within(0.01));
+                Assert.That(pricing.GetPriceWithVendingDiscount(pile, EntityUid.Invalid), Is.EqualTo(each * 20).Within(0.01));
+
+                tickets.Reveal((ticket, entMan.GetComponent<WGScratchTicketComponent>(ticket)), null);
+                Assert.That(entMan.HasComponent<StackComponent>(ticket), Is.False);
+                Assert.That(pricing.GetPrice(ticket), Is.EqualTo(each).Within(0.01), $"An opened {proto} lost its price.");
+                Assert.That(pricing.GetPriceWithVendingDiscount(ticket, grid), Is.EqualTo(each / 2).Within(0.01));
+            }
         });
 
         await pair.CleanReturnAsync();

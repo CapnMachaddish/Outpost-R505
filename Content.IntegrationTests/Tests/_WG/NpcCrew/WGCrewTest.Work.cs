@@ -246,6 +246,8 @@ public sealed partial class WGCrewTest
         {
             await AddAtmosphere();
             var deck = await CreateDeck(new Vector2(6, 0), 9, gravity: true);
+            // He leaves a repair alone for minutes once he finds no path to it, so the deck's navmesh comes first.
+            await RunTicks(Ticks(1));
             EntityUid crew = default, target = default, srd = default;
             var work = Server.System<WGCrewWorkSystem>();
             await Server.WaitAssertion(() =>

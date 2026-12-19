@@ -265,12 +265,21 @@ public sealed partial class WGChoirSystem : EntitySystem
         Answer(mob, _random.Prob(AbominationChance));
     }
 
-    /// <summary>Answers with a known outcome. A body that can't turn Remade, such as a cyborg's or a protected one, always joins.</summary>
+    /// <summary>
+    /// Answers with a known outcome. A body that can never turn Remade, such as a cyborg's, always joins; one only
+    /// necrotoxin keeps from turning loses the offer instead.
+    /// </summary>
     public void Answer(EntityUid mob, bool abomination)
     {
-        if (!abomination || !_conversion.CanConvert(mob, once: true))
+        if (!abomination || !_conversion.CanConvert(mob, once: true, ignoreNecrotoxin: true))
         {
             Join(mob);
+            return;
+        }
+
+        if (!_conversion.CanConvert(mob, once: true))
+        {
+            Withdraw(mob);
             return;
         }
 
@@ -283,6 +292,19 @@ public sealed partial class WGChoirSystem : EntitySystem
         _mobState.ChangeMobState(mob, MobState.Dead);
         if (_rising.Raise(mob, false))
             _ghostNotice.Notify(mob, Content.Server._WG.Ghost.GhostNoticeKind.Choir, Loc.GetString("wg-ghost-notice-choir-turning", ("player", mob)));
+    }
+
+    /// <summary>Takes the offer back from a body the toss would have turned Remade, had necrotoxin not protected it.</summary>
+    private void Withdraw(EntityUid mob)
+    {
+        RemComp<WGChoirOfferComponent>(mob);
+        _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(mob):player} answered the Choir, but necrotoxin kept them from turning Remade");
+        _chat.SendAdminAlert(mob, Loc.GetString("wg-choir-admin-withdrawn"));
+        if (!_player.TryGetSessionByEntity(mob, out var session))
+            return;
+
+        _popup.PopupEntity(Loc.GetString("wg-choir-withdrawn-popup"), mob, session, PopupType.LargeCaution);
+        Tell(session, Loc.GetString("wg-choir-withdrawn"));
     }
 
     private void OnOfferShutdown(Entity<WGChoirOfferComponent> ent, ref ComponentShutdown args)

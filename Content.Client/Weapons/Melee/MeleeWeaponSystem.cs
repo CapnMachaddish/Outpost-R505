@@ -36,6 +36,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private MapSystem _map = default!;
     [Dependency] private TransformSystem _transform = default!; // Goobstation
     [Dependency] private WGMeleeWindupInputSystem _wgWindup = default!; // WOLFGATE(MeleeCombat): a fighter's heavy blow winds up first
+    [Dependency] private Content.Shared._WG.Xenonids.XenoSystem _wgXeno = default!; // WOLFGATE(Xenonids): a hive's wide swings spare wild xenos
     [Dependency] private WGMeleeCombatSystem _wgMelee = default!; // WOLFGATE(MeleeCombat): attack modes adjust reach and heavy arc
 
     private EntityQuery<TransformComponent> _xformQuery;
@@ -285,7 +286,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         // This should really be improved. GetEntitiesInArc uses pos instead of bounding boxes.
         // Server will validate it with InRangeUnobstructed.
-        var entities = GetNetEntityList(ArcRayCast(userPos, direction.ToWorldAngle(), _wgMelee.SwingAngle(user, meleeUid, component.Angle), distance, userXform.MapID, user).ToList()); // WOLFGATE(MeleeCombat): attack modes adjust heavy arc
+        // WOLFGATE(Xenonids): what a hive's wide swing spares goes last, so it takes no target's place
+        var entities = GetNetEntityList(ArcRayCast(userPos, direction.ToWorldAngle(), _wgMelee.SwingAngle(user, meleeUid, component.Angle), distance, userXform.MapID, user).OrderBy(hit => _wgXeno.SparesWild(user, hit)).ToList()); // WOLFGATE(MeleeCombat): attack modes adjust heavy arc
         RaisePredictiveEvent(new HeavyAttackEvent(GetNetEntity(meleeUid), entities.GetRange(0, Math.Min(MaxTargets, entities.Count)), GetNetCoordinates(coordinates)));
     }
 

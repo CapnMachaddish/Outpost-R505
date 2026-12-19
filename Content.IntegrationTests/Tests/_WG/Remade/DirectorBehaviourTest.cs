@@ -280,13 +280,19 @@ public sealed class DirectorBehaviourTest
         await server.WaitAssertion(() =>
             Assert.That(entMan.GetComponent<WGRemadeBehaviourComponent>(remade).Known, Is.Null, "a whisper drew the Remade."));
 
-        await server.WaitPost(() => chat.TrySendInGameICMessage(speaker, "anyone there?", Content.Shared.Chat.InGameICChatType.Speak,
-            Content.Shared.Chat.ChatTransmitRange.Normal, ignoreActionBlocker: true));
+        await server.WaitPost(() =>
+        {
+            // It may have strolled out of earshot by now, so the speaker stands near it.
+            transforms.SetCoordinates(speaker, entMan.GetComponent<TransformComponent>(remade).Coordinates.Offset(new System.Numerics.Vector2(4f, 0f)));
+            chat.TrySendInGameICMessage(speaker, "anyone there?", Content.Shared.Chat.InGameICChatType.Speak,
+                Content.Shared.Chat.ChatTransmitRange.Normal, ignoreActionBlocker: true);
+        });
         await RunUntil(pair, () => entMan.GetComponent<WGRemadeBehaviourComponent>(remade).Known != null, 10);
         await server.WaitAssertion(() =>
         {
             var known = entMan.GetComponent<WGRemadeBehaviourComponent>(remade).Known;
-            Assert.That(known, Is.Not.Null, "talking wasn't heard.");
+            Assert.That(known, Is.Not.Null, $"talking wasn't heard: {Describe(pair, remade)}, mode {entMan.GetComponent<WGRemadeBehaviourComponent>(remade).Mode}, "
+                + $"fight {entMan.GetComponent<HTNComponent>(remade).Blackboard.ContainsKey("Target")}, speaker at {transforms.GetWorldPosition(speaker)}.");
             var heard = transforms.ToMapCoordinates(known!.Value).Position;
             Assert.That((heard - transforms.GetWorldPosition(speaker)).Length(), Is.LessThan(5f), "it was sent somewhere other than the voice.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);

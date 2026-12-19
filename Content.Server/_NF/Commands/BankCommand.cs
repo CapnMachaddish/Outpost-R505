@@ -215,6 +215,9 @@ public sealed partial class BankCommand : IConsoleCommand
         bool success;
         int? newBalance = null;
 
+        // WOLFGATE(LiveFixes): a save that fails is told to whoever ran the command
+        try
+        {
         // Use the new offline bank methods
         if (amount > 0)
         {
@@ -228,6 +231,14 @@ public sealed partial class BankCommand : IConsoleCommand
             if (success)
                 newBalance = currentBalance - Math.Abs(amount);
         }
+        // WOLFGATE(LiveFixes) START: a save that fails is told to whoever ran the command
+        }
+        catch (Exception e)
+        {
+            shell.WriteError($"Saving player '{target}' bank balance failed: {e.Message}");
+            return;
+        }
+        // WOLFGATE END
 
         if (!success || newBalance == null)
         {

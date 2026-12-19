@@ -91,13 +91,29 @@ public sealed class WGChoirTest
             Assert.That(entities.HasComponent<Content.Server._WG.Remade.Conversion.WGRemadeConvertingComponent>(unlucky), Is.True,
                 "the bad side of the toss isn't turning Remade.");
 
-            // Someone who can't turn, here dosed with necrotoxin protection, joins instead of dying for nothing.
-            var shielded = entities.SpawnEntity("MobHuman", map.GridCoords);
-            entities.EnsureComponent<WGChoirOfferComponent>(shielded);
-            entities.EnsureComponent<Content.Server._WG.Remade.Counterplay.WGNecrotoxinProtectedComponent>(shielded);
-            choir.Answer(shielded, true);
-            Assert.That(entities.HasComponent<WGChoirMemberComponent>(shielded), Is.True, "a body that can't turn didn't join.");
-            Assert.That(entities.System<MobStateSystem>().IsDead(shielded), Is.False, "a body that can't turn died anyway.");
+            // Necrotoxin is no sure way in: the bad side of the toss withdraws the offer, the good side still joins.
+            foreach (var abomination in new[] { true, false })
+            {
+                var shielded = entities.SpawnEntity("MobHuman", map.GridCoords);
+                entities.EnsureComponent<WGChoirOfferComponent>(shielded);
+                entities.EnsureComponent<Content.Server._WG.Remade.Counterplay.WGNecrotoxinProtectedComponent>(shielded);
+                choir.Answer(shielded, abomination);
+                Assert.That(entities.HasComponent<WGChoirMemberComponent>(shielded), Is.EqualTo(!abomination), "the toss didn't decide for a protected body.");
+                Assert.That(entities.HasComponent<WGChoirOfferComponent>(shielded), Is.False, "a protected body kept the offer.");
+                Assert.That(entities.System<MobStateSystem>().IsDead(shielded), Is.False, "a protected body died anyway.");
+            }
+
+            // A body that can never turn always joins, dosed or not.
+            foreach (var dosed in new[] { false, true })
+            {
+                var cyborg = entities.SpawnEntity("BorgChassisGeneric", map.GridCoords);
+                entities.EnsureComponent<WGChoirOfferComponent>(cyborg);
+                if (dosed)
+                    entities.EnsureComponent<Content.Server._WG.Remade.Counterplay.WGNecrotoxinProtectedComponent>(cyborg);
+                choir.Answer(cyborg, true);
+                Assert.That(entities.HasComponent<WGChoirMemberComponent>(cyborg), Is.True, "a body that can't turn didn't join.");
+                Assert.That(entities.System<MobStateSystem>().IsDead(cyborg), Is.False, "a body that can't turn died anyway.");
+            }
         });
 
         await pair.CleanReturnAsync();

@@ -47,7 +47,7 @@ public sealed partial class XenoRendSystem : EntitySystem
 
         foreach (var ent in _entityLookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(xeno), xeno.Comp.Range))
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, ent))
+            if (!_xeno.CanAreaAttackTarget(xeno, ent))
                 continue;
 
             if (!_interact.InRangeUnobstructed(xeno.Owner, ent.Owner, xeno.Comp.Range))

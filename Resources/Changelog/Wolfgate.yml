@@ -13082,3 +13082,22 @@ Entries:
   id: 100797
   time: '2026-12-19T02:10:34.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1218
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        The turret controller window updates while it is open and can be opened
+        again after closing it.
+    - type: Fix
+      message: The chat highlight button has its tooltip.
+    - type: Fix
+      message: >-
+        Crew who take a post aboard the Lupercal arrive with its uniform and
+        gear.
+    - type: Fix
+      message: >-
+        A stack of scratch tickets, glass bottles or bait worms sells for the
+        price of every item in it.
+  id: 100798
+  time: '2026-12-19T12:33:58.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1205

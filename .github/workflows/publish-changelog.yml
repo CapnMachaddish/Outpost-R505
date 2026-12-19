@@ -51,7 +51,7 @@ jobs:
   publish_changelog:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
 
       - name: Install dependencies
         run: sudo apt-get install -y python3-requests python3-yaml

@@ -347,7 +347,10 @@ public sealed partial class BankSystem : SharedBankSystem
         // Update preferences in cache if the player data exists
         if (_prefsManager.TryGetCachedPreferences(userId, out var cachedPrefs))
         {
-            _prefsManager.SetProfile(userId, index, newProfile);
+            // WOLFGATE(LiveFixes) START: a save that fails isn't reported as a payment made
+            // _prefsManager.SetProfile(userId, index, newProfile);
+            await _prefsManager.SaveBankChange(userId, index, newProfile, -amount);
+            // WOLFGATE END
         }
         else
         {
@@ -393,7 +396,10 @@ public sealed partial class BankSystem : SharedBankSystem
         // Update preferences in cache if the player data exists
         if (_prefsManager.TryGetCachedPreferences(userId, out var cachedPrefs))
         {
-            _prefsManager.SetProfile(userId, index, newProfile);
+            // WOLFGATE(LiveFixes) START: a save that fails isn't reported as a payment made
+            // _prefsManager.SetProfile(userId, index, newProfile);
+            await _prefsManager.SaveBankChange(userId, index, newProfile, amount);
+            // WOLFGATE END
         }
         else
         {

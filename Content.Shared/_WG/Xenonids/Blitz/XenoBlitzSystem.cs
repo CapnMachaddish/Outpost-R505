@@ -104,7 +104,7 @@ public sealed partial class XenoBlitzSystem : EntitySystem
 
         foreach (var hit in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(xeno), xeno.Comp.Range))
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, hit))
+            if (!_xeno.CanAreaAttackTarget(xeno, hit))
                 continue;
 
             if (!_interact.InRangeUnobstructed(xeno.Owner, hit.Owner, xeno.Comp.Range))

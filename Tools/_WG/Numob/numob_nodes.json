@@ -380,8 +380,9 @@
     "WGNumobWaryCompound",
     "WGNumobWaryWatchCompound",
     "WGNumobWorkOpeningCompound",
+    "WGParasiteHatchedCompound",
+    "WGParasiteHuntCompound",
     "WGParasiteHunterCompound",
-    "WGParasiteInfectLeapCompound",
     "WGParasiteInfectorCompound",
     "WGParasiteLeapCompound",
     "WGRemadeHeadCompound",
@@ -9774,6 +9775,27 @@
         }
       ]
     },
+    "WGAttachOperator": {
+      "kind": "operator",
+      "fullName": "Content.Server._WG.Xenonids.Parasite.AI.WGAttachOperator",
+      "numob": false,
+      "fields": [
+        {
+          "name": "targetKey",
+          "member": "TargetKey",
+          "type": "string",
+          "required": true,
+          "default": null
+        }
+      ],
+      "keys": [
+        {
+          "field": "targetKey",
+          "role": "read"
+        }
+      ],
+      "requires": []
+    },
     "WGCleanTileOperator": {
       "kind": "operator",
       "fullName": "Content.Server._WG.Cleaning.WGCleanTileOperator",
@@ -9957,6 +9979,33 @@
       "numob": false,
       "fields": [],
       "keys": [],
+      "requires": []
+    },
+    "WGHostDownPrecondition": {
+      "kind": "precondition",
+      "fullName": "Content.Server._WG.Xenonids.Parasite.AI.WGHostDownPrecondition",
+      "numob": false,
+      "fields": [
+        {
+          "name": "targetKey",
+          "member": "TargetKey",
+          "type": "string",
+          "required": true,
+          "default": null
+        },
+        {
+          "name": "isDown",
+          "member": "IsDown",
+          "type": "bool",
+          "default": true
+        }
+      ],
+      "keys": [
+        {
+          "field": "targetKey",
+          "role": "read"
+        }
+      ],
       "requires": []
     },
     "WGLeapOperator": {

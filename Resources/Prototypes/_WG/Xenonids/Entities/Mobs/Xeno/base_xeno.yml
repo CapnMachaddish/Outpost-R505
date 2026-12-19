@@ -53,12 +53,15 @@
     - Alive
     - Critical
     - Dead
-  # WOLFGATE: RMC's Language is cut; every xeno speaks and understands what the crew does, so a lesser drone is heard by the hive
+  # WOLFGATE: RMC's Language is cut; every xeno speaks and understands what the crew does, so a lesser drone is heard by the hive.
+  # It starts out in the first one spoken, and can switch to its own to talk aloud in private.
   - type: LanguageKnowledge
     speaks:
     - TauCetiBasic
+    - Xeno
     understands:
     - TauCetiBasic
+    - Xeno
   # WOLFGATE: an evolved xeno or a queued larva is never made sentient, and without this it understands no language
   - type: LanguageSpeaker
   - type: MobThresholds

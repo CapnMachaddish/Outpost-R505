@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._WG.Performance;
 using Content.Server._WG.TennisBall;
 using Content.Server.Nutrition.EntitySystems;
 using Content.Server.Speech.Components;
@@ -55,28 +56,38 @@ public sealed class WGTennisBallTest
         const float speed = 6f;
 
         EntityUid ball = default, item = default;
-        await server.WaitPost(() =>
+        var range = server.CfgMan.GetCVar(WGFarItemSleepCVars.Range);
+        try
         {
-            var physics = server.System<SharedPhysicsSystem>();
-            var origin = map.MapCoords;
-            // Two lanes far apart, each with its own wall 1.5 tiles ahead.
-            ball = server.EntMan.SpawnEntity(Ball, origin.Offset(new Vector2(0f, 10f)));
-            server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 10f)));
-            item = server.EntMan.SpawnEntity("Football", origin.Offset(new Vector2(0f, 20f)));
-            server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 20f)));
-            physics.SetLinearVelocity(ball, new Vector2(speed, 0f));
-            physics.SetLinearVelocity(item, new Vector2(speed, 0f));
-        });
+            await server.WaitPost(() =>
+            {
+                // No player is near, and a check for that every few seconds would stop both of them mid-roll.
+                server.CfgMan.SetCVar(WGFarItemSleepCVars.Range, 0f);
+                var physics = server.System<SharedPhysicsSystem>();
+                var origin = map.MapCoords;
+                // Two lanes far apart, each with its own wall 1.5 tiles ahead.
+                ball = server.EntMan.SpawnEntity(Ball, origin.Offset(new Vector2(0f, 10f)));
+                server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 10f)));
+                item = server.EntMan.SpawnEntity("Football", origin.Offset(new Vector2(0f, 20f)));
+                server.EntMan.SpawnEntity("WallSolid", origin.Offset(new Vector2(1.5f, 20f)));
+                physics.SetLinearVelocity(ball, new Vector2(speed, 0f));
+                physics.SetLinearVelocity(item, new Vector2(speed, 0f));
+            });
 
-        await server.WaitRunTicks(30);
+            await server.WaitRunTicks(30);
 
-        await server.WaitAssertion(() =>
+            await server.WaitAssertion(() =>
+            {
+                var ballBack = -server.EntMan.GetComponent<PhysicsComponent>(ball).LinearVelocity.X;
+                var itemBack = -server.EntMan.GetComponent<PhysicsComponent>(item).LinearVelocity.X;
+                Assert.That(ballBack, Is.GreaterThan(speed * 0.5f), $"The ball should come back off the wall fast; it came back at {ballBack:0.00}.");
+                Assert.That(ballBack, Is.GreaterThan(itemBack * 2f), $"The ball ({ballBack:0.00}) should rebound far harder than an ordinary item ({itemBack:0.00}).");
+            });
+        }
+        finally
         {
-            var ballBack = -server.EntMan.GetComponent<PhysicsComponent>(ball).LinearVelocity.X;
-            var itemBack = -server.EntMan.GetComponent<PhysicsComponent>(item).LinearVelocity.X;
-            Assert.That(ballBack, Is.GreaterThan(speed * 0.5f), $"The ball should come back off the wall fast; it came back at {ballBack:0.00}.");
-            Assert.That(ballBack, Is.GreaterThan(itemBack * 2f), $"The ball ({ballBack:0.00}) should rebound far harder than an ordinary item ({itemBack:0.00}).");
-        });
+            await server.WaitPost(() => server.CfgMan.SetCVar(WGFarItemSleepCVars.Range, range));
+        }
 
         await pair.CleanReturnAsync();
     }

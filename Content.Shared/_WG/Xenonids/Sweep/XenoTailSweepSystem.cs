@@ -69,7 +69,7 @@ public sealed partial class XenoTailSweepSystem : EntitySystem
         var origin = _transform.GetMapCoordinates(xeno);
         foreach (var mob in _hit)
         {
-            if (!_xeno.CanAbilityAttackTarget(xeno, mob))
+            if (!_xeno.CanAreaAttackTarget(xeno, mob))
                 continue;
 
             if (!_interact.InRangeUnobstructed(xeno.Owner, mob.Owner, xeno.Comp.Range))

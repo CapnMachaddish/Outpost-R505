@@ -100,7 +100,11 @@ public sealed partial class PathfindingSystem
                 modifier += 4f;
             }
             // WOLFGATE END
-            else if ((request.Flags & PathFlags.Smashing) != 0x0 && end.Data.Damage > 0f)
+            // WOLFGATE(NpcNav) START: an NPC that can do both climbs what it can, so it pays for the climb
+            // else if ((request.Flags & PathFlags.Smashing) != 0x0 && end.Data.Damage > 0f)
+            else if ((request.Flags & PathFlags.Smashing) != 0x0 && end.Data.Damage > 0f
+                && !(isClimb && (request.Flags & PathFlags.Climbing) != 0x0))
+            // WOLFGATE END
             {
                 modifier += 10f + end.Data.Damage / 100f;
             }

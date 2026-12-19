@@ -286,6 +286,17 @@
     banner: wg-neuroware-burst-banner
     faults: [ wg-neuroware-burst-fault-1, wg-neuroware-burst-fault-2 ]
 
+# What the stimulant auto-injector adds to a light Crystal dose: the heavy dose's resistances, without its length.
+- type: wgDrugProfile
+  id: WGCombatStabiliser
+  family: Stimulant
+  decay: 0.01
+  quiet: true
+  legal: true
+  tiers:
+  - min: 0.01
+    traits: [ StunResistance, StaminaCritResistance, IgnoreDamageSlowdown ]
+
 # Redline: offence. A light dose gives part of the speed; the full speed and stun resistance need a heavy one. Every
 # second high strains the heart; when it ends the body collapses once, then drags for a minute plus half the time high.
 - type: wgDrugProfile

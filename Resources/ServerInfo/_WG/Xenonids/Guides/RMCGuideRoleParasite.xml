@@ -11,6 +11,8 @@
   Every successful infection you get will let you become a parasite again without the need to wait. You can also infect standing targets by leaping onto them within a one tile range. If you leap from far away it won't infect them, only briefly stunning them and leaving you exposed.
 
   ##Non-Player Parasites
+  A parasite nobody controls hunts by itself once a host comes within ten tiles. It leaps at hosts on their feet and climbs onto those lying down, in crit or nested. It stays still while a sister holds or stores it.
+
   Drones, carriers and hivelords can all pick up uncontrolled parasites and use them to infect captures in the same way by using [color=yellow][bold][keybind="Use"][/bold][/color] on them while they are held.
 
   - If your target is nested on a wall then you may need to walk closer to it with a parasite in hand and use [color=yellow][bold][keybind="UIRightClick"/][/bold][/color] to bring up the context menu, then [color=yellow][bold][keybind="Use"][/bold][/color] the target.

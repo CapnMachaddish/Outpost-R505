@@ -52,7 +52,7 @@ jobs:
     #   run: sudo apt-get install -y python3-paramiko python3-lxml
     # WOLFGATE END
 
-    - uses: actions/checkout@v4.2.2
+    - uses: actions/checkout@v5 # WOLFGATE(Ci): v4.2.2 runs on a Node version GitHub dropped
       with:
         submodules: 'recursive'
         # WOLFGATE(Ci) START: full history for test merges
@@ -73,7 +73,7 @@ jobs:
         GITHUB_REPOSITORY: ${{ github.repository }}
     # WOLFGATE END
     - name: Setup .NET Core
-      uses: actions/setup-dotnet@v4.1.0
+      uses: actions/setup-dotnet@v5 # WOLFGATE(Ci): v4.1.0 runs on a Node version GitHub dropped
       with:
         dotnet-version: 10.0.x
 
@@ -108,7 +108,7 @@ jobs:
     # uploaded through Cloudflare's 100 MB request limit. Stored uncompressed: the zips are already compressed.
     - name: Upload build artifact
       id: artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6 # WOLFGATE(Ci): v4 runs on a Node version GitHub dropped
       with:
         name: wolfgate-build-${{ github.run_number }}
         path: release/

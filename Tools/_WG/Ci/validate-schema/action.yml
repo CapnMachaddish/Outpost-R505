@@ -17,10 +17,10 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: '3.11'
-    - uses: actions/checkout@v4.2.2
+    - uses: actions/checkout@v5
       with:
         repository: PaulRitter/yaml-schema-validator
         ref: 3d153666aa5d5cd6af5fd030c364aec8d8bfd7f4 # v1
