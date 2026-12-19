@@ -379,9 +379,15 @@ public sealed partial class ShipSteeringSystem : EntitySystem
 
             var otherXform = Transform(ent);
             _gridQuery.TryComp(ent, out var obsGrid);
-            var aabb = _physics.GetWorldAABB(ent, body: obstacleBody, xform: otherXform);
-            var obsPos = aabb.Center;
-            var obsRadius = (obsGrid?.LocalAABB ?? aabb).Size.Length() * 0.5f;
+            // WOLFGATE(Performance) START: a hull's kept bounds say where it is; its world bounds walked every fixture each turn
+            // Those also reached to the grid's origin, which put the middle of a hull built far from it well off the hull.
+            // var aabb = _physics.GetWorldAABB(ent, body: obstacleBody, xform: otherXform);
+            // var obsPos = aabb.Center;
+            // var obsRadius = (obsGrid?.LocalAABB ?? aabb).Size.Length() * 0.5f;
+            var aabb = obsGrid?.LocalAABB ?? _physics.GetWorldAABB(ent, body: obstacleBody, xform: otherXform);
+            var obsPos = obsGrid == null ? aabb.Center : Vector2.Transform(aabb.Center, _transform.GetWorldMatrix(otherXform));
+            var obsRadius = aabb.Size.Length() * 0.5f;
+            // WOLFGATE END
 
             var threat = 0f;
             if (isGrid)

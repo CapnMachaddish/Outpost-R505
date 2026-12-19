@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Pair;
+using Content.Server._WG.Remade.Abilities;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Director;
 using Content.Server._WG.Remade.Garrison;
@@ -17,6 +18,7 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
@@ -123,6 +125,56 @@ public sealed class DirectorBehaviourTest
             Assert.That(examine.InRangeUnOccluded(crewman, at, 14f), Is.False, "it burst out where the crewman could see it.");
             Assert.That(entMan.GetComponent<WGRemadeDirectorComponent>(scion).Rattles, Is.GreaterThanOrEqualTo(1), "no vent rattled on the way.");
             Assert.That(entMan.GetComponent<WGRemadeBehaviourComponent>(remade).Known, Is.Not.Null, "it came out with no idea where the prey was.");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>One in the vents is held inside its Monolith, which may stand right beside the crew.</summary>
+    [Test]
+    public async Task ARemadeInTheVentsStaysAsleepBesideACrewman()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var directors = entMan.System<WGRemadeDirectorSystem>();
+        EntityUid exploder = default;
+        float? range = null;
+
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
+            LayDeck(pair, map);
+            SpawnCrewman(pair, At(map, 0, 0));
+            var scion = entMan.SpawnAttachedTo("WGMonolithScion", At(map, 3, 0));
+            entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
+            Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
+            var start = entMan.SpawnAttachedTo("GasVentPump", At(map, -20, -18));
+            var end = entMan.SpawnAttachedTo("GasVentPump", At(map, 19, 6));
+            directors.ForgetVents();
+
+            exploder = SpawnRemade(entMan, scion, At(map, -20, -18), "WGRemadeExploder");
+            range = entMan.GetComponent<HTNComponent>(exploder).SleepPlayerCheckRangeOverride;
+            Assert.That(directors.TryVentTravel(exploder, start, end), Is.True, "the exploder couldn't enter the vent.");
+        });
+
+        // Long enough for the sleep pass to look at it and for a fuse to burn down, and shorter than the trip.
+        await pair.RunSeconds(6f);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<WGRemadeVentTripComponent>(exploder), Is.True, "Precondition: it is still in the vents.");
+            Assert.That(entMan.HasComponent<ActiveNPCComponent>(exploder), Is.False, "it woke up in the vents.");
+            Assert.That(entMan.System<WGAbilitySystem>().Find<WGExplodeAbility>(exploder)!.Lit, Is.Zero, "it lit its fuse inside the Monolith.");
+        });
+
+        await RunUntil(pair, () => !entMan.HasComponent<WGRemadeVentTripComponent>(exploder), 30);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.HasComponent<WGRemadeVentTripComponent>(exploder), Is.False, "it never came out of the vent.");
+            Assert.That(entMan.HasComponent<ActiveNPCComponent>(exploder), Is.True, "it came out of the vent asleep.");
+            Assert.That(entMan.GetComponent<HTNComponent>(exploder).SleepPlayerCheckRangeOverride, Is.EqualTo(range), "it didn't get its wake range back.");
+            server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+            server.CfgMan.SetCVar(CCVars.NPCEnabled, false);
         });
         await pair.CleanReturnAsync();
     }

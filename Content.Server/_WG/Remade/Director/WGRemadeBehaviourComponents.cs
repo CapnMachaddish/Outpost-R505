@@ -97,6 +97,10 @@ public sealed partial class WGRemadeBehaviourComponent : Component
     [ViewVariables]
     public (float Vision, float Aggro)? Sight;
 
+    /// <summary>How near a player wakes it, kept to put back while the Director holds it still.</summary>
+    [ViewVariables]
+    public float? SleepRange;
+
     /// <summary>The first Remade the crew see: it slips into a vent once seen instead of fighting.</summary>
     [ViewVariables]
     public bool Sighting;

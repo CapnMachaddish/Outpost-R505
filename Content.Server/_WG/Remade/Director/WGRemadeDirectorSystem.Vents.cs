@@ -4,6 +4,7 @@ using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Monolith;
 using Content.Server.Atmos.Piping.Unary.Components;
 using Content.Server.NPC.HTN;
+using Content.Server.NPC.Systems;
 using Content.Shared.Tools.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -313,11 +314,20 @@ public sealed partial class WGRemadeDirectorSystem
         return true;
     }
 
-    /// <summary>Stops a Remade thinking or moving. It stays in the world, inert.</summary>
+    /// <summary>Stops a Remade thinking or moving until <see cref="Thaw"/>. It stays in the world, inert.</summary>
     private void Freeze(EntityUid remade)
     {
         if (TryComp<HTNComponent>(remade, out var htn))
+        {
             _htn.SetHTNEnabled((remade, htn), false);
+
+            // The sleep pass would wake it for a player near the stone, and it would attack from inside it.
+            if (htn.SleepPlayerCheckRangeOverride != NPCSystem.ManualSleepRange)
+            {
+                EnsureComp<WGRemadeBehaviourComponent>(remade).SleepRange = htn.SleepPlayerCheckRangeOverride;
+                htn.SleepPlayerCheckRangeOverride = NPCSystem.ManualSleepRange;
+            }
+        }
 
         _npc.SleepNPC(remade);
     }
@@ -325,7 +335,12 @@ public sealed partial class WGRemadeDirectorSystem
     private void Thaw(EntityUid remade)
     {
         if (TryComp<HTNComponent>(remade, out var htn))
+        {
+            if (htn.SleepPlayerCheckRangeOverride == NPCSystem.ManualSleepRange)
+                htn.SleepPlayerCheckRangeOverride = CompOrNull<WGRemadeBehaviourComponent>(remade)?.SleepRange;
+
             _htn.SetHTNEnabled((remade, htn), true);
+        }
 
         _npc.WakeNPC(remade);
     }
