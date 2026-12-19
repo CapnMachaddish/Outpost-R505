@@ -281,9 +281,10 @@ public sealed class WolfmedCombatRecoveryTest : WolfmedGameTest
             Assert.That(vitals.PainFaintUntil, Is.GreaterThan(deadline ?? SGameTiming.CurTime));
         });
 
-    /// <summary>Someone who wakes while burning doesn't faint again only because the fire goes out; a new wound still does it.</summary>
-    [Test]
-    public Task FireGoingOutIsNoFreshInjury() =>
+    /// <summary>A fire going out neither extends a faint nor starts another after waking; a new wound still does it.</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public Task FireGoingOutIsNoFreshInjury(bool duringFaint) =>
         WithPatient("MobHuman", (s, body, _) =>
         {
             var wounds = SEntMan.System<WoundSystem>();
@@ -299,19 +300,23 @@ public sealed class WolfmedCombatRecoveryTest : WolfmedGameTest
             Assert.That(vitals.PainFaintUntil, Is.Not.Null);
 
             vitals.PainFaintStart = SGameTiming.CurTime - TimeSpan.FromSeconds(1);
-            vitals.PainFaintUntil = SGameTiming.CurTime;
-            s.Consciousness.Refresh(body);
-            Assert.That(vitals.PainFaintUntil, Is.Null);
+            if (!duringFaint)
+            {
+                vitals.PainFaintUntil = SGameTiming.CurTime;
+                s.Consciousness.Refresh(body);
+                Assert.That(vitals.PainFaintUntil, Is.Null);
+            }
 
+            var deadline = vitals.PainFaintUntil;
             pain.SetPain(s.Part(body, BodyPartType.Arm, BodyPartSymmetry.Left), 60);
             s.Consciousness.Refresh(body);
             flammable.Extinguish(body);
             s.Consciousness.Refresh(body);
-            Assert.That(vitals.PainFaintUntil, Is.Null, "The fire going out counted as an injury.");
+            Assert.That(vitals.PainFaintUntil, Is.EqualTo(deadline), "The fire going out counted as an injury.");
 
             wounds.ChangeSeverity(bruise!.Value, 10);
             s.Consciousness.Refresh(body);
-            Assert.That(vitals.PainFaintUntil, Is.Not.Null, "A new wound no longer faints.");
+            Assert.That(vitals.PainFaintUntil, Is.GreaterThan(deadline ?? SGameTiming.CurTime), "A new wound no longer faints.");
         });
 
     [Test]

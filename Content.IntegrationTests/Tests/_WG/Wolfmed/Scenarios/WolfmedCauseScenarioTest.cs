@@ -333,7 +333,8 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
     }
 
     /// <summary>
-    /// A sustained fire can progress from a timed faint to trauma. Only the faint has a wake timer.
+    /// A sustained fire can progress from a timed faint to trauma. Only the faint has a wake timer. Each blow lets the
+    /// fire's pain skip the cooldown, so up to three faints fit in before the trauma holds the patient.
     /// </summary>
     [Test]
     public async Task SustainedFireFaintTest()
@@ -429,7 +430,7 @@ public sealed class WolfmedCauseScenarioTest : WolfmedGameTest
         {
             Assert.That(traumaSeconds, Is.GreaterThan(0f), "sustained severe wounds never caused trauma");
             Assert.That(faints.All(f => f.Length <= FaintSeconds + 6f), Is.True, "a faint extended more than once");
-            Assert.That(critical - traumaSeconds, Is.LessThanOrEqualTo(2 * (FaintSeconds + 6f)));
+            Assert.That(critical - traumaSeconds, Is.LessThanOrEqualTo(3 * (FaintSeconds + 6f)), "more than three faints before trauma");
             Assert.That(causes, Is.SubsetOf(new[] { WolfmedCause.PainFaint, WolfmedCause.Trauma }));
         });
     }

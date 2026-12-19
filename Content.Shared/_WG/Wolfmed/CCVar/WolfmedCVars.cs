@@ -548,7 +548,10 @@ public sealed class WolfmedCVars
     public static readonly CVarDef<float> ShutdownCoreSeconds =
         CVarDef.Create("wolfmed.shutdown_core_seconds", 450f, CVar.SERVERONLY);
 
-    /// <summary>Extra pain during a faint or after waking that counts as a new injury.</summary>
+    /// <summary>
+    /// Extra pain during a faint or after waking that counts as a new injury. Pain from burning counts only once a new
+    /// wound lands.
+    /// </summary>
     public static readonly CVarDef<float> PainFaintRise =
         CVarDef.Create("wolfmed.pain_faint_rise", 40f, CVar.SERVERONLY);
 
