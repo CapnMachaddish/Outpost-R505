@@ -278,13 +278,16 @@ public sealed partial class WGContractSystem
         }
     }
 
-    /// <summary>Posts chapters for every character in the round whose stories have been read.</summary>
-    private void PostAllChapters()
+    /// <summary>Queues every character in the round whose stories have been read to have their next chapters posted.</summary>
+    private void QueueChapters()
     {
-        foreach (var holder in _storiesLoaded.ToList())
-        {
-            PostChapters(holder);
-        }
+        if (_chapterQueue.Count > 0)
+            return;
+
+        foreach (var holder in _storiesLoaded)
+            _chapterQueue.Enqueue(holder);
+
+        _chapterBatch = Math.Max(1, (_chapterQueue.Count + ChapterTicks - 1) / ChapterTicks);
     }
 
     /// <summary>Moves a character on after a chapter is done, and pays the story's reward after its last.</summary>

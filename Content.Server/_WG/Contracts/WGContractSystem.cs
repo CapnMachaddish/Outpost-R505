@@ -64,6 +64,12 @@ public sealed partial class WGContractSystem : EntitySystem
     private static readonly TimeSpan OfferLifetimeMax = TimeSpan.FromMinutes(35);
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan OfferInterval = TimeSpan.FromSeconds(10);
+
+    /// <summary>How long a contractor waits to try again when the round could give none of the offers it rolled.</summary>
+    private static readonly TimeSpan OfferRetry = TimeSpan.FromSeconds(60);
+
+    /// <summary>Ticks over which a pass looks at every character's stories.</summary>
+    private const int ChapterTicks = 150;
     private static readonly TimeSpan UiInterval = TimeSpan.FromSeconds(5);
 
     /// <summary>Ended contracts kept for each holder's history.</summary>
@@ -74,11 +80,19 @@ public sealed partial class WGContractSystem : EntitySystem
     private readonly Dictionary<WGContractHolder, int> _owed = new();
     private readonly Dictionary<WGContractHolder, List<WGContract>> _history = new();
     private readonly Dictionary<string, TimeSpan> _nextOffer = new();
+
+    /// <summary>When a contractor whose last roll gave no offer tries again. Apart from refills, which hold a first look.</summary>
+    private readonly Dictionary<string, TimeSpan> _offerRetry = new();
     private int _nextId = 1;
     private TimeSpan _nextCheck;
     private TimeSpan _nextOffers;
     private TimeSpan _nextUi;
     private bool _dirty;
+
+    /// <summary>Contractors and characters the current offer pass has yet to look at, a few a tick.</summary>
+    private readonly Queue<string> _offerQueue = new();
+    private readonly Queue<WGContractHolder> _chapterQueue = new();
+    private int _chapterBatch = 1;
 
     public override void Initialize()
     {
@@ -138,6 +152,9 @@ public sealed partial class WGContractSystem : EntitySystem
         _shortHandedHelped.Clear();
         _mapContext = null;
         _nextOffer.Clear();
+        _offerRetry.Clear();
+        _offerQueue.Clear();
+        _chapterQueue.Clear();
         _departures.Clear();
         ClearStories();
         _nextId = 1;
@@ -162,6 +179,8 @@ public sealed partial class WGContractSystem : EntitySystem
             _nextOffers = now + OfferInterval;
             RefreshOffers(now);
         }
+
+        StepOffers(now);
 
         if (_dirty || now >= _nextUi)
         {
@@ -718,34 +737,65 @@ public sealed partial class WGContractSystem : EntitySystem
                 RemoveOffer(contract);
         }
 
-        if (BoardStation() is not { } board)
+        if (BoardStation() is null)
+            return;
+
+        PickShortHanded(ContractorHomes());
+        if (_offerQueue.Count == 0)
+        {
+            foreach (var contractor in _proto.EnumeratePrototypes<WGContractorPrototype>())
+                _offerQueue.Enqueue(contractor.ID);
+        }
+
+        QueueChapters();
+        TopUpSectorStories(now);
+    }
+
+    /// <summary>
+    /// Carries the offer pass on: one contractor a tick, then a few characters' stories a tick. All of it in one tick
+    /// took about 90 ms with 110 players in.
+    /// </summary>
+    private void StepOffers(TimeSpan now)
+    {
+        if (_offerQueue.TryDequeue(out var id))
+        {
+            if (_proto.TryIndex<WGContractorPrototype>(id, out var contractor))
+                FillOffers(contractor, now);
+            return;
+        }
+
+        for (var i = 0; i < _chapterBatch && _chapterQueue.TryDequeue(out var holder); i++)
+            PostChapters(holder);
+    }
+
+    /// <summary>Posts one offer for a contractor with room for it on the board.</summary>
+    private void FillOffers(WGContractorPrototype contractor, TimeSpan now)
+    {
+        if (now < _nextOffer.GetValueOrDefault(contractor.ID) || now < _offerRetry.GetValueOrDefault(contractor.ID)
+            || BoardStation() is not { } board)
             return;
 
         var homes = ContractorHomes();
-        PickShortHanded(homes);
-        var players = _players.PlayerCount;
-        foreach (var contractor in _proto.EnumeratePrototypes<WGContractorPrototype>())
+        if (!homes.ContainsKey(contractor.ID))
+            return;
+
+        // Stories, sector events and admin offers don't count against a contractor's offers.
+        var posted = _contracts.Values.Count(c => c.Status == WGContractStatus.Offered && c.ReservedFor == null && c.Story == null
+                                                  && !c.AdminPosted && Objective(c) is not WGContractResponse && _proto.Index(c.Prototype).Contractor == contractor.ID);
+        if (posted >= contractor.Offers)
+            return;
+
+        if (RollOffer(contractor, homes, board, _players.PlayerCount, now) is not { } offer)
         {
-            if (!homes.ContainsKey(contractor.ID) || now < _nextOffer.GetValueOrDefault(contractor.ID))
-                continue;
-
-            // Stories, sector events and admin offers don't count against a contractor's offers.
-            var posted = _contracts.Values.Count(c => c.Status == WGContractStatus.Offered && c.ReservedFor == null && c.Story == null
-                                                      && !c.AdminPosted && Objective(c) is not WGContractResponse && _proto.Index(c.Prototype).Contractor == contractor.ID);
-            if (posted >= contractor.Offers)
-                continue;
-
-            if (RollOffer(contractor, homes, board, players, now) is { } offer)
-            {
-                StartFirstLook(offer, contractor.ID, now);
-                Log.Debug($"Posted contract #{offer.Id} {offer.Prototype} for {offer.Reward}.");
-                _contracts[offer.Id] = offer;
-                _dirty = true;
-            }
+            // Each failed roll searched the sector for a site, so it isn't repeated every pass.
+            _offerRetry[contractor.ID] = now + OfferRetry;
+            return;
         }
 
-        PostAllChapters();
-        TopUpSectorStories();
+        StartFirstLook(offer, contractor.ID, now);
+        Log.Debug($"Posted contract #{offer.Id} {offer.Prototype} for {offer.Reward}.");
+        _contracts[offer.Id] = offer;
+        _dirty = true;
     }
 
     private void RemoveOffer(WGContract contract)

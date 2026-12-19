@@ -49,6 +49,41 @@ public sealed class HideTypingTest : InteractionTest
         }
     }
 
+    /// <summary>An indicator the server cleared, as it does for a body that can't speak, comes back with the next key.</summary>
+    [Test]
+    public async Task ClearedTypingComesBack()
+    {
+        var typing = CEntMan.System<TypingIndicatorSystem>();
+        try
+        {
+            await Client.WaitPost(() =>
+            {
+                typing.ClientChangedChatFocus(true);
+                typing.ClientChangedChatText();
+            });
+            await RunTicks(5);
+            Assert.That(await ServerState(), Is.EqualTo(TypingIndicatorState.Typing), "Precondition: typing shows.");
+
+            await Server.WaitPost(() => SEntMan.System<SharedAppearanceSystem>().SetData(
+                SPlayer, TypingIndicatorVisuals.State, TypingIndicatorState.None));
+            await RunTicks(5);
+            Assert.That(await ServerState(), Is.EqualTo(TypingIndicatorState.None), "Precondition: the server cleared it.");
+
+            await Client.WaitPost(() => typing.ClientChangedChatText());
+            await RunTicks(5);
+            Assert.That(await ServerState(), Is.EqualTo(TypingIndicatorState.Typing), "The next key didn't bring it back.");
+        }
+        finally
+        {
+            await Client.WaitPost(() =>
+            {
+                typing.ClientSubmittedChatText();
+                typing.ClientChangedChatFocus(false);
+            });
+            await RunTicks(5);
+        }
+    }
+
     private async Task<TypingIndicatorState> ServerState()
     {
         var state = TypingIndicatorState.None;

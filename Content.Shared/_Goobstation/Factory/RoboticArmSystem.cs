@@ -19,6 +19,7 @@ using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Network; // WOLFGATE(Performance)
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Timing;
 
@@ -30,6 +31,7 @@ public sealed partial class RoboticArmSystem : EntitySystem
     [Dependency] private AutomationFilterSystem _filter = default!;
     [Dependency] private CollisionWakeSystem _wake = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _wgNet = default!; // WOLFGATE(Performance)
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -42,6 +44,7 @@ public sealed partial class RoboticArmSystem : EntitySystem
     private EntityQuery<ThrownItemComponent> _thrownQuery;
     private TimeSpan _nextUpdate = TimeSpan.Zero;
     private static readonly TimeSpan _updateDelay = TimeSpan.FromSeconds(0.5);
+    private const int WgInputsPerLook = 32; // WOLFGATE(Performance): items of a pile one arm checks each time
 
     public override void Initialize()
     {
@@ -329,8 +332,19 @@ public sealed partial class RoboticArmSystem : EntitySystem
 
         // check them in reverse since removing near the end is cheaper
         var found = EntityUid.Invalid;
-        for (var i = count - 1; i >= 0; i--)
+        // WOLFGATE(Performance) START: a pile the destination won't take was checked whole by every arm twice a second
+        // for (var i = count - 1; i >= 0; i--)
+        // Only the server knows how far through a large pile it is, so the client waits for its pick.
+        if (count > WgInputsPerLook && _wgNet.IsClient)
+            return false;
+
+        var wgStart = count > WgInputsPerLook && ent.Comp.WgNextInput >= 0 && ent.Comp.WgNextInput < count ? ent.Comp.WgNextInput : count - 1;
+        var wgLooks = Math.Min(count, WgInputsPerLook);
+        ent.Comp.WgNextInput = wgLooks < count ? (wgStart - wgLooks + count) % count : -1;
+        for (var wgLook = 0; wgLook < wgLooks; wgLook++)
+        // WOLFGATE END
         {
+            var i = (wgStart - wgLook + count) % count; // WOLFGATE(Performance)
             var netEnt = ent.Comp.InputItems[i].Item1;
             if (!TryGetEntity(netEnt, out var item))
                 continue;
@@ -344,6 +358,7 @@ public sealed partial class RoboticArmSystem : EntitySystem
                 ent.Comp.InputItems.RemoveAt(i);
                 DirtyField(ent, ent.Comp, nameof(RoboticArmComponent.InputItems));
                 found = item.Value;
+                ent.Comp.WgNextInput = -1; // WOLFGATE(Performance): the newest comes first again
                 break;
             }
         }
@@ -420,6 +435,9 @@ public sealed partial class RoboticArmSystem : EntitySystem
     private void StopMoving(Entity<RoboticArmComponent> ent)
     {
         // SetPowerDraw(ent, ent.Comp.IdlePowerDraw); - ported from Impstation, static power draw to prever seizure inducing power flashes
+        if (ent.Comp.NextMove == null) // WOLFGATE(Performance): an idle arm sent its unchanged state twice a second
+            return; // WOLFGATE(Performance)
+
         ent.Comp.NextMove = null;
         DirtyField(ent, ent.Comp, nameof(RoboticArmComponent.NextMove));
     }

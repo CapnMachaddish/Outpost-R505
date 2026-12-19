@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Content.IntegrationTests.Pair;
+using Content.Server._WG.Remade.Abilities;
 using Content.Server._WG.Remade.Conversion;
 using Content.Server._WG.Remade.Limbs;
 using Content.Server.Damage.Systems;
@@ -286,6 +287,7 @@ public sealed class VariantsTest
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
+        EntityUid crewman = default;
         EntityUid slasher = default;
         EntityUid brute = default;
 
@@ -293,7 +295,7 @@ public sealed class VariantsTest
         {
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             WGRemadeDirectorTest.LayDeck(pair, map);
-            var crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
+            crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             // Keep the target alive through both approaches.
             entMan.System<GodmodeSystem>().EnableGodmode(crewman);
         });
@@ -303,7 +305,12 @@ public sealed class VariantsTest
         var rails = await RailingLine(pair, map, -22, 22, true);
         // Both can slide along the wall. Test them in turn so the breach belongs to the right mob.
         var start = WGRemadeDirectorTest.At(map, 0, 9);
-        await server.WaitPost(() => slasher = entMan.SpawnEntity("WGRemadeSlasher", start));
+        await server.WaitPost(() =>
+        {
+            slasher = entMan.SpawnEntity("WGRemadeSlasher", start);
+            // Head for him at once, before a stroll takes it the other way.
+            entMan.System<WGAbilitySystem>().KeepTarget(slasher, crewman);
+        });
         await WGRemadeDirectorTest.RunUntil(pair, () => entMan.GetComponent<TransformComponent>(slasher).Coordinates.Y < 6.5f, 30);
         await server.WaitAssertion(() =>
             Assert.That(entMan.GetComponent<TransformComponent>(slasher).Coordinates.Y, Is.LessThan(6.5f), "The slasher never reached the wall."));
@@ -313,6 +320,7 @@ public sealed class VariantsTest
             Assert.That(rails.Any(rail => entMan.Deleted(rail)), Is.False, "a slasher broke a wall.");
             entMan.DeleteEntity(slasher);
             brute = entMan.SpawnEntity("WGRemadeBruteFlesh", start);
+            entMan.System<WGAbilitySystem>().KeepTarget(brute, crewman);
         });
 
         await WGRemadeDirectorTest.RunUntil(pair, () => rails.Any(rail => entMan.Deleted(rail)), 90);

@@ -58,6 +58,7 @@ branchy single-threaded .NET per pair).
 - [`Content.IntegrationTests/Tests/Internals/AutoInternalsTests.cs`](../../../Content.IntegrationTests/Tests/Internals/AutoInternalsTests.cs): runs again
 - [`Content.IntegrationTests/Tests/Minds/GhostTests.cs`](../../../Content.IntegrationTests/Tests/Minds/GhostTests.cs): runs again
 - [`Content.IntegrationTests/Tests/PrototypeTests/PrototypeTests.cs`](../../../Content.IntegrationTests/Tests/PrototypeTests/PrototypeTests.cs): four independent two-minute tests, otherwise a serial five-minute tail of the whole run
+- [`Content.IntegrationTests/Tests/RoundEndTest.cs`](../../../Content.IntegrationTests/Tests/RoundEndTest.cs): a busy CI runner can stall past 10 s
 - [`Content.IntegrationTests/Tests/StoreTests.cs`](../../../Content.IntegrationTests/Tests/StoreTests.cs)
   - runs again
   - enough for any listing the discounts may pick, some of which cost over 20

@@ -112,6 +112,8 @@ public sealed partial class WGCrewTest : InteractionTest
         // A deck with gravity near the test player (NPCs sleep with no player within 32 tiles), the deckhand at its
         // centre, spawned the way the planner and the command do it: with a post, so guard duty keeps him near it.
         var deck = await CreateDeck(new Vector2(6f, 0f), 9, gravity: true);
+        // A hostile he finds no path to is forgotten, so the deck's navmesh comes first.
+        await RunTicks(Ticks(1));
         EntityUid crew = default;
         await Server.WaitPost(() =>
         {

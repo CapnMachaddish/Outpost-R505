@@ -603,6 +603,10 @@ public sealed partial class HolopadSystem : SharedHolopadSystem
 
             if (user == null)
                 _appearanceSystem.SetData(linkedHolopad.Comp.Hologram.Value.Owner, TypingIndicatorVisuals.State, false);
+            // WOLFGATE(Performance) START: a new hologram takes over its user's typing, as the client only reports changes
+            else if (_appearanceSystem.TryGetData<TypingIndicatorState>(user.Value.Owner, TypingIndicatorVisuals.State, out var wgTyping))
+                _appearanceSystem.SetData(linkedHolopad.Comp.Hologram.Value.Owner, TypingIndicatorVisuals.State, wgTyping);
+            // WOLFGATE END
 
             linkedHolopad.Comp.Hologram.Value.Comp.LinkedEntity = user;
             Dirty(linkedHolopad.Comp.Hologram.Value);

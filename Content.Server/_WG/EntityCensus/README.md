@@ -14,6 +14,9 @@ how many of each prototype spawned and were deleted since the one before.
 - Console: `wg_entcensus [now] [rows]` (Debug flag) prints the last count: place, prototypes, largest grids, spawns.
   `now` counts everything in one tick.
 
+`WGAudioCensusSystem` splits the sound entities (`Audio`, the prototype spawned most) by sound file over the same
+interval: the gauge `wg_audio_spawned_per_minute{file}` and one log line, the top 20 of each.
+
 Other systems read `WGEntityCensusSystem.Last`. One that shows it to someone calls `Watch()`, which has the count run
 every `wg.census.watch_interval` seconds (30) for the next half minute, without the log lines.
 
@@ -61,6 +64,7 @@ pause: a powered player ship, for one, might have to stay awake.
 
 ### Server
 
+- [`Content.Server/_WG/EntityCensus/WGAudioCensusSystem.cs`](WGAudioCensusSystem.cs)
 - [`Content.Server/_WG/EntityCensus/WGEntityCensusCommand.cs`](WGEntityCensusCommand.cs)
 - [`Content.Server/_WG/EntityCensus/WGEntityCensusSystem.cs`](WGEntityCensusSystem.cs)
 - [`Content.Server/_WG/EntityCensus/WGIdleGridSystem.cs`](WGIdleGridSystem.cs)
@@ -70,6 +74,7 @@ pause: a powered player ship, for one, might have to stay awake.
 
 ### Integration tests
 
+- [`Content.IntegrationTests/Tests/_WG/EntityCensus/AudioCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/AudioCensusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/EntityCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/EntityCensusTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/IdleGridTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/IdleGridTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/EntityCensus/PhysicsCensusTest.cs`](../../../Content.IntegrationTests/Tests/_WG/EntityCensus/PhysicsCensusTest.cs)

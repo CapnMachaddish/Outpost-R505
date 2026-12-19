@@ -7,6 +7,7 @@ using Content.Server._WG.Numob;
 using Content.Server._WG.Remade.Holds;
 using Content.Server._WG.Remade.Prey;
 using Content.Server.NPC.HTN;
+using Content.Shared._Shitmed.Targeting;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
@@ -199,8 +200,8 @@ public sealed class PreyTest
                 job.Act(dragger, nameof(WGRemadePreyStage.Seek));
                 Assert.That(Tows(entMan, dragger, dragged), Is.True);
 
-                // Shot at as it makes off.
-                LimbsTest.Hit(pair, dragger, "Piercing", 60, null, bruteBody);
+                // Shot at as it makes off, in the arm: the chest shrugs off too much of it for it to let go.
+                LimbsTest.Hit(pair, dragger, "Piercing", 60, TargetBodyPart.LeftArm, bruteBody);
             });
 
             await pair.RunSeconds(1.5f);
@@ -241,6 +242,12 @@ public sealed class PreyTest
         {
             server.CfgMan.SetCVar(CCVars.NPCEnabled, true);
             NumobTestKit.Floor(pair, map, 34, 9);
+        });
+
+        // It leaves a body alone for 45 s once it finds no path, so the deck's navmesh comes first.
+        await pair.RunSeconds(1f);
+        await server.WaitPost(() =>
+        {
             // Someone to keep the deck awake, out of the way.
             LimbsTest.SpawnCrewman(pair, NumobTestKit.Tile(map, 16, 8));
             slasher = entMan.SpawnEntity(Slasher, NumobTestKit.Tile(map, 3, 2));
@@ -270,7 +277,7 @@ public sealed class PreyTest
         await server.WaitAssertion(() =>
         {
             var moved = transforms.GetWorldPosition(body) - start;
-            Assert.That(towed, Is.True, $"it never took hold of the body: stage {entMan.System<WGRemadePreySystem>().Stage(slasher)}, prey {comp.Prey}, den {comp.Den}, feeding {comp.Feeding}.");
+            Assert.That(towed, Is.True, $"it never took hold of the body: stage {entMan.System<WGRemadePreySystem>().Stage(slasher)}, prey {comp.Prey}, den {comp.Den}, feeding {comp.Feeding}, drags {comp.Dragged}, body dead {entMan.System<MobStateSystem>().IsDead(body)}, moved {moved}, {WGRemadeDirectorTest.Describe(pair, slasher)}.");
             Assert.That(moved.X, Is.GreaterThan(4f), $"the body wasn't dragged towards the others: moved {moved}.");
             server.PlayerMan.SetAttachedEntity(pair.Player!, null);
             server.CfgMan.SetCVar(CCVars.NPCEnabled, false);

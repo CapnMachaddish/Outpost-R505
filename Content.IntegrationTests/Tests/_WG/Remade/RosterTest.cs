@@ -186,6 +186,8 @@ public sealed class RosterTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             exploder = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
+            // Start the hunt before an idle wander can take it out of sight.
+            entMan.System<WGAbilitySystem>().KeepTarget(exploder, crewman);
         });
 
         var comp = entMan.GetComponent<WGRemadeExploderComponent>(exploder);
@@ -224,6 +226,8 @@ public sealed class RosterTest
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             exploder = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
             Assert.That(entMan.System<WGRemadeLimbsSystem>().TrySever(exploder, "l_arm"), Is.True);
+            // Start the hunt before an idle wander can take it out of sight.
+            entMan.System<WGAbilitySystem>().KeepTarget(exploder, crewman);
         });
 
         var comp = entMan.GetComponent<WGRemadeExploderComponent>(exploder);
@@ -235,7 +239,7 @@ public sealed class RosterTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(reached, Is.True, "it never walked up to the crewman.");
+            Assert.That(reached, Is.True, $"it never walked up to the crewman: {WGRemadeDirectorTest.Describe(pair, exploder)}.");
             Assert.That(ability.Lit, Is.Zero, "it lit a fuse with no pustule.");
             Assert.That(comp.Detonated, Is.False, "it blew up with no pustule.");
             Assert.That(entMan.System<MobStateSystem>().IsAlive(exploder), Is.True);
@@ -334,6 +338,8 @@ public sealed class RosterTest
             WGRemadeDirectorTest.LayDeck(pair, map);
             crewman = WGRemadeDirectorTest.SpawnCrewman(pair, WGRemadeDirectorTest.At(map, 0, 0));
             exploder = entMan.SpawnEntity(Exploder, WGRemadeDirectorTest.At(map, 9, 0));
+            // Start the hunt before an idle wander can take it out of sight.
+            entMan.System<WGAbilitySystem>().KeepTarget(exploder, crewman);
         });
 
         var comp = entMan.GetComponent<WGRemadeExploderComponent>(exploder);

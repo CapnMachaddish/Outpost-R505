@@ -18,6 +18,9 @@ public sealed partial class WGContractSystem
 
         /// <summary>The chapter this run started at, so a shift cut short pays only for the chapters closed in it.</summary>
         public int Start;
+
+        /// <summary>When more copies may be tried, after one the round could not give.</summary>
+        public TimeSpan RetryAt;
     }
 
     private readonly Dictionary<string, SectorStory> _sectorStories = new();
@@ -240,7 +243,10 @@ public sealed partial class WGContractSystem
         for (var i = up; i < Math.Max(1, story.Chapters[state.Chapter].Copies); i++)
         {
             if (Build(template, homes, board, now) is not { } offer)
+            {
+                state.RetryAt = now + OfferRetry;
                 break;
+            }
 
             offer.Story = story.ID;
             offer.Chapter = state.Chapter;
@@ -252,11 +258,11 @@ public sealed partial class WGContractSystem
     }
 
     /// <summary>Tops up every running sector event, for copies that ran out on the board.</summary>
-    private void TopUpSectorStories()
+    private void TopUpSectorStories(TimeSpan now)
     {
         foreach (var (id, state) in _sectorStories)
         {
-            if (_proto.TryIndex<WGContractStoryPrototype>(id, out var story))
+            if (now >= state.RetryAt && _proto.TryIndex<WGContractStoryPrototype>(id, out var story))
                 TopUpSectorStory(story, state);
         }
     }

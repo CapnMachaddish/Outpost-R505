@@ -4,9 +4,12 @@ using System.Numerics;
 using System.Threading.Tasks;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.SectorControl.Systems;
+using Content.Server.Station.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.SectorControl;
 
@@ -52,6 +55,15 @@ public sealed class WGSectorHiddenStationTest : WGSectorTestBase
             var near = Server.System<SharedTransformSystem>().GetWorldPosition(secret[2]) + new Vector2(1000f, 0f);
             Assert.That(scheduler.IsClearSpace(map, near, 100f, 0f), Is.False, "Spawns keep clear of it.");
             Assert.That(scheduler.IsClearSpace(map, new Vector2(60000f, -60000f), 100f, 0f), Is.True, "Open space elsewhere is clear.");
+
+            var maps = Server.System<SharedMapSystem>();
+            var becoming = maps.CreateGridEntity(map);
+            maps.SetTile(becoming, Vector2i.Zero, new Tile(1));
+            Server.System<SharedTransformSystem>().SetWorldPosition(becoming.Owner, new Vector2(61000f, -60000f));
+            shuttles.AddIFFFlag(becoming, IFFFlags.Hide);
+            Assert.That(scheduler.IsClearSpace(map, new Vector2(60000f, -60000f), 100f, 0f), Is.True, "A hidden grid that is no station keeps nothing clear.");
+            Server.EntMan.EnsureComponent<BecomesStationComponent>(becoming);
+            Assert.That(scheduler.IsClearSpace(map, new Vector2(60000f, -60000f), 100f, 0f), Is.False, "Spawns keep clear of a hidden grid that will be a station.");
         });
     }
 }

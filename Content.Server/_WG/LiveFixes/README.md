@@ -62,6 +62,9 @@ Using the CPR verb again to stop CPR cancelled the do-after and was refused as a
 started a new looping CPR sound that nothing stopped. It played on for everyone nearby, through reconnects (reported
 13 Dec). The sound now starts only with a do-after, and a rescuer keeps one loop at most.
 
+A mob deleted while standing on something that slips whoever steps off it was knocked down mid-deletion, which threw and
+left the deletion half done. `SlipperySystem.TrySlip` ignores it now. The spawn-all test caught it at random (18 Dec).
+
 The `PendingAcks` race and transfer socket fixes that used to sit here as a patch file are now the first commit of the
 Lupine engine fork; see `Docs/_WG/Engine/README.md`.
 

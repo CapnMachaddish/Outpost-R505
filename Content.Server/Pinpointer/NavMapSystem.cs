@@ -141,6 +141,7 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
             return;
 
         chunk.LastUpdate = _gameTiming.CurTick;
+        entity.Comp.WGLastChunkUpdate = _gameTiming.CurTick; // WOLFGATE(Performance)
         Dirty(entity);
     }
 
@@ -158,10 +159,17 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         }
 
         var chunkOrigin = SharedMapSystem.GetChunkIndices(args.Position.Tile, ChunkSize);
+        // WOLFGATE(Performance) START: what the tile showed before, to leave the map alone when nothing on it changes
+        var wgIndex = GetTileIndex(SharedMapSystem.GetChunkRelative(args.Position.Tile, ChunkSize));
+        var wgBefore = navMap.Chunks.TryGetValue(chunkOrigin, out var wgChunk) ? wgChunk.TileData[wgIndex] : 0;
+        // WOLFGATE END
         var (newValue, chunk) = RefreshTileEntityContents(gridUid, navMap, mapGrid, chunkOrigin, args.Position.Tile, setFloor: false);
 
         if (newValue == 0 && PruneEmpty((gridUid, navMap), chunk))
             return;
+
+        if (newValue == wgBefore) // WOLFGATE(Performance): every player in range was sent the beacons and regions again
+            return; // WOLFGATE(Performance)
 
         DirtyChunk((gridUid, navMap), chunk);
     }
@@ -277,6 +285,7 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         }
 
         WGTrimRemovedChunks(component); // WOLFGATE(Performance): the history of removed chunks stays bounded
+        component.WGLastChunkUpdate = _gameTiming.CurTick; // WOLFGATE(Performance)
         Dirty(uid, component);
     }
 

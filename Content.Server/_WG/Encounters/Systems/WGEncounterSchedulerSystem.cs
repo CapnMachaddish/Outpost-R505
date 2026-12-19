@@ -610,17 +610,30 @@ public sealed partial class WGEncounterSchedulerSystem : EntitySystem
         if (_hiddenClearance <= 0f)
             return false;
 
-        var query = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var xform))
+        // Asked for every site tried, so this walks the few station grids and not every asteroid.
+        var members = EntityQueryEnumerator<StationMemberComponent, MapGridComponent, TransformComponent>();
+        while (members.MoveNext(out var uid, out _, out _, out var xform))
         {
-            if (xform.MapID == map && uid != xform.MapUid && !HasComp<ShuttleDeedComponent>(uid)
-                && (HasComp<StationMemberComponent>(uid) || HasComp<Content.Server.Station.Components.BecomesStationComponent>(uid))
-                && IsHidden(uid)
-                && (_transform.GetWorldPosition(xform) - point).LengthSquared() < _hiddenClearance * _hiddenClearance)
+            if (HidesNear(uid, xform, point, map))
+                return true;
+        }
+
+        var becoming = EntityQueryEnumerator<Content.Server.Station.Components.BecomesStationComponent, MapGridComponent, TransformComponent>();
+        while (becoming.MoveNext(out var uid, out _, out _, out var xform))
+        {
+            if (HidesNear(uid, xform, point, map))
                 return true;
         }
 
         return false;
+    }
+
+    /// <summary>Whether a station grid is kept secret and within the hidden clearance of a point.</summary>
+    private bool HidesNear(EntityUid uid, TransformComponent xform, Vector2 point, MapId map)
+    {
+        return xform.MapID == map && uid != xform.MapUid && !HasComp<ShuttleDeedComponent>(uid)
+               && (_transform.GetWorldPosition(xform) - point).LengthSquared() < _hiddenClearance * _hiddenClearance
+               && IsHidden(uid);
     }
 
     /// <summary>Whether a grid is part of a secret place: itself hidden, docked to a hidden station, or within the hidden clearance of one.</summary>
