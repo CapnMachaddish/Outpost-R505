@@ -13108,3 +13108,10 @@ Entries:
   id: 100799
   time: '2026-12-19T15:35:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/948
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: The nuclear fission reactor manual opens in the guidebook again.
+  id: 100800
+  time: '2026-12-19T16:45:12.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1233
