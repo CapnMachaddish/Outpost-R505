@@ -13020,3 +13020,12 @@ Entries:
   id: 100793
   time: '2026-12-18T22:12:06.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1194
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: >-
+        Fixed a client error, and items briefly showing in the wrong place, when
+        a packed bag was inside a safety deposit box.
+  id: 100794
+  time: '2026-12-19T00:32:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1208
