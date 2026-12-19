@@ -536,13 +536,14 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         var entityCoords = GetCoordinates(coordinates);
         EntityUid? effect = null;
 
-        var buildMult = GetBuildSpeed(choice) ?? 1;
+        var speed = GetBuildSpeed(choice);
+        var buildMult = speed?.BuildTimeMult ?? 1;
         buildMult *= GetDesignNodeBuildTimeMultiplier(xeno.Owner, args.Target, choice);
 
         if (hasBoost && _queenBoostQuery.TryComp(xeno.Owner, out var boostComp))
             buildMult *= boostComp.BuildSpeedMultiplier;
 
-        var finalBuildTime = xeno.Comp.BuildDelay * buildMult;
+        var finalBuildTime = (speed?.BaseTime ?? xeno.Comp.BuildDelay) * buildMult;
 
         if (_net.IsServer && _prototype.HasIndex(effectId))
         {
@@ -1234,12 +1235,12 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return 0;
     }
 
-    private float? GetBuildSpeed(EntProtoId prototype)
+    private XenoConstructionBuildSpeedComponent? GetBuildSpeed(EntProtoId prototype)
     {
         if (_prototype.TryIndex(prototype, out var buildChoice) &&
             buildChoice.TryComp(out XenoConstructionBuildSpeedComponent? speed, _compFactory))
         {
-            return speed.BuildTimeMult;
+            return speed;
         }
 
         return null;
@@ -1454,6 +1455,19 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 {
                     if (popup)
                         _popup.PopupClient(Loc.GetString("cm-xeno-construction-failed-requires-support", ("choice", choiceProto.Name)), target, xeno);
+
+                    return false;
+                }
+            }
+
+            if (_net.IsServer && choiceProto != null)
+            {
+                var placement = new WGXenoPlacementAttemptEvent(choiceProto, target);
+                RaiseLocalEvent(xeno.Owner, ref placement);
+                if (placement.Failure is { } failure)
+                {
+                    if (popup)
+                        _popup.PopupEntity(Loc.GetString(failure), xeno.Owner, xeno.Owner, PopupType.SmallCaution);
 
                     return false;
                 }

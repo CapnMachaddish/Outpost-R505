@@ -20,6 +20,11 @@ antagonist mind role a tick after it arrives, so it outlasts a ghost role's own 
 found a crew in Crew Setup (`WGRoundSetupSystem.Xenos`). Reflective resin bounces hitscan beams such as lasers at the
 same chance and spread as bullets (`RMCReflectSystem`, report 1895).
 
+`WGXenoGooRewardSystem` banks 5u of black goo for every 10 active minutes as any xenonid, up to 150u per account
+per round. The character selected when first joining the hive receives the deposits. Death, disconnects and AFK
+time pause earnings. Evolution and rejoining keep the same clock. A full bank holds up any unpaid units until
+space opens or the round resets.
+
 Roster: larva, drone (gardener, healer), lesser drone, parasite (watcher), runner (acider), lurker (vampire), warrior,
 ravager (berserker, hedgehog), praetorian (valkyrie, dancer, vanguard, oppressor), defender (steelcrest), crusher
 (charger), boiler (sapper), spitter (dissolver), despoiler, sentinel, burrower, hivelord (resin whisperer, designer), carrier (eggsac), queen
@@ -51,6 +56,12 @@ A crew member outside can use Wipe off corrosive acid for two uninterrupted seco
 A hive works on planet terrain like on a station: weeds, resin, nodes, eggs, tunnels and burrows go on any solid ground tile,
 stay when their chunk unloads, and stay on their layer (a tunnel or burrow never reaches the cavern below). Water, lava, liquid
 plasma and chasm tiles take none of it (`BlockWeeds`, `BlockXenoConstruction`). `XenoPlanetTest` covers this.
+
+Queens and hivelords can secrete acid spires on surface weeds more than 80 tiles beyond the central landing ring.
+Engines on or inside the ring are protected at every altitude, even from previously placed spires.
+Each hive can grow up to 10 spires, at least 30 tiles apart. `WGAcidSpireSystem` warns the nearest ship with an engine in range,
+then strikes a linear thruster every four seconds, preferring landing thrusters. Landed ships and ships in the
+atmosphere are exposed. Reaching orbit or flying out of range breaks the lock.
 
 Aerumna's hive region lays wild weeds and eggs by itself (`Resources/Prototypes/_WG/Xenonids/Wild`): `WGXenoWeedsWild` never spreads and is
 level 0, so a hive's weeds replace it; `WGXenoEggWild` sets `XenoEgg.Planted`, so it comes grown and cultivated and opens for anyone who steps
@@ -204,6 +215,8 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Server/_WG/Xenonids/Bounty/WGXenoHiveBountyComponent.cs`](Bounty/WGXenoHiveBountyComponent.cs)
 - [`Content.Server/_WG/Xenonids/Bounty/WGXenoHiveBountySystem.cs`](Bounty/WGXenoHiveBountySystem.cs)
 - [`Content.Server/_WG/Xenonids/Burrow/XenoBurrowSystem.cs`](Burrow/XenoBurrowSystem.cs)
+- [`Content.Server/_WG/Xenonids/Construction/AcidSpire/WGAcidSpireComponent.cs`](Construction/AcidSpire/WGAcidSpireComponent.cs)
+- [`Content.Server/_WG/Xenonids/Construction/AcidSpire/WGAcidSpireSystem.cs`](Construction/AcidSpire/WGAcidSpireSystem.cs)
 - [`Content.Server/_WG/Xenonids/Construction/DeployedTraps/XenoDeployedTrapsSystem.cs`](Construction/DeployedTraps/XenoDeployedTrapsSystem.cs)
 - [`Content.Server/_WG/Xenonids/Construction/GhostRoleSystem.Spawner.cs`](Construction/GhostRoleSystem.Spawner.cs)
 - [`Content.Server/_WG/Xenonids/Construction/Nest/XenoNestGhostSystem.cs`](Construction/Nest/XenoNestGhostSystem.cs)
@@ -268,6 +281,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Server/_WG/Xenonids/Watch/XenoWatchSystem.cs`](Watch/XenoWatchSystem.cs)
 - [`Content.Server/_WG/Xenonids/Weeds/RemoveInvalidWeedsCommand.cs`](Weeds/RemoveInvalidWeedsCommand.cs)
 - [`Content.Server/_WG/Xenonids/Weeds/XenoWeedsSystem.cs`](Weeds/XenoWeedsSystem.cs)
+- [`Content.Server/_WG/Xenonids/WGXenoGooRewardSystem.cs`](WGXenoGooRewardSystem.cs)
 - [`Content.Server/_WG/Xenonids/Wild/NPCSteeringComponent.Smash.cs`](Wild/NPCSteeringComponent.Smash.cs)
 - [`Content.Server/_WG/Xenonids/Wild/NPCSteeringSystem.Smash.cs`](Wild/NPCSteeringSystem.Smash.cs)
 - [`Content.Server/_WG/Xenonids/Wild/WGTargetNotNestedCon.cs`](Wild/WGTargetNotNestedCon.cs)
@@ -386,6 +400,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Shared/_WG/Xenonids/Construction/EggMorpher/EggMorpherComponent.cs`](../../../Content.Shared/_WG/Xenonids/Construction/EggMorpher/EggMorpherComponent.cs)
 - [`Content.Shared/_WG/Xenonids/Construction/EggMorpher/EggMorpherFillDoafterEvent.cs`](../../../Content.Shared/_WG/Xenonids/Construction/EggMorpher/EggMorpherFillDoafterEvent.cs)
 - [`Content.Shared/_WG/Xenonids/Construction/EggMorpher/EggMorpherSystem.cs`](../../../Content.Shared/_WG/Xenonids/Construction/EggMorpher/EggMorpherSystem.cs)
+- [`Content.Shared/_WG/Xenonids/Construction/Events/WGXenoPlacementAttemptEvent.cs`](../../../Content.Shared/_WG/Xenonids/Construction/Events/WGXenoPlacementAttemptEvent.cs)
 - [`Content.Shared/_WG/Xenonids/Construction/Events/XenoChooseStructureActionEvent.cs`](../../../Content.Shared/_WG/Xenonids/Construction/Events/XenoChooseStructureActionEvent.cs)
 - [`Content.Shared/_WG/Xenonids/Construction/Events/XenoConstructionAddPlasmaDoAfterEvent.cs`](../../../Content.Shared/_WG/Xenonids/Construction/Events/XenoConstructionAddPlasmaDoAfterEvent.cs)
 - [`Content.Shared/_WG/Xenonids/Construction/Events/XenoConstructionAnimationStartEvent.cs`](../../../Content.Shared/_WG/Xenonids/Construction/Events/XenoConstructionAnimationStartEvent.cs)
@@ -1246,6 +1261,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFireTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFireTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoFruitPlanterGoneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoFruitPlanterGoneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoGhostMenuTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoGhostMenuTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoGooRewardTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoGooRewardTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveBootstrapTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveBootstrapTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveControlsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveControlsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveFixesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoHiveFixesTest.cs)
@@ -1261,6 +1277,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoParalyzingSlashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoParalyzingSlashTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteVariantTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoParasiteVariantTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.AcidSpire.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.AcidSpire.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Combat.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Combat.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Underground.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenonids/XenoPlanetTest.Underground.cs)
@@ -1367,6 +1384,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_projectiles.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_projectiles.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_smoke.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Objects/Xeno/xeno_smoke.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/rmc_hive_boons.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/rmc_hive_boons.yml)
+- [`Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/acid_spire.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/acid_spire.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/xeno_acid_pillar.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/xeno_acid_pillar.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/xeno_base_hive.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/xeno_base_hive.yml)
 - [`Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/xeno_egg_morpher.yml`](../../../Resources/Prototypes/_WG/Xenonids/Entities/Structures/Xeno/Hive/xeno_egg_morpher.yml)
@@ -1426,6 +1444,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 
 ### Localization
 
+- [`Resources/Locale/en-US/_WG/Xenonids/acid-spire.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/acid-spire.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/hive-spoils.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/hive-spoils.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/job/xeno-jobs.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/job/xeno-jobs.ftl)
 - [`Resources/Locale/en-US/_WG/Xenonids/machine-acid.ftl`](../../../Resources/Locale/en-US/_WG/Xenonids/machine-acid.ftl)
@@ -1604,6 +1623,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Resources/Textures/_WG/Xenonids/Structures/designer_nodes.rsi/`](../../../Resources/Textures/_WG/Xenonids/Structures/designer_nodes.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Structures/Machines/ceiling.rsi/`](../../../Resources/Textures/_WG/Xenonids/Structures/Machines/ceiling.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Structures/Walls/bone_resin.rsi/`](../../../Resources/Textures/_WG/Xenonids/Structures/Walls/bone_resin.rsi/)
+- [`Resources/Textures/_WG/Xenonids/Structures/Xenos/acid_spire.rsi/`](../../../Resources/Textures/_WG/Xenonids/Structures/Xenos/acid_spire.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Structures/Xenos/hive_cluster.rsi/`](../../../Resources/Textures/_WG/Xenonids/Structures/Xenos/hive_cluster.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Structures/Xenos/hive_cluster_old.rsi/`](../../../Resources/Textures/_WG/Xenonids/Structures/Xenos/hive_cluster_old.rsi/)
 - [`Resources/Textures/_WG/Xenonids/Structures/Xenos/hive_structures.rsi/`](../../../Resources/Textures/_WG/Xenonids/Structures/Xenos/hive_structures.rsi/)

@@ -106,6 +106,7 @@
     - XenoFastResin
     - XenoResinSpikes
     - HiveAcidPillarXeno
+    - WGXenoAcidSpire
     canOrderConstruction:
     - HiveCoreXenoConstructionNode
     - HiveEggMorpherXenoConstructionNode

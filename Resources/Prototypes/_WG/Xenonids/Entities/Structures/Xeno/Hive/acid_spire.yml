@@ -1,0 +1,31 @@
+- type: entity
+  parent: BaseHiveStructure
+  id: WGXenoAcidSpire
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    sprite: _WG/Xenonids/Structures/Xenos/acid_spire.rsi
+    layers:
+    - state: idle
+      map: [ "rmc_flick_animation" ]
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 150
+  - type: XenoConstructionBuildSpeed
+    baseTime: 20
+  - type: XenoConstructionPlasmaCost
+    plasma: 500
+  - type: WGAcidSpire
+    damage:
+      types:
+        Structural: 100 # Electronic thrusters take half.
