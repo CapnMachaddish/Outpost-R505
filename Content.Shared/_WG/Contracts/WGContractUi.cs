@@ -66,6 +66,12 @@ public sealed class WGContractView
     /// <summary>Whether the viewer holds it and so may abandon it.</summary>
     public bool Mine;
 
+    /// <summary>Rook's offers start with one signer and split pay as others join.</summary>
+    public bool Ledger;
+
+    /// <summary>In-person invitation to co-sign an active ledger job.</summary>
+    public bool JoinCrew;
+
     /// <summary>Standing it costs with other contractors, in words.</summary>
     public List<string> Harms = new();
 
@@ -292,6 +298,12 @@ public sealed record WGContractStandingChange(int Points, string Reason);
 [Serializable, NetSerializable]
 public sealed class WGContractBoardState
 {
+    /// <summary>Unmapped crew invitations, separate from the filtered offers.</summary>
+    public List<WGContractView> Invitations = new();
+
+    /// <summary>Reasons the viewer cannot join their crew, without disclosing the job.</summary>
+    public List<string> CrewNotices = new();
+
     public List<WGContractView> Offers = new();
     public List<WGContractView> Active = new();
     public List<WGContractView> History = new();
@@ -346,10 +358,25 @@ public sealed class WGContractBoardStateMessage(WGContractBoardState state) : Bo
 [Serializable, NetSerializable]
 public sealed class WGContractRefreshMessage : BoundUserInterfaceMessage;
 
+/// <summary>Requests the buyer's own standing when the Grail window opens.</summary>
 [Serializable, NetSerializable]
-public sealed class WGContractAcceptMessage(int id) : BoundUserInterfaceMessage
+public sealed class WGRookHullRequest : BoundUserInterfaceMessage;
+
+/// <summary>Private progress and locked vessels for one shipyard viewer.</summary>
+[Serializable, NetSerializable]
+public sealed class WGRookHullState : BoundUserInterfaceMessage
+{
+    public readonly Dictionary<string, string> Progress = new();
+    public readonly HashSet<string> Locked = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class WGContractAcceptMessage(int id, bool joinCrew = false) : BoundUserInterfaceMessage
 {
     public readonly int Id = id;
+
+    /// <summary>A stale offer cannot be silently converted into a co-signature.</summary>
+    public readonly bool JoinCrew = joinCrew;
 }
 
 [Serializable, NetSerializable]
@@ -390,8 +417,16 @@ public sealed class WGContractFavourMessage(WGContractFavour favour, int id, str
 
 /// <summary>The Contracts PDA app's state: every board's offers the holder may take, their contracts, history and standing.</summary>
 [Serializable, NetSerializable]
-public sealed class WGContractCartridgeUiState(WGContractBoardState state) : BoundUserInterfaceState
+public sealed class WGContractCartridgeUiState(int sequence) : BoundUserInterfaceState
 {
+    public readonly int Sequence = sequence;
+}
+
+/// <summary>Private PDA content matched to a single loader refresh, in either network arrival order.</summary>
+[Serializable, NetSerializable]
+public sealed class WGContractPrivateState(int sequence, WGContractBoardState state) : EntityEventArgs
+{
+    public readonly int Sequence = sequence;
     public readonly WGContractBoardState State = state;
 }
 

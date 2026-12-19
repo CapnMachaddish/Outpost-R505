@@ -15,7 +15,7 @@ wg-faction-lock-cmd-get-desc = Shows a player's per-character faction locks.
 wg-faction-lock-cmd-get-help = Usage: factionlock_get <player> [slot]
 wg-faction-lock-cmd-reset-desc = Clears a character's faction lock so they may join another faction.
 wg-faction-lock-cmd-reset-help = Usage: factionlock_reset <player> <slot>
-wg-faction-lock-cmd-set-desc = Sets a character's faction lock to a non-civilian faction id (e.g. TSF, PDV, MMC, TheViperGroup, USSP, WGAsf, WGUnderground).
+wg-faction-lock-cmd-set-desc = Sets a character's faction lock to a non-civilian faction id (e.g. TSF, PDV, MMC, TheViperGroup, USSP, WGAsf).
 wg-faction-lock-cmd-set-help = Usage: factionlock_set <player> <slot> <faction>
 
 wg-faction-lock-cmd-player-not-found = Player '{$player}' not found.

@@ -136,9 +136,9 @@
   # Only one open station buys it at a time. The Underground hears where at once, security ten minutes later.
   contrabandDropInterval: 1800
   contrabandDropLeak: 600
-  # Off the books: the app lists these under its Underground tab, shown only to the companies below.
+  # Off the books: the app lists these under its Underground tab, shown to cantina contacts and the companies below.
   hiddenChutes: [ CargoChuteHideout, WGCargoChuteUnderground ]
-  undergroundCompanies: [ PDV, PDVCivilian, PDVHighComm, WGUnderground ]
+  undergroundCompanies: [ PDV, PDVCivilian, PDVHighComm ]
   # The app groups stations by faction, in this order; a chute listed nowhere is Independent.
   marketFactions:
   - name: wg-market-faction-caelestinus

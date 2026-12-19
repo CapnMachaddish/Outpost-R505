@@ -7,7 +7,6 @@
   price: 110816 # appraised at 55408, stealths get 200%
   category: Small # 248 tiles
   group: Syndicate # Underground
-  access: Underground
   shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/lurker.yml
   guidebookPage: null
   class:

@@ -930,7 +930,9 @@ public sealed partial class WGContractSystem
         if (contract.User is not { } user)
             return new List<EntityUid>();
 
-        var bodies = _crews.CrewInRound(user).Select(m => m.Body).ToList();
+        var bodies = contract.Signatures is { } signed
+            ? signed.Select(MobOf).OfType<EntityUid>().ToList()
+            : _crews.CrewInRound(user).Select(m => m.Body).ToList();
         if (MobOf(new WGContractHolder(user, contract.Character)) is { } holder && !bodies.Contains(holder))
             bodies.Add(holder);
         return bodies.Where(b => _mobState.IsAlive(b)).ToList();
@@ -973,7 +975,8 @@ public sealed partial class WGContractSystem
     {
         if (!_contracts.TryGetValue(ent.Comp.Contract, out var contract)
             || contract.Status != WGContractStatus.Active || contract.User is not { } holder
-            || !TryComp<ActorComponent>(user, out var actor) || !_crews.CrewMembers(holder).Contains(actor.PlayerSession.UserId))
+            || !TryComp<ActorComponent>(user, out var actor) || !_crews.CrewMembers(holder).Contains(actor.PlayerSession.UserId)
+            || contract.Signatures is { } signed && (HolderOf(user) is not { } who || !signed.Contains(who)))
             return null;
 
         return contract;
@@ -1056,10 +1059,13 @@ public sealed partial class WGContractSystem
 
         offer.ReservedFor = holder.User;
         offer.FollowUp = true;
+        if (PrivateJob(offer))
+            offer.ReservedCharacter = holder.Character;
         offer.Deadline = _timing.CurTime + FollowUpLifetime;
         _contracts[offer.Id] = offer;
         _dirty = true;
-        Tell(holder, Loc.GetString("wg-contract-follow-up", ("title", Title(offer)), ("minutes", (int) FollowUpLifetime.TotalMinutes)));
+        Tell(holder, Loc.GetString(PrivateJob(offer) ? "wg-hollow-follow-up" : "wg-contract-follow-up",
+            ("title", Title(offer)), ("minutes", (int) FollowUpLifetime.TotalMinutes)));
     }
 
     /// <summary>Whether a viewer may see an offer: anyone, unless it is held for another crew or, a story chapter, another character.</summary>

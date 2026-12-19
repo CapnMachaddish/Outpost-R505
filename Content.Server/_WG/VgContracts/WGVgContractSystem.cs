@@ -949,7 +949,7 @@ public sealed partial class WGVgContractSystem : EntitySystem
     }
 
     /// <summary>A live job binds its participants to character slots, even after a profile rename.</summary>
-    internal bool UsesSlot(NetUserId user, int slot) => _bank.ViperPaymentPending(user)
+    internal bool UsesSlot(NetUserId user, int slot) => _bank.ViperPaymentPending(user) || _bank.ViperHold(user, slot) > 0
         || _contracts.Values.Any(c => c.Live && c.Accounts.Any(a => a.Key.User == user && a.Value.Slot == slot
             && (a.Key == c.Client || c.Saving || c.Crew.Contains(a.Key))));
 

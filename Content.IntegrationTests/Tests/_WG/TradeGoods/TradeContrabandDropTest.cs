@@ -82,7 +82,7 @@ public sealed class TradeContrabandDropTest
             }
 
             var lawful = Holder("TSFCivilian");
-            var underground = Holder("WGUnderground");
+            var underground = Holder("PDV");
             var dropName = TradeTestWorld.Name(entMan, first!.Value);
             Assert.That(cartridge.BestSale(crate, lawful), Is.Null, "A lawful holder was told where the drop is.");
             Assert.That(cartridge.BestSale(crate, underground)?.Station, Is.EqualTo(dropName), "The Underground was not told the drop.");

@@ -4,14 +4,14 @@ namespace Content.Shared._WG.RoundSetup;
 
 /// <summary>Factions supported by crew deployment; existing jobs remain the source of identity and equipment.</summary>
 [Serializable, NetSerializable]
-public enum WGCrewFaction : byte { None, TSF, PDV, VG, USSP, Underground }
+public enum WGCrewFaction : byte { None, TSF, PDV, VG, USSP }
 
 /// <summary>Explicit command tiers, independent of job allocation weights and custom titles.</summary>
 public static class WGFactionCrewPolicy
 {
     /// <summary>Every faction a crew can deploy as, in menu order.</summary>
     public static readonly WGCrewFaction[] All =
-        { WGCrewFaction.TSF, WGCrewFaction.PDV, WGCrewFaction.VG, WGCrewFaction.USSP, WGCrewFaction.Underground };
+        { WGCrewFaction.TSF, WGCrewFaction.PDV, WGCrewFaction.VG, WGCrewFaction.USSP };
 
     /// <summary>Regular ranks and specialist postings supported by faction crews.</summary>
     public static readonly string[] TsfJobs = { "Cadet", "Deputy", "Brigmedic", "TsfEngineer", "NFDetective",
@@ -22,8 +22,6 @@ public static class WGFactionCrewPolicy
     public static readonly string[] VgJobs = { "VGInfanteer", "VGLieutenant", "VGCommander" };
     /// <summary>USSP ranks.</summary>
     public static readonly string[] UsspJobs = { "USSPRifleman", "USSPSergeant", "USSPCommissar" };
-    /// <summary>Underground ranks.</summary>
-    public static readonly string[] UndergroundJobs = { "Fugitive", "Godfather" };
 
     /// <summary>Only explicitly supported jobs can establish a faction or recruitment ceiling.</summary>
     public static int Rank(WGCrewFaction faction, string? job) => (faction, job) switch
@@ -43,8 +41,6 @@ public static class WGFactionCrewPolicy
         (WGCrewFaction.USSP, "USSPRifleman") => 1,
         (WGCrewFaction.USSP, "USSPSergeant") => 2,
         (WGCrewFaction.USSP, "USSPCommissar") => 3,
-        (WGCrewFaction.Underground, "Fugitive") => 1,
-        (WGCrewFaction.Underground, "Godfather") => 2,
         _ => -1,
     };
 
@@ -59,7 +55,6 @@ public static class WGFactionCrewPolicy
         WGCrewFaction.PDV => PdvJobs,
         WGCrewFaction.VG => VgJobs,
         WGCrewFaction.USSP => UsspJobs,
-        WGCrewFaction.Underground => UndergroundJobs,
         _ => Array.Empty<string>(),
     };
 
@@ -70,7 +65,6 @@ public static class WGFactionCrewPolicy
         WGCrewFaction.PDV => "PDV",
         WGCrewFaction.VG => "TheViperGroup",
         WGCrewFaction.USSP => "USSP",
-        WGCrewFaction.Underground => "WGUnderground",
         _ => null,
     };
 
@@ -81,7 +75,6 @@ public static class WGFactionCrewPolicy
         WGCrewFaction.PDV => "PirateCaptain",
         WGCrewFaction.VG => "VGCommander",
         WGCrewFaction.USSP => "USSPCommissar",
-        WGCrewFaction.Underground => "Godfather",
         _ => null,
     };
 }

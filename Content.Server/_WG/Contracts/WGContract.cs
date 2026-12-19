@@ -49,6 +49,45 @@ public sealed class WGContract
     /// <summary>Where a bounty or recovery target is placed; fixed at accepting.</summary>
     public MapCoordinates? Site;
 
+    /// <summary>Only these characters share private work. Null keeps the ordinary crew rules.</summary>
+    public HashSet<WGContractHolder>? Signatures;
+
+    /// <summary>Once the lead leaves the Grail, returning cannot reopen recruitment.</summary>
+    public bool RecruitmentClosed;
+
+    /// <summary>Other side of a live operation. Cleared before either side settles.</summary>
+    public int? Opponent;
+
+    /// <summary>When this response opens to civilian crews. Once public it stays public.</summary>
+    public TimeSpan JudgeUntil;
+
+    /// <summary>Original NPC freight carrier, even after its crates change hands.</summary>
+    public EntityUid? FreightCarrier;
+
+    /// <summary>The hauler's encounter retains hit credit after the hull is deleted.</summary>
+    public EntityUid? FreightEncounter;
+
+    /// <summary>Evidence collected during this operation.</summary>
+    public bool CrimeStarted;
+    public bool Witnessed;
+    public bool FreighterDestroyed;
+
+    /// <summary>Freight already credited against the contract.</summary>
+    public readonly Dictionary<EntityUid, WGContractHolder> Fenced = new();
+
+    /// <summary>Signers who took this job while hot and wanted by Customs.</summary>
+    public HashSet<WGContractHolder>? WantedSigners;
+
+    /// <summary>The original freight crates eligible for a diversion, never owned by the contract.</summary>
+    public HashSet<EntityUid>? Shipment;
+
+    /// <summary>The ship and port printed on the diverted shipment.</summary>
+    public string? FreightRun;
+    public string? FreightPort;
+
+    /// <summary>Time a hand delivery has had no eligible recipient at the station.</summary>
+    public TimeSpan? UnstaffedSince;
+
     /// <summary>The circle a space site is picked in, rolled when the offer is posted so the board's map can show it.</summary>
     public MapCoordinates? Area;
     public float AreaRadius;

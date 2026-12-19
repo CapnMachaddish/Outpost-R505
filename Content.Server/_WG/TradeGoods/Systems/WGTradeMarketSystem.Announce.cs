@@ -80,10 +80,11 @@ public sealed partial class WGTradeMarketSystem
     public void TellCompanies(IReadOnlyCollection<ProtoId<CompanyPrototype>> companies, string message)
     {
         var filter = Filter.Empty();
-        var players = EntityQueryEnumerator<ActorComponent, CompanyComponent>();
-        while (players.MoveNext(out _, out var actor, out var company))
+        var players = EntityQueryEnumerator<ActorComponent>();
+        var contracts = EntityManager.System<Contracts.WGContractSystem>();
+        while (players.MoveNext(out var mob, out var actor))
         {
-            if (companies.Contains(company.CompanyName))
+            if (contracts.KnowsHollow(mob) || TryComp<CompanyComponent>(mob, out var company) && companies.Contains(company.CompanyName))
                 filter.AddPlayer(actor.PlayerSession);
         }
 

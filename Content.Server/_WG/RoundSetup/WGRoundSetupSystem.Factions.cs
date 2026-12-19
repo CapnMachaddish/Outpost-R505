@@ -59,7 +59,7 @@ public sealed partial class WGRoundSetupSystem
 
     /// <summary>
     /// Before the round, the job slots of the base POIs this preset is sure to spawn: Required ones, and the only
-    /// member of its own group at full chance. Camelot (USSP and VG) and the Underground exist only once the round starts.
+    /// member of its own group at full chance. Camelot (USSP and VG) exists only once the round starts.
     /// </summary>
     private bool PoiOffersJob(string job)
     {

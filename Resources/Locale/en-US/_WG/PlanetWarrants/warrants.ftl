@@ -1,4 +1,4 @@
-wg-planet-warrant-author = Caelestinus Marshals, Planetary Desk
+wg-planet-warrant-author = The Bench, Planetary Desk
 wg-planet-warrant-paid = Planetary warrant on {$name} ({$world}) claimed. {$amount} { $amount ->
         [one] thaler has
        *[other] thalers have

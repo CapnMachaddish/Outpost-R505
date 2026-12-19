@@ -68,9 +68,9 @@ map, so it reaches them from a world whose comms are down and no jammer at the p
 puts a warrant out on the seller (`.Warrant`, through Drydock's `WGShipbreakerWarrantSystem`): it names them on the
 bounty board, the one place they are named, and pays the players who hurt them in person once they die. Each sale adds
 `warrant_share` of what it sold past the line, up to `warrant_cap`; the warrant outlasts the heat and goes with the
-body. Smuggling crates sold at open
-chutes share this heat, price cut and tip (`Share` and `Sold`, called by TradeGoods `WGTradeContrabandSystem`), so a
-seller can't work both at full price. `WGNarcoticStockSystem` adds up the narcotics aboard each deeded ship every 30 s
+body. Smuggling crates, fenced NPC freight and Rook's jobs share this heat. For these transactions, `Sold`
+applies the fraction of heat above the threshold to the credits earned before taking the warrant share.
+`WantedByCustoms` checks both the current heat tier and the live board entry that Customs funded. `WGNarcoticStockSystem` adds up the narcotics aboard each deeded ship every 30 s
 and, from `stock_signature` of street value up, puts a radar blip on its largest lot that every radar in reach sees. At
 a contraband pallet narcotics hand in for a point per `turn_in_value` of the street value they hold together
 (`WGNarcoticGoodsSystem.TurnIn`), with no flat reward, and the pallet takes every one it counted: seizing a stockpile

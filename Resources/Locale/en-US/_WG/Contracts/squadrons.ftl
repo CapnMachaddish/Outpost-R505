@@ -24,8 +24,8 @@ wg-contract-marshals-warband-brief = A warlord's flagship, a gunship and two lig
 wg-contract-marshals-pack-picket = Hold the assembly point
 wg-contract-marshals-pack-picket-brief = A convoy forms up about {$km} km from {$home}, and a raider pack is expected there. Hold the marked point for 8 minutes, or destroy the three raiders. Bring a crew of two or more.
 
-wg-contract-marshals-prize-tow = Prize hull for the Marshals
-wg-contract-marshals-prize-tow-brief = A raider hull was left dead about {$km} km from {$home}, and the Marshals want it as evidence. Tow it to within 150 m of {$home}. Some of its crew are still aboard. You need a load-bearing rope coil and a tether installer.
+wg-contract-marshals-prize-tow = Prize hull for the Bench
+wg-contract-marshals-prize-tow-brief = A raider hull was left dead about {$km} km from {$home}, and the Bench wants it as evidence. Tow it to within 150 m of {$home}. Some of its crew are still aboard. You need a load-bearing rope coil and a tether installer.
 
 wg-contract-marshals-boarding = Board a raider tender
 wg-contract-marshals-boarding-brief = A tender that supplies the raider packs has broken down about {$km} km from {$home}. Board it, find the crate with its ledger and inspect it. Its crew is armed and still aboard. Bring a crew of two or more.

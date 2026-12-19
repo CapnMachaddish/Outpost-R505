@@ -9,6 +9,13 @@ namespace Content.Server.Database;
 public sealed record WGVgPayment(NetUserId User, int Slot, int Delta, int? Expected)
 {
     internal int Balance = checked(Expected.GetValueOrDefault() + Delta);
+
+    /// <summary>A fee withheld from the debit, zero for ordinary contracts.</summary>
+    internal int Fee { get; init; }
+
+    internal static bool Balanced(WGVgPayment[] payments) =>
+        payments.Length >= 2 && payments.All(p => p.Fee >= 0 && (p.Fee == 0 || p.Fee < -(long) p.Delta))
+        && payments.Sum(p => (long) p.Delta + p.Fee) == 0;
 }
 
 public partial interface IServerDbManager
@@ -32,7 +39,7 @@ public abstract partial class ServerDbBase
     /// <summary>EF commits a single SaveChanges atomically. No profile is saved if any leg fails.</summary>
     internal async Task SaveViperPaymentAsync(WGVgPayment[] payments)
     {
-        if (payments.Length < 2 || payments.Sum(p => (long) p.Delta) != 0)
+        if (!WGVgPayment.Balanced(payments))
             throw new InvalidOperationException("Unbalanced Viper payment.");
 
         await using var db = await GetDb();

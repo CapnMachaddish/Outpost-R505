@@ -12,8 +12,8 @@ public sealed partial class WGShipScenarioSystem
     [Dependency] private IComponentFactory _factionComponents = default!;
 
     /// <summary>
-    /// TSF and PDV offer the ships on their existing T0 and T1 vouchers, including downstream additions. VG, USSP and
-    /// the Underground have no tier vouchers: they offer their shipyard's purchasable ships and every ship on one of their
+    /// TSF and PDV offer the ships on their existing T0 and T1 vouchers, including downstream additions. VG and USSP
+    /// have no tier vouchers: they offer their shipyard's purchasable ships and every ship on one of their
     /// company's vouchers, which a TSF or PDV crew would also buy with cash. A voucher-only ship on no voucher stays out.
     /// </summary>
     private HashSet<string> FactionVessels(WGCrewFaction faction)
@@ -85,7 +85,6 @@ public sealed partial class WGShipScenarioSystem
         WGCrewFaction.PDV => ShipyardConsoleUiKey.BlackMarket,
         WGCrewFaction.VG => ShipyardConsoleUiKey.Viper,
         WGCrewFaction.USSP => ShipyardConsoleUiKey.Ussp,
-        WGCrewFaction.Underground => ShipyardConsoleUiKey.Syndicate,
         _ => null,
     };
 

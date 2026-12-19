@@ -24,7 +24,7 @@ wg-contract-tsf-faction-lane-beacon-brief = A lane beacon on a wreck about {$km}
 wg-contract-tsf-faction-flight-log = Copy a flight log
 wg-contract-tsf-faction-flight-log-brief = A wreck about {$km} km from {$home} still holds its flight recorder. Stand by its terminal for a minute while the record copies. A carp may turn up. UN personnel and civilians only. Paid in thalers and UN military credits.
 
-# The Marshals.
+# The Bench.
 
 wg-contract-marshals-errand-evidence = {$count ->
     [one] Evidence to the lock-up
@@ -36,7 +36,7 @@ wg-contract-marshals-errand-evidence-brief = Sealed evidence from the last shift
 } to another contract pad on this station without opening {$count ->
     [one] it
    *[other] them
-}. No ship needed. The Marshals can't pay much, but they will owe you a favour.
+}. No ship needed. The Bench can't pay much, but the judges will owe you a favour.
 wg-contract-marshals-empty-skiff = Search an empty skiff
 wg-contract-marshals-empty-skiff-brief = A skiff flagged for smuggling was found empty about {$km} km from {$home}. Board it, find the crate with the doctored manifest and inspect it. Its crew is long gone.
 wg-contract-marshals-patrol-log = Recover a patrol log

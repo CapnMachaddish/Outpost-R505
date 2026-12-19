@@ -6,6 +6,7 @@ using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
+using Content.Shared.Mind;
 using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
@@ -35,6 +36,7 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -85,9 +87,10 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     /// <summary>
     /// Books a sale of some street value against its seller: heats them, adds to their warrant what it sold past the
     /// hot line, shows them the buyer's manner and tips the law, calling the goods narcotics unless told otherwise.
-    /// Returns the tier it leaves them in.
+    /// For jobs and crates, cash limits the warrant to the paid share of the heat. A known carrier identifies the hull.
     /// </summary>
-    public WGNarcoticHeatTier Sold(EntityUid seller, EntityUid buyer, EntityUid grid, double value, LocId? goods = null)
+    public WGNarcoticHeatTier Sold(EntityUid seller, EntityUid buyer, EntityUid grid, double value, LocId? goods = null,
+        (LocId Notice, LocId Warrant)? messages = null, int? cash = null, EntityUid? carrier = null)
     {
         var record = _sellers.GetOrNew(Key(seller));
         var heat = Cooled(record);
@@ -98,17 +101,20 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
         record.LastSale = record.Updated;
 
         var tier = WGNarcoticHeatMath.Tier(record.Heat, free, _cfg.GetCVar(WGNarcoticsCVars.HeatHot));
-        var wanted = RaiseWarrant(seller, grid, record, heat, value, goods);
-        _popup.PopupEntity(Loc.GetString(tier switch
-        {
-            _ when wanted => "wg-narcotics-buyer-sold-wanted",
-            WGNarcoticHeatTier.Hot => "wg-narcotics-buyer-sold-hot",
-            WGNarcoticHeatTier.Warm => "wg-narcotics-buyer-sold-warm",
-            _ when record.Heat > free * Near => "wg-narcotics-buyer-sold-near",
-            _ => "wg-narcotics-buyer-sold-cold",
-        }), buyer, seller, PopupType.Medium);
+        var wanted = RaiseWarrant(seller, grid, record, heat, value, goods, messages?.Warrant, cash);
+        var notice = messages is { } custom
+            ? Loc.GetString(custom.Notice, ("wanted", wanted))
+            : Loc.GetString(tier switch
+            {
+                _ when wanted => "wg-narcotics-buyer-sold-wanted",
+                WGNarcoticHeatTier.Hot => "wg-narcotics-buyer-sold-hot",
+                WGNarcoticHeatTier.Warm => "wg-narcotics-buyer-sold-warm",
+                _ when record.Heat > free * Near => "wg-narcotics-buyer-sold-near",
+                _ => "wg-narcotics-buyer-sold-cold",
+            });
+        _popup.PopupEntity(notice, buyer, seller, PopupType.Medium);
 
-        Tip(seller, buyer, grid, record, tier, goods);
+        Tip(seller, buyer, grid, record, tier, goods, carrier);
         return tier;
     }
 
@@ -130,6 +136,14 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
             _ when heat + value > Free(record) * Near => "wg-narcotics-buyer-appraise-near",
             _ => "wg-narcotics-buyer-appraise-cold",
         }), args.Console, args.Viewer, PopupType.Medium);
+    }
+
+    /// <summary>Keep heat on the account even when there is no body for a warrant or a physical sighting.</summary>
+    public void RecordAbsentSigner(NetUserId user, int value)
+    {
+        var record = _sellers.GetOrNew(new SellerKey(user, EntityUid.Invalid));
+        record.Heat = Math.Min(Cooled(record) + value, _cfg.GetCVar(WGNarcoticsCVars.HeatCap));
+        record.LastSale = record.Updated = _timing.CurTime;
     }
 
     /// <summary>A seller's heat now, in credits of street value.</summary>
@@ -196,10 +210,19 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     }
 
     /// <summary>The tip security gets about a sale: the place, the class of the seller's ship once warm, and a description once hot.</summary>
-    public string TipLine(EntityUid seller, EntityUid console, EntityUid grid, WGNarcoticHeatTier tier, LocId? goods = null)
+    public string TipLine(EntityUid seller, EntityUid console, EntityUid grid, WGNarcoticHeatTier tier, LocId? goods = null,
+        EntityUid? carrier = null)
     {
         var place = Name(grid);
         var sold = Loc.GetString(goods ?? Narcotics);
+        if (TryComp<VesselComponent>(carrier, out var vessel) && _prototype.TryIndex(vessel.VesselId, out var model))
+        {
+            return tier == WGNarcoticHeatTier.Hot
+                ? Loc.GetString("wg-trade-tip-carrier-hot", ("goods", sold), ("place", place), ("ship", model.Name),
+                    ("who", Describe(seller)))
+                : Loc.GetString("wg-trade-tip-carrier", ("goods", sold), ("place", place), ("ship", model.Name));
+        }
+
         var ship = tier == WGNarcoticHeatTier.Cold ? null : ShipClass(seller, console);
         if (tier == WGNarcoticHeatTier.Hot)
         {
@@ -214,7 +237,8 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     }
 
     /// <summary>Tells security of a sale, unless they heard of this seller within the cooldown and the seller is no hotter.</summary>
-    private void Tip(EntityUid seller, EntityUid console, EntityUid grid, Seller record, WGNarcoticHeatTier tier, LocId? goods)
+    private void Tip(EntityUid seller, EntityUid console, EntityUid grid, Seller record, WGNarcoticHeatTier tier,
+        LocId? goods, EntityUid? carrier)
     {
         var now = _timing.CurTime;
         var cooldown = TimeSpan.FromSeconds(_cfg.GetCVar(WGNarcoticsCVars.TipCooldown));
@@ -223,7 +247,7 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
 
         record.Told = now;
         record.ToldTier = tier;
-        var line = TipLine(seller, console, grid, tier, goods);
+        var line = TipLine(seller, console, grid, tier, goods, carrier);
         // Customs passes the tip on from off any map, so a world whose comms are down doesn't swallow it.
         var relay = Spawn(null, MapCoordinates.Nullspace);
         EnsureComp<TelecomExemptComponent>(relay);
@@ -289,8 +313,12 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     /// <summary>Heat follows the player, so a new body doesn't shed it; a body with no player keeps its own.</summary>
     private SellerKey Key(EntityUid seller)
     {
-        return TryComp<ActorComponent>(seller, out var actor)
-            ? new SellerKey(actor.PlayerSession.UserId, EntityUid.Invalid)
+        if (TryComp<ActorComponent>(seller, out var actor))
+            return new SellerKey(actor.PlayerSession.UserId, EntityUid.Invalid);
+
+        // A contract may settle on the owned body after the session detaches.
+        return _mind.TryGetMind(seller, out _, out var mind) && mind.UserId is { } user
+            ? new SellerKey(user, EntityUid.Invalid)
             : new SellerKey(null, seller);
     }
 
@@ -316,5 +344,6 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
         /// <summary>The body the warrant is on, and what selling has added to it.</summary>
         public EntityUid Wanted;
         public int WarrantReward;
+        public uint? CustomsContract;
     }
 }

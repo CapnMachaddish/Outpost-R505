@@ -12,6 +12,7 @@ using Content.Server.Shuttles.Components;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.Anomaly;
 using Content.Shared.Anomaly.Components;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Construction.Components;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
@@ -35,6 +36,7 @@ namespace Content.Server._WG.Contracts;
 /// <summary>Rolling, starting, checking and clearing up each kind of objective.</summary>
 public sealed partial class WGContractSystem
 {
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private IComponentFactory _factory = default!;
     [Dependency] private WGEncounterSchedulerSystem _scheduler = default!;
@@ -91,14 +93,27 @@ public sealed partial class WGContractSystem
         var boardTag = _proto.Index(template.Contractor).Board;
         switch (Objective(contract))
         {
+            case WGContractFence fence:
+                contract.Count = fence.Count;
+                return fence.Count > 0 && (!fence.Diversion || PickShipment(contract));
             case WGContractCourier courier:
             {
-                if (EndStation(courier.From, contract.Home, board, courier.Destinations, homes, null, boardTag) is not { } from
-                    || EndStation(courier.To, contract.Home, board, courier.Destinations, homes, from, boardTag) is not { } to
+                var destinations = courier.Destinations;
+                if (courier.HandDelivery)
+                {
+                    destinations = destinations.Where(id => homes.TryGetValue(id, out var port) && RecipientAt(contract, port)).ToList();
+                    if (destinations.Count == 0)
+                        return false;
+                }
+
+                if (EndStation(courier.From, contract.Home, board, destinations, homes, null, boardTag) is not { } from
+                    || (template.ID == Introduction
+                        ? homes.TryGetValue(Fixer, out var hollow) ? hollow : (EntityUid?) null
+                        : EndStation(courier.To, contract.Home, board, destinations, homes, from, boardTag)) is not { } to
                     || from == to)
                     return false;
 
-                contract.Origin = courier.From == WGContractEnd.Board ? null : from;
+                contract.Origin = courier.From == WGContractEnd.Board || template.Contractor == Fixer ? null : from;
                 contract.Destination = to;
                 contract.Count = _random.Next(courier.Count.X, Math.Max(courier.Count.X, courier.Count.Y) + 1);
                 contract.Distance = Distance(from, to);
@@ -267,9 +282,21 @@ public sealed partial class WGContractSystem
             if (MetaData(uid).EntityPrototype is not { } proto)
                 return 0;
 
-            if (proto.ID != entity && !_proto.EnumerateParents<EntityPrototype>(proto.ID).Any(parent => parent.ID == entity)
-                && !SameFlatpack(entity, uid))
+            if (proto.ID != entity && (goods.Exact || !_proto.EnumerateParents<EntityPrototype>(proto.ID).Any(parent => parent.ID == entity)
+                && !SameFlatpack(entity, uid)))
                 return 0;
+
+            if (goods.Reagents is { } required)
+            {
+                if (goods.Solution == null || !_solutions.TryGetSolution(uid, goods.Solution, out _, out var contents))
+                    return 0;
+
+                foreach (var (reagent, amount) in required)
+                {
+                    if (contents.GetTotalPrototypeQuantity(reagent.Id) < amount)
+                        return 0;
+                }
+            }
 
             return TryComp<StackComponent>(uid, out var count) ? count.Count : 1;
         }
@@ -380,6 +407,12 @@ public sealed partial class WGContractSystem
         var proto = _proto.Index(contract.Prototype);
         switch (Objective(contract))
         {
+            case WGContractResponse:
+                return contract.Prototype == WireRecovery
+                    ? contract.User is { } responder && CanRecoverWire(contract, responder)
+                    : Opponent(contract) is { Status: WGContractStatus.Active };
+            case WGContractFence:
+                return true;
             case WGContractCourier courier:
             {
                 // Parcels share a tile; each freight crate takes the next clear one.
@@ -389,6 +422,8 @@ public sealed partial class WGContractSystem
                         return false;
 
                     var package = Spawn(courier.Package, coords);
+                    if (PrivateJob(contract))
+                        EnsureComp<Content.Shared.Contraband.ContrabandComponent>(package);
                     Track(contract, package);
                     _meta.SetEntityName(package, Loc.GetString("wg-contract-package-name", ("name", Name(package)),
                         ("destination", StationName(contract.Destination))));
@@ -609,11 +644,22 @@ public sealed partial class WGContractSystem
         var proto = _proto.Index(contract.Prototype);
         switch (Objective(contract))
         {
-            case WGContractCourier:
+            case WGContractResponse:
+                CheckResponse(contract);
+                break;
+            case WGContractFence:
+                if (contract.Shipment != null && LostOpportunity(contract))
+                    Void(contract, "wg-hollow-shipment-gone");
+                break;
+            case WGContractCourier courier:
+                if (courier.HandDelivery && !CheckRecipients(contract))
+                    break;
+
                 foreach (var item in contract.Items)
                 {
                     if (TerminatingOrDeleted(item) || !TryComp<WGContractItemComponent>(item, out var comp) || comp.Delivered
-                        || !OnStation(item, contract.Destination))
+                        || !OnStation(item, contract.Destination)
+                        || courier.HandDelivery && (contract.Destination is not { } port || !RecipientAt(contract, port, item)))
                         continue;
 
                     comp.Delivered = true;
@@ -913,6 +959,9 @@ public sealed partial class WGContractSystem
 
     private void OnEncounterResolved(ref WGEncounterResolvedEvent args)
     {
+        if (args.Resolution == WGEncounterResolution.Destroyed)
+            CheckConvoyLoss(args.Encounter);
+
         var encounter = args.Encounter;
         var contract = _contracts.Values.FirstOrDefault(c => c.EncounterEntity == encounter && c.Status == WGContractStatus.Active);
         if (contract == null)

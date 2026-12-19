@@ -90,6 +90,9 @@ public enum TraderAction : byte
 
     /// <summary>Reprints the customer's lost ID (<c>Content.Server._WG.IdReissue</c>).</summary>
     ReissueId,
+
+    /// <summary>Ask for a private lead, market contact or off-menu order at the Filthy Grail.</summary>
+    Hollow,
 }
 
 /// <summary>

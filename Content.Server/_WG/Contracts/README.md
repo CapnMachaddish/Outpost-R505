@@ -5,6 +5,15 @@ Central's plaza; any character, Vagrants included, takes one there, pays its dep
 deadline. Faction boards on the Halcyon (TSF), Camelot (USSP and the Viper Group), Helios (PDV), the Stellar
 Blessing (TSF civilians), the ASF Lantern Post and MMC Hokkaido post work for their own members, paid in faction
 credits on top.
+Vagrants sign private work in person at the [Filthy Grail](../Underground/README.md). Only signers share pay,
+standing, heat and PDA tracking. Rook uses the shared standing table and NPC bounty encounters. Private jobs have one slot per signer.
+The Bench keeps the existing `WGContractorCaelMarshals` standing. Responses use public crew slots and share
+targets with private jobs. Only one side can collect. `WGContractSystem.Dispatch` gives Judges and the Overseer
+60 seconds to claim a response. It opens immediately when no eligible officer remains. Civilian responders
+can protect ships or recover property. The Bench retains enforcement powers.
+Supply orders can require an exact item variant or minimum reagent quantities in a named solution.
+The parcel checks these requirements when packing and at turn-in.
+
 Planetside work runs at sites on the sector's worlds, never Carcinoma. A hunt (`WGContractHunt`) binds no site: it picks a quarry already in the world that carries its component and no other contract holds, asks its worth (`WGContractHuntWorthEvent`, at least `minWorth`), pays per point of worth times the hazard pay of the world the quarry stands on, follows the worth while offered and fixes it when taken, and completes when the quarry is gone. The Contracts PDA app (on every PDA) is the board
 in a pocket: every offer the viewer may take (faction boards only for members), the crew's contracts with objectives,
 the clock, where to go and coordinates, history and standing, in two layers (a list page, then the picked contract's
@@ -37,6 +46,10 @@ wide as the first). A drop-off ambush waits for crew coming in, not crew already
 clear of reality anchors; a crew member's death loses the no-deaths bonus as it happens. A `WGContractStages` objective runs several objectives in turn,
 each paying its share as it is done (a stage with `sameArea` is worked in the circle the stage before it was, so a
 claim is held where its buoys went); everything that runs an objective reads `Objective(contract)`, the current stage's.
+
+The Filthy Grail's private ledger uses [Underground](../Underground/README.md). Only signers share its jobs. Its offers
+never appear on the PDA. The loader carries a sequence number and the server sends the matching page directly to
+the carrier. The client joins the two through `WGContractInbox`.
 
 ## How it works
 
@@ -377,7 +390,7 @@ claim is held where its buoys went); everything that runs an objective reads `Ob
   (`CavernGrid`, `SiteBounds`), armed with the world's own `wgContractWorldFauna`, since a cavern's wildlife are
   spawner tables rather than pools. Releasing it lets the rock unload again and removes what was left unless a
   living player is near. Cavern nests (`WGContractCavernNest`) breed like surface dens. Templates are in
-  `Contracts/caverns.yml`: Marshals nest clears at tiers 3 and 4, an Anomalous Lab relic core at tier 3 and a
+  `Contracts/caverns.yml`: Bench nest clears at tiers 3 and 4, an Anomalous Lab relic core at tier 3 and a
   Colonial Development black box at tier 2, each paid above the surface work of its tier.
 - **Road sweeps**: a `WGContractSweep` with `planet` sends the crew down one stretch of a world's roads instead of into
   open space (`WGContractSystem.Roads.cs`). Its `points`, `roadSpacing` tiles apart (shorter on a short road, never
@@ -430,19 +443,25 @@ claim is held where its buoys went); everything that runs an objective reads `Ob
 - [`Content.Server/_WG/Contracts/WGContractSystem.Admin.cs`](WGContractSystem.Admin.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Api.cs`](WGContractSystem.Api.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Areas.cs`](WGContractSystem.Areas.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Blackwire.cs`](WGContractSystem.Blackwire.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.BlackwireSettlement.cs`](WGContractSystem.BlackwireSettlement.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.CallIns.cs`](WGContractSystem.CallIns.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Caverns.cs`](WGContractSystem.Caverns.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Contacts.cs`](WGContractSystem.Contacts.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Crew.cs`](WGContractSystem.Crew.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.cs`](WGContractSystem.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Depth.cs`](WGContractSystem.Depth.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Dispatch.cs`](WGContractSystem.Dispatch.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.DropPods.cs`](WGContractSystem.DropPods.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Errands.cs`](WGContractSystem.Errands.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Evidence.cs`](WGContractSystem.Evidence.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Favours.cs`](WGContractSystem.Favours.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Field.cs`](WGContractSystem.Field.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.FollowUps.cs`](WGContractSystem.FollowUps.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Markers.cs`](WGContractSystem.Markers.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Objectives.cs`](WGContractSystem.Objectives.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Operations.cs`](WGContractSystem.Operations.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Opportunities.cs`](WGContractSystem.Opportunities.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Owed.cs`](WGContractSystem.Owed.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Parcels.cs`](WGContractSystem.Parcels.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Persistence.cs`](WGContractSystem.Persistence.cs)
@@ -450,7 +469,9 @@ claim is held where its buoys went); everything that runs an objective reads `Ob
 - [`Content.Server/_WG/Contracts/WGContractSystem.Prices.cs`](WGContractSystem.Prices.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Renames.cs`](WGContractSystem.Renames.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Requirements.cs`](WGContractSystem.Requirements.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Responses.cs`](WGContractSystem.Responses.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Roads.cs`](WGContractSystem.Roads.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.RookStanding.cs`](WGContractSystem.RookStanding.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.SectorStories.cs`](WGContractSystem.SectorStories.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Shops.cs`](WGContractSystem.Shops.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Stages.cs`](WGContractSystem.Stages.cs)
@@ -458,9 +479,11 @@ claim is held where its buoys went); everything that runs an objective reads `Ob
 - [`Content.Server/_WG/Contracts/WGContractSystem.Stations.cs`](WGContractSystem.Stations.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Stories.cs`](WGContractSystem.Stories.cs)
 - [`Content.Server/_WG/Contracts/WGContractSystem.Ui.cs`](WGContractSystem.Ui.cs)
+- [`Content.Server/_WG/Contracts/WGContractSystem.Underground.cs`](WGContractSystem.Underground.cs)
 
 ### Shared
 
+- [`Content.Shared/_WG/Contracts/WGBlackwireEvents.cs`](../../../Content.Shared/_WG/Contracts/WGBlackwireEvents.cs)
 - [`Content.Shared/_WG/Contracts/WGContractAdminMessages.cs`](../../../Content.Shared/_WG/Contracts/WGContractAdminMessages.cs)
 - [`Content.Shared/_WG/Contracts/WGContractCallInPrototype.cs`](../../../Content.Shared/_WG/Contracts/WGContractCallInPrototype.cs)
 - [`Content.Shared/_WG/Contracts/WGContractCareerPrototype.cs`](../../../Content.Shared/_WG/Contracts/WGContractCareerPrototype.cs)
@@ -479,12 +502,14 @@ claim is held where its buoys went); everything that runs an objective reads `Ob
 - [`Content.Client/_WG/Contracts/Admin/WGContractAdminClientSystem.cs`](../../../Content.Client/_WG/Contracts/Admin/WGContractAdminClientSystem.cs)
 - [`Content.Client/_WG/Contracts/Admin/WGContractAdminWindow.cs`](../../../Content.Client/_WG/Contracts/Admin/WGContractAdminWindow.cs)
 - [`Content.Client/_WG/Contracts/ContractsUi.cs`](../../../Content.Client/_WG/Contracts/ContractsUi.cs)
+- [`Content.Client/_WG/Contracts/ShipyardConsoleMenu.Contracts.cs`](../../../Content.Client/_WG/Contracts/ShipyardConsoleMenu.Contracts.cs)
 - [`Content.Client/_WG/Contracts/WGContractBoardBoundUserInterface.cs`](../../../Content.Client/_WG/Contracts/WGContractBoardBoundUserInterface.cs)
 - [`Content.Client/_WG/Contracts/WGContractBoardWindow.cs`](../../../Content.Client/_WG/Contracts/WGContractBoardWindow.cs)
 - [`Content.Client/_WG/Contracts/WGContractCoda.cs`](../../../Content.Client/_WG/Contracts/WGContractCoda.cs)
 - [`Content.Client/_WG/Contracts/WGContractControls.cs`](../../../Content.Client/_WG/Contracts/WGContractControls.cs)
 - [`Content.Client/_WG/Contracts/WGContractFilters.cs`](../../../Content.Client/_WG/Contracts/WGContractFilters.cs)
 - [`Content.Client/_WG/Contracts/WGContractFrames.cs`](../../../Content.Client/_WG/Contracts/WGContractFrames.cs)
+- [`Content.Client/_WG/Contracts/WGContractInbox.cs`](../../../Content.Client/_WG/Contracts/WGContractInbox.cs)
 - [`Content.Client/_WG/Contracts/WGContractLayout.cs`](../../../Content.Client/_WG/Contracts/WGContractLayout.cs)
 - [`Content.Client/_WG/Contracts/WGContractMapControl.cs`](../../../Content.Client/_WG/Contracts/WGContractMapControl.cs)
 - [`Content.Client/_WG/Contracts/WGContractMapPreviewCommand.cs`](../../../Content.Client/_WG/Contracts/WGContractMapPreviewCommand.cs)
@@ -592,6 +617,10 @@ claim is held where its buoys went); everything that runs an objective reads `Ob
 
 ## Non-modular edits
 
+- [`Content.Client/_NF/Shipyard/BUI/ShipyardConsoleBoundUserInterface.cs`](../../../Content.Client/_NF/Shipyard/BUI/ShipyardConsoleBoundUserInterface.cs)
+  - request the viewer's standing after the window opens
+  - standing is private to the buyer
+- [`Content.Client/_NF/Shipyard/UI/ShipyardConsoleMenu.xaml.cs`](../../../Content.Client/_NF/Shipyard/UI/ShipyardConsoleMenu.xaml.cs): show Rook's standing requirement
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs)
   - standing with contractors
   - how far each character is through each story
@@ -599,7 +628,7 @@ claim is held where its buoys went); everything that runs an objective reads `Ob
   - one place in each story per character
   - a character's standing with one contractor of the contract board
   - how many chapters of one contract story a character has finished
-- [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): faction flagships wait for standing with the faction's board, unless a voucher already paid for one
+- [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs)
 - [`Content.Server/Preferences/Managers/ServerPreferencesManager.cs`](../../Preferences/Managers/ServerPreferencesManager.cs)
   - standing and stories follow a renamed character
   - a failed save moves the contract record back to the name the slot keeps

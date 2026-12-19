@@ -129,7 +129,6 @@ in the upstream `_Mono` lore, factions and star system pages.
   - the sector's threats, not the opposition
   - the Sultan is a woman, and her son alone sees her
 - [`Resources/Locale/en-US/_Mono/language/languages.ftl`](../../../Resources/Locale/en-US/_Mono/language/languages.ftl): the UN name; was "Trans-Solarian Federation"
-- [`Resources/Locale/en-US/_Mono/poi/stations.ftl`](../../../Resources/Locale/en-US/_Mono/poi/stations.ftl): the UN name
 - [`Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl`](../../../Resources/Locale/en-US/_Mono/store/pdv-uplink-catalog.ftl): the Sultan is a woman
 - [`Resources/Locale/en-US/_Mono/traits/traits.ftl`](../../../Resources/Locale/en-US/_Mono/traits/traits.ftl): heresy now means the Choir's song
 - [`Resources/Locale/en-US/_NF/adventure/adventure.ftl`](../../../Resources/Locale/en-US/_NF/adventure/adventure.ftl): war rounds are the Accord breaking

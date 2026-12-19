@@ -7,6 +7,16 @@ wg-bench-stamp = Bench of Caelestinus
 wg-bench-tab-ticket = Ticket
 wg-bench-tab-ledger = Ledger
 wg-bench-tab-laws = Laws
+wg-bench-tab-dispatch = Dispatch
+wg-bench-dispatch-count = Dispatch ({ $count })
+wg-bench-dispatch-title = Bench dispatch
+wg-bench-dispatch-alert = { $title }. Open Dispatch in the Bench app.
+wg-bench-dispatch-clear = No active calls.
+wg-bench-dispatch-fix = Last signal ({ $x }, { $y }) m
+wg-bench-dispatch-taken = Response assigned
+wg-bench-dispatch-take = Accept response
+wg-bench-dispatch-accepted = Response accepted. Open Contracts for objectives.
+wg-bench-priority = Judges only for { $seconds } s.
 
 wg-bench-field-offender = Offender
 wg-bench-field-ship = Vessel

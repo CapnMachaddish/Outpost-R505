@@ -6,6 +6,8 @@ using Content.Shared._WG.TradeGoods;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.TradeGoods;
 
@@ -82,6 +84,87 @@ public sealed class MarketAppTest
             Assert.That(texts, Has.Some.Contains("No station is reporting"));
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PrivatePricesExpireWhenThePdaChangesHands()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        EntityUid loader = default, first = default, second = default;
+        NetEntity net = default;
+        await server.WaitPost(() =>
+        {
+            first = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            second = em.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.PlayerMan.SetAttachedEntity(pair.Player!, first);
+            loader = em.SpawnAttachedTo("PassengerPDA", new EntityCoordinates(first, 0, 0));
+            net = em.GetNetEntity(loader);
+        });
+        await pair.RunTicksSync(10);
+
+        var prices = new WGMarketUiState();
+        prices.Stations.Add(new WGMarketStation { Name = "Private fence", Underground = true });
+        prices.Stations[0].Prices.Add(new WGMarketPrice("fabric", 2000, 1f, "steady", 1f, false));
+        async Task SendPrices()
+        {
+            await server.WaitPost(() => em.EntityNetManager!.SendSystemNetworkMessage(
+                new WGMarketPrivateStateEvent(net, prices), pair.Player!.Channel));
+            await pair.RunTicksSync(4);
+        }
+
+        await SendPrices();
+        var open = new WGMarketUiState { Private = true };
+        open.Stations.Add(new WGMarketStation { Name = "Public port" });
+        open.Stations[0].Prices.Add(new WGMarketPrice("fabric", 1000, 1f, "steady", 1f, false));
+        MarketUiFragment fragment = default!;
+        await client.WaitAssertion(() =>
+        {
+            var pda = client.EntMan.GetEntity(net);
+            Assert.That(client.System<WGMarketSystem>().Private(pda), Is.Not.Null);
+            fragment = new MarketUiFragment(pda);
+            fragment.UpdatePublicState(open);
+            Assert.That(Texts(fragment), Has.Some.Contains("Private fence"));
+        });
+
+        var ui = client.ResolveDependency<IUserInterfaceManager>();
+        await client.WaitPost(() => ui.StateRoot.AddChild(fragment));
+        try
+        {
+            await server.WaitPost(() => em.System<SharedTransformSystem>().SetCoordinates(loader, new EntityCoordinates(second, 0, 0)));
+            await pair.RunTicksSync(10);
+            await client.WaitAssertion(() =>
+            {
+                // Tick simulation does not pump the UI. Let the open window notice the handoff itself.
+                ui.GetType().GetMethod("FrameUpdate")!.Invoke(ui, new object[] { new FrameEventArgs(0) });
+                Assert.That(Texts(fragment), Has.Some.Contains("Public port"));
+                Assert.That(Texts(fragment), Has.None.Contains("Private fence"));
+            });
+
+            await SendPrices(); // A late packet for the previous holder must not refill the cache.
+            await client.WaitAssertion(() =>
+            {
+                var pda = client.EntMan.GetEntity(net);
+                Assert.That(client.System<WGMarketSystem>().Private(pda), Is.Null);
+                var reopened = new MarketUiFragment(pda);
+                reopened.UpdatePublicState(open);
+                Assert.That(Texts(reopened), Has.Some.Contains("Public port"));
+                Assert.That(Texts(reopened), Has.None.Contains("Private fence"));
+            });
+        }
+        finally
+        {
+            await client.WaitPost(() => fragment.Orphan());
+        }
+
+        await server.WaitPost(() => em.System<SharedTransformSystem>().SetCoordinates(loader, new EntityCoordinates(first, 0, 0)));
+        await pair.RunTicksSync(10);
+        await client.WaitAssertion(() =>
+            Assert.That(client.System<WGMarketSystem>().Private(client.EntMan.GetEntity(net)), Is.Null));
         await pair.CleanReturnAsync();
     }
 

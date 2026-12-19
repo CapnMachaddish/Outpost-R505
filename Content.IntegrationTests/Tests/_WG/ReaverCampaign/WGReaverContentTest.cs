@@ -113,7 +113,9 @@ public sealed class WGReaverContentTest
 
             foreach (var job in new[] { "Fugitive", "Godfather" })
             {
-                Assert.That(prototypes.Index<JobPrototype>(job).AssignedCompany.Id, Is.EqualTo("WGUnderground"), $"{job} flies the Underground flag");
+                var legacy = prototypes.Index<JobPrototype>(job);
+                Assert.That(legacy.AssignedCompany.Id, Is.EqualTo("None"));
+                Assert.That(legacy.SetPreference, Is.False);
             }
 
             var station = prototypes.Index<PointOfInterestPrototype>(UndergroundProto);

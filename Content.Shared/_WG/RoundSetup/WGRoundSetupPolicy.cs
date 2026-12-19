@@ -76,7 +76,7 @@ public static class WGRoundSetupPolicy
     public static bool IsShipStartAllowed(WGShipStartLocation location, WGCrewFaction faction) => faction switch
     {
         WGCrewFaction.None => location is WGShipStartLocation.RandomSpace or WGShipStartLocation.CentralDock,
-        WGCrewFaction.TSF or WGCrewFaction.PDV or WGCrewFaction.VG or WGCrewFaction.USSP or WGCrewFaction.Underground => location is WGShipStartLocation.RandomSpace or WGShipStartLocation.FactionBase,
+        WGCrewFaction.TSF or WGCrewFaction.PDV or WGCrewFaction.VG or WGCrewFaction.USSP => location is WGShipStartLocation.RandomSpace or WGShipStartLocation.FactionBase,
         _ => false,
     };
 

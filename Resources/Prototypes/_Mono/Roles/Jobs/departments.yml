@@ -51,6 +51,7 @@
 
 - type: department
   id: Underground
+  editorHidden: true # WOLFGATE(Underground): hide the retired department
   name: department-Underground
   description: department-Underground-description
   color: "#803434"

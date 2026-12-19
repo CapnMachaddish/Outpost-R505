@@ -7,7 +7,6 @@
   price: 101200 # appraised at 96429
   category: Small # 234 tiles
   group: Syndicate # Underground
-  access: Underground
   shuttlePath: /SharedMaps/_WG/Shipyard/Shuttles/excelsior.yml
   guidebookPage: null
   class:

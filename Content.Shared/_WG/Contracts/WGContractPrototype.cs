@@ -1,6 +1,8 @@
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.ShipCommand;
 using Content.Shared._WG.Encounters;
+using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
@@ -163,9 +165,25 @@ public sealed partial class WGContractPrototype : IPrototype
     [DataField]
     public int Credits;
 
+    /// <summary>Heat per signer on a completed illicit job, in street value.</summary>
+    [DataField]
+    public int Heat;
+
+    /// <summary>Public response posted only while this private operation is live.</summary>
+    [DataField]
+    public ProtoId<WGContractPrototype>? Response;
+
+    /// <summary>Client that cuts ties with identified participants.</summary>
+    [DataField]
+    public ProtoId<WGContractorPrototype>? Victim;
+
     /// <summary>The stacked entity <see cref="Credits"/> are paid in.</summary>
     [DataField]
     public EntProtoId? CreditEntity;
+
+    /// <summary>One physical prize for the holder, independent of crew size.</summary>
+    [DataField]
+    public EntProtoId? Prize;
 
     /// <summary>Whether finishing it leaves the contractor owing each of the crew a favour, for work that pays little.</summary>
     [DataField]
@@ -254,6 +272,23 @@ public abstract partial class WGContractObjective
     public WGContractPlanet? Planet;
 }
 
+/// <summary>Contest a live operation on its original target, without spawning another encounter.</summary>
+public sealed partial class WGContractResponse : WGContractObjective
+{
+}
+
+/// <summary>Sell manifest-sealed NPC freight to the fence at the Filthy Grail.</summary>
+public sealed partial class WGContractFence : WGContractObjective
+{
+    /// <summary>Only freight from a specific shipment already under way qualifies.</summary>
+    [DataField]
+    public bool Diversion;
+
+    /// <summary>Number of distinct sealed crates required.</summary>
+    [DataField]
+    public int Count = 1;
+}
+
 public enum WGContractEnd : byte
 {
     /// <summary>The contractor's own station.</summary>
@@ -269,6 +304,10 @@ public enum WGContractEnd : byte
 /// <summary>Carry sealed packages from one end to the other.</summary>
 public sealed partial class WGContractCourier : WGContractObjective
 {
+    /// <summary>A living player outside the job must take the parcel in hand at the destination.</summary>
+    [DataField]
+    public bool HandDelivery;
+
     [DataField(required: true)]
     public EntProtoId Package;
 
@@ -338,8 +377,20 @@ public sealed partial class WGContractGoods
     [DataField]
     public EntProtoId? Entity;
 
+    /// <summary>Require this specific item, excluding variants and equivalent flatpacks.</summary>
+    [DataField]
+    public bool Exact;
+
     [DataField]
     public ProtoId<TagPrototype>? Tag;
+
+    /// <summary>Solution to check for a consumable item on the manifest.</summary>
+    [DataField]
+    public string? Solution;
+
+    /// <summary>Minimum amount of each reagent the item must still contain.</summary>
+    [DataField]
+    public Dictionary<ProtoId<ReagentPrototype>, FixedPoint2>? Reagents;
 
     /// <summary>Any entity with this component, by its registered name, such as AnomalyCore.</summary>
     [DataField]

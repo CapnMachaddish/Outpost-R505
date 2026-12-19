@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Server._NF.SectorServices;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Server._WG.WolfChem.Narcotics;
+using Content.Shared._Mono.Ships.Components;
 using Content.Shared._WG.TradeGoods;
 using Content.Shared.Contraband;
 using Robust.Shared.GameObjects;
@@ -105,22 +106,41 @@ public sealed class TradeContrabandTest
             var other = entMan.SpawnEntity(null, map.GridCoords);
             var listed = market.Quote(chute, Contraband)!.Value.Amount;
 
-            // A crate adds what the chute lists it at to its seller's heat, and nobody else's.
+            entMan.EnsureComponent<VesselComponent>(far).VesselId = "Guppy";
+            var tip = heat.TipLine(seller, chute, map.Grid.Owner, heat.Tier(seller), "wg-trade-contraband-tip-goods", far);
+            Assert.That(tip, Does.Contain("Guppy").And.Contain("smuggling crates"));
+
+            // The first four crates fund the campaign without putting the seller over the line.
             market.Sell(chute, TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband), seller);
             Assert.Multiple(() =>
             {
-                Assert.That(heat.Heat(seller), Is.EqualTo(listed).Within(1));
+                Assert.That(heat.Heat(seller), Is.EqualTo(110_000).Within(1));
                 Assert.That(heat.Heat(other), Is.Zero);
             });
 
-            // It is the heat narcotics give: a seller hot from those is paid a fraction for a crate, and told why.
+            void Sell() => market.Sell(chute, TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband), seller);
+            for (var i = 1; i < 4; i++)
+                Sell();
+
+            Assert.That(heat.Heat(seller), Is.EqualTo(440_000));
+            Assert.That(heat.Warrant(seller), Is.Null);
+            Sell();
+            var crossing = market.Quote(chute, Contraband, seller: seller)!.Value.Amount;
+            Sell();
+            Assert.That(heat.WantedByCustoms(seller), Is.True);
+            Assert.That(heat.Warrant(seller)?.Reward, Is.EqualTo(crossing * 0.4 / 11).Within(1),
+                "Only the fraction of the cash above the line counts toward the warrant");
+            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(12));
+            Sell();
+            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(15));
+
             heat.Sold(seller, chute, map.Grid.Owner, 900_000);
             var crate = TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband);
             var hot = market.Quote(chute, Contraband, crate, seller)!.Value;
             Assert.Multiple(() =>
             {
-                Assert.That(hot.Amount, Is.EqualTo(heat.Payout(seller, listed)).Within(1));
-                Assert.That(hot.Amount, Is.LessThan(listed / 2));
+                Assert.That(hot.Amount, Is.EqualTo(21_000));
+                Assert.That(heat.Payout(seller, listed), Is.LessThan(listed / 2), "The crate floor must not affect narcotics");
                 Assert.That(hot.Reason, Is.EqualTo((LocId) "wg-trade-reason-heat"));
                 Assert.That(market.Quote(chute, Contraband, crate, other)!.Value.Amount, Is.EqualTo(listed), "One seller's heat cut another's price.");
             });
@@ -150,6 +170,9 @@ public sealed class TradeContrabandTest
             var sealedCrate = TradeTestWorld.Hauled(entMan, far, map.GridCoords);
             entMan.GetComponent<WGTradeOriginComponent>(sealedCrate).Run = "WG test freighter";
             Assert.That(market.CheckSeal(fence, sealedCrate), Is.Null, "The fence refused sealed freight.");
+            var seller = entMan.SpawnEntity(null, map.GridCoords);
+            market.Sell(fence, sealedCrate, seller);
+            Assert.That(entMan.System<WGNarcoticHeatSystem>().Heat(seller), Is.EqualTo(75_000));
             Assert.That(market.Quote(fence, TradeTestWorld.Fabric)!.Value.Reason, Is.EqualTo((LocId) "wg-trade-reason-sealed-only"));
         });
 

@@ -133,7 +133,6 @@ public sealed partial class ShipScenarioTest
     /// </summary>
     [TestCase(WGCrewFaction.VG, ShipyardConsoleUiKey.Viper, "Leviathan")]
     [TestCase(WGCrewFaction.USSP, ShipyardConsoleUiKey.Ussp, "Buran")]
-    [TestCase(WGCrewFaction.Underground, ShipyardConsoleUiKey.Syndicate, "Mudskipper")]
     public async Task FactionShipyardCatalog(WGCrewFaction faction, ShipyardConsoleUiKey group, string flagship)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });

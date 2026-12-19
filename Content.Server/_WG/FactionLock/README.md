@@ -1,6 +1,8 @@
 # FactionLock
 
-Prevents player characters from hopping between non-civilian factions across rounds. The first time a character spawns in a non-civilian faction job (`TSF`, `PDV`, `MMC`, `TheViperGroup`, `USSP`, `WGAsf`, `WGUnderground`, etc., grouped via `WGCompanyFamily`), that character's profile is permanently locked to that faction in `WolfgateCharacterFaction` until an admin resets it.
+Prevents player characters from hopping between non-civilian factions across rounds. The first time a character spawns in a non-civilian faction job (`TSF`, `PDV`, `MMC`, `TheViperGroup`, `USSP`, `WGAsf`, etc., grouped via `WGCompanyFamily`), that character's profile is permanently locked to that faction in `WolfgateCharacterFaction` until an admin resets it.
+
+Old Underground locks are cleared when the player next loads. The station itself retains the neutral company flag.
 
 Allied factions share a lock: a character locked to either `USSP` or `MMC` may join both, and keeps the faction it first locked to. The table is `Alliances` in `WGFactionLockPolicy`.
 

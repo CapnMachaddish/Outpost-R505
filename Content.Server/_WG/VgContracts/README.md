@@ -4,6 +4,8 @@ V.NET lets players hire the Viper Group through a PDA. Download it from Utility 
 Viper jobs and Viper cyborgs start with it. The Viper contract board at Camelot also offers **V.NET dispatch**
 from its context menu. The board keeps its usual faction missions.
 
+The Grail also uses the character holds and atomic payment batch for Blackwire. A debit may explicitly include a withheld fee. V.NET contracts continue to transfer the full debit to their recipients.
+
 ## Hiring a crew
 
 Post a fee between 1,000 and 5,000,000 thalers. An offer lasts 45 minutes. A client can have three live

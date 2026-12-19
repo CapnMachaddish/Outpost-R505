@@ -2,6 +2,7 @@
 using Content.Client._NF.Shipyard.UI;
 // WOLFGATE(ShipPreview): the Wolfgate ship previewer replaces the Mono preview-map flow for this button.
 using Content.Client._WG.ShipPreview.UI;
+using Content.Shared._WG.Contracts; // WOLFGATE(Contracts)
 using Content.Shared._WG.Traders; // WOLFGATE(Traders)
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared._NF.Shipyard.BUI;
@@ -34,6 +35,10 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         // var rules = new FormattedMessage();
         // _rulesWindow = new ShipyardRulesPopup(this);
         _menu.OpenCentered();
+        // WOLFGATE(Contracts) START: request the viewer's standing after the window opens
+        if (UiKey is Content.Shared._NF.Shipyard.ShipyardConsoleUiKey.Syndicate)
+            SendMessage(new WGRookHullRequest());
+        // WOLFGATE END
         // if (ShipyardConsoleUiKey.Security == (ShipyardConsoleUiKey) UiKey)
         // {
         //     rules.AddText(Loc.GetString($"shipyard-rules-default1"));
@@ -70,6 +75,15 @@ public sealed class ShipyardConsoleBoundUserInterface : BoundUserInterface
         _menu.PopulateEngines(availablePrototypes, unavailablePrototypes);
         _menu.PopulateClassicFilter(availablePrototypes, unavailablePrototypes); // WOLFGATE(OldVessels): classic ships filter
     }
+
+    // WOLFGATE(Contracts) START: standing is private to the buyer
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+        if (message is WGRookHullState state)
+            _menu?.UpdateHullProgress(state);
+    }
+    // WOLFGATE END
 
     protected override void UpdateState(BoundUserInterfaceState state)
     {

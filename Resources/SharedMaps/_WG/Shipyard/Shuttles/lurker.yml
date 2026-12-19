@@ -562,14 +562,14 @@ entities:
       anchored: True
     - type: Physics
       bodyType: Static
-- proto: AirlockShuttleUnderground
+- proto: AirlockShuttleSyndicate
   entities:
   - uid: 11
     components:
     - type: Transform
       parent: 1
       pos: 3.5,-6.5
-- proto: AirlockUnderground
+- proto: AirlockSyndicate
   entities:
   - uid: 12
     components:
@@ -591,7 +591,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,2.5
-- proto: AirlockUndergroundGlass
+- proto: AirlockSyndicateGlass
   entities:
   - uid: 16
     components:

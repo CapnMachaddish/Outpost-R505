@@ -32,6 +32,10 @@
   - prompt: trader-salvage-prompt-shop
     response: trader-salvage-response-shop
     action: OpenShop
+  - prompt: wg-hollow-lead-prompt
+    response: wg-hollow-lead-reply
+    action: Hollow
+    argument: lead
   - prompt: trader-salvage-prompt-who
     response: trader-salvage-response-who
     action: None
@@ -50,5 +54,6 @@
     prototypes: [ WGTraderSalvageGear ]
   - type: Trader
     dialogue: WGTraderSalvageDialogue
+  - type: WGHollowContact
   - type: TraderShop
     vendors: [ VendingMachineSalvagePOI ]

@@ -258,6 +258,12 @@ public sealed class ContractPrototypeTest
 
                 switch (contract.Objective)
                 {
+                    case WGContractResponse:
+                        Check(contract.Weight == 0, id, "response without a live target");
+                        break;
+                    case WGContractFence fence:
+                        Check(fence.Count > 0, id, "no freight requested");
+                        break;
                     case WGContractCourier courier:
                         Check(protos.HasIndex<EntityPrototype>(courier.Package), id, $"unknown package {courier.Package}");
                         Check(courier.Count.X >= 1 && courier.Count.X <= courier.Count.Y, id, "bad package count");
@@ -275,8 +281,9 @@ public sealed class ContractPrototypeTest
                             Check(goods.Count.X >= 1 && goods.Count.X <= goods.Count.Y, id, "bad goods count");
                             Check(goods.Stack == null || protos.HasIndex<StackPrototype>(goods.Stack.Value), id, $"unknown stack {goods.Stack}");
                             Check(goods.Entity == null || protos.HasIndex<EntityPrototype>(goods.Entity.Value), id, $"unknown entity {goods.Entity}");
-                            // A line takes the item it names and its children, so naming the printed parent takes both.
-                            if (goods.Entity is { } entity && !printed.Contains(entity.Id)
+                            Check(!goods.Exact || goods.Entity != null, id, "an exact order must specify an entity");
+                            // An ordinary line accepts the printed parent and its children. A collector can require a specific variant.
+                            if (!goods.Exact && goods.Entity is { } entity && !printed.Contains(entity.Id)
                                 && protos.EnumerateParents<EntityPrototype>(entity.Id).FirstOrDefault(p => printed.Contains(p.ID)) is { } blank)
                                 Check(false, id, $"asks for {entity.Id}, which no lathe prints; name {blank.ID}, which lathes print and which takes both");
                             Check(goods.Component == null || factory.TryGetRegistration(goods.Component, out _), id, $"unknown component {goods.Component}");

@@ -134,6 +134,10 @@
 
 - type: guideEntry
   id: Underground
-  name: Underground Black Market
-  text: "/ServerInfo/_Mono/Guidebook/Factions/underground.xml"
+# WOLFGATE(Underground) START: point the existing guide ID to the cantina
+#   name: Underground Black Market
+#   text: "/ServerInfo/_Mono/Guidebook/Factions/underground.xml"
+  name: The Filthy Grail
+  text: "/ServerInfo/_WG/Underground/hollow.xml"
+# WOLFGATE END
   priority: 13

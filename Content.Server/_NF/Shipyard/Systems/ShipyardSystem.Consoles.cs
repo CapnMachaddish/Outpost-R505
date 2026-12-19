@@ -162,7 +162,10 @@ public sealed partial class ShipyardSystem : SharedShipyardSystem
 
         var name = vessel.Name;
 
-        if (voucher is null && WgHullLocked(shipyardConsoleUid, player, vessel, component)) // WOLFGATE(Contracts): faction flagships wait for standing with the faction's board, unless a voucher already paid for one
+        // WOLFGATE(Underground) START: Rook requires standing even with a voucher
+        if ((voucher is null || vessel.Group == ShipyardConsoleUiKey.Syndicate)
+            && WgHullLocked(shipyardConsoleUid, player, vessel, component))
+        // WOLFGATE END
             return; // WOLFGATE(Contracts)
 
         if (vessel.Price <= 0)

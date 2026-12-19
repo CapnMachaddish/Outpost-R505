@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._WG.Contracts;
 using Content.Server.CartridgeLoader;
 using Content.Shared._WG.Bench;
 using Content.Shared._WG.CCVar;
@@ -12,6 +13,8 @@ namespace Content.Server._WG.Bench;
 public sealed partial class WGBenchSystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
+
+    private int _benchSequence;
 
     private void OnCartridgeReady(Entity<WGBenchCartridgeComponent> ent, ref CartridgeUiReadyEvent args)
     {
@@ -57,6 +60,10 @@ public sealed partial class WGBenchSystem
 
         switch (action)
         {
+            case WGBenchRespondAction respond:
+                var refused = EntityManager.System<WGContractSystem>().TakeDispatch(actor, respond.Id);
+                _popup.PopupEntity(refused ?? Loc.GetString("wg-bench-dispatch-accepted"), actor, actor);
+                break;
             case WGBenchIssueAction issue:
                 var offender = GetEntity(issue.Offender);
                 WGBenchTicket? ticket = null;
@@ -108,6 +115,8 @@ public sealed partial class WGBenchSystem
         if (!judge)
             return state;
 
+        EntityManager.System<WGContractSystem>().FillDispatch(viewer, state);
+
         // The same reach Issue allows, so whoever is listed can be ticketed and someone stepping back stays listed.
         foreach (var person in _lookup.GetEntitiesInRange<ActorComponent>(Transform(viewer).Coordinates, _cfg.GetCVar(BenchCVars.Range) + IssueSlack))
         {
@@ -134,10 +143,14 @@ public sealed partial class WGBenchSystem
     private void PushCartridge(EntityUid loader)
     {
         var holder = Transform(loader).ParentUid;
-        if (!TryComp<ActorComponent>(holder, out var actor))
+        if (!TryComp<ActorComponent>(holder, out var actor)
+            || !TryComp<CartridgeLoaderComponent>(loader, out var cartridge)
+            || !_ui.GetActors(loader, cartridge.UiKey).Contains(holder))
             return;
 
-        _cartridgeLoader.UpdateCartridgeUiState(loader, State(holder), actor.PlayerSession);
+        var sequence = ++_benchSequence;
+        RaiseNetworkEvent(new WGBenchPrivateState(sequence, GetNetEntity(loader), GetNetEntity(holder), State(holder)), actor.PlayerSession);
+        _cartridgeLoader.UpdateCartridgeUiState(loader, new WGBenchRefresh(sequence), loader: cartridge);
     }
 
     private void PushTerminal(EntityUid terminal, EntityUid viewer)

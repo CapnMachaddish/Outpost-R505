@@ -64,6 +64,8 @@ public sealed partial class WGContractSystem
 
         switch (Objective(contract))
         {
+            case WGContractResponse:
+                return ResponseLocation(contract);
             case WGContractBounty:
             case WGContractEscort:
                 return TargetPosition(contract) is { } target && contract.Site is { } site ? new MapCoordinates(target, site.MapId) : contract.Site;
@@ -113,6 +115,10 @@ public sealed partial class WGContractSystem
         foreach (var contract in _contracts.Values)
         {
             if (contract.Status != WGContractStatus.Active || contract.User is not { } user)
+                continue;
+
+            // Private work is tracked on the signers' PDAs, never on a shared radar.
+            if (contract.Signatures != null)
                 continue;
 
             Claim(contract);

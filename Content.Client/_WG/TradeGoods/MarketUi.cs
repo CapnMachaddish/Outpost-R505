@@ -67,6 +67,7 @@ public sealed partial class MarketUiFragment : BoxContainer
     private readonly BoxContainer _sector;
 
     private WGMarketUiState? _state;
+    private WGMarketUiState? _publicState;
 
     private readonly EntityUid _loader;
     /// <summary>Null outside a running game, such as a UI test with no entity systems.</summary>
@@ -199,6 +200,7 @@ public sealed partial class MarketUiFragment : BoxContainer
     /// </summary>
     public void UpdatePublicState(WGMarketUiState state)
     {
+        _publicState = state;
         if (!state.Private)
         {
             _market?.Forget(_loader);
@@ -222,7 +224,21 @@ public sealed partial class MarketUiFragment : BoxContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (_privateVersion < 0 || _market?.Private(_loader) is not { } full || full.Version == _privateVersion)
+        if (_privateVersion < 0 || _publicState == null)
+            return;
+
+        // A handoff can leave this window open while the new holder receives private updates.
+        if (_market?.Private(_loader) is not { } full)
+        {
+            if (_privateVersion > 0)
+            {
+                _privateVersion = 0;
+                UpdateState(_publicState);
+            }
+            return;
+        }
+
+        if (full.Version == _privateVersion)
             return;
 
         _privateVersion = full.Version;

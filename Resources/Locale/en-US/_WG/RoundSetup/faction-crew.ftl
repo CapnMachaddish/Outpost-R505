@@ -4,7 +4,6 @@ wg-round-setup-faction-tsf = TSF Marine Corps
 wg-round-setup-faction-pdv = Phaethon Dynasty Vanguard
 wg-round-setup-faction-vg = Viper Group
 wg-round-setup-faction-ussp = USSP
-wg-round-setup-faction-underground = The Underground
 wg-round-setup-faction-start = Faction crew — { $faction }
 wg-round-setup-faction-unavailable = Select a character eligible for an available job in this faction. This map must offer faction jobs; job bans, qualifications and open station slots still apply.
 wg-round-setup-faction-no-company = Faction crews serve their faction and never fly under a player company.

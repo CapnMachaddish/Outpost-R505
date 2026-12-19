@@ -33,7 +33,7 @@ public sealed partial class BankSystem
     /// <summary>Publish a batch only after all of its balances have been committed.</summary>
     internal async Task<bool> PayVipers(WGVgPayment[] payments, bool persistent)
     {
-        if (payments.Any(p => ViperPaymentPending(p.User)) || payments.Sum(p => (long) p.Delta) != 0)
+        if (payments.Any(p => ViperPaymentPending(p.User)) || !WGVgPayment.Balanced(payments))
             return false;
 
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

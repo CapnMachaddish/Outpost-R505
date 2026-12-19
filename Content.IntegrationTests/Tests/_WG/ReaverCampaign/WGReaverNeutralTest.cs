@@ -231,9 +231,9 @@ public sealed class WGReaverNeutralTest : WGReaverTestBase
         });
     }
 
-    /// <summary>The Fugitive and Godfather jobs put their people in the Underground company when they spawn.</summary>
+    /// <summary>Legacy jobs cannot grant immunity to the Reavers.</summary>
     [Test]
-    public async Task UndergroundJobsSpawnInTheUndergroundCompany()
+    public async Task LegacyJobsDoNotGrantUndergroundNeutrality()
     {
         await Server.WaitAssertion(() =>
         {
@@ -245,7 +245,7 @@ public sealed class WGReaverNeutralTest : WGReaverTestBase
                 var spawned = new PlayerSpawnCompleteEvent(mob, ServerSession, job, false, true, 0, EntityUid.Invalid,
                     HumanoidCharacterProfile.DefaultWithSpecies());
                 handler.Invoke(Server.System<CompanySystem>(), new object[] { spawned });
-                Assert.That(SEntMan.GetComponent<CompanyComponent>(mob).CompanyName.Id, Is.EqualTo(Underground), job);
+                Assert.That(SEntMan.TryGetComponent<CompanyComponent>(mob, out var flag) && flag.CompanyName.Id == Underground, Is.False, job);
             }
 
             SEntMan.RemoveComponent<CompanyComponent>(mob);

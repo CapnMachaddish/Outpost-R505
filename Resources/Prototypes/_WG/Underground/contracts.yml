@@ -1,0 +1,568 @@
+- type: wgContractor
+  id: WGContractorHollow
+  name: wg-hollow-fixer
+  description: wg-hollow-fixer-desc
+  employer: wg-hollow-employer
+  color: "#cc785e"
+  stations: [ Underground ]
+  offers: 7
+  board: Hollow
+  hulls:
+    WGExcelsior: 250
+    Bluefin: 750
+    Mudskipper: 1750
+    WGLurker: 3500
+  order: 90
+
+- type: wgContractor
+  id: WGContractorLastOrder
+  name: wg-hollow-last-order
+  description: wg-hollow-last-order-desc
+  employer: wg-hollow-bar
+  color: "#c29754"
+  stations: [ Frontier ]
+  offers: 1
+  order: 89
+
+- type: wgContract
+  id: WGContractHollowLastOrder
+  contractor: WGContractorLastOrder
+  category: Delivery
+  title: wg-hollow-intro
+  briefing: wg-hollow-intro-brief
+  reward: 14000, 17500
+  minutes: 50
+  objective: !type:WGContractCourier
+    package: WGContractParcel
+    to: Other
+    destinations: [ WGContractorHollow ]
+
+- type: wgContract
+  id: WGContractHollowNoQuestions
+  contractor: WGContractorHollow
+  category: Delivery
+  tier: 1
+  title: wg-hollow-job-noquestions
+  briefing: wg-hollow-job-noquestions-brief
+  reward: 24000, 31000
+  deposit: 0
+  minutes: 40
+  credits: 2
+  creditEntity: Telecrystal
+  heat: 60000
+  objective: !type:WGContractCourier
+    package: WGContractParcel
+    count: 1, 1
+    from: Contractor
+    to: Other
+    destinations: [ WGContractorCaelPort ]
+
+- type: wgContract
+  id: WGContractHollowPaperTrail
+  contractor: WGContractorHollow
+  category: Salvage
+  tier: 1
+  title: wg-hollow-job-papertrail
+  briefing: wg-hollow-job-papertrail-brief
+  reward: 18000, 26000
+  deposit: 0
+  minutes: 40
+  credits: 2
+  creditEntity: Telecrystal
+  heat: 90000
+  objective: !type:WGContractRecovery
+    item: WGContractCargoManifest
+    count: 1, 1
+    to: Contractor
+    infestation:
+    - entity: MobCarpSalvage
+      count: 1, 2
+    wrecks:
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+    - /Maps/Salvage/medium-ruined-emergency-shuttle.yml
+
+- type: wgContract
+  id: WGContractHollowDoubleBook
+  victim: WGContractorMMC
+  contractor: WGContractorHollow
+  category: Delivery
+  tier: 1
+  title: wg-hollow-job-doublebook
+  briefing: wg-hollow-job-doublebook-brief
+  reward: 29000, 35000
+  deposit: 0
+  minutes: 40
+  credits: 1
+  creditEntity: Telecrystal
+  heat: 75000
+  objective: !type:WGContractCourier
+    package: WGContractDataCase
+    count: 2, 2
+    from: Contractor
+    to: Other
+    destinations: [ WGContractorMMC ]
+
+- type: wgContract
+  id: WGContractHollowLateFreight
+  contractor: WGContractorHollow
+  category: Hauling
+  tier: 2
+  title: wg-hollow-job-latefreight
+  briefing: wg-hollow-job-latefreight-brief
+  reward: 48000, 59000
+  deposit: 1000
+  minutes: 45
+  credits: 2
+  creditEntity: Telecrystal
+  heat: 120000
+  objective: !type:WGContractCourier
+    package: WGContractFreightLuxury
+    count: 3, 3
+    from: Contractor
+    to: Other
+    destinations: [ WGContractorCaelPort ]
+
+- type: wgContract
+  id: WGContractHollowBadChemistry
+  contractor: WGContractorHollow
+  category: Supply
+  tier: 2
+  title: wg-hollow-job-badchemistry
+  briefing: wg-hollow-job-badchemistry-brief
+  reward: 44000, 56000
+  deposit: 1000
+  minutes: 45
+  credits: 3
+  creditEntity: Telecrystal
+  heat: 115000
+  objective: !type:WGContractSupply
+    premium: 0
+    goods:
+    - entity: WGHashBrick
+      solution: food
+      reagents:
+        THC: 30
+      count: 2, 2
+
+- type: wgContract
+  id: WGContractHollowSilentPartner
+  victim: WGContractorCaelPort
+  contractor: WGContractorHollow
+  category: Science
+  tier: 2
+  title: wg-hollow-job-silentpartner
+  briefing: wg-hollow-job-silentpartner-brief
+  reward: 45000, 54000
+  deposit: 1000
+  minutes: 45
+  credits: 3
+  creditEntity: Telecrystal
+  heat: 155000
+  objective: !type:WGContractDownload
+    duration: 150
+    waveInterval: 60
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 2
+    wrecks:
+    - /Maps/Salvage/small-ai-survey-drone.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+- type: wgContract
+  id: WGContractHollowBadDebt
+  contractor: WGContractorHollow
+  category: Bounty
+  tier: 2
+  title: wg-hollow-job-baddebt
+  briefing: wg-hollow-job-baddebt-brief
+  reward: 55000, 68000
+  deposit: 1000
+  minutes: 45
+  credits: 3
+  creditEntity: Telecrystal
+  heat: 200000
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetSmuggler ]
+
+- type: wgContract
+  id: WGContractHollowManifest
+  contractor: WGContractorHollow
+  category: Hauling
+  tier: 3
+  title: wg-hollow-job-manifest
+  briefing: wg-hollow-job-manifest-brief
+  reward: 90000, 112000
+  deposit: 2500
+  minutes: 50
+  credits: 4
+  creditEntity: Telecrystal
+  heat: 180000
+  objective: !type:WGContractFence
+    count: 2
+
+- type: entity
+  id: WGContractMMCKey
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/encryption_keys.rsi
+    layers:
+    - state: crypt_silver
+    - state: miner_label
+  - type: Item
+    size: Tiny
+  - type: StaticPrice
+    price: 0
+
+- type: wgContract
+  id: WGContractHollowInsideJob
+  victim: WGContractorMMC
+  response: WGContractGrailIntercept
+  contractor: WGContractorHollow
+  category: Salvage
+  tier: 3
+  title: wg-hollow-job-insidejob
+  briefing: wg-hollow-job-insidejob-brief
+  reward: 77000, 95000
+  deposit: 2500
+  minutes: 50
+  credits: 3
+  creditEntity: Telecrystal
+  heat: 190000
+  objective: !type:WGContractRecovery
+    item: WGContractMMCKey
+    count: 2, 2
+    to: Contractor
+    wrecks:
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+
+- type: wgContract
+  id: WGContractHollowBlackBox
+  victim: WGContractorMMC
+  response: WGContractGrailIntercept
+  contractor: WGContractorHollow
+  category: Salvage
+  tier: 3
+  title: wg-hollow-job-blackbox
+  briefing: wg-hollow-job-blackbox-brief
+  reward: 89000, 110000
+  deposit: 2500
+  minutes: 50
+  credits: 4
+  creditEntity: Telecrystal
+  heat: 215000
+  objective: !type:WGContractRecovery
+    item: WGContractFlightRecorder
+    count: 2, 2
+    to: Contractor
+    infestation:
+    - entity: MobCarpSalvage
+      count: 2, 3
+    wrecks:
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+    - /Maps/Salvage/medium-ruined-emergency-shuttle.yml
+
+- type: wgContract
+  id: WGContractHollowCopyDesk
+  victim: WGContractorMMC
+  contractor: WGContractorHollow
+  category: Science
+  tier: 3
+  title: wg-hollow-job-copydesk
+  briefing: wg-hollow-job-copydesk-brief
+  reward: 86000, 104000
+  deposit: 2500
+  minutes: 50
+  credits: 5
+  creditEntity: Telecrystal
+  heat: 260000
+  objective: !type:WGContractDownload
+    duration: 270
+    waveInterval: 60
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 2
+    wrecks:
+    - /Maps/Salvage/small-ai-survey-drone.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+- type: wgContract
+  id: WGContractHollowLooseEnds
+  victim: WGContractorCaelPort
+  response: WGContractGrailGuard
+  contractor: WGContractorHollow
+  category: Bounty
+  tier: 4
+  title: wg-hollow-job-looseends
+  briefing: wg-hollow-job-looseends-brief
+  reward: 147000, 182000
+  deposit: 5000
+  minutes: 60
+  credits: 6
+  creditEntity: Telecrystal
+  heat: 450000
+  prize: ClothingBackpackChameleon
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetSmugglerConvoy ]
+
+- type: wgContract
+  id: WGContractHollowFreightRing
+  contractor: WGContractorHollow
+  category: Hauling
+  tier: 4
+  title: wg-hollow-job-freightring
+  briefing: wg-hollow-job-freightring-brief
+  reward: 160000, 190000
+  deposit: 5000
+  minutes: 60
+  credits: 6
+  creditEntity: Telecrystal
+  heat: 390000
+  objective: !type:WGContractFence
+    count: 5
+
+- type: wgContract
+  id: WGContractHollowVault
+  victim: WGContractorSevastopol
+  contractor: WGContractorHollow
+  category: Science
+  tier: 4
+  title: wg-hollow-job-vault
+  briefing: wg-hollow-job-vault-brief
+  reward: 145000, 169000
+  deposit: 5000
+  minutes: 60
+  credits: 5
+  creditEntity: Telecrystal
+  heat: 330000
+  followUp: WGContractHollowVaultKeys
+  objective: !type:WGContractDownload
+    duration: 330
+    waveInterval: 60
+    waves:
+    - entity: MobCarpSalvage
+      count: 1, 2
+    wrecks:
+    - /Maps/Salvage/small-ai-survey-drone.yml
+    - /Maps/Salvage/engineering-chunk.yml
+
+- type: wgContract
+  id: WGContractHollowVaultKeys
+  victim: WGContractorSevastopol
+  response: WGContractGrailIntercept
+  contractor: WGContractorHollow
+  category: Salvage
+  tier: 4
+  title: wg-hollow-job-vaultkeys
+  briefing: wg-hollow-job-vaultkeys-brief
+  reward: 180000, 214000
+  deposit: 5000
+  minutes: 60
+  credits: 7
+  creditEntity: Telecrystal
+  heat: 300000
+  weight: 0
+  prize: StorageImplanter
+  objective: !type:WGContractRecovery
+    item: WGContractDataCase
+    count: 3, 3
+    to: Contractor
+    infestation:
+    - entity: MobCarpSalvage
+      count: 3, 4
+    wrecks:
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+    - /Maps/Salvage/medium-ruined-emergency-shuttle.yml
+
+- type: wgContract
+  id: WGContractHollowKingpin
+  victim: WGContractorCaelMarshals
+  response: WGContractGrailProtect
+  contractor: WGContractorHollow
+  category: Bounty
+  tier: 5
+  title: wg-hollow-job-kingpin
+  briefing: wg-hollow-job-kingpin-brief
+  reward: 265000, 310000
+  deposit: 8500
+  minutes: 75
+  credits: 11
+  creditEntity: Telecrystal
+  heat: 600000
+  prize: ChameleonProjector
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetWarlord ]
+
+- type: wgContract
+  id: WGContractHollowHighStakes
+  victim: WGContractorCaelMarshals
+  response: WGContractGrailProtect
+  contractor: WGContractorHollow
+  category: Bounty
+  tier: 5
+  title: wg-hollow-job-highstakes
+  briefing: wg-hollow-job-highstakes-brief
+  reward: 258000, 292000
+  deposit: 8500
+  minutes: 75
+  credits: 9
+  creditEntity: Telecrystal
+  heat: 550000
+  prize: ClothingMaskGasVoiceChameleon
+  objective: !type:WGContractBounty
+    encounters: [ WGContractTargetAce ]
+
+- type: wgContract
+  id: WGContractHollowUnderCounter
+  contractor: WGContractorHollow
+  category: Supply
+  tier: 2
+  title: wg-hollow-job-counter
+  briefing: wg-hollow-job-counter-brief
+  reward: 48000, 59000
+  deposit: 1000
+  minutes: 45
+  credits: 3
+  creditEntity: Telecrystal
+  heat: 110000
+  objective: !type:WGContractSupply
+    premium: 0
+    goods:
+    - entity: CombatMedipen
+      solution: pen
+      reagents:
+        Omnizine: 25
+        TranexamicAcid: 5
+      count: 2, 2
+
+- type: wgContract
+  id: WGContractHollowSecondHand
+  contractor: WGContractorHollow
+  category: Supply
+  tier: 2
+  title: wg-hollow-job-secondhand
+  briefing: wg-hollow-job-secondhand-brief
+  reward: 41000, 49000
+  deposit: 1000
+  minutes: 45
+  credits: 2
+  creditEntity: Telecrystal
+  heat: 100000
+  objective: !type:WGContractSupply
+    premium: 0
+    goods:
+    - entity: ClothingHeadHatUtilityTsfmc
+      exact: true
+      count: 1, 1
+
+- type: wgContract
+  id: WGContractHollowLostTransit
+  victim: WGContractorMMC
+  response: WGContractGrailFreight
+  contractor: WGContractorHollow
+  category: Hauling
+  tier: 3
+  title: wg-hollow-job-transit
+  briefing: wg-hollow-job-transit-brief
+  reward: 108000, 125000
+  deposit: 2500
+  minutes: 50
+  credits: 5
+  creditEntity: Telecrystal
+  heat: 280000
+  objective: !type:WGContractFence
+    diversion: true
+    count: 1
+
+- type: wgContract
+  id: WGContractHollowCourtesy
+  contractor: WGContractorHollow
+  category: Delivery
+  tier: 1
+  title: wg-hollow-job-courtesy
+  briefing: wg-hollow-job-courtesy-brief
+  reward: 31000, 39000
+  deposit: 0
+  minutes: 40
+  credits: 2
+  creditEntity: Telecrystal
+  heat: 80000
+  objective: !type:WGContractCourier
+    handDelivery: true
+    package: WGContractParcel
+    from: Contractor
+    to: Other
+    destinations: [ WGContractorCaelPort, WGContractorMMC, WGContractorSevastopol, WGContractorStellarBlessing ]
+
+- type: wgContract
+  id: WGContractGrailGuard
+  contractor: WGContractorCaelMarshals
+  weight: 0
+  category: Escort
+  tier: 2
+  title: wg-hollow-response-guard
+  briefing: wg-hollow-response-guard-brief
+  reward: 48000, 59000
+  minutes: 60
+  objective: !type:WGContractResponse
+
+- type: wgContract
+  id: WGContractGrailProtect
+  contractor: WGContractorCaelMarshals
+  weight: 0
+  category: Escort
+  tier: 2
+  title: wg-hollow-response-protect
+  briefing: wg-hollow-response-protect-brief
+  reward: 48000, 59000
+  minutes: 60
+  objective: !type:WGContractResponse
+
+- type: wgContract
+  id: WGContractGrailIntercept
+  contractor: WGContractorCaelMarshals
+  weight: 0
+  category: Salvage
+  tier: 2
+  title: wg-hollow-response-intercept
+  briefing: wg-hollow-response-intercept-brief
+  reward: 48000, 59000
+  minutes: 60
+  objective: !type:WGContractResponse
+
+- type: wgContract
+  id: WGContractGrailFreight
+  contractor: WGContractorCaelMarshals
+  weight: 0
+  category: Hauling
+  tier: 2
+  title: wg-hollow-response-freight
+  briefing: wg-hollow-response-freight-brief
+  reward: 48000, 59000
+  minutes: 60
+  objective: !type:WGContractResponse
+
+- type: wgContract
+  id: WGContractHollowDeadLetter
+  contractor: WGContractorHollow
+  victim: WGContractorMMC
+  category: Science
+  tier: 5
+  weight: 0
+  title: wg-hollow-dead-letter
+  briefing: wg-hollow-dead-letter-brief
+  reward: 245000, 275000
+  deposit: 8500
+  minutes: 65
+  credits: 9
+  creditEntity: Telecrystal
+  heat: 580000
+  objective: !type:WGContractDownload
+    duration: 360
+    waveInterval: 60
+    waves:
+    - entity: MobCarpSalvage
+      count: 2, 3
+    wrecks:
+    - /Maps/Salvage/medium-crashed-shuttle.yml
+    - /Maps/Salvage/medium-ruined-emergency-shuttle.yml

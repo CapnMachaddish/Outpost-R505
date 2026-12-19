@@ -37,7 +37,7 @@ public sealed class ContractReputationTest
     }
 
     /// <summary>Waits for a stored row to hold the expected points.</summary>
-    private static async Task<int?> Stored(TestPair pair, IServerDbManager db, WGContractHolder holder, string contractor, int expected)
+    internal static async Task<int?> Stored(TestPair pair, IServerDbManager db, WGContractHolder holder, string contractor, int expected)
     {
         int? points = null;
         for (var i = 0; i < 60; i++)

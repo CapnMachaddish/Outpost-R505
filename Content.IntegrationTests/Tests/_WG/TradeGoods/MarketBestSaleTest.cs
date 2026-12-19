@@ -45,7 +45,7 @@ public sealed class MarketBestSaleTest
             }
 
             var lawful = Holder("TSFCivilian");
-            var underground = Holder("WGUnderground");
+            var underground = Holder("PDV");
 
             // A glut at the mall leaves the depot paying most for an ordinary hauled crate.
             market.SetVendorStock(map.Grid.Owner, Fabric, 170);

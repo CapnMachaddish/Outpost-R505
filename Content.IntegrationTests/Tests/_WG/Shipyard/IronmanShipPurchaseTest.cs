@@ -181,7 +181,9 @@ public sealed class IronmanShipPurchaseTest
     internal static (EntityUid Console, EntityUid Customer, EntityUid IdCard) SpawnShipyard(
         IEntityManager entMan,
         TestMapData map,
-        ICommonSession session)
+        ICommonSession session,
+        string consoleProto = ConsoleProto,
+        string? characterName = null)
     {
         var mapSys = entMan.System<SharedMapSystem>();
         var mindSys = entMan.System<SharedMindSystem>();
@@ -196,12 +198,12 @@ public sealed class IronmanShipPurchaseTest
         entMan.EnsureComponent<StationSectorServiceHostComponent>(station);
         entMan.System<StationSystem>().AddGridToStation(station, gridUid);
 
-        var console = entMan.SpawnEntity(ConsoleProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
+        var console = entMan.SpawnEntity(consoleProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));
 
         // A customer with a real session: the account is read through the player's preferences.
         mindSys.WipeMind(session.ContentData()?.Mind);
         var customer = entMan.SpawnEntity(CustomerProto, new EntityCoordinates(gridUid, 1.5f, 0.5f));
-        var mind = mindSys.CreateMind(session.UserId).Owner;
+        var mind = mindSys.CreateMind(session.UserId, characterName).Owner;
         mindSys.TransferTo(mind, customer);
 
         var idCard = entMan.SpawnEntity(IdProto, new EntityCoordinates(gridUid, 0.5f, 0.5f));

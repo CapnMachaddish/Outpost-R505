@@ -17,8 +17,8 @@ enemy a crewman sees within 10 m is engaged, aboard or off the ship; the helm, g
 The faction's neutral companies are spared. The sector's random Reaver encounters keep the ordinary rules.
 Their fire is reckless and goes through their own hulls, so campaign ships never count one another as attackers
 (`.FriendlyFire`); otherwise a few stray rounds would set a hub and its reinforcements on each other.
-Campaign crews carry their own NPC faction, `WGAshfallReavers`, hostile to everyone, the Dynasty's people included;
-the Fugitive and Godfather jobs add `WGUnderground` beside `NanoTrasen`, and the two are allies.
+Campaign crews carry their own NPC faction, `WGAshfallReavers`, hostile to everyone, the Dynasty's people included.
+Visiting the Grail or working for Rook gives Vagrants no personal protection from Reavers.
 
 A stronghold is a hub: a shielded Saintie with docking ports and no guard ships. A hull with no shield generator is
 given one, anchored on a free tile in reach of an APC, when the hub spawns. The first stronghold, and a regrouped one
@@ -28,7 +28,7 @@ warned of it. Arrived, it founds the stronghold; its lead out of the fight on th
 half a stronghold's bounty. One convoy is out at a time. The hub is a gun platform (`platform: true`): once founded it
 never leaves its point, but turns in place to put its guns on the ship that hit it or the nearest ship in its attack zone.
 
-The Underground (company `WGUnderground`, held by the Fugitive and Godfather jobs and the black market station) is
+The Filthy Grail (station company `WGUnderground`, never granted to visitors) is
 neutral to the Reavers (`neutralCompanies`, `neutralStations` on the faction): their zones never warn or fire on its
 ships (the campaign copies the list to each ship's `NeutralCompanies`, and a shot at one is still answered), patrols and
 raids never go after them, they are never marked or counted as presence, and the station's cell is claimed without a
@@ -244,12 +244,6 @@ Ship raids favour laden ships (up to three times the weight for a hold worth 100
 - [`Resources/Prototypes/_Mono/PointsOfInterest/tsfmcindustry.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/tsfmcindustry.yml): the Contested Sector game mode spawns the same sector as Standard
 - [`Resources/Prototypes/_Mono/PointsOfInterest/underground.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/underground.yml): the station flies the neutral WGUnderground company, so the Reavers leave it and its cell alone
 - [`Resources/Prototypes/_Mono/PointsOfInterest/ussp.yml`](../../../Resources/Prototypes/_Mono/PointsOfInterest/ussp.yml): the Contested Sector game mode spawns the same sector as Standard
-- [`Resources/Prototypes/_Mono/Roles/Jobs/Underground/fugitive.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Underground/fugitive.yml)
-  - Underground crew fly the neutral WGUnderground company, so the Reavers leave them alone
-  - Underground people are allied with the Reaver campaign's crews
-- [`Resources/Prototypes/_Mono/Roles/Jobs/Underground/godfather.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Underground/godfather.yml)
-  - Underground crew fly the neutral WGUnderground company, so the Reavers leave them alone
-  - Underground people are allied with the Reaver campaign's crews
 - [`Resources/Prototypes/_NF/PointsOfInterest/base.yml`](../../../Resources/Prototypes/_NF/PointsOfInterest/base.yml): the Contested Sector game mode spawns the same sector as Standard
 
 <!-- WOLFGATE-GENERATED END -->

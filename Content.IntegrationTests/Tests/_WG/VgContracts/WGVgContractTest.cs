@@ -727,6 +727,16 @@ public sealed partial class WGVgContractTest
         Assert.That(await Balance(mate), Is.EqualTo(4001));
         Assert.ThrowsAsync<InvalidOperationException>(async () => await db.SaveViperPaymentAsync(payments));
         Assert.That(await Balance(client), Is.EqualTo(1999));
+
+        // Blackwire can settle a reserved offline slot. Only an explicit fee can account for a short credit.
+        var debit = new WGVgPayment(client, 0, -1000, null);
+        var credit = new WGVgPayment(lead, 0, 850, 4000);
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await db.SaveViperPaymentAsync(new[] { debit, credit }));
+        Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await db.SaveViperPaymentAsync(new[] { debit, credit with { Fee = 150 } }));
+        await db.SaveViperPaymentAsync(new[] { debit with { Fee = 150 }, credit });
+        Assert.That(await Balance(client), Is.EqualTo(999));
+        Assert.That(await Balance(lead), Is.EqualTo(4850));
         await pair.CleanReturnAsync();
     }
 

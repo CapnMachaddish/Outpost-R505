@@ -13,6 +13,10 @@ and set each fine inside its range, add posted ordinances or custom charges, the
 tickets, and Pardon. Laws tab: the Writ, plus ordinances judges post for the round. Only judges can act; anyone else
 holding the app only reads the laws.
 
+**Dispatch.** A Bench PDA alerts its carrier to a new criminal response. Judges and the Overseer can accept
+from Dispatch in the app or terminal. The app receives its ledger and dispatch privately. Only the refresh
+number is replicated. Eligible officers keep the last rounded Blackwire signal when a civilian crew responds.
+
 **Fines.** `WGBenchSystem.Issue` takes what the offender's bank holds into the NFSD sector account, hands the judge a
 stamped `WGBenchTicket` paper and writes a line to their sector criminal record. The rest is Bench debt for the round:
 `WGBenchSystem.Fines.cs` watches `BalanceChangedEvent` and takes `wg.bench.garnish` (half) of each later gain. Debt
@@ -54,6 +58,7 @@ stop ships that won't heave to.
 ### Client
 
 - [`Content.Client/_WG/Bench/BenchUi.cs`](../../../Content.Client/_WG/Bench/BenchUi.cs)
+- [`Content.Client/_WG/Bench/WGBenchInbox.cs`](../../../Content.Client/_WG/Bench/WGBenchInbox.cs)
 - [`Content.Client/_WG/Bench/WGBenchPanel.cs`](../../../Content.Client/_WG/Bench/WGBenchPanel.cs)
 - [`Content.Client/_WG/Bench/WGBenchTerminalBoundUserInterface.cs`](../../../Content.Client/_WG/Bench/WGBenchTerminalBoundUserInterface.cs)
 

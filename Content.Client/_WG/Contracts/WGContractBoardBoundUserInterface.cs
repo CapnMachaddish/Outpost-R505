@@ -15,7 +15,7 @@ public sealed class WGContractBoardBoundUserInterface(EntityUid owner, Enum uiKe
         base.Open();
         _window = this.CreateWindow<WGContractBoardWindow>();
         _window.SetInfoFromEntity(EntMan, Owner);
-        _window.OnAccept += id => SendMessage(new WGContractAcceptMessage(id));
+        _window.OnAccept += (id, join) => SendMessage(new WGContractAcceptMessage(id, join));
         _window.OnAbandon += id => SendMessage(new WGContractAbandonMessage(id));
         _window.OnFavour += (favour, id, from, to) => SendMessage(new WGContractFavourMessage(favour, id, from, to));
         _window.OnCallIn += id => SendMessage(new WGContractCallInMessage(id));

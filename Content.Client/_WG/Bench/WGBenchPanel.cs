@@ -9,7 +9,7 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.Bench;
 
 /// <summary>The Bench's tools, shared by the PDA app and the terminal: write a ticket, read the ledger, read and post laws.</summary>
-public sealed class WGBenchPanel : BoxContainer
+public sealed partial class WGBenchPanel : BoxContainer
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -20,6 +20,7 @@ public sealed class WGBenchPanel : BoxContainer
         Ticket,
         Ledger,
         Laws,
+        Dispatch,
     }
 
     public event Action<WGBenchAction>? OnAction;
@@ -64,9 +65,15 @@ public sealed class WGBenchPanel : BoxContainer
     private readonly LineEdit _postFine = new() { MinWidth = 80 };
     private readonly OptionButton _postLevel = new();
 
-    public WGBenchPanel()
+    private readonly BoxContainer _dispatch = new() { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true };
+    private readonly EntityUid? _loader;
+    private EntityUid? _viewer;
+    private int? _pending;
+
+    public WGBenchPanel(EntityUid? loader = null)
     {
         IoCManager.InjectDependencies(this);
+        _loader = loader;
         Orientation = LayoutOrientation.Vertical;
         HorizontalExpand = true;
         VerticalExpand = true;
@@ -79,7 +86,7 @@ public sealed class WGBenchPanel : BoxContainer
             var button = new Button
             {
                 ToggleMode = true,
-                MinWidth = 90,
+                HorizontalExpand = true,
                 Text = Loc.GetString($"wg-bench-tab-{tab.ToString().ToLowerInvariant()}"),
             };
             button.OnPressed += _ => SetTab(tab);
@@ -90,6 +97,10 @@ public sealed class WGBenchPanel : BoxContainer
         _pages[Tab.Ticket] = BuildTicketPage();
         _pages[Tab.Ledger] = BuildLedgerPage();
         _pages[Tab.Laws] = BuildLawsPage();
+        var dispatch = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
+        dispatch.AddChild(_dispatch);
+        _pages[Tab.Dispatch] = dispatch;
+        _tabs[Tab.Dispatch].Visible = false;
         foreach (var page in _pages.Values)
         {
             AddChild(page);
@@ -103,6 +114,8 @@ public sealed class WGBenchPanel : BoxContainer
         _state = state;
         _tabs[Tab.Ticket].Visible = state.Judge;
         _tabs[Tab.Ledger].Visible = state.Judge;
+        _tabs[Tab.Dispatch].Visible = state.Judge;
+        UpdateDispatch(state);
         _postForm.Visible = state.Judge;
         if (!state.Judge && _tab != Tab.Laws)
             SetTab(Tab.Laws);
@@ -112,6 +125,78 @@ public sealed class WGBenchPanel : BoxContainer
         UpdateLedger(state);
         UpdateLaws(state);
         UpdateSummary();
+    }
+
+    /// <summary>Wait for the carrier's private message for this PDA refresh.</summary>
+    public void Expect(int sequence)
+    {
+        _pending = sequence;
+        ReadPrivateState();
+    }
+
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        ReadPrivateState();
+    }
+
+    private void ReadPrivateState()
+    {
+        if (_loader is not { } loader || _pending == null && _viewer == null)
+            return;
+
+        var inbox = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<WGBenchInbox>();
+        if (_viewer is { } previous && !inbox.Holding(loader, previous))
+        {
+            _viewer = null;
+            UpdateState(new WGBenchUiState());
+        }
+
+        if (_pending is { } sequence && inbox.Read(loader, sequence, out var viewer) is { } state)
+        {
+            _pending = null;
+            _viewer = viewer;
+            UpdateState(state);
+        }
+    }
+
+    private void UpdateDispatch(WGBenchUiState state)
+    {
+        _dispatch.RemoveAllChildren();
+        if (!state.Judge)
+            return;
+
+        _tabs[Tab.Dispatch].Text = state.Dispatch.Count == 0
+            ? Loc.GetString("wg-bench-tab-dispatch")
+            : Loc.GetString("wg-bench-dispatch-count", ("count", state.Dispatch.Count));
+        if (state.Dispatch.Count == 0)
+            _dispatch.AddChild(new Label { Text = Loc.GetString("wg-bench-dispatch-clear") });
+
+        foreach (var job in state.Dispatch)
+        {
+            _dispatch.AddChild(Heading(job.Title));
+            if (job.Signal is { } at)
+                _dispatch.AddChild(new Label { Text = Loc.GetString("wg-bench-dispatch-fix", ("x", (int) at.X), ("y", (int) at.Y)) });
+
+            if (job.Taken)
+            {
+                _dispatch.AddChild(new Label { Text = Loc.GetString("wg-bench-dispatch-taken") });
+                continue;
+            }
+
+            var seconds = (int) Math.Ceiling((job.PriorityUntil - _timing.CurTime).TotalSeconds);
+            if (seconds > 0)
+                _dispatch.AddChild(new Label { Text = Loc.GetString("wg-bench-priority", ("seconds", seconds)) });
+
+            var button = new Button
+            {
+                Text = Loc.GetString("wg-bench-dispatch-take"),
+                Disabled = job.Locked != null,
+                ToolTip = job.Locked,
+            };
+            button.OnPressed += _ => OnAction?.Invoke(new WGBenchRespondAction(job.Id));
+            _dispatch.AddChild(button);
+        }
     }
 
     private void SetTab(Tab tab)

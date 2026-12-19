@@ -2,7 +2,7 @@
 
 wg-contractor-cael-port = Caelestinus Port Authority
 wg-contractor-cael-port-desc = Moves the sector's mail and freight out of Caelestinus Central and pays on time.
-wg-contractor-cael-marshals = Caelestinus Marshals
+wg-contractor-cael-marshals = The Bench
 wg-contractor-cael-marshals-desc = Keeps the lanes around Central clear of raiders, smugglers and bail jumpers.
 wg-contractor-mmc = Mieyo Manufacturing Concern
 wg-contractor-mmc-desc = MMC Hokkaido buys ore by the crate and pays crews to keep claim jumpers away.
@@ -70,7 +70,7 @@ wg-contract-cael-station-stores-brief = Maintenance needs {$goods}. Fill the man
 wg-contract-cael-medical-stock = Medical stock for Central
 wg-contract-cael-medical-stock-brief = Central's infirmary is running low on {$goods}. Fill the manifest parcel and carry it aboard Central.
 
-## Caelestinus Marshals
+## The Bench
 
 wg-contract-marshal-skip = Bail jumper near {$home}
 wg-contract-marshal-skip-brief = {$target} skipped a hearing. Their unarmed shuttle was last seen about {$km} km from {$home}. Disable or destroy it. Expect them to run.
@@ -82,13 +82,13 @@ wg-contract-marshal-raiders = Raider pair near {$home}
 wg-contract-marshal-raiders-brief = Two raiders are firing on passing ships about {$km} km from {$home}. Destroy both ships to reopen the lane.
 
 wg-contract-marshal-gunship = Raider gunship near {$home}
-wg-contract-marshal-gunship-brief = A Reaver gunship is boarding traffic about {$km} km from {$home}. The Marshals need an armed crew to clear the lane. Deposit required.
+wg-contract-marshal-gunship-brief = A Reaver gunship is boarding traffic about {$km} km from {$home}. The Bench needs an armed crew to clear the lane. Deposit required.
 
 wg-contract-marshal-warlord = Warlord sighted near {$home}
 wg-contract-marshal-warlord-brief = Last sighting of {$target} was about {$km} km from {$home}. Expect a heavy warship with a veteran crew. Bring a crewed warship of your own. You can keep the wreck.
 
 wg-contract-marshal-evidence = Evidence recovery
-wg-contract-marshal-evidence-brief = Recover the cargo manifest from a smuggler's wreck about {$km} km from {$home}. Bring it to the board as evidence for the Marshals. There may still be people aboard.
+wg-contract-marshal-evidence-brief = Recover the cargo manifest from a smuggler's wreck about {$km} km from {$home}. Bring it to the board as evidence for the Bench. There may still be people aboard.
 
 ## Mieyo Manufacturing Concern
 
@@ -438,7 +438,7 @@ wg-contract-halcyon-pirate-cull-brief = A raider pack has spread itself thin ove
 wg-contract-cael-repossession = Repossession
 wg-contract-cael-repossession-brief = A ship registered at Central left dock without settling its berthing fees or its loan. It was last seen about {$km} km out. The Port Authority wants {$target} disabled or destroyed before Camelot's fences can buy it.
 wg-contract-marshals-smuggler-convoy = Smuggler convoy
-wg-contract-marshals-smuggler-convoy-brief = Two smugglers are running cargo together about {$km} km from Central. A fast lead ship will try to slip away while an armed wing covers it. The Marshals want both stopped.
+wg-contract-marshals-smuggler-convoy-brief = Two smugglers are running cargo together about {$km} km from Central. A fast lead ship will try to slip away while an armed wing covers it. The Bench wants both stopped.
 wg-contract-marshals-ace = Ace hunt
 wg-contract-marshals-ace-brief = A veteran pilot in a fast light ship has been raiding traffic about {$km} km from Central, and runs from anything that can fight back. Catch {$target} and destroy it. Bring something quick.
 wg-contract-mmc-motherlode = Motherlode order
@@ -461,7 +461,7 @@ wg-contract-target-repossession = Unpaid ship {$designation}
 wg-contract-target-pirate-cull = Raider pack {$designation}
 
 wg-contract-marshals-black-box = Black box from an infested hulk
-wg-contract-marshals-black-box-brief = A shuttle that went missing near Central has turned up about {$km} km out, overrun by flesh. The Marshals want its flight recorder for the inquiry. Cut your way in, recover the recorder and bring it to the board at Central.
+wg-contract-marshals-black-box-brief = A shuttle that went missing near Central has turned up about {$km} km out, overrun by flesh. The Bench wants its flight recorder for the inquiry. Cut your way in, recover the recorder and bring it to the board at Central.
 wg-contract-tsf-faction-hull = Warship hull for the Halcyon
 wg-contract-tsf-faction-hull-brief = Naval Requisitions has found a wrecked warship hull about {$km} km from the Halcyon and wants it brought in for study. Crew work, for UN personnel and civilians only. You must carry a coil of rope and a tether installer to sign this contract. Paid in thalers and UN military credits.
 
@@ -478,7 +478,7 @@ wg-contract-marshals-carp-nests-brief = Carp have overrun a wreck about {$km} km
 wg-contract-marshals-inspection = Customs inspection
 wg-contract-marshals-inspection-brief = A ship flagged for smuggling has stopped dead about {$km} km from Central. Board it, find the crate with the doctored manifest and inspect it. Its crew won't welcome you.
 wg-contract-marshals-lieutenant = Reaver lieutenant
-wg-contract-marshals-lieutenant-brief = A Reaver lieutenant and their wingman are running raids about {$km} km from Central. Take them down. The Marshals expect the lieutenant's logs to point to whoever gives the orders.
+wg-contract-marshals-lieutenant-brief = A Reaver lieutenant and their wingman are running raids about {$km} km from Central. Take them down. The Bench expects the lieutenant's logs to point to whoever gives the orders.
 wg-contract-marshals-warlord-chain = The lieutenant's warlord
 wg-contract-marshals-warlord-chain-brief = The lieutenant's logs gave up their warlord's position, about {$km} km from Central. This offer is held for your crew alone, and it will not wait long. Bring a crewed warship.
 wg-contract-lab-artifact = Live artifact recovery
@@ -542,7 +542,7 @@ wg-contract-pdv-faction-patrol-hunt-brief = A UN patrol pair is working the lane
 wg-contract-pdv-faction-warship-hunt = Sink a UN warship
 wg-contract-pdv-faction-warship-hunt-brief = A UN warship and two gunboats are holding station about {$km} km from Helios. The Quartermaster wants it gone, and will pay a full crew to see to it. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-hunter-killer = Hunt the hunter
-wg-contract-pdv-faction-hunter-killer-brief = A mercenary bounty hunter has been taking Dynasty heads for the Marshals. The hunter was last seen about {$km} km from Helios. Return the favour. Dynasty crews only. Paid in thalers and data chits.
+wg-contract-pdv-faction-hunter-killer-brief = A mercenary bounty hunter has been taking Dynasty heads for the Bench. The hunter was last seen about {$km} km from Helios. Return the favour. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-hostage = Take UN hostages
 wg-contract-pdv-faction-hostage-brief = A UN patrol is flying about {$km} km from Helios. Disable it, and the Quartermaster will find out what its crew are worth to the Halcyon. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-ransom = Collect the ransom
@@ -552,7 +552,7 @@ wg-contract-pdv-faction-plunder-tow-brief = A crippled hauler is drifting about 
 wg-contract-pdv-faction-contraband = Contraband run from Camelot
 wg-contract-pdv-faction-contraband-brief = A Camelot fence has {$count} crates waiting at {$origin} with the wrong labels on them. Haul them {$km} km to Helios without the Commissariat looking inside. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-strongbox = Strongbox from Central
-wg-contract-pdv-faction-strongbox-brief = A sealed strongbox is waiting at {$origin} for whoever knows to ask for it. Bring it to Helios, {$km} km away, and don't let the Marshals see you carry it. Dynasty crews only. Paid in thalers and data chits.
+wg-contract-pdv-faction-strongbox-brief = A sealed strongbox is waiting at {$origin} for whoever knows to ask for it. Bring it to Helios, {$km} km away, and don't let the Bench see you carry it. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-black-market = Black market stock
 wg-contract-pdv-faction-black-market-brief = The Helios market is running low. The Quartermaster wants {$goods}. Fill the manifest parcel and carry it aboard Helios. Dynasty crews only. Paid in thalers and data chits.
 wg-contract-pdv-faction-picket = Picket the approaches
@@ -587,7 +587,7 @@ wg-contract-tsf-faction-signal-sweep-brief = Someone has been jamming the patrol
 wg-contract-tsf-faction-classified = Recover classified data
 wg-contract-tsf-faction-classified-brief = A downed UN craft about {$km} km out still holds classified data. Hold its terminal until the download completes. Others are after it too. Crew work, for UN personnel and civilians only. Paid in thalers and UN military credits.
 wg-contract-tsf-faction-prisoner = Prisoner transfer
-wg-contract-tsf-faction-prisoner-brief = The Marshals are handing a Dynasty prisoner over to the UN. Collect the custody papers at {$origin} and bring them to the Halcyon, {$km} km away. UN personnel and civilians only. Paid in thalers and UN military credits.
+wg-contract-tsf-faction-prisoner-brief = The Bench is handing a Dynasty prisoner over to the UN. Collect the custody papers at {$origin} and bring them to the Halcyon, {$km} km away. UN personnel and civilians only. Paid in thalers and UN military credits.
 wg-contract-tsf-faction-gunnery = Gunnery stores
 wg-contract-tsf-faction-gunnery-brief = The Halcyon's gun decks want {$goods} for armour and shells. Fill the manifest parcel and carry it aboard the Halcyon. UN personnel and civilians only. Paid in thalers and UN military credits.
 wg-contract-tsf-faction-fleet-recovery = Fleet recovery operation
@@ -740,10 +740,10 @@ wg-contract-marshals-planet-purge = Infestation purge
 wg-contract-marshals-planet-purge-brief = A large pack has overrun the landing site. Destroy every den and clear out the pack, including its leader. Bring at least three people and heavy weapons.
 wg-contract-marshals-hive-purge = Hive purge
 wg-contract-objective-hive = Destroy the hive's core (threat {$worth})
-wg-contract-marshals-hive-purge-brief = A wild xenonid hive is growing in the caverns under Aerumna. Find the resin spire over its cavern mouth, go down and destroy the core. The Marshals pay more for an older hive, and its core leaves more behind for you to keep. They pay more again for every xeno in it that thinks for itself. Bring a crew of three or more, flamers and heavy weapons.
+wg-contract-marshals-hive-purge-brief = A wild xenonid hive is growing in the caverns under Aerumna. Find the resin spire over its cavern mouth, go down and destroy the core. The Bench pays more for an older hive, and its core leaves more behind for you to keep. It pays more again for every xeno in it that thinks for itself. Bring a crew of three or more, flamers and heavy weapons.
 wg-contract-marshals-hive-bounty = Infestation bounty
 wg-contract-objective-hive-bounty = Destroy the infested hive's core (threat {$worth})
-wg-contract-marshals-hive-bounty-brief = A xenonid hive has grown clever. The Marshals count several thinking xenos in it, and perhaps a queen. They pay by what is living in it now, and the price is fixed when you sign. Destroy its core. Bring at least four people, armour and fire, and expect them to come for you first.
+wg-contract-marshals-hive-bounty-brief = A xenonid hive has grown clever. The Bench counts several thinking xenos in it, and perhaps a queen. The Bench pays by what is living in it now, and the price is fixed when you sign. Destroy its core. Bring at least four people, armour and fire, and expect them to come for you first.
 wg-contract-mmc-planet-rig = Survey rig repair
 wg-contract-mmc-planet-rig-brief = Wildlife damaged an MMC prospecting rig. Land at the survey site, repair the rig with a welder and install a power cell.
 wg-contract-mmc-planet-claim = Claim clearance

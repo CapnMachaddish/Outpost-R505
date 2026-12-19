@@ -480,7 +480,7 @@ entities:
       - PortableGeneratorSuperPacmanShuttle
       - ShieldGeneratorSmall
       - EmergencyLight
-      - AirlockUnderground
+      - AirlockSyndicate
       - PlastitaniumWindow
       - WeaponTurretAdderScattercannon
       - Poweredlight
@@ -501,7 +501,7 @@ entities:
       - Gyroscope
       - SuitStorageBase
       - AtmosDeviceFanDirectional
-      - AirlockShuttleUnderground
+      - AirlockShuttleSyndicate
       - NFHolopadShip
       - NebulaChairRusticFancyEbony
       - ShiptestSofaBrownCorpo
@@ -3096,14 +3096,14 @@ entities:
       - 269
       - 268
       - 270
-- proto: AirlockShuttleUnderground
+- proto: AirlockShuttleSyndicate
   entities:
   - uid: 7
     components:
     - type: Transform
       parent: 1
       pos: 0.5,-1.5
-- proto: AirlockUnderground
+- proto: AirlockSyndicate
   entities:
   - uid: 8
     components:

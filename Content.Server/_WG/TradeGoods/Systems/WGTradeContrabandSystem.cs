@@ -21,6 +21,10 @@ public sealed partial class WGTradeContrabandSystem : EntitySystem
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private WGNarcoticHeatSystem _heat = default!;
 
+    private const int CrateHeat = 110_000;
+    // With the default 40% bounty share a hot crate and its bounty stay below the street price.
+    private const float MinimumShare = 0.70f;
+
     private static readonly EntProtoId Telecrystal = "Telecrystal";
 
     /// <summary>What a tip-off calls the goods.</summary>
@@ -47,12 +51,12 @@ public sealed partial class WGTradeContrabandSystem : EntitySystem
         if (args.Seller is not { } seller || StreetPrice(args.Grid, args.Chute, args.Good) is not { } price)
             return;
 
-        var share = _heat.Share(seller, price);
+        var share = Math.Max(MinimumShare, _heat.Share(seller, price));
         if (share < 1f)
             args.Modifiers.Add(new WGTradeModifier(share, "wg-trade-reason-heat"));
     }
 
-    /// <summary>What an open chute lists a contraband good at, which a sale adds to its seller's heat; null for anything else.</summary>
+    /// <summary>What an open chute lists a contraband good at, or null for anything else.</summary>
     public int? StreetPrice(EntityUid grid, EntityUid chute, string good)
     {
         if (!_market.Profile(grid).ContrabandGoods.Contains(good)
@@ -69,11 +73,12 @@ public sealed partial class WGTradeContrabandSystem : EntitySystem
         if (!profile.ContrabandGoods.Contains(args.Good) || _market.IsHiddenMarket(args.Grid))
             return;
 
-        // The crate heats its seller by its street price, whatever the chute paid for it.
-        if (StreetPrice(args.Grid, args.Chute, args.Good) is { } price)
-            _heat.Sold(args.Seller, args.Chute, args.Grid, price, TipGoods);
+        var crystals = profile.ContrabandTelecrystals;
+        if (crystals > 0 && _heat.WantedByCustoms(args.Seller))
+            crystals++;
 
-        if (profile.ContrabandTelecrystals > 0)
-            _stack.SpawnMultiple(Telecrystal, profile.ContrabandTelecrystals, Transform(args.Chute).Coordinates);
+        _heat.Sold(args.Seller, args.Chute, args.Grid, CrateHeat, TipGoods, cash: args.Amount, carrier: args.Ship);
+        if (crystals > 0)
+            _stack.SpawnMultiple(Telecrystal, crystals, Transform(args.Chute).Coordinates);
     }
 }

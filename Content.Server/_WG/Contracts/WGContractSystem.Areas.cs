@@ -197,6 +197,10 @@ public sealed partial class WGContractSystem
     /// <summary>Where a contract's work lies, as the board's map draws it; null for work with no place to show.</summary>
     private WGContractMapView? MapView(WGContract contract, WGContractPrototype proto)
     {
+        // The introduction reveals the hidden port only once someone takes the delivery.
+        if (proto.ID == Introduction && contract.Status == WGContractStatus.Offered)
+            return null;
+
         var map = new WGContractMapView();
         if (contract.Area is { } area)
         {
@@ -413,7 +417,7 @@ public sealed partial class WGContractSystem
             }
         }
 
-        foreach (var group in homes.GroupBy(h => h.Value))
+        foreach (var group in homes.Where(h => h.Key != Fixer).GroupBy(h => h.Value))
         {
             var contractors = group.Select(h => _proto.Index<WGContractorPrototype>(h.Key)).OrderBy(c => c.Order).ToList();
             if (StationCentre(group.Key) is { } at)

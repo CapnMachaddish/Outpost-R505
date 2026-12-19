@@ -138,7 +138,7 @@ public sealed partial class WGContractSystem
             }
 
             if (HolderOf(buyer) is not { } holder || Standing(holder, contractor.ID) < needed)
-                return Loc.GetString("wg-contract-hull-locked", ("rank", Loc.GetString(RankName(RankOf(needed)))),
+                return Loc.GetString("wg-contract-hull-locked", ("rank", RankLabel(contractor.ID, RankOf(needed))),
                     ("contractor", Loc.GetString(contractor.Name)));
         }
 

@@ -37,18 +37,20 @@ public sealed partial class WGContractSystem
     /// <summary>Members of a player's crew in the round as its members; 1 outside a crew.</summary>
     public int CrewSize(NetUserId user) => Math.Max(1, _crews.CrewInRound(user).Count);
 
-    /// <summary>A player's crew's size in the round, its slots and how many of them are taken.</summary>
+    /// <summary>Shared crew capacity excludes the signer's separate private slot.</summary>
     public (int Size, int Slots, int Held) CrewSlots(NetUserId user)
     {
         var size = CrewSize(user);
-        return (size, SlotsFor(size), ActiveForCrew(user).Count());
+        return (size, SlotsFor(size), ActiveForCrew(user).Count(c => c.Signatures == null));
     }
 
     /// <summary>Live contracts held by anyone in a player's crew, them included.</summary>
     public IEnumerable<WGContract> ActiveForCrew(NetUserId user)
     {
         var crew = _crews.CrewMembers(user).ToHashSet();
-        return _contracts.Values.Where(c => c.Status == WGContractStatus.Active && c.User is { } holder && crew.Contains(holder));
+        return _contracts.Values.Where(c => c.Status == WGContractStatus.Active && c.User is { } holder && (c.Signatures is { } signed
+            ? signed.Any(h => h.User == user && MobOf(h) != null)
+            : crew.Contains(holder)));
     }
 
     /// <summary>Who shares a finished contract's pay: the holder, and every crewmate playing in the round.</summary>

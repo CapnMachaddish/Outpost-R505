@@ -77,7 +77,7 @@ public sealed partial class WGContractSystem
     }
 
     /// <summary>Spends a favour for the character a mob plays. Returns why not, or null once it is spent.</summary>
-    public string? TryFavour(EntityUid mob, WGContractFavour favour, int id, string? contractor = null, string? target = null)
+    public string? TryFavour(EntityUid mob, WGContractFavour favour, int id, string? contractor = null, string? target = null, EntityUid? board = null)
     {
         if (HolderOf(mob) is not { } holder)
             return Loc.GetString("wg-contract-locked-no-character");
@@ -88,7 +88,14 @@ public sealed partial class WGContractSystem
         if (!_contracts.TryGetValue(id, out var contract))
             return Loc.GetString("wg-contract-error-gone");
 
+        if (Objective(contract) is WGContractResponse)
+            return Loc.GetString("wg-contract-favour-not-open");
+
         var client = _proto.Index(contract.Prototype).Contractor.Id;
+        if (client == Fixer && contract.Status == WGContractStatus.Offered
+            && (!IsIndependent(mob) || board == null || !AtLedger(mob, board.Value, contract.Home)))
+            return Loc.GetString("wg-hollow-in-person");
+
         if (Favours(holder, client) <= 0)
             return Loc.GetString("wg-contract-favour-none", ("contractor", Loc.GetString(_proto.Index<WGContractorPrototype>(client).Name)));
 
@@ -125,7 +132,7 @@ public sealed partial class WGContractSystem
         if (contract.Status != WGContractStatus.Offered || !OfferedTo(contract, holder))
             return Loc.GetString("wg-contract-error-gone");
 
-        if (contract.ReservedFor != null || contract.Story != null)
+        if (contract.ReservedFor != null || contract.Story != null || Objective(contract) is WGContractResponse)
             return Loc.GetString("wg-contract-favour-not-open");
 
         return HeldElsewhere(holder, contract);
@@ -219,6 +226,8 @@ public sealed partial class WGContractSystem
 
         contract.Extended = true;
         contract.Deadline += TimeSpan.FromMinutes(Table.ExtendMinutes);
+        if (Opponent(contract) is { } response)
+            response.Deadline = contract.Deadline;
         _dirty = true;
         return null;
     }
@@ -229,6 +238,12 @@ public sealed partial class WGContractSystem
         if (!Holds(holder, contract))
             return Loc.GetString("wg-contract-error-gone");
 
+        if (contract.Signatures != null)
+        {
+            ObserveCrime(contract);
+            if (!contract.FreighterDestroyed)
+                ChargeUnfinished(contract);
+        }
         Void(contract, "wg-contract-reason-let-off");
         return null;
     }
@@ -241,7 +256,7 @@ public sealed partial class WGContractSystem
     /// <summary>Turns a favour into standing with another contractor that isn't its rival and deals with the caller.</summary>
     private string? TryWord(WGContractHolder holder, EntityUid mob, string? from, string? to)
     {
-        if (from == null || to == null || from == to || !_proto.TryIndex<WGContractorPrototype>(from, out var giver)
+        if (from == null || to == null || from == Fixer || to == Fixer || from == to || !_proto.TryIndex<WGContractorPrototype>(from, out var giver)
             || !_proto.TryIndex<WGContractorPrototype>(to, out var taker))
             return Loc.GetString("wg-contract-favour-no-word");
 
@@ -276,10 +291,13 @@ public sealed partial class WGContractSystem
     /// <summary>The contractors one would put in a word with: not itself, not its rivals, and none whose company the viewer isn't in.</summary>
     private IEnumerable<string> WordTargets(WGContractorPrototype contractor, string? company)
     {
+        if (contractor.ID == Fixer)
+            yield break;
+
         var rivals = Rivals(contractor.ID);
         foreach (var other in _proto.EnumeratePrototypes<WGContractorPrototype>().OrderBy(c => c.Order))
         {
-            if (other.ID == contractor.ID || rivals.Contains(other.ID)
+            if (other.ID == Fixer || other.ID == contractor.ID || rivals.Contains(other.ID)
                 || other.Companies.Count > 0 && (company == null || !other.Companies.Any(c => c.Id == company)))
                 continue;
 

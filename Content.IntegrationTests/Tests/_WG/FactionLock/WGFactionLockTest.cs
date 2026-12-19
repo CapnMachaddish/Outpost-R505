@@ -57,6 +57,9 @@ public sealed class WGFactionLockTest
             {
                 server.CfgMan.SetCVar(CCVars.AutoVoteEnabled, false);
                 server.CfgMan.SetCVar(CCVars.GameRoleTimers, false);
+                Assert.That(locks.IsJobAllowed(player.UserId, "Godfather"), Is.False);
+                Assert.That(locks.IsJobAllowed(player.UserId, "Fugitive"), Is.False);
+                Assert.That(locks.IsLockableFaction("WGUnderground"), Is.False);
                 server.CfgMan.SetCVar(WGFactionLockCVars.Record, true);
                 foreach (var vote in server.ResolveDependency<IVoteManager>().ActiveVotes.ToArray())
                     vote.Cancel();

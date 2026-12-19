@@ -491,8 +491,8 @@ unmarked:
     module: Contracts
     reason: The MMC operations board and its pickup pad at the central junction, in place of a drinks and a snacks machine, and a second pad by the east lounge's machines for errands.
   - path: Resources/Maps/_Mono/POI/underground.yml
-    module: LockableButtons
-    reason: The two blast door buttons take Underground access; the station's crew has no Pirate access.
+    module: Underground
+    reason: Refit the southern cantina, private ledger and meeting rooms and remove faction spawns and locks.
   - path: Resources/Maps/_Mono/POI/underground.yml
     module: TradeGoods
     reason: The fence chute and the smuggling-crate vendor in the cargo bay, beside the sell pallets.
