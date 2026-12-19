@@ -13101,3 +13101,10 @@ Entries:
   id: 100798
   time: '2026-12-19T12:33:58.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1205
+- author: NEWSUI
+  changes:
+    - type: Add
+      message: Add a new house ship, the Pearl
+  id: 100799
+  time: '2026-12-19T15:35:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/948
