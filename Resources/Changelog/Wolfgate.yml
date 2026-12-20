@@ -13251,3 +13251,10 @@ Entries:
   id: 100807
   time: '2026-12-20T01:03:21.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1220
+- author: ImogenOC
+  changes:
+    - type: Fix
+      message: The buttons in a window's title bar now fit inside the bar.
+  id: 100808
+  time: '2026-12-20T01:03:27.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1235
