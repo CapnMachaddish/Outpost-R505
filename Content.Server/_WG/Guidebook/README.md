@@ -133,7 +133,9 @@ or `[Dependency]` in another system, or `client.System<WGGuidebookPages>()` in a
 
 - `WGGuidePage Get(GuideEntry entry)`: the entry's page, read once and kept. An uploaded file at `UploadPath(entry)`
   (`/Uploaded/guidebook/<EntryId>.md`, or `.xml` for an `.xml` page) wins over `entry.Text`; a newly uploaded file is
-  picked up on the next `Get`.
+  picked up on the next `Get`. An upload whose markup fails `WGGuideMarkupCheck` is logged at debug level and the
+  shipped page is shown instead, until the upload changes or the page is invalidated.
+- `bool IsTag(string name)`: whether a component tag name has a control, for `WGGuideMarkupCheck`.
 - `bool TryGet(ProtoId<GuideEntryPrototype> id, out WGGuidePage? page)`: the same by ID.
 - `void Invalidate()` / `void Invalidate(ProtoId<GuideEntryPrototype> id)`: drop kept pages, such as after an upload
   changes a file (the engine raises no event for that). A guide entry prototype reload invalidates everything.
@@ -222,6 +224,31 @@ written, so they count hand-written links only.
 Search, the outline, home page, settings and the rest come from later work on this module and are described where
 they land.
 
+### Page editing
+
+Players past `wg.guidebook.edit_min_playtime_minutes` (600) may suggest `wg.guidebook.edit_daily_limit` (5) edits a
+rolling day to any page but lore and rule pages, from the Edit button in game or from the panel's web editor. Staff,
+any active admin (`IAdminManager.IsAdmin`, or a stored admin row neither suspended nor deadminned for the panel), skip
+the playtime floor and the daily limit, with or without the `Guidebook` flag; they still need editing on, an unlocked
+page, the licence agreement and a suggestion that passes the text checks. A suggestion is the whole page as stored: guide Markdown for a `.md` page. The editor opens on the stored text, its
+toolbar writes Markdown where the format has a form (bold, italic, code, links, lore links, pictures, tip, warning and
+note callouts) and tags for the rest (colour, keys, item cards, boxes, collapsibles, steps, tables), and its Writing
+guide button opens `WGGuideWriting`. The preview, the review window's two previews and every check turn the text into
+document markup first (`WGGuidePageSource.ToMarkup`); the review diff is of the stored text.
+
+`WGGuideMarkupCheck` (shared) reads document markup as the parser does without building controls: comments close,
+component tags are well formed and nest, and the rich text between them parses (`FormattedMessage.ValidMarkup`). It is
+lenient where the parser depends on context, and every shipped page passes it (`WGGuidebookEditingTest`). The server
+runs it on every suggestion (`WGGuideEditRules.CheckMarkup`) and refuses one that fails with a `markup-*` reason; the
+client's preview runs it with tag names too. An approved edit is served at `/Uploaded/guidebook/<EntryId>.md`
+(`WGGuideEditRules.UploadName`), and the client falls back to the shipped page when an upload fails the check.
+
+The panel reaches the same paths through `SymphonyGuidebookEditsSystem`: `EligibilityAsync` and `SuggestFromPanelAsync`
+work for an offline player (playtime from `play_time`, admin flags from the stored rank and flags), and
+`WGGuidebookAccountSystem.AgreeLicenseAsync` records the licence agreement in the account data, through memory when
+the player's document is loaded and straight to `wolfgate_guidebook_player` otherwise. Live edits written before the
+pages became Markdown carry the old page's hash, so they go stale at start and stop being served.
+
 ### Reading signals, visits and page reports
 
 The client times each page view (`WGGuideDwellClock`, 2 s to 10 min) and sends finished views and searches that found
@@ -274,6 +301,7 @@ A bad parameter is a 400 `{ "error": "bad_request", "message" }`.
 
 - [`Content.Server/_WG/Guidebook/Account/WGGuideAccountSerializer.cs`](Account/WGGuideAccountSerializer.cs)
 - [`Content.Server/_WG/Guidebook/Account/WGGuidebookAccountSystem.cs`](Account/WGGuidebookAccountSystem.cs)
+- [`Content.Server/_WG/Guidebook/Editing/WGGuideEditSystem.cs`](Editing/WGGuideEditSystem.cs)
 - [`Content.Server/_WG/Guidebook/ServerDbBase.Guidebook.cs`](ServerDbBase.Guidebook.cs)
 - [`Content.Server/_WG/Guidebook/ServerDbManager.Guidebook.cs`](ServerDbManager.Guidebook.cs)
 - [`Content.Server/_WG/Guidebook/Signals/WGGuideMissTally.cs`](Signals/WGGuideMissTally.cs)
@@ -287,6 +315,13 @@ A bad parameter is a 400 `{ "error": "bad_request", "message" }`.
 
 - [`Content.Shared/_WG/Guidebook/Account/WGGuideAccountData.cs`](../../../Content.Shared/_WG/Guidebook/Account/WGGuideAccountData.cs)
 - [`Content.Shared/_WG/Guidebook/Account/WGGuideAccountEvents.cs`](../../../Content.Shared/_WG/Guidebook/Account/WGGuideAccountEvents.cs)
+- [`Content.Shared/_WG/Guidebook/Editing/WGGuideEditCVars.cs`](../../../Content.Shared/_WG/Guidebook/Editing/WGGuideEditCVars.cs)
+- [`Content.Shared/_WG/Guidebook/Editing/WGGuideEditLocks.cs`](../../../Content.Shared/_WG/Guidebook/Editing/WGGuideEditLocks.cs)
+- [`Content.Shared/_WG/Guidebook/Editing/WGGuideEditMessages.cs`](../../../Content.Shared/_WG/Guidebook/Editing/WGGuideEditMessages.cs)
+- [`Content.Shared/_WG/Guidebook/Editing/WGGuideEditRules.cs`](../../../Content.Shared/_WG/Guidebook/Editing/WGGuideEditRules.cs)
+- [`Content.Shared/_WG/Guidebook/Editing/WGGuideLineDiff.cs`](../../../Content.Shared/_WG/Guidebook/Editing/WGGuideLineDiff.cs)
+- [`Content.Shared/_WG/Guidebook/Editing/WGGuideMarkupCheck.cs`](../../../Content.Shared/_WG/Guidebook/Editing/WGGuideMarkupCheck.cs)
+- [`Content.Shared/_WG/Guidebook/Editing/WGGuideTextHash.cs`](../../../Content.Shared/_WG/Guidebook/Editing/WGGuideTextHash.cs)
 - [`Content.Shared/_WG/Guidebook/GuideEntry.Guidebook.cs`](../../../Content.Shared/_WG/Guidebook/GuideEntry.Guidebook.cs)
 - [`Content.Shared/_WG/Guidebook/Markdown/WGGuideMarkdown.cs`](../../../Content.Shared/_WG/Guidebook/Markdown/WGGuideMarkdown.cs)
 - [`Content.Shared/_WG/Guidebook/Markdown/WGGuidePageSource.cs`](../../../Content.Shared/_WG/Guidebook/Markdown/WGGuidePageSource.cs)
@@ -304,6 +339,8 @@ A bad parameter is a 400 `{ "error": "bad_request", "message" }`.
 ### Client
 
 - [`Content.Client/_WG/Guidebook/Account/WGGuideAccountClientSystem.cs`](../../../Content.Client/_WG/Guidebook/Account/WGGuideAccountClientSystem.cs)
+- [`Content.Client/_WG/Guidebook/Editing/WGGuideEditClientSystem.cs`](../../../Content.Client/_WG/Guidebook/Editing/WGGuideEditClientSystem.cs)
+- [`Content.Client/_WG/Guidebook/Editing/WGGuideEditorMarkup.cs`](../../../Content.Client/_WG/Guidebook/Editing/WGGuideEditorMarkup.cs)
 - [`Content.Client/_WG/Guidebook/Glossary/WGGlossary.cs`](../../../Content.Client/_WG/Guidebook/Glossary/WGGlossary.cs)
 - [`Content.Client/_WG/Guidebook/Glossary/WGGlossaryFilter.cs`](../../../Content.Client/_WG/Guidebook/Glossary/WGGlossaryFilter.cs)
 - [`Content.Client/_WG/Guidebook/Glossary/WGTermTag.cs`](../../../Content.Client/_WG/Guidebook/Glossary/WGTermTag.cs)
@@ -329,6 +366,7 @@ A bad parameter is a 400 `{ "error": "bad_request", "message" }`.
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookTree.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookTree.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Account.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Account.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.ContextHelp.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.ContextHelp.cs)
+- [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Editing.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Editing.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.History.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.History.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Home.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Home.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Layout.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.Layout.cs)
@@ -343,10 +381,14 @@ A bad parameter is a 400 `{ "error": "bad_request", "message" }`.
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.xaml`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.xaml)
 - [`Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.xaml.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuidebookWindow.xaml.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideChecklist.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideChecklist.cs)
+- [`Content.Client/_WG/Guidebook/UI/WGGuideEditorDialog.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideEditorDialog.cs)
+- [`Content.Client/_WG/Guidebook/UI/WGGuideEditorPicker.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideEditorPicker.cs)
+- [`Content.Client/_WG/Guidebook/UI/WGGuideEditorWindow.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideEditorWindow.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideFooterLink.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideFooterLink.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideHomeTile.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideHomeTile.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideReportReplyNotice.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideReportReplyNotice.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideReportWindow.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideReportWindow.cs)
+- [`Content.Client/_WG/Guidebook/UI/WGGuideReviewWindow.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideReviewWindow.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideSearchRow.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideSearchRow.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideSearchTicker.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideSearchTicker.cs)
 - [`Content.Client/_WG/Guidebook/UI/WGGuideSettingsWindow.cs`](../../../Content.Client/_WG/Guidebook/UI/WGGuideSettingsWindow.cs)
@@ -365,6 +407,7 @@ A bad parameter is a 400 `{ "error": "bad_request", "message" }`.
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookAccountTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookAccountTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookCoreTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookDbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookDbTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookEditingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookEditingTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLinksTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLinksTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookMarkdownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookMarkdownTest.cs)
@@ -390,6 +433,7 @@ A bad parameter is a 400 `{ "error": "bad_request", "message" }`.
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/Guidebook/account.ftl`](../../../Resources/Locale/en-US/_WG/Guidebook/account.ftl)
+- [`Resources/Locale/en-US/_WG/Guidebook/editing.ftl`](../../../Resources/Locale/en-US/_WG/Guidebook/editing.ftl)
 - [`Resources/Locale/en-US/_WG/Guidebook/guide-names.ftl`](../../../Resources/Locale/en-US/_WG/Guidebook/guide-names.ftl)
 - [`Resources/Locale/en-US/_WG/Guidebook/guidebook.ftl`](../../../Resources/Locale/en-US/_WG/Guidebook/guidebook.ftl)
 - [`Resources/Locale/en-US/_WG/Guidebook/layout.ftl`](../../../Resources/Locale/en-US/_WG/Guidebook/layout.ftl)

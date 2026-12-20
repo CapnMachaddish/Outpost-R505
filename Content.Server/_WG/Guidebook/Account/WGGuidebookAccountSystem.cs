@@ -103,6 +103,101 @@ public sealed partial class WGGuidebookAccountSystem : EntitySystem
         Send(session);
     }
 
+    /// <summary>
+    /// Whether an account agreed to the page licence, whether or not its player is online: from memory when the
+    /// document is loaded, else from the database. Null when the stored document can't be read.
+    /// </summary>
+    public async Task<bool?> LicenseAgreedAsync(Guid userId)
+    {
+        var user = new NetUserId(userId);
+        if (_data.TryGetValue(user, out var data))
+            return data.LicenseAgreed;
+
+        if (_licensePending.Contains(user))
+            return true;
+
+        var json = await _db.GetGuidebookPlayerDataAsync(userId);
+        if (_data.TryGetValue(user, out data))
+            return data.LicenseAgreed;
+
+        if (json == null)
+            return false;
+
+        return WGGuideAccountSerializer.Deserialize(json)?.LicenseAgreed;
+    }
+
+    /// <summary>
+    /// Records a licence agreement as <see cref="SetLicenseAgreed"/> does, for a player who may be offline. A loaded
+    /// document is changed in memory and written; otherwise the stored document is read, changed and written back,
+    /// and a load that finishes meanwhile takes the agreement too. False when the stored document can't be read or
+    /// written.
+    /// </summary>
+    public async Task<bool> AgreeLicenseAsync(Guid userId)
+    {
+        var user = new NetUserId(userId);
+        if (TryAgreeLoaded(user))
+            return true;
+
+        _licensePending.Add(user);
+        try
+        {
+            var json = await _db.GetGuidebookPlayerDataAsync(userId);
+            if (TryAgreeLoaded(user))
+                return true;
+
+            var data = json == null ? new WGGuideAccountData() : WGGuideAccountSerializer.Deserialize(json);
+            if (data == null)
+            {
+                Log.Error($"The guidebook data of {user} could not be read; its licence agreement was not recorded.");
+                return false;
+            }
+
+            if (data.LicenseAgreed)
+                return true;
+
+            data = data.Sanitize(IsEntry);
+            data.LicenseAgreed = true;
+            data.LicenseAgreedAt = DateTime.UtcNow;
+            await _db.SaveGuidebookPlayerDataAsync(userId, WGGuideAccountSerializer.Serialize(data));
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Could not record the licence agreement of {user}: {e}");
+            return false;
+        }
+        finally
+        {
+            // A load still running read the document before this write; it takes the agreement when it lands.
+            if (!_loading.Contains(user))
+                _licensePending.Remove(user);
+        }
+    }
+
+    /// <summary>Records the agreement in a document already in memory, if there is one.</summary>
+    private bool TryAgreeLoaded(NetUserId user)
+    {
+        if (!_data.TryGetValue(user, out var data))
+            return false;
+
+        if (_players.TryGetSessionById(user, out var session))
+        {
+            SetLicenseAgreed(session);
+            return true;
+        }
+
+        // The player left and the document waits for its last write.
+        if (!data.LicenseAgreed)
+        {
+            data.LicenseAgreed = true;
+            data.LicenseAgreedAt = DateTime.UtcNow;
+            _pending.TryAdd(user, new CancellationTokenSource());
+            _ = FlushAsync(user);
+        }
+
+        return true;
+    }
+
     /// <summary>A player's document as held in memory, or null before it loads. Change it only through this system.</summary>
     public WGGuideAccountData? Get(ICommonSession session)
     {
