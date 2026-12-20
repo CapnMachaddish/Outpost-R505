@@ -2,6 +2,7 @@ using System.IO;
 using System.Numerics;
 using System.Text;
 using Content.Client._WG.EventStaff;
+using Content.Client._WG.MentorHelp;
 using Content.Client.UserInterface.Systems.Bwoink;
 using Content.Shared._WG.AHelpTickets;
 using Content.Shared._WG.EventStaff;
@@ -61,6 +62,9 @@ public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
 
     /// <summary>The kind of issue the player picked on the form.</summary>
     public AHelpCategory Category => _category?.Category ?? AHelpCategory.Player;
+
+    /// <summary>The topic picker, so Mentor Help can take a how-to question.</summary>
+    public AHelpCategorySelector? CategorySelector => _category;
 
     public event Action? OnClose;
     public event Action? OnOpen;
@@ -148,6 +152,7 @@ public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
         _window.OnOpen += () => OnOpen?.Invoke();
 
         var layout = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+        layout.AddChild(new MentorHelpAHelpHeader());
         layout.AddChild(new AHelpTicketStatusLabel());
 
         _relayLabel = new RichTextLabel { Visible = _relayActive };
@@ -244,6 +249,15 @@ public sealed partial class WGPlayerAHelpUIHandler : IAHelpUIHandler
         var text = Rope.Collapse(_firstMessage.TextRope).Trim();
         if (text.Length == 0)
             return;
+
+        // A how-to question goes to Mentor Help, which resets the topic once it has sent it; the form stays either way.
+        if (_category is { HowTo: true })
+        {
+            SendMessageAction?.Invoke(_owner, text, true, false);
+            if (!_category.HowTo)
+                _firstMessage.TextRope = new Rope.Leaf(string.Empty);
+            return;
+        }
 
         SendMessageAction?.Invoke(_owner, text, true, false);
         _firstMessage.TextRope = new Rope.Leaf(string.Empty);

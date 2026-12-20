@@ -200,7 +200,16 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
         // WOLFGATE END
         UIHelper.DiscordRelayChanged(_discordRelayActive);
 
-        UIHelper.SendMessageAction = (userId, textMessage, playSound, adminOnly) => _bwoinkSystem?.Send(userId, textMessage, playSound, adminOnly, (UIHelper as UserAHelpUIHandler)?.Category ?? (UIHelper as Content.Client._WG.AHelpTickets.WGPlayerAHelpUIHandler)?.Category ?? AHelpCategory.Player); // WOLFGATE(EventStaff): send the picked category, from either player window
+        // WOLFGATE(MentorHelp) START: a how-to question goes to Mentor Help instead
+        // UIHelper.SendMessageAction = (userId, textMessage, playSound, adminOnly) => _bwoinkSystem?.Send(userId, textMessage, playSound, adminOnly, (UIHelper as UserAHelpUIHandler)?.Category ?? (UIHelper as Content.Client._WG.AHelpTickets.WGPlayerAHelpUIHandler)?.Category ?? AHelpCategory.Player); // WOLFGATE(EventStaff): send the picked category, from either player window
+        UIHelper.SendMessageAction = (userId, textMessage, playSound, adminOnly) =>
+        {
+            if (WgSendToMentorHelp(textMessage))
+                return;
+
+            _bwoinkSystem?.Send(userId, textMessage, playSound, adminOnly, (UIHelper as UserAHelpUIHandler)?.Category ?? (UIHelper as Content.Client._WG.AHelpTickets.WGPlayerAHelpUIHandler)?.Category ?? AHelpCategory.Player);
+        };
+        // WOLFGATE END
         UIHelper.InputTextChanged += (channel, text) => _bwoinkSystem?.SendInputTextUpdated(channel, text.Length > 0);
         UIHelper.OnClose += () => { SetAHelpPressed(false); };
         UIHelper.OnOpen +=  () => { SetAHelpPressed(true); };
@@ -548,6 +557,7 @@ public sealed class UserAHelpUIHandler : IAHelpUIHandler
     private AHelpCategorySelector? _categorySelector;
     public AHelpCategory Category => _categorySelector?.Category ?? AHelpCategory.Player;
     // WOLFGATE END
+    public AHelpCategorySelector? CategorySelector => _categorySelector; // WOLFGATE(MentorHelp): the how-to entry
     private bool _discordRelayActive;
 
     public void Receive(SharedBwoinkSystem.BwoinkTextMessage message)
@@ -626,6 +636,7 @@ public sealed class UserAHelpUIHandler : IAHelpUIHandler
         _categorySelector = new AHelpCategorySelector();
         _chatPanel.VerticalExpand = true;
         var layout = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        layout.AddChild(new Content.Client._WG.MentorHelp.MentorHelpAHelpHeader()); // WOLFGATE(MentorHelp): mentors on duty and Ask a Mentor
         layout.AddChild(new Content.Client._WG.AHelpTickets.AHelpTicketStatusLabel()); // WOLFGATE(AHelpTickets): the player's ticket number and state
         layout.AddChild(_categorySelector);
         layout.AddChild(_chatPanel);

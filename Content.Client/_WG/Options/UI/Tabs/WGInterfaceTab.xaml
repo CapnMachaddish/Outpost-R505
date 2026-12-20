@@ -9,6 +9,7 @@
                 <CheckBox Name="WindowPopoutCheckBox" Text="{Loc 'ui-options-wg-window-popout'}" />
                 <CheckBox Name="DetailedExamineCheckBox" Text="{Loc 'ui-options-detailed-examine'}" />
                 <CheckBox Name="ShowNewbieTagCheckBox" Text="{Loc 'wg-newbie-option-show-tag'}" />
+                <CheckBox Name="ShowMentorIconsCheckBox" Text="{Loc 'wg-mentor-option-show-icons'}" ToolTip="{Loc 'wg-mentor-option-show-icons-tooltip'}" />
                 <CheckBox Name="ContractNewcomerStoriesCheckBox" Text="{Loc 'wg-contract-option-newcomer-stories'}" />
                 <Label Text="{Loc 'ui-options-general-cursor'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionDropDown Name="DropDownScreentips" Title="{Loc 'ui-options-wg-screentips'}" />

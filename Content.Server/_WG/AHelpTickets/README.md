@@ -4,7 +4,7 @@ Ahelps as numbered tickets. A player's first message opens a ticket; the first s
 claims it; Resolve, Reject or IC issue close it, and a message after that opens a new one. Round end closes whatever
 is still open. Every ticket and its lines are stored for good (`wolfgate_ahelp_ticket`, `wolfgate_ahelp_message`),
 apart from the panel notices listed below, and each ticket has its own Discord forum thread, renamed and archived when
-it closes.
+it closes. A line too long for one Discord message is cut to fit and ends in an ellipsis (`WGFitDiscord`).
 
 Staff get the ticket panel instead of the per-player list (`wg.ahelp.tickets_panel`, on by default):
 
@@ -123,6 +123,10 @@ Entry points: `AHelpTicketSystem` (server; fed by `BwoinkSystem.WGTicketLine`), 
 - [`Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketNumberLinkTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketNumberLinkTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketPanelTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketPanelTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/AHelpTickets/AHelpTicketTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/AHelpTickets/DiscordFitTest.cs`](../../../Content.Tests/_WG/AHelpTickets/DiscordFitTest.cs)
 
 ### Prototypes
 

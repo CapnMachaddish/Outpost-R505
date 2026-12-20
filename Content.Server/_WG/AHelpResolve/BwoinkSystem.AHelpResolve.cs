@@ -2,6 +2,7 @@ using Content.Shared._WG.AHelpResolve;
 using Content.Shared._WG.AHelpTickets;
 using Content.Shared.Administration;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 
 namespace Content.Server.Administration.Systems;
 
@@ -11,6 +12,9 @@ public sealed partial class BwoinkSystem
     /// Players whose ahelp a staffer has answered; their messages no longer bwoink staff until it is resolved.
     /// </summary>
     private readonly HashSet<NetUserId> _claimedAHelps = new();
+
+    /// <summary>The line that last closed each player's ahelp ticket, so lines before it count as answered.</summary>
+    private readonly Dictionary<NetUserId, BwoinkTextMessage> _wgResolvedLine = new();
 
     /// <summary>
     /// Whether a player has an ahelp that staff have answered and not resolved.
@@ -42,5 +46,11 @@ public sealed partial class BwoinkSystem
             return;
 
         _wgTickets.StaffActionOnPlayer(args.SenderSession, msg.Channel, AHelpTicketAction.Resolve);
+    }
+
+    /// <summary>Resolves a player's ahelp from code, as the Resolve button does: Mentor Help, when staff move an ahelp there.</summary>
+    public void ResolveAHelp(ICommonSession staff, NetUserId playerChannel)
+    {
+        _wgTickets.StaffActionOnPlayer(staff, playerChannel, AHelpTicketAction.Resolve);
     }
 }

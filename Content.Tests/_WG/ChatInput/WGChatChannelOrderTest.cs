@@ -41,6 +41,7 @@ public sealed class WGChatChannelOrderTest
                 ChatSelectChannel.Local, ChatSelectChannel.Whisper, ChatSelectChannel.Emotes, ChatSelectChannel.Subtle,
                 ChatSelectChannel.LOOC, ChatSelectChannel.SubtleOOC,
                 ChatSelectChannel.OOC, ChatSelectChannel.Dead, ChatSelectChannel.Admin, ChatSelectChannel.Event,
+                ChatSelectChannel.Mentor,
             }));
             Assert.That(entries.Where(e => e.StartsGroup).Select(e => e.Channel), Is.EqualTo(new[]
             {

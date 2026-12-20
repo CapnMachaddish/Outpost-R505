@@ -5,6 +5,10 @@ Client controls other Wolfgate UI is built from.
 - `WolfgateColorPicker`: an inline colour input (current colour, swatches and a Custom button that opens
   `WolfgateColorPopup`, with a saturation/value box, a hue bar and RGB, HSV and hex fields) with the same surface as
   `ColorSelectorSliders`, so it can replace it.
+- `WGWarnButton`: a button for something that can't be undone. The first press shakes it, turns it red and opens a
+  popup under it with its `Warning`; a second press within `ResetTime` raises `OnConfirmed`. Its label stays the
+  same, so a long warning never runs out of the button. "Buttons that can't be undone" in `Wolfgate Guidelines.md`
+  says when to use it.
 - `WolfgateNestedScrollContainer`: a vertical scroll box for use inside a scrolling page. It hands the wheel back to
   the page when it is at its top or bottom, so the page never gets stuck behind it (the marking pickers use it).
 - Window pop-out: `WindowPopoutUIController` puts a button next to the close button of every in-game window, and
@@ -46,6 +50,7 @@ Client controls other Wolfgate UI is built from.
 
 - [`Content.Client/_WG/UserInterface/Alerts/DefaultGameScreen.Alerts.cs`](Alerts/DefaultGameScreen.Alerts.cs)
 - [`Content.Client/_WG/UserInterface/Alerts/WGAlertsWrapUIController.cs`](Alerts/WGAlertsWrapUIController.cs)
+- [`Content.Client/_WG/UserInterface/Controls/WGWarnButton.cs`](Controls/WGWarnButton.cs)
 - [`Content.Client/_WG/UserInterface/Controls/WolfgateColorPicker.cs`](Controls/WolfgateColorPicker.cs)
 - [`Content.Client/_WG/UserInterface/Controls/WolfgateColorPopup.cs`](Controls/WolfgateColorPopup.cs)
 - [`Content.Client/_WG/UserInterface/Controls/WolfgateNestedScrollContainer.cs`](Controls/WolfgateNestedScrollContainer.cs)
@@ -67,6 +72,7 @@ Client controls other Wolfgate UI is built from.
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/UserInterface/ui/color-picker.ftl`](../../../Resources/Locale/en-US/_WG/UserInterface/ui/color-picker.ftl)
+- [`Resources/Locale/en-US/_WG/UserInterface/ui/warn-button.ftl`](../../../Resources/Locale/en-US/_WG/UserInterface/ui/warn-button.ftl)
 - [`Resources/Locale/en-US/_WG/UserInterface/ui/window-popout.ftl`](../../../Resources/Locale/en-US/_WG/UserInterface/ui/window-popout.ftl)
 
 ### Textures

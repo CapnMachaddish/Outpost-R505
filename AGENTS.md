@@ -150,6 +150,8 @@ the Starlight License and others. `Docs/_WG/Contributing/AI_POLICY.md` applies t
   entry in `Content.Shared/_WG/Prototypes/WGLegacyPrototypeIds.cs`.
 - `Content.Server/_WG/SafetyDepositBox` and `Content.Client/_WG/SafetyDepositBox` are the reference for tone and
   density.
+- A button whose action can't be undone is a `WGWarnButton` with a short label and the consequence in `Warning`,
+  not a `ConfirmButton` with long `ConfirmationText` ("Buttons that can't be undone" in `Wolfgate Guidelines.md`).
 
 ## Engine traps
 

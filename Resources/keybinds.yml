@@ -349,6 +349,12 @@ binds:
 - function: OpenAHelp
   type: State
   key: F1
+# WOLFGATE(MentorHelp) START: Mentor Help on Shift+F1, beside the ahelp
+- function: WGOpenMentorHelp
+  type: State
+  key: F1
+  mod1: Shift
+# WOLFGATE END
 - function: OpenInventoryMenu
   type: State
   key: I

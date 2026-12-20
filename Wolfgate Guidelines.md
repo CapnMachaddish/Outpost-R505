@@ -131,6 +131,18 @@ How a string is capitalized depends on what it is.
 - Acronyms keep their case: FPS, OOC, LOOC, HUD, PDA, AHelp.
 - No full stop at the end of a button, label or dropdown value.
 
+### Buttons that can't be undone
+
+Use `WGWarnButton` (`Content.Client/_WG/UserInterface/Controls`) for a button whose action can't be taken back, such
+as resigning, denying an application or deleting something. The first press shakes it, turns it red and opens a
+popup under it with the warning. The second press does it.
+
+- Keep the label short, the same words it would have without a warning: "Deny", "Stop Being a Mentor".
+- Put the consequence in `Warning`, as a sentence: "They'll see your reason and can't apply again for 30 days."
+  The popup adds "Press again to confirm." under it, so don't write that yourself.
+- Don't use `ConfirmButton` with a long `ConfirmationText`. It swaps the label for the warning, which then runs out
+  of the button.
+
 ### Icons
 
 Need a generic or simple icon, like a close button, a gear, a lock, an arrow or a channel mark? Use the shared Font Awesome Free set before you draw or import a sprite. It's the `FontAwesome` module, and `Content.Client/_WG/FontAwesome/README.md` has the details.
