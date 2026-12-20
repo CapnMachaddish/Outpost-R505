@@ -13338,3 +13338,26 @@ Entries:
   id: 100814
   time: '2026-12-20T17:11:16.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1227
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: Neris.
+    - type: Add
+      message: Build pools for any reagent. Watch loose gear splash, sink or float.
+    - type: Add
+      message: bilge pumps can be used to drain flooded ships and underwater bases.
+    - type: Add
+      message: >-
+        Use refillable chemical projectors to pressure-wash surfaces or deliver
+        focused chemical jets.
+    - type: Tweak
+      message: >-
+        Blood and chemicals cling to clothing, gear and surfaces. Wash off acid
+        quickly to limit burns.
+    - type: Tweak
+      message: >-
+        Existing pool floors start empty. Hold movement toward the rim to climb
+        out, or use a ladder.
+  id: 100815
+  time: '2026-12-20T18:18:09.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1207
