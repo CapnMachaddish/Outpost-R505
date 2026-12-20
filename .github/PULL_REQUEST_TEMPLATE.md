@@ -12,7 +12,8 @@ Small fixes/refactors are exempt. Media may be used in SS14 progress reports wit
 
 ## Requirements
 <!-- Confirm the following by placing an X in the brackets [X]: -->
-- [ ] I have read relevant guidelines/documentation to this PR found on [our devwiki](https://monolith-station.github.io/mono-docs/).
+<!-- WOLFGATE(Contributing): guidelines checkbox links the Wolfgate guidelines -->
+- [ ] I have read the [Wolfgate Guidelines](https://github.com/VanguardControl/Wolfgate/blob/main/Wolfgate%20Guidelines.md) and the documentation relevant to this PR.
 - [ ] I have added media to this PR or it does not require an ingame showcase.
 <!-- WOLFGATE(Contributing) START: AI checkbox links the Wolfgate AI policy -->
 - [ ] This PR follows the [AI-generated content policy](https://github.com/VanguardControl/Wolfgate/blob/main/Docs/_WG/Contributing/AI_POLICY.md).

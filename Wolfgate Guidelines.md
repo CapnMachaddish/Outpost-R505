@@ -1,6 +1,6 @@
 # Wolfgate Guidelines
 
-Wolfgate is a fork of Monolith. We merge from upstream a lot, so the whole point of these rules is to keep our stuff separate from theirs. Follow them and merges stay easy.
+Wolfgate is its own project, built from Monolith's code. These rules keep each feature in one place, so you can find everything it adds or changes.
 
 ## 1. Put your stuff in `_WG`
 
@@ -24,7 +24,7 @@ Every feature is a module with a PascalCase name (`Traders`, `ShipPa`, `Tether`)
 
 ## 2. Mark anything you touch outside `_WG`
 
-If you have to edit an upstream file, mark it with the module it's for.
+If you edit a file outside `_WG`, mark it with the module it's for.
 
 One line:
 
@@ -47,13 +47,13 @@ A block:
 - Files that can't hold a comment (JSON, sprites, audio, maps) get listed under `unmarked` in
   `Tools/_WG/Ci/modules.yml` instead.
 
-Keep upstream edits as small as you can. Try these in order:
+Keep a feature's code in its module. Try these in order:
 
 1. A new `_WG` system that subscribes to existing events
 2. A partial class in `_WG`
 3. A marked edit
 
-Don't reformat, reorder or delete upstream code. Comment it out or branch around it inside a marked block.
+Every changed line outside `_WG` needs a marker, reformatted lines included. If you only delete lines from a file, leave a marker in it.
 
 ## 3. Give your module a README
 
@@ -80,7 +80,7 @@ fails until you replace it.
 You don't write the rest. The script adds its part to the bottom of your README. The autogenerator reads the module folders and your markers and fills in:
 
 - The file lists in each module README (between the `WOLFGATE-GENERATED` comments): every file in the module
-  and every upstream file it edits, with the reasons from your markers.
+  and every file outside `_WG` it edits, with the reasons from your markers.
 - `Docs/_WG/NONMODULAR.md`: every standalone `// WOLFGATE: reason` edit.
 
 Run it after adding, moving or removing files or markers, and commit the result:
@@ -101,7 +101,7 @@ CI fails if the docs are stale or an edit outside `_WG` has no marker, and it pr
 
 ## 4. Check it doesn't already exist
 
-Before building something, grep for it. Upstream SS14 or one of the fork layers (`_NF`, `_Mono`, `_DV`, `_CE`, `_Goobstation`) might already have it. If you're porting from another fork, check the systems it depends on exist here too. HardLight especially has renames that will bite you.
+Before building something, grep for it. Space Station 14 itself or one of the fork layers (`_NF`, `_Mono`, `_DV`, `_CE`, `_Goobstation`) might already have it. If you're porting from another fork, check the systems it depends on exist here too. HardLight especially has renames that will bite you.
 
 Porting also means checking the license. Code under MIT, MPL-2.0, AGPL, GPL-3.0 or GPL-2.0-or-later, or the Starlight License, is fine. Code under GPL-2.0-only, a non-commercial license or no license at all isn't, so ask first. Name the original author, the source PR and the license in the module README, keep each asset's `license` and `copyright` in its `meta.json`, and add a `Co-authored-by:` line for the original author. Never strip an existing SPDX header or copyright line. AGENTS.md has the full list.
 
@@ -111,7 +111,7 @@ Porting also means checking the license. Code under MIT, MPL-2.0, AGPL, GPL-3.0 
 - Short comments. A one line `/// <summary>` on types and public stuff, and a `//` only where it isn't obvious.
 - `[Dependency] private X _x = default!;` with no `readonly`.
 - No hard-coded player text. Everything goes through Fluent in `Resources/Locale/en-US/_WG`.
-- Prototype IDs start with `WG` (`WGTractorBeamEmitter`), unless you're overriding an upstream ID or porting.
+- Prototype IDs start with `WG` (`WGTractorBeamEmitter`), unless you're overriding an existing ID or porting.
 - Renaming an entity ID needs a `Resources/migration.yml` entry.
 - `Content.Server/_WG/SafetyDepositBox` is a good example to copy from.
 

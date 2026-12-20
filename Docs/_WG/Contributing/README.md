@@ -17,7 +17,9 @@ Contributor policies that go beyond the code rules in [`AGENTS.md`](../../../AGE
 
 ## Non-modular edits
 
-- [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md): AI checkbox links the Wolfgate AI policy
+- [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md)
+  - guidelines checkbox links the Wolfgate guidelines
+  - AI checkbox links the Wolfgate AI policy
 - [`README.md`](../../../README.md): link the AI content policy
 
 <!-- WOLFGATE-GENERATED END -->
