@@ -444,8 +444,8 @@ wg-moyo-look-burn-critical-short = membrane burned away
 language-WGMoyoLight-name = Lux
 language-WGMoyoLight-description = Moyo light-speech. Patterns flashed from the Rhinophores and photophores under a Moyo's membrane. Silent but visible, it is an ancient language born from the blackest abyss.
 chat-language-WGMoyoLight-name = Lux
-wg-moyo-light-message-wrap = [italic][BubbleHeader][Name]{$entityName}[/Name][/BubbleHeader] [BubbleContent]{$verb} "[font="{$fontType}" size={$fontSize}][color={$color}]{$message}[/color][/font]"[/italic][/BubbleContent]
-wg-moyo-light-whisper-wrap = [italic][BubbleHeader][Name]{$entityName}[/Name][/BubbleHeader] [BubbleContent]flickers faintly "[font="{$fontType}" size={$fontSize}][color={$color}]{$message}[/color][/font]"[/italic][/BubbleContent]
+wg-moyo-light-message-wrap = [italic][BubbleHeader][Name]{$entityName}[/Name][/BubbleHeader] [BubbleContent]{$verb} "[font="{$fontType}" size={$fontSize}][color={$color}]{$message}[/color][/font]"[/BubbleContent][/italic]
+wg-moyo-light-whisper-wrap = [italic][BubbleHeader][Name]{$entityName}[/Name][/BubbleHeader] [BubbleContent]flickers faintly "[font="{$fontType}" size={$fontSize}][color={$color}]{$message}[/color][/font]"[/BubbleContent][/italic]
 wg-moyo-light-verb-1 = flashes
 wg-moyo-light-verb-2 = pulses
 wg-moyo-light-verb-3 = glimmers

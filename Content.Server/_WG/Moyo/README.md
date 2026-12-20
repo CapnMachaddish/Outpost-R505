@@ -582,7 +582,10 @@ orange antenna tips and one with near-black tips and checks the torch's colour, 
 Moyan (no pulse), in light (one pulse in the torch's colour, a second message held back by the cooldown, gone within a
 second) and whispers in light (the small pulse); on a client doll it checks every layer of the antennae and tail, and of a rhinophore and tail variant: only the tips are
 unshaded, and the whole of both once the Glow switch is on. It also loads lure rhinophores with orange tips and checks
-the torch, and that every marking the torch reads has its tips as layer 1. `MoyoOutfitsTest` checks that the ClothesMate
+the torch, and that every marking the torch reads has its tips as layer 1. `MoyoLightSpeechTest` joins a client to a
+Moyo spawned as a player and checks that it knows speech in light on the server and in its language menu, reads
+another Moyo's light, and sees its own by `^lux` and with the language picked; it also has a Moyo speak and whisper in
+every language with a chat wrap of its own and builds the speech bubble for each. `MoyoOutfitsTest` checks that the ClothesMate
 sells each outfit, that each has a name, a description, its slot, an icon and four worn facings, and that the cloak
 worn on the neck puts its hood up. `MoyoSurvivalKitTest` spawns a Moyo and a human as a Passenger and as
 a Contractor, the plain and the hidden survival group, and checks the Moyo carries one kit packed as listed and the
@@ -668,6 +671,7 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoHardsuitTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoHeatGearTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoHeatGearTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoLaminarBladeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoLightSpeechTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoLightSpeechTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMedicineTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoMembraneTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Moyo/MoyoOutfitsTest.cs)

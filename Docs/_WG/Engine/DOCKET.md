@@ -50,3 +50,19 @@ reaches players at the next engine bump.
   engine's own warning says some machines have no textures that large.
 - **Wanted:** more than one atlas, or a check of the machine's limit. This is a client fix, so it goes upstream. Until
   then, count tiles before a large batch of new ones goes in.
+
+## Client: `RichTextEntry` measures line widths on the first pass's markup context
+
+- **Where:** `Robust.Client/UserInterface/RichTextEntry.cs`, `Update`, which calls `CalculateLineWidths` with the
+  `MarkupDrawingContext` its word-wrap pass has just used. It came with upstream's RichTextLabel alignment (#6973)
+  and reached Wolfgate with the bump to v299.
+- **Evidence:** a message that closes a tag it never opened pops the default font or colour in the first pass, and the
+  second pass pops an empty stack: `InvalidOperationException: Stack empty` from `ItalicTag.PopDrawContext`, out of
+  `RichTextLabel.MeasureOverride`. A speech bubble draws only the `BubbleContent` part of a chat wrap, and the sign
+  languages' and the Moyo light-speech wraps closed their italic inside it, so since the bump those lines showed in
+  the chat log with no bubble over the speaker. An unclosed tag does not throw, but its line widths are measured in
+  the font it left behind.
+- **Content work already done:** the six wraps close their italic outside `BubbleContent`, and
+  `MoyoLightSpeechTest.WrappedLanguagesDrawBubblesTest` builds a bubble for every language with a wrap of its own.
+- **Wanted:** clear the context and push the default font and colour again before the second pass, as `DrawPass`
+  does. This is a client fix, so it goes upstream.
