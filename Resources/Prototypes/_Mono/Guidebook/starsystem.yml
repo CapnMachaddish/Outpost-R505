@@ -1,7 +1,7 @@
 - type: guideEntry
   id: MonoStarSystem
   name: wg-lore-entry-system # WOLFGATE(LoreBook): the page is now The Kyphrus System
-  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Colossus.xml"
+  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Colossus.md" # WOLFGATE(Guidebook): Markdown page
   priority: 10
   lore: true # WOLFGATE(LoreBook): the star system pages moved to the lore book
   children:
@@ -11,7 +11,7 @@
 - type: guideEntry
   id: Kyphrus
   name: guide-entry-kyphrus
-  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Kyphrus.xml"
+  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Kyphrus.md" # WOLFGATE(Guidebook): Markdown page
   priority: 100
   children:
     - WGLoreCollapse # WOLFGATE(LoreBook)
@@ -25,7 +25,7 @@
 - type: guideEntry
   id: Asclepiu
   name: guide-entry-asclepiu
-  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Asclepiu.xml"
+  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Asclepiu.md" # WOLFGATE(Guidebook): Markdown page
   # WOLFGATE(LoreBook) START: Verda's city
   children:
   - WGLoreCrocus
@@ -34,19 +34,19 @@
 - type: guideEntry
   id: Thrascias
   name: guide-entry-thrascias
-  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Thrascias.xml"
+  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Thrascias.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Fervidus
   name: guide-entry-fervidus
-  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Fervidus.xml"
+  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Fervidus.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Merak
   name: guide-entry-merak
-  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Merak.xml"
+  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Merak.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Aerumna
   name: guide-entry-aerumna
-  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Aerumna.xml"
+  text: "/ServerInfo/_Mono/Guidebook/StarSystem/Aerumna.md" # WOLFGATE(Guidebook): Markdown page

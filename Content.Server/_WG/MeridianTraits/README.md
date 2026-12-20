@@ -173,7 +173,7 @@ to. Peanut butter in the blood cake is sugar here.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml`](../../../Resources/ServerInfo/_WG/MeridianTraits/Hemophage.xml)
+- [`Resources/ServerInfo/_WG/MeridianTraits/Hemophage.md`](../../../Resources/ServerInfo/_WG/MeridianTraits/Hemophage.md)
 
 ## Non-modular edits
 

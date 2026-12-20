@@ -1,9 +1,9 @@
 - type: guideEntry
   id: MedicalBounties
   name: guide-entry-medical-bounties
-  text: "/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.xml"
+  text: "/ServerInfo/_NF/Guidebook/Medical/MedicalBounties.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: DirectorOfCare
   name: guide-entry-medical-doc
-  text: "/ServerInfo/_NF/Guidebook/Medical/Doc.xml"
+  text: "/ServerInfo/_NF/Guidebook/Medical/Doc.md" # WOLFGATE(Guidebook): Markdown page

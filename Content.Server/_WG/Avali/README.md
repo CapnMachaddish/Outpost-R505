@@ -107,9 +107,5 @@ Resomi preen and shed feathers too (#1407), reusing the Avali feather tinted to 
   - ammonia quenches Avali thirst; in the Poison group so only their heart takes it up
   - Avali breathe ammonia unharmed
 - [`Resources/Prototypes/Recipes/Lathes/Packs/medical.yml`](../../../Resources/Prototypes/Recipes/Lathes/Packs/medical.yml): Avali limbs, and the organs whose metabolism an Avali's medicine depends on
-- [`Resources/ServerInfo/Guidebook/Mobs/Avali.xml`](../../../Resources/ServerInfo/Guidebook/Mobs/Avali.xml)
-  - the shell is a short hold, not a heal
-  - describe feather preening, shedding and regrowth
-  - flight, as on the moth page
 
 <!-- WOLFGATE-GENERATED END -->

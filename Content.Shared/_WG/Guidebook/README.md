@@ -347,30 +347,76 @@ they land.
 - [`Resources/Locale/en-US/_NF/guidebook/guides.ftl`](../../../Resources/Locale/en-US/_NF/guidebook/guides.ftl): server name
 - [`Resources/Locale/en-US/guidebook/guidebook.ftl`](../../../Resources/Locale/en-US/guidebook/guidebook.ftl): matches the Title Case entry name
 - [`Resources/Locale/en-US/guidebook/guides.ftl`](../../../Resources/Locale/en-US/guidebook/guides.ftl): Title Case entry name
-- [`Resources/Prototypes/_Mono/Guidebook/gunnery.yml`](../../../Resources/Prototypes/_Mono/Guidebook/gunnery.yml): an everyday word, so mentions of it don't link here
-- [`Resources/Prototypes/_Mono/Guidebook/misc.yml`](../../../Resources/Prototypes/_Mono/Guidebook/misc.yml): these pages sit in the guidebook's Wolfgate sections
-- [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): these pages sit in New Player and the guidebook's Wolfgate sections
-- [`Resources/Prototypes/Guidebook/chemicals.yml`](../../../Resources/Prototypes/Guidebook/chemicals.yml): an everyday word, so mentions of it don't link here
-- [`Resources/Prototypes/Guidebook/command.yml`](../../../Resources/Prototypes/Guidebook/command.yml): an everyday word, so mentions of it don't link here
-- [`Resources/Prototypes/Guidebook/engineering.yml`](../../../Resources/Prototypes/Guidebook/engineering.yml): an everyday word, so mentions of it don't link here
-- [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/_CE/Guidebook/flight.yml`](../../../Resources/Prototypes/_CE/Guidebook/flight.yml): Markdown page
+- [`Resources/Prototypes/_DV/Guidebook/species.yml`](../../../Resources/Prototypes/_DV/Guidebook/species.yml): Markdown page
+- [`Resources/Prototypes/_FarHorizons/Guidebook/engineering.yml`](../../../Resources/Prototypes/_FarHorizons/Guidebook/engineering.yml): Markdown page
+- [`Resources/Prototypes/_Goobstation/Guidebook/engineering.yml`](../../../Resources/Prototypes/_Goobstation/Guidebook/engineering.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/basics.yml`](../../../Resources/Prototypes/_Mono/Guidebook/basics.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/creatures.yml`](../../../Resources/Prototypes/_Mono/Guidebook/creatures.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/economy.yml`](../../../Resources/Prototypes/_Mono/Guidebook/economy.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/factions.yml`](../../../Resources/Prototypes/_Mono/Guidebook/factions.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/gunnery.yml`](../../../Resources/Prototypes/_Mono/Guidebook/gunnery.yml)
+  - Markdown page
+  - an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/_Mono/Guidebook/lore.yml`](../../../Resources/Prototypes/_Mono/Guidebook/lore.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/mechs.yml`](../../../Resources/Prototypes/_Mono/Guidebook/mechs.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/misc.yml`](../../../Resources/Prototypes/_Mono/Guidebook/misc.yml)
+  - Markdown page
+  - these pages sit in the guidebook's Wolfgate sections
+- [`Resources/Prototypes/_Mono/Guidebook/rules.yml`](../../../Resources/Prototypes/_Mono/Guidebook/rules.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/shipyard.yml`](../../../Resources/Prototypes/_Mono/Guidebook/shipyard.yml): Markdown page
+- [`Resources/Prototypes/_Mono/Guidebook/starsystem.yml`](../../../Resources/Prototypes/_Mono/Guidebook/starsystem.yml): Markdown page
+- [`Resources/Prototypes/_NF/Guidebook/engineering.yml`](../../../Resources/Prototypes/_NF/Guidebook/engineering.yml): Markdown page
+- [`Resources/Prototypes/_NF/Guidebook/expeditions.yml`](../../../Resources/Prototypes/_NF/Guidebook/expeditions.yml): Markdown page
+- [`Resources/Prototypes/_NF/Guidebook/medical.yml`](../../../Resources/Prototypes/_NF/Guidebook/medical.yml): Markdown page
+- [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml)
+  - Markdown page
+  - these pages sit in New Player and the guidebook's Wolfgate sections
+- [`Resources/Prototypes/_NF/Guidebook/references.yml`](../../../Resources/Prototypes/_NF/Guidebook/references.yml): Markdown page
+- [`Resources/Prototypes/_NF/Guidebook/rules.yml`](../../../Resources/Prototypes/_NF/Guidebook/rules.yml): Markdown page
+- [`Resources/Prototypes/_NF/Guidebook/species.yml`](../../../Resources/Prototypes/_NF/Guidebook/species.yml): Markdown page
+- [`Resources/Prototypes/_NF/Guidebook/starting_gear.yml`](../../../Resources/Prototypes/_NF/Guidebook/starting_gear.yml): Markdown page
+- [`Resources/Prototypes/Guidebook/antagonist.yml`](../../../Resources/Prototypes/Guidebook/antagonist.yml): Markdown page
+- [`Resources/Prototypes/Guidebook/cargo.yml`](../../../Resources/Prototypes/Guidebook/cargo.yml): Markdown page
+- [`Resources/Prototypes/Guidebook/chemicals.yml`](../../../Resources/Prototypes/Guidebook/chemicals.yml)
+  - Markdown page
+  - an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/command.yml`](../../../Resources/Prototypes/Guidebook/command.yml)
+  - an everyday word, so mentions of it don't link here
+  - Markdown page
+- [`Resources/Prototypes/Guidebook/engineering.yml`](../../../Resources/Prototypes/Guidebook/engineering.yml)
+  - an everyday word, so mentions of it don't link here
+  - Markdown page
+- [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml)
+  - an everyday word, so mentions of it don't link here
+  - Markdown page
 - [`Resources/Prototypes/Guidebook/newplayer.yml`](../../../Resources/Prototypes/Guidebook/newplayer.yml)
+  - Markdown page
   - the beginner guide and Monolith basics lead New Player
   - New Player holds the first-day pages; character pages sit in Your character
   - an everyday word, so mentions of it don't link here
   - these pages sit beside it in the Your character section
 - [`Resources/Prototypes/Guidebook/references.yml`](../../../Resources/Prototypes/Guidebook/references.yml)
+  - Markdown page
   - listed after Medical Recipes
   - the glossary and the page-writing guide are reference pages
   - an everyday word, so mentions of it don't link here
-- [`Resources/Prototypes/Guidebook/science.yml`](../../../Resources/Prototypes/Guidebook/science.yml): an everyday word, so mentions of it don't link here
-- [`Resources/Prototypes/Guidebook/service.yml`](../../../Resources/Prototypes/Guidebook/service.yml): an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/rules.yml`](../../../Resources/Prototypes/Guidebook/rules.yml): Markdown page
+- [`Resources/Prototypes/Guidebook/science.yml`](../../../Resources/Prototypes/Guidebook/science.yml)
+  - an everyday word, so mentions of it don't link here
+  - Markdown page
+- [`Resources/Prototypes/Guidebook/security.yml`](../../../Resources/Prototypes/Guidebook/security.yml): Markdown page
+- [`Resources/Prototypes/Guidebook/service.yml`](../../../Resources/Prototypes/Guidebook/service.yml)
+  - an everyday word, so mentions of it don't link here
+  - Markdown page
 - [`Resources/Prototypes/Guidebook/shiftandcrew.yml`](../../../Resources/Prototypes/Guidebook/shiftandcrew.yml)
   - an everyday word, so mentions of it don't link here
   - after the Wolfgate sections in the contents tree
-- [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml): an everyday word, so mentions of it don't link here
+  - Markdown page
+- [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml)
+  - an everyday word, so mentions of it don't link here
+  - Markdown page
+- [`Resources/Prototypes/Guidebook/station.yml`](../../../Resources/Prototypes/Guidebook/station.yml): Markdown page
 - `Resources/ServerInfo/**/*.md`: Guide pages converted from the old XML format to Markdown.
-- [`Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml): server name
-- [`Resources/ServerInfo/_NF/Guidebook/Expeditions.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Expeditions.xml): the link named a page ID that doesn't exist
 
 <!-- WOLFGATE-GENERATED END -->

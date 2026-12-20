@@ -2,7 +2,7 @@
   id: Engineering
   name: guide-entry-engineering
   autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
-  text: "/ServerInfo/Guidebook/Engineering/Engineering.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Engineering.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Construction
   - Power
@@ -14,7 +14,7 @@
 - type: guideEntry
   id: Construction
   name: guide-entry-construction
-  text: "/ServerInfo/Guidebook/Engineering/Construction.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Construction.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Airlocks
   - ExpandingRepairingStation
@@ -23,29 +23,29 @@
 - type: guideEntry
   id: ExpandingRepairingStation
   name: guide-entry-expandingrepairingstation
-  text: "/ServerInfo/Guidebook/Engineering/ExpandingRepairingStation.xml"
+  text: "/ServerInfo/Guidebook/Engineering/ExpandingRepairingStation.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Airlocks
   name: guide-entry-airlocks
-  text: "/ServerInfo/Guidebook/Engineering/Airlocks.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Airlocks.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - AirlockSecurity
 
 - type: guideEntry
   id: WirePanels
   name: guide-entry-wirepanels
-  text: "/ServerInfo/Guidebook/Engineering/WirePanels.xml"
+  text: "/ServerInfo/Guidebook/Engineering/WirePanels.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AirlockSecurity
   name: guide-entry-airlock-security
-  text: "/ServerInfo/Guidebook/Engineering/AirlockSecurity.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AirlockSecurity.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Atmospherics
   name: guide-entry-atmospherics
-  text: "/ServerInfo/Guidebook/Engineering/Atmospherics.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Atmospherics.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - GasManipulation
   - AtmosphericsSystems
@@ -57,7 +57,7 @@
 - type: guideEntry
   id: GasManipulation
   name: guide-entry-gasmanipulation
-  text: "/ServerInfo/Guidebook/Engineering/GasManipulation.xml"
+  text: "/ServerInfo/Guidebook/Engineering/GasManipulation.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - AtmosphereInOut
   - Pipes
@@ -71,17 +71,17 @@
 - type: guideEntry
   id: Pipes
   name: guide-entry-pipes
-  text: "/ServerInfo/Guidebook/Engineering/Pipes.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Pipes.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Pumps
   name: guide-entry-pumps
-  text: "/ServerInfo/Guidebook/Engineering/Pumps.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Pumps.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AtmosphereInOut
   name: guide-entry-atmosphereinout
-  text: "/ServerInfo/Guidebook/Engineering/AtmosphereInOut.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AtmosphereInOut.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - AirVent
   - PassiveVent
@@ -92,32 +92,32 @@
 - type: guideEntry
   id: AirVent
   name: guide-entry-airvent
-  text: "/ServerInfo/Guidebook/Engineering/AirVent.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AirVent.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: PassiveVent
   name: guide-entry-passivevent
-  text: "/ServerInfo/Guidebook/Engineering/PassiveVent.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PassiveVent.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AirInjector
   name: guide-entry-airinjector
-  text: "/ServerInfo/Guidebook/Engineering/AirInjector.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AirInjector.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AirScrubber
   name: guide-entry-airscrubber
-  text: "/ServerInfo/Guidebook/Engineering/AirScrubber.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AirScrubber.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: PortableScrubber
   name: guide-entry-portablescrubber
-  text: "/ServerInfo/Guidebook/Engineering/PortableScrubber.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PortableScrubber.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Valves
   name: guide-entry-valves
-  text: "/ServerInfo/Guidebook/Engineering/Valves.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Valves.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - ManualValve
   - SignalValve
@@ -128,59 +128,59 @@
 - type: guideEntry
   id: ManualValve
   name: guide-entry-manualvalve
-  text: "/ServerInfo/Guidebook/Engineering/ManualValve.xml"
+  text: "/ServerInfo/Guidebook/Engineering/ManualValve.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: SignalValve
   name: guide-entry-signalvalve
-  text: "/ServerInfo/Guidebook/Engineering/SignalValve.xml"
+  text: "/ServerInfo/Guidebook/Engineering/SignalValve.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: PneumaticValve
   name: guide-entry-pneumaticvalve
-  text: "/ServerInfo/Guidebook/Engineering/PneumaticValve.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PneumaticValve.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: PassiveGate
   name: guide-entry-passivegate
-  text: "/ServerInfo/Guidebook/Engineering/PassiveGate.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PassiveGate.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: PressureRegulator
   name: guide-entry-ressureregulator
-  text: "/ServerInfo/Guidebook/Engineering/PressureRegulator.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PressureRegulator.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MixingAndFiltering
   name: guide-entry-mixingandfiltering
-  text: "/ServerInfo/Guidebook/Engineering/MixingAndFiltering.xml"
+  text: "/ServerInfo/Guidebook/Engineering/MixingAndFiltering.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: GasCanisters
   name: guide-entry-gascanisters
-  text: "/ServerInfo/Guidebook/Engineering/GasCanisters.xml"
+  text: "/ServerInfo/Guidebook/Engineering/GasCanisters.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Thermomachines
   name: guide-entry-thermomachines
-  text: "/ServerInfo/Guidebook/Engineering/Thermomachines.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Thermomachines.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Radiators
 
 - type: guideEntry
   id: GasCondensing
   name: guide-entry-gascondensing
-  text: "/ServerInfo/Guidebook/Engineering/GasCondensing.xml"
+  text: "/ServerInfo/Guidebook/Engineering/GasCondensing.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Radiators
   name: guide-entry-radiators
-  text: "/ServerInfo/Guidebook/Engineering/Radiators.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Radiators.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AtmosphericsSystems
   name: guide-entry-atmosphericssystems
-  text: "/ServerInfo/Guidebook/Engineering/AtmosphericsSystems.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AtmosphericsSystems.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - PipeNetworks
   - DeviceMonitoringAndControl
@@ -190,12 +190,12 @@
 - type: guideEntry
   id: PipeNetworks
   name: guide-entry-pipenetworks
-  text: "/ServerInfo/Guidebook/Engineering/PipeNetworks.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PipeNetworks.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: DeviceMonitoringAndControl
   name: guide-entry-devicemonitoringandcontrol
-  text: "/ServerInfo/Guidebook/Engineering/DeviceMonitoringAndControl.xml"
+  text: "/ServerInfo/Guidebook/Engineering/DeviceMonitoringAndControl.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - AirAlarms
   - AtmosphericAlertsComputer
@@ -204,32 +204,32 @@
 - type: guideEntry
   id: AirAlarms
   name: guide-entry-airalarms
-  text: "/ServerInfo/Guidebook/Engineering/AirAlarms.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AirAlarms.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AtmosphericAlertsComputer
   name: guide-entry-atmosphericalertscomputer
-  text: "/ServerInfo/Guidebook/Engineering/AtmosphericAlertsComputer.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AtmosphericAlertsComputer.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AtmosphericNetworkMonitor
   name: guide-entry-atmosphericnetworkmonitor
-  text: "/ServerInfo/Guidebook/Engineering/AtmosphericNetworkMonitor.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AtmosphericNetworkMonitor.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: FireAndGasControl
   name: guide-entry-fireandgascontrol
-  text: "/ServerInfo/Guidebook/Engineering/FireAndGasControl.xml"
+  text: "/ServerInfo/Guidebook/Engineering/FireAndGasControl.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: GasMiningAndStorage
   name: guide-entry-gasminingandstorage
-  text: "/ServerInfo/Guidebook/Engineering/GasMiningAndStorage.xml"
+  text: "/ServerInfo/Guidebook/Engineering/GasMiningAndStorage.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AtmosphericUpsets
   name: guide-entry-atmosphericupsets
-  text: "/ServerInfo/Guidebook/Engineering/AtmosphericUpsets.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AtmosphericUpsets.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Fires
   - Spacing
@@ -237,45 +237,45 @@
 - type: guideEntry
   id: Fires
   name: guide-entry-fires
-  text: "/ServerInfo/Guidebook/Engineering/Fires.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Fires.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Spacing
   name: guide-entry-spacing
-  text: "/ServerInfo/Guidebook/Engineering/Spacing.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Spacing.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: AtmosTools
   name: guide-entry-atmostools
-  text: "/ServerInfo/Guidebook/Engineering/AtmosTools.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AtmosTools.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Gasses
   name: guide-entry-gasses
-  text: "/ServerInfo/Guidebook/Engineering/Gasses.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Gasses.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: ShuttleCraft
   name: guide-entry-shuttle-craft
-  text: "/ServerInfo/Guidebook/Engineering/Shuttlecraft.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Shuttlecraft.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Networking
   name: guide-entry-networking
-  text: "/ServerInfo/Guidebook/Engineering/Networking.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Networking.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - AccessConfigurator
 
 - type: guideEntry
   id: AccessConfigurator
   name: guide-entry-access-configurator
-  text: "/ServerInfo/Guidebook/Engineering/AccessConfigurator.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AccessConfigurator.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Power
   name: guide-entry-power
   autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
-  text: "/ServerInfo/Guidebook/Engineering/Power.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Power.md" # WOLFGATE(Guidebook): Markdown page
   children:
     - Generators
     - InspectingPower
@@ -287,27 +287,27 @@
 - type: guideEntry
   id: InspectingPower
   name: guide-entry-inspectingpower
-  text: "/ServerInfo/Guidebook/Engineering/InspectingPower.xml"
+  text: "/ServerInfo/Guidebook/Engineering/InspectingPower.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: PowerStorage
   name: guide-entry-powerstorage
-  text: "/ServerInfo/Guidebook/Engineering/PowerStorage.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PowerStorage.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Ramping
   name: guide-entry-ramping
-  text: "/ServerInfo/Guidebook/Engineering/Ramping.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Ramping.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: VoltageNetworks
   name: guide-entry-voltagenetworks
-  text: "/ServerInfo/Guidebook/Engineering/VoltageNetworks.xml"
+  text: "/ServerInfo/Guidebook/Engineering/VoltageNetworks.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Generators
   name: guide-entry-generators
-  text: "/ServerInfo/Guidebook/Engineering/Generators.xml"
+  text: "/ServerInfo/Guidebook/Engineering/Generators.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - PortableGenerator
   - AME
@@ -320,12 +320,12 @@
 - type: guideEntry
   id: AME
   name: guide-entry-ame
-  text: "/ServerInfo/Guidebook/Engineering/AME.xml"
+  text: "/ServerInfo/Guidebook/Engineering/AME.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: SingularityTeslaEngine
   name: guide-entry-singularityteslaengine
-  text: "/ServerInfo/Guidebook/Engineering/SingularityTeslaEngine.xml"
+  text: "/ServerInfo/Guidebook/Engineering/SingularityTeslaEngine.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - SingularityEngine
   - TeslaEngine
@@ -333,29 +333,29 @@
 - type: guideEntry
   id: SingularityEngine
   name: guide-entry-singularityengine
-  text: "/ServerInfo/Guidebook/Engineering/SingularityEngine.xml"
+  text: "/ServerInfo/Guidebook/Engineering/SingularityEngine.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: TeslaEngine
   name: guide-entry-teslaengine
-  text: "/ServerInfo/Guidebook/Engineering/TeslaEngine.xml"
+  text: "/ServerInfo/Guidebook/Engineering/TeslaEngine.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: TEG
   name: guide-entry-teg
-  text: "/ServerInfo/Guidebook/Engineering/TEG.xml"
+  text: "/ServerInfo/Guidebook/Engineering/TEG.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: RTG
   name: guide-entry-rtg
-  text: "/ServerInfo/Guidebook/Engineering/RTG.xml"
+  text: "/ServerInfo/Guidebook/Engineering/RTG.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: PortableGenerator
   name: guide-entry-portable-generator
-  text: "/ServerInfo/Guidebook/Engineering/PortableGenerator.xml"
+  text: "/ServerInfo/Guidebook/Engineering/PortableGenerator.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: SolarPanels
   name: guide-entry-solarpanels
-  text: "/ServerInfo/Guidebook/Engineering/SolarPanels.xml"
+  text: "/ServerInfo/Guidebook/Engineering/SolarPanels.md" # WOLFGATE(Guidebook): Markdown page

@@ -1,5 +1,5 @@
 - type: guideEntry
   id: WGContracts
   name: guide-entry-wg-contracts
-  text: "/ServerInfo/_WG/Contracts/Guidebook/Contracts.xml"
+  text: "/ServerInfo/_WG/Contracts/Guidebook/Contracts.md"
   priority: 6

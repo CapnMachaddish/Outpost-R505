@@ -1,4 +1,4 @@
 - type: guideEntry
   id: Flight
   name: Flight
-  text: "/ServerInfo/_CE/Flight.xml"
+  text: "/ServerInfo/_CE/Flight.md" # WOLFGATE(Guidebook): Markdown page

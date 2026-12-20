@@ -407,8 +407,5 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Resources/Prototypes/Entities/Structures/Windows/window.yml`](../../../Resources/Prototypes/Entities/Structures/Windows/window.yml): material bullet impacts
 - [`Resources/Prototypes/Research/arsenal.yml`](../../../Resources/Prototypes/Research/arsenal.yml): Make energy gun craftable
 - [`Resources/Prototypes/SoundCollections/gun_impacts.yml`](../../../Resources/Prototypes/SoundCollections/gun_impacts.yml): Skyrat metal impacts
-- [`Resources/ServerInfo/_Mono/Guidebook/Specifications/ballistics.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Specifications/ballistics.xml): ship gunnery specs brought in line with the current weapons
-- [`Resources/ServerInfo/_Mono/Guidebook/Specifications/energy.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Specifications/energy.xml): ship gunnery specs brought in line with the current weapons
-- [`Resources/ServerInfo/_Mono/Guidebook/Specifications/missiles.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Specifications/missiles.xml): ship gunnery specs brought in line with the current weapons
 
 <!-- WOLFGATE-GENERATED END -->

@@ -2,7 +2,7 @@
 - type: guideEntry
   id: WGLorePyramid
   name: wg-lore-entry-pyramid
-  text: "/ServerInfo/_WG/Pyramid/Pyramid.xml"
+  text: "/ServerInfo/_WG/Pyramid/Pyramid.md"
   unease: 0.4
 
 - type: wgLoreLink

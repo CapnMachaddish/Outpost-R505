@@ -71,7 +71,7 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Underground/hollow.xml`](../../../Resources/ServerInfo/_WG/Underground/hollow.xml)
+- [`Resources/ServerInfo/_WG/Underground/hollow.md`](../../../Resources/ServerInfo/_WG/Underground/hollow.md)
 
 ## Non-modular edits
 

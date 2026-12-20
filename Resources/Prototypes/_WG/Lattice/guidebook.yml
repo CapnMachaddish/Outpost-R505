@@ -2,25 +2,25 @@
 - type: guideEntry
   id: WGLoreUnmooring
   name: wg-lore-entry-unmooring
-  text: "/ServerInfo/_WG/LoreBook/StarSystem/Unmooring.xml"
+  text: "/ServerInfo/_WG/LoreBook/StarSystem/Unmooring.md"
   unease: 0.3
 
 - type: guideEntry
   id: WGLoreLattice
   name: wg-lore-entry-lattice
-  text: "/ServerInfo/_WG/LoreBook/StarSystem/Lattice.xml"
+  text: "/ServerInfo/_WG/LoreBook/StarSystem/Lattice.md"
   unease: 0.2
 
 - type: guideEntry
   id: WGLoreChoir
   name: wg-lore-entry-choir
-  text: "/ServerInfo/_WG/LoreBook/Threats/Choir.xml"
+  text: "/ServerInfo/_WG/LoreBook/Threats/Choir.md"
   unease: 0.35
 
 - type: guideEntry
   id: WGLatticeGuide
   name: guide-entry-wg-lattice
-  text: "/ServerInfo/_WG/Lattice/Guidebook/Lattice.xml"
+  text: "/ServerInfo/_WG/Lattice/Guidebook/Lattice.md"
   priority: 9
   children:
   # Rests, rifts and the worlds behind them (Rests module).

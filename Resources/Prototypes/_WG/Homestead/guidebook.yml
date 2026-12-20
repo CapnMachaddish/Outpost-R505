@@ -2,7 +2,7 @@
 - type: guideEntry
   id: WGHomestead
   name: guide-entry-wg-homestead
-  text: "/ServerInfo/_WG/Homestead/Guidebook/Homestead.xml"
+  text: "/ServerInfo/_WG/Homestead/Guidebook/Homestead.md"
   priority: 11
   children:
   - WGCooking

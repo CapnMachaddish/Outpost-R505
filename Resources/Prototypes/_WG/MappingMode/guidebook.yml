@@ -1,7 +1,7 @@
 - type: guideEntry
   id: WGMappingGuide
   name: guide-entry-wg-mapping-guide
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.md"
   priority: 40
   children:
   - WGMappingGuideStart
@@ -21,64 +21,64 @@
 - type: guideEntry
   id: WGMappingGuideStart
   name: guide-entry-wg-mapping-guide-start
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.md"
 
 - type: guideEntry
   id: WGMappingGuideModes
   name: guide-entry-wg-mapping-guide-modes
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.md"
 
 - type: guideEntry
   id: WGMappingGuidePlacing
   name: guide-entry-wg-mapping-guide-placing
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Placing.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Placing.md"
 
 - type: guideEntry
   id: WGMappingGuideSelecting
   name: guide-entry-wg-mapping-guide-selecting
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Selecting.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Selecting.md"
 
 - type: guideEntry
   id: WGMappingGuideShapes
   name: guide-entry-wg-mapping-guide-shapes
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Shapes.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Shapes.md"
 
 - type: guideEntry
   id: WGMappingGuidePipes
   name: guide-entry-wg-mapping-guide-pipes
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Pipes.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Pipes.md"
 
 - type: guideEntry
   id: WGMappingGuideWiring
   name: guide-entry-wg-mapping-guide-wiring
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Wiring.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Wiring.md"
 
 - type: guideEntry
   id: WGMappingGuideZLevels
   name: guide-entry-wg-mapping-guide-zlevels
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.md"
 
 - type: guideEntry
   id: WGMappingGuideTemplates
   name: guide-entry-wg-mapping-guide-templates
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Templates.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Templates.md"
 
 - type: guideEntry
   id: WGMappingGuideSaving
   name: guide-entry-wg-mapping-guide-saving
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Saving.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Saving.md"
 
 - type: guideEntry
   id: WGMappingGuideTogether
   name: guide-entry-wg-mapping-guide-together
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Together.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Together.md"
 
 - type: guideEntry
   id: WGMappingGuideLimits
   name: guide-entry-wg-mapping-guide-limits
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Limits.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Limits.md"
 
 - type: guideEntry
   id: WGMappingGuideAdmins
   name: guide-entry-wg-mapping-guide-admins
-  text: "/ServerInfo/_WG/MappingMode/Guidebook/Admins.xml"
+  text: "/ServerInfo/_WG/MappingMode/Guidebook/Admins.md"

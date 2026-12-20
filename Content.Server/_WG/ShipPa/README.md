@@ -111,7 +111,7 @@ console panel), the client `ShipPaMeshSystem` (plays the ship's programme from r
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.xml`](../../../Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.xml)
+- [`Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.md`](../../../Resources/ServerInfo/_WG/ShipPa/Guidebook/Shipyard/ShipPa.md)
 
 ### Tools
 

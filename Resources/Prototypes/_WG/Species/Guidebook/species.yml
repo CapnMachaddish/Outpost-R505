@@ -1,34 +1,34 @@
 - type: guideEntry
   id: WGCanine
   name: species-name-canine
-  text: "/ServerInfo/_WG/Species/Guidebook/Mobs/Canine.xml"
+  text: "/ServerInfo/_WG/Species/Guidebook/Mobs/Canine.md"
 
 - type: guideEntry
   id: Felionoid
   name: species-name-felionoid
-  text: "/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.xml"
+  text: "/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md"
 
 - type: guideEntry
   id: Avali
   name: species-name-avali
-  text: "/ServerInfo/Guidebook/Mobs/Avali.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Avali.md"
 
 - type: guideEntry
   id: Skrell
   name: species-name-skrell
-  text: "/ServerInfo/Guidebook/Mobs/Skrell.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Skrell.md"
 
 - type: guideEntry
   id: Shadekin
   name: species-name-shadekin
-  text: "/ServerInfo/Guidebook/Mobs/Shadekin.xml"
+  text: "/ServerInfo/Guidebook/Mobs/Shadekin.md"
 
 - type: guideEntry
   id: Thaven
   name: species-name-thaven
-  text: "/ServerInfo/_Impstation/Guidebook/Mobs/Thaven.xml"
+  text: "/ServerInfo/_Impstation/Guidebook/Mobs/Thaven.md"
 
 - type: guideEntry
   id: Synth
   name: species-name-synth
-  text: "/ServerInfo/_HL/Guidebook/Mobs/Synth.xml"
+  text: "/ServerInfo/_HL/Guidebook/Mobs/Synth.md"

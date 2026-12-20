@@ -1,10 +1,10 @@
 - type: guideEntry
   id: WGRuleConflictFiveDeclaringWar
   name: guide-entry-wg-rule-conflict-five-declaring-war
-  text: "/ServerInfo/_WG/ColdWar/Guidebook/Rules/Conflict/Five_DeclaringWar.xml"
+  text: "/ServerInfo/_WG/ColdWar/Guidebook/Rules/Conflict/Five_DeclaringWar.md"
   ruleEntry: true
 
 - type: guideEntry
   id: WGPdvStandingOrders
   name: guide-entry-wg-pdv-standing-orders
-  text: "/ServerInfo/_WG/ColdWar/Guidebook/Factions/PDV_StandingOrders.xml"
+  text: "/ServerInfo/_WG/ColdWar/Guidebook/Factions/PDV_StandingOrders.md"

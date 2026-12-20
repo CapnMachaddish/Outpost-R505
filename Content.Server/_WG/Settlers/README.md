@@ -82,8 +82,8 @@ it opens.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Settlers/Guidebook/Games.xml`](../../../Resources/ServerInfo/_WG/Settlers/Guidebook/Games.xml)
-- [`Resources/ServerInfo/_WG/Settlers/Guidebook/Settlers.xml`](../../../Resources/ServerInfo/_WG/Settlers/Guidebook/Settlers.xml)
+- [`Resources/ServerInfo/_WG/Settlers/Guidebook/Games.md`](../../../Resources/ServerInfo/_WG/Settlers/Guidebook/Games.md)
+- [`Resources/ServerInfo/_WG/Settlers/Guidebook/Settlers.md`](../../../Resources/ServerInfo/_WG/Settlers/Guidebook/Settlers.md)
 
 ## Non-modular edits
 

@@ -520,7 +520,7 @@ open a breach. A carrier's band and Drift are on its `WGDriftComponent` in VV.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.xml`](../../../Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.xml)
+- [`Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.md`](../../../Resources/ServerInfo/_WG/Lattice/Guidebook/Lattice.md)
 
 ### Tools
 

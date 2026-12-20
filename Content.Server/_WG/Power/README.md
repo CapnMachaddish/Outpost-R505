@@ -56,7 +56,7 @@ Central's premium flatpack vendor sells an LAPC substation flatpack, `WGFlatpack
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Power/LargeApc.xml`](../../../Resources/ServerInfo/_WG/Power/LargeApc.xml)
+- [`Resources/ServerInfo/_WG/Power/LargeApc.md`](../../../Resources/ServerInfo/_WG/Power/LargeApc.md)
 
 ## Non-modular edits
 

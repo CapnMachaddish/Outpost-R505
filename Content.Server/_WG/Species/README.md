@@ -175,7 +175,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Species/Guidebook/Mobs/Canine.xml`](../../../Resources/ServerInfo/_WG/Species/Guidebook/Mobs/Canine.xml)
+- [`Resources/ServerInfo/_WG/Species/Guidebook/Mobs/Canine.md`](../../../Resources/ServerInfo/_WG/Species/Guidebook/Mobs/Canine.md)
 
 ## Non-modular edits
 
@@ -827,12 +827,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - was 4, more marking slots
   - tails are optional so players can go without one
 - [`Resources/Prototypes/Voice/speech_emotes.yml`](../../../Resources/Prototypes/Voice/speech_emotes.yml): was the default scream action icon; this is the open-mouthed face
-- [`Resources/ServerInfo/_HL/Guidebook/Mobs/Synth.xml`](../../../Resources/ServerInfo/_HL/Guidebook/Mobs/Synth.xml): ported from HardLight
-- [`Resources/ServerInfo/_Impstation/Guidebook/Mobs/Thaven.xml`](../../../Resources/ServerInfo/_Impstation/Guidebook/Mobs/Thaven.xml): ported from HardLight
-- [`Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.xml`](../../../Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.xml): ported from HardLight
-- [`Resources/ServerInfo/Guidebook/Mobs/_DV/Feroxi.xml`](../../../Resources/ServerInfo/Guidebook/Mobs/_DV/Feroxi.xml): Feroxi never get thirsty; removed the thirst, "Parched" suffocation and saline drawbacks
-- [`Resources/ServerInfo/Guidebook/Mobs/Shadekin.xml`](../../../Resources/ServerInfo/Guidebook/Mobs/Shadekin.xml): ported from HardLight
-- [`Resources/ServerInfo/Guidebook/Mobs/Skrell.xml`](../../../Resources/ServerInfo/Guidebook/Mobs/Skrell.xml): ported from HardLight
+- [`Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md`](../../../Resources/ServerInfo/_StarLight/Guidebook/Mobs/Felionoid.md): ported from HardLight
 - [`Resources/Textures/_Bubber/`](../../../Resources/Textures/_Bubber/): Bubberstation species and marking sprites, ported in
 - [`Resources/Textures/_CD/Mobs/`](../../../Resources/Textures/_CD/Mobs/): Cosmatic Drift mob sprites, ported in
 - [`Resources/Textures/_DV/Mobs/Customization/kitsune/`](../../../Resources/Textures/_DV/Mobs/Customization/kitsune/): Kitsune marking sprites, ported in

@@ -292,9 +292,9 @@ The wardrobe sprites and the seven hulls come from
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Asf/Guidebook/Factions/Asf.xml`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Factions/Asf.xml)
-- [`Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Revelation.xml`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Revelation.xml)
-- [`Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Surveyor.xml`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Surveyor.xml)
+- [`Resources/ServerInfo/_WG/Asf/Guidebook/Factions/Asf.md`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Factions/Asf.md)
+- [`Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Revelation.md`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Revelation.md)
+- [`Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Surveyor.md`](../../../Resources/ServerInfo/_WG/Asf/Guidebook/Shipyard/Surveyor.md)
 
 ## Non-modular edits
 

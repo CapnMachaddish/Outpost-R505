@@ -247,9 +247,6 @@ keyed triggers that make missiles explode at the end of their flight (here they 
   - wizden#43013 + #45168 xenoborg laser cannon sprite and blue beam, same damage
 - [`Resources/Prototypes/Entities/Structures/Walls/walls.yml`](../../../Resources/Prototypes/Entities/Structures/Walls/walls.yml): Banded blue resprite
 - [`Resources/Prototypes/Tiles/floors.yml`](../../../Resources/Prototypes/Tiles/floors.yml): Blue recolor of the wizden resprite.
-- [`Resources/ServerInfo/_Mono/Guidebook/Creatures/Xenoborgs.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Creatures/Xenoborgs.xml)
-  - shells and weapon modules cost crystals
-  - wizden upgrade modules
 - [`Resources/Textures/_Mono/Structures/Storage/Crates/xeno.rsi/`](../../../Resources/Textures/_Mono/Structures/Storage/Crates/xeno.rsi/): Xenoborg crate sprites, ported from Monolith
 - [`Resources/Textures/_Mono/Structures/Walls/xorgreinforced.rsi/`](../../../Resources/Textures/_Mono/Structures/Walls/xorgreinforced.rsi/): Xenoborg reinforced wall sprites, ported from Monolith
 - [`Resources/Textures/_Mono/Structures/Walls/xorgreinforced_Diag.rsi/`](../../../Resources/Textures/_Mono/Structures/Walls/xorgreinforced_Diag.rsi/): Xenoborg diagonal wall sprites, ported from Monolith

@@ -768,8 +768,8 @@ heat all gets out and a cool one's does not; and that both AstroVends sell it, p
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.xml)
-- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.xml)
+- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.md`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Medical/TreatingAMoyo.md)
+- [`Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.md`](../../../Resources/ServerInfo/_WG/Moyo/Guidebook/Mobs/Moyo.md)
 
 ### Tools
 

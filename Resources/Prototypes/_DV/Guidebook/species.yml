@@ -1,34 +1,34 @@
 - type: guideEntry
   id: Felinid
   name: species-name-felinid
-  text: "/ServerInfo/Guidebook/Mobs/_DV/Felinid.xml"
+  text: "/ServerInfo/Guidebook/Mobs/_DV/Felinid.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Harpy
   name: species-name-harpy
-  text: "/ServerInfo/Guidebook/Mobs/_DV/Harpy.xml"
+  text: "/ServerInfo/Guidebook/Mobs/_DV/Harpy.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Vulpkanin
   name: species-name-vulpkanin
-  text: "/ServerInfo/Guidebook/Mobs/_DV/Vulpkanin.xml"
+  text: "/ServerInfo/Guidebook/Mobs/_DV/Vulpkanin.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Oni
   name: species-name-oni
-  text: "/ServerInfo/Guidebook/Mobs/_DV/Oni.xml"
+  text: "/ServerInfo/Guidebook/Mobs/_DV/Oni.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Rodentia
   name: species-name-rodentia
-  text: "/ServerInfo/Guidebook/Mobs/_DV/Rodentia.xml"
+  text: "/ServerInfo/Guidebook/Mobs/_DV/Rodentia.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Chitinid
   name: species-name-chitinid
-  text: "/ServerInfo/Guidebook/Mobs/_DV/Chitinid.xml"
+  text: "/ServerInfo/Guidebook/Mobs/_DV/Chitinid.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: Feroxi
   name: species-name-feroxi
-  text: "/ServerInfo/Guidebook/Mobs/_DV/Feroxi.xml"
+  text: "/ServerInfo/Guidebook/Mobs/_DV/Feroxi.md" # WOLFGATE(Guidebook): Markdown page

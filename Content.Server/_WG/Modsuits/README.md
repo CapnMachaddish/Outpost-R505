@@ -203,7 +203,7 @@ module that grips the void like magboots grip a hull.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Modsuits/Guidebook/Modsuits.xml`](../../../Resources/ServerInfo/_WG/Modsuits/Guidebook/Modsuits.xml)
+- [`Resources/ServerInfo/_WG/Modsuits/Guidebook/Modsuits.md`](../../../Resources/ServerInfo/_WG/Modsuits/Guidebook/Modsuits.md)
 
 ## Non-modular edits
 

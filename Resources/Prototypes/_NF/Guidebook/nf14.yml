@@ -1,7 +1,7 @@
 - type: guideEntry
   id: NF14
   name: guide-entry-nf14
-  text: "/ServerInfo/_NF/Guidebook/NewFrontier14.xml"
+  text: "/ServerInfo/_NF/Guidebook/NewFrontier14.md" # WOLFGATE(Guidebook): Markdown page
   priority: -1
   children: # note: children may be in other files. When adding to this, update the priority of anything after.
   # WOLFGATE(Guidebook) START: these pages sit in New Player and the guidebook's Wolfgate sections
@@ -22,25 +22,25 @@
 - type: guideEntry
   id: Bank
   name: guide-entry-bank
-  text: "/ServerInfo/_NF/Guidebook/Bank.xml"
+  text: "/ServerInfo/_NF/Guidebook/Bank.md" # WOLFGATE(Guidebook): Markdown page
   priority: 0
 
 - type: guideEntry
   id: SafetyDepositBox
   name: guide-entry-safety-deposit-box
-  text: "/ServerInfo/_NF/Guidebook/SafetyDepositBox.xml"
+  text: "/ServerInfo/_NF/Guidebook/SafetyDepositBox.md" # WOLFGATE(Guidebook): Markdown page
   priority: 0
 
 - type: guideEntry
   id: Hiring
   name: guide-entry-hiring
-  text: "/ServerInfo/_NF/Guidebook/Hiring.xml"
+  text: "/ServerInfo/_NF/Guidebook/Hiring.md" # WOLFGATE(Guidebook): Markdown page
   priority: 1
 
 - type: guideEntry
   id: Piloting
   name: guide-entry-piloting
-  text: "/ServerInfo/_NF/Guidebook/Piloting.xml"
+  text: "/ServerInfo/_NF/Guidebook/Piloting.md" # WOLFGATE(Guidebook): Markdown page
   priority: 2
   # WOLFGATE(Planets): planet flight guide under piloting
   children:
@@ -49,11 +49,11 @@
 - type: guideEntry
   id: SectorTopology
   name: guide-entry-sector-topology
-  text: "/ServerInfo/_NF/Guidebook/SectorTopology.xml"
+  text: "/ServerInfo/_NF/Guidebook/SectorTopology.md" # WOLFGATE(Guidebook): Markdown page
   priority: 6
 
 - type: guideEntry
   id: CargoHauling
   name: guide-entry-cargo-hauling
-  text: "/ServerInfo/_NF/Guidebook/CargoHauling.xml"
+  text: "/ServerInfo/_NF/Guidebook/CargoHauling.md" # WOLFGATE(Guidebook): Markdown page
   priority: 6

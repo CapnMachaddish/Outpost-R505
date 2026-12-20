@@ -1,19 +1,19 @@
 - type: guideEntry
   id: WGWolfmedHealthBars
   name: guide-entry-wolfmed-health-bars
-  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/HealthBars.xml"
+  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/HealthBars.md"
 
 - type: guideEntry
   id: WGWounds
   name: guide-entry-wounds
-  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Wounds.xml"
+  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Wounds.md"
 
 - type: guideEntry
   id: WGWoundTreatment
   name: guide-entry-wound-treatment
-  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/WoundTreatment.xml"
+  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/WoundTreatment.md"
 
 - type: guideEntry
   id: WGWolfmedAutodoc
   name: guide-entry-wolfmed-autodoc
-  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Autodoc.xml"
+  text: "/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Autodoc.md"

@@ -3,12 +3,12 @@
 # - type: guideEntry
 #   id: SpaceLaw
 #   name: guide-entry-rules-space-law
-#   text: "/ServerInfo/Guidebook/ServerRules/SpaceLaw/SpaceLaw.xml"
+#   text: "/ServerInfo/Guidebook/ServerRules/SpaceLaw/SpaceLaw.md" # WOLFGATE(Guidebook): Markdown page
 #   children:
 #   - SpaceLawCrimeList
 
 # - type: guideEntry
 #   id: SpaceLawCrimeList
 #   name: guide-entry-rules-sl-crime-list
-#   text: "/ServerInfo/Guidebook/ServerRules/SpaceLaw/SLCrimeList.xml"
+#   text: "/ServerInfo/Guidebook/ServerRules/SpaceLaw/SLCrimeList.md" # WOLFGATE(Guidebook): Markdown page
 # End Frontier

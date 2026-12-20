@@ -609,7 +609,7 @@ the carrier. The client joins the two through `WGContractInbox`.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Contracts/Guidebook/Contracts.xml`](../../../Resources/ServerInfo/_WG/Contracts/Guidebook/Contracts.xml)
+- [`Resources/ServerInfo/_WG/Contracts/Guidebook/Contracts.md`](../../../Resources/ServerInfo/_WG/Contracts/Guidebook/Contracts.md)
 
 ### Docs
 

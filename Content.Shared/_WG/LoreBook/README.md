@@ -79,28 +79,28 @@ in the upstream `_Mono` lore, factions and star system pages.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Accord.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Accord.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Ads.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Ads.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Civilians.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Civilians.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Judges.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Judges.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Prince.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Prince.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Reavers.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Reavers.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Reinforcements.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Reinforcements.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Factions/Sultan.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Sultan.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Forbidden.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Forbidden.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Guidebook/Factions.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Guidebook/Factions.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Guidebook/LoreBook.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Guidebook/LoreBook.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/PresentDay.xml`](../../../Resources/ServerInfo/_WG/LoreBook/PresentDay.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Carcinoma.xml`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Carcinoma.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Collapse.xml`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Collapse.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Crocus.xml`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Crocus.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Lattice.xml`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Lattice.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Unmooring.xml`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Unmooring.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Threats/Chimera.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Chimera.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Threats/Choir.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Choir.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Threats/Monolith.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Monolith.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Threats/Threats.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Threats.xml)
-- [`Resources/ServerInfo/_WG/LoreBook/Threats/Xenonids.xml`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Xenonids.xml)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Accord.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Accord.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Ads.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Ads.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Civilians.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Civilians.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Judges.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Judges.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Prince.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Prince.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Reavers.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Reavers.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Reinforcements.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Reinforcements.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Factions/Sultan.md`](../../../Resources/ServerInfo/_WG/LoreBook/Factions/Sultan.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Forbidden.md`](../../../Resources/ServerInfo/_WG/LoreBook/Forbidden.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Guidebook/Factions.md`](../../../Resources/ServerInfo/_WG/LoreBook/Guidebook/Factions.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Guidebook/LoreBook.md`](../../../Resources/ServerInfo/_WG/LoreBook/Guidebook/LoreBook.md)
+- [`Resources/ServerInfo/_WG/LoreBook/PresentDay.md`](../../../Resources/ServerInfo/_WG/LoreBook/PresentDay.md)
+- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Carcinoma.md`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Carcinoma.md)
+- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Collapse.md`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Collapse.md)
+- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Crocus.md`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Crocus.md)
+- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Lattice.md`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Lattice.md)
+- [`Resources/ServerInfo/_WG/LoreBook/StarSystem/Unmooring.md`](../../../Resources/ServerInfo/_WG/LoreBook/StarSystem/Unmooring.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Threats/Chimera.md`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Chimera.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Threats/Choir.md`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Choir.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Threats/Monolith.md`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Monolith.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Threats/Threats.md`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Threats.md)
+- [`Resources/ServerInfo/_WG/LoreBook/Threats/Xenonids.md`](../../../Resources/ServerInfo/_WG/LoreBook/Threats/Xenonids.md)
 
 ### Tools
 
@@ -170,43 +170,6 @@ in the upstream `_Mono` lore, factions and star system pages.
 - [`Resources/Prototypes/Entities/Clothing/Ears/headsets.yml`](../../../Resources/Prototypes/Entities/Clothing/Ears/headsets.yml): the UN name; was "Trans-Solar Federation"
 - [`Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/Computers/computers.yml): the UN name; was "Trans-Solarian Federation"
 - [`Resources/Prototypes/Entities/Structures/Wallmounts/Signs/posters.yml`](../../../Resources/Prototypes/Entities/Structures/Wallmounts/Signs/posters.yml): the UN name; was "Trans-Solar Federation"
-- [`Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml): point new players at the lore book
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/caelestinus.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/caelestinus.xml): Caelestinus as the Round Table's hub, and the Bench as the fleet's jurists; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/mmc.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/mmc.xml)
-  - grammar and spelling
-  - Mieyo built the Halcyon
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/PDV.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/PDV.xml): the Vanguard as the sector's locals, under the Sultan's peace; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC.xml): the marines as the last fleet of a vanished United Nations; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Brigade.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Brigade.xml): the 21st Brigade, the Halcyon, the lost Mandate and the last patrols; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Culture.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Culture.xml): Earth after the Day of Ash, as its marines remember it; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_SOP.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/TSFMC_SOP.xml)
-  - the fleet's new name; was "Trans-Solarian Federation"
-  - Reavers and the sector's threats; was "from the PDV and rogue elements"
-  - Reavers, not the PDV; was "hiding from PDV and pirates than from TSF"
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/underground.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/underground.xml): the United Nations, and the Round Table's trade gone illegal; was "the Trans-Solarian Federation"
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/USSP.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/USSP.xml): the Union's home on Vetrograd, without the civil war; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.xml): the Union as the sector's first traders, and the Requisition in place of the civil war; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Factions/viper_group.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/viper_group.xml): the Vipers as the living half of the battle group that armed the Dynasty; the earlier text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Lore/Primer.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Lore/Primer.xml): the opening page, rewritten for the Collapse, the Lattice and the Bench; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Lore/Timeline.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Lore/Timeline.xml): the history in order of arrival: the Phaethon, the Round Table, the UN fleet, the Collapse and the Accord; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml): the primer is in the lore book; was a textlink
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Aerumna.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Aerumna.xml)
-  - spelling
-  - Aerumna is the xenonid homeworld since the biomass died back
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Asclepiu.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Asclepiu.xml)
-  - spelling
-  - Verda's present-day wildlife and its city
-  - a restricted stretch of Verda's forest
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Colossus.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Colossus.xml): the star system page, before and after the Collapse; the upstream text is kept in the comment below
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Fervidus.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Fervidus.xml)
-  - spelling
-  - Fervidus's present-day wildlife after the Collapse
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Kyphrus.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Kyphrus.xml)
-  - Nanotrasen is a footnote now; was "first scouted by Nanotrasen"
-  - Nanotrasen is a footnote now; was "why Nanotrasen never attempted"
-  - Kyphrus has since collapsed into a black hole
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Merak.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Merak.xml): Merak's present-day wildlife after the Collapse
-- [`Resources/ServerInfo/_Mono/Guidebook/StarSystem/Thrascias.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/StarSystem/Thrascias.xml): Thrascias's surface after the Collapse
-- [`Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml`](../../../Resources/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml): smuggled money feeds the Reavers
+- [`Resources/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.md`](../../../Resources/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.md): the Union as the sector's first traders, and the Requisition in place of the civil war; the upstream text is kept in the comment below
 
 <!-- WOLFGATE-GENERATED END -->

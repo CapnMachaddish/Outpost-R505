@@ -1321,10 +1321,10 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Remade/Guidebook/Ending.xml`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Ending.xml)
-- [`Resources/ServerInfo/_WG/Remade/Guidebook/Fighting.xml`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Fighting.xml)
-- [`Resources/ServerInfo/_WG/Remade/Guidebook/Monolith.xml`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Monolith.xml)
-- [`Resources/ServerInfo/_WG/Remade/Guidebook/Remade.xml`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Remade.xml)
+- [`Resources/ServerInfo/_WG/Remade/Guidebook/Ending.md`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Ending.md)
+- [`Resources/ServerInfo/_WG/Remade/Guidebook/Fighting.md`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Fighting.md)
+- [`Resources/ServerInfo/_WG/Remade/Guidebook/Monolith.md`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Monolith.md)
+- [`Resources/ServerInfo/_WG/Remade/Guidebook/Remade.md`](../../../Resources/ServerInfo/_WG/Remade/Guidebook/Remade.md)
 
 ### Tools
 

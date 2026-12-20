@@ -71,7 +71,7 @@ and its answer lies where it was (`WGLostWorldsScrapAnswer*`: never found any ot
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/LostWorlds/LostWorlds.xml`](../../../Resources/ServerInfo/_WG/LostWorlds/LostWorlds.xml)
+- [`Resources/ServerInfo/_WG/LostWorlds/LostWorlds.md`](../../../Resources/ServerInfo/_WG/LostWorlds/LostWorlds.md)
 
 ## Non-modular edits
 

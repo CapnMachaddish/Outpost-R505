@@ -1,4 +1,5 @@
 #nullable enable
+using Content.Shared._WG.Guidebook.Markdown;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Tests._WG.Wolfmed;
@@ -144,8 +145,8 @@ public sealed class WGFeedbackBatch1125Test : WolfmedGameTest
     {
         await Server.WaitAssertion(() =>
         {
-            var page = Server.ResolveDependency<IResourceManager>()
-                .ContentFileReadText(new ResPath("/ServerInfo/_WG/Bench/Guidebook/CommonWrit.xml")).ReadToEnd();
+            var page = WGGuidePageSource.Read(Server.ResolveDependency<IResourceManager>(),
+                new ResPath("/ServerInfo/_WG/Bench/Guidebook/CommonWrit.md"));
             var loc = Server.ResolveDependency<ILocalizationManager>();
             Assert.Multiple(() =>
             {

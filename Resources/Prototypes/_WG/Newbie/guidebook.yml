@@ -1,5 +1,5 @@
 - type: guideEntry
   id: WGRuleConflictSixNewPlayers
   name: guide-entry-wg-rule-conflict-six-new-players
-  text: "/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.xml"
+  text: "/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.md"
   ruleEntry: true

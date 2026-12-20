@@ -1,7 +1,7 @@
 - type: guideEntry
   id: Expeditions
   name: guide-entry-expeditions
-  text: "/ServerInfo/_NF/Guidebook/Expeditions.xml"
+  text: "/ServerInfo/_NF/Guidebook/Expeditions.md" # WOLFGATE(Guidebook): Markdown page
   priority: 5
   children:
   - MobsExpeditionGuideAberrantFlesh
@@ -19,54 +19,54 @@
 - type: guideEntry
   id: MobsExpeditionGuideAberrantFlesh
   name: guide-entry-expedition-aberrant-flesh
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/aberrant_flesh.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/aberrant_flesh.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideArgocytes
   name: guide-entry-expedition-argocytes
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/argocytes.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/argocytes.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideBloodCult
   name: guide-entry-expedition-blood-cultists
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/blood_cultists.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/blood_cultists.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideCarps
   name: guide-entry-expedition-carps
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/carps.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/carps.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideDinosaurs
   name: guide-entry-expedition-dinosaurs
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/dinosaurs.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/dinosaurs.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideExplorers
   name: guide-entry-expedition-explorers
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/explorers.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/explorers.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideMercenaries
   name: guide-entry-expedition-mercenaries
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/mercenaries.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/mercenaries.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideGangers
   name: guide-entry-expedition-gangers
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/punk_gangers.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/punk_gangers.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideSilicons
   name: guide-entry-expedition-silicons
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/rogue_silicons.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/rogue_silicons.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideSyndicate
   name: guide-entry-expedition-syndicate-naval-forces
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/syndicate.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/syndicate.md" # WOLFGATE(Guidebook): Markdown page
 
 - type: guideEntry
   id: MobsExpeditionGuideXenos
   name: guide-entry-expedition-xenos
-  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/xenos.xml"
+  text: "/ServerInfo/_NF/Guidebook/MobsHostileExpedition/xenos.md" # WOLFGATE(Guidebook): Markdown page

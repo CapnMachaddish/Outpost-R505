@@ -179,7 +179,7 @@ these names; the blood reagents keep their own.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/BloodChemistry/BloodChemistry.xml`](../../../Resources/ServerInfo/_WG/BloodChemistry/BloodChemistry.xml)
+- [`Resources/ServerInfo/_WG/BloodChemistry/BloodChemistry.md`](../../../Resources/ServerInfo/_WG/BloodChemistry/BloodChemistry.md)
 
 ## Non-modular edits
 
@@ -234,6 +234,5 @@ these names; the blood reagents keep their own.
   - liquid nitrogen doesn't chill the bodies it restores
   - nitrogen restores the blood chemistries that name it; in Poison so it isn't cleared faster
 - [`Resources/Prototypes/Stacks/medical_stacks.yml`](../../../Resources/Prototypes/Stacks/medical_stacks.yml): the universal globin pack, its name and its magenta icon
-- [`Resources/ServerInfo/Guidebook/Medical/MedicalDoctor.xml`](../../../Resources/ServerInfo/Guidebook/Medical/MedicalDoctor.xml): the blood pack is the universal globin pack
 
 <!-- WOLFGATE-GENERATED END -->

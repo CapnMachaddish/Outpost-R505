@@ -30,10 +30,10 @@ Foraging on planets (`WGForagingSystem`). Every minute each planet world with pl
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Foraging/Guidebook/Foraging.xml`](../../../Resources/ServerInfo/_WG/Foraging/Guidebook/Foraging.xml)
+- [`Resources/ServerInfo/_WG/Foraging/Guidebook/Foraging.md`](../../../Resources/ServerInfo/_WG/Foraging/Guidebook/Foraging.md)
 
 ## Non-modular edits
 
-- [`Resources/ServerInfo/Guidebook/Service/Botany.xml`](../../../Resources/ServerInfo/Guidebook/Service/Botany.xml): link the foraging guide
+None.
 
 <!-- WOLFGATE-GENERATED END -->

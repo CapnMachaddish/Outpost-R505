@@ -4,4 +4,4 @@
 - type: guideEntry
   id: WGBloodChemistry
   name: guide-entry-wg-blood-chemistry
-  text: "/ServerInfo/_WG/BloodChemistry/BloodChemistry.xml"
+  text: "/ServerInfo/_WG/BloodChemistry/BloodChemistry.md"

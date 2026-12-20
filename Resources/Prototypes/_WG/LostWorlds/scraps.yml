@@ -30,7 +30,7 @@
 - type: guideEntry
   id: WGLoreLostWorlds
   name: wg-lore-entry-lost-worlds
-  text: "/ServerInfo/_WG/LostWorlds/LostWorlds.xml"
+  text: "/ServerInfo/_WG/LostWorlds/LostWorlds.md"
   unease: 0.2
 
 - type: wgLoreLink

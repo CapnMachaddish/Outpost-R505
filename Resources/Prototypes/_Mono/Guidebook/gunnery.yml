@@ -1,7 +1,7 @@
 - type: guideEntry
   id: WeaponsSystems
   name: guide-entry-gunnery
-  text: "/ServerInfo/_Mono/Guidebook/ShipCombat.xml"
+  text: "/ServerInfo/_Mono/Guidebook/ShipCombat.md" # WOLFGATE(Guidebook): Markdown page
   priority: 7
   children:
   - BallisticsTable
@@ -11,19 +11,19 @@
 - type: guideEntry
   id: BallisticsTable
   name: guide-entry-ballistics
-  text: "/ServerInfo/_Mono/Guidebook/Specifications/ballistics.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Specifications/ballistics.md" # WOLFGATE(Guidebook): Markdown page
   priority: 1
 
 - type: guideEntry
   id: EnergyTable
   name: guide-entry-energy
   autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
-  text: "/ServerInfo/_Mono/Guidebook/Specifications/energy.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Specifications/energy.md" # WOLFGATE(Guidebook): Markdown page
   priority: 2
 
 - type: guideEntry
   id: MissilesTable
   name: guide-entry-missiles
-  text: "/ServerInfo/_Mono/Guidebook/Specifications/missiles.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Specifications/missiles.md" # WOLFGATE(Guidebook): Markdown page
   priority: 3
 

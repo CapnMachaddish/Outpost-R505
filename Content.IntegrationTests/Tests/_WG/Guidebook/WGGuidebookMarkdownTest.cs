@@ -51,7 +51,6 @@ public sealed class WGGuidebookMarkdownTest
     }
 
     [Test]
-    [Ignore("enabled when the pages are converted")]
     public async Task NoXmlPagesRemain()
     {
         await using var pair = await PoolManager.GetServerClient();

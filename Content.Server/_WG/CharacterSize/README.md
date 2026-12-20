@@ -131,7 +131,7 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/CharacterSize/CharacterSize.xml`](../../../Resources/ServerInfo/_WG/CharacterSize/CharacterSize.xml)
+- [`Resources/ServerInfo/_WG/CharacterSize/CharacterSize.md`](../../../Resources/ServerInfo/_WG/CharacterSize/CharacterSize.md)
 
 ### Tools
 

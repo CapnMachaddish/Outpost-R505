@@ -3,4 +3,4 @@
 - type: guideEntry
   id: WGSynthsAndYou
   name: guide-entry-synths-and-you
-  text: "/ServerInfo/_WG/Synthetics/SynthsAndYou.xml"
+  text: "/ServerInfo/_WG/Synthetics/SynthsAndYou.md"

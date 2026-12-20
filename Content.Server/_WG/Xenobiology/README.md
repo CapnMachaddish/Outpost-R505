@@ -155,7 +155,7 @@ feeding and the hull limit.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.xml`](../../../Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.xml)
+- [`Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.md`](../../../Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.md)
 
 ## Non-modular edits
 

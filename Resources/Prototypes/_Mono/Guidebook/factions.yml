@@ -1,7 +1,7 @@
 - type: guideEntry
   id: Factions
   name: Factions
-  text: "/ServerInfo/_Mono/Guidebook/Factions/factions.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/factions.md" # WOLFGATE(Guidebook): Markdown page
   priority: 1
   lore: true # WOLFGATE(LoreBook): the faction pages moved to the lore book
   children:
@@ -21,7 +21,7 @@
 - type: guideEntry
   id: TSFMC_Entry
   name: TSFMC
-  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC.md" # WOLFGATE(Guidebook): Markdown page
   priority: 2
   children:
   # WOLFGATE(LoreBook): smuggling is a duty guide, kept in the guidebook under WGFactionsGuide
@@ -34,7 +34,7 @@
 - type: guideEntry
   id: PDV_Entry
   name: PDV
-  text: "/ServerInfo/_Mono/Guidebook/Factions/PDV.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/PDV.md" # WOLFGATE(Guidebook): Markdown page
   priority: 3
   # WOLFGATE(ColdWar) START: the Vanguard's standing orders page
   children:
@@ -45,25 +45,25 @@
 - type: guideEntry
   id: Smuggling
   name: Smuggling
-  text: "/ServerInfo/_NF/Guidebook/NFSD/Smuggling.xml"
+  text: "/ServerInfo/_NF/Guidebook/NFSD/Smuggling.md" # WOLFGATE(Guidebook): Markdown page
   priority: 4
 
 - type: guideEntry
   id: Defusal
   name: Defusal
-  text: "/ServerInfo/Guidebook/Security/Defusal.xml"
+  text: "/ServerInfo/Guidebook/Security/Defusal.md" # WOLFGATE(Guidebook): Markdown page
   priority: 5
 
 - type: guideEntry
   id: TSFMC_SOP
   name: S.O.P.
-  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_SOP.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_SOP.md" # WOLFGATE(Guidebook): Markdown page
   priority: 0
 
 - type: guideEntry
   id: TSFMC_org
   name: Structure
-  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_org.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_org.md" # WOLFGATE(Guidebook): Markdown page
   priority: 3
   children:
   - TSFMC_Brigade
@@ -72,25 +72,25 @@
 - type: guideEntry
   id: TSFMC_Brigade
   name: 21st Brigade
-  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Brigade.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Brigade.md" # WOLFGATE(Guidebook): Markdown page
   priority: 0
 
 - type: guideEntry
   id: TSFMC_Ranks
   name: Ranks
-  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Ranks.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Ranks.md" # WOLFGATE(Guidebook): Markdown page
   priority: 0
 
 - type: guideEntry
   id: TSFMC_Culture
   name: Culture
-  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Culture.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/TSFMC_Culture.md" # WOLFGATE(Guidebook): Markdown page
   priority: 0
 
 - type: guideEntry
   id: USSP_Entry
   name: USSP
-  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP_Remnants.md" # WOLFGATE(Guidebook): Markdown page
   priority: 7
   children:
   - USSP_SoP
@@ -99,31 +99,31 @@
 - type: guideEntry
   id: USSP_SoP
   name: S.O.P
-  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP_SOP.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP_SOP.md" # WOLFGATE(Guidebook): Markdown page
   priority: 8
 
 - type: guideEntry
   id: USSP_Overview
   name: Union of Soviet Socialist Planets
-  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/USSP.md" # WOLFGATE(Guidebook): Markdown page
   priority: 9
 
 - type: guideEntry
   id: Viper_Group
   name: The Viper Group
-  text: "/ServerInfo/_Mono/Guidebook/Factions/viper_group.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/viper_group.md" # WOLFGATE(Guidebook): Markdown page
   priority: 11
 
 - type: guideEntry
   id: MMC
   name: Mieyo Manufacturing Concern
-  text: "/ServerInfo/_Mono/Guidebook/Factions/mmc.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/mmc.md" # WOLFGATE(Guidebook): Markdown page
   priority: 12
 
 - type: guideEntry
   id: Caelestinus
   name: Caelestinus
-  text: "/ServerInfo/_Mono/Guidebook/Factions/caelestinus.xml"
+  text: "/ServerInfo/_Mono/Guidebook/Factions/caelestinus.md" # WOLFGATE(Guidebook): Markdown page
   priority: 4
   # WOLFGATE(LoreBook) START: the station's judges
   children:
@@ -138,6 +138,6 @@
 #   name: Underground Black Market
 #   text: "/ServerInfo/_Mono/Guidebook/Factions/underground.xml"
   name: The Filthy Grail
-  text: "/ServerInfo/_WG/Underground/hollow.xml"
+  text: "/ServerInfo/_WG/Underground/hollow.md"
 # WOLFGATE END
   priority: 13

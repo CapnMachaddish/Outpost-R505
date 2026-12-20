@@ -208,7 +208,7 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/BioAugments/BlackGoo.xml`](../../../Resources/ServerInfo/_WG/BioAugments/BlackGoo.xml)
+- [`Resources/ServerInfo/_WG/BioAugments/BlackGoo.md`](../../../Resources/ServerInfo/_WG/BioAugments/BlackGoo.md)
 
 ### Tools
 

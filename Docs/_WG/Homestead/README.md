@@ -19,7 +19,7 @@ this module holds only the entry, its landing page and its name. The Chef and Bo
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Homestead/Guidebook/Homestead.xml`](../../../Resources/ServerInfo/_WG/Homestead/Guidebook/Homestead.xml)
+- [`Resources/ServerInfo/_WG/Homestead/Guidebook/Homestead.md`](../../../Resources/ServerInfo/_WG/Homestead/Guidebook/Homestead.md)
 
 ## Non-modular edits
 

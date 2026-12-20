@@ -694,20 +694,20 @@ requests are handled in MappingTools (`MappingToolsSystem.Links.cs`). Cvars are 
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.xml)
-- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.xml`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.xml)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Admins.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/BuildModes.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/GettingStarted.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Limits.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Pipes.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Placing.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Saving.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Selecting.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Shapes.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Templates.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Together.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/Wiring.md)
+- [`Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.md`](../../../Resources/ServerInfo/_WG/MappingMode/Guidebook/ZLevels.md)
 
 ### Docs
 

@@ -2,7 +2,7 @@
   id: References
   name: guide-entry-references
   priority: 30
-  text: "/ServerInfo/Guidebook/References.xml"
+  text: "/ServerInfo/Guidebook/References.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Chemicals
   - Drinks
@@ -19,13 +19,13 @@
 - type: guideEntry
   id: Drinks
   name: guide-entry-drinks
-  text: "/ServerInfo/Guidebook/ReferenceTables/Drinks.xml"
+  text: "/ServerInfo/Guidebook/ReferenceTables/Drinks.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: FoodRecipes
   name: guide-entry-foodrecipes
-  text: "/ServerInfo/Guidebook/Service/FoodRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/FoodRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
   children:
   - PizzaRecipes
@@ -47,96 +47,96 @@
 - type: guideEntry
   id: PizzaRecipes
   name: guide-entry-pizza-recipes
-  text: "/ServerInfo/Guidebook/Service/PizzaRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/PizzaRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: SavoryRecipes
   name: guide-entry-savory-recipes
-  text: "/ServerInfo/Guidebook/Service/SavoryRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/SavoryRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: BreadRecipes
   name: guide-entry-bread-recipes
-  text: "/ServerInfo/Guidebook/Service/BreadRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/BreadRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: BreakfastRecipes
   name: guide-entry-breakfast-recipes
-  text: "/ServerInfo/Guidebook/Service/BreakfastRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/BreakfastRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: MothRecipes
   name: guide-entry-moth-recipes
-  text: "/ServerInfo/Guidebook/Service/MothRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/MothRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: PastaRecipes
   name: guide-entry-pasta-recipes
-  text: "/ServerInfo/Guidebook/Service/PastaRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/PastaRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: DessertRecipes
   name: guide-entry-dessert-recipes
-  text: "/ServerInfo/Guidebook/Service/DessertRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/DessertRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: SoupRecipes
   name: guide-entry-soup-recipes
-  text: "/ServerInfo/Guidebook/Service/SoupRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/SoupRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: PieRecipes
   name: guide-entry-pie-recipes
-  text: "/ServerInfo/Guidebook/Service/PieRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/PieRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: BarsAndCookiesRecipes
   name: guide-entry-barsandcookies-recipes
-  text: "/ServerInfo/Guidebook/Service/BarsAndCookiesRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/BarsAndCookiesRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: CakeRecipes
   name: guide-entry-cake-recipes
-  text: "/ServerInfo/Guidebook/Service/CakeRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/CakeRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: SaladRecipes
   name: guide-entry-salad-recipes
-  text: "/ServerInfo/Guidebook/Service/SaladRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/SaladRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: OtherRecipes
   name: guide-entry-other-recipes
   autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
-  text: "/ServerInfo/Guidebook/Service/OtherRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/OtherRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: MedicinalRecipes
   name: guide-entry-medicinal-recipes
-  text: "/ServerInfo/Guidebook/Service/MedicinalRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/MedicinalRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: SecretRecipes
   name: guide-entry-secret-recipes
-  text: "/ServerInfo/Guidebook/Service/SecretRecipes.xml"
+  text: "/ServerInfo/Guidebook/Service/SecretRecipes.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Writing
   name: guide-entry-writing
   autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
-  text: "/ServerInfo/Guidebook/Writing.xml"
+  text: "/ServerInfo/Guidebook/Writing.md" # WOLFGATE(Guidebook): Markdown page

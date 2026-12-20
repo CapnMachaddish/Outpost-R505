@@ -75,7 +75,7 @@ the icon. `Tools/_WG/Newbie/gen_newbie_icon.py` draws the plate.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.xml`](../../../Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.xml)
+- [`Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.md`](../../../Resources/ServerInfo/_WG/Newbie/Guidebook/Rules/Conflict/Six_NewPlayers.md)
 
 ### Tools
 
@@ -91,6 +91,5 @@ the icon. `Tools/_WG/Newbie/gen_newbie_icon.py` draws the plate.
 - [`Content.Shared/Shuttles/Systems/SharedShuttleSystem.IFF.cs`](../../../Content.Shared/Shuttles/Systems/SharedShuttleSystem.IFF.cs): tag a new player's ship
 - [`Resources/Prototypes/_Mono/Guidebook/rules.yml`](../../../Resources/Prototypes/_Mono/Guidebook/rules.yml)
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml): it makes them a kill target, which the newbie rules forbid
-- [`Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/Rules/MonolithRuleset.xml): the new player rule
 
 <!-- WOLFGATE-GENERATED END -->

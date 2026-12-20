@@ -1,0 +1,16 @@
+# Roleplay Rule 1
+## Do not break character.
+
+- Consistently adhere to the established setting in your character's name, background, and mannerisms.
+
+- Ensure your character's behavior aligns with the context and their species or current state of being.
+
+- Borgs breaking their laws falls under this rule.
+
+- Spamming emotes repeatedly to the point emotes flood chats is considered a rulebreak under this rule.
+-- Even if it doesn't flood chats, you may be requested to stop.
+
+- Avoid using netspeak or shortened versions of words that are common in text. Words like "BRB" "RQ" "LOL" "LMFAO" are considered rulebreaks.
+
+- [color=#d93c3c]Outright refusal or lack of intent to roleplay or interact with others is a violation of this rule.[/color]
+

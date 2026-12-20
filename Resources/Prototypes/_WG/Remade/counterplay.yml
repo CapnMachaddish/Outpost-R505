@@ -199,7 +199,7 @@
 - type: guideEntry
   id: WGRemadeGuide
   name: guide-entry-wg-remade
-  text: "/ServerInfo/_WG/Remade/Guidebook/Remade.xml"
+  text: "/ServerInfo/_WG/Remade/Guidebook/Remade.md"
   priority: 8
   children:
   - WGRemadeMonolith
@@ -209,17 +209,17 @@
 - type: guideEntry
   id: WGRemadeMonolith
   name: guide-entry-wg-remade-monolith
-  text: "/ServerInfo/_WG/Remade/Guidebook/Monolith.xml"
+  text: "/ServerInfo/_WG/Remade/Guidebook/Monolith.md"
   priority: 0
 
 - type: guideEntry
   id: WGRemadeFighting
   name: guide-entry-wg-remade-fighting
-  text: "/ServerInfo/_WG/Remade/Guidebook/Fighting.xml"
+  text: "/ServerInfo/_WG/Remade/Guidebook/Fighting.md"
   priority: 1
 
 - type: guideEntry
   id: WGRemadeEnding
   name: guide-entry-wg-remade-ending
-  text: "/ServerInfo/_WG/Remade/Guidebook/Ending.xml"
+  text: "/ServerInfo/_WG/Remade/Guidebook/Ending.md"
   priority: 2

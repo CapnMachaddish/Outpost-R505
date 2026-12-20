@@ -167,7 +167,7 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.xml`](../../../Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.xml)
+- [`Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.md`](../../../Resources/ServerInfo/_WG/AdsIncursion/Guidebook/Ads.md)
 
 ### Docs
 

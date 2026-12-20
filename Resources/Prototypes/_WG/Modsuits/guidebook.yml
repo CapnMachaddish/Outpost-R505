@@ -3,5 +3,5 @@
 - type: guideEntry
   id: WGModsuits
   name: guide-entry-wg-modsuits
-  text: "/ServerInfo/_WG/Modsuits/Guidebook/Modsuits.xml"
+  text: "/ServerInfo/_WG/Modsuits/Guidebook/Modsuits.md"
   priority: 2

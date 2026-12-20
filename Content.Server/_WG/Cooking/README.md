@@ -200,17 +200,17 @@ the script back in line first.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/Brewing.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/Brewing.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/Cooking.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/Cooking.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/Recipes.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/Recipes.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBreads.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBreads.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBrews.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBrews.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesClassics.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesClassics.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesOdds.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesOdds.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSavory.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSavory.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoups.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoups.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoupsPasta.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoupsPasta.xml)
-- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSweets.xml`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSweets.xml)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/Brewing.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/Brewing.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/Cooking.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/Cooking.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/Recipes.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/Recipes.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBreads.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBreads.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBrews.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesBrews.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesClassics.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesClassics.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesOdds.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesOdds.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSavory.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSavory.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoups.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoups.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoupsPasta.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSoupsPasta.md)
+- [`Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSweets.md`](../../../Resources/ServerInfo/_WG/Cooking/Guidebook/RecipesSweets.md)
 
 ### Tools
 
@@ -249,9 +249,5 @@ the script back in line first.
   - taken apart, the microwave drops what was in its oven
   - a faster oven-only hearth like its parent; it alone bakes its secret recipes
 - [`Resources/Prototypes/Recipes/Reactions/drinks.yml`](../../../Resources/Prototypes/Recipes/Reactions/drinks.yml): tea powder brews only in a kettle on a hob
-- [`Resources/ServerInfo/Guidebook/Service/Chef.xml`](../../../Resources/ServerInfo/Guidebook/Service/Chef.xml)
-  - the food recipe link opens our recipe pages, which show how the hearth cooks each dish Upstream: [textlink="Click here to see a list of food recipes." link="FoodRecipes"]
-  - link the hands-on cooking guide
-  - dishes are put together on a prep board and cooked on a hearth Upstream: - Check the Wiki (or Food Recipes) guidebook for things you can make, and put all the listed ingredients into a microwave to cook it into a meal.
 
 <!-- WOLFGATE-GENERATED END -->

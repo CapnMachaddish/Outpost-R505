@@ -1,7 +1,7 @@
 - type: guideEntry
   id: Chemicals
   name: guide-entry-chemicals
-  text: "/ServerInfo/Guidebook/Chemicals.xml"
+  text: "/ServerInfo/Guidebook/Chemicals.md" # WOLFGATE(Guidebook): Markdown page
   children:
   - Elements
   - Medicine
@@ -18,55 +18,55 @@
 - type: guideEntry
   id: Elements
   name: guide-entry-elements
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Elements.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Elements.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Narcotics
   name: guide-entry-narcotics
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Narcotics.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Narcotics.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Pyrotechnic
   name: guide-entry-pyrotechnics
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Pyrotechnic.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Pyrotechnic.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Toxins
   name: guide-entry-toxins
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Toxins.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Toxins.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Foods
   name: guide-entry-foods
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Foods.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Foods.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Botanical
   name: guide-entry-botanical
-  text: "/ServerInfo/Guidebook/Medical/Botanicals.xml"
+  text: "/ServerInfo/Guidebook/Medical/Botanicals.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Biological
   name: guide-entry-biological
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Biological.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Biological.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Special
   name: guide-entry-special
   autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Special.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Special.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True
 
 - type: guideEntry
   id: Others
   name: guide-entry-others
   autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
-  text: "/ServerInfo/Guidebook/ChemicalTabs/Other.xml"
+  text: "/ServerInfo/Guidebook/ChemicalTabs/Other.md" # WOLFGATE(Guidebook): Markdown page
   filterEnabled: True

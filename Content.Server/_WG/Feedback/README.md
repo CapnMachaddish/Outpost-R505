@@ -222,6 +222,6 @@ refresh of everyone.
 - [`Resources/Prototypes/_HL/Body/Organs/synth.yml`](../../../Resources/Prototypes/_HL/Body/Organs/synth.yml): cryoxadone drains from a Synth like it does from a human
 - [`Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml`](../../../Resources/Prototypes/Catalog/VendingMachines/Inventories/tankdispenser.yml): unlimited, as the other vendors are; each was 10
 - [`Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml`](../../../Resources/Prototypes/Roles/Jobs/Engineering/atmospheric_technician.yml): atmos techs can use air alarms
-- [`Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.xml`](../../../Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.xml): bold was never closed and the colour closed twice, which broke the page
+- [`Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.md`](../../../Resources/ServerInfo/_FarHorizons/Guidebook/Engineering/NuclearReactor.md): bold was never closed and the colour closed twice, which broke the page
 
 <!-- WOLFGATE-GENERATED END -->

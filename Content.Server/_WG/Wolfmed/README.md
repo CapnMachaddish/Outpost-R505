@@ -943,10 +943,10 @@ Skipped ("dirty-disposed").
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Autodoc.xml`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Autodoc.xml)
-- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/HealthBars.xml`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/HealthBars.xml)
-- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Wounds.xml`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Wounds.xml)
-- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/WoundTreatment.xml`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/WoundTreatment.xml)
+- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Autodoc.md`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Autodoc.md)
+- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/HealthBars.md`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/HealthBars.md)
+- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Wounds.md`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/Wounds.md)
+- [`Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/WoundTreatment.md`](../../../Resources/ServerInfo/_WG/Wolfmed/Guidebook/Medical/WoundTreatment.md)
 
 ### Tools
 

@@ -326,7 +326,7 @@ client partial of `WolfmedSyntheticHudOverlaySystem`. Sticks are in `Resources/P
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/WolfChem/Narcotics/Narcotics.xml`](../../../Resources/ServerInfo/_WG/WolfChem/Narcotics/Narcotics.xml)
+- [`Resources/ServerInfo/_WG/WolfChem/Narcotics/Narcotics.md`](../../../Resources/ServerInfo/_WG/WolfChem/Narcotics/Narcotics.md)
 
 ### Docs
 

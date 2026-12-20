@@ -98,7 +98,7 @@ public sealed class WGGuidebookCoreTest
                 {
                     var page = pages.Get(entry);
                     Assert.That(page.Missing, Is.False, $"{entry.ID} has no readable text at {entry.Text}.");
-                    Assert.That(page.Hash, Is.EqualTo(WGGuidePageText.Hash(page.Text)));
+                    Assert.That(page.Hash, Is.EqualTo(WGGuidePageText.Hash(page.Stored)));
                     Assert.That(page.PlainText, Is.Not.Null);
                     Assert.That(page.Headings, Is.Not.Null);
                     Assert.That(page.LinkTargets, Is.Not.Null);

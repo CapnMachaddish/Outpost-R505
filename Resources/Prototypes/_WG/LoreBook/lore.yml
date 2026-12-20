@@ -4,42 +4,42 @@
 - type: guideEntry
   id: WGLorePresentDay
   name: wg-lore-entry-present-day
-  text: "/ServerInfo/_WG/LoreBook/PresentDay.xml"
+  text: "/ServerInfo/_WG/LoreBook/PresentDay.md"
 
 - type: guideEntry
   id: WGLoreReavers
   name: wg-lore-entry-reavers
-  text: "/ServerInfo/_WG/LoreBook/Factions/Reavers.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Reavers.md"
 
 - type: guideEntry
   id: WGLoreAds
   name: wg-lore-entry-ads
-  text: "/ServerInfo/_WG/LoreBook/Factions/Ads.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Ads.md"
 
 - type: guideEntry
   id: WGLoreJudges
   name: wg-lore-entry-judges
-  text: "/ServerInfo/_WG/LoreBook/Factions/Judges.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Judges.md"
 
 - type: guideEntry
   id: WGLoreCollapse
   name: wg-lore-entry-collapse
-  text: "/ServerInfo/_WG/LoreBook/StarSystem/Collapse.xml"
+  text: "/ServerInfo/_WG/LoreBook/StarSystem/Collapse.md"
 
 - type: guideEntry
   id: WGLoreCarcinoma
   name: wg-lore-entry-carcinoma
-  text: "/ServerInfo/_WG/LoreBook/StarSystem/Carcinoma.xml"
+  text: "/ServerInfo/_WG/LoreBook/StarSystem/Carcinoma.md"
 
 - type: guideEntry
   id: WGLoreCrocus
   name: wg-lore-entry-crocus
-  text: "/ServerInfo/_WG/LoreBook/StarSystem/Crocus.xml"
+  text: "/ServerInfo/_WG/LoreBook/StarSystem/Crocus.md"
 
 - type: guideEntry
   id: WGLoreThreats
   name: wg-lore-entry-threats
-  text: "/ServerInfo/_WG/LoreBook/Threats/Threats.xml"
+  text: "/ServerInfo/_WG/LoreBook/Threats/Threats.md"
   lore: true
   priority: 20
   children:
@@ -50,7 +50,7 @@
 - type: guideEntry
   id: WGLoreForbidden
   name: wg-lore-entry-forbidden
-  text: "/ServerInfo/_WG/LoreBook/Forbidden.xml"
+  text: "/ServerInfo/_WG/LoreBook/Forbidden.md"
   lore: true
   priority: 30
   children:
@@ -64,15 +64,15 @@
 - type: guideEntry
   id: WGLoreMonolith
   name: wg-lore-entry-monolith
-  text: "/ServerInfo/_WG/LoreBook/Threats/Monolith.xml"
+  text: "/ServerInfo/_WG/LoreBook/Threats/Monolith.md"
   unease: 0.3
 
 - type: guideEntry
   id: WGLoreChimera
   name: wg-lore-entry-chimera
-  text: "/ServerInfo/_WG/LoreBook/Threats/Chimera.xml"
+  text: "/ServerInfo/_WG/LoreBook/Threats/Chimera.md"
 
 - type: guideEntry
   id: WGLoreXenonids
   name: wg-lore-entry-xenonids
-  text: "/ServerInfo/_WG/LoreBook/Threats/Xenonids.xml"
+  text: "/ServerInfo/_WG/LoreBook/Threats/Xenonids.md"

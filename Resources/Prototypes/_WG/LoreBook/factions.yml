@@ -4,26 +4,26 @@
 - type: guideEntry
   id: WGLoreSultan
   name: wg-lore-entry-sultan
-  text: "/ServerInfo/_WG/LoreBook/Factions/Sultan.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Sultan.md"
   children:
   - WGLorePrince
 
 - type: guideEntry
   id: WGLorePrince
   name: wg-lore-entry-prince
-  text: "/ServerInfo/_WG/LoreBook/Factions/Prince.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Prince.md"
 
 - type: guideEntry
   id: WGLoreCivilians
   name: wg-lore-entry-civilians
-  text: "/ServerInfo/_WG/LoreBook/Factions/Civilians.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Civilians.md"
 
 - type: guideEntry
   id: WGLoreReinforcements
   name: wg-lore-entry-reinforcements
-  text: "/ServerInfo/_WG/LoreBook/Factions/Reinforcements.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Reinforcements.md"
 
 - type: guideEntry
   id: WGLoreAccord
   name: wg-lore-entry-accord
-  text: "/ServerInfo/_WG/LoreBook/Factions/Accord.xml"
+  text: "/ServerInfo/_WG/LoreBook/Factions/Accord.md"

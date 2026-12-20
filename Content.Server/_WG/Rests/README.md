@@ -288,7 +288,7 @@ hub map and its fleets.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Rests/Rests.xml`](../../../Resources/ServerInfo/_WG/Rests/Rests.xml)
+- [`Resources/ServerInfo/_WG/Rests/Rests.md`](../../../Resources/ServerInfo/_WG/Rests/Rests.md)
 
 ## Non-modular edits
 

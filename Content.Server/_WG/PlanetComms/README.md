@@ -64,7 +64,7 @@ handlers) and `ChatSystem.PlanetComms.cs`, which the marked announcement edits i
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/PlanetComms/PlanetComms.xml`](../../../Resources/ServerInfo/_WG/PlanetComms/PlanetComms.xml)
+- [`Resources/ServerInfo/_WG/PlanetComms/PlanetComms.md`](../../../Resources/ServerInfo/_WG/PlanetComms/PlanetComms.md)
 
 ## Non-modular edits
 

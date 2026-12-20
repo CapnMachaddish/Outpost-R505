@@ -42,7 +42,7 @@ The extras (`loot.yml`, written by hand; art from `port_fishing_loot.py`) are a 
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Fishing/Guidebook/Fishing.xml`](../../../Resources/ServerInfo/_WG/Fishing/Guidebook/Fishing.xml)
+- [`Resources/ServerInfo/_WG/Fishing/Guidebook/Fishing.md`](../../../Resources/ServerInfo/_WG/Fishing/Guidebook/Fishing.md)
 
 ### Tools
 
@@ -51,6 +51,6 @@ The extras (`loot.yml`, written by hand; art from `port_fishing_loot.py`) are a 
 
 ## Non-modular edits
 
-- [`Resources/ServerInfo/Guidebook/Service/Chef.xml`](../../../Resources/ServerInfo/Guidebook/Service/Chef.xml): link the fishing guide
+None.
 
 <!-- WOLFGATE-GENERATED END -->

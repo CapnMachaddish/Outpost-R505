@@ -120,4 +120,4 @@
 - type: guideEntry
   id: WGRestsGuide
   name: guide-entry-wg-rests
-  text: "/ServerInfo/_WG/Rests/Rests.xml"
+  text: "/ServerInfo/_WG/Rests/Rests.md"
