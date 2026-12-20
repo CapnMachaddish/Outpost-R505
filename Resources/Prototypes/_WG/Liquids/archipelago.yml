@@ -1,0 +1,19 @@
+# Only the islands specified by the surface rise above this height field.
+- type: biomeTemplate
+  id: WGArchipelago
+  layers:
+  - !type:BiomeTileLayer
+    tile: WGSeaTrench
+    threshold: -1
+  - !type:BiomeTileLayer
+    tile: WGSea
+    threshold: -0.5
+    noise: { seed: 71, noiseType: OpenSimplex2, frequency: 0.012 }
+  - !type:BiomeTileLayer
+    tile: WGSeaReef
+    threshold: 0.47
+    noise: { seed: 71, noiseType: OpenSimplex2, frequency: 0.012 }
+  - !type:BiomeTileLayer
+    tile: WGSeaShallows
+    threshold: 0.59
+    noise: { seed: 71, noiseType: OpenSimplex2, frequency: 0.012 }

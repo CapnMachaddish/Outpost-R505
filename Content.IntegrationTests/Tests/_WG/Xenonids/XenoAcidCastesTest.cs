@@ -57,7 +57,11 @@ public sealed class XenoAcidCastesTest
             Hit("WGBarrageSpit", 9, false);
             Hit("WGPiercingSpit", 4, true);
             Hit("WGAcidDroplet", 4, true);
+            var secondary = ent.SpawnAtPosition("MechGygax", map.GridCoords.Offset(new Vector2(5, 0)));
             Hit("WGAcidBlob", 4, true);
+            var stain = ent.GetComponent<Content.Shared._WG.Liquids.WGCoatingComponent>(secondary).Visible;
+            Assert.That(stain.Impacts?.A.X, Is.LessThan(-0.1f));
+            Assert.That(stain.Impacts?.A.Z, Is.EqualTo(0.25f));
             Assert.That(ent.GetComponent<WGDespoilerComponent>(shooter).Pressure, Is.Zero);
         });
         await pair.CleanReturnAsync();
@@ -92,7 +96,7 @@ public sealed class XenoAcidCastesTest
             ent.EventBus.RaiseLocalEvent(spitter, acid);
             Assert.That(acid.Handled);
             if (coatDuringAction)
-                ent.System<SharedXenoAcidSystem>().CoatMachine(tank);
+                ent.System<SharedXenoAcidSystem>().CoatSurface(tank);
         });
 
         // After the shortened action, before the first coating tick.

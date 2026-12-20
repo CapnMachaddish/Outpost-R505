@@ -84,7 +84,7 @@ Snow and frost go by the air over a tile, and on a planet open sky takes the pla
 city street holds its own air from when it was laid, which the climate never moves, so Crocus kept its build-day
 temperature and never took snow.
 
-Lakes and ponds freeze (`WGFreezableWater` on `MonoFloorWaterEntity`, and `WGThrasciasLakeWater` on Thrascias). Nothing
+Generated lakes and ponds freeze through their paired terrain definitions. Mapped water retains `WGFreezableWater`. Nothing
 about a world is hardcoded: the water reads the air its world's climate writes. The freeze and thaw points are data on the
 component (`freezeAt` -2 C and `thawAt` 0 C by default; a pool that isn't water, such as the blood lake, sets `freezeAt: 0`
 and never freezes). Once a chunk's air has held at or below its freeze point for
@@ -99,10 +99,9 @@ freeze in winter and thaw in spring; warm worlds never freeze. It is worked with
 near players (`WGIceCoverComponent` on the grid: each water tile's distance to the shore and how far the ice has spread
 or thawed). A chunk nobody watched is caught up when someone comes back: a gap over ten minutes is walked in steps
 along the world's own season and hour curve (`WGPlanetClimateSystem.GetClearTemperatureAt`, shifted to the air now), so a
-lake left frozen through a winter is open after a spring and a summer, whatever the air on return. Freezing toggles state on the water entity
-rather than swapping it, so biome chunks still unload it (the unloader counts a freeze or thaw as no change) and it
-comes back with its chunk's ice. The client draws ice with `lake_ice.rsi`, the water's own shore shapes in ice, and
-hides it under snow cover so the snow shows (`WGFrozenWaterVisualsSystem`).
+lake left frozen through a winter is open after a spring and a summer, whatever the air on return. Generated lakes switch tiles in batches. The unloader recognises both phases as natural terrain.
+Mapped water still toggles state on the water entity and draws `lake_ice.rsi` under snow cover.
+Both kinds of ice support temporary fishing holes.
 
 Entry points: `WGGroundCoverSystem.StepMap`, `UpdateChunk`, `GetDepth`, `SetDepth`, `GetSentDepth`, `GetTileWetness`, `UpdateIceChunk`, `SetFrozen`, `BreakHole`
 (server), `SharedWGSnowSlowSystem.GetSpeed`, the client `WGGroundCoverOverlay` (`UpdateWeather`, `DrawReflections`),

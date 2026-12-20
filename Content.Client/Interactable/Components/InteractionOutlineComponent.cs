@@ -31,7 +31,10 @@ namespace Content.Client.Interactable.Components
             _lastRenderScale = renderScale;
             _inRange = inInteractionRange;
             var sprites = _entMan.System<SpriteSystem>();
-            if (_entMan.TryGetComponent(uid, out SpriteComponent? sprite) && sprites.GetPostShaders(sprite).Count == 0)
+            // WOLFGATE(Liquids): a coating preserves the silhouette and can be outlined normally
+            // if (_entMan.TryGetComponent(uid, out SpriteComponent? sprite) && sprites.GetPostShaders(sprite).Count == 0)
+            if (_entMan.TryGetComponent(uid, out SpriteComponent? sprite) &&
+                sprites.GetPostShaders(sprite) is { Count: 0 } or [{ Id: Content.Client._WG.Liquids.WGCoatingVisualsSystem.Pass }])
             {
                 _shader?.Dispose();
                 _shader = MakeNewShader(inInteractionRange, renderScale);

@@ -21,7 +21,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Caverns;
 
-/// <summary>Cavern prototypes: one per surface, every reference resolves, floors hold and no template leaks spawners.</summary>
+/// <summary>Cavern prototypes: one per dry world, every reference resolves, floors hold and no template leaks spawners.</summary>
 [TestFixture]
 [TestOf(typeof(WGCavernPrototype))]
 public sealed class CavernPrototypeTest
@@ -43,7 +43,7 @@ public sealed class CavernPrototypeTest
         "SalvageSpawnerTreasureValuable",
     };
 
-    /// <summary>Exactly one wgCavern lies under each surface, and its level, biome, tiles and entities all resolve.</summary>
+    /// <summary>Validate one lower layer per world and resolve every cavern reference.</summary>
     [Test]
     public async Task OneCavernPerSurface()
     {
@@ -61,8 +61,16 @@ public sealed class CavernPrototypeTest
             {
                 foreach (var surface in proto.EnumeratePrototypes<WGPlanetSurfacePrototype>())
                 {
-                    Assert.That(caverns.Count(cavern => cavern.Surface == surface.ID), Is.EqualTo(1),
-                        $"{surface.ID} should have exactly one wgCavern.");
+                    var count = caverns.Count(cavern => cavern.Surface == surface.ID);
+                    if (surface.Seabed is { } seabed)
+                    {
+                        Assert.That(count, Is.Zero, $"{surface.ID} cannot put a cavern and seabed at the same depth.");
+                        Assert.That(proto.TryIndex(seabed, out var bed), Is.True, $"{surface.ID} needs a seabed.");
+                        if (bed != null)
+                            Assert.That(proto.HasIndex<BiomeTemplatePrototype>(bed.Biome), Is.True);
+                    }
+                    else
+                        Assert.That(count, Is.EqualTo(1), $"{surface.ID} should have exactly one wgCavern.");
                 }
 
                 foreach (var cavern in caverns)

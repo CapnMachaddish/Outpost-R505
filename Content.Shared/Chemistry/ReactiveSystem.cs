@@ -20,6 +20,14 @@ public sealed partial class ReactiveSystem : EntitySystem
 
     public void DoEntityReaction(EntityUid uid, Solution solution, ReactionMethod method)
     {
+        // WOLFGATE(Liquids) START: expose the outside of the target once before individual reagent effects
+        if (method == ReactionMethod.Touch && solution.Volume > 0)
+        {
+            var touch = new Content.Shared._WG.Liquids.WGSurfaceTouchEvent(uid, solution);
+            RaiseLocalEvent(ref touch);
+        }
+        // WOLFGATE END
+
         foreach (var reagent in solution.Contents.ToArray())
         {
             ReactionEntity(uid, method, reagent, solution);

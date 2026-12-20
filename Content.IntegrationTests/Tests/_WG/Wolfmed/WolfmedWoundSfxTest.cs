@@ -7,6 +7,7 @@ using Content.Shared._Onyx.Medical.Tourniquet;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.Wolfmed.CCVar;
+using Content.Shared._WG.Liquids;
 using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
@@ -159,13 +160,12 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
     /// nine. The sound shares the same gate.
     /// </summary>
     [Test]
-    public async Task HitDebrisSpawnsOnceAndDespawnsTest()
+    public async Task HitSprayIsThrottledWithoutDebrisEntitiesTest()
     {
         var server = Pair.Server;
         await server.WaitIdleAsync();
         var entities = server.ResolveDependency<IEntityManager>();
         var map = await CreateTestMap();
-        EntityUid mist = default;
 
         await server.WaitAssertion(() =>
         {
@@ -173,13 +173,14 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
             var body = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
 
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 30);
-            var spawned = Debris(entities, map);
-            Assert.That(spawned, Has.Count.EqualTo(1), "the hit throws exactly one spray.");
-            mist = spawned[0];
+            var first = entities.GetComponent<WGCoatingComponent>(body).Visible;
+            Assert.That(first.Finish, Is.EqualTo(WGFinish.Blood));
+            Assert.That(Debris(entities, map), Is.Empty);
 
             // A second hit in the same breath adds nothing: the body is inside its debris interval.
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 30);
-            Assert.That(Debris(entities, map), Has.Count.EqualTo(1), "buckshot is one spray, not nine.");
+            Assert.That(entities.GetComponent<WGCoatingComponent>(body).Visible, Is.EqualTo(first));
+            Assert.That(Debris(entities, map), Is.Empty);
 
             var state = entities.GetComponent<WolfmedWoundSfxComponent>(body);
             var profile = sfx.Profile!;
@@ -187,17 +188,13 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
             {
                 Assert.That(state.NextDebris, Is.GreaterThan(sfx.Now));
                 Assert.That(state.NextSound, Is.GreaterThan(sfx.Now));
-                Assert.That(sfx.TrySpawnDebris(body, state, profile, true, FixedPoint2.New(50)), Is.Null,
+                Assert.That(sfx.TrySpawnDebris(body, state, profile, true, FixedPoint2.New(50)), Is.False,
                     "and the throttle refuses a third.");
                 Assert.That(sfx.TryPlayWound(body, state, profile, "SlashWound", null, true, FixedPoint2.New(50)),
                     Is.False);
             });
         });
 
-        // Past every effect's lifetime, the 1.2 s hit splatter included.
-        await Pair.RunTicksSync(120);
-        await server.WaitAssertion(() =>
-            Assert.That(entities.Deleted(mist), Is.True, "debris cleans itself up."));
     }
 
     /// <summary>
@@ -230,7 +227,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
 
             // The same wound worsening under a hit does both.
             Damage(entities, body, TargetBodyPart.Torso, "Slash", 30);
-            Assert.That(Debris(entities, map), Has.Count.EqualTo(1));
+            Assert.That(entities.GetComponent<WGCoatingComponent>(body).Visible.Finish, Is.EqualTo(WGFinish.Blood));
         });
     }
 
@@ -257,6 +254,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
             {
                 Assert.That(sfx.TotalBleeding(burned), Is.EqualTo(FixedPoint2.Zero),
                     "a burn is the case that must not bleed; the test is meaningless if it does.");
+                Assert.That(entities.HasComponent<WGCoatingComponent>(burned), Is.False);
                 Assert.That(Debris(entities, map), Is.Empty, "a hit that opens no bleed throws no blood.");
             });
         });
@@ -282,7 +280,7 @@ public sealed class WolfmedWoundSfxTest : WolfmedGameTest
             Damage(entities, bruised, TargetBodyPart.Torso, "Blunt", 10);
             Assert.That(sfx.TotalBleeding(bruised), Is.GreaterThan(FixedPoint2.New(10)),
                 "the hit should have driven the bleed up.");
-            Assert.That(Debris(entities, map), Has.Count.EqualTo(1),
+            Assert.That(entities.GetComponent<WGCoatingComponent>(bruised).Visible.Finish, Is.EqualTo(WGFinish.Blood),
                 "a blunt hit that opens a bleed sprays like anything else.");
         });
     }

@@ -171,7 +171,7 @@ patches were there is pack ice (cracked, rough and clear ice) with clear frozen 
 short runs of ice cliff; the clear ice is slightly see-through, so the layer below shows through it, and the lakes and
 the smooth clear ice are slippery as the old ice was. Pine pockets are a small
 share of the snow. Every liquid plasma pool sits in a crystal field of frozen plasma, with crystal rocks and trees and a
-few small crystal wall clusters. Its lakes are real water (`WGThrasciasLakeWater`) over the lake bed tile, so they freeze and thaw
+few small crystal wall clusters. Its lakes use `WGPolarLake` terrain and freeze and thaw
 by the air like every world's: at Thrascias's temperature they read frozen from the first tile, and warm the world and they
 thaw. Roads and sites keep out of them as out of any lake. `ThrasciasBiomeTest` samples the whole surface and `LakeClimateTest`
 drives each world's lakes through its air.
@@ -189,7 +189,8 @@ ground overhead is a ceiling (the Caverns `WgSealedAbove`). `WGAtmosphericJetpac
 Wings and other z-flight (Avali, moths) don't work in orbit either: `WGOrbitFlightSystem` refuses take-off on an orbit
 layer and stops a flyer that reaches one, since flying between orbit and the air layer below desynced the flyer.
 
-A world's standing water comes as lakes and ponds a few dozen tiles across at most, never seas (`PlanetLakeTest`).
+On the original worlds, lakes and ponds stay a few dozen tiles across at most (`PlanetLakeTest`).
+[Neris](../Liquids/README.md) has sea terrain and a streamed seabed. The planet network allows one lower layer per world.
 `BiomeSystem.WgIsWater` says whether the biome grows water on a tile from its recipe alone, before the ground exists, so
 the PlanetPois placement keeps sites, roads and camps out of it.
 

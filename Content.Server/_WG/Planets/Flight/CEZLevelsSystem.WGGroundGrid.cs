@@ -13,8 +13,13 @@ public sealed partial class CEZLevelsSystem
     /// <summary>Whether a grid can fly between z-levels: a real hull with a body, never a map's own grid.</summary>
     public bool WgIsFlyableGrid(EntityUid grid)
     {
-        return !HasComp<MapComponent>(grid) && HasComp<PhysicsComponent>(grid);
+        return !HasComp<MapComponent>(grid) && HasComp<PhysicsComponent>(grid) &&
+               !HasComp<Content.Shared._WG.Liquids.WGSwimBelowComponent>(Transform(grid).MapUid);
     }
+
+    private string WgGroundRefusal(EntityUid grid) =>
+        Loc.GetString(HasComp<Content.Shared._WG.Liquids.WGSwimBelowComponent>(Transform(grid).MapUid)
+            ? "wg-liquids-seabed-anchored" : "wg-liftoff-refused-ground");
 
     /// <summary>Refuses vertical input from a console on ground that can't fly, saying so now and then.</summary>
     private bool WgRefusesGroundInput(EntityUid pilot, EntityUid console, EntityUid grid)
@@ -25,7 +30,7 @@ public sealed partial class CEZLevelsSystem
         if (_timing.CurTime >= _wgNextLiftoffInputPopup.GetValueOrDefault(console))
         {
             _wgNextLiftoffInputPopup[console] = _timing.CurTime + WGLiftoffInputPopupCooldown;
-            _popup.PopupEntity(Loc.GetString("wg-liftoff-refused-ground"), console, pilot);
+            _popup.PopupEntity(WgGroundRefusal(grid), console, pilot);
         }
 
         return true;

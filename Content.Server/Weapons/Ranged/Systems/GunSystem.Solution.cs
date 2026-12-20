@@ -75,6 +75,14 @@ public sealed partial class GunSystem
             Appearance.SetData(ent, VaporVisuals.State, true, appearance);
         }
 
+        // WOLFGATE(Liquids) START: carry a sealed dose on the projectile without a child solution entity
+        if (TryComp<Content.Server._WG.Liquids.WGChemicalGlobComponent>(ent, out var glob))
+        {
+            glob.Payload = newSolution;
+            return (ent, shootable);
+        }
+        // WOLFGATE END
+
         // Add the solution to the vapor and actually send the thing
         if (_solutionContainer.TryGetSolution(ent, VaporComponent.SolutionName, out var vaporSolution, out _))
         {

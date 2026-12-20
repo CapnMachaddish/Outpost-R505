@@ -4,6 +4,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.BloodTrail;
 
+/// <summary>Remaining prints travel with the surface that made them.</summary>
+public readonly record struct WGTracks(Color Tint, bool Blood, TimeSpan DryAt);
+
 /// <summary>A mob that tracks what it touched: footprints while walking, drag marks while down.</summary>
 [RegisterComponent]
 public sealed partial class FootPrintsComponent : Component
@@ -32,7 +35,14 @@ public sealed partial class FootPrintsComponent : Component
 
     /// <summary>What the next print is drawn in. Nothing is left once its alpha runs out.</summary>
     [DataField]
-    public Color PrintsColor = Color.Transparent;
+    public Color PrintsColor
+    {
+        get => Tracks.Tint;
+        set => Tracks = Tracks with { Tint = value };
+    }
+
+    /// <summary>Active tracks on the walker. Removed shoes retain their own unused tracks.</summary>
+    public WGTracks Tracks;
 
     /// <summary>Distance between footprints.</summary>
     [DataField]

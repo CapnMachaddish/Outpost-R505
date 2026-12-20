@@ -243,6 +243,9 @@
   name: wood
   suffix: Full
   components:
+  # WOLFGATE(Liquids) START: configure swimming and buoyancy
+  - type: WGBuoyant
+  # WOLFGATE END
   - type: ConstructionMaterials # Frontier
   - type: Material
   - type: PhysicalComposition

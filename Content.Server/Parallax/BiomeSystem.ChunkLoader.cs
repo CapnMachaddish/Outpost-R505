@@ -105,6 +105,7 @@ public sealed partial class BiomeSystem
         int seed,
         HashSet<Vector2i> modified)
     {
+        _wgLakeBeds.Clear(); // WOLFGATE(Liquids): collect lake tiles during the existing feature pass
         var loadedEntities = new Dictionary<EntityUid, Vector2i>();
         component.LoadedEntities.Add(chunk, loadedEntities);
         WgOccupiedTiles(gridUid, grid, chunk); // WOLFGATE(Planets): nobody standing in a chunk as it loads is walled in
@@ -119,6 +120,14 @@ public sealed partial class BiomeSystem
 
             if (TryGetEntity(indices, component, (gridUid, grid), out var entPrototype))
             {
+                // WOLFGATE(Liquids) START: replace the water feature before it can spawn
+                if (WgLakeType(entPrototype) is { } lake)
+                {
+                    _wgLakeBeds.Add((indices, new Tile(TileDefManager[lake].TileId)));
+                    return;
+                }
+                // WOLFGATE END
+
                 if (WgLayRoll(component, gridUid, grid, indices, entPrototype, loadedEntities)) // WOLFGATE(Planets): a planet's rock spawner is rolled here from its tile, so the rock unloads and comes back the same
                     return;
 
@@ -132,6 +141,10 @@ public sealed partial class BiomeSystem
                 loadedEntities.Add(ent, indices);
             }
         });
+
+        // WOLFGATE(Liquids): update the chunk's water in one tile change
+        if (_wgLakeBeds.Count > 0)
+            _mapSystem.SetTiles(gridUid, grid, _wgLakeBeds);
     }
 
     private void LoadDecals(
@@ -292,7 +305,10 @@ public sealed partial class BiomeSystem
             }
 
             if (!TryGetBiomeTile(indices, component.Layers, seed, null, out var biomeTile) ||
-                _mapSystem.TryGetTileRef(gridUid, grid, indices, out var tileRef) && tileRef.Tile != biomeTile.Value)
+                // WOLFGATE(Liquids) START: let natural lakes and their winter ice unload
+                // _mapSystem.TryGetTileRef(gridUid, grid, indices, out var tileRef) && tileRef.Tile != biomeTile.Value)
+                _mapSystem.TryGetTileRef(gridUid, grid, indices, out var tileRef) && !WgNaturalTile(component, indices, biomeTile.Value, tileRef.Tile))
+                // WOLFGATE END
             {
                 modified.Add(indices);
                 return;

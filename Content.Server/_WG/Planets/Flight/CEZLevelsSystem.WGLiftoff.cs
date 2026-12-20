@@ -71,7 +71,7 @@ public sealed partial class CEZLevelsSystem
             return Loc.GetString("wg-liftoff-no-hull");
 
         if (!WgIsFlyableGrid(grid))
-            return Loc.GetString("wg-liftoff-refused-ground");
+            return WgGroundRefusal(grid);
 
         var transitSet = CollectTransitSet(grid);
         string? eventReason = null;

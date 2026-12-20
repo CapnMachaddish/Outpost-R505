@@ -1,0 +1,29 @@
+- type: wgSurfaceChemistry
+  id: WGSurfaceChemistry
+  corrosion:
+    Steel: 1
+    Glass: 0.6
+    Plastic: 0.4
+    Wood: 0.75
+    Plasteel: 0
+    ReinforcedGlass: 0
+  susceptible: [WallSolid, Window, Airlock, Table, Chair, ChemMaster]
+  reagents:
+    Water: { finish: Water }
+    Ethanol: { finish: Alcohol, fuel: 0.05 }
+    Blood: { finish: Blood }
+    CopperBlood: { finish: Blood }
+    InsectBlood: { finish: Blood }
+    AmmoniaBlood: { finish: Blood }
+    ZombieBlood: { finish: Blood }
+    SulfuricAcid: { residual: 0.7 }
+    FluorosulfuricAcid: { residual: 1.3 }
+    PolytrinicAcid: { residual: 2.3 }
+    SpaceLube: { finish: Oil, friction: 0.22 }
+    Oil: { finish: Oil, friction: 0.65 }
+    SpaceGlue: { speed: 0.65 }
+    WeldingFuel: { finish: Oil, fuel: 0.1, incendiary: 0.5 }
+    Napalm: { finish: Oil, fuel: 0.4, incendiary: 1.5 }
+    Thermite: { fuel: 0.1, incendiary: 3 }
+    ChlorineTrifluoride: { fuel: 0.3, incendiary: 1 }
+    CapsaicinOil: { finish: Oil }

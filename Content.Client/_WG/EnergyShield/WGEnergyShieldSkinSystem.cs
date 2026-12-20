@@ -238,7 +238,7 @@ public sealed partial class WGEnergyShieldSkinSystem : EntitySystem
     /// any character scale, zoom or position. Mirrors how the engine sizes and places that box around the sprite. Also
     /// used by other skins drawn with this shader, such as the Moyo's cooling field.
     /// </summary>
-    public void PlaceSprite(EntityUid ent, BeforePostShaderRenderEvent args)
+    public void PlaceSprite(EntityUid ent, BeforePostShaderRenderEvent args, bool entitySpace = false)
     {
         var sprite = args.Sprite;
         var scale = Vector2.Abs(sprite.Scale);
@@ -257,6 +257,20 @@ public sealed partial class WGEnergyShieldSkinSystem : EntitySystem
             return;
 
         var topLeft = (Vector2i) bounds.Center - size / 2;
+
+        // Physical impacts rotate about the entity origin, independent of sprite padding and turret overhang.
+        if (entitySpace)
+        {
+            var axis = Vector2.TransformNormal(rotation.RotateVec(Vector2.UnitX), toScreen);
+            var pixelsPerMeter = axis.Length();
+            if (pixelsPerMeter <= 0f)
+                return;
+            var pivot = (Vector2.Transform(position, toScreen) - topLeft) / (Vector2) size;
+            args.Shader.SetParameter("sprite_box", new Vector4(pivot.X - 0.5f, 0.5f - pivot.Y, 1f, 1f));
+            args.Shader.SetParameter("sprite_px", (Vector2) size * (EyeManager.PixelsPerMeter / pixelsPerMeter));
+            args.Shader.SetParameter("entity_axis", new Vector2(axis.X, -axis.Y) / pixelsPerMeter);
+            return;
+        }
 
         // Where the texture is drawn: the layers scaled about the sprite's origin, placed as the engine places bounds.
         var art = ArtBounds((ent, sprite));

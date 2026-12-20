@@ -49,9 +49,14 @@ The loop: drones plant weeds and order resin structures (walls, doors, nests, tu
 fruit), queens and carriers lay eggs, a facehugger infects a host, the incubated larva bursts out and joins the hive.
 Entry points: `XenoSystem`, `SharedXenoHiveSystem`, `XenoEvolutionSystem`, `SharedXenoParasiteSystem`,
 `SharedXenoWeedsSystem`, `XenoConstruction*`, `XenoEggSystem`, `XenoHiveChatSystem` and the client `XenoHudOverlay`.
-Charged spit coats mechs and vehicle frames for eight seconds. Repeated hits do not prolong the coating.
-A crew member outside can use Wipe off corrosive acid for two uninterrupted seconds.
-`SharedXenoAcidSystem.CoatMachine` also keeps contact acid from dissolving a mech outright.
+Charged spit, acid shotgun pellets, acid ball fragments, Praetorian spit, acid bombardment,
+sprays, traps, acid mines, acid slashes and area attacks can corrode exposed mechs, vehicle
+frames and destructible walls. Walls take two 36-point structural hits four seconds apart,
+subject to armour. Acid gas reaches the bordering wall faces. Ordinary spit
+keeps its direct damage. Neurotoxin and slowing spit do not corrode armour.
+`SharedXenoAcidSystem.CoatSurface` applies one eight-second coating. Repeated hits do not
+prolong it. A crew member outside can use Wipe off corrosive acid for two uninterrupted
+seconds. Deliberate contact acid can still melt a wall and never dissolves a chassis outright.
 
 A hive works on planet terrain like on a station: weeds, resin, nodes, eggs, tunnels and burrows go on any solid ground tile,
 stay when their chunk unloads, and stay on their layer (a tunnel or burrow never reaches the cavern below). Water, lava, liquid

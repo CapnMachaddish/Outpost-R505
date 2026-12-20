@@ -4,6 +4,7 @@ using Content.Shared._WG.RMCCore.Line;
 using Content.Shared._WG.RMCCore.Map;
 using Content.Shared._WG.RMCCore.OnCollide;
 using Content.Shared._WG.Vehicles.Core;
+using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Plasma;
 using Content.Shared.Actions;
@@ -20,6 +21,7 @@ namespace Content.Shared._WG.Xenonids.Spray;
 
 public sealed partial class XenoSprayAcidSystem : EntitySystem
 {
+    [Dependency] private SharedXenoAcidSystem _acid = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -37,6 +39,7 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
     [Dependency] private VehicleWheelSystem _vehicleWheels = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
 
+    private readonly HashSet<EntityUid> _intersecting = new();
     private EntityQuery<BarricadeComponent> _barricadeQuery;
     private EntityQuery<XenoSprayAcidComponent> _xenoSprayAcidQuery;
 
@@ -127,7 +130,10 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
     {
         var time = _timing.CurTime;
         if (!_barricadeQuery.HasComp(target))
+        {
+            _acid.CoatSurface(target, acid.Owner);
             return;
+        }
 
         var comp = EnsureComp<SprayAcidedComponent>(target);
         comp.Damage = acid.Comp.BarricadeDamage;
@@ -135,7 +141,7 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
         Dirty(target, comp);
     }
 
-    private void TryAcidVehicleWheels(EntityUid splatter)
+    private void AcidVehicles(EntityUid splatter)
     {
         if (!TryComp(splatter, out DamageOnCollideComponent? onCollide))
             return;
@@ -146,11 +152,13 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
 
         var splatterMap = _transform.GetMapId(splatter);
         var splatterAabb = _lookup.GetWorldAABB(splatter);
-        var vehicles = new HashSet<Entity<VehicleWheelSlotsComponent>>();
-        _lookup.GetEntitiesIntersecting(splatterMap, splatterAabb, vehicles);
-        foreach (var vehicle in vehicles)
+        _intersecting.Clear();
+        _lookup.GetEntitiesIntersecting(splatterMap, splatterAabb, _intersecting, LookupFlags.Dynamic);
+        foreach (var vehicle in _intersecting)
         {
-            _vehicleWheels.DamageWheels(vehicle, damage);
+            _acid.CoatSurface(vehicle, splatter);
+            if (HasComp<VehicleWheelSlotsComponent>(vehicle))
+                _vehicleWheels.DamageWheels(vehicle, damage);
         }
     }
 
@@ -176,7 +184,6 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
         var spraying = EntityQueryEnumerator<ActiveAcidSprayingComponent>();
         while (spraying.MoveNext(out var uid, out var active))
         {
-            active.Chain ??= _onCollide.SpawnChain();
             for (var i = active.Spawn.Count - 1; i >= 0; i--)
             {
                 var acid = active.Spawn[i];
@@ -189,30 +196,30 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
                 splatter.Xeno = uid;
                 Dirty(spawned, splatter);
 
-                TryAcidVehicleWheels(spawned);
+                AcidVehicles(spawned);
 
                 if (_xenoSprayAcidQuery.TryComp(uid, out var xenoSprayAcid))
                 {
                     var spray = new Entity<XenoSprayAcidComponent>(uid, xenoSprayAcid);
 
-                    // Same tile
                     TryAcid(spray, _rmcMap.GetAnchoredEntitiesEnumerator(spawned));
-
-                    if (active.Spawn.Count <= 1 && active.Blocker != null)
-                    {
-                        TryAcid(spray, active.Blocker.Value);
-                        active.Blocker = null;
-                        Dirty(uid, active);
-                    }
                 }
 
+                active.Chain ??= _onCollide.SpawnChain();
                 _onCollide.SetChain(spawned, active.Chain.Value);
 
                 active.Spawn.RemoveAt(i);
             }
 
-            if (active.Spawn.Count == 0)
-                RemCompDeferred<ActiveAcidSprayingComponent>(uid);
+            if (active.Spawn.Count != 0)
+                continue;
+
+            // An adjacent wall can block the very first tile, leaving no splatter to process.
+            if (active.Blocker is { } blocker && !TerminatingOrDeleted(blocker) &&
+                _xenoSprayAcidQuery.TryComp(uid, out var source))
+                TryAcid((uid, source), blocker);
+
+            RemCompDeferred<ActiveAcidSprayingComponent>(uid);
         }
 
         var acidedQuery = EntityQueryEnumerator<SprayAcidedComponent>();

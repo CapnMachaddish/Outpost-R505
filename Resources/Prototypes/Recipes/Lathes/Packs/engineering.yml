@@ -59,6 +59,7 @@
   id: EngineeringBoardsStatic
   recipes:
   - SpaceHeaterMachineCircuitBoard
+  - WGBilgePumpMachineCircuitboard # WOLFGATE(Liquids): print bilge pump boards at a circuit imprinter
   - WGWeatherForecastComputerCircuitboard # WOLFGATE(Planets): weather forecast console board
 
 ## Dynamic

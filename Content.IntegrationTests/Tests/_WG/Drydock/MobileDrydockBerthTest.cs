@@ -5,6 +5,7 @@ using Content.IntegrationTests.Pair;
 using Content.Server._WG.CargoLoad;
 using Content.Server._WG.Drydock;
 using Content.Server._WG.GridSettle;
+using Content.Server.Atmos.Components;
 using Content.Shared._WG.Drydock;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -101,6 +102,8 @@ public sealed class MobileDrydockBerthTest
         {
             (host, crane, console, ship) = SpawnScene(pair, map.MapId, againstCrane);
             mob = em.SpawnAttachedTo("MobHuman", new EntityCoordinates(host, 4.5f, 0.5f));
+            // The open deck is in vacuum. Pressure injuries can spray blood onto the console.
+            em.RemoveComponent<BarotraumaComponent>(mob);
             Assert.That(ui.TryOpenUi(console, WGDrydockConsoleUiKey.Key, mob), Is.True, "The mob should open the console.");
         });
 

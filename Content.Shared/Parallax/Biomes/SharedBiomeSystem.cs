@@ -116,6 +116,16 @@ public abstract partial class SharedBiomeSystem : EntitySystem
         for (var i = layers.Count - 1; i >= 0; i--)
         {
             var layer = layers[i];
+            // WOLFGATE(Liquids) START: the chart and streamed chunks share the landing island
+            if (layer is BiomeTileLayer { WGIslandRadius: > 0 } band)
+            {
+                if (!band.WGInsideIsland(indices))
+                    continue;
+                return TryGetTile(indices, GetNoise(band.Noise, seed), false, -1f,
+                    ProtoManager.Index(band.Tile), band.Variants, out tile);
+            }
+            // WOLFGATE END
+
             var noiseCopy = GetNoise(layer.Noise, seed);
 
             var invert = layer.Invert;

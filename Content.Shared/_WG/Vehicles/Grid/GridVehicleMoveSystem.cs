@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Collections.Generic;
 using Content.Shared._WG.Vehicles.Base;
 using Content.Shared._WG.Vehicles.Grid.Components;
+using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
@@ -343,7 +344,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (args.OtherBody.BodyType != BodyType.Static)
             return;
 
-        if (!args.OtherFixture.Hard && HasComp<StepTriggerComponent>(args.OtherEntity))
+        // Preserve sensor contacts even when the mover handles the solid collision itself.
+        if (!args.OtherFixture.Hard &&
+            (HasComp<StepTriggerComponent>(args.OtherEntity) || HasComp<WGAcidContactComponent>(args.OtherEntity)))
             return;
 
         if (IsNormallyMobPassable(args.OtherFixture))

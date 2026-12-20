@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client._WG.Cockpit;
+using Content.Client._WG.Liquids;
 using Content.Client._WG.Planets;
 using Content.Shared._WG.Warmth;
 using Robust.Client.Graphics;
@@ -16,6 +17,7 @@ namespace Content.Client._WG.Warmth;
 /// </summary>
 public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
 {
+    [Dependency] private WGCoatingVisualsSystem _coatings = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IResourceCache _resources = default!;
@@ -59,6 +61,8 @@ public sealed partial class WGWarmthSystem : SharedWGWarmthSystem
 
     private void OnState(Entity<WGWarmthComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        if (ent.Comp.Soaked)
+            _coatings.TrackDrips(ent);
         Movement.RefreshMovementSpeedModifiers(ent);
     }
 

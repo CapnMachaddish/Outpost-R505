@@ -41,7 +41,11 @@ public readonly record struct WolfmedPartDamageEvent(
     FixedPoint2 Amount,
     WolfmedWoundCause Cause,
     EntityUid? Origin,
-    EntityUid? Tool);
+    EntityUid? Tool)
+{
+    /// <summary>Post-mitigation exposure during one continuous chemical splash.</summary>
+    public FixedPoint2 CausticExposure { get; init; }
+}
 
 /// <summary>Which end of a wound's life the lifecycle event reports.</summary>
 public enum WolfmedWoundLifecycle : byte

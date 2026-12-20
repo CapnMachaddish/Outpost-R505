@@ -1,4 +1,5 @@
 using Content.Shared._WG.GroundCover;
+using Content.Shared._WG.Liquids;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Tag;
@@ -19,8 +20,60 @@ public sealed partial class WGGroundCoverSystem
 
     private void InitializeIceBreak()
     {
+        SubscribeLocalEvent<ToolComponent, AfterInteractEvent>(OnCutTerrain,
+            before: new[] { typeof(SharedToolSystem), typeof(Content.Server._WG.Caverns.WGCavernDigSystem) });
+        SubscribeLocalEvent<ToolComponent, WGCutIceEvent>(OnCutFinished);
         SubscribeLocalEvent<WGFreezableWaterComponent, InteractUsingEvent>(OnIceInteract);
         SubscribeLocalEvent<WGFreezableWaterComponent, WGIceBreakDoAfterEvent>(OnIceBroken);
+    }
+
+    private void OnCutTerrain(Entity<ToolComponent> ent, ref AfterInteractEvent args)
+    {
+        if (args.Handled || !args.CanReach || args.Target != null ||
+            !_tag.HasTag(ent, PickaxeTag) && !_tool.HasQuality(ent, PryQuality))
+            return;
+        var click = _transform.ToMapCoordinates(args.ClickLocation);
+        if (!_map.TryFindGridAt(click, out var grid, out var map))
+            return;
+        var cell = _map.TileIndicesFor(grid, map, click);
+        if (!IsLake((grid, map), cell) || IsOpenWater(grid, cell))
+            return;
+
+        var cut = new WGCutIceEvent { Grid = GetNetEntity(grid), Cell = cell };
+        var duration = TimeSpan.FromSeconds(4 / MathF.Max(0.05f, ent.Comp.SpeedModifier));
+        var action = new DoAfterArgs(EntityManager, args.User, duration, cut, ent, target: ent, used: ent)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = true,
+        };
+        if (!_doAfter.TryStartDoAfter(action))
+            return;
+        args.Handled = true;
+        _popup.PopupEntity(Loc.GetString("wg-ice-breaking"), args.User, args.User);
+    }
+
+    private void OnCutFinished(Entity<ToolComponent> ent, ref WGCutIceEvent args)
+    {
+        if (args.Cancelled || args.Handled || !TryGetEntity(args.Grid, out var grid) ||
+            !TryComp<MapGridComponent>(grid, out var map) ||
+            !_interaction.InRangeUnobstructed(args.User, _map.GridTileToLocal(grid.Value, map, args.Cell), popup: false) ||
+            !BreakTerrainHole(grid.Value, args.Cell))
+            return;
+        args.Handled = true;
+        _popup.PopupEntity(Loc.GetString("wg-ice-broken"), args.User, args.User);
+    }
+
+    /// <summary>Cut the same temporary fishing hole into frozen terrain as into mapped lake entities.</summary>
+    public bool BreakTerrainHole(EntityUid grid, Vector2i cell)
+    {
+        var index = WGSnowCover.IndexIn(cell);
+        if (GetIceChunk(grid, cell) is not { } chunk || !chunk.IsFrozen(index) || !chunk.Terrain.Contains(index))
+            return false;
+        chunk.Holes ??= new Dictionary<int, float>();
+        chunk.Holes[index] = (float) HoleTime.TotalSeconds;
+        ApplyIce(grid, WGSnowCover.ChunkOf(cell), chunk);
+        return true;
     }
 
     private void OnIceInteract(Entity<WGFreezableWaterComponent> ent, ref InteractUsingEvent args)

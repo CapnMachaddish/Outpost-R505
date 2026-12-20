@@ -33,6 +33,9 @@ public sealed partial class WGWarmthComponent : Component
     [DataField, AutoNetworkedField]
     public float Wetness;
 
+    /// <summary>Rain and snow have soaked the body through.</summary>
+    public bool Soaked => Wetness >= 0.6f;
+
     /// <summary>Where the body sits between the cold harm line (0) and the heat harm line (100), in 5% steps.</summary>
     [DataField, AutoNetworkedField]
     public byte Gauge = 50;

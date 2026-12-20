@@ -12,7 +12,7 @@ public sealed partial class SafetyDepositBoxSystem
     /// <summary>
     /// Serializes an item with its place in the box's grid.
     /// </summary>
-    private string SaveStoredItem(EntityUid item, StorageComponent storage)
+    private string? SaveStoredItem(EntityUid item, StorageComponent storage)
     {
         var located = storage.StoredItems.TryGetValue(item, out var location);
         if (located)
@@ -21,8 +21,7 @@ public sealed partial class SafetyDepositBoxSystem
         try
         {
             using var writer = new StringWriter();
-            _loader.TrySaveEntity(item, writer);
-            return writer.ToString();
+            return _loader.TrySaveEntity(item, writer) ? writer.ToString() : null;
         }
         finally
         {

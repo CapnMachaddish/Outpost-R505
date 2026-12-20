@@ -1,7 +1,14 @@
 #nullable enable
 using System.Linq;
 using System.Numerics;
+using Content.IntegrationTests.Pair;
+using Content.Shared._WG.Liquids;
+using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Vehicles.Hardpoint;
+using Content.Shared._WG.Xenonids.AcidMine;
+using Content.Shared._WG.Xenonids.Plasma;
+using Content.Shared._WG.Xenonids.Spray;
+using Content.Shared.Weapons.Melee.Events;
 using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared.Damage;
 using Content.Shared.Mech.Components;
@@ -10,6 +17,7 @@ using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests._WG.Xenonids;
 
@@ -46,6 +54,7 @@ public sealed class XenoMachineAcidTest
             start = Integrity();
             Hit("XenoSpitProjectile");
             Assert.That(entities.HasComponent<WGMachineAcidComponent>(target), Is.False);
+            Assert.That(entities.GetComponent<WGCoatingComponent>(target).Visible.Impacts!.A.Z, Is.EqualTo(0.25f));
             Hit("XenoChargedSpitProjectile");
             Assert.That(entities.HasComponent<WGMachineAcidComponent>(target));
         });
@@ -61,8 +70,70 @@ public sealed class XenoMachineAcidTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.HasComponent<WGMachineAcidComponent>(target), Is.False);
+            Assert.That(entities.HasComponent<WGCoatingComponent>(target), Is.False);
             Assert.That(start - Integrity(), Is.EqualTo(prototype == "MechGygax" ? 25.2f : 36f).Within(0.1f));
         });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Repeat shots deepen one local patch. Another side starts fresh on the same damage clock.</summary>
+    [Test]
+    public async Task TankSpitFollowsHull()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var pos = map.GridCoords;
+        EntityUid tank = default;
+        WGStain stain = default;
+        WGStain Hit(Vector2 offset, string id = "XenoChargedSpitProjectile")
+        {
+            var shot = em.SpawnAttachedTo(id, pos.Offset(offset));
+            var hit = new ProjectileHitEvent(new DamageSpecifier(), tank);
+            em.EventBus.RaiseLocalEvent(shot, ref hit);
+            em.DeleteEntity(shot);
+            return em.GetComponent<WGCoatingComponent>(tank).Visible;
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            tank = em.SpawnAttachedTo("VehicleTank", pos);
+            var viewer = em.SpawnAttachedTo("MobHuman", pos.Offset(new Vector2(3, 0)));
+            server.PlayerMan.SetAttachedEntity(pair.Player!, viewer);
+            var first = Hit(Vector2.UnitX);
+            Assert.That(first.Finish, Is.EqualTo(WGFinish.Acid));
+            Assert.That(first.Impacts!.A.X, Is.GreaterThan(0.7f));
+            Assert.That(first.Impacts.A.Z, Is.EqualTo(0.25f));
+            var acid = em.GetComponent<WGMachineAcidComponent>(tank);
+            var next = acid.NextTick;
+
+            server.System<SharedTransformSystem>().SetLocalRotation(tank, Angle.FromDegrees(90));
+            var second = Hit(Vector2.UnitY);
+            Assert.That(second.Seed, Is.EqualTo(first.Seed));
+            Assert.That(second.Impacts!.A.Z, Is.EqualTo(0.5f));
+            Assert.That(second.Impacts.B, Is.EqualTo(Vector3.Zero));
+            for (var i = 0; i < 5; i++)
+                Hit(Vector2.UnitY);
+            stain = Hit(-Vector2.UnitY, "WGCorrosiveSpit");
+            Assert.That(stain.Impacts!.A.Z, Is.EqualTo(1f));
+            Assert.That(stain.Impacts.B.X, Is.LessThan(-0.7f));
+            Assert.That(stain.Impacts.B.Z, Is.EqualTo(0.25f));
+            Assert.That(stain.Impacts.C, Is.EqualTo(Vector3.Zero));
+            Assert.That(em.GetComponent<WGMachineAcidComponent>(tank), Is.SameAs(acid));
+            Assert.That(acid.NextTick, Is.EqualTo(next));
+        });
+
+        await pair.RunTicksSync(pair.SecondsToTicks(1));
+        var client = pair.Client;
+        await client.WaitAssertion(() =>
+        {
+            var hull = client.EntMan.GetEntity(em.GetNetEntity(tank));
+            Assert.That(client.EntMan.GetComponent<WGCoatingComponent>(hull).Visible, Is.EqualTo(stain));
+            client.System<Content.Client._WG.Liquids.WGCoatingVisualsSystem>().FrameUpdate(0f);
+            Assert.That(client.System<Robust.Client.GameObjects.SpriteSystem>().HasPostShader(hull, "WGCoating"));
+        });
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player!, null));
         await pair.CleanReturnAsync();
     }
 
@@ -74,7 +145,6 @@ public sealed class XenoMachineAcidTest
         var entities = server.EntMan;
         var map = await pair.CreateTestMap();
         EntityUid mech = default;
-        EntityUid visual = default;
         await server.WaitAssertion(() =>
         {
             mech = entities.SpawnAttachedTo("MechGygax", map.GridCoords);
@@ -82,7 +152,7 @@ public sealed class XenoMachineAcidTest
             server.System<SharedXenoAcidSystem>().ApplyAcid("XenoAcidNormal", XenoAcidStrength.Normal,
                 mech, 8, 1, TimeSpan.FromSeconds(1));
             Assert.That(entities.HasComponent<TimedCorrodingComponent>(mech), Is.False);
-            visual = entities.GetComponent<WGMachineAcidComponent>(mech).Visual;
+            Assert.That(entities.HasComponent<Content.Shared._WG.Liquids.WGCoatingComponent>(mech));
             var verbs = server.System<SharedVerbSystem>().GetLocalVerbs(mech, user, typeof(Verb));
             var text = server.ResolveDependency<ILocalizationManager>().GetString("wg-xeno-machine-acid-clean");
             verbs.Single(verb => verb.Text == text).Act!.Invoke();
@@ -94,7 +164,165 @@ public sealed class XenoMachineAcidTest
         {
             Assert.That(entities.Deleted(mech), Is.False);
             Assert.That(entities.HasComponent<WGMachineAcidComponent>(mech), Is.False);
-            Assert.That(entities.Deleted(visual));
+            Assert.That(entities.HasComponent<Content.Shared._WG.Liquids.WGCoatingComponent>(mech), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Acid projectiles share the removable film. A wall melt supersedes it and resists reapplication.</summary>
+    [Test]
+    public async Task CorrosiveShotsHitWalls()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid wall = default;
+        void Hit(string id)
+        {
+            var shot = em.SpawnAttachedTo(id, map.GridCoords);
+            var ev = new ProjectileHitEvent(new DamageSpecifier(), wall);
+            em.EventBus.RaiseLocalEvent(shot, ref ev);
+            em.DeleteEntity(shot);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            wall = em.SpawnAttachedTo("WallPlastitaniumIndestructible", map.GridCoords);
+            Hit("XenoChargedSpitProjectile");
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(wall), Is.False);
+            em.DeleteEntity(wall);
+            wall = em.SpawnAttachedTo("WallSolid", map.GridCoords);
+            Hit("XenoQueenNeuroSpitProjectile");
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(wall), Is.False);
+            foreach (var id in new[] { "XenoChargedSpitProjectile", "XenoAcidShotgunProjectile",
+                         "XenoBombardAcidProjectile", "XenoAcidBallSpitProjectile",
+                         "XenoSpitProjectilePraetorian", "XenoSpitProjectilePraetorianWarden", "WGCorrosiveSpit" })
+            {
+                Hit(id);
+                Assert.That(em.HasComponent<WGMachineAcidComponent>(wall), Is.True, id);
+                Assert.That(em.GetComponent<WGCoatingComponent>(wall).Visible.Finish, Is.EqualTo(WGFinish.Acid));
+                em.RemoveComponent<WGMachineAcidComponent>(wall);
+            }
+
+            var runner = em.SpawnAttachedTo("RMCXenoRunnerAcider", map.GridCoords.Offset(Vector2.UnitX));
+            var slash = new MeleeHitEvent([wall], runner, runner, new DamageSpecifier(), Vector2.UnitX);
+            em.EventBus.RaiseLocalEvent(runner, slash);
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(wall));
+        });
+
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.GetComponent<DamageableComponent>(wall).TotalDamage.Float(), Is.EqualTo(26f));
+            server.System<SharedXenoAcidSystem>().ApplyAcid("XenoAcidNormal", XenoAcidStrength.Normal,
+                wall, 1, 0, TimeSpan.FromSeconds(30));
+            Hit("XenoChargedSpitProjectile");
+            Assert.That(em.HasComponent<TimedCorrodingComponent>(wall));
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(wall), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A line coats its first obstacle even at point blank and does not pass through to the next tile.</summary>
+    [TestCase("WallSolid", 1)]
+    [TestCase("WallReinforced", 3)]
+    [TestCase("MechGygax", 2)]
+    [TestCase("VehicleTank", 3)]
+    public async Task AcidLineHitsSurface(string prototype, int distance)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid target = default, behind = default;
+        await server.WaitPost(() =>
+        {
+            for (var i = 1; i <= 6; i++)
+                server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(i, 0), map.Tile.Tile);
+            var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            var shooter = em.SpawnAttachedTo("CMXenoSpitter", origin);
+            target = em.SpawnAttachedTo(prototype, origin.Offset(Vector2.UnitX * distance));
+            behind = em.SpawnAttachedTo("WallSolid", origin.Offset(Vector2.UnitX * 6));
+            server.System<XenoSprayAcidSystem>().CreateLine(shooter, origin, origin.Offset(Vector2.UnitX * 6),
+                TimeSpan.FromSeconds(0.1), 6, "XenoAcidSprayWeak");
+        });
+
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(target));
+            if (prototype is "WallSolid" or "WallReinforced")
+            {
+                Assert.That(em.HasComponent<WGMachineAcidComponent>(behind), Is.False);
+                var damage = em.GetComponent<DamageableComponent>(target).TotalDamage.Float();
+                Assert.That(damage, Is.EqualTo(prototype == "WallSolid" ? 26f : 16f));
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Only acid gas reaches an adjacent wall. Splatter requires direct contact.</summary>
+    [TestCase("RMCSmokeAcid", "MechGygax", true, true)]
+    [TestCase("RMCSmokeAcidShroud", "VehicleTank", true, true)]
+    [TestCase("XenoAcidSprayTrap", "VehicleTank", true, false)]
+    [TestCase("RMCSmokeNeurotoxin", "MechGygax", false, false)]
+    public async Task AcidContact(string effect, string chassis, bool coatHull, bool coatWall)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid hull = default, wall = default;
+        await server.WaitPost(() =>
+        {
+            server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
+            var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            hull = em.SpawnAttachedTo(chassis, origin.Offset(-Vector2.UnitX * 0.75f));
+            wall = em.SpawnAttachedTo("WallSolid", origin.Offset(Vector2.UnitX));
+            em.SpawnAttachedTo(effect, origin);
+        });
+        await pair.RunSeconds(1);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(wall), Is.EqualTo(coatWall), "wall");
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(hull), Is.EqualTo(coatHull), chassis);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A mine's overlapping blast tiles share one structure hit per hull.</summary>
+    [Test]
+    public async Task MineHitsHull()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid tank = default;
+        float start = 0;
+        await server.WaitAssertion(() =>
+        {
+            var sapper = em.SpawnAttachedTo("RMCXenoBoilerSapper", map.GridCoords);
+            var dest = map.GridCoords.Offset(Vector2.UnitX * 4);
+            tank = em.SpawnAttachedTo("VehicleTank", dest);
+            start = em.GetComponent<HardpointIntegrityComponent>(tank).Integrity;
+            var plasma = em.GetComponent<XenoPlasmaComponent>(sapper);
+            server.System<XenoPlasmaSystem>().SetPlasma((sapper, plasma), plasma.MaxPlasma);
+            var mine = new XenoAcidMineActionEvent
+            {
+                Performer = sapper,
+                Action = server.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoAcidMineActionEvent>(sapper).Single(),
+                Target = dest,
+            };
+            em.EventBus.RaiseLocalEvent(sapper, mine);
+            Assert.That(mine.Handled);
+        });
+        await pair.RunSeconds(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(tank));
+            Assert.That(start - em.GetComponent<HardpointIntegrityComponent>(tank).Integrity, Is.InRange(0.01f, 52f));
         });
         await pair.CleanReturnAsync();
     }

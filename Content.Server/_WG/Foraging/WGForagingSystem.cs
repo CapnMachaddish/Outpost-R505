@@ -3,6 +3,7 @@ using Content.Server._WG.Planets;
 using Content.Server.Parallax;
 using Content.Server.Popups;
 using Content.Shared._WG.Foraging;
+using Content.Shared._WG.Liquids;
 using Content.Shared.DoAfter;
 using Content.Shared.Ghost;
 using Content.Shared.Mobs.Components;
@@ -56,6 +57,7 @@ public sealed partial class WGForagingSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private WGPlanetClimateSystem _climate = default!;
+    [Dependency] private WGLiquidSystem _liquids = default!;
 
     /// <summary>Forage spots a world holds at once.</summary>
     private const int Cap = 24;
@@ -142,6 +144,15 @@ public sealed partial class WGForagingSystem : EntitySystem
             .FirstOrDefault(t => celsius >= t.MinTemp && celsius <= t.MaxTemp);
     }
 
+    /// <summary>Seabed tiles have no surface column, and the biome recipe cannot see later flooding.</summary>
+    internal bool IsDryGround(Entity<BiomeComponent, MapGridComponent> world, Vector2i cell)
+    {
+        return !HasComp<WGSwimBelowComponent>(world.Owner) &&
+               _maps.TryGetTileRef(world.Owner, world.Comp2, cell, out var tile) && !tile.Tile.IsEmpty &&
+               _liquids.At(world.Owner, cell, tile.Tile).Depth <= 0f &&
+               !_biomes.WgIsWater((world.Owner, world.Comp1), cell);
+    }
+
     /// <summary>Grows one spot on open, dry, unblocked ground of the world near a player, if it finds such a tile.</summary>
     private bool TryGrow(EntityUid map, EntityCoordinates near, WGForageTablePrototype table)
     {
@@ -156,7 +167,7 @@ public sealed partial class WGForagingSystem : EntitySystem
             return false;
 
         var indices = _maps.TileIndicesFor(map, grid, spot);
-        if (!_maps.TryGetTileRef(map, grid, indices, out var tile) || tile.Tile.IsEmpty || _biomes.WgIsWater((map, biome), indices))
+        if (!IsDryGround((map, biome, grid), indices))
             return false;
 
         var centre = _maps.GridTileToLocal(map, grid, indices);

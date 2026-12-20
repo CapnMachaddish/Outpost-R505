@@ -138,7 +138,7 @@
   # The burst budget is what keeps automatic fire to a few sprays a second.
   hitSplatter:
     effect: WGWolfmedHitSplatter
-    travel: 1.1
+    travel: 0.42
     states: [ hitsplatter1_free, hitsplatter2_free, hitsplatter3_free ]
     minBleedIncrease: 1
     burstWindow: 1.5
@@ -160,7 +160,7 @@
     - WGWolfmedBloodFloor5
     - WGWolfmedBloodFloor6
     - WGWolfmedBloodFloor7
-    maxPerTile: 3
+    maxPerTile: 1
 
   # G2. An arterial bleed or an open stump throws blood every few seconds on its own. majorRate is what an
   # ordinary wound has to reach to join them: a critical slash runs about 0.1, so 0.45 is four or five bad

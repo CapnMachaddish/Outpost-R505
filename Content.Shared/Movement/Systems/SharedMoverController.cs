@@ -48,6 +48,7 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] private   SharedContainerSystem _container = default!;
     [Dependency] private   SharedMapSystem _mapSystem = default!;
     [Dependency] private   SharedGravitySystem _gravity = default!;
+    [Dependency] private Content.Shared._WG.Liquids.WGLiquidSystem _wgLiquids = default!; // WOLFGATE(Liquids): climb out of recessed floors
     [Dependency] private   SharedTransformSystem _transform = default!;
     [Dependency] private   TagSystem _tags = default!;
     [Dependency] private   IEntityManager _entities = default!; // Delta V-NoShoesSilentFootstepsComponent
@@ -324,6 +325,12 @@ public abstract partial class SharedMoverController : VirtualController
             Accelerate(ref velocity, in wishDir, accel, frameTime);
 
         velocity += wgFrame; // WOLFGATE(GridMomentum)
+
+        // WOLFGATE(Liquids) START: hold the mover inside the pool until the rim climb completes
+        if (tileDef is { WGBasinDepth: > 0 } && velocity != Vector2.Zero &&
+            !_wgLiquids.CanLeavePool((uid, mover), xform, tileDef, velocity * frameTime, wishDir))
+            velocity = Vector2.Zero;
+        // WOLFGATE END
 
         SetWishDir((uid, mover), wishDir);
 

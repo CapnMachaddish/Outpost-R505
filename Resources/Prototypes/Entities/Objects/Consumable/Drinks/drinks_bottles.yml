@@ -637,6 +637,10 @@
   name: water bottle
   description: Simple clean water of unknown origin. You think that maybe you dont want to know it.
   components:
+  # WOLFGATE(Liquids) START: configure swimming and buoyancy
+  - type: WGBuoyant
+    reservoir: drink
+  # WOLFGATE END
   - type: Item
     size: Small
   - type: SolutionContainerManager

@@ -1,0 +1,148 @@
+- type: entity
+  id: WGChemicalProjector
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/Liquids/projector.rsi
+    layers:
+    - state: industrial
+    - state: fill-4
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: Item
+    sprite: _WG/Liquids/projector.rsi
+    heldPrefix: industrial
+    size: Normal
+  - type: Gun
+    fireRate: 2
+    projectileSpeed: 12
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto]
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/water_spray.ogg
+    soundEmpty:
+      path: /Audio/Items/hiss.ogg
+  - type: ShootAtFixedPoint
+    maxFixedRange: 7
+  - type: SolutionAmmoProvider
+    solutionId: chamber
+    fireCost: 5
+    proto: WGChemicalGlob
+  - type: AmmoCounter
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    solutionName: chamber
+    maxFillLevels: 4
+    fillBaseName: fill-
+  - type: SolutionContainerManager
+    solutions:
+      chamber:
+        maxVol: 100
+        reagents:
+        - ReagentId: Water
+          Quantity: 100
+  - type: DrainableSolution
+    solution: chamber
+  - type: RefillableSolution
+    solution: chamber
+  - type: ExaminableSolution
+    solution: chamber
+  - type: SolutionTransfer
+    transferAmount: 25
+    maxTransferAmount: 100
+    minTransferAmount: 5
+    canChangeTransferAmount: true
+  - type: UserInterface
+    interfaces:
+      enum.TransferAmountUiKey.Key:
+        type: TransferAmountBoundUserInterface
+  - type: StaticPrice
+    price: 600
+
+- type: entity
+  id: WGChemicalProjectorMilitary
+  parent: WGChemicalProjector
+  components:
+  - type: Sprite
+    sprite: _WG/Liquids/projector.rsi
+    layers:
+    - state: military
+    - state: fill-4
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
+  - type: Item
+    sprite: _WG/Liquids/projector.rsi
+    heldPrefix: military
+    size: Large
+  - type: Gun
+    fireRate: 3
+    projectileSpeed: 16
+    selectedMode: SemiAuto
+    availableModes: [SemiAuto, FullAuto]
+  - type: ShootAtFixedPoint
+    maxFixedRange: 9
+  - type: SolutionContainerManager
+    solutions:
+      chamber:
+        maxVol: 100
+        reagents:
+        - ReagentId: SulfuricAcid
+          Quantity: 100
+  - type: Contraband
+    severity: Class3General
+  - type: StaticPrice
+    price: 2500
+
+- type: entity
+  id: WGChemicalGlob
+  categories: [HideSpawnMenu]
+  components:
+  - type: WGChemicalGlob
+  - type: IgnorePredictionHide
+  - type: TimedDespawn
+    lifetime: 2
+  - type: Physics
+    bodyType: Dynamic
+    linearDamping: 0
+    angularDamping: 0
+  - type: Fixtures
+    fixtures:
+      projectile:
+        shape: !type:PhysShapeCircle
+          radius: 0.1
+        hard: false
+        mask: [Impassable, BulletImpassable]
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 0
+    impactEffect: null
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/water_shot.rsi
+    layers:
+    - state: icon
+      map: ["enum.VaporVisualLayers.Base"]
+  - type: Ammo
+    muzzleFlash: null
+  - type: Appearance
+  - type: VaporVisuals
+
+- type: cargoProduct
+  id: WGChemicalProjector
+  icon:
+    sprite: _WG/Liquids/projector.rsi
+    state: industrial
+  product: WGChemicalProjector
+  cost: 4000
+  category: cargoproduct-category-name-engineering
+  group: market
+
+- type: cargoProduct
+  id: WGChemicalProjectorMilitary
+  icon:
+    sprite: _WG/Liquids/projector.rsi
+    state: military
+  product: WGChemicalProjectorMilitary
+  cost: 18000
+  category: cargoproduct-category-name-armory
+  group: underground

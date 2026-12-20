@@ -94,6 +94,7 @@ public sealed partial class WGFishingSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private BiomeSystem _biomes = default!;
+    [Dependency] private Content.Shared.Maps.TurfSystem _turf = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -173,6 +174,21 @@ public sealed partial class WGFishingSystem : EntitySystem
             return false;
 
         var indices = _maps.TileIndicesFor(map.Value, grid, where);
+        if (_maps.TryGetTileRef(map.Value, grid, indices, out var tile) && !tile.Tile.IsEmpty)
+        {
+            var def = _turf.GetContentTileDefinition(tile);
+            if (def.WGLiquidDepth > 0)
+                return true;
+            if (def.WGPhaseTile != null)
+                return false;
+            var anchored = _maps.GetAnchoredEntities(map.Value, grid, indices);
+            while (anchored.MoveNext(out var ent))
+            {
+                if (HasComp<Content.Shared.Movement.Components.FloorOccluderComponent>(ent.Value))
+                    return true;
+            }
+            return false;
+        }
         return _biomes.WgIsWater((map.Value, biome), indices);
     }
 

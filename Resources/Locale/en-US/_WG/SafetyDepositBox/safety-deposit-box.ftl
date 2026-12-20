@@ -41,6 +41,7 @@ safety-deposit-console-error-no-character-data = Error: Could not load character
 safety-deposit-console-error-no-bank-account = Error: No bank account found.
 safety-deposit-console-error-insufficient-funds = Insufficient funds. You need ${$cost}, but only have ${$bank} in bank and ${$savings} in savings.
 safety-deposit-console-error-transaction-failed = Transaction failed.
+safety-deposit-console-error-save-item = Couldn't save {THE($item)}. Nothing was deposited. Remove it and try again.
 safety-deposit-console-purchase-success = Safety deposit box purchased! Box ID: {$id}...
 safety-deposit-console-error-no-box-in-slot = Please insert a safety deposit box.
 safety-deposit-console-error-invalid-box = Invalid safety deposit box.

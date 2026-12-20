@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server.Atmos.Components;
 using Content.Server.Decals;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.Liquids;
 using Content.Shared.Decals;
 using Content.Shared.Gravity;
 using Content.Shared.Humanoid;
@@ -13,6 +14,7 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Server._WG.BloodTrail;
 
@@ -23,6 +25,9 @@ namespace Content.Server._WG.BloodTrail;
 public sealed partial class FootPrintsSystem : EntitySystem
 {
     [Dependency] private BodyRigShapeSystem _shape = default!;
+    [Dependency] private WGLiquidSystem _water = default!;
+    [Dependency] private WGBloodDecalSystem _blood = default!;
+    [Dependency] private IGameTiming _time = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -35,6 +40,9 @@ public sealed partial class FootPrintsSystem : EntitySystem
 
     /// <summary>Prints one spot holds before new ones are skipped, so a busy corridor can't pile decals up.</summary>
     public const int MaxPrintsNearby = 8;
+
+    /// <summary>Time before the remaining liquid dries on the sole.</summary>
+    public static readonly TimeSpan WGStainLifetime = TimeSpan.FromSeconds(35);
 
     private const float MinAlpha = 0.01f;
     private const float NearbyRange = 0.5f;
@@ -62,12 +70,15 @@ public sealed partial class FootPrintsSystem : EntitySystem
     }
 
     /// <summary>Stains a mob, so what it does next on the floor leaves prints of this color.</summary>
-    public void Stain(EntityUid uid, Color color)
+    public void Stain(EntityUid uid, Color color, bool blood = false)
     {
         if (color.A <= 0f)
             return;
 
         var comp = EnsureComp<FootPrintsComponent>(uid);
+        if (_time.CurTime >= comp.Tracks.DryAt)
+            comp.Tracks = default;
+        comp.Tracks = new WGTracks(comp.PrintsColor, blood, _time.CurTime + WGStainLifetime);
         if (comp.PrintsColor.A <= 0f)
         {
             // The first print lands a step away from the stain, not on top of it.
@@ -102,6 +113,12 @@ public sealed partial class FootPrintsSystem : EntitySystem
         if (comp.PrintsColor.A <= 0f)
             return;
 
+        if (_time.CurTime >= comp.Tracks.DryAt)
+        {
+            comp.Tracks = default;
+            return;
+        }
+
         // Prints are placed in grid space, so a mob inside or on top of something else leaves none.
         var xform = args.Component;
         if (xform.GridUid is not { } grid || xform.ParentUid != grid)
@@ -116,7 +133,8 @@ public sealed partial class FootPrintsSystem : EntitySystem
             return;
 
         comp.StepPos = position;
-        if (!IsGrounded(ent))
+        // The contact event runs after movement. Check the destination before spending the first wet print.
+        if (!IsGrounded(ent) || _water.OpenSea(xform) || _water.Contact(ent).Depth > 0f)
             return;
 
         comp.RightStep = !comp.RightStep;
@@ -124,7 +142,11 @@ public sealed partial class FootPrintsSystem : EntitySystem
         if (dragging)
         {
             if (comp.DraggingDecals.Count > 0)
-                Place(comp, grid, _random.Pick(comp.DraggingDecals), position, delta.ToAngle() + DragRotationOffset);
+            {
+                // A drag mark covers most of a tile. Lay it behind the body so adjacent strokes can overlap.
+                var centre = position - delta.Normalized() * Math.Min(0.25f, delta.Length() * 0.5f);
+                Place(comp, grid, _random.Pick(comp.DraggingDecals), centre, delta.ToAngle() + DragRotationOffset);
+            }
         }
         else if (PickStep(ent) is { } step)
         {
@@ -155,11 +177,13 @@ public sealed partial class FootPrintsSystem : EntitySystem
 
     private void Place(FootPrintsComponent comp, EntityUid grid, ProtoId<DecalPrototype> decal, Vector2 position, Angle rotation)
     {
-        if (_decals.GetDecalsInRange(grid, position, NearbyRange, placed => IsPrint(comp, placed.Id)).Count >= MaxPrintsNearby)
+        var coords = new EntityCoordinates(grid, position + DecalCenterOffset);
+        if (_decals.WGAtDecalLimit(grid, coords.Position, NearbyRange, MaxPrintsNearby,
+                comp, static (prints, placed) => IsPrint(prints, placed.Id)))
             return;
 
-        var coords = new EntityCoordinates(grid, position + DecalCenterOffset);
-        _decals.TryAddDecal(decal, coords, out _, comp.PrintsColor, rotation, cleanable: true);
+        if (_decals.TryAddDecal(decal, coords, out var index, comp.PrintsColor, rotation, cleanable: true) && comp.Tracks.Blood)
+            _blood.Track(grid, index, position, comp.PrintsColor);
     }
 
     private static bool IsPrint(FootPrintsComponent comp, string decal)

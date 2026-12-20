@@ -1,0 +1,165 @@
+# Each open-water tile supplies its own reagent through TileReagentSystem.
+- type: tile
+  id: WGLake
+  parent: FloorWater
+  weedsSpreadable: false
+  wgWaterDepth: 0.45
+  sprite: /Textures/_WG/Resprites/Wizden/Tiles/Asteroid/asteroid.png
+  variants: 13
+  placementVariants: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  wgWaterColor: "#25778C"
+  wgPhaseTile: WGLakeIce
+
+- type: tile
+  id: WGLakeIce
+  parent: FloorIce
+  weedsSpreadable: false
+  friction: 0.35
+  mobAcceleration: 0.5
+  wgPhaseTile: WGLake
+
+- type: tile
+  id: WGPolarLake
+  parent: WGLake
+  wgPhaseTile: WGPolarLakeIce
+
+- type: tile
+  id: WGPolarLakeIce
+  parent: FloorIce
+  weedsSpreadable: false
+  wgPhaseTile: WGPolarLake
+
+- type: tile
+  id: WGBloodLakeWater
+  parent: FloorWater
+  weedsSpreadable: false
+  name: wg-liquids-blood
+  wgWaterDepth: 0.45
+  wgWaterColor: "#701932"
+  reagent: Blood
+
+- type: tile
+  id: WGBloodRiverWater
+  parent: WGBloodLakeWater
+  wgWaterDepth: 0.35
+  wgWaterColor: "#94384A"
+
+- type: tile
+  id: WGBeachSand
+  parent: FloorDesertPlanet
+  name: wg-liquids-beach
+
+- type: tile
+  id: WGSeaShallows
+  wgSeabedTile: WGSandBed
+  # The water pass draws the beach wash. Suppress the inherited desert edge on these tiles.
+  edgeSpritePriority: 3
+  parent: FloorWater
+  weedsSpreadable: false
+  name: wg-liquids-shallows
+  wgWaterDepth: 0.25
+  sprite: /Textures/_RMC14/Tiles/planet/auto_sand/sand_1_var.png
+  variants: 8
+  placementVariants: [1, 1, 1, 1, 1, 1, 1, 1]
+  wgWaterColor: "#38C9C4"
+
+- type: tile
+  id: WGSeaReef
+  wgSeabedTile: WGReefBed
+  parent: WGSeaShallows
+  wgWaterDepth: 0.85
+  sprite: /Textures/_RMC14/Tiles/planet/auto_sand/sand_1_rock_var.png
+  variants: 8
+  placementVariants: [1, 1, 1, 1, 1, 1, 1, 1]
+  wgWaterColor: "#159894"
+
+- type: tile
+  id: WGSea
+  wgSeabedTile: WGChannelBed
+  parent: WGSeaShallows
+  name: wg-liquids-sea
+  wgWaterDepth: 3
+  sprite: /Textures/_WG/Resprites/Wizden/Tiles/Asteroid/asteroid.png
+  variants: 13
+  placementVariants: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  wgWaterColor: "#116A91"
+
+- type: tile
+  id: WGSeaTrench
+  wgSeabedTile: WGTrenchBed
+  parent: WGSea
+  wgWaterDepth: 8
+  sprite: /Textures/Tiles/Planet/basalt.png
+  variants: 1
+  placementVariants: [1]
+  wgWaterColor: "#143D69"
+
+- type: tile
+  id: WGBasin
+  parent: FloorSteelCheckerLight
+  sprite: /Textures/_WG/Liquids/Tiles/basin.png
+  variants: 1
+  placementVariants: [1]
+  name: wg-liquids-basin
+  weather: true
+  wgBasinDepth: 1000
+  itemDrop: WGBasinTile
+
+- type: tile
+  id: WGBasinShallow
+  parent: WGBasin
+  sprite: /Textures/_WG/Liquids/Tiles/basin_shallow.png
+  name: wg-liquids-basin-shallow
+  wgBasinDepth: 500
+  itemDrop: WGBasinShallowTile
+
+- type: tile
+  id: WGBasinDeep
+  parent: WGBasin
+  sprite: /Textures/_WG/Liquids/Tiles/basin_deep.png
+  name: wg-liquids-basin-deep
+  wgBasinDepth: 1500
+  itemDrop: WGBasinDeepTile
+
+# The surface uses the same sprites and variant selection as the actual lower layer.
+- type: tile
+  id: WGSandBed
+  parent: FloorBasalt
+  sprite: /Textures/_RMC14/Tiles/planet/auto_sand/sand_1_var.png
+  variants: 8
+  placementVariants: [1, 1, 1, 1, 1, 1, 1, 1]
+  name: wg-liquids-sand-bed
+  wgBedDepth: 0.25
+  mobAcceleration: 8
+
+- type: tile
+  id: WGReefBed
+  parent: FloorBasalt
+  sprite: /Textures/_RMC14/Tiles/planet/auto_sand/sand_1_rock_var.png
+  variants: 8
+  placementVariants: [1, 1, 1, 1, 1, 1, 1, 1]
+  name: wg-liquids-reef-bed
+  wgBedDepth: 0.85
+  mobAcceleration: 6
+
+- type: tile
+  id: WGChannelBed
+  parent: FloorBasalt
+  sprite: /Textures/_WG/Resprites/Wizden/Tiles/Asteroid/asteroid.png
+  variants: 13
+  placementVariants: [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  name: wg-liquids-channel-bed
+  wgBedDepth: 3
+  mobAcceleration: 4
+
+- type: tile
+  id: WGTrenchBed
+  parent: FloorBasalt
+  name: wg-liquids-trench-bed
+  wgBedDepth: 8
+  mobAcceleration: 2
+
+- type: tile
+  id: WGIslandBase
+  parent: FloorBasalt
+  name: wg-liquids-island-base

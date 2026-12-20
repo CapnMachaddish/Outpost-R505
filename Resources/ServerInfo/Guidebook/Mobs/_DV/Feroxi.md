@@ -16,6 +16,7 @@
   - Their cartilaginous skeleton allows them to resist blunt force trauma 10% more easily.
   - Their adaptation to native environments allows them to resist the cold 10% more easily.
   - Their biology allow them to breathe water vapour.
+<!-- WOLFGATE(Liquids): describe the Feroxi swimming bonus -->  - Feroxi swim 15% faster and spend half as much stamina treading water.
 
   ## Drawbacks
 

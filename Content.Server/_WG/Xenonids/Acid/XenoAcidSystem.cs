@@ -1,3 +1,4 @@
+using Content.Server.Destructible;
 using Content.Shared._WG.Barricades;
 using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared.Damage.Prototypes;
@@ -22,6 +23,8 @@ public sealed partial class XenoAcidSystem : SharedXenoAcidSystem
 
         Subs.CVar(_config, WGXenoAcidCVars.RMCCorrosiveAcidDamageTimeSeconds, obj => CorrosiveAcidDamageTimeSeconds = obj, true);
     }
+
+    protected override bool IsAcidWall(EntityUid uid) => base.IsAcidWall(uid) && HasComp<DestructibleComponent>(uid);
 
     private void OnBarricadeCorrodingEvent(Entity<BarricadeComponent> target, ref CorrodingEvent args)
     {

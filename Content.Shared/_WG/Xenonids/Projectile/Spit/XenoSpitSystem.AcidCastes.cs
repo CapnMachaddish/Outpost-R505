@@ -1,7 +1,6 @@
 using Content.Shared._WG.RMCCore.Armor;
 using Content.Shared._WG.RMCCore.Explosion;
 using Content.Shared._WG.RMCCore.Projectiles;
-using Content.Shared._WG.Vehicles.Hardpoint;
 using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared._WG.Xenonids.Leap;
 using Content.Shared._WG.Xenonids.Plasma;
@@ -11,7 +10,6 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Mech.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Verbs;
@@ -223,7 +221,7 @@ public sealed partial class XenoSpitSystem
 
     private void OnAcidHit(Entity<WGAcidPayloadComponent> projectile, ref ProjectileHitEvent args)
     {
-        if (_net.IsClient || HasComp<XenoComponent>(args.Target))
+        if (_net.IsClient || args.Handled || HasComp<XenoComponent>(args.Target))
             return;
         if (projectile.Comp.Barrage)
         {
@@ -241,10 +239,10 @@ public sealed partial class XenoSpitSystem
 
         // Barrage must pass its range check before a hit can coat a chassis.
         if (!projectile.Comp.Toxin)
-            _acid.CoatMachine(args.Target);
+            _acid.CoatSurface(args.Target, projectile.Owner);
 
         if (projectile.Comp.Splash)
-            Splash(projectile, 1.4f, false);
+            Splash(projectile, 1.4f, false, args.Target);
         else if (IsPrey(args.Target))
         {
             if (projectile.Comp.Toxin)
@@ -260,17 +258,18 @@ public sealed partial class XenoSpitSystem
         }
     }
 
-    private void Splash(EntityUid center, float radius, bool empowered)
+    private void Splash(EntityUid center, float radius, bool empowered, EntityUid? primary = null)
     {
         foreach (var hit in _acidLookup.GetEntitiesInRange(_transform.GetMapCoordinates(center), radius))
         {
-            var machine = HasComp<MechComponent>(hit) || HasComp<HardpointSlotsComponent>(hit);
-            if ((!machine && !IsPrey(hit)) || !_acidInteraction.InRangeUnobstructed(center, hit, radius))
+            var surface = _acid.IsAcidSurface(hit);
+            if ((!surface && !IsPrey(hit)) || !_acidInteraction.InRangeUnobstructed(center, hit, radius))
                 continue;
 
-            if (machine)
+            if (surface)
             {
-                _acid.CoatMachine(hit);
+                if (hit != primary)
+                    _acid.CoatSurface(hit, center);
                 continue;
             }
 

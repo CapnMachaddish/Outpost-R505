@@ -34,6 +34,8 @@ public sealed partial class DrainSystem : SharedDrainSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
+    [Dependency] private Content.Server._WG.Liquids.WGBasinSystem _wgBasins = default!; // WOLFGATE(Liquids)
+
     private readonly HashSet<Entity<PuddleComponent>> _puddles = new();
 
     // Mono
@@ -173,6 +175,15 @@ public sealed partial class DrainSystem : SharedDrainSystem
 
             if (drain.AutoDrain)
             {
+                // WOLFGATE(Liquids) START: a floor drain fitted in a basin draws from its shared volume first
+                if (_wgBasins.DrawUnder(uid, FixedPoint2.Min(FixedPoint2.New(amount), drainSolution.AvailableVolume)) is { } sample)
+                {
+                    _solutionContainerSystem.ForceAddSolution(drain.Solution.Value, sample);
+                    _ambientSoundSystem.SetAmbience(uid, true);
+                    continue;
+                }
+                // WOLFGATE END
+
                 _puddles.Clear();
                 _lookup.GetEntitiesInRange(Transform(uid).Coordinates, drain.Range, _puddles, LookupFlags.Uncontained); // WOLFGATE(Performance): puddles are never in containers
 

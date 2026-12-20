@@ -300,6 +300,7 @@ public sealed partial class CEZLevelsSystem
         if (!HasComp<WGLiftLostComponent>(ent.Owner))
             return false;
 
+        impact = EntityManager.System<Content.Server._WG.Liquids.WGFloodSystem>().WaterImpact((ent.Owner, ent.Comp1), impact);
         var reference = WgGetFreeFallSpeed(ent.Comp2);
 
         if (reference <= 0f || impact >= reference * WGHardLandingFraction)
@@ -335,6 +336,7 @@ public sealed partial class CEZLevelsSystem
         if (!WgHasSkidGround(ent.Owner)
             || HasComp<WGDetachedTerrainComponent>(ent.Owner))
             return false;
+        impact = EntityManager.System<Content.Server._WG.Liquids.WGFloodSystem>().WaterImpact((ent.Owner, ent.Comp1), impact);
         var reference = WgGetFreeFallSpeed(ent.Comp2);
         _wgFlight.StructuralCrash((ent.Owner, ent.Comp1), reference > 0f ? impact / reference : 1f);
         return true;

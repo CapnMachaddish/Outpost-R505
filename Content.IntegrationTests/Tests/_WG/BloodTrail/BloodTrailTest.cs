@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.Server._WG.BloodTrail;
+using Content.Server._WG.Liquids;
+using Content.Shared.Inventory;
+using Content.Shared._WG.Liquids;
 using Content.Server.Body.Systems;
 using Content.Server.Decals;
 using Content.Server.Fluids.EntitySystems;
@@ -86,6 +89,40 @@ public sealed class BloodTrailTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task WaterPuddleRinsesOnlyTheSoles()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        EntityUid walker = default, boots = default;
+        await server.WaitAssertion(() =>
+        {
+            walker = SpawnOnFloor(em, map);
+            boots = em.SpawnAttachedTo("ClothingShoesColorBlack", map.GridCoords);
+            Assert.That(server.System<InventorySystem>().TryEquip(walker, boots, "shoes", silent: true, force: true));
+            var coats = server.System<WGCoatingSystem>();
+            coats.Stain(walker, Color.Red, WGFinish.Blood, 1f);
+            coats.WetSoles(walker, new Solution("Blood", 5), 5);
+            server.System<FootPrintsSystem>().Stain(walker, Color.Red, true);
+            Assert.That(server.System<PuddleSystem>().TrySpillAt(new EntityCoordinates(map.Grid, 2.5f, 0.5f),
+                new Solution(Water, 10), out _, sound: false));
+        });
+
+        await pair.RunTicksSync(2);
+        await server.WaitPost(() => server.System<SharedTransformSystem>().SetLocalPosition(walker, new Vector2(2.5f, 0.5f)));
+        await pair.RunTicksSync(5);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGCoatingComponent>(boots), Is.False);
+            Assert.That(em.HasComponent<WGSoleWetnessComponent>(boots), Is.False);
+            Assert.That(em.GetComponent<FootPrintsComponent>(walker).PrintsColor.A, Is.Zero);
+            Assert.That(em.GetComponent<WGCoatingComponent>(walker).Own.Coverage, Is.EqualTo(1f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A visit takes up to five units: a small puddle is used up for a faint stain, a big one lasts.</summary>
     [TestCase(2, 0.4f, 0)]
     [TestCase(20, 1f, 15)]
@@ -123,6 +160,83 @@ public sealed class BloodTrailTest
             var solutions = entMan.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetSolution(puddle, entMan.GetComponent<PuddleComponent>(puddle).SolutionName, out _, out var solution), Is.True);
             Assert.That(solution!.Volume, Is.EqualTo(FixedPoint2.New(left)), "The visit took the wrong amount.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Re-entering puddles refreshes the trail without mopping the floor as the wearer walks.</summary>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SaturatedSolesStopDrainingPuddles(bool booted)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        var inventory = server.System<InventorySystem>();
+        var puddles = server.System<PuddleSystem>();
+        var coats = server.System<WGCoatingSystem>();
+        EntityUid human = default, sole = default, puddle = default;
+        await server.WaitAssertion(() =>
+        {
+            human = SpawnOnFloor(em, map);
+            sole = booted ? em.SpawnAttachedTo("ClothingShoesColorBlack", map.GridCoords) : human;
+            if (booted)
+                Assert.That(inventory.TryEquip(human, sole, "shoes", silent: true, force: true));
+            Assert.That(puddles.TrySpillAt(new EntityCoordinates(map.Grid, 2.5f, 0.5f),
+                new Solution("Blood", 2), out _, sound: false));
+            Assert.That(puddles.TrySpillAt(new EntityCoordinates(map.Grid, 5.5f, 0.5f),
+                new Solution("Blood", 10), out puddle, sound: false));
+        });
+
+        async Task Walk(float x)
+        {
+            await server.WaitPost(() =>
+            {
+                // Scripted movement bypasses the input mover that normally wakes the body.
+                server.System<SharedPhysicsSystem>().WakeBody(human);
+                server.System<SharedTransformSystem>().SetLocalPosition(human, new Vector2(x, 0.5f));
+            });
+            await pair.RunTicksSync(4);
+        }
+
+        void CheckVolume(int expected)
+        {
+            var name = em.GetComponent<PuddleComponent>(puddle).SolutionName;
+            Assert.That(server.System<SharedSolutionContainerSystem>().TryGetSolution(puddle, name, out _, out var mix));
+            Assert.That(mix!.Volume, Is.EqualTo(FixedPoint2.New(expected)));
+        }
+
+        await pair.RunTicksSync(2);
+        await Walk(2.5f);
+        await Walk(5.5f);
+        await server.WaitAssertion(() => CheckVolume(7));
+        await Walk(8.5f);
+        if (booted)
+        {
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(inventory.TryUnequip(human, "shoes", silent: true, force: true));
+                Assert.That(inventory.TryEquip(human, sole, "shoes", silent: true, force: true));
+            });
+        }
+        await Walk(5.5f);
+        await server.WaitAssertion(() =>
+        {
+            CheckVolume(7);
+            Assert.That(em.GetComponent<FootPrintsComponent>(human).PrintsColor.A, Is.EqualTo(1f));
+            Assert.That(coats.WetSoles(human, new Solution("SpaceGlue", 5), 5), Is.EqualTo(FixedPoint2.Zero));
+            Assert.That(em.HasComponent<WGFootingComponent>(sole));
+            coats.Wash(human);
+        });
+        await Walk(8.5f);
+        await Walk(5.5f);
+        await server.WaitAssertion(() =>
+        {
+            CheckVolume(2);
+            em.GetComponent<WGSoleWetnessComponent>(sole).DryAt = default;
+            Assert.That(coats.WetSoles(human, new Solution("Blood", 5), 5), Is.EqualTo(FixedPoint2.New(5)));
         });
 
         await pair.CleanReturnAsync();
@@ -187,6 +301,8 @@ public sealed class BloodTrailTest
                 else
                 {
                     Assert.That(dragMarks, Is.GreaterThan(1));
+                    Assert.That(placed.Max(mark => mark.Color?.A), Is.EqualTo(1f));
+                    Assert.That(placed.Min(mark => mark.Color?.A), Is.EqualTo(0.2f).Within(0.01f));
                     Assert.That(footsteps, Is.Zero);
                 }
 
@@ -415,8 +531,9 @@ public sealed class BloodTrailTest
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task PrintsStopPilingUp()
+    [TestCase(0.5f)]
+    [TestCase(0.25f)] // The decal corner is in the neighbouring chunk.
+    public async Task PrintsStopPilingUp(float y)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false });
         var server = pair.Server;
@@ -432,9 +549,15 @@ public sealed class BloodTrailTest
             var prints = entMan.GetComponent<FootPrintsComponent>(human);
             prints.ColorReduceAlpha = 0f;
 
+            for (var x = 0; x < 3; x++)
+                entMan.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(x, -1), map.Tile.Tile);
+
             // Pace back and forth inside one tile.
-            for (var i = 0; i < FootPrintsSystem.MaxPrintsNearby * 4; i++)
-                xformSys.SetLocalPosition(human, new Vector2(i % 2 == 0 ? 1.1f : 1.9f, 0.5f));
+            var allocated = System.GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < FootPrintsSystem.MaxPrintsNearby * 16; i++)
+                xformSys.SetLocalPosition(human, new Vector2(i % 2 == 0 ? 1.1f : 1.9f, y));
+            var bytes = System.GC.GetAllocatedBytesForCurrentThread() - allocated;
+            TestContext.Out.WriteLine($"128 steps, y={y}, {bytes} B on server thread.");
 
             Assert.That(decals.GetDecalsIntersecting(map.Grid, Floor), Has.Count.InRange(FootPrintsSystem.MaxPrintsNearby,
                 FootPrintsSystem.MaxPrintsNearby * 2));

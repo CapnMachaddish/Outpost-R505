@@ -16,6 +16,7 @@ light_mode unshaded;
 
 uniform highp float PIXELS_PER_TILE;
 uniform highp float GROUND;
+uniform highp float WG_VERTICAL_OFFSET; // WOLFGATE(Liquids): bob and sink loose objects without moving hitboxes
 uniform highp vec4 TILE_RECT;
 
 // How far up from the bottom of the sprite the liquid comes, in tiles.
@@ -95,6 +96,7 @@ void fragment()
 
     // Back out of tiles into UV to actually move the sample.
     highp vec2 sampleUv = uv;
+    sampleUv.y -= WG_VERTICAL_OFFSET * PIXELS_PER_TILE * TEXTURE_PIXEL_SIZE.y; // WOLFGATE(Liquids): vertical travel relative to the surface
     sampleUv.x += ripple * WAVE_AMPLITUDE * submerged * depth * PIXELS_PER_TILE * TEXTURE_PIXEL_SIZE.x;
 
     // Refraction can push the sample off the render target. Zeroing rather than clamping keeps the
@@ -105,8 +107,12 @@ void fragment()
 
     highp vec4 tex = zTexture(sampleUv) * inBounds;
 
-    tex.rgb = mix(tex.rgb, TINT.rgb, TINT_STRENGTH * submerged);
-    tex.a *= mix(1.0, SUBMERGED_ALPHA, submerged) * (1.0 - cut);
+    // WOLFGATE(Liquids) START: retain coverage on the premultiplied post-shader target
+    // tex.rgb = mix(tex.rgb, TINT.rgb, TINT_STRENGTH * submerged);
+    // tex.a *= mix(1.0, SUBMERGED_ALPHA, submerged) * (1.0 - cut);
+    tex.rgb = mix(tex.rgb, TINT.rgb * tex.a, TINT_STRENGTH * submerged);
+    tex *= mix(1.0, SUBMERGED_ALPHA, submerged) * (1.0 - cut);
+    // WOLFGATE END
 
     // The meniscus sits on top of the line and never below it, so it covers the seam instead of
     // bleeding down into the distorted part. Only colour is touched, never alpha: tinting a
@@ -116,7 +122,12 @@ void fragment()
         inside * step(line, pos.y)
         * (1.0 - smoothstep(SURFACE_WIDTH * SURFACE_FALLOFF, SURFACE_WIDTH, pos.y - line));
 
-    tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb, surface * SURFACE_COLOR.a);
+    // WOLFGATE(Liquids) START: confine the highlight to the swimmer's silhouette
+    // tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb, surface * SURFACE_COLOR.a);
+    tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb * tex.a, surface * SURFACE_COLOR.a);
+    if (tex.a < 0.001)
+        discard;
+    // WOLFGATE END
 
     COLOR = tex;
 }

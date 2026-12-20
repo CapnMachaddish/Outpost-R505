@@ -49,6 +49,7 @@ public sealed partial class WGShowerSystem : EntitySystem
     [Dependency] private WGDecalCleaningSystem _cleaning = default!;
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private DecalSystem _decal = default!;
+    [Dependency] private Content.Server._WG.Liquids.WGCoatingSystem _coats = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MapSystem _map = default!;
@@ -321,9 +322,13 @@ public sealed partial class WGShowerSystem : EntitySystem
     /// <summary>Washes forensics and footprint stains off an entity and everything it wears or holds.</summary>
     private void Scrub(EntityUid target)
     {
+        _coats.Wash(target);
         ClearForensics(target);
         foreach (var item in _inventory.GetHandOrInventoryEntities(target))
+        {
+            _coats.Wash(item);
             ClearForensics(item);
+        }
 
         if (TryComp<FootPrintsComponent>(target, out var prints))
             prints.PrintsColor = Color.Transparent;

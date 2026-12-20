@@ -15,6 +15,8 @@ The C# under `Content.Server/_WG/SafetyDepositBox`, `Content.Client/_WG/SafetyDe
 carry no markers; check them on an upstream merge:
 
 - `SafetyDepositBoxSystem.cs`: hard-coded popups converted to Fluent.
+- If an item or its contents fail to serialize, the deposit stops before the box moves or the database changes.
+  The console names the affected item so the player can remove it and retry.
 - `SafetyDepositConsoleWindow.xaml.cs`: the unnamed box label uses `safety-deposit-console-box-unnamed`.
 - The locale moved from `Resources/Locale/en-US/_WG/` into `Resources/Locale/en-US/_WG/SafetyDepositBox/`, and the
   prototype, the `SafetyDepositBox` tag and the textures moved from the `_WG` roots into `SafetyDepositBox` module

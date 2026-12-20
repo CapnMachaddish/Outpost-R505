@@ -1,3 +1,5 @@
+using Content.Server._WG.Liquids;
+using Content.Server.Parallax;
 using Content.Shared._WG.Planets;
 using Content.Shared.Maps;
 using Content.Shared.Parallax.Biomes;
@@ -14,7 +16,7 @@ namespace Content.Server._WG.Planets;
 /// </summary>
 public sealed partial class WGPlanetTileBreakSystem : EntitySystem
 {
-    [Dependency] private SharedBiomeSystem _biome = default!;
+    [Dependency] private BiomeSystem _biome = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
 
@@ -36,7 +38,7 @@ public sealed partial class WGPlanetTileBreakSystem : EntitySystem
         SubscribeLocalEvent<WGPlanetLayerComponent, TileChangedEvent>(OnTileChanged);
     }
 
-    /// <summary>Notes floors that broke down to a subfloor; it runs inside SetTiles, so the work waits for the update.</summary>
+    /// <summary>Defer subfloor repairs and ocean holes until SetTiles finishes.</summary>
     private void OnTileChanged(Entity<WGPlanetLayerComponent> ent, ref TileChangedEvent args)
     {
         EnsureSubfloorIds();
@@ -44,7 +46,14 @@ public sealed partial class WGPlanetTileBreakSystem : EntitySystem
         Dictionary<Vector2i, Tile>? broken = null;
         foreach (var change in args.Changes)
         {
-            if (change.OldTile.IsEmpty || !_subfloorIds.Contains(change.NewTile.TypeId) || !BrokeDownTo(change.OldTile, change.NewTile))
+            if (change.OldTile.IsEmpty)
+                continue;
+            if (change.NewTile.IsEmpty)
+            {
+                if (!IsOceanHole(ent, change.GridIndices))
+                    continue;
+            }
+            else if (!_subfloorIds.Contains(change.NewTile.TypeId) || !BrokeDownTo(change.OldTile, change.NewTile))
                 continue;
 
             if (broken == null && !_broken.TryGetValue(ent, out broken))
@@ -53,6 +62,11 @@ public sealed partial class WGPlanetTileBreakSystem : EntitySystem
             broken.TryAdd(change.GridIndices, change.OldTile);
         }
     }
+
+    /// <summary>Ocean layers have no cavern entrances. Chunks unloaded for streaming must stay empty.</summary>
+    private bool IsOceanHole(EntityUid layer, Vector2i index) =>
+        HasComp<WGOceanLayerComponent>(layer) && TryComp<BiomeComponent>(layer, out var biome) &&
+        (_biome.WgIsChunkLoaded((layer, biome), index) || _biome.WgIsPinned((layer, biome), index));
 
     /// <inheritdoc/>
     public override void Update(float frameTime)
@@ -73,11 +87,20 @@ public sealed partial class WGPlanetTileBreakSystem : EntitySystem
             _ground.Clear();
             foreach (var (index, was) in tiles)
             {
-                // A player's own stack over the ground breaks the station way, down to the ground they built on.
-                if (built != null && built.Underlay.ContainsKey(index))
-                    continue;
+                var hole = !_map.TryGetTileRef(layer, grid, index, out var current) || current.Tile.IsEmpty;
+                if (hole)
+                {
+                    if (!IsOceanHole(layer, index))
+                        continue;
 
-                if (!_map.TryGetTileRef(layer, grid, index, out var current) || !_subfloorIds.Contains(current.Tile.TypeId))
+                    if (built != null && built.Underlay.Remove(index, out var under))
+                    {
+                        _ground.Add((index, under));
+                        continue;
+                    }
+                }
+                // A player's own stack over the ground breaks the station way, down to the ground they built on.
+                else if (!_subfloorIds.Contains(current.Tile.TypeId) || built != null && built.Underlay.ContainsKey(index))
                     continue;
 
                 if (!_biome.TryGetBiomeTile(index, biome.Layers, biome.Seed, (Entity<MapGridComponent>?) null, out var natural)
@@ -85,7 +108,7 @@ public sealed partial class WGPlanetTileBreakSystem : EntitySystem
                     continue;
 
                 // The ground itself breaking down, step by step, is the world working as made.
-                if (natural.Value.TypeId == was.TypeId || BrokeDownTo(natural.Value, was))
+                if (!hole && (natural.Value.TypeId == was.TypeId || BrokeDownTo(natural.Value, was)))
                     continue;
 
                 _ground.Add((index, natural.Value));
@@ -129,7 +152,7 @@ public sealed partial class WGPlanetTileBreakSystem : EntitySystem
 
         // The ground itself, or what is left of it after digging, opens; a mapped floor or a half-pried one does not.
         var current = tileRef.Tile;
-        if (hole && (current.TypeId == natural.Value.TypeId
+        if (hole && !HasComp<WGOceanLayerComponent>(layer) && (current.TypeId == natural.Value.TypeId
                      || !_subfloorIds.Contains(current.TypeId) && BrokeDownTo(natural.Value, current)))
             return null;
 

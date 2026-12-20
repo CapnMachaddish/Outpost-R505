@@ -14,6 +14,7 @@ namespace Content.Client._WG.PixelShift;
 /// </summary>
 public sealed partial class WGPixelShiftVisualsSystem : EntitySystem
 {
+    [Dependency] private Content.Client._WG.Liquids.WGLiquidVisualsSystem _swim = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
     /// <summary>
@@ -59,6 +60,7 @@ public sealed partial class WGPixelShiftVisualsSystem : EntitySystem
 
             var offset = shift.ShownOffset / EyeManager.PixelsPerMeter;
             var tilt = Angle.FromDegrees(shift.ShownTilt);
+            _swim.AddStroke(uid, ref offset, ref tilt);
 
             shift.AppliedOffset = offset;
             shift.AppliedTilt = tilt;

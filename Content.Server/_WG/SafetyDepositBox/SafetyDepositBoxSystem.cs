@@ -416,12 +416,21 @@ public sealed partial class SafetyDepositBoxSystem : EntitySystem
             try
             {
                 Log.Info($"Serializing item: {ToPrettyString(item)}");
-                entityDataList.Add(SaveStoredItem(item, storageComp));
+                if (SaveStoredItem(item, storageComp) is { } data)
+                {
+                    entityDataList.Add(data);
+                    continue;
+                }
             }
             catch (Exception ex)
             {
-                Log.Error($"Failed to serialize item {ToPrettyString(item)} in safety deposit box: {ex}");
+                Log.Error($"Failed to serialize item {ToPrettyString(item)} in safety deposit box {boxComp.BoxId}: {ex}");
             }
+
+            // The physical box is still in place. Never replace its contents with a partial save.
+            ConsolePopup(player, Loc.GetString("safety-deposit-console-error-save-item", ("item", item)));
+            PlayDenySound(console);
+            return;
         }
 
         Log.Info($"Saving {entityDataList.Count} items to database for box {boxComp.BoxId}");

@@ -1,0 +1,4 @@
+- files: ["stroke.ogg", "dive.ogg", "surface.ogg"]
+  license: "CC0-1.0"
+  copyright: "Original filtered noise and synthesized bubble tones created for Wolfgate."
+  source: "https://github.com/VanguardControl/Wolfgate"

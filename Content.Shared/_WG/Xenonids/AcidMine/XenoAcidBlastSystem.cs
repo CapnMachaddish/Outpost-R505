@@ -1,5 +1,6 @@
 using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Barricades;
+using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared._WG.Xenonids.Construction.DeployedTraps;
 using Content.Shared._WG.Xenonids.DeployTraps;
 using Content.Shared._WG.Xenonids.Hive;
@@ -19,6 +20,7 @@ namespace Content.Shared._WG.Xenonids.AcidMine;
 
 public sealed partial class XenoAcidBlastSystem : EntitySystem
 {
+    [Dependency] private SharedXenoAcidSystem _acid = default!;
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -145,12 +147,12 @@ public sealed partial class XenoAcidBlastSystem : EntitySystem
     {
         return !HasComp<MobStateComponent>(target) &&
                !_hive.FromSameHive(ent.Owner, target) &&
-               HasComp<DamageableComponent>(target) &&
-               HasComp<BarricadeComponent>(target);
+               (_acid.IsAcidSurface(target) || HasComp<DamageableComponent>(target) && HasComp<BarricadeComponent>(target));
     }
 
     private void ApplyStructureDamage(Entity<XenoAcidBlastComponent> ent, EntityUid target)
     {
+        _acid.CoatSurface(target, ent.Owner);
         var structureDamage = ent.Comp.Empowered
             ? ent.Comp.BaseDamage * ent.Comp.EmpoweredStructureDamageMultiplier
             : ent.Comp.BaseDamage * ent.Comp.StructureDamageMultiplier;

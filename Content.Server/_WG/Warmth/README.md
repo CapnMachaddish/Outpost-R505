@@ -1,5 +1,10 @@
 # Warmth
 
+Wading and diving increase wetness and exchange heat with the surrounding liquid.
+The local temperature readout switches to the bath temperature at half a metre.
+A pressure-protective helmet and outer suit together prevent direct immersion cooling.
+
+
 Tells players how warm they are and gives fires, heaters, coats and shelter a job. Each second `WGWarmthSystem` reads
 every awake body: the air temperature on its own tile, how its body feels (Freezing, Cold, Chilly, Comfortable, Warm,
 Hot, Overheating, from Wolfmed's core temperature against its hypothermia and heat exhaustion lines), how wet it is, and
