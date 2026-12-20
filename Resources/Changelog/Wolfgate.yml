@@ -13384,3 +13384,18 @@ Entries:
   id: 100816
   time: '2026-12-20T20:34:10.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1241
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Choose whether each undershirt, pair of bottoms and pair of socks shows
+        at spawn.
+    - type: Add
+      message: Fit underwear to custom body parts or draw your own in Character Studio.
+    - type: Fix
+      message: >-
+        Creating a custom body no longer copies underwear into permanent body
+        artwork.
+  id: 100817
+  time: '2026-12-20T23:23:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1244
