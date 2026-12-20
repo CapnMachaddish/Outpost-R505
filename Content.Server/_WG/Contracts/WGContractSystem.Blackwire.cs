@@ -28,6 +28,7 @@ public sealed partial class WGContractSystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedCuffableSystem _cuffs = default!;
 
+    private const int WireCap = 1_500_000;
     private const string WireRecovery = "WGContractBlackwire";
     private readonly Dictionary<EntityUid, Wire> _wires = new();
     private readonly HashSet<NetUserId> _skimmed = new();
@@ -63,15 +64,13 @@ public sealed partial class WGContractSystem
         SubscribeLocalEvent<BankATMComponent, GetVerbsEvent<AlternativeVerb>>(OnReversalVerb);
     }
 
-    /// <summary>Only the part in each successive band is exposed. Whole credits round down.</summary>
+    /// <summary>Reserve 20% above the protected balance, rounded down and capped per shift.</summary>
     internal static int Skimmable(int balance)
     {
         if (balance <= 100_000)
             return 0;
 
-        return (int) ((Math.Min(balance, 1_000_000) - 100_000) / 10
-            + Math.Clamp(balance - 1_000_000, 0, 4_000_000) * 15L / 100
-            + Math.Max(0, balance - 5_000_000) / 5);
+        return Math.Min((balance - 100_000) / 5, WireCap);
     }
 
     private bool Account(EntityUid body, WGContractHolder who, out int slot, out int balance, out bool persistent)

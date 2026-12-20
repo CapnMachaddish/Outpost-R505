@@ -234,7 +234,7 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
 
     /// <summary>Telecrystals a contraband sale at an open chute pays beside the cash; 0 pays none.</summary>
     [DataField]
-    public int ContrabandTelecrystals = 2;
+    public int ContrabandTelecrystals = 3;
 
     /// <summary>How long one open station stays the only one buying contraband before the drop moves; zero lets every open chute buy it.</summary>
     [DataField]
@@ -242,7 +242,7 @@ public sealed partial class WGTradeMarketPrototype : IPrototype
 
     /// <summary>How long after the drop moves security is tipped off where it went.</summary>
     [DataField]
-    public TimeSpan ContrabandDropLeak = TimeSpan.FromMinutes(10);
+    public TimeSpan ContrabandDropLeak = TimeSpan.FromMinutes(5);
 
     /// <summary>The colour of the drop's card under the Market app's Underground tab.</summary>
     [DataField]

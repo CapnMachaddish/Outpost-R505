@@ -131,11 +131,11 @@
   # Smuggling crates from the Underground: open chutes pay a fixed price that sales never glut, plus telecrystals, but
   # each sale heats its seller as narcotics do (wg.narcotics.* cvars).
   contrabandGoods: [ WGTradeGoodContraband ]
-  contrabandTelecrystals: 2
+  contrabandTelecrystals: 3
   contrabandAlertChannel: Nfsd
-  # Only one open station buys it at a time. The Underground hears where at once, security ten minutes later.
+  # Only one open station buys it at a time. The Underground hears where at once, security five minutes later.
   contrabandDropInterval: 1800
-  contrabandDropLeak: 600
+  contrabandDropLeak: 300
   # Off the books: the app lists these under its Underground tab, shown to cantina contacts and the companies below.
   hiddenChutes: [ CargoChuteHideout, WGCargoChuteUnderground ]
   undergroundCompanies: [ PDV, PDVCivilian, PDVHighComm ]

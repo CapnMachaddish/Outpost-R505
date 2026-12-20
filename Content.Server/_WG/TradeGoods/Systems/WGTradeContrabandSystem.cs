@@ -21,7 +21,7 @@ public sealed partial class WGTradeContrabandSystem : EntitySystem
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private WGNarcoticHeatSystem _heat = default!;
 
-    private const int CrateHeat = 110_000;
+    private const int CrateHeat = 250_000;
     // With the default 40% bounty share a hot crate and its bounty stay below the street price.
     private const float MinimumShare = 0.70f;
 
@@ -75,7 +75,7 @@ public sealed partial class WGTradeContrabandSystem : EntitySystem
 
         var crystals = profile.ContrabandTelecrystals;
         if (crystals > 0 && _heat.WantedByCustoms(args.Seller))
-            crystals++;
+            crystals += 2;
 
         _heat.Sold(args.Seller, args.Chute, args.Grid, CrateHeat, TipGoods, cash: args.Amount, carrier: args.Ship);
         if (crystals > 0)

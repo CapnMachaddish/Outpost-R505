@@ -40,16 +40,19 @@ namespace Content.IntegrationTests.Tests._WG.Underground;
 [TestFixture]
 public sealed class BlackwireTest
 {
-    [TestCase(100000, 0)]
-    [TestCase(250000, 15000)]
-    [TestCase(500000, 40000)]
-    [TestCase(1000000, 90000)]
-    [TestCase(2500000, 315000)]
-    [TestCase(5000000, 690000)]
-    [TestCase(10000000, 1690000)]
-    [TestCase(20000000, 3690000)]
-    [TestCase(int.MaxValue, 429186729)]
-    public void ProgressiveBands(int balance, int exposed)
+    [TestCase(int.MinValue, 0)]
+    [TestCase(100_000, 0)]
+    [TestCase(100_004, 0)]
+    [TestCase(100_005, 1)]
+    [TestCase(250_000, 30_000)]
+    [TestCase(500_000, 80_000)]
+    [TestCase(1_000_000, 180_000)]
+    [TestCase(2_600_000, 500_000)]
+    [TestCase(7_599_999, 1_499_999)]
+    [TestCase(7_600_000, 1_500_000)]
+    [TestCase(10_000_000, 1_500_000)]
+    [TestCase(int.MaxValue, 1_500_000)]
+    public void ProtectedBalanceAndCap(int balance, int exposed)
     {
         Assert.That(WGContractSystem.Skimmable(balance), Is.EqualTo(exposed));
     }
@@ -83,12 +86,12 @@ public sealed class BlackwireTest
             if (i == 1)
             {
                 var who = contracts.HolderOf(thief)!.Value;
-                var chips = em.System<StackSystem>().SpawnMultiple("Telecrystal", 9, at).Single();
+                var chips = em.System<StackSystem>().SpawnMultiple("Telecrystal", 6, at).Single();
                 hands.PickupOrDrop(thief, chips);
                 var request = new TraderActionEvent(rook, thief, TraderAction.Hollow, "skimmer");
                 contracts.GrantStanding(who, "WGContractorHollow", 749);
                 em.EventBus.RaiseLocalEvent(rook, ref request);
-                Assert.That(em.GetComponent<StackComponent>(chips).Count, Is.EqualTo(9));
+                Assert.That(em.GetComponent<StackComponent>(chips).Count, Is.EqualTo(6));
                 contracts.GrantStanding(who, "WGContractorHollow", 1);
                 request = new TraderActionEvent(rook, thief, TraderAction.Hollow, "skimmer");
                 em.EventBus.RaiseLocalEvent(rook, ref request);
@@ -113,7 +116,7 @@ public sealed class BlackwireTest
         void VerifyToken(int i)
         {
             Assert.That(em.Deleted(tool), Is.True, "The read should consume the skimmer.");
-            Assert.That(Held(i), Is.EqualTo(i == 2 ? 1_690_000 : 90_000), "The reserve disappeared after extraction.");
+            Assert.That(Held(i), Is.EqualTo(i == 2 ? 1_500_000 : 180_000), "The reserve disappeared after extraction.");
             token = hands.EnumerateHeld(thief).Single(id => em.HasComponent<WGBlackwireTokenComponent>(id));
             if (hands.IsHolding(thief, pda))
                 hands.TryDrop(thief, pda);
@@ -121,8 +124,8 @@ public sealed class BlackwireTest
             Assert.That(bank.TryBankWithdraw(bodies[i], StartingBalance(i) - Held(i) + 1), Is.False);
             Assert.That(em.System<WGNarcoticHeatSystem>().Warrant(thief), Is.Not.Null);
             job = contracts.All.Single(c => c.Prototype == "WGContractBlackwire");
-            // The recovery pays 15% of the hold, even above the ordinary tier-two ceiling.
-            Assert.That(job.Reward, Is.EqualTo(i == 2 ? 253_500 : 13_500));
+            // The recovery pays 15% of the actual hold, including at the cap.
+            Assert.That(job.Reward, Is.EqualTo(i == 2 ? 225_000 : 27_000));
             Assert.That(contracts.Title(job), Does.Contain($"#{job.Id}"));
             Assert.That(em.GetComponent<MetaDataComponent>(token).EntityName, Does.Contain($"#{job.Id}"));
             Assert.That(contracts.Locked(contracts.HolderOf(thief), job, thief), Is.Not.Null);
@@ -224,7 +227,7 @@ public sealed class BlackwireTest
             await pair.RunTicksSync(rate * 18);
             await server.WaitAssertion(() =>
             {
-                Assert.That(Held(1), Is.EqualTo(90000), "Rook must wait for the two-minute delay.");
+                Assert.That(Held(1), Is.EqualTo(180_000), "Rook must wait for the two-minute delay.");
                 Assert.That(Balance(0), Is.EqualTo(1000000));
                 Assert.That(contracts.TryAccept(bodies[3], job.Id, board), Is.Null);
                 Assert.That(contracts.View(job).Coordinates, Is.Not.Null);
@@ -234,8 +237,8 @@ public sealed class BlackwireTest
             await pair.RunTicksSync(rate * 17);
             await server.WaitAssertion(() =>
             {
-                Assert.That(Balance(0), Is.EqualTo(1076500));
-                Assert.That(Balance(1), Is.EqualTo(910000));
+                Assert.That(Balance(0), Is.EqualTo(1_153_000));
+                Assert.That(Balance(1), Is.EqualTo(820_000));
                 Assert.That(Held(1), Is.Zero);
                 Assert.That(em.Deleted(token), Is.True);
                 Assert.That(job.Status, Is.EqualTo(WGContractStatus.Void));
@@ -336,7 +339,7 @@ public sealed class BlackwireTest
                 contracts.RequestReversal(atm, bodies[4]);
             });
             await pair.RunTicksSync(rate * 298);
-            await server.WaitAssertion(() => Assert.That(Held(4), Is.EqualTo(90000)));
+            await server.WaitAssertion(() => Assert.That(Held(4), Is.EqualTo(180_000)));
             await pair.RunTicksSync(rate * 5);
             await server.WaitAssertion(() =>
             {

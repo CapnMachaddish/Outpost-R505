@@ -40,6 +40,8 @@ public sealed class TradeContrabandDropTest
 
             var mallChute = TradeTestWorld.MarketChute(entMan, map);
             var mall = map.Grid.Owner;
+            var profile = entMan.System<WGTradeMarketSystem>().Profile(null);
+            Assert.That(profile.ContrabandDropLeak, Is.EqualTo(System.TimeSpan.FromMinutes(5)));
             var (depot, depotChute) = TradeTestWorld.Station(entMan, map, new Vector2(0f, 60f), "WG test depot", "CargoChuteDepot");
             var far = TradeTestWorld.Grid(entMan, map, new Vector2(5000f, 0f), "WG test far yard");
             var crate = TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband);

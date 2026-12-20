@@ -32,7 +32,7 @@ public sealed partial class WGContractSystem
             wire.Ping = new MapCoordinates(position, at.MapId);
             wire.NextPing = now + TimeSpan.FromSeconds(wire.Amount switch
             {
-                >= 1_000_000 => 15,
+                >= WireCap => 15,
                 >= 250_000 => 30,
                 _ => 45,
             });

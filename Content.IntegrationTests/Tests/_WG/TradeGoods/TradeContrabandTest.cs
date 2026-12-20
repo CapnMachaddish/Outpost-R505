@@ -42,7 +42,8 @@ public sealed class TradeContrabandTest
             // The Underground's vendor sells it live; open chutes list it above that, the fence not at all.
             var buy = market.BuyQuote(vendor, Contraband)!.Value;
             var sell = market.Quote(chute, Contraband)!.Value;
-            Assert.That(sell.Base, Is.GreaterThan(buy.Base), "An open chute should pay over the vendor price.");
+            Assert.That(buy.Amount, Is.EqualTo(25_000));
+            Assert.That(sell.Amount, Is.EqualTo(55_000));
             Assert.That(market.Quote(fence, Contraband), Is.Null, "The fence shouldn't buy contraband.");
 
             var crate = entMan.SpawnAttachedTo(Contraband, map.GridCoords);
@@ -70,7 +71,7 @@ public sealed class TradeContrabandTest
             var seller = entMan.SpawnAttachedTo(null, map.GridCoords);
 
             var before = market.Quote(chute, Contraband)!.Value;
-            Assert.That(before.Amount, Is.EqualTo(30000));
+            Assert.That(before.Amount, Is.EqualTo(55_000));
             const int sales = 5;
             for (var i = 0; i < sales; i++)
             {
@@ -79,8 +80,8 @@ public sealed class TradeContrabandTest
 
             Assert.That(market.Quote(chute, Contraband)!.Value.Amount, Is.EqualTo(before.Amount), "Selling contraband lowered its price.");
 
-            // Each sale also leaves the profile's telecrystals at the chute.
-            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(sales * market.Profile(map.Grid.Owner).ContrabandTelecrystals), "Contraband sales paid the wrong telecrystals.");
+            // The fourth and fifth sales pay the wanted bonus.
+            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(3 * 3 + 2 * 5));
         });
 
         await pair.CleanReturnAsync();
@@ -110,36 +111,33 @@ public sealed class TradeContrabandTest
             var tip = heat.TipLine(seller, chute, map.Grid.Owner, heat.Tier(seller), "wg-trade-contraband-tip-goods", far);
             Assert.That(tip, Does.Contain("Guppy").And.Contain("smuggling crates"));
 
-            // The first four crates fund the campaign without putting the seller over the line.
+            // A fresh seller crosses the warrant threshold on the third quick sale.
             market.Sell(chute, TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband), seller);
             Assert.Multiple(() =>
             {
-                Assert.That(heat.Heat(seller), Is.EqualTo(110_000).Within(1));
+                Assert.That(heat.Heat(seller), Is.EqualTo(250_000).Within(1));
                 Assert.That(heat.Heat(other), Is.Zero);
             });
 
             void Sell() => market.Sell(chute, TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband), seller);
-            for (var i = 1; i < 4; i++)
-                Sell();
-
-            Assert.That(heat.Heat(seller), Is.EqualTo(440_000));
-            Assert.That(heat.Warrant(seller), Is.Null);
             Sell();
+            Assert.That(heat.Heat(seller), Is.EqualTo(500_000));
+            Assert.That(heat.Warrant(seller), Is.Null);
             var crossing = market.Quote(chute, Contraband, seller: seller)!.Value.Amount;
             Sell();
             Assert.That(heat.WantedByCustoms(seller), Is.True);
-            Assert.That(heat.Warrant(seller)?.Reward, Is.EqualTo(crossing * 0.4 / 11).Within(1),
+            Assert.That(heat.Warrant(seller)?.Reward, Is.EqualTo(crossing * 0.4 * 100_000 / 250_000).Within(1),
                 "Only the fraction of the cash above the line counts toward the warrant");
-            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(12));
+            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(9),
+                "The crossing sale must not pay its own wanted bonus.");
             Sell();
-            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(15));
+            Assert.That(TradeTestHelpers.StackOnMap(entMan, map.MapId, "Telecrystal"), Is.EqualTo(14));
 
-            heat.Sold(seller, chute, map.Grid.Owner, 900_000);
             var crate = TradeTestWorld.Hauled(entMan, far, map.GridCoords, Contraband);
             var hot = market.Quote(chute, Contraband, crate, seller)!.Value;
             Assert.Multiple(() =>
             {
-                Assert.That(hot.Amount, Is.EqualTo(21_000));
+                Assert.That(hot.Amount, Is.EqualTo(38_500));
                 Assert.That(heat.Payout(seller, listed), Is.LessThan(listed / 2), "The crate floor must not affect narcotics");
                 Assert.That(hot.Reason, Is.EqualTo((LocId) "wg-trade-reason-heat"));
                 Assert.That(market.Quote(chute, Contraband, crate, other)!.Value.Amount, Is.EqualTo(listed), "One seller's heat cut another's price.");

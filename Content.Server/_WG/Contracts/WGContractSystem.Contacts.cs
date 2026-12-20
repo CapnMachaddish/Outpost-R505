@@ -13,6 +13,7 @@ namespace Content.Server._WG.Contracts;
 /// <summary>Personal replies go to the customer, away from the trader's public speech.</summary>
 public sealed partial class WGContractSystem
 {
+    private const int SkimmerCost = 5;
     private const string Commission = "WGContractHollowDeadLetter";
 
     [Dependency] private WGTradeShortageSystem _shortages = default!;
@@ -66,14 +67,14 @@ public sealed partial class WGContractSystem
                 }
 
                 if (_hands.GetActiveItem(mob) is not { } chips || !TryComp<StackComponent>(chips, out var payment)
-                    || payment.StackTypeId != "Telecrystal" || payment.Count < 8 || !_stacks.Use(chips, 8, payment))
+                    || payment.StackTypeId != "Telecrystal" || payment.Count < SkimmerCost || !_stacks.Use(chips, SkimmerCost, payment))
                 {
                     Tell(who, Loc.GetString("wg-wire-cost"));
                     return;
                 }
 
                 _hands.PickupOrDrop(mob, SpawnAtPosition("WGBlackwireSkimmer", Transform(mob).Coordinates));
-                _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(mob):player} spent 8 TC on Blackwire");
+                _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(mob):player} spent {SkimmerCost} TC on Blackwire");
                 break;
             case "launder":
                 StartLaundering(ent.Owner, mob, who);

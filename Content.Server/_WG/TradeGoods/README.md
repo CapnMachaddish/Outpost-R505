@@ -116,10 +116,10 @@ or cloth only have a heavier steel shell, and fissile fuel is unchanged.
 Contraband (`WGTradeContrabandSystem`, `contrabandGoods`): the smuggling crate is sold by the Underground's fence vendor
 (`WGVendingMachineFence`) and bought well by every open chute, after the usual
 haul, at a fixed street price: sales never glut it, no event raises what chutes pay for it and buying it never makes
-the vendor dearer. A crate costs 15,000 and sells for 30,000 before heat. The heat penalty bottoms out at 21,000.
-Each sale adds 110,000 heat to the seller. Customs can report the recorded carrier's class from the first crate.
-With default cooling, two loads of four crates 15 minutes apart put a single seller at 745,000, above the 650,000
-warrant threshold. The chute pays `contrabandTelecrystals` (2 TC) plus one if the seller was already hot with
+the vendor dearer. A crate costs 25,000 and sells for 55,000 before heat. The heat penalty bottoms out at 38,500.
+Each sale adds 250,000 heat to the seller. Customs can report the recorded carrier's class from the first crate.
+Three quick sales put a fresh seller at 750,000 heat, above the default 650,000 warrant threshold.
+The chute pays `contrabandTelecrystals` (3 TC) plus two if the seller was already hot with
 a live Customs warrant. It shows on radar from other grids like the PDV supply crates. It is Frontier contraband, so security can seize it at their contraband pallet for
 faction credits. Hidden markets don't buy it. While the Reaver campaign runs, every few crates sold at open chutes fund the Reavers (ReaverCampaign `.Funding`).
 
@@ -130,7 +130,7 @@ another), or at once if its station is gone. Players with market access are told
 its countdown, in the Market app's alerts and as its own card at the top of the Underground tab
 (`WGMarketCartridgeSystem.DropCard`); a Market app hint on a smuggling crate names the drop only to them. The open
 station cards on the Prices tab leave contraband out while there is a drop, so lawful players see no price for it.
-Security is tipped off on `contrabandAlertChannel` `contrabandDropLeak` (10 minutes) after each move. A
+Security is tipped off on `contrabandAlertChannel` `contrabandDropLeak` (5 minutes) after each move. A
 `contrabandDropInterval` of zero lets every open chute buy contraband, and the Prices tab lists it again. The drop only moves in round; `Rotate`, `Leak` and `TickDrop` are public for tests.
 
 Priority deliveries (consignments in code, `WGTradeSpecialCrateSystem`): a crate appears at one station's chute, bound

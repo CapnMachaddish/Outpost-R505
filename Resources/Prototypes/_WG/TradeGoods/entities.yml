@@ -100,7 +100,7 @@
     size: Ginormous
     sprite: _Mono/Objects/TradeGoods/trade.rsi
   - type: StaticPrice
-    vendPrice: 15000
+    vendPrice: 25000
   - type: Contraband
     severity: Class3General
     turnInValues:
@@ -114,18 +114,17 @@
     shape: hexagon
     visibleFromOtherGrids: true
 
-# What open chutes list a smuggling crate at, twice the fence's price, to a seller with no heat on them; the telecrystals
-# a sale pays come on top.
+# Cash before heat. The drop pays telecrystals on top.
 - type: entity
   parent: SpaceCash
   id: WGSpaceCashContraband
-  suffix: 30000
+  suffix: 55000
   components:
   - type: Icon
     sprite: _NF/Objects/Economy/cash.rsi
     state: cash_10000
   - type: Stack
-    count: 30000
+    count: 55000
 
 - type: entity
   parent: VendingMachineTraderBaikal

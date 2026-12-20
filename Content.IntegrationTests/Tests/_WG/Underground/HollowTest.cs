@@ -157,8 +157,8 @@ public sealed class HollowTest
             {
                 Assert.That(template.Heat, Is.InRange(new[] { 0, 60000, 100000, 180000, 300000, 500000 }[template.Tier],
                     new[] { 0, 90000, 200000, 300000, 450000, 600000 }[template.Tier]), template.ID);
-                Assert.That(template.Credits, Is.InRange(new[] { 0, 1, 2, 3, 5, 9 }[template.Tier],
-                    new[] { 0, 2, 3, 5, 7, 11 }[template.Tier]), template.ID);
+                Assert.That(template.Credits, Is.InRange(new[] { 0, 3, 5, 7, 11, 18 }[template.Tier],
+                    new[] { 0, 4, 6, 10, 14, 22 }[template.Tier]), template.ID);
             }
 
             job = contracts.PostOffer("WGContractHollowNoQuestions")!;
@@ -248,7 +248,7 @@ public sealed class HollowTest
                 partnerPay += (int) MathF.Round(partnerPay * newcomer);
             Assert.That(contracts.Owed(first), Is.EqualTo(introPay + job.Reward / 2 + job.Reward % 2));
             Assert.That(contracts.Owed(second), Is.EqualTo(partnerPay));
-            Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal"), Is.EqualTo(2));
+            Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal"), Is.EqualTo(4));
             foreach (var holder in new[] { first, second })
             {
                 Assert.That(contracts.Standing(holder, "WGContractorHollow"), Is.EqualTo(50));
@@ -272,7 +272,7 @@ public sealed class HollowTest
             var premium = contracts.PostOffer("WGContractHollowKingpin")!;
             var listing = contracts.View(premium);
             Assert.That(listing.Location, Does.Contain("NPC").And.Not.Contain("sector radar"));
-            Assert.That(listing.Credits, Does.Contain("11 TC").And.Contain("lead only"));
+            Assert.That(listing.Credits, Does.Contain("22 TC").And.Contain("lead only"));
             Assert.That(listing.Briefing, Does.Contain("High heat"));
             Assert.That(contracts.Locked(first, premium, lead), Is.Not.Null);
             contracts.GrantStanding(first, "WGContractorHollow", 1699);
@@ -305,7 +305,7 @@ public sealed class HollowTest
             Assert.That(freight.Status, Is.EqualTo(WGContractStatus.Completed));
             Assert.That(freight.Reward, Is.EqualTo(price - 10000));
             Assert.That(heat.Heat(lead), Is.EqualTo(before + 180_000).Within(0.001), "Fence heat counted twice");
-            Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal"), Is.EqualTo(6));
+            Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal"), Is.EqualTo(12));
             Assert.That(contracts.Standing(second, "WGContractorHollow"), Is.EqualTo(50));
 
             // Ordinary freight work leaves room below the warrant line.
@@ -558,7 +558,7 @@ public sealed class HollowTest
                 leadShare += (int) MathF.Round(leadShare * (0.16f + 0.08f));
                 Assert.That(contracts.Owed(first) - owed, Is.EqualTo(leadShare + leadShare / 10));
                 Assert.That(contracts.Owed(second) - otherOwed, Is.EqualTo(share + (int) MathF.Round(share * 0.08f)));
-                Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal") - tc, Is.EqualTo(5));
+                Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal") - tc, Is.EqualTo(9));
             }
             finally
             {
@@ -739,7 +739,7 @@ public sealed class HollowTest
             Assert.That(contracts.Standing(holder, "WGContractorCaelMarshals"), Is.Zero);
             var newcomer = server.ProtoMan.Index<WGContractStandingPrototype>("WGContractStanding").NewcomerPay;
             Assert.That(contracts.Owed(holder), Is.EqualTo(bounty.Reward + (int) MathF.Round(bounty.Reward * newcomer)));
-            Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal"), Is.EqualTo(3));
+            Assert.That(TradeTestHelpers.StackOnMap(em, map.MapId, "Telecrystal"), Is.EqualTo(6));
         });
         await pair.CleanReturnAsync();
     }
