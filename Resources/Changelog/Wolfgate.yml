@@ -13327,3 +13327,14 @@ Entries:
   id: 100813
   time: '2026-12-20T15:57:22.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1239
+- author: Sushiburger
+  changes:
+    - type: Add
+      message: Greatshield suitstorage sprites.
+    - type: Tweak
+      message: Greatshield numbers tweaked.
+    - type: Tweak
+      message: Greatshield and Atrocity should now both be storable on back.
+  id: 100814
+  time: '2026-12-20T17:11:16.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1227
