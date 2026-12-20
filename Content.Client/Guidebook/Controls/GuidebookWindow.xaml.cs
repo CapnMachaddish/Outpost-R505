@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client._WG.LoreBook; // WOLFGATE(LoreBook)
+using Content.Shared._WG.Guidebook.Markdown; // WOLFGATE(Guidebook)
 using Content.Client.Guidebook.RichText;
 using Content.Client.UserInterface.ControlExtensions;
 using Content.Client.UserInterface.Controls;
@@ -91,7 +92,7 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler
 
         SearchContainer.Visible = entry.FilterEnabled;
 
-        if (!_parsingMan.TryAddMarkup(EntryContainer, file.ReadToEnd()))
+        if (!_parsingMan.TryAddMarkup(EntryContainer, WGGuidePageSource.ToMarkup(file.ReadToEnd(), entry.Text))) // WOLFGATE(Guidebook): Markdown pages
         {
             // The guidebook will automatically display the in-guidebook error if it fails
 

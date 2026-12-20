@@ -58,8 +58,12 @@ new path. A marker takes one of these forms:
   of a line there. The same goes for YAML block scalars (`|`, `>`).
 - A comment can't go inside an XML tag, so an added attribute or `xmlns` on a tag is named in the nearest marker
   instead.
-- Guidebook XML (`Resources/ServerInfo`): the parser only skips a comment that sits directly before content, so
-  put the marker at the start of the line it marks, or just before `<Document>` for the first line inside it.
+- Guidebook pages (`Resources/ServerInfo`) are Markdown (`.md`, `Docs/_WG/Guidebook/page-format.md`). A converted
+  upstream page needs no marker: `Tools/_WG/Ci/modules.yml` lists them under `unmarked`. Inside a page, and in an
+  `.xml` page not yet converted, the parser only skips a comment that sits directly before content, so put a marker
+  at the start of the line it marks; for the first line of a page, put it on a line of its own at the top (before
+  `<Document>` in an `.xml` page). Convert new `.xml` pages from upstream with
+  `python Tools/_WG/Guidebook/pages_md.py --all`.
 - Files that can't hold comments (JSON, images, audio, rich-text `.txt` such as `Resources/ServerInfo/Rules.txt`)
   and map files (the mapper rewrites them) take no marker. A Starlight or MPL-2.0 one is listed under `unmarked` in
   `Tools/_WG/Ci/modules.yml` instead (see below); for other files an entry is optional. Generated EF migration and

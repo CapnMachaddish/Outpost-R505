@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.Guidebook.Controls;
 using Content.Client.Guidebook.Richtext;
+using Content.Shared._WG.Guidebook.Markdown; // WOLFGATE(Guidebook)
 using Content.Shared.Guidebook;
 using Pidgin;
 using Robust.Client.UserInterface;
@@ -57,13 +58,13 @@ public sealed partial class DocumentParsingManager
             return false;
 
         using var file = _resourceManager.ContentFileReadText(entry.Text);
-        return TryAddMarkup(control, file.ReadToEnd());
+        return TryAddMarkup(control, WGGuidePageSource.ToMarkup(file.ReadToEnd(), entry.Text)); // WOLFGATE(Guidebook): Markdown pages
     }
 
     public bool TryAddMarkup(Control control, GuideEntry entry)
     {
         using var file = _resourceManager.ContentFileReadText(entry.Text);
-        return TryAddMarkup(control, file.ReadToEnd());
+        return TryAddMarkup(control, WGGuidePageSource.ToMarkup(file.ReadToEnd(), entry.Text)); // WOLFGATE(Guidebook): Markdown pages
     }
 
     public bool TryAddMarkup(Control control, string text)

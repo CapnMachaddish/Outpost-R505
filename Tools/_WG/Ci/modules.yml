@@ -44,6 +44,11 @@ external:
 # Each entry has a path (a file, a folder or a glob), the module it serves (null for a standalone edit) and a reason.
 # A licensed file needs an entry for every change; for other files an entry is optional and lists the edit in the docs.
 unmarked:
+  # Every upstream guide page is converted to Markdown by Tools/_WG/Guidebook/pages_md.py; a marker on each would change
+  # the page. Wolfgate edits inside a page keep their own markers.
+  - path: Resources/ServerInfo/**/*.md
+    module: Guidebook
+    reason: Guide pages converted from the old XML format to Markdown.
   - path: Resources/Maps/_Mono/POI/anomalouslab.yml
     module: null
     reason: Caelestinus Expansion I (#675) reverted.

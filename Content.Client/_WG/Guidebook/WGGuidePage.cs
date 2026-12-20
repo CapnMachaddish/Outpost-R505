@@ -1,3 +1,4 @@
+using Content.Shared._WG.Guidebook.Markdown;
 using Content.Shared.Guidebook;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -13,8 +14,11 @@ public sealed class WGGuidePage
     /// <summary>The entry this page belongs to.</summary>
     public readonly ProtoId<GuideEntryPrototype> Id;
 
-    /// <summary>The page's markup as read.</summary>
+    /// <summary>The page's document markup: the stored text, turned into markup first if the page is Markdown.</summary>
     public readonly string Text;
+
+    /// <summary>The page's text as stored in its file.</summary>
+    public readonly string Stored;
 
     /// <summary>The file the text came from.</summary>
     public readonly ResPath Source;
@@ -25,7 +29,7 @@ public sealed class WGGuidePage
     /// <summary>Whether the file could not be read, leaving the text empty.</summary>
     public readonly bool Missing;
 
-    /// <summary>FNV-1a hash of <see cref="Text"/>; equal text gives an equal hash in every session.</summary>
+    /// <summary>FNV-1a hash of <see cref="Stored"/>; equal text gives an equal hash in every session.</summary>
     public readonly ulong Hash;
 
     private string? _plain;
@@ -34,10 +38,12 @@ public sealed class WGGuidePage
     private List<string>? _linkTargets;
     private List<string>? _embeds;
 
+    /// <summary>A page from its stored text; the source's extension says whether the text is Markdown.</summary>
     public WGGuidePage(ProtoId<GuideEntryPrototype> id, string text, ResPath source, bool uploaded = false, bool missing = false)
     {
         Id = id;
-        Text = text;
+        Stored = text;
+        Text = WGGuidePageSource.ToMarkup(text, source);
         Source = source;
         Uploaded = uploaded;
         Missing = missing;

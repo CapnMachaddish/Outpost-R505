@@ -1,7 +1,7 @@
 - type: guideEntry
   id: WGGuideWriting
   name: guide-entry-wg-guide-writing
-  text: "/ServerInfo/_WG/Guidebook/WritingPages.xml"
+  text: "/ServerInfo/_WG/Guidebook/WritingPages.md"
   related:
   - WGGlossary
   keywords:

@@ -7,11 +7,18 @@ page, clickable breadcrumbs, a recent-pages list and cached page data that searc
 read from. Lore pages still open in the Lore Book.
 
 Players who want the old window set `wg.guidebook.classic` (client, saved) to true; it takes effect at the next lobby
-or round. An uploaded file at `/Uploaded/guidebook/<EntryId>.xml` replaces that entry's text for every client.
+or round. An uploaded file at `/Uploaded/guidebook/<EntryId>.md` (`.xml` while the entry's own page is still `.xml`)
+replaces that entry's text for every client.
+
+Pages are guide Markdown (`.md`), described in `Docs/_WG/Guidebook/page-format.md`. Where a page file is read,
+`WGGuidePageSource` turns a `.md` page into the old document markup through `WGGuideMarkdown.ToDocument`, and the stock
+parser takes it from there; the path's extension decides, never the content. `python Tools/_WG/Guidebook/pages_md.py`
+converts old `.xml` pages (`--verify`, `--convert`, `--all`, `--check`) and writes the test vectors (`--vectors`).
 
 Entry points: `WGGuidebookWindow` (`Content.Client/_WG/Guidebook/UI`), `WGGuidebookTree`, `WGGuidebookPages` (the page
 data service), the controller partial `GuidebookUIController.Guidebook.cs`, `GuideEntry.Guidebook.cs` (`icon`,
-`related` and `keywords` on guide entries) and `WGGuidebookCVars`.
+`related` and `keywords` on guide entries), `WGGuidebookCVars`, and `WGGuideMarkdown` and `WGGuidePageSource`
+(`Content.Shared/_WG/Guidebook/Markdown`).
 
 ## Design notes
 
@@ -124,8 +131,9 @@ invalidated.
 **Page data.** `WGGuidebookPages` is a client `EntitySystem`: `IoCManager.Resolve<IEntityManager>().System<WGGuidebookPages>()`,
 or `[Dependency]` in another system, or `client.System<WGGuidebookPages>()` in a test.
 
-- `WGGuidePage Get(GuideEntry entry)`: the entry's page, read once and kept. An uploaded file at `UploadPath(id)`
-  (`/Uploaded/guidebook/<EntryId>.xml`) wins over `entry.Text`; a newly uploaded file is picked up on the next `Get`.
+- `WGGuidePage Get(GuideEntry entry)`: the entry's page, read once and kept. An uploaded file at `UploadPath(entry)`
+  (`/Uploaded/guidebook/<EntryId>.md`, or `.xml` for an `.xml` page) wins over `entry.Text`; a newly uploaded file is
+  picked up on the next `Get`.
 - `bool TryGet(ProtoId<GuideEntryPrototype> id, out WGGuidePage? page)`: the same by ID.
 - `void Invalidate()` / `void Invalidate(ProtoId<GuideEntryPrototype> id)`: drop kept pages, such as after an upload
   changes a file (the engine raises no event for that). A guide entry prototype reload invalidates everything.
@@ -137,9 +145,10 @@ or `[Dependency]` in another system, or `client.System<WGGuidebookPages>()` in a
 | Member | Type | Holds |
 |---|---|---|
 | `Id` | `ProtoId<GuideEntryPrototype>` | the entry |
-| `Text` | `string` | raw markup |
+| `Text` | `string` | document markup: the stored text, transpiled first for a `.md` page |
+| `Stored` | `string` | the text as stored in the file |
 | `Source`, `Uploaded`, `Missing` | `ResPath`, `bool`, `bool` | where it came from; `Missing` means unreadable and empty |
-| `Hash`, `HashHex` | `ulong`, `string` | FNV-1a 64 of `Text`, stable across sessions; 16 hex digits |
+| `Hash`, `HashHex` | `ulong`, `string` | FNV-1a 64 of `Stored`, stable across sessions; 16 hex digits |
 | `PlainText` | `string` | words only: comments, XML and markup tags, heading and list marks stripped, link text kept |
 | `Headings` | `IReadOnlyList<WGGuideHeading>` | `Level` (1 to 3), `Text`, `Slug` (unique on the page: `core-rules`, `core-rules-2`) |
 | `Links` | `IReadOnlyList<WGGuideLink>` | every `textlink` and `lorelink`: `Target`, `Text`, `Lore` |
@@ -216,6 +225,8 @@ they land.
 ### Shared
 
 - [`Content.Shared/_WG/Guidebook/GuideEntry.Guidebook.cs`](GuideEntry.Guidebook.cs)
+- [`Content.Shared/_WG/Guidebook/Markdown/WGGuideMarkdown.cs`](Markdown/WGGuideMarkdown.cs)
+- [`Content.Shared/_WG/Guidebook/Markdown/WGGuidePageSource.cs`](Markdown/WGGuidePageSource.cs)
 - [`Content.Shared/_WG/Guidebook/WGGuidebookCVars.cs`](WGGuidebookCVars.cs)
 - [`Content.Shared/_WG/Guidebook/WGGuidebookKeys.cs`](WGGuidebookKeys.cs)
 - [`Content.Shared/_WG/Guidebook/WGGuidebookSettingsCVars.cs`](WGGuidebookSettingsCVars.cs)
@@ -271,8 +282,14 @@ they land.
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookCoreTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookCoreTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLinksTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookLinksTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookMarkdownTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookMarkdownTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookSearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookSearchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookSettingsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Guidebook/WGGuidebookSettingsTest.cs)
+
+### Unit tests
+
+- [`Content.Tests/_WG/Guidebook/WGGuideMarkdownTest.cs`](../../../Content.Tests/_WG/Guidebook/WGGuideMarkdownTest.cs)
+- [`Content.Tests/_WG/Guidebook/WGGuideMarkdownVectors.cs`](../../../Content.Tests/_WG/Guidebook/WGGuideMarkdownVectors.cs)
 
 ### Prototypes
 
@@ -293,15 +310,26 @@ they land.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Guidebook/Glossary.xml`](../../../Resources/ServerInfo/_WG/Guidebook/Glossary.xml)
-- [`Resources/ServerInfo/_WG/Guidebook/Sections/Character.xml`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Character.xml)
-- [`Resources/ServerInfo/_WG/Guidebook/Sections/Combat.xml`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Combat.xml)
-- [`Resources/ServerInfo/_WG/Guidebook/Sections/Earning.xml`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Earning.xml)
-- [`Resources/ServerInfo/_WG/Guidebook/Sections/Ships.xml`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Ships.xml)
-- [`Resources/ServerInfo/_WG/Guidebook/WritingPages.xml`](../../../Resources/ServerInfo/_WG/Guidebook/WritingPages.xml)
+- [`Resources/ServerInfo/_WG/Guidebook/Glossary.md`](../../../Resources/ServerInfo/_WG/Guidebook/Glossary.md)
+- [`Resources/ServerInfo/_WG/Guidebook/Sections/Character.md`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Character.md)
+- [`Resources/ServerInfo/_WG/Guidebook/Sections/Combat.md`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Combat.md)
+- [`Resources/ServerInfo/_WG/Guidebook/Sections/Earning.md`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Earning.md)
+- [`Resources/ServerInfo/_WG/Guidebook/Sections/Ships.md`](../../../Resources/ServerInfo/_WG/Guidebook/Sections/Ships.md)
+- [`Resources/ServerInfo/_WG/Guidebook/WritingPages.md`](../../../Resources/ServerInfo/_WG/Guidebook/WritingPages.md)
+
+### Tools
+
+- [`Tools/_WG/Guidebook/pages_md.py`](../../../Tools/_WG/Guidebook/pages_md.py)
+- [`Tools/_WG/Guidebook/vectors.json`](../../../Tools/_WG/Guidebook/vectors.json)
+
+### Docs
+
+- [`Docs/_WG/Guidebook/page-format.md`](../../../Docs/_WG/Guidebook/page-format.md)
 
 ## Non-modular edits
 
+- [`Content.Client/Guidebook/Controls/GuidebookWindow.xaml.cs`](../../../Content.Client/Guidebook/Controls/GuidebookWindow.xaml.cs): Markdown pages
+- [`Content.Client/Guidebook/DocumentParsingManager.cs`](../../../Content.Client/Guidebook/DocumentParsingManager.cs): Markdown pages
 - [`Content.Client/Guidebook/Richtext/TextLinkTag.cs`](../../../Content.Client/Guidebook/Richtext/TextLinkTag.cs)
   - supplies a link's hover preview: the label and its link target
   - hover preview of the linked page
@@ -314,6 +342,7 @@ they land.
   - toggles the Wolfgate window when it is the one in use
   - opens the Wolfgate window when it is the one in use
   - closes the Wolfgate window when it is the one in use
+- [`Content.IntegrationTests/Tests/Guidebook/GuideEntryPrototypeTests.cs`](../../../Content.IntegrationTests/Tests/Guidebook/GuideEntryPrototypeTests.cs): Markdown pages
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml): guide for the hovered or held thing, beside F1 for admin help
 - [`Resources/Locale/en-US/_NF/guidebook/guides.ftl`](../../../Resources/Locale/en-US/_NF/guidebook/guides.ftl): server name
 - [`Resources/Locale/en-US/guidebook/guidebook.ftl`](../../../Resources/Locale/en-US/guidebook/guidebook.ftl): matches the Title Case entry name
@@ -340,6 +369,7 @@ they land.
   - an everyday word, so mentions of it don't link here
   - after the Wolfgate sections in the contents tree
 - [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml): an everyday word, so mentions of it don't link here
+- `Resources/ServerInfo/**/*.md`: Guide pages converted from the old XML format to Markdown.
 - [`Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml): server name
 - [`Resources/ServerInfo/_NF/Guidebook/Expeditions.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Expeditions.xml): the link named a page ID that doesn't exist
 
