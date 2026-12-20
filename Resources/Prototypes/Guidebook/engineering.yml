@@ -1,6 +1,7 @@
 ﻿- type: guideEntry
   id: Engineering
   name: guide-entry-engineering
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/Guidebook/Engineering/Engineering.xml"
   children:
   - Construction
@@ -273,6 +274,7 @@
 - type: guideEntry
   id: Power
   name: guide-entry-power
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/Guidebook/Engineering/Power.xml"
   children:
     - Generators

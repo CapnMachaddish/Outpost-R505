@@ -14,6 +14,7 @@
 - type: guideEntry
   id: WGRecipes
   name: guide-entry-wg-recipes
+  autoLink: false
   text: "/ServerInfo/_WG/Cooking/Guidebook/Recipes.xml"
   children:
   - WGRecipesSoups

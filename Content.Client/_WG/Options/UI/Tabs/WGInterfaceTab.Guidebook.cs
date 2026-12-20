@@ -5,6 +5,7 @@ using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Shared._WG.Guidebook;
 using Content.Shared.Guidebook;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 
@@ -16,6 +17,16 @@ public sealed partial class WGInterfaceTab
     private void WgAddGuidebookOptions()
     {
         Control.AddOptionCheckBox(WGGuidebookSettingsCVars.HoverPreviews, GuidebookHoverPreviewsCheckBox);
+
+        // Built here rather than in the XAML, placed right under the hover previews box.
+        var autoLinks = new CheckBox { Text = Loc.GetString("wg-guidebook-settings-auto-links") };
+        if (GuidebookHoverPreviewsCheckBox.Parent is { } options)
+        {
+            options.AddChild(autoLinks);
+            autoLinks.SetPositionInParent(GuidebookHoverPreviewsCheckBox.GetPositionInParent() + 1);
+        }
+
+        Control.AddOptionCheckBox(WGGuidebookSettingsCVars.AutoLinks, autoLinks);
         Control.AddOptionPercentSlider(
             WGGuidebookSettingsCVars.TextScale,
             GuidebookTextScaleSlider,

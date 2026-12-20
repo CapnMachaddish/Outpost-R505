@@ -1,6 +1,7 @@
 - type: guideEntry
   id: Jobs
   name: guide-entry-jobs
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   priority: 10 # WOLFGATE(Guidebook): after the Wolfgate sections in the contents tree
   text: "/ServerInfo/Guidebook/Jobs.xml"
   children:

@@ -21,6 +21,7 @@
 - type: guideEntry
   id: Controls
   name: guide-entry-controls
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/Guidebook/NewPlayer/Controls/Controls.xml"
   children:
   - Radio

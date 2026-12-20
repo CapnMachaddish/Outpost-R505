@@ -43,6 +43,7 @@ public sealed partial class WGGuidebookWindow
     private WGGuideLinkIndex? _linkIndex;
     private Dictionary<string, List<ProtoId<GuideEntryPrototype>>>? _entityGuides;
     private List<WGGlossaryTerm>? _glossaryTerms;
+    private WGGuideAutoLinkTitles? _autoLinkTitles;
 
     /// <summary>In the page footer after the related pages and backlinks, for rating and report buttons. Kept across pages.</summary>
     public BoxContainer FooterSignals { get; } = new()
@@ -67,6 +68,12 @@ public sealed partial class WGGuidebookWindow
     /// <summary>Whether glossary words and text links show hover tooltips.</summary>
     public bool HoverPreviews => _linksCfg.GetCVar(WGGuidebookSettingsCVars.HoverPreviews);
 
+    /// <summary>Whether mentions of other pages' titles become links.</summary>
+    public bool AutoLinks => _linksCfg.GetCVar(WGGuidebookSettingsCVars.AutoLinks);
+
+    /// <summary>The titles automatic links point at: entries with a row in the tree, less lore and opted-out ones. Dropped when the tree changes.</summary>
+    public WGGuideAutoLinkTitles AutoLinkTitles => _autoLinkTitles ??= BuildAutoLinkTitles();
+
     partial void InitLinks()
     {
         PageFooter.AddChild(_linksFooter);
@@ -76,11 +83,15 @@ public sealed partial class WGGuidebookWindow
         PageShown += OnLinksPageShown;
         HomeShown += ClearLinksFooter;
         TreeRebuilt += () => _linkIndex = null;
+        TreeRebuilt += () => _autoLinkTitles = null;
         _pages.Invalidated += OnLinksPagesInvalidated;
         _linksCfg.OnValueChanged(WGGuidebookSettingsCVars.HoverPreviews, OnHoverPreviewsChanged);
+        _linksCfg.OnValueChanged(WGGuidebookSettingsCVars.AutoLinks, OnAutoLinksChanged);
         _proto.PrototypesReloaded += OnLinksPrototypesReloaded;
         WindowDisposed += DropLinksSubscriptions;
 
+        // Titles link before glossary marking: the glossary skips link text, but a term marked first would split a title.
+        TextFilters.Add(LinkPageTitles);
         TextFilters.Add(MarkGlossaryTerms);
         TextLinkTag.WGPreview = WGGuideLinkPreview.Supply;
     }
@@ -355,6 +366,40 @@ public sealed partial class WGGuidebookWindow
         return terms.Count == 0 ? text : WGGlossaryFilter.Apply(text, terms);
     }
 
+    private string LinkPageTitles(GuideEntry entry, WGGuidePage page, string text)
+    {
+        if (!AutoLinks)
+            return text;
+
+        var titles = AutoLinkTitles;
+        if (titles.Count == 0)
+            return text;
+
+        var linked = new HashSet<string>();
+        foreach (var target in page.LinkTargets)
+        {
+            var id = WGGuideLinkIndex.TargetId(target);
+            if (id.Length > 0)
+                linked.Add(id);
+        }
+
+        return WGGuideAutoLinkFilter.Apply(text, titles, entry.Id, linked);
+    }
+
+    private WGGuideAutoLinkTitles BuildAutoLinkTitles()
+    {
+        var titles = new List<WGGuideAutoLinkTitle>();
+        foreach (var id in TreeBuilder.Items.Keys)
+        {
+            if (IsLoreEntry(id) || !TryGetEntry(id, out var entry))
+                continue;
+
+            titles.Add(new WGGuideAutoLinkTitle(entry.Id, Loc.GetString(entry.Name), entry.AutoLink));
+        }
+
+        return new WGGuideAutoLinkTitles(titles);
+    }
+
     private List<WGGlossaryTerm> LoadGlossary()
     {
         var terms = _pages.TryGet(WGGlossary.EntryId, out var page) && !page.Missing
@@ -405,6 +450,17 @@ public sealed partial class WGGuidebookWindow
         Redraw();
     }
 
+    private void OnAutoLinksChanged(bool enabled)
+    {
+        if (IsShutDown)
+        {
+            _linksCfg.UnsubValueChanged(WGGuidebookSettingsCVars.AutoLinks, OnAutoLinksChanged);
+            return;
+        }
+
+        Redraw();
+    }
+
     private void OnLinksPrototypesReloaded(PrototypesReloadedEventArgs args)
     {
         if (args.WasModified<EntityPrototype>())
@@ -415,6 +471,7 @@ public sealed partial class WGGuidebookWindow
     {
         _pages.Invalidated -= OnLinksPagesInvalidated;
         _linksCfg.UnsubValueChanged(WGGuidebookSettingsCVars.HoverPreviews, OnHoverPreviewsChanged);
+        _linksCfg.UnsubValueChanged(WGGuidebookSettingsCVars.AutoLinks, OnAutoLinksChanged);
         _proto.PrototypesReloaded -= OnLinksPrototypesReloaded;
     }
 }

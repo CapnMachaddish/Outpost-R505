@@ -1,4 +1,5 @@
 - type: guideEntry
   id: Command
   name: guide-entry-command
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/Guidebook/Command.xml"

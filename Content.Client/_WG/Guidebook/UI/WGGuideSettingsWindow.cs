@@ -20,6 +20,7 @@ public sealed partial class WGGuideSettingsWindow : FancyWindow
     [Dependency] private IPrototypeManager _proto = default!;
 
     private readonly CheckBox _hoverPreviews;
+    private readonly CheckBox _autoLinks;
     private readonly OptionButton _textScale;
     private readonly OptionButton _startPage;
     private readonly OptionButton _treeDepth;
@@ -37,6 +38,9 @@ public sealed partial class WGGuideSettingsWindow : FancyWindow
 
         _hoverPreviews = new CheckBox { Text = Loc.GetString("wg-guidebook-settings-hover-previews") };
         _hoverPreviews.OnToggled += args => Set(WGGuidebookSettingsCVars.HoverPreviews, args.Pressed);
+
+        _autoLinks = new CheckBox { Text = Loc.GetString("wg-guidebook-settings-auto-links") };
+        _autoLinks.OnToggled += args => Set(WGGuidebookSettingsCVars.AutoLinks, args.Pressed);
 
         _textScale = new OptionButton { HorizontalExpand = true };
         for (var i = 0; i < WGGuideSettings.TextScaleSteps.Length; i++)
@@ -88,6 +92,7 @@ public sealed partial class WGGuideSettingsWindow : FancyWindow
             SeparationOverride = 4,
         };
         body.AddChild(_hoverPreviews);
+        body.AddChild(_autoLinks);
         body.AddChild(Row("wg-guidebook-settings-text-size", _textScale));
         body.AddChild(Row("wg-guidebook-settings-start-page", _startPage));
         body.AddChild(Row("wg-guidebook-settings-tree-depth", _treeDepth));
@@ -111,6 +116,7 @@ public sealed partial class WGGuideSettingsWindow : FancyWindow
     public void Refresh(IReadOnlyList<ProtoId<GuideEntryPrototype>> sections)
     {
         _hoverPreviews.Pressed = _cfg.GetCVar(WGGuidebookSettingsCVars.HoverPreviews);
+        _autoLinks.Pressed = _cfg.GetCVar(WGGuidebookSettingsCVars.AutoLinks);
         _textScale.SelectId(NearestStep(_cfg.GetCVar(WGGuidebookSettingsCVars.TextScale)));
         var start = Array.IndexOf(WGGuideSettings.StartPages, _cfg.GetCVar(WGGuidebookSettingsCVars.StartPage));
         _startPage.SelectId(Math.Max(start, 0));

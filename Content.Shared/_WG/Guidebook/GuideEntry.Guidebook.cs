@@ -16,4 +16,8 @@ public partial class GuideEntry
     /// <summary>Words search matches this entry on besides its name and text.</summary>
     [DataField]
     public List<string> Keywords = new();
+
+    /// <summary>Whether mentions of this entry's title on other pages become links to it.</summary>
+    [DataField]
+    public bool AutoLink = true;
 }

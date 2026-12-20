@@ -28,6 +28,10 @@ public sealed class WGGuidebookSettingsCVars
     public static readonly CVarDef<bool> HoverPreviews =
         CVarDef.Create("wg.guidebook.hover_previews", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>Turns mentions of other pages' titles into links to them.</summary>
+    public static readonly CVarDef<bool> AutoLinks =
+        CVarDef.Create("wg.guidebook.auto_links", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     /// <summary>Scales page body text, from <see cref="MinTextScale"/> to <see cref="MaxTextScale"/>.</summary>
     public static readonly CVarDef<float> TextScale =
         CVarDef.Create("wg.guidebook.text_scale", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);

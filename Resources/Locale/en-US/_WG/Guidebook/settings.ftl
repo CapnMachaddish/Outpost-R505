@@ -3,6 +3,7 @@ wg-guidebook-settings-button-tooltip = Change how the guidebook looks and opens.
 wg-guidebook-settings-title = Guidebook Settings
 wg-guidebook-settings-options-section = Guidebook
 wg-guidebook-settings-hover-previews = Preview a Linked Page When the Cursor Rests on Its Link
+wg-guidebook-settings-auto-links = Link Page Titles Mentioned in the Text to Their Pages
 wg-guidebook-settings-text-size = Page Text Size
 wg-guidebook-settings-text-size-value = {$percent}%
 wg-guidebook-settings-start-page = Open On

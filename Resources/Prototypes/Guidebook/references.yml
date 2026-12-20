@@ -119,6 +119,7 @@
 - type: guideEntry
   id: OtherRecipes
   name: guide-entry-other-recipes
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/Guidebook/Service/OtherRecipes.xml"
   filterEnabled: True
 
@@ -137,4 +138,5 @@
 - type: guideEntry
   id: Writing
   name: guide-entry-writing
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/Guidebook/Writing.xml"

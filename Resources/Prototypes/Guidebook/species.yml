@@ -1,6 +1,7 @@
 - type: guideEntry
   id: Species
   name: guide-entry-species
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/Guidebook/Mobs/Species.xml"
   children:
   - Arachnid

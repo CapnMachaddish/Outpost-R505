@@ -11,6 +11,7 @@ using Content.Client.Guidebook.Controls;
 using Content.Client.Guidebook.Richtext;
 using Content.Shared.Guidebook;
 using Robust.Client.UserInterface;
+using Robust.Shared.Localization;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Guidebook;
@@ -25,6 +26,18 @@ public sealed class WGGuidebookLinksTest
         new("ftl", new[] { "FTL" }, "A jump drive."),
         new("caelestinus central", new[] { "Caelestinus Central", "CC" }, "The central station."),
     };
+
+    private static readonly WGGuideAutoLinkTitles SampleTitles = new(new[]
+    {
+        new WGGuideAutoLinkTitle("Atmospherics", "Atmospherics"),
+        new WGGuideAutoLinkTitle("PowerStorage", "Power Storage"),
+        new WGGuideAutoLinkTitle("Power", "Power", AutoLink: false),
+        new WGGuideAutoLinkTitle("Vox", "Vox"),
+        new WGGuideAutoLinkTitle("Bank", "Colossus Central Bank"),
+        new WGGuideAutoLinkTitle("Piloting", "Piloting"),
+        new WGGuideAutoLinkTitle("Cloning", "Cloning"),
+        new WGGuideAutoLinkTitle("FtlTravel", "FTL Travel"),
+    });
 
     private const string TagSample =
         "<Document>\n" +
@@ -83,6 +96,55 @@ public sealed class WGGuidebookLinksTest
         // A heading may start right after a tag, even one that follows text on the same line.
         const string compact = "<Document><Box>Money.</Box><Box># Thaler\n</Box></Document>";
         Assert.That(WGGlossaryFilter.Apply(compact, SampleTerms), Is.EqualTo(compact));
+    }
+
+    [Test]
+    public void AutoLinksOnlyPlainText()
+    {
+        const string page =
+            "<Document>\n" +
+            "<!-- Piloting in a comment -->\n" +
+            "# Piloting heading\n" +
+            "<!-- WOLFGATE: marker -->## Cloning heading\n" +
+            "<GuideEntityEmbed Entity=\"Cloning\" Caption=\"Cloning\"/>\n" +
+            "Keys [keybind=\"Cloning\"/] and [wgterm=\"Cloning\" key=\"cloning\"/] and \\[Vox\\] stay.\n" +
+            "A [textlink=\"Colossus Central Bank\" link=\"Bank\"] link, then Colossus Central Bank again.\n" +
+            "Pilotings, SubPiloting, Piloting-like and piloting come before Piloting itself. Piloting again.\n" +
+            "Power is plain, Power Storage links, Vox is short, Atmospherics is this page.\n" +
+            "[color=red]Cloning here[/color] and Cloning again.\n" +
+            "</Document>\n";
+
+        var linked = WGGuideAutoLinkFilter.Apply(page, SampleTitles, "Atmospherics", new[] { "Bank" });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(SampleTitles.Count, Is.EqualTo(6), "a short or opted-out title was kept.");
+            Assert.That(linked, Does.Contain("<!-- Piloting in a comment -->"));
+            Assert.That(linked, Does.Contain("# Piloting heading\n"));
+            Assert.That(linked, Does.Contain("## Cloning heading\n"));
+            Assert.That(linked, Does.Contain("<GuideEntityEmbed Entity=\"Cloning\" Caption=\"Cloning\"/>"));
+            Assert.That(linked, Does.Contain("Keys [keybind=\"Cloning\"/] and [wgterm=\"Cloning\" key=\"cloning\"/] and \\[Vox\\] stay."));
+            Assert.That(linked, Does.Contain("[textlink=\"Colossus Central Bank\" link=\"Bank\"] link, then Colossus Central Bank again."),
+                "a page linked by hand was linked again.");
+            Assert.That(linked, Does.Contain("Pilotings, SubPiloting, Piloting-like and piloting come before [textlink=\"Piloting\" link=\"Piloting\"] itself. Piloting again."),
+                "a partial word or the wrong case was linked, or a mention twice.");
+            Assert.That(linked, Does.Contain("Power is plain, [textlink=\"Power Storage\" link=\"PowerStorage\"] links, Vox is short, Atmospherics is this page."),
+                "an opted-out title, a short title or the page's own title was linked.");
+            Assert.That(linked, Does.Contain("[color=red][textlink=\"Cloning\" link=\"Cloning\"] here[/color] and Cloning again."));
+            Assert.That(linked.Split("[textlink=").Length - 1, Is.EqualTo(4));
+        });
+
+        var shared = new WGGuideAutoLinkTitles(new[]
+        {
+            new WGGuideAutoLinkTitle("First", "Same Title"),
+            new WGGuideAutoLinkTitle("Second", "Same Title"),
+        });
+        Assert.That(shared.Pattern, Is.Null, "a title two pages share was kept.");
+        Assert.That(WGGuideAutoLinkFilter.Apply("Same Title", shared, "Other"), Is.EqualTo("Same Title"));
+
+        // The window's order: automatic links, then the glossary, which leaves link text alone.
+        var both = WGGlossaryFilter.Apply(WGGuideAutoLinkFilter.Apply("Plan FTL Travel by FTL.", SampleTitles, "Other"), SampleTerms);
+        Assert.That(both, Is.EqualTo("Plan [textlink=\"FTL Travel\" link=\"FtlTravel\"] by [wgterm=\"FTL\" key=\"ftl\"/]."));
     }
 
     [Test]
@@ -211,6 +273,71 @@ public sealed class WGGuidebookLinksTest
         {
             Assert.That(failures, Is.Empty, string.Join("\n", failures));
             Assert.That(marked, Is.GreaterThan(0), "no page had a glossary term marked.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AutoLinksEveryPageSafely()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        await client.WaitIdleAsync();
+        var lore = client.System<WGLoreBookSystem>();
+        var pages = client.System<WGGuidebookPages>();
+        var prototypes = client.ResolveDependency<IPrototypeManager>();
+        var parser = client.ResolveDependency<DocumentParsingManager>();
+        var loc = client.ResolveDependency<ILocalizationManager>();
+
+        var ids = prototypes.EnumeratePrototypes<GuideEntryPrototype>()
+            .Where(e => !lore.IsLore(e.ID))
+            .Select(e => e.ID)
+            .ToList();
+
+        WGGuideAutoLinkTitles titles = default!;
+        List<WGGlossaryTerm> terms = new();
+        await client.WaitAssertion(() =>
+        {
+            titles = new WGGuideAutoLinkTitles(ids
+                .Select(id => prototypes.Index<GuideEntryPrototype>(id))
+                .Select(e => new WGGuideAutoLinkTitle(e.ID, loc.GetString(e.Name), e.AutoLink)));
+            if (pages.TryGet(WGGlossary.EntryId, out var glossary))
+                terms = WGGlossary.Parse(glossary!.Text);
+        });
+
+        var failures = new List<string>();
+        var linked = 0;
+        foreach (var id in ids)
+        {
+            await client.WaitAssertion(() =>
+            {
+                var page = pages.Get(prototypes.Index<GuideEntryPrototype>(id));
+                var plain = new Document();
+                var plainParsed = parser.TryAddMarkup(plain, page.Text) && Errors(plain).Count == 0;
+                WGGuidePageControls.DeleteEmbeddedEntities(plain, client.EntMan);
+                if (!plainParsed)
+                    return;
+
+                var filtered = WGGuideAutoLinkFilter.Apply(page.Text, titles, id, page.LinkTargets.Select(WGGuideLinkIndex.TargetId));
+                if (filtered != page.Text)
+                    linked++;
+
+                filtered = WGGlossaryFilter.Apply(filtered, terms);
+                var document = new Document();
+                if (!parser.TryAddMarkup(document, filtered) || Errors(document).Count > 0)
+                    failures.Add($"{id} stops parsing once page titles are linked.");
+
+                WGGuidePageControls.DeleteEmbeddedEntities(document, client.EntMan);
+            });
+
+            await client.WaitRunTicks(1);
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(failures, Is.Empty, string.Join("\n", failures));
+            Assert.That(linked, Is.GreaterThan(0), "no page had a title linked.");
         });
 
         await pair.CleanReturnAsync();

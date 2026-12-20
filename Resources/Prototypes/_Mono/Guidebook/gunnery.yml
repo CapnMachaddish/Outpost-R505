@@ -17,6 +17,7 @@
 - type: guideEntry
   id: EnergyTable
   name: guide-entry-energy
+  autoLink: false # WOLFGATE(Guidebook): an everyday word, so mentions of it don't link here
   text: "/ServerInfo/_Mono/Guidebook/Specifications/energy.xml"
   priority: 2
 

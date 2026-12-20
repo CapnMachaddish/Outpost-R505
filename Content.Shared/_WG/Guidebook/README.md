@@ -193,6 +193,18 @@ guide links and the callout kinds. A feature that adds a mark adds its own row f
 
 Pass localized text. Rows show in the order added, after the built-in ones.
 
+### Automatic title links
+
+`WGGuideAutoLinkFilter` is a text filter that turns the first mention of another page's title into a link to it. It
+matches whole words in the title's exact case, longest title first, and only in plain text: `WGGuideMarkupScan` (shared
+with the glossary filter) skips headings, tags and their attributes, comments and existing links. It skips the page's
+own title, pages the writer already linked by hand, titles under 4 characters and titles two pages share. It runs
+before the glossary filter, because a term marked first would split a title that contains it.
+
+An entry with `autoLink: false` is never a link target; entries titled with one everyday word (Power, Medical, Jobs)
+set it. Players turn the links off with `wg.guidebook.auto_links`. "Linked from" and "See also" read the page as
+written, so they count hand-written links only.
+
 Search, the outline, home page, settings and the rest come from later work on this module and are described where
 they land.
 
@@ -217,8 +229,11 @@ they land.
 - [`Content.Client/_WG/Guidebook/Glossary/WGTermTag.cs`](../../../Content.Client/_WG/Guidebook/Glossary/WGTermTag.cs)
 - [`Content.Client/_WG/Guidebook/GuidebookUIController.Guidebook.cs`](../../../Content.Client/_WG/Guidebook/GuidebookUIController.Guidebook.cs)
 - [`Content.Client/_WG/Guidebook/Layout/WGGuideLayoutSystem.cs`](../../../Content.Client/_WG/Guidebook/Layout/WGGuideLayoutSystem.cs)
+- [`Content.Client/_WG/Guidebook/Links/WGGuideAutoLinkFilter.cs`](../../../Content.Client/_WG/Guidebook/Links/WGGuideAutoLinkFilter.cs)
+- [`Content.Client/_WG/Guidebook/Links/WGGuideAutoLinkTitles.cs`](../../../Content.Client/_WG/Guidebook/Links/WGGuideAutoLinkTitles.cs)
 - [`Content.Client/_WG/Guidebook/Links/WGGuideLinkIndex.cs`](../../../Content.Client/_WG/Guidebook/Links/WGGuideLinkIndex.cs)
 - [`Content.Client/_WG/Guidebook/Links/WGGuideLinkPreview.cs`](../../../Content.Client/_WG/Guidebook/Links/WGGuideLinkPreview.cs)
+- [`Content.Client/_WG/Guidebook/Links/WGGuideMarkupScan.cs`](../../../Content.Client/_WG/Guidebook/Links/WGGuideMarkupScan.cs)
 - [`Content.Client/_WG/Guidebook/Search/WGGuideSearchIndex.cs`](../../../Content.Client/_WG/Guidebook/Search/WGGuideSearchIndex.cs)
 - [`Content.Client/_WG/Guidebook/Settings/WGGuideHelpKeySystem.cs`](../../../Content.Client/_WG/Guidebook/Settings/WGGuideHelpKeySystem.cs)
 - [`Content.Client/_WG/Guidebook/Settings/WGGuideHiddenSectionsOption.cs`](../../../Content.Client/_WG/Guidebook/Settings/WGGuideHiddenSectionsOption.cs)
@@ -303,16 +318,28 @@ they land.
 - [`Resources/Locale/en-US/_NF/guidebook/guides.ftl`](../../../Resources/Locale/en-US/_NF/guidebook/guides.ftl): server name
 - [`Resources/Locale/en-US/guidebook/guidebook.ftl`](../../../Resources/Locale/en-US/guidebook/guidebook.ftl): matches the Title Case entry name
 - [`Resources/Locale/en-US/guidebook/guides.ftl`](../../../Resources/Locale/en-US/guidebook/guides.ftl): Title Case entry name
+- [`Resources/Prototypes/_Mono/Guidebook/gunnery.yml`](../../../Resources/Prototypes/_Mono/Guidebook/gunnery.yml): an everyday word, so mentions of it don't link here
 - [`Resources/Prototypes/_Mono/Guidebook/misc.yml`](../../../Resources/Prototypes/_Mono/Guidebook/misc.yml): these pages sit in the guidebook's Wolfgate sections
 - [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): these pages sit in New Player and the guidebook's Wolfgate sections
+- [`Resources/Prototypes/Guidebook/chemicals.yml`](../../../Resources/Prototypes/Guidebook/chemicals.yml): an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/command.yml`](../../../Resources/Prototypes/Guidebook/command.yml): an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/engineering.yml`](../../../Resources/Prototypes/Guidebook/engineering.yml): an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/medical.yml`](../../../Resources/Prototypes/Guidebook/medical.yml): an everyday word, so mentions of it don't link here
 - [`Resources/Prototypes/Guidebook/newplayer.yml`](../../../Resources/Prototypes/Guidebook/newplayer.yml)
   - the beginner guide and Monolith basics lead New Player
   - New Player holds the first-day pages; character pages sit in Your character
+  - an everyday word, so mentions of it don't link here
   - these pages sit beside it in the Your character section
 - [`Resources/Prototypes/Guidebook/references.yml`](../../../Resources/Prototypes/Guidebook/references.yml)
   - listed after Medical Recipes
   - the glossary and the page-writing guide are reference pages
-- [`Resources/Prototypes/Guidebook/shiftandcrew.yml`](../../../Resources/Prototypes/Guidebook/shiftandcrew.yml): after the Wolfgate sections in the contents tree
+  - an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/science.yml`](../../../Resources/Prototypes/Guidebook/science.yml): an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/service.yml`](../../../Resources/Prototypes/Guidebook/service.yml): an everyday word, so mentions of it don't link here
+- [`Resources/Prototypes/Guidebook/shiftandcrew.yml`](../../../Resources/Prototypes/Guidebook/shiftandcrew.yml)
+  - an everyday word, so mentions of it don't link here
+  - after the Wolfgate sections in the contents tree
+- [`Resources/Prototypes/Guidebook/species.yml`](../../../Resources/Prototypes/Guidebook/species.yml): an everyday word, so mentions of it don't link here
 - [`Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml`](../../../Resources/ServerInfo/_Mono/Guidebook/BeginnerGuide.xml): server name
 - [`Resources/ServerInfo/_NF/Guidebook/Expeditions.xml`](../../../Resources/ServerInfo/_NF/Guidebook/Expeditions.xml): the link named a page ID that doesn't exist
 

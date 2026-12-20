@@ -3,6 +3,7 @@
 - type: guideEntry
   id: WGGuideSectionCharacter
   name: wg-guide-section-character
+  autoLink: false
   text: "/ServerInfo/_WG/Guidebook/Sections/Character.xml"
   priority: 1
   icon:
