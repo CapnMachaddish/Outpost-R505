@@ -13309,3 +13309,12 @@ Entries:
   id: 100811
   time: '2026-12-20T03:39:31.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/800
+- author: Rayforx
+  changes:
+    - type: Add
+      message: VG app history
+    - type: Tweak
+      message: the amount that can be in a contract from 5mill to 20mill
+  id: 100812
+  time: '2026-12-20T15:56:29.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1216
