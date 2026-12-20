@@ -1086,6 +1086,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("real")
                         .HasColumnName("height");
 
+                    b.Property<int>("HiddenUnderwear")
+                        .HasColumnType("integer")
+                        .HasColumnName("hidden_underwear");
+
                     b.Property<string>("LaughVoice")
                         .IsRequired()
                         .HasColumnType("text")

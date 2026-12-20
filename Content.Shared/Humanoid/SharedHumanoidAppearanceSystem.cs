@@ -492,6 +492,7 @@ public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
         humanoid.BodyRigPresent = ulong.MaxValue; // WOLFGATE(BodyRig): a loaded body has all its parts
         humanoid.MarkingGlow = ProfileMarkingGlow(profile); // WOLFGATE(MarkingGlow): what the profile makes glow
         humanoid.HiddenCustomMarkings.Clear(); // WOLFGATE(MarkingToggles): a loaded character shows all its markings
+        profile.ApplyUnderwearDefaults(humanoid); // WOLFGATE(Underwear): start each garment as the wearer chose
 
         humanoid.Gender = profile.Gender;
         if (TryComp<GrammarComponent>(uid, out var grammar))

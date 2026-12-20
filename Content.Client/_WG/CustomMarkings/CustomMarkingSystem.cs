@@ -409,6 +409,11 @@ public sealed partial class CustomMarkingSystem : EntitySystem
                     return index;
 
                 break;
+            case CustomMarkingPlacement.UndergarmentSocks:
+                if (_sprite.LayerMapTryGet(sprite, HumanoidVisualLayers.UndergarmentSocks, out index, false))
+                    return index;
+
+                break;
             case CustomMarkingPlacement.UndergarmentBottom:
                 if (_sprite.LayerMapTryGet(sprite, HumanoidVisualLayers.UndergarmentBottom, out index, false))
                     return index;

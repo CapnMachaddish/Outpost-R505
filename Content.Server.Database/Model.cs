@@ -906,6 +906,9 @@ namespace Content.Server.Database
         // WOLFGATE(BodyRig): whether underwear markings are drawn over the custom body.
         [Column("body_rig_underwear")] public bool BodyRigUnderwear { get; set; }
 
+        // WOLFGATE(Underwear): the slots hidden when the character loads
+        [Column("hidden_underwear")] public int HiddenUnderwear { get; set; }
+
         // WOLFGATE(MarkingGlow): the markings, eyes and hair made to glow, ;-separated; empty for none.
         [Column("marking_glow")] public string MarkingGlow { get; set; } = "";
 

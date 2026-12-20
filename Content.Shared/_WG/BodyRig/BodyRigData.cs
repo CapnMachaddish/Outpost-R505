@@ -112,6 +112,11 @@ public enum BodyRigAnchorSlot : byte
     Penis,
 
     Vagina,
+
+    /// <summary>Optional manual fits for the three standard garment slots.</summary>
+    Undershirt,
+    Bottoms,
+    Socks,
 }
 
 /// <summary>What anatomy is drawn over, in <see cref="BodyRigAnchor.Draw"/>.</summary>
@@ -302,7 +307,7 @@ public sealed class BodyRigAnchor
 {
     public BodyRigAnchorSlot Slot;
 
-    /// <summary>The part a held item's or gear mount's anchor is for, or the part that carries anatomy; -1 otherwise.</summary>
+    /// <summary>The part a held item's or gear mount's anchor is for, or the part that carries anatomy or a garment; -1 otherwise.</summary>
     public int Part = -1;
 
     /// <summary>What anatomy is drawn over. Nothing else uses it, nor does a frame.</summary>

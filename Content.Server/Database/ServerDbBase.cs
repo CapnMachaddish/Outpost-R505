@@ -24,6 +24,7 @@ using Content.Shared._WG.EmoteVoices; // WOLFGATE(EmoteVoices)
 using Content.Server._WG.Voice; // WOLFGATE(Voice)
 using Content.Shared._WG.Gags; // WOLFGATE(Gags)
 using Content.Shared._WG.CustomMarkings; // WOLFGATE(CustomMarkings)
+using Content.Shared._WG.Underwear; // WOLFGATE(Underwear)
 using Content.Shared._WG.MarkingGlow; // WOLFGATE(MarkingGlow)
 using Content.Shared._WG.Genitals; // WOLFGATE(Genitals)
 using Content.Shared._WG.Genitals.Profile; // WOLFGATE(Genitals)
@@ -358,6 +359,7 @@ namespace Content.Server.Database
                 CustomMarkings = CustomMarkingRules.FromStored(profile.CustomMarkings), // WOLFGATE(CustomMarkings)
                 BodyRig = string.IsNullOrEmpty(profile.BodyRig) ? null : profile.BodyRig, // WOLFGATE(BodyRig)
                 BodyRigUnderwear = profile.BodyRigUnderwear, // WOLFGATE(BodyRig)
+                HiddenUnderwear = (UnderwearSlot) profile.HiddenUnderwear & UnderwearSlot.All, // WOLFGATE(Underwear): restore hidden slots
                 MarkingGlow = MarkingGlowRules.FromStored(profile.MarkingGlow), // WOLFGATE(MarkingGlow)
                 CyborgDescription = profile.CyborgDescription ?? string.Empty, // WOLFGATE(Cyborgs)
                 LegStance = (LegStance) profile.LegStance, // WOLFGATE(LegStyle)
@@ -420,6 +422,7 @@ namespace Content.Server.Database
             profile.CustomMarkings = CustomMarkingRules.ToStored(humanoid.CustomMarkings); // WOLFGATE(CustomMarkings)
             profile.BodyRig = humanoid.BodyRig ?? ""; // WOLFGATE(BodyRig)
             profile.BodyRigUnderwear = humanoid.BodyRigUnderwear; // WOLFGATE(BodyRig)
+            profile.HiddenUnderwear = (int) (humanoid.HiddenUnderwear & UnderwearSlot.All); // WOLFGATE(Underwear): save hidden slots
             profile.MarkingGlow = MarkingGlowRules.ToStored(humanoid.MarkingGlow); // WOLFGATE(MarkingGlow)
             profile.CyborgDescription = humanoid.CyborgDescription; // WOLFGATE(Cyborgs)
             profile.LegStance = (int) humanoid.LegStance; // WOLFGATE(LegStyle)

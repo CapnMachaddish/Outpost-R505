@@ -40,9 +40,9 @@ wg-bodypart-Hair = Hair
 wg-bodypart-FacialHair = Facial Hair
 
 # Body parts added by the HardLight port.
-wg-bodypart-UndergarmentTop = Underwear (Top)
-wg-bodypart-UndergarmentBottom = Underwear (Bottom)
-wg-bodypart-UndergarmentSocks = Underwear (Socks)
+wg-bodypart-UndergarmentTop = Undershirt
+wg-bodypart-UndergarmentBottom = Bottoms
+wg-bodypart-UndergarmentSocks = Socks
 wg-bodypart-TailBehind = Tail (Behind)
 wg-bodypart-TailOversuit = Tail (Over Suit)
 

@@ -3,6 +3,7 @@ using Content.Client._WG.BodyRig.UI;
 using Content.Client._WG.CharacterStudio.UI;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CustomMarkings;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby.UI;
@@ -24,6 +25,19 @@ public sealed partial class HumanoidProfileEditor
         });
         BodyRigButton.OnPressed += _ => OpenBodyRig();
         Markings.OnBodyUnderwearChanged += SetBodyRigUnderwear;
+        Markings.OnDrawGarment += slot => UserInterfaceManager.GetUIController<CharacterStudioUIController>()
+            .OpenBody(() => Profile, SetCustomMarkings, SetBodyRig, CharacterSlot)?.OpenGarment(slot);
+        Markings.OnUnderwearShown += (slot, shown) =>
+        {
+            if (Profile == null)
+                return;
+
+            Profile = Profile.WithUnderwearShown(slot, shown);
+            UpdateBodyRigButton();
+            UpdateGenitalEditor();
+            SetDirty();
+            ReloadProfilePreview();
+        };
         BodyRigMarkingsNote.SetMessage(FormattedMessage.FromUnformatted(Loc.GetString("wg-body-rig-creator-markings")));
     }
 
@@ -41,6 +55,7 @@ public sealed partial class HumanoidProfileEditor
             : "wg-body-rig-creator-button-worn");
         BodyRigMarkingsNote.Visible = Profile?.BodyRig != null && BodyRigButton.Visible;
         Markings.BodyUnderwear = BodyRigMarkingsNote.Visible ? Profile?.BodyRigUnderwear : null;
+        Markings.SetUnderwear(Profile?.HiddenUnderwear ?? default, _cfgManager.GetCVar(CustomMarkingCVars.Enabled));
         UpdateBodyRigStats();
     }
 
@@ -110,7 +125,12 @@ public sealed partial class HumanoidProfileEditor
         if (Profile == null || Profile.BodyRig == hash)
             return;
 
+        // Old rigs may have garments painted into them. New bodies always start with separate garments.
+        if (hash != null && Profile.BodyRig == null)
+            Profile = Profile.WithBodyRigUnderwear(true);
+
         Profile = Profile.WithBodyRig(hash);
+        UpdateGenitalEditor();
         UpdateBodyRigButton();
         UpdateAugments();
         SetDirty();
@@ -123,6 +143,7 @@ public sealed partial class HumanoidProfileEditor
             return;
 
         Profile = Profile.WithBodyRigUnderwear(shown);
+        UpdateGenitalEditor();
         SetDirty();
         ReloadProfilePreview();
     }

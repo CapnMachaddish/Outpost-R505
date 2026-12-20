@@ -363,6 +363,9 @@ public sealed partial class CharacterStudioWindow
     {
         foreach (var (slot, part) in _anchorChoices)
         {
+            if (BodyRigRules.IsUnderwear(slot) && (slot, part) != PickedAnchor)
+                continue;
+
             var place = PlaceOf(body, slot, part);
             if (place.Hidden)
                 continue;
@@ -381,6 +384,9 @@ public sealed partial class CharacterStudioWindow
         foreach (var (slot, part) in _anchorChoices)
         {
             var picked = (slot, part) == PickedAnchor;
+            if (BodyRigRules.IsUnderwear(slot) && !picked)
+                continue;
+
             handle.DrawCircle(FromBody(PinOf(body, slot, part)) * cell, MathF.Max(3, cell / 3), picked ? PinPicked : PinColour, picked);
         }
     }
@@ -543,6 +549,9 @@ public sealed partial class CharacterStudioWindow
         var best = GrabRange;
         foreach (var choice in _anchorChoices)
         {
+            if (BodyRigRules.IsUnderwear(choice.Slot) && choice != PickedAnchor)
+                continue;
+
             var distance = (FromBody(PinOf(body, choice.Slot, choice.Part)) - new Vector2(pixel.X + 0.5f, pixel.Y + 0.5f)).Length();
             if (choice == PickedAnchor)
                 distance -= 0.5f;

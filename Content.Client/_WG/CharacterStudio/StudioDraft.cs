@@ -220,7 +220,7 @@ public sealed class StudioDraft
             || !BodyRigRules.IsScale(anchor.Slot, anchor.Scale))
             return false;
 
-        if (BodyRigRules.IsAnatomy(anchor.Slot) && anchor.Part >= body.Parts.Count)
+        if ((BodyRigRules.IsAnatomy(anchor.Slot) || BodyRigRules.IsUnderwear(anchor.Slot)) && anchor.Part >= body.Parts.Count)
             return false;
 
         if (BodyRigRules.IsPartAnchor(anchor.Slot) && (anchor.Part < 0 || anchor.Part >= body.Parts.Count))

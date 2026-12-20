@@ -26,6 +26,9 @@ public enum CustomMarkingPlacement : byte
 
     /// <summary>On the underwear bottom layer, under outer clothing.</summary>
     UndergarmentBottom,
+
+    /// <summary>Socks or stockings worn under shoes.</summary>
+    UndergarmentSocks,
 }
 
 /// <summary>A custom marking a character wears: which art, and where it is drawn.</summary>

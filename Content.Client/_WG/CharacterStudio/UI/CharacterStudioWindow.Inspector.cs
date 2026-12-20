@@ -56,6 +56,7 @@ public sealed partial class CharacterStudioWindow
     private OptionButton _mount = default!;
     private Button _placeMount = default!;
     private Button _keepPart = default!;
+    private OptionButton _detachGarment = default!;
 
     /// <summary>The mount types listed, by the option's id; none for the first.</summary>
     private readonly List<string> _mountTypes = new();
@@ -70,7 +71,9 @@ public sealed partial class CharacterStudioWindow
 
     private Control _anchorScaleRow = default!;
 
-    /// <summary>What only anatomy has: the part it is on, the side it shows, what it is drawn over and its own place.</summary>
+    /// <summary>Body part that carries a manual garment or anatomy anchor.</summary>
+    private Control _anchorCarrier = default!;
+    private Button _fitGarment = default!;
     private Control _anatomy = default!;
 
     private OptionButton _anchorPart = default!;
@@ -280,6 +283,25 @@ public sealed partial class CharacterStudioWindow
             cells.AddChild(cell);
         }
 
+        _detachGarment = new OptionButton { ToolTip = Loc.GetString("wg-underwear-detach-tip") };
+        _detachGarment.AddItem(Loc.GetString("wg-underwear-detach"), 0);
+        foreach (var placement in new[] { CustomMarkingPlacement.UndergarmentTop, CustomMarkingPlacement.UndergarmentBottom, CustomMarkingPlacement.UndergarmentSocks })
+            _detachGarment.AddItem(Loc.GetString(CustomMarkingPlacementNames.Name(placement)), (int) placement);
+        _detachGarment.OnItemSelected += args =>
+        {
+            _detachGarment.SelectId(0);
+            if (args.Id == 0 || PickedPart == null || _doc.Markings.Count >= MaxWorn)
+                return;
+
+            EndStroke();
+            if (_doc.DetachGarment(_pick.Id, (CustomMarkingPlacement) args.Id, _slot) is not { } key)
+                return;
+
+            _hidden.Clear();
+            _pick = StudioPick.Marking(key);
+            _layer = ArtLayer.Drawing;
+            AfterEdit();
+        };
         _keepPart = TextButton("wg-character-studio-part-keep", KeepPart);
         var left = Column(
             Field("wg-character-studio-kind", _kind),
@@ -321,6 +343,7 @@ public sealed partial class CharacterStudioWindow
             _partFade.Row,
             Row(clothing, advanced, same),
             cells,
+            _detachGarment,
             Row(TextButton("wg-character-studio-import", Import), TextButton("wg-character-studio-export", Export), _keepPart));
     }
 
@@ -372,8 +395,9 @@ public sealed partial class CharacterStudioWindow
         _anchorOwn = TextButton("wg-character-studio-anchor-own", () =>
             EditBody(body => body.Anchors.RemoveAll(anchor => anchor.Slot == _pickedAnchor.Slot)));
         _anchorOwn.ToolTip = Loc.GetString("wg-character-studio-anchor-own-tooltip");
+        _anchorCarrier = Field("wg-character-studio-anchor-part", _anchorPart);
+        _fitGarment = TextButton("wg-underwear-manual", ToggleGarmentFit);
         _anatomy = Column(
-            Field("wg-character-studio-anchor-part", _anchorPart),
             Field("wg-character-studio-anchor-view", _anchorView),
             Field("wg-character-studio-anchor-draw", _anchorDraw),
             _anchorOwn);
@@ -381,6 +405,8 @@ public sealed partial class CharacterStudioWindow
         return Column(
             Heading("wg-character-studio-inspector-anchors"),
             Field("wg-character-studio-anchor", _anchorSlot),
+            _fitGarment,
+            _anchorCarrier,
             Field("wg-character-studio-anchor-x", _anchorX),
             Field("wg-character-studio-anchor-y", _anchorY),
             Row(
@@ -449,6 +475,9 @@ public sealed partial class CharacterStudioWindow
         _speciesPanel.Visible = _pick.Kind == StudioPickKind.Body && body == null;
         _bodyPanel.Visible = _pick.Kind == StudioPickKind.Body && body != null && !placing;
         _partPanel.Visible = PickedPart != null && !placing;
+        _detachGarment.Visible = _partPanel.Visible && PoseFrame == null && _cfg.GetCVar(CustomMarkingCVars.Enabled)
+                                 && _doc.CanDetachGarment(_pick.Id);
+        _detachGarment.Disabled = _doc.Markings.Count >= MaxWorn;
         _markingPanel.Visible = PickedMarking != null && !placing;
 
         FillAnchors();
@@ -642,6 +671,47 @@ public sealed partial class CharacterStudioWindow
         _anchorReset.Visible = PoseFrame != null;
         _anchorReset.Disabled = anchor == null;
         _anchorNote.SetMessage(Loc.GetString(PoseFrame != null ? "wg-character-studio-anchor-note-frame" : "wg-character-studio-anchor-note"));
+        _fitGarment.Visible = BodyRigRules.IsUnderwear(_pickedAnchor.Slot) && PoseFrame == null;
+        if (_fitGarment.Visible)
+        {
+            _fitGarment.Text = Loc.GetString(standing == null ? "wg-underwear-manual" : "wg-underwear-auto");
+            _anchorNote.SetMessage(Loc.GetString(standing == null ? "wg-underwear-auto-note" : "wg-underwear-manual-note"));
+        }
+    }
+
+    /// <summary>Dropping the override also drops frame offsets that belong to that fit.</summary>
+    private void ToggleGarmentFit()
+    {
+        var slot = _pickedAnchor.Slot;
+        if (_doc.Body == null || PoseFrame != null || !BodyRigRules.IsUnderwear(slot))
+            return;
+
+        EditBody(body =>
+        {
+            if (body.Anchors.RemoveAll(a => a.Slot == slot) == 0)
+            {
+                var fit = StudioBody.Anchor(body, slot, -1);
+                if (slot != BodyRigAnchorSlot.Socks && fit.Part >= 0)
+                {
+                    // Start at the region, without inheriting the anatomy's hidden facings.
+                    var region = BodyRigAnatomy.AnchorOf(body, BodyRigRules.GarmentRegion(body, slot));
+                    for (var f = 0; f < BodyRigRules.Facings; f++)
+                    {
+                        fit.X[f] = region.X[f];
+                        fit.Y[f] = region.Y[f];
+                        fit.Turn[f] = region.Turn[f];
+                        fit.Flips[f] = region.Flips[f];
+                    }
+                }
+                return;
+            }
+
+            foreach (var animation in body.Animations)
+            {
+                foreach (var frame in animation.Frames)
+                    frame.Anchors.RemoveAll(a => a.Slot == slot);
+            }
+        });
     }
 
     private void FillScale(BodyRigAnchor? standing)
@@ -668,7 +738,8 @@ public sealed partial class CharacterStudioWindow
     private void FillAnatomy(BodyRigData body, BodyRigAnchor? standing, BodyRigAnchor? anchor)
     {
         _anatomy.Visible = BodyRigRules.IsAnatomy(_pickedAnchor.Slot);
-        if (!_anatomy.Visible || standing == null)
+        _anchorCarrier.Visible = _anatomy.Visible || BodyRigRules.IsUnderwear(_pickedAnchor.Slot) && standing != null;
+        if (!_anchorCarrier.Visible || standing == null)
             return;
 
         _anchorPart.Clear();
@@ -709,7 +780,7 @@ public sealed partial class CharacterStudioWindow
         {
             var frame = PoseFrame == null ? null : FramesOf(body)![_pose];
             // A held item has nowhere to be moved from in a frame without one.
-            if (frame != null && edited.Slot == BodyRigAnchorSlot.Hand)
+            if (frame != null && (edited.Slot == BodyRigAnchorSlot.Hand || BodyRigRules.IsUnderwear(edited.Slot)))
                 StudioBody.Anchor(body, edited.Slot, edited.Part);
             var changed = frame == null ? StudioBody.Anchor(body, edited.Slot, edited.Part) : frame.EnsureAnchor(edited.Slot, edited.Part);
             edit(body, changed);

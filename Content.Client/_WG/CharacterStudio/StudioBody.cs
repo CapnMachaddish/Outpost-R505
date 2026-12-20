@@ -189,12 +189,6 @@ public static partial class StudioBody
         // A body without any parts has none to put it on yet.
         var on = limb >= 0 ? limb : Math.Min(Math.Max(0, body.Parts.FindIndex(part => part.Kind == BodyRigKind.Torso)), body.Parts.Count - 1);
 
-        var under = new List<BodyRigPart>();
-        if (on >= 0)
-            under.Add(body.Parts[on]);
-        if (marking.Legs)
-            under.AddRange(body.Parts.FindAll(part => part.Kind is BodyRigKind.Leg or BodyRigKind.Foot));
-
         var first = body.Parts.Count;
         var step = marking.Loose.Parts.Count + 1;
         var top = new int[BodyRigRules.Facings];
@@ -206,7 +200,7 @@ public static partial class StudioBody
                 part.Order[f] *= step;
             }
 
-            top[f] = under.Count > 0 ? under.Max(part => part.Order[f]) : 0;
+            top[f] = on >= 0 ? body.Parts[on].Order[f] : 0;
         }
 
         cut = false;
@@ -813,6 +807,9 @@ public static partial class StudioBody
     {
         if (body.GetAnchor(slot, part) is { } anchor)
             return anchor;
+
+        if (BodyRigRules.IsUnderwear(slot))
+            part = BodyRigRules.GarmentPart(body, slot);
 
         // Anatomy is moved from where it goes by itself.
         anchor = BodyRigRules.IsAnatomy(slot) ? BodyRigAnatomy.Default(body, slot) : new BodyRigAnchor { Slot = slot, Part = part };

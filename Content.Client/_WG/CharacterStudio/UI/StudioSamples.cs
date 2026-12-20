@@ -15,6 +15,9 @@ public sealed partial class StudioSamples
 {
     private static readonly Dictionary<BodyRigAnchorSlot, (string Rsi, string State)> Items = new()
     {
+        [BodyRigAnchorSlot.Undershirt] = ("_RMC14/Mobs/Customization/undershirt.rsi", "t_undershirt"),
+        [BodyRigAnchorSlot.Bottoms] = ("Mobs/Customization/undergarments.rsi", "boxers"),
+        [BodyRigAnchorSlot.Socks] = ("_WG/Humanoid/undergarment_socks.rsi", "Striped_Stockings"),
         [BodyRigAnchorSlot.Hair] = ("Mobs/Customization/human_hair.rsi", "a"),
         [BodyRigAnchorSlot.Head] = ("Clothing/Head/Hats/beret.rsi", "equipped-HELMET"),
         [BodyRigAnchorSlot.Eyes] = ("Clothing/Eyes/Glasses/glasses.rsi", "equipped-EYES"),

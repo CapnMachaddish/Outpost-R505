@@ -143,6 +143,9 @@ public static class BodyRigPose
         if (BodyRigRules.IsPartAnchor(slot))
             return part;
 
+        if (BodyRigRules.IsUnderwear(slot))
+            return rig.GetAnchor(slot)?.Part ?? BodyRigRules.GarmentPart(rig, slot);
+
         if (BodyRigRules.IsAnatomy(slot))
             return rig.GetAnchor(slot)?.Part ?? BodyRigAnatomy.DefaultPart(rig, slot);
 

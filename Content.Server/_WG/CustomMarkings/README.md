@@ -4,7 +4,7 @@ Markings players draw themselves. The Custom markings card on the creator's Mark
 markings as tiles: click one to wear it or take it off, right click it to edit it, or press Draw new. Its button
 opens the library, which also imports and exports PNGs. A character wears up to four. A marking is
 four 32x32 facings and a placement, which sets its depth: behind the body, on the skin, on the hands and feet, over
-the hair and ears or over everything. It draws anywhere in its frame, unless `wg.custom_markings.body_reach` holds it
+the hair and ears, in an underwear slot or over everything. It draws anywhere in its frame, unless `wg.custom_markings.body_reach` holds it
 to the wearer's body and other markings, such as a tail or ears, and two pixels around them.
 
 A marking can be animated: up to 32 frames, each shown for a time of its own, played round or back and forth

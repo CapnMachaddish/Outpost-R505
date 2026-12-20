@@ -1,6 +1,11 @@
 #nullable enable
 using System.Collections.Generic;
 using Content.Client.Lobby;
+using Content.Shared._WG.BodyRig;
+using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Genitals;
+using Content.Shared._WG.Genitals.Systems;
+using Content.Shared._WG.Underwear;
 using Content.Server.Database;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -89,9 +94,9 @@ public sealed class BodyRigUnderwearTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>A body made from a character that shows its underwear doesn't have the underwear as a part too.</summary>
+    /// <summary>A garment never becomes permanent artwork, even when the old overlay switch is off.</summary>
     [Test]
-    public async Task TickedUnderwearIsNoPart()
+    public async Task UnderwearNeverBecomesAPart()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var client = pair.Client;
@@ -100,11 +105,14 @@ public sealed class BodyRigUnderwearTest
 
         await client.WaitAssertion(() =>
         {
-            Assert.That(Parts(true), Is.EqualTo(Parts(false) - 1));
+            var bare = HumanoidCharacterProfile.DefaultWithSpecies("Human");
+            var count = Parts(bare);
+            Assert.That(Parts(Profile().WithBodyRigUnderwear(true)), Is.EqualTo(count));
+            Assert.That(Parts(Profile().WithBodyRigUnderwear(false)), Is.EqualTo(count));
+            Assert.That(bodies.PartMarkings(Profile().Appearance.Markings), Is.Empty);
 
-            int Parts(bool shown)
+            int Parts(HumanoidCharacterProfile profile)
             {
-                var profile = Profile().WithBodyRigUnderwear(shown);
                 var doll = lobby.LoadProfileEntity(profile, null, false);
                 var parts = bodies.Template("Human", profile.Sex, doll)!.Parts.Count;
                 client.EntMan.DeleteEntity(doll);
@@ -112,6 +120,40 @@ public sealed class BodyRigUnderwearTest
             }
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Hiding a slot keeps its selection, including drawings, and affects only that slot.</summary>
+    [Test]
+    public async Task SlotVisibility()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var client = pair.Client;
+        await client.WaitAssertion(() =>
+        {
+            var lobby = client.ResolveDependency<IUserInterfaceManager>().GetUIController<LobbyUIController>();
+            var manager = client.ResolveDependency<MarkingManager>();
+            var top = new CustomMarking(new string('a', 64), CustomMarkingPlacement.UndergarmentTop);
+            var socks = new CustomMarking(new string('b', 64), CustomMarkingPlacement.UndergarmentSocks);
+            var profile = Profile().WithCustomMarkings(new List<CustomMarking> { top, socks })
+                .WithUnderwearShown(UnderwearSlot.Bottom | UnderwearSlot.Socks, false);
+            var doll = lobby.LoadProfileEntity(profile.WithCustomMarkings(new List<CustomMarking>()), null, false);
+            var body = client.EntMan.GetComponent<HumanoidAppearanceComponent>(doll);
+            var bottom = body.MarkingSet.Markings[MarkingCategories.UndergarmentBottom];
+            Assert.That(bottom[0].Visible, Is.False);
+            Assert.That(profile.Appearance.Markings[0].Visible, Is.True, "Dolls must not mutate the profile.");
+            body.CustomMarkings = new List<CustomMarking> { top, socks };
+            profile.ApplyUnderwearDefaults(body);
+            Assert.That(body.HiddenCustomMarkings, Is.EqualTo(new[] { socks }));
+            Assert.That(profile.WornUnderwear(manager), Is.EqualTo(UnderwearSlot.Top));
+            Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(body, UndergarmentSlot.Top), Is.True);
+            Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(body, UndergarmentSlot.Bottom), Is.False);
+            profile.WithUnderwearShown(UnderwearSlot.Bottom, true).ApplyUnderwearDefaults(body);
+            Assert.That(GenitalCoverageSystem.HasVisibleUndergarment(body, UndergarmentSlot.Bottom), Is.True);
+            Assert.That(bottom[0].MarkingColors[0], Is.EqualTo(Color.Red));
+            Assert.That(body.HiddenCustomMarkings, Is.EqualTo(new[] { socks }));
+            client.EntMan.DeleteEntity(doll);
+        });
         await pair.CleanReturnAsync();
     }
 
@@ -130,7 +172,8 @@ public sealed class BodyRigUnderwearTest
         var db = new ServerDbSqlite(() => builder.Options, true, cfg, true, opsLog);
 
         var user = new NetUserId(Guid.NewGuid());
-        var ticked = Profile().WithBodyRigUnderwear(true);
+        var ticked = Profile().WithBodyRigUnderwear(true).WithUnderwearShown(UnderwearSlot.Bottom | UnderwearSlot.Socks, false);
+        Assert.That(ticked.MemberwiseEquals(Profile().WithBodyRigUnderwear(true)), Is.False);
         Assert.That(ticked.MemberwiseEquals(Profile()), Is.False, "The tick box is part of the profile.");
         await db.InitPrefsAsync(user, ticked);
         await db.SaveCharacterSlotAsync(user, Profile(), 1);
@@ -140,6 +183,8 @@ public sealed class BodyRigUnderwearTest
         {
             Assert.That(((HumanoidCharacterProfile) prefs!.Characters[0]).BodyRigUnderwear, Is.True);
             Assert.That(((HumanoidCharacterProfile) prefs.Characters[1]).BodyRigUnderwear, Is.False);
+            Assert.That(((HumanoidCharacterProfile) prefs.Characters[0]).HiddenUnderwear, Is.EqualTo(UnderwearSlot.Bottom | UnderwearSlot.Socks));
+            Assert.That(((HumanoidCharacterProfile) prefs.Characters[1]).HiddenUnderwear, Is.EqualTo(UnderwearSlot.None));
         });
 
         await pair.CleanReturnAsync();

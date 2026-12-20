@@ -148,6 +148,36 @@ public static class BodyRigRules
         return slot is BodyRigAnchorSlot.Breasts or BodyRigAnchorSlot.Penis or BodyRigAnchorSlot.Vagina;
     }
 
+    /// <summary>Garments follow the chosen part when an anchor overrides their automatic fit.</summary>
+    public static bool IsUnderwear(BodyRigAnchorSlot slot)
+    {
+        return slot is BodyRigAnchorSlot.Undershirt or BodyRigAnchorSlot.Bottoms or BodyRigAnchorSlot.Socks;
+    }
+
+    /// <summary>The part to move with when switching from automatic fitting to a manual anchor.</summary>
+    public static int GarmentPart(BodyRigData body, BodyRigAnchorSlot slot)
+    {
+        if (slot == BodyRigAnchorSlot.Socks)
+        {
+            var foot = body.Parts.FindIndex(p => p.Kind == BodyRigKind.Foot);
+            return foot >= 0 ? foot : body.Parts.FindIndex(p => p.Kind == BodyRigKind.Torso);
+        }
+
+        var region = GarmentRegion(body, slot);
+        return body.GetAnchor(region)?.Part ?? BodyRigAnatomy.DefaultPart(body, region);
+    }
+
+    /// <summary>The chest or lower-body anchor used to start a manual fit.</summary>
+    public static BodyRigAnchorSlot GarmentRegion(BodyRigData body, BodyRigAnchorSlot slot)
+    {
+        if (slot == BodyRigAnchorSlot.Undershirt)
+            return BodyRigAnchorSlot.Breasts;
+
+        return body.GetAnchor(BodyRigAnchorSlot.Penis) == null && body.GetAnchor(BodyRigAnchorSlot.Vagina) != null
+            ? BodyRigAnchorSlot.Vagina
+            : BodyRigAnchorSlot.Penis;
+    }
+
     /// <summary>Whether a slot's anchors are each for one part, rather than for the body.</summary>
     public static bool IsPartAnchor(BodyRigAnchorSlot slot)
     {
@@ -866,13 +896,14 @@ public static class BodyRigRules
             }
 
             var anatomy = IsAnatomy(anchor.Slot);
-            var placed = anatomy && !frame;
+            var attached = anatomy || IsUnderwear(anchor.Slot);
+            var placed = attached && !frame;
             if (!placed && !IsPartAnchor(anchor.Slot))
                 anchor.Part = -1;
-            else if (anchor.Part < 0 || anchor.Part >= rig.Parts.Count || !anatomy && !TakesAnchor(rig.Parts[anchor.Part], anchor.Slot))
+            else if (anchor.Part < 0 || anchor.Part >= rig.Parts.Count || !attached && !TakesAnchor(rig.Parts[anchor.Part], anchor.Slot))
                 return "wg-body-rig-error-invalid";
 
-            if (!placed)
+            if (!placed || !anatomy)
                 anchor.Draw = BodyRigDraw.Top;
 
             if (!anatomy)
@@ -884,7 +915,7 @@ public static class BodyRigRules
             else if (!IsScale(anchor.Slot, anchor.Scale))
                 return "wg-body-rig-error-invalid";
 
-            if (!seen.Add((anchor.Slot, anatomy ? -1 : anchor.Part)))
+            if (!seen.Add((anchor.Slot, attached ? -1 : anchor.Part)))
                 return "wg-body-rig-error-invalid";
 
             for (var f = 0; f < Facings; f++)

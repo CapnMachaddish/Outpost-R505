@@ -3,6 +3,7 @@ using Content.Client._WG.CustomMarkings.UI;
 using Content.Client._WG.Stylesheets;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Underwear;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -374,15 +375,42 @@ public sealed partial class CharacterStudioWindow
         });
     }
 
+    /// <summary>Edits a worn drawing or starts one on this body's canvas in the selected slot.</summary>
+    public void OpenGarment(UnderwearSlot slot)
+    {
+        if (slot is not (UnderwearSlot.Top or UnderwearSlot.Bottom or UnderwearSlot.Socks))
+            return;
+
+        LeaveFrame();
+        SetMode(StudioMode.Draw);
+        var placement = slot switch
+        {
+            UnderwearSlot.Top => CustomMarkingPlacement.UndergarmentTop,
+            UnderwearSlot.Bottom => CustomMarkingPlacement.UndergarmentBottom,
+            _ => CustomMarkingPlacement.UndergarmentSocks,
+        };
+        if (_doc.Markings.FirstOrDefault(m => m.Placement == placement) is { } current)
+            Pick(StudioPick.Marking(current.Key));
+        else if (_loading != null)
+            SetStatus(Loc.GetString("wg-underwear-wait"), false);
+        else
+            AddMarking(placement);
+    }
+
+    private void AddMarking() => AddMarking(CustomMarkingPlacement.Skin);
+
     /// <summary>Adds a blank marking and picks it to draw on.</summary>
-    private void AddMarking()
+    private void AddMarking(CustomMarkingPlacement placement)
     {
         if (_doc.Markings.Count >= MaxWorn)
+        {
+            SetStatus(Loc.GetString("wg-custom-marking-reason-worn-full", ("max", MaxWorn)), true);
             return;
+        }
 
         EndStroke();
         // On a 64 custom body it reaches all of it; its size can't change once saved.
-        var key = _doc.AddMarking(new StudioMarking { Art = new CustomMarkingArt(_doc.Body?.Canvas ?? CustomMarkingRules.FrameSize), Slot = _slot });
+        var key = _doc.AddMarking(new StudioMarking { Art = new CustomMarkingArt(_doc.Body?.Canvas ?? CustomMarkingRules.FrameSize), Slot = _slot, Placement = placement });
         _pick = StudioPick.Marking(key);
         _layer = ArtLayer.Drawing;
         AfterEdit();

@@ -697,6 +697,7 @@ namespace Content.Client.Lobby.UI
             GenitalEditor.OnPreviewSettingsChanged += ReloadProfilePreview;
             GenitalEditor.OnPreviewModeChanged += ReloadPreview; // only As worn dresses the doll, so it respawns
             GenitalEditor.OnOpenMarkingsRequested += () => TabContainer.CurrentTab = MarkingsTab.GetPositionInParent();
+            GenitalEditor.OnOpenMarkingsRequested += Markings.OpenUnderwear; // WOLFGATE(Underwear): open the garment picker
             // WOLFGATE END
 
             RefreshFlavorText();
@@ -2524,7 +2525,9 @@ namespace Content.Client.Lobby.UI
                 return;
 
             GenitalEditor.SetContext(Profile.Species, Profile.Sex, Profile.Age, Profile.Appearance.SkinColor,
-                Profile.Appearance.Markings, Profile.CustomMarkings);
+                // WOLFGATE(Underwear): use only the garments shown on this body
+                // Profile.Appearance.Markings, Profile.CustomMarkings);
+                Profile.Appearance.Markings, Profile.WornUnderwear(_markingManager));
             Markings.HiddenMarkings = WolfgateGenitalEditor.HiddenMarkingsFor(Profile.Species, Profile.Age, _prototypeManager);
         }
 

@@ -204,3 +204,7 @@ wg-custom-marking-close-text = You have unsaved changes. If you save them, your 
 wg-custom-marking-close-save = Save
 wg-custom-marking-close-discard = Close without saving
 wg-custom-marking-close-keep = Keep editing
+
+wg-custom-marking-placement-undergarmentsocks = Socks
+wg-custom-marking-placement-undergarmentsocks-hint = Draw socks or stockings under shoes. They do not cover anatomy.
+wg-custom-marking-placement-undergarmentsocks-short = Socks

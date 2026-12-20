@@ -74,8 +74,8 @@ public sealed partial class BodyRigSystem
         /// <summary>Layers placed at an anchor: how they are without it, and the anchor.</summary>
         public readonly Dictionary<string, (Rest Base, BodyRigAnchor Anchor)> Anchored = new();
 
-        /// <summary>Layers of underwear markings drawn over the body, each with the warped slot it is refitted as.</summary>
-        public Dictionary<string, int> Underwear = new();
+        /// <summary>Garment layers keyed by the layer name used by the humanoid renderer.</summary>
+        public Dictionary<string, BodyRigAnchorSlot> Underwear = new();
 
         /// <summary>Layers of anatomy, each with the art it was given.</summary>
         public readonly Dictionary<string, Organ> Anatomy = new();

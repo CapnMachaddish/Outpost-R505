@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Underwear;
 
 namespace Content.Client._WG.CharacterStudio;
 
@@ -216,6 +217,33 @@ public sealed class StudioDocument
         {
             return state with { Markings = new List<StudioMarking>(state.Markings) { added } };
         }
+    }
+
+    /// <summary>Only a separate, untinted decoration with no dependents can become a garment without losing work.</summary>
+    public bool CanDetachGarment(int index)
+    {
+        return Body is { } body && index >= 0 && index < body.Parts.Count
+               && body.Parts[index] is { Kind: BodyRigKind.None, Tint: BodyRigTint.None, Mount.Length: 0, Abilities: BodyRigAbility.None }
+               && !body.Parts.Exists(part => part.Parent == index)
+               && !body.Anchors.Exists(anchor => anchor.Part == index)
+               && !body.Animations.Exists(animation => animation.Part == index || animation.Frames.Exists(frame => frame.Get(index) != null));
+    }
+
+    /// <summary>Moves an old garment out of the body's artwork in one undoable step.</summary>
+    public int? DetachGarment(int index, CustomMarkingPlacement placement, int? slot)
+    {
+        if (!CanDetachGarment(index) || Body is not { } body || UnderwearSlots.Of(placement) == UnderwearSlot.None)
+            return null;
+
+        var part = body.Parts[index];
+        var art = CustomMarkingArt.FromPixels(part.Pixels, size: body.Canvas);
+        if (art == null || art.IsBlank())
+            return null;
+
+        EditBody(copy => StudioBody.Remove(copy, index));
+        var drawing = new StudioMarking { Key = ++_lastKey, Art = art, Placement = placement, Slot = slot, Name = part.Name };
+        _state = _state with { Markings = new List<StudioMarking>(_state.Markings) { drawing } };
+        return drawing.Key;
     }
 
     public void RemoveMarking(int key)

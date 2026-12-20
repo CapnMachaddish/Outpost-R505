@@ -5,9 +5,9 @@ One editor in the character creator for how a character looks. It edits the bodi
 
 Players open it from the Custom body button of the creator's Body card, or on a marking by drawing a new one or
 editing one of theirs. They can draw markings on their species' own body and nothing else, or press **Make custom
-body**, which turns all the character is drawn with but its hair into parts that can be redrawn, reshaped, added and
-taken away. A custom body shows none of the species markings the character has after that: **Add a species marking**,
-under the layer list, makes a decoration part of one, on its limb and in the colours it has in the creator.
+body** to turn the species artwork into editable parts. Hair, facial hair and underwear stay separate.
+**Add a species marking** adds other markings as decorations. Use **Anchors** to fit standard garments, or
+**Move decoration to underwear** to detach an older garment as a drawing. See the Underwear module.
 
 - The **layer list** on the left is the body's parts as a tree, what is attached to what indented under it, with the
   markings under that. Dragging a part onto another attaches it there; between two it moves it. The canvas draws

@@ -5,7 +5,7 @@ using Content.Client._WG.UserInterface.Controls;
 using Content.Client.Options.UI;
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Shared._WG.CCVar;
-using Content.Shared._WG.CustomMarkings;
+using Content.Shared._WG.Underwear;
 using Content.Shared._WG.Genitals;
 using Content.Shared._WG.Genitals.Profile;
 using Content.Shared._WG.Genitals.Prototypes;
@@ -211,7 +211,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
     /// <summary>Rebuilds gates, presets, notices and tile colours. Never raises OnProfileChanged.</summary>
     /// <remarks>Runs on every age keystroke and species change, so it must never write to the profile.</remarks>
     public void SetContext(string species, Sex sex, int age, Color skinColor,
-        IReadOnlyCollection<Marking> markings, IReadOnlyCollection<CustomMarking> customMarkings)
+        IReadOnlyCollection<Marking> markings, UnderwearSlot underwear)
     {
         // A confirmation asked for another species or sex no longer describes what would be applied.
         if (species != _species || sex != _sex)
@@ -223,24 +223,8 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         _skin = skinColor;
         _speciesHasUndergarments = SpeciesHasUndergarments(species);
 
-        _wearsUndergarment = false;
-        _pregnancyMarking = false;
-        foreach (var marking in markings)
-        {
-            if (marking.MarkingId.StartsWith(PregnancyMarkingPrefix, StringComparison.Ordinal))
-                _pregnancyMarking = true;
-
-            if (_markingManager.TryGetMarking(marking, out var proto)
-                && proto.MarkingCategory is MarkingCategories.UndergarmentTop or MarkingCategories.UndergarmentBottom)
-                _wearsUndergarment = true;
-        }
-
-        // Check custom markings for undergarment placements.
-        foreach (var custom in customMarkings)
-        {
-            if (custom.Placement is CustomMarkingPlacement.UndergarmentTop or CustomMarkingPlacement.UndergarmentBottom)
-                _wearsUndergarment = true;
-        }
+        _wearsUndergarment = (underwear & (UnderwearSlot.Top | UnderwearSlot.Bottom)) != 0;
+        _pregnancyMarking = markings.Any(marking => marking.MarkingId.StartsWith(PregnancyMarkingPrefix, StringComparison.Ordinal));
 
         Refresh();
     }
@@ -846,7 +830,7 @@ public sealed partial class WolfgateGenitalEditor : BoxContainer
         _reveal.Select(_profile.RevealMode);
 
         // Species without undergarment art get a note instead of the button, since there is nothing to choose.
-        SpeciesUndergarmentNote.Visible = anyOrgan && !_speciesHasUndergarments;
+        SpeciesUndergarmentNote.Visible = anyOrgan && !_speciesHasUndergarments && !_wearsUndergarment;
         UndergarmentNotice.Visible = anyOrgan
                                      && _speciesHasUndergarments
                                      && !_wearsUndergarment

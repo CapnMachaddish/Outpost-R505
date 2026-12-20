@@ -14,10 +14,10 @@ public sealed partial class BodyRigSystem
 {
     [Dependency] private DisplacementMapSystem _displacement = default!;
 
-    /// <summary>The layers of the underwear a humanoid shows on its custom body, each with the warped slot it is refitted as.</summary>
-    private Dictionary<string, int> UnderwearOf(HumanoidAppearanceComponent humanoid)
+    /// <summary>The layers of the underwear a humanoid shows on its custom body, each with its own fitting slot.</summary>
+    private Dictionary<string, BodyRigAnchorSlot> UnderwearOf(HumanoidAppearanceComponent humanoid)
     {
-        var layers = new Dictionary<string, int>();
+        var layers = new Dictionary<string, BodyRigAnchorSlot>();
         if (!humanoid.BodyRigUnderwear)
             return layers;
 
@@ -26,7 +26,12 @@ public sealed partial class BodyRigSystem
             if (!humanoid.MarkingSet.Markings.TryGetValue(category, out var worn))
                 continue;
 
-            var slot = BodyRigRules.WarpedIndex(category == MarkingCategories.UndergarmentSocks ? "shoes" : "jumpsuit");
+            var slot = category switch
+            {
+                MarkingCategories.UndergarmentTop => BodyRigAnchorSlot.Undershirt,
+                MarkingCategories.UndergarmentSocks => BodyRigAnchorSlot.Socks,
+                _ => BodyRigAnchorSlot.Bottoms,
+            };
             foreach (var marking in worn)
             {
                 if (!_markings.TryGetMarking(marking, out var prototype))
@@ -69,15 +74,28 @@ public sealed partial class BodyRigSystem
     private void FitUnderwear(Entity<SpriteComponent?> sprite, Worn worn, HumanoidAppearanceComponent humanoid)
     {
         var spriteComp = sprite.Comp!;
-        foreach (var (key, slot) in worn.Underwear)
+        var rig = worn.Variant.Rig;
+        foreach (var (key, garment) in worn.Underwear)
         {
             if (!_sprite.LayerMapTryGet(sprite, key, out var index, false)
-                || spriteComp[index] is not SpriteComponent.Layer { ActualRsi: { } rsi } layer
-                || rsi.Size != new Vector2i(BodyRigRules.FrameSize, BodyRigRules.FrameSize))
+                || spriteComp[index] is not SpriteComponent.Layer { ActualRsi: { } rsi } layer)
             {
                 continue;
             }
 
+            if (rig.GetAnchor(garment) is { } anchor)
+            {
+                if (anchor.Part < 0 || !BodyRigRules.Showing(rig, worn.Variant.Present)[anchor.Part])
+                    worn.Hidden.Add(key);
+                else
+                    Anchor(sprite, worn, key, anchor);
+                continue;
+            }
+
+            if (rsi.Size != new Vector2i(BodyRigRules.FrameSize, BodyRigRules.FrameSize))
+                continue;
+
+            var slot = BodyRigRules.WarpedIndex(garment == BodyRigAnchorSlot.Socks ? "shoes" : "jumpsuit");
             var added = new HashSet<string>();
             if (!_displacement.TryAddDisplacement(StandInMaps(slot), spriteComp, index, key, added))
                 continue;

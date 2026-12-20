@@ -5,11 +5,10 @@ pixel canvas, and clothing drawn for humans is refitted to it with displacement 
 `Docs/_WG/BodyRig/DESIGN.md` is the design.
 
 Players build them in the character studio (`CharacterStudio`), from the **Custom body** button of the creator's Body
-card. A body starts as all the character's doll draws but its hair: the parts of its species, its eyes and its
-markings, tinted by its skin and eye colour. After that its species markings are hidden, all but hair and facial hair;
-the creator's Markings tab says so, and the studio adds one as a part. A tick box on that tab's underwear pages, off at
-first (`BodyRigUnderwear` in the profile), draws the underwear markings over the body too (`BodyRigSystem.Underwear.cs`):
-refitted as clothing is, as cover for anatomy, and left out of a body made from the doll. Each part has four facings
+card. A new body starts with the species parts, eyes and markings in the character's colours. Hair, facial hair and
+underwear stay separate. Other species markings can be added as decoration in the studio. The **Underwear** section
+of the Markings tab controls the garments drawn over a body. `BodyRigSystem.Underwear.cs` uses clothing maps or
+the manual anchors saved on the body. See the Underwear module for fitting and older bodies. Each part has four facings
 of art, a kind (what it is in play), a color it is multiplied by (the wearer's skin or eyes, or one of its own), a side, a parent, the human part whose clothing it wears in each slot
 and a layer per facing.
 A limb hangs from what it is drawn on and is lost with it. A **body segment** is for a large part that isn't a limb: it

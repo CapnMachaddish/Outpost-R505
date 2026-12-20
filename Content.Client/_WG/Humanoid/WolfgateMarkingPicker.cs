@@ -2,8 +2,8 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._WG.Stylesheets;
 using Content.Client._WG.UserInterface.Controls;
-using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.Species;
+using Content.Shared._WG.Underwear;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -65,9 +65,47 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         HumanoidVisualLayers.Eyes, HumanoidVisualLayers.Chest,
         HumanoidVisualLayers.LArm, HumanoidVisualLayers.RArm, HumanoidVisualLayers.LHand, HumanoidVisualLayers.RHand,
         HumanoidVisualLayers.LLeg, HumanoidVisualLayers.RLeg, HumanoidVisualLayers.LFoot, HumanoidVisualLayers.RFoot,
-        HumanoidVisualLayers.UndergarmentSocks,
+        HumanoidVisualLayers.UndergarmentTop, HumanoidVisualLayers.UndergarmentBottom, HumanoidVisualLayers.UndergarmentSocks,
         HumanoidVisualLayers.Tail, HumanoidVisualLayers.Wings,
     };
+
+    private readonly GridContainer _garments = new() { Columns = 3, HSeparationOverride = 4 };
+    private readonly CheckBox _startShown = new() { Text = Loc.GetString("wg-underwear-start-shown") };
+    private readonly Button _drawGarment = new() { Text = Loc.GetString("wg-underwear-draw") };
+    private readonly BoxContainer _garmentSettings = new() { SeparationOverride = 8 };
+
+    /// <summary>Changes one slot's initial visibility for standard and custom designs.</summary>
+    public Action<UnderwearSlot, bool>? OnUnderwearShown;
+
+    /// <summary>Opens the selected garment in Character Studio.</summary>
+    public Action<UnderwearSlot>? OnDrawGarment;
+
+    private UnderwearSlot _hiddenUnderwear;
+    private UnderwearSlot CurrentSlot => UnderwearSlots.Of(MarkingCategoriesConversion.FromHumanoidVisualLayers(_part));
+
+    /// <summary>Refreshes the slot controls after a profile change.</summary>
+    public void SetUnderwear(UnderwearSlot hidden, bool canDraw)
+    {
+        _hiddenUnderwear = hidden;
+        _drawGarment.Visible = canDraw;
+        UpdateBodyUnderwear();
+    }
+
+    /// <summary>Opens the first available garment from the anatomy editor.</summary>
+    public void OpenUnderwear()
+    {
+        foreach (var part in _partButtons.Keys)
+        {
+            if (UnderwearSlots.Of(MarkingCategoriesConversion.FromHumanoidVisualLayers(part)) == UnderwearSlot.None)
+                continue;
+
+            _part = part;
+            _search.Text = string.Empty;
+            Populate(string.Empty);
+            PopulateUsed();
+            return;
+        }
+    }
 
     private readonly GridContainer _parts;
     private readonly Label _points;
@@ -166,6 +204,14 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         _points = new Label { StyleClasses = { StyleWolfgate.StyleClassCreatorFieldLabel }, HorizontalAlignment = HAlignment.Right };
         _search = new LineEdit { PlaceHolder = Loc.GetString("markings-search"), HorizontalExpand = true };
         _search.OnTextChanged += args => Populate(args.Text);
+        _startShown.OnToggled += args =>
+        {
+            if (CurrentSlot != UnderwearSlot.None)
+                OnUnderwearShown?.Invoke(CurrentSlot, args.Pressed);
+        };
+        _drawGarment.OnPressed += _ => OnDrawGarment?.Invoke(CurrentSlot);
+        _garmentSettings.AddChild(_startShown);
+        _garmentSettings.AddChild(_drawGarment);
         _bodyUnderwear = new CheckBox
         {
             Text = Loc.GetString("wg-body-rig-creator-underwear"),
@@ -202,6 +248,9 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
                 },
                 _clearConfirm,
                 _parts,
+                new Label { Text = Loc.GetString("wg-underwear-title"), StyleClasses = { StyleWolfgate.StyleClassCreatorHeading } },
+                _garments,
+                _garmentSettings,
                 _bodyUnderwear,
                 _search,
                 // Capped height: past it the grid scrolls inside its box
@@ -266,7 +315,8 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     {
         foreach (var category in _allCategories)
         {
-            if (_ignoreCategories.Contains(category) || !_current.Markings.TryGetValue(category, out var list))
+            if (_ignoreCategories.Contains(category) || UnderwearSlots.Of(category) != UnderwearSlot.None
+                || !_current.Markings.TryGetValue(category, out var list))
                 continue;
 
             foreach (var marking in list.Where(m => !m.Forced).Select(m => m.MarkingId).ToList())
@@ -276,7 +326,7 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
         // Required categories would otherwise leave the character missing a part it cannot go without.
         foreach (var (category, points) in _current.Points)
         {
-            if (!points.Required || _ignoreCategories.Contains(category))
+            if (!points.Required || _ignoreCategories.Contains(category) || UnderwearSlots.Of(category) != UnderwearSlot.None)
                 continue;
 
             foreach (var id in points.DefaultMarkings)
@@ -443,12 +493,15 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     /// <summary>One toggle per body part that has markings; only rebuilt when that list changes.</summary>
     private void SetupPartButtons()
     {
-        var valid = ValidMarkings().Select(Tab).Distinct().OrderBy(PartRank).ToList();
+        var valid = ValidMarkings().Select(Tab)
+            .Concat(new[] { HumanoidVisualLayers.UndergarmentTop, HumanoidVisualLayers.UndergarmentBottom, HumanoidVisualLayers.UndergarmentSocks })
+            .Distinct().OrderBy(PartRank).ToList();
         if (!valid.Contains(_part))
             _part = valid.Count > 0 ? valid[0] : HumanoidVisualLayers.Chest;
         if (!valid.SequenceEqual(_partButtons.Keys))
         {
             _parts.RemoveAllChildren();
+            _garments.RemoveAllChildren();
             _partButtons.Clear();
             foreach (var part in valid)
             {
@@ -468,7 +521,8 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
                     PopulateUsed();
                 };
                 _partButtons[part] = button;
-                _parts.AddChild(button);
+                var garment = UnderwearSlots.Of(MarkingCategoriesConversion.FromHumanoidVisualLayers(part));
+                (garment == UnderwearSlot.None ? _parts : _garments).AddChild(button);
             }
         }
 
@@ -481,9 +535,11 @@ public sealed partial class WolfgateMarkingPicker : BoxContainer
     /// <summary>Shows the custom body's tick box on the underwear tabs.</summary>
     private void UpdateBodyUnderwear()
     {
-        _bodyUnderwear.Visible = _showBodyUnderwear != null
-                                 && BodyRigRules.Underwear.Contains(MarkingCategoriesConversion.FromHumanoidVisualLayers(_part));
+        _bodyUnderwear.Visible = _showBodyUnderwear != null && CurrentSlot != UnderwearSlot.None;
         _bodyUnderwear.Pressed = _showBodyUnderwear == true;
+        _garmentSettings.Visible = CurrentSlot != UnderwearSlot.None;
+        _startShown.Pressed = (_hiddenUnderwear & CurrentSlot) == 0;
+        _clearAll.Visible = CurrentSlot == UnderwearSlot.None && !_clearConfirm.Visible;
     }
 
     /// <summary>Rebuilds the tile grid for the selected body part; applied markings are lit and tinted.</summary>

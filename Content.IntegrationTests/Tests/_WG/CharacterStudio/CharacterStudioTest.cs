@@ -16,6 +16,7 @@ using Content.Shared._WG.BodyRig;
 using Content.Shared._WG.CustomMarkings;
 using Content.Shared._WG.Modsuits.Components;
 using Content.Shared._WG.GearMounts;
+using Content.Shared._WG.Underwear;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -960,6 +961,28 @@ public sealed class CharacterStudioTest : InteractionTest
         await AssertStatus("wg-character-studio-saved");
         await Client.WaitPost(() => CEntMan.System<ClientBodyRigSystem>().Delete(Doc.BodyEntry));
         await RunTicks(10);
+    }
+
+    /// <summary>Switching fits is reversible, and drawing a garment twice reopens the same layer.</summary>
+    [Test]
+    public async Task UnderwearTools()
+    {
+        await Click("_customButton");
+        await Client.WaitAssertion(() =>
+        {
+            _window.SetMode(StudioMode.Anchors);
+            Invoke("PickAnchor", (BodyRigAnchorSlot.Bottoms, -1));
+            Press(Control<Button>("_fitGarment"));
+            Assert.That(Doc.Body!.GetAnchor(BodyRigAnchorSlot.Bottoms)?.Part, Is.GreaterThanOrEqualTo(0));
+            Assert.That(Control<OptionButton>("_anchorPart").VisibleInTree, Is.True);
+            Press(Control<Button>("_fitGarment"));
+            Assert.That(Doc.Body.GetAnchor(BodyRigAnchorSlot.Bottoms), Is.Null);
+            _window.OpenGarment(UnderwearSlot.Socks);
+            _window.OpenGarment(UnderwearSlot.Socks);
+            Assert.That(Doc.Markings, Has.Count.EqualTo(1));
+            Assert.That(Doc.Markings[0].Placement, Is.EqualTo(CustomMarkingPlacement.UndergarmentSocks));
+            Assert.That(_window.Picked, Is.EqualTo(StudioPick.Marking(Doc.Markings[0].Key)));
+        });
     }
 
     /// <summary>Anchors stay within the canvas, however far off they are typed, so that the draft can be opened again.</summary>

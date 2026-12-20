@@ -95,13 +95,35 @@ public sealed class BodyRigAnimationTest
         Assert.That(BodyRigRules.Validate(body, BodyRigRules.Limits.Widest), Is.Null);
     }
 
+    /// <summary>Converting an old decoration keeps its pixels and can be undone in one step.</summary>
+    [Test]
+    public void DetachUnderwear()
+    {
+        var rig = Body();
+        var index = rig.Parts.Count;
+        var decoration = Block(BodyRigKind.None, Torso, 10, 12, 12, 3);
+        rig.Parts.Add(decoration);
+        var doc = new StudioDocument();
+        doc.NewBody(rig, "Body");
+        Assert.That(doc.CanDetachGarment(Torso), Is.False);
+        Assert.That(doc.DetachGarment(index, CustomMarkingPlacement.Skin, 0), Is.Null);
+        var key = doc.DetachGarment(index, CustomMarkingPlacement.UndergarmentBottom, 0);
+        Assert.That(key, Is.Not.Null);
+        Assert.That(doc.Body!.Parts, Has.Count.EqualTo(index));
+        Assert.That(doc.Markings[0].Art!.Pixels, Is.EqualTo(decoration.Pixels));
+        Assert.That(doc.Markings[0].Placement, Is.EqualTo(CustomMarkingPlacement.UndergarmentBottom));
+        Assert.That(doc.Undo(), Is.True);
+        Assert.That(doc.Markings, Is.Empty);
+        Assert.That(doc.Body!.Parts[index].Pixels, Is.EqualTo(decoration.Pixels));
+    }
+
     /// <summary>A species marking goes on a body that has no parts yet.</summary>
     [Test]
     public void MarkingsGoOnNothing()
     {
         var loose = new BodyRigData();
         loose.Parts.Add(Block(BodyRigKind.None, -1, 10, 6, 4, 4));
-        var marking = new BodyRigMarking(loose, BodyRigKind.Torso, BodyRigSide.Middle, Sheet(10, 6, 12, 10), true);
+        var marking = new BodyRigMarking(loose, BodyRigKind.Torso, BodyRigSide.Middle, Sheet(10, 6, 12, 10));
         var body = new BodyRigData();
         Assert.That(StudioBody.AddMarking(body, marking, -1, out _), Is.Zero);
         Assert.That(body.Parts, Has.Count.EqualTo(1));

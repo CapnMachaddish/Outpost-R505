@@ -52,6 +52,29 @@ public sealed class BodyRigRulesTest
         return BodyRigRules.Validate(rig, BodyRigRules.Limits.Default);
     }
 
+    /// <summary>One manual override per garment, tied to a valid part across saves.</summary>
+    [TestCase(BodyRigAnchorSlot.Undershirt)]
+    [TestCase(BodyRigAnchorSlot.Bottoms)]
+    [TestCase(BodyRigAnchorSlot.Socks)]
+    public void GarmentCarrier(BodyRigAnchorSlot slot)
+    {
+        var rig = Simple(64);
+        rig.Parts.Add(Block("tail", BodyRigKind.Tail, 0, rig.Canvas, 21, 22, 8, 3));
+        var fit = new BodyRigAnchor { Slot = slot, Part = 2, Scale = 125, Turn = { [2] = 90 }, Flips = { [3] = true } };
+        rig.Anchors.Add(fit);
+        Assert.That(Check(rig), Is.Null);
+        var saved = BodyRigCodec.Decode(BodyRigCodec.Encode(rig, true), BodyRigTestPixels.Read)!;
+        Assert.That(BodyRigPose.Carrier(saved, slot, -1), Is.EqualTo(2));
+        Assert.That(saved.GetAnchor(slot)?.Scale, Is.EqualTo(125));
+        Assert.That(saved.GetAnchor(slot)?.Turn[2], Is.EqualTo(90));
+        Assert.That(saved.GetAnchor(slot)?.Flips[3], Is.True);
+        rig.Anchors.Add(new BodyRigAnchor { Slot = slot, Part = 0 });
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
+        rig.Anchors.RemoveAt(1);
+        fit.Part = rig.Parts.Count;
+        Assert.That(Check(rig), Is.EqualTo("wg-body-rig-error-invalid"));
+    }
+
     /// <summary>The torso and the head go on nothing that is worth cutting off.</summary>
     [TestCase(BodyRigKind.None, BodyRigAbility.None, true)]
     [TestCase(BodyRigKind.Segment, BodyRigAbility.None, true)]

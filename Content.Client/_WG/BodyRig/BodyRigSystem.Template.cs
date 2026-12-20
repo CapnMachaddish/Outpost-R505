@@ -16,8 +16,7 @@ namespace Content.Client._WG.BodyRig;
 /// <param name="Kind">The kind of the limb it belongs on.</param>
 /// <param name="Side">That limb's side.</param>
 /// <param name="Limb">That limb's art on the species' body, on the same canvas.</param>
-/// <param name="Legs">Whether it lies over the legs too.</param>
-public sealed record BodyRigMarking(BodyRigData Loose, BodyRigKind Kind, BodyRigSide Side, byte[] Limb, bool Legs);
+public sealed record BodyRigMarking(BodyRigData Loose, BodyRigKind Kind, BodyRigSide Side, byte[] Limb);
 
 // The body a custom one starts from: a species' ten base parts, or all a character's doll draws, with its legs, eyes
 // and markings, so that making it custom changes nothing to look at.
@@ -44,9 +43,6 @@ public sealed partial class BodyRigSystem
         [HumanoidVisualLayers.TailOversuit] = Torso,
         [HumanoidVisualLayers.TailExtras] = Torso,
         [HumanoidVisualLayers.Wings] = Torso,
-        [HumanoidVisualLayers.UndergarmentTop] = Torso,
-        [HumanoidVisualLayers.UndergarmentBottom] = Torso,
-        [HumanoidVisualLayers.UndergarmentSocks] = Torso,
         [HumanoidVisualLayers.RArmExtension] = 2,
         [HumanoidVisualLayers.LArmExtension] = 3,
     };
@@ -202,14 +198,6 @@ public sealed partial class BodyRigSystem
         if (!looks.Exists(look => look.Base))
             return;
 
-        // Underwear shown over the body isn't made a part of it too.
-        if (humanoid.BodyRigUnderwear)
-        {
-            looks.RemoveAll(look => look.Marking is { } id
-                                    && _markings.Markings.TryGetValue(id, out var marking)
-                                    && BodyRigRules.Underwear.Contains(marking.MarkingCategory));
-        }
-
         var art = ReadLooks(looks);
         var limbs = LimbSheets(looks, art);
 
@@ -290,15 +278,14 @@ public sealed partial class BodyRigSystem
         }
 
         var human = BodyRigHuman.Template(limbs).Parts[limb];
-        var legs = prototype.BodyPart is HumanoidVisualLayers.UndergarmentTop or HumanoidVisualLayers.UndergarmentBottom
-            or HumanoidVisualLayers.UndergarmentSocks;
-        return loose.Parts.Count == 0 ? null : new BodyRigMarking(loose, human.Kind, human.Side, limbs[limb], legs);
+        return loose.Parts.Count == 0 ? null : new BodyRigMarking(loose, human.Kind, human.Side, limbs[limb]);
     }
 
     /// <summary>The template part a marking is attached to, or -1 if it stays off a custom body.</summary>
     private static int LimbOf(MarkingPrototype marking)
     {
-        if (marking.MarkingCategory is MarkingCategories.Hair or MarkingCategories.FacialHair or MarkingCategories.Genital)
+        if (BodyRigRules.Underwear.Contains(marking.MarkingCategory)
+            || marking.MarkingCategory is MarkingCategories.Hair or MarkingCategories.FacialHair or MarkingCategories.Genital)
             return -1;
 
         var limb = Array.IndexOf(TemplateLayers, marking.BodyPart);
