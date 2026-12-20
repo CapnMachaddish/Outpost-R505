@@ -13318,3 +13318,12 @@ Entries:
   id: 100812
   time: '2026-12-20T15:56:29.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1216
+- author: Layla-Veridian
+  changes:
+    - type: Fix
+      message: >-
+        Speech in Lux, Sign, Nal'rasan and Siik'tajr shows its speech bubble
+        over the speaker again.
+  id: 100813
+  time: '2026-12-20T15:57:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1239
