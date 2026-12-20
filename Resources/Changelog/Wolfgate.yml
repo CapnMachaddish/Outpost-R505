@@ -13361,3 +13361,26 @@ Entries:
   id: 100815
   time: '2026-12-20T18:18:09.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1207
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Smuggling crates are more expensive to purchase but award significantly
+        more cash and telecrystals.
+    - type: Tweak
+      message: >-
+        Customs discovers smuggling drops sooner and issues warrants after fewer
+        sales.
+    - type: Tweak
+      message: Increased telecrystal rewards across all Underground contracts.
+    - type: Tweak
+      message: >-
+        Blackwire skimmers now cost 5 TC and extract 20% of available funds
+        above 100,000 credits.
+    - type: Tweak
+      message: >-
+        Blackwire losses are now capped at 1,500,000 credits per account per
+        shift.
+  id: 100816
+  time: '2026-12-20T20:34:10.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1241
