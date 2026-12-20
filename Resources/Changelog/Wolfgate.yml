@@ -13399,3 +13399,30 @@ Entries:
   id: 100817
   time: '2026-12-20T23:23:46.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1244
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Check heat and Customs warrants in Contracts and see what Customs
+        radioed to security.
+    - type: Add
+      message: >-
+        Hollow jobs and Blackwire tokens can offer private alternate handoffs
+        away from the Filthy Grail.
+    - type: Tweak
+      message: Competing contracts warn both sides about player opposition.
+    - type: Tweak
+      message: >-
+        Blackwire takes 20% of combined checking and savings above 100,000
+        credits, capped at 2 million. Checking above 100,000 pays first.
+    - type: Fix
+      message: >-
+        Wild drones stop pursuing unattended player ships after a short grace
+        period.
+    - type: Fix
+      message: >-
+        Rook's Short shipment accepts unopened storage crates from NPC haulers.
+        Pull the crate up to the fence chute and click it to turn it in.
+  id: 100818
+  time: '2026-12-20T23:27:22.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1245
