@@ -4,13 +4,10 @@ namespace Content.Shared._WG.Xenonids;
 
 public sealed partial class XenoSystem
 {
-    /// <summary>
-    /// Whether an attack aimed at nobody in particular passes over the target: a hive's xeno spares the wild ones, which
-    /// leave hives alone. An attack aimed at one still lands.
-    /// </summary>
-    public bool SparesWild(EntityUid xeno, EntityUid target)
+    /// <summary>Hive area attacks spare wild xenos, including when a projectile or cloud carries the hive.</summary>
+    public bool SparesWild(EntityUid source, EntityUid target)
     {
-        return HasComp<WGXenoWildComponent>(target) && HasComp<XenoComponent>(xeno) && _hive.HasHive(xeno);
+        return HasComp<WGXenoWildComponent>(target) && _hive.HasHive(source);
     }
 
     /// <summary><see cref="CanAbilityAttackTarget"/> for an ability that hits everyone in an area.</summary>

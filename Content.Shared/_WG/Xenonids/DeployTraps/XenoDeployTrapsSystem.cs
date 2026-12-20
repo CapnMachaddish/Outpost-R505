@@ -1,19 +1,14 @@
-using System.Numerics;
 using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.RMCCore.Emote;
-using Content.Shared._WG.RMCCore.Map;
 using Content.Shared._WG.Xenonids.AcidMine;
 using Content.Shared._WG.Xenonids.Construction.DeployedTraps;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Insight;
+using Content.Shared._WG.Xenonids.Targeting;
 using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared._WG.Xenonids.Plasma;
-using Content.Shared.Coordinates;
-using Content.Shared.Coordinates.Helpers;
-using Content.Shared.Examine;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Audio.Systems;
 
@@ -26,11 +21,10 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private XenoInsightSystem _insight = default!;
-    [Dependency] private ExamineSystemShared _examine = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private XenoSapperTargetingSystem _targeting = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedXenoWeedsSystem _weeds = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
@@ -46,55 +40,38 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
         if (args.Handled)
             return;
 
-        // Check if target on grid
-        if (_transform.GetGrid(args.Target) is not { } gridId ||
-            !TryComp(gridId, out MapGridComponent? grid))
-            return;
-
-        var targetMap = _transform.ToMapCoordinates(args.Target);
-        var tileBase = new Vector2(targetMap.Position.Floored().X, targetMap.Position.Floored().Y);
-        var origin = _transform.GetMapCoordinates(xeno.Owner);
-        var tileCenter = new MapCoordinates(tileBase + new Vector2(0.5f, 0.5f), targetMap.MapId);
-        if ((tileCenter.Position - origin.Position).LengthSquared() > xeno.Comp.Range * xeno.Comp.Range)
+        var coords = _targeting.Center(_transform.ToMapCoordinates(args.Target));
+        var origin = _transform.GetMapCoordinates(xeno);
+        if (!_targeting.InRange(origin, coords, xeno.Comp.Range))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-deploy-traps-range-fail"), xeno, xeno);
             return;
         }
 
-        var offsets = new Vector2[]
-        {
-            new(0.5f, 0.5f),   // centre
-            new(0.2f, 0.2f),   // bottom-left
-            new(0.8f, 0.2f),   // bottom-right
-            new(0.2f, 0.8f),   // top-left
-            new(0.8f, 0.8f),   // top-right
-        };
-
-        var hasLos = false;
-        foreach (var offset in offsets)
-        {
-            var point = new MapCoordinates(tileBase + offset, targetMap.MapId);
-            if (_examine.InRangeUnOccluded(xeno, point, xeno.Comp.Range))
-            {
-                hasLos = true;
-                break;
-            }
-        }
-        if (!hasLos)
+        if (!_targeting.CanSee(xeno, coords, xeno.Comp.Range, mine: false))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-deploy-traps-see-fail"), xeno, xeno);
             return;
         }
 
-        if (_weeds.BlocksCavernAccess(args.Target, xeno.Owner))
+        if (_weeds.BlocksCavernAccess(coords, xeno.Owner))
             return;
 
-        if (!_xenoPlasma.TryRemovePlasmaPopup((xeno.Owner, null), xeno.Comp.PlasmaCost))
+        var step = _targeting.TrapStep(origin, coords);
+        var radius = (int) xeno.Comp.DeployTrapsRadius;
+        var placements = new List<EntityCoordinates>();
+        for (var i = -radius; i <= radius; i++)
+        {
+            var tile = coords.Offset(step * i);
+            if (!_weeds.BlocksCavernAccess(tile, null) &&
+                _lookup.GetEntitiesInRange<DeployTrapsBlockerComponent>(tile, 0.1f, LookupFlags.Uncontained).Count == 0)
+                placements.Add(tile);
+        }
+
+        if (placements.Count == 0 || !_xenoPlasma.TryRemovePlasmaPopup((xeno.Owner, null), xeno.Comp.PlasmaCost))
             return;
 
         args.Handled = true;
-
-        var coords = args.Target.SnapToGrid(EntityManager, _mapSystem);
 
         _audio.PlayPredicted(xeno.Comp.DeploySound, coords, xeno);
 
@@ -104,34 +81,9 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            var xenoPos = _transform.ToWorldPosition(xeno.Owner.ToCoordinates());
-            var targetPos = _transform.ToWorldPosition(coords);
-
-            var direction = (targetPos - xenoPos).Normalized();
-            var ortho = new Vector2(-direction.Y, direction.X);
-
-            // Round orthogonal world vector to nearest tile-space step
-            var orthoTile = new Vector2i(
-                (int) MathF.Round(ortho.X),
-                (int) MathF.Round(ortho.Y)
-            );
-
-            if (orthoTile == Vector2i.Zero)
-                orthoTile = new Vector2i(1, 0);
-
-            var centerTile = _mapSystem.CoordinatesToTile(gridId, grid, targetMap);
-
-            var radius = (int) xeno.Comp.DeployTrapsRadius;
             var empowered = xeno.Comp.Empowered;
-
-            for (var i = -radius; i <= radius; i++)
-            {
-                var tileIndex = centerTile + orthoTile * i;
-                var tileCoords = new EntityCoordinates(gridId, _mapSystem.GridTileToLocal(gridId, grid, tileIndex).Position);
-                if (!_weeds.BlocksCavernAccess(gridId, tileIndex, null) &&
-                    !_rmcMap.HasAnchoredEntityEnumerator<DeployTrapsBlockerComponent>(tileCoords, out _))
-                    DeployTraps(xeno, tileCoords, empowered);
-            }
+            foreach (var tile in placements)
+                DeployTraps(xeno, tile, empowered);
 
             if (empowered)
             {

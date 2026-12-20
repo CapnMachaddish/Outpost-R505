@@ -254,7 +254,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
             projectile.Shooter is not { Valid: true } shooter)
             return;
 
-        if (!_xeno.CanAbilityAttackTarget(shooter, args.Target))
+        if (args.Handled || !_xeno.CanAreaAttackTarget(shooter, args.Target))
             return;
 
         if (TryComp<XenoCaughtInTrapComponent>(args.Target, out var caught) && caught.Applier == shooter)

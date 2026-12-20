@@ -665,7 +665,7 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
                 if (!_entityWhitelist.IsWhitelistPassOrNull(damage.Whitelist, user))
                     continue;
 
-                if (_hive.FromSameHive(contact, user))
+                if (_hive.FromSameHive(contact, user) || _xeno.SparesWild(contact, user))
                     continue;
 
                 userDamage.NextDamageAt = time + userDamage.DamageEvery;

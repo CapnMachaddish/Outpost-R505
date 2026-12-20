@@ -20,6 +20,7 @@ using Content.Shared._WG.Xenonids.ManageHive;
 using Content.Shared._WG.Xenonids.Pierce;
 using Content.Shared._WG.Xenonids.ResinSurge;
 using Content.Shared._WG.Xenonids.Spray;
+using Content.Shared._WG.Xenonids.Targeting;
 using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared.Actions;
 using Content.Shared.Maps;
@@ -73,6 +74,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly SharedMapSystem _mapSystem;
     private readonly SharedPhysicsSystem _physics;
     private readonly SharedTransformSystem _transform;
+    private readonly XenoSapperTargetingSystem _sapper;
     private readonly LineSystem _line;
     private readonly EntityQuery<ActionsComponent> _actionsQ;
     private readonly EntityQuery<WorldTargetActionComponent> _worldTargetQ;
@@ -105,6 +107,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _mapSystem = ents.System<SharedMapSystem>();
         _physics = ents.System<SharedPhysicsSystem>();
         _transform = ents.System<SharedTransformSystem>();
+        _sapper = ents.System<XenoSapperTargetingSystem>();
         _line = ents.System<LineSystem>();
         _actionsQ = ents.GetEntityQuery<ActionsComponent>();
         _worldTargetQ = ents.GetEntityQuery<WorldTargetActionComponent>();
@@ -209,15 +212,13 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 if (!_acidMineQ.TryComp(player.Value, out var acidMine))
                     return;
 
-                if (!TryGetTileIndices(mousePos, out var acidMineTile))
-                    return;
-
-                DrawAcidMineSquare(args.WorldHandle, originMap, acidMineTile, acidMine.AcidMineRadius, acidMine.Range);
+                DrawSapper(args.WorldHandle, player.Value, originMap, mousePos, acidMine.AcidMineRadius, acidMine.Range, mine: true);
                 break;
             case XenoDeployTrapsActionEvent:
                 if (!_deployTrapsQ.TryComp(player.Value, out var deployTraps))
                     return;
-                DrawDeployTraps(args, originMap, mousePos, deployTraps, DeployTrapsOutlineColor.WithAlpha(OutlineAlpha));
+
+                DrawSapper(args.WorldHandle, player.Value, originMap, mousePos, (int) deployTraps.DeployTrapsRadius, deployTraps.Range, mine: false);
                 break;
             case XenoAbductActionEvent:
                 if (!_abductQ.TryComp(player.Value, out var abduct))
@@ -297,52 +298,28 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         DrawTileBorder(args.WorldHandle, gridUid, grid, tiles, color);
     }
 
-    private void DrawDeployTraps(
-        in OverlayDrawArgs args,
-        MapCoordinates originMap,
-        MapCoordinates mousePos,
-        XenoDeployTrapsComponent deployTraps,
-        Color color)
+    /// <summary>Show the full cast area in the same frame used by the ability, including open space.</summary>
+    private void DrawSapper(DrawingHandleWorld handle, EntityUid player, MapCoordinates origin, MapCoordinates mouse,
+        int radius, float range, bool mine)
     {
-        if (!_mapSystem.TryFindGridAt(mousePos, out var gridUid, out var grid))
-            return;
-
-        var centerTile = _mapSystem.CoordinatesToTile(gridUid, grid, mousePos);
-        var snappedPos = _mapSystem.GridTileToWorld(gridUid, grid, centerTile).Position;
-
-        var direction = (snappedPos - originMap.Position);
-        if (direction.LengthSquared() <= 0f)
-            return;
-
-        direction = direction.Normalized();
-        var ortho = new Vector2(-direction.Y, direction.X);
-
-        // Convert the orthogonal world vector to a tile-space step
-        // by seeing which tile neighbour it points most toward
-        var orthoTile = new Vector2i(
-            (int) MathF.Round(ortho.X),
-            (int) MathF.Round(ortho.Y)
-        );
-
-        if (orthoTile == Vector2i.Zero)
-            orthoTile = new Vector2i(1, 0);
-
-        var radius = (int) deployTraps.DeployTrapsRadius;
-        var rangeSquared = deployTraps.Range * deployTraps.Range;
-        var validTiles = new HashSet<Vector2i>();
-        var invalidTiles = new HashSet<Vector2i>();
-        for (var i = -radius; i <= radius; i++)
+        var center = _sapper.Center(mouse);
+        var valid = _sapper.InRange(origin, center, range) && _sapper.CanSee(player, center, range, mine);
+        var color = valid ? (mine ? AcidMineOutlineColor : DeployTrapsOutlineColor) : InvalidOutlineColor;
+        var tiles = new HashSet<Vector2i>();
+        if (mine)
         {
-            var tile = centerTile + orthoTile * i;
-            var tileCenter = _mapSystem.GridTileToWorld(gridUid, grid, tile);
-            if ((tileCenter.Position - originMap.Position).LengthSquared() <= rangeSquared)
-                validTiles.Add(tile);
-            else
-                invalidTiles.Add(tile);
+            for (var x = -radius; x <= radius; x++)
+            for (var y = -radius; y <= radius; y++)
+                tiles.Add(new Vector2i(x, y));
+        }
+        else
+        {
+            var step = _sapper.TrapStep(origin, center);
+            for (var i = -radius; i <= radius; i++)
+                tiles.Add(step * i);
         }
 
-        DrawTileBorder(args.WorldHandle, gridUid, grid, validTiles, color);
-        DrawTileBorder(args.WorldHandle, gridUid, grid, invalidTiles, InvalidOutlineColor.WithAlpha(OutlineAlpha));
+        DrawTileBorder(handle, center.EntityId, null, tiles, color.WithAlpha(OutlineAlpha), center.Position - Vector2.One / 2);
     }
 
     private void DrawAbduct(
@@ -643,29 +620,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         DrawTileBorder(handle, center.GridUid, center.Grid, invalidTiles, InvalidOutlineColor.WithAlpha(OutlineAlpha));
     }
 
-    private void DrawAcidMineSquare(DrawingHandleWorld handle, MapCoordinates originMap, TileInfo center, int radius, float range)
-    {
-        var validTiles = new HashSet<Vector2i>();
-        var invalidTiles = new HashSet<Vector2i>();
-        var rangeSquared = range * range;
-
-        for (var x = -radius; x <= radius; x++)
-        {
-            for (var y = -radius; y <= radius; y++)
-            {
-                var tile = center.Indices + new Vector2i(x, y);
-                var tileCenter = _mapSystem.GridTileToWorld(center.GridUid, center.Grid, tile);
-                if ((tileCenter.Position - originMap.Position).LengthSquared() <= rangeSquared)
-                    validTiles.Add(tile);
-                else
-                    invalidTiles.Add(tile);
-            }
-        }
-
-        DrawTileBorder(handle, center.GridUid, center.Grid, validTiles, AcidMineOutlineColor.WithAlpha(OutlineAlpha));
-        DrawTileBorder(handle, center.GridUid, center.Grid, invalidTiles, InvalidOutlineColor.WithAlpha(OutlineAlpha));
-    }
-
     private bool TryGetTileIndices(MapCoordinates coordinates, out TileInfo info)
     {
         info = default;
@@ -689,17 +643,17 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         DrawTileBorder(handle, info.GridUid, info.Grid, tiles, color);
     }
 
-    private void DrawTileBorder(DrawingHandleWorld handle, EntityUid gridUid, MapGridComponent grid, HashSet<Vector2i> tiles, Color color)
+    private void DrawTileBorder(DrawingHandleWorld handle, EntityUid gridUid, MapGridComponent? grid, HashSet<Vector2i> tiles, Color color, Vector2 offset = default)
     {
         if (tiles.Count == 0)
             return;
 
-        var tileSize = grid.TileSize;
+        var tileSize = grid?.TileSize ?? 1;
         var tileSizeVec = new Vector2(tileSize, tileSize);
 
         foreach (var indices in tiles)
         {
-            var baseLocal = new Vector2(indices.X * tileSize, indices.Y * tileSize);
+            var baseLocal = offset + new Vector2(indices.X * tileSize, indices.Y * tileSize);
             var p00 = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, baseLocal)).Position;
             var p10 = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, baseLocal + new Vector2(tileSize, 0f))).Position;
             var p11 = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, baseLocal + tileSizeVec)).Position;

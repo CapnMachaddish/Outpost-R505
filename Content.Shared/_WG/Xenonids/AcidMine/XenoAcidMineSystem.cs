@@ -2,19 +2,16 @@ using System.Numerics;
 using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Plasma;
-using Content.Shared.Interaction;
-using Content.Shared.Physics;
+using Content.Shared._WG.Xenonids.Targeting;
 using Content.Shared.Popups;
-using Robust.Shared.Map;
 using Robust.Shared.Network;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._WG.Xenonids.AcidMine;
 
 public sealed partial class XenoAcidMineSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private XenoSapperTargetingSystem _targeting = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -32,40 +29,14 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
         if (args.Handled)
             return;
 
-        var targetMap = _transform.ToMapCoordinates(args.Target);
-        var origin = _transform.GetMapCoordinates(xeno.Owner);
-
-        // Trying a different LOS check to see if it feels better.
-        var offsets = new Vector2[]
-        {
-            new(0.5f, 0.5f),   // centre
-            new(0.2f, 0.2f),   // bottom-left
-            new(0.8f, 0.2f),   // bottom-right
-            new(0.2f, 0.8f),   // top-left
-            new(0.8f, 0.8f),   // top-right
-        };
-
-        var tileBase = new Vector2(targetMap.Position.Floored().X, targetMap.Position.Floored().Y);
-        var tileCenter = new MapCoordinates(tileBase + new Vector2(0.5f, 0.5f), targetMap.MapId);
-        if ((tileCenter.Position - origin.Position).LengthSquared() > xeno.Comp.Range * xeno.Comp.Range)
+        var center = _targeting.Center(_transform.ToMapCoordinates(args.Target));
+        if (!_targeting.InRange(_transform.GetMapCoordinates(xeno), center, xeno.Comp.Range))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-acid-mine-range-fail"), xeno, xeno);
             return;
         }
 
-        var hasLos = false;
-
-        foreach (var offset in offsets)
-        {
-            var point = new MapCoordinates(tileBase + offset, targetMap.MapId);
-            if (_interaction.InRangeUnobstructed(origin, point, xeno.Comp.Range, CollisionGroup.InteractImpassable,
-                    e => e == xeno.Owner || !Transform(e).Anchored))
-            {
-                hasLos = true;
-                break;
-            }
-        }
-        if (!hasLos)
+        if (!_targeting.CanSee(xeno, center, xeno.Comp.Range, mine: true))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-acid-mine-see-fail"), xeno, xeno);
             return;
@@ -87,14 +58,14 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
             return;
 
         var protoId = xeno.Comp.Empowered ? xeno.Comp.EmpoweredBlastProto : xeno.Comp.BlastProto;
-        var center = args.Target.Position.Floored() + Vector2.One / 2;
+        var radius = xeno.Comp.AcidMineRadius;
         var alreadyHit = new HashSet<EntityUid>();
 
-        for (var x = -1; x <= 1; x++)
+        for (var x = -radius; x <= radius; x++)
         {
-            for (var y = -1; y <= 1; y++)
+            for (var y = -radius; y <= radius; y++)
             {
-                var blastUid = SpawnAttachedTo(protoId, new EntityCoordinates(args.Target.EntityId, center + new Vector2(x, y)));
+                var blastUid = SpawnAttachedTo(protoId, center.Offset(new Vector2(x, y)));
                 var blast = EnsureComp<XenoAcidBlastComponent>(blastUid);
                 if (x != 0 || y != 0)
                     blast.ExplosionSound = null;

@@ -54,6 +54,7 @@
       - !type:BurnBodyBehavior { }
   - type: StepTrigger
     requiredTriggeredSpeed: 0
+    ignoreWeightless: true
     intersectRatio: 0.1
     stepOn: true
   - type: XenoDeployedTraps

@@ -176,6 +176,7 @@
         Heat: 9
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+    areaAttack: true
   - type: ProjectileMaxRange
     max: 5
 
@@ -250,6 +251,10 @@
     lifetime: 10
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+    areaAttack: true
+    structureDamage:
+      types:
+        Heat: 35
   - type: SpawnOnTerminate
     spawn: RMCSmokeAcid
     popup: rmc-glob-land
