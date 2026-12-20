@@ -129,6 +129,43 @@ public sealed class PreyTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>
+    /// A Remade standing on the body it finds takes it. Nothing can stand nearer, and asking the lookup for what is
+    /// within no distance at all faults.
+    /// </summary>
+    [Test]
+    public async Task ARemadeOnTopOfTheBodyTakesIt()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid body = default;
+        WGRemadeTakesPreyComponent comp = default!;
+
+        await NumobTestKit.StayAwake(pair, async () =>
+        {
+            await server.WaitAssertion(() =>
+            {
+                NumobTestKit.Floor(pair, map, 30, 8);
+                var slasher = NumobTestKit.Mob(entMan, Slasher, NumobTestKit.Tile(map, 5, 2), awake: true);
+                body = Downed(entMan, NumobTestKit.Tile(map, 5, 2));
+                // Somewhere to take the body, so it weighs dragging it and looks for a nearer one to leave it to.
+                var den = NumobTestKit.Mob(entMan, Slasher, NumobTestKit.Tile(map, 26, 4), awake: true);
+                entMan.GetComponent<WGRemadeTakesPreyComponent>(den).NextCheck = TimeSpan.FromHours(1);
+                comp = entMan.GetComponent<WGRemadeTakesPreyComponent>(slasher);
+                comp.NextCheck = TimeSpan.Zero;
+            });
+
+            await pair.RunSeconds(1.5f);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(comp.Prey, Is.EqualTo(body), "standing on someone down, it took no notice of them.");
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task NoMoreThanTwoTakeOneBody()
     {
