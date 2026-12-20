@@ -22,9 +22,11 @@ Every feature is a module with a PascalCase name (`Traders`, `ShipPa`, `Tether`)
 - Namespaces follow the folder (`Content.Server._WG.Traders`).
 - Stuff ported from another fork can keep that fork's folder (`_HL`, `_Floof`, ...).
 
-## 2. Mark anything you touch outside `_WG`
+## 2. Mark your edits to Starlight and MPL-2.0 files
 
-If you edit a file outside `_WG`, mark it with the module it's for.
+Files under the Starlight License or MPL-2.0 need a marker on every edit, naming the module it's for. It shows which lines are ours. Everywhere else a marker is optional.
+
+Starlight files are the code in `_Starlight`, `_StarLight` and `_FarHorizons` folders. MPL-2.0 files have an `MPL-2.0` SPDX header or are listed in `Tools/_WG/Ci/mpl-2.0.txt`. The full rule is `licenses` in `Tools/_WG/Ci/modules.yml`.
 
 One line:
 
@@ -44,7 +46,7 @@ A block:
 - Small edit that belongs to no module: `// WOLFGATE: reason`. The reason is required here.
 - YAML, Fluent, Python use `#`. XAML and XML use `<!-- WOLFGATE(Traders): reason -->`.
 - In Fluent files put the marker on its own line, never at the end of one.
-- Files that can't hold a comment (JSON, sprites, audio, maps) get listed under `unmarked` in
+- A Starlight or MPL-2.0 file that can't hold a comment (JSON, sprites, audio, maps) gets listed under `unmarked` in
   `Tools/_WG/Ci/modules.yml` instead.
 
 Keep a feature's code in its module. Try these in order:
@@ -53,7 +55,7 @@ Keep a feature's code in its module. Try these in order:
 2. A partial class in `_WG`
 3. A marked edit
 
-Every changed line outside `_WG` needs a marker, reformatted lines included. If you only delete lines from a file, leave a marker in it.
+In a Starlight or MPL-2.0 file every changed line needs a marker, reformatted lines included. If you only delete lines from one, leave a marker in it.
 
 ## 3. Give your module a README
 
@@ -80,8 +82,10 @@ fails until you replace it.
 You don't write the rest. The script adds its part to the bottom of your README. The autogenerator reads the module folders and your markers and fills in:
 
 - The file lists in each module README (between the `WOLFGATE-GENERATED` comments): every file in the module
-  and every file outside `_WG` it edits, with the reasons from your markers.
+  and every file outside `_WG` it edits with a marker, with the reasons from your markers.
 - `Docs/_WG/NONMODULAR.md`: every standalone `// WOLFGATE: reason` edit.
+
+An unmarked edit to any other file isn't listed.
 
 Run it after adding, moving or removing files or markers, and commit the result:
 
@@ -97,7 +101,7 @@ To see what CI will complain about before you push:
 python Tools/_WG/Ci/modules.py --check
 ```
 
-CI fails if the docs are stale or an edit outside `_WG` has no marker, and it prints the marker to add.
+CI fails if the docs are stale or an edit to a Starlight or MPL-2.0 file has no marker, and it prints the marker to add.
 
 ## 4. Check it doesn't already exist
 

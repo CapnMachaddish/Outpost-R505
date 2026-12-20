@@ -1,8 +1,35 @@
 # Config for modules.py; see AGENTS.md, Modularity and Documenting changes.
 
-# The Monolith commit Wolfgate is based on (its merge-base with Monolith's main). The pull request check treats lines
-# that match it as upstream code. Move it forward after merging Monolith in.
+# The Monolith commit Wolfgate began from. In a licensed file, the pull request check needs no marker on lines that
+# match it, such as a file put back as it was.
 fork_point: 0e58c7c0312741882471975c86f74ebb9b829825
+
+# Licenses whose files need every Wolfgate edit marked: the marker shows which lines are Wolfgate's.
+# A file is under a license when it matches one of its paths (a file, a folder ending in /, or a glob; ** crosses
+# folders, * doesn't), is listed in one of its lists (one path per line), or has an SPDX header naming one of its spdx
+# ids, and matches none of its excludes. Add a newly ported folder under one of these licenses to its paths.
+licenses:
+  Starlight:
+    spdx: [LicenseRef-Starlight]
+    # README.md and LEGAL.md: code under _Starlight folders and the Starlight-derived parts of _FarHorizons. Which
+    # parts of _FarHorizons are Starlight's isn't recorded, so all of it is listed.
+    paths:
+      - "**/_Starlight/**"
+      - "**/_StarLight/**"
+      - "**/_FarHorizons/**"
+    exclude:
+      # Assets carry their own license in meta.json or attributions.yml.
+      - Resources/Textures/**
+      - Resources/Audio/**
+      - Resources/Fonts/**
+      # The Goonstation-derived reactor code is labelled MIT (README.md, LEGAL.md).
+      - Content.*/_FarHorizons/Power/Generation/FissionGenerator/**
+  MPL-2.0:
+    spdx: [MPL-2.0]
+    lists:
+      - Tools/_WG/Ci/mpl-2.0.txt
+    exclude:
+      - Content.*/_FarHorizons/Power/Generation/FissionGenerator/**
 
 # Modules that live outside _WG: path globs of their files (** crosses folders, * doesn't) and their README.
 external:
@@ -15,6 +42,7 @@ external:
 
 # Edits outside _WG that can't hold a WOLFGATE marker: JSON, images, audio, rich-text .txt and map files.
 # Each entry has a path (a file, a folder or a glob), the module it serves (null for a standalone edit) and a reason.
+# A licensed file needs an entry for every change; for other files an entry is optional and lists the edit in the docs.
 unmarked:
   - path: Resources/Maps/_Mono/POI/anomalouslab.yml
     module: null

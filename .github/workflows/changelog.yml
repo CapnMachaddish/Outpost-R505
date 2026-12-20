@@ -6,7 +6,7 @@ on:
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # WOLFGATE(Ci): built-in token instead of bot PAT
-  CHANGELOG_DIR: Resources/Changelog/Wolfgate.yml # WOLFGATE(Ci): our changes. Monolith.yml fills itself from upstream merges.
+  CHANGELOG_DIR: Resources/Changelog/Wolfgate.yml # WOLFGATE(Ci): Wolfgate's changelog; Monolith.yml holds the entries inherited from Monolith.
   CHANGELOG_START_ID: 100000 # WOLFGATE(Ci): keep our ids above Monolith's so the client's read marker follows this file.
   PR_NUMBER: ${{ github.event.number }}
 

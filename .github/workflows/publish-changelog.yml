@@ -28,12 +28,12 @@
 #         DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
 #     continue-on-error: true
 
-# WOLFGATE(Ci) START: re-enabled, posts Wolfgate and upstream Monolith changelogs
+# WOLFGATE(Ci) START: re-enabled, posts the Wolfgate changelog
 name: Publish Changelog
 
-# Posts new changelog entries to Discord, both our own (Wolfgate.yml) and upstream Monolith's
-# (Monolith.yml). Runs daily and on demand. The script compares against the previous successful run of
-# this workflow, so a failed run is retried in full next time rather than losing entries.
+# Posts new Wolfgate changelog entries (Wolfgate.yml) to Discord. Runs daily and on demand. The script compares
+# against the previous successful run of this workflow, so a failed run is retried in full next time rather than
+# losing entries.
 
 on:
   workflow_dispatch:
@@ -60,9 +60,5 @@ jobs:
         run: python3 Tools/_WG/Ci/actions_changelogs_since_last_run.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Our changes.
           DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
-          # Upstream Monolith changes. Same channel unless CHANGELOG_DISCORD_WEBHOOK_UPSTREAM is set. Remove this
-          # line to not post upstream changes at all.
-          DISCORD_WEBHOOK_URL_UPSTREAM: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK_UPSTREAM || secrets.CHANGELOG_DISCORD_WEBHOOK }}
 # WOLFGATE END

@@ -5,6 +5,8 @@
 Standalone edits outside `_WG` that serve no module: files with an untagged `WOLFGATE` marker, and
 `unmarked` entries without a module in `Tools/_WG/Ci/modules.yml`. Edits that serve a module are listed in its README.
 
+Only files under the Starlight License or MPL-2.0 must mark every edit, so for other files this lists the marked edits only.
+
 - [`.config/dotnet-tools.json`](../../.config/dotnet-tools.json): dotnet-ef local tool manifest (pinned 10.0.12) for generating EF migrations.
 - [`Content.Client/_Crescent/ShipShields/ShipShieldOverlay.cs`](../../Content.Client/_Crescent/ShipShields/ShipShieldOverlay.cs): restore the licence header removed by Kill Spdx
 - [`Content.Client/_Crescent/ShipShields/ShipShieldOverlaySystem.cs`](../../Content.Client/_Crescent/ShipShields/ShipShieldOverlaySystem.cs): restore the licence header removed by Kill Spdx

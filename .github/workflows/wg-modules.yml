@@ -33,6 +33,11 @@ jobs:
     - name: Check module docs and markers
       run: python3 Tools/_WG/Ci/modules.py --check
 
+    # WOLFGATE(Ci): tests for modules.py's pull request check
+    - name: Test modules.py
+      if: ${{ !cancelled() }}
+      run: python3 Tools/_WG/Ci/test_modules.py
+
     # WOLFGATE(ClothingLayer): fails when a clothing sprite was added or changed without regenerating the shapes list
     - name: Check clothing shapes
       if: ${{ !cancelled() }}
@@ -64,9 +69,9 @@ jobs:
           exit 1
         fi
 
-    # Runs even when the check above failed; skipped for Monolith ports, whose upstream edits carry no markers.
-    - name: Check edits outside _WG
-      if: ${{ !cancelled() && github.event_name == 'pull_request' && !startsWith(github.head_ref, 'autoport/') && !startsWith(github.event.pull_request.title, '[AUTOPORT]') }}
+    # WOLFGATE(Ci): edits to Starlight and MPL-2.0 files need markers; runs even when the checks above failed
+    - name: Check edits to licensed files
+      if: ${{ !cancelled() && github.event_name == 'pull_request' }}
       env:
         BASE_REF: ${{ github.base_ref }}
       run: python3 Tools/_WG/Ci/modules.py --pr-check "origin/$BASE_REF"

@@ -114,10 +114,22 @@ function load_contribs([string] $repo)
 
 $engineJson = load_contribs("space-wizards/RobustToolbox")
 $contentJson = load_contribs("new-frontiers-14/frontier-station-14") # Frontier: space-wizards/space-station-14<new-frontiers-14/frontier-station-14
+# WOLFGATE(Ci) START: credit Monolith's and Wolfgate's contributors, and keep everyone the credits file already names
+$monolithJson = load_contribs("Monolith-Station/Monolith")
+$wolfgateJson = load_contribs("VanguardControl/Wolfgate")
+$creditsFile = Join-Path $scriptDir "../Resources/Credits/GitHub.txt"
+$credited = @()
+if (Test-Path $creditsFile)
+{
+    $credited = (Get-Content $creditsFile -Raw).Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+}
+$add = @($add) + ($monolithJson).login + ($wolfgateJson).login + $credited
+# WOLFGATE END
 
+# WOLFGATE(Ci): Sort-object -Unique, since a replaced name can match one the credits file already names
 ($engineJson).login + ($contentJson).login + ($add) `
     | select -unique `
     | Where-Object { -not $ignore[$_] }`
     | ForEach-Object { if($replacements[$_] -eq $null){ $_ } else { $replacements[$_] }} `
-    | Sort-object `
+    | Sort-object -Unique `
     | Join-String -Separator ", "
