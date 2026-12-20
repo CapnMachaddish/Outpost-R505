@@ -7,7 +7,7 @@ lobbyduration = 360
 lobbyenabled = true
 
 [chat]
-motd = "Welcome to Wolfgate, a derivative of Monolith! Your story takes place in the Colossus Sector. Be sure to join our Discord!" # WOLFGATE(Branding): was Monolith motd
+motd = "Welcome to Wolfgate! Your story takes place in the Colossus Sector. Be sure to join our Discord!" # WOLFGATE(Branding): was Monolith motd
 
 [console]
 login_host_user = "GoobStation"

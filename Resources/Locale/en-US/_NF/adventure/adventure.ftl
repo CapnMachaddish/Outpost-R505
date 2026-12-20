@@ -41,7 +41,8 @@ shuttle-ftl-recharge = FTL drives still spooling down!
 shuttle-ftl-too-many = Too many shuttles already on expedition!
 
 changelog-tab-title-Upstream = Upstream Changelog
-multiauth-already-connected = Already connected to Monolith Official servers.
+# WOLFGATE(Branding): Wolfgate's name instead of Monolith's
+multiauth-already-connected = Already connected to a Wolfgate server.
 
 public-transit-shuttle-name = Bus
 public-transit-departure = Now departing for {$destination}. Estimated travel time: {$flytime} seconds.

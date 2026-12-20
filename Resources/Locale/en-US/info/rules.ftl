@@ -1,7 +1,9 @@
 ﻿# Rules
 
-ui-rules-header = Official Monolith Server Rules
-ui-rules-header-rp = Official Monolith Roleplay Server Rules
+# WOLFGATE(Branding) START: Wolfgate's name instead of Monolith's
+ui-rules-header = Official Wolfgate Server Rules
+ui-rules-header-rp = Official Wolfgate Roleplay Server Rules
+# WOLFGATE END
 ui-rules-accept = I have read and agree to follow the rules
 ui-rules-wait = The accept button will be enabled after {$time} seconds.
 
