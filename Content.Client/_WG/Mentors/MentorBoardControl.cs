@@ -99,7 +99,7 @@ public sealed partial class MentorBoardControl : BoxContainer
             return;
 
         // The helpful count is the board's first sort key; staff see it beside the share, mentors see the share.
-        _grid.Columns = ev.Staff ? 8 : 6;
+        _grid.Columns = ev.Staff ? 10 : 8;
         Header("wg-mentor-board-col-rank", false);
         Header("wg-mentor-board-col-mentor", true);
         Header("wg-mentor-board-col-resolved", false);
@@ -108,6 +108,8 @@ public sealed partial class MentorBoardControl : BoxContainer
         Header("wg-mentor-board-col-rating", false);
         Header("wg-mentor-board-col-first-answer", false);
         Header("wg-mentor-board-col-assists", false);
+        Header("wg-mentor-board-col-watches", false);
+        Header("wg-mentor-board-col-critters", false);
         if (ev.Staff)
             Header("wg-mentor-board-col-escalations", false);
 
@@ -123,6 +125,8 @@ public sealed partial class MentorBoardControl : BoxContainer
             Cell(Share(row), row.Rated >= MentorBoardRules.MinRatingsShown ? color : Color.Gray);
             Cell(row.MedianFirstAnswer is { } seconds ? Duration(seconds) : "-", color);
             Cell(row.Assists.ToString(), color);
+            Cell(row.Watches.ToString(), color);
+            Cell(row.CritterVisits.ToString(), color);
             if (ev.Staff)
                 Cell(row.Escalations.ToString(), color);
         }

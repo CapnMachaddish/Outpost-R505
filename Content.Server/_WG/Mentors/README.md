@@ -85,11 +85,12 @@ escalations and fallbacks. A part the viewer's flags don't allow says so. The pa
 name into the history and the admin log.
 
 Leaderboard (`MentorBoard`, `WGMentorBoardSystem`): this week, this month and all time, cached five minutes, in the
-mentor window and the staff tab, of players on the roster now. The mentor holding the claim at close gets the resolve
-and every other mentor who posted an assist; a ticket the asker ended after an answer counts as resolved. Ranked by
-helpful resolves, then resolves, then the faster median first answer; the rating share shows from five ratings, and
-below that the server sends other mentors no rating numbers. Watches and critter visits come with the observe and
-critter modules. Reports per mentor aren't counted: a report isn't stored on the ticket.
+mentor window and the staff tab. It lists players on the roster now, and staff who answered as staff in the period.
+The one holding the claim at close gets the resolve and everyone else who posted an assist, each once a ticket; a
+ticket the asker ended after an answer counts as resolved. Ranked by helpful resolves, then resolves, then the faster
+median first answer. The helpful count is shown to staff only; the rating share shows from five ratings, and below
+that the server sends other mentors no rating numbers. Watches and critter visits are counted once a question from the
+ticket's `watch` and `critter` rows. Reports per mentor aren't counted: a report isn't stored on the ticket.
 
 Panel: `Content.Server/Symphony/SymphonyMentorsSystem.cs` (see the Symphony README).
 

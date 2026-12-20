@@ -166,6 +166,20 @@ public sealed partial class WGComposer : Control
         set => _hint.Text = value;
     }
 
+    /// <summary>The send button's label.</summary>
+    public string SendText
+    {
+        get => _send.Text ?? string.Empty;
+        set => _send.Text = value;
+    }
+
+    /// <summary>The grey text the empty box shows.</summary>
+    public string Placeholder
+    {
+        get => _text.Placeholder is { } placeholder ? Rope.Collapse(placeholder) : string.Empty;
+        set => _text.Placeholder = new Rope.Leaf(value);
+    }
+
     public WGComposer()
     {
         IoCManager.InjectDependencies(this);

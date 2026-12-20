@@ -1,7 +1,10 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 using Content.Client._WG.AHelpTickets;
+using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Shared.Guidebook;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -9,35 +12,70 @@ using Robust.Shared.Utility;
 namespace Content.Client._WG.MentorHelp;
 
 /// <summary>
-/// Guidebook pages in Mentor Help: matching pages suggested from a question, and the <c>{guide:ENTRYID}</c> tokens
-/// mentors put in replies, shown as clickable page names.
+/// Links in Mentor Help: guidebook pages suggested from a question, and the <c>{guide:ENTRYID}</c> and
+/// <c>{setting:KEY}</c> tokens askers and Mentors put in their messages, shown as clickable links.
 /// </summary>
 public static class MentorGuideLinks
 {
-    /// <summary>The tags a ticket line may hold; the guide link is the staff ticket panel's own.</summary>
-    public static readonly Type[] LineTags = { typeof(BoldTag), typeof(WGGuideLinkTag) };
+    /// <summary>The tags a ticket line may hold; the links are the staff ticket panel's own.</summary>
+    public static readonly Type[] LineTags = { typeof(BoldTag), typeof(WGGuideLinkTag), typeof(WGSettingLinkTag) };
 
-    private static readonly Regex Token = new(@"\{guide:([A-Za-z0-9_\-]+)\}");
+    private static readonly Regex Token = new(@"\{(guide|setting):([A-Za-z0-9_.\-]+)\}");
 
-    /// <summary>The token a mentor puts in a reply to link a page.</summary>
+    /// <summary>The token that links a guidebook page.</summary>
     public static string TokenFor(string entryId)
     {
         return $"{{guide:{entryId}}}";
     }
 
-    /// <summary>Adds text to a message with its guide tokens turned into links; unknown pages stay as text.</summary>
+    /// <summary>The token that links a setting, by its key in the options window.</summary>
+    public static string SettingTokenFor(string key)
+    {
+        return $"{{setting:{key}}}";
+    }
+
+    /// <summary>A wrapping label with the text's tokens as links.</summary>
+    public static RichTextLabel Label(string text, IPrototypeManager prototypes, Color? color = null)
+    {
+        var message = new FormattedMessage();
+        AddText(message, text, prototypes);
+        var label = new RichTextLabel { HorizontalExpand = true };
+        label.SetMessage(message, LineTags, color);
+        return label;
+    }
+
+    /// <summary>The text with each token as the page's or setting's name, for where links can't be shown.</summary>
+    public static string PlainText(string text, IPrototypeManager prototypes)
+    {
+        return Token.Replace(text, match =>
+        {
+            var id = match.Groups[2].Value;
+            if (match.Groups[1].Value == "guide")
+                return prototypes.TryIndex<GuideEntryPrototype>(id, out var guide) ? $"\"{Loc.GetString(guide.Name)}\"" : match.Value;
+
+            var options = IoCManager.Resolve<IUserInterfaceManager>().GetUIController<OptionsUIController>();
+            return options.WgFindSetting(id) is { } setting ? $"\"{setting.Label}\"" : match.Value;
+        });
+    }
+
+    /// <summary>
+    /// Adds text to a message with its tokens turned into links. Unknown pages stay as text; a setting this player's
+    /// options window doesn't have says so.
+    /// </summary>
     public static void AddText(FormattedMessage message, string text, IPrototypeManager prototypes)
     {
         var last = 0;
         foreach (Match match in Token.Matches(text))
         {
-            if (!prototypes.HasIndex<GuideEntryPrototype>(match.Groups[1].Value))
+            var id = match.Groups[2].Value;
+            var guide = match.Groups[1].Value == "guide";
+            if (guide && !prototypes.HasIndex<GuideEntryPrototype>(id))
                 continue;
 
             if (match.Index > last)
                 message.AddText(text[last..match.Index]);
 
-            message.PushTag(new MarkupNode(WGGuideLinkTag.TagName, new MarkupParameter(match.Groups[1].Value), null), selfClosing: true);
+            message.PushTag(new MarkupNode(guide ? WGGuideLinkTag.TagName : WGSettingLinkTag.TagName, new MarkupParameter(id), null), selfClosing: true);
             last = match.Index + match.Length;
         }
 
@@ -64,20 +102,6 @@ public static class MentorGuideLinks
             .ThenBy(x => x.entry.Priority)
             .Take(max)
             .Select(x => x.entry)
-            .ToList();
-    }
-
-    /// <summary>Pages whose names contain a search text, for the mentor's link picker.</summary>
-    public static List<GuideEntryPrototype> Search(string search, IPrototypeManager prototypes, int max = 8)
-    {
-        var needle = search.Trim().ToLowerInvariant();
-        if (needle.Length < 2)
-            return new List<GuideEntryPrototype>();
-
-        return prototypes.EnumeratePrototypes<GuideEntryPrototype>()
-            .Where(entry => Loc.GetString(entry.Name).ToLowerInvariant().Contains(needle))
-            .OrderBy(entry => Loc.GetString(entry.Name))
-            .Take(max)
             .ToList();
     }
 

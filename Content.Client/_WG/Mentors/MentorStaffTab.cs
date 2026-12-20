@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client._WG.AHelpTickets;
+using Content.Client._WG.MentorHelp;
 using Content.Client._WG.UserInterface.Controls;
 using Content.Client.Administration.Managers;
 using Content.Client.UserInterface.Controls;
@@ -11,6 +12,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.Mentors;
 
@@ -428,7 +430,7 @@ public sealed partial class MentorStaffTab : Control
                 _grantName.Text = mentor.Name;
         }
 
-        _record.AddChild(MentorUi.Heading(mentor.Name, first: true));
+        _record.AddChild(MentorUi.Heading(mentor.Name, first: true, clip: true));
         var sub = MentorUi.Line(sub: true);
         MentorUi.SetLine(sub, state);
         _record.AddChild(sub);
@@ -776,7 +778,7 @@ public sealed partial class MentorStaffTab : Control
         var body = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
         if (sender != null)
             body.AddChild(new Label { Text = sender, StyleClasses = { "LabelSubText" }, ClipText = true });
-        body.AddChild(MentorUi.Text(text));
+        body.AddChild(MentorGuideLinks.Label(text, IoCManager.Resolve<IPrototypeManager>()));
         if (time.Length > 0)
         {
             body.AddChild(new Label

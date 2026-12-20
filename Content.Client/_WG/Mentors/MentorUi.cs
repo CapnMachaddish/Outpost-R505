@@ -15,15 +15,27 @@ internal static class MentorUi
     public static readonly Color Own = Color.FromHex("#8fb8ff");
     public static readonly Color ChatBackground = Color.FromHex("#1b1b22");
 
-    /// <summary>A section title; the first one in a column has no space above it.</summary>
-    public static Label Heading(string text, bool first = false)
+    /// <summary>
+    /// A section title; the first one in a column has no space above it. A clipped one (a player's name) can't widen
+    /// its column past what a split gives it, and has the whole text on hover.
+    /// </summary>
+    public static Label Heading(string text, bool first = false, bool clip = false)
     {
-        return new Label
+        var label = new Label
         {
             Text = text,
             StyleClasses = { "LabelHeading" },
             Margin = new Thickness(0, first ? 0 : 8, 0, 0),
         };
+
+        if (clip)
+        {
+            label.ClipText = true;
+            label.ToolTip = text;
+            label.MouseFilter = Control.MouseFilterMode.Stop;
+        }
+
+        return label;
     }
 
     /// <summary>A one-line label that clips, with the whole text on hover.</summary>

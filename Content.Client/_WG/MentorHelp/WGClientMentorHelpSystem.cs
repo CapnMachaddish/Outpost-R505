@@ -43,7 +43,19 @@ public sealed class WGClientMentorHelpSystem : EntitySystem
     /// <summary>Whether this player may edit the canned answers.</summary>
     public bool CanEditCanned { get; private set; }
 
+    /// <summary>How far the server's clock is ahead of this PC's, from the last state it sent.</summary>
+    public TimeSpan ClockOffset { get; private set; }
+
+    /// <summary>The server's time now, for comparing with the times it sends (opened, reopen until).</summary>
+    public DateTime ServerNow => DateTime.UtcNow + ClockOffset;
+
     private readonly Dictionary<int, MentorHelpTicketView> _tickets = new();
+
+    private void MeasureClock(DateTime serverNow)
+    {
+        if (serverNow != default)
+            ClockOffset = serverNow - DateTime.UtcNow;
+    }
 
     public override void Initialize()
     {
@@ -115,6 +127,7 @@ public sealed class WGClientMentorHelpSystem : EntitySystem
 
     private void OnPlayerState(WGMentorHelpPlayerStateEvent ev)
     {
+        MeasureClock(ev.ServerNow);
         var before = Own?.Id == ev.Ticket?.Id ? Own?.Lines.Count(l => !l.Own) ?? 0 : 0;
         var after = ev.Ticket?.Lines.Count(l => !l.Own) ?? 0;
         Own = ev.Ticket;
@@ -129,6 +142,7 @@ public sealed class WGClientMentorHelpSystem : EntitySystem
 
     private void OnSnapshot(WGMentorHelpSnapshotEvent ev)
     {
+        MeasureClock(ev.ServerNow);
         Responder = ev.Responder;
         Staff = ev.Staff;
         _tickets.Clear();
@@ -142,8 +156,10 @@ public sealed class WGClientMentorHelpSystem : EntitySystem
 
     private void OnTicket(WGMentorHelpTicketEvent ev)
     {
+        MeasureClock(ev.ServerNow);
         _tickets[ev.Ticket.Id] = ev.Ticket;
-        if (ev.Alert && ev.Ticket.Lines.LastOrDefault() is { Own: false })
+        // A responder's own question already sounds through OwnReply.
+        if (ev.Alert && !ev.Ticket.Mine && ev.Ticket.Lines.LastOrDefault() is { Own: false })
             QueueAlert?.Invoke(ev.Ticket);
 
         Changed?.Invoke();
@@ -159,7 +175,8 @@ public sealed class WGClientMentorHelpSystem : EntitySystem
 
         ev.Ticket.Lines.Add(ev.Line);
         _tickets[ev.Ticket.Id] = ev.Ticket;
-        if (ev.Alert && !ev.Line.Own)
+        // A responder's own question already sounds through OwnReply.
+        if (ev.Alert && !ev.Ticket.Mine && !ev.Line.Own)
             QueueAlert?.Invoke(ev.Ticket);
 
         Changed?.Invoke();

@@ -40,6 +40,9 @@ public enum MentorHelpAction : byte
     Transfer,
     Resolve,
     Escalate,
+
+    /// <summary>The claimer or staff reopen a closed ticket within the reopen window.</summary>
+    Reopen,
 }
 
 /// <summary>What the asker does to their own ticket.</summary>
@@ -86,6 +89,12 @@ public sealed class MentorHelpPlayerTicket
     public MentorCloseReason? CloseReason;
     public List<MentorHelpLine> Lines = new();
 
+    /// <summary>The topic picked when asking, or null for none.</summary>
+    public string? Topic;
+
+    /// <summary>When it closed, by the server's clock; null while open.</summary>
+    public DateTime? ClosedAt;
+
     /// <summary>Until when a closed ticket may be reopened, or null.</summary>
     public DateTime? ReopenUntil;
 
@@ -130,6 +139,19 @@ public sealed class MentorHelpTicketView
     public DateTime OpenedAt;
     public string? ClaimedBy;
     public bool ClaimedByMe;
+
+    /// <summary>The asker's rating: 1 for helpful, -1 for not, null when not rated.</summary>
+    public int? Rating;
+
+    /// <summary>The receiver asked it: listed so they see it is open, but they can't act on it.</summary>
+    public bool Mine;
+
+    /// <summary>Until when the receiver may reopen this closed ticket, or null.</summary>
+    public DateTime? ReopenUntil;
+
+    /// <summary>Who the receiver may hand this ticket to, by username; empty when they may not hand it on.</summary>
+    public List<string> HandTo = new();
+
     public List<MentorHelpLine> Lines = new();
 
     /// <summary>Who is typing in it now, as the receiver may name them.</summary>
@@ -141,6 +163,9 @@ public sealed class MentorHelpTicketView
 public sealed class WGMentorHelpPlayerStateEvent : EntityEventArgs
 {
     public MentorHelpPlayerTicket? Ticket;
+
+    /// <summary>The server's clock when sent, so the client can measure its own against it.</summary>
+    public DateTime ServerNow = DateTime.UtcNow;
 
     /// <summary>
     /// The asker's other questions this round, all closed, newest first; null when they haven't changed since the
@@ -160,6 +185,9 @@ public sealed class WGMentorHelpSnapshotEvent : EntityEventArgs
     public bool Staff;
 
     public List<MentorHelpTicketView> Tickets = new();
+
+    /// <summary>The server's clock when sent, so the client can measure its own against it.</summary>
+    public DateTime ServerNow = DateTime.UtcNow;
 }
 
 /// <summary>Server to a responder: one ticket added or changed.</summary>
@@ -167,6 +195,9 @@ public sealed class WGMentorHelpSnapshotEvent : EntityEventArgs
 public sealed class WGMentorHelpTicketEvent : EntityEventArgs
 {
     public MentorHelpTicketView Ticket = new();
+
+    /// <summary>The server's clock when sent, so the client can measure its own against it.</summary>
+    public DateTime ServerNow = DateTime.UtcNow;
 
     /// <summary>A new ticket or a new message, worth a sound.</summary>
     public bool Alert;

@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -87,6 +88,92 @@ public abstract partial class ServerDbBase
             .ToListAsync(cancel);
 
         return tickets.Select(NormalizeTimes).ToList();
+    }
+
+    public async Task<List<WolfgateMentorTicket>> SearchMentorTicketsAsync(MentorTicketSearch search, CancellationToken cancel = default)
+    {
+        await using var db = await GetDb(cancel);
+
+        IQueryable<WolfgateMentorTicket> query = db.DbContext.WolfgateMentorTicket.AsNoTracking();
+        var before = search.Before;
+        if (before > 0)
+            query = query.Where(t => t.Id < before);
+
+        var viewer = search.Viewer;
+        if (viewer != null)
+        {
+            query = query.Where(t => t.PlayerUserId == viewer || t.ClaimedBy == viewer || t.Messages.Any(m => m.SenderUserId == viewer));
+            if (!search.Secrets)
+                query = query.Where(t => !t.SecretRole || t.PlayerUserId == viewer);
+        }
+
+        // Each part of the search is added only when given, so a short search never scans the message text.
+        Expression<Func<WolfgateMentorTicket, bool>>? match = null;
+        if (search.Number is { } number)
+            match = MentorOr(match, t => t.Id == number);
+
+        if (search.Name is { } name)
+        {
+            // A Mentor isn't told who asked someone else's spoiler-safe question, so the name doesn't find it either.
+            match = viewer == null
+                ? MentorOr(match, t => t.CharacterName.ToLower().Contains(name))
+                : MentorOr(match, t => t.CharacterName.ToLower().Contains(name) && (!t.SecretRole || t.PlayerUserId == viewer));
+        }
+
+        if (search.User is { } user)
+        {
+            // A Mentor finds responders by name, never askers, and not on their own questions, where responders are only "Mentor".
+            match = viewer == null
+                ? MentorOr(match, t => t.PlayerUserId == user || t.ClaimedBy == user || t.Messages.Any(m => m.SenderUserId == user))
+                : MentorOr(match, t => t.PlayerUserId != viewer && (t.ClaimedBy == user
+                    || t.Messages.Any(m => m.SenderUserId == user && (m.SenderRole == "mentor" || m.SenderRole == "staff"))));
+        }
+
+        if (search.Text is { } text)
+        {
+            // Only lines the reader is shown: no visit rows, and no notes on a Mentor's own question.
+            match = MentorOr(match, t => t.Messages.Any(m => m.Text.ToLower().Contains(text)
+                && (m.SenderRole == "player" || m.SenderRole == "mentor" || m.SenderRole == "staff" || m.SenderRole == "system"
+                    || m.SenderRole == "note" && (viewer == null || t.PlayerUserId != viewer))));
+        }
+
+        if (match != null)
+            query = query.Where(match);
+
+        var tickets = await query
+            .OrderByDescending(t => t.Id)
+            .Take(search.Limit)
+            .ToListAsync(cancel);
+
+        return tickets.Select(NormalizeTimes).ToList();
+    }
+
+    /// <summary>Either condition, on one parameter, as EF can translate it.</summary>
+    private static Expression<Func<T, bool>> MentorOr<T>(Expression<Func<T, bool>>? first, Expression<Func<T, bool>> second)
+    {
+        if (first == null)
+            return second;
+
+        var body = new MentorSwapParameter(second.Parameters[0], first.Parameters[0]).Visit(second.Body);
+        return Expression.Lambda<Func<T, bool>>(Expression.OrElse(first.Body, body), first.Parameters);
+    }
+
+    /// <summary>Puts one lambda parameter in place of another.</summary>
+    private sealed class MentorSwapParameter : ExpressionVisitor
+    {
+        private readonly ParameterExpression _from;
+        private readonly ParameterExpression _to;
+
+        public MentorSwapParameter(ParameterExpression from, ParameterExpression to)
+        {
+            _from = from;
+            _to = to;
+        }
+
+        protected override Expression VisitParameter(ParameterExpression node)
+        {
+            return node == _from ? _to : base.VisitParameter(node);
+        }
     }
 
     public async Task<int> ClearMentorTranscriptsAsync(DateTime closedBefore, CancellationToken cancel = default)

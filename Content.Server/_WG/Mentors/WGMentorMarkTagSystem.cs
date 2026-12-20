@@ -1,3 +1,5 @@
+using Content.Shared._WG.MentorCritters;
+using Content.Shared._WG.MentorObserve;
 using Content.Shared._WG.Mentors;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
@@ -74,8 +76,11 @@ public sealed partial class WGMentorMarkTagSystem : EntitySystem
 
     private void SetMark(EntityUid body, ICommonSession session)
     {
+        // Not on ghosts, the watching eye or critters, which are marked by their look (feature plan 4.7).
         // Not on an antagonist either: the mark would tie that character to a known mentor.
-        if (!_mentors.IsOnDuty(session.UserId) || HasComp<GhostComponent>(body) || _mentors.GetTier(session.UserId) is not { } tier
+        if (!_mentors.IsOnDuty(session.UserId) || HasComp<GhostComponent>(body)
+            || HasComp<WGMentorObserverComponent>(body) || HasComp<WGMentorCritterComponent>(body)
+            || _mentors.GetTier(session.UserId) is not { } tier
             || _mind.TryGetMind(session, out var mindId, out _) && _roles.MindIsAntagonist(mindId))
         {
             RemComp<WGMentorMarkComponent>(body);

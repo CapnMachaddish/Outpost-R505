@@ -6,6 +6,10 @@ using Content.Client.UserInterface.Systems.Bwoink;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.Shared._WG.MentorHelp;
 using Content.Shared._WG.Mentors;
+using Content.Shared._WG.MentorCritters;
+using Content.Shared._WG.MentorObserve;
+using Content.Client._WG.MentorObserve;
+using Robust.Shared.Prototypes;
 using Content.Shared.Administration;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
@@ -27,10 +31,12 @@ namespace Content.Client._WG.MentorHelp;
 [UsedImplicitly]
 public sealed partial class MentorHelpUIController : UIController,
     IOnSystemChanged<WGClientMentorHelpSystem>,
-    IOnSystemChanged<WGClientMentorSystem>
+    IOnSystemChanged<WGClientMentorSystem>,
+    IOnSystemChanged<WGClientMentorObserveSystem>
 {
     [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private static readonly SoundSpecifier AlertSound = new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg");
 
@@ -38,6 +44,8 @@ public sealed partial class MentorHelpUIController : UIController,
 
     private WGClientMentorHelpSystem? _help;
     private WGClientMentorSystem? _mentors;
+    private WGClientMentorObserveSystem? _observe;
+
     /// <summary>The window while it is open.</summary>
     private MentorHelpWindow? _window;
 
@@ -98,6 +106,47 @@ public sealed partial class MentorHelpUIController : UIController,
         _mentors = null;
     }
 
+    public void OnSystemLoaded(WGClientMentorObserveSystem system)
+    {
+        _observe = system;
+        system.Changed += Refresh;
+        system.PromptArrived += OnPromptArrived;
+    }
+
+    public void OnSystemUnloaded(WGClientMentorObserveSystem system)
+    {
+        system.Changed -= Refresh;
+        system.PromptArrived -= OnPromptArrived;
+        _observe = null;
+    }
+
+    /// <summary>A new request opens the window on the Ask tab with a sound, once; closing it then leaves it closed.</summary>
+    private void OnPromptArrived()
+    {
+        if (_window == null)
+            Open();
+
+        _window?.ShowAskTab();
+        PlaySound();
+    }
+
+    /// <summary>The critters this player may join as: Mentors and Seniors on duty, and staff, while critters are on.</summary>
+    private List<(string Id, string Name)> Critters()
+    {
+        var list = new List<(string Id, string Name)>();
+        var allowed = _cfg.GetCVar(MentorObserveCVars.Critters)
+                      && ((_help?.Staff ?? false) || _mentors is { IsMentor: true, Tier: not MentorTier.Trainee });
+        if (!allowed)
+            return list;
+
+        foreach (var critter in _prototypes.EnumeratePrototypes<WGMentorCritterPrototype>().OrderBy(c => c.Priority))
+        {
+            list.Add((critter.ID, Loc.GetString("wg-mentor-critter-name", ("animal", Loc.GetString(critter.Animal)))));
+        }
+
+        return list;
+    }
+
     /// <summary>Hooks up the menu bar button.</summary>
     public void LoadButton()
     {
@@ -145,8 +194,10 @@ public sealed partial class MentorHelpUIController : UIController,
             var window = _window = new MentorHelpWindow();
             _window.OnClose += () =>
             {
+                // A notice belongs to the moment it came; it isn't shown again when the kept window reopens.
                 _closedWindow = window;
                 _window = null;
+                _lastNotice = null;
             };
             _window.OpenPressed += (text, topic, secret) => _help?.Open(text, topic, secret);
             _window.PostPressed += (ticket, text) => _help?.Post(ticket, text);
@@ -154,12 +205,17 @@ public sealed partial class MentorHelpUIController : UIController,
             _window.PlayerActionPressed += (action, up, comment) => _help?.PlayerAct(action, up, comment);
             _window.AskStaffPressed += () => UIManager.GetUIController<AHelpUIController>().Open();
             _window.DutyToggled += onDuty => _mentors?.RequestDuty(onDuty);
-            _window.StartOffDutyToggled += off => _cfg.SetCVar(MentorCVars.StartOffDuty, off);
-            _window.CrownToggled += show => _cfg.SetCVar(MentorCVars.ShowCrown, show);
-            _window.SoundToggled += on => _cfg.SetCVar(MentorHelpCVars.Sound, on);
+            _window.StartOffDutyToggled += off => SaveCVar(MentorCVars.StartOffDuty, off);
+            _window.CrownToggled += show => SaveCVar(MentorCVars.ShowCrown, show);
+            _window.SoundToggled += on => SaveCVar(MentorHelpCVars.Sound, on);
             _window.TypingChanged += (ticket, typing) => _help?.SetTyping(ticket, typing);
             _window.CannedSaved += answer => _help?.SaveCanned(answer);
             _window.CannedDeleted += id => _help?.DeleteCanned(id);
+            _window.VisitRequested += (ticket, kind, critter, force) => _observe?.Request(ticket, kind, critter, force);
+            _window.VisitAnswered += allow => _observe?.Answer(allow);
+            _window.VisitsEnded += takeOutOnly => _observe?.EndVisits(takeOutOnly);
+            _window.ReturnPressed += () => _observe?.Return();
+            _window.VisitCancelled += ticket => _observe?.Cancel(ticket);
         }
 
         // A notice that came while it was closed is shown once; an older one isn't left on a kept window.
@@ -170,6 +226,13 @@ public sealed partial class MentorHelpUIController : UIController,
         GameButton?.StyleClasses.Remove(MenuButton.StyleClassRedTopButton);
         _help.Refresh();
         Refresh();
+    }
+
+    /// <summary>Sets a client setting and writes it to disk, so it lasts past this session.</summary>
+    private void SaveCVar(CVarDef<bool> cvar, bool value)
+    {
+        _cfg.SetCVar(cvar, value);
+        _cfg.SaveToFile();
     }
 
     /// <summary>
@@ -223,6 +286,7 @@ public sealed partial class MentorHelpUIController : UIController,
         _window.SetState(new MentorHelpWindowState
         {
             Own = _help.Own,
+            History = _help.History,
             Responder = _help.Responder,
             Staff = _help.Staff,
             IsMentor = _mentors?.IsMentor ?? false,
@@ -235,6 +299,11 @@ public sealed partial class MentorHelpUIController : UIController,
             CanEditCanned = _help.CanEditCanned,
             Sound = _cfg.GetCVar(MentorHelpCVars.Sound),
             Tier = _mentors?.Tier ?? MentorTier.Trainee,
+            VisitPrompt = _observe?.Prompt,
+            Visits = _observe?.State ?? new WGMentorVisitStateEvent(),
+            Critters = Critters(),
+            ReturnKey = _observe?.ReturnKey(),
+            ClockOffset = _help.ClockOffset,
             ApplicationStaff = _admin.HasFlag(AdminFlags.Adminhelp) || _admin.HasFlag(AdminFlags.Moderator),
         });
     }

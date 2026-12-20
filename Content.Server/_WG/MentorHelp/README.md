@@ -30,46 +30,91 @@ responder who already has a ticket gets a new line on its own (`WGMentorHelpTick
 `WGMentorHelpTypingEvent`, not as the whole ticket. Refused posts say why (empty, too long, full).
 
 On the client, `WGClientMentorHelpSystem` holds what the server sends, and `MentorHelpUIController` opens
-`MentorHelpWindow` from the menu bar button, the lobby menu and Shift+F1 (`WGMentorHelpKeys`). The window has two tabs:
-the player's own question (ask with a topic and the secret-role box, reply, end, rate, reopen) and, for responders,
-the queue. In the queue, mentors claim, unclaim, take over with a note, hand a question to another mentor, resolve
-and reply, and switch their duty. The menu button turns red when a reply, a new question or a notice arrives while
-the window is closed; only a hand-off from the ahelp (staff moving the player's question there, or a refused question
-the player sent from the ahelp) opens it. The window is kept when closed, so drafts and the selected ticket stay.
+`MentorHelpWindow` from the menu bar button, the lobby menu and Shift+F1 (`WGMentorHelpKeys`). Its tabs: the player's
+own question (ask with a topic and the secret-role box, reply, end, rate, reopen); for responders, the queue; for
+mentors and staff, History (below) and Settings (duty, starting off duty, the crown, the sound). Beside a closed
+question, Ask Something Else in the right column shows the new-question form alone, with Back to return to the last question until the new
+one is sent. Under the question or the form, Earlier Questions lists the player's other questions this round, each a
+row that opens to its conversation (`MentorHelpWindow.Earlier.cs`). In the queue, mentors claim, unclaim,
+take over with a note, hand a question to another responder picked from those who can answer it (Staff in stealth are listed to Staff only), mark it answered,
+send it to staff, reply, and reopen once a question they marked answered. The asker reopens a question closed in the
+last 10 minutes (answered, ended or idle) with Reopen or just by replying to it, unless Mentor Help is off or they are
+locked out of it; a reply that can't reopen says so. A reopened question can be rated again, and one marked answered
+that idles out after a reopen still counts as answered. Staff can do all of that on any ticket, including one another mentor holds, and reopen any
+ticket closed in the last 10 minutes but for the round's end. A responder's own question is listed in their queue,
+marked as theirs, so they see it is open, but only someone else can answer it (`CanList` against `CanSee`). The
+menu button turns red when a reply, a new question or a notice arrives while the window is closed; only a hand-off
+from the ahelp (staff moving the player's question there, or a refused question the player sent from the ahelp) or a
+Mentor's request to visit opens it. The window is kept when closed, so drafts and the selected ticket stay. Text sent
+from the window stays in its box until the server's update shows it arrived, so a refusal doesn't lose it, and times
+shown (waiting, reopen) are measured against the server's clock, sent with each update.
+
 What makes the sound also writes a chat line with an `[Open Question]` link (`MentorHelpUIController.Chat.cs`,
 `MentorHelpLinkTag`): in Mentor Chat for responders, in the Server channel for the player whose question it is. A
 question already on screen gets no line.
+
+The window is laid out like the staff ticket panel (`AHelpTicketsControl`). In the queue, the questions are on the
+left, searchable by name or #number, with Mine, Waiting and Closed filters, grouped Waiting, Claimed by You, Claimed by
+Others, Asked by You and Closed; a closed one says whether the asker rated it helpful. The conversation is in the middle as chat bubbles (`MentorChatView`, the ticket
+panel's bubble rows), with the reply box and the canned answers, Guidebook and Edit buttons under it. The column on
+the right has the question's number, state, asker and tags, then the actions: buttons that don't apply are disabled,
+and the Hand Over, Take Over and Visit sections show only where they can apply. The asker's tab has the same chat
+with their actions, the rating and the visit prompt in a column on the right. The asker writes the question and
+their replies in the chat composer's editor (`WGComposer`, from ChatInput): Enter sends, Shift+Enter starts a new line,
+and a counter shows the letters left. Buttons that can't be undone (I'm Done, Report This Mentor, Mark Answered,
+Send to Staff, deleting a canned answer) are `WGWarnButton`s.
+
+History (`WGMentorHelpHistorySystem`, `MentorHistoryControl`) lists stored tickets newest first, 50 to a page with
+Load More, in the queue's layout: the list on the left, the picked ticket's conversation in the middle, its details on
+the right. Staff see every ticket. A Mentor sees the tickets they held last, wrote in or visited, and their own
+questions; spoiler-safe ones only while out of the round, as in the queue, and always under "Someone (secret
+role)". Names follow D6 as in the live conversation: Mentors get askers by character name only, and their own question
+shows responders as "Mentor". The search takes a ticket number ("#12" for the number alone), part of a character name,
+a responder's username (staff: anyone's), and from three letters, words in the messages. The numbers are the stored
+ones the staff Mentors tab shows, not the round's. The search runs in the database (`SearchMentorTicketsAsync`): the
+text part is a case-insensitive substring match (`lower(text) LIKE`), a scan of the message table, so its cost is
+bounded by the transcript retention (`wg.mentor.transcript_days`, after which the text is cleared) and the page size.
+Requests count against the Mentor Help rate limit, and each player has at most one search and one transcript being
+fetched at a time; more are dropped until it is done.
+
+Every Mentor Help admin log entry starts "Mentor Help:" and names whoever acted with their role (Staff, Trainee
+Mentor, Mentor, Senior Mentor, or the asker), and carries their session, so it shows when the logs are filtered by
+player. Roster entries (duty, grant, tier, revoke, restore, resign, promotion, applications) start "Mentor roster:"
+and carry the session of each player named who is online.
 
 Helping the player find answers:
 
 - As a player types a question, up to three guidebook pages whose names match it are offered
   (`MentorGuideLinks.Suggest`).
-- Mentors link a page by searching for it under a ticket; the reply carries a `{guide:ENTRYID}` token, which every
-  window shows as a clickable link to the page (the ticket panel's `WGGuideLinkTag`, `[wgguide=ID/]`). Tokens are plain text, so they
-  survive the server's markup strip.
-- Canned answers (`WGMentorHelpCannedSystem`, `wolfgate_mentor_canned`) are inserted from a list under a ticket;
+- Askers and Mentors link a guidebook page or a setting with the Guidebook and Setting buttons under their text box, which
+  open the staff panel's pickers. The message carries a `{guide:ENTRYID}` or `{setting:KEY}` token, which every window
+  shows as a clickable link (the ticket panel's `WGGuideLinkTag` and `WGSettingLinkTag`). Tokens are plain text, so they
+  survive the server's markup strip; Discord and ahelp copies show them as typed.
+- Canned answers (`WGMentorHelpCannedSystem`, `wolfgate_mentor_canned`) are inserted from a searchable list under a ticket;
   Senior Mentors and staff with Adminhelp add, change and delete them there. There are at most 100, and a guidebook
   page is checked to exist.
-- Typing shows as `✎` in the queue and under the conversation, on both sides, and lapses after 10 seconds.
+- Typing shows in the queue and under the conversation, on both sides, renewed while typing, and lapses after 10
+  seconds without.
 - A sound plays on a reply to the player's own question. Responders hear a new question (or one back in the queue)
   and new lines in tickets they hold or wrote in, unless they turn it off (`wg.mentor.sound`).
 
 With the Admin Help:
 
 - Players: both ahelp windows (the ticket window and the older one) show how many Mentors are on duty with an Ask a
-  Mentor button (`MentorHelpAHelpHeader`). Text sent under the How do I…? topic is sent to Mentor Help as the
+  Mentor button (`MentorHelpAHelpHeader`). Text sent under the How Do I…? topic is sent to Mentor Help as the
   player's question, or added to the one they have open, and Mentor Help opens; the ahelp form stays as it was and
   is cleared once the question went. Text too long for Mentor Help stays in the form and waits in Mentor Help's
   question box with the reason, and a question the server refuses is put back in that box
   (`AHelpUIController.MentorHelp.cs`, `MentorHelpUIController.AskFromAHelp`).
 - Staff: **Convert to MH** opens a ticket from the player's last ahelp line, tells both sides (a staff notice
-  stored with the ahelp ticket) and resolves the ahelp ticket; only staff who may answer that ahelp can, and a refusal
-  says why in the ahelp. **MH Queue** opens the queue. Mentors get `(Mentor)` and players with an open question `?` before
+  stored with the ahelp ticket) and resolves the ahelp ticket; only staff who may answer that ahelp can. When it can't
+  (the player left, wrote nothing since the last resolve, or is locked out of Mentor Help), a staff-only line in that
+  player's ahelp says why. **MH Queue** opens the queue. Mentors get `(Mentor)` and players with an open question `?` before
   their name. On the ticket panel these sit among the ticket buttons, the marks in the ticket rows (spelled out on
   hover and in the player card; `AHelpTicketsControl.MentorHelp.cs`); with `wg.ahelp.tickets_panel` off, in the
   older panel and its player list (`BwoinkControl.MentorHelp.cs`).
 - Mentors: **Send to Staff** closes a ticket and puts it in the player's ahelp as a Gameplay issue, tagged
-  `(MENTOR #n)`, with the conversation. The asker's **Report this Mentor** does the same as a Player issue. Each goes
+  `(MENTOR #n)`, with the conversation. The asker's **Report This Mentor** does the same as a Player issue. Each goes
   into the player's open ahelp ticket, keeping its category and claim, or opens one that waits for staff; it is
   stored and copied to the ticket's Discord thread like any line, and the player gets a line saying staff will answer
   there (`BwoinkSystem.RelayMentorTicket`, `AHelpTicketSystem.WGMentorHelpLine`). The fallback's question joins or
@@ -85,7 +130,7 @@ spoiler-safe tickets and take-over notes stay out.
 (this server's from before it started, and any server's open a day) and clears transcripts closed more than
 `wg.mentor.transcript_days` (180) ago. Each ticket row records its server.
 
-Guidebook: "Getting help" (`WGMentorHelpGuide`, under the main guide list) explains Mentor Help and when to use the
+Guidebook: "Getting Help" (`WGMentorHelpGuide`, under the main guide list) explains Mentor Help and when to use the
 Admin Help instead; the Mentor Code of Conduct (Mentors module) sits under it.
 
 ## Data
@@ -118,13 +163,16 @@ tinted with the other buttons.
 - [`Content.Server/_WG/MentorHelp/ServerDbManager.MentorHelp.cs`](ServerDbManager.MentorHelp.cs)
 - [`Content.Server/_WG/MentorHelp/WGMentorHelpCannedSystem.cs`](WGMentorHelpCannedSystem.cs)
 - [`Content.Server/_WG/MentorHelp/WGMentorHelpDiscordSystem.cs`](WGMentorHelpDiscordSystem.cs)
+- [`Content.Server/_WG/MentorHelp/WGMentorHelpHistorySystem.cs`](WGMentorHelpHistorySystem.cs)
 - [`Content.Server/_WG/MentorHelp/WGMentorHelpRetentionSystem.cs`](WGMentorHelpRetentionSystem.cs)
 - [`Content.Server/_WG/MentorHelp/WGMentorHelpSystem.cs`](WGMentorHelpSystem.cs)
+- [`Content.Server/_WG/MentorHelp/WGMentorHelpSystem.History.cs`](WGMentorHelpSystem.History.cs)
 
 ### Shared
 
 - [`Content.Shared/_WG/MentorHelp/MentorHelpCVars.cs`](../../../Content.Shared/_WG/MentorHelp/MentorHelpCVars.cs)
 - [`Content.Shared/_WG/MentorHelp/MentorHelpEvents.cs`](../../../Content.Shared/_WG/MentorHelp/MentorHelpEvents.cs)
+- [`Content.Shared/_WG/MentorHelp/MentorHelpHistoryEvents.cs`](../../../Content.Shared/_WG/MentorHelp/MentorHelpHistoryEvents.cs)
 - [`Content.Shared/_WG/MentorHelp/WGMentorHelpKeys.cs`](../../../Content.Shared/_WG/MentorHelp/WGMentorHelpKeys.cs)
 
 ### Client
@@ -132,12 +180,17 @@ tinted with the other buttons.
 - [`Content.Client/_WG/MentorHelp/AHelpTicketsControl.MentorHelp.cs`](../../../Content.Client/_WG/MentorHelp/AHelpTicketsControl.MentorHelp.cs)
 - [`Content.Client/_WG/MentorHelp/AHelpUIController.MentorHelp.cs`](../../../Content.Client/_WG/MentorHelp/AHelpUIController.MentorHelp.cs)
 - [`Content.Client/_WG/MentorHelp/BwoinkControl.MentorHelp.cs`](../../../Content.Client/_WG/MentorHelp/BwoinkControl.MentorHelp.cs)
+- [`Content.Client/_WG/MentorHelp/MentorChatView.cs`](../../../Content.Client/_WG/MentorHelp/MentorChatView.cs)
+- [`Content.Client/_WG/MentorHelp/MentorColumns.cs`](../../../Content.Client/_WG/MentorHelp/MentorColumns.cs)
 - [`Content.Client/_WG/MentorHelp/MentorGuideLinks.cs`](../../../Content.Client/_WG/MentorHelp/MentorGuideLinks.cs)
 - [`Content.Client/_WG/MentorHelp/MentorHelpAHelpHeader.cs`](../../../Content.Client/_WG/MentorHelp/MentorHelpAHelpHeader.cs)
 - [`Content.Client/_WG/MentorHelp/MentorHelpLinkTag.cs`](../../../Content.Client/_WG/MentorHelp/MentorHelpLinkTag.cs)
 - [`Content.Client/_WG/MentorHelp/MentorHelpUIController.Chat.cs`](../../../Content.Client/_WG/MentorHelp/MentorHelpUIController.Chat.cs)
 - [`Content.Client/_WG/MentorHelp/MentorHelpUIController.cs`](../../../Content.Client/_WG/MentorHelp/MentorHelpUIController.cs)
 - [`Content.Client/_WG/MentorHelp/MentorHelpWindow.cs`](../../../Content.Client/_WG/MentorHelp/MentorHelpWindow.cs)
+- [`Content.Client/_WG/MentorHelp/MentorHelpWindow.Earlier.cs`](../../../Content.Client/_WG/MentorHelp/MentorHelpWindow.Earlier.cs)
+- [`Content.Client/_WG/MentorHelp/MentorHistoryControl.cs`](../../../Content.Client/_WG/MentorHelp/MentorHistoryControl.cs)
+- [`Content.Client/_WG/MentorHelp/WGClientMentorHelpHistorySystem.cs`](../../../Content.Client/_WG/MentorHelp/WGClientMentorHelpHistorySystem.cs)
 - [`Content.Client/_WG/MentorHelp/WGClientMentorHelpSystem.cs`](../../../Content.Client/_WG/MentorHelp/WGClientMentorHelpSystem.cs)
 - [`Content.Client/_WG/MentorHelp/WGMentorHelpAHelpOpenSystem.cs`](../../../Content.Client/_WG/MentorHelp/WGMentorHelpAHelpOpenSystem.cs)
 - [`Content.Client/_WG/MentorHelp/WGMenuButtonGlyph.cs`](../../../Content.Client/_WG/MentorHelp/WGMenuButtonGlyph.cs)
@@ -148,10 +201,14 @@ tinted with the other buttons.
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpClaimTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpClaimTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpDbTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpExtrasTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistorySearchTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistoryTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpHistoryTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpReopenRulesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRequestTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRequestTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRoutingTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpRoutingTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpStaffControlTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpStaffControlTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpTicketTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpTicketTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpWindowWorkflowTest.cs`](../../../Content.IntegrationTests/Tests/_WG/MentorHelp/MentorHelpWindowWorkflowTest.cs)
 
 ### Prototypes
 

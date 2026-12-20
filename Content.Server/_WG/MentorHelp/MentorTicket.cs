@@ -64,6 +64,15 @@ public sealed class MentorTicket
     /// <summary>The asker has reported it to staff.</summary>
     public bool Reported;
 
+    /// <summary>It was marked answered at some point, so idling out after a reopen still counts as answered.</summary>
+    public bool WasResolved;
+
+    /// <summary>Its claimer (not staff) has used their one reopen.</summary>
+    public bool ReopenedByClaimer;
+
+    /// <summary>Reopened since the asker rated it, so they may rate it again.</summary>
+    public bool MayRateAgain;
+
     /// <summary>Who is typing in it, until when.</summary>
     public readonly Dictionary<NetUserId, TimeSpan> Typing = new();
 

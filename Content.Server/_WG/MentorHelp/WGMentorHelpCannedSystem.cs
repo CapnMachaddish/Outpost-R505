@@ -123,7 +123,7 @@ public sealed partial class WGMentorHelpCannedSystem : EntitySystem
             return false;
         }
 
-        _adminLog.Add(LogType.WGMentorHelp, LogImpact.Low, $"{editor.Name} saved canned answer #{row.Id} \"{title}\"");
+        _adminLog.Add(LogType.WGMentorHelp, LogImpact.Low, $"Mentor Help: {editor:player} saved canned answer #{row.Id} \"{title}\"");
         await LoadAsync();
         return true;
     }
@@ -136,7 +136,7 @@ public sealed partial class WGMentorHelpCannedSystem : EntitySystem
 
         var deleted = await _db.DeleteMentorCannedAsync(id);
         if (deleted)
-            _adminLog.Add(LogType.WGMentorHelp, LogImpact.Low, $"{editor.Name} deleted canned answer #{id}");
+            _adminLog.Add(LogType.WGMentorHelp, LogImpact.Low, $"Mentor Help: {editor:player} deleted canned answer #{id}");
 
         // Reload either way: a delete that found nothing may mean the cached list is stale.
         await LoadAsync();

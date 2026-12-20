@@ -49,13 +49,15 @@ public sealed partial class WGMentorBoardSystem : EntitySystem
         var since = MentorBoard.Since(period, DateTime.UtcNow);
         var tickets = await _db.GetMentorBoardTicketsAsync(since);
 
-        // Only players on the roster now are ranked: former Mentors drop off the board.
-        var mentors = (await _db.GetMentorsAsync())
+        // Players on the roster now, and staff who answered as staff in the period; staff who help count as mentors
+        // do. Former Mentors drop off the board.
+        var listed = (await _db.GetMentorsAsync())
             .Where(MentorRows.OnRoster)
             .Select(m => m.UserId)
             .ToHashSet();
+        listed.UnionWith(tickets.SelectMany(t => t.StaffResponders ?? Enumerable.Empty<Guid>()));
 
-        var ranked = MentorBoard.Compute(tickets).Where(s => mentors.Contains(s.Mentor)).ToList();
+        var ranked = MentorBoard.Compute(tickets).Where(s => listed.Contains(s.Mentor)).ToList();
         var names = await _db.GetPlayerNamesAsync(ranked.Select(s => s.Mentor).ToList());
 
         var rows = new List<(Guid, MentorBoardRow)>();
@@ -69,6 +71,8 @@ public sealed partial class WGMentorBoardSystem : EntitySystem
                 Rated = stats.Rated,
                 MedianFirstAnswer = stats.MedianFirstAnswer is { } median ? (float) median : null,
                 Assists = stats.Assists,
+                Watches = stats.Watches,
+                CritterVisits = stats.CritterVisits,
                 Escalations = stats.Escalations,
             }));
         }
@@ -109,6 +113,8 @@ public sealed partial class WGMentorBoardSystem : EntitySystem
                 Rated = shown ? row.Rated : 0,
                 MedianFirstAnswer = row.MedianFirstAnswer,
                 Assists = row.Assists,
+                Watches = row.Watches,
+                CritterVisits = row.CritterVisits,
                 Escalations = staff ? row.Escalations : 0,
             };
 

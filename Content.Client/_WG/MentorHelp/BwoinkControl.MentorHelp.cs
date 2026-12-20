@@ -21,8 +21,9 @@ public sealed partial class BwoinkControl
         MentorHelpStaffView.OnPressed += _ => _ui.GetUIController<MentorHelpUIController>().Open();
         SendToMentorHelp.OnPressed += _ =>
         {
-            if (_currentPlayer != null && _wgMentorHelp != null)
-                _wgMentorHelp.SendFromAHelp(_currentPlayer.SessionId);
+            // Looked up on each press: the system cached above is replaced after a reconnect.
+            if (_currentPlayer != null && _entMan.EntitySysManager.TryGetEntitySystem(out WGClientMentorHelpSystem? help))
+                help.SendFromAHelp(_currentPlayer.SessionId);
         };
     }
 

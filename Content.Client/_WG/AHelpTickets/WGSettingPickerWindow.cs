@@ -19,7 +19,8 @@ public sealed partial class WGSettingPickerWindow : DefaultWindow
     /// <summary>The staffer picked a setting, by its key.</summary>
     public event Action<string>? Picked;
 
-    public WGSettingPickerWindow()
+    /// <param name="hint">The line under the search box, saying what picking one does.</param>
+    public WGSettingPickerWindow(string hint = "wg-ahelp-setting-hint")
     {
         IoCManager.InjectDependencies(this);
         Title = Loc.GetString("wg-ahelp-setting-title");
@@ -33,7 +34,7 @@ public sealed partial class WGSettingPickerWindow : DefaultWindow
 
         var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
         box.AddChild(_search);
-        box.AddChild(new Label { Text = Loc.GetString("wg-ahelp-setting-hint"), StyleClasses = { "LabelSubText" } });
+        box.AddChild(new Label { Text = Loc.GetString(hint), StyleClasses = { "LabelSubText" } });
         box.AddChild(new ScrollContainer
         {
             VerticalExpand = true,

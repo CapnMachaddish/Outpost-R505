@@ -64,9 +64,9 @@ public sealed partial class MentorHelpUIController
     }
 
     /// <summary>The start of a message on one line.</summary>
-    private static string Quote(string text)
+    private string Quote(string text)
     {
-        var line = text.Replace('\n', ' ').Replace('\r', ' ').Trim();
+        var line = MentorGuideLinks.PlainText(text, _prototypes).Replace('\n', ' ').Replace('\r', ' ').Trim();
         return line.Length <= ChatQuoteLength ? line : $"{line[..ChatQuoteLength].TrimEnd()}…";
     }
 }

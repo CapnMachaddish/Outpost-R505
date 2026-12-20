@@ -5,14 +5,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Content.Server.Database;
 
-/// <summary>A closed ticket as the leaderboard counts it: who held it, how it ended, and everyone who answered.</summary>
+/// <summary>
+/// A closed ticket as the leaderboard counts it: who held it, how it ended, everyone who answered, who watched or
+/// visited as a critter (each once a ticket), and who answered as staff.
+/// </summary>
 public sealed record MentorBoardTicket(
     Guid? ClaimedBy,
     string CloseReason,
     DateTime OpenedAt,
     DateTime? FirstAnswerAt,
     int? Rating,
-    List<Guid> Responders);
+    List<Guid> Responders,
+    List<Guid> Watches,
+    List<Guid> CritterVisits,
+    List<Guid>? StaffResponders = null);
 
 // The mentor roster and applications.
 public abstract partial class ServerDbBase
@@ -233,26 +239,44 @@ public abstract partial class ServerDbBase
             })
             .ToListAsync(cancel);
 
-        // Who answered each ticket, one row per ticket and person rather than per message.
-        var answered = await db.DbContext.WolfgateMentorTicketMessage
+        // Who answered, watched or visited as a critter on each ticket: one row per ticket, person and role rather
+        // than per message, so each counts once a question.
+        var lines = await db.DbContext.WolfgateMentorTicketMessage
             .AsNoTracking()
-            .Where(m => (m.SenderRole == "mentor" || m.SenderRole == "staff") && m.SenderUserId != null)
+            .Where(m => (m.SenderRole == "mentor" || m.SenderRole == "staff" || m.SenderRole == "watch" || m.SenderRole == "critter")
+                        && m.SenderUserId != null)
             .Where(m => m.Ticket.ClosedAt != null && (since == null || m.Ticket.ClosedAt >= since))
-            .Select(m => new { m.TicketId, m.SenderUserId })
+            .Select(m => new { m.TicketId, m.SenderUserId, m.SenderRole })
             .Distinct()
             .ToListAsync(cancel);
 
-        var responders = answered
-            .GroupBy(r => r.TicketId)
-            .ToDictionary(g => g.Key, g => g.Select(r => r.SenderUserId!.Value).ToList());
+        List<Guid> Users(IEnumerable<Guid?> users) => users.OfType<Guid>().Distinct().ToList();
 
-        return tickets.Select(t => new MentorBoardTicket(
-                t.ClaimedBy,
-                t.CloseReason ?? "",
-                NormalizeDatabaseTime(t.OpenedAt),
-                NormalizeDatabaseTime(t.FirstAnswerAt),
-                t.Rating,
-                responders.GetValueOrDefault(t.Id) ?? new List<Guid>()))
+        var responders = lines
+            .GroupBy(r => r.TicketId)
+            .ToDictionary(g => g.Key, g => (
+                Answered: Users(g.Where(r => r.SenderRole is "mentor" or "staff").Select(r => r.SenderUserId)),
+                Watches: Users(g.Where(r => r.SenderRole == "watch").Select(r => r.SenderUserId)),
+                Critters: Users(g.Where(r => r.SenderRole == "critter").Select(r => r.SenderUserId)),
+                Staff: Users(g.Where(r => r.SenderRole == "staff").Select(r => r.SenderUserId))));
+
+        return tickets.Select(t =>
+            {
+                var who = responders.TryGetValue(t.Id, out var found)
+                    ? found
+                    : (Answered: new List<Guid>(), Watches: new List<Guid>(), Critters: new List<Guid>(), Staff: new List<Guid>());
+
+                return new MentorBoardTicket(
+                    t.ClaimedBy,
+                    t.CloseReason ?? "",
+                    NormalizeDatabaseTime(t.OpenedAt),
+                    NormalizeDatabaseTime(t.FirstAnswerAt),
+                    t.Rating,
+                    who.Answered,
+                    who.Watches,
+                    who.Critters,
+                    who.Staff);
+            })
             .ToList();
     }
 

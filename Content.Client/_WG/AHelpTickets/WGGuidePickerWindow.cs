@@ -19,7 +19,8 @@ public sealed partial class WGGuidePickerWindow : DefaultWindow
     /// <summary>The staffer picked a page, by its prototype ID.</summary>
     public event Action<string>? Picked;
 
-    public WGGuidePickerWindow()
+    /// <param name="hint">The line under the search box, saying what picking one does.</param>
+    public WGGuidePickerWindow(string hint = "wg-ahelp-guide-hint")
     {
         IoCManager.InjectDependencies(this);
         Title = Loc.GetString("wg-ahelp-guide-title");
@@ -36,7 +37,7 @@ public sealed partial class WGGuidePickerWindow : DefaultWindow
 
         var box = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
         box.AddChild(_search);
-        box.AddChild(new Label { Text = Loc.GetString("wg-ahelp-guide-hint"), StyleClasses = { "LabelSubText" } });
+        box.AddChild(new Label { Text = Loc.GetString(hint), StyleClasses = { "LabelSubText" } });
         box.AddChild(new ScrollContainer
         {
             VerticalExpand = true,

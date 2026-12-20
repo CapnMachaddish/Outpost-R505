@@ -410,11 +410,11 @@ public sealed partial class WGMentorApplicationSystem : EntitySystem
 
             var applicationId = await _db.AddMentorApplicationAsync(application);
             _adminLog.Add(LogType.WGMentor, LogImpact.Low,
-                $"{NameOf(user, session)} applied to be a mentor (#{applicationId}, {(auto ? "approved at once" : "queued")})");
+                $"Mentor roster: {Who(user, session):player} applied to be a mentor (#{applicationId}, {(auto ? "approved at once" : "queued")})");
             if (skipped)
             {
                 _adminLog.Add(LogType.WGMentor, LogImpact.Medium,
-                    $"{NameOf(user, session)} skipped the mentor requirements ({string.Join(", ", result.Blocks.Select(b => MentorEligibility.Code(b)))}) on application #{applicationId} as a Staff tester");
+                    $"Mentor roster: {Who(user, session):player} skipped the mentor requirements ({string.Join(", ", result.Blocks.Select(b => MentorEligibility.Code(b)))}) on application #{applicationId} as a Staff tester");
             }
 
             if (auto)
@@ -534,7 +534,7 @@ public sealed partial class WGMentorApplicationSystem : EntitySystem
         }
 
         _adminLog.Add(LogType.WGMentor, LogImpact.Medium,
-            $"{(via != null ? $"{via} (panel)" : NameOf(actor, null))} {logged} the mentor application #{application.Id} of {NameOf(user, null)}{(approve ? "" : $": {reason}")}");
+            $"Mentor roster: {(via != null ? $"{via} (panel)" : Who(actor, null)):actor} {logged} the mentor application #{application.Id} of {Who(user, null):player}{(approve ? "" : $": {reason}")}");
 
         TellReview(user, application.Id, notice);
         ApplicationsChanged?.Invoke();
@@ -583,7 +583,7 @@ public sealed partial class WGMentorApplicationSystem : EntitySystem
             if (!withdrawn)
                 return false;
 
-            _adminLog.Add(LogType.WGMentor, LogImpact.Low, $"{NameOf(user, null)} withdrew their mentor application");
+            _adminLog.Add(LogType.WGMentor, LogImpact.Low, $"Mentor roster: {Who(user, null):player} withdrew their mentor application");
             Notify(user, Loc.GetString("wg-mentor-page-withdrawn"));
             ApplicationsChanged?.Invoke();
             return true;
@@ -844,6 +844,15 @@ public sealed partial class WGMentorApplicationSystem : EntitySystem
     {
         if (_players.TryGetSessionById(user, out var session) && session.Status != SessionStatus.Disconnected)
             _chat.DispatchServerMessage(session, message);
+    }
+
+    /// <summary>Who a log names: the session when they're online, so the entry is attached to that player.</summary>
+    private object Who(NetUserId? user, ICommonSession? session)
+    {
+        if (session != null)
+            return session;
+
+        return user is { } id && _players.TryGetSessionById(id, out var found) ? found : NameOf(user, null);
     }
 
     private string NameOf(NetUserId? user, ICommonSession? session)
