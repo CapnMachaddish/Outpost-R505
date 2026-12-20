@@ -10,6 +10,10 @@ Client controls other Wolfgate UI is built from.
 - Window pop-out: `WindowPopoutUIController` puts a button next to the close button of every in-game window, and
   `WolfgatePopoutButton` moves the window into a `WolfgatePopoutWindow`, its own OS window, so players can put it on
   another monitor. No window has to opt in; `wg.ui_window_popout` switches it off.
+- Header buttons: the close, help and pop-out textures are 22 px, which filled or overran the header strip's inner
+  band. On every FancyWindow and DefaultWindow, `WGWindowHeaderButtons` (called by the pop-out controller as each
+  window opens) draws them at 15 px with 2 px clear above and below. A FancyWindow's title row overlays the strip
+  down to its bottom edge, so there the buttons also clear the strip's 3 px bottom border.
 - Resize edges: a press goes to the topmost control under the pointer, so a window's contents used to cover all but
   the 2 or 3 pixels of bare frame of its 7-pixel resize margin, and the chat box's drag edges the same way.
   `WGResizeEdgesUIController` puts an invisible `WGResizeEdge` on top of every window that resizes from its margins,
@@ -47,6 +51,7 @@ Client controls other Wolfgate UI is built from.
 - [`Content.Client/_WG/UserInterface/Controls/WolfgateNestedScrollContainer.cs`](Controls/WolfgateNestedScrollContainer.cs)
 - [`Content.Client/_WG/UserInterface/ResizeEdges/WGResizeEdge.cs`](ResizeEdges/WGResizeEdge.cs)
 - [`Content.Client/_WG/UserInterface/ResizeEdges/WGResizeEdgesUIController.cs`](ResizeEdges/WGResizeEdgesUIController.cs)
+- [`Content.Client/_WG/UserInterface/WindowHeader/WGWindowHeaderButtons.cs`](WindowHeader/WGWindowHeaderButtons.cs)
 - [`Content.Client/_WG/UserInterface/WindowPopout/WindowPopoutUIController.cs`](WindowPopout/WindowPopoutUIController.cs)
 - [`Content.Client/_WG/UserInterface/WindowPopout/WolfgatePopoutButton.cs`](WindowPopout/WolfgatePopoutButton.cs)
 - [`Content.Client/_WG/UserInterface/WindowPopout/WolfgatePopoutWindow.cs`](WindowPopout/WolfgatePopoutWindow.cs)
@@ -55,6 +60,7 @@ Client controls other Wolfgate UI is built from.
 ### Integration tests
 
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WGResizeEdgeTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGResizeEdgeTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/UserInterface/WGWindowHeaderButtonsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WGWindowHeaderButtonsTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WolfgateColorPopupTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WolfgateColorPopupTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/UserInterface/WolfgateNestedScrollContainerTest.cs`](../../../Content.IntegrationTests/Tests/_WG/UserInterface/WolfgateNestedScrollContainerTest.cs)
 

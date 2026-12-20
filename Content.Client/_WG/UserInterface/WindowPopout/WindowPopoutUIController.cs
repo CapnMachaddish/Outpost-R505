@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._WG.UserInterface.WindowHeader;
 using Content.Shared._WG.CCVar;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
@@ -46,6 +47,8 @@ public sealed partial class WindowPopoutUIController : UIController
 
         // Windows are re-added on every open, so a changed setting applies from the next open.
         button.Visible = _enabled || button.PoppedOut;
+
+        WGWindowHeaderButtons.Fit(window, header);
     }
 
     public bool IsPoppedOut(BaseWindow window)
