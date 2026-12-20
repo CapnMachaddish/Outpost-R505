@@ -13426,3 +13426,12 @@ Entries:
   id: 100818
   time: '2026-12-20T23:27:22.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1245
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Reduced medical multitool surgery speed from 2× to 0.5×, including the
+        Syndicate version.
+  id: 100819
+  time: '2026-12-20T23:37:56.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1246
