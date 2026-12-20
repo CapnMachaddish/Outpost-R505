@@ -57,6 +57,7 @@ namespace Content.Server.NPC.Systems;
 /// </summary>
 public sealed partial class NPCUtilitySystem : EntitySystem
 {
+    [Dependency] private Content.Server._WG.Drones.WGDroneTargetSystem _wgDroneTargets = default!; // WOLFGATE(Drones): spare unattended player ships
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private ContainerSystem _container = default!;
     [Dependency] private DrinkSystem _drink = default!;
@@ -604,6 +605,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                           // ..and our (non-)need for grid is equal to the (non-)absence of a grid
                           && (targetComp.NeedGrid == NpcTargetGridMode.OnGrid) == (targetGrid == null)
                         || targetGrid == ownGrid
+                        || _wgDroneTargets.Ignore(ownGrid, targetGrid) // WOLFGATE(Drones): wild drones skip empty ships
                         || (_transform.GetWorldPosition(target) - _transform.GetWorldPosition(xform)).Length() > shuttlesQuery.Range
                         || targetComp.NeedPower && !this.IsPowered(target, EntityManager)
                         || targetGrid != null && _whitelistSystem.IsBlacklistPass(shuttlesQuery.Blacklist, targetGrid.Value))

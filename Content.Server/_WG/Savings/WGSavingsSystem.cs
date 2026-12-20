@@ -129,11 +129,12 @@ public sealed partial class WGSavingsSystem : EntitySystem
             }
 
             var limits = _prototype.Index(WGSavingsInterestPrototype.Default);
-            if (toSavings && amount > limits.Room(savings))
+            var room = limits.Room(savings + _coins.SavingsHold(user));
+            if (toSavings && amount > room)
             {
                 _popup.PopupEntity(Loc.GetString("wg-savings-error-full",
                     ("max", BankSystemExtensions.ToSpesoString(limits.MaxBalance)),
-                    ("room", BankSystemExtensions.ToSpesoString(limits.Room(savings)))), player, player);
+                    ("room", BankSystemExtensions.ToSpesoString(room))), player, player);
                 if (atm is { } full)
                     _audio.PlayPvs(full.Comp.ErrorSound, full);
                 return;
@@ -273,7 +274,8 @@ public sealed partial class WGSavingsSystem : EntitySystem
     {
         try
         {
-            var earned = interest.InterestOn(await _coins.GetMonoCoinsBalanceAsync(user));
+            var available = await _coins.GetMonoCoinsBalanceAsync(user);
+            var earned = interest.InterestOn(available + _coins.SavingsHold(user));
             if (earned <= 0)
                 return;
 

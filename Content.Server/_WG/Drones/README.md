@@ -3,6 +3,10 @@
 Wolfgate changes to the Crescent drone control (`_Crescent/DroneControl`): drones linked to a drone control
 console, such as the Fujian's, that fly and fight on its Move and Target orders.
 
+Wild Monolith drones skip player vessels after 30 seconds without crew, active control or outgoing ship fire.
+WGDroneTargetSystem uses the NPC crew survey (including docked crews) and checks both target selection and
+ongoing flight and gunnery orders. EVA targets and NPC encounters retain their usual rules.
+
 Friendly fire. A drone's guns fire through `ShipTargetingSystem.FireWeapons`; a marked hook there asks
 `WGDroneFireGuardSystem.HoldsFire` before each shot. A gun fired by an entity with `DroneControlComponent` holds fire
 while the line to its aim point crosses a grid of its own side: the grid of any drone control console the drone is
@@ -23,6 +27,7 @@ the carrier's console commands it, fouled by a same-faction hull and clear again
 
 - [`Content.Server/_WG/Drones/ShipTargetingSystem.Drones.cs`](ShipTargetingSystem.Drones.cs)
 - [`Content.Server/_WG/Drones/WGDroneFireGuardSystem.cs`](WGDroneFireGuardSystem.cs)
+- [`Content.Server/_WG/Drones/WGDroneTargetSystem.cs`](WGDroneTargetSystem.cs)
 
 ### Shared
 
@@ -34,6 +39,11 @@ the carrier's console commands it, fouled by a same-faction hull and clear again
 
 ## Non-modular edits
 
+- [`Content.Server/_Mono/NPC/HTN/Operators/ShipFireGunsOperator.cs`](../../_Mono/NPC/HTN/Operators/ShipFireGunsOperator.cs): abandon a stale target
+- [`Content.Server/_Mono/NPC/HTN/Operators/ShipMoveToOperator.cs`](../../_Mono/NPC/HTN/Operators/ShipMoveToOperator.cs): abandon a stale target
 - [`Content.Server/_Mono/NPC/HTN/ShipTargetingSystem.cs`](../../_Mono/NPC/HTN/ShipTargetingSystem.cs): a drone holds fire while its carrier or a friendly ship is in the line
+- [`Content.Server/NPC/Systems/NPCUtilitySystem.cs`](../../NPC/Systems/NPCUtilitySystem.cs)
+  - spare unattended player ships
+  - wild drones skip empty ships
 
 <!-- WOLFGATE-GENERATED END -->

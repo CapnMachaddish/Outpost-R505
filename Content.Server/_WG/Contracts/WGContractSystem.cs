@@ -119,6 +119,12 @@ public sealed partial class WGContractSystem : EntitySystem
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _contacts.Clear();
+        _lastDropGrid = null;
+        foreach (var wire in _wires.Values)
+        {
+            if (wire.Hold.Savings > 0 && !wire.Saving)
+                _coins.ReleaseSavings(wire.Owner.User, paid: false);
+        }
         _wires.Clear();
         _skimmed.Clear();
         _repeats.Clear();
@@ -426,11 +432,28 @@ public sealed partial class WGContractSystem : EntitySystem
             RecordWantedSigner(contract, holder, mob);
         StartDepth(contract);
         if (contract.Signatures != null)
+        {
+            if (Objective(contract) is WGContractRecovery or WGContractFence or WGContractSupply)
+                contract.DeadDrop = PickDeadDrop();
             PostResponse(contract);
+        }
         else if (WireFor(contract) is { } wire)
+        {
             contract.Deadline = wire.Expires;
+            Tell(Current(wire.Reader), Loc.GetString("wg-wire-contested"));
+            Tell(holder, Loc.GetString("wg-hollow-response-risk"));
+        }
         else if (Opponent(contract) is { } source)
+        {
             contract.Deadline = source.Deadline;
+            foreach (var signer in source.Signatures!)
+                Tell(signer, Loc.GetString("wg-hollow-contested"));
+            foreach (var body in CrewBodies(contract))
+            {
+                if (HolderOf(body) is { } responder)
+                    Tell(responder, Loc.GetString("wg-hollow-response-risk"));
+            }
+        }
 
         // Read before a parcel is handed over: where the cargo was just left, which a PDA taker may be far from.
         contract.Pickup = contract.Items.Select(item => _station.GetOwningStation(item)).FirstOrDefault(station => station != null);

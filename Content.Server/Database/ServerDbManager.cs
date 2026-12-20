@@ -556,14 +556,22 @@ namespace Content.Server.Database
         public Task SetMonoCoinsAsync(NetUserId userId, long balance, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.SetMonoCoinsAsync(userId, balance, cancel));
+            // WOLFGATE(Underground): serialize savings writes with Blackwire transfers
+            return _wgProfileWrites.Run(userId, () => RunDbCommand(() => _db.SetMonoCoinsAsync(userId, balance, cancel)));
         }
 
-        public Task<long> AddMonoCoinsAsync(NetUserId userId, long amount, CancellationToken cancel = default)
+        // WOLFGATE(Underground) START: order savings adjustments with Blackwire transfers
+        public async Task<long> AddMonoCoinsAsync(NetUserId userId, long amount, CancellationToken cancel = default)
         {
             DbWriteOpsMetric.Inc();
-            return RunDbCommand(() => _db.AddMonoCoinsAsync(userId, amount, cancel));
+            long balance = 0;
+            await _wgProfileWrites.Run(userId, async () =>
+            {
+                balance = await RunDbCommand(() => _db.AddMonoCoinsAsync(userId, amount, cancel));
+            });
+            return balance;
         }
+        // WOLFGATE END
 
         public Task AssignUserIdAsync(string name, NetUserId userId)
         {

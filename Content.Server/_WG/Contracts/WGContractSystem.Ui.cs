@@ -346,6 +346,8 @@ public sealed partial class WGContractSystem
             }
         }
 
+        if (pda || board == HollowBoard)
+            state.Customs = _heat.CustomsStatus(viewer);
         state.CrewSize = CrewSize(who.User);
         state.Character = ShownName(who.Character);
         state.MaxActive = SlotsFor(state.CrewSize);
@@ -451,8 +453,16 @@ public sealed partial class WGContractSystem
             });
             if (proto.Objective is WGContractBounty && proto.Tier == 5)
                 view.Briefing += " " + Loc.GetString("wg-hollow-loud");
-            if (proto.Response != null)
-                view.Briefing += " " + Loc.GetString("wg-hollow-disputed");
+            if (proto.Response != null && (contract.Status == WGContractStatus.Offered || Opponent(contract) != null))
+            {
+                var risk = Opponent(contract)?.Status switch
+                {
+                    WGContractStatus.Active => "wg-hollow-contested",
+                    WGContractStatus.Offered => "wg-hollow-posted",
+                    _ => "wg-hollow-disputed",
+                };
+                view.Briefing += "\n" + Loc.GetString(risk);
+            }
             if (proto.Victim is { } client)
                 view.Briefing += " " + Loc.GetString("wg-hollow-identified",
                     ("client", Loc.GetString(_proto.Index(client).Name)), ("points", proto.Tier * 25));
@@ -473,7 +483,7 @@ public sealed partial class WGContractSystem
         {
             case WGContractResponse:
                 if (contract.Prototype != WireRecovery)
-                    view.Briefing += "\n" + Loc.GetString("wg-hollow-jurisdiction");
+                    view.Briefing += "\n" + Loc.GetString("wg-hollow-response-risk") + " " + Loc.GetString("wg-hollow-jurisdiction");
                 view.Site = WGContractSite.Space;
                 view.Location = StationName(contract.Home);
                 if (active)

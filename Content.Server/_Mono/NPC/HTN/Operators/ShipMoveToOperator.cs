@@ -239,6 +239,7 @@ public sealed partial class ShipMoveToOperator : HTNOperator, IHtnConditionalShu
         if (!_entManager.TryGetComponent<ShipSteererComponent>(owner, out var steerer)
             || !blackboard.TryGetValue<EntityCoordinates>(TargetKey, out var target, _entManager)
             || !_entManager.TryGetComponent<TransformComponent>(owner, out var xform)
+            || _entManager.System<Content.Server._WG.Drones.WGDroneTargetSystem>().IgnoreTarget(xform.GridUid, target.EntityId) // WOLFGATE(Drones): abandon a stale target
             // also fail if we're anchorable but are unanchored and require to be anchored
             || RequireAnchored
                 && _entManager.TryGetComponent<AnchorableComponent>(owner, out var anchorable) && !xform.Anchored

@@ -14,7 +14,7 @@ wg-bench-dispatch-alert = { $title }. Open Dispatch in the Bench app.
 wg-bench-dispatch-clear = No active calls.
 wg-bench-dispatch-fix = Last signal ({ $x }, { $y }) m
 wg-bench-dispatch-taken = Response assigned
-wg-bench-dispatch-take = Accept response
+wg-bench-dispatch-take = Accept Response (Player Opposition)
 wg-bench-dispatch-accepted = Response accepted. Open Contracts for objectives.
 wg-bench-priority = Judges only for { $seconds } s.
 

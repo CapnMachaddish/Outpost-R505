@@ -35,6 +35,7 @@ public sealed partial class WGContractSystem
         SubscribeLocalEvent<WGHollowLedgerComponent, GetVerbsEvent<AlternativeVerb>>(OnCrewSignatures);
         SubscribeLocalEvent<WGHollowContactComponent, TraderActionEvent>(OnContact);
         SubscribeLocalEvent<WGHollowVendorComponent, MapInitEvent>(OnVendorInit, after: [typeof(StoreSystem)]);
+        InitializeFence();
         SubscribeLocalEvent<WGTradeSaleEvent>(OnFreightFenced);
         SubscribeLocalEvent<WGContractHolderRenamedEvent>(OnSignerRenamed);
     }
@@ -137,6 +138,11 @@ public sealed partial class WGContractSystem
         var gain = Gain(proto.Tier, RankOf(Standing(who, Fixer)), 0, out _);
         gain = (int) MathF.Round(gain * (1f + Table.StreakStep * Math.Min(Streak(who, Fixer), Table.StreakSteps)));
         view.Briefing += "\n" + Loc.GetString("wg-hollow-estimate", ("share", share), ("points", gain), ("heat", CrimeHeat(job, proto)));
+        if (!view.JoinCrew && job.DeadDrop is { } chute && DropOpen(chute))
+        {
+            view.Briefing += "\n" + DropDirections(chute) + " " + Loc.GetString(proto.Objective is WGContractFence
+                ? "wg-hollow-drop-freight" : "wg-hollow-drop-evidence");
+        }
         if (job.Signatures is { } signed)
             view.Briefing += "\n" + Loc.GetString("wg-hollow-roster",
                 ("names", string.Join(", ", signed.Select(h => ShownName(h.Character)))), ("open", RecruitmentOpen(job)));
@@ -166,6 +172,8 @@ public sealed partial class WGContractSystem
             return false;
 
         RecordWantedSigner(job, who, mob);
+        if (Opponent(job)?.Status == WGContractStatus.Active)
+            Tell(who, Loc.GetString("wg-hollow-contested"));
         _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(mob):player} signed on to contract #{job.Id}");
         Tell(who, Loc.GetString("wg-hollow-signed", ("title", Title(job))));
         _dirty = true;
@@ -189,19 +197,22 @@ public sealed partial class WGContractSystem
     /// <summary>The fence pays and heats the seller immediately, even if they never finish a job.</summary>
     private void OnFreightFenced(WGTradeSaleEvent sale)
     {
-        if (!_market.IsSealedOnly(sale.Chute) || !TryComp<WGTradeOriginComponent>(sale.Crate, out var origin)
+        if (!TryComp<WGTradeOriginComponent>(sale.Crate, out var origin)
             || origin.Run == null)
             return;
 
-        WGContract? job = null;
-        if (HolderOf(sale.Seller) is { } who)
-        {
-            job = _contracts.Values.FirstOrDefault(c => c.Status == WGContractStatus.Active
-                && c.Signatures?.Contains(who) == true && _proto.Index(c.Prototype).Objective is WGContractFence
-                && (c.Shipment == null || c.Shipment.Contains(sale.Crate)));
-            if (job != null && !job.Fenced.TryAdd(sale.Crate, who))
-                return;
-        }
+        var who = HolderOf(sale.Seller);
+        var job = who is { } signer ? FreightJob(signer, sale.Crate) : null;
+        if (!AtFence(sale.Chute, job))
+            return;
+        RecordFenceSale(sale, job, who);
+    }
+
+    /// <summary>Both kinds of freight add heat. Only a paid advance reduces the remaining fee.</summary>
+    private void RecordFenceSale(WGTradeSaleEvent sale, WGContract? job, WGContractHolder? who)
+    {
+        if (job != null && !job.Fenced.TryAdd(sale.Crate, who!.Value))
+            return;
 
         _heat.Sold(sale.Seller, sale.Chute, sale.Grid, FenceHeat, "wg-hollow-freight",
             ("wg-hollow-fenced", "wg-hollow-fence-warrant"), sale.Amount, sale.Ship);

@@ -1,4 +1,5 @@
 using Content.Server._WG.CargoSales;
+using Content.Server.Chat.Managers;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared._Mono.Ships.Components;
 using Content.Shared._NF.Shipyard.Components;
@@ -38,6 +39,7 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private IChatManager _chat = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -112,9 +114,9 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
                 _ when record.Heat > free * Near => "wg-narcotics-buyer-sold-near",
                 _ => "wg-narcotics-buyer-sold-cold",
             });
+        if (Tip(seller, buyer, grid, record, tier, goods, carrier) is { } tip && TryComp<ActorComponent>(seller, out var actor))
+            _chat.DispatchServerMessage(actor.PlayerSession, Loc.GetString("wg-hollow-tipped", ("tip", tip)), suppressLog: true);
         _popup.PopupEntity(notice, buyer, seller, PopupType.Medium);
-
-        Tip(seller, buyer, grid, record, tier, goods, carrier);
         return tier;
     }
 
@@ -150,6 +152,20 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     public double Heat(EntityUid seller)
     {
         return _sellers.TryGetValue(Key(seller), out var record) ? Cooled(record) : 0;
+    }
+
+    /// <summary>Only the seller sees their current heat and any outstanding Customs warrant.</summary>
+    public string CustomsStatus(EntityUid seller)
+    {
+        var heat = Heat(seller);
+        var rate = _cfg.GetCVar(WGNarcoticsCVars.HeatCooling);
+        var cooling = heat > 0 && rate > 0
+            ? Loc.GetString("wg-hollow-cooling", ("minutes", (int) Math.Ceiling(heat / rate / 60)))
+            : string.Empty;
+        var wanted = _sellers.TryGetValue(Key(seller), out var record) && record.Wanted == seller
+            && record.CustomsContract is { } id && Warrant(seller)?.ContractId == id;
+        return Loc.GetString("wg-hollow-customs", ("heat", (int) Math.Ceiling(heat)),
+            ("hot", (int) _cfg.GetCVar(WGNarcoticsCVars.HeatHot)), ("cooling", cooling), ("wanted", wanted));
     }
 
     /// <summary>What a buyer pays this seller now for goods of some street value.</summary>
@@ -237,13 +253,13 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
     }
 
     /// <summary>Tells security of a sale, unless they heard of this seller within the cooldown and the seller is no hotter.</summary>
-    private void Tip(EntityUid seller, EntityUid console, EntityUid grid, Seller record, WGNarcoticHeatTier tier,
+    private string? Tip(EntityUid seller, EntityUid console, EntityUid grid, Seller record, WGNarcoticHeatTier tier,
         LocId? goods, EntityUid? carrier)
     {
         var now = _timing.CurTime;
         var cooldown = TimeSpan.FromSeconds(_cfg.GetCVar(WGNarcoticsCVars.TipCooldown));
         if (record.Told is { } told && now < told + cooldown && tier <= record.ToldTier)
-            return;
+            return null;
 
         record.Told = now;
         record.ToldTier = tier;
@@ -257,6 +273,7 @@ public sealed partial class WGNarcoticHeatSystem : EntitySystem
         }
 
         QueueDel(relay);
+        return line;
     }
 
     /// <summary>The model of the ship the seller's player owns, the nearest to the console if they own several.</summary>

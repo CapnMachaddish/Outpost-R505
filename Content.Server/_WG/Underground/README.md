@@ -16,9 +16,13 @@ Rook sells a skimmer for 5 TC at Trusted standing. A Vagrant activates it with a
 
 Both methods recheck the account before consuming the reader, raising Customs heat and creating a transferable token. The bank alerts the owner directly. A powered ATM's context menu starts a five-minute reversal.
 
-WGContractSystem.Blackwire reserves 20% of available character funds above 100,000, capped at 1,500,000 per account per shift. A balance of 7.6 million reaches the cap. Existing holds and account savings are excluded. One successful read per victim account per shift is allowed even if the hold is later released.
+WGContractSystem.Blackwire reserves 20% of available checking and account-wide savings combined above a single protected 100,000, capped at 2,000,000. It draws from checking above 100,000 before using savings. Both holds are fixed at extraction. V.NET commits both debits and the recipient credit together with one fee. One successful read per victim account per shift is allowed even if the hold is later released.
 
-WGContractSystem.BlackwireSettlement posts a Bench response with 15% base pay. Judges and the responder get a position rounded to 100 metres every 45 seconds, every 30 at 250,000 and every 15 at the 1,500,000 cap. The original crews cannot claim it. Hand delivery to Central, token loss, expiry at 15 minutes or reversal releases the hold. After two minutes another Vagrant can spend 15 seconds presenting the token to Rook. The shared V.NET transfer commits both balances and the 15% fee together. Server logs identify the original reader and final recipient.
+WGContractSystem.BlackwireSettlement posts a Bench response with 15% base pay. Judges and the responder get a position rounded to 100 metres every 45 seconds, every 30 at 250,000 and every 15 at the 2,000,000 cap. The original crews cannot claim it. Hand delivery to Central, token loss, expiry at 15 minutes or reversal releases the hold. After two minutes another Vagrant can spend 15 seconds presenting the token to Rook or the assigned chute. The shared V.NET transfer commits both balances and the 15% fee together. Server logs identify the original reader and final recipient.
+
+## Alternate drops
+
+WGContractSystem.DeadDrops rotates recovery, supply, freight and Blackwire handoffs across open cargo ports. Each job keeps one chute. Central, hidden markets, blockaded ports and exempt grids are excluded when choosing. Signers see the alternative in their briefing. Token holders examine the token in hand and use the chute's cash-out verb. The Grail still accepts deliveries.
 
 ## Private contracts
 
@@ -26,6 +30,7 @@ Rook has 22 templates. The seven circulating offers draw from 20 templates, incl
 
 - Rook uses the shared contract standing table, including rank pay, streaks and deposit waivers. New signers can take tiers 1 and 2. Tiers 3 to 5 open at 250, 750 and 1750. Public referrals cannot buy Rook standing. Each signer waits 20 minutes to repeat a template after completion, failure or abandonment. A voided job costs no standing, deposit or cooldown.
 - WGContractSystem.Underground handles signatures, settlement and the fence. Each template sets the heat added per signer. Top-tier hits can trigger a warrant on their own. Signers have one private slot each, separate from the public crew limit. The ledger offers a crew invitation until departure, progress or three minutes after acceptance. The lead receives any prize and 3-4, 5-6, 7-10, 11-14 or 18-22 TC by tier. Chute payments count against the fee and still feed the Reaver campaign.
+- Short shipment also takes storage crates sealed when a routed NPC hauler loads them. Opening the crate or changing its contents breaks the seal. A signer pulls the crate to the fence or assigned drop and uses the chute. Rook pays through the contract with no separate advance for storage crates.
 - Each sealed NPC crate sold at the fence adds 75,000 heat immediately, including sales outside a contract. Settlement deducts only the heat already charged to that signer on that job. Base heat by tier runs from 60-90k, 100-200k, 180-280k, 300-450k and 550-600k.
 - On tiers 3 through 5, each signer who is already hot with a live Customs warrant when signing earns 10% extra on their final cash share and 1, 2 or 3 personal TC respectively. Advances and deposits earn no bonus. The warrant is based on the share earned, including the bonus.
 - WGContractSystem.Contacts handles trader requests and personal reservations. WGHollowStandingCondition checks restricted listings at display and purchase. The night window inherits its catalogue from `VendingMachineSyndieContraband` (UndergroundVend). Listings costing 25 TC or more cycle in three groups every half hour, with two groups available at once. On map init, only this machine's listings gain standing requirements of 250, 750, 1750 and 3500 at base prices of 15, 25, 40 and 70 TC.
@@ -34,6 +39,8 @@ Rook has 22 templates. The seven circulating offers draw from 20 templates, incl
 WGContractSystem.Evidence checks witnesses and recorded ship hits. A quiet recovery, courier run or download against a named client incurs 25% less heat. Witnesses add 125,000, as do tier-five hits. Destroying a targeted freighter with combat credit adds 400,000. Identified work costs 25 standing per tier with the affected client. An absent signer keeps account heat even when there is no body for a warrant.
 
 Spare keys uses WGContractRecovery. Rook needs both marked MMC communications keys from the wreck. A responder can intercept either key and return it to Central. Ordinary radio keys do not count.
+
+The Contracts app and ledger summary show personal heat, time to cool and live Customs warrants. Sellers see the radio tip only when Customs sends one. Competing offers warn about player involvement, and both crews hear when a response is taken.
 
 WGContractSystem.Responses pairs Bench work with a live Rook job. The two sides use the same encounter, evidence or manifest. Winning closes the other assignment before settlement. Public offers and PDA tracking keep the criminal crew's identity private. Neither assignment permits attacking players outside the usual rules.
 
@@ -46,6 +53,7 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
 
 ### Server
 
+- [`Content.Server/_WG/Underground/MonoCoinsManager.Blackwire.cs`](MonoCoinsManager.Blackwire.cs)
 - [`Content.Server/_WG/Underground/WGBlackwireComponents.cs`](WGBlackwireComponents.cs)
 - [`Content.Server/_WG/Underground/WGHollowComponents.cs`](WGHollowComponents.cs)
 - [`Content.Server/_WG/Underground/WGHollowStandingCondition.cs`](WGHollowStandingCondition.cs)
@@ -75,7 +83,11 @@ Admins can use `contractlist` to inspect jobs and `contractpost WGContractHollow
 
 ## Non-modular edits
 
+- [`Content.Server/_Mono/MonoCoins/MonoCoinsManager.cs`](../../_Mono/MonoCoins/MonoCoinsManager.cs): exclude Blackwire holds from spendable savings
 - [`Content.Server/_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs`](../../_NF/Shipyard/Systems/ShipyardSystem.Consoles.cs): Rook requires standing even with a voucher
+- [`Content.Server/Database/ServerDbManager.cs`](../../Database/ServerDbManager.cs)
+  - serialize savings writes with Blackwire transfers
+  - order savings adjustments with Blackwire transfers
 - [`Resources/Locale/en-US/_Mono/job/department.ftl`](../../../Resources/Locale/en-US/_Mono/job/department.ftl): retire the Underground department description
 - [`Resources/Locale/en-US/_Mono/poi/stations.ftl`](../../../Resources/Locale/en-US/_Mono/poi/stations.ftl): replace the wanted-role notice with the cantina listing
 - [`Resources/Maps/_Mono/POI/underground.yml`](../../../Resources/Maps/_Mono/POI/underground.yml): Refit the southern cantina, private ledger and meeting rooms and remove faction spawns and locks.

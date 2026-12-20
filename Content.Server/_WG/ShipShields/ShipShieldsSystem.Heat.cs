@@ -26,6 +26,7 @@ namespace Content.Server._Crescent.ShipShields;
 // and cools anyway; a ship's own guns add it with every shot, with or without a shield.
 public sealed partial class ShipShieldsSystem
 {
+    [Dependency] private Content.Server._WG.Drones.WGDroneTargetSystem _wgDroneTargets = default!;
     [Dependency] private IComponentFactory _wgHeatFactory = default!;
 
     /// <summary>Shield damage of one shot of each projectile prototype.</summary>
@@ -464,6 +465,7 @@ public sealed partial class ShipShieldsSystem
         var transform = Transform(gun);
         if (!transform.Anchored || transform.GridUid is not { } grid || TerminatingOrDeleted(grid) || !HasWolfgateShipHeatRules(grid))
             return;
+        _wgDroneTargets.RecordActivity(grid);
         var hull = EnsureComp<WGShipHeatComponent>(grid);
         if (hull.FireHeat <= 0f)
             return;

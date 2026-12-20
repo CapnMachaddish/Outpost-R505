@@ -60,7 +60,10 @@ public sealed partial class BankSystem
             {
                 try
                 {
-                    _prefsManager.ApplyViperBalance(payment);
+                    if (payment.FromSavings)
+                        _coins.ReleaseSavings(payment.User, paid: true);
+                    else
+                        _prefsManager.ApplyViperBalance(payment);
                 }
                 catch (Exception e)
                 {
@@ -72,7 +75,7 @@ public sealed partial class BankSystem
             {
                 try
                 {
-                    if (!_playerManager.TryGetSessionById(payment.User, out var session)
+                    if (payment.FromSavings || !_playerManager.TryGetSessionById(payment.User, out var session)
                         || !_prefsManager.TryGetCachedPreferences(payment.User, out var prefs)
                         || prefs.SelectedCharacterIndex != payment.Slot)
                         continue;

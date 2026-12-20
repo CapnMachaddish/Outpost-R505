@@ -26,6 +26,7 @@ public sealed partial class WGCrewShipStatusSystem : EntitySystem
     [Dependency] private WGGridStasisSystem _stasis = default!;
     [Dependency] private Content.Server.Shuttles.Systems.DockingSystem _docking = default!;
 
+    [Dependency] private Content.Server._WG.Drones.WGDroneTargetSystem _droneTargets = default!;
     private readonly HashSet<EntityUid> _boarded = new();
 
     /// <summary>How long a condition must hold without a break before it counts.</summary>
@@ -347,8 +348,8 @@ public sealed partial class WGCrewShipStatusSystem : EntitySystem
         _watch.UnionWith(_peakTiles.Keys);
         _watch.UnionWith(_armed);
         _watch.UnionWith(_crewed);
-        if (_watch.Count > 0)
-            SurveyThisTick();
+        SurveyThisTick();
+        _droneTargets.ObserveCrew(_crewedNow);
         foreach (var grid in _watch)
         {
             if (TerminatingOrDeleted(grid))

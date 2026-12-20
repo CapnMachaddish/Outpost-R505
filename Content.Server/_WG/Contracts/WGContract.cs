@@ -34,6 +34,9 @@ public sealed class WGContract
     /// <summary>Delivery station; null for the board.</summary>
     public EntityUid? Destination;
 
+    /// <summary>Optional private handoff assigned at signing.</summary>
+    internal WGDeadDrop? DeadDrop;
+
     /// <summary>Packages to carry.</summary>
     public int Count = 1;
 

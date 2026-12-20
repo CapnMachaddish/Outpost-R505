@@ -9,6 +9,7 @@ using Content.Client._WG.Contracts;
 using Content.IntegrationTests.Tests._WG.Contracts;
 using Content.IntegrationTests.Tests._WG.TradeGoods;
 using Content.Server._WG.Contracts;
+using Content.Server._WG.Encounters;
 using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server.Store.Systems;
@@ -17,6 +18,7 @@ using Content.Server._WG.TradeGoods;
 using Content.Server._WG.TradeGoods.Systems;
 using Content.Server._WG.Traders;
 using Content.Server._WG.WolfChem.Narcotics;
+using Content.Server.Storage.Components;
 using Content.Server.Stack;
 using Content.Server.Station.Systems;
 using Content.Shared._WG.Contracts;
@@ -28,6 +30,11 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Contraband;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Verbs;
 using Content.Shared.Stacks;
 using Content.Shared.Store;
 using Content.Shared.Store.Components;
@@ -103,6 +110,173 @@ public sealed class HollowTest
             });
         }
         await client.WaitPost(window.Close);
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Report 2589. Exercise the hauler load and two-handed chute interactions, including the payout delay.</summary>
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    public async Task ShortShipmentAtTheGrail(bool storage, bool alternate)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var em = server.EntMan;
+        var contracts = em.System<WGContractSystem>();
+        var hands = em.System<SharedHandsSystem>();
+        var interaction = em.System<SharedInteractionSystem>();
+        WGContract job = default!;
+        EntityUid user = default, chute = default, run = default, hauler = default, grail = default;
+        EntityCoordinates at = default;
+        var reward = 0;
+        var pulling = em.System<PullingSystem>();
+        var lockers = em.System<SharedEntityStorageSystem>();
+        var sealedCrate = EntityUid.Invalid;
+        EntityUid[] contents = Array.Empty<EntityUid>();
+        Verb? TurnIn() => em.System<SharedVerbSystem>().GetLocalVerbs(chute, user, typeof(AlternativeVerb))
+            .SingleOrDefault(v => v.Text.Contains("Short shipment"));
+
+        EntityUid Load(string prototype)
+        {
+            var crate = em.SpawnAttachedTo(prototype, new EntityCoordinates(hauler, 0.5f, 0.5f));
+            var loaded = new WGEncounterCargoLoadedEvent(run, hauler, crate);
+            em.EventBus.RaiseEvent(EventSource.Local, ref loaded);
+            em.System<SharedTransformSystem>().SetCoordinates(crate, at);
+            return crate;
+        }
+
+        void Offer(EntityUid crate)
+        {
+            hands.PickupOrDrop(user, crate);
+            Assert.That(hands.IsHolding(user, crate), Is.True);
+            Assert.That(interaction.InteractUsing(user, hands.GetActiveItem(user)!.Value, chute,
+                em.GetComponent<TransformComponent>(chute).Coordinates, false, false), Is.True);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            var central = ContractFlowTest.Largest(server, ContractFlowTest.Station(server, map, Vector2.Zero, "Frontier"));
+            grail = ContractFlowTest.Largest(server, ContractFlowTest.Station(server, map, new Vector2(19000, 0), "Underground"));
+            em.SpawnAttachedTo("WGContractBoard", new EntityCoordinates(central, 3.5f, 2.5f));
+            hauler = TradeTestWorld.Grid(em, map, new Vector2(4000, 0), "Test hauler", 2);
+            run = em.Spawn();
+            em.AddComponent<WGEncounterComponent>(run).Stops.Add(central);
+            at = new EntityCoordinates(grail, 2.5f, 2.5f);
+            var board = em.SpawnAttachedTo("WGContractBoardHollow", new EntityCoordinates(grail, 1.5f, 2.5f));
+            chute = em.SpawnAttachedTo(TradeTestWorld.Fence, new EntityCoordinates(grail, 3.5f, 2.5f));
+            user = em.SpawnAttachedTo("MobHuman", at);
+            var minds = em.System<SharedMindSystem>();
+            var mind = minds.CreateMind(pair.Player!.UserId, "Courier");
+            minds.TransferTo(mind.Owner, user);
+            em.System<SharedRoleSystem>().MindAddJobRole(mind.Owner, silent: true, jobPrototype: SharedGameTicker.FallbackOverflowJob);
+            if (alternate)
+                TradeTestWorld.MarketChute(em, map);
+            job = contracts.PostOffer("WGContractHollowManifest")!;
+            Assert.That(contracts.ForceAccept(user, job.Id, board), Is.True);
+            reward = job.Reward;
+
+            if (storage)
+            {
+                var local = em.SpawnAttachedTo("CrateMaterialSteel", at);
+                Assert.That(pulling.TryStartPull(user, local), Is.True);
+                Assert.That(TurnIn(), Is.Null, "A local crate has no hauler seal.");
+                Assert.That(pulling.TryStopPull(local, em.GetComponent<PullableComponent>(local)), Is.True);
+                em.DeleteEntity(local);
+            }
+            else
+            {
+                var unsealed = em.SpawnAttachedTo("TradeGoodFabric", at);
+                Offer(unsealed);
+                Assert.That(job.Delivered, Is.Zero);
+                Assert.That(hands.TryDrop(user, unsealed), Is.True);
+                em.DeleteEntity(unsealed);
+            }
+        });
+
+        // Dropping a two-handed item or releasing a pull frees the virtual hand on the next tick.
+        await pair.RunTicksSync(3);
+        if (storage)
+        {
+            await server.WaitAssertion(() =>
+            {
+                var opened = Load("CrateMaterialSteel");
+                Assert.That(pulling.TryStartPull(user, opened), Is.True);
+                var stale = TurnIn();
+                Assert.That(stale, Is.Not.Null);
+                lockers.OpenStorage(opened);
+                var transform = em.System<SharedTransformSystem>();
+                transform.SetCoordinates(opened, new EntityCoordinates(grail, 4.5f, 4.5f));
+                lockers.CloseStorage(opened);
+                transform.SetCoordinates(opened, at);
+                stale!.Act!();
+                Assert.That(TurnIn(), Is.Null, "Reclosing must not restore a broken seal.");
+                Assert.That(job.Delivered, Is.Zero);
+                Assert.That(pulling.TryStopPull(opened, em.GetComponent<PullableComponent>(opened)), Is.True);
+                em.DeleteEntity(opened);
+            });
+            await pair.RunTicksSync(3);
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            if (storage)
+            {
+                sealedCrate = Load("CrateMaterialPlastic");
+                contents = em.GetComponent<EntityStorageComponent>(sealedCrate).Contents.ContainedEntities.ToArray();
+                Assert.That(contents, Is.Not.Empty);
+                Assert.That(pulling.TryStartPull(user, sealedCrate), Is.True);
+                var submit = TurnIn();
+                Assert.That(submit, Is.Not.Null);
+                submit!.Act!();
+                submit.Act!();
+            }
+            else
+                Offer(Load("TradeGoodFabric"));
+            Assert.That(job.Delivered, Is.EqualTo(1));
+        });
+
+        await pair.RunTicksSync(30);
+        await server.WaitAssertion(() =>
+        {
+            if (storage)
+            {
+                Assert.That(em.Deleted(sealedCrate), Is.True);
+                Assert.That(contents.All(i => em.Deleted(i)), Is.True, "Turn-in must consume the contents.");
+                if (alternate)
+                {
+                    chute = job.DeadDrop!.Value.Chute;
+                    at = map.GridCoords;
+                    em.System<SharedTransformSystem>().SetCoordinates(user, at);
+                }
+                var other = Load("WGCrateLotTools");
+                Assert.That(pulling.TryStartPull(user, other), Is.True);
+                if (alternate)
+                    TurnIn()!.Act!();
+                else
+                    Assert.That(interaction.InteractUsing(user, hands.EnumerateHeld(user).Single(), chute,
+                        em.GetComponent<TransformComponent>(chute).Coordinates, false, false), Is.True);
+            }
+            else
+            {
+                var supplies = Load("TradeGoodSupplies");
+                Assert.That(pulling.TryStartPull(user, supplies), Is.True);
+                Assert.That(interaction.InteractUsing(user, hands.EnumerateHeld(user).Single(), chute,
+                    em.GetComponent<TransformComponent>(chute).Coordinates, false, false), Is.True);
+            }
+            Assert.That(job.Status, Is.EqualTo(WGContractStatus.Completed));
+        });
+        await pair.RunTicksSync(30);
+        await server.WaitAssertion(() =>
+        {
+            var advance = TradeTestHelpers.CashOnMap(em, map.MapId);
+            if (storage)
+                Assert.That(advance, Is.Zero);
+            else
+                Assert.That(advance, Is.Positive);
+            Assert.That(job.Reward + advance, Is.EqualTo(reward));
+        });
+        await PoolManager.WaitUntil(server, () => contracts.SavesComplete);
         await pair.CleanReturnAsync();
     }
 
@@ -273,15 +447,23 @@ public sealed class HollowTest
             var listing = contracts.View(premium);
             Assert.That(listing.Location, Does.Contain("NPC").And.Not.Contain("sector radar"));
             Assert.That(listing.Credits, Does.Contain("22 TC").And.Contain("lead only"));
-            Assert.That(listing.Briefing, Does.Contain("High heat"));
+            Assert.That(listing.Briefing, Does.Contain("High heat").And.Contain("Other players"));
+            Assert.That(contracts.State(lead, pda: true).Customs, Does.Contain("Heat").And.Contain("Clear in"));
+            Assert.That(contracts.State(lead, "Hollow", at: board).Customs, Does.Contain("warrant none"));
+            Assert.That(contracts.State(lead).Customs, Is.Null);
             Assert.That(contracts.Locked(first, premium, lead), Is.Not.Null);
             contracts.GrantStanding(first, "WGContractorHollow", 1699);
             Assert.That(contracts.Locked(first, premium, lead), Is.Not.Null);
             contracts.GrantStanding(first, "WGContractorHollow", 1);
             Assert.That(contracts.Locked(first, premium, lead), Is.Null);
+            var firstDrop = TradeTestWorld.MarketChute(em, map);
+            var (_, secondDrop) = TradeTestWorld.Station(em, map, new Vector2(2200, 0), "Alternate");
             var freight = contracts.PostOffer("WGContractHollowManifest")!;
             Assert.That(contracts.ForceAccept(lead, freight.Id, board), Is.True);
             var chute = em.SpawnAttachedTo("WGCargoChuteUnderground", new EntityCoordinates(hollow, 0.5f, 0.5f));
+            Assert.That(freight.DeadDrop?.Chute, Is.AnyOf(firstDrop, secondDrop));
+            Assert.That(contracts.State(lead, pda: true).Active.Single(v => v.Id == freight.Id).Briefing,
+                Does.Contain("Alternate drop"));
             var price = freight.Reward;
             var crate = em.SpawnAttachedTo(null, map.GridCoords);
             void Sale(EntityUid item, EntityUid seller)
@@ -301,7 +483,9 @@ public sealed class HollowTest
             Assert.That(heat.Heat(lead), Is.EqualTo(before + 75_000).Within(0.001));
             var other = em.SpawnAttachedTo(null, map.GridCoords);
             em.EnsureComponent<WGTradeOriginComponent>(other).Run = "test";
-            Sale(other, lead);
+            var alternate = freight.DeadDrop!.Value.Chute;
+            var alternateGrid = em.GetComponent<TransformComponent>(alternate).GridUid!.Value;
+            em.EventBus.RaiseEvent(EventSource.Local, new WGTradeSaleEvent(alternateGrid, alternate, "test", 5000, lead, null, other));
             Assert.That(freight.Status, Is.EqualTo(WGContractStatus.Completed));
             Assert.That(freight.Reward, Is.EqualTo(price - 10000));
             Assert.That(heat.Heat(lead), Is.EqualTo(before + 180_000).Within(0.001), "Fence heat counted twice");
@@ -311,6 +495,7 @@ public sealed class HollowTest
             // Ordinary freight work leaves room below the warrant line.
             var ring = contracts.PostOffer("WGContractHollowFreightRing")!;
             Assert.That(contracts.ForceAccept(lead, ring.Id, board), Is.True);
+            Assert.That(ring.DeadDrop?.Chute, Is.EqualTo(alternate == firstDrop ? secondDrop : firstDrop));
             for (var i = 0; i < ring.Count; i++)
             {
                 var shipment = em.SpawnAttachedTo(null, map.GridCoords);
@@ -342,7 +527,10 @@ public sealed class HollowTest
             var defense = contracts.Get(transit.Opponent!.Value)!;
             Assert.That(defense.Prototype.Id, Is.EqualTo("WGContractGrailFreight"));
             Assert.That(contracts.Locked(first, defense, lead), Is.Not.Null);
+            Assert.That(contracts.View(transit).Briefing, Does.Contain("posted a response"));
+            Assert.That(contracts.View(defense).Briefing, Does.Contain("another player crew").And.Not.Contain("Alternate drop"));
             Assert.That(contracts.ForceAccept(partner, defense.Id, board), Is.True);
+            Assert.That(contracts.View(transit).Briefing, Does.Contain("has taken the opposing assignment"));
             Sale(wrongRun, lead);
             Assert.That(heat.Warrant(lead)?.Description, Does.Contain("stolen freight"));
             Assert.That(transit.Delivered, Is.Zero, "A different run cannot fulfil this order");
@@ -675,7 +863,8 @@ public sealed class HollowTest
         {
             Assert.That(keys.Delivered, Is.EqualTo(1));
             Assert.That(keys.Status, Is.EqualTo(WGContractStatus.Active));
-            transform.SetCoordinates(keys.Items[1], drop);
+            Assert.That(keys.DeadDrop, Is.Not.Null);
+            transform.SetCoordinates(keys.Items[1], em.GetComponent<TransformComponent>(keys.DeadDrop!.Value.Chute).Coordinates);
         });
         await pair.RunTicksSync(100);
         await server.WaitAssertion(() =>

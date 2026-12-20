@@ -100,15 +100,18 @@ public sealed partial class WGContractSystem
         Complete(job);
     }
 
-    private bool AtRook(EntityUid rook, EntityUid mob, EntityUid token) =>
-        HasComp<WGHollowContactComponent>(rook) && StationOf("Underground") is { } home && OnStation(rook, home)
-        && OnStation(mob, home) && _interaction.InRangeUnobstructed(mob, rook, 2.5f, popup: false)
-        && _hands.GetActiveItem(mob) == token && IsIndependent(mob);
+    /// <summary>Validate the same token, user and contact at both ends of the presentation.</summary>
+    private bool AtCashOut(EntityUid contact, EntityUid mob, Wire wire) =>
+        !TerminatingOrDeleted(contact) && _hands.GetActiveItem(mob) == wire.Token && IsIndependent(mob)
+        && _interaction.InRangeUnobstructed(mob, contact, 2.5f, popup: false)
+        && (wire.Drop is { } drop && drop.Chute == contact && AtDeadDrop(mob, drop)
+            || HasComp<WGHollowContactComponent>(contact) && StationOf("Underground") is { } home
+                && OnStation(contact, home) && OnStation(mob, home));
 
-    private void StartLaundering(EntityUid rook, EntityUid mob, WGContractHolder who)
+    private void StartLaundering(EntityUid contact, EntityUid mob, WGContractHolder who)
     {
         if (_hands.GetActiveItem(mob) is not { } token || !_wires.TryGetValue(token, out var wire)
-            || !Live(wire) || who.User == wire.Owner.User || !AtRook(rook, mob, token))
+            || !Live(wire) || who.User == wire.Owner.User || !AtCashOut(contact, mob, wire))
         {
             Tell(who, Loc.GetString("wg-wire-invalid"));
             return;
@@ -120,7 +123,7 @@ public sealed partial class WGContractSystem
             return;
         }
 
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, mob, 15f, new WGLaunderDoAfterEvent(), token, rook, token)
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, mob, 15f, new WGLaunderDoAfterEvent(), token, contact, token)
         {
             NeedHand = true,
             BreakOnMove = true,
@@ -131,8 +134,8 @@ public sealed partial class WGContractSystem
 
     private void OnLaunder(Entity<WGBlackwireTokenComponent> ent, ref WGLaunderDoAfterEvent args)
     {
-        if (args.Handled || args.Cancelled || args.Target is not { } rook || !AtRook(rook, args.User, ent.Owner)
-            || !_wires.TryGetValue(ent.Owner, out var wire) || !Live(wire) || _timing.CurTime < wire.Ready
+        if (args.Handled || args.Cancelled || args.Target is not { } contact
+            || !_wires.TryGetValue(ent.Owner, out var wire) || !Live(wire) || !AtCashOut(contact, args.User, wire) || _timing.CurTime < wire.Ready
             || HolderOf(args.User) is not { } receiver || receiver.User == wire.Owner.User)
             return;
 
@@ -140,14 +143,14 @@ public sealed partial class WGContractSystem
         var net = wire.Amount - wire.Fee;
         if (!Account(args.User, receiver, out var slot, out var balance, out var persistent)
             || persistent != wire.Persistent || balance > int.MaxValue - net
-            || _bank.ViperPaymentPending(wire.Owner.User))
+            || _bank.ViperPaymentPending(wire.Owner.User) || _coins.SavingsHold(wire.Owner.User) != wire.Hold.Savings)
         {
             Tell(receiver, Loc.GetString("wg-wire-bank"));
             return;
         }
 
         int? expected = null;
-        if (_prefs.TryGetCachedPreferences(wire.Owner.User, out var prefs)
+        if (wire.Hold.Checking > 0 && _prefs.TryGetCachedPreferences(wire.Owner.User, out var prefs)
             && prefs.Characters.GetValueOrDefault(wire.Slot) is HumanoidCharacterProfile profile)
         {
             expected = profile.BankBalance;
@@ -157,24 +160,37 @@ public sealed partial class WGContractSystem
                 return;
             }
         }
-        else if (!persistent)
+        else if (wire.Hold.Checking > 0 && !persistent)
         {
             Tell(receiver, Loc.GetString("wg-wire-bank"));
             return;
         }
 
         wire.Saving = true;
-        var debit = new WGVgPayment(wire.Owner.User, wire.Slot, -wire.Amount, expected) { Fee = wire.Fee };
         var credit = new WGVgPayment(receiver.User, slot, net, balance);
-        _ = SettleWire(wire, receiver, debit, credit);
+        _ = SettleWire(wire, receiver, expected, credit);
     }
 
     /// <summary>Keep the hold and reject repeat presentations until both balance changes commit together.</summary>
-    private async Task SettleWire(Wire wire, WGContractHolder receiver, WGVgPayment debit, WGVgPayment credit)
+    private async Task SettleWire(Wire wire, WGContractHolder receiver, int? expected, WGVgPayment credit)
     {
-        var paid = await _bank.PayVipers(new[] { debit, credit }, wire.Persistent);
+        var payments = new List<WGVgPayment>(3);
+        var (checking, savings) = wire.Hold;
+        // A fee must fit on its debit. Book the single fee on the larger leg, even for a one-credit split.
+        if (checking > 0)
+            payments.Add(new WGVgPayment(wire.Owner.User, wire.Slot, -checking, expected)
+                { Fee = checking >= savings ? wire.Fee : 0 });
+        if (savings > 0)
+            payments.Add(new WGVgPayment(wire.Owner.User, wire.Slot, -savings, null)
+                { FromSavings = true, Fee = savings > checking ? wire.Fee : 0 });
+        payments.Add(credit);
+        var paid = await _bank.PayVipers(payments.ToArray(), wire.Persistent);
         if (!_wires.TryGetValue(wire.Token, out var active) || active != wire)
+        {
+            if (wire.Hold.Savings > 0 && !paid)
+                _coins.ReleaseSavings(wire.Owner.User, paid: false);
             return;
+        }
 
         wire.Saving = false;
         if (!paid)
@@ -194,7 +210,10 @@ public sealed partial class WGContractSystem
         if (!_wires.Remove(wire.Token))
             return;
 
-        _bank.ChangeViperHold(wire.Owner.User, wire.Slot, -wire.Amount);
+        if (wire.Hold.Checking > 0)
+            _bank.ChangeViperHold(wire.Owner.User, wire.Slot, -wire.Hold.Checking);
+        if (wire.Hold.Savings > 0 && !paid)
+            _coins.ReleaseSavings(wire.Owner.User, paid: false);
         if (!TerminatingOrDeleted(wire.Token))
             QueueDel(wire.Token);
         if (!recovered && wire.Job is { } job && Get(job.Id) == job)

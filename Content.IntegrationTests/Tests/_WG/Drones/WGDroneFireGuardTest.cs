@@ -2,6 +2,10 @@
 using System;
 using System.Numerics;
 using Content.Server._WG.Drones;
+using Content.Server._Mono.Drone.Components;
+using Content.Server.Physics.Controllers;
+using Content.Shared._Mono.Ships.Components;
+using Robust.Shared.Timing;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Shared._Mono.Company;
 using Content.Shared.Shuttles.Components;
@@ -18,6 +22,39 @@ namespace Content.IntegrationTests.Tests._WG.Drones;
 [TestFixture]
 public sealed class WGDroneFireGuardTest
 {
+    [Test]
+    public async Task WildDroneDropsAnUnattendedShip()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var targets = em.System<WGDroneTargetSystem>();
+        var ship = map.Grid.Owner;
+        EntityUid attacker = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            attacker = em.SpawnAttachedTo(null, map.GridCoords);
+            em.EnsureComponent<VesselComponent>(ship).VesselId = "Bluefin";
+            Assert.That(targets.Ignore(attacker, ship), Is.False);
+            em.EnsureComponent<HostileDroneGridComponent>(attacker);
+            Assert.That(targets.Ignore(attacker, null), Is.False);
+            Assert.That(targets.Ignore(attacker, ship), Is.True);
+            targets.ObserveCrew(new() { ship });
+            Assert.That(targets.Ignore(attacker, ship), Is.False);
+            targets.ObserveCrew(new());
+            Assert.That(targets.Ignore(attacker, ship), Is.False, "Boarding grace");
+        });
+        var rate = pair.Server.ResolveDependency<IGameTiming>().TickRate;
+        await pair.RunTicksSync(rate * 31);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(targets.Ignore(attacker, ship), Is.True);
+            em.EnsureComponent<PilotedShuttleComponent>(ship).ActiveSources = 1;
+            Assert.That(targets.Ignore(attacker, ship), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task DroneSparesItsCarrierAndFaction()
     {

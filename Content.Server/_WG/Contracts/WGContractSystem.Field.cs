@@ -104,6 +104,8 @@ public sealed partial class WGContractSystem
     private bool AtTurnIn(EntityUid item, WGContract contract)
     {
         var outpost = Objective(contract) is WGContractSupply { Outpost: true } && contract.TurnInGround != null;
+        if (contract.DeadDrop is { } chute && AtDeadDrop(item, chute))
+            return true;
         if (!outpost && OnStation(item, contract.Destination))
             return true;
 

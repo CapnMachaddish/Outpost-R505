@@ -1,9 +1,9 @@
 ent-WGBlackwireSkimmer = Blackwire skimmer
     .desc = Activate with a stolen PDA and its matching ID in your other hand for a 30-second read. Or use on a fully cuffed person for 10 seconds, then keep the reader in hand for 30 seconds. A token costs you the reader and earns you a Customs warrant.
 ent-WGBlackwireToken = Blackwire token
-    .desc = Anyone carrying this token can be traced. Take it to Rook at the Filthy Grail for payment or turn it in on a Bench recovery contract.
+    .desc = Anyone carrying this token can be traced. Examine it in your active hand for an alternate drop, take it to Rook or turn it in on a Bench recovery contract.
 wg-wire-buy = Buy a Blackwire skimmer for 5 TC (Trusted).
-wg-wire-buy-reply = Hold the crystals out. One read, one token. A fifth of what they have over 100,000, up to a million and a half. Customs will know your name.
+wg-wire-buy-reply = Hold the crystals out. One read, one token. A fifth of checking and savings combined above 100,000, up to two million. Checking pays first. Customs will know your name.
 wg-wire-standing = Rook only sells skimmers to Trusted customers with at least 750 standing.
 wg-wire-cost = Hold at least 5 telecrystals in your active hand.
 wg-wire-redeem = Cash out a Blackwire token (15% fee).
@@ -15,8 +15,8 @@ wg-wire-processing = Scan captured. The Bench has your approximate location. You
 wg-wire-distress = Blackwire distress signal near ({$x}, {$y}). A restrained person's biometrics were just scanned. Intercept the skimmer before it produces a token.
 wg-wire-fraud = bank fraud
 wg-wire-warrant = Extracted a stolen banking token at {$place}.
-wg-wire-alert = Fraud alert! Your bank has placed a hold on {$amount} credits. No further Blackwire holds are possible this shift. Right-click a powered ATM and request a reversal. It takes five minutes, and the token can be cashed after two.
-wg-wire-taken = Reserved {$amount} credits. Rook pays {$net} after his fee. The token unlocks in two minutes and expires in fifteen. Judges and the responding crew can trace it.
+wg-wire-alert = Fraud alert! Your bank froze {$amount} credits ({$checking} from checking and {$savings} from savings). No further Blackwire holds are possible this shift. Right-click a powered ATM and request a reversal. It takes five minutes, and the token can be cashed after two.
+wg-wire-taken = Reserved {$amount} credits. Rook pays {$net} after his fee. The token unlocks in two minutes and expires in fifteen. Judges and the responding crew can trace it. Examine it in your active hand for alternate drop instructions.
 wg-wire-reverse = Request bank fraud reversal
 wg-wire-reversing = Reversal requested. The hold will clear in five minutes if the token is still unpaid.
 wg-wire-examine = Net value {$net} credits. Redemption opens in {$wait} s. Token expires in {$left} s.
@@ -29,6 +29,10 @@ wg-wire-released = The bank released the hold on {$amount} credits. Your balance
 wg-wire-recovery = Recover a stolen banking token
 wg-wire-case = Recover Blackwire token #{$id}
 wg-wire-token-number = Blackwire token #{$id}
-wg-wire-brief = The bank pays for recovery. Follow the last signal fix, seize the Blackwire token and bring it to Central in hand. Signals update every 15 to 45 seconds. Recovery grants no police powers. Judges handle arrests and fines.
+wg-wire-brief = You may face another player carrying the token. Normal escalation rules apply. The bank pays for recovery. Follow the last signal fix, seize the Blackwire token and bring it to Central in hand. Signals update every 15 to 45 seconds. Recovery grants no police powers. Judges handle arrests and fines.
 wg-wire-return = Return the original Blackwire token to {$home} in hand.
 wg-wire-closed = The banking token is no longer available for recovery.
+
+wg-wire-drop = Hold the token in your active hand and right-click the cargo chute to cash out. Stay close for 15 seconds.
+
+wg-wire-contested = Another player crew has accepted the recovery job and can track the token. Normal escalation rules apply.

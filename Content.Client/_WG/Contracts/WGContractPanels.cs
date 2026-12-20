@@ -315,6 +315,12 @@ public sealed partial class WGContractDetails : BoxContainer
         _body.AddChild(tiles);
         Gap(20);
 
+        if (state.Customs is { } customs)
+        {
+            _body.AddChild(WGContractTheme.Wrapped(customs, WGContractTheme.Amber, 12));
+            Gap(12);
+        }
+
         if (state.SaleDay is { } saleDay)
         {
             var sale = new WGContractCard(WGContractTheme.Teal.WithAlpha(0.08f), WGContractTheme.Teal.WithAlpha(0.02f), WGContractTheme.TealLine)

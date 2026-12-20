@@ -59,13 +59,13 @@ public sealed partial class MonoCoinsManager
             balance = await _db.GetMonoCoinsAsync(userId);
             _cachedBalance[userId] = balance;
         }
-        return balance;
+        return AvailableSavings(userId, balance); // WOLFGATE(Underground): exclude Blackwire holds from spendable savings
     }
 
     public long? GetMonoCoinsBalance(NetUserId userId)
     {
         _cachedBalance.TryGetValue(userId, out var balance);
-        return balance;
+        return AvailableSavings(userId, balance); // WOLFGATE(Underground): exclude Blackwire holds from spendable savings
     }
 
     /// <summary>

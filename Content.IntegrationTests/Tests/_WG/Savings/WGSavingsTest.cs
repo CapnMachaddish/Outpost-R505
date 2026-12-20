@@ -35,13 +35,17 @@ public sealed class WGSavingsTest
     [TestCase(0, 100, 500, false, 0, 100, TestName = "SavingsCantMoveMoreThanTheyHold")]
     [TestCase(1_000_000, 19_500_000, 600_000, true, 1_000_000, 19_500_000, TestName = "SavingsCantPassTheirMax")]
     [TestCase(1_000_000, 19_500_000, 500_000, true, 500_000, 20_000_000, TestName = "SavingsFillUpToTheirMax")]
-    public async Task Transfer(int bank, long savings, int amount, bool toSavings, int bankAfter, long savingsAfter)
+    [TestCase(1_000_000, 20_000_000, 1, true, 1_000_000, 20_000_000, 2_000_000, TestName = "BlackwireHoldCannotMakeRoomForDeposits")]
+    [TestCase(0, 1_000_000, 820_001, false, 0, 1_000_000, 180_000, TestName = "BlackwireHoldCannotBeWithdrawn")]
+    [TestCase(0, 1_000_000, 820_000, false, 820_000, 180_000, 180_000, TestName = "UnreservedSavingsCanBeWithdrawn")]
+    public async Task Transfer(int bank, long savings, int amount, bool toSavings, int bankAfter, long savingsAfter, int hold = 0)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var bench = await Bench.Create(pair, bank, savings);
         var server = pair.Server;
         var entMan = server.EntMan;
 
+        var coins = server.ResolveDependency<MonoCoinsManager>();
         var atm = EntityUid.Invalid;
         await server.WaitPost(() =>
         {
@@ -53,13 +57,16 @@ public sealed class WGSavingsTest
                 new PlayerSpawnCompleteEvent(bench.Body, pair.Player!, null, false, true, 0, EntityUid.Invalid, profile),
             });
 
+            if (hold > 0)
+                Assert.That(coins.ReserveSavings(bench.User, hold), Is.True);
+
             atm = entMan.SpawnAttachedTo("ComputerBankATM", bench.Coords);
             var message = new WGSavingsTransferMessage(amount, toSavings) { Actor = bench.Body, UiKey = BankATMMenuUiKey.ATM };
             entMan.EventBus.RaiseLocalEvent(atm, message);
         });
 
         // The transfer waits on the savings balance, so give it time to land.
-        for (var i = 0; i < 50 && (bench.Bank() != bankAfter || bench.Savings() != savingsAfter); i++)
+        for (var i = 0; i < 50 && (bench.Bank() != bankAfter || bench.Savings() != savingsAfter - hold); i++)
         {
             await pair.RunTicksSync(1);
         }
@@ -68,6 +75,12 @@ public sealed class WGSavingsTest
 
         await server.WaitAssertion(() =>
         {
+            if (hold > 0)
+            {
+                Assert.That(bench.Savings(), Is.EqualTo(savingsAfter - hold));
+                coins.ReleaseSavings(bench.User, paid: false);
+            }
+
             Assert.Multiple(() =>
             {
                 Assert.That(bench.Bank(), Is.EqualTo(bankAfter), "The bank holds the wrong amount.");

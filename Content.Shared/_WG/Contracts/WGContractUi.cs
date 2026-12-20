@@ -298,6 +298,9 @@ public sealed record WGContractStandingChange(int Points, string Reason);
 [Serializable, NetSerializable]
 public sealed class WGContractBoardState
 {
+    /// <summary>Private Customs report for the current reader.</summary>
+    public string? Customs;
+
     /// <summary>Unmapped crew invitations, separate from the filtered offers.</summary>
     public List<WGContractView> Invitations = new();
 
