@@ -1,6 +1,6 @@
 <Document>
 
-# Wound treatment
+# Wound Treatment
 
 For the difference between a faint, severe trauma and cardiac arrest, see [textlink="Health Bars and Crew Monitoring" link="WGWolfmedHealthBars"].
 
@@ -43,7 +43,7 @@ The analyzer names the tier and the time left at the top of the wounds tab, with
     <GuideEntityEmbed Entity="WGWolfmedNaloxonePen"/>
   </Box>
 
-## Biological tissue
+## Biological Tissue
 
 Every topical treats one kind of injury. Used on a part it cannot help, it refuses and says so - check the analyzer first.
 
@@ -80,7 +80,7 @@ Removing damage barely closes the wound underneath it, and a bleeding wound neve
     <GuideEntityEmbed Entity="WGWolfmedMakeshiftTourniquet"/>
   </Box>
 
-## Embedded objects
+## Embedded Objects
 
 A lodged round or a fragment blocks everything else: while one is in the part, the wound will not close and the bleeding will not stop. Select the part on the targeting doll and use a hemostat on the patient to pull one object out; repeat until the analyzer stops listing them.
 
@@ -90,13 +90,13 @@ Any sharp item - a knife, a scalpel, a glass shard - works as well, but takes lo
     <GuideEntityEmbed Entity="KitchenKnife"/>
   </Box>
 
-## Arterial bleeding
+## Arterial Bleeding
 
 An arterial bleed is the one bleed a dressing will not fix. Gauze slows it, buying minutes rather than solving anything, and it will not take the wound's severity no matter how much you use. Clotting drugs are no better: tranexamic acid halves it at most.
 
 On an arm, hand, leg or foot, put a tourniquet on first: that stops the flow outright while it is applied, and only then will sutures close the wound underneath. In the torso or the head there is nothing to tie around, so the patient goes straight to the table: the artery repair surgery clamps the vessel and then sutures it.
 
-## Severed tendons
+## Severed Tendons
 
 A severed tendon is mechanical damage, not an open wound, and no topical reaches it. Open the limb and run the tendon repair surgery.
   <Box>
@@ -104,7 +104,7 @@ A severed tendon is mechanical damage, not an open wound, and no topical reaches
     <GuideEntityEmbed Entity="Hemostat"/>
   </Box>
 
-## Blunt trauma
+## Blunt Trauma
 
 A bruise pack is the whole answer for an ordinary bruise and for a crush injury. The three complications a heavy hit leaves behind are not items at all.
 
@@ -231,7 +231,7 @@ A chassis tears the same way and is called a [bold]torn chassis[/bold]: the tors
     <GuideEntityEmbed Entity="Welder"/>
   </Box>
 
-## Mechanical repair
+## Mechanical Repair
 
 An IPC and a cybernetic limb are not treated, they are repaired. No medicine, topical or reagent reaches them at all; what does is a tool, and which tool depends on the finding.
 
@@ -258,7 +258,7 @@ A chassis cannot become infected, cannot go septic and cannot become necrotic. A
     <GuideEntityEmbed Entity="FireExtinguisher"/>
   </Box>
 
-## Death and revival
+## Death and Revival
 
 Damage totals no longer kill anybody with a body. Two things do: the heart stopping, and the brain running out of oxygen behind it.
 

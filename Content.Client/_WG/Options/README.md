@@ -64,6 +64,7 @@ narrowed to its text. Only named checkboxes, sliders and drop-downs have keys, s
 - [`Content.Client/_WG/Options/UI/Tabs/WGGraphicsTab.WolfWeather.cs`](UI/Tabs/WGGraphicsTab.WolfWeather.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGGraphicsTab.xaml`](UI/Tabs/WGGraphicsTab.xaml)
 - [`Content.Client/_WG/Options/UI/Tabs/WGGraphicsTab.xaml.cs`](UI/Tabs/WGGraphicsTab.xaml.cs)
+- [`Content.Client/_WG/Options/UI/Tabs/WGInterfaceTab.Guidebook.cs`](UI/Tabs/WGInterfaceTab.Guidebook.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGInterfaceTab.Screentips.cs`](UI/Tabs/WGInterfaceTab.Screentips.cs)
 - [`Content.Client/_WG/Options/UI/Tabs/WGInterfaceTab.xaml`](UI/Tabs/WGInterfaceTab.xaml)
 - [`Content.Client/_WG/Options/UI/Tabs/WGInterfaceTab.xaml.cs`](UI/Tabs/WGInterfaceTab.xaml.cs)

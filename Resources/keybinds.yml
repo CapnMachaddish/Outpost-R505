@@ -336,6 +336,11 @@ binds:
 - function: OpenGuidebook
   type: State
   key: NumpadNum0
+# WOLFGATE(Guidebook): guide for the hovered or held thing, beside F1 for admin help
+- function: WGGuideHelp
+  type: State
+  key: F1
+  mod1: Shift
 # WOLFGATE(SectorControl): sector map key
 - function: OpenSectorMap
   type: State

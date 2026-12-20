@@ -1346,7 +1346,6 @@ The [Fennec](https://github.com/DS-13-Dev-Team/DS13-1.0/pull/2247) came directly
 - [`Content.Server/Lathe/LatheSystem.cs`](../../Lathe/LatheSystem.cs): lets a print from Monolith-made stock mark its product unsellable
 - [`Content.Server/Materials/MaterialStorageSystem.cs`](../../Materials/MaterialStorageSystem.cs): Monolith-made material stays in the silo, or it would sell as sheets
 - [`Resources/Fonts/_DS13/`](../../../Resources/Fonts/_DS13/): DS13's Shage Marker-script font (CC-BY 3.0, BlueNexus) for the Monolith Tap's glyphs.
-- [`Resources/Prototypes/_NF/Guidebook/nf14.yml`](../../../Resources/Prototypes/_NF/Guidebook/nf14.yml): the Monolith, the Remade and how to end an outbreak
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml): the plasma cutter and the monolith tap flatpack
 
 <!-- WOLFGATE-GENERATED END -->

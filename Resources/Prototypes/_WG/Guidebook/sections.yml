@@ -1,0 +1,61 @@
+# Top-level sections of the guidebook's contents tree that no existing entry fits. Each lists its pages, which their
+# old parents comment out. Priority puts them after the rules (-2) and before Jobs (10).
+- type: guideEntry
+  id: WGGuideSectionCharacter
+  name: wg-guide-section-character
+  text: "/ServerInfo/_WG/Guidebook/Sections/Character.xml"
+  priority: 1
+  icon:
+    entity: Mirror
+  children:
+  - CharacterCreation
+  - YourFirstCharacter
+  - WGCharacterSize
+  - StartingGear
+  - Species
+
+- type: guideEntry
+  id: WGGuideSectionShips
+  name: wg-guide-section-ships
+  text: "/ServerInfo/_WG/Guidebook/Sections/Ships.xml"
+  priority: 2
+  icon:
+    entity: ComputerShuttle
+  children:
+  - Piloting
+  - Shipyard
+  - Hiring
+  - SectorTopology
+  - WGLatticeGuide
+  - GridClaimer
+
+- type: guideEntry
+  id: WGGuideSectionEarning
+  name: wg-guide-section-earning
+  text: "/ServerInfo/_WG/Guidebook/Sections/Earning.xml"
+  priority: 3
+  icon:
+    entity: SpaceCash1000
+  children:
+  - Bank
+  - SafetyDepositBox
+  - WGContracts
+  - CargoHauling
+  - Expeditions
+  - Economy
+
+- type: guideEntry
+  id: WGGuideSectionCombat
+  name: wg-guide-section-combat
+  text: "/ServerInfo/_WG/Guidebook/Sections/Combat.xml"
+  priority: 4
+  icon:
+    entity: WeaponPistolMk58
+  children:
+  - WeaponsSystems
+  - WGMeleeCombat
+  - ArmorExplanation
+  - WGModsuits
+  - Creatures
+  - WGRemadeGuide
+  - Defusal

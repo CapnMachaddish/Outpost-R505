@@ -9,10 +9,10 @@
     <GuideEntityEmbed Entity="APCBasic"/>
   </Box>
 
-  ## What it does
+  ## What It Does
   The LAPC takes power straight from [color=orange]High Voltage[/color] cable and feeds [color=green]Low Voltage[/color] cable, with no substation in between. It can supply [color=green]60 kW[/color] and add all of it at once, so a large machine switching on doesn't brown out the rest of the room, as long as everything on it together stays within that supply and the HV network has the power to feed it. It stores 150 kJ.
 
-  ## Building one
+  ## Building One
   Put [color=#a4885c]APC electronics[/color] into a machine frame instead of building a wall APC. The frame needs:
   - 6 capacitors
   - 5 LV cable and 5 HV cable

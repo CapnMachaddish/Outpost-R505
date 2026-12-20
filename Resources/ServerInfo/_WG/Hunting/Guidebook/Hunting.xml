@@ -9,7 +9,7 @@ Each world has its own game, and tracking it takes patience. A clean kill gives 
 <GuideEntityEmbed Entity="WGGameDirebear"/>
 </Box>
 
-## What's out there
+## What's Out There
 [bold]Prey[/bold] runs. Saiga, wild goats, badgers, raccoons and giant moles bolt the moment you get close, so creep up quietly or bring something with reach.
 
 [bold]Predators[/bold] hunt you right back. Wolves and hyenas run in packs, bobcats strike from cover, rous and mossbacks won't back down from a fight, and a direbear is best hunted with friends.
@@ -21,12 +21,12 @@ Each world has its own game, suited to its climate:
 - [bold]Ash fields[/bold]: rous, rodents of unusual size.
 - [bold]Shores[/bold]: mossbacks and raccoons.
 
-## A clean kill
+## A Clean Kill
 Butcher a carcass with a knife, as you would any animal. You'll get its meat, a pelt or hide, and usually some bones. Badgers, moles and direbears give a slab of fat as well.
 
 How it died matters. Bring it down cleanly, without battering it more than you need to, and you're told it was a clean kill. A clean kill gives finer meat, the animal's heart and liver, and from some animals a prized cut: a saiga backstrap, a goat shank, a bobcat loin or a direbear haunch. A messy kill spoils some of the meat and leaves little offal worth taking.
 
-## In the kitchen
+## In the Kitchen
 See [textlink="Cooking" link="WGCooking"] for the prep board and the hearth.
 - [bold]Game meat[/bold] fries or bakes into game steaks, or chops into mince for stews.
 - [bold]Tough meat[/bold] from goats, wolves and moles comes out chewy if you fry it. Bake it or stew it instead.
@@ -36,7 +36,7 @@ See [textlink="Cooking" link="WGCooking"] for the prep board and the hearth.
 
 Game steaks, prime steaks, jerky and dried fish all count as home cooking.
 
-## The racks
+## The Racks
 <Box>
 <GuideEntityEmbed Entity="WGHuntSmokingRack"/>
 <GuideEntityEmbed Entity="WGHuntTanningRack"/>

@@ -22,6 +22,6 @@ wg-prime-verse-announcement = All ships: the Prime is still standing. It has sun
 wg-prime-fallen-announcement = All ships: the Prime has been destroyed. Its corruption is dying. The {$freed} Remade still alive are cut loose, hurt and slower, and will waste away if they are not killed. Do not let them reach anyone.
 
 guide-entry-wg-remade = The Monolith and the Remade
-guide-entry-wg-remade-monolith = The Monolith and its Gifts
+guide-entry-wg-remade-monolith = The Monolith and Its Gifts
 guide-entry-wg-remade-fighting = Fighting the Remade
-guide-entry-wg-remade-ending = Ending an outbreak
+guide-entry-wg-remade-ending = Ending an Outbreak

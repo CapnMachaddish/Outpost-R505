@@ -4,22 +4,20 @@
   text: "/ServerInfo/_NF/Guidebook/NewFrontier14.xml"
   priority: -1
   children: # note: children may be in other files. When adding to this, update the priority of anything after.
-  - Bank
-  - SafetyDepositBox
-  - Hiring
-  - Piloting
-  - Survival # Moved out from Station and Shifts section (upstream file)
-  - SectorTopology
-  - Expeditions
-  - CargoHauling # TODO: separate this out along with salvage and mining into some NF_Cargo section
-  - WGContracts # WOLFGATE(Contracts): contract board guide
-  - Shipyard
-  - WeaponsSystems # mono
-  - WGMeleeCombat # WOLFGATE(MeleeCombat): melee combat guide
-  - Creatures # mono
+  # WOLFGATE(Guidebook) START: these pages sit in New Player and the guidebook's Wolfgate sections
+  # - Bank
+  # - SafetyDepositBox
+  # - Hiring
+  # - Piloting
+  # - Survival # Moved out from Station and Shifts section (upstream file)
+  # - SectorTopology
+  # - Expeditions
+  # - CargoHauling # TODO: separate this out along with salvage and mining into some NF_Cargo section
+  # - Shipyard
+  # - WeaponsSystems # mono
+  # - Creatures # mono
+  # WOLFGATE END
   - MonoMisc # mono
-  - WGRemadeGuide # WOLFGATE(Remade): the Monolith, the Remade and how to end an outbreak
-  - WGLatticeGuide # WOLFGATE(Lattice): the bands, Drift, exotic matter and the anchors
 
 - type: guideEntry
   id: Bank

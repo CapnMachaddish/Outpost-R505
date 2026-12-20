@@ -6,17 +6,17 @@ Liquids count too. Anything a recipe needs, like water or milk, can sit on the b
 
 The cards below show what goes in and what comes out. Ingredients marked "or similar" take any of a few close cousins.
 
-## From the prep board
+## From the Prep Board
 Home-cooked dishes put together on the board, then finished on the hearth.
 <WGRecipeEmbed Kind="Board"/>
 
-## In the pan
+## In the Pan
 <WGRecipeEmbed Kind="Pan"/>
 
-## In the oven
+## In the Oven
 <WGRecipeEmbed Kind="Oven"/>
 
-## On the chopping board
+## On the Chopping Board
 Use a knife on the prep board to open its window, then pick what to chop.
 <WGRecipeEmbed Kind="Chop"/>
 

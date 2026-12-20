@@ -1,0 +1,14 @@
+wg-guidebook-window-title = Guidebook
+wg-guidebook-back = Back
+wg-guidebook-back-tooltip = Go back to the last page you read.
+wg-guidebook-forward = Forward
+wg-guidebook-forward-tooltip = Go forward again after going back.
+wg-guidebook-home = Home
+wg-guidebook-home-tooltip = Open the guidebook's front page.
+wg-guidebook-search-placeholder = Search the guidebook
+wg-guidebook-filter-placeholder = Filter this page
+wg-guidebook-home-placeholder = Pick a page from the contents on the left.
+wg-guidebook-home-placeholder-new = New here? Open "New? Start Here!" first.
+wg-guidebook-breadcrumb-separator = ›
+wg-guidebook-page-missing = This page couldn't be loaded.
+wg-guidebook-toolbar-tooltip = { $name }. { $hint }

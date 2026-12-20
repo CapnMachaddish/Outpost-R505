@@ -3,7 +3,7 @@
   id: WGHomestead
   name: guide-entry-wg-homestead
   text: "/ServerInfo/_WG/Homestead/Guidebook/Homestead.xml"
-  priority: 4
+  priority: 11
   children:
   - WGCooking
   - WGRecipes

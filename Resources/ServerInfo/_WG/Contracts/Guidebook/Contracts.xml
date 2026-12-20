@@ -12,7 +12,7 @@
 
   The board opens on a chart of the sector: Kyphrus, its worlds, the Lattice bands and the stations, with each offer drawn where its work lies. The rail beside the chart filters offers by the kind of work, career, band, tier and contractor.
 
-  ## Signing a contract
+  ## Signing a Contract
 
   1. Open a board, or the [color=#5fc3e4]Contracts[/color] app on your PDA, and pick an offer. Each offer says who you are working for, and on behalf of which faction or company. It shows the reward, any deposit, the time allowed and exactly what is asked: the stations, the counts and the goods.
   2. Sign it. Any deposit comes out of your bank, and it is paid back with the reward. A contract signed from the PDA hands out its cargo at the nearest board that posts it. The cargo is left on the [color=#5fc3e4]contract pad[/color], the blue marking beside the board, or at the station named as the pickup. With no pad nearby, it goes on the nearest clear floor in front of the board.
@@ -33,7 +33,7 @@
 
   Some contracts are [color=#e0b050]crew work[/color]: bulk quotas, strip claims and infested hulks. They need a crew of a given size in the sector, and they pay for that whole crew, so each share beats a solo contract.
 
-  ## Kinds of work
+  ## Kinds of Work
 
   - [bold]Delivery[/bold]: sealed parcels, carried by hand. They count as delivered the moment you walk them aboard the destination station.
   - [bold]Hauling[/bold]: contract crates that need a hold or a lot of dragging. The same rule applies: get them aboard the destination station.
@@ -58,7 +58,7 @@
   - [bold]Construction[/bold]: collect prefab kits at the board and set each one down on the ground at the site. Each unfolds by itself into what it is: a beacon, a generator, a solar panel, a colony fab and more. What you build stays.
   - [bold]Outpost build[/bold]: six contracts in a row on one site, for the Colonial Development Office at Central or the USSP. Stake the claim, clear the ground, raise power and set up fabrication. Then hold the outpost while the fab core works, and commission it with a parcel of materials. It takes about two hours and pays roughly a million thalers in all, a share at every stage.
 
-  ## Bonuses, complications and stages
+  ## Bonuses, Complications and Stages
 
   - [bold]Bonuses[/bold]: some offers list optional bonuses, each paying a share more when met. They include finishing within a set time, bringing every crewmate home alive and delivering every parcel undamaged. Fragile parcels dent if they are thrown. The contract's page shows each bonus as open, met or lost.
   - [bold]Complications[/bold]: an offer marked "Complications possible" may change once you are under way. The drop-off may be an ambush, the target may have friends, a rival crew may come for the same salvage, or the wreck may be rigged. You are told when it happens, and it pays extra. After one, your next two contracts run without a complication.
@@ -66,7 +66,7 @@
   - [bold]Searches[/bold]: the hardest bounties give no waypoint at first. A circle on the chart shows where the target was last sighted, and each new sighting narrows it until the target is pinned down.
   - [bold]Stages[/bold]: some contracts run in stages, such as finding a raider's trail and then bringing it down. Each stage has its own waypoint and pays its share as it is done.
 
-  ## Risk tiers and standing
+  ## Risk Tiers and Standing
 
   Every contract has a risk tier from 1 to 5. Tiers 1 and 2 suit a civilian shuttle and are open to everyone. Higher tiers want a real hold, a gunboat or a crewed warship, and they need standing with whoever posts them.
 
@@ -88,7 +88,7 @@
 
   The board's Standing tab shows where you are with each contractor, what your rank gives you, what the next one adds and the latest changes this shift.
 
-  ## Runs, favours and newcomers
+  ## Runs, Favours and Newcomers
 
   Jobs in a row for the same contractor in one shift earn a little more standing each time. After three in a row, the contractor pays you its regular's rate. Failing or abandoning one of its jobs, or working against it, ends the run.
 
@@ -126,13 +126,13 @@
 
   New to the sector? The board's [bold]No ship needed[/bold] switch shows only work you can do on foot from where you are: errands across a station, pest control or jobs on the world you're on. An errand's label names the contract pad it goes to. Examine the cargo or open the contract in your PDA to see which way that pad is, then set the cargo down on it. For pest control, the PDA shows which way the nearest pest is. The Port Authority's ferry calls at three or four stations a trip and carries passengers for free while it's docked. For a favour, the Port Authority lends you a shuttle for 45 minutes.
 
-  ## Claimed work
+  ## Claimed Work
 
   Bounty targets and salvage wrecks show who holds the contract on every radar: [italic]claimed: their crew[/italic]. Your crew get a waypoint for your contract's target on the ships you are aboard, and it follows the target as it moves.
 
   The claim shows whose job it is. Firing on someone else's target costs no standing, so defend yourself if it turns on you, but the pay still goes to the crew that holds the contract.
 
-  ## Faction boards
+  ## Faction Boards
 
   Each faction keeps its own boards by its docks. The TSF posts on the Halcyon, the USSP Commissariat on Camelot and the Dynasty Quartermaster on Helios. The Settlers' Council posts on the Stellar Blessing, and the ASF Field Research Office on the Lantern Post. The Viper Group posts in its office hall on Camelot, and Mieyo in its operations office on Hokkaido.
 
@@ -149,7 +149,7 @@
 
   The heaviest raids and hunts are not posted while the sector is under a Contested invasion.
 
-  ## Who posts
+  ## Who Posts
 
   - [color=#37946e]Caelestinus Port Authority[/color]: mail and freight out of Central.
   - [color=#4d8fd6]The Bench[/color]: bounties near Central, and evidence recovery.

@@ -10,7 +10,7 @@
   - Legs give speed, arms give melee damage, the head gives sight and voice. A limb that comes off also costs the Remade a chunk of its health.
   - A Remade with no legs crawls. With no arms it can barely hurt anyone.
 
-  ## When one has hold of you
+  ## When One Has Hold of You
 
   A slasher, leaper, twitcher or hunter drives a limb through you and holds you there, biting. You can't walk. You keep what is in your hands, and you can shoot and swing.
 
@@ -22,7 +22,7 @@
 
   While it bites, a slasher keeps stabbing with its other blade. Take that arm off and it stops.
 
-  ## When you go down
+  ## When You Go Down
 
   The Remade don't leave you where you fall. A slasher, leaper or hopper takes hold and drags you off to wherever the most of them are, and it won't stop to fight anyone on the way. There they eat you. If you are in critical condition, two of them at it are enough to start taking limbs.
 
@@ -33,7 +33,7 @@
 
   Being held by one is survivable. Being held with others around you is not: with three of them round you while you are pinned they start pulling your limbs off, and with two once you are in critical condition. Don't fight alone, and get whoever is pinned free first.
 
-  ## How they hunt
+  ## How They Hunt
 
   The Remade work together.
 
@@ -52,7 +52,7 @@
   - Remade take extra from heat.
   - A hunter that was burned does not get back up.
 
-  ## Stopping the dead getting up
+  ## Stopping the Dead Getting Up
 
   A dead body on corruption turns after 90 seconds. Move it off the corruption, burn it, or take the head. A body with no head never turns.
 
@@ -67,12 +67,12 @@
   - Splashed or sprayed on a Remade it burns where it lands.
   - A living crewman only takes a little poison from it. It still hurts. Don't inject yourself.
 
-  ## The plasma cutter
+  ## The Plasma Cutter
 
   A short arc of plasma, made for hull plating. It takes limbs off the Remade in two or three shots on a limb.
 
   - Print it in an autolathe: steel, glass, plasma and plastic.
   - It reaches 7 tiles and holds about 40 shots. Recharge it in a wall charger.
   - The arc also burns corruption away.
-  - It does nothing to the Prime. See [textlink="Ending an outbreak" link="WGRemadeEnding"].
+  - It does nothing to the Prime. See [textlink="Ending an Outbreak" link="WGRemadeEnding"].
 </Document>

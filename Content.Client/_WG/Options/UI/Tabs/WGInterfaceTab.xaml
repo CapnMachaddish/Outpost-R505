@@ -28,6 +28,14 @@
                 <CheckBox Name="DyingEffectsCheckBox" Text="{Loc 'ui-options-wg-dying-effects'}" />
                 <CheckBox Name="SyntheticHudCheckBox" Text="{Loc 'ui-options-wg-synthetic-hud'}" />
                 <ui:OptionSlider Name="SyntheticHudScaleSlider" Title="{Loc 'ui-options-wg-synthetic-hud-scale'}" />
+                <Label Text="{Loc 'wg-guidebook-settings-options-section'}" StyleClasses="LabelKeyText"/>
+                <CheckBox Name="GuidebookHoverPreviewsCheckBox" Text="{Loc 'wg-guidebook-settings-hover-previews'}" />
+                <ui:OptionSlider Name="GuidebookTextScaleSlider" Title="{Loc 'wg-guidebook-settings-text-size'}" />
+                <ui:OptionDropDown Name="GuidebookStartPageDropDown" Title="{Loc 'wg-guidebook-settings-start-page'}" />
+                <ui:OptionSlider Name="GuidebookTreeDepthSlider" Title="{Loc 'wg-guidebook-settings-tree-depth'}" />
+                <CheckBox Name="GuidebookAutoOpenCheckBox" Text="{Loc 'wg-guidebook-settings-auto-open'}" />
+                <Label Text="{Loc 'wg-guidebook-settings-sections'}" />
+                <BoxContainer Name="GuidebookHiddenSectionsBox" Orientation="Vertical" Margin="8 0 0 0" />
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />

@@ -1,5 +1,6 @@
 # Base entries
-guide-entry-nf14 = Monolith Basics
+# WOLFGATE(Guidebook): server name
+guide-entry-nf14 = Wolfgate Basics
 guide-entry-basics = Starting Guide
 guide-entry-bank = Colossus Central Bank
 guide-entry-safety-deposit-box = Safety Deposit Box System

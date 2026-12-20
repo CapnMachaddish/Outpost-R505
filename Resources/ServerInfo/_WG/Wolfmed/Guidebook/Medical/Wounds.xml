@@ -50,17 +50,17 @@ Wounds progress through minor, moderate, severe, and critical stages. Pain, blee
 
 Internal bleeding leaves no puddles and is revealed by an analyzer. A fracture is separate from blunt damage and needs separate treatment. Damaged organs also require their own treatment.
 
-## Common trauma
+## Common Trauma
 
-## Blunt wound
+## Blunt Wound
 
 The result of a strong blunt hit. It causes pain and may bleed slightly; severe stages impair the part, while critical stages disable it.
 
-## Slash wound
+## Slash Wound
 
 An open wound caused by slash damage. It bleeds more reliably than a blunt wound, causes pain, and compromises part function at severe stages.
 
-## Piercing wound
+## Piercing Wound
 
 A deep puncture. It is usually more painful and bleeds more heavily than a slash wound; severe punctures impair or disable the part.
 
@@ -68,15 +68,15 @@ A deep puncture. It is usually more painful and bleeds more heavily than a slash
 
 A round that only caught the limb. It stings, bleeds briefly, and stops on its own.
 
-## Gunshot wound
+## Gunshot Wound
 
 A round that went through. It bleeds well and is treated like any other open wound.
 
-## Lodged round
+## Lodged Round
 
 A round that stayed in. It is a matter of luck: about one rifle-weight hit in three lodges, and one lighter hit in five. Once the round is out it is an ordinary gunshot wound. It keeps bleeding, never clots on its own, and refuses every treatment - sutures, gauze, and surgery alike - until the round is out.
 
-## Shrapnel wound
+## Shrapnel Wound
 
 Fragments from a blast or from buckshot, several at a time. It behaves like a lodged round: each fragment has to come out before the wound can be closed.
   <Box>
@@ -85,11 +85,11 @@ Fragments from a blast or from buckshot, several at a time. It behaves like a lo
     <GuideEntityEmbed Entity="WGWolfmedShrapnelFragment"/>
   </Box>
 
-## Arterial bleed
+## Arterial Bleed
 
 A very deep cut, or a very deep puncture, that opened an artery. It bleeds several times faster than any ordinary wound and never clots on its own. Gauze slows it and nothing more; a tourniquet on the limb stops it entirely while it is on, and a torso or head artery cannot be tied off at all. Nothing closes it while it is still pumping - stop the bleeding first, then suture it or repair it surgically.
 
-## Severed tendon
+## Severed Tendon
 
 A deep cut to a limb can sever a tendon. In an arm or a hand it makes everything that hand does slower; in a leg or a foot it leaves a limp. It does not bleed, and no amount of gauze, sutures or medicine mends it - only the tendon repair surgery does.
 
@@ -97,7 +97,7 @@ A deep cut to a limb can sever a tendon. In an arm or a hand it makes everything
 
 A bite that tore tissue away rather than cutting it. It bleeds, scars almost every time, and is far more likely than an ordinary wound to go bad if left open.
 
-## Crush injury
+## Crush Injury
 
 What a heavy blunt hit leaves instead of a bruise. It takes the place of the ordinary blunt wound, slows the limb it is on, and at its worst starts to seep. A blow hard enough to crush can also start bleeding inside the body, which no dressing will reach.
 
@@ -105,19 +105,19 @@ What a heavy blunt hit leaves instead of a bruise. It takes the place of the ord
 
 A hard knock to the head. It puts the patient on the floor for a moment, blurs their sight and, past a point, slurs their speech; another knock makes all three worse. No item cures it - painkillers only hide what it hurts. It fades on its own, and several times faster while the patient sleeps or lies buckled in a medical bed.
 
-## Dislocated joint
+## Dislocated Joint
 
 An arm, hand, leg or foot wrenched out of its socket by a heavy swing, a throw or a bad landing. It costs the limb its use exactly as a fracture does. Nothing heals it, and bone gel is no use: someone has to set it by hand. Alt-click the patient and choose [bold]Relocate joint[/bold], with the limb selected on the targeting doll. Doing it to yourself works, but takes far longer and hurts twice as much.
 
-## Bruised organ
+## Bruised Organ
 
 A blow to the chest that reached something inside it. It never destroys the organ - it only takes some of its condition, which an analyzer will show. Treat the bruising like any other blunt wound; the organ itself recovers separately.
 
-## Burn wound
+## Burn Wound
 
 The result of heat exposure, including a laser or plasma weapon. Its main danger is increasing pain, and it may scar suitable tissue. Heat also seals bleeding: a hit hot enough to burn closes whatever is bleeding on that part, at the cost of a deeper burn. See "Cauterisation" below.
 
-## Charred tissue
+## Charred Tissue
 
 What is left when a burn reaches its critical stage: the tissue there is dead. It carries no damage type at all, so no ointment, no mesh and no amount of damage healing reaches it, and it will not close on its own. Severe charring costs the limb its use and risks the tissue rotting. The only treatment is surgery - open the part, graft the dead tissue away with a skin graft, and seal it.
 
@@ -125,15 +125,15 @@ What is left when a burn reaches its critical stage: the tissue there is dead. I
 
 The cold equivalent of a burn, and the reason a frozen limb stops complaining. Each stage takes more feeling out of the part: the patient reports less pain there than the injury deserves, so read the analyzer rather than the patient. At the deepest stage the tissue is frozen through and at risk. Treat it like any other burn damage; the numbness lifts once the wound does.
 
-## Chemical burn
+## Chemical Burn
 
 Acid that is still on the skin. It keeps eating the part every few seconds no matter how much of the damage is healed, and healing it does nothing about the residue. Wash the patient: a splash of water, a spray bottle, a fire extinguisher or a water puddle all rinse it off. Then treat the burn normally.
 
-## Internal burns
+## Internal Burns
 
 Current takes the shortest path through the body and cooks what is in it. A strong shock leaves these in addition to the surface electrical wound, may damage the heart, and locks the patient's muscles for a moment - long enough to drop whatever they were holding.
 
-## Electrical wound
+## Electrical Wound
 
 A lasting consequence of a strong electrical discharge. It causes one-time pain; severe stages impair the part and critical stages disable it. It is treated separately from an ordinary burn.
 
@@ -148,7 +148,7 @@ To do it on purpose, hold something hot, select the part on the targeting doll a
     <GuideEntityEmbed Entity="Tourniquet"/>
   </Box>
 
-## Time and contamination
+## Time and Contamination
 
 Two things happen to a wound that nobody treats, and neither of them needs another hit.
 
@@ -168,7 +168,7 @@ Tissue dies when the blood stops reaching it. A tourniquet left on for ten minut
 
 Dead tissue does not heal. No reagent or topical reaches it, the limb works badly, and while it is there it keeps infecting the body towards the chest, and so keeps the patient septic. A dead limb is amputated and replaced; on the chest or head the dead flesh is cut out and grafted over in surgery. A chassis cannot rot, and a tourniquet on a cybernetic limb starts no clock.
 
-## Mechanical trauma
+## Mechanical Trauma
 
 An IPC's chassis and a cybernetic limb take their own five wounds. None of them can appear on flesh, and none of the wounds above can appear on a chassis: a machine does not bruise, concuss, dislocate a joint, get infected or go necrotic. Ordinary chassis damage is still recorded alongside these, and is what an analyzer reports as the total.
 
@@ -176,17 +176,17 @@ An IPC's chassis and a cybernetic limb take their own five wounds. None of them 
 
 Blunt force on something that does not bruise. Cosmetic at first; a deep one slows the limb. A welder or a wrench takes it out.
 
-## Chassis breach
+## Chassis Breach
 
 A hole in the casing, leaking coolant and hydraulic fluid. It is the mechanical bleed, and it never clots - it runs until it is welded shut. A breach opened by a round or by shrapnel holds the object, and refuses every repair until that has been pulled out.
 
-## Short circuit
+## Short Circuit
 
 Current where it should not be. Each time it lands or worsens the frame locks up for a moment and the part throws sparks. A cable coil repairs it.
 
 An EMP does this to every machine part it reaches: a cybernetic limb on an otherwise organic body takes the full surge, and a whole chassis shares one between its parts. Flesh is untouched.
 
-## Servo damage
+## Servo Damage
 
 A cut actuator behind the panel: the mechanical equivalent of a severed tendon. In an arm or a hand it makes hand work slow, in a leg it leaves a limp. Welding the panel does nothing; the wiring has to be replaced with a cable coil.
 
@@ -198,29 +198,29 @@ A part running too hot to work properly. Nothing in a toolbox or a medkit reache
     <GuideEntityEmbed Entity="CableApcStack"/>
   </Box>
 
-## Special wounds
+## Special Wounds
 
 ## Fracture
 
 Separate bone damage ranging from a hairline crack to a comminuted fracture. It slows movement and hand work, more so the worse the break. Reduction weakens the penalty to a quarter; mending removes it entirely. A splint reduces a broken arm or leg on the spot, a bonesetter does it on the table, and only bone gel or a bone-knitting reagent mends. A fresh hard blow to the same limb undoes a reduction, whichever did it.
 
-## Surgical incision
+## Surgical Incision
 
 An intentional open wound used to access deep procedures. It bleeds, especially while the patient is awake, and may scar even when closed cleanly. It must be clamped and closed after work is complete.
 
-## Dismemberment wound
+## Dismemberment Wound
 
 A bleeding injury created when a part is lost. It represents the fresh severed surface and requires bleeding control, most quickly with a tourniquet.
 
-## Amputation consequence
+## Amputation Consequence
 
 The state of an untreated stump. Ordinary damage healing does not remove it, and a stump left untreated hides the surgeries that would attach a new part to it - a torso stump hides the surgeries for the head, both arms, both legs, and hands; an arm or leg stump hides only that limb's hand or foot. A separate surgical procedure clears the stump before attachment becomes possible again.
 
-## Internal bleeding
+## Internal Bleeding
 
 Blood loss into the body after destruction of a suitable organ. It produces no external puddle, appears on an analyzer, and is removed by a separate operation.
 
-## Medical scar
+## Medical Scar
 
 A record of completed treatment. It deals no damage and causes no functional penalty by itself; it marks prior trauma on tissue capable of scarring, including a surgical incision closed without complication.
 
@@ -230,7 +230,7 @@ Dismemberment has two phases. Accumulated structural damage first leaves a limb 
 
 A missing part loses all of its functions. Its stump needs separate treatment; reducing overall damage does not replace that procedure.
 
-## Quick reference
+## Quick Reference
 
 Wound - cause - danger - treatment.
 

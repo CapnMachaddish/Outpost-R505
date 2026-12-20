@@ -7,19 +7,19 @@
     <GuideEntityEmbed Entity="WGSettlersBoard" Caption="Settlers of Colossus"/>
   </Box>
 
-  ## Start a game
+  ## Start a Game
   To open the board, use the box in your hand or on a table. You can also use the [bold]Play[/bold] verb.
 
   Join an open seat. A seated player can then start the game. Other persons near the board can watch the game.
 
   To see if a game is in progress, examine the box.
 
-  ## Leave a game
+  ## Leave a Game
   If you close the window or move away from the board, you leave your seat. Your pieces and cards stay in the game. Any player can join your empty seat and continue the game for you.
 
   When a seat is empty, the turns of that seat pass. The game discards cards and moves the pirates for that seat at random. If all players leave, the game stops until a player joins again.
 
-  ## The board
+  ## The Board
   The board has nineteen sectors. Each sector has a number from 2 to 12. When the dice show that number, the sector gives resources:
   - An outpost on a corner of the sector gets one card.
   - A colony on a corner of the sector gets two cards.
@@ -39,7 +39,7 @@
 
   The second outpost gives one card for each sector around it. An outpost cannot be on a corner next to a different outpost.
 
-  ## Your turn
+  ## Your Turn
   1. Roll the dice. Each sector with that number gives resources.
   2. Build, trade and play a contract. You can do these in any order.
   3. End your turn.

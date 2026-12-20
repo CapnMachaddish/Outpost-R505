@@ -1,0 +1,12 @@
+# The pages a new player reads first, shown on the guidebook's home page while they're new.
+- type: wgGuideChecklist
+  id: WGStartHere
+  title: wg-guidebook-checklist-title
+  entries:
+  - Controls
+  - CharacterCreation
+  - BeginnerGuide
+  - Shipyard
+  - WGContracts
+  - Survival
+  - MonolithRuleset

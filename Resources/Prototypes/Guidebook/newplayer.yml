@@ -4,10 +4,19 @@
   priority: -3 # Frontier: 0<-3
   text: "/ServerInfo/Guidebook/NewPlayer/NewPlayer.xml"
   children:
+  # WOLFGATE(Guidebook) START: the beginner guide and Monolith basics lead New Player
+  - BeginnerGuide
+  - NF14
+  # WOLFGATE END
   - Controls
-  - CharacterCreation
-  - StartingGear # Frontier
-  - BeginnerGuide # Mono
+  # WOLFGATE(Guidebook) START: New Player holds the first-day pages; character pages sit in Your character
+  # - CharacterCreation
+  # - StartingGear # Frontier
+  # - BeginnerGuide # Mono
+  - Survival
+  - WGFactionsGuide
+  - WGLoreBookGuide
+  # WOLFGATE END
 
 - type: guideEntry
   id: Controls
@@ -25,10 +34,11 @@
   id: CharacterCreation
   name: guide-entry-charactercreation
   text: "/ServerInfo/Guidebook/NewPlayer/CharacterCreation.xml"
-  children:
-  - YourFirstCharacter
-  - WGCharacterSize # WOLFGATE(CharacterSize): explain profile measurements and clearance
-  - Species
+  # WOLFGATE(Guidebook) START: these pages sit beside it in the Your character section
+  # children:
+  # - YourFirstCharacter
+  # - Species
+  # WOLFGATE END
 
 - type: guideEntry
   id: YourFirstCharacter

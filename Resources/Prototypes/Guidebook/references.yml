@@ -7,9 +7,14 @@
   - Chemicals
   - Drinks
   - FoodRecipes
-  - Writing
+  # - Writing # WOLFGATE(Guidebook): listed after Medical Recipes
   - MedicalRecipes # Frontier
+  - Writing # WOLFGATE(Guidebook): listed after Medical Recipes
   - WGGames # WOLFGATE(Settlers): games section
+  # WOLFGATE(Guidebook) START: the glossary and the page-writing guide are reference pages
+  - WGGlossary
+  - WGGuideWriting
+  # WOLFGATE END
 
 - type: guideEntry
   id: Drinks

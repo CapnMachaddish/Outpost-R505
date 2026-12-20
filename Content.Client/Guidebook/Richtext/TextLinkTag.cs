@@ -15,6 +15,8 @@ public sealed class TextLinkTag : IMarkupTag
 
     public Control? Control;
 
+    public static Func<Control, string, Control?>? WGPreview; // WOLFGATE(Guidebook): supplies a link's hover preview: the label and its link target
+
     /// <inheritdoc/>
     public bool TryGetControl(MarkupNode node, [NotNullWhen(true)] out Control? control)
     {
@@ -36,6 +38,7 @@ public sealed class TextLinkTag : IMarkupTag
         label.OnMouseEntered += _ => label.FontColorOverride = Color.LightSkyBlue;
         label.OnMouseExited += _ => label.FontColorOverride = Color.CornflowerBlue;
         label.OnKeyBindDown += args => OnKeybindDown(args, link, label); // WOLFGATE: the tag is shared, so walk up from the clicked label, not the last one built
+        label.TooltipSupplier = sender => WGPreview?.Invoke(sender, link); // WOLFGATE(Guidebook): hover preview of the linked page
 
         control = label;
         Control = label;

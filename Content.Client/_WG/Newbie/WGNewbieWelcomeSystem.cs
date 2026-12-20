@@ -1,5 +1,3 @@
-using System.Linq;
-using Content.Client.Guidebook.Controls;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Client.UserInterface.Systems.Info;
 using Content.Shared._WG.Newbie;
@@ -77,8 +75,7 @@ public sealed partial class WGNewbieWelcomeSystem : EntitySystem
     private void OpenRule()
     {
         var ruleset = _ui.GetUIController<InfoUIController>().GetCoreRuleEntry().ID;
-        _ui.GetUIController<GuidebookUIController>().OpenGuidebook(selected: ruleset);
-        _ui.WindowRoot.Children.OfType<GuidebookWindow>().FirstOrDefault()?.HandleClick(RuleEntry);
+        _ui.GetUIController<GuidebookUIController>().OpenGuidebookLink(ruleset, RuleEntry);
     }
 
     private void OpenCrew()

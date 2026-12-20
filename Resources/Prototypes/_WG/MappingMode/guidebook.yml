@@ -2,7 +2,7 @@
   id: WGMappingGuide
   name: guide-entry-wg-mapping-guide
   text: "/ServerInfo/_WG/MappingMode/Guidebook/MappingServer.xml"
-  priority: 20
+  priority: 40
   children:
   - WGMappingGuideStart
   - WGMappingGuideModes

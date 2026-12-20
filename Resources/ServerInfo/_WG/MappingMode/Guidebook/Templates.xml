@@ -1,7 +1,7 @@
 <Document>
-  # Templates and references
+  # Templates and References
 
-  ## PNG template
+  ## PNG Template
 
   A template is a picture you trace over, such as a floor plan or a sprite of a ship. It's drawn under the map or over it at the size, angle and opacity you set.
 
@@ -49,13 +49,13 @@
 
   The template shows only on the level you loaded it on. It's kept on your computer under the session's name and comes back whenever you enter a session of that name. A PNG can be up to 16 MiB and 8192 pixels a side.
 
-  ## Sharing a template
+  ## Sharing a Template
 
   Your template is yours alone until you press [bold]Share with session[/bold]. Then every member sees it, and anyone can move, scale or turn it for everyone. Opacity, Show and Lock stay your own. A new share replaces the last one. [bold]Unshare[/bold] takes it away for everyone.
 
   A shared template is saved with the map and comes back when the version is opened. Downloads and uploads leave it out. Shares are up to 8 MiB.
 
-  ## Reference grids
+  ## Reference Grids
 
   A reference is a copy of a game ship, a game map or a level of one of your own maps, dropped onto your map to look at or copy from.
 

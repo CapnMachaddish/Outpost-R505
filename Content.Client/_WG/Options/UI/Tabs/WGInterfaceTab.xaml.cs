@@ -45,6 +45,7 @@ public sealed partial class WGInterfaceTab : Control
         Control.AddOptionCheckBox(WolfmedCVars.DyingEffects, DyingEffectsCheckBox);
         Control.AddOptionCheckBox(WolfmedCVars.SyntheticHud, SyntheticHudCheckBox);
         Control.AddOptionPercentSlider(WolfmedCVars.SyntheticHudScale, SyntheticHudScaleSlider, 0.6f, 2.5f);
+        WgAddGuidebookOptions();
 
         Control.Initialize();
     }

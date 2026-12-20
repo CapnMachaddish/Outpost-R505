@@ -1,12 +1,12 @@
 <Document>
-# Sweets and bakes
+# Sweets and Bakes
 ## Cakes
 <WGRecipeEmbed Kind="Kitchen" Groups="Cake,LoafCakes"/>
 
 ## Pies
 <WGRecipeEmbed Kind="Kitchen" Groups="Pie"/>
 
-## Bars and cookies
+## Bars and Cookies
 <WGRecipeEmbed Kind="Kitchen" Groups="BarsAndCookies"/>
 
 ## Desserts

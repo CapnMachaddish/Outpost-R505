@@ -17,7 +17,7 @@
 
   Drinking red blood (haemoglobin) straight from a living person [bold]satiates[/bold] you for 30 minutes: the tumor uses half as much blood, and your nausea eases.
 
-  ## Where blood comes from
+  ## Where Blood Comes From
 
   Any blood will do, but not all blood is worth the same.
   - [bold]A living person[/bold] is best. Their blood fills you by its full worth, and it brings that blood's own boon and cost (see below).
@@ -27,7 +27,7 @@
 
   You can't feed on the dead, on a chaplain, or on someone with garlic in their blood. Ordinary food comes back up, and so does any drink that isn't mostly blood, Bloody Mary, Bloodshot, Taste Suppressor or iron. The blood dishes stay down. A dose of Taste Suppressor, or a dormant tumor, lets you keep anything down for a while.
 
-  ## Feeding on someone
+  ## Feeding on Someone
 
   [bold]Ask to Feed[/bold] asks a person next to you whether you can drink from them. They get a prompt to accept or decline, and 20 seconds to answer. If they accept, you drink for three seconds without holding them down, and either of you stepping away stops it; willing blood fills you 10% better. A refusal, no answer and someone who can't be fed on all look the same to you, and nobody else sees anything. You can ask the same person again only after 90 seconds, whatever they said.
 
@@ -35,7 +35,7 @@
 
   One feed takes up to about 27u from the donor. Either way, the donor carries a bite mark for ten minutes, which anyone examining them from a step or so away (1.5 tiles) can see. Take too much and they turn pale, then pass out, then die; the tumor warns you before a bite would bleed them dry.
 
-  ## Blood meals
+  ## Blood Meals
 
   Each kind of blood is a meal. Its worth is how much of what you drink reaches your pool. Blood from a living donor also gives a boon for 20 minutes and a cost for 10 minutes. Only one meal works on you at a time: a new one with a boon or a cost replaces the last. Click the blood effects alert to see what is running and for how long.
   - [bold]Haemoglobin[/bold], the red blood of most species. Full worth. Satiates you. No boon or cost beyond that.
@@ -71,7 +71,7 @@
   - [bold]Hemokinetic Clot[/bold] spends some blood to stop your worst bleeding wound. The wound opens again if that limb is hurt. It doesn't work while you're starving.
   - [bold]Master of the House[/bold] takes your lungs back from the tumor: you breathe again, move slower and have half your stamina. If you're starving, your blood slowly comes back up to a full bloodstream (300u), but no further. It's a way to survive with nobody to feed on.
 
-  ## For medics
+  ## For Medics
 
   A health analyzer shows a line under its readings: the tumor beating where the heart should be, and the blood held in the reserve, in units. A hemophage's wounds bleed a little faster than most, and its blood doesn't come back on its own. A universal globin pack, by hand or on an IV drip, feeds a hemophage fully (a 30u pack gives 30u) but leaves them nauseous. A drip or syringe of blood works too, as thin blood. The quickest fix is a willing donor.
 </Document>

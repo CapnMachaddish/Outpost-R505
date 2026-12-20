@@ -16,7 +16,7 @@
   speaker goes together like an intercom: screw two steel sheets to a wall. Pry it back off with a
   crowbar to reclaim the steel.
 
-  ## Situation codes
+  ## Situation Codes
 
   The pilot console's PA & Alarms panel sets a ship-wide situation code. Setting a code sounds its tone
   over every working speaker, shows a brief subtitle at the top of the screen for everyone on the grid, and posts it in chat.
@@ -26,13 +26,13 @@
   - [color=#ff3030]Code Red[/color] - hostile action underway.
   - [color=#d0d0d0]Code Black[/color] - abandon ship.
 
-  ## General quarters
+  ## General Quarters
 
   The general quarters toggle sounds a looping klaxon on every speaker until it's secured again
   from the same panel. Alarms take priority over PA music; the music resumes at its current position
   when the alarm is secured. Walking between speakers does not restart the broadcast.
 
-  ## Internet audio
+  ## Internet Audio
 
   Paste an HTTPS audio or video link into the PA panel and press Play. The link, any redirects,
   and the audio stream must all use HTTPS; plain HTTP streams are not supported. If something is
@@ -40,7 +40,7 @@
   ends. Skip ends the current track, X takes a link out of the queue, Clear empties it, and Stop
   ends the track and empties the queue.
 
-  ## Damage and repair
+  ## Damage and Repair
 
   A speaker takes damage like any structure: light damage makes its audio muffle and cut out,
   heavy damage breaks it silent until repaired. Fix it with a welder, or with a ship repair tool

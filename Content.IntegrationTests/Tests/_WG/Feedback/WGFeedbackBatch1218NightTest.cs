@@ -219,7 +219,11 @@ public sealed class WGFeedbackBatch1218NightTest
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var resources = server.ResolveDependency<IResourceManager>();
-        var tag = new Regex(@"(?<!\\)\[(/?)(color|bold|italic|bolditalic|head|font|mono)\b([^\]]*)\]");
+        // Backslashes are read in pairs, so only an odd run of them before an opener escapes it. The page parser takes
+        // its own escapes out of a paragraph first; rich text then reads what is left the same way.
+        const string unescaped = @"(?<=(?<!\\)(?:\\\\)*)";
+        var pageEscape = new Regex(@"\\([<>\\\-="" nt])");
+        var tag = new Regex(unescaped + @"\[(/?)(color|bold|italic|bolditalic|head|font|mono)\b([^\]]*)\]");
 
         await server.WaitAssertion(() => Assert.Multiple(() =>
         {
@@ -228,11 +232,11 @@ public sealed class WGFeedbackBatch1218NightTest
             foreach (var page in pages)
             {
                 using var reader = new StreamReader(resources.ContentFileRead(page));
-                var text = Regex.Replace(reader.ReadToEnd(), "<!--.*?-->", string.Empty, RegexOptions.Singleline);
-                foreach (var paragraph in Regex.Split(text, @"\n\s*\n|<[^>]+>|\n\s*- "))
+                var text = Regex.Replace(reader.ReadToEnd(), unescaped + "<!--.*?-->", string.Empty, RegexOptions.Singleline);
+                foreach (var paragraph in Regex.Split(text, @"\n\s*\n|" + unescaped + @"<[^>]+>|\n\s*- "))
                 {
                     var open = new Dictionary<string, int>();
-                    foreach (Match match in tag.Matches(paragraph))
+                    foreach (Match match in tag.Matches(pageEscape.Replace(paragraph, "$1")))
                     {
                         if (match.Groups[3].Value.TrimEnd().EndsWith('/'))
                             continue;

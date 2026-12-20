@@ -44,6 +44,8 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     private void HandleStateEntered(State state)
     {
+        if (WGStateEntered(state)) return; // WOLFGATE(Guidebook): the Wolfgate window replaces this one unless wg.guidebook.classic is on
+
         DebugTools.Assert(_guideWindow == null);
 
         // setup window
@@ -52,7 +54,7 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         _guideWindow.OnOpen += OnWindowOpen;
 
         if (state is LobbyState &&
-            _jobRequirements.FetchOverallPlaytime() < TimeSpan.FromMinutes(PlaytimeOpenGuidebook))
+            _jobRequirements.FetchOverallPlaytime() < TimeSpan.FromMinutes(PlaytimeOpenGuidebook) && _configuration.GetCVar(Content.Shared._WG.Guidebook.WGGuidebookSettingsCVars.AutoOpenNewPlayers)) // WOLFGATE(Guidebook): players can turn the lobby auto-open off
         {
             OpenGuidebook();
             _guideWindow.RecenterWindow(new(0.5f, 0.5f));
@@ -78,6 +80,8 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     private void HandleStateExited()
     {
+        if (WGStateExited()) return; // WOLFGATE(Guidebook): the Wolfgate window is disposed in its own partial
+
         if (_guideWindow == null)
             return;
 
@@ -123,6 +127,8 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     public void ToggleGuidebook()
     {
+        if (WGToggle()) return; // WOLFGATE(Guidebook): toggles the Wolfgate window when it is the one in use
+
         if (_guideWindow == null)
             return;
 
@@ -177,6 +183,7 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         // WOLFGATE(LoreBook): lore pages open in the lore book, not here
         if (WGTakeOutLore(ref guides, ref rootEntries, ref forceRoot, ref selected))
             return;
+        if (WGOpen(guides, rootEntries, forceRoot, includeChildren, selected)) return; // WOLFGATE(Guidebook): opens the Wolfgate window when it is the one in use
 
         if (_guideWindow == null)
             return;
@@ -242,6 +249,8 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     public void CloseGuidebook()
     {
+        if (WGClose()) return; // WOLFGATE(Guidebook): closes the Wolfgate window when it is the one in use
+
         if (_guideWindow == null)
             return;
 
