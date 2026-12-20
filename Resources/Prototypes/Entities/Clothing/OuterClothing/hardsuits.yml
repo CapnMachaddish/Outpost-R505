@@ -717,7 +717,7 @@
   parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitSecurityRed
   name: MP-EVA CSW-30 "Marshal" hardsuit # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
-  description: The Overseer's personal suit, the Marshal is effectively a suit of power armor adorned with serveral mismatching armour plates salvaged from seized TSFN and PDV suits. # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
+  description: The Overseer's personal suit, the Marshal is effectively a suit of power armor adorned with several mismatching armour plates salvaged from seized TSFN and PDV suits. # WOLFGATE(Judges): Judge suit reflavoring. From Monolith upstream.
   components:
   # WOLFGATE(ArmorSpecialization): spall liner, tendon guards, auto-tourniquet, blast liner and concussion ward.
   - type: WGWoundWard

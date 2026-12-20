@@ -36,6 +36,12 @@
         Shock: 5
   - type: Stunbaton
     energyPerUse: 120
+  - type: Clothing
+    sprite: _Goobstation/Objects/Weapons/Melee/blueshield_mace.rsi
+    quickEquip: false
+    slots:
+    - Belt
+    - suitStorage
   - type: MeleeWeapon
     angle: 0
     wideAnimationRotation: -135

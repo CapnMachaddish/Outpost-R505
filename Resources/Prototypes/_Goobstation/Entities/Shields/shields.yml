@@ -27,6 +27,8 @@
       quickEquip: false
       slots:
       - Belt
+      - Back
+      - suitStorage
     - type: ComponentToggler
       components:
       - type: DisarmMalus
@@ -46,6 +48,13 @@
       delay: 0.5
     - type: ToggleableVisuals # WOLFGATE(Judges): use the registered toggle visuals component
       spriteLayer: shield
+      clothingVisuals:
+        back:
+          - state: equipped-BACKPACK-on
+            shader: unshaded
+        suitstorage:
+          - state: equipped-SUITSTORAGE-on
+            shader: unshaded
       inhandVisuals:
         left:
           - state: inhand-left-on
@@ -89,12 +98,12 @@
     - type: StaticPrice
       price: 350
     - type: Battery
-      maxCharge: 180
-      startingCharge: 180
+      maxCharge: 120
+      startingCharge: 120
     - type: BatterySelfRecharger
       autoRecharge: true
-      autoRechargeRate: 7
+      autoRechargeRate: 3.5
     - type: RechargeableBlocking
-      chargedRechargeRate: 7
+      chargedRechargeRate: 3.5
 
 # WOLFGATE END
