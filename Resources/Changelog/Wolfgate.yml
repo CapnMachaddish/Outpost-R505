@@ -13271,3 +13271,20 @@ Entries:
   id: 100809
   time: '2026-12-20T01:46:11.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1240
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Mentors: experienced players who answer questions about how the game
+        works.
+    - type: Add
+      message: >-
+        Mentor Help (Shift+F1): ask a Mentor from the menu bar, the lobby or the
+        Admin Help's new "How Do I…?" topic.
+    - type: Add
+      message: Getting Help and the Mentor Code of Conduct in the guidebook.
+    - type: Add
+      message: Show Mentor Icons in the options shows a crown over on-duty Mentors.
+  id: 100810
+  time: '2026-12-20T03:38:59.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/764
