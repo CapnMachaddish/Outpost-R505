@@ -1,0 +1,21 @@
+wg-guide-account-star = Favourite
+wg-guide-account-star-add = Add this page to your favourites.
+wg-guide-account-star-remove = Remove this page from your favourites.
+wg-guide-account-star-waiting = Your favourites haven't loaded yet.
+wg-guide-account-favorites = Favourites
+wg-guide-account-move-up = Up
+wg-guide-account-move-up-tooltip = Move this page up the list.
+wg-guide-account-move-down = Down
+wg-guide-account-move-down-tooltip = Move this page down the list.
+wg-guide-account-remove = Remove
+wg-guide-account-remove-tooltip = Remove this page from your favourites.
+wg-guide-account-mark-new = New
+wg-guide-account-mark-updated = Updated
+wg-guide-account-changed = New and Updated Pages
+wg-guide-account-changed-more = and { $count } more
+wg-guide-account-mark-all = Mark All as Read
+wg-guide-account-mark-all-tooltip = Clear the New and Updated marks on every page.
+
+wg-guide-legend-favorite-desc = A page in your favourites. Rest the cursor on a row in the contents and click its star to add the page or take it out.
+wg-guide-legend-new-desc = A page added since you started reading the guidebook that you haven't opened yet.
+wg-guide-legend-updated-desc = A page whose text changed since you last opened it.

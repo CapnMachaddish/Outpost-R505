@@ -91,6 +91,15 @@ namespace Content.Server.Database
         public DbSet<WolfgateAhelpMessage> WolfgateAhelpMessage { get; set; } = null!;
         // WOLFGATE END
         public DbSet<WolfgatePlayerPosition> WolfgatePlayerPosition { get; set; } = null!; // WOLFGATE(LogInvestigator): where players were, for "who was nearby"
+        // WOLFGATE(Guidebook) START: players' guidebook settings, page totals, visits, ratings, page reports and suggested edits
+        public DbSet<WolfgateGuidebookPlayer> WolfgateGuidebookPlayer { get; set; } = null!;
+        public DbSet<WolfgateGuidebookPageStat> WolfgateGuidebookPageStat { get; set; } = null!;
+        public DbSet<WolfgateGuidebookSearchMiss> WolfgateGuidebookSearchMiss { get; set; } = null!;
+        public DbSet<WolfgateGuidebookRating> WolfgateGuidebookRating { get; set; } = null!;
+        public DbSet<WolfgateGuidebookRevision> WolfgateGuidebookRevision { get; set; } = null!;
+        public DbSet<WolfgateGuidebookVisit> WolfgateGuidebookVisit { get; set; } = null!;
+        public DbSet<WolfgateGuidebookReport> WolfgateGuidebookReport { get; set; } = null!;
+        // WOLFGATE END
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -715,6 +724,57 @@ namespace Content.Server.Database
             // WOLFGATE(LogInvestigator) START: position samples are read by round and time
             modelBuilder.Entity<WolfgatePlayerPosition>()
                 .HasIndex(p => new { p.RoundId, p.SampledAt });
+            // WOLFGATE END
+
+            // WOLFGATE(Guidebook) START: one row per player, per day and page, per day and term, and per player and page; visit and report lookups
+            modelBuilder.Entity<WolfgateGuidebookPlayer>()
+                .HasIndex(p => p.PlayerUserId)
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookPageStat>()
+                .HasIndex(s => new { s.Day, s.Page })
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookSearchMiss>()
+                .HasIndex(m => new { m.Day, m.Term })
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookRating>()
+                .HasIndex(r => new { r.PlayerUserId, r.Page })
+                .IsUnique();
+
+            modelBuilder.Entity<WolfgateGuidebookRating>()
+                .HasIndex(r => r.Page);
+
+            // Edits are listed by status and page, and counted by author and time for the daily limit.
+            modelBuilder.Entity<WolfgateGuidebookRevision>()
+                .HasIndex(r => r.Status);
+
+            modelBuilder.Entity<WolfgateGuidebookRevision>()
+                .HasIndex(r => r.Page);
+
+            modelBuilder.Entity<WolfgateGuidebookRevision>()
+                .HasIndex(r => new { r.AuthorUserId, r.Created });
+
+            // Visits are listed by player and by page, and pruned by age.
+            modelBuilder.Entity<WolfgateGuidebookVisit>()
+                .HasIndex(v => v.PlayerUserId);
+
+            modelBuilder.Entity<WolfgateGuidebookVisit>()
+                .HasIndex(v => v.Page);
+
+            modelBuilder.Entity<WolfgateGuidebookVisit>()
+                .HasIndex(v => v.Opened);
+
+            // Reports are listed by status and age and by page, and counted by player and time for the daily limit.
+            modelBuilder.Entity<WolfgateGuidebookReport>()
+                .HasIndex(r => new { r.Status, r.Created });
+
+            modelBuilder.Entity<WolfgateGuidebookReport>()
+                .HasIndex(r => r.Page);
+
+            modelBuilder.Entity<WolfgateGuidebookReport>()
+                .HasIndex(r => new { r.PlayerUserId, r.Created });
             // WOLFGATE END
         }
 
@@ -2780,6 +2840,195 @@ namespace Content.Server.Database
         public float Y { get; set; }
 
         public bool Alive { get; set; }
+    }
+    // WOLFGATE END
+
+    // WOLFGATE(Guidebook) START: players' guidebook settings, page totals, visits, ratings, page reports and suggested edits
+    /// <summary>A player's guidebook settings: favourites, recent pages, pages read and the edit licence they agreed to.</summary>
+    public class WolfgateGuidebookPlayer
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The settings as JSON, written by the game.</summary>
+        [Required]
+        public string Data { get; set; } = "";
+
+        public DateTime Saved { get; set; }
+    }
+
+    /// <summary>One guidebook page's totals for one UTC day.</summary>
+    public class WolfgateGuidebookPageStat
+    {
+        [Key]
+        public int Id { get; set; }
+
+        /// <summary>Midnight UTC of the day counted.</summary>
+        public DateTime Day { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        public int Views { get; set; }
+
+        public int UniquePlayers { get; set; }
+
+        /// <summary>Time spent reading the page, summed over players.</summary>
+        public long Seconds { get; set; }
+    }
+
+    /// <summary>How often a search that found nothing was made on one UTC day.</summary>
+    public class WolfgateGuidebookSearchMiss
+    {
+        [Key]
+        public int Id { get; set; }
+
+        /// <summary>Midnight UTC of the day counted.</summary>
+        public DateTime Day { get; set; }
+
+        [Required, MaxLength(64)]
+        public string Term { get; set; } = "";
+
+        public int Count { get; set; }
+    }
+
+    /// <summary>A player's vote on whether a guidebook page helped, replaced when they vote again.</summary>
+    public class WolfgateGuidebookRating
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        /// <summary>The hash of the page text voted on, 16 hex digits; a vote on an older text no longer counts.</summary>
+        [Required, MaxLength(16)]
+        public string PageHash { get; set; } = "";
+
+        public bool Helpful { get; set; }
+
+        /// <summary>"outdated", "unclear", "missing" or "wrong" for an unhelpful vote that gave one, otherwise null.</summary>
+        [MaxLength(32)]
+        public string? Reason { get; set; }
+
+        public DateTime Time { get; set; }
+    }
+
+    /// <summary>A player's suggested edit to a guidebook page, with its review.</summary>
+    public class WolfgateGuidebookRevision
+    {
+        [Key]
+        public int Id { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        public Guid AuthorUserId { get; set; }
+
+        /// <summary>The author's account name when they sent it.</summary>
+        [Required, MaxLength(64)]
+        public string AuthorName { get; set; } = "";
+
+        /// <summary>The hash of the page text the edit started from.</summary>
+        [Required, MaxLength(64)]
+        public string BaseHash { get; set; } = "";
+
+        /// <summary>The whole new page markup.</summary>
+        [Required]
+        public string Text { get; set; } = "";
+
+        [Required, MaxLength(256)]
+        public string Summary { get; set; } = "";
+
+        /// <summary>"pending", "approved", "rejected", "superseded", "stale" or "merged".</summary>
+        [Required, MaxLength(16)]
+        public string Status { get; set; } = "pending";
+
+        public Guid? ReviewerUserId { get; set; }
+
+        [MaxLength(64)]
+        public string? ReviewerName { get; set; }
+
+        /// <summary>What the reviewer wrote to the author.</summary>
+        [MaxLength(512)]
+        public string? ReviewNote { get; set; }
+
+        public DateTime Created { get; set; }
+
+        public DateTime? Reviewed { get; set; }
+
+        /// <summary>True for the one revision of its page served to clients in place of the shipped text.</summary>
+        public bool Live { get; set; }
+    }
+
+    /// <summary>One look at a guidebook page by one player, deleted after the days the server keeps them.</summary>
+    public class WolfgateGuidebookVisit
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        /// <summary>When the page was opened, UTC.</summary>
+        public DateTime Opened { get; set; }
+
+        /// <summary>How long the page stayed open, capped at ten minutes.</summary>
+        public int Seconds { get; set; }
+    }
+
+    /// <summary>A player's report of a problem with a guidebook page, with how staff handled it.</summary>
+    public class WolfgateGuidebookReport
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public Guid PlayerUserId { get; set; }
+
+        /// <summary>The guide entry ID.</summary>
+        [Required, MaxLength(128)]
+        public string Page { get; set; } = "";
+
+        /// <summary>The slug of the section the report is about, or null for the whole page.</summary>
+        [MaxLength(128)]
+        public string? Heading { get; set; }
+
+        /// <summary>The hash of the page text the player read, 16 hex digits.</summary>
+        [Required, MaxLength(16)]
+        public string PageHash { get; set; } = "";
+
+        [Required, MaxLength(1000)]
+        public string Text { get; set; } = "";
+
+        /// <summary>"open", "resolved" or "dismissed".</summary>
+        [Required, MaxLength(16)]
+        public string Status { get; set; } = "open";
+
+        public DateTime Created { get; set; }
+
+        public Guid? HandledByUserId { get; set; }
+
+        [MaxLength(64)]
+        public string? HandledByName { get; set; }
+
+        public DateTime? HandledAt { get; set; }
+
+        /// <summary>What staff wrote back to the player.</summary>
+        [MaxLength(1000)]
+        public string? Reply { get; set; }
+
+        /// <summary>Whether the player has seen and dismissed the reply.</summary>
+        public bool ReplySeen { get; set; }
     }
     // WOLFGATE END
 }
