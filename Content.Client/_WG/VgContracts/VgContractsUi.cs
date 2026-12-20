@@ -91,6 +91,7 @@ public sealed partial class VgContractsFragment : BoxContainer
         Board,
         Betrayers,
         Mine,
+        History,
         New,
     }
 
@@ -271,7 +272,8 @@ public sealed partial class VgContractsFragment : BoxContainer
         if (_book == null || id == 0)
             return null;
 
-        return _book.Mine.FirstOrDefault(c => c.Id == id) ?? _book.Board.FirstOrDefault(c => c.Id == id);
+        return _book.Mine.FirstOrDefault(c => c.Id == id) ?? _book.Board.FirstOrDefault(c => c.Id == id)
+            ?? _book.History.FirstOrDefault(c => c.Id == id);
     }
 
     /// <summary>Draws the page the viewer is on from the book as it stands.</summary>
@@ -285,14 +287,16 @@ public sealed partial class VgContractsFragment : BoxContainer
             _open = 0;
 
         var viper = _book?.IsViper == true;
-        if (!viper && _tab is Tab.Board or Tab.Betrayers)
+        if (!viper && _tab is Tab.Board or Tab.Betrayers or Tab.History)
             _tab = Tab.Mine;
 
         _tabs[Tab.Board].Visible = viper;
         _tabs[Tab.Betrayers].Visible = viper;
+        _tabs[Tab.History].Visible = viper;
         _tabs[Tab.Board].Text = Loc.GetString("wg-vg-contracts-ui-tab-board");
         _tabs[Tab.Betrayers].Text = Loc.GetString("wg-vg-contracts-ui-tab-betrayers", ("count", _book?.Betrayers.Count ?? 0));
         _tabs[Tab.Mine].Text = Loc.GetString("wg-vg-contracts-ui-tab-mine");
+        _tabs[Tab.History].Text = Loc.GetString("wg-vg-contracts-ui-tab-history");
         _tabs[Tab.New].Text = Loc.GetString(viper ? "wg-vg-contracts-ui-tab-new-short" : "wg-vg-contracts-ui-tab-new");
         foreach (var (tab, button) in _tabs)
         {
@@ -379,6 +383,9 @@ public sealed partial class VgContractsFragment : BoxContainer
             case Tab.Betrayers:
                 BuildBetrayers(book);
                 break;
+            case Tab.History:
+                BuildHistory(book);
+                break;
             default:
                 BuildMine(book);
                 break;
@@ -416,6 +423,20 @@ public sealed partial class VgContractsFragment : BoxContainer
         }
 
         _list.AddChild(Note(Loc.GetString("wg-vg-contracts-ui-mine-private")));
+    }
+
+    /// <summary>List the Group's closed contracts with their client and closing reason.</summary>
+    private void BuildHistory(WGVgContractsBook book)
+    {
+        _list.AddChild(new VgSectionBar(Loc.GetString("wg-vg-contracts-ui-closed"),
+            Loc.GetString("wg-vg-contracts-ui-history-count", ("max", WGVgContractRules.HistoryLength))));
+        if (book.History.Count == 0)
+            _list.AddChild(Note(Loc.GetString("wg-vg-contracts-ui-history-empty")));
+
+        foreach (var contract in book.History)
+        {
+            AddRow(contract, !contract.Mine);
+        }
     }
 
     private void BuildBoard(WGVgContractsBook book)
@@ -579,7 +600,10 @@ public sealed partial class VgContractsFragment : BoxContainer
     private static string Sub(WGVgContractView contract, bool board)
     {
         if (contract.Status == WGVgContractStatus.Closed)
-            return Loc.GetString($"wg-vg-contracts-ui-closed-{contract.Closed.ToString().ToLowerInvariant()}");
+        {
+            var reason = Loc.GetString($"wg-vg-contracts-ui-closed-{contract.Closed.ToString().ToLowerInvariant()}");
+            return board ? Loc.GetString("wg-vg-contracts-ui-sub-board-closed", ("client", contract.Client), ("reason", reason)) : reason;
+        }
 
         var open = contract.Status == WGVgContractStatus.Open;
         var listed = contract.Targets.Count > 0;

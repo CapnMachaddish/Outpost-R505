@@ -15,6 +15,9 @@ public sealed class WGVgContract
     public WGVgContractKind Kind;
     public WGVgContractStatus Status = WGVgContractStatus.Open;
     public WGVgCloseReason Closed;
+
+    /// <summary>Its place among the round's closings, 0 while live.</summary>
+    public int ClosedOrder;
     public WGVgPayMode PayMode;
 
     public WGContractHolder Client;

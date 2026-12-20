@@ -14,11 +14,13 @@ public sealed class WGVgContractRulesTest
     [TestCase("3,000", 3000)]
     [TestCase("3.000", 3000)]
     [TestCase("5 000 000", 5000000)]
+    [TestCase("20,000,000", 20000000)]
     [TestCase("3000.1", 0)]
     [TestCase("3,00,000", 0)]
     [TestCase("3,000.000", 0)]
     [TestCase("1,,000", 0)]
     [TestCase("999", 0)]
+    [TestCase("20,000,001", 0)]
     [TestCase("999999999999", 0)]
     public void WholePricesOnly(string text, int expected)
     {

@@ -29,7 +29,7 @@ public static class VgStyle
     public static Font Display(int size) => PdaPalette.Display(Cache, size);
 
     /// <summary>A sum with its thousands set apart, the same on every machine.</summary>
-    public static string Money(int amount) => amount.ToString("N0", CultureInfo.InvariantCulture);
+    public static string Money(long amount) => amount.ToString("N0", CultureInfo.InvariantCulture);
 
     public static string Kind(WGVgContractKind kind) =>
         Loc.GetString($"wg-vg-contracts-ui-kind-{kind.ToString().ToLowerInvariant()}");

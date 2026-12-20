@@ -327,6 +327,35 @@ public sealed partial class WGVgContractTest
                 Assert.That(scene.Book.Earned, Is.EqualTo(3003));
                 Assert.That(scene.Total, Is.EqualTo(total));
                 Assert.That(scene.Book.All.All(c => !c.Live), "A paid contract stayed on the book as live.");
+
+                // The highest price is quoted, reserved at signing and paid in full.
+                scene.SetBank(client, WGVgContractRules.MaxPrice);
+                total = scene.Total;
+                var dearest = scene.PostCustom(client, 1_000, WGVgPayMode.Secured);
+                Assert.That(scene.Book.Quote(viper.Body, dearest, WGVgContractRules.MaxPrice + 1), Is.Not.Null);
+                Assert.That(scene.Book.Quote(viper.Body, dearest, WGVgContractRules.MaxPrice), Is.Null);
+                scene.Act(client, WGVgContractAction.Agree, dearest);
+                Assert.That(scene.Book.Get(dearest)!.Price, Is.EqualTo(20_000_000));
+                scene.Act(viper, WGVgContractAction.Accept, dearest);
+                Assert.That(scene.Book.Get(dearest)!.Reserved, Is.EqualTo(20_000_000));
+                Assert.That(scene.Bank(viper), Is.EqualTo(3003), "A secured price moved at signing.");
+                scene.Act(viper, WGVgContractAction.JobDone, dearest);
+                scene.Act(client, WGVgContractAction.Confirm, dearest);
+                Assert.That(scene.Book.Get(dearest)!.Closed, Is.EqualTo(WGVgCloseReason.Paid));
+                Assert.That(scene.Bank(viper), Is.EqualTo(20_003_003));
+                Assert.That(scene.Bank(client), Is.Zero);
+                Assert.That(scene.Total, Is.EqualTo(total));
+
+                // The round's take adds up over several payments at the highest price.
+                for (var i = 0; i < 2; i++)
+                {
+                    scene.SetBank(client, WGVgContractRules.MaxPrice);
+                    var more = scene.PostCustom(client, WGVgContractRules.MaxPrice, WGVgPayMode.Before);
+                    scene.Act(viper, WGVgContractAction.Accept, more);
+                    scene.Act(viper, WGVgContractAction.JobDone, more);
+                }
+
+                Assert.That(scene.Book.Earned, Is.EqualTo(60_003_003));
             });
         }
         finally
@@ -543,7 +572,9 @@ public sealed partial class WGVgContractTest
                 Assert.That(scene.PostCustom(client, WGVgContractRules.MinPrice - 1, WGVgPayMode.After), Is.Zero);
                 Assert.That(scene.PostCustom(client, WGVgContractRules.MaxPrice + 1, WGVgPayMode.After), Is.Zero);
                 Assert.That(scene.PostCustom(client, 1_000, WGVgPayMode.After, "   "), Is.Zero, "A contract with no title went up.");
-                Assert.That(scene.PostCustom(client, 1_000, WGVgPayMode.After), Is.Not.Zero);
+                var dearest = scene.PostCustom(client, 20_000_000, WGVgPayMode.After);
+                Assert.That(dearest, Is.Not.Zero, "A contract of twenty million was refused.");
+                Assert.That(scene.Book.Get(dearest)!.Price, Is.EqualTo(20_000_000));
                 Assert.That(scene.PostCustom(client, 1_000, WGVgPayMode.After), Is.Not.Zero);
                 Assert.That(scene.PostCustom(client, 1_000, WGVgPayMode.After), Is.Zero, "A fourth live contract went up.");
 
@@ -577,6 +608,37 @@ public sealed partial class WGVgContractTest
                 var history = scene.Book.Book(client.Body).Mine;
                 Assert.That(history, Has.Count.EqualTo(20));
                 Assert.That(history.Select(c => c.Id), Does.Contain(kept));
+
+                // Only Vipers get the Group's closed work: the last ten to close, whoever posted them.
+                Assert.That(scene.Book.Book(client.Body).History, Is.Empty, "A client was sent the Group's history.");
+                var closed = scene.Book.All.Where(c => !c.Live).Select(c => c.Id).OrderByDescending(id => id).ToList();
+                Assert.That(closed, Has.Count.GreaterThan(WGVgContractRules.HistoryLength));
+                var record = scene.Book.Book(viper.Body).History;
+                Assert.That(record.Select(c => c.Id), Is.EqualTo(closed.Take(WGVgContractRules.HistoryLength)));
+                Assert.That(record.All(c => c.Status == WGVgContractStatus.Closed), "A live contract was filed as history.");
+                Assert.That(record.Select(c => c.Closed), Does.Contain(WGVgCloseReason.Withdrawn));
+                Assert.That(scene.Book.Book(viper.Body, closed[0]).Open, Is.EqualTo(closed[0]), "A Viper could not open a closed contract.");
+
+                // A closed contract is read only. No action or line from either side changes it or moves money.
+                var shut = scene.Book.Get(closed[0])!;
+                var (reason, paid, revision, lines, sum) = (shut.Closed, shut.Paid, shut.Revision, shut.Thread.Count, scene.Total);
+                foreach (var action in Enum.GetValues<WGVgContractAction>().Where(a => a != WGVgContractAction.View))
+                {
+                    scene.Act(viper, action, shut.Id, 5_000, "Reopen it.");
+                    scene.Act(client, action, shut.Id, 5_000, "Reopen it.");
+                }
+
+                Assert.That(scene.Book.Say(viper.Body, shut.Id, "Reopen it."), Is.Not.Null, "A closed contract took a line.");
+                Assert.That((shut.Status, shut.Closed, shut.Paid, shut.Revision, shut.Thread.Count, shut.Signer),
+                    Is.EqualTo((WGVgContractStatus.Closed, reason, paid, revision, lines, (WGContractHolder?) null)), "A closed contract was changed.");
+                Assert.That(scene.Total, Is.EqualTo(sum), "A closed contract moved money.");
+
+                // An older offer closes last and heads the history.
+                var oldest = scene.Book.All.First(c => c.Client == client.Holder && c.Status == WGVgContractStatus.Open).Id;
+                Assert.That(oldest, Is.LessThan(record.Min(c => c.Id)));
+                Assert.That(scene.Book.Withdraw(client.Body, oldest), Is.Null);
+                Assert.That(scene.Book.Book(viper.Body).History[0].Id, Is.EqualTo(oldest), "The history went by number, not by closing.");
+                Assert.That(scene.Book.Book(client.Body, closed[0]).Open, Is.EqualTo(closed[0]), "A closed contract's page did not open from the history.");
             });
         }
         finally
@@ -2190,6 +2252,10 @@ public sealed partial class WGVgContractTest
                 // The closed contract's page reads as paid and takes no more lines.
                 Assert.That(Labels(fragment), Has.Some.EqualTo(Loc.GetString("wg-vg-contracts-ui-status-paid", ("paid", "9,000"))));
                 Assert.That(Tree(fragment).OfType<LineEdit>().Any(e => e.VisibleInTree), Is.False, "A closed contract still took lines.");
+
+                // A client has no history tab.
+                var tab = Loc.GetString("wg-vg-contracts-ui-tab-history");
+                Assert.That(Tree(fragment).OfType<VgButton>().Any(b => b.Text == tab && b.Visible), Is.False, "A client was shown the history tab.");
             });
 
             // The same client is now sent a Viper's book, over the wire, to draw the Vipers' pages from.
@@ -2199,7 +2265,32 @@ public sealed partial class WGVgContractTest
 
             await client.WaitAssertion(() =>
             {
-                // The paid contract is not on a Viper's book, so its page has closed by itself.
+                // The paid contract stays open from the history, where a Viper sees its client and can do nothing to it.
+                Press(Button(fragment, "wg-vg-contracts-ui-back"));
+                Press(Button(fragment, "wg-vg-contracts-ui-tab-history"));
+            });
+            await Fits("the history, as a Viper reads it");
+
+            await client.WaitAssertion(() =>
+            {
+                var row = Rows(fragment).Single();
+                Assert.That(row.Status.Text, Is.EqualTo(Loc.GetString("wg-vg-contracts-ui-status-paid", ("paid", "9,000"))));
+                Assert.That(Labels(fragment), Has.Some.EqualTo(Loc.GetString("wg-vg-contracts-ui-sub-board-closed",
+                    ("client", "Cy Client"), ("reason", Loc.GetString("wg-vg-contracts-ui-closed-paid")))));
+                Press(row);
+            });
+            // Opening the page brings the thread, so every line said on the contract can still be read.
+            await scene.Server.WaitPost(() => scene.Em.EntityNetManager.SendSystemNetworkMessage(
+                new WGVgContractsBookEvent(scene.Book.Book(viper.Body, id)), cy.Session.Channel));
+            await Fits("the page of a closed contract, as a Viper reads it");
+
+            await client.WaitAssertion(() =>
+            {
+                Assert.That(Said(fragment, "Paid on arrival."), Is.EqualTo(1), "A closed contract lost its thread.");
+                Assert.That(Tree(fragment).OfType<VgButton>().Where(b => b.VisibleInTree).Select(b => b.Text),
+                    Is.EqualTo(new[] { Loc.GetString("wg-vg-contracts-ui-back") }), "A closed contract offered a step.");
+                Assert.That(Tree(fragment).OfType<LineEdit>().Any(e => e.VisibleInTree), Is.False, "A closed contract still took lines.");
+                Press(Button(fragment, "wg-vg-contracts-ui-back"));
                 sent.Clear();
                 Press(Button(fragment, "wg-vg-contracts-ui-tab-board"));
             });
