@@ -53,6 +53,7 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private IBanManager _bans = default!;
     [Dependency] private BwoinkSystem _bwoink = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IServerDbManager _db = default!;
@@ -170,6 +171,12 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
     /// <summary>Every ticket held this round, open and closed.</summary>
     public IReadOnlyDictionary<int, MentorTicket> Tickets => _tickets;
 
+    /// <summary>Whether a connected player has a Mentor Help mute (the <c>Mentor:Help</c> role ban) in force.</summary>
+    public bool IsMuted(NetUserId player)
+    {
+        return _bans.HasRoleBanInForce(player, MentorBans.HelpRole);
+    }
+
     /// <summary>A player's open ticket, or null.</summary>
     public MentorTicket? GetOpenTicket(NetUserId player)
     {
@@ -254,6 +261,9 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
     {
         if (!_cfg.GetCVar(MentorCVars.Enabled))
             return MentorHelpOpenResult.Disabled;
+
+        if (IsMuted(player.UserId))
+            return MentorHelpOpenResult.Muted;
 
         if (!Clean(text, MaxLength, out var clean, out var refusal))
             return refusal;
@@ -368,6 +378,9 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
             ticket.RatingComment = clean;
 
         Update(ticket);
+        if (ticket.Claimer is { } claimer)
+            _ = PromoteAfterWrites(ticket, claimer);
+
         _adminLog.Add(LogType.WGMentorHelp, LogImpact.Low,
             $"{player.Name} rated mentor ticket #{ticket.Id} {(up ? "up" : "down")}{(ticket.RatingComment != null ? $": {ticket.RatingComment}" : "")}");
         Publish(ticket);
@@ -694,6 +707,8 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
         ticket.ClosedTime = _timing.RealTime;
         ticket.ClosedAt = DateTime.UtcNow;
         Update(ticket);
+        if (ticket.Claimer is { } claimer && (reason == MentorCloseReason.Resolved || reason == MentorCloseReason.Player && ticket.Answered))
+            _ = PromoteAfterWrites(ticket, claimer);
 
         var notice = reason switch
         {
@@ -1138,6 +1153,21 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
         }
     }
 
+    /// <summary>Checks the credited mentor for promotion once the ticket's state is in the database.</summary>
+    private async Task PromoteAfterWrites(MentorTicket ticket, NetUserId mentor)
+    {
+        try
+        {
+            await ticket.Writes;
+        }
+        catch (Exception)
+        {
+            // A failed write is logged where it happens; the count just misses this ticket.
+        }
+
+        await _mentors.CheckPromotionAsync(mentor);
+    }
+
     private void Update(MentorTicket ticket)
     {
         var row = new WolfgateMentorTicket
@@ -1311,6 +1341,13 @@ public sealed partial class WGMentorHelpSystem : EntitySystem
         var session = args.SenderSession;
         if (!CountRequest(session))
             return;
+
+        // A muted asker can't add to an open question either.
+        if (ev.TicketId == null && IsMuted(session.UserId))
+        {
+            Notice(session.UserId, Loc.GetString("wg-mhelp-muted"));
+            return;
+        }
 
         var posted = ev.TicketId is { } id ? PostAsResponder(session, id, ev.Text) : PostAsPlayer(session, ev.Text);
         if (posted)

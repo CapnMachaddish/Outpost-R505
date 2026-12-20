@@ -1,10 +1,12 @@
 using System.Linq;
 using Content.Client._WG.Mentors;
+using Content.Client.Administration.Managers;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Bwoink;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.Shared._WG.MentorHelp;
 using Content.Shared._WG.Mentors;
+using Content.Shared.Administration;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
@@ -27,6 +29,7 @@ public sealed partial class MentorHelpUIController : UIController,
     IOnSystemChanged<WGClientMentorHelpSystem>,
     IOnSystemChanged<WGClientMentorSystem>
 {
+    [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
 
     private static readonly SoundSpecifier AlertSound = new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg");
@@ -231,6 +234,8 @@ public sealed partial class MentorHelpUIController : UIController,
             Canned = _help.Canned,
             CanEditCanned = _help.CanEditCanned,
             Sound = _cfg.GetCVar(MentorHelpCVars.Sound),
+            Tier = _mentors?.Tier ?? MentorTier.Trainee,
+            ApplicationStaff = _admin.HasFlag(AdminFlags.Adminhelp) || _admin.HasFlag(AdminFlags.Moderator),
         });
     }
 
