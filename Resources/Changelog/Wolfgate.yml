@@ -13288,3 +13288,24 @@ Entries:
   id: 100810
   time: '2026-12-20T03:38:59.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/764
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Mentors can watch what you see, or join you as a small critter, to help
+        with a question, but only if you allow it.
+    - type: Tweak
+      message: >-
+        The Mentor Help window has a new layout: questions on the left, the
+        conversation as chat bubbles, and the actions in a column on the right.
+    - type: Tweak
+      message: >-
+        Replying to a question that was marked answered in the last 10 minutes
+        reopens it.
+    - type: Fix
+      message: >-
+        Your own conversation shows in the Mentor Help window again, and the
+        reply button says Reply.
+  id: 100811
+  time: '2026-12-20T03:39:31.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/800
