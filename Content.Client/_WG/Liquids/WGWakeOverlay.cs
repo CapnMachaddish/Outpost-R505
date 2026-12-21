@@ -1,7 +1,5 @@
 using System.Numerics;
 using Robust.Client.Graphics;
-using Robust.Client.GameObjects;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
@@ -13,10 +11,8 @@ public sealed partial class WGWakeOverlay : Overlay
 {
     [Dependency] private IGameTiming _time = default!;
 
-    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IEntityManager _entities = default!;
     private readonly SharedTransformSystem _transform;
-    private readonly ShaderInstance _glow;
     private readonly record struct Ripple(MapId Map, Vector2 Position, float Size, float Glow, TimeSpan Born, EntityUid? Grid, Color Tint, EntityUid? Sinking = null);
     private readonly Dictionary<EntityUid, TimeSpan> _descents = new();
     private readonly Queue<Ripple> _rings = new();
@@ -26,7 +22,6 @@ public sealed partial class WGWakeOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _transform = _entities.System<SharedTransformSystem>();
-        _glow = _prototypes.Index(SpriteSystem.UnshadedId).Instance();
         ZIndex = 13;
     }
 
@@ -94,8 +89,6 @@ public sealed partial class WGWakeOverlay : Overlay
                 ? Color.InterpolateBetween(ring.Tint, Color.White, 0.54f).WithAlpha(0.74f)
                 : Color.InterpolateBetween(ring.Tint, new Color(0.12f, 1f, 0.92f, 1f), ring.Glow);
             tint = tint.WithAlpha(tint.A * (1f - age));
-            if (ring.Glow > 0f)
-                args.WorldHandle.UseShader(_glow);
             var phase = ring.Position.X * 5f + ring.Position.Y * 7f;
             for (var i = 0; i < 9; i++)
             {
@@ -108,8 +101,6 @@ public sealed partial class WGWakeOverlay : Overlay
                         new Color(0f, 0.68f, 1f, 0.28f * ring.Glow * (1f - age)));
                 args.WorldHandle.DrawRect(Box2.CenteredAround(point, new Vector2(size * 2f)), tint);
             }
-            if (ring.Glow > 0f)
-                args.WorldHandle.UseShader(null);
         }
     }
 

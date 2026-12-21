@@ -8,12 +8,6 @@
 //   TILE_RECT       - xy = bottom-left, zw = top-right of the run of tiles sharing this shader
 //                     around the entity, in tiles from the sprite's centre.
 
-// Not a stylistic choice. Clyde renders the sprite into the post-shader target with lighting already
-// applied (Clyde.HLR.cs: "necessary for light application"), then blits that target through this
-// shader. A lit blit samples the light map a second time and multiplies, so the entity comes out
-// visibly darker than everything around it. Unshaded here means "already lit", not "ignore light".
-light_mode unshaded;
-
 uniform highp float PIXELS_PER_TILE;
 uniform highp float GROUND;
 uniform highp float WG_VERTICAL_OFFSET; // WOLFGATE(Liquids): bob and sink loose objects without moving hitboxes
@@ -107,10 +101,16 @@ void fragment()
 
     highp vec4 tex = zTexture(sampleUv) * inBounds;
 
+    // WOLFGATE(Liquids) START: light only the added water colors since Clyde already lit the sprite
+    // SCREEN_UV stays viewport-relative even when another post-shader follows this pass.
+    highp vec3 waterLight = texture2D(lightMap, SCREEN_UV).rgb;
+    lightSample = vec3(1.0);
+    // WOLFGATE END
+
     // WOLFGATE(Liquids) START: retain coverage on the premultiplied post-shader target
     // tex.rgb = mix(tex.rgb, TINT.rgb, TINT_STRENGTH * submerged);
     // tex.a *= mix(1.0, SUBMERGED_ALPHA, submerged) * (1.0 - cut);
-    tex.rgb = mix(tex.rgb, TINT.rgb * tex.a, TINT_STRENGTH * submerged);
+    tex.rgb = mix(tex.rgb, TINT.rgb * waterLight * tex.a, TINT_STRENGTH * submerged);
     tex *= mix(1.0, SUBMERGED_ALPHA, submerged) * (1.0 - cut);
     // WOLFGATE END
 
@@ -124,7 +124,7 @@ void fragment()
 
     // WOLFGATE(Liquids) START: confine the highlight to the swimmer's silhouette
     // tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb, surface * SURFACE_COLOR.a);
-    tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb * tex.a, surface * SURFACE_COLOR.a);
+    tex.rgb = mix(tex.rgb, SURFACE_COLOR.rgb * waterLight * tex.a, surface * SURFACE_COLOR.a);
     if (tex.a < 0.001)
         discard;
     // WOLFGATE END

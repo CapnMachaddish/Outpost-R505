@@ -383,7 +383,8 @@ normal movement and breathing while still on the lower map.
   coordinates on both levels, alongside shells, tube sponges, rocks and vents. The original
   plants use DecorImport's `flora_water_plants.rsi` (CC BY-SA 3.0). New sprites in
   `seabed.rsi`, `bilge.rsi` and `Tiles/basin.png` are original CC0 pixel art. The water shader fades the sunlit pattern with depth. Open sea wakes
-  glow as ambient light falls. None of these effects creates entities.
+  turn cyan as ambient light falls. Wakes, submerged tints and waterlines follow local lighting.
+  None of these effects creates entities.
 - `WGOceanOverlay` draws up to nine nearby schools of six fish. They scatter around the local
   swimmer and have no collision or interaction. Diving adds bubbles, drifting silt, disturbed
   sediment and a peripheral haze that deepens in trenches. Walking ashore leaves a few seconds
@@ -613,6 +614,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Resources/Textures/_Mono/Shaders/submerged.swsl`](../../../Resources/Textures/_Mono/Shaders/submerged.swsl)
   - bob and sink loose objects without moving hitboxes
   - vertical travel relative to the surface
+  - light only the added water colors since Clyde already lit the sprite
   - retain coverage on the premultiplied post-shader target
   - confine the highlight to the swimmer's silhouette
 - [`Resources/Textures/_Mono/Shaders/water.swsl`](../../../Resources/Textures/_Mono/Shaders/water.swsl)
