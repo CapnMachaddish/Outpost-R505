@@ -315,7 +315,8 @@ the carrier. The client joins the two through `WGContractInbox`.
 - **Group fights** (`Contracts/squadrons.yml`, text in `squadrons.ftl`): targets that come as a three-ship pack, a
   heavy ship with a screen of two, a blockade pair that holds its station (`platform`), wreckers, an armed freighter,
   Union deserters, a mercenary band, navy squadrons and a tier 5 warband, with a liner escort, a convoy escort through
-  a pack, a pack picket, a prize tow and a boarding. The ShipTactics module has them fight together. Staged ones
+  a pack, a pack picket, a prize tow and a boarding. The ShipTactics module has them fight together, each by its
+  crew's ship doctrine: a numob trait from its crew profile or the ship's own `traits` in `targets.yml`. Staged ones
   (`staged.yml`): a nest raid (download, then the pack), a blockade broken and relief delivered, and an MMC claim
   marked with buoys and held.
 - `WGContractRecovery` (Salvage): accepting loads a wreck from `wrecks` in open space, placed as bounties are, and puts

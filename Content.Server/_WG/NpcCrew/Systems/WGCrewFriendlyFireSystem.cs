@@ -118,7 +118,7 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
         }
         ScaleBySkill(ent, ref args);
         if (args.Tool is { } beam && HasComp<HitscanBasicDamageComponent>(beam))
-            ReportBeamHit(ent.Owner, origin);
+            ReportBeamHit(ent.Owner, origin, args.Damage.GetTotal().Float());
         ReportMechHit(ent.Owner, origin);
         if (!HasComp<MobStateComponent>(ent))
             _rally.Tampered(ent.Owner, shooter);
@@ -176,12 +176,12 @@ public sealed partial class WGCrewFriendlyFireSystem : EntitySystem
     }
 
     /// <summary>Reports ship hitscan damage to a hull the way ship-weapon projectile impacts are reported.</summary>
-    private void ReportBeamHit(EntityUid target, EntityUid gun)
+    private void ReportBeamHit(EntityUid target, EntityUid gun, float damage)
     {
         if (!TryComp(target, out TransformComponent? xform) || !xform.Anchored || xform.GridUid is not { } grid
             || !_alerts.IsShipWeapon(gun) || Transform(gun).GridUid is not { } attacker || attacker == grid)
             return;
-        var ev = new WGCrewHullHitEvent(grid, attacker);
+        var ev = new WGCrewHullHitEvent(grid, attacker, damage);
         RaiseLocalEvent(grid, ref ev, true);
     }
 

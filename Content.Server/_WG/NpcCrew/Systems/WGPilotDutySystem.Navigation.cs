@@ -311,8 +311,9 @@ public sealed partial class WGPilotDutySystem
 
         var speed = duty.Orders switch
         {
-            WGPilotOrder.Hold => limits.HoldCorrectionSpeed,
-            WGPilotOrder.Loiter => duty.LoiterSpeed,
+            WGPilotOrder.Hold => duty.HoldSpeed ?? limits.HoldCorrectionSpeed,
+            // A ramming ship has no speed limit.
+            WGPilotOrder.Loiter => duty.Ramming ? 0f : duty.LoiterSpeed,
             WGPilotOrder.Dock => DockSpeed(duty, steerer, shuttle, body, grid, position, limits),
             WGPilotOrder.Undock => limits.UndockSpeed,
             WGPilotOrder.Follow => limits.FollowSpeed,
@@ -334,7 +335,7 @@ public sealed partial class WGPilotDutySystem
                 targetVelocity = targetBody.LinearVelocity;
             // Speeds are relative to the target, so one under way is caught and closed on. A docking run's standoff and
             // final pose already keep clear of the target's hull, so it is not braked for on the way in.
-            if (duty.Orders != WGPilotOrder.Dock)
+            if (duty.Orders != WGPilotOrder.Dock && !duty.Ramming)
             {
                 var center = Vector2.Transform(targetGrid.LocalAABB.Center, _transform.GetWorldMatrix(leader));
                 var toTarget = center - position;

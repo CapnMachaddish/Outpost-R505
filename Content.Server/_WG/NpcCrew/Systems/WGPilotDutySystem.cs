@@ -228,6 +228,106 @@ public sealed partial class WGPilotDutySystem : EntitySystem, IWGCrewConsoleDuty
     private const float AttackPlanRadiusStep = 10f;
     private const float AttackPlanSpeedStep = 0.5f;
 
+    /// <summary>How near its station an attacking ship counts as on it.</summary>
+    private const float StationRange = 30f;
+
+    /// <summary>
+    /// Has an attacking pilot hold a station off its target in place of circling it: metres from the middle of the
+    /// attacked hull, in the world's frame. Null goes back to the orbit. Kept until changed, whatever it attacks.
+    /// </summary>
+    public void SetAttackStation(Entity<WGPilotDutyComponent?> ent, Vector2? offset)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        var duty = ent.Comp;
+        var held = duty.AttackStation != null;
+        duty.AttackStation = offset;
+        // A station that only moved is followed tick by tick; taking one up or leaving it changes how the ship is steered.
+        if (held != (offset != null) && duty.AtHelm && duty.Orders == WGPilotOrder.Loiter && duty.OrbitKind == WGCrewObjectiveKind.Attack)
+            Steer((ent, duty));
+    }
+
+    /// <summary>
+    /// Has an attacking pilot keep one side of its hull to the target at any range (<see cref="SectorSide"/>): its
+    /// armour, or a side not yet shot up. Null gives the best armed side back. Kept until changed.
+    /// </summary>
+    public void SetAttackFacing(Entity<WGPilotDutyComponent?> ent, Angle? side)
+    {
+        if (Resolve(ent, ref ent.Comp, false))
+            ent.Comp.AttackFacing = side;
+    }
+
+    /// <summary>
+    /// Has an attacking pilot ram its target: straight in at full speed, guns bearing, braking for nothing. False
+    /// goes back to its orbit or station. Kept until changed, whatever it attacks.
+    /// </summary>
+    public void SetAttackRam(Entity<WGPilotDutyComponent?> ent, bool ram)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || ent.Comp.AttackRam == ram)
+            return;
+
+        var duty = ent.Comp;
+        duty.AttackRam = ram;
+        if (duty.AtHelm && duty.Orders == WGPilotOrder.Loiter && duty.OrbitKind == WGCrewObjectiveKind.Attack)
+            Steer((ent, duty));
+    }
+
+    /// <summary>How far a held station must move before the ship steers for it afresh.</summary>
+    private const float HoldStationStep = 8f;
+
+    /// <summary>
+    /// Moves the station a holding pilot keeps to a point in the world, flown to at a speed (null for the profile's
+    /// own) and then held, with the hull's best armed side to a vessel while one is named. Kept until the pilot is
+    /// given other orders.
+    /// </summary>
+    public void SetHoldStation(Entity<WGPilotDutyComponent?> ent, Vector2 point, float? speed, EntityUid? face = null)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || ent.Comp.Orders != WGPilotOrder.Hold || Transform(ent).MapUid is not { } map)
+            return;
+
+        var duty = ent.Comp;
+        duty.HoldFace = face;
+        var moved = duty.HoldPosition is not { } held || held.EntityId != map
+                    || (held.Position - point).LengthSquared() > HoldStationStep * HoldStationStep;
+        if (!moved && duty.HoldSpeed == speed)
+            return;
+
+        // A ship that starts or stops shifting station changes whether it steers round obstacles; the anchor stays.
+        var avoidChanged = (duty.HoldSpeed != null) != (speed != null);
+        duty.HoldSpeed = speed;
+        if (!moved)
+        {
+            if (avoidChanged && duty.AtHelm)
+                Steer((ent, duty));
+            return;
+        }
+
+        duty.HoldPosition = new EntityCoordinates(map, point);
+        duty.CorrectingHold = true;
+        if (duty.AtHelm)
+            Steer((ent, duty));
+    }
+
+    /// <summary>The point an attacking ship holds for its station, on the attacked hull so it moves with it; null when it circles.</summary>
+    private EntityCoordinates? StationPoint(WGPilotDutyComponent duty, EntityUid grid)
+    {
+        if (duty.OrbitKind != WGCrewObjectiveKind.Attack || duty.AttackStation is not { } station
+            || duty.LoiterCenter is not { } centre || !centre.IsValid(EntityManager) || station.LengthSquared() < 1f)
+            return null;
+
+        var offset = Vector2.Normalize(station) * StationRadius(duty, grid);
+        return new EntityCoordinates(centre.EntityId, centre.Position + (-_transform.GetWorldRotation(centre.EntityId)).RotateVec(offset));
+    }
+
+    /// <summary>How far from the attacked hull's middle an attacking ship's station lies, never nearer than the hulls allow, as an orbit is held off.</summary>
+    private float StationRadius(WGPilotDutyComponent duty, EntityUid grid)
+    {
+        return duty.AttackStation is { } station && duty.LoiterCenter is { } centre && centre.IsValid(EntityManager)
+            ? SafeOrbitRange(grid, centre, station.Length(), duty.Navigation.NavigationClearance)
+            : duty.LoiterRadius;
+    }
+
     /// <summary>The grid a pilot is attacking right now, by order or in answer to an attack; null when it is not.</summary>
     public EntityUid? AttackedGrid(WGPilotDutyComponent duty)
     {
@@ -368,6 +468,8 @@ public sealed partial class WGPilotDutySystem : EntitySystem, IWGCrewConsoleDuty
         }
         ent.Comp.Orders = orders;
         ent.Comp.OrdersCompleted = false;
+        ent.Comp.HoldSpeed = null;
+        ent.Comp.HoldFace = null;
         if (orders == WGPilotOrder.Hold)
             CaptureHold(ent);
         ResetDock(ent.Comp);
@@ -638,6 +740,9 @@ public sealed partial class WGPilotDutySystem : EntitySystem, IWGCrewConsoleDuty
             duty.HeadingOverride = cruising ? null : heading;
             steerer.TargetRotation = cruising ? TravelHeadingOffset(ent) : 0f;
         }
+        if (duty.Orders == WGPilotOrder.Loiter && !duty.AwaitingTarget && !duty.Ramming && Transform(ent).GridUid is { } own
+            && StationPoint(duty, own) is { } station)
+            steerer.Coordinates = station;
         PresentGuns(ent, steerer);
         FaceThreatsHolding(ent, steerer);
         switch (duty.Orders)
@@ -711,7 +816,8 @@ public sealed partial class WGPilotDutySystem : EntitySystem, IWGCrewConsoleDuty
                     CaptureHold(ent);
                 target = duty.HoldPosition ?? target;
                 heading = duty.HoldHeading;
-                avoid = false;
+                // A ship shifting its station crosses open space; one keeping it only trims its drift.
+                avoid = duty.HoldSpeed != null;
                 faceTarget = true;
                 break;
             case WGPilotOrder.GoTo when duty.WaypointIndex >= 0 && duty.WaypointIndex < duty.Waypoints.Count:
@@ -719,6 +825,18 @@ public sealed partial class WGPilotDutySystem : EntitySystem, IWGCrewConsoleDuty
                 range = duty.ArrivalRange;
                 speed = duty.Navigation.ArrivalSpeed;
                 faceTarget = true;
+                break;
+            case WGPilotOrder.Loiter when !elsewhere && duty.Ramming && duty.LoiterCenter is { } rammed:
+                // Nothing holds it off: no range to stop at, no speed to arrive under and no steering round the hull.
+                target = rammed;
+                range = 0f;
+                speed = float.PositiveInfinity;
+                avoid = false;
+                break;
+            case WGPilotOrder.Loiter when !elsewhere && StationPoint(duty, grid) is { } station:
+                target = station;
+                range = StationRange;
+                speed = duty.Navigation.ArrivalSpeed;
                 break;
             case WGPilotOrder.Loiter when duty.LoiterCenter is { } center && !elsewhere:
                 target = center;

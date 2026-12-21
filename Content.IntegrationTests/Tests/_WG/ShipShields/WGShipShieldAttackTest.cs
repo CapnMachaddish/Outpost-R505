@@ -103,7 +103,8 @@ public sealed class WGShipShieldAttackTest
                 entities.System<ProjectileSystem>().ProjectileCollide((round, projectile, body), shield);
                 Assert.That(projectile.ProjectileSpent, Is.True);
                 Assert.That(attacks, Has.Count.EqualTo(fallback + 1));
-                Assert.That(attacks[^1], Is.EqualTo(expected));
+                Assert.That(attacks[^1].Damage, Is.GreaterThan(0f), "The event carries the damage the shield absorbed.");
+                Assert.That(attacks[^1], Is.EqualTo(expected with { Damage = attacks[^1].Damage }));
                 entities.System<ProjectileSystem>().ProjectileCollide((round, projectile, body), shield);
                 var ray = new WGShipShieldProjectileRayHitEvent(round, projectile, transforms.ToMapCoordinates(contact));
                 entities.EventBus.RaiseLocalEvent(shield, ref ray);
@@ -207,7 +208,8 @@ public sealed class WGShipShieldAttackTest
             Assert.That(raycast.Distance, Is.EqualTo(10f).Within(0.01f), "The native beam must reach the shield edge.");
             Assert.That(entities.HasComponent<WGShipShieldImpactAudioComponent>(map.Grid.Owner), Is.True);
             Assert.That(attacks, Has.Count.EqualTo(1), "A diffraction probe must not duplicate the eventual shield impact.");
-            Assert.That(attacks[0], Is.EqualTo(new WGShipShieldAttackedEvent(map.Grid.Owner, attacker.Owner, shooter, gun)));
+            Assert.That(attacks[0].Damage, Is.GreaterThan(0f), "The event carries the damage the shield absorbed.");
+            Assert.That(attacks[0], Is.EqualTo(new WGShipShieldAttackedEvent(map.Grid.Owner, attacker.Owner, shooter, gun, attacks[0].Damage)));
             if (diffracting)
                 entities.RemoveComponent<HitscanDiffractComponent>(beam);
 

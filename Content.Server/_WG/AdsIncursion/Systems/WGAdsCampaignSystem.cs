@@ -10,6 +10,7 @@ using Content.Server._WG.NpcCrew.Systems;
 using Content.Server._WG.SectorControl;
 using Content.Server._WG.SectorControl.Systems;
 using Content.Server._WG.ShipShields;
+using Content.Server._WG.ShipTactics;
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
 using Content.Server.Radio.EntitySystems;
@@ -65,6 +66,7 @@ public sealed partial class WGAdsCampaignSystem : EntitySystem
     [Dependency] private WGSectorNoticeSystem _notices = default!;
     [Dependency] private WGCrewObjectiveSystem _objectives = default!;
     [Dependency] private WGCrewShipStatusSystem _status = default!;
+    [Dependency] private WGShipTacticsSystem _tactics = default!;
 
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(1);
 

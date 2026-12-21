@@ -108,9 +108,12 @@ public readonly record struct WGCrewAlertClearedEvent(EntityUid Grid, string Gro
 [ByRefEvent]
 public readonly record struct WGShipCollisionEvent(EntityUid Grid, EntityUid Other, float Speed, float OtherSpeed, float ClosingSpeed);
 
-/// <summary>Broadcast when a ship weapon from another grid damages an anchored hull entity, or another grid rams it.</summary>
+/// <summary>
+/// Broadcast when a ship weapon from another grid damages an anchored hull entity, or another grid rams it.
+/// <see cref="Damage"/> is the weapon's damage, or 0 where the hit has none to give.
+/// </summary>
 [ByRefEvent]
-public readonly record struct WGCrewHullHitEvent(EntityUid Grid, EntityUid AttackerGrid);
+public readonly record struct WGCrewHullHitEvent(EntityUid Grid, EntityUid AttackerGrid, float Damage = 0f);
 
 /// <summary>Broadcast when someone aboard an NPC ship damages, cuts into or unbolts a part of it, and its crew turns on them.</summary>
 [ByRefEvent]

@@ -257,6 +257,8 @@
 
 - type: wgCrewProfile
   id: WGCrewProfileTsf
+  # Numob: a navy's ships fight in line (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineBattleLine ]
   shipKit: WGCrewShipKitTsf
   firstNames: WGNamesTsfFirst
   lastNames: WGNamesTsfLast
@@ -344,6 +346,8 @@
 
 - type: wgCrewProfile
   id: WGCrewProfilePdv
+  # Numob: a navy's ships fight in line (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineBattleLine ]
   shipKit: WGCrewShipKitPdv
   firstNames: WGNamesPdvFirst
   lastNames: WGNamesPdvLast
@@ -447,6 +451,8 @@
 
 - type: wgCrewProfile
   id: WGCrewProfilePirate
+  # Numob: raiders on foot (ReaverCampaign/numob.yml) and their ships as a wolfpack (ShipTactics/numob.yml).
+  traits: [ WGReaverCrew, WGShipDoctrineWolfpack ]
   shipKit: WGCrewShipKitPirate
   firstNames: WGNamesPirateFirst
   lastNames: WGNamesPirateLast
@@ -556,6 +562,8 @@
 
 - type: wgCrewProfile
   id: WGCrewProfileUssp
+  # Numob: a navy's ships fight in line (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineBattleLine ]
   shipKit: WGCrewShipKitUssp
   firstNames: WGNamesUsspFirst
   lastNames: WGNamesUsspLast
@@ -644,6 +652,8 @@
 
 - type: wgCrewProfile
   id: WGCrewProfileMercenary
+  # Numob: hired guns (ShipTactics/numob.yml).
+  traits: [ WGShipDoctrineMercenary ]
   shipKit: WGCrewShipKitMercenary
   bodies:
   - WGMobCrewBodyHuman

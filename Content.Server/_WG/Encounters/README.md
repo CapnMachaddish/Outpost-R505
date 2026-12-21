@@ -180,6 +180,10 @@ or Scallywag, Veteran, four guards, 150000 toll, 90000 base). The admin window a
 extorter is doing (roaming, closing on a ship, hailing with the attempt, waiting for an answer, boarding) and what any
 warrant pays now.
 
+A ship's `traits` are numob traits its crew get after their profile's (NpcCrew's `WGCrewShipTraitsComponent`), such
+as a ship doctrine or a temper of its own (ShipTactics): the contract ace flies `WGShipDoctrineAce`, a warlord is
+pinned aggressive.
+
 A ship with `playerTargetsOnly` is there for players: its zones leave other encounters' ships alone and theirs leave
 it alone (`WGEncounterZoneSystem.WatchRivals`), except a foe-limited escort wing such as a favour's, which still
 fights one with its foes aboard; its hull carries NpcCrew's `WGCrewTruceComponent` until it is

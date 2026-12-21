@@ -30,6 +30,24 @@ public sealed partial class WGPilotDutyComponent : Component
     /// <summary>Attack: whether the orbit is flown clockwise, so two rings of a pack turn against each other.</summary>
     public bool AttackClockwise;
 
+    /// <summary>
+    /// Attack: a station held in place of the orbit, as metres from the middle of the attacked hull in the world's
+    /// frame, so it keeps its bearing however the target turns. Null circles as usual.
+    /// </summary>
+    public System.Numerics.Vector2? AttackStation;
+
+    /// <summary>
+    /// Attack: the side of the hull kept towards the target at any range, as <c>WGPilotDutySystem.SectorSide</c>
+    /// gives it, in place of the best armed one: a ship showing its armour or an undamaged side. Null for the guns'.
+    /// </summary>
+    public Angle? AttackFacing;
+
+    /// <summary>Attack: flies straight into the target at full speed with its best armed side to it, and brakes for nothing.</summary>
+    public bool AttackRam;
+
+    /// <summary>Whether the pilot is flying a ramming attack right now.</summary>
+    public bool Ramming => AttackRam && Orders == WGPilotOrder.Loiter && OrbitKind == WGCrewObjectiveKind.Attack;
+
     /// <summary>The ship the pack fights together; the captain turns to it before the nearest threat.</summary>
     public EntityUid? FocusTarget;
 
@@ -43,6 +61,12 @@ public sealed partial class WGPilotDutyComponent : Component
     /// <summary>Fixed station captured when Hold is ordered, with hysteresis for drift correction.</summary>
     public EntityCoordinates? HoldPosition;
     public Angle HoldHeading;
+
+    /// <summary>Hold: the speed a station moved by <c>WGPilotDutySystem.SetHoldStation</c> is flown to; null for the profile's correction speed.</summary>
+    public float? HoldSpeed;
+
+    /// <summary>Hold: a vessel the hull's best armed side is kept to, before the nearest threat.</summary>
+    public EntityUid? HoldFace;
 
     /// <summary>A person is flying the ship, so this crewman leaves the controls alone until then; orders restart after it.</summary>
     public TimeSpan? YieldedUntil;

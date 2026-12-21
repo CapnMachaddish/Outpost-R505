@@ -76,7 +76,8 @@ refers to NpcCrew only in `MobEvaGearSystem` (`WGCrewEvaSystem` for helmets, `WG
 - `Resources/Prototypes/_WG/Numob/mob_families.yml` - the families. Start here.
 - `Resources/Prototypes/_WG/Numob/mob_traits.yml` - the traits. A module's own family and traits stay in its folder:
   `Traders/numob_family.yml` and `Traders/numob.yml`, `NpcCrew/numob_family.yml` and `NpcCrew/skills.yml` (crew
-  skill), `CavernEncounters/numob_family.yml`.
+  skill), `CavernEncounters/numob_family.yml`, `ShipTactics/numob.yml` (ship doctrines and tempers),
+  `ReaverCampaign/numob.yml` and `AdsIncursion/numob.yml`.
 - `Resources/Prototypes/_WG/Numob/numob.yml` - the default root task `WGNumobCompound` and the shared subtrees.
   Content developers do not edit it.
 - `Resources/Prototypes/_WG/Numob/family_roots.yml` - root tasks for families that run only some branches.
@@ -1464,6 +1465,14 @@ What to look for, and where:
     not change.
 - A crewman whose rule is to fight only its attackers, such as the pilot or a gunner, does not check alerts and
   joins no search (`MobCrewHuntsPrecondition`). It stays on its post.
+- Crews differ by faction and by ship through traits. A crew profile's `traits` go on every crewman of it and an
+  encounter ship's `traits` on that ship's crew, collected by NpcCrew through `MobCollectTraitsEvent` before the
+  skill trait: `WGReaverCrew` (ReaverCampaign), `WGAdsAutomaton` (AdsIncursion), and the ship doctrines and tempers of
+  ShipTactics (`WGShipDoctrine*`, `WGShipTemper*` in `ShipTactics/numob.yml`). A doctrine says how the crew's ship
+  fights beside others: which plays its pack flies, when it runs in, falls back or rams, what its guns aim for and
+  which side it shows, and with `WGShipDoctrineBastion` how a gun platform stands in the line of fire for the hull
+  it defends. `WGShipTacticsSystem` reads it from the pilot and writes each choice to the pilot's decision
+  log. The flying itself stays the pilot's crew-owned job.
 - `MobEvaGear` (trait `Eva`, on Marines and the Crew family) - the mob fetches and wears the pressure gear on its
   ship or its leash home grid: suit, helmet, mask, tank, magboots, jetpack. It uses what it wears, carries or finds
   in storage there. A mob with none stays in good air. Its internals are `MobEva`'s. A crewman in a void kit is

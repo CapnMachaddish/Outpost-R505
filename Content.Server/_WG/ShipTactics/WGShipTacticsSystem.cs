@@ -3,13 +3,17 @@ using System.Numerics;
 using Content.Server._WG.NpcCrew;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server._WG.Numob;
+using Content.Server._WG.ShipShields;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Crescent.ShipShields;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.NpcCrew;
 using Content.Shared.GameTicking;
 using Content.Shared.Mobs.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -23,6 +27,7 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     [Dependency] private WGCrewAlertSystem _alerts = default!;
     [Dependency] private WGCrewEscortSystem _escorts = default!;
     [Dependency] private WGCrewShipStatusSystem _status = default!;
+    [Dependency] private NumobSystem _numob = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _maps = default!;
@@ -32,10 +37,6 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     /// <summary>How often packs are worked out and their ships given their places.</summary>
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
-    /// <summary>The least and most seconds between one wolf's run and the next wolf's.</summary>
-    private const float RunGapMin = 14f;
-    private const float RunGapMax = 22f;
-
     /// <summary>How long a run lasts, and how much faster than its ring a wolf flies one.</summary>
     private static readonly TimeSpan RunLength = TimeSpan.FromSeconds(9);
     private const float RunPace = 1.15f;
@@ -44,9 +45,14 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     private static readonly TimeSpan WithdrawLength = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan WithdrawRest = TimeSpan.FromSeconds(75);
 
-    /// <summary>The hull share under which a ship falls back, and under which it no longer makes runs.</summary>
-    private const float WithdrawHull = 0.7f;
+    /// <summary>The hull share under which a ship no longer makes runs.</summary>
     private const float RunHull = 0.5f;
+
+    /// <summary>What a ship with its shield down counts for in its pack's strength, against one with it up.</summary>
+    private const float ShieldDownFit = 0.75f;
+
+    /// <summary>The fitness under which a ship counts as hurt for the Wheel play.</summary>
+    private const float HurtFit = 0.76f;
 
     /// <summary>A line ship's speed as a share of its attack speed, and the least it circles at.</summary>
     private const float LinePace = 0.4f;
@@ -67,13 +73,17 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     private readonly Dictionary<EntityUid, Member> _members = new();
     private readonly Dictionary<int, Pack> _packs = new();
     private readonly Dictionary<EntityUid, WGTacticRole> _roles = new();
+    private readonly Dictionary<EntityUid, WGTacticTemper> _tempers = new();
     private readonly Dictionary<EntityUid, (TimeSpan Until, Vector2? Point)> _engines = new();
     private readonly Dictionary<EntityUid, float> _reach = new();
     private readonly List<EntityUid> _gone = new();
 
-    /// <summary>A ship attacking this tick: its pilot, what it is attacking and whose it is.</summary>
+    /// <summary>The doctrine of a crew that has none of its own.</summary>
+    private readonly WGShipDoctrineComponent _plain = new();
+
+    /// <summary>A ship attacking this tick: its pilot, what it is attacking, whose it is and how its crew fights.</summary>
     private readonly record struct Fighter(EntityUid Grid, EntityUid Pilot, WGPilotDutyComponent Duty, WGCrewComponent Crew,
-        EntityUid Target, string Family);
+        EntityUid Target, string Family, WGShipDoctrineComponent Doctrine);
 
     /// <summary>A ship's standing in its pack, kept from tick to tick.</summary>
     private sealed class Member
@@ -84,6 +94,20 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         public WGTacticRole Role;
         public WGTacticStance Stance;
         public int Ring;
+
+        /// <summary>Its place among the pack's ships of its role.</summary>
+        public int Index;
+
+        /// <summary>How bold its crew is, rolled the first time the ship fought.</summary>
+        public WGTacticTemper Temper;
+
+        /// <summary>The share of its hull it still has, and how fit it is to fight: its hull, less with its shield down.</summary>
+        public float Hull = 1f;
+        public float Fit = 1f;
+        public bool ShieldDown;
+
+        /// <summary>The side of its hull it was last told to show its target; -1 for its best armed one.</summary>
+        public int Facing = -1;
         public TimeSpan Until;
         public TimeSpan NextWithdraw;
     }
@@ -98,6 +122,34 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         public int Turn;
         public bool HadEngines;
         public bool Crippled;
+
+        /// <summary>The play being flown, when it is thought over again, and the play an admin or a test holds it to.</summary>
+        public WGTacticPlay Play;
+        public TimeSpan Rethink;
+        public WGTacticPlay? Forced;
+
+        /// <summary>A target the pack has not yet picked a play for.</summary>
+        public bool Fresh = true;
+
+        /// <summary>The bearing from the target to the pack when the play began: the side the pack calls its own.</summary>
+        public float Axis;
+
+        /// <summary>The way the target was last seen making, turned slowly so stations ahead of it do not whip about.</summary>
+        public float? Heading;
+
+        /// <summary>The most ships the pack has had, which its strength is counted against, and how many it had when it last picked a play.</summary>
+        public int Most;
+        public int Counted;
+        public TimeSpan ShadowUntil;
+        public TimeSpan RetreatUntil;
+        public TimeSpan NextRetreat;
+        public TimeSpan NextSwap;
+        public int Phase;
+        public EntityUid? Bait;
+
+        /// <summary>An unarmed ship of the pack's formation that its screen keeps the target off, and when it is looked for again.</summary>
+        public EntityUid? Guarded;
+        public TimeSpan NextGuarded;
         public TimeSpan NextLine;
         public string? LastLine;
         public readonly List<Pending> Lines = new();
@@ -109,6 +161,8 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
+        SubscribeLocalEvent<WGCrewHullHitEvent>(OnHullHit);
+        SubscribeLocalEvent<WGShipShieldAttackedEvent>(OnShieldHit);
     }
 
     private void OnRestart(RoundRestartCleanupEvent args)
@@ -116,8 +170,13 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         _members.Clear();
         _packs.Clear();
         _roles.Clear();
+        _tempers.Clear();
+        _wear.Clear();
+        _vitals.Clear();
         _engines.Clear();
+        _aims.Clear();
         _fighters.Clear();
+        _holders.Clear();
     }
 
     /// <summary>The role a ship has taken in its pack, or null when it is in no fight.</summary>
@@ -138,6 +197,56 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     public EntityUid? FocusOf(EntityUid grid)
     {
         return _members.TryGetValue(grid, out var member) && _packs.TryGetValue(member.Pack, out var pack) ? pack.Focus : null;
+    }
+
+    /// <summary>How bold a ship's crew is, or null when it is in no fight.</summary>
+    public WGTacticTemper? TemperOf(EntityUid grid) => _members.TryGetValue(grid, out var member) ? member.Temper : null;
+
+    /// <summary>Gives a ship a temper in place of the one it rolled, for admins and tests. False when it is in no fight.</summary>
+    public bool SetTemper(EntityUid grid, WGTacticTemper temper)
+    {
+        if (!_members.TryGetValue(grid, out var member))
+            return false;
+
+        _tempers[grid] = member.Temper = temper;
+        // A ship made anything but reckless goes back to its place.
+        if (member.Stance == WGTacticStance.Ram)
+            member.Stance = WGTacticStance.Ring;
+        return true;
+    }
+
+    /// <summary>What a fighting ship is doing in its pack, for the admin command.</summary>
+    public readonly record struct Report(EntityUid Grid, string Name, int Pack, WGTacticPlay Play, WGTacticRole Role,
+        WGTacticStance Stance, WGTacticTemper Temper);
+
+    /// <summary>Every ship fighting in a pack right now.</summary>
+    public IEnumerable<Report> Fighting()
+    {
+        foreach (var (grid, member) in _members)
+        {
+            if (_packs.TryGetValue(member.Pack, out var pack))
+                yield return new Report(grid, member.Name, pack.Id, pack.Play, member.Role, member.Stance, member.Temper);
+        }
+    }
+
+    /// <summary>The play a ship's pack is flying, or null when it is in no fight.</summary>
+    public WGTacticPlay? PlayOf(EntityUid grid)
+    {
+        return _members.TryGetValue(grid, out var member) && _packs.TryGetValue(member.Pack, out var pack) ? pack.Play : null;
+    }
+
+    /// <summary>
+    /// Holds a ship's pack to one play whatever its doctrine, or with null gives the choice back. False when the ship
+    /// is in no fight. For admins and tests.
+    /// </summary>
+    public bool ForcePlay(EntityUid grid, WGTacticPlay? play)
+    {
+        if (!_members.TryGetValue(grid, out var member) || !_packs.TryGetValue(member.Pack, out var pack))
+            return false;
+
+        pack.Forced = play;
+        pack.Rethink = TimeSpan.Zero;
+        return true;
     }
 
     public override void Update(float frameTime)
@@ -167,6 +276,8 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         }
 
         Release(now);
+        Defend(now);
+        Mend();
         AimGuns();
         foreach (var pack in _packs.Values)
             Speak(pack, now);
@@ -180,9 +291,17 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     {
         _fighters.Clear();
         _seen.Clear();
+        _runners.Clear();
+        _holders.Clear();
         var pilots = EntityQueryEnumerator<WGPilotDutyComponent, WGCrewComponent, TransformComponent>();
         while (pilots.MoveNext(out var uid, out var duty, out var crew, out var xform))
         {
+            if (crew.Duty == WGCrewDuties.Pilot && xform.GridUid is { } flown && !HasComp<ActorComponent>(uid) && _mobs.IsAlive(uid))
+                Note(uid, flown, duty);
+
+            if (crew.Duty == WGCrewDuties.Pilot && duty.FleeAttackers && xform.GridUid is { } runner)
+                _runners.Add(runner);
+
             if (crew.Duty != WGCrewDuties.Pilot || duty.FleeAttackers || xform.GridUid is not { } grid
                 || _pilots.AttackedGrid(duty) is not { } target || target == grid || TerminatingOrDeleted(target)
                 || HasComp<ActorComponent>(uid) || !_mobs.IsAlive(uid)
@@ -193,7 +312,7 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
                 continue;
 
             var family = WGCompanyFamily.Of(CompOrNull<CompanyComponent>(grid)?.CompanyName.Id);
-            _fighters.Add(new Fighter(grid, uid, duty, crew, target, family));
+            _fighters.Add(new Fighter(grid, uid, duty, crew, target, family, CompOrNull<WGShipDoctrineComponent>(uid) ?? _plain));
         }
     }
 
@@ -248,7 +367,7 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
                 .OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault(p => _packs.ContainsKey(p) && !taken.Contains(p));
             if (id == 0 || !_packs.TryGetValue(id, out var pack))
             {
-                pack = new Pack { Id = _nextPack++, NextRun = now + RunGap() };
+                pack = new Pack { Id = _nextPack++, NextRun = now + RunGap(Leader(ships).Doctrine) };
                 _packs[pack.Id] = pack;
             }
 
@@ -260,7 +379,7 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         return result;
     }
 
-    /// <summary>Gives a pack its target and each of its ships a role, a ring and a stance, and flies them.</summary>
+    /// <summary>Gives a pack its target and a play, each of its ships a role, a stance and a place in the play, and flies them.</summary>
     private void Direct(Pack pack, List<Fighter> ships, TimeSpan now)
     {
         var before = pack.Ships.ToList();
@@ -268,32 +387,51 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         foreach (var ship in ships)
             pack.Ships.Add(ship.Grid);
 
+        pack.Most = Math.Max(pack.Most, ships.Count);
         Mourn(pack, before, ships, now);
-        Focus(pack, ships, now);
+        var leader = Leader(ships);
+        Focus(pack, ships, leader, now);
 
-        var wolves = 0;
+        var wolves = ships.Count(s => Classify(s.Grid) == WGTacticRole.Wolf);
+        var lines = ships.Count - wolves;
+        var (wolf, line) = (0, 0);
         foreach (var ship in ships)
         {
             var member = Enlist(ship, pack);
-            if (member.Role == WGTacticRole.Wolf)
-                member.Ring = WGPackGeometry.Ring(wolves++, ships.Count(s => Classify(s.Grid) == WGTacticRole.Wolf));
+            member.Index = member.Role == WGTacticRole.Wolf ? wolf++ : line++;
+            member.Ring = member.Role == WGTacticRole.Wolf ? WGPackGeometry.Ring(member.Index, wolves) : 0;
+            member.ShieldDown = ShieldDown(ship.Grid);
+            member.Hull = _status.HullShare(ship.Grid);
+            member.Fit = member.Hull * (member.ShieldDown ? ShieldDownFit : 1f);
         }
 
         Engines(pack, ships, now);
-        Stances(pack, ships, now);
+        var scene = Survey(pack, ships, leader, now);
+        Choose(pack, ships, wolves, lines, leader, scene, now);
+        Stances(pack, ships, leader, scene, now);
         Announce(pack, ships, now);
 
-        // Ships of a ring round the same target space themselves out; each ring and target is paced on its own.
-        foreach (var ring in ships.GroupBy(s => (s.Target, _members[s.Grid].Role, _members[s.Grid].Ring)))
+        var slots = new Slot[ships.Count];
+        for (var i = 0; i < ships.Count; i++)
+            slots[i] = Place(pack, ships[i], _members[ships[i].Grid], leader.Doctrine, wolves, lines, scene);
+
+        // Ships circling one target in one lane space themselves out; a ship on a station has its own place.
+        var paces = new float[ships.Count];
+        Array.Fill(paces, 1f);
+        foreach (var lane in Enumerable.Range(0, ships.Count).Where(i => slots[i].Station == null && slots[i].Lane >= 0)
+                     .GroupBy(i => (ships[i].Target, slots[i].Lane)))
         {
-            var members = ring.ToList();
-            var clockwise = WGPackGeometry.Clockwise(ring.Key.Role, ring.Key.Ring);
-            var centre = Centre(ring.Key.Target);
-            var bearings = members.Select(s => (float) (_transform.GetWorldPosition(s.Grid) - centre).ToAngle().Theta).ToList();
+            var members = lane.ToList();
+            var clockwise = slots[members[0]].Clockwise;
+            var centre = Centre(lane.Key.Target);
+            var bearings = members.Select(i => (float) (_transform.GetWorldPosition(ships[i].Grid) - centre).ToAngle().Theta).ToList();
             var gaps = WGPackGeometry.Gaps(bearings, clockwise);
             for (var i = 0; i < members.Count; i++)
-                Fly(pack, members[i], _members[members[i].Grid], clockwise, WGPackGeometry.Pace(gaps[i].Ahead, gaps[i].Behind, members.Count));
+                paces[members[i]] = WGPackGeometry.Pace(gaps[i].Ahead, gaps[i].Behind, members.Count);
         }
+
+        for (var i = 0; i < ships.Count; i++)
+            Fly(ships[i], _members[ships[i].Grid], slots[i], paces[i]);
     }
 
     /// <summary>The middle of a hull in world space, the point its attackers' pilots circle.</summary>
@@ -313,11 +451,25 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         return _roles[grid] = WGPackGeometry.Role(tiles);
     }
 
+    /// <summary>How bold a ship's crew is, rolled once from its doctrine's weights: a ship keeps its temper from fight to fight.</summary>
+    private WGTacticTemper Temper(Fighter ship)
+    {
+        if (_tempers.TryGetValue(ship.Grid, out var temper))
+            return temper;
+
+        var tempers = ship.Doctrine.Tempers.Keys.OrderBy(key => key).ToList();
+        var pick = WGPackGeometry.Pick(tempers.Select(key => ship.Doctrine.Tempers[key]).ToList(), _random.NextFloat());
+        return _tempers[ship.Grid] = pick >= 0 ? tempers[pick] : WGTacticTemper.Steady;
+    }
+
     /// <summary>A ship's standing in a pack, made on its first tick in a fight; a pilot who took the helm over takes it up.</summary>
     private Member Enlist(Fighter ship, Pack pack)
     {
         if (!_members.TryGetValue(ship.Grid, out var member))
-            _members[ship.Grid] = member = new Member { Role = Classify(ship.Grid), Name = Name(ship.Grid) };
+        {
+            _members[ship.Grid] = member = new Member { Role = Classify(ship.Grid), Name = Name(ship.Grid), Temper = Temper(ship) };
+            _numob.Log(ship.Pilot, $"ShipTemper{member.Temper}");
+        }
 
         // A pilot who has handed the helm over gives up the pack's plan with it.
         if (member.Pilot != ship.Pilot)
@@ -329,14 +481,22 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
     }
 
     /// <summary>
-    /// The pack's target is the vessel most of its ships are on, the one it had before on a tie. Every pilot and
-    /// gunner is told; the captain and the guns take it up only where their own rules let them fight it.
+    /// The pack's target is one of the vessels its ships are on, picked as its leader's doctrine says, the one it had
+    /// before on a tie. Every pilot and gunner is told; the captain and the guns take it up only where their own rules
+    /// let them fight it.
     /// </summary>
-    private void Focus(Pack pack, List<Fighter> ships, TimeSpan now)
+    private void Focus(Pack pack, List<Fighter> ships, Fighter leader, TimeSpan now)
     {
-        var focus = ships.GroupBy(s => s.Target)
-            .OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key == pack.Focus).ThenBy(g => g.Key.Id)
-            .First().Key;
+        var on = ships.GroupBy(s => s.Target);
+        var middle = Middle(ships);
+        var ranked = leader.Doctrine.Focus switch
+        {
+            WGTacticFocus.Weakest => on.OrderBy(g => _status.HullShare(g.Key)),
+            WGTacticFocus.Strongest => on.OrderByDescending(g => _status.GunCount(g.Key)),
+            WGTacticFocus.Nearest => on.OrderBy(g => (Centre(g.Key) - middle).LengthSquared()),
+            _ => on.OrderByDescending(g => g.Count()),
+        };
+        var focus = ranked.ThenByDescending(g => g.Key == pack.Focus).ThenBy(g => g.Key.Id).First().Key;
         if (pack.Focus != focus)
         {
             var changed = pack.Focus != null;
@@ -344,12 +504,24 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
             pack.Said.Clear();
             pack.HadEngines = false;
             pack.Crippled = false;
+            pack.Fresh = true;
+            pack.Heading = null;
+            pack.Bait = null;
             if (changed && ships.Count > 1)
-                Say(pack, Leader(ships).Grid, "focus", now, quiet: 30f);
+                Say(pack, leader.Grid, "focus", now, quiet: 30f);
         }
 
         foreach (var ship in ships)
             ship.Duty.FocusTarget = focus;
+    }
+
+    /// <summary>The middle of a pack's ships in world space.</summary>
+    private Vector2 Middle(List<Fighter> ships)
+    {
+        var sum = Vector2.Zero;
+        foreach (var ship in ships)
+            sum += _transform.GetWorldPosition(ship.Grid);
+        return sum / ships.Count;
     }
 
     /// <summary>Whether the target can still run, and where on it the pack's wolves aim to stop it.</summary>
@@ -411,109 +583,12 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         return point;
     }
 
-    /// <summary>Moves ships between holding their ring, running in and falling back.</summary>
-    private void Stances(Pack pack, List<Fighter> ships, TimeSpan now)
-    {
-        Member? striker = null;
-        foreach (var ship in ships)
-        {
-            var member = _members[ship.Grid];
-            if (member.Stance != WGTacticStance.Ring && now >= member.Until)
-            {
-                if (member.Stance == WGTacticStance.Withdraw && ships.Count > 1)
-                    Say(pack, ship.Grid, "back", now, quiet: 40f);
-                member.Stance = WGTacticStance.Ring;
-            }
-
-            if (member.Stance == WGTacticStance.Run)
-                striker = member;
-        }
-
-        // A ship with its shield down or its hull opened falls back while the others keep the target busy.
-        foreach (var ship in ships)
-        {
-            var member = _members[ship.Grid];
-            if (ships.Count < 2 || member.Stance == WGTacticStance.Withdraw || now < member.NextWithdraw || !Hurt(ship.Grid))
-                continue;
-
-            if (ships.Count(s => _members[s.Grid].Stance != WGTacticStance.Withdraw) < 2)
-                break;
-
-            if (striker == member)
-                striker = null;
-            member.Stance = WGTacticStance.Withdraw;
-            member.Until = now + WithdrawLength;
-            member.NextWithdraw = now + WithdrawRest;
-            if (Say(pack, ship.Grid, "withdraw", now, quiet: 40f)
-                && ships.FirstOrDefault(s => s.Grid != ship.Grid && _members[s.Grid].Stance != WGTacticStance.Withdraw) is { Grid.Valid: true } cover)
-                Say(pack, cover.Grid, "cover", now, ally: ship.Grid, delay: 3f);
-        }
-
-        // One wolf at a time cuts in close, each in its turn.
-        if (striker != null || now < pack.NextRun)
-            return;
-
-        var ready = ships.Where(s => _members[s.Grid] is { Role: WGTacticRole.Wolf, Stance: WGTacticStance.Ring }
-                                     && _status.HullShare(s.Grid) >= RunHull).ToList();
-        pack.NextRun = now + RunGap();
-        if (ready.Count == 0)
-            return;
-
-        var next = ready[pack.Turn++ % ready.Count];
-        var runner = _members[next.Grid];
-        runner.Stance = WGTacticStance.Run;
-        runner.Until = now + RunLength;
-        if (ships.Count > 1)
-            Say(pack, next.Grid, "run", now, quiet: 45f);
-    }
-
-    /// <summary>How long a pack waits between one run and the next.</summary>
-    private TimeSpan RunGap() => TimeSpan.FromSeconds(_random.NextFloat(RunGapMin, RunGapMax));
-
-    /// <summary>Whether a ship has reason to fall back: its shield is down and recharging, or its hull is opened.</summary>
-    private bool Hurt(EntityUid grid)
-    {
-        if (_status.HullShare(grid) < WithdrawHull)
-            return true;
-
-        var shields = EntityQueryEnumerator<ShipShieldEmitterComponent, TransformComponent>();
-        while (shields.MoveNext(out _, out var shield, out var xform))
-        {
-            if (xform.GridUid == grid && shield.Recharging)
-                return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>Sets a ship's orbit for its role, ring and stance.</summary>
-    private void Fly(Pack pack, Fighter ship, Member member, bool clockwise, float pace)
-    {
-        var settings = ship.Duty.Navigation;
-        // An order that asked for a wider orbit than the profile's, such as an admin's attack, sets the ring.
-        var baseRadius = MathF.Max(MathF.Max(settings.AttackRange, ship.Duty.RequestedLoiterRadius), MinRadius);
-        var radius = WGPackGeometry.Radius(member.Role, member.Stance, member.Ring, baseRadius, Reach(ship.Grid), pack.Crippled);
-        var cruise = settings.AttackSpeed > 0f
-            ? settings.AttackSpeed
-            : CompOrNull<ShuttleComponent>(ship.Grid)?.BaseMaxLinearVelocity ?? 30f;
-        var speed = member.Stance switch
-        {
-            WGTacticStance.Run => cruise * RunPace,
-            WGTacticStance.Withdraw => cruise,
-            _ when member.Role == WGTacticRole.Line => MathF.Max(cruise * LinePace * pace, LineSpeedMin),
-            _ => cruise * pace,
-        };
-
-        // A speed of 0 would lift the limit altogether.
-        _pilots.SetAttackPlan((ship.Pilot, ship.Duty), radius, MathF.Max(MathF.Round(speed), 1f), clockwise);
-    }
-
     /// <summary>How far a ship's guns carry, from its gunners' own measure; 0 when nobody has measured.</summary>
     private float Reach(EntityUid grid) => _reach.GetValueOrDefault(grid);
 
     /// <summary>
-    /// Gives every gunner of a fighting ship its pack's target, and its wolves' gunners the engines to aim for while
-    /// the target has any and the crew is good enough to pick its shots; clears both from ships out of the fight.
+    /// Gives every gunner of a fighting ship its pack's target and, where the crew is good enough to pick its shots,
+    /// the part of it the ship's doctrine aims for in its role; clears both from ships out of the fight.
     /// </summary>
     private void AimGuns()
     {
@@ -534,9 +609,9 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
                 _reach[grid] = MathF.Max(_reach.GetValueOrDefault(grid), duty.Reach);
 
             duty.Focus = focus;
-            duty.AimPoint = member.Role == WGTacticRole.Wolf && WGCrewSkills.Effective(crew) >= WGCrewSkill.Regular
-                ? EnginePoint(focus, now)
-                : null;
+            var doctrine = CompOrNull<WGShipDoctrineComponent>(member.Pilot) ?? _plain;
+            var aim = member.Role == WGTacticRole.Wolf ? doctrine.WolfAim : doctrine.LineAim;
+            duty.AimPoint = WGCrewSkills.Effective(crew) >= WGCrewSkill.Regular ? AimPoint(aim, focus, grid, now) : null;
         }
     }
 
@@ -556,8 +631,13 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         foreach (var grid in _gone)
         {
             _members.Remove(grid);
-            if (TerminatingOrDeleted(grid))
-                _roles.Remove(grid);
+            if (!TerminatingOrDeleted(grid))
+                continue;
+
+            _roles.Remove(grid);
+            _tempers.Remove(grid);
+            _wear.Remove(grid);
+            _vitals.Remove(grid);
         }
 
         // A ship that left a fight whole and was deleted later is forgotten here; a pooled test server never restarts the round.
@@ -565,8 +645,13 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
         {
             foreach (var grid in _roles.Keys.ToArray())
             {
-                if (TerminatingOrDeleted(grid))
-                    _roles.Remove(grid);
+                if (!TerminatingOrDeleted(grid))
+                    continue;
+
+                _roles.Remove(grid);
+                _tempers.Remove(grid);
+                _wear.Remove(grid);
+                _vitals.Remove(grid);
             }
         }
 
@@ -586,6 +671,9 @@ public sealed partial class WGShipTacticsSystem : EntitySystem
 
         duty.FocusTarget = null;
         _pilots.SetAttackPlan((pilot, duty), null, null, false);
+        _pilots.SetAttackStation((pilot, duty), null);
+        _pilots.SetAttackFacing((pilot, duty), null);
+        _pilots.SetAttackRam((pilot, duty), false);
     }
 
     /// <summary>The ship that speaks for a pack: a line ship if it has one, else its first.</summary>

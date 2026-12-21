@@ -434,6 +434,8 @@ public sealed partial class WGEncounterSystem
         };
         if (ship.Navigation is { } navigation && _prototypes.TryIndex(navigation, out var profile))
             mission.Navigation = profile.Settings.Clone();
+        if (ship.Traits.Count > 0)
+            EnsureComp<WGCrewShipTraitsComponent>(grid).Traits = ship.Traits.ToList();
 
         var posts = _setup.Plan(grid, ship.Deckhands + ship.Guards, ship.Captain);
         if (ship.Roles.Count > 0)

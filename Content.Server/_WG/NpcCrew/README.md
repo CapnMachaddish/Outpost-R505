@@ -168,10 +168,25 @@ the crew was ordered onto that ship or already counts it a hostile (`WGCrewAlert
 without this two groups of one faction shooting at the same vessel took each other's misses for an attack and
 turned on one another.
 
-A pack's tactics (the ShipTactics module) shape an attack through three hooks: `WGPilotDutySystem.SetAttackPlan` sets
-the orbit radius, speed and direction a pilot holds while attacking (`AttackRadius`, `AttackSpeed`,
-`AttackClockwise`, kept until changed); a pilot's `FocusTarget` is the threat its captain turns to before the nearest
-one; and a gunner's `Focus` is chosen before a nearer target, unless a nearer ship is firing on his own, with `AimPoint` a part of it to lay the guns on.
+A pack's tactics (the ShipTactics module) shape an attack through these hooks, each kept until changed:
+`WGPilotDutySystem.SetAttackPlan` sets the orbit radius, speed and direction a pilot holds while attacking
+(`AttackRadius`, `AttackSpeed`, `AttackClockwise`); `SetAttackStation` has him hold a station off the target in place
+of the orbit, as metres from the middle of the attacked hull in the world's frame, so it keeps its bearing however the
+target turns; `SetAttackFacing` names the side of the hull he keeps to the target out to three times his orbit, in
+place of the best armed one (`SectorSide`, with `GunSectors` giving the guns that bear on each of 16 sides); and
+`SetAttackRam` has him fly straight into the target at full speed with his best armed side to it, with no range to
+stop at, no speed limit, no braking and no steering round the hull. A pilot's `FocusTarget` is the threat its captain
+turns to before the nearest one; and a gunner's `Focus` is chosen before a nearer target, unless a nearer ship is
+firing on his own, with `AimPoint` a part of it to lay the guns on. `SetHoldStation` moves the station a holding
+pilot keeps to a point in the world, flown to at a speed (`HoldSpeed`) and then held, with the best armed side to a
+named vessel (`HoldFace`) before the nearest threat; other orders end it. `WGCrewHullHitEvent` carries the weapon's
+damage.
+
+A crew profile's `traits` are numob traits every crewman of it gets, and a ship's `WGCrewShipTraitsComponent` (an
+encounter ship's `traits`) adds more for the crew posted on that ship. `WGCrewNumobSystem` collects both before the
+skill trait, so a faction's crews differ in numob's own values: Reavers carry `WGReaverCrew` and the wolfpack
+doctrine, the ADS `WGAdsAutomaton` and the machine doctrine. They are named as text, since numob's prototypes are
+server only; `EveryCrewTraitExists` checks them.
 
 A damaged ship is repaired with no order (`WGCrewWorkSystem.Standing.cs`, `wg.crew.standing_repair`): a lost tile, a
 destroyed snapshot structure or damage to repairable equipment marks the ship, and its deckhands and engineers take
@@ -588,6 +603,7 @@ server's timeout, which compared the seconds part of a reading's age instead of 
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSeizedHullComponent.cs`](Components/WGCrewSeizedHullComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewShipFireComponent.cs`](Components/WGCrewShipFireComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewShipProfileComponent.cs`](Components/WGCrewShipProfileComponent.cs)
+- [`Content.Server/_WG/NpcCrew/Components/WGCrewShipTraitsComponent.cs`](Components/WGCrewShipTraitsComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSpawnPointComponent.cs`](Components/WGCrewSpawnPointComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSuitUpComponent.cs`](Components/WGCrewSuitUpComponent.cs)
 - [`Content.Server/_WG/NpcCrew/Components/WGCrewSurrenderedComponent.cs`](Components/WGCrewSurrenderedComponent.cs)

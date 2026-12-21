@@ -60,12 +60,58 @@ public sealed partial class WGShipTacticsSystem
         }
 
         var wolves = ships.Where(s => _members[s.Grid].Role == WGTacticRole.Wolf).ToList();
-        if (wolves.Count >= 2 && pack.Said.Add("engage"))
+        if (pack.Play == WGTacticPlay.Encircle && wolves.Count >= 2 && pack.Said.Add("engage"))
             Say(pack, wolves[0].Grid, "engage", now, delay: 3f);
 
         if (pack.HadEngines && !pack.Crippled && wolves.Any(w => WGCrewSkills.Effective(w.Crew) >= WGCrewSkill.Regular)
             && pack.Said.Add("engines"))
             Say(pack, wolves[^1].Grid, "engines", now, delay: 10f);
+    }
+
+    /// <summary>How long a pack leaves the call for a play alone after making it.</summary>
+    private const float PlayQuiet = 45f;
+
+    /// <summary>The leader calls a play as it begins, and where the play has two parts a wolf answers for the other.</summary>
+    private void Call(Pack pack, List<Fighter> ships, Fighter leader, WGTacticPlay play, TimeSpan now)
+    {
+        if (ships.Count < 2)
+            return;
+
+        var wolf = ships.FirstOrDefault(s => _members[s.Grid].Role == WGTacticRole.Wolf && s.Grid != leader.Grid).Grid;
+        switch (play)
+        {
+            case WGTacticPlay.Shadow:
+                Say(pack, leader.Grid, "shadow", now, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.Pincer:
+                Say(pack, leader.Grid, "pincer", now, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.HammerAnvil:
+                Say(pack, leader.Grid, "anvil", now, quiet: PlayQuiet);
+                if (wolf.Valid)
+                    Say(pack, wolf, "hammer", now, delay: 4f, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.CrossT:
+                Say(pack, leader.Grid, "cross", now, quiet: PlayQuiet);
+                if (wolf.Valid)
+                    Say(pack, wolf, "stern", now, delay: 4f, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.Slash:
+                Say(pack, leader.Grid, "slash", now, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.Bait when pack.Bait is { } bait:
+                Say(pack, bait, "bait", now, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.Kite:
+                Say(pack, leader.Grid, "kite", now, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.Wheel:
+                Say(pack, leader.Grid, "wheel", now, quiet: PlayQuiet);
+                break;
+            case WGTacticPlay.Leapfrog:
+                Say(pack, leader.Grid, "leapfrog", now, quiet: PlayQuiet);
+                break;
+        }
     }
 
     /// <summary>Has a ship still fighting speak of a packmate put out of the fight; one that only turned away is not mourned.</summary>
@@ -97,34 +143,40 @@ public sealed partial class WGShipTacticsSystem
 
         var line = pack.Lines[index];
         pack.Lines.RemoveAt(index);
-        // To the nearest fifty metres, as someone reading it off a scope would say it.
-        var metres = (Centre(line.Ship) - Centre(focus)).Length();
-        var distance = (int) MathF.Round(metres / 50f) * 50;
-        var key = $"tactic-{line.Key}";
+        var pilot = _members.TryGetValue(line.Ship, out var member) ? member.Pilot : EntityUid.Invalid;
+        if (Voice(line.Ship, pilot, line.Key, focus, line.Ally, ref pack.LastLine))
+            pack.NextLine = now + LineGap;
+    }
 
-        // An encounter ship speaks in its faction's voice, through whoever does its talking.
-        if (TryComp<WGEncounterGridComponent>(line.Ship, out var marker)
+    /// <summary>
+    /// Says one line for a ship about the vessel it is fighting: an encounter ship in its faction's voice, through
+    /// whoever does its talking, and any other crew's pilot himself. False when nothing was said.
+    /// </summary>
+    private bool Voice(EntityUid ship, EntityUid pilot, string line, EntityUid focus, string ally, ref string? last)
+    {
+        // To the nearest fifty metres, as someone reading it off a scope would say it.
+        var metres = (Centre(ship) - Centre(focus)).Length();
+        var distance = (int) MathF.Round(metres / 50f) * 50;
+        var key = $"tactic-{line}";
+
+        if (TryComp<WGEncounterGridComponent>(ship, out var marker)
             && TryComp<WGEncounterComponent>(marker.Encounter, out var encounter)
             && encounter.Ships.TryGetValue(marker.Key, out var state))
         {
-            var voiced = _dialogue.VoiceLine(state.ZoneLines, key, ref pack.LastLine, ("intruder", _dialogue.NameOf(focus)),
-                ("ship", state.Name), ("ally", line.Ally), ("distance", distance));
-            if (voiced != null && _encounters.TrySay(state, WGNpcDialogueSystem.Channel, voiced, focus))
-                pack.NextLine = now + LineGap;
-            return;
+            var voiced = _dialogue.VoiceLine(state.ZoneLines, key, ref last, ("intruder", _dialogue.NameOf(focus)),
+                ("ship", state.Name), ("ally", ally), ("distance", distance));
+            return voiced != null && _encounters.TrySay(state, WGNpcDialogueSystem.Channel, voiced, focus);
         }
 
-        // Any other crew's pilot makes the call himself.
-        if (!_members.TryGetValue(line.Ship, out var member) || TerminatingOrDeleted(member.Pilot))
-            return;
+        if (!pilot.Valid || TerminatingOrDeleted(pilot))
+            return false;
 
-        var text = _dialogue.VoiceLine(null, key, ref pack.LastLine, ("intruder", _dialogue.NameOf(focus)),
-            ("ship", Name(line.Ship)), ("ally", line.Ally), ("distance", distance));
+        var text = _dialogue.VoiceLine(null, key, ref last, ("intruder", _dialogue.NameOf(focus)),
+            ("ship", Name(ship)), ("ally", ally), ("distance", distance));
         if (text == null)
-            return;
+            return false;
 
-        EnsureComp<TelecomExemptComponent>(member.Pilot);
-        if (_radio.Send(member.Pilot, text, WGNpcDialogueSystem.Channel, near: focus))
-            pack.NextLine = now + LineGap;
+        EnsureComp<TelecomExemptComponent>(pilot);
+        return _radio.Send(pilot, text, WGNpcDialogueSystem.Channel, near: focus);
     }
 }

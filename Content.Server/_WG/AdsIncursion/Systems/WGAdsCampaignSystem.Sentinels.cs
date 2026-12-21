@@ -172,6 +172,8 @@ public sealed partial class WGAdsCampaignSystem
             if (LeadGrid(comp.Node, node.Lead) is not { } hub)
                 continue;
 
+            // Hits on a sentinel count toward its node's attackers.
+            _tactics.SetGuard(lead.Grid, hub);
             var at = _transform.GetWorldPosition(lead.Grid);
             var hubAt = _transform.GetWorldPosition(hub);
             switch (comp.Phase)
@@ -265,8 +267,12 @@ public sealed partial class WGAdsCampaignSystem
         Log.Info($"ADS sentinel {ToPrettyString(uid)} returns to circle its node.");
     }
 
-    /// <summary>The player ship that has hit a node most, of those near it; else the top attacker anywhere.</summary>
-    private EntityUid? TopAttacker(WGEncounterComponent encounter, EntityUid hub)
+    /// <summary>
+    /// The player ship a node's sentinels go for: of those near it, the greatest threat to it (ShipTactics: the damage
+    /// it has lately done the node and its sentinels, a big hull counting for more), the one they are on kept unless
+    /// another is clearly greater. With no damage on record, the one that has hit it most; else the top attacker anywhere.
+    /// </summary>
+    private EntityUid? TopAttacker(WGEncounterComponent encounter, EntityUid hub, EntityUid? current)
     {
         var hits = new Dictionary<EntityUid, int>();
         foreach (var ((attacker, _), count) in encounter.ShipHits)
@@ -275,17 +281,57 @@ public sealed partial class WGAdsCampaignSystem
                 hits[attacker] = hits.GetValueOrDefault(attacker) + count;
         }
 
+        if (_tactics.TopThreat(hub, ThreatCandidates(encounter, hub), current) is { } threat)
+            return threat;
+
         var hubAt = _transform.GetWorldPosition(hub);
         var near = hits.Where(pair => Vector2.Distance(_transform.GetWorldPosition(pair.Key), hubAt) <= AttackerLeash).ToList();
+
         var pool = near.Count > 0 ? near : hits.ToList();
         return pool.Count == 0 ? null : pool.OrderByDescending(pair => pair.Value).First().Key;
+    }
+
+    /// <summary>
+    /// The ships a node's sentinels may be sent after: those that hit it and those on its threat tally, which counts
+    /// hits on its sentinels too, if near it and not yet disabled.
+    /// </summary>
+    private List<EntityUid> ThreatCandidates(WGEncounterComponent encounter, EntityUid hub)
+    {
+        var map = Transform(hub).MapID;
+        var hubAt = _transform.GetWorldPosition(hub);
+        return encounter.ShipHits.Keys.Select(key => key.Attacker)
+            .Concat(_tactics.ThreatsTo(hub).Select(threat => threat.Ship))
+            .Distinct()
+            .Where(ship => !TerminatingOrDeleted(ship) && Transform(ship).MapID == map
+                           && Vector2.Distance(_transform.GetWorldPosition(ship), hubAt) <= AttackerLeash && !_status.IsDisabled(ship))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Turns the sentinels already out after an attacker onto a clearly greater threat to their node, by the damage on
+    /// record, hits on the sentinels included; with none on record they stay on theirs.
+    /// </summary>
+    private void RetargetSentinels(EntityUid node)
+    {
+        if (!TryComp<WGAdsNodeComponent>(node, out var comp) || !TryComp<WGEncounterComponent>(node, out var encounter)
+            || LeadGrid(node, comp.Lead) is not { } hub
+            || _tactics.TopThreat(hub, ThreatCandidates(encounter, hub), comp.Attacker) is not { } threat || threat == comp.Attacker)
+            return;
+
+        comp.Attacker = threat;
+        foreach (var uid in comp.Sentinels.ToList())
+        {
+            if (TryComp<WGAdsSentinelComponent>(uid, out var sentinel) && TryComp<WGEncounterComponent>(uid, out var sentinelEncounter)
+                && sentinelEncounter.Resolution == null && sentinel.Phase == WGAdsSentinelPhase.Attacking && sentinel.Target != threat)
+                Attack((uid, sentinel, sentinelEncounter), threat);
+        }
     }
 
     /// <summary>Sends the joined sentinels of a node under attack after its top attacker.</summary>
     public void ScatterSentinels(EntityUid node)
     {
         if (!TryComp<WGAdsNodeComponent>(node, out var comp) || !TryComp<WGEncounterComponent>(node, out var encounter)
-            || LeadGrid(node, comp.Lead) is not { } hub || TopAttacker(encounter, hub) is not { } attacker)
+            || LeadGrid(node, comp.Lead) is not { } hub || TopAttacker(encounter, hub, comp.Attacker) is not { } attacker)
             return;
 
         comp.Attacker = attacker;

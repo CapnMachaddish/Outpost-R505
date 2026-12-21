@@ -64,6 +64,13 @@ public sealed partial class WGCrewProfilePrototype : IPrototype
     [DataField]
     public ComponentRegistry Components = new();
 
+    /// <summary>
+    /// Numob traits (<c>mobTrait</c>) every crewman gets on top of the Crew family's and his skill's: how this
+    /// faction's people fight on foot and the doctrine its ships fight by. Server prototypes, so named as text.
+    /// </summary>
+    [DataField]
+    public List<string> Traits = new();
+
     /// <summary>Whether its ships never count one another as attackers, however much fire passes between them: a machine fleet does not turn on itself.</summary>
     [DataField]
     public bool ForgivesOwn;

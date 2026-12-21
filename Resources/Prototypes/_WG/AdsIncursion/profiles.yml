@@ -21,6 +21,8 @@
 # it must be able to outlast. They name themselves from its designations and serial numbers.
 - type: wgCrewProfile
   id: WGCrewProfileAds
+  # Numob: automatons on foot (numob.yml here) and their ships as one machine (ShipTactics/numob.yml).
+  traits: [ WGAdsAutomaton, WGShipDoctrineMachine ]
   firstNames: WGNamesAdsDesignation
   lastNames: WGNamesAdsSerial
   components:

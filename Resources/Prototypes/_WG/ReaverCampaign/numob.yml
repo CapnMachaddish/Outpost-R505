@@ -1,0 +1,10 @@
+# How Reavers and other raider crews fight on foot, on top of the Crew family: numob's Raider numbers. More of them
+# walk in on a boarder they cannot see, and they press closer with a gun than a drilled crew does.
+- type: mobTrait
+  id: WGReaverCrew
+  layer: Tuning
+  components:
+  - type: MobSquad
+    advancers: 3
+  - type: MobKeepDistance
+    distance: 2

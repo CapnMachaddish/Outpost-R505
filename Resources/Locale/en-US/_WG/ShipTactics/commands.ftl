@@ -1,0 +1,13 @@
+cmd-wg_tactics-desc = Lists the NPC ships fighting as packs and those defending a hull, holds a pack to one play or gives a ship a temper.
+cmd-wg_tactics-help = Usage: wg_tactics, wg_tactics play <grid> <play|auto>, wg_tactics temper <grid> <temper>. The grid is a ship in a fight. A held play stays until set to auto.
+cmd-wg_tactics-hint-sub = <play or temper>
+cmd-wg_tactics-hint-grid = <grid of a ship in a fight>
+cmd-wg_tactics-hint-play = <play, or auto for the doctrine's own choice>
+cmd-wg_tactics-hint-temper = <temper>
+cmd-wg_tactics-ship = Grid {$grid} ({$name}): pack {$pack}, play {$play}, {$role}, {$stance}, {$temper}.
+cmd-wg_tactics-none = No NPC ship is fighting.
+cmd-wg_tactics-guard = Grid {$grid} ({$name}) defends grid {$charge}.
+cmd-wg_tactics-guard-blocking = Grid {$grid} ({$name}) defends grid {$charge}, in the line of fire of grid {$threat}.
+cmd-wg_tactics-threat = Grid {$charge} is under attack by grid {$grid}, threat {$threat}.
+cmd-wg_tactics-done = Done.
+cmd-wg_tactics-not-fighting = Grid {$grid} is in no fight.

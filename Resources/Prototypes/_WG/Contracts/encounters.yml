@@ -23,6 +23,7 @@
     docking: Ignore
     company: TSF
     profile: WGCrewProfileTsf
+    traits: [ WGShipDoctrineEscort ]
     deckhands: 0
     skill: Regular
     distress: false
@@ -48,6 +49,7 @@
     docking: Ignore
     company: TSF
     profile: WGCrewProfileTsf
+    traits: [ WGShipDoctrineEscort ]
     deckhands: 0
     skill: Regular
     distress: false
@@ -81,6 +83,7 @@
     docking: Ignore
     company: PDV
     profile: WGCrewProfilePdv
+    traits: [ WGShipDoctrineEscort ]
     deckhands: 0
     skill: Regular
     distress: false
@@ -106,6 +109,7 @@
     docking: Ignore
     company: PDV
     profile: WGCrewProfilePdv
+    traits: [ WGShipDoctrineEscort ]
     deckhands: 0
     skill: Regular
     distress: false

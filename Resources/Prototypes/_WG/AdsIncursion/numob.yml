@@ -1,0 +1,10 @@
+# How the Automated Defense System's automatons fight on foot, on top of the Crew family: optics that need no light,
+# and no ducking between bursts.
+- type: mobTrait
+  id: WGAdsAutomaton
+  layer: Tuning
+  includes:
+  - SeesInDark
+  components:
+  - type: MobCover
+    duckChance: 0

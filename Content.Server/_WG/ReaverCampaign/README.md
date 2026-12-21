@@ -20,6 +20,14 @@ Their fire is reckless and goes through their own hulls, so campaign ships never
 Campaign crews carry their own NPC faction, `WGAshfallReavers`, hostile to everyone, the Dynasty's people included.
 Visiting the Grail or working for Rook gives Vagrants no personal protection from Reavers.
 
+Reaver crews are numob mobs with traits of their own, named on the pirate crew profile (`WGCrewProfilePirate`). On
+foot `WGReaverCrew` (`Resources/Prototypes/_WG/ReaverCampaign/numob.yml`) gives them numob's Raider numbers: three
+walk in on a boarder they cannot see, and they press closer with a gun. Their ships fight by
+`WGShipDoctrineWolfpack` (ShipTactics): a patrol, raid or sortie gathers before it goes in, then surrounds, splits
+into two wings, baits or slashes, picks on the worst hurt ship, shoots for engines and heads off a ship that runs.
+Each ship rolls a temper: most are bold, and about one in ten is reckless and rams once its hull is under 0.45, though
+never a target more than three times its size or one docked at a station.
+
 A stronghold is a hub: a shielded Saintie with docking ports and no guard ships. A hull with no shield generator is
 given one, anchored on a free tile in reach of an APC, when the hub spawns. The first stronghold, and a regrouped one
 after the last falls, appear far out at once. Every later one flies out as a convoy: the hub spawns beside the
@@ -45,7 +53,10 @@ with the bracket's gun batteries (`battery`, `WGReaverBattery`), gunboats that h
 platforms. While any stands, the hub's shield heals `batteryShieldHeal` times as fast. A destroyed battery pays
 `batteryBounty` and the patrol voucher; the hub rebuilds one lost battery each reinforcement interval while not under
 fire, and its ring grows with the population but never shrinks. Breaking the hub ends its batteries, and their hits
-count for the hub's bounty.
+count for the hub's bounty. Hubs and batteries add `WGShipDoctrineBastion` to their doctrine (ShipTactics, "Defending
+a hull"): each battery guards its hub, and shifts up to 100 degrees round it from its own post to stand in the line
+of fire of the ship doing the hub the most damage, then goes back to its post when that ship stops or its own hull
+or shield gives out.
 
 Strongholds level up the longer they stand. A hub at level 0 sends a reinforcement every `reinforcementInterval`
 while its level is under the cap for the threat tier (`maxLevelByTier`): a convoy that appears 25 to 28 km out on the
@@ -53,7 +64,9 @@ hub's side, flies to the hub and docks. Each dock raises the hub one level (show
 and in the legend), announced to the sector; a reinforcement whose pilot gives up docking holds beside the hub
 and counts all the same, and one that never gets near the hub is ended past its deadline. One lost on the way
 founds nothing and pays the patrol bounty. When the hub is hit by player ships its reinforcements undock and attack
-the ship that is hitting it, and dock again three minutes after the last hit
+the greatest threat near it, the ship that has lately done the hub, its batteries and its reinforcements the most
+damage with a big hull counting for more (`PickAttacker`, ShipTactics' `TopThreat`), and change target only for a
+clearly greater one; they dock again three minutes after the last hit
 with no attacker near. Breaking the hub resolves its reinforcements, which then go through the usual cleanup, and pays `strongholdBounty[tier]` times one plus
 half the level.
 
@@ -226,6 +239,7 @@ Ship raids favour laden ships (up to three times the weight for a hold worth 100
 - [`Resources/Prototypes/_WG/ReaverCampaign/factions.yml`](../../../Resources/Prototypes/_WG/ReaverCampaign/factions.yml)
 - [`Resources/Prototypes/_WG/ReaverCampaign/game_presets.yml`](../../../Resources/Prototypes/_WG/ReaverCampaign/game_presets.yml)
 - [`Resources/Prototypes/_WG/ReaverCampaign/game_rules.yml`](../../../Resources/Prototypes/_WG/ReaverCampaign/game_rules.yml)
+- [`Resources/Prototypes/_WG/ReaverCampaign/numob.yml`](../../../Resources/Prototypes/_WG/ReaverCampaign/numob.yml)
 - [`Resources/Prototypes/_WG/ReaverCampaign/shields.yml`](../../../Resources/Prototypes/_WG/ReaverCampaign/shields.yml)
 
 ### Localization

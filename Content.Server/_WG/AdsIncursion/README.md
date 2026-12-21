@@ -16,13 +16,22 @@ The first node, and a regrouped one after the last falls, appear far out (16 to 
 space). Later ones fly out as deployments from the standing node nearest the chosen cell, the cell shown contested
 meanwhile; one stopped on the way pays half a node's bounty. A node that has stood its interval gets a sentinel, a
 Wyrm that flies in from the sector edge and circles it, up to a cap by tier; when the node is hit its sentinels go
-after the top attacker and come back three minutes after the last hit. Breaking a node (its lead out of the fight)
+after the greatest threat near it (ShipTactics' `TopThreat`: the ship that has lately done the node and its sentinels
+the most damage, a big hull counting for more) and come back three minutes after the last hit. Breaking a node (its lead out of the fight)
 frees its cells and pays `nodeBounty[tier]` times one plus half a sentinel alive, to those who hit it or its sentinels,
 with a fifth for the ships that stood by. A sweep or sentinel killed pays the sweep bounty, and a sweep frees the cell
 it died in. Every spesos bounty is multiplied by the `population` bracket's `bountyScale` and grows by
 `shipBountyScale` for each paid attacking ship past the first, up to `maxShipBountyScale`; each helping ship gets the
 `nodeVoucher` (node, deployment, dreadnought) or `sweepVoucher` (anything else), unless it still holds one. A crewed ship that stays `interdictDwell` in ADS space has the nearest sweep sent to hold beside it and
 query it.
+
+ADS crews are numob mobs with traits of their own, named on `WGCrewProfileAds`. On foot `WGAdsAutomaton`
+(`Resources/Prototypes/_WG/AdsIncursion/numob.yml`) lets them see in the dark and never duck between bursts. Their
+ships fight by `WGShipDoctrineMachine` (ShipTactics): every unit alike, with no runs, no temper and no pack retreat,
+though a single ship still falls back while its hull is under 0.5 or its shield is down. Two or more sweeps and
+sentinels sent at one ship shadow it until all are in place, for 20 s at most (a lone ship goes straight in), enclose it, take stations as two wings, cross its bow
+or pin it between a line and a strike group, shoot only for its engines and send half their small ships ahead of
+one that runs. A big ADS hull turns an undamaged side to its target like any line ship.
 
 Emergencies (`.Hijack`) pull sweeps off patrol, past the leash and out of held space: an ADS hull seized by boarders
 goes on the campaign's `Stolen` list and has the three nearest sweeps, at any range, sent to destroy it, made up again
@@ -143,6 +152,7 @@ challenge [q r] | dreadnought | pause | resume | clear`, and see every campaign 
 - [`Resources/Prototypes/_WG/AdsIncursion/guidebook.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/guidebook.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/manifests.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/manifests.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/names.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/names.yml)
+- [`Resources/Prototypes/_WG/AdsIncursion/numob.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/numob.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/profiles.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/profiles.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/speech_verbs.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/speech_verbs.yml)
 - [`Resources/Prototypes/_WG/AdsIncursion/standing.yml`](../../../Resources/Prototypes/_WG/AdsIncursion/standing.yml)

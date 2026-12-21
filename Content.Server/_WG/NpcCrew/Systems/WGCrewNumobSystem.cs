@@ -4,6 +4,7 @@ using Content.Shared._WG.NpcCrew;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.NPC.Systems;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._WG.NpcCrew.Systems;
 
@@ -31,6 +32,7 @@ public sealed partial class WGCrewNumobSystem : EntitySystem
     [Dependency] private WGCrewWorkSystem _work = default!;
     [Dependency] private NumobSystem _numob = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private EntityQuery<WGCrewComponent> _crewQuery;
 
@@ -131,15 +133,31 @@ public sealed partial class WGCrewNumobSystem : EntitySystem
 
     /// <summary>
     /// The crewman's effective skill is one of numob's tuning traits; one who never fights also panics at an alarm
-    /// (<see cref="WGCrewSystem.ShelterTrait"/>).
+    /// (<see cref="WGCrewSystem.ShelterTrait"/>). Before them come his profile's traits and his ship's own
+    /// (<see cref="WGCrewShipTraitsComponent"/>), which is how a faction's crews and one ship's crew differ.
     /// </summary>
     private void OnCollectTraits(Entity<WGCrewComponent> ent, ref MobCollectTraitsEvent args)
     {
+        if (ent.Comp.Profile is { } id && _prototypes.TryIndex(id, out var profile))
+            AddTraits(args.Traits, profile.Traits);
+        if (_crew.HomeGrid(ent, ent.Comp) is { } home && TryComp<WGCrewShipTraitsComponent>(home, out var ship))
+            AddTraits(args.Traits, ship.Traits);
+
         args.Traits.Add(WGCrewSkills.Of(ent.Comp).Trait);
         if (_crew.GetEngagement(ent) == MobEngagement.Never)
         {
             args.Traits.Add(WGCrewSystem.ShelterTrait);
             args.Traits.Add("WGCrewShelter");
+        }
+    }
+
+    /// <summary>Adds the traits that exist; a name with no prototype is left out, and <c>CrewTraitsExist</c> fails it.</summary>
+    private void AddTraits(List<ProtoId<MobTraitPrototype>> traits, List<string> names)
+    {
+        foreach (var name in names)
+        {
+            if (_prototypes.HasIndex<MobTraitPrototype>(name) && !traits.Contains(name))
+                traits.Add(name);
         }
     }
 

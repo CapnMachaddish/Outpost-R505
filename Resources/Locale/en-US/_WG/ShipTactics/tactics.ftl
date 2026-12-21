@@ -98,3 +98,87 @@ wg-remade-choir-zone-tactic-focus-1 = Turn to {$intruder}. All of us.
 wg-remade-choir-zone-tactic-engines-1 = Still its engines. {$intruder} must not leave.
 wg-remade-choir-zone-tactic-crippled-1 = {$intruder} cannot run now. Close in.
 wg-remade-choir-zone-tactic-lost-1 = {$ally} is gone. Sing on.
+
+## Common: plays, a ship's own moves
+
+wg-npc-voice-tactic-shadow-1 = Hold at {$distance} metres and wait for the others.
+wg-npc-voice-tactic-shadow-2 = Stay on {$intruder} and keep your distance. Nobody goes in yet.
+wg-npc-voice-tactic-spring-1 = All ships, go in now.
+wg-npc-voice-tactic-spring-2 = We're all here. Attack {$intruder}.
+wg-npc-voice-tactic-pincer-1 = Split up. Take {$intruder} from both sides.
+wg-npc-voice-tactic-pincer-2 = Two wings, one on each side of {$intruder}.
+wg-npc-voice-tactic-anvil-1 = {$ship} holding on this side. Push {$intruder} towards us.
+wg-npc-voice-tactic-anvil-2 = {$ship} will hold here. Drive {$intruder} onto our guns.
+wg-npc-voice-tactic-hammer-1 = {$ship} going round behind {$intruder}.
+wg-npc-voice-tactic-hammer-2 = {$ship} is on the far side of {$intruder}. Going in.
+wg-npc-voice-tactic-cross-1 = {$ship} crossing ahead of {$intruder}, broadside to its bow.
+wg-npc-voice-tactic-cross-2 = {$ship} is across the bow of {$intruder}.
+wg-npc-voice-tactic-stern-1 = {$ship} taking the stern of {$intruder}.
+wg-npc-voice-tactic-stern-2 = {$ship} is behind {$intruder}.
+wg-npc-voice-tactic-slash-1 = Stay out wide. One pass at a time on {$intruder}.
+wg-npc-voice-tactic-slash-2 = Fast passes only. Don't stay inside the guns of {$intruder}.
+wg-npc-voice-tactic-bait-1 = {$ship} will hold in front of {$intruder}. The rest of you get behind it.
+wg-npc-voice-tactic-bait-2 = {$ship} is drawing fire from {$intruder}. Take its stern.
+wg-npc-voice-tactic-kite-1 = Keep {$intruder} at long range.
+wg-npc-voice-tactic-kite-2 = Stay at the edge of our guns. Don't close with {$intruder}.
+wg-npc-voice-tactic-wheel-1 = Close up into one ring. Cover the ship ahead of you.
+wg-npc-voice-tactic-wheel-2 = Form one ring and watch each other's tails.
+wg-npc-voice-tactic-leapfrog-1 = Pull back by halves. First group out, second group cover.
+wg-npc-voice-tactic-leapfrog-2 = We're giving ground. Cover each other on the way out.
+wg-npc-voice-tactic-screen-1 = {$ship} staying between {$intruder} and {$ally}.
+wg-npc-voice-tactic-screen-2 = {$ship} is covering {$ally}.
+wg-npc-voice-tactic-block-1 = {$intruder} is running. {$ship} getting ahead of it.
+wg-npc-voice-tactic-block-2 = {$ship} cutting off {$intruder}.
+wg-npc-voice-tactic-ram-1 = {$ship} is finished. Ramming {$intruder}.
+wg-npc-voice-tactic-ram-2 = {$ship} won't hold together. We're taking {$intruder} with us.
+wg-npc-voice-tactic-turn-1 = {$ship} turning our good side to {$intruder}.
+wg-npc-voice-tactic-turn-2 = {$ship} is taking hits on one side. Turning.
+wg-npc-voice-tactic-guard-1 = {$ship} moving between {$intruder} and {$ally}.
+wg-npc-voice-tactic-guard-2 = {$ship} is taking the fire from {$intruder}.
+wg-npc-voice-tactic-relieve-1 = {$ship} is damaged. Going back to our post.
+wg-npc-voice-tactic-relieve-2 = {$ship} can't hold the line against {$intruder}. Pulling back to our post.
+
+## Reavers and other raiders: plays
+
+wg-encounter-pirate-zone-tactic-shadow-1 = Stay back at {$distance} metres. Wait for the rest.
+wg-encounter-pirate-zone-tactic-shadow-2 = Nobody goes in on {$intruder} yet. Wait.
+wg-encounter-pirate-zone-tactic-spring-1 = Everybody's here. Go in.
+wg-encounter-pirate-zone-tactic-spring-2 = Now. All of you, on {$intruder}.
+wg-encounter-pirate-zone-tactic-pincer-1 = Split up. Hit {$intruder} from both sides.
+wg-encounter-pirate-zone-tactic-slash-1 = Stay wide. Quick passes on {$intruder}, then out.
+wg-encounter-pirate-zone-tactic-bait-1 = {$ship} will keep {$intruder} looking this way. Get behind it.
+wg-encounter-pirate-zone-tactic-wheel-1 = Close up. Cover the ship in front of you.
+wg-encounter-pirate-zone-tactic-leapfrog-1 = Back off. Half of you go, half cover.
+wg-encounter-pirate-zone-tactic-block-1 = {$intruder} is running. {$ship} getting in front.
+wg-encounter-pirate-zone-tactic-block-2 = Don't let {$intruder} get away. {$ship} cutting it off.
+wg-encounter-pirate-zone-tactic-ram-1 = {$ship} is done for. Ramming {$intruder}.
+wg-encounter-pirate-zone-tactic-ram-2 = {$ship} is going down. We're taking {$intruder} with us.
+wg-encounter-pirate-zone-tactic-turn-1 = {$ship} turning the good side to {$intruder}.
+wg-encounter-pirate-zone-tactic-guard-1 = {$ship} getting between {$intruder} and {$ally}.
+wg-encounter-pirate-zone-tactic-guard-2 = {$ship} moving in front of {$ally}. Shoot at us, {$intruder}.
+wg-encounter-pirate-zone-tactic-relieve-1 = {$ship} is shot up. Going back to our post.
+wg-encounter-pirate-zone-tactic-relieve-2 = {$ship} can't take any more from {$intruder}. Backing off.
+
+## Vanguard: plays
+
+wg-encounter-pdv-zone-tactic-anvil-1 = {$ship} holding the line here. Drive {$intruder} onto our guns.
+wg-encounter-pdv-zone-tactic-hammer-1 = {$ship} moving behind {$intruder}.
+wg-encounter-pdv-zone-tactic-cross-1 = {$ship} crossing the bow of {$intruder}, broadside on.
+wg-encounter-pdv-zone-tactic-stern-1 = {$ship} taking the stern of {$intruder}.
+wg-encounter-pdv-zone-tactic-leapfrog-1 = Withdraw by divisions. Cover each other.
+wg-encounter-pdv-zone-tactic-screen-1 = {$ship} holding between {$intruder} and {$ally}.
+wg-encounter-pdv-zone-tactic-turn-1 = {$ship} turning an undamaged side to {$intruder}.
+
+## Automated Defense System: plays
+
+wg-ads-zone-tactic-shadow-1 = ALL UNITS, HOLD AT {$distance} METRES. AWAITING FULL STRENGTH.
+wg-ads-zone-tactic-spring-1 = FULL STRENGTH REACHED. ALL UNITS ENGAGE {$intruder}.
+wg-ads-zone-tactic-pincer-1 = ADS UNITS, DIVIDE. ENGAGE {$intruder} FROM BOTH SIDES.
+wg-ads-zone-tactic-anvil-1 = {$ship} HOLDING POSITION. DRIVE {$intruder} TOWARDS THIS UNIT.
+wg-ads-zone-tactic-hammer-1 = {$ship} MOVING BEHIND {$intruder}.
+wg-ads-zone-tactic-cross-1 = {$ship} CROSSING AHEAD OF {$intruder}. BROADSIDE TO BOW.
+wg-ads-zone-tactic-stern-1 = {$ship} TAKING POSITION ASTERN OF {$intruder}.
+wg-ads-zone-tactic-kite-1 = ALL UNITS, HOLD {$intruder} AT MAXIMUM RANGE.
+wg-ads-zone-tactic-screen-1 = {$ship} HOLDING BETWEEN {$intruder} AND {$ally}.
+wg-ads-zone-tactic-block-1 = {$intruder} WITHDRAWING. {$ship} MOVING TO INTERCEPT.
+wg-ads-zone-tactic-turn-1 = {$ship} PRESENTING UNDAMAGED SIDE TO {$intruder}.
