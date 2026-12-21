@@ -13560,3 +13560,25 @@ Entries:
   id: 100828
   time: '2026-12-21T18:24:45.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1256
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: Melee creatures can reach the sides of large occupied vehicles.
+    - type: Tweak
+      message: >-
+        Xenonid acid eats through mech armour, vehicle frames and wheels.
+        Reinforced treads resist corrosion.
+    - type: Tweak
+      message: >-
+        Wild hives can spawn Boilers at level five. Boiler gas and Despoiler
+        barrages punish stationary armour. Sapper mines and Caustic Embrace can
+        stop a vehicle or slow a mech.
+    - type: Tweak
+      message: >-
+        Remade can slow, stall, corrode and board vehicles. Lock the doors and
+        keep moving.
+    - type: Tweak
+      message: Carcinoma predators and Heart defenders hit mechs and vehicles harder.
+  id: 100829
+  time: '2026-12-21T20:35:18.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1258
