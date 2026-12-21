@@ -1,11 +1,16 @@
 #nullable enable
+using System.Linq;
+using System.Numerics;
+using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Brutalize;
 using Content.Shared._WG.Xenonids.Crest;
 using Content.Shared._WG.Xenonids.Dodge;
 using Content.Shared._WG.Xenonids.Fortify;
+using Content.Shared._WG.Xenonids.Headbutt;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared.Actions;
+using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
@@ -42,6 +47,38 @@ public sealed class XenoLineTest
             Assert.That(entities.HasComponent<XenoFortifyComponent>(defender), "The defender fortifies.");
             Assert.That(entities.HasComponent<XenoBrutalizeComponent>(crusher), "The crusher brutalizes.");
             Assert.That(entities.HasComponent<ActionsComponent>(defender), "Xenos get their action list.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A defender needs a direction to charge and can still headbutt a nearby target after an overlap.</summary>
+    [Test]
+    public async Task DefenderHeadbuttRequiresDirection()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var entities = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var defender = entities.SpawnAttachedTo("CMXenoDefender", map.GridCoords);
+            var target = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var headbutt = new XenoHeadbuttActionEvent
+            {
+                Performer = defender,
+                Action = entities.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoHeadbuttActionEvent>(defender).Single(),
+                Target = target,
+            };
+
+            entities.EventBus.RaiseLocalEvent(defender, headbutt);
+            Assert.That(headbutt.Handled, Is.False);
+            Assert.That(entities.HasComponent<ThrownItemComponent>(defender), Is.False);
+
+            entities.System<SharedTransformSystem>().SetCoordinates(target, map.GridCoords.Offset(Vector2.UnitX));
+            entities.EventBus.RaiseLocalEvent(defender, headbutt);
+            Assert.That(headbutt.Handled, Is.True);
+            Assert.That(entities.HasComponent<ThrownItemComponent>(defender), Is.True);
         });
 
         await pair.CleanReturnAsync();

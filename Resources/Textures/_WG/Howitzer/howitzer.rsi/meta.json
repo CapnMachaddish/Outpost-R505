@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "90 mm howitzer and firing animation by Darkinite.",
+  "size": { "x": 32, "y": 48 },
+  "states": [
+    { "name": "idle" },
+    {
+      "name": "firing",
+      "delays": [
+        [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.9]
+      ]
+    }
+  ]
+}
