@@ -13549,3 +13549,14 @@ Entries:
   id: 100827
   time: '2026-12-21T18:20:21.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1255
+- author: Happyowl93
+  changes:
+    - type: Remove
+      message: Xenonid queens can no longer use Gut to gib other players.
+    - type: Tweak
+      message: Xenonids can no longer pilot ships.
+    - type: Tweak
+      message: Crashlanded crews no longer start on Aerumna.
+  id: 100828
+  time: '2026-12-21T18:24:45.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1256
