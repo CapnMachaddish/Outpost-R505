@@ -34,6 +34,7 @@ public sealed partial class WGBioAugmentSystem
     private const string Muscle = "WGHyperplasticMusculature";
     private const string Shell = "WGChitinousDermis";
     private const string Regen = "WGRegenerativeMycelium";
+    private const float RegenPerTick = 1.5f;
     private static readonly string[] Physical = { "Slash", "Piercing", "Blunt" };
 
     private void InitializeEffects()
@@ -240,15 +241,15 @@ public sealed partial class WGBioAugmentSystem
         }
 
         var regen = Level(host, Regen);
-        if (regen == 0)
+        if (regen == 0 || _mobs.IsCritical(uid))
             return;
 
         var heal = new DamageSpecifier();
         foreach (var type in Physical)
         {
-            _stasis.CloseWounds(uid, type, FixedPoint2.New(0.25f * regen));
+            _stasis.CloseWounds(uid, type, FixedPoint2.New(RegenPerTick * regen));
             if (regen >= 2)
-                heal.DamageDict[type] = FixedPoint2.New(-0.25f * (regen - 1));
+                heal.DamageDict[type] = FixedPoint2.New(-RegenPerTick * (regen - 1));
         }
         if (!heal.Empty)
             _routing.TryApplyDamage(uid, heal, origin: uid, ignoreResistances: true, healWounds: false);
@@ -290,7 +291,7 @@ public sealed partial class WGBioAugmentSystem
                 || heal && health.Health >= health.MaxHealth)
                 continue;
 
-            _organs.ChangeHealth((organ, health), FixedPoint2.New(heal ? 0.25f : -1f));
+            _organs.ChangeHealth((organ, health), FixedPoint2.New(heal ? RegenPerTick : -1f));
             break;
         }
     }

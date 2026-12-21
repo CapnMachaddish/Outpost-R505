@@ -135,7 +135,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WorldTargetAction
-    useDelay: 35
+    useDelay: 25
     range: 6
     itemIconStyle: NoItem
     icon: { sprite: _WG/BioAugments/implants.rsi, state: boil }

@@ -592,20 +592,21 @@ public sealed partial class WGBioAugmentSystem
             return;
 
         var center = _transform.ToMapCoordinates(args.Target);
+        var damage = 4 + 2 * stage;
         foreach (var target in Exposed(center, 2f))
         {
             if (target == ent.Owner || !HasComp<BloodstreamComponent>(target))
                 continue;
 
             var scald = EnsureComp<WGBioSecretionComponent>(target);
-            if (scald.Pulses > 0 && scald.Damage > 2 + stage)
+            if (scald.Pulses > 0 && scald.Damage > damage)
                 continue;
 
             if (!Exists(scald.Splatter))
                 scald.Splatter = SpawnAttachedTo("WGBioScald", new EntityCoordinates(target, Vector2.Zero));
 
             scald.Source = ent;
-            scald.Damage = 2 + stage;
+            scald.Damage = damage;
             if (scald.Pulses == 0)
                 scald.NextPulse = _time.CurTime + TimeSpan.FromSeconds(1);
             scald.Pulses = 6;

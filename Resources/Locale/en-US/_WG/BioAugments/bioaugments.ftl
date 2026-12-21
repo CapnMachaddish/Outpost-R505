@@ -59,7 +59,7 @@ wg-bio-upgrade = Evolve for { $goo }u black goo ({ $rate } serum/h)
 wg-bio-remove = Remove without refund
 wg-bio-unavailable = Check your biotype and remove incompatible cyberware or prosthetic traits.
 wg-bio-regen = Regenerative mycelium
-wg-bio-regen-desc = Closes wounds throughout your body. II heals physical damage. III restores organ health.
+wg-bio-regen-desc = Every 30s, reduces wound severity by 1.5/3/4.5 each for blunt, slash and piercing. II and III also heal 1.5 and 3 damage of each type. III restores 1.5 health to one organ. Pauses in critical condition.
 wg-bio-shell = Chitinous dermis
 wg-bio-shell-desc = Each stage resists 5% of physical damage. III grows a renewable shell that absorbs up to 8 damage.
 wg-bio-muscle = Hyperplastic musculature
@@ -133,7 +133,7 @@ ent-WGActionBioShroud = { wg-bio-shroud }
     .desc = { wg-bio-shroud-desc }
 
 wg-bio-boil = Blood boil
-wg-bio-boil-desc = Scald every other blood-bearing creature within 2 tiles of the cast point. Deals 3/4/5 heat per second for 6s, even after they leave. Range 6 tiles. Costs 4u. Recharges in 35s.
+wg-bio-boil-desc = Scald every other blood-bearing creature within 2 tiles of the cast point. Deals 6/8/10 heat per second for 6s, even after they leave. Range 6 tiles. Costs 4u. Recharges in 25s.
 ent-WGActionBioBoil = { wg-bio-boil }
     .desc = { wg-bio-boil-desc }
 

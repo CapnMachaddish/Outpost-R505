@@ -15,7 +15,10 @@ using Content.Shared._WG.ShipShields;
 using System.Collections.Generic;
 using Content.Shared._Goobstation.Autosurgeon;
 using Content.Shared._WG.Augments;
+using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._Shitmed.Body.Organ;
+using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Part;
 using Content.Shared.Movement.Components;
@@ -287,10 +290,14 @@ public sealed class BioAugmentTest
             Assert.That(entities.HasComponent<WGBioSecretionComponent>(caster), Is.False);
             var acid = new WGBioAcidEvent { Performer = caster, Target = point };
             entities.EventBus.RaiseLocalEvent(caster, acid);
-            Assert.That(entities.GetComponent<WGBioSecretionComponent>(victim).Damage, Is.EqualTo(4));
+            var host = entities.GetComponent<WGBioHostComponent>(caster);
+            var action = entities.GetComponent<WorldTargetActionComponent>(host.Actions["WGBloodBoil"]);
+            Assert.That(action.UseDelay, Is.EqualTo(TimeSpan.FromSeconds(25)));
+            var scald = entities.GetComponent<WGBioSecretionComponent>(victim);
+            Assert.That(scald.Damage * scald.Pulses, Is.EqualTo(48));
             var pool = entities.EntityQuery<WGBioSecretionComponent>().Single(e => e.Pool);
             Assert.That(pool.Damage * pool.Pulses, Is.EqualTo(64));
-            Assert.That(entities.GetComponent<WGBioHostComponent>(caster).Reserve.Fuel, Is.Zero);
+            Assert.That(host.Reserve.Fuel, Is.Zero);
         });
         await pair.RunTicksSync(75);
         await server.WaitAssertion(() =>
@@ -311,7 +318,16 @@ public sealed class BioAugmentTest
             entities.EventBus.RaiseLocalEvent(other, refresh);
             var scald = entities.GetComponent<WGBioSecretionComponent>(victim);
             Assert.That(scald.Pulses, Is.EqualTo(6));
+            Assert.That(scald.Damage, Is.EqualTo(10));
             Assert.That(scald.Splatter, Is.EqualTo(splatter));
+
+            var weaker = entities.SpawnAtPosition("MobHuman", map.GridCoords);
+            var fresh = entities.SpawnAtPosition("MobHuman", refresh.Target);
+            server.System<WGBioAugmentSystem>().Restore(weaker, "Bio:480:0:0:0:WGBloodBoil=1");
+            entities.EventBus.RaiseLocalEvent(weaker, new WGBioBoilEvent { Performer = weaker, Target = refresh.Target });
+            Assert.That(entities.GetComponent<WGBioSecretionComponent>(fresh).Damage, Is.EqualTo(6));
+            Assert.That(scald.Damage, Is.EqualTo(10));
+            Assert.That(scald.Source, Is.EqualTo(other));
         });
         await pair.RunTicksSync(420);
         await server.WaitAssertion(() =>
@@ -321,6 +337,54 @@ public sealed class BioAugmentTest
             Assert.That(entities.EntityQuery<WGBioSwarmComponent>().Any(), Is.False);
             Assert.That(entities.HasComponent<WGBioSecretionComponent>(victim), Is.False);
             Assert.That(entities.HasComponent<SlowedDownComponent>(victim), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Critical hosts pay upkeep but only heal on ticks after recovery.</summary>
+    [TestCase(1, 1.5f, 0f, 0f)]
+    [TestCase(2, 3f, 1.5f, 0f)]
+    [TestCase(3, 4.5f, 3f, 1.5f)]
+    public async Task MyceliumPausesInCritical(int stage, float woundHealing, float damageHealing, float organHealing)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var bio = server.System<WGBioAugmentSystem>();
+        var mobs = server.System<MobStateSystem>();
+        var body = server.System<SharedBodySystem>();
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var mob = entities.SpawnAtPosition("MobHuman", map.GridCoords);
+            bio.Restore(mob, $"Bio:1200:0:0:0:WGRegenerativeMycelium={stage}");
+            var host = entities.GetComponent<WGBioHostComponent>(mob);
+            var torso = body.GetBodyChildren(mob).Single(p => p.Component.PartType == BodyPartType.Torso).Id;
+            var injury = new DamageSpecifier();
+            injury.DamageDict["Blunt"] = FixedPoint2.New(10);
+            Assert.That(server.System<WoundDamageRoutingSystem>().TryApplyPartDamage(mob, torso, injury), Is.True);
+            var wound = server.System<WoundSystem>().GetWounds(torso).Single(w => w.Comp.Prototype == "BluntWound").Comp;
+            var damage = entities.GetComponent<DamageableComponent>(torso);
+            var liver = body.GetBodyOrgans(mob).First(o => entities.HasComponent<LiverComponent>(o.Id)).Id;
+            var organ = entities.GetComponent<WolfmedOrganComponent>(liver);
+            server.System<OrganHealthSystem>().ChangeHealth((liver, organ), -3);
+            var severity = wound.Severity;
+            var blunt = damage.Damage.DamageDict["Blunt"];
+            var health = organ.Health;
+            var fuel = host.Reserve.Fuel;
+
+            mobs.ChangeMobState(mob, MobState.Critical);
+            bio.Metabolize(mob, host);
+            Assert.That(host.Reserve.Fuel, Is.LessThan(fuel));
+            Assert.That(wound.Severity, Is.EqualTo(severity));
+            Assert.That(damage.Damage.DamageDict["Blunt"], Is.EqualTo(blunt));
+            Assert.That(organ.Health, Is.EqualTo(health));
+
+            mobs.ChangeMobState(mob, MobState.Alive);
+            bio.Metabolize(mob, host);
+            Assert.That(wound.Severity, Is.EqualTo(severity - FixedPoint2.New(woundHealing)));
+            Assert.That(damage.Damage.DamageDict["Blunt"], Is.EqualTo(blunt - FixedPoint2.New(damageHealing)));
+            Assert.That(organ.Health, Is.EqualTo(health + FixedPoint2.New(organHealing)));
         });
         await pair.CleanReturnAsync();
     }

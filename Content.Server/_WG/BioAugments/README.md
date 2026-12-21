@@ -55,7 +55,12 @@ Feeding ends rejection but leaves injuries for medics.
 
 At stage III, musculature matches the 15% sprint bonus of S.P.E.E.D legs and improves hauling. Circulatory
 redundancy reduces pain gain by 24% (the pain editor gives 25%) and can reverse cardiac arrest. Dermis provides
-15% physical resistance and a renewable shell. Regeneration and spectral perception add recovery and scouting.
+15% physical resistance and a renewable shell. Spectral perception helps with scouting.
+
+Every 30 seconds, regenerative mycelium reduces wound severity by up to 1.5/3/4.5 per physical damage
+type (blunt, slash and piercing), shared across body parts. It also heals 0/1.5/3 damage of each type.
+Stage III restores up to 1.5 health to one damaged organ. Critical hosts skip all three effects but
+still pay upkeep. Healing resumes on the next regular tick after recovery.
 
 Each successful activation briefly shows its mutation icon above the caster. Adrenal glands grant a
 six-second sprint boost (10/20/30%, 45s cooldown). Rising amber chevrons follow the host until the
@@ -108,7 +113,7 @@ Stage values below run from I to III.
 | Symbiotic transfusion | Treat another living creature within 3 tiles. Mend wounds, heal up to 12/18/24 each of blunt, slash and piercing damage and restore up to 15/30/45u of lost blood. | 3u | 12s |
 | Corrosive secretion | Place acid within 6 tiles. Everyone in its 1.5-tile radius moves at half speed and takes 8/12/16 caustic damage per second for 4s. | 2u | 18s |
 | Amber shroud | Cast within 7 tiles. A 3-tile radius protects all occupants from shots for 6/9/12s. | 4u | 40s |
-| Blood boil | Cast within 6 tiles. Other blood-bearing creatures in a 2-tile radius take 3/4/5 heat per second for 6s. | 4u | 35s |
+| Blood boil | Cast within 6 tiles. Other blood-bearing creatures in a 2-tile radius take 6/8/10 heat per second for 6s. | 4u | 25s |
 | Tendon rupture | Mark an open floor tile within 6 tiles on the same grid. After 1.5s, everyone within 1.5 tiles except the caster takes 20/30/40 piercing damage. Walls block the strike. | 4u | 25s |
 | Blinding Bile | Fire a glob up to 6 tiles. Eye protection reduces its 1/1.5/2s of temporary blindness. | 3u | 20s |
 | Disorienting Shriek | Give exposed listeners within 4 tiles tunnel vision and a stutter for 2/3/4s. Earmuffs block it. | 5u | 35s |
