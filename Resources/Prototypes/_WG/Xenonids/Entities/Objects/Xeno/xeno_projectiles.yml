@@ -45,6 +45,8 @@
   name: spit
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGMachineAcidOnHit
+    machinesOnly: true
   - type: WGSpitSplash
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
@@ -69,6 +71,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WGMachineAcidOnHit
+    machinesOnly: false
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:
@@ -368,6 +371,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WGMachineAcidOnHit
+    machinesOnly: false
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:
@@ -413,6 +417,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: WGMachineAcidOnHit
+    machinesOnly: false
   - type: Sprite
     sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
     layers:

@@ -92,6 +92,7 @@
         Piercing: 30
   - type: XenoSprayAcid
     acid: XenoAcidSprayStrong
+    wheelDamage: 60
     barricadeDamage:
       types:
         Heat: 5

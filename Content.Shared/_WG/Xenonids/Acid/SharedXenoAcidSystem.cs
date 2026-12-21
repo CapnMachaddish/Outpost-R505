@@ -182,6 +182,7 @@ public abstract partial class SharedXenoAcidSystem : EntitySystem
         {
             var vehicleDamage = args.VehicleDamage ?? GetDefaultVehicleAcidDamage(args.Strength);
             _hardpoints.DamageHardpoint(target, target, vehicleDamage);
+            CoatSurface(target, xeno.Owner);
             return;
         }
 
@@ -303,6 +304,10 @@ public abstract partial class SharedXenoAcidSystem : EntitySystem
 
         // anchored things count as structures, so castes that can't melt structures (runners) still can't
         info = new CorrodibleInfo(DefaultTimeToApply, Transform(target).Anchored, 1, XenoAcidStrength.Weak);
+        // A pilot entering a mech gives its chassis MobState.
+        if (HasComp<MechComponent>(target))
+            return IsAcidSurface(target);
+
         if (HasComp<MobStateComponent>(target) || HasComp<XenoComponent>(target) || HasComp<XenoWeedsComponent>(target))
             return false;
 

@@ -1280,6 +1280,7 @@
   parent: WGRemadeBase
   id: WGRemadeLurker
   components:
+  - type: WGVehicleBoarder
   - type: Appearance
   - type: Sprite
     drawdepth: Mobs

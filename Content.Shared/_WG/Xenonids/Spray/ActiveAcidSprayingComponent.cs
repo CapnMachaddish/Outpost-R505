@@ -19,4 +19,7 @@ public sealed partial class ActiveAcidSprayingComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntityUid? Chain;
+
+    /// <summary>A wide hull takes the extra wheel hit only once per spray.</summary>
+    public readonly HashSet<EntityUid> SprayedWheels = new();
 }

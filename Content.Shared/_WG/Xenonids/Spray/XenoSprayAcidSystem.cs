@@ -75,7 +75,7 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
 
         var ev = new XenoSprayAcidDoAfter(target);
         var doAfter = new DoAfterArgs(EntityManager, xeno, xeno.Comp.DoAfter, ev, xeno) { BreakOnMove = true };
-        _doAfter.TryStartDoAfter(doAfter);
+        args.Handled = _doAfter.TryStartDoAfter(doAfter);
     }
 
     private void OnSprayAcidDoAfter(Entity<XenoSprayAcidComponent> xeno, ref XenoSprayAcidDoAfter args)
@@ -141,7 +141,7 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
         Dirty(target, comp);
     }
 
-    private void AcidVehicles(EntityUid splatter)
+    private void AcidVehicles(EntityUid splatter, ActiveAcidSprayingComponent active, float bonus)
     {
         if (!TryComp(splatter, out DamageOnCollideComponent? onCollide))
             return;
@@ -158,7 +158,11 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
         {
             _acid.CoatSurface(vehicle, splatter);
             if (HasComp<VehicleWheelSlotsComponent>(vehicle))
+            {
                 _vehicleWheels.DamageWheels(vehicle, damage);
+                if (bonus > 0 && active.SprayedWheels.Add(vehicle))
+                    _vehicleWheels.DamageWheelsCorrosive(vehicle, bonus, 0.5f);
+            }
         }
     }
 
@@ -169,6 +173,7 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
             return;
 
         var active = EnsureComp<ActiveAcidSprayingComponent>(user);
+        active.SprayedWheels.Clear();
         active.Blocker = blocker;
         active.Acid = acid;
         active.Spawn = tiles;
@@ -196,9 +201,9 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
                 splatter.Xeno = uid;
                 Dirty(spawned, splatter);
 
-                AcidVehicles(spawned);
-
-                if (_xenoSprayAcidQuery.TryComp(uid, out var xenoSprayAcid))
+                _xenoSprayAcidQuery.TryComp(uid, out var xenoSprayAcid);
+                AcidVehicles(spawned, active, xenoSprayAcid?.WheelDamage ?? 0f);
+                if (xenoSprayAcid != null)
                 {
                     var spray = new Entity<XenoSprayAcidComponent>(uid, xenoSprayAcid);
 

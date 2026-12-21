@@ -12,6 +12,13 @@ Stepping away pauses collection. After harvest, the heart shrinks and goes quiet
 
 The nearest living Avatar within 12 metres on the same grid gets a health bar with marks at 65% and 30%. `WGAvatarFightSystem` plays the existing combat track Vitae Mass (RudolVe, `WGCombatTrackVitamass`, see [CombatMusic credits](../../../Resources/Audio/_WG/CombatMusic/attributions.yml)) at the player's combat volume. Muting combat music leaves the bar visible. Use a knife on the fallen Avatar to recover one `WGAvatarCrest`.
 
+## Machinery
+
+Bone-field burrowers, hive spiders and the Gut's roaming predators can break down a mech or vehicle.
+During collection, every heart defender can damage a chassis. Stalkers tear at wheels, Spitter bile
+pits armour and Osteoclasts and the Avatar do the most damage per strike. The extra damage from
+`WGChassisStrike` applies only to machinery. The existing ground eruptions still hit a hull once per tick.
+
 ## Roaming predators
 
 The Gut can roll one den of each kind per cavern. Each has a weight of 0.75. Its Numob hunter roams within 24 tiles, prefers isolated prey and leaves one specimen. `WGApexPredatorSystem` handles the haul, the call and the drops. None count towards the heart's defender cap.

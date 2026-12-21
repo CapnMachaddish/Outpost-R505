@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Numob;
 using Content.Shared._WG.Liquids;
 using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Vehicles.Hardpoint;
@@ -11,6 +12,7 @@ using Content.Shared._WG.Xenonids.Spray;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared._WG.Xenonids.Acid;
 using Content.Shared.Damage;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Mech.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Verbs;
@@ -25,7 +27,10 @@ namespace Content.IntegrationTests.Tests._WG.Xenonids;
 [TestFixture]
 public sealed class XenoMachineAcidTest
 {
+    /// <summary>Ordinary and charged spit share one coating, even on industrial and heavy armour.</summary>
     [TestCase("MechGygax")]
+    [TestCase("MechClarke")]
+    [TestCase("MechDurand")]
     [TestCase("VehicleTank")]
     public async Task ChargedSpitExpires(string prototype)
     {
@@ -53,7 +58,7 @@ public sealed class XenoMachineAcidTest
             target = entities.SpawnAttachedTo(prototype, map.GridCoords);
             start = Integrity();
             Hit("XenoSpitProjectile");
-            Assert.That(entities.HasComponent<WGMachineAcidComponent>(target), Is.False);
+            Assert.That(entities.HasComponent<WGMachineAcidComponent>(target));
             Assert.That(entities.GetComponent<WGCoatingComponent>(target).Visible.Impacts!.A.Z, Is.EqualTo(0.25f));
             Hit("XenoChargedSpitProjectile");
             Assert.That(entities.HasComponent<WGMachineAcidComponent>(target));
@@ -71,7 +76,36 @@ public sealed class XenoMachineAcidTest
         {
             Assert.That(entities.HasComponent<WGMachineAcidComponent>(target), Is.False);
             Assert.That(entities.HasComponent<WGCoatingComponent>(target), Is.False);
-            Assert.That(start - Integrity(), Is.EqualTo(prototype == "MechGygax" ? 25.2f : 36f).Within(0.1f));
+            Assert.That(start - Integrity(), Is.EqualTo(prototype == "VehicleTank" ? 256f : 192f).Within(0.1f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Tread resistance reduces running gear wear without protecting the frame.</summary>
+    [TestCase("VehicleTankTreads", 80f)]
+    [TestCase("VehicleTankReinforcedTreads", 40f)]
+    public async Task TreadCorrosion(string prototype, float loss)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid tank = default, tread = default;
+        await server.WaitAssertion(() =>
+        {
+            tank = em.SpawnAttachedTo("VehicleTank", map.GridCoords);
+            var slots = server.System<ItemSlotsSystem>();
+            em.DeleteEntity(slots.GetItemOrNull(tank, "wheel-1")!.Value);
+            tread = em.SpawnAttachedTo(prototype, map.GridCoords);
+            Assert.That(slots.TryInsert(tank, "wheel-1", tread, null));
+            server.System<SharedXenoAcidSystem>().CoatSurface(tank);
+        });
+        await pair.RunSeconds(9);
+        await server.WaitAssertion(() =>
+        {
+            var part = em.GetComponent<HardpointIntegrityComponent>(tread);
+            Assert.That(part.MaxIntegrity - part.Integrity, Is.EqualTo(loss));
+            Assert.That(em.GetComponent<HardpointIntegrityComponent>(tank).Integrity, Is.EqualTo(744f));
         });
         await pair.CleanReturnAsync();
     }
@@ -291,6 +325,44 @@ public sealed class XenoMachineAcidTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Overlapping bombardment gas deals one extra pulse. Leaving stops only the gas damage.</summary>
+    [TestCase("VehicleTank", 48, 32)]
+    [TestCase("MechDurand", 36, 24)]
+    public async Task BombardExposure(string prototype, int inside, int outside)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid target = default;
+        float Integrity() => em.TryGetComponent<MechComponent>(target, out var mech)
+            ? mech.Integrity.Float()
+            : em.GetComponent<HardpointIntegrityComponent>(target).Integrity;
+        var start = 0f;
+        await pair.Server.WaitAssertion(() =>
+        {
+            NumobTestKit.Floor(pair, map, 22, 22, gravity: true);
+            var origin = NumobTestKit.Tile(map, 5, 5);
+            target = em.SpawnAttachedTo(prototype, origin);
+            start = Integrity();
+            em.SpawnAttachedTo("RMCSmokeAcid", origin);
+            em.SpawnAttachedTo("RMCSmokeAcid", origin);
+        });
+        await pair.RunSeconds(2);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(start - Integrity(), Is.EqualTo(inside));
+            em.System<SharedTransformSystem>().SetCoordinates(target, NumobTestKit.Tile(map, 17, 5));
+        });
+        await pair.RunSeconds(8);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGBombardExposureComponent>(target), Is.False);
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(target), Is.False);
+            Assert.That(start - Integrity(), Is.EqualTo(inside + 7 * outside));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A mine's overlapping blast tiles share one structure hit per hull.</summary>
     [Test]
     public async Task MineHitsHull()
@@ -323,7 +395,10 @@ public sealed class XenoMachineAcidTest
         {
             Assert.That(em.HasComponent<WGMachineAcidComponent>(tank));
             Assert.That(start - em.GetComponent<HardpointIntegrityComponent>(tank).Integrity, Is.InRange(0.01f, 52f));
+            Assert.That(em.HasComponent<WGAcidSnareComponent>(tank));
         });
+        await pair.RunSeconds(3);
+        await server.WaitAssertion(() => Assert.That(em.HasComponent<WGAcidSnareComponent>(tank), Is.False));
         await pair.CleanReturnAsync();
     }
 }

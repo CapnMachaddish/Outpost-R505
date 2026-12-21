@@ -1,6 +1,10 @@
 using System.Numerics;
 using Content.Server._WG.Numob;
 using Content.Server._WG.Remade.Conversion;
+using Content.Server._WG.Vehicles.Npc;
+using Content.Shared._WG.Vehicles.Core;
+using Content.Shared._WG.Xenonids.Acid;
+using Content.Shared.Mech.Components;
 using Content.Server.NPC.HTN;
 using Content.Shared._WG.Remade.Limbs;
 using Content.Shared.Camera;
@@ -45,6 +49,8 @@ public sealed partial class WGAbilitySystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedWGRemadeLimbsSystem _limbs = default!;
+    [Dependency] private WGChassisStrikeSystem _strikes = default!;
+    [Dependency] private SharedXenoAcidSystem _acid = default!;
 
     /// <summary>Damage from this far off or more counts as being shot at.</summary>
     private const float ShotDistance = 2.5f;
@@ -173,7 +179,8 @@ public sealed partial class WGAbilitySystem : EntitySystem
                 // A Remade run by numob keeps its hostile in its senses, and only names it Target inside a fight plan.
                 : CompOrNull<MobSensesComponent>(uid) is { Hostile: { } hostile, HostileVisible: true } ? hostile
                 : null;
-            if (target != null && !IsLive(target.Value))
+            var chassis = target is { } body && IsChassis(body);
+            if (target != null && !chassis && !IsLive(target.Value))
                 target = null;
 
             // Numob gets its say on a new target before anything else: it may hide from it or circle it first. One
@@ -219,6 +226,9 @@ public sealed partial class WGAbilitySystem : EntitySystem
 
             foreach (var ability in comp.Abilities)
             {
+                if (chassis && !ability.TargetsChassis)
+                    continue;
+
                 if (now < ability.NextUse || !Allowed(ent, ability))
                     continue;
 
@@ -280,6 +290,27 @@ public sealed partial class WGAbilitySystem : EntitySystem
         return null;
     }
 
+    /// <summary>Only occupied chassis are targets for the Brute's charge and the Puker's spray.</summary>
+    public bool IsChassis(EntityUid uid)
+    {
+        return HasComp<WGOccupiedVehicleComponent>(uid) ||
+               TryComp<MechComponent>(uid, out var mech) && !mech.Broken && mech.PilotSlot.ContainedEntity != null;
+    }
+
+    /// <summary>A head-on impact stops the charge and stalls the engine until the driver restarts it.</summary>
+    public void RamChassis(EntityUid owner, EntityUid target)
+    {
+        _strikes.Strike(owner, target, 240, 150, 65);
+        if (TryComp<WGVehicleEngineComponent>(target, out var engine) && engine.Running)
+        {
+            engine.Running = false;
+            Dirty(target, engine);
+        }
+    }
+
+    /// <summary>Leave the same cleanable coating as corrosive spit.</summary>
+    public void CorrodeChassis(EntityUid owner, EntityUid target) => _acid.CoatSurface(target, owner);
+
     /// <summary>Whether the mob is up and fightable: not dead, not downed.</summary>
     public bool IsLive(EntityUid uid)
     {
@@ -338,7 +369,8 @@ public sealed partial class WGAbilitySystem : EntitySystem
         _lookup.GetEntitiesInRange(Transform(around).Coordinates, range, _mobs);
         foreach (var mob in _mobs)
         {
-            if (mob.Owner != around && !HasComp<WGRemadeComponent>(mob) && !HasComp<WGRemadeAbilitiesComponent>(mob) && !IsDead(mob))
+            if (mob.Owner != around && !HasComp<WGRemadeComponent>(mob) && !HasComp<WGRemadeAbilitiesComponent>(mob) &&
+                !HasComp<MechComponent>(mob) && !HasComp<MechPilotComponent>(mob) && !IsDead(mob))
                 result.Add(mob);
         }
 

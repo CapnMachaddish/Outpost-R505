@@ -55,6 +55,9 @@
   parent: [ BaseMobAsteroid, FaunaMobCore ]
   components:
   - type: WGHeartDefender
+  - type: WGChassisStrike
+    structural: 22
+    frame: 8
   - type: VehicleDamageMultiplier
     multiplier: 2.5
   - type: BreathingImmunity
@@ -122,6 +125,10 @@
   id: WGHeartStalker
   parent: WGHeartDefenderBase
   components:
+  - type: WGChassisStrike
+    structural: 55
+    frame: 18
+    wheels: 12
   - type: Sprite
     sprite: _WG/Fauna/Mobs/Sojourn/nightmare.rsi
     state: nightmare
@@ -242,6 +249,9 @@
   id: WGHeartBile
   parent: SojournProjectilePsiGoo
   components:
+  - type: WGChassisStrike
+    structural: 20
+    frame: 8
   - type: Projectile
     damage:
       types:
@@ -253,6 +263,10 @@
   id: WGHeartOsteoclast
   parent: WGHeartDefenderBase
   components:
+  - type: WGChassisStrike
+    structural: 100
+    frame: 42
+    wheels: 24
   - type: Numob
     family: WGHeartSpecialists
   - type: Sprite
@@ -316,6 +330,10 @@
   id: WGHeartAvatar
   parent: WGHeartOsteoclast
   components:
+  - type: WGChassisStrike
+    structural: 160
+    frame: 65
+    wheels: 35
   - type: WGHeartAvatar
     track: WGCombatTrackVitamass
   # The ordinary 400 blunt gib would skip both attack phases and destroy the crest.

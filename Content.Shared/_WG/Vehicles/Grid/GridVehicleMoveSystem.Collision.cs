@@ -877,7 +877,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return !first;
     }
 
-    private static bool TryGetFixtureLocalAabb(FixturesComponent fixtures, out Box2 aabb)
+    /// <summary>Bounds of the solid hull in vehicle coordinates, also used to approach it in melee.</summary>
+    public static bool TryGetFixtureLocalAabb(FixturesComponent fixtures, out Box2 aabb)
     {
         return TryGetFixtureAabb(fixtures, PhysicsTransform.Empty, out aabb);
     }

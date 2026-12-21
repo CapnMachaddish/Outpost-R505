@@ -113,6 +113,9 @@
     - entity: WGXenoDespoilerWild
       minLevel: 5
       weight: 1
+    - entity: WGXenoBoilerWild
+      minLevel: 5
+      weight: 1
 
 # The wild core's weeds: a hive's, that any xeno heals on.
 - type: entity

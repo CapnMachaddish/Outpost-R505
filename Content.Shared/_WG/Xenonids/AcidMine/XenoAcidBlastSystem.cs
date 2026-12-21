@@ -122,7 +122,7 @@ public sealed partial class XenoAcidBlastSystem : EntitySystem
 
             if (!_net.IsClient)
             {
-                if (!HasComp<MobStateComponent>(target))
+                if (!HasComp<MobStateComponent>(target) || _acid.IsAcidChassis(target))
                 {
                     ApplyStructureDamage(ent, target);
                 }
@@ -145,14 +145,14 @@ public sealed partial class XenoAcidBlastSystem : EntitySystem
 
     private bool IsValidStructure(Entity<XenoAcidBlastComponent> ent, EntityUid target)
     {
-        return !HasComp<MobStateComponent>(target) &&
-               !_hive.FromSameHive(ent.Owner, target) &&
+        return !_hive.FromSameHive(ent.Owner, target) &&
                (_acid.IsAcidSurface(target) || HasComp<DamageableComponent>(target) && HasComp<BarricadeComponent>(target));
     }
 
     private void ApplyStructureDamage(Entity<XenoAcidBlastComponent> ent, EntityUid target)
     {
         _acid.CoatSurface(target, ent.Owner);
+        _acid.SnareChassis(target, TimeSpan.FromSeconds(3));
         var structureDamage = ent.Comp.Empowered
             ? ent.Comp.BaseDamage * ent.Comp.EmpoweredStructureDamageMultiplier
             : ent.Comp.BaseDamage * ent.Comp.StructureDamageMultiplier;

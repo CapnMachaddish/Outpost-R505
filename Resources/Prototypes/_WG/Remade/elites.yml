@@ -150,6 +150,10 @@
   parent: WGRemadeBase
   id: WGRemadeBrute
   components:
+  - type: WGChassisStrike
+    structural: 100
+    frame: 40
+    wheels: 35
   # A brute will go through a wall that is the only way to its prey.
   - type: WGStuckBreaker
     breaksWalls: true
@@ -1171,6 +1175,7 @@
   parent: WGRemadeBase
   id: WGRemadeDividerPart
   components:
+  - type: WGVehicleBoarder
   - type: Sprite
     drawdepth: Mobs
     sprite: _WG/Remade/Mobs/divider_components_large.rsi

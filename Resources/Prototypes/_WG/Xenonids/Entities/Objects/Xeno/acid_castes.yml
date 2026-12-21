@@ -54,6 +54,13 @@
         Heat: 0
 
 - type: entity
+  parent: WGBarrageSpit
+  id: WGCatalyzedBarrageSpit
+  components:
+  - type: WGAcidPayload
+    catalyzed: true
+
+- type: entity
   parent: WGCorrosiveSpit
   id: WGPiercingSpit
   components:

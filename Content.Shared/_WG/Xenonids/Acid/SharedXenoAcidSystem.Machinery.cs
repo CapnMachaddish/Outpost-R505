@@ -1,7 +1,9 @@
 using Content.Shared._WG.RMCCore.Map;
 using Content.Shared._WG.Vehicles.Base;
+using Content.Shared._WG.Vehicles.Core;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Projectile;
+using Content.Shared._WG.Xenonids.Projectile.Spit;
 using Content.Shared.Tag;
 using Content.Shared.Vehicle.Components;
 using Robust.Shared.Maths;
@@ -11,6 +13,9 @@ using Content.Shared._WG.Vehicles.Hardpoint;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Mech.Components;
+using Content.Shared.Movement.Systems;
+using Robust.Shared.GameStates;
+using Robust.Shared.Physics.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Verbs;
@@ -20,13 +25,32 @@ namespace Content.Shared._WG.Xenonids.Acid;
 
 /// <summary>Corrosive projectiles leave a removable film on solid targets.</summary>
 [RegisterComponent]
-public sealed partial class WGMachineAcidOnHitComponent : Component;
+public sealed partial class WGMachineAcidOnHitComponent : Component
+{
+    /// <summary>Ordinary spit corrodes chassis but only stains walls.</summary>
+    [DataField] public bool MachinesOnly;
+}
 
 /// <summary>Acid splatters and gas coat vehicles on contact. Gas also reaches adjacent wall faces.</summary>
 [RegisterComponent]
 public sealed partial class WGAcidContactComponent : Component
 {
     [DataField] public bool Gas;
+    [DataField] public bool Bombardment;
+}
+
+/// <summary>One exposure timer per chassis, even if several gas tiles overlap it.</summary>
+[RegisterComponent, AutoGenerateComponentPause]
+public sealed partial class WGBombardExposureComponent : Component
+{
+    [AutoPausedField] public TimeSpan NextTick;
+}
+
+/// <summary>Acid locks the drive of a vehicle or slows the legs of a mech.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentPause]
+public sealed partial class WGAcidSnareComponent : Component
+{
+    [AutoPausedField] public TimeSpan Until;
 }
 
 /// <summary>One eight-second coating with a generation for delayed cleaning.</summary>
@@ -54,6 +78,11 @@ public sealed partial class WGCleanMachineAcidEvent : SimpleDoAfterEvent
 public abstract partial class SharedXenoAcidSystem
 {
     [Dependency] private RMCVehicleSystem _vehicles = default!;
+    [Dependency] private VehicleWheelSystem _wheels = default!;
+    [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    private readonly HashSet<EntityUid> _gasContacts = new();
 
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
@@ -62,7 +91,9 @@ public abstract partial class SharedXenoAcidSystem
     private static readonly Direction[] Sides = { Direction.North, Direction.East, Direction.South, Direction.West };
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
     private int _acidGeneration;
-    private const float MachineDamage = 4.5f;
+    private const int MechDamage = 24;
+    private const float FrameDamage = 32f;
+    private const float WheelDamage = 10f;
     private const int WallPulseInterval = 4;
     private const float WallDamage = 36f;
     private static readonly TimeSpan MachineInterval = TimeSpan.FromSeconds(1);
@@ -74,11 +105,14 @@ public abstract partial class SharedXenoAcidSystem
         SubscribeLocalEvent<WGAcidContactComponent, MapInitEvent>(OnGasInit);
         SubscribeLocalEvent<WGMachineAcidComponent, GetVerbsEvent<Verb>>(OnCleanMachineVerb);
         SubscribeLocalEvent<WGMachineAcidComponent, WGCleanMachineAcidEvent>(OnCleanMachine);
+        SubscribeLocalEvent<WGAcidSnareComponent, VehicleCanRunEvent>(OnSnaredVehicle);
+        SubscribeLocalEvent<WGAcidSnareComponent, RefreshMovementSpeedModifiersEvent>(OnSnaredMech);
     }
 
     private void OnMachineHit(Entity<WGMachineAcidOnHitComponent> ent, ref ProjectileHitEvent args)
     {
-        if (!args.Handled)
+        // Payloads validate their own minimum and maximum travel distances before coating.
+        if (!args.Handled && !HasComp<WGAcidPayloadComponent>(ent) && (!ent.Comp.MachinesOnly || !IsAcidWall(args.Target)))
             CoatSurface(args.Target, ent.Owner);
     }
 
@@ -89,6 +123,9 @@ public abstract partial class SharedXenoAcidSystem
             return;
 
         CoatSurface(args.OtherEntity, ent.Owner);
+        if (!_net.IsClient && ent.Comp.Bombardment && IsAcidChassis(args.OtherEntity) &&
+            !HasComp<WGBombardExposureComponent>(args.OtherEntity))
+            AddComp(args.OtherEntity, new WGBombardExposureComponent { NextTick = _timing.CurTime + MachineInterval });
     }
 
     private void OnGasInit(Entity<WGAcidContactComponent> ent, ref MapInitEvent args)
@@ -184,9 +221,100 @@ public abstract partial class SharedXenoAcidSystem
         RemComp<WGMachineAcidComponent>(ent);
     }
 
-    /// <summary>Use normal armour and pilot rules for mechs, frame integrity for vehicles and structural pulses for walls.</summary>
+    /// <summary>Exposed mechs and vehicles with a damageable frame, including piloted mechs with MobState.</summary>
+    public bool IsAcidChassis(EntityUid target) =>
+        (HasComp<MechComponent>(target) || HasComp<HardpointSlotsComponent>(target)) && IsAcidSurface(target);
+
+    /// <summary>Apply a direct acid impact separately from the removable coating.</summary>
+    public void DamageChassis(EntityUid target, int mech, float frame, EntityUid? source = null)
+    {
+        if (HasComp<HardpointSlotsComponent>(target))
+            _hardpoints.DamageHardpoint(target, target, frame);
+        else if (HasComp<MechComponent>(target))
+            _damageable.TryChangeDamage(target, new DamageSpecifier { DamageDict = { ["Structural"] = mech } },
+                ignoreResistances: true, origin: source);
+    }
+
+    /// <summary>Only a chassis still touching bombardment gas takes the extra pulse.</summary>
+    private void UpdateExposure(TimeSpan now)
+    {
+        var query = EntityQueryEnumerator<WGBombardExposureComponent>();
+        while (query.MoveNext(out var uid, out var gas))
+        {
+            if (now < gas.NextTick)
+                continue;
+
+            _gasContacts.Clear();
+            _physics.GetContactingEntities(uid, _gasContacts);
+            if (!InBombardmentGas(uid) || !IsAcidChassis(uid))
+            {
+                RemCompDeferred<WGBombardExposureComponent>(uid);
+                continue;
+            }
+
+            gas.NextTick = now + MachineInterval;
+            DamageChassis(uid, 12, 16);
+        }
+    }
+
+    private bool InBombardmentGas(EntityUid uid)
+    {
+        // A sleeping contact can survive a teleport. Check the current bounds before applying a pulse.
+        var bounds = _lookup.GetWorldAABB(uid);
+        foreach (var contact in _gasContacts)
+        {
+            if (TryComp<WGAcidContactComponent>(contact, out var acid) && acid.Bombardment &&
+                _transform.GetMapId(uid) == _transform.GetMapId(contact) && bounds.Intersects(_lookup.GetWorldAABB(contact)))
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Reapplying a snare cannot shorten a longer one.</summary>
+    public void SnareChassis(EntityUid uid, TimeSpan duration)
+    {
+        if (_net.IsClient || !IsAcidChassis(uid))
+            return;
+
+        var until = _timing.CurTime + duration;
+        var snare = EnsureComp<WGAcidSnareComponent>(uid);
+        if (until <= snare.Until)
+            return;
+        snare.Until = until;
+        RefreshDrive(uid);
+    }
+
+    private void RefreshDrive(EntityUid uid)
+    {
+        if (TryComp<RMCVehicleComponent>(uid, out var vehicle))
+            _vehicles.RefreshCanRun((uid, vehicle));
+        else if (HasComp<MechComponent>(uid))
+            _movement.RefreshMovementSpeedModifiers(uid);
+    }
+
+    private void OnSnaredVehicle(Entity<WGAcidSnareComponent> ent, ref VehicleCanRunEvent args) => args.CanRun = false;
+
+    private void OnSnaredMech(Entity<WGAcidSnareComponent> ent, ref RefreshMovementSpeedModifiersEvent args) =>
+        args.ModifySpeed(0.5f);
+
+    private void UpdateSnares(TimeSpan now)
+    {
+        var query = EntityQueryEnumerator<WGAcidSnareComponent>();
+        while (query.MoveNext(out var uid, out var snare))
+        {
+            if (now < snare.Until)
+                continue;
+
+            RemComp<WGAcidSnareComponent>(uid);
+            RefreshDrive(uid);
+        }
+    }
+
+    /// <summary>Corrode the chassis itself. Small heat ticks would be entirely absorbed by industrial armour.</summary>
     private void UpdateMachineAcid(TimeSpan now)
     {
+        UpdateExposure(now);
+        UpdateSnares(now);
         var query = EntityQueryEnumerator<WGMachineAcidComponent>();
         while (query.MoveNext(out var uid, out var acid))
         {
@@ -200,10 +328,13 @@ public abstract partial class SharedXenoAcidSystem
                 if (acid.TicksLeft % WallPulseInterval == 0)
                     _damageable.TryChangeDamage(uid, new DamageSpecifier { DamageDict = { ["Structural"] = WallDamage } });
             }
-            else if (HasComp<HardpointSlotsComponent>(uid))
-                _hardpoints.DamageHardpoint(uid, uid, MachineDamage);
+            else if (HasComp<HardpointSlotsComponent>(uid) || HasComp<MechComponent>(uid))
+            {
+                DamageChassis(uid, MechDamage, FrameDamage);
+                _wheels.DamageWheelsCorrosive(uid, WheelDamage, 0.5f);
+            }
             else
-                _damageable.TryChangeDamage(uid, new DamageSpecifier { DamageDict = { ["Heat"] = MachineDamage } });
+                _damageable.TryChangeDamage(uid, new DamageSpecifier { DamageDict = { ["Heat"] = 12 } });
 
             if (--acid.TicksLeft == 0)
                 RemCompDeferred<WGMachineAcidComponent>(uid);

@@ -36,6 +36,7 @@
     range: 3
   - type: WGAcidContact
     gas: true
+    bombardment: true
   - type: DamageOverTime
     affectsDead: false
     affectsInfectedNested: false
@@ -198,6 +199,8 @@
   name: acid gas
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAcidContact
+    bombardment: false
   - type: EvenSmoke
     spawn: RMCSmokeAcidShroud
     range: 1
@@ -218,6 +221,8 @@
   name: acid gas
   categories: [ HideSpawnMenu ]
   components:
+  - type: WGAcidContact
+    bombardment: false
   - type: EvenSmoke
     spawn: RMCSmokeAcidDeathcloud
     range: 2

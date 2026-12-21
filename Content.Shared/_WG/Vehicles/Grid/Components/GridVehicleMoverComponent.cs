@@ -319,6 +319,12 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// </summary>
     [AutoNetworkedField]
     public TimeSpan SmashSlowdownUntil;
+
+    /// <summary>Limit on forward and reverse speed while a swarm clings to the hull.</summary>
+    [AutoNetworkedField] public float SwarmSpeedMultiplier = 1f;
+
+    /// <summary>When the vehicle shakes off its last attackers.</summary>
+    [AutoNetworkedField] public TimeSpan SwarmSlowdownUntil;
 }
 
 /// <summary>How heavy a vehicle is; decides what it can smash or push through.</summary>

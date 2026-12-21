@@ -40,7 +40,7 @@ Dissolver and Despoiler acid attacks share the removable machinery coating from 
 Barrage checks range from the launch point. Its splatter deals 12 Heat without paralysis or
 a combo, so repeated coatings on prey remain capped at 24 seconds. Paratoxin only affects living targets.
 Sentinels build paratoxin with spit and claws, then spend it with Draining Bite.
-Level 4 wild hives can spawn Dissolvers and level 5 hives can spawn Despoilers.
+Level 4 wild hives can spawn Dissolvers. Level 5 hives add Despoilers and Boilers.
 The ordinary caste and tier rules handle heart specimens, chitin and threat.
 
 Adapted from RMC-14 [#10215](https://github.com/RMC-14/RMC-14/pull/10215) (Vermidia), [#10734](https://github.com/RMC-14/RMC-14/pull/10734) (Vermidia), [#11181](https://github.com/RMC-14/RMC-14/pull/11181) (Vermidia), [#11184](https://github.com/RMC-14/RMC-14/pull/11184) (DrSmugleaf), [#11560](https://github.com/RMC-14/RMC-14/pull/11560) (Vermidia).
@@ -53,11 +53,24 @@ Entry points: `XenoSystem`, `SharedXenoHiveSystem`, `XenoEvolutionSystem`, `Shar
 Charged spit, acid shotgun pellets, acid ball fragments, Praetorian spit, acid bombardment,
 sprays, traps, acid mines, acid slashes and area attacks can corrode exposed mechs, vehicle
 frames and destructible walls. Walls take two 36-point structural hits four seconds apart,
-subject to armour. Acid gas reaches the bordering wall faces. Ordinary spit
-keeps its direct damage. Neurotoxin and slowing spit do not corrode armour.
+subject to armour. Acid gas reaches the bordering wall faces. Ordinary spit coats machinery and
+only stains walls. Neurotoxin and slowing spit do not corrode armour.
 `SharedXenoAcidSystem.CoatSurface` applies one eight-second coating. Repeated hits do not
 prolong it. A crew member outside can use Wipe off corrosive acid for two uninterrupted
-seconds. Deliberate contact acid can still melt a wall and never dissolves a chassis outright.
+seconds. A full coating deals 192 structural damage to a mech regardless of armour or 256 damage
+to a vehicle frame and 80 to each wheel or track (40 to reinforced treads). Contact acid also
+keeps its initial hit on vehicle frames. Wild Spitters, Praetorians, Despoilers and Boilers can use their
+ranged acid against crewed vehicles. Deliberate contact acid can still melt a wall.
+
+Boiler bombardment adds 12 mech or 16 frame damage per second while the chassis touches the gas.
+Overlapping tiles count once. Shrouds and death clouds only apply the ordinary coating. Boiler spray
+deals 60 extra damage per wheel once per line, halved on reinforced treads. A Sapper mine stops a
+vehicle or halves mech speed for three seconds.
+
+Despoilers build pressure from claw and barrage hits on machinery. Each barrage hit deals 18 mech
+or 24 frame damage immediately. Catalyze doubles that hit and raises the volley from four shots to
+seven. The 3.5-tile minimum counts a hull's centre if the shot hits its near face early.
+Caustic Embrace stops a vehicle or halves mech speed for two seconds on landing.
 
 A hive works on planet terrain like on a station: weeds, resin, nodes, eggs, tunnels and burrows go on any solid ground tile,
 stay when their chunk unloads, and stay on their layer (a tunnel or burrow never reaches the cavern below). Water, lava, liquid

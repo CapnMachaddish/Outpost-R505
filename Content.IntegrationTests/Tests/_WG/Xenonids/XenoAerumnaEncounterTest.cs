@@ -1,7 +1,13 @@
 #nullable enable
+using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Numob;
+using Content.Shared._WG.Vehicles.Hardpoint;
+using Content.Shared._WG.Xenonids.Acid;
+using Content.Shared.Containers.ItemSlots;
 using Content.Server._WG.Xenonids.Hive;
 using Content.Server._WG.Xenonids.Spoils;
 using Content.Server._WG.Xenonids.Wild;
+using Content.Server._WG.Vehicles.Npc;
 using Content.Shared._WG.Xenonids;
 using Content.Shared._WG.Xenonids.Evolution;
 using Content.Shared._WG.Xenonids.Hive;
@@ -76,6 +82,41 @@ public sealed class XenoAerumnaEncounterTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>Wild Boilers spray close tanks and bombard distant ones using the regular caste actions.</summary>
+    [TestCase(3, "ActionXenoSprayAcidBoiler")]
+    [TestCase(8, "ActionXenoBombard")]
+    public async Task WildBoilerTargetsArmour(int distance, string action)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var em = pair.Server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid tank = default;
+        await pair.Server.WaitAssertion(() =>
+        {
+            NumobTestKit.Floor(pair, map, 20, 20, gravity: true);
+            tank = em.SpawnAttachedTo("VehicleTank", NumobTestKit.Tile(map, 14, 8));
+            em.EnsureComponent<WGOccupiedVehicleComponent>(tank);
+            var guard = em.SpawnAttachedTo("WGXenoBoilerWild", NumobTestKit.Tile(map, 14 - distance, 8));
+            var xeno = em.GetComponent<XenoComponent>(guard);
+            Assert.That(WGXenoTacticsSystem.ChooseAbility(xeno.Role.Id, distance), Is.EqualTo(action));
+            Assert.That(em.System<WGXenoTacticsSystem>().TryUseTactic((guard, xeno), tank));
+        });
+        await pair.RunSeconds(distance == 3 ? 2 : 7);
+        await pair.Server.WaitAssertion(() =>
+        {
+            Assert.That(em.HasComponent<WGMachineAcidComponent>(tank));
+            if (distance == 3)
+            {
+                var wheel = em.System<ItemSlotsSystem>().GetItemOrNull(tank, "wheel-1")!.Value;
+                var tread = em.GetComponent<HardpointIntegrityComponent>(wheel);
+                Assert.That(tread.MaxIntegrity - tread.Integrity, Is.GreaterThanOrEqualTo(60));
+            }
+            else
+                Assert.That(em.HasComponent<WGBombardExposureComponent>(tank));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>A disabled guard cannot strike and a rejected spit can be retried after refilling plasma.</summary>
     [Test]
     public async Task WildTacticsRequireAnAcceptedAction()
@@ -102,6 +143,13 @@ public sealed class XenoAerumnaEncounterTest
 
             var ready = ent.SpawnAtPosition("WGXenoWarriorWild", map.GridCoords.Offset(System.Numerics.Vector2.UnitY));
             Assert.That(tactics.TryUseTactic((ready, ent.GetComponent<XenoComponent>(ready)), victim), Is.True);
+
+            var tank = ent.SpawnAtPosition("VehicleTank", map.GridCoords.Offset(System.Numerics.Vector2.UnitY * 6));
+            var guard = ent.SpawnAtPosition("WGXenoSpitterWild", map.GridCoords.Offset(new System.Numerics.Vector2(4, 6)));
+            var caster = ent.GetComponent<XenoComponent>(guard);
+            Assert.That(tactics.TryUseTactic((guard, caster), tank), Is.False);
+            ent.EnsureComponent<WGOccupiedVehicleComponent>(tank);
+            Assert.That(tactics.TryUseTactic((guard, caster), tank), Is.True);
         });
         await pair.CleanReturnAsync();
     }

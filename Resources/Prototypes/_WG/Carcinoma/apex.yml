@@ -53,6 +53,9 @@
   id: WGGutPredatorBase
   parent: [ BaseMobAsteroid, FaunaMobCore ]
   components:
+  - type: WGChassisStrike
+    structural: 55
+    frame: 24
   - type: BreathingImmunity
   - type: NpcFactionMember
     factions: [ AberrantFleshExpeditionNF ]
@@ -77,6 +80,10 @@
   id: WGGutButcher
   parent: WGGutPredatorBase
   components:
+  - type: WGChassisStrike
+    structural: 105
+    frame: 48
+    wheels: 20
   - type: WGApexPredator
     specimen: WGButcherHook
     haulDistance: 4

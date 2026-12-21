@@ -9,6 +9,10 @@
   parent: MobXeno
   id: WGMobCarcinomaBurrower
   components:
+  - type: WGChassisStrike
+    structural: 70
+    frame: 34
+    wheels: 15
   - type: NpcFactionMember
     factions:
     - AberrantFleshExpeditionNF
@@ -29,6 +33,9 @@
   parent: MobGiantSpider
   id: WGMobCarcinomaSpider
   components:
+  - type: WGChassisStrike
+    structural: 40
+    frame: 16
   - type: NpcFactionMember
     factions:
     - AberrantFleshExpeditionNF

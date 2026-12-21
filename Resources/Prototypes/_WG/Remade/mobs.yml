@@ -23,6 +23,9 @@
   parent: SimpleSpaceMobBase
   id: WGRemadeBase
   components:
+  - type: WGChassisStrike
+    structural: 12
+    frame: 3
   - type: Insulated
   - type: CombatMode
   - type: InputMover
@@ -178,6 +181,10 @@
   parent: WGRemadeBase
   id: WGRemadeSlasher
   components:
+  - type: WGChassisStrike
+    structural: 26
+    frame: 6
+    wheels: 18
   - type: Sprite
     drawdepth: Mobs
     sprite: _WG/Remade/Mobs/slasher.rsi
@@ -341,6 +348,10 @@
   parent: WGRemadeBase
   id: WGRemadeSlasherEnhanced
   components:
+  - type: WGChassisStrike
+    structural: 38
+    frame: 9
+    wheels: 26
   - type: Sprite
     drawdepth: Mobs
     sprite: _WG/Remade/Mobs/slasher_enhanced.rsi

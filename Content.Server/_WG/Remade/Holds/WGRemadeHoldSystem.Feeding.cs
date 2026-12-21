@@ -5,6 +5,8 @@ using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Systems;
 using Content.Shared._WG.Wolfmed.Compat;
+using Content.Shared._WG.Vehicles.Grid.Components;
+using Content.Shared.Interaction;
 using Content.Shared.Body.Systems;
 using Content.Shared.Camera;
 using Content.Shared.Damage;
@@ -29,6 +31,7 @@ public sealed partial class WGRemadeHoldSystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private SharedCameraRecoilSystem _recoil = default!;
     [Dependency] private WolfmedBodySystem _wolfmedBody = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
 
     /// <summary>How far to look for feeders; each one's own reach is checked after.</summary>
     private const float FeederSearch = 3f;
@@ -53,6 +56,12 @@ public sealed partial class WGRemadeHoldSystem
         var seized = false;
         foreach (var hit in args.HitEntities)
         {
+            if (TryComp<GridVehicleMoverComponent>(hit, out var mover))
+            {
+                SwarmHull(hit, mover, now);
+                continue;
+            }
+
             // Before the blow lands, so a limb it severs is counted and the one past the limit is refused.
             Struck(hit, ent);
             if (!seized && HeldByAnother(hit, ent))
@@ -66,6 +75,26 @@ public sealed partial class WGRemadeHoldSystem
 
             MarkHelpless(hit, ent);
         }
+    }
+
+    /// <summary>Two or more attackers in reach drag on the hull until it breaks away.</summary>
+    private void SwarmHull(EntityUid hull, GridVehicleMoverComponent mover, TimeSpan now)
+    {
+        _feeders.Clear();
+        _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(hull), 5f, _feeders, LookupFlags.Uncontained);
+        var count = 0;
+        foreach (var feeder in _feeders)
+        {
+            if (_mobState.IsAlive(feeder) && _interaction.InRangeUnobstructed(feeder.Owner, hull, 1.5f) && ++count >= 5)
+                break;
+        }
+
+        if (count < 2)
+            return;
+
+        mover.SwarmSpeedMultiplier = 1f - 0.15f * (count - 1);
+        mover.SwarmSlowdownUntil = now + TimeSpan.FromSeconds(2);
+        Dirty(hull, mover);
     }
 
     /// <summary>

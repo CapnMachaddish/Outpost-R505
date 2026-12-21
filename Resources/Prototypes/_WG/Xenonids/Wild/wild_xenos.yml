@@ -126,6 +126,11 @@
   suffix: Wild
 
 - type: entity
+  parent: [ RMCXenoBoiler, WGXenoWildBase ]
+  id: WGXenoBoilerWild
+  suffix: Wild
+
+- type: entity
   parent: [ RMCXenoDespoiler, WGXenoWildBase ]
   id: WGXenoDespoilerWild
   suffix: Wild

@@ -10,6 +10,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
+using Content.Shared.Mech.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Verbs;
@@ -115,6 +116,13 @@ public sealed partial class XenoSpitSystem
     {
         foreach (var hit in args.HitEntities)
         {
+            if (_acid.IsAcidChassis(hit))
+            {
+                GainPressure(entity);
+                if (entity.Comp.Pressure >= 3)
+                    _acid.CoatSurface(hit, entity.Owner);
+                break;
+            }
             if (!IsPrey(hit))
                 continue;
             GainPressure(entity);
@@ -174,7 +182,7 @@ public sealed partial class XenoSpitSystem
     private void OnAcidLanding(Entity<WGDespoilerComponent> entity, ref XenoLeapStoppedEvent args)
     {
         if (_net.IsServer && !TerminatingOrDeleted(entity))
-            Splash(entity, 1.5f, ConsumePressure(entity));
+            Splash(entity, 1.5f, ConsumePressure(entity), landing: true);
     }
 
     private void OnBarrage(Entity<WGDespoilerComponent> entity, ref WGAcidBarrageEvent args)
@@ -207,8 +215,9 @@ public sealed partial class XenoSpitSystem
         if (!InBarrageRange(entity, target))
             return;
 
-        var shots = entity.Comp.EmpoweredUntil > _timing.CurTime ? 7 : 4;
-        args.Handled = _xenoProjectile.TryShoot(entity, target, 100, "WGBarrageSpit", null, shots,
+        var empowered = entity.Comp.EmpoweredUntil > _timing.CurTime;
+        var projectile = empowered ? "WGCatalyzedBarrageSpit" : "WGBarrageSpit";
+        args.Handled = _xenoProjectile.TryShoot(entity, target, 100, projectile, null, empowered ? 7 : 4,
             Angle.FromDegrees(15), 22, predicted: false);
         if (args.Handled)
             ConsumePressure(entity);
@@ -216,7 +225,8 @@ public sealed partial class XenoSpitSystem
 
     private bool IsPrey(EntityUid uid)
     {
-        return HasComp<MobStateComponent>(uid) && !HasComp<XenoComponent>(uid) && !_mobState.IsDead(uid);
+        return HasComp<MobStateComponent>(uid) && !HasComp<XenoComponent>(uid) &&
+               !HasComp<MechComponent>(uid) && !_mobState.IsDead(uid);
     }
 
     private void OnAcidHit(Entity<WGAcidPayloadComponent> projectile, ref ProjectileHitEvent args)
@@ -225,10 +235,18 @@ public sealed partial class XenoSpitSystem
             return;
         if (projectile.Comp.Barrage)
         {
+            var chassis = _acid.IsAcidChassis(args.Target);
             if (Comp<ProjectileComponent>(projectile).Shooter is not { } shooter || !Exists(shooter) ||
-                !_acidProjectiles.InTravelRange(projectile.Owner, 3.5f))
+                !_acidProjectiles.InTravelRange(projectile.Owner, 3.5f, chassis ? args.Target : null))
                 return;
-            if (IsPrey(args.Target))
+            if (chassis)
+            {
+                var multiplier = projectile.Comp.Catalyzed ? 2 : 1;
+                _acid.DamageChassis(args.Target, 18 * multiplier, 24 * multiplier, shooter);
+                if (TryComp<WGDespoilerComponent>(shooter, out var attacker))
+                    GainPressure((shooter, attacker));
+            }
+            else if (IsPrey(args.Target))
             {
                 var dealt = _damageable.TryChangeDamage(args.Target,
                     new DamageSpecifier { DamageDict = { ["Heat"] = 6 } }, origin: shooter);
@@ -258,7 +276,7 @@ public sealed partial class XenoSpitSystem
         }
     }
 
-    private void Splash(EntityUid center, float radius, bool empowered, EntityUid? primary = null)
+    private void Splash(EntityUid center, float radius, bool empowered, EntityUid? primary = null, bool landing = false)
     {
         foreach (var hit in _acidLookup.GetEntitiesInRange(_transform.GetMapCoordinates(center), radius))
         {
@@ -270,6 +288,8 @@ public sealed partial class XenoSpitSystem
             {
                 if (hit != primary)
                     _acid.CoatSurface(hit, center);
+                if (landing)
+                    _acid.SnareChassis(hit, TimeSpan.FromSeconds(2));
                 continue;
             }
 

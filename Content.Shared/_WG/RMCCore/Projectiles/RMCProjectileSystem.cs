@@ -315,11 +315,17 @@ public sealed partial class RMCProjectileSystem : EntitySystem
     }
 
     /// <summary>Checks an impact against the projectile's launch point and configured travel limit.</summary>
-    public bool InTravelRange(EntityUid shot, float minimum)
+    public bool InTravelRange(EntityUid shot, float minimum, EntityUid? largeTarget = null)
     {
-        return TryComp<ProjectileMaxRangeComponent>(shot, out var range) && range.Origin is { } origin &&
-               origin.TryDistance(EntityManager, _transform.GetMoverCoordinates(shot), out var distance) &&
-               distance >= minimum && distance < range.Max;
+        if (!TryComp<ProjectileMaxRangeComponent>(shot, out var range) || range.Origin is not { } origin ||
+            !origin.TryDistance(EntityManager, _transform.GetMoverCoordinates(shot), out var distance) ||
+            distance >= range.Max)
+            return false;
+
+        // A wide target can intercept the shot before its centre reaches the minimum range.
+        return distance >= minimum || largeTarget is { } hull &&
+            origin.TryDistance(EntityManager, _transform.GetMoverCoordinates(hull), out var center) &&
+            center >= minimum && center <= range.Max;
     }
 
     private void OnProjectileMaxRangePreventCollide(Entity<ProjectileMaxRangeComponent> ent, ref PreventCollideEvent args)
