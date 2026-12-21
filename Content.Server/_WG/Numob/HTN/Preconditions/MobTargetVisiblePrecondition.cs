@@ -6,6 +6,7 @@ namespace Content.Server._WG.Numob.HTN.Preconditions;
 /// <summary>Checks visibility and optionally requires a clear shot.</summary>
 public sealed partial class MobTargetVisiblePrecondition : HTNPrecondition, INumobRequirements
 {
+    [Dependency] private IEntityManager _entities = default!;
     private MobCombatSystem _combat = default!;
     private MobSensesSystem _senses = default!;
     private SharedTransformSystem _transform = default!;
@@ -38,7 +39,9 @@ public sealed partial class MobTargetVisiblePrecondition : HTNPrecondition, INum
 
     private bool IsVisible(EntityUid owner)
     {
-        if (_senses.Sense(owner) is not { Hostile: { } hostile } senses)
+        // The hostile can disappear between the last sense pass and this plan.
+        if (_senses.Sense(owner) is not { Hostile: { } hostile } senses
+            || !_entities.TryGetComponent<TransformComponent>(hostile, out var target))
             return false;
 
         // Measured to where the hostile is, not to where it was last seen.
@@ -48,7 +51,7 @@ public sealed partial class MobTargetVisiblePrecondition : HTNPrecondition, INum
                 return false;
 
             var own = _transform.GetMapCoordinates(owner);
-            var there = _transform.GetMapCoordinates(hostile);
+            var there = _transform.GetMapCoordinates(target);
             return own.MapId == there.MapId && (own.Position - there.Position).LengthSquared() <= Within * Within;
         }
 

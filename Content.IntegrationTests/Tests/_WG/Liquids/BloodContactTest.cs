@@ -73,8 +73,8 @@ public sealed class BloodContactTest
     }
 
     /// <summary>Shallows rinse soles even on a clean wearer. Swimming reaches dried gloves and held weapons.</summary>
-    [TestCase("WGBasin", "Water")]
-    [TestCase("WGBasin", "Blood")]
+    [TestCase("WGBasinDeep", "Water")]
+    [TestCase("WGBasinDeep", "Blood")]
     [TestCase("WGSea", "Water")]
     [TestCase("WGChannelBed", "Water")]
     public async Task ImmersionWashesExposedSurfaces(string terrain, string reagent)
@@ -135,9 +135,10 @@ public sealed class BloodContactTest
             if (terrain == "WGChannelBed")
                 em.EnsureComponent<WGSwimBelowComponent>(grid);
             Lay(terrain);
-            if (terrain == "WGBasin")
+            // A one-metre basin can evaporate below swimming depth before the third wash in vacuum.
+            if (terrain == "WGBasinDeep")
                 Assert.That(server.System<WGBasinSystem>().TryPour(maps.GetTileRef(grid.Owner, grid.Comp, Vector2i.Zero),
-                    new Solution(reagent, 1000)));
+                    new Solution(reagent, 1500)));
             if (terrain == "WGSea")
             {
                 // The current turns as the swimmer drifts east. Keep the whole trajectory in water.
@@ -153,8 +154,8 @@ public sealed class BloodContactTest
         await server.WaitAssertion(() =>
         {
             var pos = em.GetComponent<TransformComponent>(user).LocalPosition;
-            if (terrain == "WGSea")
-                Assert.That(server.System<WGLiquidSystem>().Contact(user).Depth, Is.AtLeast(1f), $"Drifted ashore at {pos}");
+            if (terrain is "WGSea" or "WGBasinDeep")
+                Assert.That(server.System<WGLiquidSystem>().Contact(user).Depth, Is.AtLeast(WGSwimming.MinimumDepth), $"No longer swimming at {pos}");
             foreach (var item in new[] { user, coat, gloves, knife })
                 Assert.That(em.HasComponent<WGCoatingComponent>(item), Is.EqualTo(reagent != "Water"), $"Stain on {item} at {pos}");
         });

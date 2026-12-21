@@ -518,7 +518,7 @@ public sealed partial class WGEncounterTest
         return $"engineer {SEntMan.GetComponent<MobStateComponent>(engineer).CurrentState} at {SEntMan.GetComponent<TransformComponent>(engineer).LocalPosition}, "
             + $"awake {SEntMan.HasComponent<ActiveNPCComponent>(engineer)}, job {work.HasJob(engineer)} stage {work.Stage(engineer)} goal {goal}, "
             + $"plan {htn.Plan?.CurrentOperator.GetType().Name ?? "none"}, hostile {SEntMan.GetComponentOrNull<MobSensesComponent>(engineer)?.Hostile?.ToString() ?? "none"}; "
-            + $"generator at {SEntMan.GetComponent<TransformComponent>(generator).LocalPosition}, left alone {Server.System<MobJobSystem>().Avoids(engineer, generator)}; stores {stores}";
+            + $"generator at {SEntMan.GetComponent<TransformComponent>(generator).LocalPosition}, left alone {Server.System<MobJobSystem>().Avoids(engineer, generator)}; stores {stores}; {DescribeWalk(engineer)}";
     }
 
     /// <summary>A fighter with no engineer aboard tops its own generator up when it runs dry, while its crew live.</summary>

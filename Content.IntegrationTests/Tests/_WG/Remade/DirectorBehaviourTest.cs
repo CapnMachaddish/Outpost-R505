@@ -319,8 +319,11 @@ public sealed class DirectorBehaviourTest
             entMan.GetComponent<WGRemadeDirectorComponent>(scion).BuildUp = false;
             Quiesce(entMan, scion, server.ResolveDependency<IGameTiming>());
             remade = SpawnRemade(entMan, scion, At(map, -6, -6));
-            entMan.System<Content.Server.NPC.Systems.NPCSystem>().SetBlackboard(remade, "VisionRadius", 1f);
-            entMan.System<Content.Server.NPC.Systems.NPCSystem>().SetBlackboard(remade, "AggroVisionRadius", 1f);
+            // A hunter with a combat target ignores noise. Keep it listening at the same distance for both messages.
+            entMan.GetComponent<HTNComponent>(remade).Enabled = false;
+            var npc = entMan.System<Content.Server.NPC.Systems.NPCSystem>();
+            npc.SetBlackboard(remade, "VisionRadius", 1f);
+            npc.SetBlackboard(remade, "AggroVisionRadius", 1f);
             speaker = entMan.SpawnAttachedTo("MobHuman", At(map, 2, -6));
         });
         await pair.RunTicksSync(30);
@@ -332,13 +335,8 @@ public sealed class DirectorBehaviourTest
         await server.WaitAssertion(() =>
             Assert.That(entMan.GetComponent<WGRemadeBehaviourComponent>(remade).Known, Is.Null, "a whisper drew the Remade."));
 
-        await server.WaitPost(() =>
-        {
-            // It may have strolled out of earshot by now, so the speaker stands near it.
-            transforms.SetCoordinates(speaker, entMan.GetComponent<TransformComponent>(remade).Coordinates.Offset(new System.Numerics.Vector2(4f, 0f)));
-            chat.TrySendInGameICMessage(speaker, "anyone there?", Content.Shared.Chat.InGameICChatType.Speak,
-                Content.Shared.Chat.ChatTransmitRange.Normal, ignoreActionBlocker: true);
-        });
+        await server.WaitPost(() => chat.TrySendInGameICMessage(speaker, "anyone there?", Content.Shared.Chat.InGameICChatType.Speak,
+            Content.Shared.Chat.ChatTransmitRange.Normal, ignoreActionBlocker: true));
         await RunUntil(pair, () => entMan.GetComponent<WGRemadeBehaviourComponent>(remade).Known != null, 10);
         await server.WaitAssertion(() =>
         {

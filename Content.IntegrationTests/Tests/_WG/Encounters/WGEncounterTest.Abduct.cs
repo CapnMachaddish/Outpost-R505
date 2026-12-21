@@ -9,6 +9,7 @@ using Content.Server._WG.Encounters.Components;
 using Content.Server._WG.Encounters.Systems;
 using Content.Server._WG.NpcCrew.Components;
 using Content.Server._WG.NpcCrew.Systems;
+using Content.Server.NPC.Components;
 using Content.Shared._NF.Bank.Components;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared._WG.Encounters;
@@ -22,6 +23,7 @@ using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -394,7 +396,7 @@ public sealed partial class WGEncounterTest
                 var crew = SEntMan.EntityQueryEnumerator<WGCrewGrabberComponent, TransformComponent>();
                 while (crew.MoveNext(out var uid, out var job, out var where))
                 {
-                    story.Append($" | {uid} on {where.GridUid} {where.LocalPosition} swings {job.Swings}");
+                    story.Append($" | {uid} on {where.GridUid} {where.LocalPosition} swings {job.Swings} {DescribeWalk(uid)}");
                 }
             });
         }
@@ -407,6 +409,16 @@ public sealed partial class WGEncounterTest
             Assert.That(SEntMan.GetComponent<TransformComponent>(body).GridUid, Is.EqualTo(ship.Grid));
             Assert.That(SEntMan.GetComponent<MobStateComponent>(body).CurrentState, Is.EqualTo(Content.Shared.Mobs.MobState.Alive));
         });
+    }
+
+    /// <summary>Show where a crew member was trying to walk and what was touching them.</summary>
+    private string DescribeWalk(EntityUid mob)
+    {
+        var steering = SEntMan.GetComponentOrNull<NPCSteeringComponent>(mob);
+        var contacts = Server.System<SharedPhysicsSystem>().GetContactingEntities(mob)
+            .Select(uid => SEntMan.ToPrettyString(uid));
+        return $"steering {steering?.Status} to {steering?.Coordinates}, direct {steering?.DirectMove}, "
+            + $"path {steering?.CurrentPath.Count}, contacts [{string.Join(", ", contacts)}]";
     }
 
     /// <summary>The prisoner buys their way out from the chair, and goes home uncuffed with the money gone.</summary>

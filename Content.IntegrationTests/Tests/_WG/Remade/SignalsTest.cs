@@ -332,14 +332,14 @@ public sealed class SignalsTest
         var map = await pair.CreateTestMap();
         var entMan = server.EntMan;
         var signals = entMan.System<WGSignalSystem>();
-        EntityUid scion = default, signal = default, door = default, bait = default;
+        EntityUid scion = default, signal = default, door = default;
 
         await server.WaitPost(() =>
         {
             WGRemadeDirectorTest.LayDeck(pair, map);
             scion = SpawnScion(entMan, At(map, 0, 0), 20f);
             MakeGhost(pair, map);
-            bait = entMan.SpawnAttachedTo("MobCarp", At(map, 4, 0));
+            // The door stays in range through the flicker cooldown.
             door = entMan.SpawnAttachedTo("Airlock", At(map, 5, 3));
             entMan.GetComponent<ApcPowerReceiverComponent>(door).NeedsPower = false;
         });
@@ -351,20 +351,19 @@ public sealed class SignalsTest
             var comp = entMan.GetComponent<WGSignalComponent>(signal);
             var flicker = WGSignalMath.Info(WGSignalTrick.Flicker);
 
+            comp.Psi = 0.5f;
+            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, door), Is.False, "a flicker worked with too little Psi.");
+
             comp.Psi = 50f;
-            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, bait), Is.True, "the first flicker failed.");
+            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, door), Is.True, "the first flicker failed.");
             Assert.That(comp.Psi, Is.EqualTo(50f - flicker.Cost).Within(0.01f), "the flicker cost the wrong Psi.");
 
-            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, bait), Is.False, "a flicker ran inside its cooldown.");
+            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, door), Is.False, "a flicker ran inside its cooldown.");
             Assert.That(comp.Psi, Is.EqualTo(50f - flicker.Cost).Within(0.01f), "a refused flicker cost Psi.");
             Assert.That(comp.Tricks, Is.EqualTo(1));
 
             // The Hymn doesn't reach doors yet.
             Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Door, door), Is.False, "a door trick worked at the Hymn.");
-
-            comp.Psi = 0.5f;
-            comp.Ready.Clear();
-            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, bait), Is.False, "a flicker worked with no Psi.");
 
             // At Growth the door trick opens.
             entMan.GetComponent<WGMonolithComponent>(scion).Resonance = 40f;
@@ -380,7 +379,7 @@ public sealed class SignalsTest
         {
             var comp = entMan.GetComponent<WGSignalComponent>(signal);
             comp.Psi = 50f;
-            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, bait), Is.True, "the flicker didn't come back after its cooldown.");
+            Assert.That(signals.TryTrick((signal, comp), WGSignalTrick.Flicker, door), Is.True, "the flicker didn't come back after its cooldown.");
         });
 
         await pair.CleanReturnAsync();

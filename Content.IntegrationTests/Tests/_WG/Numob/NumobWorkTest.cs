@@ -87,15 +87,18 @@ public sealed class NumobWorkTest
         var timing = server.ResolveDependency<IGameTiming>();
         await NumobTestKit.StayAwake(pair, async () =>
         {
-            await server.WaitPost(() => NumobTestKit.Floor(pair, map, 8, 5, gravity: true));
-            // Let the new floor register with pathfinding and atmos before the clerk's first round.
-            await server.WaitRunTicks(90);
             EntityUid desk = default, clerk = default;
+            await server.WaitPost(() =>
+            {
+                NumobTestKit.Floor(pair, map, 8, 5, gravity: true);
+                desk = em.SpawnAttachedTo("WGCivilianDesk", NumobTestKit.Tile(map, 5, 2));
+                em.GetComponent<MobWorkPostComponent>(desk).Duration = TimeSpan.FromSeconds(1);
+            });
+            // Let pathfinding register the desk as well as the floor before the clerk's first round.
+            await server.WaitRunTicks(90);
             await server.WaitAssertion(() =>
             {
                 NumobTestKit.FillAir(pair, map);
-                desk = em.SpawnAttachedTo("WGCivilianDesk", NumobTestKit.Tile(map, 5, 2));
-                em.GetComponent<MobWorkPostComponent>(desk).Duration = TimeSpan.FromSeconds(1);
                 clerk = em.SpawnAttachedTo("WGMobCivilian", NumobTestKit.Tile(map, 1, 2));
                 Assert.That(em.GetComponent<NumobComponent>(clerk).ActiveRoot?.Id, Is.EqualTo("WGCivilianCompound"));
             });

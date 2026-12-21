@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.Numob;
+using Content.Server._WG.Numob.HTN.Preconditions;
 using Content.Shared._WG.CCVar;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
@@ -22,6 +23,36 @@ public sealed class NumobSensesTest
     // An NF mercenary, converted to the Mercenaries family: senses and a squad from the Soldier trait.
     private const string Mob = "MobMercenarySoldierPistol";
     private const string Door = "MetalDoor";
+
+    /// <summary>A plan can run after a hostile disappears but before the next sense pass.</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task DeletedHostileIsNotVisible(bool inSight)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var mob = NumobTestKit.Mob(em, Mob, map.GridCoords);
+            var target = em.SpawnAttachedTo("MobHuman", map.GridCoords.Offset(Vector2.UnitX));
+            var senses = em.GetComponent<MobSensesComponent>(mob);
+            senses.Hostile = target;
+            senses.HostileVisible = inSight;
+            var board = em.GetComponent<HTNComponent>(mob).Blackboard;
+            var visible = new MobTargetVisiblePrecondition { Within = 2f };
+            visible.Initialize(em.EntitySysManager);
+            Assert.That(visible.IsMet(board), Is.True);
+
+            em.DeleteEntity(target);
+            Assert.That(visible.IsMet(board), Is.False);
+            visible.Invert = true;
+            Assert.That(visible.IsMet(board), Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task FriendlyDoorIsQuietTest()

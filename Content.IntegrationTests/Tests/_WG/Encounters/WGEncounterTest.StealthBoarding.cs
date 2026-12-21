@@ -37,6 +37,7 @@ public sealed partial class WGEncounterTest
         });
         await Until(() => !Ship(encounter).Virtual && !Ship(encounter).Building, 30, "The raider's hull is built.");
 
+        var targeted = false;
         EntityUid boarder = default;
         await Server.WaitPost(() =>
         {
@@ -56,9 +57,15 @@ public sealed partial class WGEncounterTest
                 // A fresh field starts visible; numob hides only what is below its stealth threshold.
                 Server.System<Content.Shared.Stealth.SharedStealthSystem>().SetVisibility(boarder, -1f);
             }
+
+            // Give the sentry a full look before either mob moves. Stealth and engagement rules still apply.
+            var senses = SEntMan.GetComponent<MobSensesComponent>(crewman);
+            var perception = Server.System<MobSensesSystem>();
+            perception.Brace(senses, STiming.CurTime + System.TimeSpan.FromSeconds(1));
+            perception.Refresh(crewman, senses);
+            targeted = senses.Hostile == boarder;
         });
 
-        var targeted = false;
         for (var second = 0; second < 20 && !targeted; second++)
         {
             await RunTicks(STiming.TickRate);
