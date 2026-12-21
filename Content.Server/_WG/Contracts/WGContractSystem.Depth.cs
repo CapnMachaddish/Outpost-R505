@@ -21,22 +21,29 @@ public sealed partial class WGContractSystem
     /// <summary>Metres from the target at which the crew has found it, whatever the search circle says.</summary>
     private const float ClueFoundRange = 1500f;
 
-    /// <summary>Contracts a player signs after a complication fired on one of theirs before another can roll.</summary>
-    private const int TwistRest = 2;
+    /// <summary>Contracts a crew signs after a complication fired on one of theirs before another can roll.</summary>
+    private const int TwistRest = 3;
 
-    /// <summary>How many more contracts each player signs before a complication can roll again.</summary>
+    /// <summary>How many more contracts each player's crew signs before a complication can roll again.</summary>
     private readonly Dictionary<NetUserId, int> _twistRest = new();
 
     /// <summary>Sets up what a contract carries once taken: rolls its complication, finds its rival's station and starts its search.</summary>
     private void StartDepth(WGContract contract)
     {
         var proto = _proto.Index(contract.Prototype);
-        // No complications back to back: a player who just had one gets a rest.
-        var resting = contract.User is { } signer && _twistRest.TryGetValue(signer, out var rest) && rest > 0;
-        if (resting && contract.User is { } rested)
+        // No complications back to back: a crew that just had one gets a rest, counted down by whichever of them signs.
+        // Any member resting counts, so one who joined the crew after the complication rests with it too.
+        var crew = contract.User is { } signer ? _crews.CrewMembers(signer) : Array.Empty<NetUserId>();
+        var resting = crew.Any(m => _twistRest.TryGetValue(m, out var rest) && rest > 0);
+        if (resting)
         {
-            if (--_twistRest[rested] <= 0)
-                _twistRest.Remove(rested);
+            foreach (var member in crew)
+            {
+                if (_twistRest.TryGetValue(member, out var left) && --left > 0)
+                    _twistRest[member] = left;
+                else
+                    _twistRest.Remove(member);
+            }
         }
 
         for (var i = 0; i < proto.Twists.Count && !resting; i++)
@@ -316,7 +323,11 @@ public sealed partial class WGContractSystem
         if (contract.User is not { } user)
             return;
 
-        _twistRest[user] = TwistRest;
+        // The whole crew was in the fight, so the whole crew rests.
+        foreach (var member in _crews.CrewMembers(user))
+        {
+            _twistRest[member] = TwistRest;
+        }
 
         Tell(new WGContractHolder(user, contract.Character), Loc.GetString(twist.Message, ("title", Title(contract)), ("percent", Percent(twist.Pay))));
         _adminLog.Add(LogType.Action, LogImpact.Low, $"Contract #{contract.Id} {contract.Prototype}: its complication {twist.GetType().Name} fired");

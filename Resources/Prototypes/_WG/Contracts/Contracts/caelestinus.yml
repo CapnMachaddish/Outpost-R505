@@ -38,9 +38,9 @@
   twists:
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
+    encounter: WGContractTargetLoneRaider
     at: Destination
-    chance: 0.15
+    chance: 0.05
     pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractParcelPriority
@@ -68,9 +68,9 @@
   twists:
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
+    encounter: WGContractTargetLoneRaider
     at: Destination
-    chance: 0.15
+    chance: 0.05
     pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractParcelFragile
@@ -96,9 +96,9 @@
   twists:
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
+    encounter: WGContractTargetLoneRaider
     at: Destination
-    chance: 0.15
+    chance: 0.05
     pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightSupplies
@@ -147,7 +147,7 @@
     message: wg-contract-twist-ambush-dropoff
     encounter: WGContractTargetRaiderPair
     at: Destination
-    chance: 0.15
+    chance: 0.08
     pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightEquipment
@@ -176,7 +176,7 @@
     message: wg-contract-twist-ambush-dropoff
     encounter: WGContractTargetRaiderPair
     at: Destination
-    chance: 0.15
+    chance: 0.12
     pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightLuxury
@@ -261,7 +261,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetClaimJumper
     friends: true
-    chance: 0.15
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSkip ]
     minDistance: 5000
@@ -286,7 +286,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetClaimJumper
     friends: true
-    chance: 0.15
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmuggler ]
     minDistance: 6000
@@ -312,7 +312,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetGunship
     friends: true
-    chance: 0.15
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRaiderPair ]
     minDistance: 7500
@@ -390,10 +390,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -484,7 +484,7 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.05
   objective: !type:WGContractTow
     range: 150
     minDistance: 2500
@@ -518,7 +518,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetClaimJumper
     friends: true
-    chance: 0.15
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRepossession ]
     minDistance: 6000
@@ -543,7 +543,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetClaimJumper
     friends: true
-    chance: 0.15
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetSmugglerConvoy ]
     minDistance: 7500
@@ -568,7 +568,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetMercHunter
     friends: true
-    chance: 0.15
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetAce ]
     minDistance: 7500
@@ -592,10 +592,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -671,7 +671,7 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.05
   objective: !type:WGContractRepair
     minDistance: 2500
     maxDistance: 4500
@@ -699,10 +699,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -737,7 +737,7 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.08
   objective: !type:WGContractInspect
     crew:
     - entity: MobSyndicateFootsoldier
@@ -767,7 +767,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetGunship
     friends: true
-    chance: 0.15
+    chance: 0.12
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRaiderPair ]
     minDistance: 7500
@@ -875,10 +875,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive

@@ -23,6 +23,7 @@ wg-contract-target-skip = Bail jumper {$designation}
 wg-contract-target-data-thief = Data thief {$designation}
 wg-contract-target-claim-jumper = Claim jumpers {$designation}
 wg-contract-target-smuggler = Smuggler {$designation}
+wg-contract-target-lone-raider = Lone raider {$designation}
 wg-contract-target-raider-pair = Raider pair {$designation}
 wg-contract-target-gunship = Raider gunship {$designation}
 wg-contract-target-warlord = Warlord {$designation}

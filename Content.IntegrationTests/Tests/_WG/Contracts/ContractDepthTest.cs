@@ -1,7 +1,11 @@
 #nullable enable
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using Content.Server._WG.Contracts;
+using Content.Server._WG.RoundSetup;
 using Content.Shared._WG.Contracts;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -9,6 +13,7 @@ using Content.Shared.Mind;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._WG.Contracts;
@@ -18,6 +23,9 @@ namespace Content.IntegrationTests.Tests._WG.Contracts;
 [TestOf(typeof(WGContractSystem))]
 public sealed class ContractDepthTest
 {
+    /// <summary>The id of the crew the test puts in the round setup, clear of any a real lobby gets.</summary>
+    private const int CrewId = 90413;
+
     private const string Courier = "WGTestDepthCourier";
     private const string Ambush = "WGTestDepthAmbush";
     private const string Search = "WGTestDepthSearch";
@@ -234,13 +242,34 @@ public sealed class ContractDepthTest
             Assert.That(ambush.TwistEncounter, Is.Null, "The ambush was not withdrawn when the contract ended.");
             xforms.SetCoordinates(mob, new EntityCoordinates(ContractFlowTest.Largest(server, central), 2.5f, 2.5f));
 
-            // No complications back to back: after one fires, the signer's next two contracts roll none, however sure.
-            for (var i = 0; i < 3; i++)
+            // No complications back to back: after one fires, the crew's next three contracts roll none, however sure.
+            for (var i = 0; i < 4; i++)
             {
                 var next = contracts.PostOffer(Ambush)!;
                 Assert.That(contracts.ForceAccept(mob, next.Id, board), Is.True);
-                Assert.That(next.Twist, i < 2 ? Is.Null : Is.EqualTo(0), $"Contract {i + 1} after a complication rolled the wrong way.");
+                Assert.That(next.Twist, i < 3 ? Is.Null : Is.EqualTo(0), $"Contract {i + 1} after a complication rolled the wrong way.");
                 Assert.That(contracts.TryAbandon(holder, next.Id), Is.True);
+            }
+
+            // The rest is the crew's: a member with no rest of their own, such as one who joined after, signs into it and counts it down.
+            var setup = entMan.System<WGRoundSetupSystem>();
+            var lobbies = (IDictionary) typeof(WGRoundSetupSystem).GetField("_lobbies", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(setup)!;
+            var rests = (Dictionary<NetUserId, int>) typeof(WGContractSystem).GetField("_twistRest", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(contracts)!;
+            var veteran = new NetUserId(Guid.NewGuid());
+            lobbies[CrewId] = Crew(holder.User, veteran);
+            rests[veteran] = 3;
+            try
+            {
+                var joined = contracts.PostOffer(Ambush)!;
+                Assert.That(contracts.ForceAccept(mob, joined.Id, board), Is.True);
+                Assert.That(joined.Twist, Is.Null, "A crewmate with no rest of their own rolled a complication during the crew's rest.");
+                Assert.That(rests.GetValueOrDefault(veteran), Is.EqualTo(2), "A crewmate's contract did not count down the crew's rest.");
+                Assert.That(contracts.TryAbandon(holder, joined.Id), Is.True);
+            }
+            finally
+            {
+                lobbies.Remove(CrewId);
+                rests.Clear();
             }
         });
 
@@ -361,5 +390,22 @@ public sealed class ContractDepthTest
         });
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A started crew of the given players, none of them spawned as its members.</summary>
+    private static object Crew(params NetUserId[] users)
+    {
+        var lobbyType = typeof(WGRoundSetupSystem).GetNestedType("Lobby", BindingFlags.NonPublic)!;
+        var memberType = typeof(WGRoundSetupSystem).GetNestedType("Member", BindingFlags.NonPublic)!;
+        var lobby = Activator.CreateInstance(lobbyType, nonPublic: true)!;
+        lobbyType.GetField("Id")!.SetValue(lobby, CrewId);
+        lobbyType.GetField("Started")!.SetValue(lobby, true);
+        var roster = (IDictionary) lobbyType.GetField("Members")!.GetValue(lobby)!;
+        foreach (var user in users)
+        {
+            roster[user] = Activator.CreateInstance(memberType, nonPublic: true)!;
+        }
+
+        return lobby;
     }
 }

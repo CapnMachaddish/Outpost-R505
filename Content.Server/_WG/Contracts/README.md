@@ -39,7 +39,7 @@ app has the same career chips and switch (`WGContractFilters`, shared by both fo
 tooltip names the least standing rank that takes it, from the standing table.
 
 Depth inside a contract (`WGContractSystem.Depth.cs`, `WGContractSystem.Stages.cs`): a template may list `bonuses`
-(graded extras paid at hand-in), `twists` (one complication rolled in secret on accepting, paying extra if it fires; after one fires, the signer's next two contracts roll none),
+(graded extras paid at hand-in), `twists` (one complication rolled in secret on accepting, paying extra if it fires; after one fires, the crew's next three contracts roll none, whoever signs them),
 a `rival` buyer who pays more for its single delivery, set down at the rival's station, at a cost in the client's
 standing, and `clues` (a search circle that narrows with each sighting instead of a waypoint; the offer shows one as
 wide as the first). A drop-off ambush waits for crew coming in, not crew already aboard a station, and comes in

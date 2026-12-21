@@ -37,9 +37,9 @@
   twists:
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
+    encounter: WGContractTargetLoneRaider
     at: Destination
-    chance: 0.15
+    chance: 0.05
     pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightScience
@@ -164,10 +164,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -206,10 +206,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.03
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.03
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -247,10 +247,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -294,10 +294,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.06
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.06
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -344,10 +344,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive
@@ -402,10 +402,10 @@
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-rival-crew
     encounter: WGContractTargetClaimJumper
-    chance: 0.15
+    chance: 0.04
   - !type:WGContractTwistTrap
     message: wg-contract-twist-trapped
-    chance: 0.15
+    chance: 0.04
     pay: 0.2
     spawns:
     - entity: LandMineExplosive

@@ -128,6 +128,40 @@
     objectives:
     - kind: Hold
 
+# T2: one light raider, for complications on cheap runs.
+- type: wgEncounter
+  id: WGContractTargetLoneRaider
+  name: wg-contract-target-lone-raider
+  start: Manual
+  category: Threat
+  icon: Skull
+  cost: 0
+  weight: 0
+  duration: 4200
+  leash: 2500
+  ships:
+  - key: lead
+    navigation: WGCrewNavigationRaider
+    vessels: [ Spessbite, Victoria, Pillbox, Takeaway, Kami, WGCarabela, Peregrine, WGCommuter, Sakuratsu, WGBonita ]
+    retrofit: WGPirateRetrofitLight
+    side: raiders
+    playerTargetsOnly: true
+    zoneLines: wg-encounter-pirate-zone
+    faction: PirateNF
+    profile: WGCrewProfilePirate
+    deckhands: 1
+    skill: Green
+    distress: false
+    warnRange: 900
+    attackRange: 500
+    disengage: Deter
+    disengageRange: 1000
+    wander: 6
+    wanderRadius: 1200
+    wanderPause: 30
+    objectives:
+    - kind: Hold
+
 # T3: two light raiders.
 - type: wgEncounter
   id: WGContractTargetRaiderPair

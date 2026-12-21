@@ -90,9 +90,9 @@
   twists:
   - !type:WGContractTwistAmbush
     message: wg-contract-twist-ambush-dropoff
-    encounter: WGContractTargetRaiderPair
+    encounter: WGContractTargetLoneRaider
     at: Destination
-    chance: 0.15
+    chance: 0.05
     pay: 0.3
   objective: !type:WGContractCourier
     package: WGContractFreightReactor
@@ -143,7 +143,7 @@
     message: wg-contract-twist-target-friends
     encounter: WGContractTargetClaimJumper
     friends: true
-    chance: 0.15
+    chance: 0.08
   objective: !type:WGContractBounty
     encounters: [ WGContractTargetRepossession ]
     minDistance: 6000
