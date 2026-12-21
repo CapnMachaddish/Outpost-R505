@@ -1,7 +1,11 @@
 #nullable enable
-using Content.IntegrationTests.Tests._WG.EngineCompat;
 using System.Linq;
+using Content.IntegrationTests.Tests._WG.EngineCompat;
+using Content.IntegrationTests.Tests._WG.Wolfmed;
+using Content.Server._WG.Augments;
+using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Mind;
+using Content.Shared._WG.Augments;
 using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
@@ -68,6 +72,42 @@ public sealed class XenoBurstRepairTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A burst blocks new and pending shocks until the final surgery step.</summary>
+    [Test]
+    public async Task ReviverWaitsForChestRepair()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var parasites = entities.System<SharedXenoParasiteSystem>();
+        var revivers = entities.System<WGReviverSystem>();
+        var revival = entities.System<WolfmedRevivalSystem>();
+        var map = await WolfmedGameTest.CreateTestMap(pair);
+        var (host, _) = await Burst(pair, map);
+
+        await server.WaitAssertion(() =>
+        {
+            var implant = entities.AddComponent<WGReviverComponent>(host);
+            revivers.Tick((host, implant));
+            Assert.That(implant.NextShock, Is.Null, "The reviver charged for a burst chest.");
+
+            Assert.That(parasites.TryClearBurst(host));
+            implant.NextShock = TimeSpan.Zero;
+            revivers.Tick((host, implant));
+            Assert.That(implant.NextShock, Is.Null);
+            Assert.That(implant.ShocksGiven, Is.Zero);
+            Assert.That(implant.ReadyAt, Is.EqualTo(TimeSpan.Zero));
+            Assert.That(revival.TryDefibrillate(host, out var reason), Is.False);
+            Assert.That(reason, Is.EqualTo(WolfmedRevivalSystem.BurstChest));
+
+            Assert.That(parasites.TryRepairBurst(host));
+            revivers.Tick((host, implant));
+            Assert.That(implant.NextShock, Is.Not.Null, "The reviver stayed blocked after chest repair.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task HostWhoTookTheLarvaStaysDead()
     {
@@ -91,6 +131,7 @@ public sealed class XenoBurstRepairTest
             Assert.That(parasites.CanRepairBurst(host), Is.False, "The host's player drives the larva; the body is gone for good.");
             Assert.That(parasites.TryClearBurst(host), Is.False);
             Assert.That(entities.HasComponent<VictimBurstComponent>(host));
+            Assert.That(entities.System<WolfmedRevivalSystem>().GetRefusal(host), Is.EqualTo(WolfmedRevivalSystem.BurstChest));
         });
 
         await pair.CleanReturnAsync();

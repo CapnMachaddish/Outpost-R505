@@ -14,6 +14,7 @@ using Content.Shared._Shitmed.Body.Organ;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._WG.Wolfmed.Life;
+using Content.Shared._WG.Xenonids.Parasite;
 using Content.Shared.Atmos.Rotting;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Prototypes;
@@ -32,8 +33,7 @@ namespace Content.Server._WG.Wolfmed.Life;
 
 /// <summary>What a defibrillator and a pair of hands on a chest are worth on a wound host.</summary>
 /// <remarks>
-/// Nothing here ever marks a body unrevivable. A failed shock is a shock that can be tried again; rot and
-/// other content's <see cref="UnrevivableComponent"/> are the only hard stops, and neither is this system's.
+/// A failed shock can be tried again. This system never marks a body unrevivable.
 /// A shock succeeds on a roll, so no line here ever promises one will work.
 /// </remarks>
 public sealed partial class WolfmedRevivalSystem : EntitySystem
@@ -78,6 +78,8 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
     /// <summary>Playtest 5: only a destroyed positronic core. A destroyed brain comes back damaged instead.</summary>
     public const string BrainDead = "wolfmed-defib-brain-dead";
     public const string NoHeart = "wolfmed-defib-no-heart";
+    /// <summary>A burst chest keeps the host dead until a surgeon mends it.</summary>
+    public const string BurstChest = "wolfmed-defib-burst-chest";
     public const string PulsePresent = "wolfmed-defib-pulse-present";
     public const string NoBlood = "wolfmed-defib-no-blood";
 
@@ -117,9 +119,7 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
         return true;
     }
 
-    /// <summary>The locale key for why the paddles will not charge, or null when they will.</summary>
-    // Shared by the hand defibrillator and the pod. Checked in order: rot, UnrevivableComponent, no brain, a destroyed
-    // positronic core, no heart, a pulse, then the blood gate. LocalizeLine fills in the numbers.
+    /// <summary>Why the paddles, pod or reviver must refuse a shock, or null when they can fire.</summary>
     public string? GetRefusal(EntityUid body)
     {
         if (TerminatingOrDeleted(body) || !OwnsRevival(body))
@@ -131,6 +131,9 @@ public sealed partial class WolfmedRevivalSystem : EntitySystem
         // Unrevivable only bars bringing back the dead; a living patient in arrest can still be shocked.
         if (TryComp(body, out UnrevivableComponent? unrevivable) && _mobState.IsDead(body))
             return unrevivable.ReasonMessage;
+
+        if (HasComp<VictimBurstComponent>(body))
+            return BurstChest;
 
         if (!_life.HasBrain(body))
             return NoBrain;

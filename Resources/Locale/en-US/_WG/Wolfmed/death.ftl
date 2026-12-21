@@ -30,6 +30,7 @@ wolfmed-defib-brain-dead = Core destroyed. Repair the core first.
 
 # M1a: the shared refusals. A shock succeeds on a roll, so nothing here promises it will work.
 wolfmed-defib-no-heart = Shock refused: no working heart.
+wolfmed-defib-burst-chest = Shock refused. Chest cavity ruptured.
 wolfmed-defib-pulse-present = Shock refused: pulse present.
 
 # M1a: the analyzer's line after a successful shock (plan §7.1).
