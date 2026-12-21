@@ -13435,3 +13435,10 @@ Entries:
   id: 100819
   time: '2026-12-20T23:37:56.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1246
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: NPCs stop treating a deleted target as visible between sight checks.
+  id: 100820
+  time: '2026-12-21T00:01:23.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1247
