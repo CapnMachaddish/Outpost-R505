@@ -42,8 +42,10 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Research.Components;
+using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -380,6 +382,37 @@ public sealed class XenoHomeworldTest
             Assert.That(Count(entMan, "WGXenoChitinChunk"), Is.EqualTo(4), "A level 3 core leaves 1 + 3 chitin.");
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Dissection accepts both surgical scalpels and slicing tools, including the medical multitool.</summary>
+    [Test]
+    public async Task XenoDissectionTools()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var xeno = entities.SpawnAttachedTo("CMXenoPraetorian", map.GridCoords);
+            server.System<MobStateSystem>().ChangeMobState(xeno, MobState.Dead);
+            var verbs = server.System<SharedVerbSystem>();
+            var hands = server.System<SharedHandsSystem>();
+
+            bool CanDissect(string tool)
+            {
+                var user = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+                Assert.That(hands.TryPickupAnyHand(user, entities.SpawnAttachedTo(tool, map.GridCoords)), Is.True);
+                return !verbs.GetLocalVerbs(xeno, user, typeof(InteractionVerb))
+                    .Single(v => v.Text == Loc.GetString("wg-xeno-dissect-verb")).Disabled;
+            }
+
+            Assert.That(CanDissect("OmnimedTool"), Is.True);
+            Assert.That(CanDissect("Scalpel"), Is.True);
+            Assert.That(CanDissect("CaptainSabre"), Is.True);
+            Assert.That(CanDissect("Screwdriver"), Is.False);
+        });
         await pair.CleanReturnAsync();
     }
 

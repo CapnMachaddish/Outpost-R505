@@ -1,5 +1,7 @@
 # TradeGoods
 
+Drag a loose trade crate onto a turn-in chute to sell it, including as a borg. The chute applies the same checks and prices as a hand delivery.
+
 The trade-crate economy, modelled on Starsector: stations use and make goods, surplus is owed to whoever is short, freighters
 deliver it, and prices at every chute and vendor follow how full a station's shelf is, with sector events on top and a reason
 players can see. [`DESIGN.md`](../../../Docs/_WG/TradeGoods/DESIGN.md) sets out the model and its numbers. Industries
@@ -218,6 +220,7 @@ bag is, at the same price (#33, #962).
 ### Shared
 
 - [`Content.Shared/_WG/TradeGoods/WGMarketUiState.cs`](../../../Content.Shared/_WG/TradeGoods/WGMarketUiState.cs)
+- [`Content.Shared/_WG/TradeGoods/WGTradeChuteDropSystem.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeChuteDropSystem.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeCrateMarketComponent.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeCrateMarketComponent.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeMarketPrototype.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeMarketPrototype.cs)
 - [`Content.Shared/_WG/TradeGoods/WGTradeOriginComponent.cs`](../../../Content.Shared/_WG/TradeGoods/WGTradeOriginComponent.cs)

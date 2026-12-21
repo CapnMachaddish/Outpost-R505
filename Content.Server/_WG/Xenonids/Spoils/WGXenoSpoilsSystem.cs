@@ -1,4 +1,5 @@
 using Content.Server._WG.Xenonids.Wild;
+using Content.Shared._Shitmed.Medical.Surgery.Tools;
 using Content.Shared._WG.Xenonids;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Mobs;
@@ -110,7 +111,9 @@ public sealed partial class WGXenoSpoilsSystem : EntitySystem
             return;
 
         var user = args.User;
-        var tool = args.Using is { } held && _tool.HasQuality(held, Slicing) ? held : (EntityUid?) null;
+        var tool = args.Using is { } held && (HasComp<ScalpelComponent>(held) || _tool.HasQuality(held, Slicing))
+            ? held
+            : (EntityUid?) null;
         var target = ent.Owner;
         args.Verbs.Add(new InteractionVerb
         {

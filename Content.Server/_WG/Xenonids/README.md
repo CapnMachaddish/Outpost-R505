@@ -138,7 +138,7 @@ the strongest nearby bonus to health and plasma, up to 1.5 times beside a core o
 fading over 12 or 8 tiles respectively. A heart with a hive only helps its own xenos.
 
 A dead xeno (`WGXenoSpoilsSystem`) is either butchered with a knife for chitin (two per tier, twelve and two jars of
-jelly for a queen or king) or dissected with a scalpel (Dissect verb) for a heart specimen. A research server takes the
+jelly for a queen or king) or dissected with a scalpel, medical multitool or other slicing tool (Dissect verb) for a heart specimen. A research server takes the
 heart (`WGXenoHeartSystem`) as 20,000, 40,000, 70,000 or 150,000 points for tier 1, 2, 3 or a queen or king, and half
 as much as the last for each heart of a caste its ship's servers have already had this round (`WGXenoHeartLogComponent`,
 kept on the grid). Dissecting removes the butchering, and butchering leaves
