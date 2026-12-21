@@ -13499,3 +13499,12 @@ Entries:
   id: 100823
   time: '2026-12-21T13:57:20.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1253
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: Medical multitools can dissect dead xenos.
+    - type: Fix
+      message: Borgs and other sellers can drag loose trade crates onto turn-in chutes.
+  id: 100824
+  time: '2026-12-21T13:57:32.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1252
