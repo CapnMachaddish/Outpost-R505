@@ -45,7 +45,8 @@ trait-hemophilia-desc = Your body's ability to form blood clots is impaired. You
 trait-voracious-name = Voracious
 trait-voracious-desc = Nothing gets between you and your food. Your endless consumption of food and drinks is twice as fast.
 
-trait-bionic-spinarette-name = Bionic Spinarette
+# WOLFGATE(Traits): renamed due to misspelling (Spinarette) - not changing the internal name to avoid the trait being deselected on existing characters
+trait-bionic-spinarette-name = Bionic Spinneret
 trait-bionic-spinarette-desc = This vatgrown organ--trademarked and patented by the Quark Corporation--is marketed as a highly utilitarian enhancement, and sold in clinics all across known space. It consists of a module that is traditionally implanted right below the wrist, which absorbs bodily lipids to convert into all-natural silk. A small opening in the palm allows the user to 'spin' this thread.
 
 trait-feeble-name = Feeble

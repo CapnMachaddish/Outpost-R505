@@ -99,6 +99,7 @@ them free under Quirks.
   - a part that is lost or switched off takes only its own damage modifiers
 - [`Content.Shared/Preferences/HumanoidCharacterProfile.cs`](../../../Content.Shared/Preferences/HumanoidCharacterProfile.cs): drop a trait whose known conditions the character does not meet
 - [`Content.Shared/Traits/TraitPrototype.cs`](../../../Content.Shared/Traits/TraitPrototype.cs): effect-only traits have no components list
+- [`Resources/Locale/en-US/_Mono/traits/traits.ftl`](../../../Resources/Locale/en-US/_Mono/traits/traits.ftl): renamed due to misspelling (Spinarette) - not changing the internal name to avoid the trait being deselected on existing characters
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_pdv.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_pdv.yml): the Bionic Legs trait is removed.
 - [`Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml`](../../../Resources/Prototypes/_Mono/Roles/Jobs/Crocus/infantry_tsf.yml): the Bionic Legs trait is removed.
 - [`Resources/Prototypes/_Mono/Traits/physical.yml`](../../../Resources/Prototypes/_Mono/Traits/physical.yml)
@@ -111,6 +112,10 @@ them free under Quirks.
   - Hemophilia is removed; Hemophagia already regenerates and clots.
   - 0.3 a second, not 3.5; it was an always-on heal and wound mend that outhealed a medic.
   - 0.3 a second, not 3.5, and a quarter of it while down rather than double.
+- [`Resources/Prototypes/_NF/Recipes/Crafting/web_craft.yml`](../../../Resources/Prototypes/_NF/Recipes/Crafting/web_craft.yml): lets Bionic Spinneret characters craft web items
+- [`Resources/Prototypes/_Onyx/Entities/Objects/Specific/Medical/medical_patch.yml`](../../../Resources/Prototypes/_Onyx/Entities/Objects/Specific/Medical/medical_patch.yml): lets Bionic Spinneret characters craft web items
 - [`Resources/Prototypes/_Onyx/Traits/quirks.yml`](../../../Resources/Prototypes/_Onyx/Traits/quirks.yml): removed; it stacked with the pain inhibitor augment for too much pain resistance.
+- [`Resources/Prototypes/Recipes/Construction/web.yml`](../../../Resources/Prototypes/Recipes/Construction/web.yml): lets Bionic Spinneret characters craft web items
+- [`Resources/Prototypes/Recipes/Crafting/web.yml`](../../../Resources/Prototypes/Recipes/Crafting/web.yml): lets Bionic Spinneret characters craft web items
 
 <!-- WOLFGATE-GENERATED END -->
