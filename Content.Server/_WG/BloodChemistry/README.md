@@ -23,8 +23,10 @@ harms them. A Moyo still takes nothing but deep-blue.
 
 **Transfusion.** `WGBloodChemistrySystem.Transfuse` (`WGBloodChemistrySystem.Transfusion.cs`) takes what a needle puts
 straight into the blood out of a solution, up to what fits, and leaves the rest for the chemical stream. The drip's
-`InjectSolution` and the syringe (`InjectorSystem.TryInject`, one marked hook) call it; the hypospray and the pod's
-beakers don't. It skips a hemophage (who takes globin and blood as blood meals), a Moyo, a body with no chemistry and one packs don't treat. `WGUniversalGlobin`
+`InjectSolution` and the syringe (`InjectorSystem.TryInject`) call it. A hypospray also transfuses the globin in
+each successful dose through `WGHyposprayInjectedEvent`, even in a dead patient. Donor blood in a hypospray
+and the pod's beakers follow their usual rules. Transfusion skips a hemophage (who takes globin and blood as
+blood meals), a Moyo, a body with no chemistry and one packs don't treat. `WGUniversalGlobin`
 becomes the body's own blood a unit for a unit, and in the chemical stream converts the same way as it metabolises
 (Medicine, `ModifyBloodLevel` equal to its rate). Matched donor blood, the chemistry's `reagent` or `otherReagents`,
 goes in as volume and heals `DonorBloodlossHealPerUnit` (0.3) Bloodloss a unit through `WolfmedDamageableSystem`, as

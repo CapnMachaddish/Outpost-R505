@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Content.Server._WG.BloodChemistry;
 using Content.Server.Body.Components;
+using Content.Server.Chemistry.EntitySystems;
 using Content.Server.Medical.Components;
 using Content.Shared._WG.Wolfmed.Compat;
 using Content.Shared.Body.Systems;
@@ -14,6 +15,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Stacks;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -70,6 +73,49 @@ public sealed class BloodChemistryTransfusionTest
                         $"{entMan.ToPrettyString(mob)} holds blood other than its own {reagent}.");
                     Assert.That(Chemicals(entMan, mob).GetTotalPrototypeQuantity(Globin), Is.EqualTo(FixedPoint2.Zero));
                 }
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A hypospray transfuses only the injected globin, even when the patient cannot metabolise it.</summary>
+    [TestCase(5)]
+    [TestCase(4)]
+    public async Task HyposprayTransfusesGlobinIntoDeadSkrellTest(int globin)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await BloodChemistryKit.CreateMap(pair);
+
+        await server.WaitAssertion(() =>
+        {
+            var patient = BloodChemistryKit.Subject(entMan, "RMCMobSkrell", map);
+            var user = entMan.SpawnAttachedTo(BloodChemistryKit.Human, map.GridCoords);
+            var states = entMan.System<MobStateSystem>();
+            states.ChangeMobState(patient, MobState.Dead);
+            Assert.That(states.IsDead(patient), Is.True);
+            BloodChemistryKit.Inject(entMan, patient, Globin, 1);
+            var before = BloodChemistryKit.Blood(entMan, patient);
+
+            var hypo = entMan.SpawnAttachedTo("HypoMini", map.GridCoords);
+            var component = entMan.GetComponent<HyposprayComponent>(hypo);
+            var solutions = entMan.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(hypo, component.SolutionName, out var tank, out var contents));
+            var saline = component.TransferAmount - FixedPoint2.New(globin);
+            solutions.TryAddReagent(tank!.Value, Globin, FixedPoint2.New(globin));
+            if (saline > FixedPoint2.Zero)
+                solutions.TryAddReagent(tank.Value, "Saline", saline);
+            Assert.That(entMan.System<HypospraySystem>().TryDoInject((hypo, component), patient, user));
+
+            var chemicals = Chemicals(entMan, patient);
+            Assert.Multiple(() =>
+            {
+                Assert.That(contents!.Volume, Is.EqualTo(FixedPoint2.Zero));
+                Assert.That(BloodChemistryKit.Blood(entMan, patient), Is.EqualTo(before + FixedPoint2.New(globin)));
+                Assert.That(chemicals.GetTotalPrototypeQuantity(Globin), Is.EqualTo(FixedPoint2.New(1)));
+                Assert.That(chemicals.GetTotalPrototypeQuantity("Saline"), Is.EqualTo(saline));
             });
         });
 

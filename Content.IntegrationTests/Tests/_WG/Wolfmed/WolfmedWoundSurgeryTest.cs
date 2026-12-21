@@ -3,21 +3,26 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Shitmed.Medical.Surgery; // WOLFGATE: GetSingleton lives on the concrete server system.
+using Content.IntegrationTests.Tests._WG.BloodChemistry;
+using Content.Server._WG.WolfChem.Narcotics;
 using Content.Server._WG.Wolfmed.Surgery;
 using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Onyx.Wounds;
+using Content.Shared._WG.WolfChem.Narcotics;
 using Content.Shared._WG.Wolfmed.CCVar;
 using Content.Shared._Shitmed.Medical.Surgery;
 using Content.Shared._Shitmed.Medical.Surgery.Conditions;
 using Content.Shared._Shitmed.Medical.Surgery.Steps;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._WG.Wolfmed.Compat;
+using Content.Shared._WG.Wolfmed.Reagents;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Emoting;
 using Content.Shared.FixedPoint;
 using Content.Shared.Speech.Muting;
 using Robust.Shared.Configuration;
@@ -698,6 +703,44 @@ public sealed class WolfmedWoundSurgeryTest : WolfmedGameTest
                 Assert.That(pain.GetRawPain((arm, partPain)), Is.EqualTo(FixedPoint2.New(12)));
                 Assert.That(pain.GetRawPain((body, bodyPain)), Is.EqualTo(FixedPoint2.New(12)),
                     "part pain must aggregate onto the body, which is what the pain HUD and pain shock read.");
+            });
+        });
+    }
+
+    /// <summary>Strong pain relief silences the rib saw even under a stimulant. Sedation alone does not.</summary>
+    [Test]
+    public async Task SurgeryScreamRespectsOpiatesTest()
+    {
+        var map = await CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var step = SEntMan.SpawnAttachedTo("SurgeryStepSawBones", map.GridCoords);
+            var relief = SEntMan.System<WolfmedPainReliefSystem>();
+            var duration = TimeSpan.FromSeconds(10);
+
+            bool Screams(Action<EntityUid> dose)
+            {
+                var patient = SEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+                var torso = SEntMan.System<SharedBodySystem>().GetBodyChildren(patient)
+                    .Single(part => part.Component.PartType == BodyPartType.Torso).Id;
+                var emotes = SEntMan.EnsureComponent<AnimatedEmotesComponent>(patient);
+                dose(patient);
+                relief.AddDose(patient, "stim", WolfmedPainReliefTier.Stimulant, 6f, duration, 0f);
+                RaiseStep(SEntMan, step, patient, torso);
+                return emotes.Emote?.Id == "Scream";
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Screams(p => relief.AddDose(p, "weak", WolfmedPainReliefTier.Weak, 10f, duration, 0f)), Is.True);
+                Assert.That(Screams(p => relief.AddDose(p, "sedation", WolfmedPainReliefTier.Strong, 0f, duration, 0.1f)), Is.True);
+                Assert.That(Screams(p => relief.AddDose(p, "opiate", WolfmedPainReliefTier.Strong, 55f, duration, 0.1f)), Is.False);
+                Assert.That(Screams(p =>
+                {
+                    BloodChemistryKit.Inject(SEntMan, p, "Fentanyl", 5);
+                    SEntMan.EnsureComponent<WGIntoxicationComponent>(p);
+                    SEntMan.System<WGIntoxicationSystem>().Tick(1f);
+                }), Is.False);
             });
         });
     }

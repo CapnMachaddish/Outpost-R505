@@ -1,9 +1,11 @@
+using Content.Server._WG.BioAugments;
 using Content.Server._WG.BloodColour;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Shared._Shitmed.Humanoid.Events;
 using Content.Shared._WG.BloodChemistry;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
@@ -25,6 +27,7 @@ public sealed partial class WGBloodChemistrySystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<HyposprayComponent, WGHyposprayInjectedEvent>(OnHyposprayInjected);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeLocalEvent<SolutionContainerManagerComponent, ProfileLoadFinishedEvent>(OnProfileLoadFinished,
             before: new[] { typeof(WGBloodColourSystem) });
