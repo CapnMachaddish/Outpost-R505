@@ -13582,3 +13582,12 @@ Entries:
   id: 100829
   time: '2026-12-21T20:35:18.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1258
+- author: Happyowl93
+  changes:
+    - type: Fix
+      message: >-
+        Cardiac revivers no longer repeatedly revive hosts after a Xenonid chest
+        burst. The chest must be mended before a shock can work.
+  id: 100830
+  time: '2026-12-21T20:58:39.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1259
