@@ -5341,3 +5341,6 @@ WGBioCastVault: null
 WGChimeraShockwave: null
 WGChimeraAnchor: null
 # WOLFGATE END
+
+# WOLFGATE(Xenonids): Retire the queen's Gut action.
+ActionXenoGut: null

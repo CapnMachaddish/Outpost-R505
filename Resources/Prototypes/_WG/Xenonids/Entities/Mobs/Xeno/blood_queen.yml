@@ -59,11 +59,6 @@
     tags:
     - DoorBumpOpener
     - FootstepSound
-    - CanPilot
-  - type: XenoConsoleUser
-    whitelist:
-      components:
-      - ShuttleConsole
   - type: Xeno
     role: CMXenoQueen
     spawnAtLeaderPoint: false

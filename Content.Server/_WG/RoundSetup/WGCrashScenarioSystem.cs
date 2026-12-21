@@ -71,6 +71,8 @@ public sealed partial class WGCrashScenarioSystem : EntitySystem
         "Spessbite", "Takeaway", "Tiger", "Zhuangzi",
     };
 
+    private static readonly ProtoId<WGPlanetSurfacePrototype> Aerumna = "WGSurfaceAerumna";
+
     private readonly Dictionary<int, Scenario> _scenarios = new();
     private TimeSpan _nextUpdate;
 
@@ -244,13 +246,11 @@ public sealed partial class WGCrashScenarioSystem : EntitySystem
         QueueDel(scenario.Station);
     }
 
-    /// <summary>
-    /// Whether a crash start may come down on a world: never one in a pocket behind a rift (Rests), which a survivor
-    /// with no ship and no exotic matter could not leave.
-    /// </summary>
+    /// <summary>Crashlanded skips the xenonid homeworld and worlds behind rifts.</summary>
     public bool CanCrashOn(EntityUid planet)
     {
         return !TerminatingOrDeleted(planet)
+               && CompOrNull<WGSectorPlanetComponent>(planet)?.Surface != Aerumna
                && !(Transform(planet).MapUid is { } system && HasComp<Content.Server._WG.Rests.WGPocketComponent>(system));
     }
 

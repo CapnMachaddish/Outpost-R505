@@ -15,20 +15,6 @@
   - type: RMCDazeableAction
 
 - type: entity
-  id: ActionXenoGut
-  parent: ActionXenoBase
-  name: Gut (200)
-  description: Gibs the mob you decide to gut.
-  components:
-  - type: EntityTargetAction
-    itemIconStyle: NoItem
-    icon:
-      sprite: _WG/Xenonids/Actions/xeno_actions.rsi
-      state: gut
-    range: 2
-    event: !type:XenoGutActionEvent
-
-- type: entity
   id: ActionXenoSpitQueen
   parent: ActionXenoSpit
   name: Xeno Spit (50/25)

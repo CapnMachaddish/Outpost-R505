@@ -5,7 +5,6 @@ using Content.Shared._WG.Xenonids.Construction.Events;
 using Content.Shared._WG.Xenonids.Crest;
 using Content.Shared._WG.Xenonids.Fling;
 using Content.Shared._WG.Xenonids.Fortify;
-using Content.Shared._WG.Xenonids.Gut;
 using Content.Shared._WG.Xenonids.Headbutt;
 using Content.Shared._WG.Xenonids.Leap;
 using Content.Shared._WG.Xenonids.Lunge;
@@ -52,7 +51,6 @@ public sealed partial class XenoRestSystem : EntitySystem
         SubscribeLocalEvent<XenoRestingComponent, XenoFlingAttemptEvent>(OnXenoRestingFlingAttempt);
         SubscribeLocalEvent<XenoRestingComponent, XenoChargeAttemptEvent>(OnXenoRestingChargettempt);
         SubscribeLocalEvent<XenoRestingComponent, XenoStompAttemptEvent>(OnXenoRestingStompAttempt);
-        SubscribeLocalEvent<XenoRestingComponent, XenoGutAttemptEvent>(OnXenoRestingGutAttempt);
         SubscribeLocalEvent<XenoRestingComponent, XenoScreechAttemptEvent>(OnXenoRestingScreechAttempt);
         SubscribeLocalEvent<XenoRestingComponent, EvasionRefreshModifiersEvent>(OnXenoRestingEvasionRefresh);
         SubscribeLocalEvent<XenoRestingComponent, AttemptMobCollideEvent>(OnXenoRestingMobCollide);
@@ -179,12 +177,6 @@ public sealed partial class XenoRestSystem : EntitySystem
     private void OnXenoRestingStompAttempt(Entity<XenoRestingComponent> xeno, ref XenoStompAttemptEvent args)
     {
         _popup.PopupClient(Loc.GetString("rmc-xeno-rest-cant-stomp"), xeno, xeno);
-        args.Cancelled = true;
-    }
-
-    private void OnXenoRestingGutAttempt(Entity<XenoRestingComponent> xeno, ref XenoGutAttemptEvent args)
-    {
-        _popup.PopupClient(Loc.GetString("rmc-xeno-rest-cant-gut"), xeno, xeno);
         args.Cancelled = true;
     }
 

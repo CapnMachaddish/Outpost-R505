@@ -19,6 +19,8 @@ using Content.Shared.Actions;
 using Content.Shared.Chat;
 using Content.Shared.Inventory;
 using Content.Shared.Speech.Muting;
+using Content.Shared.Tag;
+using Content.Shared.UserInterface;
 using Robust.Client.UserInterface;
 using Robust.Client.GameObjects;
 using Robust.Shared.Containers;
@@ -346,64 +348,59 @@ public sealed class XenoHiveFixesTest
         await pair.CleanReturnAsync();
     }
 
-    /// <summary>The queen may open a shuttle console but not a gunnery console; a drone may open neither.</summary>
+    /// <summary>Queens keep their normal combat actions without the targeted Gut execution.</summary>
     [Test]
-    public async Task QueenFliesButDoesNotShoot()
+    public async Task QueensCannotGut()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
-        var entities = server.ResolveDependency<IEntityManager>();
-        var hives = entities.System<SharedXenoHiveSystem>();
+        var entities = server.EntMan;
         var map = await pair.CreateTestMap();
-
-        EntityUid queen = default;
-        EntityUid drone = default;
-        EntityUid shuttle = default;
-        EntityUid gunnery = default;
-        await server.WaitPost(() =>
-        {
-            var hive = entities.Spawn("CMXenoHive", MapCoordinates.Nullspace);
-            queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
-            drone = entities.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
-            hives.SetHive(queen, hive);
-            hives.SetHive(drone, hive);
-            shuttle = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
-            gunnery = entities.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
-            foreach (var console in new[] { shuttle, gunnery })
-            {
-                var power = entities.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(console);
-                power.NeedsPower = false;
-                power.Powered = true;
-            }
-        });
-        await pair.RunTicksSync(5);
+        var actions = entities.System<SharedActionsSystem>();
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(entities.HasComponent<Content.Server.Shuttles.Components.ShuttleConsoleComponent>(shuttle));
-            Assert.That(entities.HasComponent<Content.Shared._Mono.FireControl.FireControlConsoleComponent>(gunnery));
-
-            var xform = entities.GetComponent<TransformComponent>(shuttle);
-            var diag = $"anchored={xform.Anchored} powered={entities.GetComponent<Content.Server.Power.Components.ApcPowerReceiverComponent>(shuttle).Powered}";
-            Assert.That(Opens(queen, shuttle), "The queen opens the shuttle console. " + diag);
-            Assert.That(Opens(queen, gunnery), Is.False, "The queen is refused a gunnery console.");
-            Assert.That(Opens(drone, shuttle), Is.False, "A drone is refused the shuttle console.");
-            Assert.That(Opens(drone, gunnery), Is.False, "A drone is refused a gunnery console.");
+            foreach (var id in new[] { "CMXenoQueen", "RMCXenoQueenMaid", "RMCXenoQueenMagical", "RMCXenoQueenBlood" })
+            {
+                var queen = entities.SpawnAttachedTo(id, map.GridCoords);
+                var granted = actions.GetActions(queen)
+                    .Select(action => entities.GetComponent<MetaDataComponent>(action.Id).EntityPrototype?.ID)
+                    .ToArray();
+                Assert.That(granted, Does.Contain("ActionXenoTailStab"), id);
+                Assert.That(granted, Does.Not.Contain("ActionXenoGut"), id);
+            }
         });
 
         await pair.CleanReturnAsync();
+    }
 
-        // The two checks a console UI open goes through: the user's attempt, then the console's own.
-        bool Opens(EntityUid user, EntityUid console)
+    /// <summary>Xenonids lack pilot permission and reject both ship consoles before the console checks power or access.</summary>
+    [Test]
+    public async Task XenonidsCannotPilotOrUseGunnery()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
         {
-            var userAttempt = new Content.Shared.UserInterface.UserOpenActivatableUIAttemptEvent(user, console);
-            entities.EventBus.RaiseLocalEvent(user, userAttempt);
-            if (userAttempt.Cancelled)
-                return false;
+            var shuttle = entities.SpawnAttachedTo("ComputerShuttle", map.GridCoords);
+            var gunnery = entities.SpawnAttachedTo("ComputerGunneryConsole", map.GridCoords);
+            var tags = entities.System<TagSystem>();
+            foreach (var id in new[] { "CMXenoQueen", "RMCXenoQueenBlood", "RMCXenoKing", "CMXenoDrone" })
+            {
+                var xeno = entities.SpawnAttachedTo(id, map.GridCoords);
+                Assert.That(tags.HasTag(xeno, "CanPilot"), Is.False, id);
+                foreach (var console in new[] { shuttle, gunnery })
+                {
+                    var attempt = new UserOpenActivatableUIAttemptEvent(xeno, console);
+                    entities.EventBus.RaiseLocalEvent(xeno, attempt);
+                    Assert.That(attempt.Cancelled, Is.True, $"{id} could use {entities.ToPrettyString(console)}.");
+                }
+            }
+        });
 
-            var consoleAttempt = new Content.Shared.UserInterface.ActivatableUIOpenAttemptEvent(user);
-            entities.EventBus.RaiseLocalEvent(console, consoleAttempt);
-            return !consoleAttempt.Cancelled;
-        }
+        await pair.CleanReturnAsync();
     }
 }

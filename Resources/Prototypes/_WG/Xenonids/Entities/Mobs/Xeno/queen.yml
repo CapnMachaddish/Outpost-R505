@@ -62,12 +62,6 @@
     tags:
     - DoorBumpOpener
     - FootstepSound
-    - CanPilot
-  # The queen can fly a ship from its shuttle console; gunnery consoles stay closed to every xeno.
-  - type: XenoConsoleUser
-    whitelist:
-      components:
-      - ShuttleConsole
   - type: Xeno
     role: CMXenoQueen
     spawnAtLeaderPoint: true
@@ -81,7 +75,6 @@
     - ActionXenoPheromones
     - ActionXenoWordQueen
     - ActionXenoPsychic
-    - ActionXenoGut
     - ActionXenoPlantWeeds
     - ActionXenoChooseStructure
     - ActionXenoSecreteStructure
@@ -132,7 +125,6 @@
   - type: XenoPsychicCommunication
   # WOLFGATE: cut InnateCommandSpeech (RMC command speech)
   # WOLFGATE: cut RMCInnateRadioTextIncrease (RMC radio text)
-  - type: XenoGut
   - type: XenoClaws
     clawType: VerySharp
   - type: MeleeWeapon

@@ -1,4 +1,4 @@
-using Content.Shared._WG.Xenonids;
+using Content.Shared._Mono.FireControl;
 using Content.Shared._WG.RMCCore.Damage;
 using Content.Shared._WG.Barricades;
 using Content.Shared._WG.RMCCore.Tackle;
@@ -42,6 +42,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Radio;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
 using Content.Shared.Storage.Components;
@@ -258,7 +259,9 @@ public sealed partial class XenoSystem : EntitySystem
 
         if (HasComp<LatheComponent>(args.Target) ||
             HasComp<CMAutomatedVendorComponent>(args.Target) ||
-            !CanXenoUseConsole(ent, args.Target))
+            HasComp<FireControlConsoleComponent>(args.Target) ||
+            // ShuttleConsoleComponent is server-only, so identify helms by their UI key.
+            TryComp(args.Target, out ActivatableUIComponent? ui) && Equals(ui.Key, ShuttleConsoleUiKey.Key))
         {
             args.Cancel();
         }
