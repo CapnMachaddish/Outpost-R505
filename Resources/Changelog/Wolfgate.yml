@@ -13442,3 +13442,36 @@ Entries:
   id: 100820
   time: '2026-12-21T00:01:23.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1247
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added Progenitor Hearts to Carcinoma. Harvest valuable Progenitor Ichor
+        while surviving increasingly dangerous waves of defenders.
+    - type: Add
+      message: >-
+        Added new Carcinoma fauna, including three roaming apex predators with
+        valuable specimens.
+    - type: Add
+      message: Added new expedition contracts and biological specimen rewards.
+    - type: Add
+      message: >-
+        Added seven Chimera bioaugments, including a retractable Arm Blade,
+        Tendon Snatch and Predatory Metamorphosis.
+    - type: Add
+      message: >-
+        Added progressive physical changes as characters accumulate Chimera
+        mutations.
+    - type: Add
+      message: >-
+        Personal deposit ATMs now support Progenitor Ichor deposits and
+        withdrawals.
+    - type: Tweak
+      message: >-
+        Updated the appearance and damage states of Carcinoma's hull infestation
+        tendrils.
+    - type: Tweak
+      message: Earmuffs now protect against Disorienting Shriek.
+  id: 100821
+  time: '2026-12-21T02:23:53.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1243
