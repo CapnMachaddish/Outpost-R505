@@ -13591,3 +13591,16 @@ Entries:
   id: 100830
   time: '2026-12-21T20:58:39.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1259
+- author: Happyowl93
+  changes:
+    - type: Tweak
+      message: >-
+        Regenerative mycelium heals six times faster and pauses while you are in
+        critical condition.
+    - type: Tweak
+      message: >-
+        Blood boil deals twice as much heat damage and recharges in 25 seconds
+        instead of 35.
+  id: 100831
+  time: '2026-12-21T23:15:54.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1260
