@@ -8,10 +8,14 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._WG.BioAugments;
 
 /// <summary>Price genetic changes against the saved character.</summary>
-public sealed record WGBioOrder(WGBioReserve Reserve, int Credits, int GooCost)
+public sealed record WGBioOrder(WGBioReserve Reserve, int Credits, int GooCost, int IchorCost)
 {
     /// <summary>Persistent storage limit per mutagen, independent of serum capacity.</summary>
     public const int BankCapacity = 1000;
+
+    /// <summary>Check the entire order against separate reserves before debiting any of them.</summary>
+    public bool CoversChemicals(HumanoidCharacterProfile profile) =>
+        GooCost <= profile.BankedGoo && IchorCost <= profile.BankedIchor;
 
     /// <summary>DNA is independent of the number, position and presence of body parts.</summary>
     public static bool Organic(HumanoidCharacterProfile profile, IPrototypeManager proto) =>
@@ -28,7 +32,8 @@ public sealed record WGBioOrder(WGBioReserve Reserve, int Credits, int GooCost)
     {
         var state = WGBioReserve.Read(profile.BioAugments, proto, newRound: true);
         var credits = 0;
-        var doses = 0;
+        var goo = 0;
+        var ichor = 0;
         foreach (var (id, stage) in profile.BioOrder)
         {
             if (!proto.TryIndex<WGBioAugmentPrototype>(id, out var mutation))
@@ -44,7 +49,12 @@ public sealed record WGBioOrder(WGBioReserve Reserve, int Credits, int GooCost)
             if (old == 0)
                 credits += mutation.Fee;
             for (var i = old; i < stage; i++)
-                doses += mutation.Costs[i];
+            {
+                if (mutation.Chimera)
+                    ichor += mutation.Costs[i];
+                else
+                    goo += mutation.Costs[i];
+            }
             state.Stages[id] = stage;
         }
 
@@ -53,6 +63,6 @@ public sealed record WGBioOrder(WGBioReserve Reserve, int Credits, int GooCost)
 
         if (state.Stages.Count > 0)
             state.Fuel = WGBioReserve.Capacity;
-        return new WGBioOrder(state, credits, doses);
+        return new WGBioOrder(state, credits, goo, ichor);
     }
 }

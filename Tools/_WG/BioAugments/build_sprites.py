@@ -29,8 +29,9 @@ PAL = {key: tuple(bytes.fromhex(value)) for keys, values in RAMPS.items()
 class Cell:
     """Draw named parts in stacking order on a common canvas."""
 
-    def __init__(self, size=(32, 32)):
+    def __init__(self, size=(32, 32), palette=PAL):
         self.size = size
+        self.palette = palette
         self.layers = {}
 
     def part(self, name, x, y, art, mirror=False):
@@ -42,7 +43,7 @@ class Cell:
                 pos = (x - i if mirror else x + i, y + j)
                 if not all(0 <= v < bound for v, bound in zip(pos, self.size)):
                     raise ValueError((name, pos))
-                layer.putpixel(pos, (*PAL[key], 255))
+                layer.putpixel(pos, (*self.palette[key], 255))
 
     def flatten(self):
         image = Image.new("RGBA", self.size)
@@ -656,7 +657,18 @@ XGQwwkkkkkkwwPQX
 
 
 def goo():
-    cell = Cell()
+    return droplet(PAL)
+
+
+def ichor():
+    # Keep the banked chemicals' silhouette, with the reagent's gold under a pale sheen.
+    colors = "100a18 f6b933 d47f20 ffd45a ffe789 fff1a6 ffa229 ffc765 ffe579 fff2b0 ffffe6"
+    return droplet({key: tuple(bytes.fromhex(value))
+                    for key, value in zip("abcdefCDEFG", colors.split(), strict=True)})
+
+
+def droplet(palette):
+    cell = Cell(palette=palette)
     cell.part("resin", 6, 2, """
 ..........aa
 .........aeda
@@ -1199,7 +1211,7 @@ def artwork():
     for side in ("left", "right"):
         yield "suppressant", "inhand-" + side, hands(side == "left")
     for implant in (mycelium, dermis, muscle, membrane, heart, surge, clot, sense,
-                    spines, tendril, transfusion, acid, shroud, boil, goo):
+                    spines, tendril, transfusion, acid, shroud, boil, goo, ichor):
         yield "implants", implant.__name__, [implant()]
     for effect in (barb, strand):
         yield "effects", effect.__name__, [effect()]

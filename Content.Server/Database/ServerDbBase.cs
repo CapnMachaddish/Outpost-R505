@@ -367,6 +367,8 @@ namespace Content.Server.Database
                 // WOLFGATE(BioAugments) START: load the character's bank separately from their tissue
                 BankedGoo = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Goo:", StringComparison.Ordinal))?[4..],
                     out var doses) ? Math.Max(0, doses) : 0,
+                BankedIchor = int.TryParse(profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Ichor:", StringComparison.Ordinal))?[6..],
+                    out var ichor) ? ichor : 0,
                 // WOLFGATE END
                 BioAugments = profile.Augments?.Split(';').FirstOrDefault(e => e.StartsWith("Bio:", StringComparison.Ordinal)) ?? "", // WOLFGATE(BioAugments): read the reserved mutation entry
                 Augments = WGAugmentRules.FromStored(profile.Augments), // WOLFGATE(Augments)
@@ -431,6 +433,8 @@ namespace Content.Server.Database
             // WOLFGATE(BioAugments) START: keep the reserve in the same transaction as cyberware
             if (humanoid.BankedGoo > 0)
                 profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + $"Goo:{humanoid.BankedGoo}";
+            if (humanoid.BankedIchor > 0)
+                profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + $"Ichor:{humanoid.BankedIchor}";
             if (humanoid.BioAugments.Length > 0)
                 profile.Augments += (profile.Augments.Length > 0 ? ";" : "") + humanoid.BioAugments;
             // WOLFGATE END

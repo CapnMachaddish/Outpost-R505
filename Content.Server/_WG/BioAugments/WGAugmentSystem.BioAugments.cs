@@ -161,23 +161,25 @@ public sealed partial class WGAugmentSystem
     {
         var state = stored?.BioAugments ?? "";
         var bank = stored?.BankedGoo ?? 0;
+        var ichor = stored?.BankedIchor ?? 0;
         var pending = sent.BioOrder.Count > 0;
         if (state.Length == 0 && !pending)
         {
-            sent = sent.WithBioAugments("", bank);
+            sent = sent.WithBioAugments("", bank, ichor);
             return true;
         }
 
-        if (stored == null || sent.BioAugments != state || sent.BankedGoo != bank
+        if (stored == null || sent.BioAugments != state || !WGBankedChemical.SameBalances(sent, stored)
             || WGBioOrder.HasCyberware(sent, _proto) || stored.AugmentUnlocks.Count > 0
             || pending && (_played.GetValueOrDefault(user)?.Slot == slot || _asleep.GetValueOrDefault(user)?.Slot == slot))
             return false;
 
         var order = WGBioOrder.Quote(sent, _proto);
-        if (order == null || order.GooCost > bank || order.Credits > sent.BankBalance)
+        if (order == null || !order.CoversChemicals(stored) || order.Credits > sent.BankBalance)
             return false;
 
-        sent = sent.WithBioAugments(order.Reserve.PackDna(), bank - order.GooCost)
+        sent = sent.WithBioAugments(order.Reserve.PackDna(), bank - order.GooCost,
+                ichor - order.IchorCost)
             .WithBankBalance(sent.BankBalance - order.Credits);
         return true;
     }

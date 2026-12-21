@@ -442,7 +442,7 @@ public sealed partial class WGAugmentEditor : BoxContainer
                 ? Loc.GetString("wg-bio-short-thalers", ("missing", -after))
                 : Loc.GetString("wg-augments-short"), _theme.Bad);
         _confirm.Disabled = pending
-            ? BioLocked || quote == null || quote.GooCost > _profile.BankedGoo || after < 0
+            ? BioLocked || quote == null || !quote.CoversChemicals(_profile) || after < 0
             : due == 0 && given.Count == 0;
     }
 

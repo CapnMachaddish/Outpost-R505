@@ -20,7 +20,9 @@ using Content.Shared._DV.Planet;
 using Content.Shared._Shitmed.Body.Components;
 using Content.Shared._WG.CCVar;
 using Content.Shared._WG.Planets;
+using Content.Shared._WG.WildSlimes;
 using Content.Shared._WG.Xenobiology.Components;
+using Content.Shared._WG.Xenobiology.Systems;
 using Content.Shared.Atmos;
 using Content.Shared.Damage;
 using Content.Shared.EntityTable;
@@ -109,6 +111,8 @@ public sealed class CarcinomaBreathTest
         {
             await server.WaitPost(() =>
             {
+                // Keep the planet's atmosphere, but don't stream predators into the breathing samples.
+                server.System<BiomeSystem>().SetEnabled((ground, entMan.GetComponent<BiomeComponent>(ground)), false);
                 var comp = entMan.GetComponent<WGPlanetNativesComponent>(ground);
                 var ids = server.System<WGPlanetNativesSystem>().NativePrototypes(comp)
                     .Where(id => server.ProtoMan.Index<EntityPrototype>(id).Components.ContainsKey("MobState"))
@@ -124,26 +128,20 @@ public sealed class CarcinomaBreathTest
                 for (var i = 0; i < ids.Count; i++)
                     natives.Add(SpawnStill(entMan, ids[i], ground, spots[i]));
 
-                // A wild Carcinoma slime: a lab's slime prototype, told apart by its breed.
+                // Use the surface habitat's breed and track only the baby placed on the test tile.
                 var slimeAt = spots[ids.Count];
-                entMan.SpawnAttachedTo("WGMobSlimeBabyCarcinoma", new EntityCoordinates(ground, slimeAt.X + 0.5f, slimeAt.Y + 0.5f));
+                var habitat = server.ProtoMan.Index<WGWildSlimeHabitatPrototype>("WGWildSlimesCarcinoma");
+                var coords = new EntityCoordinates(ground, slimeAt.X + 0.5f, slimeAt.Y + 0.5f);
+                var baby = server.System<XenobiologySystem>().SpawnSlimeAt(coords, habitat.BabyPrototype, habitat.Breed)
+                    ?? throw new AssertionException("Carcinoma's native slime failed to spawn.");
+                entMan.RemoveComponent<HTNComponent>(baby.Owner);
+                natives.Add(baby.Owner);
             });
 
             // The player is the outsider: a human with a mind, breathing the open ground's air.
             human = await AttachViewer(pair, ground, new Vector2(15.5f, -7.5f));
             await server.WaitPost(() => Assert.That(natives.Any(server.System<WGDormancySystem>().BodySleeps), Is.False,
                 "Some natives are too far from the player to breathe."));
-            await server.WaitPost(() =>
-            {
-                var slimes = entMan.EntityQueryEnumerator<SlimeComponent, TransformComponent>();
-                while (slimes.MoveNext(out var uid, out var slime, out var xform))
-                {
-                    if (xform.ParentUid != ground || slime.Breed != "WGCarcinomaMutation")
-                        continue;
-                    entMan.RemoveComponent<HTNComponent>(uid);
-                    natives.Add(uid);
-                }
-            });
 
             // The client keeps up, or PVS falls back to sending every entity and trips on ones only the server changed.
             await pair.RunTicksSync(pair.SecondsToTicks(30f));
@@ -178,33 +176,6 @@ public sealed class CarcinomaBreathTest
                 Assert.That(hurt > 0f || lungs.SuffocationCycles > 0, Is.True, "A human breathed Carcinoma's air without running short.");
             });
 
-            // The world's own clamps fire maws at the player. One still flying when the world goes leaves the client a
-            // maw it can't place, and the warning lands on whichever test takes this pair next.
-            await server.WaitPost(() =>
-            {
-                var awake = new List<EntityUid>();
-                var mobs = entMan.EntityQueryEnumerator<HTNComponent, TransformComponent>();
-                while (mobs.MoveNext(out var uid, out _, out var xform))
-                {
-                    if (xform.MapUid is { } map && layers.Contains(map))
-                        awake.Add(uid);
-                }
-
-                foreach (var uid in awake)
-                    entMan.RemoveComponent<HTNComponent>(uid);
-
-                var maws = new List<EntityUid>();
-                var all = entMan.EntityQueryEnumerator<MetaDataComponent>();
-                while (all.MoveNext(out var uid, out var meta))
-                {
-                    if (meta.EntityPrototype?.ID == "MobMawExpeditions")
-                        maws.Add(uid);
-                }
-
-                foreach (var uid in maws)
-                    entMan.DeleteEntity(uid);
-            });
-            await pair.RunTicksSync(5);
         }
         finally
         {

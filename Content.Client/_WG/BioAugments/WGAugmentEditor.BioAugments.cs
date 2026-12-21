@@ -83,10 +83,13 @@ public sealed partial class WGAugmentEditor
     /// <summary>Each persistent chemical gets its own balance and projected spending row.</summary>
     private readonly record struct ChemicalRow(LocId Name, SpriteSpecifier Icon, int Bank, int Cost);
 
-    private static IEnumerable<ChemicalRow> Chemicals(HumanoidCharacterProfile profile, WGBioOrder quote)
+    private IEnumerable<ChemicalRow> Chemicals(HumanoidCharacterProfile profile, WGBioOrder quote)
     {
         yield return new ChemicalRow(WGBankedChemical.BlackGoo.Name,
             new SpriteSpecifier.Rsi(new ResPath("_WG/BioAugments/implants.rsi"), "goo"), profile.BankedGoo, quote.GooCost);
+        if (_biological || profile.BankedIchor > 0 || quote.IchorCost > 0)
+            yield return new ChemicalRow(WGBankedChemical.Ichor.Name,
+                new SpriteSpecifier.Rsi(new ResPath("_WG/BioAugments/implants.rsi"), "ichor"), profile.BankedIchor, quote.IchorCost);
     }
 
     /// <summary>Preview the next spawn and itemize all banked doses spent on this save.</summary>
@@ -102,7 +105,7 @@ public sealed partial class WGAugmentEditor
         var live = _entities.TryGetComponent<WGBioStatusComponent>(_bioBody, out var current) ? current : null;
         var state = live == null ? quote.Reserve : WGBioReserve.Read(live.State, _proto);
         var pending = profile.BioOrder.Count != 0;
-        if (!_biological && !pending && profile.BankedGoo == 0 && state.Stages.Count == 0)
+        if (!_biological && !pending && WGBankedChemical.All.All(c => c.Balance(profile) == 0) && state.Stages.Count == 0)
             return false;
 
         _loadout.AddChild(_theme.Section(Loc.GetString("wg-bio-bank")));
@@ -151,8 +154,15 @@ public sealed partial class WGAugmentEditor
             : WGBioOrder.HasCyberware(profile, _proto) ? "wg-bio-remove-hardware" : null;
         _part.AddChild(_theme.Wrapped(Loc.GetString(reason ?? (BioLocked ? "wg-bio-locked" : "wg-bio-help")),
             reason == null ? _theme.Muted : _theme.Bad));
-        foreach (var mutation in _proto.EnumeratePrototypes<WGBioAugmentPrototype>().OrderBy(m => m.ID))
+        bool? chimera = null;
+        foreach (var mutation in _proto.EnumeratePrototypes<WGBioAugmentPrototype>().OrderBy(m => m.Chimera).ThenBy(m => m.ID))
         {
+            if (chimera != mutation.Chimera)
+            {
+                chimera = mutation.Chimera;
+                _part.AddChild(_theme.Section(Loc.GetString(mutation.Chimera ? "wg-chimera-group" : "wg-bio-xenonid-group")));
+            }
+
             var id = mutation.ID;
             var stage = state.Stages.GetValueOrDefault(id);
             var original = saved.Stages.GetValueOrDefault(id);
@@ -169,11 +179,7 @@ public sealed partial class WGAugmentEditor
 
             var removing = stage == 0 && original > 0;
             var next = stage < 3 && !removing ? BioQuote(Change(stage + 1)) : null;
-            var cost = stage == 0 ? Loc.GetString("wg-bio-install", ("fee", mutation.Fee),
-                ("goo", mutation.Costs[0]), ("rate", mutation.Upkeep[0]))
-                : stage < 3 ? Loc.GetString("wg-bio-upgrade", ("goo", mutation.Costs[stage]), ("rate", mutation.Upkeep[stage]))
-                : Loc.GetString("wg-bio-max");
-            var action = removing ? Loc.GetString("wg-bio-removing") : cost;
+            var action = removing ? Loc.GetString("wg-bio-removing") : MutationPrice(mutation, stage);
             var info = new WGAugmentCardInfo(_icons.Of(mutation.Icon), Loc.GetString(mutation.Name),
                 Loc.GetString(mutation.Description), action, string.Empty, _theme.Good);
             _part.AddChild(WGAugmentCard.Create(_theme, info, stage > 0, next == null || BioLocked, () => Select(stage + 1)));
@@ -184,5 +190,22 @@ public sealed partial class WGAugmentEditor
             else if (stage > 0)
                 _part.AddChild(BioButton(Loc.GetString("wg-bio-remove"), () => Select(0)));
         }
+    }
+
+    /// <summary>Show the price of the next stage, including any one-time acquisition costs.</summary>
+    private static string MutationPrice(WGBioAugmentPrototype mutation, int stage)
+    {
+        if (stage >= 3)
+            return Loc.GetString("wg-bio-max");
+
+        var key = (mutation.Chimera, stage) switch
+        {
+            (false, 0) => "wg-bio-install",
+            (false, _) => "wg-bio-upgrade",
+            (true, 0) => "wg-chimera-install",
+            _ => "wg-chimera-upgrade",
+        };
+        return Loc.GetString(key, ("fee", mutation.Fee), (mutation.Chimera ? "ichor" : "goo", mutation.Costs[stage]),
+            ("rate", mutation.Upkeep[stage]));
     }
 }

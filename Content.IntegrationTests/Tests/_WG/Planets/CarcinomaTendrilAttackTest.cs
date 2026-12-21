@@ -1,6 +1,8 @@
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Pair;
+using Content.IntegrationTests.Tests._WG.Numob;
+using Robust.Client.GameObjects;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
@@ -45,6 +47,62 @@ public sealed class CarcinomaTendrilAttackTest
     proto: WGTendrilTestCartridge
     capacity: 5
 ";
+
+    /// <summary>A crew member sees a hook tear off halfway through cutting a tendril.</summary>
+    [Test]
+    public async Task HookTearsBeforeTheTendrilBreaks()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        var previous = pair.Player!.AttachedEntity;
+        EntityUid tendril = default;
+        await server.WaitPost(() =>
+        {
+            NumobTestKit.Floor(pair, map, 8, 8, gravity: true);
+            var viewer = em.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 4, 1));
+            server.PlayerMan.SetAttachedEntity(pair.Player, viewer);
+            var edge = NumobTestKit.Tile(map, 4, 0);
+            em.SpawnAttachedTo("WallMeat", edge);
+            tendril = em.SpawnAttachedTo("WGCarcinomaHullTendril", edge);
+        });
+        await pair.RunSeconds(1);
+        var uid = pair.ToClientUid(tendril);
+        var sprites = client.System<SpriteSystem>();
+        void Check(bool intact)
+        {
+            var sprite = client.EntMan.GetComponent<SpriteComponent>(uid);
+            bool Visible(string key) => sprite[sprites.LayerMapGet((uid, sprite), key)].Visible;
+            Assert.That(Visible("rootlets"));
+            Assert.That(Visible("knot"));
+            Assert.That(sprite[sprites.LayerMapGet((uid, sprite), "knot")].RsiState.Name, Is.EqualTo("clamp"));
+            Assert.That(Visible("right-hook"), Is.EqualTo(intact));
+            Assert.That(Visible("right-grip"), Is.EqualTo(intact));
+        }
+
+        async Task Cut(int amount)
+        {
+            await server.WaitPost(() =>
+            {
+                var damage = new DamageSpecifier();
+                damage.DamageDict["Slash"] = amount;
+                server.System<DamageableSystem>().TryChangeDamage(tendril, damage, ignoreResistances: true);
+            });
+            await pair.RunSeconds(0.5f);
+        }
+
+        await client.WaitAssertion(() => Check(true));
+        await Cut(19);
+        await client.WaitAssertion(() => Check(true));
+        await Cut(1);
+        await client.WaitAssertion(() => Check(false));
+        await Cut(20);
+        await client.WaitAssertion(() => Assert.That(client.EntMan.EntityExists(uid), Is.False));
+        await server.WaitPost(() => server.PlayerMan.SetAttachedEntity(pair.Player, previous));
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task TendrilInAWallCanBeAttacked()

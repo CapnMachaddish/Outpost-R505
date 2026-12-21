@@ -18,6 +18,16 @@ public sealed partial class HumanoidCharacterProfile
         set => _bankedGoo = Math.Clamp(value, 0, WGBioOrder.BankCapacity);
     }
 
+    private int _bankedIchor;
+
+    /// <summary>Whole units of progenitor ichor held by this slot.</summary>
+    [DataField]
+    public int BankedIchor
+    {
+        get => _bankedIchor;
+        set => _bankedIchor = Math.Clamp(value, 0, WGBioOrder.BankCapacity);
+    }
+
     /// <summary>Requested stage changes on the next save. Zero removes a mutation.</summary>
     [DataField] public Dictionary<string, int> BioOrder { get; set; } = new();
 
@@ -26,18 +36,27 @@ public sealed partial class HumanoidCharacterProfile
         new(this) { BioOrder = new(order) };
 
     /// <summary>Replace the settled state and discard the pending order.</summary>
-    public HumanoidCharacterProfile WithBioAugments(string state, int? bank = null) =>
-        new(this) { BioAugments = state, BankedGoo = bank ?? BankedGoo, BioOrder = new() };
+    public HumanoidCharacterProfile WithBioAugments(string state, int? bank = null,
+        int? ichor = null) =>
+        new(this)
+        {
+            BioAugments = state,
+            BankedGoo = bank ?? BankedGoo,
+            BankedIchor = ichor ?? BankedIchor,
+            BioOrder = new(),
+        };
 
     private void CopyBio(HumanoidCharacterProfile other)
     {
         BioAugments = other.BioAugments;
         BankedGoo = other.BankedGoo;
+        BankedIchor = other.BankedIchor;
         BioOrder = new(other.BioOrder);
     }
 
     private bool BioEqual(HumanoidCharacterProfile other) =>
         BioAugments == other.BioAugments && BankedGoo == other.BankedGoo
+        && BankedIchor == other.BankedIchor
         && BioOrder.Count == other.BioOrder.Count
         && BioOrder.All(p => other.BioOrder.TryGetValue(p.Key, out var value) && value == p.Value);
 }

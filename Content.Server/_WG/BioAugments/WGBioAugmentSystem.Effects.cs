@@ -6,8 +6,10 @@ using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.BioAugments;
 using Content.Shared._WG.Wolfmed.Body;
 using Content.Shared._White.Overlays;
+using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Nutrition.Components;
@@ -39,6 +41,8 @@ public sealed partial class WGBioAugmentSystem
         SubscribeLocalEvent<WGBioHostComponent, DamageModifyEvent>(OnDamage);
         SubscribeLocalEvent<WGBioHostComponent, FlashDurationMultiplierEvent>(OnFlash);
         SubscribeLocalEvent<WGBioHostComponent, ModifyPainGainEvent>(OnPain);
+        SubscribeLocalEvent<WGChimeraAppearanceComponent, BodyPartAddedEvent>(OnPartAdded);
+        SubscribeLocalEvent<WGChimeraAppearanceComponent, BodyPartRemovedEvent>(OnPartRemoved);
     }
 
     private static int Level(WGBioHostComponent host, string id) =>
@@ -66,6 +70,7 @@ public sealed partial class WGBioAugmentSystem
         {
             if (!args.Damage.DamageDict.TryGetValue(type, out var amount) || amount <= 0)
                 continue;
+
             var damage = amount.Float() * (1f - level * 0.05f);
             var absorbed = level == 3 ? Math.Min(ent.Comp.Shell, damage) : 0f;
             ent.Comp.Shell -= absorbed;
@@ -101,11 +106,72 @@ public sealed partial class WGBioAugmentSystem
         var status = EnsureComp<WGBioStatusComponent>(uid);
         status.Rate = host.Reserve.Rate(_proto);
         status.Muscle = Level(host, Muscle);
+        RefreshMolt((uid, host));
+        if (host.ArmBlade != null)
+            status.Rate += 3600 / BladeSecondsPerUnit;
+        if (host.Actions.TryGetValue(ArmBlade, out var bladeAction))
+            _actions.SetToggled(bladeAction, host.ArmBlade != null);
+        RefreshAppearance(uid, host.Reserve);
         RefreshAbilities(host, status);
         status.Weak = status.Rate > 0 && host.Reserve is { EmptyTicks: >= 10, DormantTicks: 0 };
         status.State = host.Reserve.Pack();
         _speed.RefreshMovementSpeedModifiers(uid);
         Dirty(uid, status);
+    }
+
+    /// <summary>Installed stages leave a physical mark even while their powers are dormant.</summary>
+    private void RefreshAppearance(EntityUid uid, WGBioReserve reserve)
+    {
+        var stages = 0;
+        foreach (var (id, stage) in reserve.Stages)
+        {
+            if (_proto.Index<WGBioAugmentPrototype>(id).Chimera)
+                stages += stage;
+        }
+
+        if (stages == 0 || HasComp<WGChimeraMoltComponent>(uid))
+        {
+            RemComp<WGChimeraAppearanceComponent>(uid);
+            return;
+        }
+
+        byte tier = stages switch { < 3 => 1, < 6 => 2, _ => 3 };
+        var appearance = EnsureComp<WGChimeraAppearanceComponent>(uid);
+        var changed = appearance.Tier != tier;
+        appearance.Tier = tier;
+        if (changed)
+            RefreshArms((uid, appearance));
+    }
+
+    private void OnPartAdded(Entity<WGChimeraAppearanceComponent> ent, ref BodyPartAddedEvent args)
+    {
+        if (args.Part.Comp.PartType == BodyPartType.Arm)
+            RefreshArms(ent);
+    }
+
+    private void OnPartRemoved(Entity<WGChimeraAppearanceComponent> ent, ref BodyPartRemovedEvent args)
+    {
+        if (args.Part.Comp.PartType == BodyPartType.Arm)
+            RefreshArms(ent, args.Part.Owner);
+    }
+
+    /// <summary>Keep chitin on each side until its last arm is gone.</summary>
+    private void RefreshArms(Entity<WGChimeraAppearanceComponent> ent, EntityUid? removed = null)
+    {
+        ent.Comp.LeftArm = false;
+        ent.Comp.RightArm = false;
+        if (ent.Comp.Tier >= 2)
+        {
+            foreach (var (uid, part) in _body.GetBodyChildrenOfType(ent, BodyPartType.Arm))
+            {
+                if (uid == removed)
+                    continue;
+
+                ent.Comp.LeftArm |= part.Symmetry == BodyPartSymmetry.Left;
+                ent.Comp.RightArm |= part.Symmetry == BodyPartSymmetry.Right;
+            }
+        }
+        Dirty(ent, ent.Comp);
     }
 
     public override void Update(float frameTime)
@@ -124,7 +190,10 @@ public sealed partial class WGBioAugmentSystem
                 continue;
             }
 
-            if (host.SurgeUntil != TimeSpan.Zero && host.SurgeUntil <= now)
+            if (host.ArmBlade is { } blade)
+                SustainBlade(uid, host, blade, now);
+            if (host.SurgeUntil != TimeSpan.Zero && host.SurgeUntil <= now ||
+                host.MoltUntil != TimeSpan.Zero && host.MoltUntil <= now)
                 Refresh(uid, host);
             if (host.NextTick > now)
                 continue;

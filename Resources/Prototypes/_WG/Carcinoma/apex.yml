@@ -1,0 +1,197 @@
+- type: wgCavernEncounter
+  id: WGButcherDen
+  entries:
+  - ids: [ WGGutButcher ]
+
+- type: wgCavernEncounter
+  id: WGChoirDen
+  entries:
+  - ids: [ WGGutChoir ]
+
+- type: wgCavernEncounter
+  id: WGBurrowerDen
+  entries:
+  - ids: [ WGGutBurrower ]
+
+- type: mobFamily
+  id: WGGutHunters
+  desc: Hunt around their dens and ambush stragglers.
+  priority: 151
+  parents: [ WGGutButcher, WGGutBurrower ]
+  always: true
+  traits: [ Animal, Predator, Suicidal, SeesInDark, WGScriptedAbilities, WGGutHunt ]
+
+- type: mobFamily
+  id: WGGutSingers
+  desc: Call blood leeches when wounded.
+  priority: 151
+  parents: [ WGGutChoir ]
+  always: true
+  traits: [ Animal, Predator, Suicidal, SeesInDark, WGGutHunt ]
+
+- type: mobTrait
+  id: WGGutHunt
+  layer: Ability
+  components:
+  - type: MobLeash
+    range: 24
+    hard: true
+  - type: MobSenses
+    visionRange: 11
+    visionAngle: 300
+    isolatedWeight: 0.8
+    isolatedRange: 4
+  - type: MobPatrol
+    roam: true
+  - type: MobRoutine
+    cycle:
+    - activity: Patrol
+      minutes: 5
+
+- type: entity
+  abstract: true
+  id: WGGutPredatorBase
+  parent: [ BaseMobAsteroid, FaunaMobCore ]
+  components:
+  - type: BreathingImmunity
+  - type: NpcFactionMember
+    factions: [ AberrantFleshExpeditionNF ]
+  - type: HTN
+    rootTask:
+      task: WGNumobCompound
+  - type: Numob
+    family: WGGutHunters
+  - type: Sprite
+    drawdepth: Mobs
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 3.5
+  - type: MeleeWeapon
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Slash: 16
+
+- type: entity
+  id: WGGutButcher
+  parent: WGGutPredatorBase
+  components:
+  - type: WGApexPredator
+    specimen: WGButcherHook
+    haulDistance: 4
+  - type: Sprite
+    sprite: _WG/Fauna/Mobs/Sojourn/render.rsi
+    state: render
+    offset: 0,0.5
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      350: Dead
+  - type: FaunaCharge
+    range: 7
+    windup: 1.5
+    windupPopup: wg-apex-butcher-charge
+    blockedStun: 2
+    knockdown: 1
+    damage:
+      types:
+        Slash: 24
+  - type: FaunaAbilities
+    abilities:
+    - action: WGActionHeartCharge
+      minRange: 3
+      maxRange: 7
+      hold: 1.5
+  - type: MobPattern
+    phases:
+    - moveDuringRecovery: true
+      steps:
+      - actions:
+          WGActionHeartCharge: 1
+        recovery: 3
+
+- type: entity
+  id: WGGutChoir
+  parent: WGGutPredatorBase
+  components:
+  - type: WGApexPredator
+    specimen: WGChoirTongue
+    call:
+      path: /Audio/_WG/Fauna/Sojourn/hell_screech.ogg
+  - type: Numob
+    family: WGGutSingers
+  - type: Sprite
+    sprite: _WG/Fauna/Mobs/Sojourn/psi_large.rsi
+    state: daskvey
+    offset: 0,0.5
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      260: Dead
+
+- type: entity
+  id: WGGutBurrower
+  parent: WGGutPredatorBase
+  components:
+  - type: WGApexPredator
+    specimen: WGBurrowerTooth
+  - type: Sprite
+    sprite: _WG/Fauna/Mobs/Sojourn/tunneler.rsi
+    state: tunneler
+    scale: 2,2
+    offset: 0,0.5
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      290: Dead
+  - type: FaunaDigAmbush
+    hole: ShiptestAntlionBurrow
+    duration: 2
+    eruptKnockdown: 0.75
+    eruptDamage:
+      types:
+        Piercing: 18
+  - type: FaunaAbilities
+    abilities:
+    - action: ShiptestActionAntlionBurrow
+      minRange: 3
+      maxRange: 8
+      hold: 2
+  - type: MobPattern
+    phases:
+    - moveDuringRecovery: true
+      steps:
+      - actions:
+          ShiptestActionAntlionBurrow: 1
+        recovery: 3
+
+- type: entity
+  id: WGButcherHook
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/Fauna/Objects/Sojourn/render_claw.rsi
+    state: icon
+  - type: StaticPrice
+    price: 18000
+
+- type: entity
+  id: WGChoirTongue
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/Fauna/Objects/Sojourn/croaker_tongue.rsi
+    state: icon
+  - type: StaticPrice
+    price: 15000
+
+- type: entity
+  id: WGBurrowerTooth
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _WG/Fauna/Objects/Sojourn/helldiver_tooth.rsi
+    state: icon
+  - type: StaticPrice
+    price: 16000

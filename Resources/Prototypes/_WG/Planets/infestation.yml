@@ -1,18 +1,62 @@
 - type: entity
   id: WGCarcinomaHullTendril
-  name: anchoring flesh tendril
-  description: A thick tendril grips the hull and roots it to Carcinoma. Cut or attack every tendril to free the ship.
   placement:
     mode: SnapgridCenter
   components:
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: Mobs/Aliens/Asteroid/goliath.rsi
-    state: goliath_tentacle_wiggle
-    color: "#b56576"
-    scale: 2, 2
     drawdepth: OverMobs
+    # Native 32px layers. The roots spill over the edge while the hooks stay on the hull tile.
+    layers:
+    - sprite: _WG/Fauna/Objects/Shiptest/mining.rsi
+      state: sinew
+      offset: 0,-0.75
+      rotation: 180
+      map: [ "rootlets" ]
+    - sprite: Mobs/Aliens/flesh.rsi
+      state: clamp
+      offset: 0,-0.59375
+      color: "#e4c4ca"
+    - sprite: _WG/Fauna/Objects/Shiptest/mining.rsi
+      state: sinew
+      offset: 0,-0.125
+    - sprite: _WG/Fauna/Objects/Sojourn/helldiver_tooth.rsi
+      state: icon
+      offset: -0.3125,0.28125
+      rotation: 180
+      color: "#ffcfd6"
+    - sprite: _WG/Fauna/Objects/Sojourn/helldiver_tooth.rsi
+      state: icon
+      offset: 0.28125,0.1875
+      scale: 1,-1
+      color: "#ffcfd6"
+      map: [ "right-hook" ]
+    - sprite: Mobs/Aliens/flesh.rsi
+      state: clamp
+      offset: -0.15625,0.09375
+      rotation: 180
+      color: "#ffe4df"
+    - sprite: Mobs/Aliens/flesh.rsi
+      state: clamp
+      offset: 0.15625,0.03125
+      rotation: 180
+      color: "#eccbd8"
+      map: [ "right-grip" ]
+    - sprite: Mobs/Aliens/flesh.rsi
+      state: clamp
+      offset: 0,-0.21875
+      map: [ "knot" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WGCarcinomaTendrilVisuals.Torn:
+        right-hook:
+          True: { visible: false }
+          False: { visible: true }
+        right-grip:
+          True: { visible: false }
+          False: { visible: true }
   # The whole tile picks the tendril over the wall it grows in.
   - type: Clickable
     bounds:

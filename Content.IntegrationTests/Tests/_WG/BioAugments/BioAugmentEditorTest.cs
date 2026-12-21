@@ -232,12 +232,22 @@ public sealed class BioAugmentEditorTest
             var editor = new WGAugmentEditor();
             editor.SetProfile(profile);
             Assert.That(Children(editor).OfType<ProgressBar>().Single().Value, Is.EqualTo(WGBioReserve.Capacity));
-            Assert.That(Children(editor).OfType<WGAugmentRowButton>().Count(), Is.EqualTo(15));
+            var mutations = proto.EnumeratePrototypes<WGBioAugmentPrototype>().Count();
+            Assert.That(Children(editor).OfType<WGAugmentRowButton>().Count(), Is.EqualTo(mutations + 1));
             Children(editor).OfType<WGAugmentDoll>().Single().Selected = (WGAugmentPlace) WGAugmentSlot.RightArm;
             var draft = profile.WithBioOrder(new() { ["WGSecondaryHeart"] = 3 });
             editor.SetProfile(draft);
             Assert.That(Children(editor).OfType<ProgressBar>().Single().Value, Is.EqualTo(WGBioReserve.Capacity));
-            Assert.That(Children(editor).OfType<WGAugmentIcon>().Count(), Is.EqualTo(16));
+            Assert.That(Children(editor).OfType<WGAugmentIcon>().Count(),
+                Is.EqualTo(mutations + 1 + WGBankedChemical.All.Count));
+            var elite = profile.WithBioAugments(profile.BioAugments, ichor: 500)
+                .WithBioOrder(new() { ["WGChimeraCarapace"] = 3 });
+            bool ConfirmDisabled() => Children(editor).OfType<Button>()
+                .Single(button => button.Text == Loc.GetString("wg-augments-confirm")).Disabled;
+            editor.SetProfile(elite.WithBioAugments(elite.BioAugments, ichor: 499).WithBioOrder(elite.BioOrder));
+            Assert.That(ConfirmDisabled(), Is.True);
+            editor.SetProfile(elite);
+            Assert.That(ConfirmDisabled(), Is.False);
             var order = WGBioOrder.Quote(profile, proto);
             Assert.That(order, Is.Not.Null);
             Assert.That(order!.GooCost, Is.Zero);

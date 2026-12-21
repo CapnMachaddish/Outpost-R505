@@ -1,0 +1,386 @@
+- type: wgBioAugment
+  id: WGChimeraMantle
+  name: wg-chimera-mantle
+  description: wg-chimera-mantle-desc
+  actions: [ WGActionChimeraArmBlade ]
+  icon: { sprite: _WG/Carcinoma/body_weapons.rsi, state: blade }
+  chimera: true
+  costs: [50, 75, 125]
+
+- type: wgBioAugment
+  id: WGChimeraMarrow
+  name: wg-chimera-marrow
+  description: wg-chimera-marrow-desc
+  actions: [ WGActionChimeraSnatch, WGActionChimeraSnatchII, WGActionChimeraSnatchIII ]
+  icon: { sprite: _WG/Carcinoma/body_weapons.rsi, state: barb }
+  chimera: true
+  costs: [50, 75, 125]
+
+- type: wgBioAugment
+  id: WGChimeraCarapace
+  name: wg-chimera-carapace
+  description: wg-chimera-carapace-desc
+  actions: [ WGActionRibRampart ]
+  icon: { sprite: ADT/Structures/Decoration/Ancient_bones/ribs.rsi, state: rib_left }
+  chimera: true
+  costs: [100, 150, 250]
+  upkeep: [10, 25, 50]
+
+- type: entity
+  id: WGActionChimeraArmBlade
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 1
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/Carcinoma/body_weapons.rsi, state: blade }
+    event: !type:WGChimeraArmBladeEvent
+
+- type: entity
+  id: WGActionChimeraSnatch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    useDelay: 18
+    canTargetSelf: false
+    range: 4
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/Carcinoma/body_weapons.rsi, state: barb }
+    event: !type:WGChimeraSnatchEvent
+
+- type: entity
+  id: WGActionChimeraSnatchII
+  parent: WGActionChimeraSnatch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    range: 5
+
+- type: entity
+  id: WGActionChimeraSnatchIII
+  parent: WGActionChimeraSnatch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTargetAction
+    range: 6
+
+- type: entity
+  id: WGActionRibRampart
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 40
+    range: 5
+    itemIconStyle: NoItem
+    icon: { sprite: ADT/Structures/Decoration/Ancient_bones/ribs.rsi, state: rib_left }
+    event: !type:WGRibRampartEvent
+
+- type: entity
+  id: WGBioCastRampart
+  parent: WGBioCast
+  components:
+  - type: Sprite
+    sprite: ADT/Structures/Decoration/Ancient_bones/ribs.rsi
+    state: rib_left
+    scale: 0.45,0.45
+
+- type: wgMeleeMode
+  id: WGChimeraSkewer
+  name: wg-chimera-skewer
+  description: wg-chimera-skewer-desc
+  color: "#ea758b"
+  mark: Stab
+  convert:
+  - from: Slash
+    to: Piercing
+    share: 1
+  rangeMultiplier: 1.6
+  angleMultiplier: 0.5
+  damageMultiplier: 0.85
+  armorPenetration: 0.25
+  guardDrainMultiplier: 0.6
+  clashMultiplier: 0.7
+
+- type: entity
+  id: WGChimeraArmBlade
+  parent: BaseItem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/Carcinoma/body_weapons.rsi
+    state: blade
+  - type: Item
+    sprite: _WG/Carcinoma/body_weapons.rsi
+    size: Huge
+  - type: Unremoveable
+  - type: Sharp
+  - type: WGMeleeModes
+    modes: [ WGMeleeModeSlash, WGChimeraSkewer, WGMeleeModeSunder ]
+  - type: MeleeWeapon
+    wideAnimationRotation: 90
+    attackRate: 1.2
+    heavyStaminaCost: 2.5
+    damage:
+      types:
+        Slash: 52
+    soundHit:
+      collection: AlienClaw
+
+- type: entity
+  id: WGChimeraTendonHook
+  parent: WGBioTether
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/Carcinoma/body_weapons.rsi
+    state: bite
+    offset: 0,-0.05
+  - type: RMCTether
+    tetherWidth: 0.38
+  - type: TimedDespawn
+    lifetime: 0.5
+
+- type: entity
+  id: WGChimeraRibs
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    noRot: true
+    drawdepth: BlastDoors
+    layers:
+    - sprite: _WG/Fauna/Mobs/TauCeti/meatland.rsi
+      state: lair
+      scale: 1,0.8
+      offset: 0,-0.12
+    - sprite: ADT/Structures/Decoration/Ancient_bones/ribs.rsi
+      state: rib_left
+      color: "#ffa799"
+      scale: 0.68,0.65
+      offset: -0.18,0.16
+    - sprite: ADT/Structures/Decoration/Ancient_bones/ribs.rsi
+      state: rib_right
+      color: "#ffdec4"
+      scale: 0.65,0.72
+      offset: 0.18,0.23
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask: [ FullTileMask ]
+        layer: [ WallLayer ]
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: TimedDespawn
+    lifetime: 4
+  - type: SpawnOnDespawn
+    prototype: WGChimeraRibBreak
+
+- type: entity
+  id: WGChimeraRibBreak
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Effects/arcs.rsi
+    state: smash
+    drawdepth: Effects
+    color: "#ffd0a6"
+  - type: TimedDespawn
+    lifetime: 0.3
+  - type: Tag
+    tags: [ HideContextMenu ]
+
+- type: wgBioAugment
+  id: WGChimeraRupture
+  name: wg-chimera-rupture
+  description: wg-chimera-rupture-desc
+  icon: { sprite: Mobs/Aliens/Asteroid/goliath.rsi, state: goliath_tentacle_wiggle }
+  chimera: true
+  costs: [50, 75, 125]
+  actions: [ WGActionChimeraRupture ]
+
+- type: entity
+  id: WGActionChimeraRupture
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 25
+    range: 6
+    itemIconStyle: NoItem
+    icon: { sprite: Mobs/Aliens/Asteroid/goliath.rsi, state: goliath_tentacle_wiggle }
+    event: !type:WGBioRuptureEvent
+
+- type: entity
+  id: WGChimeraRuptureWarning
+  parent: BaseEffectGoliathTentacleSpawn
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: goliath_tentacle_spawn
+    drawdepth: HighFloorObjects
+  - type: PointLight
+    color: "#ff456b"
+    radius: 2
+    energy: 1.5
+  - type: TimedDespawn
+    lifetime: 1.5
+
+- type: entity
+  id: WGChimeraRuptureStrike
+  parent: BaseEffectGoliathTentacleSpawn
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: goliath_tentacle_wiggle
+    drawdepth: HighFloorObjects
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: SpawnOnDespawn
+    prototype: EffectGoliathTentacleRetract
+
+- type: entity
+  id: WGBioCastRupture
+  parent: WGBioCast
+  components:
+  - type: Sprite
+    sprite: Mobs/Aliens/Asteroid/goliath.rsi
+    state: goliath_tentacle_wiggle
+
+- type: wgBioAugment
+  id: WGChimeraBile
+  name: wg-chimera-bile
+  description: wg-chimera-bile-desc
+  icon: { sprite: _WG/Xenonids/Actions/xeno_actions.rsi, state: shift_spit_acid_glob }
+  chimera: true
+  costs: [50, 75, 125]
+  actions: [ WGActionChimeraBile ]
+
+- type: entity
+  id: WGActionChimeraBile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 20
+    range: 6
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/Xenonids/Actions/xeno_actions.rsi, state: shift_spit_acid_glob }
+    event: !type:WGChimeraBileEvent
+
+- type: entity
+  parent: BaseBullet
+  id: WGChimeraBileGlob
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _WG/Xenonids/Objects/Xeno/xeno_projectiles.rsi
+    layers:
+    - state: acid_glob
+  - type: Tracer
+    color: "#bcdc3580"
+    length: 0.55
+  - type: Projectile
+    soundHit: null
+    damage:
+      types:
+        Caustic: 0
+  - type: WGChimeraBile
+  - type: TimedDespawn
+    lifetime: 0.5
+
+- type: entity
+  parent: WGBioCast
+  id: WGChimeraBileSplash
+  components:
+  - type: Sprite
+    sprite: _WG/Xenonids/Effects/xeno_spray_acid.rsi
+    state: acid
+    offset: 0, 0.28
+
+- type: wgBioAugment
+  id: WGChimeraShriek
+  name: wg-chimera-shriek
+  description: wg-chimera-shriek-desc
+  icon: { sprite: _WG/Xenonids/Actions/xeno_actions.rsi, state: screech }
+  chimera: true
+  costs: [50, 75, 125]
+  actions: [ WGActionChimeraShriek ]
+
+- type: entity
+  id: WGActionChimeraShriek
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 35
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/Xenonids/Actions/xeno_actions.rsi, state: screech }
+    event: !type:WGChimeraShriekEvent
+
+- type: entity
+  id: WGBioCastShriek
+  parent: WGBioCast
+  components:
+  - type: Sprite
+    sprite: _WG/Xenonids/Effects/xeno_screech.rsi
+    state: screech
+    scale: 1, 1
+    offset: 0, 0.15
+    color: "#ff939c"
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_WG/Fauna/Sojourn/shriek1.ogg
+      params:
+        volume: -5
+  - type: TimedDespawn
+    lifetime: 0.8
+
+- type: entity
+  id: WGActionChimeraPounce
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: WorldTargetAction
+    useDelay: 4
+    range: 5
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/Xenonids/Actions/xeno_actions.rsi, state: pounce }
+    event: !type:WGChimeraPounceEvent
+
+- type: wgBioAugment
+  id: WGChimeraMolt
+  name: wg-chimera-molt
+  description: wg-chimera-molt-desc
+  icon: { sprite: _WG/Fauna/Mobs/Sojourn/psi_large.rsi, state: dreaming_king }
+  chimera: true
+  costs: [100, 150, 250]
+  upkeep: [10, 25, 50]
+  actions: [ WGActionChimeraMolt ]
+
+- type: entity
+  id: WGActionChimeraMolt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InstantAction
+    useDelay: 90
+    itemIconStyle: NoItem
+    icon: { sprite: _WG/Fauna/Mobs/Sojourn/psi_large.rsi, state: dreaming_king }
+    event: !type:WGChimeraMoltEvent
+
+- type: entity
+  id: WGBioCastMolt
+  parent: WGBioCast
+  components:
+  - type: Sprite
+    sprite: _WG/Fauna/Mobs/VG/gourmonger_heart.rsi
+    state: heart

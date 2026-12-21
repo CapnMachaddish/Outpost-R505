@@ -44,10 +44,12 @@ before switching paths. Cybernetic traits, autosurgeons and grafts carrying cybe
 during suppression. Losing or transplanting tissue never removes or transfers a mutation. As with cyberware,
 survive in your own body or enter cryo to keep your mutations. Death, cloning and respawning forfeit them.
 
+[Chimera mutations](../Carcinoma/README.md) use progenitor ichor. Xenonid mutations use black goo. Each character can bank 1,000u of each. The server verifies both balances and settles the whole order on save.
+
 Each xenonid mutation costs 25,000 thalers and 30u of black goo, then 75u and 150u to evolve.
 The chemical reserves list shows the saved balance and projected spending. Removal gives no refund.
 Banked goo survives loss of mutations. Upkeep consumes 5, 15 or 40u of serum per hour per mutation.
-Fourteen fully evolved mutations exhaust a full reserve in just over 16 minutes before casting or bleeding. Benefits fade on empty. Pain and hunger increase after two minutes,
+Fourteen fully evolved xenonid mutations exhaust a full reserve in just over 16 minutes before casting or bleeding. Benefits fade on empty. Pain and hunger increase after two minutes,
 bleeding and tissue loss begin at five minutes, organ damage at ten and cardiac arrest at fifteen.
 Feeding ends rejection but leaves injuries for medics.
 
@@ -69,9 +71,33 @@ Close examination describes mutation severity in Remarks. Sum installed stages t
 A total of 1–3 is slight, 4–8 moderate, 9–17 heavy and 18 or more extreme. The health analyzer and autodoc
 list each mutation and its stage under Organs, including suppressed mutations.
 
+## Visible Chimera traits
+
+`WGBioAugmentSystem.RefreshAppearance` counts installed stages from prototypes flagged `chimera`.
+At 1, 3 and 6 stages the client adds veins, arm plates and pulsing back limbs respectively. Only the tier
+is replicated to observers. Suppression and serum loss leave the anatomy in place. Predatory Metamorphosis replaces
+these layers until it ends. Examine the host at close range for a description.
+
+`WGChimeraAppearanceSystem` tints existing CC BY-SA 3.0 markings by gravastardragon
+([head](../../../Resources/Textures/_HL/Mobs/Customization/Synth/Orchids/head.rsi/meta.json),
+[chest](../../../Resources/Textures/_HL/Mobs/Customization/Synth/Orchids/chest.rsi/meta.json))
+and from Meridian Rift ([arms](../../../Resources/Textures/_WG/MeridianMarkings/body_arms.rsi/meta.json),
+[back](../../../Resources/Textures/_WG/MeridianMarkings/wings.rsi/meta.json)).
+
+## Predatory Metamorphosis
+
+Each activation costs 10u and needs serum left over. For 12 seconds the host keeps its melee weapon and can
+pounce up to five tiles every four seconds. The stronger of adrenaline and the hunt's 25/35/45% sprint bonus applies.
+Guns cannot fire during the molt. Losing consciousness, suppression, cryosleep, removal or serum depletion ends
+it early. The 90 second cooldown stays on the action. `RefreshMolt` grants and removes the temporary Pounce action.
+
+Arm Blade works during the hunt. Growing the blade costs 1u and keeping it out costs 1u every 15 seconds,
+billed once per second in addition to DNA upkeep. The HUD includes the extra 240u/h even in the off hand.
+Toggle the action again or press Drop with the blade selected to retract it.
+
 ## Targeted powers
 
-These six actions also spend serum per cast. Select a hotbar action and click a visible point or a
+These actions also spend serum per cast. Select a hotbar action and click a visible point or a
 creature within range. A rejected target or insufficient serum leaves the reserve and cooldown intact.
 Stage values below run from I to III.
 
@@ -83,6 +109,9 @@ Stage values below run from I to III.
 | Corrosive secretion | Place acid within 6 tiles. Everyone in its 1.5-tile radius moves at half speed and takes 8/12/16 caustic damage per second for 4s. | 2u | 18s |
 | Amber shroud | Cast within 7 tiles. A 3-tile radius protects all occupants from shots for 6/9/12s. | 4u | 40s |
 | Blood boil | Cast within 6 tiles. Other blood-bearing creatures in a 2-tile radius take 3/4/5 heat per second for 6s. | 4u | 35s |
+| Tendon rupture | Mark an open floor tile within 6 tiles on the same grid. After 1.5s, everyone within 1.5 tiles except the caster takes 20/30/40 piercing damage. Walls block the strike. | 4u | 25s |
+| Blinding Bile | Fire a glob up to 6 tiles. Eye protection reduces its 1/1.5/2s of temporary blindness. | 3u | 20s |
+| Disorienting Shriek | Give exposed listeners within 4 tiles tunnel vision and a stutter for 2/3/4s. Earmuffs block it. | 5u | 35s |
 
 If both barbs connect every volley, Spine glands deal 100/112.5/125 raw damage per second before
 armor. The first and last stages match the Mk58 and AKM with their default ammunition, excluding
@@ -161,6 +190,8 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
 - [`Content.Shared/_WG/BioAugments/WGBioMovementSystem.cs`](../../../Content.Shared/_WG/BioAugments/WGBioMovementSystem.cs)
 - [`Content.Shared/_WG/BioAugments/WGBioOrder.cs`](../../../Content.Shared/_WG/BioAugments/WGBioOrder.cs)
 - [`Content.Shared/_WG/BioAugments/WGBioSwarmSystem.cs`](../../../Content.Shared/_WG/BioAugments/WGBioSwarmSystem.cs)
+- [`Content.Shared/_WG/BioAugments/WGChimeraAppearanceComponent.cs`](../../../Content.Shared/_WG/BioAugments/WGChimeraAppearanceComponent.cs)
+- [`Content.Shared/_WG/BioAugments/WGChimeraMoltSystem.cs`](../../../Content.Shared/_WG/BioAugments/WGChimeraMoltSystem.cs)
 
 ### Client
 
@@ -168,6 +199,8 @@ mono Vorbis cues. Art and sound direction by Happyowl93. The original art and so
 - [`Content.Client/_WG/BioAugments/WGBioOverlay.cs`](../../../Content.Client/_WG/BioAugments/WGBioOverlay.cs)
 - [`Content.Client/_WG/BioAugments/WGBioScanList.cs`](../../../Content.Client/_WG/BioAugments/WGBioScanList.cs)
 - [`Content.Client/_WG/BioAugments/WGChemicalWithdrawal.cs`](../../../Content.Client/_WG/BioAugments/WGChemicalWithdrawal.cs)
+- [`Content.Client/_WG/BioAugments/WGChimeraAppearanceSystem.cs`](../../../Content.Client/_WG/BioAugments/WGChimeraAppearanceSystem.cs)
+- [`Content.Client/_WG/BioAugments/WGChimeraMoltVisualsSystem.cs`](../../../Content.Client/_WG/BioAugments/WGChimeraMoltVisualsSystem.cs)
 
 ### Integration tests
 

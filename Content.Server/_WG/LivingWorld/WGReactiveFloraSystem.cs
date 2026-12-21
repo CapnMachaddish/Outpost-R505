@@ -468,8 +468,11 @@ public sealed partial class WGReactiveFloraSystem : EntitySystem
     }
 
     /// <summary>Starts an Explode plant swelling.</summary>
-    private void Arm(Entity<WGReactiveFloraComponent> ent)
+    public void Arm(Entity<WGReactiveFloraComponent> ent)
     {
+        if (ent.Comp.Behaviour != WGReactiveFloraBehaviour.Explode || ent.Comp.State != WGReactiveFloraState.Idle)
+            return;
+
         SetState(ent, WGReactiveFloraState.Armed);
         ent.Comp.StateEnd = _timing.CurTime + ent.Comp.ArmDelay;
         _audio.PlayPvs(ent.Comp.ArmSound, ent);

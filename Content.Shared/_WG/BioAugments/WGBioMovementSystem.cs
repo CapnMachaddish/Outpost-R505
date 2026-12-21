@@ -21,6 +21,9 @@ public sealed class WGBioMovementSystem : EntitySystem
         else if (CompOrNull<PullerComponent>(ent)?.Pulling != null)
             factor *= 1f + ent.Comp.Muscle * 0.017f;
 
-        args.ModifySpeed(factor, factor * (1f + ent.Comp.Muscle * 0.05f + ent.Comp.Surge * 0.1f));
+        var burst = ent.Comp.Surge * 0.1f;
+        if (TryComp<WGChimeraMoltComponent>(ent, out var hunt))
+            burst = Math.Max(burst, 0.15f + 0.1f * hunt.Stage);
+        args.ModifySpeed(factor, factor * (1f + ent.Comp.Muscle * 0.05f + burst));
     }
 }

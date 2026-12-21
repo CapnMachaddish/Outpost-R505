@@ -5326,3 +5326,18 @@ WGCrateBiomassSolution: WGCrateStemCellSerum
 # 2026-12-17
 WeaponEnergyShotgunOverseer: WeaponEnergyShotgunDignity
 # WOLFGATE END
+
+# WOLFGATE(Carcinoma) START: retire the Avatar nucleus now that the crest is its only trophy
+WGAvatarNucleus: null
+# WOLFGATE END
+
+# WOLFGATE(Carcinoma) START: replace the recoil and vault actions and retire their temporary effects
+WGActionVisceralRecoil: WGActionChimeraArmBlade
+WGActionMarrowVault: WGActionChimeraSnatch
+WGActionMarrowVaultII: WGActionChimeraSnatchII
+WGActionMarrowVaultIII: WGActionChimeraSnatchIII
+WGBioCastRecoil: null
+WGBioCastVault: null
+WGChimeraShockwave: null
+WGChimeraAnchor: null
+# WOLFGATE END

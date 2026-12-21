@@ -211,7 +211,7 @@ public sealed class NumobPatternTest
             await server.WaitAssertion(() =>
             {
                 NumobTestKit.FillAir(pair, map);
-                dragon = em.SpawnAttachedTo("WGPatternDragon", NumobTestKit.Tile(map, 3, 3));
+                dragon = NumobTestKit.Mob(em, "WGPatternDragon", NumobTestKit.Tile(map, 3, 3), awake: true);
                 // A short hold cannot end the recovery window before the real wind-up.
                 foreach (var ability in em.GetComponent<FaunaAbilitiesComponent>(dragon).Abilities)
                     ability.Hold = TimeSpan.Zero;
@@ -219,11 +219,10 @@ public sealed class NumobPatternTest
                 NumobTestKit.Freeze(em, timing, dragon, visitor);
                 em.GetComponent<MobSensesComponent>(dragon).AlertLevel = MobAlertLevel.Engaged;
                 Assert.That(em.GetComponent<NumobComponent>(dragon).ActiveTraits.Any(t => t.Id == "WGScriptedAbilities"));
+                Assert.That(em.System<MobPatternSystem>().Tick(dragon, visitor, false), Is.EqualTo(HTNOperatorStatus.Continuing));
             });
 
             var state = em.GetComponent<MobPatternComponent>(dragon);
-            for (var i = 0; i < 80 && state.Target == null; i++)
-                await server.WaitRunTicks(3);
 
             await server.WaitAssertion(() =>
             {
@@ -244,22 +243,26 @@ public sealed class NumobPatternTest
                 Assert.That(em.GetComponent<FaunaAbilitiesComponent>(dragon).HoldUntil, Is.EqualTo(TimeSpan.Zero));
                 Assert.That(em.GetComponent<FaunaProjectileBurstComponent>(dragon).FireAt, Is.Null);
                 Assert.That(state.Ready, Is.GreaterThan(timing.CurTime));
-                visitor = em.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 9, 3));
+                // Nine tiles allows only charge in the weighted second phase.
+                visitor = em.SpawnAttachedTo("MobHuman", NumobTestKit.Tile(map, 12, 3));
                 em.System<SharedTransformSystem>().SetCoordinates(dragon, NumobTestKit.Tile(map, 3, 3));
                 var hit = new DamageSpecifier { DamageDict = { ["Blunt"] = 450 } };
                 em.System<DamageableSystem>().TryChangeDamage(dragon, hit, ignoreResistances: true);
                 NumobTestKit.Freeze(em, timing, dragon, visitor);
                 em.GetComponent<MobSensesComponent>(dragon).AlertLevel = MobAlertLevel.Engaged;
                 Assert.That(em.System<MobPatternSystem>().Phase((dragon, state)), Is.EqualTo(1));
+                Assert.That(em.System<MobPatternSystem>().Tick(dragon, visitor, false), Is.EqualTo(HTNOperatorStatus.Continuing));
                 Assert.That(state.Phase, Is.Zero);
+                Assert.That(em.GetComponent<FaunaChargeComponent>(dragon).PendingTarget, Is.Null);
             });
             var recovery = state.Ready;
-            for (var i = 0; i < 80 && state.Phase == 0; i++)
+            for (var i = 0; i < 80 && timing.CurTime < recovery; i++)
                 await server.WaitRunTicks(3);
 
             await server.WaitAssertion(() =>
             {
                 Assert.That(timing.CurTime, Is.GreaterThanOrEqualTo(recovery));
+                Assert.That(em.System<MobPatternSystem>().Tick(dragon, visitor, false), Is.EqualTo(HTNOperatorStatus.Continuing));
                 Assert.That(state.Phase, Is.EqualTo(1));
                 Assert.That(state.Target, Is.EqualTo(visitor));
                 Assert.That(em.GetComponent<FaunaChargeComponent>(dragon).PendingTarget, Is.EqualTo(visitor));

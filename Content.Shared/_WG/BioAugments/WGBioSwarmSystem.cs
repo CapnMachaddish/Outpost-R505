@@ -43,7 +43,17 @@ public sealed partial class WGBioSwarmSystem : EntitySystem
 
     private void OnShoot(Entity<GunComponent> ent, ref AttemptShootEvent args)
     {
-        if (args.Cancelled || !Covered(args.User))
+        if (args.Cancelled)
+            return;
+
+        if (HasComp<WGChimeraMoltComponent>(args.User))
+        {
+            args.Cancelled = true;
+            args.Message = Loc.GetString("wg-chimera-molt-gun");
+            return;
+        }
+
+        if (!Covered(args.User))
             return;
 
         args.Cancelled = true;

@@ -12,6 +12,7 @@ public enum WgMusicPauseReason : byte
     SoundtrackMute = 1 << 1,
     CombatMusicPreview = 1 << 2,
     CodaSong = 1 << 3,
+    Avatar = 1 << 4,
 }
 
 /// <summary>
@@ -34,6 +35,9 @@ public sealed partial class ContentAudioSystem
         _wgMusicPauseReasons |= reason;
         EnforceMusicPauseWolfgate();
     }
+
+    /// <summary>Other music holds, including an explicit mute, take precedence over the Avatar.</summary>
+    public bool WgAvatarSilenced => (_wgMusicPauseReasons & ~WgMusicPauseReason.Avatar) != 0;
 
     /// <summary>Whether something other than the Coda's song is holding music paused, such as an internet sound or the
     /// soundtrack mute; the song falls silent with it.</summary>

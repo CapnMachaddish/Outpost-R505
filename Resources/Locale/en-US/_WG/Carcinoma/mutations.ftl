@@ -1,0 +1,80 @@
+wg-bio-xenonid-group = Xenonid mutations
+wg-chimera-group = Chimera mutations
+wg-chimera-ichor = Progenitor ichor
+wg-chimera-install = Acquire for { $fee } thalers + { $ichor }u ichor ({ $rate } serum/h)
+wg-chimera-upgrade = Evolve for { $ichor }u ichor ({ $rate } serum/h)
+wg-chimera-mantle = Arm Blade
+wg-chimera-mantle-desc = Grow a blade in your empty active hand for 1u of serum. It consumes 1u every 15s until you toggle it off, press Drop or run dry. Deals 52/54/56 base slash damage. Switch to Skewer to pierce armor at longer reach.
+wg-chimera-skewer = Skewer
+wg-chimera-skewer-desc = Extend the bone into a narrow spike. Reach 60% farther and pierce 25% of armor. Deals less damage and is easier to guard or beat in a clash.
+ent-WGActionChimeraArmBlade = { wg-chimera-mantle }
+    .desc = { wg-chimera-mantle-desc }
+ent-WGChimeraArmBlade = chimera arm blade
+    .desc = Red cords bind the hooked blade to the forearm. A second length of bone lies folded beneath the edge.
+wg-chimera-blade-low = You need more than 1u of serum to grow a blade.
+wg-chimera-empty-hand = Empty your active hand first.
+
+wg-chimera-marrow = Tendon Snatch
+wg-chimera-marrow-desc = Hook the gun or melee weapon in someone's active hand. After half a second it snaps into your empty active hand. Switching weapons or breaking line of sight breaks the grip. Range 4/5/6 tiles. Costs 3u of serum. Recharges in 18s.
+ent-WGActionChimeraSnatch = { wg-chimera-marrow }
+    .desc = { wg-chimera-marrow-desc }
+ent-WGActionChimeraSnatchII = { wg-chimera-marrow }
+    .desc = { wg-chimera-marrow-desc }
+ent-WGActionChimeraSnatchIII = { wg-chimera-marrow }
+    .desc = { wg-chimera-marrow-desc }
+ent-WGChimeraTendonHook = barbed tendon
+wg-chimera-snatch-low = You need more than 3u of serum to extend the tendon.
+wg-chimera-no-weapon = There's no loose weapon to hook.
+wg-chimera-snagged = A tendon catches your weapon! Switch hands!
+wg-chimera-snatch-missed = Your tendon slips free.
+wg-chimera-snatch-hit = You wrench { THE($weapon) } away!
+
+wg-chimera-carapace = Rib Rampart
+wg-chimera-carapace-desc = Grow a breakable wall of ribs up to three tiles wide for 4/6/8 seconds. Blocks movement and gunfire. Range 5 tiles. Costs 6u of serum. Recharges in 40s.
+wg-chimera-rampart-blocked = Pick a clear patch of floor in sight.
+ent-WGActionRibRampart = { wg-chimera-carapace }
+    .desc = { wg-chimera-carapace-desc }
+ent-WGBioCastRampart = { wg-chimera-carapace }
+ent-WGChimeraRibs = rib rampart
+    .desc = Interlocking ribs sprout from a knot of muscle. Break them or wait for the flesh to give way.
+ent-WGChimeraRibBreak = splintering ribs
+
+wg-chimera-rupture = Tendon rupture
+wg-chimera-rupture-desc = Mark a floor tile up to 6 tiles away. After 1.5s, tendons deal 20/30/40 piercing damage to everyone but you within 1.5 tiles, including allies. Costs 4u of serum. Recharges in 25s.
+wg-chimera-rupture-floor = Pick an open floor tile on the same grid.
+ent-WGActionChimeraRupture = { wg-chimera-rupture }
+    .desc = { wg-chimera-rupture-desc }
+ent-WGBioCastRupture = { wg-chimera-rupture }
+ent-WGChimeraRuptureWarning = bulging tendons
+    .desc = The floor is about to split open!
+ent-WGChimeraRuptureStrike = ruptured tendons
+
+wg-chimera-bile = Blinding Bile
+wg-chimera-bile-desc = Spit a glob up to 6 tiles. A direct hit blinds for 1/1.5/2 seconds. Eye protection shortens the effect. Costs 3u of serum. Recharges in 20s.
+wg-chimera-bile-hit = Sticky bile seals your eyes shut!
+ent-WGActionChimeraBile = { wg-chimera-bile }
+    .desc = { wg-chimera-bile-desc }
+ent-WGChimeraBileGlob = glob of bile
+ent-WGChimeraBileSplash = clinging bile
+
+wg-chimera-shriek = Disorienting Shriek
+wg-chimera-shriek-desc = Give nearby listeners tunnel vision and a stutter for 2/3/4 seconds. Affects allies within 4 tiles too. Walls and earmuffs block the shriek. Costs 5u of serum. Recharges in 35s.
+ent-WGActionChimeraShriek = { wg-chimera-shriek }
+    .desc = { wg-chimera-shriek-desc }
+ent-WGBioCastShriek = piercing shriek
+
+wg-chimera-molt = Predatory Metamorphosis
+wg-chimera-molt-desc = Take hunting form for 12s. Sprint 25/35/45% faster and pounce up to 5 tiles every 4s. You keep your melee weapon but cannot fire guns. Costs 10u of serum and ends if you run dry. Recharges in 90s.
+wg-chimera-molt-low = You need more than 10u of serum to sustain the molt.
+wg-chimera-molt-start = Your legs coil beneath you. You can pounce!
+wg-chimera-molt-end = Your legs settle back into place.
+wg-chimera-molt-gun = You can't fire a gun in hunting form.
+ent-WGActionChimeraPounce = Pounce
+    .desc = Spring up to 5 tiles toward a clear landing spot. Recharges in 4s while in hunting form.
+ent-WGActionChimeraMolt = { wg-chimera-molt }
+    .desc = { wg-chimera-molt-desc }
+ent-WGBioCastMolt = { wg-chimera-molt }
+
+wg-chimera-veins = Dark red veins branch across their skin.
+wg-chimera-chitin = Jagged plates of chitin jut from their upper arms.
+wg-chimera-growths = Segmented limbs sprout from their back. The flesh between the plates pulses.

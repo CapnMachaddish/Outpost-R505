@@ -32,6 +32,13 @@ public sealed partial class WGBioHostComponent : Component
     public WGBioReserve Reserve = new();
     public int BleedRemainder;
     public readonly Dictionary<string, EntityUid> Actions = new();
+    /// <summary>Deadline of the live form, never part of saved DNA.</summary>
+    public TimeSpan MoltUntil;
+    /// <summary>Temporary action available only during the hunt.</summary>
+    public EntityUid? Pounce;
+    /// <summary>Living blade attached to a hand until retracted or starved.</summary>
+    public EntityUid? ArmBlade;
+    public TimeSpan NextBladeTick;
     public TimeSpan SurgeUntil;
     public EntityUid? SurgeVisual;
     public TimeSpan SenseUntil;
@@ -77,15 +84,24 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
         args.PushMarkup(Loc.GetString(MutationRemark(ent.Comp.Reserve)));
+        if (TryComp<WGChimeraAppearanceComponent>(ent, out var appearance))
+        {
+            args.PushMarkup(Loc.GetString(appearance.Tier switch
+            {
+                1 => "wg-chimera-veins",
+                2 => "wg-chimera-chitin",
+                _ => "wg-chimera-growths",
+            }));
+        }
         if (ent.Comp.Reserve is { Fuel: 0, DormantTicks: 0 })
             args.PushMarkup(Loc.GetString("wg-bio-symptoms"));
     }
 
     private static readonly string Goo = WGBankedChemical.BlackGoo.Reagent;
 
-    private static bool Pure(Solution solution) =>
-        solution.Volume > 0 && solution.Volume == solution.GetTotalPrototypeQuantity(Goo)
-        && solution.GetPurity(Goo) >= Solution.StandardPurityThreshold;
+    private static bool Pure(Solution solution, WGBankedChemical chemical) =>
+        solution.Volume > 0 && solution.Volume == solution.GetTotalPrototypeQuantity(chemical.Reagent)
+        && solution.GetPurity(chemical.Reagent) >= Solution.StandardPurityThreshold;
 
     /// <summary>Describe cumulative genetic changes without revealing individual powers to an examiner.</summary>
     internal static string MutationRemark(WGBioReserve state) => state.Stages.Values.Sum() switch
@@ -96,7 +112,7 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         _ => "wg-bio-remark-extreme",
     };
 
-    /// <summary>Deposit whole units of unmixed goo and leave excess in the vessel.</summary>
+    /// <summary>Deposit whole units of a single banked reagent and leave excess in the vessel.</summary>
     private void OnDeposit(Entity<SolutionContainerManagerComponent> ent, ref BeforeRangedInteractEvent args)
     {
         if (args.Handled || !args.CanReach || args.Target is not { } target
@@ -108,12 +124,13 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
             && !(TryComp<InjectorComponent>(ent, out var syringe)
                  && _solutions.TryGetSolution(ent.Owner, syringe.SolutionName, out source, out solution)))
             return;
-        if (solution.GetTotalPrototypeQuantity(Goo) <= 0)
+        var chemical = WGBankedChemical.All.FirstOrDefault(c => solution.GetTotalPrototypeQuantity(c.Reagent) > 0);
+        if (chemical == null)
             return;
 
         args.Handled = true;
         var amount = solution.Volume.Int();
-        if (amount < 1 || !Pure(solution))
+        if (amount < 1 || !Pure(solution, chemical))
         {
             _popup.PopupEntity(Loc.GetString("wg-bio-deposit-impure"), target, args.User);
             return;
@@ -125,43 +142,46 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
             return;
         }
 
-        var accepted = Math.Min(amount, WGBioOrder.BankCapacity - account.Profile.BankedGoo);
+        var accepted = Math.Min(amount, WGBioOrder.BankCapacity - chemical.Balance(account.Profile));
         if (accepted == 0)
         {
-            _popup.PopupEntity(Loc.GetString("wg-bio-bank-full", ("cap", WGBioOrder.BankCapacity)), target, args.User);
+            _popup.PopupEntity(Loc.GetString("wg-bio-bank-full", ("chemical", Loc.GetString(chemical.Name)), ("cap", WGBioOrder.BankCapacity)), target, args.User);
             return;
         }
 
-        _ = DepositGoo(source.Value, accepted, args.User, target, account);
+        _ = DepositChemical(source.Value, chemical, accepted, args.User, target, account);
     }
 
     /// <summary>Hold the actual solution during the write so it cannot be spent twice.</summary>
-    internal async Task<bool> DepositGoo(Entity<SolutionComponent> source, int amount, EntityUid user,
-        EntityUid atm, WGAugmentSystem.BioAccount account)
+    internal async Task<bool> DepositChemical(Entity<SolutionComponent> source, WGBankedChemical chemical,
+        int amount, EntityUid user, EntityUid atm, WGAugmentSystem.BioAccount account)
     {
+        if (amount <= 0 || amount > source.Comp.Solution.Volume || !Pure(source.Comp.Solution, chemical))
+            return false;
+
         var location = _transform.GetMapCoordinates(atm);
         var held = _solutions.SplitSolution(source, amount);
         var committed = false;
         try
         {
-            committed = await _hardware.ChangeChemicalBalance(account, WGBankedChemical.BlackGoo, amount);
+            committed = await _hardware.ChangeChemicalBalance(account, chemical, amount);
         }
         catch (Exception e)
         {
-            Log.Error($"Failed to bank goo for {account.Session.UserId}: {e}");
+            Log.Error($"Failed to bank {chemical.Reagent} for {account.Session.UserId}: {e}");
         }
 
         if (!committed)
         {
             // The original vessel may have been destroyed, refilled or contaminated meanwhile.
-            if (TerminatingOrDeleted(source.Owner) || source.Comp.Solution.Volume > 0 && !Pure(source.Comp.Solution)
+            if (TerminatingOrDeleted(source.Owner) || source.Comp.Solution.Volume > 0 && !Pure(source.Comp.Solution, chemical)
                 || !_solutions.TryAddSolution(source, held))
             {
                 while (held.Volume > 0)
                 {
                     var beaker = Spawn("Beaker", location);
                     if (!_solutions.TryGetDrainableSolution(beaker, out var container, out var liquid) || liquid.AvailableVolume <= 0)
-                        throw new InvalidOperationException("Goo refund requires a drainable beaker.");
+                        throw new InvalidOperationException("Chemical refund requires a drainable beaker.");
                     _solutions.TryAddSolution(container.Value, held.SplitSolution(liquid.AvailableVolume));
                 }
             }
@@ -174,7 +194,7 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         _hardware.RefreshChemicals(account);
         if (Exists(atm) && Exists(user))
             _popup.PopupEntity(Loc.GetString("wg-bio-deposited", ("amount", amount),
-                ("total", account.Profile.BankedGoo + amount), ("cap", WGBioOrder.BankCapacity)), atm, user);
+                ("chemical", Loc.GetString(chemical.Name)), ("total", chemical.Balance(account.Profile) + amount), ("cap", WGBioOrder.BankCapacity)), atm, user);
         return true;
     }
 
@@ -216,6 +236,9 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
         var host = EnsureComp<WGBioHostComponent>(uid);
         host.Reserve = state;
         host.BleedRemainder = 0;
+        QueueDel(host.ArmBlade);
+        host.ArmBlade = null;
+        host.MoltUntil = TimeSpan.Zero;
         host.SurgeUntil = TimeSpan.Zero;
         GrantAbilities(uid, host);
         host.NextTick = _time.CurTime + Interval;
@@ -229,7 +252,11 @@ public sealed partial class WGBioAugmentSystem : EntitySystem
 
     internal void SetSleeping(EntityUid uid, bool sleeping)
     {
-        if (TryComp<WGBioHostComponent>(uid, out var host))
-            host.Sleeping = sleeping;
+        if (!TryComp<WGBioHostComponent>(uid, out var host))
+            return;
+
+        host.Sleeping = sleeping;
+        if (sleeping && (host.MoltUntil != TimeSpan.Zero || host.ArmBlade != null))
+            Refresh(uid, host);
     }
 }

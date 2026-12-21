@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original pixel art authored with Codex in Aseprite. Palette references include Happyowl93's BioAugments, the SS1984 ribs and the Carcinoma heart.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "blade" },
+    { "name": "inhand-left", "directions": 4 },
+    { "name": "inhand-right", "directions": 4 },
+    { "name": "barb" },
+    { "name": "bite", "delays": [[0.08, 0.08, 0.1, 0.12, 0.12]] }
+  ]
+}

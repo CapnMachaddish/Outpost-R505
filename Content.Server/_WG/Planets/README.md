@@ -247,6 +247,13 @@ lift (CargoLoad, by dropping crates) adds its hint from the same set lift weighs
 cargo weight into lift and gravgen support. The flight panel shows a cargo row with the rigid set's load
 (`WGConsoleOrbitTargetComponent.CargoLoad`).
 
+`WGCarcinomaInfestationSystem` faces each tendril's roots over an exposed edge of the landed grid.
+The hooks and knot of sinew sit on the wall tile. One hook tears off at 20 damage and the anchor breaks at 40.
+The layered sprite in `Resources/Prototypes/_WG/Planets/infestation.yml` uses existing CC BY-SA 3.0 art from
+[Shiptest](../../../Resources/Textures/_WG/Fauna/Objects/Shiptest/mining.rsi/meta.json) (sinew),
+[EmoGarbage404 and Aleksh](../../../Resources/Textures/Mobs/Aliens/flesh.rsi/meta.json) (clamp),
+and [Sojourn Station](../../../Resources/Textures/_WG/Fauna/Objects/Sojourn/helldiver_tooth.rsi/meta.json) (hooks).
+
 Planet navmesh is built lazily where players and awake NPCs are, and freed again where nobody has been for
 `wg.pathfinding.evict_idle_seconds` (300; 0 keeps it all) by `PathfindingSystem.WGEvict.cs`. A sweep looks at 256 chunks
 a tick, one grid at a time, and keeps a chunk within the build range or a path's 640 m corridor of anyone, a chunk a
@@ -406,6 +413,7 @@ left dirty, and built again when someone comes near or a path is asked for acros
 - [`Content.Shared/_WG/Planets/SharedWeatherSystem.Planets.cs`](../../../Content.Shared/_WG/Planets/SharedWeatherSystem.Planets.cs)
 - [`Content.Shared/_WG/Planets/WGBiomeKeepComponent.cs`](../../../Content.Shared/_WG/Planets/WGBiomeKeepComponent.cs)
 - [`Content.Shared/_WG/Planets/WGBiomeNoiseCacheSystem.cs`](../../../Content.Shared/_WG/Planets/WGBiomeNoiseCacheSystem.cs)
+- [`Content.Shared/_WG/Planets/WGCarcinomaTendrilVisuals.cs`](../../../Content.Shared/_WG/Planets/WGCarcinomaTendrilVisuals.cs)
 - [`Content.Shared/_WG/Planets/WGConsoleOrbitTargetComponent.cs`](../../../Content.Shared/_WG/Planets/WGConsoleOrbitTargetComponent.cs)
 - [`Content.Shared/_WG/Planets/WGDetachedTerrainComponent.cs`](../../../Content.Shared/_WG/Planets/WGDetachedTerrainComponent.cs)
 - [`Content.Shared/_WG/Planets/WGMapLabelSystem.cs`](../../../Content.Shared/_WG/Planets/WGMapLabelSystem.cs)

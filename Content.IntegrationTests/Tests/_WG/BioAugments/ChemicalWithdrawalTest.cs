@@ -152,7 +152,9 @@ public sealed class ChemicalWithdrawalTest
     [TestCase("ComputerBankATM", 120, "LargeBeaker", "beaker")]
     [TestCase("ComputerWithdrawBankATM", 121, "MetalBarrelBlack", "tank")]
     [TestCase("ComputerBankATM", 1000, "MetalBarrelBlack", "tank")]
-    public async Task WithdrawFromAtm(string prototype, int amount, string vessel, string solution)
+    [TestCase("ComputerBankATM", 500, "MetalBarrelBlack", "tank", 1)]
+    [TestCase("ComputerWithdrawBankATM", 1, "LargeBeaker", "beaker", 1)]
+    public async Task WithdrawFromAtm(string prototype, int amount, string vessel, string solution, int rowIndex = 0)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
         var (server, client) = (pair.Server, pair.Client);
@@ -161,7 +163,8 @@ public sealed class ChemicalWithdrawalTest
         var prefs = server.ResolveDependency<IServerPreferencesManager>();
         var player = pair.Player!;
         var user = player.UserId;
-        var initial = HumanoidCharacterProfile.DefaultWithSpecies("Human").WithBioAugments("", 1000);
+        var chemical = WGBankedChemical.All[rowIndex];
+        var initial = chemical.WithBalance(HumanoidCharacterProfile.DefaultWithSpecies("Human"), 1000);
         HumanoidCharacterProfile Stored() => (HumanoidCharacterProfile) prefs.GetPreferences(user).Characters[0];
         Task save = Task.CompletedTask;
         await server.WaitPost(() => save = prefs.SetProfile(user, 0, initial));
@@ -189,7 +192,7 @@ public sealed class ChemicalWithdrawalTest
             Request("WGBlackGoo", -1);
             Request("WGBlackGoo", 1001);
             stale = prefs.TryChangeChemicalBalance(user, 0, Stored().WithName("Stale"), WGBankedChemical.BlackGoo, -1);
-            Assert.That(Stored().BankedGoo, Is.EqualTo(1000));
+            Assert.That(chemical.Balance(Stored()), Is.EqualTo(1000));
         });
         Assert.That(await stale, Is.False);
         await pair.RunTicksSync(10);
@@ -200,7 +203,9 @@ public sealed class ChemicalWithdrawalTest
             .FindControl<BoxContainer>("ChemicalReserves");
         await client.WaitAssertion(() =>
         {
-            var row = Reserves().Children.OfType<BoxContainer>().Single();
+            var rows = Reserves().Children.OfType<BoxContainer>().ToList();
+            Assert.That(rows, Has.Count.EqualTo(WGBankedChemical.All.Count));
+            var row = rows[rowIndex];
             var edit = row.Children.OfType<LineEdit>().Single();
             var button = row.Children.OfType<Button>().Single();
             edit.SetText("1001", true);
@@ -213,20 +218,22 @@ public sealed class ChemicalWithdrawalTest
         await pair.RunTicksSync(20);
         await server.WaitAssertion(() =>
         {
-            Assert.That(Stored().BankedGoo, Is.EqualTo(1000 - amount));
+            Assert.That(chemical.Balance(Stored()), Is.EqualTo(1000 - amount));
             var output = em.EntityQuery<MetaDataComponent>().Single(m => m.EntityPrototype?.ID == vessel).Owner;
             Assert.That(em.GetComponent<TransformComponent>(output).MapID, Is.EqualTo(map.MapId));
             Assert.That(em.GetComponent<StaticPriceComponent>(output).Price, Is.Zero);
             var solutions = server.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetSolution(output, solution, out _, out var liquid), Is.True);
             Assert.That(liquid!.Volume, Is.EqualTo(FixedPoint2.New(amount)));
-            Assert.That(liquid.GetTotalPrototypeQuantity("WGBlackGoo"), Is.EqualTo(liquid.Volume));
+            Assert.That(liquid.GetTotalPrototypeQuantity(chemical.Reagent), Is.EqualTo(liquid.Volume));
         });
         Label label = default!;
         await client.WaitAssertion(() =>
         {
-            label = Reserves().Children.OfType<Label>().Single();
-            var row = Reserves().Children.OfType<BoxContainer>().Single();
+            label = Reserves().Children.OfType<Label>().ElementAt(rowIndex);
+            var rows = Reserves().Children.OfType<BoxContainer>().ToList();
+            Assert.That(rows, Has.Count.EqualTo(WGBankedChemical.All.Count));
+            var row = rows[rowIndex];
             row.Children.OfType<LineEdit>().Single().SetText((1001 - amount).ToString(), true);
             Assert.That(row.Children.OfType<Button>().Single().Disabled, Is.True, "The balance must refresh after payout.");
         });

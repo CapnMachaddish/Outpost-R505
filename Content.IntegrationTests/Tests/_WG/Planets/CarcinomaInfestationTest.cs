@@ -94,8 +94,16 @@ public sealed class CarcinomaInfestationTest
             Assert.That(attempt.Reason, Does.Contain("tendril"));
             foreach (var tendril in state.Tendrils.ToArray())
             {
+                var transform = em.GetComponent<TransformComponent>(tendril);
+                var maps = server.System<SharedMapSystem>();
+                var grid = em.GetComponent<MapGridComponent>(hull);
+                var edge = maps.TileIndicesFor(hull, grid, transform.Coordinates);
+                var outward = transform.LocalRotation.GetCardinalDir().ToIntVec();
+                Assert.That(!maps.TryGetTileRef(hull, grid, edge + outward, out var tile) || tile.Tile.IsEmpty,
+                    "The tendril's roots point into the hull.");
+
                 var damage = new DamageSpecifier();
-                damage.DamageDict["Slash"] = 50;
+                damage.DamageDict["Slash"] = 40;
                 server.System<DamageableSystem>().TryChangeDamage(tendril, damage, ignoreResistances: true);
             }
         });

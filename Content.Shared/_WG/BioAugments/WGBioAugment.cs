@@ -20,6 +20,8 @@ public sealed partial class WGBioAugmentPrototype : IPrototype
     [DataField(required: true)] public SpriteSpecifier Icon = default!;
     /// <summary>Action per stage. The last entry also covers all further stages.</summary>
     [DataField] public EntProtoId[] Actions = Array.Empty<EntProtoId>();
+    /// <summary>Chimera stages cost progenitor ichor in place of black goo.</summary>
+    [DataField] public bool Chimera;
     [DataField] public int Fee = 25000;
     [DataField] public int[] Costs = { 30, 75, 150 };
     [DataField] public int[] Upkeep = { 5, 15, 40 };
@@ -193,3 +195,21 @@ public sealed partial class WGBioShroudEvent : WorldTargetActionEvent;
 
 /// <summary>Activate blood boil.</summary>
 public sealed partial class WGBioBoilEvent : WorldTargetActionEvent;
+
+/// <summary>Grow a blade in the active hand.</summary>
+public sealed partial class WGChimeraArmBladeEvent : InstantActionEvent;
+
+/// <summary>Snatch the weapon in a target's active hand.</summary>
+public sealed partial class WGChimeraSnatchEvent : EntityTargetActionEvent;
+
+/// <summary>Spit a glob that blinds the first creature it hits.</summary>
+public sealed partial class WGChimeraBileEvent : WorldTargetActionEvent;
+
+/// <summary>Disorient creatures within earshot.</summary>
+public sealed partial class WGChimeraShriekEvent : InstantActionEvent;
+
+/// <summary>Raise temporary cover across the targeted floor.</summary>
+public sealed partial class WGRibRampartEvent : WorldTargetActionEvent;
+
+/// <summary>Mark a floor tile for a delayed Chimera strike.</summary>
+public sealed partial class WGBioRuptureEvent : WorldTargetActionEvent;
