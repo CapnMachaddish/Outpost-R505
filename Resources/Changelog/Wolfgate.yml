@@ -13540,3 +13540,12 @@ Entries:
   id: 100826
   time: '2026-12-21T15:33:30.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1254
+- author: Happyowl93
+  changes:
+    - type: Add
+      message: >-
+        Added the 90 mm howitzer, a medium ballistic ship gun designed for
+        precise armor-piercing strikes with minimal collateral damage.
+  id: 100827
+  time: '2026-12-21T18:20:21.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1255
