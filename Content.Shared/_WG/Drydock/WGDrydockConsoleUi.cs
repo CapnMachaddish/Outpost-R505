@@ -183,6 +183,15 @@ public sealed class WGDrydockQuote
     /// <summary>The viewer's price for each refit line's next tier, by refit id.</summary>
     public Dictionary<string, int> RefitPrices = new();
 
+    /// <summary>The viewer's price for each tier a refit line can be bought to, by <see cref="RefitKey"/>.</summary>
+    public Dictionary<string, int> RefitTierPrices = new();
+
+    /// <summary>Key for one tier of a refit line in <see cref="RefitTierPrices"/>.</summary>
+    public static string RefitKey(string refit, int tier)
+    {
+        return $"{refit}#{tier}";
+    }
+
     /// <summary>The viewer's price to fit each module, by module id.</summary>
     public Dictionary<string, int> ModulePrices = new();
 }
@@ -258,6 +267,29 @@ public sealed class WGDrydockUpgradeEntry
 
     /// <summary>Parts the next refit takes from the parts silos in place of materials, by prototype.</summary>
     public Dictionary<string, int> NextParts = new();
+
+    /// <summary>Every tier the line can be bought to, from <see cref="NextTier"/> up; the first matches the next refit.</summary>
+    public List<WGDrydockRefitStep> Steps = new();
+}
+
+/// <summary>What buying a refit line straight to one tier costs.</summary>
+[Serializable, NetSerializable]
+public sealed class WGDrydockRefitStep
+{
+    /// <summary>Tier bought.</summary>
+    public int Tier;
+
+    /// <summary>Price, before any price rule.</summary>
+    public int Price;
+
+    /// <summary>What Anvilhold would charge in credits, on a console that charges materials.</summary>
+    public int AnvilholdPrice;
+
+    /// <summary>Bill when paying with materials.</summary>
+    public Dictionary<string, int> Materials = new();
+
+    /// <summary>Parts taken from the parts silos in place of materials, by prototype.</summary>
+    public Dictionary<string, int> Parts = new();
 }
 
 /// <summary>One ship module the console fits; its name, description and icon come from its prototype.</summary>
@@ -325,13 +357,16 @@ public sealed class WGDrydockToggleBerthLightsMessage : WGDrydockBerthMessage;
 public sealed class WGDrydockCancelBookingMessage : BoundUserInterfaceMessage;
 
 /// <summary>
-/// Starts or books the next tier of a refit line.
+/// Starts or books a refit line up to a tier, or fits a module.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class WGDrydockUpgradeMessage(string upgrade) : WGDrydockBerthMessage
+public sealed class WGDrydockUpgradeMessage(string upgrade, int tier = 0) : WGDrydockBerthMessage
 {
-    /// <summary>Refit prototype id.</summary>
+    /// <summary>Refit prototype id, or a module fitting key.</summary>
     public string Upgrade = upgrade;
+
+    /// <summary>Refit tier to buy; 0 is the next one.</summary>
+    public int Tier = tier;
 }
 
 /// <summary>

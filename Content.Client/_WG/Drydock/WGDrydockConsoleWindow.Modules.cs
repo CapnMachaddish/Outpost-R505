@@ -244,7 +244,7 @@ public sealed partial class WGDrydockConsoleWindow
             fitKey.Text = Loc.GetString(state.Booking ? "drydock-ui-modules-book" : "drydock-ui-modules-fit", ("slot", slot + 1));
             fitKey.Disabled = blocked || needsKit || (state.PaysWithMaterials && !Covers(entry.Materials, state.StoredMaterials));
             var key = WGShipModuleFitting.Key(slot, entry.Id);
-            fitKey.OnPressed += _ => OnUpgradePressed?.Invoke(key);
+            fitKey.OnPressed += _ => OnUpgradePressed?.Invoke(key, 0);
         }
 
         var details = Column(name, Row(icon, description), access, bill, fitKey);

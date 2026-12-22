@@ -63,7 +63,7 @@ public sealed class WGDrydockTerminalBoundUserInterface(EntityUid owner, Enum ui
         window.OnBreakPressed += () => SendMessage(new WGDrydockBreakMessage { Berth = console });
         window.OnCleanDriftPressed += () => SendMessage(new WGDrydockCleanDriftMessage { Berth = console });
         window.OnRecordPressed += () => SendMessage(new WGDrydockRecordMessage { Berth = console });
-        window.OnUpgradePressed += upgrade => SendMessage(new WGDrydockUpgradeMessage(upgrade) { Berth = console });
+        window.OnUpgradePressed += (upgrade, tier) => SendMessage(new WGDrydockUpgradeMessage(upgrade, tier) { Berth = console });
         window.OnBerthLightsPressed += () => SendMessage(new WGDrydockToggleBerthLightsMessage { Berth = console });
         window.OnModuleRemovePressed += slot => SendMessage(new WGDrydockRemoveModuleMessage(slot) { Berth = console });
         window.OnClose += () => _berths.Remove(console);

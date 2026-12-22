@@ -23,6 +23,7 @@ drydock-console-refit-started = Refit started on { $count } { $count ->
 drydock-console-unknown-refit = Unknown refit.
 drydock-console-no-parts = No parts to refit.
 drydock-console-refit-maxed = Fully refitted.
+drydock-console-refit-tier-unavailable = That mark can't be fitted.
 drydock-console-finished = Work complete on { $ship }.
 drydock-console-finished-skipped = Work complete on { $ship }. { $count } { $count ->
     [one] item

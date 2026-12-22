@@ -21,6 +21,9 @@ public sealed partial class WGDrydockBookingComponent : Component
     /// <summary>Upgrade to refit, or null for a repair.</summary>
     public string? Upgrade;
 
+    /// <summary>Refit tier booked; 0 is the next one.</summary>
+    public int Tier;
+
     /// <summary>Time the booking lapses.</summary>
     public TimeSpan Expires;
 

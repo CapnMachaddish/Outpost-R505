@@ -72,7 +72,7 @@ public sealed partial class WGDrydockSystem
 
     private void OnOperatorUpgrade(EntityUid uid, WGDrydockOperatorComponent comp, WGDrydockUpgradeMessage args)
     {
-        HandleBookingRequest(uid, comp, args.Actor, args.Upgrade);
+        HandleBookingRequest(uid, comp, args.Actor, args.Upgrade, args.Tier);
     }
 
     private void OnOperatorCancel(EntityUid uid, WGDrydockOperatorComponent comp, WGDrydockCancelBookingMessage args)
@@ -88,11 +88,11 @@ public sealed partial class WGDrydockSystem
     }
 
     /// <summary>Books a repair or refit for the caller's ship, then refreshes the caller's window.</summary>
-    private void HandleBookingRequest(EntityUid uid, WGDrydockOperatorComponent comp, EntityUid actor, string? upgrade)
+    private void HandleBookingRequest(EntityUid uid, WGDrydockOperatorComponent comp, EntityUid actor, string? upgrade, int tier = 0)
     {
         var (ship, helm) = ResolveCaller(comp, actor);
         if (ship is { } caller)
-            Book(uid, comp, caller, helm, actor, upgrade);
+            Book(uid, comp, caller, helm, actor, upgrade, tier);
 
         SendOperatorState(uid, ship, helm, actor);
     }
@@ -295,8 +295,12 @@ public sealed partial class WGDrydockSystem
         _ui.SetUiState(helm ?? op, WGDrydockConsoleUiKey.Key, BuildOperatorState(op, ship, actor));
     }
 
-    /// <summary>Books the work on the berth the ship would take, if it can pay and the work is still due.</summary>
-    public void Book(EntityUid op, WGDrydockOperatorComponent comp, EntityUid ship, EntityUid? helm, EntityUid actor, string? upgrade)
+    /// <summary>
+    /// Books the work on the berth the ship would take, if it can pay and the work is still due. A refit is bought up to
+    /// <paramref name="tier"/>, or its next tier at 0.
+    /// </summary>
+    public void Book(EntityUid op, WGDrydockOperatorComponent comp, EntityUid ship, EntityUid? helm, EntityUid actor, string? upgrade,
+        int tier = 0)
     {
         var eval = Evaluate(ship, GetBerths(op));
         if (eval.Chosen is not { } slot)
@@ -317,7 +321,7 @@ public sealed partial class WGDrydockSystem
             return;
         }
 
-        if (BuildWork(ship, slot.Comp, upgrade, out var items) is { } denial)
+        if (BuildWork(ship, slot.Comp, upgrade, out var items, tier) is { } denial)
         {
             Tell(actor, helm, denial);
             return;
@@ -344,6 +348,7 @@ public sealed partial class WGDrydockSystem
         booking.Operator = op;
         booking.Helm = helm;
         booking.Upgrade = upgrade;
+        booking.Tier = tier;
         booking.Expires = _timing.CurTime + TimeSpan.FromSeconds(comp.BookingTime);
         booking.StillSince = null;
 
@@ -504,9 +509,10 @@ public sealed partial class WGDrydockSystem
             var payer = booking.Payer;
             var helm = booking.Helm;
             var upgrade = booking.Upgrade;
+            var tier = booking.Tier;
             RemoveBooking(console, booking);
 
-            if (TryStartWork(console, comp, ship, payer, upgrade, booked: true))
+            if (TryStartWork(console, comp, ship, payer, upgrade, booked: true, tier: tier))
                 SayToHelm(helm, Loc.GetString("drydock-booking-starting", ("berth", BerthLabel(console, comp)), ("ship", Name(ship))));
         }
 
@@ -536,8 +542,11 @@ public sealed partial class WGDrydockSystem
         }
     }
 
-    /// <summary>Lists the work for a repair (null upgrade), one refit tier or a module fitting, or the reason it can't be sold.</summary>
-    private string? BuildWork(EntityUid ship, WGDrydockConsoleComponent comp, string? upgrade, out List<WGDrydockWorkItem> items)
+    /// <summary>
+    /// Lists the work for a repair (null upgrade), a refit up to a tier (the next at 0) or a module fitting, or the reason
+    /// it can't be sold.
+    /// </summary>
+    private string? BuildWork(EntityUid ship, WGDrydockConsoleComponent comp, string? upgrade, out List<WGDrydockWorkItem> items, int tier = 0)
     {
         if (upgrade == null)
         {
@@ -548,7 +557,7 @@ public sealed partial class WGDrydockSystem
         if (WGShipModuleFitting.TryParse(upgrade, out var slot, out var module))
             return BuildModuleWork(ship, comp, slot, module, out items);
 
-        return BuildRefitWork(ship, comp, upgrade, out items);
+        return BuildRefitWork(ship, comp, upgrade, tier, out items);
     }
 
     private static readonly ProtoId<WGTradeServicePrototype> DrydockService = "WGTradeServiceDrydock";
