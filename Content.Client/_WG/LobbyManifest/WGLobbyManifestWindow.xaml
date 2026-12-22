@@ -1,0 +1,16 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc 'wg-lobby-manifest-title'}"
+                      MinSize="500 420"
+                      SetSize="760 640">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+        <LineEdit Name="SearchBar" PlaceHolder="{Loc 'wg-lobby-manifest-search'}" HorizontalExpand="True" />
+        <Label Name="SummaryLabel" StyleClasses="LabelSubText" />
+        <ScrollContainer Name="Scroll" VerticalExpand="True" HScrollEnabled="False">
+            <BoxContainer Orientation="Vertical" Margin="0 0 6 0">
+                <Label Name="EmptyLabel" HorizontalAlignment="Center" Margin="0 24 0 0" Visible="False" />
+                <BoxContainer Name="Sections" Orientation="Vertical" SeparationOverride="4" />
+            </BoxContainer>
+        </ScrollContainer>
+    </BoxContainer>
+</controls:FancyWindow>
