@@ -13636,3 +13636,17 @@ Entries:
   id: 100833
   time: '2026-12-22T09:06:30.0000000+00:00'
   url: https://github.com/VanguardControl/Wolfgate/pull/1295
+- author: ImogenOC
+  changes:
+    - type: Add
+      message: >-
+        Half of the ore and sheets sold at a faction station go into a stock
+        that pays for ship vouchers printed there. Examine the station's
+        material silo to see it.
+    - type: Tweak
+      message: >-
+        You can't break a ship you got with a voucher. A faction's civilians and
+        high command can't break its ships either.
+  id: 100834
+  time: '2026-12-22T09:06:46.0000000+00:00'
+  url: https://github.com/VanguardControl/Wolfgate/pull/1298
