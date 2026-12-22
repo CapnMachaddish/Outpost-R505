@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 07/02/2026 15:26:14
-  entityCount: 279
+  entityCount: 278
 maps: []
 grids:
 - 1
@@ -862,43 +862,7 @@ entities:
       parent: 1
     - type: DeviceLinkSource
       linkedPorts:
-        6:
-        - - device-button-2
-          - Toggle
-        7:
-        - - device-button-2
-          - Toggle
-        18:
-        - - device-button-2
-          - Toggle
-        196:
-        - - device-button-2
-          - Toggle
-        195:
-        - - device-button-2
-          - Toggle
-        12:
-        - - device-button-2
-          - Toggle
-        15:
-        - - device-button-2
-          - Toggle
-        16:
-        - - device-button-2
-          - Toggle
-        19:
-        - - device-button-2
-          - Toggle
-        258:
-        - - device-button-1
-          - Trigger
         103:
-        - - device-button-2
-          - Toggle
-        272:
-        - - device-button-2
-          - Toggle
-        273:
         - - device-button-2
           - Toggle
     - type: ApcPowerReceiver
@@ -1579,32 +1543,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -0.5,-6.5
       parent: 1
-- proto: SignalTimerItem
-  entities:
-  - uid: 258
-    components:
-    - type: Transform
-      anchored: True
-      rot: 3.141592653589793 rad
-      pos: 0.5,-5.5
-      parent: 1
-    - type: SignalTimer
-      delay: 10
-    - type: DeviceLinkSource
-      linkedPorts:
-        7:
-        - - Timer
-          - Toggle
-        - - Start
-          - Toggle
-        6:
-        - - Start
-          - Toggle
-        - - Timer
-          - Toggle
-    - type: Physics
-      canCollide: False
-      bodyType: Static
 - proto: SMESAdvanced
   entities:
   - uid: 98

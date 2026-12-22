@@ -97,6 +97,7 @@ public sealed partial class WGOrbitEntrySystem : EntitySystem
         var busy = false;
         var liftoffAvailable = false;
         var liftoffActive = false;
+        var steadyLift = false;
         var liftRatio = 0f;
         var cargoLoad = 0f;
         var atmospherePower = 0f;
@@ -153,7 +154,10 @@ public sealed partial class WGOrbitEntrySystem : EntitySystem
             }
 
             if (liftoffAvailable && !liftoffActive)
+            {
                 hold = _zLevels.WgLiftoffHold(grid);
+                steadyLift = _zLevels.WgHasSteadyLift(grid);
+            }
         }
 
         var unsanctioned = TryGetEntity(planet, out var planetUid)
@@ -175,6 +179,7 @@ public sealed partial class WGOrbitEntrySystem : EntitySystem
             && comp.Busy == busy
             && comp.LiftoffAvailable == liftoffAvailable
             && comp.LiftoffActive == liftoffActive
+            && comp.SteadyLift == steadyLift
             && MathF.Abs(comp.AtmospherePowerDemand - atmospherePower) < 1f
             && comp.AtmospherePowerDeficit == powerDeficit
             && MathF.Abs(comp.AtmospherePowerShortfall - powerShortfall) < 1f
@@ -197,6 +202,7 @@ public sealed partial class WGOrbitEntrySystem : EntitySystem
         comp.LiftoffAvailable = liftoffAvailable;
         comp.LiftoffActive = liftoffActive;
         comp.LiftRatio = liftRatio;
+        comp.SteadyLift = steadyLift;
         comp.CargoLoad = cargoLoad;
         comp.AtmospherePowerDemand = atmospherePower;
         comp.AtmospherePowerDeficit = powerDeficit;

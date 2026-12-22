@@ -279,11 +279,11 @@ public sealed class AtmosphereThrusterTest
             Assert.That(ordinaryForce, Is.GreaterThan(0f));
             Assert.That(zLevels.WgGetLandingThrust(hull), Is.EqualTo(4f * ordinaryForce / Gravity + 100f).Within(0.01f));
 
-            em.EventBus.RaiseLocalEvent(ordinary[0], new ActivateInWorldEvent(ordinary[0], ordinary[0], true));
+            server.System<ThrusterSystem>().WgSetThrusterEnabled(ordinary[0], false);
             Assert.That(em.GetComponent<ThrusterComponent>(ordinary[0]).Enabled, Is.False);
             Assert.That(zLevels.WgGetLandingThrust(hull), Is.EqualTo(3f * ordinaryForce / Gravity + 100f).Within(0.01f));
 
-            em.EventBus.RaiseLocalEvent(converted[0], new ActivateInWorldEvent(converted[0], converted[0], true));
+            server.System<ThrusterSystem>().WgSetThrusterEnabled(converted[0], false);
             Assert.That(em.GetComponent<ThrusterComponent>(converted[0]).Enabled, Is.False);
             Assert.That(zLevels.WgGetLandingThrust(hull), Is.EqualTo(3f * ordinaryForce / Gravity + 50f).Within(0.01f));
 
@@ -490,7 +490,7 @@ public sealed class AtmosphereThrusterTest
             Assert.That(demand, Is.EqualTo(expected).Within(0.01f));
             Assert.That(deficit, Is.True, "Conversion removes the multiplier, not the need for a power network.");
 
-            em.EventBus.RaiseLocalEvent(converted, new ActivateInWorldEvent(converted, converted, true));
+            server.System<ThrusterSystem>().WgSetThrusterEnabled(converted, false);
             zLevels.WgGetAtmospherePower(hull, out demand, out deficit);
             Assert.That(demand, Is.EqualTo(ThrusterSystem.WgAtmospherePowerMultiplier * ordinaryLoad).Within(0.01f));
             Assert.That(deficit, Is.False, "A disabled engine contributes neither demand nor a deficit.");

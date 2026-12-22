@@ -94,7 +94,7 @@ public sealed class CrashReattachTest
             foreach (var uid in wreck.SwitchedOff)
             {
                 if (em.TryGetComponent<ThrusterComponent>(uid, out var thruster) && !thruster.Enabled)
-                    em.EventBus.RaiseLocalEvent(uid, new ActivateInWorldEvent(uid, uid, true));
+                    server.System<ThrusterSystem>().WgSetThrusterEnabled(uid, true);
             }
         });
         await server.WaitRunTicks(pair.SecondsToTicks(2f));
@@ -240,7 +240,7 @@ public sealed class CrashReattachTest
             {
                 if (em.TryGetComponent<ThrusterComponent>(uid, out var thruster) && thruster.Type == ThrusterType.Linear && thruster.Enabled)
                 {
-                    em.EventBus.RaiseLocalEvent(uid, new ActivateInWorldEvent(uid, uid, true));
+                    server.System<ThrusterSystem>().WgSetThrusterEnabled(uid, false);
                     switchedOff.Add(uid);
                 }
             }

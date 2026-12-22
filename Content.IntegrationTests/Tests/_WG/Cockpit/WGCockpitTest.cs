@@ -308,7 +308,7 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That(plots, Has.Length.GreaterThanOrEqualTo(5));
             Assert.That(plots.All(plot => plot.WgCockpitControls), Is.True,
                 "Navigation, hull, strategic, docking and access plots must share cockpit interactions.");
-            var pages = new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-systems", "wg-cockpit-alarms" };
+            var pages = new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-engines", "wg-cockpit-systems", "wg-cockpit-alarms" };
             foreach (var theme in new[] { WolfgateSkins.Retro.Id, WolfgateSkins.Futurist.Id })
             {
                 settings.SetCVar(WolfgateCVars.UiStyle, theme);
@@ -1148,7 +1148,7 @@ public sealed class WGCockpitTest : InteractionTest
             var settings = Client.ResolveDependency<IConfigurationManager>();
             window.UpdateShieldShuntSnapshot(new WGShipShieldShuntState(true, true, 0.76f, MathF.PI / 2f, 0.65f, MathF.PI / 2f));
             SyncHud(hud);
-            var pages =new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-systems", "wg-cockpit-alarms" };
+            var pages =new[] { "wg-cockpit-nav", "wg-cockpit-ship", "wg-cockpit-map", "wg-cockpit-dock", "wg-cockpit-access", "wg-cockpit-shield-page", "wg-cockpit-engines", "wg-cockpit-systems", "wg-cockpit-alarms" };
             var expand = Named<Button>(hud, "CockpitMfdExpand");
             foreach (var theme in new[] { WolfgateSkins.Retro.Id, WolfgateSkins.Futurist.Id })
             {
@@ -1278,7 +1278,7 @@ public sealed class WGCockpitTest : InteractionTest
             Assert.That((fresh.PanelsSwapped, fresh.MfdExpanded, fresh.MfdMaximised), Is.EqualTo((true, true, false)),
                 "A new cockpit opens in the arrangement the pilot last set.");
             Assert.That(Named<Control>(fresh, "CockpitMfdSelectors").Children.OfType<Button>().Where(button => button.Visible).Select(button => button.Pressed),
-                Is.EqualTo(new[] { false, false, true, false, false, false, false }),
+                Is.EqualTo(new[] { false, false, true, false, false, false, false, false }),
                 "A new cockpit opens on the MFD page the pilot last chose.");
         });
     }
@@ -2108,7 +2108,7 @@ public sealed class WGCockpitTest : InteractionTest
         Assert.That(Descendants(shields).OfType<Slider>().Single().Width, Is.GreaterThan(100),
             "The permanent shield power slider must remain usable.");
         var buttons = selectors.Children.OfType<Button>().Where(button => button.Visible).ToArray();
-        Assert.That(buttons, Has.Length.EqualTo(8));
+        Assert.That(buttons, Has.Length.EqualTo(9));
         foreach (var button in buttons)
         {
             Assert.That(button.GlobalPosition.X, Is.GreaterThanOrEqualTo(mfd.GlobalPosition.X));

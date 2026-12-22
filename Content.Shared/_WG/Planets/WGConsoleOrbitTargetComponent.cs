@@ -40,6 +40,10 @@ public sealed partial class WGConsoleOrbitTargetComponent : Component
     [DataField, AutoNetworkedField]
     public float LiftRatio;
 
+    /// <summary>True when a grounded hull has full lift without engines that rest and burst on an overloaded grid.</summary>
+    [DataField, AutoNetworkedField]
+    public bool SteadyLift;
+
     /// <summary>Cargo tonnes counted against lift across the hull's rigid set. Zero away from a planet.</summary>
     [DataField, AutoNetworkedField]
     public float CargoLoad;
@@ -60,7 +64,7 @@ public sealed partial class WGConsoleOrbitTargetComponent : Component
     [DataField, AutoNetworkedField]
     public bool Airborne;
 
-    /// <summary>Why a grounded hull can't lift off for reasons other than lift and power, or null when nothing holds it.</summary>
+    /// <summary>Why a grounded hull can't lift off for reasons other than lift, or null when nothing holds it.</summary>
     [DataField, AutoNetworkedField]
     public string? Hold;
 

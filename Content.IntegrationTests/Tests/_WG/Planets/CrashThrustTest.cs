@@ -5,7 +5,6 @@ using Content.Server._WG.Planets.Flight;
 using Content.Server._WG.Shuttles;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
-using Content.Shared.Interaction;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Shuttles.Components;
 using Robust.Shared.GameObjects;
@@ -100,7 +99,7 @@ public sealed class CrashThrustTest
         await server.WaitAssertion(() =>
         {
             Assert.That(em.GetComponent<ThrusterComponent>(engineUid).Firing, Is.True);
-            em.EventBus.RaiseLocalEvent(engineUid, new ActivateInWorldEvent(engineUid, engineUid, true));
+            server.System<ThrusterSystem>().WgSetThrusterEnabled(engineUid, false);
         });
         await server.WaitRunTicks(3);
         await server.WaitAssertion(() =>

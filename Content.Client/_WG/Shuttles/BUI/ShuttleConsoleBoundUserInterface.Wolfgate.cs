@@ -12,6 +12,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface
 
         _window.WgSetCockpitConsole(Owner); // WOLFGATE(Cockpit): bind fullscreen entry to this helm session.
         WgCockpitGunneryOpen(); // WOLFGATE(Cockpit): route the optional weapon bank through the helm.
+        WgEnginesOpen(); // WOLFGATE(ThrusterControl): the Engines page's switches
         _window.ShipStatusActiveChanged += (active, overlays) =>
             SendMessage(new ShipStatusRequestMessage(active, overlays, _window.WgHullOnly));
         _window.WgRequestShipStatus(force: true); // The window opens on the navigation page, whose fuel gauge needs the summary.
@@ -35,6 +36,7 @@ public sealed partial class ShuttleConsoleBoundUserInterface
         WgCockpitGunneryReceive(message); // WOLFGATE(Cockpit): refresh the linked weapon bank independently.
         WgShieldReceiveMessage(message); // WOLFGATE(ShipShields): update shield controls without refreshing navigation.
         WgHailReceiveMessage(message); // WOLFGATE(Hailing): ships in range and why a hail stopped
+        WgEnginesReceive(message); // WOLFGATE(ThrusterControl): the ship's engines
 
         // WOLFGATE(Cockpit): refresh the status lamp without changing the active MFD.
         if (message is Content.Shared._WG.Cockpit.WGCockpitAutopilotUpdateMessage autopilot)

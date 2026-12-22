@@ -1906,7 +1906,6 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Server/NPC/Systems/NPCUtilitySystem.cs`](../../NPC/Systems/NPCUtilitySystem.cs)
   - AI facehuggers pick hosts they can still infect
   - wild xenos leave nested hosts alone
-- [`Content.Server/Shuttles/Systems/ThrusterSystem.cs`](../../Shuttles/Systems/ThrusterSystem.cs): a xeno has complex interaction for its hive, not for a ship's controls
 - [`Content.Server/Weapons/Melee/MeleeWeaponSystem.cs`](../../Weapons/Melee/MeleeWeaponSystem.cs): a xeno's own fail chance and the held item's malus don't stack
 - [`Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs`](../../../Content.Shared/_CE/ZLevels/Core/EntitySystems/CESharedZLevelsSystem.Update.cs): preserve airborne leaps until the leap system lands them
 - [`Content.Shared/_EinsteinEngines/Silicon/DeadStartupButton/SharedDeadStartupButtonSystem.cs`](../../../Content.Shared/_EinsteinEngines/Silicon/DeadStartupButton/SharedDeadStartupButtonSystem.cs): xenonids can't switch a machine back on

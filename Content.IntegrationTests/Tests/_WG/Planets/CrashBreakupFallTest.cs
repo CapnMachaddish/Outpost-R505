@@ -6,8 +6,8 @@ using Content.IntegrationTests.Tests._WG.Caverns;
 using Content.Server._CE.ZLevels.Core;
 using Content.Server._WG.Planets.Flight;
 using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Shared._CE.ZLevels.Core.Components;
-using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Robust.Shared;
 using Robust.Shared.EntitySerialization.Systems;
@@ -63,7 +63,7 @@ public sealed class CrashBreakupFallTest
             foreach (var uid in Children(em, hull))
             {
                 if (em.TryGetComponent<ThrusterComponent>(uid, out var thruster) && thruster.Type == ThrusterType.Linear && thruster.Enabled)
-                    em.EventBus.RaiseLocalEvent(uid, new ActivateInWorldEvent(uid, uid, true));
+                    server.System<ThrusterSystem>().WgSetThrusterEnabled(uid, false);
             }
         });
         await server.WaitRunTicks(pair.SecondsToTicks(1f));

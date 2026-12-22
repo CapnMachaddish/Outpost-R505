@@ -53,7 +53,7 @@ The speed limiter lives on SYS; flight controls retain dampeners and orbit contr
 The radar's IFF, detailed IFF and docks toggles sit on the NAV scope's glass in its bottom row (`WGCockpitRadarKeys`),
 or in a row above the mode buttons when the scope is too narrow for both.
 The MFD holds navigation, hull overlays, strategic travel, docking, access, shield details and auxiliary
-systems, plus mining (AsteroidMining) on ships with mining lasers. A page that implements `IWGCockpitOptionalPage`
+systems, the ship's engines (ThrusterControl), plus mining (AsteroidMining) on ships with mining lasers. A page that implements `IWGCockpitOptionalPage`
 shows its selector only while it has something to show; if it goes away while open the MFD falls back to NAV and
 returns to it when it comes back, as it does when it was the saved page. Its header has three toggles. Swap trades places between the world view and the MFD: the MFD
 takes the large centre area and the world view the full-height column beside it, and nothing else moves.

@@ -2509,6 +2509,18 @@ unmarked:
   - path: Resources/Audio/_Mono/RadioStation/
     module: null
     reason: Nulb vinyl tracks (Monolith#4835) re-encoded to mono Vorbis q0 to cut download size.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/pillbox.yml
+    module: ThrusterControl
+    reason: The bridge switch that cut the thrusters is gone; the Engines page does that.
+  - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/takeaway.yml
+    module: ThrusterControl
+    reason: The bridge switch that cut the thrusters is gone; the Engines page does that.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/lancehead.yml
+    module: ThrusterControl
+    reason: The console's port buttons no longer link to its engines.
+  - path: Resources/SharedMaps/_Mono/Shuttles/VG/wolfsnake.yml
+    module: ThrusterControl
+    reason: The console's port buttons no longer link to its engines.
   - path: Resources/SharedMaps/_Mono/Shuttles/Civilian/guppy.yml
     module: Shipyard
     reason: Saved with its air filled in; the starter ship spawned as vacuum.

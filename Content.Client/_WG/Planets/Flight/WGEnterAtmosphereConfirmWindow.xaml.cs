@@ -7,7 +7,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._WG.Planets.Flight;
 
-/// <summary>Asks before atmospheric entry with insufficient lift or a prospective power deficit.</summary>
+/// <summary>Asks before atmospheric entry with insufficient lift.</summary>
 [GenerateTypedNameReferences]
 public sealed partial class WGEnterAtmosphereConfirmWindow : FancyWindow
 {
@@ -30,13 +30,12 @@ public sealed partial class WGEnterAtmosphereConfirmWindow : FancyWindow
         OnClose += () => _onConfirmed = null;
     }
 
-    /// <summary>Opens the window for one descent, showing prospective atmosphere lift and power risks.</summary>
+    /// <summary>Opens the window for one descent, showing prospective atmosphere lift and power demand.</summary>
     /// <param name="planet">The world below.</param>
     /// <param name="ratio">Lift over weight, as the server measured it.</param>
     /// <param name="powerDemand">Prospective atmosphere power demand in watts.</param>
-    /// <param name="powerDeficit">Whether atmosphere power demand exceeds available power.</param>
     /// <param name="onConfirmed">Runs only if the pilot presses through.</param>
-    public void Ask(string planet, float ratio, float powerDemand, bool powerDeficit, Action onConfirmed)
+    public void Ask(string planet, float ratio, float powerDemand, Action onConfirmed)
     {
         _onConfirmed = onConfirmed;
 
@@ -55,9 +54,6 @@ public sealed partial class WGEnterAtmosphereConfirmWindow : FancyWindow
                 ? "wg-flight-confirm-falling"
                 : "wg-flight-confirm-low-lift"));
         }
-
-        if (powerDeficit)
-            message.AddText("\n" + Loc.GetString("wg-flight-confirm-power-deficit"));
 
         WarningLabel.SetMessage(message);
 

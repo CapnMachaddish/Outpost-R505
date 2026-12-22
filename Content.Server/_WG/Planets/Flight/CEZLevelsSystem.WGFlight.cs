@@ -227,8 +227,8 @@ public sealed partial class CEZLevelsSystem
     }
 
     /// <summary>
-    /// True when vertical input on an orbit layer is handled here: descend drops into the atmosphere when lift and
-    /// power need no confirm, and is otherwise refused with the reason.
+    /// True when vertical input on an orbit layer is handled here: descend drops into the atmosphere when lift
+    /// needs no confirm, and is otherwise refused with the reason.
     /// </summary>
     // Climb is refused too: CE's climb falls back to the gap below when there is none above.
     private bool WgRefusesOrbitInput(EntityUid pilot, EntityUid console, EntityUid grid, float input)

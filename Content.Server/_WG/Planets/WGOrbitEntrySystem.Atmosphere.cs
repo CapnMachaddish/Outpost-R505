@@ -31,7 +31,7 @@ public sealed partial class WGOrbitEntrySystem
     // Levels/s; above CE's ExitTransitMaxSpeed (0.1) so the first settle check doesn't count it as landed.
     private const float AtmosphereEntrySeed = 0.15f;
 
-    /// <summary>Drops the console's hull out of orbit; low lift or power needs <paramref name="confirmed"/>.</summary>
+    /// <summary>Drops the console's hull out of orbit; low lift needs <paramref name="confirmed"/>.</summary>
     public bool TryEnterAtmosphere(EntityUid console, bool confirmed, [NotNullWhen(false)] out string? reason)
     {
         if (!TryGetHull(console, out var hull, out reason))
@@ -55,13 +55,6 @@ public sealed partial class WGOrbitEntrySystem
             RaiseLocalEvent(ref warning);
             if (warning.Hint is { } hint)
                 reason += " " + hint;
-            return false;
-        }
-
-        _zLevels.WgGetAtmospherePower(grid, out _, out var powerDeficit);
-        if (!confirmed && powerDeficit)
-        {
-            reason = Loc.GetString("wg-flight-power-warning");
             return false;
         }
 

@@ -31,6 +31,7 @@ public sealed partial class ShuttleConsoleWindow
             ("wg-cockpit-access", AccessContainer),
             ("wg-cockpit-shield-page", shieldDetails),
             ("wg-cockpit-mining", WgCockpitMiningPage(lease)),
+            ("wg-cockpit-engines", lease.Take(_wgEngines)),
             ("wg-cockpit-systems", systems),
             ("wg-cockpit-alarms", announcements),
         };

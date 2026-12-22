@@ -96,5 +96,5 @@
 
   * - Takeaway-class service shuttles are equipped with a power monitoring computer that can be used to appraise the ship's total power production and consumption. An unmodified Takeaway-class shuttle requires ~26.25 kW of power to remain operational.
   
-  \*\* - The bridge houses a thruster power switch that enables conservation of power. The thrusters will be disabled when the indicator strobe is on. In the event of external tampering, this switch can also be used to cycle and correct the thrusters. Take care to observe power draw at the power monitoring computer upon making changes. 
+  \*\* - The Engines page of the shuttle console switches the thrusters off to conserve power, and shows any that have lost power. Take care to observe power draw at the power monitoring computer upon making changes. 
 
