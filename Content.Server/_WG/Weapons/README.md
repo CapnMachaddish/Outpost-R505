@@ -37,11 +37,23 @@ sidearm group the vend's sidearms and knives.
 
 One-handed guns fire beside a raised shield: every pistol, revolver and SMG, ballistic or energy, and the energy gun.
 None of them needs both hands; an SMG with a two-handed grip fires without its bonus, since the shield has the other
-hand. Rifles, shotguns (sawn-off ones too), machine guns and launchers are still refused. A gun is exempt through
+hand. Rifles, shotguns (sawn-off ones too), machine guns and launchers are still refused, all but the one-handed "Dignity"
+energy shotgun, which fires wider there. A gun is exempt through
 `CanShootWithShield`, mostly from its base (`BaseWeaponPistol`, `BaseWeaponRevolver`, `BaseWeaponSubMachineGun`,
 `BaseWeaponBatterySmall`, `BaseWeaponPowerCellSmall`), so a new one-handed gun with another base needs its own;
 `enabled: false` takes the exemption back off a gun that inherits it, such as the HCLM, a light machine gun on the
 revolver base. Upstream exempted ballistic sidearms only. `ShieldSidearmTest` covers the rule.
+
+To let a gun fire beside a shield at a cost, add `WGShieldSpread` next to its `CanShootWithShield`. It works on any gun and
+applies only while the holder has a shield up (`WGShieldSpreadSystem.HasShieldUp`):
+
+    - type: CanShootWithShield
+    - type: WGShieldSpread
+      multiplier: 1.75 # the fan of a shell's pellets and the gun's own scatter, 1.5 by default
+      addedAim: 6      # degrees added to the arc a shot may stray in, for a gun too accurate for the multiplier to show
+
+Examining the gun shows the multiplier. The scatter goes through `WGGetAimSpreadEvent`, raised on the gun for each shot on
+the server and on the client that predicts it, so other systems can widen or tighten a shot without touching recoil.
 
 Impact blasts stay on the hull they hit. The projectile sweep holds each hit on the struck grid, and `QueueExplosion`
 keeps a grid-held entity in that grid's frame even off its tiles. Before, a shell detonating on a hull's outer face was
@@ -114,10 +126,13 @@ keeps the bolas (`CatcherAmmoTest`).
 ### Shared
 
 - [`Content.Shared/_WG/Weapons/Ranged/Components/WGLoaderAutoFeedComponent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Components/WGLoaderAutoFeedComponent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Components/WGShieldSpreadComponent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Components/WGShieldSpreadComponent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGAmmoCounterRefreshEvent.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGGetAimSpreadEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Events/WGPredictedShotsRefusedEvent.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.AmmoRefresh.cs)
 - [`Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/SharedGunSystem.Prediction.cs)
+- [`Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs`](../../../Content.Shared/_WG/Weapons/Ranged/Systems/WGShieldSpreadSystem.cs)
 
 ### Client
 
@@ -139,6 +154,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/RevolverStaleRoundTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SecondaryKeyGunTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSidearmTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Weapons/ShieldSpreadTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/ShieldSpreadTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SingleAmmoProviderTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/SpinningGridShotTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Weapons/WGGunPredictionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Weapons/WGGunPredictionTest.cs)
@@ -153,6 +169,10 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml`](../../../Resources/Prototypes/_WG/Weapons/Loadouts/gun.yml)
 - [`Resources/Prototypes/_WG/Weapons/ship_guns.yml`](../../../Resources/Prototypes/_WG/Weapons/ship_guns.yml)
 - [`Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml`](../../../Resources/Prototypes/_WG/Weapons/SoundCollections/impacts.yml)
+
+### Localization
+
+- [`Resources/Locale/en-US/_WG/Weapons/weapons.ftl`](../../../Resources/Locale/en-US/_WG/Weapons/weapons.ftl)
 
 ### Textures
 
@@ -342,6 +362,7 @@ keeps the bolas (`CatcherAmmoTest`).
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Battery/magfed_lasers.yml): no SMG needs both hands, so all of them fire beside a shield
 - [`Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml`](../../../Resources/Prototypes/_Goobstation/Entities/Objects/Weapons/Guns/Pistols/pistol.yml): this ballistic sidearm and its children (Hawk-4, Dragoon, registered copy) fire alongside a shield
 - [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Planet/flora.yml): material bullet impacts
+- [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml): the one-handed shotgun fires beside a raised shield, less accurately
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Battery/ui_energy_weapons.yml): a pistol fires beside a shield, whatever its base
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Projectiles/hitscan.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/Projectiles/hitscan.yml): was 25; the pulse rifle hits a little harder
 - [`Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/registered_loadout_cases.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Weapons/Guns/registered_loadout_cases.yml): Extra guns for Vagrants, from libertyvend.

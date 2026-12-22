@@ -19,6 +19,7 @@
   - Able to eat mice and rats after picking them up. This has the benefit of regenerating the hairball ability and feeding them.
   - Uses their claws to do Slashing damage and Piercing damage.
   - Can walk completely silently, but only while barefooted.
+<!-- WOLFGATE(Augments): the species avoids floor traps by nature -->  - Mines, mousetraps and other floor traps don't go off under them, and they don't slip on wet floors. This works in any footwear. Xenonid eggs and resin traps still work on them. They can't buy the sole sensors augment.
   - Immunity to the OwOnavirus disease.
 
   ## Drawbacks

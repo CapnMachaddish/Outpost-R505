@@ -316,7 +316,51 @@
     - Xeno
   - type: RMCNightVisionVisible
   # WOLFGATE: cut CrashLandable
-  # WOLFGATE: cut UserBlacklistActivatableUI
+  # WOLFGATE: stands in for RMC's UserBlacklistActivatableUI. Whatever isn't listed is closed to xenos: add only what they need
+  - type: WGXenoEquipment
+    hive:
+      components:
+      - Xeno
+      - XenoFriendly
+      - HiveMember
+      - XenoEgg
+      - DestroyedXenoEgg
+      - XenoFruit
+      - XenoWeeds
+      - XenoWallWeeds
+      - XenoConstruct
+      - XenoNest
+      - XenoNestSurface
+      - XenoTunnel
+      - XenoResinHole
+      - XenoSensor
+      - XenoAcidHole
+      - EggMorpher
+      - HiveConstructionNode
+      - RepairableXenoStructure
+      - DesignNode
+      - HiveCore
+      - HivePylon
+      - HiveCluster
+      - RecoveryNode
+      - PlasmaTree
+      - AcidPillar
+      - WGHiveHeart
+    handled:
+      components:
+      - MobState
+      - Door
+      - VentEntrance
+      - XenoAcidHoleWall
+      - VehicleEnter
+      - VehicleExit
+    furniture:
+      components:
+      - EntityStorage
+      - Strap
+    machines:
+      components:
+      - ApcPowerReceiver
   - type: ActiveInputMover
   - type: HiveTracker
     trackerModes:

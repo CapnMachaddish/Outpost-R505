@@ -136,6 +136,8 @@ to two units. Wipe again for gloves and shoes after the exposed layer is clean.
 Wiping leaves wounds and forensic evidence to their own systems. Click a sink or recessed
 pool with stained gear in hand to rinse it in five units of pure water. Refillable vessels
 keep their usual transfer controls. Rain also cleans exposed dried blood on fixtures.
+Ten seconds of rain wakes a dehydrated carp or an animal cube left loose in the open. One in a hand, bag or crate, or
+under a roof, stays dry (`WGRainSoakSystem`).
 The server revisits up to 64 dried blood stains every two seconds in rotation.
 Washing or deleting a fixture removes it from the rotation immediately.
 
@@ -438,6 +440,8 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.Server/_WG/Liquids/WGOceanSystem.Salvage.cs`](WGOceanSystem.Salvage.cs)
 - [`Content.Server/_WG/Liquids/WGOceanSystem.Sinking.cs`](WGOceanSystem.Sinking.cs)
 - [`Content.Server/_WG/Liquids/WGOceanSystem.Sites.cs`](WGOceanSystem.Sites.cs)
+- [`Content.Server/_WG/Liquids/WGRainSoakComponent.cs`](WGRainSoakComponent.cs)
+- [`Content.Server/_WG/Liquids/WGRainSoakSystem.cs`](WGRainSoakSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSeabedViewSystem.cs`](WGSeabedViewSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSeaSpillSystem.cs`](WGSeaSpillSystem.cs)
 - [`Content.Server/_WG/Liquids/WGSplashSystem.cs`](WGSplashSystem.cs)
@@ -481,6 +485,7 @@ The schools reuse the Fishing module's sea bass and sunfish from Paragon Moon an
 - [`Content.IntegrationTests/Tests/_WG/Liquids/LiquidReplicationTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/LiquidReplicationTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/LiquidTerrainTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/LiquidTerrainTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/OceanTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/RainSoakTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Liquids/SplashTest.cs)
 
 ### Unit tests

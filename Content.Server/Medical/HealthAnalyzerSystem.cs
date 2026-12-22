@@ -290,7 +290,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
 
         // Shitmed Change Start
         Dictionary<TargetBodyPart, TargetIntegrity>? body = null;
-        if (HasComp<TargetingComponent>(target))
+        if (_bodySystem.TakesLimbHits(target)) // WOLFGATE(LimbTargeting): a cyborg aims at limbs and has none to show
             body = _bodySystem.GetBodyPartStatus(target);
         // Shitmed Change End
 

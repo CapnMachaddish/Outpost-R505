@@ -24,6 +24,8 @@
 
   They [color=#1e90ff]sprint 5% faster[/color] than humans; they walk at normal speed.
 
+<!-- WOLFGATE(Augments): the species avoids floor traps by nature -->  They tread lightly enough that [color=#1e90ff]mines, mousetraps and other floor traps don't go off under them[/color], and they don't slip on wet floors. This works in any footwear. Xenonid eggs and resin traps still work on them. They can't buy the sole sensors augment.
+
   ## Soft Paws
 
   This species lands softer when dropping from high altitudes. (In layman's terms, they have a higher distance where falling does not hurt or stun them.)

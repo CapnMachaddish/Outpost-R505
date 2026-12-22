@@ -252,6 +252,21 @@ public sealed class WGChassisBayTest : WolfmedGameTest
         });
     }
 
+    /// <summary>A xenonid can't work a synthetic's machinery (report 2585).</summary>
+    [Test]
+    public async Task XenonidsGetNoBayVerbTest()
+    {
+        var map = await CreateTestMap();
+
+        await Server.WaitAssertion(() =>
+        {
+            var (body, user) = SpawnPair(map);
+            var drone = SEntMan.SpawnAttachedTo("CMXenoDrone", map.GridCoords);
+            Assert.That(VerbTexts(body, user), Has.Some.Contains("chassis bay"));
+            Assert.That(VerbTexts(body, drone), Has.None.Contains("chassis bay"));
+        });
+    }
+
     /// <summary>A synthetic-biotype human and an organic crewmate beside it, on an aired map.</summary>
     private (EntityUid Body, EntityUid User) SpawnPair(TestMapData map)
     {

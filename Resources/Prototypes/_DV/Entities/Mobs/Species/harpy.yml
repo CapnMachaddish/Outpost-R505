@@ -13,6 +13,7 @@
   # WOLFGATE END
   - type: CEControllableFlight
     startFlightDoAfter: 1.5
+  - type: WGNaturalTrapAvoider # WOLFGATE(Augments): light on its feet, so floor traps don't go off; the sole sensors aren't sold to it
   - type: HarpySinger
   - type: Instrument
     allowPercussion: false

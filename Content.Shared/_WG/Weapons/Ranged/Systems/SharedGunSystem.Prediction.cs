@@ -114,9 +114,11 @@ public abstract partial class SharedGunSystem
         DirtyField(gunUid, component, nameof(GunComponent.LastFire));
 
         // Convert it so angle can go either side.
-        var spread = component.CurrentAngle.Theta * random.NextFloat(-0.5f, 0.5f);
-        DebugTools.Assert(spread <= component.MaxAngleModified.Theta);
-        return new Angle(direction.Theta + spread);
+        var roll = random.NextFloat(-0.5f, 0.5f);
+        DebugTools.Assert(component.CurrentAngle.Theta * roll <= component.MaxAngleModified.Theta);
+        var ev = new WGGetAimSpreadEvent(component.CurrentAngle);
+        RaiseLocalEvent(gunUid, ref ev);
+        return new Angle(direction.Theta + ev.Spread.Theta * roll);
     }
 
     /// <summary>

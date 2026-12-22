@@ -1,4 +1,5 @@
 using Content.Shared.DoAfter;
+using Content.Shared.Interaction; // WOLFGATE(Xenonids)
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Verbs;
@@ -19,6 +20,7 @@ public abstract partial class SharedDeadStartupButtonSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!; // WOLFGATE(Xenonids)
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -29,7 +31,8 @@ public abstract partial class SharedDeadStartupButtonSystem : EntitySystem
     private void AddTurnOnVerb(EntityUid uid, DeadStartupButtonComponent component, GetVerbsEvent<AlternativeVerb> args)
     {
         if (!_mobState.IsDead(uid)
-            || !args.CanAccess || !args.CanInteract || args.Hands == null)
+            || !args.CanAccess || !args.CanInteract || args.Hands == null
+            || !_interaction.WgMayUse(args.User, uid, operate: true)) // WOLFGATE(Xenonids): xenonids can't switch a machine back on
             return;
 
         if (!TryComp(uid, out MobStateComponent? mobStateComponent) || !_mobState.IsDead(uid, mobStateComponent))

@@ -9,6 +9,10 @@
   - type: SurgerySpeedModifier # Mono
   - type: Stripping # Mono
   - type: SurgeryTarget # Mono
+  # WOLFGATE(Cyborgs) START: cyborgs aim at limbs to attack and to treat; hits on them are still taken whole
+  - type: Targeting
+    takesLimbHits: false
+  # WOLFGATE END
   - type: Sanitized # Mono
   # WOLFGATE(Lattice) START: status icons draw on cyborgs, so a Choir cyborg shows the Choir's mark
   # No fixed bounds: icons and the health bar follow each skin's sprite, so a large one (the Wyvern) isn't shrunk.

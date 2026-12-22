@@ -6,10 +6,13 @@ using Content.IntegrationTests.Pair;
 using Content.Server._WG.Caverns;
 using Content.Shared._CE.ZLevels.Core.Components;
 using Content.Shared._WG.Caverns;
+using Content.Shared._WG.RMCCore.Actions;
 using Content.Shared._WG.Vehicles.Base;
 using Content.Shared._WG.Vehicles.Core;
 using Content.Shared._WG.Vehicles.Falling;
 using Content.Shared._WG.Xenonids.Construction;
+using Content.Shared._WG.Xenonids.Construction.DeployedTraps;
+using Content.Shared._WG.Xenonids.DeployTraps;
 using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared.Damage;
 using Content.Shared.Mech.EntitySystems;
@@ -272,6 +275,29 @@ public sealed class CavernStairwayTest
                     Assert.That(weeds.CanSpreadWeedsPopup((level, grid), edge.Position, null, null), Is.False);
                     Assert.That(construction.CanPlaceXenoStructure(drone, outside, out _, false), Is.True);
                     entities.DeleteEntity(drone);
+
+                    // A Sapper's traps are gone in ten seconds, so they may go where resin may not.
+                    var sapper = entities.SpawnAttachedTo("RMCXenoBoilerSapper", edge);
+                    var trap = new XenoDeployTrapsActionEvent
+                    {
+                        Action = server.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoDeployTrapsActionEvent>(sapper).Single(),
+                        Target = new EntityCoordinates(level, TileCentre(Site + side * 3)),
+                        Performer = sapper,
+                    };
+                    entities.EventBus.RaiseLocalEvent(sapper, trap);
+                    var traps = new List<EntityUid>();
+                    var laidTraps = entities.EntityQueryEnumerator<XenoDeployedTrapsComponent>();
+                    while (laidTraps.MoveNext(out var uid, out var comp))
+                    {
+                        if (comp.PlacedBy == sapper)
+                            traps.Add(uid);
+                    }
+
+                    Assert.That(trap.Handled, Is.True, "A Sapper couldn't trap a cavern opening.");
+                    Assert.That(traps, Is.Not.Empty);
+                    foreach (var laid in traps)
+                        entities.DeleteEntity(laid);
+                    entities.DeleteEntity(sapper);
                 }
 
                 var driver = entities.SpawnAttachedTo(Mob, new EntityCoordinates(world.Ground, TileCentre(Site - down * 6)));

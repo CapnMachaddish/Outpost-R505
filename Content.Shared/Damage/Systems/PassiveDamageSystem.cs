@@ -1,5 +1,5 @@
 using Content.Shared._Onyx.Wounds; // WOLFGATE(Performance)
-using Content.Shared._Shitmed.Targeting; // WOLFGATE(Performance)
+using Content.Shared.Body.Systems; // WOLFGATE(Performance)
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Mobs.Components;
@@ -12,6 +12,7 @@ public sealed partial class PassiveDamageSystem : EntitySystem
 {
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedBodySystem _body = default!; // WOLFGATE(Performance)
 
     public override void Initialize()
     {
@@ -61,7 +62,7 @@ public sealed partial class PassiveDamageSystem : EntitySystem
 
             // WOLFGATE(Performance): healing has nothing to do on an unhurt body, unless its wounds or parts carry the damage
             if (damage.TotalDamage <= FixedPoint2.Zero && !comp.Damage.AnyPositive()
-                && !HasComp<WoundHostComponent>(uid) && !HasComp<TargetingComponent>(uid))
+                && !HasComp<WoundHostComponent>(uid) && !_body.TakesLimbHits(uid))
                 continue;
 
             // Damage them

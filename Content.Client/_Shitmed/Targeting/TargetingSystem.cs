@@ -53,7 +53,8 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
     private void HandlePlayerAttached(EntityUid uid, TargetingComponent component, LocalPlayerAttachedEvent args)
     {
         TargetingStartup?.Invoke(component);
-        PartStatusStartup?.Invoke(component);
+        if (component.TakesLimbHits) // WOLFGATE(LimbTargeting): a cyborg aims and has no limbs to show
+            PartStatusStartup?.Invoke(component);
     }
 
     private void HandlePlayerDetached(EntityUid uid, TargetingComponent component, LocalPlayerDetachedEvent args)
@@ -68,7 +69,8 @@ public sealed partial class TargetingSystem : SharedTargetingSystem
             return;
 
         TargetingStartup?.Invoke(component);
-        PartStatusStartup?.Invoke(component);
+        if (component.TakesLimbHits) // WOLFGATE(LimbTargeting): a cyborg aims and has no limbs to show
+            PartStatusStartup?.Invoke(component);
     }
 
     private void OnTargetingShutdown(EntityUid uid, TargetingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref

@@ -509,6 +509,10 @@ namespace Content.Shared.Interaction
             if (IsDeleted(user) || IsDeleted(target))
                 return false; // Goobstation
 
+            // WOLFGATE(Xenonids): xenonids can't use what people built
+            if (!WgMayUse(user, target))
+                return false;
+
             var complexInteractions = _actionBlockerSystem.CanComplexInteract(user);
             if (!complexInteractions)
             {
@@ -1073,6 +1077,10 @@ namespace Content.Shared.Interaction
             if (RangedInteractDoBefore(user, used, target, clickLocation, canReach: true, checkDeletion: false))
                 return true;
 
+            // WOLFGATE(Xenonids): xenonids can't use what people built, but may use what they hold beside it, such as to plant an egg
+            if (!WgMayUse(user, target))
+                return InteractDoAfter(user, used, target, clickLocation, canReach: true, checkDeletion: false);
+
             DebugTools.Assert(!IsDeleted(user) && !IsDeleted(used) && !IsDeleted(target));
             // all interactions should only happen when in range / unobstructed, so no range check is needed
             var interactUsingEvent = new InteractUsingEvent(user, used, target, clickLocation);
@@ -1125,6 +1133,10 @@ namespace Content.Shared.Interaction
 
             // Prevent firing assertion if the target was deleted after do-after completion
             if (IsDeleted(target))
+                return false;
+
+            // WOLFGATE(Xenonids): what a xenonid holds may act on a machine, but the machine doesn't take it, as a disposal unit would
+            if (!WgMayUse(user, target.Value))
                 return false;
 
             DebugTools.Assert(!IsDeleted(user) && !IsDeleted(used) && !IsDeleted(target));
@@ -1182,6 +1194,10 @@ namespace Content.Shared.Interaction
                 return false;
 
             if (checkCanInteract && !_actionBlockerSystem.CanInteract(user, used))
+                return false;
+
+            // WOLFGATE(Xenonids): xenonids can't use what people built
+            if (!WgMayUse(user, used))
                 return false;
 
             if (checkAccess && !InRangeUnobstructed(user, used))

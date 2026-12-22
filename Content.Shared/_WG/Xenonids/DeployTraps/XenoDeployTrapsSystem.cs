@@ -5,7 +5,6 @@ using Content.Shared._WG.Xenonids.Construction.DeployedTraps;
 using Content.Shared._WG.Xenonids.Hive;
 using Content.Shared._WG.Xenonids.Insight;
 using Content.Shared._WG.Xenonids.Targeting;
-using Content.Shared._WG.Xenonids.Weeds;
 using Content.Shared._WG.Xenonids.Plasma;
 using Content.Shared.Popups;
 using Robust.Shared.Map;
@@ -26,7 +25,6 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedXenoWeedsSystem _weeds = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private XenoAcidMineSystem _acidMine = default!;
 
@@ -54,17 +52,14 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
             return;
         }
 
-        if (_weeds.BlocksCavernAccess(coords, xeno.Owner))
-            return;
-
         var step = _targeting.TrapStep(origin, coords);
         var radius = (int) xeno.Comp.DeployTrapsRadius;
         var placements = new List<EntityCoordinates>();
         for (var i = -radius; i <= radius; i++)
         {
             var tile = coords.Offset(step * i);
-            if (!_weeds.BlocksCavernAccess(tile, null) &&
-                _lookup.GetEntitiesInRange<DeployTrapsBlockerComponent>(tile, 0.1f, LookupFlags.Uncontained).Count == 0)
+            // Cavern openings are fine, unlike for resin and weeds: a trap is gone in seconds and blocks nobody.
+            if (_lookup.GetEntitiesInRange<DeployTrapsBlockerComponent>(tile, 0.1f, LookupFlags.Uncontained).Count == 0)
                 placements.Add(tile);
         }
 

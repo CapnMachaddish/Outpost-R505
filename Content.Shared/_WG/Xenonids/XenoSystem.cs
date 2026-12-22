@@ -1,8 +1,6 @@
-using Content.Shared._Mono.FireControl;
 using Content.Shared._WG.RMCCore.Damage;
 using Content.Shared._WG.Barricades;
 using Content.Shared._WG.RMCCore.Tackle;
-using Content.Shared._RMC14.Vendors;
 using Content.Shared._WG.RMCCore.Melee;
 using Content.Shared._WG.Xenonids.Construction.Nest;
 using Content.Shared._WG.Xenonids.Devour;
@@ -35,21 +33,18 @@ using Content.Shared.DragDrop;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Lathe;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Radio;
-using Content.Shared.Shuttles.Components;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Stunnable;
 using Content.Shared.Tools.Systems;
-using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
@@ -125,7 +120,6 @@ public sealed partial class XenoSystem : EntitySystem
         SubscribeLocalEvent<XenoComponent, AttackAttemptEvent>(OnXenoAttackAttempt);
         SubscribeLocalEvent<XenoComponent, MeleeAttackAttemptEvent>(OnXenoMeleeAttackAttempt);
         SubscribeLocalEvent<XenoComponent, XenoHealAttemptEvent>(OnHealAttempt);
-        SubscribeLocalEvent<XenoComponent, UserOpenActivatableUIAttemptEvent>(OnXenoOpenActivatableUIAttempt);
         SubscribeLocalEvent<XenoComponent, GetMeleeDamageEvent>(OnXenoGetMeleeDamage);
         SubscribeLocalEvent<XenoComponent, DamageModifyEvent>(OnXenoDamageModify);
         SubscribeLocalEvent<XenoComponent, RefreshMovementSpeedModifiersEvent>(OnXenoRefreshSpeed);
@@ -250,21 +244,6 @@ public sealed partial class XenoSystem : EntitySystem
     {
         if (IsOnFire(ent.Owner))
             args.Cancelled = true;
-    }
-
-    private void OnXenoOpenActivatableUIAttempt(Entity<XenoComponent> ent, ref UserOpenActivatableUIAttemptEvent args)
-    {
-        if (args.Cancelled)
-            return;
-
-        if (HasComp<LatheComponent>(args.Target) ||
-            HasComp<CMAutomatedVendorComponent>(args.Target) ||
-            HasComp<FireControlConsoleComponent>(args.Target) ||
-            // ShuttleConsoleComponent is server-only, so identify helms by their UI key.
-            TryComp(args.Target, out ActivatableUIComponent? ui) && Equals(ui.Key, ShuttleConsoleUiKey.Key))
-        {
-            args.Cancel();
-        }
     }
 
     private void OnXenoGetMeleeDamage(Entity<XenoComponent> ent, ref GetMeleeDamageEvent args)

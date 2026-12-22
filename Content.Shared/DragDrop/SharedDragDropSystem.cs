@@ -27,6 +27,10 @@ public abstract partial class SharedDragDropSystem : EntitySystem
         if (user == null || !_actionBlockerSystem.CanInteract(user.Value, target))
             return;
 
+        // WOLFGATE(Xenonids): xenonids can't put a body in what people built, but can climb onto it
+        if (dragged != user && !_interaction.WgMayUse(user.Value, target))
+            return;
+
         // must be in range of both the target and the object they are drag / dropping
         // Client also does this check but ya know we gotta validate it.
         if (!_interaction.InRangeUnobstructed(user.Value, dragged, popup: true)

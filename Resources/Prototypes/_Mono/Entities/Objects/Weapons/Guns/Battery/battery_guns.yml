@@ -40,6 +40,12 @@
     autoRechargeRate: 24
   - type: GunSpreadModifier
     spread: 0.8
+  # WOLFGATE(Weapons) START: the one-handed shotgun fires beside a raised shield, less accurately
+  - type: CanShootWithShield
+  - type: WGShieldSpread
+    multiplier: 1.75
+    addedAim: 6
+  # WOLFGATE END
   - type: Tag
     tags: 
     - SafetyDepositBlacklist

@@ -11,8 +11,8 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests._WG.Weapons;
 
 /// <summary>
-/// The shield rule exempts one-handed guns (pistols, revolvers and SMGs, ballistic or energy) and nothing bigger,
-/// whichever base a gun inherits from.
+/// The shield rule exempts one-handed guns (pistols, revolvers and SMGs, ballistic or energy, and the Dignity shotgun) and
+/// nothing bigger, whichever base a gun inherits from.
 /// </summary>
 [TestFixture]
 [TestOf(typeof(BlockingSystem))]
@@ -38,6 +38,7 @@ public sealed class ShieldSidearmTest
         "WeaponLaserGun",
         "WeaponLaserSvalinn",
         "WeaponEnergyGun",
+        "WeaponEnergyShotgunDignity",
     };
 
     private static readonly string[] Bigger =

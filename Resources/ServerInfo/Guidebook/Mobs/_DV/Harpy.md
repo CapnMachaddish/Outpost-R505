@@ -20,6 +20,7 @@
   - Uses their talons to deal Piercing damage
   - Can imitate around 70% of the game's sound library through a huge list of voice emotes
   - They can "Sing" midis by imitating instruments. Right click yourself to select an instrument
+<!-- WOLFGATE(Augments): the species avoids floor traps by nature -->  - Mines, mousetraps and other floor traps don't go off under them, and they don't slip on wet floors. This works in any footwear. Xenonid eggs and resin traps still work on them. They can't buy the sole sensors augment.
 
   ## Special
 

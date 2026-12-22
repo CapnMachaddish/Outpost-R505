@@ -43,6 +43,7 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SiliconChargeSystem _siliconCharge = default!;
     [Dependency] private SynthBatteryPowerSystem _synthPower = default!;
@@ -536,7 +537,8 @@ public sealed partial class WGChassisBaySystem : SharedWGSyntheticsSystem
 
     private void OnGetVerbs(Entity<WGChassisComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !IsSynthetic(ent))
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null || !IsSynthetic(ent)
+            || !_interaction.WgMayUse(args.User, ent, operate: true))
             return;
 
         var user = args.User;
