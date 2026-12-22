@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.IntegrationTests.Pair;
 using Content.Server._Mono.ShipRepair;
 using Content.Server._WG.Drydock;
+using Content.Shared._Mono.Company;
 using Content.Shared._NF.Shipyard.Components;
 using Content.Shared._WG.Lathe;
 using Content.Shared.Construction.Components;
@@ -12,6 +13,7 @@ using Content.Shared.Maps;
 using Content.Shared.Materials;
 using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -60,6 +62,34 @@ public sealed class MobileDrydockBreakTest
     private static int Stored(TestPair pair, EntityUid crane, string material)
     {
         return pair.Server.System<SharedMaterialStorageSystem>().GetMaterialAmount(crane, material, localOnly: true);
+    }
+
+    /// <summary>The berth names a faction ship and treats the default company as unowned.</summary>
+    [Test]
+    public async Task BerthShowsShipFaction()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var (console, _, ship, _) = SetUpBreak(pair, map.MapId);
+            var company = server.EntMan.EnsureComponent<CompanyComponent>(ship);
+
+            string Owner()
+            {
+                server.System<WGDrydockSystem>().UpdateUi(console, force: true);
+                Assert.That(server.System<SharedUserInterfaceSystem>().TryGetUiState<WGDrydockConsoleState>(console,
+                    WGDrydockConsoleUiKey.Key, out var state), Is.True);
+                return state!.ShipOwner;
+            }
+
+            Assert.That(Owner(), Is.EqualTo(Loc.GetString("drydock-ui-owner-none")));
+            company.CompanyName = "TSFCivilian";
+            Assert.That(Owner(), Is.EqualTo(server.ProtoMan.Index(company.CompanyName).Name));
+        });
+
+        await pair.CleanReturnAsync();
     }
 
     /// <summary>

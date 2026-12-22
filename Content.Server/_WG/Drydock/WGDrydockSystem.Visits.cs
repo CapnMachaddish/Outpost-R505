@@ -47,7 +47,8 @@ public sealed partial class WGDrydockSystem
         if (HasComp<ShuttleDeedComponent>(ship) || HasComp<ShipOwnershipComponent>(ship))
             return Loc.GetString("drydock-ui-owner-player");
 
-        if (ShipFaction(ship) is not { } faction || !_prototype.TryIndex<CompanyPrototype>(faction, out var company))
+        var faction = CompOrNull<CompanyComponent>(ship)?.CompanyName.Id;
+        if (string.IsNullOrEmpty(faction) || faction == "None" || !_prototype.TryIndex<CompanyPrototype>(faction, out var company))
             return Loc.GetString("drydock-ui-owner-none");
 
         // Some factions are named by a string's ID and some by the name itself.
