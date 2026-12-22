@@ -155,6 +155,7 @@
     sprite: _WG/ClownCosmetics/Toys/chucklefuck.rsi
     slots:
     - HEAD
+    clothingVisuals: {} # drops the offset of the nukie plushie it inherits from
   - type: EmitSoundOnUse
     sound: &PlushieChucklefuckSound
       collection: ChucklefuckPlushie

@@ -28,6 +28,11 @@
   - type: Clothing
     slots: [mask] #Mono
     sprite: _NF/Clothing/Mask/facehuggerplushie.rsi
+    quickEquip: true # WOLFGATE(ToySprites): the xeno plushie it inherits from turns this off
+  # WOLFGATE(ToySprites) START: keep its own in-hand sprites over the xeno plushie's
+  - type: Item
+    sprite: _NF/Clothing/Mask/facehuggerplushie.rsi
+  # WOLFGATE END
   - type: IdentityBlocker
   - type: IngestionBlocker
   - type: AddAccentClothing

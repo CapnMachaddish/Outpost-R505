@@ -133,6 +133,44 @@ public sealed class DependenceTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A drinker's withdrawal ends on being tipsy; drinking gives nobody else a habit.</summary>
+    [Test]
+    public async Task DrinkerTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var dependence = server.System<WGDependenceSystem>();
+            var alcohol = server.System<WGAlcoholSystem>();
+            var drinker = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            var other = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.AddComponent<WGDependentAlcoholComponent>(drinker);
+
+            dependence.Tick(WGDependenceSystem.WithdrawalDelay + 1f);
+            var dep = entMan.GetComponent<WGDependenceComponent>(drinker);
+            Assert.That(dep.Stage[WGDrugFamily.Alcohol], Is.EqualTo(2), "A dry drinker falls into withdrawal.");
+
+            dependence.Tick(3600f);
+            Assert.That(dep.Stage[WGDrugFamily.Alcohol], Is.EqualTo(1), "An hour dry eases it to cravings.");
+
+            alcohol.HoldDrunkenness(drinker, WGAlcoholSystem.LightSeconds + 20f, false);
+            alcohol.HoldDrunkenness(other, WGAlcoholSystem.LightSeconds + 20f, false);
+            dependence.Tick(1f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(dep.Stage[WGDrugFamily.Alcohol], Is.EqualTo(0), "Being tipsy ends it.");
+                Assert.That(dep.Meter[WGDrugFamily.Alcohol], Is.EqualTo(0.8f).Within(0.001f), "Drinking again brings the habit back.");
+                Assert.That(entMan.HasComponent<WGDependenceComponent>(other), Is.False, "Anyone else just gets drunk.");
+            });
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task TraitGearTest()
     {
@@ -159,6 +197,7 @@ public sealed class DependenceTest
                 ("WGDependentEmpathogen", "WGVialHaloCut", "WGNeurowareStickHaloCopy", WGDrugFamily.Empathogen),
                 ("WGDependentCannabinoid", "Joint", "WGNeurowareStickIdleCopy", WGDrugFamily.Cannabinoid),
                 ("WGDependentNicotine", "CigPackGreen", "WGNeurowareStickSmoke", WGDrugFamily.Nicotine),
+                ("WGDependentAlcohol", "WGDependenceHipFlask", "WGNeurowareStickBooze", WGDrugFamily.Alcohol),
             };
 
             foreach (var (trait, gear, hostGear, family) in traits)

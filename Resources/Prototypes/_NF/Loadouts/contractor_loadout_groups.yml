@@ -357,6 +357,12 @@
   name: loadout-group-contractor-outerclothing
   minLimit: 0
   loadouts:
+  # WOLFGATE(CollarsSweatshirts) START: ported collars and sweatshirts
+  - WGLoadoutOversizeSweatshirt
+  - WGLoadoutOversizeSweatUni
+  - WGLoadoutOversizeSweatTacky
+  - WGLoadoutOversizeSweatGoth
+  # WOLFGATE END
   - ContractorClothingOuterSuitEmergency
   - ContractorClothingOuterHardsuitEVA
   - ContractorClothingOuterHardsuitBasic
@@ -1008,6 +1014,10 @@
   name: loadout-group-contractor-neck
   minLimit: 0
   loadouts:
+  # WOLFGATE(CollarsSweatshirts) START: ported collars and sweatshirts
+  - WGLoadoutJinglingBellCollar
+  - WGLoadoutJinglingCowbellCollar
+  # WOLFGATE END
   - ContractorClothingNeckScarfStripedBlack
   - ContractorClothingNeckScarfStripedBlue
   - ContractorClothingNeckScarfStripedBrown

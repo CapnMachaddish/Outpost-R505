@@ -1,0 +1,20 @@
+# WOLFGATE(CollarsSweatshirts): ported from Floof Station (MIT), with its own name, description and bell sounds
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingNeckCollarBell
+  name: jingling bell collar
+  description: A collar with a little bell that rings as you walk.
+  components:
+  - type: Sprite
+    sprite: _Floof/Clothing/Neck/Collars/bellcollar.rsi
+  - type: Clothing
+    sprite: _Floof/Clothing/Neck/Collars/bellcollar.rsi
+    equipDelay: 1.5
+    unequipDelay: 1.5
+  - type: EmitsSoundOnMove
+    soundCollection:
+      collection: WGCollarBellRings
+      params:
+        volume: -10
+        maxDistance: 7

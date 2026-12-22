@@ -409,7 +409,6 @@ keeps the bolas (`CatcherAmmoTest`).
   - Make Strix and energy gun craftable through research.
 - [`Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/floordecor.yml`](../../../Resources/Prototypes/_Nuclear14/Entities/Structures/Decoration/floordecor.yml): material bullet impacts
 - [`Resources/Prototypes/Entities/Mobs/base.yml`](../../../Resources/Prototypes/Entities/Mobs/base.yml): material bullet impacts
-- [`Resources/Prototypes/Entities/Objects/Fun/toys.yml`](../../../Resources/Prototypes/Entities/Objects/Fun/toys.yml): armor-piercing rounds were removed
 - [`Resources/Prototypes/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml`](../../../Resources/Prototypes/Entities/Objects/Weapons/Guns/Battery/battery_guns.yml)
   - energy sidearms fire beside a shield, as ballistic ones do
   - was 2; part of the laser sustain buff

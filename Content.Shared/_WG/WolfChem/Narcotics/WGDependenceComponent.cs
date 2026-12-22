@@ -90,3 +90,10 @@ public sealed partial class WGDependentCannabinoidComponent : WGDependentTraitCo
 {
     public override WGDrugFamily Family => WGDrugFamily.Cannabinoid;
 }
+
+/// <summary>Satisfied by being drunk, from any drink, rather than by a drug profile.</summary>
+[RegisterComponent]
+public sealed partial class WGDependentAlcoholComponent : WGDependentTraitComponent
+{
+    public override WGDrugFamily Family => WGDrugFamily.Alcohol;
+}

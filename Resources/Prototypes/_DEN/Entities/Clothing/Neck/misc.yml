@@ -1,0 +1,20 @@
+# WOLFGATE(CollarsSweatshirts): ported from The Den through Floof Station (AGPL-3.0)
+
+- type: entity
+  parent: ClothingNeckBase
+  id: ClothingNeckCowBellCollar
+  name: jingling cowbell collar
+  description: A collar with a small cowbell that clanks as you move.
+  components:
+  - type: Sprite
+    sprite: _DEN/Clothing/Neck/Misc/cowbellcollar.rsi
+  - type: Clothing
+    sprite: _DEN/Clothing/Neck/Misc/cowbellcollar.rsi
+    equipDelay: 1.5
+    unequipDelay: 1.5
+  - type: EmitsSoundOnMove
+    soundCollection:
+      collection: CowbellRings
+      params:
+        volume: -10
+        maxDistance: 7

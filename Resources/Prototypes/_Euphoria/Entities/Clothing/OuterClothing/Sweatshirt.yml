@@ -1,0 +1,53 @@
+# WOLFGATE(CollarsSweatshirts): ported from Euphoria Station (AGPL-3.0), with plain descriptions
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingUniformOversizeSweatshirt
+  name: oversized sweatshirt
+  description: A soft sweatshirt a few sizes too big.
+  components:
+  - type: Sprite
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirt.rsi
+  - type: Clothing
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirt.rsi
+    equipDelay: 0
+    unequipDelay: 0
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingUniformOversizeSweatUni
+  name: oversized university sweatshirt
+  description: A big sweatshirt printed with "University of Canadian Galactica Athletic Department".
+  components:
+  - type: Sprite
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirtuni.rsi
+  - type: Clothing
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirtuni.rsi
+    equipDelay: 0
+    unequipDelay: 0
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingUniformOversizeSweatTacky
+  name: oversized tacky sweatshirt
+  description: A big sweatshirt in a tacky leopard print.
+  components:
+  - type: Sprite
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirttacky.rsi
+  - type: Clothing
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirttacky.rsi
+    equipDelay: 0
+    unequipDelay: 0
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingUniformOversizeSweatGoth
+  name: oversized gothic sweatshirt
+  description: A big sweatshirt with the badly faded logo of a 300 year old goth band.
+  components:
+  - type: Sprite
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirtgoth.rsi
+  - type: Clothing
+    sprite: _Euphoria/Clothing/OuterClothing/Sweatshirts/bigsweatshirtgoth.rsi
+    equipDelay: 0
+    unequipDelay: 0
