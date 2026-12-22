@@ -155,6 +155,28 @@ public sealed class TraitsTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>A body an admin spawns from a character has no job, and still gets the character's traits (report 2547).</summary>
+    [Test]
+    public async Task JoblessSpawnGetsProfileTraits()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies().WithTraitPreference("Pacifist", server.ProtoMan);
+            Assert.That(profile.TraitPreferences, Does.Contain(new ProtoId<TraitPrototype>("Pacifist")));
+
+            var mob = entMan.Spawn("MobHuman", map.MapCoords);
+            entMan.System<TraitSystem>().WgApplyProfileTraits(mob, pair.Player!, profile);
+            Assert.That(entMan.HasComponent<PacifiedComponent>(mob), Is.True, "The spawned body has none of its character's traits.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ProfileDropsTraitsWithUnmetConditions()
     {

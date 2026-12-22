@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Content.Server._WG.Augments;
+using Content.Server.Traits;
 using Content.Shared._Mono.Traits.Physical;
 using Content.Shared._WG.Augments;
 using Content.Shared.Humanoid;
@@ -25,7 +26,7 @@ public sealed class AugmentTraitLimbsTest
     [Test]
     public async Task TraitArmsKeepAugmentsTest()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
         var entities = server.EntMan;
         var proto = server.ResolveDependency<IPrototypeManager>();
@@ -65,6 +66,15 @@ public sealed class AugmentTraitLimbsTest
             Assert.That(installed, Does.Contain((ProtoId<WGAugmentPrototype>) "WGAugmentJawsOfLifeLeftArm"),
                 "Putting the augments back took the trait's arm off.");
             entities.DeleteEntity(body);
+
+            // A body an admin spawns gets its traits without a job spawn's event, and keeps its augments too.
+            var adminSpawn = entities.SpawnAttachedTo("MobHuman", map.GridCoords);
+            server.System<SharedHumanoidAppearanceSystem>().LoadProfile(adminSpawn, profile);
+            server.System<TraitSystem>().WgApplyProfileTraits(adminSpawn, pair.Player, profile);
+            Assert.That(entities.HasComponent<PrybarProstheticsComponent>(adminSpawn), "The trait wasn't applied.");
+            Assert.That(augments.ReadInstalled(adminSpawn), Does.Contain(Hand).And.Contain(Blade),
+                "An admin's spawn lost the augments on the limbs its trait replaced.");
+            entities.DeleteEntity(adminSpawn);
         });
         await pair.CleanReturnAsync();
     }

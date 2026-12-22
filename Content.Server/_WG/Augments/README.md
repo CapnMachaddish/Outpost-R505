@@ -16,9 +16,11 @@ A character gets an augment three ways:
   buys and pays back. The tab takes its colors and fonts from the player's Wolfgate skin (`WGAugmentTheme`) and
   folds from three columns to two where it is narrow. A `price` is taken once from the character's bank
   when it is saved with the augment (`ServerPreferencesManager.SettleAugments`), and the character owns it
-  (`AugmentUnlocks`, one entry per copy); a copy it no longer picks is sold back for `WGAugmentRules.RefundPercent` (half) of its price
-  if it was paid for here. Only the server adds unlocks. Nothing is gated by
-  faction: any character can buy the faction hearts and implants here.
+  (`AugmentUnlocks`, one entry per copy). Taking an owned copy off in the tab puts it up for sale (`AugmentSales`), and the
+  next save sells it back for `WGAugmentRules.RefundPercent` (half) of its price if it was paid for here. Only that list
+  sells: a copy that comes off because a biotype, trait, species or limb no longer takes it stays owned. The loadout lists
+  it as not fitted, with a button that sells it, and picking it again costs nothing. Only the server adds unlocks.
+  Nothing is gated by faction: any character can buy the faction hearts and implants here.
 
   The value follows the bought hardware, so it can be stolen and sold (`WGAugmentSystem.Paid.cs`). A part a
   character spawns with and paid for carries a `WGAugmentPaidComponent` mark naming that character. Cut out of that
@@ -201,7 +203,8 @@ with and lost is gone along with its unlock, refunding nothing. A player who lef
 read and written instead (`SaveBodyOffline`); revokes and offline writes to one player's profiles run one at a time (`Queued`), so
 two that read it first don't lose each other's change. A slot or the implants changed in the creator
 mid-round keep the new pick. An implant put in a part it doesn't fit (a mantis blade in a flesh arm) works for the
-round but isn't kept.
+round but isn't kept. A paid-for one of the character's own that is still in its body when its pick is gone or no longer
+fits stays owned, not fitted.
 
 A character that doesn't make it through the round in its own body loses every augment and unlock (`Forfeit`), online
 or not: a player who uses `ghostrespawn` with no body in cryo (`ForfeitAugments`), one dead at the end of the round,
@@ -377,6 +380,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHoloProjectorTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentHudEyesTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentImplantsTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentImplantsTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentKeepOwnedTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPersistenceTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPreviewTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Augments/AugmentPurchaseTest.cs)
@@ -464,6 +468,7 @@ scratch, so an unpicked augment comes off it.
 - [`Content.Client/Humanoid/HumanoidAppearanceSystem.cs`](../../../Content.Client/Humanoid/HumanoidAppearanceSystem.cs)
   - the doll shows the picked augments, client-side only
   - an augment's layer takes no markings
+- [`Content.Client/Lobby/ClientPreferencesManager.cs`](../../../Content.Client/Lobby/ClientPreferencesManager.cs): a sale goes out once; a later save before the server answers must not repeat it
 - [`Content.Client/Lobby/UI/HumanoidProfileEditor.xaml`](../../../Content.Client/Lobby/UI/HumanoidProfileEditor.xaml)
   - the wga xmlns on the root tag below is for the augment editor.
   - augments tab (xmlns:wga), after anatomy so earlier tabs keep their indices
@@ -471,6 +476,7 @@ scratch, so an unpicked augment comes off it.
   - a trait with its own limbs claims those slots
   - a trait with its own limbs takes those slots
   - augments the new species can't take are dropped
+  - a random character came without the bought augments, which sold every one of them on saving
   - bought augments stay like the bank, or the import would sell them back
   - compare with the saved slot, as kept unsaved augment picks can equal the old profile
 - [`Content.Server.Database/Model.cs`](../../../Content.Server.Database/Model.cs): augments picked per slot (slot:augment[:style] entries) and priced ones paid for.

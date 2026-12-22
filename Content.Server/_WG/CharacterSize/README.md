@@ -152,6 +152,8 @@ Admins can inspect a network entity with `wgsize`. The existing `wg.body_rig.sha
 - [`Content.Client/Weapons/Melee/MeleeWeaponSystem.cs`](../../../Content.Client/Weapons/Melee/MeleeWeaponSystem.cs): a large body and attack modes adjust reach
 - [`Content.Server/_EE/Carrying/CarryingSystem.cs`](../../_EE/Carrying/CarryingSystem.cs)
   - volunteer to support a lift
+  - letting go of someone dragged by the other hand left the carried one inside the carrier
+  - not whoever the other hand drags
   - a rescuer can leave during the pickup
   - include powered suits and a second rescuer
   - a much larger carrier uses one hand

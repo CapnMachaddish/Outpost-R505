@@ -457,6 +457,7 @@ Only files under the Starlight License or MPL-2.0 must mark every edit, so for o
   - brass floors go on ordinary plating as well as brass plating
   - Monolith#4804 made this true, which draws weather inside ships and buildings
 - [`Content.Shared/NightVision/SharedNightVisionSystem.cs`](../../Content.Shared/NightVision/SharedNightVisionSystem.cs): clear the wearer's overlay when a removal takes the component away
+- [`Content.Shared/Nutrition/EntitySystems/HungerSystem.cs`](../../Content.Shared/Nutrition/EntitySystems/HungerSystem.cs): the client got only the time, so it kept an old hunger and predicted its own speed from it
 - [`Content.Shared/Pinpointer/SharedNavMapSystem.cs`](../../Content.Shared/Pinpointer/SharedNavMapSystem.cs): compare region seeds by content; the reference compare dirtied every nav map each second
 - [`Content.Shared/Polymorph/Systems/SharedChameleonProjectorSystem.cs`](../../Content.Shared/Polymorph/Systems/SharedChameleonProjectorSystem.cs)
   - unanchoring left the mob a Dynamic body

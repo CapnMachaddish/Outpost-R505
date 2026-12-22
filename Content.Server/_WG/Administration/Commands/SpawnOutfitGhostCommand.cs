@@ -5,6 +5,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Mind;
 using Content.Server.Preferences.Managers;
 using Content.Server.Station.Systems;
+using Content.Server.Traits;
 using Content.Shared._WG.Administration;
 using Content.Shared.Administration;
 using Content.Shared.Database;
@@ -28,6 +29,7 @@ public sealed partial class SpawnOutfitGhostCommand : LocalizedEntityCommands
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private StationSpawningSystem _stationSpawning = default!;
     [Dependency] private MindSystem _mind = default!;
+    [Dependency] private TraitSystem _traits = default!;
 
     public override string Command => WolfgateAdminCommands.SpawnOutfitGhost;
 
@@ -68,6 +70,7 @@ public sealed partial class SpawnOutfitGhostCommand : LocalizedEntityCommands
 
         var mob = _stationSpawning.SpawnPlayerMob(ghostXform.Coordinates, null, profile, null);
         SetOutfitCommand.SetOutfit(mob, gear.ID, EntityManager);
+        _traits.WgApplyProfileTraits(mob, player, profile);
         _mind.ControlMob(player.UserId, mob);
 
         _adminLogger.Add(LogType.EntitySpawn, LogImpact.High,

@@ -22,8 +22,8 @@ namespace Content.IntegrationTests.Tests._WG.Augments;
 
 /// <summary>
 /// A client save buys a priced augment once from the character's bank and keeps it unlocked; one the bank can't cover
-/// is dropped, unlocks a client sends are ignored, and one taken off is sold back for half its price, or for nothing
-/// if it was kept from a round. A client with a stale copy is sent the settled one, and the creator open over a round
+/// is dropped, unlocks a client sends are ignored, and one put up for sale is sold back for half its price, or for
+/// nothing if it was kept from a round. A client with a stale copy is sent the settled one, and the creator open over a round
 /// shows it.
 /// </summary>
 [TestFixture]
@@ -128,8 +128,7 @@ public sealed class AugmentPurchaseTest
         });
 
         // Taking the leg off sells it back for half: 5000 + 7500.
-        await Save(() => prefs.SetProfile(userId, slot,
-            Stored().WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>()), authoritative: false));
+        await Save(() => prefs.SetProfile(userId, slot, TakeOff(server, Stored(), new()), authoritative: false));
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored().BankBalance, Is.EqualTo(12500));
@@ -143,7 +142,7 @@ public sealed class AugmentPurchaseTest
             Stored().WithAugments(Legs(false)).WithAugmentUnlocks(left).WithAugmentFound(left)));
         await server.WaitAssertion(() => Assert.That(Stored().AugmentFound.Select(u => u.Id), Is.EquivalentTo(new[] { "WGTestPricedLeftLeg" })));
         await Save(() => prefs.SetProfile(userId, slot,
-            Stored().WithAugmentFound(new ProtoId<WGAugmentPrototype>[0]).WithAugments(new Dictionary<WGAugmentPlace, WGAugmentChoice>()),
+            TakeOff(server, Stored().WithAugmentFound(new ProtoId<WGAugmentPrototype>[0]), new()),
             authoritative: false));
         await server.WaitAssertion(() =>
         {
@@ -211,15 +210,15 @@ public sealed class AugmentPurchaseTest
         Check(10000, 2, 0, 4);
 
         // One goes, for half of what it cost.
-        await Save(Stored().WithAugments(On(4)));
+        await Save(TakeOff(server, Stored(), On(4)));
         Check(17500, 1, 4);
 
         // With one that was found beside it, the one that was paid for is sold first and the other for nothing.
         var two = new ProtoId<WGAugmentPrototype>[] { "WGTestPricedLeftLeg", "WGTestPricedLeftLeg" };
         await Save(Stored().WithAugments(On(0, 4)).WithAugmentUnlocks(two).WithAugmentFound(two.Take(1)), true);
-        await Save(Stored().WithAugments(On(0)));
+        await Save(TakeOff(server, Stored(), On(0)));
         Check(25000, 1, 0);
-        await Save(Stored().WithAugments(On()));
+        await Save(TakeOff(server, Stored(), On()));
         Check(25000, 0);
 
         // Of two, the hardware of both is out of its body: the one sold doesn't pay.
@@ -233,12 +232,12 @@ public sealed class AugmentPurchaseTest
                     new WGAugmentMark(new WGAugmentOwner(userId, slot), part, n);
             }
         });
-        await Save(Stored().WithAugments(On(1)));
+        await Save(TakeOff(server, Stored(), On(1)));
         Check(25000, 1, 1);
 
         // The mark left is the one of the other leg, so the copy of a leg that was never marked pays.
         await Save(Stored().WithAugments(On(1, 2)).WithAugmentUnlocks(two), true);
-        await Save(Stored().WithAugments(On(1)));
+        await Save(TakeOff(server, Stored(), On(1)));
         Check(32500, 1, 1);
 
         await pair.CleanReturnAsync();
@@ -297,6 +296,14 @@ public sealed class AugmentPurchaseTest
         await server.WaitAssertion(() => Assert.That(Stored().BankBalance, Is.EqualTo(5000)));
 
         await pair.CleanReturnAsync();
+    }
+
+    /// <summary>What the creator makes of its player picking just these: an owned augment taken off is up for sale.</summary>
+    private static HumanoidCharacterProfile TakeOff(RobustIntegrationTest.ServerIntegrationInstance server,
+        HumanoidCharacterProfile profile,
+        Dictionary<WGAugmentPlace, WGAugmentChoice> left)
+    {
+        return WGAugmentRules.Edit(profile, left, profile.AugmentImplants, server.ProtoMan, server.ResolveDependency<IComponentFactory>());
     }
 
     private static Dictionary<WGAugmentPlace, WGAugmentChoice> Legs(bool both)

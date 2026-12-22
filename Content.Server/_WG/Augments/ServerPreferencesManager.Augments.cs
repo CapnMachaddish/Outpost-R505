@@ -13,10 +13,11 @@ public sealed partial class ServerPreferencesManager
     [Dependency] private IComponentFactory _wgFactory = default!;
 
     /// <summary>
-    /// Settles the augments of a profile a client saved. Unlocks only come from the stored profile. An unlocked augment
-    /// it no longer picks is given up first, sold back for <see cref="WGAugmentRules.RefundPercent"/> of its price if it
+    /// Settles the augments of a profile a client saved. Unlocks only come from the stored profile. A copy its player
+    /// put up for sale is given up first, sold back for <see cref="WGAugmentRules.RefundPercent"/> of its price if it
     /// was paid for and its hardware hasn't been taken, else for nothing; then a priced augment it hasn't unlocked is
-    /// bought from the character's bank if the balance covers it, and dropped otherwise.
+    /// bought from the character's bank if the balance covers it, and dropped otherwise. An owned copy that is neither
+    /// picked nor for sale stays owned.
     /// </summary>
     /// <returns>
     /// Whether the client's copy is out of date: something was bought, sold or dropped, or the unlocks or the
@@ -68,6 +69,7 @@ public sealed partial class ServerPreferencesManager
             : WGAugmentRules.Picked(stored).Where(pick => !picked.Contains(pick)).OrderByDescending(pick => pick.Index).ToList();
         var unlocks = new List<ProtoId<WGAugmentPrototype>>();
         var balance = profile.BankBalance;
+        var sales = WGAugmentRules.Copies(profile.AugmentSales);
         var held = _entityManager.System<Content.Server._NF.Bank.BankSystem>().ViperHold(userId, character);
         var name = profile.Name;
         var changed = false;
@@ -92,8 +94,13 @@ public sealed partial class ServerPreferencesManager
             _sawmill.Info($"User {userId} sold augment {id} off {name} for {refund}.");
         }
 
+        // A missing pick alone is no sale: the creator also leaves out what stopped fitting the character.
         foreach (var id in WGAugmentRules.Less(storedUnlocks, picked.Select(pick => pick.Augment)).OrderBy(o => o.Id))
         {
+            if (sales.GetValueOrDefault(id) <= 0)
+                continue;
+
+            sales[id]--;
             changed = true;
             Sell(id);
         }
@@ -145,22 +152,33 @@ public sealed partial class ServerPreferencesManager
             dropped.Add(pick);
         }
 
-        // An owned implant that lost its part with that limb is sold too.
-        foreach (var (id, copies) in owned.OrderBy(o => o.Key.Id).ToList())
+        // What is left is owned and not picked; it is kept, to be picked again or sold.
+        var unfitted = new List<ProtoId<WGAugmentPrototype>>();
+        foreach (var (id, copies) in owned.OrderBy(o => o.Key.Id))
         {
+            if (!_protos.HasIndex(id))
+                continue;
+
             for (var i = 0; i < copies; i++)
             {
-                Sell(id);
+                unlocks.Add(id);
+                if (dropped.RemoveAll(pick => pick.Augment == id) > 0)
+                    unfitted.Add(id);
             }
         }
+
+        if (unfitted.Count > 0)
+            _sawmill.Info($"User {userId} saved {name} without fitting owned augments, which are kept: {string.Join(", ", unfitted)}.");
 
         profile = profile.WithBankBalance(balance)
             .WithAugmentUnlocks(unlocks)
             .WithAugmentFound(found)
             .WithAugments(choices)
-            .WithAugmentImplants(implants);
+            .WithAugmentImplants(implants)
+            .WithAugmentSales(new List<ProtoId<WGAugmentPrototype>>());
         return changed
                || sent.BioOrder.Count != 0
+               || sent.AugmentSales.Count != 0
                || !WGBankedChemical.SameBalances(sent, profile) || sent.BioAugments != profile.BioAugments
                || sentBalance != balance
                || !WGAugmentRules.SameCopies(sent.AugmentUnlocks, profile.AugmentUnlocks)

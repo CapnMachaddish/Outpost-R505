@@ -1,4 +1,5 @@
 #nullable enable
+using System.Numerics;
 using Content.Server.Atmos.Components;
 using Content.Shared.Atmos.Components;
 using Content.Shared._WG.Xenonids;
@@ -62,6 +63,46 @@ public sealed class XenoQueenTest
                 var ent = entities.SpawnAttachedTo(id, map.GridCoords);
                 Assert.That(entities.HasComponent<XenoComponent>(ent), $"{id} should be a xeno.");
             }
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The queen's Give Plasma has no range limit, so it reaches a sister across the hive (report 2509).</summary>
+    [Test]
+    public async Task QueenGivesPlasmaFromAfar()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+        var plasma = entities.System<XenoPlasmaSystem>();
+        var map = await pair.CreateTestMap();
+
+        EntityUid sister = default;
+        await server.WaitAssertion(() =>
+        {
+            var queen = entities.SpawnAttachedTo("CMXenoQueen", map.GridCoords);
+            sister = entities.SpawnAtPosition("CMXenoDrone", map.GridCoords.Offset(new Vector2(12, 0)));
+            plasma.SetPlasma((sister, entities.GetComponent<XenoPlasmaComponent>(sister)), 0);
+
+            var give = new XenoTransferPlasmaActionEvent
+            {
+                Performer = queen,
+                Target = sister,
+                Cost = 400,
+                Amount = 0,
+                TargetPercentage = 0.75f,
+                Range = null,
+            };
+            entities.EventBus.RaiseLocalEvent(queen, give);
+            Assert.That(give.Handled, "The queen should start giving plasma.");
+        });
+
+        await pair.RunSeconds(4);
+        await server.WaitAssertion(() =>
+        {
+            var comp = entities.GetComponent<XenoPlasmaComponent>(sister);
+            Assert.That(plasma.HasPlasma((sister, comp), comp.MaxPlasma * 0.75f), "The sister got no plasma.");
         });
 
         await pair.CleanReturnAsync();

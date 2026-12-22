@@ -6,6 +6,7 @@ using Content.Shared._WG.Wolfmed.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage;
+using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Random;
 
@@ -74,7 +75,8 @@ public sealed partial class WGRemadeHoldSystem
 
     /// <summary>
     /// Takes a limb off someone if the Remade may still have one of theirs, and counts it. Returns the limb, detached.
-    /// It never takes someone's last arm or last leg; with nothing else to take it returns null.
+    /// It never takes someone's last arm or last leg, or a limb their armour locks on; with nothing else to take it
+    /// returns null.
     /// </summary>
     public EntityUid? TakeLimb(EntityUid victim)
     {
@@ -84,6 +86,7 @@ public sealed partial class WGRemadeHoldSystem
         var attached = _body.WgLimbs((victim, body));
         var limbs = attached
             .Where(part => _wolfmedBody.MayDetach(part.Id)
+                && ArmourLetsGo(victim, part.Id)
                 && (part.Component.PartType is not (BodyPartType.Arm or BodyPartType.Leg)
                     || attached.Count(other => other.Component.PartType == part.Component.PartType) > 1))
             .ToList();
@@ -97,6 +100,17 @@ public sealed partial class WGRemadeHoldSystem
 
         CountLimb(victim);
         return limb;
+    }
+
+    /// <summary>
+    /// Whether what they wear lets a limb be pulled off. A pull deals no damage, so a limb lock that only breaks under
+    /// a heavy hit holds.
+    /// </summary>
+    private bool ArmourLetsGo(EntityUid victim, EntityUid limb)
+    {
+        var attempt = new WolfmedSeverAttemptEvent(limb, FixedPoint2.Zero);
+        RaiseLocalEvent(victim, ref attempt);
+        return !attempt.Cancelled;
     }
 
     private void CountLimb(EntityUid victim)

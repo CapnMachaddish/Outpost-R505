@@ -36,6 +36,9 @@ public sealed partial class WGAugmentEditor : BoxContainer
     /// <summary>Raised with the new choices and implants when the player changes one.</summary>
     public event Action<Dictionary<WGAugmentPlace, WGAugmentChoice>, HashSet<WGAugmentPick>>? OnAugmentsChanged;
 
+    /// <summary>Raised with the owned copies up for sale when the player adds or takes back one.</summary>
+    public event Action<List<ProtoId<WGAugmentPrototype>>>? OnSalesChanged;
+
     /// <summary>Raised when the player confirms the purchase, which saves the profile.</summary>
     public event Action? OnConfirm;
 
@@ -400,23 +403,25 @@ public sealed partial class WGAugmentEditor : BoxContainer
             }
         }
 
+        foreach (var unfitted in WGAugmentRules.Unfitted(_profile, _proto))
+        {
+            _loadout.AddChild(UnpickedRow(unfitted,
+                Loc.GetString("wg-augments-unfitted", ("name", Named(unfitted))),
+                Loc.GetString("wg-augments-owned"),
+                _theme.Good,
+                false));
+            any = true;
+        }
+
         var given = WGAugmentRules.Sold(_profile, _proto);
         foreach (var (sold, back) in given)
         {
             // One kept from a round was never paid for, so it is scrapped for nothing.
-            _loadout.AddChild(new PanelContainer
-            {
-                PanelOverride = _theme.Row,
-                Children =
-                {
-                    LoadoutEntry(_icons.Of(sold),
-                        true,
-                        Loc.GetString(back > 0 ? "wg-augments-sold" : "wg-augments-scrapped", ("name", Named(sold))),
-                        SlotName(sold.Slot),
-                        back > 0 ? "+" + BankSystemExtensions.ToSpesoString(back) : Loc.GetString("wg-augments-no-refund"),
-                        back > 0 ? _theme.Good : _theme.Bad),
-                },
-            });
+            _loadout.AddChild(UnpickedRow(sold,
+                Loc.GetString(back > 0 ? "wg-augments-sold" : "wg-augments-scrapped", ("name", Named(sold))),
+                back > 0 ? "+" + BankSystemExtensions.ToSpesoString(back) : Loc.GetString("wg-augments-no-refund"),
+                back > 0 ? _theme.Good : _theme.Bad,
+                true));
             any = true;
         }
 
@@ -458,6 +463,35 @@ public sealed partial class WGAugmentEditor : BoxContainer
             ShowBio(false);
         };
         return row;
+    }
+
+    /// <summary>An owned augment the character doesn't pick, with a button that puts it up for sale or keeps it.</summary>
+    private Control UnpickedRow(WGAugmentPrototype augment, string name, string amount, Color color, bool selling)
+    {
+        var row = new PanelContainer { PanelOverride = _theme.Row, HorizontalExpand = true };
+        row.AddChild(LoadoutEntry(_icons.Of(augment), true, name, SlotName(augment.Slot), amount, color));
+        var sale = new Button
+        {
+            Text = Loc.GetString(selling ? "wg-augments-keep" : "wg-augments-sell"),
+            ToolTip = Loc.GetString(selling ? "wg-augments-keep-tooltip" : "wg-augments-sell-tooltip"),
+            VerticalAlignment = VAlignment.Center,
+        };
+        sale.OnPressed += _ => SetSale(augment.ID, !selling);
+        return new BoxContainer { Orientation = LayoutOrientation.Horizontal, SeparationOverride = 4, Children = { row, sale } };
+    }
+
+    private void SetSale(ProtoId<WGAugmentPrototype> augment, bool selling)
+    {
+        if (_profile == null)
+            return;
+
+        var sales = _profile.AugmentSales.ToList();
+        if (selling)
+            sales.Add(augment);
+        else
+            sales.Remove(augment);
+
+        OnSalesChanged?.Invoke(sales);
     }
 
     private Control LoadoutEntry(IReadOnlyList<WGAugmentIconLayer> icon, bool gone, string name, string where, string amount, Color amountColor)

@@ -16,6 +16,10 @@ public sealed partial class XenoTransferPlasmaDoAfterEvent : DoAfterEvent
     [DataField]
     public FixedPoint2? TargetPercentage;
 
+    /// <summary>Who gets the plasma when the transfer has no range limit; the do-after then has no target.</summary>
+    [DataField]
+    public NetEntity? RemoteTarget;
+
     public XenoTransferPlasmaDoAfterEvent(FixedPoint2 cost, FixedPoint2 amount, FixedPoint2? targetPercentage)
     {
         Cost = cost;

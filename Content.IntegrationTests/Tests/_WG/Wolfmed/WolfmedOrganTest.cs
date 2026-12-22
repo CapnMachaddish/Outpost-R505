@@ -2,6 +2,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Shitmed.DelayedDeath; // WOLFGATE: DelayedDeathComponent is server-only here.
+using Content.Server._WG.Augments;
 using Content.Shared._Onyx.Body;
 using Content.Shared._Onyx.Body.Systems;
 using Content.Shared._Onyx.Wounds;
@@ -322,6 +323,53 @@ public sealed class WolfmedOrganTest : WolfmedGameTest
                 // (_WG/Wolfmed/Body/organs.yml, Onyx's base_organs.yml value).
                 Assert.That(wounds, Has.Count.EqualTo(1));
                 Assert.That(wounds[0].Comp.Severity, Is.EqualTo(FixedPoint2.New(35)));
+            });
+        });
+    }
+
+    /// <summary>
+    /// A chassis drops a failed part, but not a paid-for augment, whose owner would lose the purchase (report 2548).
+    /// </summary>
+    [Test]
+    public async Task ChassisKeepsFailedPaidAugmentTest()
+    {
+        var server = Pair.Server;
+        await server.WaitIdleAsync();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var map = await CreateTestMap();
+        var paidEyes = EntityUid.Invalid;
+        var ownEyes = EntityUid.Invalid;
+        var body = EntityUid.Invalid;
+
+        await server.WaitAssertion(() =>
+        {
+            var graph = entities.System<SharedBodySystem>();
+            EntityUid Fail(EntityUid chassis, bool paid)
+            {
+                var eyes = graph.GetBodyOrgans(chassis)
+                    .Single(organ => organ.Component.SlotId == "eyes" && entities.HasComponent<WolfmedOrganComponent>(organ.Id)).Id;
+                if (paid)
+                    entities.EnsureComponent<WGAugmentPaidComponent>(eyes);
+                entities.System<OrganHealthSystem>()
+                    .SetHealth((eyes, entities.GetComponent<WolfmedOrganComponent>(eyes)), FixedPoint2.Zero);
+                return eyes;
+            }
+
+            body = entities.SpawnAttachedTo("MobIPC", map.GridCoords);
+            paidEyes = Fail(body, true);
+            ownEyes = Fail(entities.SpawnAttachedTo("MobIPC", map.GridCoords), false);
+        });
+
+        await Pair.RunTicksSync(30);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entities.Deleted(ownEyes), Is.True, "a chassis's own failed part should still come out.");
+                Assert.That(entities.Deleted(paidEyes), Is.False, "a paid-for augment was destroyed.");
+                Assert.That(entities.System<SharedBodySystem>().GetBodyOrgans(body).Any(organ => organ.Id == paidEyes),
+                    Is.True, "a failed paid-for augment stays in its slot for repair.");
             });
         });
     }

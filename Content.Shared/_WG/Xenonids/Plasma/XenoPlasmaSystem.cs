@@ -84,11 +84,17 @@ public sealed partial class XenoPlasmaSystem : EntitySystem
         args.Handled = true;
 
         var ev = new XenoTransferPlasmaDoAfterEvent(args.Cost, args.Amount, args.TargetPercentage);
-        var doAfter = new DoAfterArgs(EntityManager, xeno, xeno.Comp.PlasmaTransferDelay, ev, xeno, args.Target)
+
+        // WOLFGATE: no TargetEffect/RangeCheck on DoAfterArgs here. A do-after with a target always checks its reach, so
+        // a transfer with no range carries its target in the event instead.
+        var remote = args.Range == null;
+        if (remote)
+            ev.RemoteTarget = GetNetEntity(args.Target);
+
+        var doAfter = new DoAfterArgs(EntityManager, xeno, xeno.Comp.PlasmaTransferDelay, ev, xeno, remote ? null : (EntityUid?) args.Target)
         {
             BreakOnMove = true,
             DistanceThreshold = args.Range,
-            // WOLFGATE: no TargetEffect/RangeCheck on DoAfterArgs here
         };
 
         _doAfter.TryStartDoAfter(doAfter);
@@ -96,11 +102,11 @@ public sealed partial class XenoPlasmaSystem : EntitySystem
 
     private void OnXenoTransferDoAfter(Entity<XenoPlasmaComponent> self, ref XenoTransferPlasmaDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled || args.Target is not { } target)
+        if (args.Cancelled || args.Handled || (args.Target ?? GetEntity(args.RemoteTarget)) is not { } target)
             return;
 
         if (self.Owner == target ||
-            HasComp<XenoAttachedOvipositorComponent>(args.Target) ||
+            HasComp<XenoAttachedOvipositorComponent>(target) ||
             !TryComp(target, out XenoPlasmaComponent? otherXeno))
         {
             return;
@@ -108,11 +114,11 @@ public sealed partial class XenoPlasmaSystem : EntitySystem
 
         if (otherXeno.Plasma == otherXeno.MaxPlasma)
         {
-            _popup.PopupClient("That xeno already has max plasma!", args.Target.Value, self, PopupType.MediumCaution);
+            _popup.PopupClient("That xeno already has max plasma!", target, self, PopupType.MediumCaution);
             return;
         }
 
-        if (!TryRemovePlasmaPopup((self, self), args.Cost + args.Amount, popupOn: args.Target.Value.ToCoordinates()))
+        if (!TryRemovePlasmaPopup((self, self), args.Cost + args.Amount, popupOn: target.ToCoordinates()))
             return;
 
         args.Handled = true;

@@ -90,7 +90,9 @@ them free under Quirks.
   - a saved trait the character's conditions no longer allow is dropped
 - [`Content.Server/_Mono/Cloning/GeneticCloningSystem.cs`](../../_Mono/Cloning/GeneticCloningSystem.cs): a second damage buff joins the first, as at spawn
 - [`Content.Server/_Mono/Traits/Physical/PlateletFactoriesSystem.cs`](../../_Mono/Traits/Physical/PlateletFactoriesSystem.cs): each group's heal goes to the damage present; split over every type it truncated to 0.
+- [`Content.Server/Administration/Systems/AdminVerbSystem.cs`](../../Administration/Systems/AdminVerbSystem.cs): only a job spawn applied them
 - [`Content.Server/Traits/TraitSystem.cs`](../../Traits/TraitSystem.cs)
+  - split here so a body an admin spawns gets its traits too
   - a condition-gated trait is only applied when its conditions hold for this spawn
   - a second damage buff joins the first instead of being dropped
   - run the trait's data-driven effects

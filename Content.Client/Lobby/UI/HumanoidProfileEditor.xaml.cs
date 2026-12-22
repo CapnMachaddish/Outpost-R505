@@ -2731,7 +2731,11 @@ namespace Content.Client.Lobby.UI
         private void RandomizeEverything()
         {
             var oldBank = Profile?.BankBalance ?? HumanoidCharacterProfile.DefaultBalance; // Frontier
-            Profile = HumanoidCharacterProfile.Random().WithBankBalance(oldBank); // Frontier: add WithBankBalance(oldBank)
+            // WOLFGATE(Augments) START: a random character came without the bought augments, which sold every one of them on saving
+            // Profile = HumanoidCharacterProfile.Random().WithBankBalance(oldBank); // Frontier: add WithBankBalance(oldBank)
+            var random = HumanoidCharacterProfile.Random().WithBankBalance(oldBank); // Frontier: add WithBankBalance(oldBank)
+            Profile = Profile == null ? random : random.WithAugmentsOf(Profile);
+            // WOLFGATE END
             SetProfile(Profile, CharacterSlot);
             SetDirty();
         }

@@ -5,7 +5,9 @@ using Content.Client.UserInterface.Systems.Actions;
 using Content.IntegrationTests.Pair;
 using Content.Server.Projectiles;
 using Content.Shared._WG.RMCCore.Actions;
+using Content.Shared._WG.RMCCore.Slow;
 using Content.Shared._WG.Xenonids.AcidMine;
+using Content.Shared._WG.Xenonids.Bombard;
 using Content.Shared._WG.Xenonids.Construction.DeployedTraps;
 using Content.Shared._WG.Xenonids.DeployTraps;
 using Content.Shared._WG.Xenonids.Hive;
@@ -14,6 +16,7 @@ using Content.Shared._WG.Xenonids.Plasma;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
+using Content.Shared.DoAfter;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Melee;
 using Robust.Client.UserInterface;
@@ -114,6 +117,42 @@ public sealed class XenoBoilerTest
             Assert.That(em.GetComponent<DamageableComponent>(human).TotalDamage.Float(), Is.Positive);
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>A player walks to cancel Bombard, so only a wild Boiler is rooted while it casts (report 2521).</summary>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task OnlyWildBoilersAreRootedByBombard(bool player)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var em = server.EntMan;
+        var map = await pair.CreateTestMap();
+        EntityUid boiler = default;
+        await server.WaitPost(() =>
+        {
+            boiler = em.SpawnAttachedTo("RMCXenoBoiler", map.GridCoords);
+            if (player)
+                server.PlayerMan.SetAttachedEntity(pair.Player!, boiler);
+        });
+        await pair.RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            var bombard = new XenoBombardActionEvent
+            {
+                Action = em.System<SharedRMCActionsSystem>().GetActionsWithEvent<XenoBombardActionEvent>(boiler).Single(),
+                Target = map.GridCoords.Offset(new Vector2(5, 0)),
+                Performer = boiler,
+            };
+            em.EventBus.RaiseLocalEvent(boiler, bombard);
+            Assert.That(bombard.Handled, Is.True);
+            Assert.That(em.HasComponent<ActiveDoAfterComponent>(boiler), Is.True, "Bombard never started.");
+            Assert.That(em.HasComponent<RMCRootedComponent>(boiler), Is.EqualTo(!player));
+            if (player)
+                server.PlayerMan.SetAttachedEntity(pair.Player!, null);
+        });
         await pair.CleanReturnAsync();
     }
 

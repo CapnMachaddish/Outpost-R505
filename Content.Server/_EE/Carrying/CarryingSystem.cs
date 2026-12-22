@@ -134,6 +134,10 @@ namespace Content.Server.Carrying
             if (!HasComp<CarriableComponent>(args.BlockingEntity))
                 return;
 
+            // WOLFGATE(CharacterSize): letting go of someone dragged by the other hand left the carried one inside the carrier
+            if (args.BlockingEntity != component.Carried)
+                return;
+
             DropCarried(uid, args.BlockingEntity);
         }
 
@@ -144,7 +148,8 @@ namespace Content.Server.Carrying
         private void OnThrow(EntityUid uid, CarryingComponent component, ref BeforeThrowEvent args)
         {
             if (!TryComp<VirtualItemComponent>(args.ItemUid, out var virtItem)
-                || !HasComp<CarriableComponent>(virtItem.BlockingEntity))
+                || !HasComp<CarriableComponent>(virtItem.BlockingEntity)
+                || virtItem.BlockingEntity != component.Carried) // WOLFGATE(CharacterSize): not whoever the other hand drags
                 return;
 
             args.ItemUid = virtItem.BlockingEntity;
@@ -381,6 +386,7 @@ namespace Content.Server.Carrying
                 || HasComp<CarryingComponent>(carrier) // WOLFGATE(CharacterSize): a one-handed carry leaves a hand free, but there is room for one patient
                 || HasComp<BeingCarriedComponent>(carrier)
                 || HasComp<BeingCarriedComponent>(carried)
+                || WgCantTakeDead(carrier, carried) // WOLFGATE(Xenonids): a xenonid can't drag the dead, so it can't carry them
                 || !TryComp<HandsComponent>(carrier, out var hands)
                 || hands.CountFreeHands() < HandsToCarry(carrier, carried, carriedComp)) // WOLFGATE(CharacterSize): a much larger carrier uses one hand
                 return false;

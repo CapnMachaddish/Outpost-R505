@@ -255,6 +255,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
 - [`Content.Server/_WG/Xenonids/Bounty/WGXenoHiveBountyComponent.cs`](Bounty/WGXenoHiveBountyComponent.cs)
 - [`Content.Server/_WG/Xenonids/Bounty/WGXenoHiveBountySystem.cs`](Bounty/WGXenoHiveBountySystem.cs)
 - [`Content.Server/_WG/Xenonids/Burrow/XenoBurrowSystem.cs`](Burrow/XenoBurrowSystem.cs)
+- [`Content.Server/_WG/Xenonids/CarryingSystem.Xenonids.cs`](CarryingSystem.Xenonids.cs)
 - [`Content.Server/_WG/Xenonids/Construction/AcidSpire/WGAcidSpireComponent.cs`](Construction/AcidSpire/WGAcidSpireComponent.cs)
 - [`Content.Server/_WG/Xenonids/Construction/AcidSpire/WGAcidSpireSystem.cs`](Construction/AcidSpire/WGAcidSpireSystem.cs)
 - [`Content.Server/_WG/Xenonids/Construction/DeployedTraps/XenoDeployedTrapsSystem.cs`](Construction/DeployedTraps/XenoDeployedTrapsSystem.cs)
@@ -1879,6 +1880,7 @@ MIT code, Copyright (c) 2023-2026 RMC-14. Defender crest by SabreML based on ale
   - a hive's wide swings spare wild xenos
   - xeno wide swing calls it
   - what a hive's wide swing spares goes last, so it takes no target's place
+- [`Content.Server/_EE/Carrying/CarryingSystem.cs`](../../_EE/Carrying/CarryingSystem.cs): a xenonid can't drag the dead, so it can't carry them
 - [`Content.Server/Chat/Systems/ChatSystem.cs`](../../Chat/Systems/ChatSystem.cs): a xeno's radio prefix sends the message to its hive instead
 - [`Content.Server/NPC/Systems/NPCSteeringSystem.Context.cs`](../../NPC/Systems/NPCSteeringSystem.Context.cs): one that climbs or smashes its way settles too, or it sways in and out of reach and never starts
 - [`Content.Server/NPC/Systems/NPCSteeringSystem.Obstacles.cs`](../../NPC/Systems/NPCSteeringSystem.Obstacles.cs)

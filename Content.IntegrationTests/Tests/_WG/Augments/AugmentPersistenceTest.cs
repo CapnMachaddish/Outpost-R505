@@ -454,7 +454,7 @@ public sealed class AugmentPersistenceTest
         });
 
         // Selling them pays the thief once; the eyes still in the head are scrap after that.
-        await Run(() => prefs.SetProfile(userId, thief, Stored(thief).WithAugments(none), authoritative: false));
+        await Run(() => prefs.SetProfile(userId, thief, Stored(thief).WithAugments(none).WithAugmentSales(new[] { eyes }), authoritative: false));
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored(thief).BankBalance, Is.EqualTo(balance + refund));
@@ -478,7 +478,7 @@ public sealed class AugmentPersistenceTest
             robbed = Victim();
             loose = CutOut(robbed);
         });
-        await Run(() => prefs.SetProfile(userId, victim, Stored(victim).WithAugments(none), authoritative: false));
+        await Run(() => prefs.SetProfile(userId, victim, Stored(victim).WithAugments(none).WithAugmentSales(new[] { eyes }), authoritative: false));
         await server.WaitAssertion(() =>
         {
             Assert.That(Stored(victim).BankBalance, Is.EqualTo(balance), "The victim was paid for eyes someone else has.");

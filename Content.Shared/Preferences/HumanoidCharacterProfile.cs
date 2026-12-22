@@ -318,6 +318,7 @@ namespace Content.Shared.Preferences
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
             AugmentUnlocks = new(other.AugmentUnlocks); // WOLFGATE(Augments)
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
+            AugmentSales = new(other.AugmentSales); // WOLFGATE(Augments)
             CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
             VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)
@@ -371,6 +372,7 @@ namespace Content.Shared.Preferences
             AugmentImplants = new(other.AugmentImplants); // WOLFGATE(Augments)
             AugmentUnlocks = new(other.AugmentUnlocks); // WOLFGATE(Augments)
             AugmentFound = new(other.AugmentFound); // WOLFGATE(Augments)
+            AugmentSales = new(other.AugmentSales); // WOLFGATE(Augments)
             CopyBio(other); // WOLFGATE(BioAugments): retain the balance and pending bioaugment choices
             ChatFont = other.ChatFont; // WOLFGATE(ChatFont)
             VoiceColor = other.VoiceColor; // WOLFGATE(ChatFormatting)

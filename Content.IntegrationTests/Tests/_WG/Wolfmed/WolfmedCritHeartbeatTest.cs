@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using System.Linq;
 using Content.Client._WG.Wolfmed.Audio;
+using Content.Client.UserInterface.Systems.DamageOverlays;
 using Content.IntegrationTests.Pair;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Shared._Onyx.Wounds;
@@ -14,7 +15,9 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Players;
+using Robust.Client.UserInterface;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._WG.Wolfmed;
 
@@ -168,6 +171,52 @@ public sealed class WolfmedCritHeartbeatTest
 
         await server.WaitPost(() => Assert.That(life.EndArrest(body), Is.True, "the fixture did not restart."));
         await WaitFlatline(pair, false, "The client never saw the restart.");
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// The damage overlay draws the state the client's body is in, not the one it was last hurt in: waking with no
+    /// damage left takes the crit tunnel off (report 2474).
+    /// </summary>
+    [Test]
+    public async Task DamageOverlayFollowsStateWithoutDamageTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var client = pair.Client;
+        var sEntMan = server.EntMan;
+        var mindSys = sEntMan.System<SharedMindSystem>();
+        var consciousness = sEntMan.System<SharedWolfmedConsciousnessSystem>();
+        var overlays = client.ResolveDependency<IUserInterfaceManager>().GetUIController<DamageOverlayUiController>();
+        var map = await WolfmedGameTest.CreateTestMap(pair);
+        var session = server.PlayerMan.GetSessionById(client.Session!.UserId);
+
+        EntityUid body = default;
+        await server.WaitPost(() =>
+        {
+            mindSys.WipeMind(session.ContentData()?.Mind);
+            body = sEntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            mindSys.TransferTo(mindSys.CreateMind(session.UserId).Owner, body);
+        });
+        await pair.RunTicksSync(30);
+
+        foreach (var (pressure, state) in new[] { (1f, MobState.Critical), (0f, MobState.Alive) })
+        {
+            await server.WaitPost(() => consciousness.SetExternalPressure(body, "test", pressure));
+            var drawn = MobState.Invalid;
+            for (var attempt = 0; attempt < 20 && drawn != state; attempt++)
+            {
+                await pair.RunTicksSync(10);
+                await client.WaitPost(() =>
+                {
+                    overlays.FrameUpdate(new FrameEventArgs(0.1f));
+                    drawn = overlays.DrawnState;
+                });
+            }
+
+            Assert.That(drawn, Is.EqualTo(state), "the overlay kept drawing another state.");
+        }
 
         await pair.CleanReturnAsync();
     }

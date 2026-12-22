@@ -120,7 +120,15 @@ public sealed partial class HungerSystem : EntitySystem
     {
         entity.Comp.LastAuthoritativeHungerChangeTime = _timing.CurTime;
         entity.Comp.LastAuthoritativeHungerValue = ClampHungerWithinThresholds(entity.Comp, value);
-        DirtyField(entity.Owner, entity.Comp, nameof(HungerComponent.LastAuthoritativeHungerChangeTime));
+        // WOLFGATE START: the client got only the time, so it kept an old hunger and predicted its own speed from it
+        // DirtyField(entity.Owner, entity.Comp, nameof(HungerComponent.LastAuthoritativeHungerChangeTime));
+        DirtyFields(entity.Owner, entity.Comp, null,
+            nameof(HungerComponent.LastAuthoritativeHungerChangeTime),
+            nameof(HungerComponent.LastAuthoritativeHungerValue),
+            nameof(HungerComponent.ActualDecayRate),
+            nameof(HungerComponent.CurrentThreshold),
+            nameof(HungerComponent.LastThreshold));
+        // WOLFGATE END
     }
 
     private void UpdateCurrentThreshold(EntityUid uid, HungerComponent? component = null)

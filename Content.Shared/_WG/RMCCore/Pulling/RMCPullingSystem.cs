@@ -517,6 +517,12 @@ public sealed partial class RMCPullingSystem : EntitySystem
         return TryComp(uid, out GhostComponent? ghost) && ghost.CanGhostInteract;
     }
 
+    /// <summary>Whether a mob that may not drag the dead is trying to move a dead body by other means, such as a carry.</summary>
+    public bool IsDeadBlocked(EntityUid mover, EntityUid moved)
+    {
+        return HasComp<BlockPullingDeadComponent>(mover) && !CanPullDead(mover, moved);
+    }
+
     private bool CanPullDead(EntityUid puller, EntityUid pulled)
     {
         if (!_mobState.IsDead(pulled))

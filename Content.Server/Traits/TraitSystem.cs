@@ -34,6 +34,13 @@ public sealed partial class TraitSystem : EntitySystem
             return;
         }
 
+        // WOLFGATE(Traits) START: split here so a body an admin spawns gets its traits too
+        WgApplyProfileTraits(args);
+    }
+
+    private void WgApplyProfileTraits(PlayerSpawnCompleteEvent args)
+    {
+        // WOLFGATE END
         foreach (var traitId in args.Profile.TraitPreferences)
         {
             if (!_prototypeManager.TryIndex<TraitPrototype>(traitId, out var traitPrototype))

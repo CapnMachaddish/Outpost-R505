@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Content.Server._WG.Remade.Holds;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared._WG.ArmorSpecialization;
@@ -196,6 +197,28 @@ public sealed class WGArmorSpecializationTest
             Assert.That(Severs(basilisk, 45), Is.True, "A 45-damage hit breaks through its 40 limit.");
 
             Assert.That(Severs(entities.Spawn("MobHuman", coords), 30), Is.True, "Without armour the limb goes.");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The Remade pull limbs off without a hit, so a limb lock holds whatever its breakthrough (report 2488).</summary>
+    [TestCase("ClothingOuterHardsuitJuggernaut")]
+    [TestCase("ClothingOuterHardsuitTarkhan")]
+    public async Task LimbLockStopsRemadePullingLimbsOff(string suit)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var entities = server.ResolveDependency<IEntityManager>();
+
+        await server.WaitAssertion(() =>
+        {
+            entities.System<SharedMapSystem>().CreateMap(out var mapId);
+            var coords = new MapCoordinates(0, 0, mapId);
+            var holds = entities.System<WGRemadeHoldSystem>();
+
+            Assert.That(holds.TakeLimb(Wear(entities, coords, suit)), Is.Null, "A locked limb was pulled off.");
+            Assert.That(holds.TakeLimb(entities.Spawn("MobHuman", coords)), Is.Not.Null, "Without armour a limb comes off.");
         });
 
         await pair.CleanReturnAsync();

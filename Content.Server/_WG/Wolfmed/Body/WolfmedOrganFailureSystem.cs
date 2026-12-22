@@ -1,3 +1,4 @@
+using Content.Server._WG.Augments;
 using Content.Server._WG.Wolfmed.Life;
 using Content.Shared._Onyx.Wounds;
 using Content.Shared._WG.Wolfmed.Body;
@@ -15,7 +16,8 @@ public sealed partial class WolfmedOrganFailedComponent : Component;
 /// <summary>
 /// Keeps a failed organ in its slot at 0 health, so a medic mends it with the organ heal surgery instead of
 /// needing a spare. Its destruction wound still lands once. A chassis's parts are swapped, not mended, so a
-/// mechanical body keeps Onyx's removal, as does every body with wolfmed.organ_destruction_removes on.
+/// mechanical body keeps Onyx's removal, except for paid-for augments, whose owner would lose the purchase. Every body
+/// uses Onyx's removal with wolfmed.organ_destruction_removes on.
 /// </summary>
 public sealed partial class WolfmedOrganFailureSystem : EntitySystem
 {
@@ -30,7 +32,7 @@ public sealed partial class WolfmedOrganFailureSystem : EntitySystem
     public bool Keep(Entity<WolfmedOrganComponent, OrganComponent> organ)
     {
         if (_config.GetCVar(WolfmedCVars.OrganDestructionRemoves) ||
-            organ.Comp2.Body is { } body && _shutdown.IsMechanical(body))
+            organ.Comp2.Body is { } body && _shutdown.IsMechanical(body) && !HasComp<WGAugmentPaidComponent>(organ))
             return false;
 
         if (HasComp<WolfmedOrganFailedComponent>(organ))
