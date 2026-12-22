@@ -54,6 +54,11 @@
     DrinkBeerCan: 5
     DrinkWineCan: 5
     WGNeurowareStickBooze: 5 # WOLFGATE(WolfChem): a synthetic drinks from a stick
+    # WOLFGATE(DrinkPorts) START: frozen treat and bitters ingredients from Delta-V
+    DrinkAngobittersBottleFull: 3
+    DrinkCaramelBottleFull: 3
+    GlassChoppedNuts: 5
+    # WOLFGATE END
   contrabandInventory:
     EthanolChemistryBottle: 3
     DrinkBottleOfNothingFull: 1

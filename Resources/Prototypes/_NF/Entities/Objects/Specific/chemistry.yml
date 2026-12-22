@@ -28,6 +28,7 @@
       - Foods
       - Botanical
       - Drinks
+      - FrozenTreats # WOLFGATE(DrinkPorts): frozen treats count as drinks here
   - type: StaticPrice
     price: 30
 

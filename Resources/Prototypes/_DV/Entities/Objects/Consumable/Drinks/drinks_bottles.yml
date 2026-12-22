@@ -1,0 +1,34 @@
+- type: entity
+  parent: [DrinkBottleVisualsOpenable, DrinkBottleGlassBaseFull]
+  id: DrinkAngobittersBottleFull
+  name: angobitters bottle
+  description: Commonly used for mixed drinks, not drunk neat.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        reagents:
+        - ReagentId: Angobitters
+          Quantity: 50
+  - type: Label
+    currentLabel: reagent-name-angobitters
+  - type: Sprite
+    sprite: _DV/Objects/Consumable/Drinks/angobitters.rsi
+  - type: Sealable
+
+- type: entity
+  parent: [DrinkBottleVisualsOpenable, DrinkBottlePlasticBaseFull]
+  id: DrinkCaramelBottleFull
+  name: caramel bottle
+  description: A bottle of what is essentially molten sugar with enough water to keep it somewhat fluid.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        reagents:
+        - ReagentId: WGCaramel # WOLFGATE(DrinkPorts): our caramel
+          Quantity: 50
+  - type: Sprite
+    sprite: _DV/Objects/Consumable/Drinks/frozen_treats/caramel-bottle.rsi
+  - type: Label
+    currentLabel: reagent-name-wg-caramel

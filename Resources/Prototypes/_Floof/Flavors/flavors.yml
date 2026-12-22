@@ -1,0 +1,94 @@
+- type: flavor
+  id: appleberryfizz
+  flavorType: Complex
+  description: flavor-complex-appleberryfizz
+
+- type: flavor
+  id: calicosunrise
+  flavorType: Complex
+  description: flavor-complex-calicosunrise
+
+- type: flavor
+  id: darkoasis
+  flavorType: Complex
+  description: flavor-complex-darkoasis
+
+- type: flavor
+  id: deadmansdraught
+  flavorType: Complex
+  description: flavor-complex-deadmansdraught
+
+- type: flavor
+  id: dirtywastelander
+  flavorType: Complex
+  description: flavor-complex-dirtywastelander
+
+- type: flavor
+  id: dragonsbreath
+  flavorType: Complex
+  description: flavor-complex-dragonsbreath
+
+- type: flavor
+  id: grandnavy
+  flavorType: Complex
+  description: flavor-complex-grandnavy
+
+- type: flavor
+  id: koboldkooler
+  flavorType: Complex
+  description: flavor-complex-koboldkooler
+
+- type: flavor
+  id: lemonpopsicle
+  flavorType: Complex
+  description: flavor-complex-lemonpopsicle
+
+- type: flavor
+  id: mossbloodshot
+  flavorType: Complex
+  description: flavor-complex-mossbloodshot
+
+- type: flavor
+  id: numberone
+  flavorType: Complex
+  description: flavor-complex-numberone
+
+- type: flavor
+  id: opsshine
+  flavorType: Complex
+  description: flavor-complex-opsshine
+
+- type: flavor
+  id: pomonade
+  flavorType: Complex
+  description: flavor-complex-pomonade
+
+- type: flavor
+  id: pompassion
+  flavorType: Complex
+  description: flavor-complex-pompassion
+
+- type: flavor
+  id: prairieoyster
+  flavorType: Complex
+  description: flavor-complex-prairieoyster
+
+- type: flavor
+  id: prisonwine
+  flavorType: Complex
+  description: flavor-complex-prisonwine
+
+- type: flavor
+  id: triplecitrus
+  flavorType: Complex
+  description: flavor-complex-triplecitrus
+
+- type: flavor
+  id: voltage
+  flavorType: Complex
+  description: flavor-complex-voltage
+
+- type: flavor
+  id: wakeupjuice
+  flavorType: Complex
+  description: flavor-complex-wakeupjuice

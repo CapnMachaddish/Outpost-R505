@@ -1,0 +1,4 @@
+# Frozen Treats
+Alcohol isn't for everyone; An icy treat can be a great way to relax, especially during a hot day!
+
+<GuideReagentGroupEmbed Group="FrozenTreats"/>
