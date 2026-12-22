@@ -62,6 +62,9 @@ cell-paid refill, `BorgPowerTest` the drinker lookup, `BorgShipPurchaseTest` a c
   the chassis after spawn (`PlayerSpawnCompleteEvent`). It follows the flavor-text cvar, and is stored in the
   profile's `cyborg_description` column (`WolfgateCyborgDescription` migration). `BorgDescriptionTest` covers the
   profile round trip and the spawn.
+- **Adult cyborg description**: written from the Anatomy tab and stored with the anatomy (`BorgNsfwText`).
+  `WGBorgAdultDescriptionSystem` puts it on the chassis at spawn, server only, and offers it as an examine button to
+  players who may read adult descriptions, while the cyborg's own player has adult content on and is present.
 
 ## Station AI
 
@@ -106,6 +109,7 @@ borg-bound AI, the overwatch view and the chassis company.
 - [`Content.Server/_WG/Cyborgs/WGAiOverwatchSystem.cs`](WGAiOverwatchSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkComponent.cs`](WGAiRemoteLinkComponent.cs)
 - [`Content.Server/_WG/Cyborgs/WGAiRemoteLinkSystem.cs`](WGAiRemoteLinkSystem.cs)
+- [`Content.Server/_WG/Cyborgs/WGBorgAdultDescriptionSystem.cs`](WGBorgAdultDescriptionSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgDescriptionSystem.cs`](WGBorgDescriptionSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgIdCardServerSystem.cs`](WGBorgIdCardServerSystem.cs)
 - [`Content.Server/_WG/Cyborgs/WGBorgPdaSystem.cs`](WGBorgPdaSystem.cs)

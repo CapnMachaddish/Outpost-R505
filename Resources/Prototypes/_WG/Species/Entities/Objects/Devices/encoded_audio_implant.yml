@@ -1,0 +1,26 @@
+# The Encoded Audio implant: an organic who takes it understands and speaks the language of synthetics and cyborgs.
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: WGMachineTranslatorImplant
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TranslatorImplant
+    understood:
+    - Machine
+    spoken:
+    - Machine
+    requires:
+    - TauCetiBasic
+
+- type: entity
+  parent: BaseTranslatorImplanter
+  id: WGMachineTranslatorImplanter
+  components:
+  - type: Implanter
+    implant: WGMachineTranslatorImplant
+
+- type: latheRecipe
+  parent: BaseTranslatorImplanterRecipe
+  id: WGMachineTranslatorImplanter
+  result: WGMachineTranslatorImplanter

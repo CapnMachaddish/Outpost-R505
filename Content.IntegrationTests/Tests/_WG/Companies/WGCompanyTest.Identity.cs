@@ -135,6 +135,14 @@ public sealed partial class WGCompanyTest
                 Assert.That(examine.CompanyRankId, Is.EqualTo(topRank));
                 Assert.That(em.HasComponent<WGCompanyRankHudComponent>(body), Is.True);
             });
+            // A player who turns the switch off spawns with their job's own title.
+            string Title() => companies.RankTitleFor(owner, (HumanoidCharacterProfile) preferences.GetPreferences(owner.UserId).SelectedCharacter, "Contractor");
+            await server.WaitAssertion(() => Assert.That(Title(), Is.EqualTo("Captain")));
+            await pair.Client.WaitPost(() => pair.Client.CfgMan.SetCVar(WGCompanyCVars.ShowRankTitle, false));
+            await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
+            await server.WaitAssertion(() => Assert.That(Title(), Is.Null, "The rank is hidden."));
+            await pair.Client.WaitPost(() => pair.Client.CfgMan.SetCVar(WGCompanyCVars.ShowRankTitle, true));
+            await pair.RunTicksSync(pair.SecondsToTicks(0.5f));
             // The HUD swaps the ID's job icon for the rank icon once the client has fetched it.
             await pair.Client.WaitPost(() => client.GetRankIconPath(topRank));
             await pair.RunTicksSync(pair.SecondsToTicks(1f));

@@ -6,6 +6,7 @@ using Content.Shared._WG.RoundSetup;
 using Content.Shared.Roles;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._WG.Companies;
@@ -13,6 +14,8 @@ namespace Content.Client._WG.Companies;
 public sealed partial class WGCompanyWindow
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
+
+    [Dependency] private IConfigurationManager _config = default!;
 
     private Robust.Shared.Network.NetUserId? _inviteTarget;
 
@@ -41,6 +44,13 @@ public sealed partial class WGCompanyWindow
             var minutes = Math.Max(1, (WGCompanyPolicy.PayrollHourSeconds - own.UnpaidSeconds + 59) / 60);
             identity.AddChild(new Label { Text = Text("your-wage", ("amount", Credits(paid.Wage)), ("minutes", minutes)) });
         }
+        var showRank = new CheckBox { Text = Text("show-rank-title"), ToolTip = Text("show-rank-title-help"), Pressed = _config.GetCVar(WGCompanyCVars.ShowRankTitle) };
+        showRank.OnToggled += args =>
+        {
+            _config.SetCVar(WGCompanyCVars.ShowRankTitle, args.Pressed);
+            _config.SaveToFile();
+        };
+        identity.AddChild(showRank);
         if (own.Description.Length > 0)
             identity.AddChild(Paragraph(own.Description));
         if (state.CanJoinRound)

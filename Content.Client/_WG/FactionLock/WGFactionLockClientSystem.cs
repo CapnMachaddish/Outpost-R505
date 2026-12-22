@@ -109,8 +109,15 @@ public sealed partial class WGFactionLockClientSystem : EntitySystem
     {
         reason = null;
         var locked = GetLock(profile);
-        if (WGFactionLockPolicy.IsAllowed(locked, job.AssignedCompany.Id))
+        if (WGFactionLockPolicy.IsAllowed(locked, job))
             return true;
+
+        if (WGFactionLockPolicy.IsCommandPost(job))
+        {
+            reason = FormattedMessage.FromUnformatted(Loc.GetString("wg-faction-lock-disallowed-command",
+                ("locked", WGFactionLockPolicy.DisplayName(locked!, _prototypes))));
+            return false;
+        }
 
         var attempted = WGFactionLockPolicy.LockedFactionOf(job.AssignedCompany.Id) ?? job.AssignedCompany.Id;
         reason = FormattedMessage.FromUnformatted(Loc.GetString("wg-faction-lock-disallowed",

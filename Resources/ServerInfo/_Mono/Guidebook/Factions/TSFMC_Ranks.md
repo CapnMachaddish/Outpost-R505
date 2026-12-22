@@ -10,7 +10,7 @@ The Colonel - This may either be a Colonel or a Lieutenant Colonel assigned to a
 
 The Captain - While this is unironically meant to be a Captain (and the XO of the Colonel), there may also on the very rare occasion be a Major holding this position. Rarely will there be a 1LT, in this situation they were most likely battlefield promoted.
 
-The FTLs - This can be either an NCO or an Officer, as both have their own unique skill sets. NCOs start as low as Corporal and go as high as Master Sergeant. Some FTLs may be 2LTs as they gain experience to go on to become a Captain in charge of a unit.
+The FTLs - This can be either an NCO or an Officer, as both have their own unique skill sets. NCOs start as low as Corporal and go as high as Master Sergeant or First Sergeant. Some FTLs may be 2LTs as they gain experience to go on to become a Captain in charge of a unit.
 
 Chain of Command (CoC) - A disciplinary tool to keep order in a unit. On Halcyon it follows from Colonel > Captain > FTL > Marine/Engineer/Corpsman>Borg, with Officer > Enlisted taking secondary priority.
 
@@ -25,6 +25,7 @@ Chain of Command (CoC) - A disciplinary tool to keep order in a unit. On Halcyon
 - E-6 Staff Sergeant (SSgt.)
 - E-7 Gunnery Sergeant (GySgt.)
 - E-8 Master Sergeant (MSgt.)
+- E-8 First Sergeant (1stSgt.)
 - E-9 Master Gunnery Sergeant (MGySgt)
 - E-9 Sergeant Major (SgtMaj) (Career enlisted, extremely rare)
 - E-9 Sergeant Major of the Marine Corps (SMMC) (Reserved for Winter Solstice / High Command)

@@ -117,6 +117,8 @@ public sealed class WGCompanyDetail
     /// <summary>The owner's own rank: title, base job and icon, with the company id negated as its id.</summary>
     public WGCompanyRank? OwnerRank;
     public WGCompanyMember[] Members = Array.Empty<WGCompanyMember>();
+    /// <summary>Members counted by player, which fleet licences go by.</summary>
+    public int Players;
     public WGCompanyApplicant[] Applications = Array.Empty<WGCompanyApplicant>();
     public int YourProfile;
     public int? YourRank;

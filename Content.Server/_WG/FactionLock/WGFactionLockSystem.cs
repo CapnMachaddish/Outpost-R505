@@ -95,7 +95,7 @@ public sealed partial class WGFactionLockSystem : EntitySystem
         if (_preferences.GetPreferencesOrNull(user) is not { } prefs)
             return true;
         var locked = GetLock(user, prefs.SelectedCharacterIndex);
-        return WGFactionLockPolicy.IsAllowed(locked, job.AssignedCompany.Id);
+        return WGFactionLockPolicy.IsAllowed(locked, job);
     }
 
     /// <summary>Whether some job locks characters to <paramref name="faction"/>, so a lock to it can be honoured.</summary>
@@ -315,7 +315,7 @@ public sealed partial class WGFactionLockSystem : EntitySystem
             return;
         foreach (var job in _prototypes.EnumeratePrototypes<JobPrototype>())
         {
-            if (!WGFactionLockPolicy.IsAllowed(locked, job.AssignedCompany.Id))
+            if (!WGFactionLockPolicy.IsAllowed(locked, job))
                 ev.Jobs.Add(job.ID);
         }
     }

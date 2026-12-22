@@ -312,6 +312,7 @@
   minLimit: 0
   loadouts:
   - WGAsfLoadoutGloves
+  - WGMeridianLoadoutClothingGlovesRadio
 
 - type: loadoutGroup
   id: WGAsfGlovesColonist
@@ -319,5 +320,6 @@
   loadouts:
   - WGAsfLoadoutGlovesInsulated
   - WGAsfLoadoutGloves
+  - WGMeridianLoadoutClothingGlovesRadio
   fallbacks:
   - WGAsfLoadoutGlovesInsulated

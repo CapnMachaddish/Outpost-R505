@@ -76,7 +76,7 @@
       - EncryptionKeyNfsd
       - EncryptionKeyTraffic
       - EncryptionKeyMedical
-      - EncryptionKeySecurity
+      # - EncryptionKeySecurity # WOLFGATE(Judges): the judges' channel is theirs alone
       - EncryptionKeyCentCom
   - type: Sprite
     sprite: _Mono/Clothing/Ears/Headsets/tsf.rsi

@@ -117,6 +117,36 @@ public sealed class ExamineCardTest
         await pair.CleanReturnAsync();
     }
 
+    /// <summary>The "right now" line is plain text, capped, cleared by an empty one and gone from the dead.</summary>
+    [Test]
+    public async Task RightNowTest()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var rightNow = server.EntMan.System<Server._WG.ExamineCard.WGRightNowSystem>();
+            var mob = server.EntMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            Assert.That(rightNow.LineFor(mob), Is.Null, "nobody starts with a line");
+
+            rightNow.SetLine(mob, " [color=red]Shivering[/color] and soaked. ");
+            Assert.That(rightNow.LineFor(mob), Is.EqualTo("Shivering and soaked."), "tags and stray spaces go");
+            rightNow.SetLine(mob, new string('x', 500));
+            Assert.That(rightNow.LineFor(mob), Has.Length.EqualTo(Server._WG.ExamineCard.WGRightNowSystem.MaxLength));
+
+            server.EntMan.System<Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(mob, Shared.Mobs.MobState.Dead);
+            Assert.That(rightNow.LineFor(mob), Is.Null, "the dead show none");
+            server.EntMan.System<Shared.Mobs.Systems.MobStateSystem>().ChangeMobState(mob, Shared.Mobs.MobState.Alive);
+
+            rightNow.SetLine(mob, "  ");
+            Assert.That(rightNow.LineFor(mob), Is.Null, "an empty line clears it");
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     /// <summary>The adult description is withheld without consent and sent once both sides opt in and the owner is present.</summary>
     [Test]
     public async Task NsfwConsentTest()

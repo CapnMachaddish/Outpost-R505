@@ -98,6 +98,12 @@
   - MercenaryClothingBeltWebbingsBigBlack
   - MercenaryClothingBeltSecurity
   - MercenaryClothingBeltSecurityEmpty
+  # WOLFGATE(StationRoles) START: more choice, from the mercenary lists
+  - MercenaryClothingBeltMercenaryWebbing
+  - MercenaryClothingBeltMilitaryWebbing
+  - MercenaryClothingBeltMilitaryWebbingMed
+  - MercenaryClothingBeltBandolier
+  # WOLFGATE END
   fallbacks:
   - MercenaryClothingBeltWebbingsNormalBlack
 
@@ -108,6 +114,10 @@
   loadouts:
   - MercenaryClothingShoesBootsJack
   - MercenaryClothingShoesBootsCombat
+  # WOLFGATE(StationRoles) START: more choice, from the mercenary lists
+  - MercenaryClothingShoesBootsMercenary
+  - MercenaryClothingShoesMagSecurity
+  # WOLFGATE END
   fallbacks:
   - MercenaryClothingShoesBootsCombat
 
@@ -131,6 +141,13 @@
   - MMCFieldSuitJeans
   - MMCFieldSuitCargos
   - MMCFieldSuitWarm
+  # WOLFGATE(StationRoles) START: more choice, from the mercenary lists
+  - MercenaryClothingUniformJumpsuitPrivateSec
+  - MercenaryClothingUniformJumpskirtPrivateSec
+  - MercenaryClothingUniformJumpsuitMercenary
+  - MercenaryClothingUniformJumpskirtMercenary
+  - MercenaryClothingUniformJumpsuitMilitaryTurtleneckMercenary
+  # WOLFGATE END
   fallbacks:
   - MMCFieldSuit
 
@@ -159,6 +176,8 @@
   - MercenaryClothingHandsGlovesCombat
   - MercenaryClothingHandsGlovesTacticalCombatBlack
   - ContractorClothingHandsGlovesFingerless
+  # WOLFGATE(MeridianClothing): characters who sign keep their radio voice in any faction
+  - WGMeridianLoadoutClothingGlovesRadio
   fallbacks:
   - MercenaryClothingHandsGlovesCombat
 

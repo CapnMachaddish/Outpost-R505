@@ -91,6 +91,8 @@
     - WGPseudobulbarAffect
     - Snoring
     - WGPhotographer
+    - WGPettable
+    - WGTouchAverse
   - name: wg-trait-group-body
     traits:
     - LightweightDrunk

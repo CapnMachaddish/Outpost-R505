@@ -149,7 +149,7 @@ public sealed partial class WGCompanyQuickJoin : BoxContainer
                 UserInterfaceManager.GetUIController<WGRoundSetupUIController>().OpenCrews();
             }));
         }
-        if (crews?.CanJoin == true && (own.YourPermissions & WGCompanyPermissions.Launch) != 0 && own.Members.Length >= WGCompanyPolicy.MinimumFleetMembers)
+        if (crews?.CanJoin == true && (own.YourPermissions & WGCompanyPermissions.Launch) != 0 && own.Players >= WGCompanyPolicy.MinimumFleetMembers)
         {
             foreach (var licence in own.Licences.Where(licence => !licence.Launched))
             {

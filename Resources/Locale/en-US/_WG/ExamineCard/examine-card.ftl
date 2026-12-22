@@ -100,6 +100,14 @@ wg-examine-card-worn-unseen = You can't see them from here.
 wg-examine-card-description = DESCRIPTION
 wg-examine-card-description-title = Description
 wg-examine-card-status-none = nothing of note
+wg-examine-card-right-now = RIGHT NOW
+
+wg-right-now-verb = Right Now
+wg-right-now-verb-message = Set a short line that shows on your examine card until the round ends.
+wg-right-now-title = Right Now
+wg-right-now-prompt = How you look or feel, up to {$max} characters. Leave it empty to remove it.
+wg-right-now-set = People who examine you now see your line.
+wg-right-now-cleared = Your line is gone.
 
 wg-examine-card-notice-close = {$examiner} looks you over.
 wg-examine-card-notice-distant = {$examiner} glances your way.

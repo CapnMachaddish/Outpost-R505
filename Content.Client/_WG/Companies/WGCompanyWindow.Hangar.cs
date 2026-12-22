@@ -33,7 +33,7 @@ public sealed partial class WGCompanyWindow
     {
         var page = Column(10);
         page.AddChild(Paragraph(Text("hangar-help")));
-        if (own.Members.Length < WGCompanyPolicy.MinimumFleetMembers)
+        if (own.Players < WGCompanyPolicy.MinimumFleetMembers)
             page.AddChild(Paragraph(Text("hangar-members-needed", ("count", WGCompanyPolicy.MinimumFleetMembers))));
         var fleet = Column(6);
         fleet.AddChild(Heading("hangar-licences", ("count", own.Licences.Length), ("max", WGCompanyPolicy.MaximumLicences)));

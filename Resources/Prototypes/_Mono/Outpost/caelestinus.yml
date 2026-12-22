@@ -50,7 +50,7 @@
           availableJobs:
             Contractor: [ -1, -1 ]
             # Pilot: [ -1, -1 ]
-            # Mercenary: [ -1, -1 ]
+            Mercenary: [ 3, 3 ] # WOLFGATE(StationRoles): a few mercenaries may start on Caelestinus
             Borg: [ -1, -1 ]
             StationRepresentative: [ 1, 1 ]
             #StationTrafficController: [ 2, 2 ]

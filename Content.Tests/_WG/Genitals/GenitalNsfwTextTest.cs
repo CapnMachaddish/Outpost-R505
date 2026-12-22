@@ -56,4 +56,26 @@ public sealed class GenitalNsfwTextTest
                 "a headshot that isn't text marks the column unreadable");
         });
     }
+
+    [Test]
+    public void CyborgTextSurvivesEditsAndStorage()
+    {
+        var log = new Mock<ISawmill>().Object;
+        var profile = GenitalProfile.Empty.WithBorgNsfwText("Warm plating.");
+
+        var back = GenitalProfileJson.Deserialize(GenitalProfileJson.Serialize(profile), log, 0);
+        var plain = GenitalProfileJson.Serialize(GenitalProfile.Empty);
+        var untouched = GenitalProfile.Unmigrated.WithBorgNsfwText("Warm plating.");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(profile.WithNsfwText("Freckles.").BorgNsfwText, Is.EqualTo("Warm plating."), "other edits keep the cyborg text");
+            Assert.That(profile.Clone().MemberwiseEquals(profile), Is.True);
+            Assert.That(profile.MemberwiseEquals(profile.WithBorgNsfwText(string.Empty)), Is.False);
+            Assert.That(back?.BorgNsfwText, Is.EqualTo("Warm plating."));
+            Assert.That(back?.LoadFailed, Is.False);
+            Assert.That(plain, Does.Not.Contain("borgNsfw"), "nothing is written while unset");
+            Assert.That(GenitalProfileJson.Serialize(untouched), Is.Not.Empty, "the cyborg text alone saves an unmigrated profile");
+        });
+    }
 }

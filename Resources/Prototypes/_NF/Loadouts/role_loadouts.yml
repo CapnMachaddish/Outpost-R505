@@ -113,8 +113,10 @@
 - type: roleLoadout
   id: JobCCServiceWorker # Mono
   groups:
+  - WGCCWorkerHead # WOLFGATE(StationRoles): the hat is a choice
   - ContractorNeck
   - ValetJumpsuit
+  - ContractorGloves # WOLFGATE(StationRoles): the gloves are a choice
   - ContractorBackpack
   - ValetOuterClothing
   - ContractorShoes

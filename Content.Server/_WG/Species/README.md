@@ -120,6 +120,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Prototypes/_WG/Species/Entities/Mobs/Customization/Markings/tattoos.yml`](../../../Resources/Prototypes/_WG/Species/Entities/Mobs/Customization/Markings/tattoos.yml)
 - [`Resources/Prototypes/_WG/Species/Entities/Mobs/Species/canine.yml`](../../../Resources/Prototypes/_WG/Species/Entities/Mobs/Species/canine.yml)
 - [`Resources/Prototypes/_WG/Species/Entities/Objects/Consumable/Food/meat.yml`](../../../Resources/Prototypes/_WG/Species/Entities/Objects/Consumable/Food/meat.yml)
+- [`Resources/Prototypes/_WG/Species/Entities/Objects/Devices/encoded_audio_implant.yml`](../../../Resources/Prototypes/_WG/Species/Entities/Objects/Devices/encoded_audio_implant.yml)
 - [`Resources/Prototypes/_WG/Species/Entities/Objects/Specific/Medical/hypospray.yml`](../../../Resources/Prototypes/_WG/Species/Entities/Objects/Specific/Medical/hypospray.yml)
 - [`Resources/Prototypes/_WG/Species/Guidebook/species.yml`](../../../Resources/Prototypes/_WG/Species/Guidebook/species.yml)
 - [`Resources/Prototypes/_WG/Species/Loadouts/loadout_effects.yml`](../../../Resources/Prototypes/_WG/Species/Loadouts/loadout_effects.yml)
@@ -138,6 +139,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
 - [`Resources/Locale/en-US/_WG/Species/abilities/crawl-under-objects.ftl`](../../../Resources/Locale/en-US/_WG/Species/abilities/crawl-under-objects.ftl)
 - [`Resources/Locale/en-US/_WG/Species/chat/managers/chat-language.ftl`](../../../Resources/Locale/en-US/_WG/Species/chat/managers/chat-language.ftl)
 - [`Resources/Locale/en-US/_WG/Species/chat/managers/chat-manager.ftl`](../../../Resources/Locale/en-US/_WG/Species/chat/managers/chat-manager.ftl)
+- [`Resources/Locale/en-US/_WG/Species/language/implants.ftl`](../../../Resources/Locale/en-US/_WG/Species/language/implants.ftl)
 - [`Resources/Locale/en-US/_WG/Species/language/languages.ftl`](../../../Resources/Locale/en-US/_WG/Species/language/languages.ftl)
 - [`Resources/Locale/en-US/_WG/Species/markings/categories.ftl`](../../../Resources/Locale/en-US/_WG/Species/markings/categories.ftl)
 - [`Resources/Locale/en-US/_WG/Species/markings/feroxi.ftl`](../../../Resources/Locale/en-US/_WG/Species/markings/feroxi.ftl)
@@ -495,6 +497,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - tails are optional so players can go without one
 - [`Resources/Prototypes/_DV/Species/harpy.yml`](../../../Resources/Prototypes/_DV/Species/harpy.yml)
   - tails are optional so players can go without one
+  - was 1, which the default ear tuft used up
   - the head tuft is optional, so removing it in the editor sticks
   - was 1, more marking slots
   - was 8, more marking slots
@@ -537,6 +540,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - underwear and genital layers; without them they were added on top of the clothes
   - the IPC inventory has the slot, without a layer it drew over everything
   - wings had no layer and drew over helmets
+- [`Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml`](../../../Resources/Prototypes/_EinsteinEngines/Recipes/Lathes/Packs/language.yml): Encoded Audio for organics
 - [`Resources/Prototypes/_EinsteinEngines/Species/ipc.yml`](../../../Resources/Prototypes/_EinsteinEngines/Species/ipc.yml)
   - snout markings had no layer to draw on
   - eye markings had no layer to draw on
@@ -649,6 +653,7 @@ counts toward a Shadekin's light exposure; its drawn light stays client-side.
   - was 6, more marking slots
   - was 4, more marking slots
 - [`Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Misc/flares.yml): a lit flare's server light counts toward shadekin light exposure
+- [`Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml`](../../../Resources/Prototypes/_Mono/Entities/Objects/Specific/Science/TechDisks/tech_disks_language.yml): Encoded Audio for organics
 - [`Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml`](../../../Resources/Prototypes/_Mono/Recipes/Lathes/Packs/med_assembler.yml): Avali auto-injector (amoxla and tranexamic acid)
 - [`Resources/Prototypes/_Mono/Species/asakim.yml`](../../../Resources/Prototypes/_Mono/Species/asakim.yml)
   - tails are optional so players can go without one

@@ -33,6 +33,7 @@
   - MMCCorpSecBelt
   - MMCCorpSecEars
   - MMCCorpSecBalaclava
+  - WGMMCCorpSecFace # WOLFGATE(StationRoles): gas masks
   - MMCHud
   - MMCRanksCorpSec
   - ContractorEncryptionKey

@@ -117,6 +117,10 @@ public sealed class WGFactionLockTest
                 AssertJobAllowed(server, player, "Contractor", true);
                 AssertJobAllowed(server, player, "MMCEmployee", false);
                 AssertJobAllowed(server, player, "MdMedic", true);
+                AssertJobAllowed(server, player, "SecurityGuard", true);
+                AssertJobAllowed(server, player, "CCServiceWorker", true);
+                AssertJobAllowed(server, player, "StationRepresentative", false);
+                AssertJobAllowed(server, player, "DirectorOfCare", false);
 
                 AssertJobAllowed(server, player, "Pirate", false);
                 AssertJobAllowed(server, player, "VGInfanteer", false);
@@ -135,6 +139,7 @@ public sealed class WGFactionLockTest
                 Assert.That(disallowed.Contains("Contractor"), Is.False);
                 Assert.That(disallowed.Contains("MMCEmployee"), Is.True);
                 Assert.That(disallowed.Contains("Cadet"), Is.False);
+                Assert.That(disallowed.Contains("StationRepresentative"), Is.True);
             });
 
             await pair.Client.WaitAssertion(() =>

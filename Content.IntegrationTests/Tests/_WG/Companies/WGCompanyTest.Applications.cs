@@ -109,14 +109,21 @@ public sealed partial class WGCompanyTest
             state = await Request(new(WGCompanyAction.Refresh));
             Assert.That(state.Own!.Members.Single(entry => entry.Name == "Cal Walkin").Rank, Is.EqualTo(recruit.Id));
 
-            // A player has one character per company: another of the walk-in's characters is turned away.
+            // A player has up to three characters in a company: a fourth of the walk-in's is turned away.
             var join = typeof(WGCompanySystem).GetMethod("Join", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var companyField = typeof(WGCompanySystem).GetField("_companies", BindingFlags.Instance | BindingFlags.NonPublic)!;
             string joinError = null;
             await server.WaitPost(() =>
             {
                 var company = ((System.Collections.IDictionary) companyField.GetValue(companies)!)[id.Value]!;
+                // Only in memory, beside the real member: the database has no such characters to join.
+                var members = (System.Collections.IDictionary) company.GetType().GetField("Members")!.GetValue(company)!;
+                var real = members.Values.Cast<object>().Single(entry => (string) entry.GetType().GetField("Name")!.GetValue(entry)! == "Cal Walkin");
+                members[int.MaxValue - 1] = real;
+                members[int.MaxValue - 2] = real;
                 joinError = (string) join.Invoke(companies, new object[] { company, int.MaxValue, walkIn.UserId, "Cal Alt", 5, null, null });
+                members.Remove(int.MaxValue - 1);
+                members.Remove(int.MaxValue - 2);
             });
             Assert.That(joinError, Is.EqualTo("wg-company-error-same-player"));
 

@@ -18,6 +18,9 @@ public sealed partial class WGRoundSetupSystem
         var title = member.Title;
         if (title.Length == 0 && member.RoleId is { } role && lobby.Roles.TryGetValue(role, out var selected))
             title = selected.Name;
+        // A company rank is a title only for players who show theirs.
+        if (!_companies.ShowsRankTitle(session) && title == _companies.RankFor(session)?.Title)
+            return;
         if (title.Length == 0 || member.Job == null || session.AttachedEntity is not { } body)
             return;
         if (EntityManager.System<SharedMindSystem>().TryGetMind(body, out var mind, out _))

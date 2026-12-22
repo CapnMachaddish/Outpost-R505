@@ -44,3 +44,4 @@
   - NovaCygniClassicalTranslatorImplanter
   - FelyaicTranslatorImplanter
   - AzazibaTranslatorImplanter # Mono end
+  - WGMachineTranslatorImplanter # WOLFGATE(Species): Encoded Audio for organics

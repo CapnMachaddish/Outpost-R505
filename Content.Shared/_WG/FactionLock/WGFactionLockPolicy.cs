@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Shared._Mono.Company;
 using Content.Shared._WG.NpcCrew;
+using Content.Shared.Access;
+using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._WG.FactionLock;
@@ -13,6 +15,9 @@ public static class WGFactionLockPolicy
     {
         "Colonial",
     };
+
+    /// <summary>The access that marks a job as one of Caelestinus' command posts, such as the Overseer.</summary>
+    private static readonly ProtoId<AccessLevelPrototype> CommandPostAccess = "CaelestinusCommand";
 
     /// <summary>Lockable factions that share a lock: a character locked to one may also join the others.</summary>
     private static readonly string[][] Alliances =
@@ -40,6 +45,17 @@ public static class WGFactionLockPolicy
         var jobFaction = LockedFactionOf(jobAssignedCompany);
         return jobFaction == null || string.IsNullOrEmpty(lockedFaction) || SameSide(lockedFaction, jobFaction);
     }
+
+    /// <summary>
+    /// Whether a character with <paramref name="lockedFaction"/> may play a job. A character of another faction may work on
+    /// Caelestinus, but not in one of its command posts.
+    /// </summary>
+    public static bool IsAllowed(string? lockedFaction, JobPrototype job) =>
+        IsAllowed(lockedFaction, job.AssignedCompany.Id) && (string.IsNullOrEmpty(lockedFaction) || !IsCommandPost(job));
+
+    /// <summary>Whether a job is one of Caelestinus' command posts.</summary>
+    public static bool IsCommandPost(JobPrototype job) =>
+        CivilianFactions.Contains(WGCompanyFamily.Of(job.AssignedCompany.Id)) && job.Access.Contains(CommandPostAccess);
 
     /// <summary>Human-readable name for a faction id, falling back to the raw id.</summary>
     public static string DisplayName(string factionId, IPrototypeManager prototypes) =>

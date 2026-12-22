@@ -52,7 +52,10 @@ public static class WGCompanyPolicy
     /// <summary>A rank icon's raw RGBA size in bytes.</summary>
     public const int IconBytes = IconSize * IconSize * 4;
 
-    /// <summary>Members a company needs before it can buy or launch fleet licences.</summary>
+    /// <summary>How many characters one player may have in a company.</summary>
+    public const int MaximumCharactersPerPlayer = 3;
+
+    /// <summary>Players a company needs before it can buy or launch fleet licences, however many characters each has in it.</summary>
     public const int MinimumFleetMembers = 3;
 
     /// <summary>The longest message on an application to join.</summary>

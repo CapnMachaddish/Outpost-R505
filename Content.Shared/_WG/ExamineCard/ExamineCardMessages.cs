@@ -86,6 +86,9 @@ public sealed class ExamineCardEvent : EntityEventArgs
     /// <summary>The character's own description, when their face shows and they are close enough.</summary>
     public string? Description;
 
+    /// <summary>The short line their player set for how they look or feel at the moment; only the server fills it.</summary>
+    public string? RightNow;
+
     /// <summary>The character's adult description; only sent to examiners who may read anatomy.</summary>
     public string? NsfwText;
 

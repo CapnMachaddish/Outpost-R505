@@ -274,6 +274,6 @@ When a Ship crew's leader picks a vessel, its hull file starts parsing off the m
 - [`Resources/Prototypes/Loadouts/role_loadouts.yml`](../../../Resources/Prototypes/Loadouts/role_loadouts.yml)
   - hardsuits in the same group as the coats, so only one fills the slot
   - HUD glasses in the same group as the plain ones
-  - ship crews take this job, so it also gets the survival box
+  - ship crews take this job, so it also gets the survival box and the tools
 
 <!-- WOLFGATE-GENERATED END -->

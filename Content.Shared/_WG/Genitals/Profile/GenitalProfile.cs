@@ -51,6 +51,10 @@ public sealed partial class GenitalProfile
     [DataField]
     public string NsfwHeadshotUrl { get; private set; } = string.Empty;
 
+    /// <summary>What the adult description says while the character plays a cyborg. Empty for none.</summary>
+    [DataField]
+    public string BorgNsfwText { get; private set; } = string.Empty;
+
     /// <summary>The stored column could not be fully read. The DB keeps its old text until anatomy is edited.</summary>
     /// <remarks>Load-time state: networked for the creator's warning, never written to exports.</remarks>
     public bool LoadFailed { get; private set; }
@@ -80,6 +84,7 @@ public sealed partial class GenitalProfile
             Breasts = Breasts?.Clone(),
             NsfwText = NsfwText,
             NsfwHeadshotUrl = NsfwHeadshotUrl,
+            BorgNsfwText = BorgNsfwText,
             LoadFailed = LoadFailed,
             LegacyMarkings = LegacyMarkings == null ? null : new List<string>(LegacyMarkings),
         };
@@ -97,6 +102,7 @@ public sealed partial class GenitalProfile
                && LoadFailed == other.LoadFailed
                && NsfwText == other.NsfwText
                && NsfwHeadshotUrl == other.NsfwHeadshotUrl
+               && BorgNsfwText == other.BorgNsfwText
                && (Penis == null ? other.Penis == null : other.Penis != null && Penis.MemberwiseEquals(other.Penis))
                && (Testicles == null ? other.Testicles == null : other.Testicles != null && Testicles.MemberwiseEquals(other.Testicles))
                && (Vagina == null ? other.Vagina == null : other.Vagina != null && Vagina.MemberwiseEquals(other.Vagina))
@@ -169,6 +175,13 @@ public sealed partial class GenitalProfile
         return copy;
     }
 
+    public GenitalProfile WithBorgNsfwText(string text)
+    {
+        var copy = Edit();
+        copy.BorgNsfwText = text;
+        return copy;
+    }
+
     /// <summary>Marks the profile as converted by the legacy migration and records the removed marking strings.</summary>
     public GenitalProfile AsMigrated(List<string>? legacy)
     {
@@ -195,11 +208,13 @@ public sealed partial class GenitalProfile
 
     /// <summary>Validator output: keeps LoadFailed, takes the filtered legacy list, and returns this instance when nothing changed.</summary>
     internal GenitalProfile Normalised(int version, GenitalRevealMode reveal, PenisProfile? penis, TesticlesProfile? testicles,
-        VaginaProfile? vagina, bool womb, BreastsProfile? breasts, string nsfwText, string nsfwHeadshotUrl, List<string>? legacy)
+        VaginaProfile? vagina, bool womb, BreastsProfile? breasts, string nsfwText, string nsfwHeadshotUrl,
+        string borgNsfwText, List<string>? legacy)
     {
         if (version == Version
             && nsfwText == NsfwText
             && nsfwHeadshotUrl == NsfwHeadshotUrl
+            && borgNsfwText == BorgNsfwText
             && reveal == RevealMode
             && ReferenceEquals(penis, Penis)
             && ReferenceEquals(testicles, Testicles)
@@ -220,6 +235,7 @@ public sealed partial class GenitalProfile
             Breasts = breasts,
             NsfwText = nsfwText,
             NsfwHeadshotUrl = nsfwHeadshotUrl,
+            BorgNsfwText = borgNsfwText,
             LoadFailed = LoadFailed,
             LegacyMarkings = legacy,
         };
@@ -239,6 +255,7 @@ public sealed partial class GenitalProfile
             Breasts = Breasts,
             NsfwText = NsfwText,
             NsfwHeadshotUrl = NsfwHeadshotUrl,
+            BorgNsfwText = BorgNsfwText,
             LoadFailed = false,
             LegacyMarkings = LegacyMarkings,
         };

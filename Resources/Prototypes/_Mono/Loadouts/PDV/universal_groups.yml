@@ -304,6 +304,8 @@
   - WGRMCLoadoutGlovesLeatherBlack
   - WGRMCLoadoutGlovesVeteran
   # WOLFGATE END
+  # WOLFGATE(MeridianClothing): characters who sign keep their radio voice in any faction
+  - WGMeridianLoadoutClothingGlovesRadio
 
 - type: loadoutGroup
   id: PDVHud

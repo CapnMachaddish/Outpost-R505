@@ -2,6 +2,8 @@
 using System.Linq;
 using Content.Server._WG.Cyborgs;
 using Content.Server.Database;
+using Content.Shared._Common.Consent;
+using Content.Shared._WG.Genitals.Profile;
 using Content.Shared.DetailExaminable;
 using Content.Shared.GameTicking;
 using Content.Shared.Preferences;
@@ -93,6 +95,54 @@ public sealed class BorgDescriptionTest
 
             entMan.DeleteEntity(borg);
             entMan.DeleteEntity(blank);
+            entMan.DeleteEntity(human);
+            entMan.DeleteEntity(station);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>The adult cyborg description lands on the chassis and needs adult content on for both and the player present.</summary>
+    [Test]
+    public async Task AdultDescriptionTest()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entMan = server.EntMan;
+        var session = pair.Player!;
+
+        await server.WaitAssertion(() =>
+        {
+            var adult = entMan.System<WGBorgAdultDescriptionSystem>();
+            var station = entMan.Spawn(null, MapCoordinates.Nullspace);
+            var profile = HumanoidCharacterProfile.DefaultWithSpecies();
+            profile = profile.WithGenitals(profile.Genitals.WithBorgNsfwText(Text));
+
+            var borg = entMan.SpawnAttachedTo("BorgChassisGeneric", map.GridCoords);
+            entMan.EventBus.RaiseLocalEvent(borg, new PlayerSpawnCompleteEvent(borg, session, null, false, true, 1, station, profile), true);
+            Assert.That(entMan.TryGetComponent<WGBorgAdultDescriptionComponent>(borg, out var comp), Is.True, "the chassis has no adult description");
+            Assert.That(comp!.Text, Is.EqualTo(Text));
+            Assert.That(comp.Author, Is.EqualTo(session.UserId));
+            Assert.That(adult.IsAuthorAboard((borg, comp)), Is.False, "nobody plays the cyborg");
+            var played = session.AttachedEntity;
+            server.PlayerMan.SetAttachedEntity(session, borg);
+            Assert.That(adult.IsAuthorAboard((borg, comp)), Is.True);
+            server.PlayerMan.SetAttachedEntity(session, played);
+
+            var human = entMan.SpawnAttachedTo("MobHuman", map.GridCoords);
+            entMan.EventBus.RaiseLocalEvent(human, new PlayerSpawnCompleteEvent(human, session, null, false, true, 2, station, profile), true);
+            Assert.That(entMan.HasComponent<WGBorgAdultDescriptionComponent>(human), Is.False, "a humanoid took the cyborg text");
+
+            Assert.That(adult.MayRead(human, borg), Is.False, "nobody has adult content on");
+            var master = GenitalProfileValidator.GetSettings(server.ProtoMan).MasterConsent;
+            entMan.EnsureComponent<ConsentComponent>(human).ConsentSettings.Toggles[master] = "on";
+            Assert.That(adult.MayRead(human, borg), Is.False, "the cyborg's player has it off");
+            entMan.EnsureComponent<ConsentComponent>(borg).ConsentSettings.Toggles[master] = "on";
+            Assert.That(adult.MayRead(human, borg), Is.False, "nobody is playing the cyborg");
+            Assert.That(adult.MayRead(borg, borg), Is.True, "their own is theirs to read");
+
+            entMan.DeleteEntity(borg);
             entMan.DeleteEntity(human);
             entMan.DeleteEntity(station);
         });

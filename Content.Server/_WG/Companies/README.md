@@ -21,8 +21,9 @@ carries `WGCompanyShipComponent`, which the IFF label shows as `[TAG] Name`.
 Creating a company needs 25 hours played in total (`wg.companies.create_hours`) and takes a 100,000 fee from the
 founder's bank (`wg.companies.create_fee`), refunded if creation fails. The fee leaves the economy.
 
-A player has one character per company: invitations, applications and open access refuse a character whose player
-already has another in it, and the fleet licence minimum counts players, not characters.
+A player has up to 3 characters in a company (`WGCompanyPolicy.MaximumCharactersPerPlayer`), each a member with its own
+rank, wage and withdraw cap: invitations, applications and open access refuse a fourth. The fleet licence minimum counts
+players, not characters.
 
 Clicking a company in the list opens its profile: owner, worth, ranks and members with their rank icons. An owner can
 make the member list private in Settings, so only members see it; the company still lists and takes applications.
@@ -100,6 +101,10 @@ shows only the faction, so faction fleets read as one colour.
 Join as <rank> on their own company's crews: it takes no opening, gives the rank's base job and puts the rank title on
 their ID (live members just join). Requests made this way show as "their company rank" on the host's card.
 
+**Hiding your rank.** "Show my company rank as my title" on the Overview tab (`wg.companies.show_rank_title`, a client setting
+the server reads, so it covers all of a player's characters) keeps the job's title, or the player's own, on the ID, manifest
+and arrival line from the next spawn, in and out of crews. The company and rank stay on the ID's company line.
+
 **Owner rank.** The owner has a rank of their own (title, base job and job icon, stored on the company row; its id is
 the company id negated), set at the top of the Ranks tab. It defaults to "Owner" and Contractor and grants every
 permission whatever it's called.
@@ -108,7 +113,7 @@ permission whatever it's called.
 licences), and each entry's headline gives both. Tags are unique in any case. A member's examine card (IDENTITY or
 PERSONAL RECORD) gets a COMPANY row from their ID with the logo, rank icon, company and rank.
 
-**Fleet licences need 3 members** before a company can buy or launch one, so a one-person company can't farm them.
+**Fleet licences need 3 players** before a company can buy or launch one, so a one-person company can't farm them.
 
 The character creator's Company tab shows the character's company, logo and rank icon, then every company on the
 server.
